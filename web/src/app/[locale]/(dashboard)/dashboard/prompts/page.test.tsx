@@ -66,9 +66,7 @@ const volumesFromPageData = async () => {
 };
 vi.mock('@/lib/actions/tracking-countries', () => ({ getTrackingCountries: async () => [] }));
 const volumes = vi.hoisted(() => ({
-  startPromptVolumeAnalysis: vi.fn(),
   getVolumeAnalysisStatus: vi.fn(async () => null),
-  refreshVolumes: vi.fn(),
 }));
 vi.mock('@/lib/actions/volumes', () => volumes);
 // The brand's locations, as the Location filter reads them (through
@@ -244,8 +242,6 @@ const button = (name: string) =>
   );
 const dialog = () => document.querySelector('[role="dialog"]');
 // The quiet line above the table for the prompts missing volume and competition, and its Analyze.
-const notAnalyzed = () => container.querySelector<HTMLElement>('[data-not-analyzed]');
-const analyzeButton = () => notAnalyzed()?.querySelector<HTMLButtonElement>('button') ?? null;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -939,7 +935,6 @@ describe("what Chat's side panel sees", () => {
   it.each([
     ['Fan-outs', '/dashboard/prompts/fan-outs'],
     ['Topics', '/dashboard/prompts/topics'],
-    ['Volumes', '/dashboard/prompts/insights'],
   ])("leaves the location out on %s, which doesn't read it", async (_tab, pathname) => {
     expect(await filtersOn(pathname)).toEqual([]);
   });
@@ -1298,7 +1293,7 @@ describe('locations on a read-only workspace (PROMPT-015)', () => {
 });
 
 describe('volumes on a read-only workspace', () => {
-  // The prompt has no volume yet: the not-analyzed line offers Analyze.
+  // The prompt has no volume yet.
   const pageData = (volumesDegraded: boolean) => ({
     volumes: [],
     quota: null,
@@ -1307,25 +1302,6 @@ describe('volumes on a read-only workspace', () => {
     positions: {},
     volumesDegraded,
     visibilityDegraded: false,
-  });
-
-  it('starts no analysis: Analyze opens the upgrade dialog', async () => {
-    await render(true);
-    await act(async () => analyzeButton()!.click());
-    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Analyzing prompts needs a plan');
-    expect(volumes.startPromptVolumeAnalysis).not.toHaveBeenCalled();
-  });
-
-  it('opens the upgrade dialog, not "not part of your plan", when the server says the plan ended', async () => {
-    volumes.startPromptVolumeAnalysis.mockResolvedValue({
-      ok: false,
-      code: 'subscription_inactive',
-    });
-    await render(false);
-    await act(async () => analyzeButton()!.click());
-    expect(volumes.startPromptVolumeAnalysis).toHaveBeenCalledWith('b1', false);
-    expect(openUpgrade).toHaveBeenCalledTimes(1);
-    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it('says nothing broke when the refused volumes leave their columns empty', async () => {
@@ -1343,31 +1319,7 @@ describe('volumes on a read-only workspace', () => {
   });
 });
 
-describe('the volume quota without an active plan', () => {
-  // The server reads 0 of 0 with `noPlan` once the plan has ended.
-  const noPlan = { used: 3, limit: 0, remaining: 0, noPlan: true };
-  const pageData = (quota: object | null) => ({
-    volumes: [],
-    quota,
-    promptSets: [{ prompts: [prompt] }],
-    visibility: {},
-    positions: {},
-  });
-  const reds = () => container.querySelectorAll('.text-red-500');
-
-  it('offers Analyze on Tracked, not "limit reached", and it opens the upgrade dialog', async () => {
-    actions.getPromptsPageData.mockResolvedValue(pageData(noPlan));
-    await render(true);
-    expect(notAnalyzed()?.textContent).toContain('Volume and competition missing for 1 prompt');
-    expect(notAnalyzed()?.getAttribute('title')).toContain('Run volume analysis to fill in');
-    expect(container.textContent).not.toContain('limit reached');
-    const analyze = analyzeButton()!;
-    expect(analyze.disabled).toBe(false);
-    await act(async () => analyze.click());
-    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Analyzing prompts needs a plan');
-    expect(volumes.startPromptVolumeAnalysis).not.toHaveBeenCalled();
-  });
-
+describe('the row menu without an active plan', () => {
   it("keeps the row menu's Suggest content clickable at a content quota of 0 of 0: it opens the upgrade dialog", async () => {
     contentUsage.value = {
       plan: 'growth',
@@ -1416,66 +1368,6 @@ describe('the volume quota without an active plan', () => {
     await act(async () => open.click());
     expect(nav.push).toHaveBeenCalledWith('/dashboard/content?opportunity=opp-1');
     expect(openUpgrade).not.toHaveBeenCalled();
-  });
-
-  it('says "No active plan" on Insights, not a red 0/0 or "limit reached"', async () => {
-    nav.pathname = '/dashboard/prompts/insights';
-    actions.getPromptsPageData.mockResolvedValue(pageData(noPlan));
-    await render(true);
-    expect(container.textContent).toContain('No active plan');
-    expect(container.textContent).not.toContain('0/0');
-    expect(container.textContent).not.toContain('Monthly analysis limit reached');
-    expect(reds()).toHaveLength(0);
-    const analyze = button('Analyze Volumes')!;
-    expect(analyze.disabled).toBe(false);
-    await act(async () => analyze.click());
-    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Analyzing prompts needs a plan');
-  });
-
-  it('still says the limit is reached, in red, once an active plan is used up', async () => {
-    nav.pathname = '/dashboard/prompts/insights';
-    actions.getPromptsPageData.mockResolvedValue(pageData({ used: 10, limit: 10, remaining: 0 }));
-    await render(false);
-    expect(container.textContent).toContain('0/10 analyses left');
-    expect(container.textContent).toContain('Monthly analysis limit reached');
-    expect(container.textContent).not.toContain('No active plan');
-    expect(reds().length).toBeGreaterThan(0);
-    expect(button('Analyze Volumes')!.disabled).toBe(true);
-  });
-});
-
-describe('the Prompt Volumes chart', () => {
-  it('says the rate the volumes were estimated with, as the AI Adoption Rate card does', async () => {
-    nav.pathname = '/dashboard/prompts/insights';
-    actions.getPromptsPageData.mockResolvedValue({
-      quota: { used: 1, limit: 10, remaining: 9 },
-      promptSets: [{ prompts: [prompt] }],
-      visibility: {},
-      positions: {},
-      volumes: [
-        {
-          id: 'v1',
-          promptId: 'p1',
-          promptText: prompt.text,
-          promptCategory: 'Coffee',
-          intent: 'commercial',
-          keywords: ['coffee subscription'],
-          googleVolumes: { 'coffee subscription': 1000 },
-          totalGoogleVolume: 1000,
-          aiVolumeMultiplier: 0.4,
-          estAiVolume: 400,
-          competitionIndex: null,
-          competition: null,
-          fetchedAt: '2026-10-20T00:00:00.000Z',
-        },
-      ],
-    });
-    await render(false);
-    // The row's rate, not the default: the card and the caption say the same
-    // one, and the caption claims no other share of Google searches.
-    expect(container.textContent).toContain('AI Adoption Rate40%');
-    expect(container.textContent).toContain('Google volume × the 40% AI adoption rate');
-    expect(container.textContent).not.toMatch(/~\d+% of Google searches/);
   });
 });
 
@@ -1659,19 +1551,12 @@ describe('the header', () => {
     expect((await openMore()).map((el) => el.textContent)).toEqual(['Show usage']);
   });
 
-  it('has no "…" or Export CSV on Query Fan-out and Volumes, and Topics its own buttons', async () => {
+  it('has no "…" or Export CSV on Query Fan-out, and Topics its own buttons', async () => {
     nav.pathname = '/dashboard/prompts/fan-outs';
     await render(false);
     expect(button('Add prompt')).toBeUndefined();
     expect(more()).toBeNull();
     expect(exportButton()).toBeNull();
-    expect(document.querySelector('a[href="/dashboard/brands/b1/prompts"]')).toBeNull();
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    nav.pathname = '/dashboard/prompts/insights';
-    await render(false);
-    expect(more()).toBeNull();
     expect(document.querySelector('a[href="/dashboard/brands/b1/prompts"]')).toBeNull();
 
     act(() => root.unmount());
@@ -1697,7 +1582,6 @@ describe('the tabs, in one row', () => {
       ['Suggestions', '/dashboard/prompts/suggestions'],
       ['Topics', '/dashboard/prompts/topics'],
       ['Fan-outs', '/dashboard/prompts/fan-outs'],
-      ['Volumes', '/dashboard/prompts/insights'],
     ]);
     expect(current()?.textContent).toBe('Tracked1');
     // The tour's mark, around the tabs.
@@ -1725,7 +1609,6 @@ describe('the tabs, in one row', () => {
       'Suggestions15',
       'Topics17',
       'Fan-outs',
-      'Volumes',
     ]);
   });
 
@@ -1791,116 +1674,37 @@ describe('the tabs, in one row', () => {
     expect(container.querySelector('[data-testid="suggestions-tab"]')).not.toBeNull();
   });
 
-  it('opens on Volumes from the Insights route, which links keep', async () => {
-    nav.pathname = '/dashboard/prompts/insights';
-    await render(false);
-    expect(current()?.textContent).toBe('Volumes');
-    expect(current()?.getAttribute('href')).toBe('/dashboard/prompts/insights');
-  });
-
-  it('keeps the date range on Topics and Fan-outs, and leaves it off Suggestions and Volumes', async () => {
+  it('keeps the date range on Topics and Fan-outs, and leaves it off Suggestions', async () => {
     for (const [pathname, shown] of [
       ['/dashboard/prompts/topics', true],
       ['/dashboard/prompts/fan-outs', true],
       ['/dashboard/prompts/suggestions', false],
-      ['/dashboard/prompts/insights', false],
     ] as const) {
       act(() => root.unmount());
       root = createRoot(container);
       nav.pathname = pathname;
       await render(false);
-      expect(links(), pathname).toHaveLength(5);
+      expect(links(), pathname).toHaveLength(4);
       expect(range() !== null, pathname).toBe(shown);
     }
   });
 });
 
-describe('the prompts missing volume and competition', () => {
-  const paused: Prompt = { ...prompt, id: 'p9', text: 'Paused one?', isActive: false };
+// The nightly analysis, or the one at the end of setup, may still be going
+// when the page opens (PR: volumes analysed in the background, 2026-12-14).
+describe('a volume analysis already running', () => {
   const second: Prompt = { ...prompt, id: 'p2', text: 'Best espresso beans?' };
-  const analyzed = {
-    id: 'v1',
-    promptId: 'p1',
-    promptText: prompt.text,
-    promptCategory: 'Coffee',
-    intent: 'commercial',
-    keywords: ['coffee subscription'],
-    googleVolumes: { 'coffee subscription': 1000 },
-    totalGoogleVolume: 1000,
-    aiVolumeMultiplier: 0.4,
-    estAiVolume: 400,
-    competitionIndex: null,
-    competition: null,
-    fetchedAt: '2026-10-20T00:00:00.000Z',
-  };
-  const withPrompts = (list: Prompt[], extra: object = {}) =>
+
+  it('shows the cells it is filling in as on their way, not a dash', async () => {
     actions.getPromptsPageData.mockResolvedValue({
-      volumes: [],
+      volumes: [volumeOf(prompt, 400)],
       quota: null,
-      promptSets: [{ prompts: list }],
+      promptSets: [{ prompts: [prompt, second] }],
       visibility: {},
       positions: {},
-      ...extra,
+      volumeStatus: { running: true, total: 2, analyzed: 1, done: 1 },
     });
-
-  it('says how many in one quiet line in the table card, under the filters, with Analyze', async () => {
-    withPrompts([prompt, paused]);
     await render(false);
-    const line = notAnalyzed()!;
-    expect(line.textContent).toBe('Volume and competition missing for 1 prompt·Analyze');
-    expect(line.closest('[data-tour="positions"]')).not.toBeNull();
-    const filters = container.querySelector('[data-filter-row]')!;
-    expect(filters.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // The count line on its left.
-    expect(line.closest('[data-notices]')?.parentElement?.textContent).toContain(
-      'Tracked prompts (1)',
-    );
-    expect(analyzeButton()?.getAttribute('aria-label')).toBe('Analyze volume and competition');
-    // Not the tracking: the prompts are analyzed, only their volume is missing.
-    expect(line.textContent).not.toContain('not analyzed');
-    // No banner any more.
-    expect(container.textContent).not.toContain("haven't been analyzed");
-  });
-
-  it('counts in the plural', async () => {
-    withPrompts([prompt, second]);
-    await render(false);
-    expect(notAnalyzed()?.textContent).toBe('Volume and competition missing for 2 prompts·Analyze');
-    expect(analyzeButton()?.getAttribute('aria-label')).toBe('Analyze volume and competition');
-  });
-
-  it('is hidden once every active prompt has a volume', async () => {
-    withPrompts([prompt, paused], { volumes: [analyzed] });
-    await render(false);
-    expect(notAnalyzed()).toBeNull();
-  });
-
-  it('runs the volume analysis from Analyze, as the banner did', async () => {
-    volumes.startPromptVolumeAnalysis.mockResolvedValue({ ok: true, started: 0, running: false });
-    await render(false);
-    await act(async () => analyzeButton()!.click());
-    expect(volumes.startPromptVolumeAnalysis).toHaveBeenCalledExactlyOnceWith('b1', false);
-    expect(toast.success).toHaveBeenCalledWith('Every active prompt already has volume data.');
-  });
-
-  it('says it is analyzing while the run starts', async () => {
-    volumes.startPromptVolumeAnalysis.mockReturnValue(new Promise(() => {}));
-    await render(false);
-    await act(async () => analyzeButton()!.click());
-    expect(notAnalyzed()?.textContent).toBe(
-      'Volume and competition missing for 1 prompt·Analyzing…',
-    );
-    expect(analyzeButton()).toBeNull();
-  });
-
-  it('shows the cells it is filling in as on their way, not a dash, while it runs', async () => {
-    withPrompts([prompt, second], { volumes: [analyzed] });
-    volumes.startPromptVolumeAnalysis.mockReturnValue(new Promise(() => {}));
-    await render(false);
-    expect(cellOf(second, 'Volume').textContent).toBe('—');
-    expect(container.querySelector('[data-volume-analyzing]')).toBeNull();
-
-    await act(async () => analyzeButton()!.click());
     const volume = cellOf(second, 'Volume').querySelector('[data-volume-analyzing]');
     expect(volume?.textContent).toBe('Analyzing...');
     expect(volume?.getAttribute('title')).toBe(
@@ -1913,24 +1717,8 @@ describe('the prompts missing volume and competition', () => {
     ).not.toBeNull();
     // A prompt with its volume keeps it.
     expect(cellOf(prompt, 'Volume').querySelector('[data-volume-analyzing]')).toBeNull();
-    expect(cellOf(prompt, 'Competition').querySelector('[data-volume-analyzing]')).toBeNull();
-  });
-
-  it('offers no Analyze to a member, or once the month’s analyses are used up', async () => {
-    role.canManage = false;
-    await render(false);
-    expect(notAnalyzed()?.textContent).toBe('Volume and competition missing for 1 prompt');
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    role.canManage = true;
-    withPrompts([prompt], { quota: { used: 10, limit: 10, remaining: 0 } });
-    await render(false);
-    expect(notAnalyzed()?.textContent).toBe(
-      'Volume and competition missing for 1 prompt·Monthly limit reached',
-    );
-    expect(notAnalyzed()?.getAttribute('title')).toContain('upgrade your plan');
-    expect(analyzeButton()).toBeNull();
+    // Nothing to press: it runs on its own.
+    expect(container.querySelector('[data-not-analyzed]')).toBeNull();
   });
 });
 
@@ -2005,7 +1793,7 @@ describe('the prompt locations near the limit, in the status line', () => {
     expect(line()).toBeNull();
   });
 
-  it('says it in amber from 90% of the limit, with Plan & usage, beside the not-analyzed line', async () => {
+  it('says it in amber from 90% of the limit, with Plan & usage, in the status line', async () => {
     usageReads(46);
     await render(false);
     expect(line()?.getAttribute('data-locations-warning')).toBe('warning');
@@ -2014,8 +1802,7 @@ describe('the prompt locations near the limit, in the status line', () => {
     const plan = line()!.querySelector('a')!;
     expect(plan.textContent).toBe('Plan & usage');
     expect(plan.getAttribute('href')).toBe('/dashboard/settings?tab=billing');
-    // Both quiet lines, in the status line at the right of the count; the menu still says it.
-    expect(notices()?.contains(notAnalyzed())).toBe(true);
+    // In the status line at the right of the count; the menu still says it.
     expect(notices()?.contains(line())).toBe(true);
     expect(line()!.closest('[data-tour="positions"]')).not.toBeNull();
   });
@@ -2406,7 +2193,7 @@ describe('Volume and Competition on the first view', () => {
     status: null,
   });
 
-  it('fills them, and counts the prompts without a volume, from the first render on', async () => {
+  it('fills them from the first render on', async () => {
     actions.getPromptsPageData.mockResolvedValue({
       ...rowsRead([prompt, second, third]),
       volumes: [volumeOf(prompt, 400, 42), volumeOf(second, 900, 77)],
@@ -2425,12 +2212,10 @@ describe('Volume and Competition on the first view', () => {
       cellOf(second, 'Competition').querySelector('[aria-label="Competition 77 of 100"]'),
     ).not.toBeNull();
     expect(cellOf(third, 'Volume').textContent).toBe('—');
-    // One prompt without, not all three: no range change needed.
-    expect(notAnalyzed()?.textContent).toMatch(/\b1 prompt\b/);
     expect(pageReads.readPromptVolumes).toHaveBeenCalledOnce();
   });
 
-  it('says nothing about prompts without a volume while the volumes are on their way', async () => {
+  it('keeps their cells waiting in place while the volumes are on their way', async () => {
     actions.getPromptsPageData.mockResolvedValue(rowsRead([prompt, second, third]));
     const read = deferred<ReturnType<typeof volumesRead>>();
     pageReads.readPromptVolumes.mockReturnValueOnce(read.promise);
@@ -2438,7 +2223,6 @@ describe('Volume and Competition on the first view', () => {
 
     // The rows are in; their Volume and Competition wait in place.
     expect(rowOf(third)).toBeDefined();
-    expect(notAnalyzed()).toBeNull();
     expect(cellOf(prompt, 'Volume').querySelector('[data-volume-pending]')).not.toBeNull();
     expect(cellOf(prompt, 'Competition').querySelector('[data-volume-pending]')).not.toBeNull();
 
@@ -2446,7 +2230,7 @@ describe('Volume and Competition on the first view', () => {
       read.resolve(volumesRead([volumeOf(prompt, 400), volumeOf(second, 900)])),
     );
     expect(container.querySelector('[data-volume-pending]')).toBeNull();
-    expect(notAnalyzed()?.textContent).toMatch(/\b1 prompt\b/);
+    expect(cellOf(prompt, 'Volume').textContent).toMatch(/\d/);
   });
 
   it('tries a failed volumes read again before saying anything, and shows what it brings', async () => {
@@ -2457,11 +2241,10 @@ describe('Volume and Competition on the first view', () => {
     await render(false);
     expect(pageReads.readPromptVolumes).toHaveBeenCalledTimes(2);
     expect(toast.warning).not.toHaveBeenCalled();
-    expect(notAnalyzed()).toBeNull();
     expect(cellOf(second, 'Volume').textContent).toMatch(/\d/);
   });
 
-  it('says the volumes are unavailable when the second try fails too, never "not analyzed"', async () => {
+  it('says the volumes are unavailable when the second try fails too', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     actions.getPromptsPageData.mockResolvedValue(rowsRead([prompt, second]));
     pageReads.readPromptVolumes.mockRejectedValue(new Error('timeout'));
@@ -2469,7 +2252,6 @@ describe('Volume and Competition on the first view', () => {
     expect(toast.warning).toHaveBeenCalledWith(
       'Volume data is temporarily unavailable — showing prompts without it.',
     );
-    expect(notAnalyzed()).toBeNull();
     error.mockRestore();
   });
 
@@ -2504,7 +2286,6 @@ describe('Volume and Competition on the first view', () => {
       .mockReturnValueOnce(older.promise)
       .mockResolvedValueOnce(volumesRead([volumeOf(prompt, 400), volumeOf(second, 900)]));
     await render(false);
-    expect(notAnalyzed()).toBeNull();
 
     // A change to the prompts (a bulk Pause) reads the table and its volumes again.
     const box = container.querySelector<HTMLElement>(`[aria-label="Select ${second.text}"]`)!;
@@ -2512,79 +2293,11 @@ describe('Volume and Competition on the first view', () => {
     await act(async () => button('Pause')!.click());
     await act(async () => {});
     expect(pageReads.readPromptVolumes).toHaveBeenCalledTimes(2);
-    expect(notAnalyzed()).toBeNull();
     expect(cellOf(prompt, 'Volume').textContent).toMatch(/\d/);
 
     // The first read, answered late with no volumes, changes nothing.
     await act(async () => older.resolve(volumesRead([])));
     expect(cellOf(prompt, 'Volume').textContent).toMatch(/\d/);
-    expect(notAnalyzed()).toBeNull();
-  });
-});
-
-describe('Insights while its volumes load', () => {
-  beforeEach(() => {
-    nav.pathname = '/dashboard/prompts/insights';
-    // The Prompt Volumes chart sizes itself to its box.
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
-  });
-  const rows = {
-    promptSets: [{ prompts: [prompt] }],
-    visibility: {},
-    positions: {},
-    improving: {},
-  };
-
-  it('shows the cards and chart once the volumes are in, on the first render', async () => {
-    actions.getPromptsPageData.mockResolvedValue({
-      ...rows,
-      volumes: [volumeOf(prompt, 400)],
-      quota: { used: 1, limit: 10, remaining: 9 },
-    });
-    await render(false);
-    expect(container.textContent).toContain('Prompts Analyzed');
-    expect(container.textContent).not.toContain('No volume data yet');
-    expect(container.querySelector('[data-insights-loading]')).toBeNull();
-  });
-
-  it('shows a skeleton, never "No volume data yet", while the read is pending', async () => {
-    actions.getPromptsPageData.mockResolvedValue(rows);
-    pageReads.readPromptVolumes.mockReturnValueOnce(new Promise(() => {}));
-    await render(false);
-    expect(container.querySelector('[data-insights-loading]')).not.toBeNull();
-    expect(container.textContent).not.toContain('No volume data yet');
-  });
-
-  it('says "No volume data yet" once a finished read brought none', async () => {
-    actions.getPromptsPageData.mockResolvedValue({ ...rows, volumes: [] });
-    await render(false);
-    expect(container.querySelector('[data-insights-loading]')).toBeNull();
-    expect(container.textContent).toContain('No volume data yet');
-  });
-
-  it('says the read failed, with Retry, rather than "No volume data yet"', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    actions.getPromptsPageData.mockResolvedValue(rows);
-    pageReads.readPromptVolumes.mockRejectedValue(new Error('timeout'));
-    await render(false);
-    expect(container.querySelector('[data-volumes-failed]')).not.toBeNull();
-    expect(container.textContent).not.toContain('No volume data yet');
-
-    pageReads.readPromptVolumes.mockResolvedValue({
-      volumes: [volumeOf(prompt, 400)],
-      quota: null,
-      status: null,
-    });
-    await act(async () => button('Retry')!.click());
-    expect(container.textContent).toContain('Prompts Analyzed');
-    error.mockRestore();
   });
 });
 
@@ -2801,117 +2514,6 @@ describe('the Board (?layout=board)', () => {
     await showBoard();
     expect(cardsIn('todo')).toEqual(['p2']);
     expect(container.querySelector('[data-action^="prompts.board.move"]')).toBeNull();
-  });
-});
-
-describe('the Prompt Volumes card', () => {
-  const decaf: Prompt = { ...prompt, id: 'p2', text: 'Best decaf coffee?' };
-  // Three keywords close together: a confident estimate, on the High opportunity list.
-  const confident = (p: Prompt, estAiVolume: number) => ({
-    ...volumeOf(p, estAiVolume),
-    keywords: ['a', 'b', 'c'],
-    googleVolumes: { a: estAiVolume * 2, b: estAiVolume * 2.5, c: estAiVolume * 3 },
-  });
-  const open = async (volumes: unknown[]) => {
-    actions.getPromptsPageData.mockResolvedValue({
-      promptSets: [{ prompts: [prompt, decaf] }],
-      visibility: {},
-      positions: {},
-      improving: {},
-      volumes,
-      quota: { used: 1, limit: 10, remaining: 9 },
-    });
-    await render(false);
-  };
-  const search = () =>
-    container.querySelector<HTMLInputElement>('input[placeholder="Search prompts…"]')!;
-  const card = () => search().closest<HTMLElement>('[data-slot="card"]')!;
-  const tabs = () => [...card().querySelectorAll<HTMLElement>('[role="tab"]')];
-  const tab = (name: string) => tabs().find((t) => t.textContent?.startsWith(name))!;
-  const selected = () => tabs().find((t) => t.getAttribute('aria-selected') === 'true');
-  const rows = () => [...card().querySelectorAll('tbody tr')].map((tr) => tr.textContent ?? '');
-
-  beforeEach(() => {
-    nav.pathname = '/dashboard/prompts/insights';
-    // The Prompt Volumes chart sizes itself to its box.
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
-  });
-  afterEach(() => window.history.replaceState(null, '', '/'));
-
-  it('opens on High opportunity, with All a click away', async () => {
-    await open([confident(prompt, 4000), volumeOf(decaf, 5000)]);
-    expect(tabs().map((t) => t.textContent)).toEqual(['High opportunity1', 'All2']);
-    expect(selected()).toBe(tab('High opportunity'));
-    expect(card().textContent).toContain('Prompts with highest estimated AI search demand');
-    // A low-confidence estimate isn't listed on its own, however large.
-    expect(rows()).toHaveLength(1);
-    expect(rows()[0]).toContain(prompt.text);
-    expect(rows()[0]).toContain('High');
-    // The old second card is gone: one card, one title.
-    expect(container.textContent).not.toContain('High Opportunity Prompts');
-
-    await act(async () => tab('All').click());
-    expect(selected()).toBe(tab('All'));
-    expect(rows().map((r) => r.includes(decaf.text))).toEqual([false, true]);
-    expect(window.location.search).toBe('?volumes=all');
-
-    await act(async () => tab('High opportunity').click());
-    expect(window.location.search).toBe('');
-  });
-
-  it('opens on All when the link says so', async () => {
-    window.history.replaceState(null, '', '/?volumes=all');
-    await open([confident(prompt, 4000), volumeOf(decaf, 5000)]);
-    expect(selected()).toBe(tab('All'));
-    expect(rows()).toHaveLength(2);
-  });
-
-  it('searches both lists, and their counts say what matches', async () => {
-    await open([confident(prompt, 4000), volumeOf(decaf, 5000)]);
-    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-    await act(async () => {
-      setValue.call(search(), 'decaf');
-      search().dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    expect(tabs().map((t) => t.textContent)).toEqual(['High opportunity0', 'All1']);
-    expect(rows()).toHaveLength(0);
-    expect(card().textContent).toContain('No prompts match your search.');
-    await act(async () => tab('All').click());
-    expect(rows()).toEqual([expect.stringContaining(decaf.text)]);
-  });
-
-  it('cuts a long prompt on All to one line with "…", and shows it in full on hover', async () => {
-    window.history.replaceState(null, '', '/?volumes=all');
-    await open([confident(prompt, 4000), volumeOf(decaf, 5000)]);
-    const text = card().querySelector<HTMLElement>('tbody tr td span')!;
-    expect(text.className).toContain('truncate');
-    expect(text.textContent).toBe(prompt.text);
-    // jsdom lays nothing out: the cell cut the text short.
-    Object.defineProperty(text, 'scrollWidth', { configurable: true, value: 420 });
-    Object.defineProperty(text, 'clientWidth', { configurable: true, value: 280 });
-    // jsdom has no PointerEvent; React and the tooltip read the event type.
-    act(() => {
-      for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousemove']) {
-        text.dispatchEvent(new MouseEvent(type, { bubbles: !type.endsWith('enter') }));
-      }
-    });
-    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
-    expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(prompt.text);
-  });
-
-  it('shows All alone, without tabs, when no prompt is on the High opportunity list', async () => {
-    window.history.replaceState(null, '', '/?volumes=opportunity');
-    await open([volumeOf(prompt, 400)]);
-    expect(card().querySelector('[role="tablist"]')).toBeNull();
-    expect(rows()).toEqual([expect.stringContaining(prompt.text)]);
-    expect(card().textContent).not.toContain('Prompts with highest estimated AI search demand');
   });
 });
 

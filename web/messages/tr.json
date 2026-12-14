@@ -365,7 +365,6 @@
       "improvePrompt": "Bir prompt'u iyileştirmek bir plan gerektirir",
       "changeLocations": "Konumları değiştirmek bir plan gerektirir",
       "setWorkStatus": "Çalışma durumu ayarlamak bir plan gerektirir",
-      "refreshVolumes": "Hacimleri yenilemek bir plan gerektirir",
       "suggestPrompts": "Prompt önermek bir plan gerektirir",
       "dismissSuggestions": "Önerileri yok saymak bir plan gerektirir",
       "suggestContent": "İçerik önermek bir plan gerektirir",
@@ -904,7 +903,6 @@
     "promptSuggestions": "Prompt Önerileri",
     "topics": "Konular",
     "queryFanouts": "Sorgu Fan-out'ları",
-    "promptsInsights": "Hacimler",
     "contentOpportunities": "Fırsatlar",
     "contentLibrary": "Kütüphane",
     "contentPlan": "Plan",
@@ -17390,7 +17388,6 @@
       "failed": "Genel Bakış okunamadı. Tekrar denemek için sayfayı yeniden yükleyin.",
       "notMeasured": "Ölçülmedi",
       "prompts": "Satın alma amaçlı promptlar",
-      "notAnalysed": "Analiz edilmedi ({count})",
       "covered": "Kapsanan (organik veya ücretli)",
       "coveredOf": "{total} promptun {covered} tanesi",
       "coveredEarned": "{total} promptun {covered} tanesi, yalnızca organik: Ücretli henüz ölçülmüyor",
@@ -17918,70 +17915,15 @@
     "title": "Prompt Hacimleri",
     "showFullText": "Tam metni göster",
     "description": "AI platformlarındaki sorgu hacimlerini ve trendleri keşfedin.",
-    "similarTopics": {
-      "aiTitle": "Tahmini AI Hacmi",
-      "aiSub": "Promptlar genelinde aylık AI aramaları",
-      "title": "Benzer konular",
-      "cardHint": "En çok aranan anahtar kelime kümeleri (tüm Prompt'larda)",
-      "seeAll": "Tümünü gör",
-      "keywordIn": "{keyword} ({count} Prompt'ta)",
-      "noKeywords": "Henüz anahtar kelime verisi yok",
-      "back": "Hacimlere dön",
-      "description": "Analiz edilen Prompt'lar genelinde toplanmış anahtar kelime kümeleri.",
-      "clustersTitle": "Konu kümeleri",
-      "clustersSub": "benzersiz anahtar kelime",
-      "googleTitle": "Google hacmi",
-      "googleSub": "Prompt'lar genelinde aylık arama",
-      "allTitle": "Tüm benzer konular",
-      "search": "Konu ara...",
-      "googleColumn": "Google hacmi",
-      "topPrompt": "En iyi Prompt",
-      "empty": "Benzer konu bulunamadı."
-    },
     "volumesFailed": {
       "title": "Hacim verileri yüklenemedi.",
       "retry": "Tekrar Dene"
     },
     "volumeInsights": {
-      "totalTitle": "Toplam Tahmini AI Hacmi",
       "detailTitle": "Aylık AI aramaları",
-      "totalSub": "{google} Google aramasından",
-      "averageTitle": "Ort. AI Hacmi",
-      "averageSub": "Prompt başına",
-      "chartCaption": "Tüm konu kümeleri genelinde tahmini toplam AI yanıtlı sorgular (Google hacmi × {rate} AI benimseme oranı); yanıt motoru payına göre dağıtılmıştır: Google AI Overviews, Google AI Mode ve bağımsız sohbet botları.",
-      "googleColumn": "Google Hacmi (ana terimler)",
-      "googleTip": "DataForSEO'dan alınan, prompt ile ilgili ana terimlerin aylık Google aramaları: arama verisi olanların medyanı. Kendi kelimeleri değil: uzun bir soru yazıldığı haliyle çok daha az aranır.",
-      "aiColumn": "Tahmini AI Hacmi",
-      "aiTip": "Bir aralık olarak tahmini aylık AI aramaları: ilgili anahtar kelimelerin Google aramaları × AI benimseme oranı. Güvenilirlik düşük olduğunda gri renkte gösterilir.",
-      "footnote": "* Tahmini AI Hacmi bir tahmindir ve bir aralık olarak gösterilir: prompt ile ilgili anahtar kelimelerin medyan Google aramaları × AI benimseme oranı. Kaynakları, güvenilirliği ve tarihi görmek için aralığın üzerine gelin. Ölçülen bir sayı değil, planlama amaçlıdır.",
-      "opportunityVolumeTip": "En yüksekten başlayarak tahmini aylık AI aramaları. Düşük güvenilirlikli tahminler tek başlarına listelenmez.",
-      "opportunityLevelTip": "Tahmini AI hacmine göre fırsat seviyesi: Yüksek = {high}+/ay, Orta = {min}–{high}/ay. Düşük güvenilirlikli bir tahmin tek başına bir seviye almaz.",
       "analyzing": "Analiz ediliyor...",
-      "analyzingProgress": "Analiz ediliyor {done}/{total}...",
       "cellAnalyzingHint": "Hacim ve rekabet, analiz bu Prompt'a ulaştığında dolar.",
-      "analysesLeft": "{remaining}/{limit} analiz kaldı",
-      "refreshing": "Yenileniyor...",
-      "refresh": "Hacimleri yenile",
-      "reanalyze": "Anahtar kelimeleri yeniden analiz et",
-      "analyzeNew": "Yeni Prompt'ları analiz et",
-      "emptyTitle": "Henüz hacim verisi yok",
-      "emptyHint": "Prompt'larınızın arama hacmi verisini almak için \"Hacimleri analiz et\"e tıklayın.",
-      "emptyNoPrompts": "Önce markanıza Prompt ekleyin, sonra hacimlerini analiz edin.",
-      "analyze": "Hacimleri analiz et",
-      "limitReached": "Aylık analiz limitine ulaşıldı. Aboneliğiniz yenilendiğinde sıfırlanır.",
-      "analysesRemaining": "Bu ay {remaining}/{limit} analiz kaldı",
-      "analyzedTitle": "Analiz edilen Prompt'lar",
-      "analyzedSub": "{count} anahtar kelime genelinde",
-      "adoptionTitle": "AI benimseme oranı",
-      "adoptionSub": "Google arama hacminin",
-      "intent": "Niyet",
-      "intentTip": "AI analizinin tespit ettiği arama niyeti. Farklı niyetler, kullanıcıların sorgularını nasıl kurduğunu gösterir.",
-      "intentTipShort": "Tespit edilen arama niyeti.",
-      "opportunitySub": "Tahmini AI arama talebi en yüksek Prompt'lar",
-      "tabOpportunity": "Yüksek fırsat",
-      "opportunity": "Fırsat",
-      "levelHigh": "Yüksek",
-      "levelMedium": "Orta"
+      "intent": "Niyet"
     },
     "totalVolume": "Toplam Hacim",
     "trending": "Trend Olanlar",
@@ -18289,8 +18231,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Sorgu Fan-out",
-        "fanouts": "Fan-out'lar",
-        "volumes": "Hacimler"
+        "fanouts": "Fan-out'lar"
       },
       "addPrompt": "Prompt ekle",
       "moreActions": "Diğer işlemler",
@@ -18306,16 +18247,6 @@
       "location": {
         "label": "Konum",
         "all": "Tüm Konumlar"
-      },
-      "notAnalyzed": {
-        "count": "{count, plural, one {# prompt} other {# prompt}} için hacim ve rekabet bilgisi eksik",
-        "hint": "Hacim ve Rekabet verilerini doldurmak için hacim analizi çalıştırın.",
-        "limitHint": "Hacim ve Rekabet verileri analiz edilene kadar boş kalır. Aylık hacim analizi sınırınıza ulaşıldı: daha fazlasını analiz etmek için planınızı yükseltin.",
-        "analyze": "Analiz Et",
-        "analyzeLabel": "Hacim ve rekabeti analiz et",
-        "analyzing": "Analiz ediliyor…",
-        "analyzingProgress": "{done}/{total} analiz ediliyor…",
-        "limitReached": "Aylık sınıra ulaşıldı"
       }
     },
     "info": {
@@ -19142,17 +19073,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "Analiz edilecek aktif Prompt yok. Önce bir markaya Prompt ekleyin.",
-        "startFailed": "Hacim analizi başlatılamadı. Lütfen tekrar deneyin.",
-        "refreshFailed": "Hacimler yenilenemedi. Lütfen tekrar deneyin.",
-        "quotaExceeded": "Aylık hacim analizi limitine ulaşıldı. Daha fazlası için planınızı yükseltin.",
-        "notInPlan": "Hacim analizi mevcut planınıza dahil değil.",
-        "allHaveData": "Her aktif Prompt'un zaten hacim verisi var.",
-        "analyzing": "{count, plural, one {# Prompt analiz ediliyor} other {# Prompt analiz ediliyor}}; arka planda devam eder.",
-        "alreadyRunning": "Bu marka için hacim analizi zaten çalışıyor.",
-        "finished": "Hacim analizi tamamlandı.",
-        "stillRunning": "Arka planda analiz sürüyor; kalanlar için bu sayfayı daha sonra yeniden açın.",
-        "refreshed": "{count, plural, one {# Prompt için hacimler yenilendi} other {# Prompt için hacimler yenilendi}}"
+        "finished": "Hacim analizi tamamlandı."
       },
       "suggest": {
         "writing": "İçerik önerisi yazılıyor…",
@@ -19450,8 +19371,7 @@
     },
     "paid": {
       "pending": "Okunuyor. Bir gün içinde hazır olur.",
-      "noVolume": "Önce hacmi analiz edin. Trends, People Also Ask ve YouTube, hacim analizinin bulduğu anahtar kelime için okunur.",
-      "noVolumeLink": "Prompts · Hacimler'i açın",
+      "noVolume": "Her gece çalışan anahtar kelime analizi bekleniyor. Ardından Trends, People Also Ask ve YouTube, bulunan anahtar kelime için okunur.",
       "noKeyword": "Okunacak bir şey yok: Google bu prompt'un anahtar kelimeleri için hiçbir arama göstermiyor.",
       "off": "Henüz okunmadı. Haftalık okumalar henüz etkinleştirilmedi.",
       "notRead": "Henüz okunmadı. Yaklaşık haftada bir okunur."

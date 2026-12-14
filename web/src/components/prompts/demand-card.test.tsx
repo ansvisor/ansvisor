@@ -247,10 +247,10 @@ describe('DemandSection without a source', () => {
     expect(text()).toContain('Not read yet. Matching queries are read every night.');
   });
 
-  it('asks for a volume analysis first, with the way there', () => {
+  it('waits for the nightly keyword analysis, with nothing to press', () => {
     render(empty({ hasVolume: false, hasKeyword: false, keyword: null }));
-    expect(text()).toContain('Analyze volume first.');
-    expect(container.querySelectorAll('a[href="/dashboard/prompts/insights"]')).toHaveLength(3);
+    expect(text()).toContain('Waiting for the keyword analysis, which runs every night.');
+    expect(container.querySelector('a[href="/dashboard/prompts/insights"]')).toBeNull();
     expect(text()).not.toContain('Read for');
   });
 

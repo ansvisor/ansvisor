@@ -51,7 +51,6 @@ describe('getDashboardNavLabel', () => {
       'Prompt Suggestions',
       'Topics',
       'Query Fan-outs',
-      'Prompts Insights',
     ]);
     expect(prompts.children?.[2].href).toBe('/dashboard/prompts/topics');
     expect(items.some((item) => item.href === '/dashboard/topics')).toBe(false);

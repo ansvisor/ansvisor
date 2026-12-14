@@ -5466,17 +5466,16 @@
     {
       "id": "prompts/ai-search-volume",
       "title": "How estimated AI search volume works",
-      "route": "/dashboard/prompts/insights",
+      "route": "/dashboard/prompts/tracked",
       "keywords": [
         "ai search volume",
         "estimate",
         "confidence",
         "volume range",
-        "short numbers",
-        "79k",
         "estimate badge",
         "head terms",
-        "opportunity volume"
+        "opportunity volume",
+        "ai adoption rate"
       ],
       "synonyms": [
         "how many people ask",
@@ -5485,15 +5484,15 @@
         "est. ai volume"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
-          "text": "AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. Totals, averages, a prompt's own page, a content opportunity, the **Prompt Volumes** chart and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate."
+          "text": "AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. A prompt's own page, a content opportunity and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate."
         },
         {
           "heading": "How it's estimated",
-          "text": "The estimate is the median monthly Google searches for the prompt's related keywords, times the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).\n\nWhen a prompt's volume is analyzed, Ansvisor picks five short Google keywords for its category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's **Google Vol. (head terms)**. The **Volumes** tab of **Prompts** shows the AI share as **AI Adoption Rate**."
+          "text": "The estimate is the median monthly Google searches for the prompt's related keywords, times the AI adoption rate: the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).\n\nEvery night, Ansvisor analyzes the tracked prompts that have no volume yet: it picks five short Google keywords for each prompt's category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume."
         },
         {
           "heading": "How the range is set",
@@ -5501,19 +5500,19 @@
         },
         {
           "heading": "Confidence levels",
-          "text": "- **High**: at least 3 of the prompt's keywords have Google search data, and the middle half of them are within 4× of each other.\n- **Medium**: at least 2 have data, within 15× of each other.\n- **Low**: anything else, including an estimate of 0.\n\nVolumes fetched over six months ago count one level less; **Refresh Volumes** on the **Volumes** tab gets newer ones."
+          "text": "- **High**: at least 3 of the prompt's keywords have Google search data, and the middle half of them are within 4× of each other.\n- **Medium**: at least 2 have data, within 15× of each other.\n- **Low**: anything else, including an estimate of 0.\n\nVolumes fetched over six months ago count one level less until the nightly analysis reads them again."
         },
         {
           "heading": "Low-confidence estimates",
-          "text": "A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. The **High opportunity** tab of **Prompt Volumes** leaves it out, and sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume."
+          "text": "A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. Sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume."
         },
         {
           "heading": "Read a range",
-          "text": "Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.\n\nOn **Prompts › Volumes**, the cards, the chart and the tables write ranges short, as the chart's axis does: 79k–212.3k, or 79 B–212,3 B in Turkish (B for bin). Elsewhere, ranges under a million are written in full, such as 1,600–6,200.\n\nMeasured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated."
+          "text": "Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.\n\nRanges under a million are written in full, such as 1,600–6,200.\n\nMeasured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated."
         },
         {
-          "heading": "Totals, single keywords and AI guesses",
-          "text": "Some estimates are built differently, and their note says so:\n\n- **Totals and averages** (**Total Est. AI Volume**, **Avg. AI Volume**, and Similar Topics' **Est. AI Volume**): the sum of the lows to the sum of the highs; an average divides both by the prompt count. A total is high-confidence when at least 80% of its volume is, low when more than half is low-confidence, and medium otherwise. The note gives the mix.\n- **One keyword** (each row of Similar Topics): only the AI share is assumed, so it is Medium with a ±25% range, or Low when it has no volume or is over six months old.\n- **An AI's guess** (suggestions from Ansvisor Agents, Opportunities on Visibility's Overview, and the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches."
+          "heading": "Totals, single phrases and AI guesses",
+          "text": "Some estimates are built differently, and their note says so:\n\n- **Totals** (the Action Center's affected prompts): the sum of the lows to the sum of the highs. A total is high-confidence when at least 80% of its volume is, low when more than half is low-confidence, and medium otherwise. The note gives the mix.\n- **One phrase** (the closest measured phrase of a content opportunity): only the AI share is assumed, so it is Medium with a ±25% range, or Low when it has no volume or is over six months old.\n- **An AI's guess** (suggestions from Ansvisor Agents, Opportunities on Visibility's Overview, and the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches."
         },
         {
           "heading": "A content opportunity's volume",
@@ -5623,44 +5622,42 @@
     },
     {
       "id": "prompts/prompt-insights",
-      "title": "Prompts Volumes tab and volume analysis",
-      "route": "/dashboard/prompts/insights",
+      "title": "Volume analysis runs on its own",
+      "route": "/dashboard/prompts/tracked",
       "keywords": [
         "volumes tab",
         "prompt volumes",
         "prompt insights",
         "analyze volumes",
+        "analyze new prompts",
         "refresh volumes",
-        "intent",
+        "re-analyze keywords",
         "similar topics",
         "high opportunity prompts",
-        "high opportunity tab"
+        "volume analysis",
+        "where is volumes"
       ],
       "synonyms": [
         "prompt volume",
         "search demand",
         "keyword volume",
-        "volume analysis",
-        "insights tab"
+        "insights tab",
+        "volumes page"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
-          "text": "The **Volumes** tab of the **Prompts** page (named **Insights** before) shows the estimated AI search volume of your tracked prompts, their intent and the highest-demand prompts. It has no date range, because volume estimates aren't tied to a period."
+          "text": "The **Volumes** tab of the **Prompts** page (named **Insights** before) and its **Similar Topics** page were removed on 14 December 2026. Their links open **Tracked Prompts**."
         },
         {
-          "heading": "Run a volume analysis",
-          "text": "Volumes come from an analysis that admins and managers run:\n\n- **Analyze Volumes** the first time;\n- **Analyze New Prompts** for prompts added since, shown while some have no volume;\n- **Refresh Volumes** for newer Google data;\n- **Re-analyze Keywords** to analyze every prompt again, keywords included.\n\nOn plans with a monthly analysis limit, each analysis counts against it, and the toolbar shows how many are left. **Tracked Prompts** also says, in a line under its filters, how many prompts aren't analyzed yet, with **Analyze**."
+          "heading": "Nothing to analyze by hand",
+          "text": "Volume analysis now runs on its own every night, so there is no **Analyze Volumes**, **Analyze New Prompts**, **Refresh Volumes** or **Re-analyze Keywords** button any more:\n\n- A tracked prompt with no volume gets one: Ansvisor picks its keywords and reads their monthly Google searches.\n- When a brand's volumes are over six months old, their Google searches are read again.\n\nA prompt you add today usually has its volume the next day. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed."
         },
         {
-          "heading": "What the tab shows",
-          "text": "For analyzed prompts you see:\n\n- **Prompts Analyzed**, with how many keywords they cover, and **Total Est. AI Volume** and **Avg. AI Volume** across your prompts.\n- Two **Prompt Volumes** cards: a chart of the total by answer engine, and a table with two tabs, both searchable:\n  - **High opportunity**, open first: the prompts with the most estimated AI searches, marked High or Medium; low-confidence estimates aren't listed on their own. With none, the table shows **All** alone.\n  - **All**: every analyzed prompt with its **Google Vol. (head terms)** and **Est. AI Vol.** Hover a cut prompt (…) to read it in full.\n- Each prompt's **Intent**: Comparison, How-to, What is, Best / Top, vs. / Review, Recommendation, Problem Solving or Other.\n- **Similar Topics**: the most-searched keyword clusters across your prompts. **See all** opens its own page.\n- **AI Adoption Rate**: the share of Google searches that get an AI answer, used in every estimate."
-        },
-        {
-          "heading": "Where else estimated volumes show",
-          "text": "- **Tracked Prompts**: the **Volume** column.\n- A prompt's own page: an **AI searches a month** card, when the prompt has a volume.\n- **Prompt Suggestions**: each AI suggestion's monthly range.\n- Outside Prompts: the Action Center's affected prompts and topic opportunities, Opportunities on Visibility's Overview, and a content opportunity's **Est. AI Volume**.\n\nExports mark estimated volumes, with their range and confidence, so a spreadsheet doesn't read them as counts."
+          "heading": "Where volumes still show",
+          "text": "A prompt's estimated volume still shows in the **Volume** column of **Tracked Prompts**. See how estimated AI search volume works for how it's estimated."
         }
       ]
     },
@@ -6035,7 +6032,7 @@
         "manage prompts",
         "plan and usage",
         "location filter",
-        "analyze volume",
+        "volume analysis",
         "track now",
         "no answers yet",
         "tracking slots",
@@ -6072,11 +6069,11 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
-          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics**, **Fan-outs** and **Volumes**, with the date range at their right. A range you pick carries over to Topics and Fan-outs."
+          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**, with the date range at their right. A range you pick carries over to Topics and Fan-outs."
         },
         {
           "heading": "What a prompt is, and the guide",
@@ -6108,7 +6105,7 @@
         },
         {
           "heading": "Rows without figures",
-          "text": "When some active prompts have no volume yet, a line under the filters says **Volume and competition missing for N prompts**. They are tracked as usual; only these columns wait for a volume check: **Analyze**, for admins and managers, or a new brand's first check. While it runs, their cells say **Analyzing...** until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
+          "text": "An active prompt with no volume yet is tracked as usual; only its **Volume** and **Competition** cells stay empty until the nightly volume analysis reaches it, usually by the next day. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
         },
         {
           "heading": "Read each prompt in full",

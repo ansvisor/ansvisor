@@ -365,7 +365,6 @@
       "improvePrompt": "Promptの改善にはプランが必要です",
       "changeLocations": "地域の変更にはプランが必要です",
       "setWorkStatus": "作業ステータスの設定にはプランが必要です",
-      "refreshVolumes": "検索ボリュームの更新にはプランが必要です",
       "suggestPrompts": "Promptの提案にはプランが必要です",
       "dismissSuggestions": "提案の却下にはプランが必要です",
       "suggestContent": "コンテンツの提案にはプランが必要です",
@@ -904,7 +903,6 @@
     "promptSuggestions": "Promptの提案",
     "topics": "トピック",
     "queryFanouts": "クエリ fan-out",
-    "promptsInsights": "ボリューム",
     "contentOpportunities": "オポチュニティ",
     "contentLibrary": "ライブラリ",
     "contentPlan": "プラン",
@@ -17394,7 +17392,6 @@
       "failed": "概要を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
       "notMeasured": "未測定",
       "prompts": "購買意図Prompts",
-      "notAnalysed": "未分析（{count}）",
       "covered": "カバー済み（獲得またはペイド）",
       "coveredOf": "{total}件中{covered}件のPrompts",
       "coveredEarned": "{total}件中{covered}件のPrompts（獲得のみ：ペイドはまだ測定されていません）",
@@ -17922,70 +17919,15 @@
     "title": "Promptの検索ボリューム",
     "showFullText": "全文を表示",
     "description": "AIプラットフォーム全体のクエリボリュームとトレンドを把握できます。",
-    "similarTopics": {
-      "aiTitle": "推定AIボリューム",
-      "aiSub": "月間AI検索数（Prompt全体）",
-      "title": "類似トピック",
-      "cardHint": "全Promptで最も検索されているキーワードクラスター",
-      "seeAll": "すべて表示",
-      "keywordIn": "{keyword}（{count}件のPromptに含まれる）",
-      "noKeywords": "キーワードデータはまだありません",
-      "back": "ボリュームに戻る",
-      "description": "分析済みPrompt全体で集計したキーワードクラスター。",
-      "clustersTitle": "トピッククラスター",
-      "clustersSub": "ユニークなキーワード",
-      "googleTitle": "Google検索ボリューム",
-      "googleSub": "月間検索数（Prompt全体）",
-      "allTitle": "すべての類似トピック",
-      "search": "トピックを検索…",
-      "googleColumn": "Google検索数",
-      "topPrompt": "トップPrompt",
-      "empty": "類似トピックが見つかりません。"
-    },
     "volumesFailed": {
       "title": "ボリュームデータを読み込めませんでした。",
       "retry": "再試行"
     },
     "volumeInsights": {
-      "totalTitle": "合計推定AIボリューム",
       "detailTitle": "月間AI検索数",
-      "totalSub": "Google検索{google}回から",
-      "averageTitle": "平均AIボリューム",
-      "averageSub": "Promptあたり",
-      "chartCaption": "すべてのトピッククラスターにおける推定AI回答クエリの合計（Googleボリューム × AI採用率{rate}）。回答エンジンのシェア別に分類：Google AI Overviews、Google AI Mode、スタンドアロンチャットボット。",
-      "googleColumn": "Googleボリューム（主要キーワード）",
-      "googleTip": "DataForSEOに基づく、Promptに関連する主要キーワードの月間Google検索数（検索データがあるものの中央値）。Prompt自体の文言ではありません。長い質問がそのまま検索されることははるかに少ないためです。",
-      "aiColumn": "推定AIボリューム",
-      "aiTip": "推定月間AI検索数（範囲表示）：関連キーワードのGoogle検索数 × AI採用率。信頼度が低い場合はグレーで表示されます。",
-      "footnote": "* 推定AIボリュームは推定値であり、範囲で表示されます（Promptの関連キーワードのGoogle検索数中央値 × AI採用率）。範囲にカーソルを合わせると、情報ソース、信頼度、日付を確認できます。計画用の指標であり、実測値ではありません。",
-      "opportunityVolumeTip": "推定月間AI検索数（降順）。信頼度の低い推定値は単独でリストアップされません。",
-      "opportunityLevelTip": "推定AIボリュームに基づくオポチュニティレベル：高 = {high}回以上/月、中 = {min}～{high}回/月。信頼度の低い推定値には単独でレベルは割り当てられません。",
       "analyzing": "分析中...",
-      "analyzingProgress": "分析中 {done}/{total}...",
       "cellAnalyzingHint": "分析がこのPromptに到達すると、ボリュームと競合度が表示されます。",
-      "analysesLeft": "残り分析 {remaining}/{limit}回",
-      "refreshing": "更新中...",
-      "refresh": "ボリュームを更新",
-      "reanalyze": "キーワードを再分析",
-      "analyzeNew": "新しいPromptを分析",
-      "emptyTitle": "ボリュームデータはまだありません",
-      "emptyHint": "「ボリュームを分析」をクリックすると、Promptの検索ボリュームデータを取得します。",
-      "emptyNoPrompts": "まずブランドにPromptを追加してから、ボリュームを分析してください。",
-      "analyze": "ボリュームを分析",
-      "limitReached": "月間の分析上限に達しました。サブスクリプションの更新時にリセットされます。",
-      "analysesRemaining": "今月の残り分析 {remaining}/{limit}回",
-      "analyzedTitle": "分析済みPrompt",
-      "analyzedSub": "{count}個のキーワードにわたる",
-      "adoptionTitle": "AI採用率",
-      "adoptionSub": "Google検索ボリュームに対する割合",
-      "intent": "インテント",
-      "intentTip": "AI分析で検出された検索インテント。インテントの違いは、ユーザーが検索をどう表現するかを示します。",
-      "intentTipShort": "検出された検索インテント。",
-      "opportunitySub": "推定AI検索需要が最も高いPrompt",
-      "tabOpportunity": "高オポチュニティ",
-      "opportunity": "オポチュニティ",
-      "levelHigh": "高",
-      "levelMedium": "中"
+      "intent": "インテント"
     },
     "totalVolume": "合計ボリューム",
     "trending": "急上昇",
@@ -18293,8 +18235,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "クエリ fan-out",
-        "fanouts": "Fan-out",
-        "volumes": "ボリューム"
+        "fanouts": "Fan-out"
       },
       "addPrompt": "Prompt を追加",
       "moreActions": "その他の操作",
@@ -18310,16 +18251,6 @@
       "location": {
         "label": "地域",
         "all": "すべての地域"
-      },
-      "notAnalyzed": {
-        "count": "{count, plural, other {#件のPrompt}}のボリュームと競合性が未取得です",
-        "hint": "ボリューム分析を実行して、ボリュームと競合性を入力してください。",
-        "limitHint": "分析が完了するまでボリュームと競合性は空白のままです。月間のボリューム分析上限に達しました。さらに分析するにはプランをアップグレードしてください。",
-        "analyze": "分析",
-        "analyzeLabel": "ボリュームと競合性を分析",
-        "analyzing": "分析中…",
-        "analyzingProgress": "{done}/{total}件を分析中…",
-        "limitReached": "月間上限に達しました"
       }
     },
     "info": {
@@ -19146,17 +19077,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "分析できる有効な Prompt がありません。先にブランドに Prompt を追加してください。",
-        "startFailed": "ボリューム分析を開始できませんでした。もう一度お試しください。",
-        "refreshFailed": "ボリュームを更新できませんでした。もう一度お試しください。",
-        "quotaExceeded": "今月のボリューム分析の上限に達しました。さらに使うにはプランをアップグレードしてください。",
-        "notInPlan": "ボリューム分析は現在のプランに含まれていません。",
-        "allHaveData": "有効な Prompt にはすべてボリュームデータがあります。",
-        "analyzing": "{count, plural, other {# 件の Prompt を分析中}}。バックグラウンドで続行します。",
-        "alreadyRunning": "このブランドのボリューム分析はすでに実行中です。",
-        "finished": "ボリューム分析が完了しました。",
-        "stillRunning": "バックグラウンドで分析を続けています。残りは後でこのページを開き直してください。",
-        "refreshed": "{count, plural, other {# 件の Prompt のボリュームを更新しました}}"
+        "finished": "ボリューム分析が完了しました。"
       },
       "suggest": {
         "writing": "コンテンツ提案を作成中…",
@@ -19454,8 +19375,7 @@
     },
     "paid": {
       "pending": "読み取り中。1日以内に準備が完了します。",
-      "noVolume": "まずボリュームを分析してください。ボリューム分析で特定されたキーワードに基づいて、トレンド、「他の人はこちらも質問」、YouTubeが読み取られます。",
-      "noVolumeLink": "Prompts・ボリュームを開く",
+      "noVolume": "毎晩実行されるキーワード分析を待っています。その後、見つかったキーワードに基づいて、トレンド、「他の人はこちらも質問」、YouTubeが読み取られます。",
       "noKeyword": "読み取るデータがありません: このPromptのキーワードに関するGoogle検索はありません。",
       "off": "まだ読み取られていません。週次での読み取りが有効になっていません。",
       "notRead": "まだ読み取られていません。週に1回程度読み取られます。"
