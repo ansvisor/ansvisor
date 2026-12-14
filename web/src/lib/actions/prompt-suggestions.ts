@@ -222,11 +222,14 @@ export type TopUpPromptSuggestionsResult =
  * Suggestions tab once adding leaves fewer than 20 waiting. The
  * API writes a new batch around the ones waiting at most once a day for the
  * brand, else answers `refreshed: false`. `language`, picked on the page,
- * as refreshPromptSuggestions'. A failure comes back as a value.
+ * as refreshPromptSuggestions'. `stage`, the one the list last asked for was
+ * written for (owner, 2026-12-15); without it the batch is "balanced". A
+ * failure comes back as a value.
  */
 export async function topUpPromptSuggestions(
   brandId: string,
   language?: string,
+  stage?: SuggestionStage,
 ): Promise<TopUpPromptSuggestionsResult> {
   const supabase = await createClient();
   const {
@@ -240,7 +243,7 @@ export async function topUpPromptSuggestions(
         Authorization: `Bearer ${session.access_token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ language: language || undefined }),
+      body: JSON.stringify({ language: language || undefined, stage }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));

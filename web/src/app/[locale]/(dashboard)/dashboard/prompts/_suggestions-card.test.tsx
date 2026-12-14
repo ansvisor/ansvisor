@@ -28,6 +28,20 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/actions/prompt-suggestions', () => actions);
 
+// The stage of the list last asked for, kept per brand in memory here
+// rather than in the browser's storage.
+const lastStage = vi.hoisted(() => {
+  const kept = new Map<string, string>();
+  return {
+    kept,
+    readLastSuggestionStage: vi.fn((brandId: string) => kept.get(brandId) ?? null),
+    writeLastSuggestionStage: vi.fn(
+      (brandId: string, stage: string) => void kept.set(brandId, stage),
+    ),
+  };
+});
+vi.mock('@/lib/prompts/last-suggestion-stage', () => lastStage);
+
 // The Business Hub dialog's quota line.
 const quota = vi.hoisted(() => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => quota);
@@ -137,6 +151,7 @@ beforeEach(() => {
   root = createRoot(container);
   vi.clearAllMocks();
   actions.topUpPromptSuggestions.mockResolvedValue({ ok: true, refreshed: false });
+  lastStage.kept.clear();
   isLocked = false;
   viewer.role = 'admin';
 });
@@ -1232,6 +1247,8 @@ describe('the first list', () => {
     });
     expect(toast.success).toHaveBeenCalledWith('Your first suggestions are ready');
     expect(rows().length).toBe(2);
+    // Not asked for: the list filled up later stays on every stage.
+    expect(lastStage.writeLastSuggestionStage).not.toHaveBeenCalled();
   });
 
   it('leaves a brand that already had a list to click', async () => {
@@ -1287,7 +1304,12 @@ describe('SuggestionsCard — the list filled up as it runs low', () => {
 
     await addFirst();
 
-    expect(actions.topUpPromptSuggestions).toHaveBeenCalledExactlyOnceWith('b1', undefined);
+    // No list asked for yet: the API writes for every stage.
+    expect(actions.topUpPromptSuggestions).toHaveBeenCalledExactlyOnceWith(
+      'b1',
+      undefined,
+      undefined,
+    );
     expect(rows()).toHaveLength(21);
     expect(toast.success).toHaveBeenCalledWith('2 new suggestions added to your list');
   });
@@ -1327,6 +1349,43 @@ describe('SuggestionsCard — the list filled up as it runs low', () => {
     });
     expect([...rows()].map((r) => r.textContent).join()).not.toContain('Prompt 2');
     expect(rows()).toHaveLength(2);
+  });
+
+  it('fills it up for the stage last picked in Find New Prompts (owner, 2026-12-15)', async () => {
+    await render(3);
+    actions.refreshPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: Array.from({ length: 20 }, (_, i) => suggestion(i + 1)),
+    });
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    await act(async () =>
+      document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="choose"]')!.click(),
+    );
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'choose');
+    expect(lastStage.writeLastSuggestionStage).toHaveBeenCalledExactlyOnceWith('b1', 'choose');
+
+    await addFirst();
+
+    expect(actions.topUpPromptSuggestions).toHaveBeenCalledExactlyOnceWith(
+      'b1',
+      undefined,
+      'choose',
+    );
+  });
+
+  it('follows the stage picked on an earlier visit, Mixed included', async () => {
+    lastStage.kept.set('b1', 'balanced');
+    await render(5);
+    await addFirst();
+    expect(actions.topUpPromptSuggestions).toHaveBeenCalledExactlyOnceWith(
+      'b1',
+      undefined,
+      'balanced',
+    );
   });
 });
 

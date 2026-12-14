@@ -760,6 +760,13 @@ describe('topUpPromptSuggestions', () => {
     expect(result.ok && result.refreshed && result.suggestions.map((x) => x.id)).toEqual(['s9']);
   });
 
+  it('sends the stage the list last asked for was written for', async () => {
+    fetchMock.mockResolvedValueOnce(json({ refreshed: false }));
+    await topUpPromptSuggestions('b1', undefined, 'choose');
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(JSON.parse(String(calls.at(-1)![1].body))).toEqual({ stage: 'choose' });
+  });
+
   it('says when the list was not due', async () => {
     fetchMock.mockResolvedValueOnce(json({ refreshed: false }));
     expect(await topUpPromptSuggestions('b1')).toEqual({ ok: true, refreshed: false });
