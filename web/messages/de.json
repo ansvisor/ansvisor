@@ -18635,6 +18635,7 @@
       "promptPendingTip": "Die ersten Ergebnisse für diesen Prompt liegen mit dem nächsten täglichen Durchlauf innerhalb von 24 Stunden vor.",
       "arriving": "Treffen jetzt ein",
       "arrivingTip": "Ihr erstes Tracking fragt dies gerade ab. Ergebnisse treffen nach und nach ein und liegen vollständig vor, sobald es abgeschlossen ist.",
+      "trackedNowTip": "Track now fragt dies gerade ab. Die Ergebnisse erscheinen hier, sobald sie eintreffen.",
       "paused": "Pausiert",
       "pausedTip": "Dieser Prompt ist pausiert, daher wird er nirgendwo abgefragt, bis Sie ihn fortsetzen.",
       "noEngine": "Keine Engine hier",

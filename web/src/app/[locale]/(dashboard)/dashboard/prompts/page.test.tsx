@@ -194,7 +194,10 @@ vi.mock('@/lib/analytics', () => analytics);
 // Track now's API call. Which prompts have no answers comes with the table's read.
 const trackNowApi = vi.hoisted(() => ({ trackPromptsNow: vi.fn() }));
 vi.mock('@/lib/track-now', () => trackNowApi);
-const jobStore = vi.hoisted(() => ({ saveTrackingJob: vi.fn(), loadTrackingJob: () => null }));
+const jobStore = vi.hoisted(() => ({
+  saveTrackingJob: vi.fn(),
+  loadTrackingJob: vi.fn((): unknown => null),
+}));
 vi.mock('@/lib/tracking-job-store', () => jobStore);
 
 const { default: PromptsPage } = await import('./page');
@@ -2030,6 +2033,7 @@ describe('Track now', () => {
       jobId: 'job-1',
       brandId: 'b1',
       startedAt: expect.any(Number),
+      promptIds: ['p1', 'p3'],
     });
     expect(toast.success).toHaveBeenCalledWith('Tracking 2 prompts now', {
       description: 'Answers arrive over the next minutes. Visibility shows the run as it goes.',
@@ -2114,6 +2118,65 @@ describe('Track now', () => {
     await act(async () => trackNowButton()!.click());
     expect(openUpgrade).toHaveBeenCalled();
     expect(jobStore.saveTrackingJob).not.toHaveBeenCalled();
+  });
+
+  describe('while their answers come in', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      jobStore.loadTrackingJob.mockReturnValue(null);
+    });
+    const twentySeconds = () => act(async () => void vi.advanceTimersByTime(20_000));
+    const arriving = () => (container.textContent?.match(/Arriving now/g) ?? []).length;
+
+    it('says the prompts it asks are arriving, and fills them in as their answers land', async () => {
+      await render(false);
+      expect(arriving()).toBe(0);
+      await act(async () => trackNowButton()!.click());
+      expect(arriving()).toBe(2);
+
+      // p1's answers are in: its row fills in, p3's still arrives.
+      withPrompts({ p1: answers, p2: answers }, ['p3', 'p9']);
+      const reads = actions.getPromptsPageData.mock.calls.length;
+      await twentySeconds();
+      expect(actions.getPromptsPageData.mock.calls.length).toBe(reads + 1);
+      expect(arriving()).toBe(1);
+
+      // Then p3's: nothing arrives, and the table is still read for its later answers.
+      withPrompts({ p1: answers, p2: answers, p3: answers }, ['p9']);
+      await twentySeconds();
+      expect(arriving()).toBe(0);
+      await twentySeconds();
+      expect(actions.getPromptsPageData.mock.calls.length).toBe(reads + 3);
+    });
+
+    it('says so after a refresh too, from the run saved here, for half an hour', async () => {
+      jobStore.loadTrackingJob.mockReturnValue({
+        jobId: 'job-1',
+        brandId: 'b1',
+        startedAt: Date.now() - 60_000,
+        promptIds: ['p3'],
+      });
+      await render(false);
+      expect(arriving()).toBe(1);
+      expect(line('started')?.textContent).toBe('Tracking 1 prompt now·See answers');
+      // p3 is asked already: the line counts p1 only.
+      expect(line('waiting')?.textContent).toBe('1 prompt has no answers yet·Track now');
+
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      jobStore.loadTrackingJob.mockReturnValue({
+        jobId: 'job-1',
+        brandId: 'b1',
+        startedAt: Date.now() - 31 * 60_000,
+        promptIds: ['p3'],
+      });
+      await render(false);
+      expect(arriving()).toBe(0);
+      expect(line('started')).toBeNull();
+    });
   });
 
   it('says so when they have answers by now, and drops the line', async () => {

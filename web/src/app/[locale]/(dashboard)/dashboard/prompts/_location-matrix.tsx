@@ -140,6 +140,7 @@ export function LocationPending({
   region,
   window,
   awaiting,
+  trackedNow = false,
   className,
 }: {
   prompt: Pick<Prompt, 'isActive' | 'platforms' | 'models' | 'waitingSince'>;
@@ -152,6 +153,8 @@ export function LocationPending({
    * If not, an active prompt just had none there in this window: a dash.
    */
   awaiting: boolean;
+  /** Track now asks it now (useTrackNow's arriving): its answers are on their way. */
+  trackedNow?: boolean;
   className?: string;
 }) {
   const t = useTranslations('prompts.locations');
@@ -169,7 +172,7 @@ export function LocationPending({
         : 'paused'
       : parsed && !answersFrom(prompt, parsed, countries)
         ? 'noEngine'
-        : awaiting
+        : awaiting || trackedNow
           ? 'pending'
           : null;
   if (!state) {
@@ -182,10 +185,11 @@ export function LocationPending({
       </span>
     );
   }
-  // A new prompt in the brand's first run: asked now, not by the next daily run.
-  const arriving = state === 'pending' && firstRun !== null;
+  // A new prompt in the brand's first run, or one Track now asks: asked now,
+  // not by the next daily run.
+  const arriving = state === 'pending' && (firstRun !== null || trackedNow);
   const tip = arriving
-    ? t('arrivingTip')
+    ? t(firstRun !== null ? 'arrivingTip' : 'trackedNowTip')
     : state === 'waiting'
       ? tWaiting('cellTip')
       : !region && state === 'pending'

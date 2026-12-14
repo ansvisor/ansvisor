@@ -14,6 +14,8 @@ export interface TrackingJob {
   jobId: string;
   brandId: string;
   startedAt: number;
+  /** The prompts a Track now run asks, so their rows say so after a refresh. */
+  promptIds?: string[];
 }
 
 export function saveTrackingJob(job: TrackingJob) {

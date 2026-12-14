@@ -18239,6 +18239,7 @@
       "promptPendingTip": "This prompt's first results come with the next daily run, within 24 hours.",
       "arriving": "Arriving now",
       "arrivingTip": "Your first tracking is asking this now. Its results come in as it goes, and all of them when it finishes.",
+      "trackedNowTip": "Track now is asking this now. Its results show here as they come in.",
       "paused": "Paused",
       "pausedTip": "This prompt is paused, so it isn't asked anywhere until you resume it.",
       "noEngine": "No engine here",

@@ -1739,18 +1739,6 @@ export default function PromptsPage() {
     [activeBrandId, reloadAfterChange],
   );
 
-  // While that run goes on, its answers show as they land: the table is read
-  // again quietly every FIRST_RUN_ROWS_POLL_MS, so the rows saying "Arriving
-  // now" fill in one by one. Not while a read is under way or the tab is hidden.
-  const filling = Boolean(firstRun && !firstRun.queued && firstRun.brandId === activeBrandId);
-  useEffect(() => {
-    if (!filling || !promptDataWanted || loading) return undefined;
-    const timer = setInterval(() => {
-      if (!document.hidden) void loadData(undefined, { quiet: true });
-    }, FIRST_RUN_ROWS_POLL_MS);
-    return () => clearInterval(timer);
-  }, [filling, promptDataWanted, loading, loadData]);
-
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
   const waitingFirst = useMemo(() => oldestWaiting(allPrompts), [allPrompts]);
@@ -1920,7 +1908,24 @@ export default function PromptsPage() {
     brandId: activeBrandId,
     ids: canManage && withoutAnswers?.brandId === activeBrandId ? withoutAnswers.ids : null,
     activeIds: activePromptIds,
+    now: now.getTime(),
   });
+
+  // While the brand's first run, or a Track now run, brings answers in, they
+  // show as they land: the table is read again quietly every
+  // FIRST_RUN_ROWS_POLL_MS, so the rows saying "Arriving now" fill in one by
+  // one. Not while a read is under way or the tab is hidden.
+  const filling =
+    Boolean(firstRun && !firstRun.queued && firstRun.brandId === activeBrandId) ||
+    trackNow.arriving.size > 0 ||
+    trackNow.settling;
+  useEffect(() => {
+    if (!filling || !promptDataWanted || loading) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) void loadData(undefined, { quiet: true });
+    }, FIRST_RUN_ROWS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [filling, promptDataWanted, loading, loadData]);
   const startTrackNow = guard((ids: string[]) => void trackNow.start(ids), {
     action: tActions('trackPrompts'),
   });
@@ -2247,6 +2252,7 @@ export default function PromptsPage() {
                   canManage
                     ? {
                         noAnswers: trackNow.noAnswers,
+                        arriving: trackNow.arriving,
                         busy: trackNow.starting,
                         onTrack: (prompts: Prompt[]) => startTrackNow(prompts.map((p) => p.id)),
                       }
@@ -2852,6 +2858,8 @@ function AllPromptsTab({
   trackNow?: {
     /** The active prompts with no answers yet. */
     noAnswers: ReadonlySet<string>;
+    /** Asked for with Track now and still without answers: "Arriving now". */
+    arriving: ReadonlySet<string>;
     /** A run is starting: the button waits for it. */
     busy: boolean;
     onTrack: (prompts: Prompt[]) => void;
@@ -4398,6 +4406,7 @@ function AllPromptsTab({
                       region={regionFilter || undefined}
                       window={positionsWindow}
                       awaiting={awaiting}
+                      trackedNow={trackNow?.arriving.has(p.id)}
                     />
                   ) : (
                     <span className="text-xs text-muted-foreground">—</span>
@@ -4763,6 +4772,7 @@ function AllPromptsTab({
                               region={loc.region}
                               window={positionsWindow}
                               awaiting={awaiting}
+                              trackedNow={trackNow?.arriving.has(p.id)}
                               className="font-normal"
                             />
                           ) : value === null ? (

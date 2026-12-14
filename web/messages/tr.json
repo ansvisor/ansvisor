@@ -18620,6 +18620,7 @@
       "promptPendingTip": "Bu prompt'un ilk sonuçları bir sonraki günlük çalıştırmayla, 24 saat içinde gelir.",
       "arriving": "Şimdi geliyor",
       "arrivingTip": "İlk takibiniz şu anda sorgulanıyor. Sonuçlar geldikçe görünür, tamamlandığında ise hepsi listelenir.",
+      "trackedNowTip": "Track now bunu şu anda soruyor. Sonuçları geldikçe burada görünür.",
       "paused": "Duraklatıldı",
       "pausedTip": "Bu prompt duraklatıldı, bu nedenle siz devam ettirene kadar hiçbir yerde sorulmaz.",
       "noEngine": "Burada motor yok",
