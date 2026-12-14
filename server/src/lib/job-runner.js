@@ -164,6 +164,9 @@ async function attemptTrackingJob(jobId, io, priority = false) {
       source: immediate ? 'manual' : 'cron',
       attempt: jobRow.attempts,
       job: proxy,
+      // The run's place in the provider's submit queue: the first run after
+      // a sign-up or a payment goes first there too, not only for its slot.
+      lane: { priority: jobRow.data.afterPayment === true, key: jobId },
     });
 
     // The late-stamp promise is not job state; only the counts are stored.
