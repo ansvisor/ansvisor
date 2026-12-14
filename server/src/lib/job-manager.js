@@ -219,25 +219,58 @@ export function isJobCancelled(jobId) {
   return controller ? controller.signal.aborted : false;
 }
 
+/** Why a job the last process left 'active' stopped (health/report.js counts the failed ones). */
+export const RESTART_REASON = 'Server restarted during execution';
+
 /**
- * On server startup, mark any leftover 'active' jobs as failed.
+ * On server startup, settle the jobs the last process left 'active'. A
+ * tracking job with attempts left goes back to 'waiting' (2026-12-15): every
+ * release restarts the server, and a run it cut off, a new brand's first one
+ * among them, used to fail and wait for the next night. The recovery sweep
+ * (job-runner.js recoverWaitingJobs) starts it again, and what it already
+ * got answered, or sent and still waits on, isn't asked twice (answered-
+ * today.js). Any other job, or a tracking job out of attempts, fails as
+ * before: a job that brings the server down can't do it forever.
  */
 export async function cleanupStaleJobs() {
-  const { data, error } = await supabaseAdmin
+  const { data: stale, error } = await supabaseAdmin
     .from('jobs')
-    .update({
-      status: 'failed',
-      failed_reason: 'Server restarted during execution',
-      updated_at: new Date().toISOString(),
-    })
-    .eq('status', 'active')
-    .select('id');
-
+    .select('id, type, attempts, max_attempts')
+    .eq('status', 'active');
   if (error) {
-    logger.error({ err: error }, 'failed to cleanup stale jobs');
-  } else if (data && data.length > 0) {
-    logger.info({ count: data.length }, 'cleaned up stale active jobs');
+    logger.error({ err: error }, 'failed to read stale jobs');
+    return;
   }
+  if (!stale || stale.length === 0) return;
+
+  const runAgain = (job) =>
+    job.type === 'tracking' && (job.attempts ?? 0) < (job.max_attempts ?? 3);
+  const settle = async (jobs, status) => {
+    if (jobs.length === 0) return 0;
+    const { data, error: writeError } = await supabaseAdmin
+      .from('jobs')
+      .update({ status, failed_reason: RESTART_REASON, updated_at: new Date().toISOString() })
+      .in(
+        'id',
+        jobs.map((job) => job.id),
+      )
+      .eq('status', 'active')
+      .select('id');
+    if (writeError) {
+      logger.error({ err: writeError, status }, 'failed to settle stale jobs');
+      return 0;
+    }
+    return data?.length ?? 0;
+  };
+
+  const requeued = await settle(stale.filter(runAgain), 'waiting');
+  const failed = await settle(
+    stale.filter((job) => !runAgain(job)),
+    'failed',
+  );
+  if (requeued > 0)
+    logger.info({ count: requeued }, 'tracking jobs cut off by the restart wait to run again');
+  if (failed > 0) logger.info({ count: failed }, 'cleaned up stale active jobs');
 }
 
 /**

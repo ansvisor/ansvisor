@@ -655,6 +655,42 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
       });
     }
 
+    // In webhook mode each task is recorded as pending the moment it is
+    // accepted, not once the whole run is (2026-12-15). The callback drops an
+    // answer it finds no pending row for, and at the provider's submit pace a
+    // large run takes minutes to send while an answer comes back in 20 to
+    // 60 s. Recorded at once, the row also outlives a restart: its answer is
+    // still stored, and the run started again doesn't ask it twice
+    // (answered-today.js).
+    let unrecorded = 0;
+    async function recordPending({ taskId, scraperId, meta, legacy, provider }) {
+      const row = {
+        task_id: taskId,
+        prompt_id: meta.prompt.id,
+        brand_id: brandId,
+        scraper_id: scraperId,
+        region: meta.region,
+        // `legacy` (00378): the task went to ChatGPT's legacy interface, so
+        // the callback sends it again without it if Cloro fails it.
+        legacy: legacy === true,
+        // Whose task it is (00562): each provider's webhook takes its own.
+        provider,
+      };
+      let error;
+      try {
+        ({ error } = await supabaseAdmin.from('cloro_pending_tasks').insert([row]));
+      } catch (err) {
+        error = err;
+      }
+      if (error) {
+        unrecorded++;
+        logger.error(
+          { err: error, brandId, taskId, scraperId },
+          'failed to record a pending task — its webhook result will be dropped',
+        );
+      }
+    }
+
     // Submit all tasks concurrently
     const submissions = await Promise.allSettled(
       scraperTasks.map((t, i) =>
@@ -668,11 +704,11 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
             webhookUrl: useWebhooks ? webhookUrls.get(taskProviders[i]) : null,
             lane,
           })
-          .then((res) => ({
-            ...res,
-            meta: t,
-            provider: taskProviders[i].name,
-          })),
+          .then(async (res) => {
+            const task = { ...res, meta: t, provider: taskProviders[i].name };
+            if (useWebhooks) await recordPending(task);
+            return task;
+          }),
       ),
     );
 
@@ -695,37 +731,13 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
     }
 
     if (useWebhooks) {
-      // Webhook mode: persist (taskId → prompt) mapping; the /cloro/callback
-      // endpoint will pick up results asynchronously when Cloro pushes them.
+      // Webhook mode: each task was recorded as pending as it was accepted
+      // (above); the provider's callback stores its answer when it comes.
       if (submitted.length > 0) {
-        // `legacy` (00378): the task went to ChatGPT's legacy interface, so
-        // the callback sends it again without it if Cloro fails it.
-        const pendingRows = submitted.map(({ taskId, scraperId, meta, legacy, provider }) => ({
-          task_id: taskId,
-          prompt_id: meta.prompt.id,
-          brand_id: brandId,
-          scraper_id: scraperId,
-          region: meta.region,
-          legacy: legacy === true,
-          // Whose task it is (00562): each provider's webhook takes its own.
-          provider,
-        }));
-
-        const { error: pendingErr } = await supabaseAdmin
-          .from('cloro_pending_tasks')
-          .insert(pendingRows);
-
-        if (pendingErr) {
-          logger.error(
-            { err: pendingErr, brandId },
-            'failed to record pending cloro tasks — webhook results will be dropped',
-          );
-        } else {
-          logger.info(
-            { brandId, count: submitted.length },
-            'pending cloro tasks recorded; webhook will deliver results',
-          );
-        }
+        logger.info(
+          { brandId, count: submitted.length - unrecorded, unrecorded },
+          'pending cloro tasks recorded; webhook will deliver results',
+        );
       }
 
       // Wait for the webhook handler to drain THIS job's pending tasks. The
