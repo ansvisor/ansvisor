@@ -225,6 +225,11 @@ export interface InsightsSummary {
     resultCount: number;
   }[];
   visibilityChange: number | null;
+  /**
+   * Tracked AI answers' percentage change vs the previous period (owner,
+   * 2026-12-14); null when the previous count is zero or unavailable.
+   */
+  answersChange: number | null;
   /** Percentage change vs the previous period; null when the previous count is zero or unavailable. */
   mentionsChange: number | null;
   /** Percentage change vs the previous period; null when the previous count is zero or unavailable. */
@@ -2398,6 +2403,7 @@ export async function getInsightsSummary(
       lastCheckedAt: null,
       platformBreakdown: [],
       visibilityChange: null,
+      answersChange: null,
       mentionsChange: null,
       citationsChange: null,
       prevMentions: null,
@@ -2444,6 +2450,7 @@ export async function getInsightsSummary(
 
   // --- Previous period comparison ---
   let visibilityChange: number | null = null;
+  let answersChange: number | null = null;
   let mentionsChange: number | null = null;
   let citationsChange: number | null = null;
   let prevMentions: number | null = null;
@@ -2478,6 +2485,7 @@ export async function getInsightsSummary(
       const prevSentimentPct = positivePctOf(prevWin);
 
       visibilityChange = roundTo1(curAvgVis - prevAvgVis);
+      answersChange = percentageChange(curWin.total_results, prevWin.total_results);
       mentionsChange = percentageChange(curMentions, prevMentions);
       citationsChange = percentageChange(curCitations, prevCitations);
       sentimentChange = curSentimentPct - prevSentimentPct;
@@ -2503,6 +2511,7 @@ export async function getInsightsSummary(
     lastCheckedAt,
     platformBreakdown,
     visibilityChange,
+    answersChange,
     mentionsChange,
     citationsChange,
     prevMentions,
@@ -2595,6 +2604,7 @@ function withoutChanges(
     summary: {
       ...summary,
       visibilityChange: null,
+      answersChange: null,
       mentionsChange: null,
       citationsChange: null,
       sentimentChange: null,

@@ -123,18 +123,18 @@ describe('the two rows', () => {
   ];
   const label = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
 
-  it('show five pinned cards in one row and the rest only under Show all (owner, 6 Dec 2026)', () => {
+  it('show five pinned cards in one row and the rest only under Show all (owner, 14 Dec 2026)', () => {
     render(plan(47, 50), {}, {}, false);
     expect(cards('kpi-row-main').map(label)).toEqual([
+      'Tracked prompts',
+      'Tracked AI answers',
       'Visibility',
-      'Coverage',
       'Mentions',
       'Citations',
-      'Net sentiment',
     ]);
     expect(cards('kpi-row-more')).toEqual([]);
     expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe(
-      'Show all 11 metrics',
+      'Show all 12 metrics',
     );
   });
 
@@ -147,19 +147,20 @@ describe('the two rows', () => {
       render(plan(47, 50));
       const shown = [...cards('kpi-row-main'), ...cards('kpi-row-more')].map(label);
       expect(shown).not.toContain('Net sentiment');
-      expect(shown).toHaveLength(10);
+      expect(shown).toHaveLength(11);
       expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe('Show less');
     } finally {
       useBrandStore.setState({ brands: [], activeBrandId: null });
     }
   });
 
-  it('list the other six, smaller, under Show all', () => {
+  it('list the other seven, smaller, under Show all', () => {
     render(plan(47, 50));
     const main = cards('kpi-row-main');
     const more = cards('kpi-row-more');
     expect(more.map(label)).toEqual([
-      'Tracked prompts',
+      'Net sentiment',
+      'Coverage',
       'Share of voice',
       'Avg. position',
       'Citation rate',
@@ -178,9 +179,9 @@ describe('the two rows', () => {
     expect(container.querySelector('.glow-corner')).toBeNull();
   });
 
-  it('keep the plan bar and the Prompts link on the smaller Tracked prompts card', () => {
+  it('keep the plan bar and the Prompts link on the Tracked prompts card', () => {
     render(plan(47, 50));
-    const tracked = cards('kpi-row-more')[0];
+    const tracked = cards('kpi-row-main')[0];
     expect(tracked.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
       '47 of 50 active prompt locations used',
     );
@@ -310,7 +311,8 @@ describe('figures that are old', () => {
     render(plan(47, 50), {}, { comparison: compared, stale: { day: 'Oct 8', paused: false } });
     expect(container.textContent).not.toContain('vs previous period');
     expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
-    expect(container.textContent?.match(/as of Oct 8/g)).toHaveLength(2);
+    // Mentions, Citations and Tracked AI answers.
+    expect(container.textContent?.match(/as of Oct 8/g)).toHaveLength(3);
     expect(container.textContent).toContain('3 prompts/locations left to add');
   });
 
@@ -338,10 +340,10 @@ describe('"How is this calculated?" on the cards', () => {
     );
     expect(labels).toEqual([
       'Visibility: how is this calculated?',
-      'Coverage: how is this calculated?',
       'Mentions: how is this calculated?',
       'Citations: how is this calculated?',
       'Net sentiment: how is this calculated?',
+      'Coverage: how is this calculated?',
       'Share of voice: how is this calculated?',
       'Avg. position: how is this calculated?',
       'Citation rate: how is this calculated?',
@@ -515,14 +517,14 @@ describe('pinning the cards', () => {
     render(plan(47, 50));
     pin('Pin Citation rate to the top row');
     expect(rowLabels()).toEqual([
-      'Coverage',
+      'Tracked AI answers',
+      'Visibility',
       'Mentions',
       'Citations',
-      'Net sentiment',
       'Citation rate',
     ]);
     expect(pinStore.kept).toEqual([
-      ['coverage', 'mentions', 'citations', 'netSentiment', 'citationRate'],
+      ['trackedAnswers', 'visibility', 'mentions', 'citations', 'citationRate'],
     ]);
     expect(JSON.parse(localStorage.getItem('ansvisor.insights.kpiPins')!)).toEqual(
       pinStore.kept[0],
@@ -532,7 +534,7 @@ describe('pinning the cards', () => {
   it('moves an unpinned card down without opening its page', () => {
     render(plan(47, 50));
     pin('Unpin Visibility');
-    expect(rowLabels()).toEqual(['Coverage', 'Mentions', 'Citations', 'Net sentiment']);
+    expect(rowLabels()).toEqual(['Tracked prompts', 'Tracked AI answers', 'Mentions', 'Citations']);
     expect(onBreakdown).not.toHaveBeenCalled();
   });
 
@@ -541,6 +543,75 @@ describe('pinning the cards', () => {
     render(plan(47, 50), {}, {}, false);
     await act(async () => {});
     expect(rowLabels()).toEqual(['Coverage', 'Avg. position']);
+    expect(pinStore.kept).toEqual([]);
+  });
+
+  /**
+   * A row saved before Tracked AI answers existed (owner, 14 Dec 2026): the
+   * card goes after Tracked prompts once, saved on the person; unpinning it
+   * afterwards sticks.
+   */
+  it('places Tracked AI answers after Tracked prompts in a row saved before it, once', async () => {
+    pinStore.saved = ['trackedPrompts', 'visibility', 'mentions', 'citations', 'netSentiment'];
+    render(plan(47, 50), {}, {}, false);
+    await act(async () => {});
+    expect(rowLabels()).toEqual([
+      'Tracked prompts',
+      'Tracked AI answers',
+      'Visibility',
+      'Mentions',
+      'Citations',
+    ]);
+    expect(pinStore.kept).toEqual([
+      ['trackedPrompts', 'trackedAnswers', 'visibility', 'mentions', 'citations'],
+    ]);
+
+    // Unpinned, then the page opened again: it stays out.
+    pin('Unpin Tracked AI answers');
+    pinStore.saved = pinStore.kept.at(-1)!;
+    act(() => root.unmount());
+    root = createRoot(container);
+    render(plan(47, 50), {}, {}, false);
+    await act(async () => {});
+    expect(rowLabels()).toEqual(['Tracked prompts', 'Visibility', 'Mentions', 'Citations']);
+  });
+});
+
+describe('the Tracked AI answers card', () => {
+  const card = () =>
+    [...container.querySelectorAll<HTMLElement>('[data-slot="card"]')].find(
+      (el) => el.querySelector('span[title]')?.getAttribute('title') === 'Tracked AI answers',
+    )!;
+
+  it('shows the answers in short, two figures at most, with the exact count on hover', () => {
+    render(plan(47, 50), { totalResults: 24_310 });
+    const value = card().querySelector('span[title="24,310"]');
+    expect(value?.textContent).toBe('24K');
+    render(plan(47, 50), { totalResults: 250_412 });
+    expect(card().querySelector('span[title="250,412"]')?.textContent).toBe('250K');
+    render(plan(47, 50), { totalResults: 1_672 });
+    expect(card().querySelector('span[title="1,672"]')?.textContent).toBe('1.7K');
+  });
+
+  it('gives its change against the previous period, neither good nor bad, and no "+" on the count', () => {
+    render(
+      plan(47, 50),
+      { totalResults: 1_672, answersChange: 25 },
+      {
+        comparison: { basis: 'same', samePrompts: 10, newPrompts: 0, droppedPrompts: 0 },
+      },
+    );
+    expect(card().textContent).toContain('+25%');
+    expect(card().textContent).toContain('vs previous period');
+    expect(card().textContent).not.toContain('+1.7K');
+  });
+
+  it('says what it counts without a change, and opens the answers', () => {
+    render(plan(47, 50), { totalResults: 120 });
+    expect(card().textContent).toContain('AI answers in this period');
+    expect(card().getAttribute('aria-label')).toBe('Tracked AI answers: open the answers');
+    act(() => card().click());
+    expect(onBreakdown).toHaveBeenLastCalledWith('visibility', 'answers');
   });
 });
 

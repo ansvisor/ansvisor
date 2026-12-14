@@ -81,6 +81,13 @@ describe('samePromptChanges', () => {
     expect(changes.visibility.cur).toBe(score(s.cur));
     expect(changes.visibility.change).toBe(Math.round((score(s.cur) - score(s.prev)) * 10) / 10);
     expect(changes.mentionsChange).toBe(20);
+    // As many answers in both windows: Tracked AI answers didn't move.
+    expect(changes.answersChange).toBe(0);
+  });
+
+  it('measures Tracked AI answers’ change on the shared prompts', () => {
+    const changes = samePromptChanges(same({ cur: totals({ answers: 500 }), prev: totals() }));
+    expect(changes.answersChange).toBe(25);
   });
 
   it('scores competitors tracked in both windows, and leaves newly tracked ones without a change', () => {
@@ -162,6 +169,7 @@ describe('samePromptChanges', () => {
 
     expect(changes.visibility.change).toBeNull();
     expect(changes.mentionsChange).toBeNull();
+    expect(changes.answersChange).toBeNull();
     expect(changes.sentimentChange).toBeNull();
   });
 });
@@ -170,6 +178,7 @@ describe('withPromptComparison', () => {
   const insights = () => ({
     summary: {
       totalResults: 709,
+      answersChange: 40,
       mentionsChange: 203,
       citationsChange: 223,
       sentimentChange: 4,
@@ -203,6 +212,7 @@ describe('withPromptComparison', () => {
       droppedPrompts: 3,
     });
     expect(out.summary.mentionsChange).toBe(changes.mentionsChange);
+    expect(out.summary.answersChange).toBe(changes.answersChange);
     expect(out.trend!.summary.change).toBe(changes.visibility.change);
     // The leaderboard's own row moves with the card.
     expect(out.competitors.brands[0].scoreChange).toBe(changes.visibility.change);
