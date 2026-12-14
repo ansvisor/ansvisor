@@ -67,7 +67,7 @@ Each prompt is asked once a day on each platform and location. A run started lat
 
 ## Rows without figures
 
-An active prompt with no volume yet is tracked as usual; only its **Demand** and **Competition** cells wait until the nightly volume analysis reaches it, usually by the next day. Until then **Demand** says **Not enough data**. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.
+An active prompt with no volume yet is tracked as usual; only its **Stage**, **Demand** and **Competition** cells wait for its volume analysis, which runs within minutes of adding it, however you add it. Until then **Demand** says **Not enough data**. While it runs, those cells say **Analyzing...**, a spinner under **Stage**, until the figures arrive.
 
 A new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today.
 
@@ -139,7 +139,7 @@ Each prompt falls into a funnel stage by its intent, as on **Visibility**:
 
 The stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.
 
-A prompt gets its stage from its intent when its volume is analyzed. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions.
+A prompt gets its stage from its intent when its volume is analyzed, within minutes of adding it. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions.
 
 ## Platforms in the positions panel
 

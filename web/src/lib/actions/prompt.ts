@@ -74,6 +74,7 @@ import {
   type PromptSourceData,
 } from '@/lib/prompt-suggestion-source';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
+import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
 
 // ─── Row Mappers ──────────────────────────────────────────────────────────────
 
@@ -364,6 +365,8 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
       count: insertedPrompts.length,
       source: 'prompt_set',
     });
+    // Their keyword analysis (funnel stage, Demand) within minutes.
+    await askNewPromptVolumes(input.brandId);
   }
 
   await settleOrgSlots(orgId, plan);
@@ -1101,6 +1104,8 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     count: 1,
     source: 'single',
   });
+  // Its keyword analysis (funnel stage, Demand) within minutes.
+  await askNewPromptVolumes(ps.brand_id as string);
   const prompt = mapPromptRow(data as Record<string, unknown>);
   return waiting ? { prompt, waiting: true } : { prompt };
 }
