@@ -27,6 +27,15 @@ function makeSupabase(db) {
       // PostgREST answers an un-paginated select with its first MAX_ROWS and
       // no indication that more exist. Reproducing that here is what makes the
       // pagination test mean anything.
+      if (state.limit != null) {
+        // Only a limited read is sorted: the paged reads' order is the seed's.
+        if (state.order) {
+          const [col, ascending] = state.order;
+          rows = [...rows].sort((a, b) => (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0));
+          if (!ascending) rows.reverse();
+        }
+        return { data: rows.slice(0, state.limit), count: null, error: null };
+      }
       rows = state.range ? rows.slice(state.range[0], state.range[1] + 1) : rows.slice(0, MAX_ROWS);
       return { data: rows, count: null, error: null };
     };
@@ -46,7 +55,12 @@ function makeSupabase(db) {
         state.filters.push(['in', col, vals]);
         return api;
       },
-      order() {
+      order(col, opts = {}) {
+        state.order = [col, opts.ascending !== false];
+        return api;
+      },
+      limit(n) {
+        state.limit = n;
         return api;
       },
       range(from, to) {
@@ -572,6 +586,26 @@ describe('refreshBrandVolumes', () => {
  * with what analyzeBrandVolumes actually does, or the progress readout stalls
  * short of the end or claims to pass it.
  */
+describe('oldestVolumeFetch', () => {
+  it("is the oldest fetch among the brand's active prompts", async () => {
+    const db = seed({ activeCount: 3, inactiveCount: 1 });
+    db.prompt_volumes = [
+      { prompt_id: 'p0', fetched_at: '2026-09-01T00:00:00Z' },
+      { prompt_id: 'p1', fetched_at: '2026-05-01T00:00:00Z' },
+      // A paused prompt's row isn't refreshed, so it doesn't make the brand old.
+      { prompt_id: 'off0', fetched_at: '2025-01-01T00:00:00Z' },
+    ];
+    const { oldestVolumeFetch } = await load(db);
+
+    expect(await oldestVolumeFetch('b1')).toBe('2026-05-01T00:00:00Z');
+  });
+
+  it('is null when no active prompt has volumes', async () => {
+    const { oldestVolumeFetch } = await load(seed({ activeCount: 2 }));
+    expect(await oldestVolumeFetch('b1')).toBeNull();
+  });
+});
+
 describe('getVolumeProgress', () => {
   it('counts active prompts and how many of them carry volumes', async () => {
     const { getVolumeProgress } = await load(

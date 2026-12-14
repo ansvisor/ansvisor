@@ -59,6 +59,7 @@ import { rebuildQueuedCitationRollups, REBUILD_QUEUE_SCHEDULE } from './lib/cita
 import { sweepActionValidation } from './lib/action-center/validate.js';
 import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
 import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
+import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
 import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
@@ -326,6 +327,15 @@ async function runDailyTracking() {
   // read again by hand, not a reason to hold up tracking.
   sweepBrandFacts().catch((err) => {
     logger.error({ err }, '[brand-facts] weekly sweep crashed');
+  });
+
+  // Each tracked prompt's keyword analysis (2026-12-14): the prompts added
+  // since last night get theirs, and a brand's Google volumes are read again
+  // once they are half a year old, with no one pressing Analyze. Bounded per
+  // night; fire-and-forget: a prompt without one shows "Not enough data"
+  // until the next run, not a reason to hold up tracking.
+  sweepPromptVolumes().catch((err) => {
+    logger.error({ err }, '[volumes] nightly sweep crashed');
   });
 
   // Skip paused brands (the user's own stop) and demo brands (sample data).

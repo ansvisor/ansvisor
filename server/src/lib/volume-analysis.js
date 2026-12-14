@@ -334,6 +334,27 @@ export async function getVolumeProgress(brandId) {
   return { total: total || 0, analyzed: analyzed || 0 };
 }
 
+/**
+ * When the oldest of a brand's active prompts' volumes was fetched, or null
+ * when none has any: the nightly sweep (volume-sweep.js) reads the brand's
+ * volumes again once it is too old.
+ */
+export async function oldestVolumeFetch(brandId) {
+  const setIds = await fetchPromptSetIds(brandId);
+  if (setIds.length === 0) return null;
+
+  const { data, error } = await supabaseAdmin
+    .from('prompt_volumes')
+    .select('fetched_at, prompts!inner(prompt_set_id, is_active)')
+    .in('prompts.prompt_set_id', setIds)
+    .eq('prompts.is_active', true)
+    .order('fetched_at', { ascending: true })
+    .limit(1);
+
+  if (error) throw new Error(error.message);
+  return data?.[0]?.fetched_at ?? null;
+}
+
 export async function analyzeBrandVolumes(
   brandId,
   { locationCode, languageCode, force = false, onlyMissing = false, onProgress } = {},
