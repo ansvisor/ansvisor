@@ -4,8 +4,8 @@ route: /dashboard/audit
 keywords: [audit report, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot]
 synonyms: [audit results, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-01
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -37,7 +37,7 @@ Under the score, **Target prompts** shows the questions people ask AI that this 
 
 ## Track a suggestion or aim a prompt
 
-**Suggested · not tracked yet** lists suggestions from **Prompt Suggestions** that fit the page's headings or title, or for a store its catalog labels, with **Why this page** and **Monthly demand**. **Track** adds one to your tracked prompts and links it to the page; it counts toward your plan's prompt limit, and when the plan is full it waits for a spot. **Aim at this page** links one of your other tracked prompts to the page. Admins and managers can track and aim; members see the lists.
+**Suggested · not tracked yet** lists suggestions from **Prompt Suggestions** that fit the page's headings or title, or for a store its catalog labels, with **Why this page** and **Demand**: **High**, **Medium** or **Low**, compared with the other suggestions there. It's a rough guess until you track the prompt. **Track** adds one to your tracked prompts and links it to the page; it counts toward your plan's prompt limit, and when the plan is full it waits for a spot. **Aim at this page** links one of your other tracked prompts to the page. Admins and managers can track and aim; members see the lists.
 
 ## How the score is worked out
 

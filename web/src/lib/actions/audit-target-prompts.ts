@@ -8,6 +8,8 @@ import { NO_ANSWER, responseFailure, type ReadFailure } from '@/lib/api-failure'
 import type { PromptAddFailureCode } from '@/lib/actions/prompt';
 import { acceptSuggestion } from '@/lib/actions/prompt-suggestions';
 import { addPromptTargetUrl } from '@/lib/actions/prompt-workflow';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import { demandThirds } from '@/lib/prompt-demand-level';
 
 /**
  * A Site Audit page's Target prompts (Action Center plan, PR 6): which
@@ -54,9 +56,17 @@ export interface FittingSuggestion {
   suggestionId: string;
   text: string;
   reason: SuggestionFitReason;
-  /** Monthly demand, when known. */
-  estVolume: number | null;
+  /**
+   * How much its topic is searched, compared with the other suggestions here:
+   * the top third High, the middle third Medium, the rest Low; null when
+   * unknown. Read from the suggestion's guessed monthly searches, which never
+   * reach the page (owner, 2026-12-14: no AI volume number to a user).
+   */
+  demand: DemandLevel | null;
 }
+
+/** A suggestion as the API sends it, with its guessed monthly searches. */
+type FittingSuggestionRow = Omit<FittingSuggestion, 'demand'> & { estVolume: number | null };
 
 export interface TargetPrompts {
   pageUrl: string;
@@ -94,8 +104,21 @@ export async function getAuditTargetPrompts(auditId: string): Promise<TargetProm
       },
     );
     if (!res.ok) return await responseFailure(res);
-    const data = (await res.json()) as { targetPrompts: TargetPrompts };
-    return { ok: true, targetPrompts: data.targetPrompts };
+    const data = (await res.json()) as {
+      targetPrompts: Omit<TargetPrompts, 'suggested'> & { suggested: FittingSuggestionRow[] };
+    };
+    const { suggested, ...rest } = data.targetPrompts;
+    const levelOf = demandThirds(suggested.map((s) => s.estVolume ?? 0));
+    return {
+      ok: true,
+      targetPrompts: {
+        ...rest,
+        suggested: suggested.map(({ estVolume, ...s }) => ({
+          ...s,
+          demand: levelOf(estVolume ?? 0),
+        })),
+      },
+    };
   } catch {
     return NO_ANSWER;
   }

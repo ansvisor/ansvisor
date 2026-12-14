@@ -1,10 +1,5 @@
 import { actionCode } from '@/lib/action-center/action-ref';
 import type { ContentBrief, ContentOpportunity } from '@/types';
-import {
-  formatEstimateRange,
-  snapshotVolumeEstimate,
-  type VolumeEstimate,
-} from '@/lib/volume-estimate';
 
 /** `blog_post` → `Blog post`. */
 function humanize(slug: string): string {
@@ -48,33 +43,14 @@ function section(title: string | null, lines: Maybe<OpportunityLine>[]): Opportu
   return { title, lines: lines.filter((l): l is OpportunityLine => !!l) };
 }
 
-/**
- * The AI volume an opportunity kept when it was made, its question's, as a
- * low estimate (PROMPT-013): what shows when its question's current estimate
- * can't be read. Null when it kept none.
- */
-export function keptVolume(opportunity: ContentOpportunity): VolumeEstimate | null {
-  const sd = opportunity.sourceData;
-  // Its question's volume; a single prompt's sum is that prompt's. A group's
-  // older sum is no question's volume, so nothing is kept for it.
-  const kept = sd.questionVolume ?? (opportunity.clusterId ? undefined : sd.estAiVolume);
-  return kept && kept > 0 ? snapshotVolumeEstimate(kept) : null;
-}
-
 export function opportunityDocument(
   opportunity: ContentOpportunity,
   brief: ContentBrief | null,
   fanoutQueries: { query: string }[] = [],
   /** An asset's type as the page names it (useAssetTypeLabel); else its key, humanized. */
   assetTypeLabel: (type: string) => string | null = () => null,
-  /**
-   * Its prompts' current AI volume, summed (PROMPT-013); else the volume kept
-   * when it was made or last updated, as an estimate too.
-   */
-  volume?: VolumeEstimate | null,
 ): OpportunityDocument {
   const sd = opportunity.sourceData;
-  const estimate = volume ?? keptVolume(opportunity);
   const sections: OpportunitySection[] = [];
 
   sections.push(
@@ -150,23 +126,8 @@ export function opportunityDocument(
       field('Related prompt', sd.promptText),
       field('Cluster', sd.clusterLabel),
       field('Topic', sd.topicName),
-      estimate && field('Est. AI volume', `${formatEstimateRange(estimate)}/mo`),
-      estimate &&
-        field(
-          'Volume type',
-          estimate.basis === 'snapshot'
-            ? 'Estimate, kept when it was made or last updated'
-            : 'Estimate',
-        ),
-      estimate && field('Volume confidence', humanize(estimate.confidence)),
-      // An opportunity's volume is its question's (question-volume.ts).
-      estimate &&
-        field(
-          'Volume of',
-          (sd.prompts?.length ?? 0) > 1
-            ? `Its related prompt, one of ${sd.prompts!.length} prompts`
-            : 'Its related prompt',
-        ),
+      // No estimated AI searches (owner, 2026-12-14): the score's Demand, above,
+      // says how much it is searched.
       sd.visibilityScore != null && field('Visibility', `${Math.round(sd.visibilityScore)}%`),
       sd.competitorGap != null && field('Competitor gap', `${Math.round(sd.competitorGap)}%`),
       field('Intent', sd.intent),
@@ -238,9 +199,8 @@ export function opportunityToMarkdown(
   fanoutQueries: { query: string }[] = [],
   /** An asset's type as the page names it (useAssetTypeLabel); else its key, humanized. */
   assetTypeLabel: (type: string) => string | null = () => null,
-  volume?: VolumeEstimate | null,
 ): string {
-  const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel, volume);
+  const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel);
   const parts = [
     [`# ${doc.title}`, doc.description].filter(Boolean).join('\n\n'),
     ...doc.sections.map((s) => {

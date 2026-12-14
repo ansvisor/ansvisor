@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { ContentOpportunity } from '@/types';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
-import { keywordVolumeEstimate } from '@/lib/volume-estimate';
 
 /**
  * The opportunity panel on a read-only workspace (plan not active): its
@@ -42,10 +41,8 @@ const plan = vi.hoisted(() => ({
   setPlanRowPriority: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/actions/content-plan', () => plan);
-const NO_VOLUME = { basket: null, basketFailed: false, volume: null, question: null, prompts: 1 };
-const volumeRead = vi.hoisted(() => ({ value: null as unknown }));
-vi.mock('@/hooks/use-opportunity-volume', () => ({
-  useOpportunityVolume: () => volumeRead.value ?? NO_VOLUME,
+vi.mock('@/hooks/use-opportunity-basket', () => ({
+  useOpportunityBasket: () => ({ basket: null, basketFailed: false }),
 }));
 // An admin or a manager unless a test says otherwise.
 const viewer = vi.hoisted(() => ({ canManage: true }));
@@ -137,7 +134,6 @@ const moreItem = async (item: string) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  volumeRead.value = null;
   viewer.canManage = true;
   newContent.open = false;
   content.getOpportunity.mockResolvedValue(OPPORTUNITY);
@@ -453,31 +449,24 @@ describe("the panel's Send to Workflow asks first (UX-02)", () => {
   });
 });
 
-describe("the opportunity's volume (2026-11-01)", () => {
-  it("is its question's, one of its prompts, from head terms with the closest measured phrase", async () => {
-    const now = new Date('2026-11-01T00:00:00Z');
-    const question = 'What are the best coffee subscription services in 2026?';
-    volumeRead.value = {
-      ...NO_VOLUME,
-      volume: keywordVolumeEstimate(6751, 0.45, '2026-10-20T00:00:00Z', now),
-      question: {
-        question,
-        estimate: keywordVolumeEstimate(6751, 0.45, '2026-10-20T00:00:00Z', now),
-        fromHeadTerms: true,
-        closest: {
-          phrase: 'best coffee subscription 2026',
-          estimate: keywordVolumeEstimate(1300, 0.45, '2026-10-20T00:00:00Z', now),
-        },
+describe('no estimated AI searches (owner, 2026-12-14)', () => {
+  it('shows the source data without the AI volume it kept', async () => {
+    content.getOpportunity.mockResolvedValue({
+      ...OPPORTUNITY,
+      sourceData: {
+        promptText: 'Which coffee subscription is best for an office?',
+        estAiVolume: 12000,
+        questionVolume: 3000,
+        visibilityScore: 40,
       },
-      prompts: 3,
-    };
+    });
     await render(false);
     const text = container.textContent ?? '';
-    expect(text).toContain('Estimate');
-    expect(text).toContain(`For “${question}”, one of 3 prompts`);
-    expect(text).toContain(
-      'From head terms. Closest measured phrase: “best coffee subscription 2026”',
-    );
+    expect(text).toContain('Which coffee subscription is best for an office?');
+    expect(text).toContain('40%');
+    expect(text).not.toContain('Est. AI Volume');
+    expect(text).not.toContain('/mo');
+    expect(text).not.toMatch(/12,000|3,000/);
   });
 });
 

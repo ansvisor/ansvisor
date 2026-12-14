@@ -4,8 +4,8 @@ route: /dashboard/action-center/playbook
 keywords: [playbook, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-13
-last_checked: 2026-12-13
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -15,7 +15,7 @@ sources: [docs/guides/action-center.mdx]
 
 ## Choosing a goal
 
-Before the playbook starts, a dark card with a gold dot shows the 14-day road map and its four phases, with your site type's three goals under it. The one Ansvisor recommends comes first, with why: the share of the AI searches behind your prompts that ask its kind of question, such as people comparing brands or choosing what to buy. With too little search data yet, it says the pick is a starting point. Each card lists its first wins, and **See this goal's steps** lists all of its own steps, phase by phase, without starting anything. Admins and managers press **Start with this goal** on the card they want; the recommended goal's steps show below until then.
+Before the playbook starts, a dark card with a gold dot shows the 14-day road map and its four phases, with your site type's three goals under it. The one Ansvisor recommends comes first, with why: the kind of question that takes the biggest share of the searches behind your prompts, such as people comparing brands or choosing what to buy. With too little search data yet, it says the pick is a starting point. Each card lists its first wins, and **See this goal's steps** lists all of its own steps, phase by phase, without starting anything. Admins and managers press **Start with this goal** on the card they want; the recommended goal's steps show below until then.
 
 ## The goal card
 

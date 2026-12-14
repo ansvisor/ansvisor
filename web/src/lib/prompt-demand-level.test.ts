@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { demandRank, promptDemandLevels } from './prompt-demand-level';
+import { demandRank, demandThirds, promptDemandLevels } from './prompt-demand-level';
 
 const active = (id: string) => ({ id, isActive: true });
 const volumesOf = (entries: Record<string, number>) =>
@@ -61,6 +61,33 @@ describe('promptDemandLevels', () => {
     expect(levels.has('b')).toBe(false);
     expect(levels.has('c')).toBe(false);
     expect(promptDemandLevels(prompts, new Map(), {}).size).toBe(0);
+  });
+});
+
+describe('demandThirds', () => {
+  it('splits the values into thirds, equal values alike, none for 0 or less', () => {
+    const levelOf = demandThirds([900, 700, 500, 300, 200, 100, 0]);
+    expect([900, 700, 500, 300, 200, 100].map(levelOf)).toEqual([
+      'high',
+      'high',
+      'medium',
+      'medium',
+      'low',
+      'low',
+    ]);
+    expect(levelOf(0)).toBeNull();
+    expect(levelOf(-1)).toBeNull();
+    // A value from outside the set is placed among them.
+    expect(levelOf(5000)).toBe('high');
+  });
+
+  it('has no level for anything when no value is above 0', () => {
+    expect(demandThirds([])(100)).toBeNull();
+    expect(demandThirds([0, 0])(100)).toBeNull();
+  });
+
+  it('gives one value High', () => {
+    expect(demandThirds([40])(40)).toBe('high');
   });
 });
 
