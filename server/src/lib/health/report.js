@@ -18,6 +18,7 @@ import { sendEmail } from '../email.js';
 import { chatgptFanoutMode } from '../chatgpt-fanout.js';
 import { unavailablePlatforms } from '../answer-providers/index.js';
 import { TALLY_HOURS, sentimentTally } from '../sentiment-failures.js';
+import { RESTART_REASON } from '../job-manager.js';
 
 /** The page reads' statement timeout, and the share of it that warns. */
 export const READ_BUDGET_S = 8;
@@ -54,7 +55,6 @@ export const PROBES = [
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const STUCK_AFTER_MS = 2 * 60 * 60 * 1000;
-const RESTART_REASON = 'Server restarted during execution';
 
 /** green / yellow / red for one timed read. */
 export function probeStatus(seconds) {
