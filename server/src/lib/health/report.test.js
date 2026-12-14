@@ -181,6 +181,47 @@ describe('collectHealthReport', () => {
     expect(nightly.missing.sort()).toEqual(['Killed Co', 'Manual Co', 'Stuck Co']);
   });
 
+  describe('a brand with a tracking time zone (00627)', () => {
+    // Zone UTC runs at 03:00 UTC: three hours before this 06:00 report.
+    const zonedJobs = (brandId, ...runs) =>
+      runs.map(([created, status]) => ({
+        brand_id: brandId,
+        status,
+        created_at: hoursAgo(created),
+        updated_at: hoursAgo(Math.max(created - 1, 1)),
+        data: {},
+      }));
+
+    beforeEach(() => {
+      db.rpc.mockResolvedValue({ data: 0.1, error: null });
+      db.tables.jobs = [
+        // tonight's run still going; the one before, 27h ago, completed
+        ...zonedJobs('running', [51, 'completed'], [27, 'completed'], [3, 'active']),
+        // no run since two days ago
+        ...zonedJobs('gone', [75, 'completed'], [51, 'completed']),
+      ];
+      db.tables.brands = [
+        { id: 'running', name: 'Running Co', tracking_time_zone: 'UTC' },
+        { id: 'gone', name: 'Gone Co', tracking_time_zone: 'UTC' },
+      ];
+    });
+
+    afterEach(() => {
+      delete process.env.IS_CLOUD;
+    });
+
+    it('is judged by its run of the day before until its own start has had the grace', async () => {
+      process.env.IS_CLOUD = 'true';
+      const { nightly } = await collectHealthReport(NOW);
+      expect(nightly.missing).toEqual(['Gone Co']);
+    });
+
+    it('is judged by the last 24h off the cloud, where every brand runs in one batch', async () => {
+      const { nightly } = await collectHealthReport(NOW);
+      expect(nightly.missing.sort()).toEqual(['Gone Co', 'Running Co']);
+    });
+  });
+
   it('keeps reporting when one check fails', async () => {
     db.rpc.mockResolvedValue({ data: null, error: { message: 'statement timeout' } });
     const report = await collectHealthReport(NOW);
