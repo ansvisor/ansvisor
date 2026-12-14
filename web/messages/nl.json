@@ -5132,8 +5132,8 @@
       "step": "Prompt-suggesties lezen"
     },
     "promptVolumes": {
-      "name": "Prompt-volumes lezen",
-      "step": "Prompt-volumes lezen"
+      "name": "Vraag per prompt lezen",
+      "step": "Vraag per prompt lezen"
     },
     "topics": {
       "name": "Onderwerpen lezen",
@@ -5352,8 +5352,8 @@
       "step": "AI-antwoorden lezen"
     },
     "promptInsights": {
-      "name": "Promptvolumes lezen",
-      "step": "Prompts · Volumes lezen"
+      "name": "Vraag per prompt lezen",
+      "step": "Prompts · Vraag lezen"
     },
     "overviewSummary": {
       "name": "Het merkoverzicht lezen",
@@ -7240,7 +7240,7 @@
           "storySources": "Bronnen die ons verhaal bepalen",
           "storySourcesMessage": "Welke bronnen bepalen wat AI-engines over ons vertellen?",
           "buyerQuestions": "Kopersvragen",
-          "buyerQuestionsMessage": "/questions Groepeer de vragen die kopers aan AI stellen in onze categorie per onderwerp, met zoekvolume en wie AI aanbeveelt.",
+          "buyerQuestionsMessage": "/questions Groepeer de vragen die kopers aan AI stellen in onze categorie per onderwerp, met de vraag ernaar en wie AI aanbeveelt.",
           "howAiCompares": "Hoe AI ons vergelijkt",
           "howAiComparesMessage": "/features Hoe vergelijken AI-engines ons met elke concurrent, functie voor functie? Citeer de antwoorden.",
           "unmetNeeds": "Onvervulde behoeften",

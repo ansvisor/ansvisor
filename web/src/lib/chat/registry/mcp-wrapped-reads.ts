@@ -494,7 +494,7 @@ export const MCP_WRAPPED_READS = [
     class: 'read',
     area: 'content',
     description:
-      "One content opportunity in full, as its card on Content › Opportunities opens it: the AI visibility gap behind it, its intent, the competitors cited instead, its prompt, status, and the content brief when one was generated. volume is its question's estimated AI searches a month, with its range, confidence and source: an estimate, quote it as a range; null when the prompt has none. By its id from list_content_opportunities (one named by its title: that read's search first).",
+      "One content opportunity in full, as its card on Content › Opportunities opens it: the AI visibility gap behind it, its intent, the competitors cited instead, its prompt, status, and the content brief when one was generated. No AI search counts: AI assistants publish none, so never state or guess one. By its id from list_content_opportunities (one named by its title: that read's search first).",
     minRole: 'analyst',
     planGate: null,
     brandOf: { lookup: 'content_opportunities', idField: 'opportunity_id' },

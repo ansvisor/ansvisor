@@ -5088,7 +5088,7 @@
       "name": "Read prompt suggestions",
       "step": "Read Prompt Suggestions"
     },
-    "promptVolumes": { "name": "Read prompt volumes", "step": "Read Prompt volumes" },
+    "promptVolumes": { "name": "Read prompt demand", "step": "Read Prompt demand" },
     "topics": { "name": "Read topics", "step": "Read Topics" },
     "mentionsSummary": { "name": "Read the mentions summary", "step": "Read Mentions" },
     "mentions": { "name": "Read mentions", "step": "Read Mentions" },
@@ -5185,7 +5185,7 @@
       "step": "Read Citations · Competitor Gaps"
     },
     "aiAnswers": { "name": "Read a prompt's AI answers", "step": "Read AI answers" },
-    "promptInsights": { "name": "Read prompt volumes", "step": "Read Prompts · Volumes" },
+    "promptInsights": { "name": "Read prompt demand", "step": "Read Prompts · Demand" },
     "overviewSummary": { "name": "Read the brand overview", "step": "Read Visibility" },
     "actionCenterKpis": { "name": "Read Action Center KPIs", "step": "Read KPIs" },
     "onboardingProgress": {
@@ -6909,7 +6909,7 @@
           "storySources": "Sources shaping our story",
           "storySourcesMessage": "Which sources shape what AI engines say about us?",
           "buyerQuestions": "Buyer questions",
-          "buyerQuestionsMessage": "/questions Group the questions buyers ask AI in our category by topic, with search volume and who AI recommends.",
+          "buyerQuestionsMessage": "/questions Group the questions buyers ask AI in our category by topic, with demand and who AI recommends.",
           "howAiCompares": "How AI compares us",
           "howAiComparesMessage": "/features How do AI engines compare us with each competitor, feature by feature? Quote the answers.",
           "unmetNeeds": "Unmet needs",

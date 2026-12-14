@@ -87,7 +87,7 @@ const PROMPT_COLUMNS: Readonly<Record<string, { sortBy?: string; words: string }
   mentions: { sortBy: 'mentions', words: 'by mentions' },
   citations: { sortBy: 'citations', words: 'by citations' },
   position: { words: 'by average position' },
-  volume: { words: 'by AI search volume' },
+  volume: { words: 'by Demand (High, Medium, Low)' },
   runs: { words: 'by runs' },
   added: { words: 'by when each was added' },
   lastRun: { words: 'by last run' },

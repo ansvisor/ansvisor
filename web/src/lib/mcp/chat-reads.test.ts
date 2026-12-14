@@ -351,39 +351,58 @@ describe('Prompts reads', () => {
     expect(read?.answers[0].sentiment).toBeNull();
   });
 
-  it("sums the Insights tab's volume, by intent, with the most demanded prompts first", async () => {
+  it('counts the prompts by Demand level and intent, most demand first, with no AI search counts', async () => {
+    // As the read gives them: most searched first.
     mocks.getPromptVolumesFor.mockResolvedValue([
-      {
-        prompt_id: 'p1',
-        prompt_text: 'a',
-        intent: 'commercial',
-        est_ai_volume: 100,
-        fetched_at: '2026-10-20T00:00:00Z',
-      },
       {
         prompt_id: 'p2',
         prompt_text: 'b',
         intent: 'informational',
-        est_ai_volume: 300,
+        demand: 'high',
+        competition: 'LOW',
         fetched_at: '2026-10-28T00:00:00Z',
+      },
+      {
+        prompt_id: 'p1',
+        prompt_text: 'a',
+        intent: 'commercial',
+        demand: 'medium',
+        competition: null,
+        fetched_at: '2026-10-20T00:00:00Z',
       },
       {
         prompt_id: 'p3',
         prompt_text: 'c',
         intent: 'commercial',
-        est_ai_volume: 50,
+        demand: null,
+        competition: null,
         fetched_at: null,
       },
     ]);
     const insights = await getPromptInsightsFor(auth(), { brandId: BRAND, limit: 2 });
-    expect(insights).toMatchObject({
-      prompts_with_volume: 3,
+    expect(insights).toEqual({
+      prompts_analyzed: 3,
       truncated: false,
-      total_est_ai_volume: 450,
+      by_demand: { high: 1, medium: 1, low: 0, not_enough_data: 1 },
       by_intent: { commercial: 2, informational: 1 },
+      top: [
+        {
+          prompt_id: 'p2',
+          prompt_text: 'b',
+          intent: 'informational',
+          demand: 'high',
+          competition: 'LOW',
+        },
+        {
+          prompt_id: 'p1',
+          prompt_text: 'a',
+          intent: 'commercial',
+          demand: 'medium',
+          competition: null,
+        },
+      ],
       data_as_of: '2026-10-28T00:00:00Z',
     });
-    expect(insights?.top.map((p) => p.prompt_id)).toEqual(['p2', 'p1']);
   });
 });
 

@@ -5126,8 +5126,8 @@
       "step": "Odczytaj sugestie Promptów"
     },
     "promptVolumes": {
-      "name": "Odczytaj wolumeny Promptów",
-      "step": "Odczytaj wolumeny Promptów"
+      "name": "Odczytaj popyt na Prompty",
+      "step": "Odczytaj popyt na Prompty"
     },
     "topics": {
       "name": "Odczytaj tematy",
@@ -5346,8 +5346,8 @@
       "step": "Odczytaj odpowiedzi AI"
     },
     "promptInsights": {
-      "name": "Odczytaj wolumeny promptów",
-      "step": "Odczytaj Prompty · Wolumeny"
+      "name": "Odczytaj popyt na prompty",
+      "step": "Odczytaj Prompty · Popyt"
     },
     "overviewSummary": {
       "name": "Odczytaj przegląd marki",
@@ -7234,7 +7234,7 @@
           "storySources": "Źródła kształtujące nasz wizerunek",
           "storySourcesMessage": "Które źródła wpływają na to, co silniki AI mówią o nas?",
           "buyerQuestions": "Pytania kupujących",
-          "buyerQuestionsMessage": "/questions Pogrupuj tematycznie pytania, które kupujący zadają AI w naszej kategorii, uwzględniając liczbę wyszukiwań i rekomendacje AI.",
+          "buyerQuestionsMessage": "/questions Pogrupuj tematycznie pytania, które kupujący zadają AI w naszej kategorii, uwzględniając popyt i rekomendacje AI.",
           "howAiCompares": "Jak AI nas porównuje",
           "howAiComparesMessage": "/features Jak silniki AI porównują nas z poszczególnymi konkurentami, funkcja po funkcji? Zacytuj odpowiedzi.",
           "unmetNeeds": "Niezaspokojone potrzeby",

@@ -101,25 +101,19 @@ API directly from this skill (that's a different skill).
 - Sentiment is measured for the **brand only**. Competitors have
   mentions and co-mentions, not a tone.
 
-**AI search volumes** (from `get_prompt_volumes`):
+**Demand** (from `get_prompt_volumes`):
 
-- `est_ai_volume` is an **estimate**, not a measurement: AI engines
-  publish no search volumes (`volume_type` is always `"estimate"`). It
-  is the prompt's Google volume (the median of its keywords' volumes)
-  × the share of Google searches that now get an AI answer
-  (`ai_volume_multiplier`).
-- Quote its range, `est_ai_volume_low`–`est_ai_volume_high`, and say
-  "estimated": "3.3–8.2k AI searches a month, estimated", never "5,400
-  searches". Add `volume_confidence` when it isn't `high`.
-- `volume_confidence` is `high` when at least three keywords were
-  measured and agree, `medium` with two or more that roughly agree,
-  and `low` otherwise. It drops one level once the volumes are over six
-  months old (`fetched_at`). Don't rank prompts on a `low` number alone:
-  the dashboard shows them in grey and sorts them after the others.
-- A content opportunity's `source_data.estAiVolume` is the sum of its
-  prompts' estimates kept when it was made or last updated: an
-  estimate, possibly out of date. For its demand now, read its prompts'
-  rows in `get_prompt_volumes`.
+- Each prompt's `demand` is **High**, **Medium** or **Low**, as the
+  dashboard's Tracked Prompts shows it: its measured demand's level when
+  it has one (`measured_demand`: Search Console, Google Trends, People
+  Also Ask, YouTube), otherwise where the prompt stands among the
+  brand's active prompts. `null` means not enough data yet.
+- AI engines publish no search volumes, so there is no number of AI
+  searches to quote: never state, estimate or work one out. Say "High
+  demand", never "5,400 searches".
+- Prompt suggestions (`list_prompt_suggestions`) carry a `demand`
+  level among the pending suggestions, from an AI guess: call it rough
+  until the prompt is tracked.
 
 ## Tools available (from the Ansvisor MCP server)
 
@@ -229,10 +223,9 @@ answers; no LLM is called.
   (`visibility`, `mentions`, `citations`, `appearances`) and `order`.
   Use for "best / worst prompt this week?". `prompt_ids` reads the
   prompts the user names, whatever their topic.
-- **`get_prompt_volumes`** — per-prompt search demand: Google volumes,
-  `est_ai_volume` with its range (`est_ai_volume_low` / `_high`) and
-  `volume_confidence`, and competition. Use to prioritise, quoting the
-  range (see *AI search volumes* above).
+- **`get_prompt_volumes`** — per-prompt demand: its `demand` level
+  (High / Medium / Low), the measured signs behind it, its keywords and
+  competition. Use to prioritise (see *Demand* above).
 - **`get_prompt_usage`** — the plan's prompt allowance, as on the
   Tracked Prompts usage cards: the brand's `active`, `paused` and
   `total` prompts, and the account's `activePrompts` across `brands`
@@ -249,12 +242,11 @@ answers; no LLM is called.
   **`accept_topic_suggestion`** / **`dismiss_topic_suggestion`** act on
   one *(writes)*.
 - **`list_prompt_suggestions`** — pending AI prompt suggestions:
-  `suggested_text`, topic, `reason`, `est_volume`, `relevance`,
+  `suggested_text`, topic, `reason`, `demand`, `relevance`,
   `generated_at` and `expires_at`, with `stale: true` when there are
-  none or all have expired. `est_volume` is an AI guess, not a
-  measurement: quote it as low confidence, likely anywhere from half to
-  twice the number. New suggestions are generated in the dashboard, not
-  over MCP.
+  none or all have expired. `demand` is High, Medium or Low among the
+  pending suggestions, from an AI guess: call it rough. New suggestions
+  are generated in the dashboard, not over MCP.
 - **`accept_prompt_suggestion`** — tracks one as a new active prompt,
   on the platforms and models of the brand's latest active prompt
   (ChatGPT when there is none) that the plan allows, in the brand's own
@@ -565,8 +557,8 @@ or any "do I have gaps" question:
    rather than inventing topics. The same goes for prompts with
    `list_prompt_suggestions` (workflow 11).
 5. `get_prompt_volumes` tells you which prompts carry real demand —
-   use it to say which gaps matter most. Quote the estimated range, and
-   lean less on `low`-confidence rows.
+   use it to say which gaps matter most: High first. A prompt with
+   `demand: null` has no level yet; don't rank it on a guess.
 6. Before suggesting new prompts, call `get_prompt_usage(brand_id)`
    to see how many slots are left. A `null` `plan.locationLimit` means
    no limit (self-hosted, or an Enterprise account whose limit isn't
@@ -706,8 +698,8 @@ When the user asks how AI describes the brand, why sentiment moved
 1. Call `list_prompt_suggestions(brand_id)`. With `stale: true` there is
    nothing current to offer: new suggestions are generated in the
    dashboard, not over MCP.
-2. Show the best few: text, topic, `reason`, and `est_volume` as a
-   rough AI guess, never as measured demand.
+2. Show the best few: text, topic, `reason`, and its `demand` level
+   as a rough AI guess, never as measured demand.
 3. Call `get_prompt_usage` first: each accepted suggestion uses one
    prompt location (see workflow 5, step 6).
 4. Act only on the suggestions the user names, after they confirm:
@@ -771,8 +763,8 @@ When the user asks how AI describes the brand, why sentiment moved
 - **Don't mix windows in the same sentence.** Pick one frame per claim.
 - **Don't quote deprecated fields.** `avgVisibility` is not the
   dashboard's Visibility number; `aiVisibilityScore` is.
-- **Don't present an AI search volume as measured.** It is an estimate:
-  give its range and say so.
+- **Don't give a number of AI searches.** AI engines publish none: give
+  the Demand level (High, Medium or Low) instead.
 - **Don't claim a citation count is good or bad in isolation.** It
   only matters relative to mentions (see scoring reference).
 - **Don't read 0 AI visits as no AI traffic.** When `get_ai_traffic`

@@ -51,11 +51,10 @@ export function playbookRead(view: PlaybookView) {
     recommended: {
       key: view.recommendation.option,
       name: optionName(view.recommendation.option),
-      // The share of the AI searches behind the brand's prompts its kind of question has; null: too little data yet.
-      search_share:
-        view.recommendation.share === null
-          ? null
-          : Math.round(view.recommendation.share * 100) / 100,
+      // Picked from the brand's prompts (the kind of question most of their
+      // searches ask); false: too little data yet, a starting point. Not the
+      // share itself (owner, 2026-12-14: no AI search figures).
+      from_prompts: view.recommendation.share !== null,
     },
     // Every goal the brand's site type has: set_playbook_goal takes one of these keys.
     goals: playbookFor(view.type).options.map((o) => ({

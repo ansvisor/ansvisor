@@ -70,7 +70,7 @@ describe('playbookPlanNote', () => {
       'Starter',
     );
     expect(note).toBe(
-      "This shortcut's data plan includes what the Starter plan doesn't: Read prompt volumes (on Growth and up); Read Product Visibility (on Enterprise and up). Say so in one line, naming the Starter plan, then answer with what it includes.",
+      "This shortcut's data plan includes what the Starter plan doesn't: Read prompt demand (on Growth and up); Read Product Visibility (on Enterprise and up). Say so in one line, naming the Starter plan, then answer with what it includes.",
     );
     // Never a tool's name.
     expect(note).not.toMatch(/get_|list_/);

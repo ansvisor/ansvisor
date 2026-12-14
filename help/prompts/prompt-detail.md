@@ -53,6 +53,6 @@ The level is **High** at 60% of the possible points or more with at least two si
 
 ## Demand and the Priority Score
 
-The demand level feeds the Priority Score of the Action Center's actions about the prompt. **High** raises its demand to at least what about 2,500 monthly AI searches would give, and **Medium** to about 160. **Low** leaves it as it is, because signals that found little don't prove nobody asks.
+The demand level feeds the Priority Score of the Action Center's actions about the prompt. **High** raises the score's demand part to at least that of a much-searched prompt, and **Medium** to that of a moderately searched one. **Low** leaves it as it is, because signals that found little don't prove nobody asks.
 
 When a prompt's level changes, the brand's open actions are scored again that night, and **Why this priority?** names a High or Medium level.

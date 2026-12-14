@@ -5136,8 +5136,8 @@
       "step": "Prompt-Vorschläge lesen"
     },
     "promptVolumes": {
-      "name": "Prompt-Volumen lesen",
-      "step": "Prompt-Volumen lesen"
+      "name": "Prompt-Nachfrage lesen",
+      "step": "Prompt-Nachfrage lesen"
     },
     "topics": {
       "name": "Themen lesen",
@@ -5356,8 +5356,8 @@
       "step": "KI-Antworten lesen"
     },
     "promptInsights": {
-      "name": "Prompt-Volumen lesen",
-      "step": "Prompts lesen · Volumen"
+      "name": "Prompt-Nachfrage lesen",
+      "step": "Prompts lesen · Nachfrage"
     },
     "overviewSummary": {
       "name": "Markenübersicht lesen",
@@ -7250,7 +7250,7 @@
           "storySources": "Quellen, die unser Image prägen",
           "storySourcesMessage": "Welche Quellen prägen das, was KI-Engines über uns sagen?",
           "buyerQuestions": "Käuferfragen",
-          "buyerQuestionsMessage": "/questions Gruppiere die Fragen, die Käufer der KI in unserer Kategorie stellen, nach Themen – mit Suchvolumen und den KI-Empfehlungen.",
+          "buyerQuestionsMessage": "/questions Gruppiere die Fragen, die Käufer der KI in unserer Kategorie stellen, nach Themen – mit Nachfrage und den KI-Empfehlungen.",
           "howAiCompares": "Wie die KI uns vergleicht",
           "howAiComparesMessage": "/features Wie vergleichen KI-Engines uns mit jedem Mitbewerber, Funktion für Funktion? Zitiere die Antworten.",
           "unmetNeeds": "Ungedeckte Bedürfnisse",

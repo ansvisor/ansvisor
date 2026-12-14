@@ -103,7 +103,7 @@ export const PROMPTS_READS = [
     class: 'read',
     area: 'prompts',
     description:
-      'The Prompts page\'s Volumes tab (named Insights before): estimated AI search volume across the brand\'s prompts, how they split by intent, and the prompts with the most demand. For "which prompts matter most" questions.',
+      'The brand\'s prompts by demand: how many are High, Medium or Low (the Demand level Tracked Prompts shows), how they split by intent, and the most searched, each with its level and competition. No AI search counts: AI assistants publish none, so never state or guess one. For "which prompts matter most" questions.',
     minRole: 'analyst',
     planGate: { feature: 'prompt_volumes' },
     brandOf: { input: 'brand_id' },

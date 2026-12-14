@@ -5107,8 +5107,8 @@
       "step": "Prompt 추천 읽기"
     },
     "promptVolumes": {
-      "name": "Prompt 검색량 읽기",
-      "step": "Prompt 검색량 읽기"
+      "name": "Prompt 수요 읽기",
+      "step": "Prompt 수요 읽기"
     },
     "topics": {
       "name": "토픽 읽기",
@@ -5327,8 +5327,8 @@
       "step": "AI 답변 읽기"
     },
     "promptInsights": {
-      "name": "Prompt 검색량 읽기",
-      "step": "Prompts 읽기 · 검색량"
+      "name": "Prompt 수요 읽기",
+      "step": "Prompts 읽기 · 수요"
     },
     "overviewSummary": {
       "name": "브랜드 개요 읽기",
@@ -7215,7 +7215,7 @@
           "storySources": "브랜드 스토리를 형성하는 출처",
           "storySourcesMessage": "AI 엔진이 당사에 대해 말하는 내용을 형성하는 출처는 어디인가요?",
           "buyerQuestions": "구매자 질문",
-          "buyerQuestionsMessage": "/questions 구매자가 당사 카테고리에서 AI에 묻는 질문을 주제별로 분류하고, 검색량과 AI의 추천 대상을 함께 보여주세요.",
+          "buyerQuestionsMessage": "/questions 구매자가 당사 카테고리에서 AI에 묻는 질문을 주제별로 분류하고, 수요와 AI의 추천 대상을 함께 보여주세요.",
           "howAiCompares": "AI가 당사를 비교하는 방식",
           "howAiComparesMessage": "/features AI 엔진이 각 경쟁사와 당사를 기능별로 어떻게 비교하는지 답변을 인용하여 보여주세요.",
           "unmetNeeds": "충족되지 않은 요구",
