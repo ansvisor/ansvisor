@@ -15,15 +15,11 @@ const reads = vi.hoisted(() => ({
   getPromptsPageData: vi.fn(),
   getPromptVolumes: vi.fn(),
   getVolumeAnalysisStatus: vi.fn(),
-  readMeasuredDemandLevels: vi.fn(),
 }));
 vi.mock('@/lib/actions/prompt', () => ({ getPromptsPageData: reads.getPromptsPageData }));
 vi.mock('@/lib/actions/volumes', () => ({
   getPromptVolumes: reads.getPromptVolumes,
   getVolumeAnalysisStatus: reads.getVolumeAnalysisStatus,
-}));
-vi.mock('@/lib/prompt-demand-levels-read', () => ({
-  readMeasuredDemandLevels: reads.readMeasuredDemandLevels,
 }));
 
 const { POST } = await import('./route');
@@ -41,7 +37,6 @@ beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   user = { id: 'u1' };
-  reads.readMeasuredDemandLevels.mockResolvedValue({});
 });
 
 describe('POST /api/prompts/read', () => {
@@ -67,9 +62,8 @@ describe('POST /api/prompts/read', () => {
     });
   });
 
-  it("reads the volumes with the analysis's status and the Demand levels, beside each other", async () => {
+  it("reads the volumes with the analysis's status, beside each other", async () => {
     reads.getPromptVolumes.mockResolvedValue({ volumes: [], quota: null });
-    reads.readMeasuredDemandLevels.mockResolvedValue({ p1: 'high' });
     reads.getVolumeAnalysisStatus.mockResolvedValue({
       running: true,
       total: 3,
@@ -83,13 +77,10 @@ describe('POST /api/prompts/read', () => {
         volumes: [],
         quota: null,
         status: { running: true, total: 3, analyzed: 1, done: 1 },
-        demandLevels: { p1: 'high' },
       },
     });
     expect(reads.getPromptVolumes).toHaveBeenCalledWith(BRAND);
     expect(reads.getVolumeAnalysisStatus).toHaveBeenCalledWith(BRAND);
-    // With the member's own client: the table's RLS decides whose levels these are.
-    expect(reads.readMeasuredDemandLevels).toHaveBeenCalledWith(client, BRAND);
   });
 
   it("keeps the volumes when the status can't be read, and fails when the volumes can't", async () => {
@@ -97,7 +88,7 @@ describe('POST /api/prompts/read', () => {
     reads.getVolumeAnalysisStatus.mockRejectedValue(new Error('timeout'));
     const res = await post({ read: 'volumes', args: [BRAND] });
     expect(await res.json()).toEqual({
-      data: { volumes: [], quota: null, status: null, demandLevels: {} },
+      data: { volumes: [], quota: null, status: null },
     });
 
     reads.getPromptVolumes.mockRejectedValue(new Error('Server error: 429'));

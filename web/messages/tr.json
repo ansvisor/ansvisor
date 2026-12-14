@@ -18567,7 +18567,7 @@
         "mentions": "{range} boyunca AI yanıtlarının markanızdan ne sıklıkla bahsettiği.",
         "citations": "{range} boyunca AI yanıtlarının sayfalarınıza ne sıklıkla atıfta bulunduğu.",
         "positions": "{range} boyunca AI yanıtlarının markanızı ortalama nerede andığı. Düşük olması daha iyidir.",
-        "volume": "Talep, bu Prompt'un konusunun diğer Prompt'larınıza göre ne kadar arandığını gösterir. Google'a dayanır: varsa Search Console sorgularınız ve Google Trends, yoksa ilgili anahtar kelimelerin Google aramaları. Yapay zekâ aramalarının sayısı değildir.",
+        "volume": "Talep, bu Prompt'un konusunun Google'da diğer Prompt'larınıza göre ne kadar arandığını gösterir: çubuk ne kadar çoksa arama o kadar çok. Google anahtar kelimelerini ve aylık aramalarını görmek için çubukların üzerine gelin. AI aramalarının sayısı değildir.",
         "competition": "Anahtar kelimeleri için Google Ads rekabeti: Düşük, Orta veya Yüksek.",
         "runs": "{range} içinde toplanan yanıtlar: prompt her sorulduğunda her AI platformundan bir yanıt. 5 platform, günde bir kez = günde 5.",
         "added": "Bu promptun eklendiği tarih.",
@@ -19269,19 +19269,29 @@
     "title": "Talep · bu gerçekten soruluyor mu?",
     "keyword": "\"{keyword}\" için okundu",
     "loadFailed": "Bu prompt'un talebi yüklenemedi.",
-    "measured": "Ölçülen",
-    "measuredTitle": "Gerçek aramalardan ölçülmüştür, tahmini değildir.",
-    "kpiTitle": "Talep · {signals}/{total} sinyal",
+    "card": {
+      "title": "Talep",
+      "bars": "Talep: 5 üzerinden {bars}",
+      "searchedAs": "Google'da bu konu şöyle aranıyor",
+      "together": "Toplam",
+      "aMonth": "aylık",
+      "why": "Bunları Google'da arayanların bu Prompt'u AI'a da sorması olası.",
+      "whyNiche": "Niş bir konu: bu konuda daha az marka yazıyor, bu yüzden AI yanıtlarında kazanmak çoğu zaman daha kolay.",
+      "noSearches": "Bu anahtar kelimelerin Google aramaları sayılamayacak kadar az.",
+      "source": "Google Keyword Planner verisi",
+      "sourceAndStanding": "Google Keyword Planner verisi · {bars, plural, =5 {en çok aranan Prompt'larınız arasında} =4 {Prompt'larınızın çoğundan daha çok aranıyor} =3 {Prompt'larınızın ortalarında} =2 {Prompt'larınızın çoğundan daha az aranıyor} other {en az aranan Prompt'larınız arasında}}",
+      "kpiSearches": "Ayda {count} Google araması"
+    },
     "level": {
       "high": "Yüksek",
       "medium": "Orta",
       "low": "Düşük"
     },
     "note": {
-      "high": "<b>Yüksek</b> talep düzeyi, bu prompt ile ilgili Aksiyon Merkezi aksiyonlarının Öncelik Puanını artırır.",
-      "medium": "<b>Orta</b> talep düzeyi, bu prompt ile ilgili Aksiyon Merkezi aksiyonlarının Öncelik Puanını biraz artırır.",
-      "low": "<b>Düşük</b> talep düzeyi, bu prompt ile ilgili Aksiyon Merkezi aksiyonlarının Öncelik Puanını olduğu gibi bırakır.",
-      "none": "Bir sinyal okunduğunda, talep düzeyi bu prompt ile ilgili Aksiyon Merkezi aksiyonlarının Öncelik Puanını besler."
+      "high": "<b>Yüksek</b> sinyal düzeyi, bu prompt ile ilgili Aksiyon Merkezi aksiyonlarının Öncelik Puanını artırır.",
+      "medium": "<b>Orta</b> sinyal düzeyi, bu prompt ile ilgili Aksiyon Merkezi aksiyonlarının Öncelik Puanını biraz artırır.",
+      "low": "<b>Düşük</b> sinyal düzeyi, bu prompt ile ilgili Aksiyon Merkezi aksiyonlarının Öncelik Puanını olduğu gibi bırakır.",
+      "none": "Bir sinyal okunduğunda, sinyal düzeyi bu prompt ile ilgili Aksiyon Merkezi aksiyonlarının Öncelik Puanını besler."
     },
     "readOn": "{source} · okundu: {date}",
     "gsc": {

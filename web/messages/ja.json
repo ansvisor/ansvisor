@@ -18571,7 +18571,7 @@
         "mentions": "{range}でAIの回答があなたのブランドに言及した頻度です。",
         "citations": "{range}でAIの回答があなたのページを引用した頻度です。",
         "positions": "{range}でAIの回答があなたのブランドに言及した平均順位です。数字が小さいほど優れています。",
-        "volume": "需要は、このPromptのトピックがほかのPromptと比べてどれだけ検索されているかを示します。Search ConsoleのクエリとGoogle Trendsがある場合はそれらを、ない場合は関連キーワードのGoogle検索数をもとにしています。AI検索の回数ではありません。",
+        "volume": "需要は、このPromptのトピックがほかのPromptと比べてGoogleでどれだけ検索されているかを示します。バーが多いほど検索が多くなります。バーにカーソルを合わせると、Googleキーワードと月間検索数が表示されます。AI検索の回数ではありません。",
         "competition": "キーワードのGoogle広告の競合度: 低、中、高。",
         "runs": "{range}に集めた回答の数です。プロンプトを1回聞くたびに、AIプラットフォームごとに1件ずつ回答が届きます。5つのプラットフォームを1日1回 = 1日5件。",
         "added": "このPromptが追加された日時です。",
@@ -19273,19 +19273,29 @@
     "title": "需要 · 実際に検索されていますか？",
     "keyword": "「{keyword}」のデータを取得",
     "loadFailed": "このPromptの需要を読み込めませんでした。",
-    "measured": "実測値",
-    "measuredTitle": "推定ではなく、実際の検索から測定されています。",
-    "kpiTitle": "需要 · {signals}/{total} シグナル",
+    "card": {
+      "title": "需要",
+      "bars": "需要: 5段階中{bars}",
+      "searchedAs": "Googleでは、このトピックは次のように検索されています",
+      "together": "合計",
+      "aMonth": "/月",
+      "why": "これらをGoogleで検索する人は、このPromptをAIにも尋ねる可能性が高いです。",
+      "whyNiche": "ニッチなトピックです。取り上げるブランドが少ないため、AIの回答で勝ちやすいことがよくあります。",
+      "noSearches": "これらのキーワードはGoogle検索数が少なすぎて数えられません。",
+      "source": "Google キーワード プランナーのデータ",
+      "sourceAndStanding": "Google キーワード プランナーのデータ · {bars, plural, =5 {最もよく検索されているPromptのひとつ} =4 {ほとんどのPromptより多く検索されています} =3 {Promptの中でほぼ真ん中} =2 {ほとんどのPromptより検索が少なめ} other {最も検索が少ないPromptのひとつ}}",
+      "kpiSearches": "月間 {count} 件のGoogle検索"
+    },
     "level": {
       "high": "高",
       "medium": "中",
       "low": "低"
     },
     "note": {
-      "high": "需要レベル「<b>高</b>」は、このPromptに関するAction Centerのアクションの優先度スコアを引き上げます。",
-      "medium": "需要レベル「<b>中</b>」は、このPromptに関するAction Centerのアクションの優先度スコアを少し引き上げます。",
-      "low": "需要レベル「<b>低</b>」は、このPromptに関するAction Centerのアクションの優先度スコアを変更しません。",
-      "none": "シグナルが読み込まれると、需要レベルがこのPromptに関するAction Centerのアクションの優先度スコアに反映されます。"
+      "high": "シグナルレベル「<b>高</b>」は、このPromptに関するAction Centerのアクションの優先度スコアを引き上げます。",
+      "medium": "シグナルレベル「<b>中</b>」は、このPromptに関するAction Centerのアクションの優先度スコアを少し引き上げます。",
+      "low": "シグナルレベル「<b>低</b>」は、このPromptに関するAction Centerのアクションの優先度スコアを変更しません。",
+      "none": "シグナルが読み込まれると、シグナルレベルがこのPromptに関するAction Centerのアクションの優先度スコアに反映されます。"
     },
     "readOn": "{source} · 取得日: {date}",
     "gsc": {

@@ -18547,7 +18547,7 @@
         "mentions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 빈도입니다.",
         "citations": "{range} 동안 AI 답변에서 내 페이지가 인용된 빈도입니다.",
         "positions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 평균 순위입니다. 낮을수록 좋습니다.",
-        "volume": "수요는 이 Prompt의 주제가 다른 Prompt에 비해 얼마나 검색되는지 보여줍니다. Search Console 검색어와 Google Trends가 있으면 이를, 없으면 관련 키워드의 Google 검색량을 기준으로 합니다. AI 검색 횟수가 아닙니다.",
+        "volume": "수요는 이 Prompt의 주제가 다른 Prompt에 비해 Google에서 얼마나 검색되는지 보여줍니다. 막대가 많을수록 검색이 많습니다. 막대에 마우스를 올리면 Google 키워드와 월간 검색량을 볼 수 있습니다. AI 검색 횟수가 아닙니다.",
         "competition": "해당 키워드의 Google Ads 경쟁도: 낮음, 보통 또는 높음.",
         "runs": "{range} 동안 수집한 답변 수: 프롬프트를 한 번 물을 때마다 AI 플랫폼마다 답변 1개. 플랫폼 5개를 하루 한 번 = 하루 5개.",
         "added": "이 프롬프트가 추가된 시점입니다.",
@@ -19249,19 +19249,29 @@
     "title": "수요 · 실제로 검색되는 질문인가요?",
     "keyword": "“{keyword}” 기준 조회",
     "loadFailed": "이 Prompt의 수요를 불러올 수 없습니다.",
-    "measured": "측정됨",
-    "measuredTitle": "추정치가 아닌 실제 검색을 통해 측정되었습니다.",
-    "kpiTitle": "수요 · 신호 {signals}/{total}개",
+    "card": {
+      "title": "수요",
+      "bars": "수요: 5 중 {bars}",
+      "searchedAs": "Google에서는 이 주제를 이렇게 검색합니다",
+      "together": "합계",
+      "aMonth": "/월",
+      "why": "Google에서 이것들을 검색하는 사람은 AI에게도 이 Prompt를 물어볼 가능성이 높습니다.",
+      "whyNiche": "틈새 주제입니다. 다루는 브랜드가 적어 AI 답변에서 이기기가 더 쉬운 경우가 많습니다.",
+      "noSearches": "이 키워드들은 Google 검색이 너무 적어 셀 수 없습니다.",
+      "source": "Google 키워드 플래너 데이터",
+      "sourceAndStanding": "Google 키워드 플래너 데이터 · {bars, plural, =5 {가장 많이 검색되는 Prompt 중 하나} =4 {대부분의 Prompt보다 많이 검색됨} =3 {Prompt 중 중간 정도} =2 {대부분의 Prompt보다 적게 검색됨} other {가장 적게 검색되는 Prompt 중 하나}}",
+      "kpiSearches": "월 {count}회 Google 검색"
+    },
     "level": {
       "high": "높음",
       "medium": "중간",
       "low": "낮음"
     },
     "note": {
-      "high": "수요 수준 <b>높음</b>은 이 Prompt와 관련된 Action Center 조치 항목의 우선순위 점수를 높입니다.",
-      "medium": "수요 수준 <b>중간</b>은 이 Prompt와 관련된 Action Center 조치 항목의 우선순위 점수를 약간 높입니다.",
-      "low": "수요 수준 <b>낮음</b>은 이 Prompt와 관련된 Action Center 조치 항목의 우선순위 점수를 그대로 유지합니다.",
-      "none": "신호가 감지되면 수요 수준이 이 Prompt와 관련된 Action Center 조치 항목의 우선순위 점수에 반영됩니다."
+      "high": "신호 수준 <b>높음</b>은 이 Prompt와 관련된 Action Center 조치 항목의 우선순위 점수를 높입니다.",
+      "medium": "신호 수준 <b>중간</b>은 이 Prompt와 관련된 Action Center 조치 항목의 우선순위 점수를 약간 높입니다.",
+      "low": "신호 수준 <b>낮음</b>은 이 Prompt와 관련된 Action Center 조치 항목의 우선순위 점수를 그대로 유지합니다.",
+      "none": "신호가 감지되면 신호 수준이 이 Prompt와 관련된 Action Center 조치 항목의 우선순위 점수에 반영됩니다."
     },
     "readOn": "{source} · {date} 조회됨",
     "gsc": {

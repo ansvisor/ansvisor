@@ -18582,7 +18582,7 @@
         "mentions": "Wie oft KI-Antworten Ihre Marke über den {range} genannt haben.",
         "citations": "Wie oft KI-Antworten Ihre Seiten über den {range} zitiert haben.",
         "positions": "Wo KI-Antworten Ihre Marke über den {range} durchschnittlich nennen. Niedriger ist besser.",
-        "volume": "Nachfrage zeigt, wie oft Menschen nach dem Thema dieses Prompts suchen, verglichen mit Ihren anderen Prompts. Grundlage ist Google: Ihre Search Console-Suchanfragen und Google Trends, wenn verfügbar, sonst Google-Suchen nach verwandten Keywords. Es ist keine Zahl von KI-Suchen.",
+        "volume": "Nachfrage zeigt, wie oft das Thema dieses Prompts bei Google gesucht wird, verglichen mit Ihren anderen Prompts: mehr Balken, mehr Suchen. Fahren Sie über die Balken, um die Google-Keywords und ihre monatlichen Suchen zu sehen. Es ist keine Zahl von KI-Suchen.",
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
         "runs": "Gesammelte Antworten ({range}): eine pro KI-Plattform bei jeder Abfrage des Prompts. 5 Plattformen einmal täglich = 5 pro Tag.",
         "added": "Wann dieser Prompt hinzugefügt wurde.",
@@ -19284,19 +19284,29 @@
     "title": "Nachfrage · Wird das wirklich gefragt?",
     "keyword": "Ausgelesen für „{keyword}“",
     "loadFailed": "Die Nachfrage für diesen Prompt konnte nicht geladen werden.",
-    "measured": "Gemessen",
-    "measuredTitle": "Anhand echter Suchanfragen gemessen, nicht geschätzt.",
-    "kpiTitle": "Nachfrage · {signals} von {total} Signalen",
+    "card": {
+      "title": "Nachfrage",
+      "bars": "Nachfrage: {bars} von 5",
+      "searchedAs": "So suchen Menschen bei Google nach diesem Thema",
+      "together": "Zusammen",
+      "aMonth": "pro Monat",
+      "why": "Wer bei Google danach sucht, stellt diesen Prompt wahrscheinlich auch einer KI.",
+      "whyNiche": "Ein Nischenthema: Weniger Marken schreiben darüber, daher ist es in KI-Antworten oft leichter zu gewinnen.",
+      "noSearches": "Diese Keywords haben zu wenige Google-Suchen, um sie zu zählen.",
+      "source": "Daten aus dem Google Keyword Planner",
+      "sourceAndStanding": "Daten aus dem Google Keyword Planner · {bars, plural, =5 {unter Ihren meistgesuchten Prompts} =4 {häufiger gesucht als die meisten Ihrer Prompts} =3 {etwa in der Mitte Ihrer Prompts} =2 {seltener gesucht als die meisten Ihrer Prompts} other {unter Ihren am wenigsten gesuchten Prompts}}",
+      "kpiSearches": "{count} Google-Suchen pro Monat"
+    },
     "level": {
       "high": "Hoch",
       "medium": "Mittel",
       "low": "Niedrig"
     },
     "note": {
-      "high": "Die Nachfragestufe <b>Hoch</b> erhöht den Prioritäts-Score von Aktionen im Aktionszentrum für diesen Prompt.",
-      "medium": "Die Nachfragestufe <b>Mittel</b> erhöht den Prioritäts-Score von Aktionen im Aktionszentrum für diesen Prompt leicht.",
-      "low": "Die Nachfragestufe <b>Niedrig</b> belässt den Prioritäts-Score von Aktionen im Aktionszentrum für diesen Prompt wie er ist.",
-      "none": "Sobald ein Signal erfasst wurde, fließt die Nachfragestufe in den Prioritäts-Score von Aktionen im Aktionszentrum für diesen Prompt ein."
+      "high": "Die Signalstufe <b>Hoch</b> erhöht den Prioritäts-Score von Aktionen im Aktionszentrum für diesen Prompt.",
+      "medium": "Die Signalstufe <b>Mittel</b> erhöht den Prioritäts-Score von Aktionen im Aktionszentrum für diesen Prompt leicht.",
+      "low": "Die Signalstufe <b>Niedrig</b> belässt den Prioritäts-Score von Aktionen im Aktionszentrum für diesen Prompt wie er ist.",
+      "none": "Sobald ein Signal erfasst wurde, fließt die Signalstufe in den Prioritäts-Score von Aktionen im Aktionszentrum für diesen Prompt ein."
     },
     "readOn": "{source} · ausgelesen {date}",
     "gsc": {

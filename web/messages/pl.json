@@ -18566,7 +18566,7 @@
         "mentions": "Jak często odpowiedzi AI wymieniały Twoją markę w okresie: {range}.",
         "citations": "Jak często odpowiedzi AI cytowały Twoje strony w okresie: {range}.",
         "positions": "Gdzie odpowiedzi AI średnio wymieniają Twoją markę w okresie: {range}. Im niższa wartość, tym lepiej.",
-        "volume": "Popyt pokazuje, jak często ludzie szukają tematu tego Promptu w porównaniu z Twoimi innymi Promptami. Opiera się na Google: zapytaniach z Search Console i Google Trends, gdy je mamy, a w przeciwnym razie na wyszukiwaniach w Google powiązanych słów kluczowych. To nie jest liczba wyszukiwań AI.",
+        "volume": "Popyt pokazuje, jak często temat tego Promptu jest wyszukiwany w Google w porównaniu z Twoimi innymi Promptami: więcej słupków, więcej wyszukiwań. Najedź na słupki, aby zobaczyć słowa kluczowe Google i ich miesięczne wyszukiwania. To nie jest liczba wyszukiwań w AI.",
         "competition": "Konkurencja w Google Ads dla powiązanych słów kluczowych: Niska, Średnia lub Wysoka.",
         "runs": "Zebrane odpowiedzi ({range}): jedna z każdej platformy AI za każdym razem, gdy prompt jest zadawany. 5 platform raz dziennie = 5 dziennie.",
         "added": "Kiedy dodano ten prompt.",
@@ -19268,19 +19268,29 @@
     "title": "Popyt · czy użytkownicy naprawdę o to pytają?",
     "keyword": "Odczytano dla „{keyword}”",
     "loadFailed": "Nie udało się załadować popytu na ten Prompt.",
-    "measured": "Zmierzone",
-    "measuredTitle": "Zmierzone na podstawie rzeczywistych wyszukiwań, a nie szacunków.",
-    "kpiTitle": "Popyt · {signals} z {total} sygnałów",
+    "card": {
+      "title": "Popyt",
+      "bars": "Popyt: {bars} z 5",
+      "searchedAs": "W Google ludzie szukają tego tematu jako",
+      "together": "Razem",
+      "aMonth": "miesięcznie",
+      "why": "Osoby, które wyszukują to w Google, prawdopodobnie zadają też ten Prompt AI.",
+      "whyNiche": "Temat niszowy: pisze o nim mniej marek, więc często łatwiej wygrać w odpowiedziach AI.",
+      "noSearches": "Te słowa kluczowe mają zbyt mało wyszukiwań w Google, by je policzyć.",
+      "source": "Dane z Planera słów kluczowych Google",
+      "sourceAndStanding": "Dane z Planera słów kluczowych Google · {bars, plural, =5 {wśród Twoich najczęściej wyszukiwanych Promptów} =4 {wyszukiwany częściej niż większość Twoich Promptów} =3 {mniej więcej w środku Twoich Promptów} =2 {wyszukiwany rzadziej niż większość Twoich Promptów} other {wśród Twoich najrzadziej wyszukiwanych Promptów}}",
+      "kpiSearches": "{count} wyszukiwań w Google miesięcznie"
+    },
     "level": {
       "high": "Wysoki",
       "medium": "Średni",
       "low": "Niski"
     },
     "note": {
-      "high": "Poziom popytu <b>Wysoki</b> podnosi wskaźnik Priority Score dla działań w Action Center dotyczących tego promptu.",
-      "medium": "Poziom popytu <b>Średni</b> nieznacznie podnosi wskaźnik Priority Score dla działań w Action Center dotyczących tego promptu.",
-      "low": "Poziom popytu <b>Niski</b> pozostawia wskaźnik Priority Score dla działań w Action Center dotyczących tego promptu bez zmian.",
-      "none": "Po odczytaniu sygnału poziom popytu wpłynie na wskaźnik Priority Score dla działań w Action Center dotyczących tego promptu."
+      "high": "Poziom sygnałów <b>Wysoki</b> podnosi wskaźnik Priority Score dla działań w Action Center dotyczących tego promptu.",
+      "medium": "Poziom sygnałów <b>Średni</b> nieznacznie podnosi wskaźnik Priority Score dla działań w Action Center dotyczących tego promptu.",
+      "low": "Poziom sygnałów <b>Niski</b> pozostawia wskaźnik Priority Score dla działań w Action Center dotyczących tego promptu bez zmian.",
+      "none": "Po odczytaniu sygnału poziom sygnałów wpłynie na wskaźnik Priority Score dla działań w Action Center dotyczących tego promptu."
     },
     "readOn": "{source} · odczytano {date}",
     "gsc": {

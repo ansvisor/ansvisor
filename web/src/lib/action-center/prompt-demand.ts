@@ -2,8 +2,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { promptVolumeEstimate, type VolumeEstimate } from '@/lib/volume-estimate';
 import type { DemandLevel } from '@/lib/prompt-demand';
-import { promptDemandLevels } from '@/lib/prompt-demand-level';
-import { readMeasuredDemandLevels } from '@/lib/prompt-demand-levels-read';
+import {
+  promptDemandDetails,
+  type PromptDemandDetail,
+  type PromptKeywordVolumes,
+} from '@/lib/prompt-demand-level';
 
 /** Prompt ids per request, so the filter stays well inside a URL's length. */
 const DEMAND_CHUNK = 150;
@@ -12,23 +15,24 @@ const DEMAND_CHUNK = 150;
 const PAGE = 1000;
 
 /**
- * These prompts' Demand levels, High, Medium or Low, as Tracked Prompts shows
- * them (lib/prompt-demand-level.ts): for the Affected tab's Demand column and
- * the action's exports. No estimated AI searches reach a user (owner,
- * 2026-12-14), so only the level leaves the server.
+ * These prompts' Demand as Tracked Prompts shows it (lib/prompt-demand-level.ts):
+ * the bars, the level, and the keywords with their monthly Google searches,
+ * for the Affected tab's Demand column, the prompt page and the action's
+ * exports. No estimated AI searches reach a user (owner, 2026-12-14), and
+ * Search Console doesn't move Demand.
  *
- * The level ranks a prompt among all the brand's prompts, not only these, so
- * it matches Tracked Prompts. The brand's prompts are read with `client`: the
+ * The bars rank a prompt among all the brand's prompts, not only these, so
+ * they match Tracked Prompts. The brand's prompts are read with `client`: the
  * signed-in user's (RLS), or the admin client once the API has checked the
  * key's organization. Only those prompts' volumes are then read with the
  * admin client (prompt_volumes is server-only). Ids that aren't the brand's
  * get no level.
  */
-export async function readPromptDemandLevels(
+export async function readPromptDemandDetails(
   client: SupabaseClient,
   brandId: string,
   promptIds: string[],
-): Promise<Map<string, DemandLevel>> {
+): Promise<Map<string, PromptDemandDetail>> {
   const wanted = new Set(promptIds);
   if (wanted.size === 0) return new Map();
 
@@ -50,27 +54,41 @@ export async function readPromptDemandLevels(
   const ids = prompts.map((p) => p.id);
   const chunks: string[][] = [];
   for (let i = 0; i < ids.length; i += DEMAND_CHUNK) chunks.push(ids.slice(i, i + DEMAND_CHUNK));
-  const [reads, measured] = await Promise.all([
-    Promise.all(
-      chunks.map(async (chunk) => {
-        const { data, error } = await supabaseAdmin
-          .from('prompt_volumes')
-          .select('prompt_id, est_ai_volume')
-          .in('prompt_id', chunk);
-        if (error) throw new Error(error.message);
-        return (data ?? []) as { prompt_id: string; est_ai_volume: number | null }[];
-      }),
-    ),
-    readMeasuredDemandLevels(client, brandId),
-  ]);
-  const volumes = new Map<string, { estAiVolume: number }>();
+  const reads = await Promise.all(
+    chunks.map(async (chunk) => {
+      const { data, error } = await supabaseAdmin
+        .from('prompt_volumes')
+        .select('prompt_id, keywords, google_volumes')
+        .in('prompt_id', chunk);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as {
+        prompt_id: string;
+        keywords: string[] | null;
+        google_volumes: Record<string, number> | null;
+      }[];
+    }),
+  );
+  const volumes = new Map<string, PromptKeywordVolumes>();
   for (const row of reads.flat()) {
-    volumes.set(row.prompt_id, { estAiVolume: Number(row.est_ai_volume ?? 0) });
+    volumes.set(row.prompt_id, { keywords: row.keywords, googleVolumes: row.google_volumes });
   }
 
+  const details = new Map<string, PromptDemandDetail>();
+  for (const [id, detail] of promptDemandDetails(prompts, volumes)) {
+    if (wanted.has(id)) details.set(id, detail);
+  }
+  return details;
+}
+
+/** These prompts' Demand levels, for agents and exports (readPromptDemandDetails). */
+export async function readPromptDemandLevels(
+  client: SupabaseClient,
+  brandId: string,
+  promptIds: string[],
+): Promise<Map<string, DemandLevel>> {
   const levels = new Map<string, DemandLevel>();
-  for (const [id, level] of promptDemandLevels(prompts, volumes, measured)) {
-    if (wanted.has(id)) levels.set(id, level);
+  for (const [id, detail] of await readPromptDemandDetails(client, brandId, promptIds)) {
+    levels.set(id, detail.level);
   }
   return levels;
 }

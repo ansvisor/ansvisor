@@ -3345,10 +3345,11 @@ export interface PromptVolumeRow {
   /** The short related keywords its demand and competition were read for. */
   keywords: string[];
   /**
-   * High, Medium or Low, as Tracked Prompts shows it: its measured demand's
-   * level when it has one, otherwise where it stands among the brand's active
-   * prompts. Null without data yet. Never a count of AI searches: no AI
-   * search volume reaches a user or an agent (owner, 2026-12-14).
+   * High, Medium or Low, from the bars Tracked Prompts shows: its keywords'
+   * monthly Google searches added up and ranked among the brand's active
+   * prompts (lib/prompt-demand-level.ts). Search Console doesn't change it.
+   * Null without data yet. Never a count of AI searches: no AI search volume
+   * reaches a user or an agent (owner, 2026-12-14).
    */
   demand: DemandLevel | null;
   /** Volume-weighted competition index 0-100, or null if unknown. */

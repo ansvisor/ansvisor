@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * AC-003: the Affected tab's Demand levels, as Tracked Prompts ranks them.
- * The guessed volumes come from prompt_volumes, a server-only table, and only
- * for the prompts of the brand the caller can see. Only levels leave the
- * server (owner, 2026-12-14).
+ * AC-003: the Affected tab's Demand, as Tracked Prompts ranks it. The keyword
+ * searches come from prompt_volumes, a server-only table, and only for the
+ * prompts of the brand the caller can see. Search Console doesn't move it
+ * (owner, 2026-12-14).
  */
 
 let brandPrompts: { id: string; is_active: boolean }[];
-let measured: { prompt_id: string; level: string }[];
 let volumes: Record<string, number>;
 let volumeReads: string[][];
 
@@ -23,7 +22,7 @@ vi.mock('@/lib/supabase/server', () => ({
         order: () => chain,
         range: () => chain,
         then: (resolve: (value: unknown) => unknown) =>
-          resolve({ data: table === 'prompts' ? brandPrompts : measured, error: null }),
+          resolve({ data: table === 'prompts' ? brandPrompts : [], error: null }),
       };
       return chain;
     },
@@ -45,7 +44,11 @@ vi.mock('@/lib/supabase/admin', () => ({
           resolve({
             data: ids
               .filter((id) => id in volumes)
-              .map((id) => ({ prompt_id: id, est_ai_volume: volumes[id] })),
+              .map((id) => ({
+                prompt_id: id,
+                keywords: [`${id} keyword`],
+                google_volumes: { [`${id} keyword`]: volumes[id] },
+              })),
             error: null,
           }),
       };
@@ -61,7 +64,6 @@ beforeEach(() => {
     id,
     is_active: true,
   }));
-  measured = [];
   volumes = { p1: 600, p2: 500, p3: 400, p4: 300, p5: 200, p6: 100 };
   volumeReads = [];
 });
@@ -70,18 +72,32 @@ describe('getPromptDemand', () => {
   it("ranks the brand's prompts as Tracked Prompts does, and gives the ones asked for", async () => {
     const demand = await getPromptDemand('b1', ['p1', 'p4', 'p6', 'other-brand']);
 
-    // The top third High, the middle third Medium, the rest Low.
-    expect(demand).toEqual({ p1: 'high', p4: 'medium', p6: 'low' });
+    // Fifths of the brand's prompts by their keywords' searches.
+    expect(demand).toEqual({
+      p1: {
+        bars: 5,
+        level: 'high',
+        total: 600,
+        keywords: [{ keyword: 'p1 keyword', searches: 600 }],
+      },
+      p4: {
+        bars: 3,
+        level: 'medium',
+        total: 300,
+        keywords: [{ keyword: 'p4 keyword', searches: 300 }],
+      },
+      p6: {
+        bars: 1,
+        level: 'low',
+        total: 100,
+        keywords: [{ keyword: 'p6 keyword', searches: 100 }],
+      },
+    });
     // Volumes are read for the brand's prompts alone.
     expect(volumeReads.flat().sort()).toEqual(brandPrompts.map((p) => p.id).sort());
   });
 
-  it('takes a measured level first', async () => {
-    measured = [{ prompt_id: 'p6', level: 'high' }];
-    expect(await getPromptDemand('b1', ['p6'])).toEqual({ p6: 'high' });
-  });
-
-  it('gives no level to a prompt with neither a volume nor a measured level', async () => {
+  it('gives no Demand to a prompt without keywords', async () => {
     expect(await getPromptDemand('b1', ['p7'])).toEqual({});
   });
 
