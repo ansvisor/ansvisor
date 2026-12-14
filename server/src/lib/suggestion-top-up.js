@@ -18,8 +18,10 @@ import { refreshBrandSuggestions } from './prompt-suggestion-refresh.js';
 export const TOP_UP_BELOW = 20;
 
 /**
- * The funnel stage a top-up writes for: "balanced", a third of each stage,
- * as the lists written on their own are (auto-prompt-suggestions.js).
+ * The funnel stage a top-up writes for when the page names none: "balanced",
+ * a third of each stage, as the lists written on their own are
+ * (auto-prompt-suggestions.js). The page sends the stage last picked in New
+ * prompts' menu (owner, 2026-12-15).
  */
 const TOP_UP_STAGE = 'balanced';
 
@@ -72,10 +74,13 @@ async function waitingSuggestions(brandId) {
  * person's access, role, plan feature and the brand's topics.
  *
  * @param {string} brandId
- * @param {{ orgId: string, log: import('pino').Logger, language?: string, now?: number }} opts
+ * @param {{ orgId: string, log: import('pino').Logger, language?: string, stage?: string, now?: number }} opts
  * @returns {Promise<{ refreshed: false } | { refreshed: true, suggestions: object[] }>}
  */
-export async function topUpBrandSuggestions(brandId, { orgId, log, language, now = Date.now() }) {
+export async function topUpBrandSuggestions(
+  brandId,
+  { orgId, log, language, stage = TOP_UP_STAGE, now = Date.now() },
+) {
   const waiting = await waitingSuggestions(brandId);
   if (waiting >= TOP_UP_BELOW) return { refreshed: false };
   // Taken before the batch is written, so two pages asking at once write one.
@@ -84,9 +89,9 @@ export async function topUpBrandSuggestions(brandId, { orgId, log, language, now
     orgId,
     log,
     language,
-    stage: TOP_UP_STAGE,
+    stage,
     keeping: waiting,
   });
-  log.info({ brandId, waiting, count: suggestions.length }, '[suggestions] list filled up');
+  log.info({ brandId, waiting, stage, count: suggestions.length }, '[suggestions] list filled up');
   return { refreshed: true, suggestions };
 }

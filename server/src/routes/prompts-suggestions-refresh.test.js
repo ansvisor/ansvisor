@@ -669,4 +669,17 @@ describe('the suggestion list filled up as it runs low (owner, 2026-12-14)', () 
     const asked = generateObject.mock.calls.map((c) => c[0].system).join('\n');
     expect(asked).toContain('written in Turkish');
   });
+
+  it('writes for the stage last picked in New prompts, and refuses one it does not know', async () => {
+    db.everCount = 0;
+    expect((await topUp({ stage: 'later' })).status).toBe(400);
+    expect(generateObject).not.toHaveBeenCalled();
+
+    const res = await topUp({ stage: 'choose' });
+
+    expect((await res.json()).refreshed).toBe(true);
+    const [rows] = insertsInto('prompt_suggestions');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.funnel_stage === 'choose')).toBe(true);
+  });
 });

@@ -152,16 +152,15 @@ router.post(
   },
 );
 
-/** A top-up's body: the language picked on the page, when it isn't the brand's. */
-const topUpBodySchema = refreshBodySchema.pick({ language: true });
-
 /**
  * POST /api/prompts/suggestions/:brandId/top-up
- * Body: { language? }
+ * Body: { language?, stage? }
  *
  * Asked by the Suggestions tab once adding leaves the list short: fewer than
  * TOP_UP_BELOW waiting, and not filled today, a new batch fills it back to
  * the plan's size around the ones waiting (lib/suggestion-top-up.js).
+ * `stage` is the one last picked in New prompts' menu; without it the batch
+ * is "balanced".
  * `{ refreshed: false }` when it isn't due, or the brand has no topic: the
  * person asked for nothing, so nothing is refused.
  */
@@ -172,13 +171,14 @@ router.post(
     try {
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
       await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
-      const body = topUpBodySchema.safeParse(req.body ?? {});
-      if (!body.success) return res.status(400).json({ error: 'Unknown language' });
+      const body = refreshBodySchema.safeParse(req.body ?? {});
+      if (!body.success) return res.status(400).json({ error: 'Unknown language or stage' });
       if (!(await brandHasTopics(req.params.brandId))) return res.json({ refreshed: false });
       const result = await topUpBrandSuggestions(req.params.brandId, {
         orgId: brand.organization_id,
         log: req.log,
         language: body.data.language,
+        stage: body.data.stage,
       });
       return res.json(result);
     } catch (error) {
