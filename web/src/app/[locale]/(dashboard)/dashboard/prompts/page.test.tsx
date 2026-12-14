@@ -2253,7 +2253,7 @@ describe('Demand and Competition on the first view', () => {
     quota: { used: 1, limit: 10, remaining: 9 },
     status: null,
   });
-  // Competition starts hidden: this view shows it.
+  // A saved view with both, as every first view has them now.
   const withCompetition = { mine: { order: ['volume', 'competition'], hidden: [] }, brand: null };
 
   it('fills them from the first render on', async () => {
@@ -2283,7 +2283,8 @@ describe('Demand and Competition on the first view', () => {
     expect(pageReads.readPromptVolumes).toHaveBeenCalledOnce();
   });
 
-  it('hides Competition until Columns shows it', async () => {
+  // Both show from the start, so no one looks for them (owner, 2026-12-14).
+  it('shows Demand and Competition without Columns', async () => {
     actions.getPromptsPageData.mockResolvedValue({
       ...rowsRead([prompt, second]),
       volumes: [volumeOf(prompt, 400, 42), volumeOf(second, 900, 77)],
@@ -2292,7 +2293,7 @@ describe('Demand and Competition on the first view', () => {
     await render(false);
     const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
     expect(heads).toContain('Demand');
-    expect(heads).not.toContain('Competition');
+    expect(heads).toContain('Competition');
   });
 
   it('keeps their cells waiting in place while the volumes are on their way', async () => {
