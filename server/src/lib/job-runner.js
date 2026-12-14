@@ -35,12 +35,28 @@ import logger from './logger.js';
 let activeTrackingCount = 0;
 const MAX_CONCURRENT_TRACKING = Number(process.env.TRACKING_CONCURRENCY) || 2;
 
+// A run in webhook mode gives its slot back once it has sent every task and
+// asked the API models (2026-12-15): what is left is waiting for the
+// providers' callbacks, a DB poll every 15 s, which held a slot for 30–50
+// minutes while the next brand could not start sending. It then waits outside
+// the slots, as one of at most this many draining runs, which bounds the
+// memory and the polls they take. With every place taken, a run keeps its
+// slot until one frees. 0 turns it off: every run keeps its slot to the end.
+let drainingTrackingCount = 0;
+const MAX_DRAINING_TRACKING = /^\d+$/.test(process.env.TRACKING_DRAINING_MAX ?? '')
+  ? Number(process.env.TRACKING_DRAINING_MAX)
+  : 50;
+// Runs ready to give their slot back while every draining place is taken,
+// oldest first.
+const drainQueue = [];
+
 // The first run after a payment is the person's first look at the product, and
 // they are watching it. It goes ahead of the queue: it may take this many
 // slots beyond the limit, so it never waits behind the nightly runs, each of
-// which holds its slot through a Cloro drain that can last an hour; and while
-// one still waits for a slot, the others step aside. 0 turns the extra slot
-// off, leaving only the place in the queue.
+// which holds its slot through its sends (and, polling or with every draining
+// place taken, through a drain that can last an hour); and while one still
+// waits for a slot, the others step aside. 0 turns the extra slot off,
+// leaving only the place in the queue.
 const PRIORITY_EXTRA_SLOTS = /^\d+$/.test(process.env.TRACKING_PRIORITY_SLOTS ?? '')
   ? Number(process.env.TRACKING_PRIORITY_SLOTS)
   : 1;
@@ -67,12 +83,89 @@ const RECOVERABLE_TYPES = new Set(['tracking', 'content']);
 
 /**
  * Create a mock job object that mirrors the Bull job interface
- * used by processTrackingJob / processContentJob.
+ * used by processTrackingJob / processContentJob. A tracking job's also
+ * carries `releaseSlot` (takeTrackingSlot).
  */
-function createJobProxy(jobId, signal) {
+function createJobProxy(jobId, signal, { releaseSlot } = {}) {
   return {
     progress: (data) => updateJobProgress(jobId, data),
     signal,
+    ...(releaseSlot ? { releaseSlot } : {}),
+  };
+}
+
+/**
+ * Take one of the MAX_CONCURRENT_TRACKING slots for a run. The handle hands
+ * it back exactly once, however the run ends:
+ *
+ * - `release()`: the run has only its answers left to wait for. It leaves the
+ *   slot for a draining place, or, with every place taken, keeps the slot
+ *   and moves to one as soon as one frees.
+ * - `end()`: the run is over (done, failed, retrying or cancelled). It gives
+ *   back whatever it holds, the slot or the draining place, and a draining
+ *   place it frees goes to the run that waited longest for one.
+ *
+ * Both may be called again, in any order: only the first call that changes
+ * something counts. A restart loses all of this with the process, and every
+ * run it cut off takes a new slot when it runs again (cleanupStaleJobs).
+ */
+function takeTrackingSlot(jobId) {
+  activeTrackingCount++;
+  // 'held' → ('queued' →) 'draining' → 'ended'; 'held' → 'ended'.
+  let state = 'held';
+
+  function startDraining() {
+    state = 'draining';
+    activeTrackingCount--;
+    drainingTrackingCount++;
+    logger.info(
+      { jobId, active: activeTrackingCount, draining: drainingTrackingCount },
+      'tracking run gave its slot back; waiting for its answers outside it',
+    );
+  }
+
+  const handle = {
+    release() {
+      if (state !== 'held' || MAX_DRAINING_TRACKING === 0) return;
+      if (drainingTrackingCount < MAX_DRAINING_TRACKING) {
+        startDraining();
+        return;
+      }
+      state = 'queued';
+      drainQueue.push(handle);
+      logger.info(
+        { jobId, draining: drainingTrackingCount, max: MAX_DRAINING_TRACKING },
+        'every draining place is taken; the run keeps its slot until one frees',
+      );
+    },
+    end() {
+      if (state === 'ended') return;
+      const was = state;
+      state = 'ended';
+      if (was === 'draining') {
+        drainingTrackingCount--;
+        while (drainingTrackingCount < MAX_DRAINING_TRACKING && drainQueue.length > 0) {
+          drainQueue.shift().startDraining();
+        }
+        return;
+      }
+      activeTrackingCount--;
+      if (was === 'queued') drainQueue.splice(drainQueue.indexOf(handle), 1);
+    },
+    startDraining,
+  };
+  return handle;
+}
+
+/**
+ * The tracking runs holding a slot, waiting for their answers outside one,
+ * and ready to but waiting for a draining place. Read by the tests.
+ */
+export function trackingSlotCounts() {
+  return {
+    active: activeTrackingCount,
+    draining: drainingTrackingCount,
+    waitingToDrain: drainQueue.length,
   };
 }
 
@@ -140,10 +233,10 @@ async function attemptTrackingJob(jobId, io, priority = false) {
   // Take the slot before the first await. Otherwise every timer that fires
   // while the claim is in flight sees the same free slot, and a night once
   // ran nine jobs against a limit of three.
-  activeTrackingCount++;
+  const slot = takeTrackingSlot(jobId);
   const jobRow = await claimWaitingJob(jobId);
   if (!jobRow) {
-    activeTrackingCount--;
+    slot.end();
     queuedJobs.delete(jobId);
     return;
   }
@@ -155,7 +248,9 @@ async function attemptTrackingJob(jobId, io, priority = false) {
   try {
     const { brandId, promptId, promptIds, immediate } = jobRow.data;
     if (await skipStopped(jobId, brandId, { paused: true })) return;
-    const proxy = createJobProxy(jobId, abortController.signal);
+    // The run gives its slot back itself, once only answers are left to wait
+    // for (tracking-worker.js); the job stays active until they are in.
+    const proxy = createJobProxy(jobId, abortController.signal, { releaseSlot: slot.release });
 
     const result = await processTrackingJob({
       brandId,
@@ -291,7 +386,8 @@ async function attemptTrackingJob(jobId, io, priority = false) {
     }
   } finally {
     unregisterActiveJob(jobId);
-    activeTrackingCount--;
+    // The slot, or the draining place the run moved to: whichever it holds.
+    slot.end();
     if (!retrying) queuedJobs.delete(jobId);
   }
 }
