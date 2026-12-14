@@ -115,9 +115,16 @@ export const GEMINI_COUNTRIES = Object.freeze(
 const DEFAULT_MAX_WAIT_MS = 30 * 60 * 1000;
 const DEFAULT_POLL_INTERVAL_MS = 10_000;
 const MINUTE_MS = 60_000;
-/** Anakin's documented limits a minute per key; raised per account on request. */
-const DEFAULT_SUBMIT_PER_MIN = 20;
-const DEFAULT_POLL_PER_MIN = 60;
+/**
+ * Anakin starts an account at 200 submissions and 1,000 polls a minute, and
+ * raises them on request (Anakin, Nov 2026). It holds as many jobs in flight
+ * as the submission limit, and an answer takes 20 to 60 s, longer on the
+ * signed-in platforms, so submissions go at half of it by default: room
+ * for the slow ones, and five times the 20 a minute its public docs gave.
+ * Polls stay under their own limit with room for retries.
+ */
+const DEFAULT_SUBMIT_PER_MIN = 100;
+const DEFAULT_POLL_PER_MIN = 600;
 const RATE_LIMITED_RETRIES = 5;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -131,6 +138,16 @@ function getApiKey() {
 function perMinute(name, fallback) {
   const value = Number.parseInt(process.env[name] ?? '', 10);
   return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/** Submissions a minute: ANAKIN_SUBMIT_PER_MIN, else DEFAULT_SUBMIT_PER_MIN. */
+export function submitsPerMinute() {
+  return perMinute('ANAKIN_SUBMIT_PER_MIN', DEFAULT_SUBMIT_PER_MIN);
+}
+
+/** Polls a minute: ANAKIN_POLL_PER_MIN, else DEFAULT_POLL_PER_MIN. */
+export function pollsPerMinute() {
+  return perMinute('ANAKIN_POLL_PER_MIN', DEFAULT_POLL_PER_MIN);
 }
 
 /**
@@ -199,8 +216,8 @@ export function rateLimiter(limit, { now = Date.now, wait = sleep } = {}) {
     });
 }
 
-const submitTurn = rateLimiter(() => perMinute('ANAKIN_SUBMIT_PER_MIN', DEFAULT_SUBMIT_PER_MIN));
-const pollTurn = rateLimiter(() => perMinute('ANAKIN_POLL_PER_MIN', DEFAULT_POLL_PER_MIN));
+const submitTurn = rateLimiter(submitsPerMinute);
+const pollTurn = rateLimiter(pollsPerMinute);
 
 /**
  * The Wire task for one prompt on one platform. `country` is the location's
