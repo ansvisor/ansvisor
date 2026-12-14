@@ -11482,7 +11482,7 @@
       "netSentimentTip": "Positive minus negative share of the answers that name your brand, as on the Mentions tab.",
       "sentimentSplit": "{positive} pos · {negative} neg",
       "sampleTip": {
-        "all": "{count, plural, one {Based on # answer} other {Based on # answers}} in this period.",
+        "all": "{count, plural, one {Based on {shown} answer} other {Based on {shown} answers}} in this period.",
         "named": "{count, plural, one {Based on # answer that names you} other {Based on # answers that name you}} in this period.",
         "placed": "{count, plural, one {Based on # answer that places you} other {Based on # answers that place you}} in this period.",
         "links": "{count, plural, one {Based on # cited link} other {Based on # cited links}} in this period."
@@ -11509,7 +11509,7 @@
       "citationShare": "Citation share",
       "citationShareTip": "Your share of every link AI answers cite.",
       "citationShareSub": "of cited links are yours",
-      "basedOnAnswers": "{count, plural, one {Based on # answer} other {Based on # answers}}",
+      "basedOnAnswers": "{count, plural, one {Based on {shown} answer} other {Based on {shown} answers}}",
       "answersNameYou": "{count, plural, one {# answer names you} other {# answers name you}}",
       "seeAnswers": "See answers",
       "seeAnswersLabel": "{metric}: see the answers behind it",
@@ -19048,7 +19048,7 @@
         "promptsWithMentionsSub": "of {count} tracked prompts",
         "netSentiment": "Net sentiment",
         "netSentimentTip": "Positive minus negative share of the responses naming {brand}, from −100 to +100. Neutral mentions count in the total.",
-        "sampleTip": "{count, plural, one {Based on # tracked response} other {Based on # tracked responses}} in this period.",
+        "sampleTip": "{count, plural, one {Based on {shown} tracked response} other {Based on {shown} tracked responses}} in this period.",
         "sampleTipNamed": "{count, plural, one {Based on # response naming {brand}} other {Based on # responses naming {brand}}} in this period.",
         "splitLabel": "{positive} positive, {neutral} neutral, {negative} negative",
         "lowSample": "{count, plural, one {Low sample · # response} other {Low sample · # responses}}"

@@ -11840,7 +11840,7 @@
       "netSentimentTip": "Positief minus negatief aandeel van de antwoorden die uw merk noemen, zoals op het tabblad Vermeldingen.",
       "sentimentSplit": "{positive} pos · {negative} neg",
       "sampleTip": {
-        "all": "{count, plural, one {Gebaseerd op # antwoord} other {Gebaseerd op # antwoorden}} in deze periode.",
+        "all": "{count, plural, one {Gebaseerd op {shown} antwoord} other {Gebaseerd op {shown} antwoorden}} in deze periode.",
         "named": "{count, plural, one {Gebaseerd op # antwoord waarin u wordt genoemd} other {Gebaseerd op # antwoorden waarin u wordt genoemd}} in deze periode.",
         "placed": "{count, plural, one {Gebaseerd op # antwoord dat u plaatst} other {Gebaseerd op # antwoorden dat u plaatst}} in deze periode.",
         "links": "{count, plural, one {Gebaseerd op # geciteerde link} other {Gebaseerd op # geciteerde links}} in deze periode."
@@ -11866,7 +11866,7 @@
       "citationShare": "Bronaandeel",
       "citationShareTip": "Uw aandeel in alle links die AI-antwoorden citeren.",
       "citationShareSub": "van de geciteerde links is van u",
-      "basedOnAnswers": "{count, plural, one {Gebaseerd op # antwoord} other {Gebaseerd op # antwoorden}}",
+      "basedOnAnswers": "{count, plural, one {Gebaseerd op {shown} antwoord} other {Gebaseerd op {shown} antwoorden}}",
       "answersNameYou": "{count, plural, one {# antwoord noemt je} other {# antwoorden noemen je}}",
       "seeAnswers": "Antwoorden bekijken",
       "seeAnswersLabel": "{metric}: de antwoorden erachter bekijken",
@@ -19434,7 +19434,7 @@
         "promptsWithMentionsSub": "van {count} bijgehouden prompts",
         "netSentiment": "Netto sentiment",
         "netSentimentTip": "Positief min negatief aandeel van de responsen waarin {brand} wordt genoemd, van −100 tot +100. Neutrale vermeldingen tellen mee in het totaal.",
-        "sampleTip": "{count, plural, one {Gebaseerd op # bijgehouden respons} other {Gebaseerd op # bijgehouden responsen}} in deze periode.",
+        "sampleTip": "{count, plural, one {Gebaseerd op {shown} bijgehouden respons} other {Gebaseerd op {shown} bijgehouden responsen}} in deze periode.",
         "sampleTipNamed": "{count, plural, one {Gebaseerd op # respons waarin {brand} wordt genoemd} other {Gebaseerd op # responsen waarin {brand} wordt genoemd}} in deze periode.",
         "splitLabel": "{positive} positief, {neutral} neutraal, {negative} negatief",
         "lowSample": "{count, plural, one {Kleine steekproef · # respons} other {Kleine steekproef · # responsen}}"

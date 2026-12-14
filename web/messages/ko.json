@@ -11815,7 +11815,7 @@
       "netSentimentTip": "Mentions 탭에 표시되는 것처럼, 귀하의 브랜드를 언급한 답변 중 긍정 비율에서 부정 비율을 뺀 값입니다.",
       "sentimentSplit": "긍정 {positive} · 부정 {negative}",
       "sampleTip": {
-        "all": "{count, plural, other {이 기간의 답변 #개를 바탕으로 산출되었습니다.}}",
+        "all": "{count, plural, other {이 기간의 답변 {shown}개를 바탕으로 산출되었습니다.}}",
         "named": "{count, plural, other {해당 기간 동안 귀하를 언급한 #개의 답변 기준.}}",
         "placed": "{count, plural, other {해당 기간 동안 귀하를 순위에 올린 #개의 답변 기준.}}",
         "links": "이 기간의 {count, plural, other {인용 링크 #개}}를 기준으로 합니다."
@@ -11841,7 +11841,7 @@
       "citationShare": "인용 점유율",
       "citationShareTip": "AI 답변이 인용하는 모든 링크 중 귀하의 비중입니다.",
       "citationShareSub": "의 인용 링크가 귀하의 것",
-      "basedOnAnswers": "{count, plural, other {답변 #개 기준}}",
+      "basedOnAnswers": "{count, plural, other {답변 {shown}개 기준}}",
       "answersNameYou": "{count, plural, other {답변 #개가 귀사를 언급}}",
       "seeAnswers": "답변 보기",
       "seeAnswersLabel": "{metric}: 이 숫자의 근거가 된 답변 보기",
@@ -19409,7 +19409,7 @@
         "promptsWithMentionsSub": "추적된 Prompts {count}개 중",
         "netSentiment": "순 감성 지수",
         "netSentimentTip": "{brand}을(를) 언급한 응답의 긍정 비율에서 부정 비율을 뺀 값으로, -100에서 +100 사이입니다. 중립 언급도 전체 수에 포함됩니다.",
-        "sampleTip": "이 기간 동안 {count, plural, other {추적된 응답 #개}}를 기반으로 합니다.",
+        "sampleTip": "이 기간 동안 {count, plural, other {추적된 응답 {shown}개}}를 기반으로 합니다.",
         "sampleTipNamed": "이 기간 동안 {count, plural, other {{brand}을(를) 언급한 응답 #개}}를 기반으로 합니다.",
         "splitLabel": "긍정 {positive}, 중립 {neutral}, 부정 {negative}",
         "lowSample": "{count, plural, other {표본 부족 · 응답 #개}}"

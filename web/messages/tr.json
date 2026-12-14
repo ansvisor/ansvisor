@@ -11835,7 +11835,7 @@
       "netSentimentTip": "Bahsedilmeler sekmesinde olduğu gibi, markanızın adını geçiren yanıtların pozitif eksi negatif oranı.",
       "sentimentSplit": "{positive} poz · {negative} neg",
       "sampleTip": {
-        "all": "{count, plural, one {Bu dönemdeki # yanıta dayalıdır.} other {Bu dönemdeki # yanıta dayalıdır.}}",
+        "all": "{count, plural, one {Bu dönemdeki {shown} yanıta dayalıdır.} other {Bu dönemdeki {shown} yanıta dayalıdır.}}",
         "named": "{count, plural, one {Bu dönemde adınızı geçiren # yanıta dayalıdır.} other {Bu dönemde adınızı geçiren # yanıta dayalıdır.}}",
         "placed": "{count, plural, one {Bu dönemde size sıralamada yer veren # yanıta dayalıdır.} other {Bu dönemde size sıralamada yer veren # yanıta dayalıdır.}}",
         "links": "Bu dönemde {count, plural, one {# kaynak bağlantısına} other {# kaynak bağlantısına}} dayanır."
@@ -11861,7 +11861,7 @@
       "citationShare": "Kaynak payı",
       "citationShareTip": "AI yanıtlarının verdiği tüm bağlantılar içindeki payınız.",
       "citationShareSub": "kaynak bağlantısı sizin",
-      "basedOnAnswers": "{count, plural, one {# yanıta dayalı} other {# yanıta dayalı}}",
+      "basedOnAnswers": "{count, plural, one {{shown} yanıta dayalı} other {{shown} yanıta dayalı}}",
       "answersNameYou": "{count, plural, one {# yanıt adınızı geçiriyor} other {# yanıt adınızı geçiriyor}}",
       "seeAnswers": "Yanıtları gör",
       "seeAnswersLabel": "{metric}: arkasındaki yanıtları gör",
@@ -19429,7 +19429,7 @@
         "promptsWithMentionsSub": "izlenen {count} Prompts arasından",
         "netSentiment": "Net duygu",
         "netSentimentTip": "{brand} markasından bahseden yanıtların pozitif eksi negatif payı, −100 ile +100 arası. Nötr bahsedilmeler toplama dahil edilir.",
-        "sampleTip": "Bu dönemdeki {count, plural, one {# izlenen yanıta} other {# izlenen yanıta}} dayanmaktadır.",
+        "sampleTip": "Bu dönemdeki {count, plural, one {{shown} izlenen yanıta} other {{shown} izlenen yanıta}} dayanmaktadır.",
         "sampleTipNamed": "Bu dönemde {brand} markasından bahseden {count, plural, one {# yanıta} other {# yanıta}} dayanmaktadır.",
         "splitLabel": "{positive} pozitif, {neutral} nötr, {negative} negatif",
         "lowSample": "{count, plural, one {Düşük örneklem · # yanıt} other {Düşük örneklem · # yanıt}}"

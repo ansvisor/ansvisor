@@ -11850,7 +11850,7 @@
       "netSentimentTip": "Positiver minus negativer Anteil der Antworten, die Ihre Marke nennen, wie im Reiter „Erwähnungen“.",
       "sentimentSplit": "{positive} pos · {negative} neg",
       "sampleTip": {
-        "all": "{count, plural, one {Basierend auf # Antwort} other {Basierend auf # Antworten}} in diesem Zeitraum.",
+        "all": "{count, plural, one {Basierend auf {shown} Antwort} other {Basierend auf {shown} Antworten}} in diesem Zeitraum.",
         "named": "{count, plural, one {Basierend auf # Antwort, die Sie nennt} other {Basierend auf # Antworten, die Sie nennen}} in diesem Zeitraum.",
         "placed": "{count, plural, one {Basierend auf # Antwort, die Sie platziert} other {Basierend auf # Antworten, die Sie platzieren}} in diesem Zeitraum.",
         "links": "{count, plural, one {Basiert auf # zitierten Link} other {Basiert auf # zitierten Links}} in diesem Zeitraum."
@@ -11876,7 +11876,7 @@
       "citationShare": "Zitieranteil",
       "citationShareTip": "Ihr Anteil an allen Links, die KI-Antworten zitieren.",
       "citationShareSub": "der zitierten Links gehören Ihnen",
-      "basedOnAnswers": "{count, plural, one {Basierend auf # Antwort} other {Basierend auf # Antworten}}",
+      "basedOnAnswers": "{count, plural, one {Basierend auf {shown} Antwort} other {Basierend auf {shown} Antworten}}",
       "answersNameYou": "{count, plural, one {# Antwort nennt Sie} other {# Antworten nennen Sie}}",
       "seeAnswers": "Antworten ansehen",
       "seeAnswersLabel": "{metric}: die Antworten dahinter ansehen",
@@ -19444,7 +19444,7 @@
         "promptsWithMentionsSub": "von {count} erfassten Prompts",
         "netSentiment": "Netto-Sentiment",
         "netSentimentTip": "Positiver minus negativer Anteil der Antworten, die {brand} nennen, von −100 bis +100. Neutrale Erwähnungen zählen zur Gesamtzahl.",
-        "sampleTip": "{count, plural, one {Basierend auf # erfassten Antwort} other {Basierend auf # erfassten Antworten}} in diesem Zeitraum.",
+        "sampleTip": "{count, plural, one {Basierend auf {shown} erfassten Antwort} other {Basierend auf {shown} erfassten Antworten}} in diesem Zeitraum.",
         "sampleTipNamed": "{count, plural, one {Basierend auf # Antwort, die {brand} nennt} other {Basierend auf # Antworten, die {brand} nennen}} in diesem Zeitraum.",
         "splitLabel": "{positive} positiv, {neutral} neutral, {negative} negativ",
         "lowSample": "{count, plural, one {Kleine Stichprobe · # Antwort} other {Kleine Stichprobe · # Antworten}}"

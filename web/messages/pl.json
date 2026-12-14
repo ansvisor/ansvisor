@@ -11834,7 +11834,7 @@
       "netSentimentTip": "Różnica między pozytywnym a negatywnym udziałem odpowiedzi wymieniających Twoją markę, tak jak w zakładce Wzmianki.",
       "sentimentSplit": "{positive} poz. · {negative} neg.",
       "sampleTip": {
-        "all": "{count, plural, one {Na podstawie # odpowiedzi} few {Na podstawie # odpowiedzi} many {Na podstawie # odpowiedzi} other {Na podstawie # odpowiedzi}} w tym okresie.",
+        "all": "{count, plural, one {Na podstawie {shown} odpowiedzi} few {Na podstawie {shown} odpowiedzi} many {Na podstawie {shown} odpowiedzi} other {Na podstawie {shown} odpowiedzi}} w tym okresie.",
         "named": "{count, plural, one {Na podstawie # odpowiedzi, która Cię wymienia} few {Na podstawie # odpowiedzi, które Cię wymieniają} many {Na podstawie # odpowiedzi, które Cię wymieniają} other {Na podstawie # odpowiedzi, które Cię wymieniają}} w tym okresie.",
         "placed": "{count, plural, one {Na podstawie # odpowiedzi, która uwzględnia Twoją pozycję} few {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję} many {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję} other {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję}} w tym okresie.",
         "links": "{count, plural, one {Na podstawie # cytowanego linku} few {Na podstawie # cytowanych linków} many {Na podstawie # cytowanych linków} other {Na podstawie # cytowanych linków}} w tym okresie."
@@ -11860,7 +11860,7 @@
       "citationShare": "Udział w cytowaniach",
       "citationShareTip": "Twój udział we wszystkich linkach cytowanych przez odpowiedzi AI.",
       "citationShareSub": "cytowanych linków należy do Ciebie",
-      "basedOnAnswers": "{count, plural, one {Na podstawie # odpowiedzi} few {Na podstawie # odpowiedzi} many {Na podstawie # odpowiedzi} other {Na podstawie # odpowiedzi}}",
+      "basedOnAnswers": "{count, plural, one {Na podstawie {shown} odpowiedzi} few {Na podstawie {shown} odpowiedzi} many {Na podstawie {shown} odpowiedzi} other {Na podstawie {shown} odpowiedzi}}",
       "answersNameYou": "{count, plural, one {# odpowiedź wymienia Cię} few {# odpowiedzi wymieniają Cię} many {# odpowiedzi wymienia Cię} other {# odpowiedzi wymienia Cię}}",
       "seeAnswers": "Zobacz odpowiedzi",
       "seeAnswersLabel": "{metric}: zobacz odpowiedzi stojące za liczbą",
@@ -19428,7 +19428,7 @@
         "promptsWithMentionsSub": "z {count} śledzonych promptów",
         "netSentiment": "Sentyment netto",
         "netSentimentTip": "Odsetek odpowiedzi pozytywnych minus negatywnych wymieniających {brand}, od −100 do +100. Wzmianki neutralne wliczają się do sumy.",
-        "sampleTip": "{count, plural, one {Na podstawie # śledzonej odpowiedzi} few {Na podstawie # śledzonych odpowiedzi} many {Na podstawie # śledzonych odpowiedzi} other {Na podstawie # śledzonej odpowiedzi}} w tym okresie.",
+        "sampleTip": "{count, plural, one {Na podstawie {shown} śledzonej odpowiedzi} few {Na podstawie {shown} śledzonych odpowiedzi} many {Na podstawie {shown} śledzonych odpowiedzi} other {Na podstawie {shown} śledzonej odpowiedzi}} w tym okresie.",
         "sampleTipNamed": "{count, plural, one {Na podstawie # odpowiedzi wymieniającej {brand}} few {Na podstawie # odpowiedzi wymieniających {brand}} many {Na podstawie # odpowiedzi wymieniających {brand}} other {Na podstawie # odpowiedzi wymieniającej {brand}}} w tym okresie.",
         "splitLabel": "{positive} pozytywnych, {neutral} neutralnych, {negative} negatywnych",
         "lowSample": "{count, plural, one {Mała próba · # odpowiedź} few {Mała próba · # odpowiedzi} many {Mała próba · # odpowiedzi} other {Mała próba · # odpowiedzi}}"

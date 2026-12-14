@@ -83,7 +83,7 @@ When answers came in but none names you yet, **Net sentiment**, **Avg. position*
 
 ## The answers behind a card
 
-Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there. Each prompt counts once a day on each platform and location: if it got two answers the same day (UTC), the later one is counted and listed.
+Under the **Visibility** card, **Based on N answers · See answers** (N rounded down, such as **1.6K+**) opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there. Each prompt counts once a day on each platform and location: if it got two answers the same day (UTC), the later one is counted and listed.
 
 ## Open actions on a card
 

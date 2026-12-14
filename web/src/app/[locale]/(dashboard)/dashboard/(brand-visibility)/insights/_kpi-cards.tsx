@@ -501,8 +501,10 @@ export function KpiRows({
   // shown for so few answers. A card without a value has nothing to qualify.
   const samples = rateSamples(summary);
   const low = (s: RateSample) => s.count < LOW_SAMPLE_ANSWERS;
+  // The answers in the period are never an exact number (owner, 14 Dec
+  // 2026): "Based on 1.6K+ answers", as on Tracked AI answers.
   const rateTip = (tip: string, s: RateSample) =>
-    `${tip} ${t(`sampleTip.${s.of}`, { count: s.count })}`;
+    `${tip} ${t(`sampleTip.${s.of}`, { count: s.count, shown: atLeastCount(s.count, locale) })}`;
   const rateSub = (s: RateSample, sub: React.ReactNode, hasValue = true) =>
     hasValue && low(s)
       ? t(s.of === 'links' ? 'lowSampleLinks' : 'lowSample', { count: s.count })
@@ -710,7 +712,10 @@ export function KpiRows({
         answers={seeAnswers(
           'visibility',
           summary.totalResults,
-          t('basedOnAnswers', { count: summary.totalResults }),
+          t('basedOnAnswers', {
+            count: summary.totalResults,
+            shown: atLeastCount(summary.totalResults, locale),
+          }),
         )}
         clickLabel={t('viewBreakdown', { metric: t('visibility') })}
         {...extra}

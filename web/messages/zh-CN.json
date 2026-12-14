@@ -11788,7 +11788,7 @@
       "netSentimentTip": "提及您品牌的回答中正面占比减去负面占比，与“提及”标签页一致。",
       "sentimentSplit": "{positive} 正面 · {negative} 负面",
       "sampleTip": {
-        "all": "{count, plural, other {基于本周期的 # 条回答。}}",
+        "all": "{count, plural, other {基于本周期的 {shown} 条回答。}}",
         "named": "{count, plural, other {基于本周期提及您的 # 条回答。}}",
         "placed": "{count, plural, other {基于本周期包含您排名的 # 条回答。}}",
         "links": "基于本期间的{count, plural, other {# 个引用链接}}。"
@@ -11814,7 +11814,7 @@
       "citationShare": "引用份额",
       "citationShareTip": "您在 AI 回答引用的所有链接中所占的份额。",
       "citationShareSub": "的引用链接属于您",
-      "basedOnAnswers": "{count, plural, other {基于 # 条回答}}",
+      "basedOnAnswers": "{count, plural, other {基于 {shown} 条回答}}",
       "answersNameYou": "{count, plural, other {# 条回答提到了您}}",
       "seeAnswers": "查看回答",
       "seeAnswersLabel": "{metric}：查看背后的回答",
@@ -19382,7 +19382,7 @@
         "promptsWithMentionsSub": "占 {count} 个跟踪的 Prompts",
         "netSentiment": "净情感度",
         "netSentimentTip": "提及 {brand} 的回答中正面比例减去负面比例，范围为 −100 至 +100。中立提及计入总数。",
-        "sampleTip": "{count, plural, other {基于此期间的 # 条跟踪回答。}}",
+        "sampleTip": "{count, plural, other {基于此期间的 {shown} 条跟踪回答。}}",
         "sampleTipNamed": "{count, plural, other {基于此期间提及 {brand} 的 # 条回答。}}",
         "splitLabel": "{positive} 正面，{neutral} 中立，{negative} 负面",
         "lowSample": "{count, plural, other {样本量低 · # 条回答}}"
