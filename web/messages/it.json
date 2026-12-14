@@ -568,6 +568,8 @@
       "tip3Body": "Nel passaggio successivo, Ansvisor suggerisce cinque Prompt per argomento e ne seleziona alcuni per te.{limit, select, known { Il tuo piano monitora fino a {prompts} Prompt.} other {}} Altri suggerimenti ti aspettano nella pagina Prompts.",
       "competitorsIntro": "Le risposte dell'IA citano spesso più brand. Monitoreremo quanto spesso ogni concorrente compare accanto a te o al tuo posto, così vedi dove sei in vantaggio e dove recuperare.",
       "topicsIntro": "Scegli i temi su cui i potenziali clienti consultano l'IA. Poi raccoglieremo le domande che fanno su ciascuno.",
+      "competitorsFoundEarly": "Trovati mentre sceglievi gli argomenti: {count, plural, one {# concorrente} other {# concorrenti}} nel tuo mercato ({country}).",
+      "addCompetitorToContinue": "Aggiungi un concorrente per continuare",
       "noPrompts": "Nessun Prompt generato finora.",
       "topicSuggestFailed": "Impossibile recuperare i suggerimenti di argomenti al momento: aggiungi i tuoi qui sopra.",
       "promptSuggestFailed": "Impossibile generare suggerimenti di Prompt al momento: aggiungi i tuoi a ciascun argomento qui sotto per continuare.",

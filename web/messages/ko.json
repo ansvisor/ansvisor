@@ -568,6 +568,8 @@
       "tip3Body": "다음 단계에서 Ansvisor가 토픽마다 Prompt 5개를 제안하고 일부를 미리 선택해 둡니다.{limit, select, known { 플랜에서 Prompt를 최대 {prompts}개까지 추적합니다.} other {}} 더 많은 제안은 Prompts 페이지에서 볼 수 있습니다.",
       "competitorsIntro": "AI 답변은 여러 브랜드를 함께 언급하는 경우가 많습니다. 각 경쟁사가 내 브랜드 옆에 또는 대신 얼마나 자주 등장하는지 추적해, 앞서는 곳과 따라잡아야 할 곳을 보여 드립니다.",
       "topicsIntro": "잠재 고객이 AI에 상담하는 주제를 선택하세요. 다음 단계에서 주제별로 고객이 묻는 질문을 모아 드립니다.",
+      "competitorsFoundEarly": "주제를 고르는 동안 찾았습니다: 내 시장({country})의 경쟁사 {count}곳.",
+      "addCompetitorToContinue": "계속하려면 경쟁사를 추가하세요",
       "noPrompts": "아직 생성된 Prompt가 없습니다.",
       "topicSuggestFailed": "지금은 토픽 추천을 가져올 수 없습니다. 위에서 직접 추가해 주세요.",
       "promptSuggestFailed": "지금은 Prompt 추천을 생성할 수 없습니다. 계속하려면 아래 각 토픽에 직접 추가해 주세요.",

@@ -569,6 +569,8 @@
       "tip3Body": "Next, Ansvisor suggests five prompts for each topic and ticks some for you.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More suggestions wait on the Prompts page.",
       "competitorsIntro": "AI answers often name several brands. We'll track how often each rival shows up next to you or instead of you, so you see where you lead and where to catch up.",
       "topicsIntro": "Pick the themes potential customers ask AI about. Next, we'll gather the questions they ask under each one.",
+      "competitorsFoundEarly": "Found while you set up your topics: {count, plural, one {# rival} other {# rivals}} in your market ({country}).",
+      "addCompetitorToContinue": "Add a competitor to continue",
       "noPrompts": "No prompts generated yet.",
       "topicSuggestFailed": "Couldn't fetch topic suggestions right now — add your own above.",
       "promptSuggestFailed": "Couldn't generate prompt suggestions right now — add your own to each topic below to continue.",

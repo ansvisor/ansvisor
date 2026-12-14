@@ -568,6 +568,8 @@
       "tip3Body": "In de volgende stap stelt Ansvisor vijf Prompts per onderwerp voor en vinkt er een paar voor u aan.{limit, select, known { Uw abonnement volgt maximaal {prompts} Prompts.} other {}} Meer suggesties wachten op de pagina Prompts.",
       "competitorsIntro": "AI-antwoorden noemen vaak meerdere merken. We volgen hoe vaak elke concurrent naast u of in uw plaats verschijnt, zodat u ziet waar u voorligt en waar u moet inhalen.",
       "topicsIntro": "Kies de thema's waarover potentiële klanten AI raadplegen. Daarna verzamelen we per thema de vragen die ze stellen.",
+      "competitorsFoundEarly": "Gevonden terwijl u uw onderwerpen koos: {count, plural, one {# concurrent} other {# concurrenten}} in uw markt ({country}).",
+      "addCompetitorToContinue": "Voeg een concurrent toe om door te gaan",
       "noPrompts": "Nog geen prompts gegenereerd.",
       "topicSuggestFailed": "Kon op dit moment geen onderwerpsuggesties ophalen — voeg hierboven uw eigen onderwerpen toe.",
       "promptSuggestFailed": "Kon op dit moment geen promptsuggesties genereren — voeg hieronder uw eigen prompts toe aan elk onderwerp om door te gaan.",

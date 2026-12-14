@@ -568,6 +568,8 @@
       "tip3Body": "下一步，Ansvisor 会为每个主题建议 5 个 Prompt，并为您勾选其中一部分。{limit, select, known {您的方案最多跟踪 {prompts} 个 Prompt。} other {}}更多建议可在 Prompts 页面查看。",
       "competitorsIntro": "AI 回答常常会同时提到多个品牌。我们会跟踪每个竞争对手与您一同出现或取代您出现的频率，让您看到自己在哪里领先、在哪里需要追赶。",
       "topicsIntro": "选择潜在客户向 AI 咨询的主题。下一步，我们会收集他们在每个主题下提出的问题。",
+      "competitorsFoundEarly": "在您选择主题时已找到：您所在市场（{country}）的 {count} 个竞争对手。",
+      "addCompetitorToContinue": "添加一个竞争对手以继续",
       "noPrompts": "尚未生成 Prompt。",
       "topicSuggestFailed": "目前无法获取主题建议——请在上方自行添加。",
       "promptSuggestFailed": "目前无法生成 Prompt 建议——请在下方为每个主题自行添加以继续。",

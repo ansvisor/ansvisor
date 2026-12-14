@@ -568,6 +568,8 @@
       "tip3Body": "次のステップでは、Ansvisorがトピックごとに5つのPromptを提案し、いくつかをチェックしておきます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}さらに多くの提案がPromptsページにあります。",
       "competitorsIntro": "AIの回答では、複数のブランドが並んで挙げられることがよくあります。各競合があなたと一緒に、またはあなたの代わりにどれくらい登場するかを追跡し、リードしている点と追いつくべき点がわかります。",
       "topicsIntro": "見込み顧客がAIに相談しているテーマを選んでください。次のステップで、各テーマについて顧客が尋ねる質問を集めます。",
+      "competitorsFoundEarly": "トピックを選んでいる間に見つかりました：あなたの市場（{country}）の競合{count}社。",
+      "addCompetitorToContinue": "続行するには競合を追加してください",
       "noPrompts": "生成されたPromptはまだありません。",
       "topicSuggestFailed": "現在トピックの提案を取得できません。上記から独自に追加してください。",
       "promptSuggestFailed": "現在Promptの提案を生成できません。続行するには、以下の各トピックに独自に追加してください。",
