@@ -40,10 +40,13 @@ import {
   Quote,
   RotateCw,
 } from 'lucide-react';
-import { DemandLevelValue, DemandSection } from '@/components/prompts/demand-card';
+import { DemandSection } from '@/components/prompts/demand-card';
+import { DemandSummary } from '@/components/prompts/demand-bars';
 import { getPromptDemandSignals } from '@/lib/actions/prompt-demand-signals';
+import { getPromptDemand } from '@/lib/actions/action-center';
+import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
 import { getSuggestionSourceStates } from '@/lib/actions/integrations';
-import { DEMAND_SIGNALS, type PromptDemand } from '@/lib/prompt-demand';
+import type { PromptDemand } from '@/lib/prompt-demand';
 import { googleSourceStatus, type GoogleSourceStatus } from '@/lib/traffic-sources';
 import { cn } from '@/lib/utils';
 import { rangePresetShortLabel } from '@/lib/date-range-labels';
@@ -715,7 +718,10 @@ export default function PromptDetailPage() {
   // The brand's Search Console, for the Demand card's state; bumped on connect.
   const [gscStatus, setGscStatus] = useState<GoogleSourceStatus | null>(null);
   const [sourcesRead, setSourcesRead] = useState(0);
-  const tDemand = useTranslations('promptDemand');
+  // Its Demand as Tracked Prompts shows it: bars from its keywords' Google
+  // searches, and the card with them (owner, 2026-12-14).
+  const [googleDemand, setGoogleDemand] = useState<PromptDemandDetail | null>(null);
+  const tDemandCard = useTranslations('promptDemand.card');
 
   // Workflow data is independent of the date window — load it once per
   // prompt, outside the main load cycle, so date changes don't refetch it.
@@ -734,9 +740,26 @@ export default function PromptDetailPage() {
     };
   }, [promptId]);
 
-  // Like the workflow, the demand doesn't depend on the date window. No
-  // estimate of AI searches beside it (owner, 2026-12-14): Demand is the one
-  // measure of how much a prompt is searched.
+  // Like the workflow, Demand doesn't depend on the date window: ranked among
+  // the brand's prompts, so read once the prompt's brand is known. Nothing
+  // shows when it can't be read.
+  useEffect(() => {
+    if (!promptBrandId) return;
+    let cancelled = false;
+    setGoogleDemand(null);
+    getPromptDemand(promptBrandId, [promptId]).then(
+      (read) => {
+        if (!cancelled) setGoogleDemand(read[promptId] ?? null);
+      },
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [promptBrandId, promptId]);
+
+  // Like the workflow, the demand signals don't depend on the date window. No
+  // estimate of AI searches beside them (owner, 2026-12-14).
   useEffect(() => {
     let cancelled = false;
     setDemand(null);
@@ -1071,13 +1094,10 @@ export default function PromptDetailPage() {
               value={formatNumber(data.summary.totalCitations)}
               icon={Quote}
             />
-            {demand?.level && (
+            {googleDemand && (
               <KpiCard
-                title={tDemand('kpiTitle', {
-                  signals: demand.signals,
-                  total: DEMAND_SIGNALS.length,
-                })}
-                value={<DemandLevelValue demand={demand} />}
+                title={tDemandCard('title')}
+                value={<DemandSummary detail={googleDemand} />}
                 icon={Activity}
               />
             )}

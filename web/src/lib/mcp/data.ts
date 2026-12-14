@@ -72,7 +72,7 @@ import {
 import { locationCode, isValidLocation } from '@/lib/region';
 import type { DemandLevel } from '@/lib/prompt-demand';
 import { demandThirds } from '@/lib/prompt-demand-level';
-import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
+import { readPromptDemandRanking } from '@/lib/action-center/prompt-demand';
 import { withoutAiVolumes } from './without-ai-volumes';
 import { readPromptDemand, type PromptDemand } from './prompt-demand';
 import { PAGE_ROWS, pageRows } from './list-page';
@@ -3345,10 +3345,11 @@ export interface PromptVolumeRow {
   /** The short related keywords its demand and competition were read for. */
   keywords: string[];
   /**
-   * High, Medium or Low, as Tracked Prompts shows it: its measured demand's
-   * level when it has one, otherwise where it stands among the brand's active
-   * prompts. Null without data yet. Never a count of AI searches: no AI
-   * search volume reaches a user or an agent (owner, 2026-12-14).
+   * High, Medium or Low, from the bars Tracked Prompts shows: its keywords'
+   * monthly Google searches added up and ranked among the brand's active
+   * prompts (lib/prompt-demand-level.ts). Search Console doesn't change it.
+   * Null without data yet. Never a count of AI searches: no AI search volume
+   * reaches a user or an agent (owner, 2026-12-14).
    */
   demand: DemandLevel | null;
   /** Volume-weighted competition index 0-100, or null if unknown. */
@@ -3366,14 +3367,16 @@ export interface PromptVolumeRow {
 
 const PROMPT_VOLUMES_DEFAULT_LIMIT = 100;
 const PROMPT_VOLUMES_MAX_LIMIT = 500;
+/** Prompt ids per request, so the filter stays well inside a URL's length. */
+const PROMPT_VOLUMES_CHUNK = 150;
 
 /**
  * Return per-prompt demand + competition rows for a brand, scoped
  * `brand → prompt_sets → prompts → prompt_volumes`. Surfaces the Demand level
  * (as Tracked Prompts shows it), the measured demand and the competition
  * meter (`competition_index` / `competition`, see #44) so callers can answer
- * "which prompts have the most demand / the least competition?". The
- * estimated searches behind the level only order the rows.
+ * "which prompts have the most demand / the least competition?". The rows
+ * come in the order the Demand bars rank them, most searched first.
  *
  * Ownership-check first; wrong-org or missing brand returns null (→ 404
  * upstream) before any volume rows are read. Triggering a fresh volume
@@ -3408,61 +3411,64 @@ export async function promptVolumesPageFor(
   );
 
   const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
-  // prompt_volumes → prompts (1:1) → prompt_sets, filtered to this brand via
-  // the nested inner joins. Sorted by the estimated searches behind the
-  // Demand level, so the most searched prompts come first.
-  const matching = (head = false) =>
-    supabaseAdmin
-      .from('prompt_volumes')
-      .select(
-        'prompt_id, intent, keywords, competition_index, competition, fetched_at, prompts!inner(text, prompt_sets!inner(brand_id))',
-        { count: 'exact', head },
-      )
-      .eq('prompts.prompt_sets.brand_id', params.brandId);
-  const { rows: data, total } = await pageRows(
-    await matching()
-      .order('est_ai_volume', { ascending: false })
-      .order('prompt_id')
-      .range(offset, offset + limit - 1),
-    () => matching(true),
-  );
+  // The brand's analyzed prompts in the order their Demand bars rank them
+  // (the keywords' Google searches added up), so "most demand first" agrees
+  // with the levels. The organization and the brand are checked above.
+  const ranking = await readPromptDemandRanking(supabaseAdmin, params.brandId);
+  const pageRanking = ranking.slice(offset, offset + limit);
+  const ids = pageRanking.map((r) => r.promptId);
 
-  const rows =
-    (data as unknown as Array<{
-      prompt_id: string;
-      intent: string;
-      keywords: string[] | null;
-      competition_index: number | null;
-      competition: string | null;
-      fetched_at: string | null;
-      prompts: { text: string } | Array<{ text: string }> | null;
-    }> | null) ?? [];
-
-  const ids = rows.map((r) => r.prompt_id);
-  // The organization and the brand are checked above. Best effort: without
-  // the levels the rows still carry their measured demand and competition.
-  const [demand, levels] = await Promise.all([
+  // This page's rows: prompt_volumes → prompts (1:1) → prompt_sets, kept to
+  // this brand through the nested inner joins.
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += PROMPT_VOLUMES_CHUNK) {
+    chunks.push(ids.slice(i, i + PROMPT_VOLUMES_CHUNK));
+  }
+  const [reads, demand] = await Promise.all([
+    Promise.all(
+      chunks.map(async (chunk) => {
+        const { data, error } = await supabaseAdmin
+          .from('prompt_volumes')
+          .select(
+            'prompt_id, intent, keywords, competition_index, competition, fetched_at, prompts!inner(text, prompt_sets!inner(brand_id))',
+          )
+          .eq('prompts.prompt_sets.brand_id', params.brandId)
+          .in('prompt_id', chunk);
+        if (error) throw new Error(error.message);
+        return (data ?? []) as unknown as Array<{
+          prompt_id: string;
+          intent: string;
+          keywords: string[] | null;
+          competition_index: number | null;
+          competition: string | null;
+          fetched_at: string | null;
+          prompts: { text: string } | Array<{ text: string }> | null;
+        }>;
+      }),
+    ),
     readPromptDemand(params.brandId, ids),
-    readPromptDemandLevels(supabaseAdmin, params.brandId, ids).catch((err) => {
-      console.error('[mcp] demand levels read failed', err);
-      return new Map<string, DemandLevel>();
-    }),
   ]);
-  const page = rows.map((r) => {
+  const rowById = new Map(reads.flat().map((r) => [r.prompt_id, r]));
+
+  const page = pageRanking.flatMap(({ promptId, detail }) => {
+    const r = rowById.get(promptId);
+    if (!r) return [];
     const prompt = Array.isArray(r.prompts) ? (r.prompts[0] ?? null) : r.prompts;
-    return {
-      prompt_id: r.prompt_id,
-      prompt_text: prompt?.text ?? null,
-      intent: r.intent,
-      keywords: r.keywords ?? [],
-      demand: levels.get(r.prompt_id) ?? null,
-      competition_index: r.competition_index,
-      competition: r.competition,
-      fetched_at: r.fetched_at,
-      measured_demand: demand.get(r.prompt_id) ?? null,
-    };
+    return [
+      {
+        prompt_id: r.prompt_id,
+        prompt_text: prompt?.text ?? null,
+        intent: r.intent,
+        keywords: r.keywords ?? [],
+        demand: detail?.level ?? null,
+        competition_index: r.competition_index,
+        competition: r.competition,
+        fetched_at: r.fetched_at,
+        measured_demand: demand.get(r.prompt_id) ?? null,
+      },
+    ];
   });
-  return { rows: page, total };
+  return { rows: page, total: ranking.length };
 }
 
 // ── Shopping Cards ────────────────────────────────────────────────────────────

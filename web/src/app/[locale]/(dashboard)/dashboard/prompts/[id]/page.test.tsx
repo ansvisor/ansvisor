@@ -29,9 +29,9 @@ vi.mock('@/lib/actions/integrations', () => ({
 }));
 vi.mock('@/lib/traffic-sources', () => ({ googleSourceStatus: () => null }));
 vi.mock('@/components/prompts/demand-card', () => ({
-  DemandLevelValue: () => null,
   DemandSection: () => null,
 }));
+vi.mock('@/lib/actions/action-center', () => ({ getPromptDemand: vi.fn(async () => ({})) }));
 const getOpportunities = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/content', () => ({ getOpportunities }));
 vi.mock('@/lib/actions/prompt-workflow', () => ({

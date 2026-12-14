@@ -18188,7 +18188,7 @@
         "mentions": "How often AI answers named your brand over the {range}.",
         "citations": "How often AI answers cited your pages over the {range}.",
         "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
-        "volume": "Demand shows how much people search for this prompt's topic, compared with your other prompts. It's based on Google: your Search Console queries and Google Trends when we have them, otherwise Google searches for related keywords. It isn't a count of AI searches.",
+        "volume": "Demand shows how much this prompt's topic is searched on Google, compared with your other prompts: more bars, more searches. Hover the bars to see its Google keywords and their monthly searches. It isn't a count of AI searches.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
         "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
         "added": "When this prompt was added.",
@@ -18890,19 +18890,29 @@
     "title": "Demand · is this asked for real?",
     "keyword": "Read for “{keyword}”",
     "loadFailed": "Couldn't load this prompt's demand.",
-    "measured": "Measured",
-    "measuredTitle": "Measured from real searches, not estimated.",
-    "kpiTitle": "Demand · {signals} of {total} signals",
+    "card": {
+      "title": "Demand",
+      "bars": "Demand: {bars} of 5",
+      "searchedAs": "On Google, people search this topic as",
+      "together": "Together",
+      "aMonth": "a month",
+      "why": "People who search these on Google are likely to ask AI this prompt too.",
+      "whyNiche": "A niche topic: fewer brands write about it, so it is often easier to win in AI answers.",
+      "noSearches": "These keywords have too few Google searches to count.",
+      "source": "Google Keyword Planner data",
+      "sourceAndStanding": "Google Keyword Planner data · {bars, plural, =5 {among your most searched prompts} =4 {more searched than most of your prompts} =3 {about the middle of your prompts} =2 {less searched than most of your prompts} other {among your least searched prompts}}",
+      "kpiSearches": "{count} Google searches a month"
+    },
     "level": {
       "high": "High",
       "medium": "Medium",
       "low": "Low"
     },
     "note": {
-      "high": "Demand level <b>High</b> raises the Priority Score of Action Center actions about this prompt.",
-      "medium": "Demand level <b>Medium</b> raises the Priority Score of Action Center actions about this prompt a little.",
-      "low": "Demand level <b>Low</b> leaves the Priority Score of Action Center actions about this prompt as it is.",
-      "none": "Once a signal is read, the demand level feeds the Priority Score of Action Center actions about this prompt."
+      "high": "Signal level <b>High</b> raises the Priority Score of Action Center actions about this prompt.",
+      "medium": "Signal level <b>Medium</b> raises the Priority Score of Action Center actions about this prompt a little.",
+      "low": "Signal level <b>Low</b> leaves the Priority Score of Action Center actions about this prompt as it is.",
+      "none": "Once a signal is read, the signal level feeds the Priority Score of Action Center actions about this prompt."
     },
     "readOn": "{source} · read {date}",
     "gsc": {

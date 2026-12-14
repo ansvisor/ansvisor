@@ -44,7 +44,7 @@ describe('promptSortValue', () => {
       lastRunAt: '2026-10-17T10:00:00.000Z',
     },
     position: { avg: 1.5 },
-    demand: 'medium' as const,
+    demand: 10_560,
   };
 
   it('sorts Added by when the prompt was added, for every prompt', () => {
@@ -59,8 +59,8 @@ describe('promptSortValue', () => {
     expect(promptSortValue('mentions', row)).toBe(9);
     expect(promptSortValue('citations', row)).toBe(1);
     expect(promptSortValue('position', row)).toBe(1.5);
-    // The Demand column, under its old name.
-    expect(promptSortValue('volume', row)).toBe(2);
+    // The Demand column, under its old name: its keywords' Google searches.
+    expect(promptSortValue('volume', row)).toBe(10_560);
     expect(promptSortValue('runs', row)).toBe(21);
     expect(promptSortValue('lastRun', row)).toBe(Date.parse('2026-10-17T10:00:00.000Z'));
   });
@@ -81,23 +81,23 @@ describe('promptSortValue', () => {
 });
 
 describe('comparePromptSortRows', () => {
-  const row = (demand: 'high' | 'medium' | 'low' | null): PromptSortRow => ({
+  const row = (demand: number | null): PromptSortRow => ({
     createdAt: '2026-10-01T00:00:00Z',
     demand,
   });
 
-  it('sorts Demand High, Medium, Low, with rows that have none last either way', () => {
-    const rows = [row('low'), row(null), row('high'), row('medium')];
+  it('sorts Demand by Google searches, with rows that have none last either way', () => {
+    const rows = [row(50), row(null), row(9000), row(880)];
     const order = (dir: 'asc' | 'desc') =>
       [...rows].sort((a, b) => comparePromptSortRows('volume', a, b, dir)).map((r) => r.demand);
-    expect(order('desc')).toEqual(['high', 'medium', 'low', null]);
-    expect(order('asc')).toEqual(['low', 'medium', 'high', null]);
+    expect(order('desc')).toEqual([9000, 880, 50, null]);
+    expect(order('asc')).toEqual([50, 880, 9000, null]);
   });
 
   it('sorts other columns as before', () => {
     const a = {
       createdAt: '2026-10-02T00:00:00Z',
-      demand: 'low' as const,
+      demand: 50,
     };
     const b = { createdAt: '2026-10-01T00:00:00Z' };
     expect(comparePromptSortRows('added', a, b, 'desc')).toBeLessThan(0);

@@ -31,8 +31,8 @@ import {
   affectedSummary,
   type KeptEntity,
 } from '@/lib/action-center/affected';
-import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
-import type { DemandLevel } from '@/lib/prompt-demand';
+import { readPromptDemandDetails } from '@/lib/action-center/prompt-demand';
+import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
 import { readAssignees } from '@/lib/action-center/assignees';
 import {
   currentTaskParams,
@@ -1017,16 +1017,17 @@ export async function deleteTask(brandId: string, actionId: string, taskId: stri
 }
 
 /**
- * These prompts' Demand levels, for the Affected tab's Demand column (AC-003)
- * and the action's exports; see readPromptDemandLevels.
+ * These prompts' Demand: the bars, the level, and the keywords with their
+ * monthly Google searches, for the Affected tab's Demand column (AC-003), the
+ * prompt page and the action's exports; see readPromptDemandDetails.
  */
 export async function getPromptDemand(
   brandId: string,
   promptIds: string[],
-): Promise<Record<string, DemandLevel>> {
+): Promise<Record<string, PromptDemandDetail>> {
   if (promptIds.length === 0) return {};
   const supabase = await createClient();
-  return Object.fromEntries(await readPromptDemandLevels(supabase, brandId, promptIds));
+  return Object.fromEntries(await readPromptDemandDetails(supabase, brandId, promptIds));
 }
 
 /** Action ids per request, and signal rows per page, for the list's export. */

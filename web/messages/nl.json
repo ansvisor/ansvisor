@@ -18574,7 +18574,7 @@
         "mentions": "Hoe vaak AI-antwoorden uw merk noemden over het {range}.",
         "citations": "Hoe vaak AI-antwoorden uw pagina's citeerden over het {range}.",
         "positions": "Waar AI-antwoorden uw merk gemiddeld noemen over het {range}. Lager is beter.",
-        "volume": "Vraag laat zien hoeveel mensen zoeken naar het onderwerp van deze Prompt, vergeleken met je andere Prompts. Het is gebaseerd op Google: je Search Console-zoekopdrachten en Google Trends als we die hebben, anders Google-zoekopdrachten voor verwante zoekwoorden. Het is geen aantal AI-zoekopdrachten.",
+        "volume": "Vraag laat zien hoeveel het onderwerp van deze Prompt op Google wordt gezocht, vergeleken met je andere Prompts: meer balken, meer zoekopdrachten. Ga met de muis over de balken om de Google-zoekwoorden en hun maandelijkse zoekopdrachten te zien. Het is geen aantal AI-zoekopdrachten.",
         "competition": "Google Ads-concurrentie voor de bijbehorende zoekwoorden: Laag, Gemiddeld of Hoog.",
         "runs": "Verzamelde antwoorden ({range}): één per AI-platform telkens wanneer de prompt wordt gesteld. 5 platforms één keer per dag = 5 per dag.",
         "added": "Wanneer deze prompt is toegevoegd.",
@@ -19276,19 +19276,29 @@
     "title": "Vraag · wordt dit daadwerkelijk gevraagd?",
     "keyword": "Gelezen voor “{keyword}”",
     "loadFailed": "Kan de vraag voor deze prompt niet laden.",
-    "measured": "Gemeten",
-    "measuredTitle": "Gemeten op basis van echte zoekopdrachten, niet geschat.",
-    "kpiTitle": "Vraag · {signals} van {total} signalen",
+    "card": {
+      "title": "Vraag",
+      "bars": "Vraag: {bars} van 5",
+      "searchedAs": "Op Google zoeken mensen dit onderwerp als",
+      "together": "Samen",
+      "aMonth": "per maand",
+      "why": "Wie hier op Google naar zoekt, stelt deze Prompt waarschijnlijk ook aan AI.",
+      "whyNiche": "Een nicheonderwerp: minder merken schrijven erover, dus het is vaak makkelijker om te winnen in AI-antwoorden.",
+      "noSearches": "Deze zoekwoorden hebben te weinig Google-zoekopdrachten om mee te tellen.",
+      "source": "Gegevens van Google Keyword Planner",
+      "sourceAndStanding": "Gegevens van Google Keyword Planner · {bars, plural, =5 {bij je meest gezochte Prompts} =4 {vaker gezocht dan de meeste van je Prompts} =3 {ongeveer in het midden van je Prompts} =2 {minder gezocht dan de meeste van je Prompts} other {bij je minst gezochte Prompts}}",
+      "kpiSearches": "{count} Google-zoekopdrachten per maand"
+    },
     "level": {
       "high": "Hoog",
       "medium": "Gemiddeld",
       "low": "Laag"
     },
     "note": {
-      "high": "Vraagniveau <b>Hoog</b> verhoogt de Priority Score van Action Center-acties voor deze prompt.",
-      "medium": "Vraagniveau <b>Gemiddeld</b> verhoogt de Priority Score van Action Center-acties voor deze prompt een beetje.",
-      "low": "Vraagniveau <b>Laag</b> laat de Priority Score van Action Center-acties voor deze prompt ongewijzigd.",
-      "none": "Zodra een signaal is gelezen, beïnvloedt het vraagniveau de Priority Score van Action Center-acties voor deze prompt."
+      "high": "Signaalniveau <b>Hoog</b> verhoogt de Priority Score van Action Center-acties voor deze prompt.",
+      "medium": "Signaalniveau <b>Gemiddeld</b> verhoogt de Priority Score van Action Center-acties voor deze prompt een beetje.",
+      "low": "Signaalniveau <b>Laag</b> laat de Priority Score van Action Center-acties voor deze prompt ongewijzigd.",
+      "none": "Zodra een signaal is gelezen, beïnvloedt het signaalniveau de Priority Score van Action Center-acties voor deze prompt."
     },
     "readOn": "{source} · gelezen op {date}",
     "gsc": {
