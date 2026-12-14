@@ -278,7 +278,10 @@ export async function pollTrackingTask({ taskId, scraperId, legacy, meta }) {
 /**
  * Core logic: fetch prompts, run them through specified models, store results.
  * `attempt` is the job's attempt number (1 on its first run).
- * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal } }} opts
+ * `lane` is the run's place in a provider's submit queue (anakin-scraper.js
+ * rateLimiter): its job id as `key`, and `priority` for the first run after a
+ * sign-up or a payment.
+ * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal }, lane?: { priority?: boolean, key?: string } }} opts
  */
 export async function processTrackingJob(opts) {
   // The answers this run claims (answer-claims.js), released however it ends.
@@ -290,7 +293,7 @@ export async function processTrackingJob(opts) {
   }
 }
 
-async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }, holdClaim) {
+async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, lane }, holdClaim) {
   const jobStartedAt = new Date().toISOString();
   // 1. Fetch brand info with domains
   const { data: brand, error: brandErr } = await supabaseAdmin
@@ -663,6 +666,7 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }
             region: t.region,
             legacy: t.legacy,
             webhookUrl: useWebhooks ? webhookUrls.get(taskProviders[i]) : null,
+            lane,
           })
           .then((res) => ({
             ...res,

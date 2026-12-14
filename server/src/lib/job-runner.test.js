@@ -119,6 +119,25 @@ describe('runTrackingJob', () => {
     await drain(releases);
   });
 
+  it('gives the run its place in the submit queue: its job, first after a payment', async () => {
+    const releases = heldRuns();
+    manager.claimWaitingJob.mockImplementation(async (id) => ({
+      id,
+      attempts: 1,
+      max_attempts: 3,
+      data: { brandId: `brand-${id}`, ...(id === 'paid' ? { afterPayment: true } : {}) },
+    }));
+    runTrackingJob('nightly');
+    runTrackingJob('paid');
+    await flush();
+
+    expect(processTrackingJob.mock.calls.map(([opts]) => opts.lane)).toEqual([
+      { priority: false, key: 'nightly' },
+      { priority: true, key: 'paid' },
+    ]);
+    await drain(releases);
+  });
+
   it('starts one run chain per job, however often it is asked to', async () => {
     const releases = heldRuns();
     runTrackingJob('dup');

@@ -164,6 +164,21 @@ describe('processTrackingJob on Anakin', () => {
     expect(settleTrackingRun).toHaveBeenCalledTimes(1);
   });
 
+  it("sends each task in the run's place in Anakin's submit queue", async () => {
+    db.pendingPolls = [[]];
+    const lane = { priority: true, key: 'job-first' };
+    const run = processTrackingJob({
+      brandId: 'b1',
+      source: 'manual',
+      job: { progress() {} },
+      lane,
+    });
+    for (let i = 0; i < 4; i++) await vi.advanceTimersByTimeAsync(15_000);
+    await run;
+
+    expect(anakinSubmit.mock.calls.map(([task]) => task.lane)).toEqual([lane, lane]);
+  });
+
   it("never reads Cloro's country lists, so no country is skipped for Anakin", async () => {
     // Cloro's lists would say ChatGPT doesn't answer from the US.
     loadSupportedCountries.mockResolvedValue(new Map([['chatgpt', new Set(['DE'])]]));
