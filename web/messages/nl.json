@@ -86,7 +86,7 @@
     "location_limit": "De Prompt-locaties van uw abonnement zijn vol: elke Prompt telt één keer per locatie die wordt gevolgd, en gepauzeerde Prompts tellen niet mee. Verwijder of pauzeer er een aantal, of upgrade uw abonnement.",
     "brand_limit": "De merken van uw abonnement zijn allemaal in gebruik. Upgrade uw abonnement om er meer toe te voegen.",
     "demo_brand": "Dit is het demomerk: de gegevens zijn voorbeeldgegevens en kunnen niet worden gewijzigd of uitgevoerd. Pas de wijziging toe op uw eigen merk.",
-    "brand_stopped": "Ansvisor heeft dit merk gestopt, dus de tracking kan hier niet worden hervat. Neem contact met ons op om het weer te starten.",
+    "brand_stopped": "Ansvisor heeft dit merk gestopt, dus hier kan er niets nieuws voor draaien of veranderen. De gegevens blijven zichtbaar. Neem contact met ons op om het weer te starten.",
     "admin_required": "Alleen een Beheerder kan dit doen. Vraag een Beheerder van uw workspace.",
     "no_platform": "Kies minstens één platform of model.",
     "no_location": "Kies minstens één locatie.",

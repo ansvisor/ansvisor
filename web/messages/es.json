@@ -86,7 +86,7 @@
     "location_limit": "Las ubicaciones de Prompts de su plan están agotadas: cada Prompt cuenta una vez por cada ubicación que rastrea, y los Prompts en pausa no cuentan. Elimine o pause algunos, o mejore su plan.",
     "brand_limit": "Todas las marcas de su plan están en uso. Mejore su plan para añadir más.",
     "demo_brand": "Esta es la marca de demostración: sus datos son de muestra, por lo que no se pueden modificar ni ejecutar. Realice el cambio en su propia marca.",
-    "brand_stopped": "Ansvisor detuvo esta marca, así que su seguimiento no se puede reanudar aquí. Contáctanos para volver a iniciarla.",
+    "brand_stopped": "Ansvisor detuvo esta marca, así que aquí no se puede ejecutar ni cambiar nada nuevo para ella. Sus datos siguen visibles. Contáctanos para volver a iniciarla.",
     "admin_required": "Solo un Administrador puede hacer esto. Pídalo a un Administrador de su espacio de trabajo.",
     "no_platform": "Seleccione al menos una plataforma o un modelo.",
     "no_location": "Seleccione al menos una ubicación.",

@@ -86,7 +86,7 @@
     "location_limit": "Limit lokalizacji Prompts w Twoim planie został wyczerpany: każdy Prompt jest liczony raz dla każdej śledzonej lokalizacji, a wstrzymane Prompts nie są liczone. Usuń lub wstrzymaj część z nich albo przejdź na wyższy plan.",
     "brand_limit": "Wszystkie marki w Twoim planie są już wykorzystane. Przejdź na wyższy plan, aby dodać więcej.",
     "demo_brand": "To jest marka demonstracyjna: jej dane są przykładowe, więc nie można ich zmieniać ani uruchamiać. Wprowadź zmiany na własnej marce.",
-    "brand_stopped": "Ansvisor zatrzymał tę markę, więc jej śledzenia nie można tu wznowić. Skontaktuj się z nami, aby ją ponownie uruchomić.",
+    "brand_stopped": "Ansvisor zatrzymał tę markę, więc nic nowego nie może być tu dla niej uruchomione ani zmienione. Jej dane pozostają widoczne. Skontaktuj się z nami, aby uruchomić ją ponownie.",
     "admin_required": "Tylko Administrator może to zrobić. Poproś Administratora swojego obszaru roboczego.",
     "no_platform": "Wybierz co najmniej jedną platformę lub model.",
     "no_location": "Wybierz co najmniej jedną lokalizację.",

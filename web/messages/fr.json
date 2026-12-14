@@ -86,7 +86,7 @@
     "location_limit": "Les emplacements de Prompts de votre forfait sont complets : chaque Prompt compte une fois par emplacement suivi, et les Prompts en pause ne comptent pas. Supprimez-en ou mettez-en en pause, ou passez à un forfait supérieur.",
     "brand_limit": "Toutes les marques de votre forfait sont utilisées. Passez à un forfait supérieur pour en ajouter.",
     "demo_brand": "Il s'agit de la marque de démonstration : ses données sont des données d'exemple, elles ne peuvent donc pas être modifiées ni exécutées. Effectuez la modification sur votre propre marque.",
-    "brand_stopped": "Ansvisor a arrêté cette marque : son suivi ne peut pas être repris ici. Contactez-nous pour la relancer.",
+    "brand_stopped": "Ansvisor a arrêté cette marque : rien de nouveau ne peut être lancé ou modifié pour elle ici. Ses données restent consultables. Contactez-nous pour la relancer.",
     "admin_required": "Seul un Administrateur peut faire cela. Demandez à un Administrateur de votre espace de travail.",
     "no_platform": "Sélectionnez au moins une plateforme ou un modèle.",
     "no_location": "Sélectionnez au moins un lieu.",

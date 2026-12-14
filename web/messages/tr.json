@@ -86,7 +86,7 @@
     "location_limit": "Planınızdaki Prompt konum hakkı doldu: her Prompt, takip ettiği her konum için bir kez sayılır ve duraklatılan Prompt'lar sayılmaz. Bazılarını kaldırın veya duraklatın ya da planınızı yükseltin.",
     "brand_limit": "Planınızdaki tüm marka hakları kullanımda. Daha fazla eklemek için planınızı yükseltin.",
     "demo_brand": "Bu demo markasıdır: verileri örnek veridir, bu nedenle değiştirilemez veya çalıştırılamaz. Değişikliği kendi markanızda yapın.",
-    "brand_stopped": "Ansvisor bu markayı durdurdu, bu yüzden takibi buradan yeniden başlatılamaz. Yeniden başlatmak için bizimle iletişime geçin.",
+    "brand_stopped": "Ansvisor bu markayı durdurdu, bu yüzden burada onun için yeni bir şey çalıştırılamaz ya da değiştirilemez. Verileri görüntülenebilir kalır. Yeniden başlatmak için bizimle iletişime geçin.",
     "admin_required": "Bunu yalnızca bir Admin yapabilir. Çalışma alanınızdaki bir Admin ile iletişime geçin.",
     "no_platform": "En az bir platform veya model seçin.",
     "no_location": "En az bir konum seçin.",

@@ -555,12 +555,14 @@ interface Brand {
   id: string;
   name: string;
   is_demo: boolean;
+  /** When Ansvisor staff stopped it (00624): no run is queued on it. */
+  staff_stopped_at?: string | null;
 }
 
 async function brandsOf(organizationId: string): Promise<Brand[]> {
   const { data, error } = await supabaseAdmin
     .from('brands')
-    .select('id, name, is_demo')
+    .select('id, name, is_demo, staff_stopped_at')
     .eq('organization_id', organizationId);
   if (error) throw new Error(`Could not read the workspace's brands: ${error.message}`);
   return (data ?? []) as Brand[];
@@ -1716,7 +1718,8 @@ async function aiLimitReached(ctx: AgentContext): Promise<boolean> {
 /**
  * The brands a run of the agent may use now: its scope's, in the workspace,
  * that the person it acts as may use (`access`: all_brands is all of
- * theirs, BRAND-ACCESS §5.3), never the demo.
+ * theirs, BRAND-ACCESS §5.3), never the demo nor a brand Ansvisor staff
+ * stopped (00624).
  */
 export async function runnableBrands(
   organizationId: string,
@@ -1724,7 +1727,7 @@ export async function runnableBrands(
   access: BrandAccess,
 ): Promise<{ id: string; name: string }[]> {
   return scopeBrands(scope, allowedBrands(access, await brandsOf(organizationId)))
-    .filter((b) => !b.is_demo)
+    .filter((b) => !b.is_demo && !b.staff_stopped_at)
     .map((b) => ({ id: b.id, name: b.name }));
 }
 

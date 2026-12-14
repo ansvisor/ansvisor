@@ -1,6 +1,10 @@
 import { createTranslator } from 'next-intl';
 import messages from '../../../../messages/en.json';
-import { DemoBrandError, SubscriptionInactiveError } from '@/lib/subscription-guard';
+import {
+  BrandStoppedError,
+  DemoBrandError,
+  SubscriptionInactiveError,
+} from '@/lib/subscription-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { dispatchChildren, type DispatchDeps, type DispatchRefusal } from '../agent-children';
 import { assertWritableFor, canAccessBrandFor, isManagerFor, type RunActor } from '../actor/access';
@@ -145,6 +149,8 @@ export async function approvePlanFor(
   } catch (err) {
     if (err instanceof DemoBrandError) return refuse('demo_brand', err.message);
     if (err instanceof SubscriptionInactiveError) return refuse('read_only', err.message);
+    // A brand Ansvisor staff stopped (00624): nothing new starts on it, its message says why.
+    if (err instanceof BrandStoppedError) return refuse('read_only', err.message);
     if (err instanceof Error && err.message === 'not_found') return refuse('not_found');
     throw err;
   }
