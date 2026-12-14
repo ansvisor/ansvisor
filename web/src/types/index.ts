@@ -29,6 +29,12 @@ export interface Brand {
   language?: string;
   trackingCode?: string;
   shoppingModeEnabled: boolean;
+  /**
+   * False when Ansvisor staff turned the brand's sentiment analysis off
+   * (00622): its answers are saved neutral and the app hides sentiment.
+   * Unset (an older row or a hand-made brand) counts as on.
+   */
+  sentimentEnabled?: boolean;
   /** b2b, ecommerce, b2c or app (Content Editor page types); unset = guessed (siteTypeOf). */
   siteType?: string;
   /** auto = detected from the brand's site at setup or by its catalog; manual = a person chose it (00379). */

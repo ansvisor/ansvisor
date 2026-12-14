@@ -64,6 +64,9 @@ const OPEN_ACTIONS: Record<string, string> = {
   // neutral while the sentiment analysis failed, across every workspace.
   'sentiment-repair.ts:startSentimentRepair':
     "Ansvisor staff only (STAFF_EMAILS): repairs answers the sentiment outage saved as neutral, in every workspace, never one customer's write",
+  // The same page (00622): staff turn one brand's sentiment analysis off or on.
+  'staff-brand-sentiment.ts:setBrandSentiment':
+    'Ansvisor staff only (STAFF_EMAILS): turns a brand’s sentiment analysis off or on, a column the client may not write; nothing that runs or costs',
   'chat-notices.ts:markChatNoticesRead':
     "the person's own record of seeing a notice (00441), nothing that runs or costs",
   'chat-notices.ts:closeChatNotice':

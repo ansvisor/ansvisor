@@ -858,7 +858,12 @@ export default function InsightsPage() {
         toast.warning(t('page.exportCapped'));
       }
 
-      const csv = toCsv(rows, INSIGHT_EXPORT_HEADERS);
+      // No sentiment column when staff turned the brand's sentiment off (00622).
+      const headers =
+        brand.sentimentEnabled === false
+          ? INSIGHT_EXPORT_HEADERS.filter((header) => header !== 'sentiment')
+          : INSIGHT_EXPORT_HEADERS;
+      const csv = toCsv(rows, headers);
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');

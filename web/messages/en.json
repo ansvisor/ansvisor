@@ -19146,6 +19146,7 @@
       },
       "trend": {
         "title": "Mentions & sentiment over time",
+        "titleWithoutSentiment": "Mentions over time",
         "metricLabel": "Trend metric",
         "mentions": "Mentions",
         "rate": "Mention rate",
@@ -24256,7 +24257,9 @@
       "changed": "Changed the contract plan from {from} to {to}",
       "removed": "Removed the contract plan {from}; back on {to}",
       "agencyPlansOn": "Turned agency plans on",
-      "agencyPlansOff": "Turned agency plans off"
+      "agencyPlansOff": "Turned agency plans off",
+      "brandSentimentOff": "Turned sentiment off for {brand}",
+      "brandSentimentOn": "Turned sentiment on for {brand}"
     }
   },
   "staffSentiment": {
@@ -24345,6 +24348,26 @@
       "cost": "Estimated cost",
       "perAnswer": "Per answer",
       "note": "Estimated from the tokens each model reported, at its list price. Output tokens include the model's thinking. Only analyses that got an answer are counted."
+    },
+    "brands": {
+      "title": "Sentiment by brand",
+      "description": "Turn sentiment analysis off for one brand while the others keep theirs. Off, its answers are saved neutral with no model call, and the app hides sentiment for it: Mentions, Visibility and the pulse e-mail. Answers already analysed keep their sentiment. Turned back on, analyse its days again above.",
+      "searchLabel": "Find a brand",
+      "searchPlaceholder": "Brand name, at least 2 letters",
+      "search": "Search",
+      "noResults": "No brand has that in its name.",
+      "offTitle": "Sentiment off",
+      "noneOff": "Every brand has sentiment on.",
+      "brand": "Brand",
+      "workspace": "Workspace",
+      "sentiment": "Sentiment",
+      "on": "On",
+      "off": "Off",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "turnedOff": "Sentiment is off for {brand}.",
+      "turnedOn": "Sentiment is on for {brand}.",
+      "failed": "That didn't work. Try again."
     },
     "history": {
       "title": "Earlier jobs",

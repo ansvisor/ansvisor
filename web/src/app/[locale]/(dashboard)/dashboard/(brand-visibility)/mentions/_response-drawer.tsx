@@ -1,5 +1,6 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowUpRight, ChevronDown, Copy, ExternalLink, Send, Sparkles } from 'lucide-react';
@@ -105,6 +106,8 @@ export function ResponseDrawer({
   const t = useTranslations('mentions.drawer');
   const tActions = useTranslations('mentions.actions');
   const tCategories = useTranslations('citations.categories');
+  // No sentiment or its correction when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
   // Suggesting content costs AI: admins and managers start it.
   const { canManage } = useUserRole();
   const locale = useLocale();
@@ -217,7 +220,7 @@ export function ResponseDrawer({
                 {row.promptText}
               </SheetTitle>
               <div className="flex flex-wrap items-center gap-1.5">
-                <SentimentPill sentiment={row.sentiment} />
+                {sentimentShown && <SentimentPill sentiment={row.sentiment} />}
                 {row.position !== null && (
                   <span className={chip}>
                     {row.brandsNamed
@@ -239,16 +242,18 @@ export function ResponseDrawer({
             </SheetHeader>
 
             <div className="flex-1 space-y-6 overflow-y-auto px-5 py-4">
-              <SentimentCorrection
-                key={row.id}
-                row={row}
-                override={override}
-                canCorrect={canCorrect}
-                onCorrected={(sentiment, next) => {
-                  setCorrected({ id: row.id, override: next });
-                  onSentimentChanged(row.id, sentiment);
-                }}
-              />
+              {sentimentShown && (
+                <SentimentCorrection
+                  key={row.id}
+                  row={row}
+                  override={override}
+                  canCorrect={canCorrect}
+                  onCorrected={(sentiment, next) => {
+                    setCorrected({ id: row.id, override: next });
+                    onSentimentChanged(row.id, sentiment);
+                  }}
+                />
+              )}
 
               <Section title={t('mention')}>
                 <blockquote className="rounded-md border-s-2 border-primary bg-muted/40 px-3 py-2 text-sm leading-relaxed">

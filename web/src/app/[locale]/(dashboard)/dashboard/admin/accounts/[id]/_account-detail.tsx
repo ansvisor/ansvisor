@@ -542,6 +542,12 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'agency_plans_turned_on') return t('agencyPlansOn');
   if (change.action === 'agency_plans_turned_off') return t('agencyPlansOff');
+  if (change.action === 'brand_sentiment_turned_off') {
+    return t('brandSentimentOff', { brand: String(after.brand_name ?? '—') });
+  }
+  if (change.action === 'brand_sentiment_turned_on') {
+    return t('brandSentimentOn', { brand: String(after.brand_name ?? '—') });
+  }
   if (change.action === 'contract_plan_changed') {
     return t('changed', {
       from: contractName(before.contract_plan),

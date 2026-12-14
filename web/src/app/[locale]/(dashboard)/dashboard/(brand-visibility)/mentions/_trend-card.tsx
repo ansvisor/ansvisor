@@ -4,6 +4,7 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -16,11 +17,14 @@ const MentionTrendChart = dynamic(() => import('./_trend-chart').then((m) => m.M
 });
 
 const METRICS: TrendMetric[] = ['mentions', 'rate', 'net'];
+/** Without Net sentiment, when staff turned the brand's sentiment off (00622). */
+const METRICS_WITHOUT_SENTIMENT: TrendMetric[] = ['mentions', 'rate'];
 
 /**
  * "Mentions & sentiment over time" (MS-06): Mentions, Mention rate or Net
  * sentiment per day. The 24h view is read from the answers, not whole days,
- * so it has no trend to draw.
+ * so it has no trend to draw. Mentions over time only when staff turned the
+ * brand's sentiment off (00622).
  */
 export function TrendCard({
   overview,
@@ -30,7 +34,11 @@ export function TrendCard({
   className?: string;
 }) {
   const t = useTranslations('mentions.overview.trend');
-  const [metric, setMetric] = useState<TrendMetric>('mentions');
+  const sentimentShown = useSentimentShown();
+  const metrics = sentimentShown ? METRICS : METRICS_WITHOUT_SENTIMENT;
+  const [chosen, setMetric] = useState<TrendMetric>('mentions');
+  const metric = metrics.includes(chosen) ? chosen : 'mentions';
+  const title = sentimentShown ? t('title') : t('titleWithoutSentiment');
   const days = mentionTrend(overview);
   const drawable = overview.window.source === 'days' && days.length >= 2;
 
@@ -38,8 +46,8 @@ export function TrendCard({
     <Card className={className}>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div className="flex items-center gap-1">
-          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
-          <AskAboutThis reference={{ type: 'chart', id: 'mentions-trend', label: t('title') }} />
+          <CardTitle className="text-sm font-medium">{title}</CardTitle>
+          <AskAboutThis reference={{ type: 'chart', id: 'mentions-trend', label: title }} />
         </div>
         {drawable && (
           <div
@@ -47,7 +55,7 @@ export function TrendCard({
             role="group"
             aria-label={t('metricLabel')}
           >
-            {METRICS.map((m) => (
+            {metrics.map((m) => (
               <button
                 key={m}
                 type="button"

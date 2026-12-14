@@ -1,5 +1,6 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
@@ -48,7 +49,9 @@ export function MentionsTable({
   const tActions = useTranslations('mentions.actions');
   const ticked = rows.filter((r) => selected.has(r.id)).length;
   const locale = useLocale();
-  const columns = showCountry ? 9 : 8;
+  // No sentiment column when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
+  const columns = 7 + (showCountry ? 1 : 0) + (sentimentShown ? 1 : 0);
   const day = (iso: string) =>
     new Date(iso).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 
@@ -74,7 +77,7 @@ export function MentionsTable({
           <TableHead>{t('columns.platform')}</TableHead>
           {showCountry && <TableHead>{t('columns.country')}</TableHead>}
           <TableHead className="min-w-[320px]">{t('columns.context')}</TableHead>
-          <TableHead>{t('columns.sentiment')}</TableHead>
+          {sentimentShown && <TableHead>{t('columns.sentiment')}</TableHead>}
           <TableHead>{t('columns.position')}</TableHead>
           <TableHead className="min-w-[140px]">{t('columns.coMentioned')}</TableHead>
           <TableHead>{t('columns.topic')}</TableHead>
@@ -148,9 +151,11 @@ export function MentionsTable({
                     <Highlighted text={row.excerpt} names={names} />
                   </span>
                 </TableCell>
-                <TableCell>
-                  <SentimentPill sentiment={row.sentiment} />
-                </TableCell>
+                {sentimentShown && (
+                  <TableCell>
+                    <SentimentPill sentiment={row.sentiment} />
+                  </TableCell>
+                )}
                 <TableCell className="whitespace-nowrap text-sm tabular-nums">
                   {row.position === null
                     ? '—'

@@ -4,7 +4,7 @@ route: /dashboard/mentions
 keywords: [mentions, sentiment, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
 synonyms: [where AI names my brand, tone of AI answers, brand mentions in AI answers, how AI talks about us, mentions and sentiment page, mentions overview, mentions summary, answers view]
 plan: all
-updated: 2026-12-07
+updated: 2026-12-14
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -32,6 +32,10 @@ Every change compares the selected period with the period of the same length jus
 ## Answers view
 
 The **Answers** view lists every answer that names your brand, 100 per page. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls, buttons like **Sort: Newest**, filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel.
+
+## When sentiment is off for a brand
+
+Ansvisor's team can turn sentiment analysis off for one brand while your other brands keep theirs, for example when a brand's answers are hard to judge. While it is off, this tab shows no sentiment for that brand: the summary line leaves out net sentiment, the **Net sentiment** card and the platform table's sentiment columns are gone, the trend draws mentions only, and **Answers** has no **Sentiment** column, filter or correction. **Copy summary** and **Export CSV** leave sentiment out too. On **Visibility**, the **Net sentiment** card is hidden. New answers for that brand are not analysed and count as neutral; answers analysed before keep their sentiment. To turn it off or back on, contact Ansvisor support.
 
 ## Copy summary and Export CSV
 

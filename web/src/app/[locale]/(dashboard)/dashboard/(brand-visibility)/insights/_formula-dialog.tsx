@@ -1,5 +1,6 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useCallback, useState } from 'react';
 import { Sigma } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -114,6 +115,7 @@ export function FormulaDialog({
     onOpenChange?.(next);
   };
   const t = useTranslations('insights.formulas');
+  const sentimentShown = useSentimentShown();
   const b = (chunks: React.ReactNode) => (
     <span className="font-medium text-foreground">{chunks}</span>
   );
@@ -178,10 +180,13 @@ export function FormulaDialog({
               <p>{t('citations.body')}</p>
             </Section>
 
-            <Section {...at('sentiment')} title={t('sentiment.title')}>
-              <p>{t('sentiment.body')}</p>
-              <Formula>{t('sentiment.formula')}</Formula>
-            </Section>
+            {/* None when staff turned the brand's sentiment off (00622). */}
+            {sentimentShown && (
+              <Section {...at('sentiment')} title={t('sentiment.title')}>
+                <p>{t('sentiment.body')}</p>
+                <Formula>{t('sentiment.formula')}</Formula>
+              </Section>
+            )}
 
             <Section {...at('position')} title={t('position.title')}>
               <p>{t('position.body')}</p>

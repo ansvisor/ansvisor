@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -67,11 +67,14 @@ export function SentimentRepair({
   status,
   defaultFrom,
   now,
+  children,
 }: {
   status: SentimentRepairStatus | null;
   defaultFrom: string;
   /** When the page was read (ISO): today's UTC day is the range's default end. */
   now: string;
+  /** More of the page, after the jobs: Sentiment by brand. */
+  children?: ReactNode;
 }) {
   const t = useTranslations('staffSentiment');
   const router = useRouter();
@@ -233,6 +236,8 @@ export function SentimentRepair({
           </CardContent>
         </Card>
       )}
+
+      {children}
 
       <Dialog open={confirming} onOpenChange={(next) => !next && !busy && setConfirming(false)}>
         <DialogContent className="max-w-md">

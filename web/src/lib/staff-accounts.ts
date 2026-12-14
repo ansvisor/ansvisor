@@ -113,7 +113,10 @@ export interface StaffChange {
     | 'contract_plan_changed'
     | 'contract_plan_removed'
     | 'agency_plans_turned_on'
-    | 'agency_plans_turned_off';
+    | 'agency_plans_turned_off'
+    // From the staff Sentiment page (00622): before and after name the brand.
+    | 'brand_sentiment_turned_off'
+    | 'brand_sentiment_turned_on';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;
