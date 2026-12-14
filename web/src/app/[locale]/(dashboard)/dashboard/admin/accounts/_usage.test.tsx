@@ -8,8 +8,9 @@ import type { AccountDetail, AccountSummary, UsageFigures } from '@/lib/staff-ac
 
 /**
  * The staff Accounts page's usage (00623): each account's AI answers, AI
- * uses and estimated cost in the list, the hand-made Enterprise view, and on
- * an account's page the usage card and each brand's row. And stopping the
+ * uses and estimated cost in the list, the hand-made Enterprise view, the
+ * Starter, Growth and Free trial tabs with each account's brands, and on an
+ * account's page the usage card and each brand's row. And stopping the
  * whole account, or starting it again (00625).
  */
 
@@ -62,6 +63,11 @@ const SUMMARY: AccountSummary = {
   cancelAtPeriodEnd: false,
   brandsUsed: 2,
   brandLimit: 10,
+  brandStates: [
+    { id: 'b-one', name: 'Brand One', active: true, stoppedAt: null },
+    { id: 'b-two', name: 'Brand Two', active: false, stoppedAt: null },
+  ],
+  noCardTrial: false,
   stripeCustomerId: null,
   agencyPlans: false,
   usage: usage({ answers: 12480, aiUses: 312, estCostUsd: 1234.4 }),
@@ -151,6 +157,89 @@ describe('AccountsList', () => {
     );
     expect(container.textContent).toContain('The most costly in the last 30 days first.');
     expect(container.textContent).toContain('No account is on an Enterprise plan set up by hand.');
+  });
+
+  it('has a tab for every account on Starter, on Growth and in a free trial', async () => {
+    await render(<AccountsList view="search" query="" accounts={null} limit={20} hasRate />);
+    const tabs = $$('[data-slot="staff-account-views"] a').map((a) => [
+      a.textContent,
+      a.getAttribute('href'),
+    ]);
+    expect(tabs).toEqual([
+      ['Search', '/dashboard/admin/accounts'],
+      ['Hand-made Enterprise', '/dashboard/admin/accounts?view=hand-made'],
+      ['Starter', '/dashboard/admin/accounts?view=starter'],
+      ['Growth', '/dashboard/admin/accounts?view=growth'],
+      ['Free trial', '/dashboard/admin/accounts?view=trial'],
+    ]);
+  });
+
+  it('lists a tab’s accounts with their brands, a page at a time, without the search box', async () => {
+    const trial: AccountSummary = {
+      ...SUMMARY,
+      planId: 'growth',
+      handMadeEnterprise: false,
+      status: 'trialing',
+      noCardTrial: true,
+      brandStates: [
+        { id: 'b-one', name: 'Brand One', active: true, stoppedAt: null },
+        { id: 'b-two', name: 'Brand Two', active: false, stoppedAt: null },
+        { id: 'b-three', name: 'Brand Three', active: false, stoppedAt: '2026-12-14T10:00:00Z' },
+      ],
+    };
+    await render(
+      <AccountsList
+        view="trial"
+        query=""
+        accounts={[trial]}
+        limit={50}
+        hasRate
+        paging={{ page: 2, total: 120, pageSize: 50 }}
+      />,
+    );
+    expect($('form[role="search"]')).toBeNull();
+    expect($('[aria-current="page"]')?.textContent).toBe('Free trial');
+    expect($('[data-slot="staff-plan-tab-intro"]')?.textContent).toBe(
+      'Every account in its free trial, on Starter or Growth, the newest first, with its brands. 120 accounts.',
+    );
+
+    const row = $$('tbody tr')[0];
+    expect(row.querySelector('[data-slot="staff-no-card"]')?.textContent).toBe('No card');
+    const brands = [...row.querySelectorAll('[data-slot="staff-brand-names"] li')].map((li) => [
+      li.getAttribute('data-state'),
+      li.textContent,
+    ]);
+    expect(brands).toEqual([
+      ['running', 'Brand One: Running'],
+      ['paused', 'Brand Two: Paused by the customer'],
+      ['stopped', 'Brand Three: Stopped by Ansvisor'],
+    ]);
+
+    const pages = $('[data-slot="staff-plan-tab-pages"]')!;
+    expect(pages.textContent).toContain('51–100 of 120');
+    expect($('[data-action="staff-plan-tab.previous"]')?.getAttribute('href')).toBe(
+      '/dashboard/admin/accounts?view=trial&page=1',
+    );
+    expect($('[data-action="staff-plan-tab.next"]')?.getAttribute('href')).toBe(
+      '/dashboard/admin/accounts?view=trial&page=3',
+    );
+    // A tab's page says its range, not the search's limit.
+    expect(container.textContent).not.toContain('At most 50 results.');
+  });
+
+  it('says when a tab has no account, and has no pages for one page', async () => {
+    await render(
+      <AccountsList
+        view="growth"
+        query=""
+        accounts={[]}
+        limit={50}
+        hasRate
+        paging={{ page: 1, total: 0, pageSize: 50 }}
+      />,
+    );
+    expect(container.textContent).toContain('No account is on Growth.');
+    expect($('[data-slot="staff-plan-tab-pages"]')).toBeNull();
   });
 
   it('says there is no estimate when the server has no answer rate', async () => {
