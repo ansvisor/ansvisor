@@ -158,6 +158,22 @@ describe('the ready-made KPIs', () => {
     await act(async () => root.unmount());
   });
 
+  it('lists no Positive sentiment when staff turned the brand’s sentiment off (00622)', async () => {
+    brand.sentimentEnabled = false;
+    try {
+      getKpiSnapshots.mockResolvedValue({
+        configured: true,
+        kpis: [snapshot('mentions'), snapshot('positive_sentiment')],
+      });
+      const { root } = await renderPage();
+      const props = KpiTable.mock.calls.at(-1)?.[0] as { kpis: { key: string }[] };
+      expect(props.kpis.map((k) => k.key)).toEqual(['mentions']);
+      await act(async () => root.unmount());
+    } finally {
+      delete brand.sentimentEnabled;
+    }
+  });
+
   it('shows them unsaved, without editing, to a member who cannot set KPIs', async () => {
     canManage = false;
     getKpiSnapshots.mockResolvedValue({ configured: false, kpis: [], everSetUp: false });

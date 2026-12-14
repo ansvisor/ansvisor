@@ -109,6 +109,7 @@ import {
   promptCategories,
   type PromptSort,
 } from '@/lib/competitors/prompt-list';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import {
   Plus,
   Sparkles,
@@ -915,6 +916,8 @@ function ModelSubGroup({
   showModel?: boolean;
 }) {
   const t = useTranslations('competitors');
+  // No sentiment column when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
   const locale = intlLocaleOf(useLocale());
   const hasHistory = group.runs > 1;
   const model = MODEL_LABELS[group.modelUsed] ?? group.modelUsed;
@@ -1039,9 +1042,11 @@ function ModelSubGroup({
                   <TableHead className="text-[10px] h-7 text-center">{brandName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{competitorName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{t('h2h.diff')}</TableHead>
-                  <TableHead className="text-[10px] h-7 text-center">
-                    {t('h2h.sentiment')}
-                  </TableHead>
+                  {sentimentShown && (
+                    <TableHead className="text-[10px] h-7 text-center">
+                      {t('h2h.sentiment')}
+                    </TableHead>
+                  )}
                   <TableHead className="text-[10px] h-7 w-[60px]" />
                 </TableRow>
               </TableHeader>
@@ -1062,9 +1067,11 @@ function ModelSubGroup({
                         diff={Math.round((row.brandScore - row.competitorScore) * 10) / 10}
                       />
                     </TableCell>
-                    <TableCell className="text-center py-1.5">
-                      <SentimentBadge sentiment={row.sentiment} />
-                    </TableCell>
+                    {sentimentShown && (
+                      <TableCell className="text-center py-1.5">
+                        <SentimentBadge sentiment={row.sentiment} />
+                      </TableCell>
+                    )}
                     <TableCell className="text-center py-1.5">
                       <Button
                         variant="ghost"

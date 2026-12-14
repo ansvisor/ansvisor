@@ -5,6 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { mentionPlatformLabel } from '@/lib/mentions-headline';
 import { cn } from '@/lib/utils';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 interface Evidence {
   resultId: string;
@@ -28,6 +29,8 @@ const TONE: Record<string, string> = {
  */
 export function MentionReviewContext({ payload }: { payload: Record<string, unknown> }) {
   const t = useTranslations('actionCenter.actionsPage.drawer.mentionReview');
+  // No sentiment when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
   const locale = useLocale();
   const count = typeof payload.mentionCount === 'number' ? payload.mentionCount : 0;
   const negative = typeof payload.negativeCount === 'number' ? payload.negativeCount : 0;
@@ -69,7 +72,7 @@ export function MentionReviewContext({ payload }: { payload: Record<string, unkn
         <div>
           <p className="text-xs font-medium text-muted-foreground">{t('answers')}</p>
           <p className="mt-1 tabular-nums">
-            {negative > 0
+            {negative > 0 && sentimentShown
               ? t('answersNegative', { count, negative })
               : t('answersValue', { count })}
           </p>
@@ -87,7 +90,7 @@ export function MentionReviewContext({ payload }: { payload: Record<string, unkn
                   </span>
                   <span aria-hidden>·</span>
                   <span>{day(e.createdAt)}</span>
-                  {e.sentiment && (
+                  {sentimentShown && e.sentiment && (
                     <>
                       <span aria-hidden>·</span>
                       <span className={cn('font-medium', TONE[e.sentiment])}>

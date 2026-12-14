@@ -6,6 +6,8 @@ import messages from '../../../messages/en.json';
 import { summarizePositions, type PositionAnswer } from '@/lib/prompt-positions';
 import type { PromptPositionsData } from '@/lib/actions/prompt-positions';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import { useBrandStore } from '@/stores/use-brand-store';
+import type { Brand } from '@/types';
 
 /**
  * The positions panel over a week: its cards carry the table's answer,
@@ -380,6 +382,30 @@ describe('PromptPositionsSheet', () => {
       'Wide',
       'Full screen',
     ]);
+  });
+
+  it('leaves sentiment out when staff turned the brand’s off (00622)', async () => {
+    const opened = async () => {
+      await open();
+      const toggle = document.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!;
+      await act(async () => toggle.click());
+      return document.body.textContent ?? '';
+    };
+    expect(await opened()).toContain('sentiment in mentioning answers');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    useBrandStore.setState({
+      brands: [{ id: 'b1', name: 'Acme', sentimentEnabled: false } as Brand],
+      activeBrandId: 'b1',
+    });
+    try {
+      const text = await opened();
+      expect(text).not.toContain('sentiment in mentioning answers');
+      expect(text).not.toContain(messages.prompts.positionsSheet.sentimentUnavailable);
+    } finally {
+      useBrandStore.setState({ brands: [], activeBrandId: null });
+    }
   });
 
   it("puts a day's date, mention, citation and runs on one row when a platform opens", async () => {

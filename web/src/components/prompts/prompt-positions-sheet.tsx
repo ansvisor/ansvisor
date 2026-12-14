@@ -77,6 +77,7 @@ import type { Sentiment } from '@/types';
 import { actionCenterLink } from '@/lib/prompt-improve';
 import { promptAnswersHref } from '@/lib/prompt-answers-link';
 import { actionCode } from '@/lib/action-center/action-ref';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 export type { PositionsRange } from '@/lib/positions-range';
 
@@ -533,6 +534,8 @@ const SENTIMENT_CLASS: Record<Sentiment, string> = {
 
 function SentimentTag({ sentiment }: { sentiment: Sentiment | null }) {
   const t = useTranslations('prompts.positionsSheet');
+  // None when staff turned the brand's sentiment off (00622).
+  if (!useSentimentShown()) return null;
   if (!sentiment) return <span className="text-muted-foreground">{t('sentimentUnavailable')}</span>;
   return (
     <Badge
@@ -1168,6 +1171,8 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
   const [shown, setShown] = useState(DAYS_PAGE);
   const t = useTranslations('prompts.positionsSheet');
   const dates = useDateFormats();
+  // No sentiment line when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
 
   if (p.runs === 0) {
     return (
@@ -1213,7 +1218,8 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
         <div className="mt-3 space-y-2">
           <p className="text-xs text-muted-foreground">
             {t('runsOnDays', { runs: p.runs, days: p.trackedDays })}
-            {s.positive + s.neutral + s.negative + s.unavailable > 0 &&
+            {sentimentShown &&
+              s.positive + s.neutral + s.negative + s.unavailable > 0 &&
               t('sentimentLine', {
                 positive: s.positive,
                 neutral: s.neutral,

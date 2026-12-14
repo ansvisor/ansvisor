@@ -264,6 +264,12 @@ export interface ReportPayload {
    * on its page, outside what the PDF draws.
    */
   missingSections?: ReportSection[];
+  /**
+   * Set when staff had turned the brand's sentiment analysis off (00622): the
+   * page and the PDF show no Positive Sentiment, and the summary is written
+   * without it. Absent on every other report.
+   */
+  sentimentOff?: true;
   insights?: InsightsSummary;
   /** Prompt-level Visibility Rate — leads the KPI row (#492); absent on reports generated before this shipped. */
   visibilityRate?: ReportVisibilityRate;
@@ -889,10 +895,12 @@ export async function createReport(
   // it (mirrors the sidebar's requiresBrandPref rule).
   const { data: brand } = await supabase
     .from('brands')
-    .select('name, shopping_mode_enabled, organization_id')
+    .select('name, shopping_mode_enabled, organization_id, sentiment_enabled')
     .eq('id', brandId)
     .single();
   const brandName = (brand?.name as string) ?? 'Brand';
+  // Staff turned its sentiment off (00622): its answers are saved neutral.
+  const sentimentOff = brand?.sentiment_enabled === false;
 
   const picked = (opts.sections ?? template.sections).filter((s) =>
     ALL_REPORT_SECTIONS.includes(s),
@@ -995,6 +1003,7 @@ export async function createReport(
   const gathered: Omit<ReportPayload, 'summaryText'> = {
     brandName,
     ...(failed.size > 0 ? { missingSections: [...failed] } : {}),
+    ...(sentimentOff ? { sentimentOff: true as const } : {}),
     ...(insights ? { insights } : {}),
     ...(visibilityRate ? { visibilityRate } : {}),
     ...(visibilityTrend ? { visibilityTrend } : {}),
@@ -1054,9 +1063,18 @@ export async function createReport(
     },
     // The gaps stay out of what the summary is written from: its prose must
     // not tell a client what could not be gathered (RP-06).
+    // Without sentiment, the summary isn't given the brand's neutral share.
     body: JSON.stringify({
       brandId,
-      snapshot: { ...snapshot, missingSections: undefined },
+      snapshot: {
+        ...snapshot,
+        missingSections: undefined,
+        sentimentOff: undefined,
+        insights:
+          sentimentOff && snapshot.insights
+            ? { ...snapshot.insights, positiveSentimentPct: undefined, sentimentChange: undefined }
+            : snapshot.insights,
+      },
       dateFrom,
       dateTo,
       template: template.id,

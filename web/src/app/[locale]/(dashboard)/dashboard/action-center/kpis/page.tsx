@@ -171,10 +171,13 @@ function KpisContent({ brand }: { brand: Brand }) {
   }, [load]);
 
   const previewing = !result?.configured && (preview?.length ?? 0) > 0;
-  const kpis = useMemo(
-    () => (result?.configured ? result.kpis : (preview ?? [])),
-    [result, preview],
-  );
+  // Without sentiment (staff turned it off for the brand, 00622) there is no
+  // Positive sentiment row: its answers are saved neutral.
+  const sentimentOff = brand.sentimentEnabled === false;
+  const kpis = useMemo(() => {
+    const all = result?.configured ? result.kpis : (preview ?? []);
+    return sentimentOff ? all.filter((k) => k.key !== 'positive_sentiment') : all;
+  }, [result, preview, sentimentOff]);
   const categories = useMemo(() => {
     const counts = new Map<KpiCategory, number>();
     for (const kpi of kpis) counts.set(kpi.category, (counts.get(kpi.category) ?? 0) + 1);

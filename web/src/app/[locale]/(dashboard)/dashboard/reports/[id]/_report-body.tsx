@@ -150,9 +150,9 @@ export function ReportBody({
   const { payload } = report;
   const maxSov = Math.max(...(payload.shareOfVoice?.byPlatform.map((p) => p.sov) ?? []), 1);
   // The Visibility score and Prompts with a mention, then Mentions, Brand
-  // Citations and Positive Sentiment.
+  // Citations and Positive Sentiment (not when the brand's sentiment was off).
   const visibilityTiles = visibilityKpis(payload.visibilityRate);
-  const kpiGrid = kpiGridClasses(visibilityTiles.length + 3);
+  const kpiGrid = kpiGridClasses(visibilityTiles.length + (payload.sentimentOff ? 2 : 3));
   // Reports generated before #492 stored competitor entries without these
   // fields even though the type now declares them required — check at
   // runtime rather than trusting the type for immutable, pre-existing data.
@@ -242,11 +242,13 @@ export function ReportBody({
                 : undefined
             }
           />
-          <KpiCard
-            label={t('kpi.sentiment')}
-            value={`${payload.insights.positiveSentimentPct}%`}
-            change={payload.insights.sentimentChange}
-          />
+          {!payload.sentimentOff && (
+            <KpiCard
+              label={t('kpi.sentiment')}
+              value={`${payload.insights.positiveSentimentPct}%`}
+              change={payload.insights.sentimentChange}
+            />
+          )}
           <p className={cn('text-xs text-muted-foreground', kpiGrid.note)}>
             {t('kpiCitationsNote')}
           </p>
