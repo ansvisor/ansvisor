@@ -16,7 +16,7 @@ import {
   type MentionsOverview,
 } from '@/lib/mentions-overview';
 import { MetricCard } from '../insights/_kpi-cards';
-import { signedValue, upIsGood } from '../insights/kpi-format';
+import { atLeastCount, signedValue, upIsGood } from '../insights/kpi-format';
 import { cn } from '@/lib/utils';
 import { SentimentLegend, SentimentSplitBar } from './_sentiment-split';
 
@@ -103,7 +103,7 @@ export function OverviewKpis({
       />
       <MetricCard
         label={t('mentionRate')}
-        tooltip={`${t('mentionRateTip', { brand })} ${t('sampleTip', { count: cur.answers })}`}
+        tooltip={`${t('mentionRateTip', { brand })} ${t('sampleTip', { count: cur.answers, shown: atLeastCount(cur.answers, locale) })}`}
         icon={Percent}
         value={rate === null ? '—' : f.percent(rate, 1)}
         delta={

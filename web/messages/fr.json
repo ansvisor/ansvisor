@@ -11857,7 +11857,7 @@
       "netSentimentTip": "Part positive moins part négative des réponses qui nomment votre marque, comme dans l'onglet Mentions.",
       "sentimentSplit": "{positive} pos · {negative} nég",
       "sampleTip": {
-        "all": "{count, plural, one {Basé sur # réponse} other {Basé sur # réponses}} sur cette période.",
+        "all": "{count, plural, one {Basé sur {shown} réponse} other {Basé sur {shown} réponses}} sur cette période.",
         "named": "{count, plural, one {Basé sur # réponse qui vous mentionne} other {Basé sur # réponses qui vous mentionnent}} sur cette période.",
         "placed": "{count, plural, one {Basé sur # réponse qui vous classe} other {Basé sur # réponses qui vous classent}} sur cette période.",
         "links": "{count, plural, one {Basé sur # lien cité} other {Basé sur # liens cités}} sur cette période."
@@ -11883,7 +11883,7 @@
       "citationShare": "Part des sources",
       "citationShareTip": "Votre part de tous les liens cités par les réponses de l’IA.",
       "citationShareSub": "des liens cités sont les vôtres",
-      "basedOnAnswers": "{count, plural, one {Basé sur # réponse} other {Basé sur # réponses}}",
+      "basedOnAnswers": "{count, plural, one {Basé sur {shown} réponse} other {Basé sur {shown} réponses}}",
       "answersNameYou": "{count, plural, one {# réponse vous mentionne} other {# réponses vous mentionnent}}",
       "seeAnswers": "Voir les réponses",
       "seeAnswersLabel": "{metric} : voir les réponses derrière ce chiffre",
@@ -19452,7 +19452,7 @@
         "promptsWithMentionsSub": "sur {count} Prompts suivis",
         "netSentiment": "Sentiment net",
         "netSentimentTip": "Part positive moins part négative des réponses citant {brand}, de −100 à +100. Les mentions neutres sont comptabilisées dans le total.",
-        "sampleTip": "{count, plural, one {Basé sur # réponse suivie} other {Basé sur # réponses suivies}} sur cette période.",
+        "sampleTip": "{count, plural, one {Basé sur {shown} réponse suivie} other {Basé sur {shown} réponses suivies}} sur cette période.",
         "sampleTipNamed": "{count, plural, one {Basé sur # réponse citant {brand}} other {Basé sur # réponses citant {brand}}} sur cette période.",
         "splitLabel": "{positive} positifs, {neutral} neutres, {negative} négatifs",
         "lowSample": "{count, plural, one {Échantillon faible · # réponse} other {Échantillon faible · # réponses}}"

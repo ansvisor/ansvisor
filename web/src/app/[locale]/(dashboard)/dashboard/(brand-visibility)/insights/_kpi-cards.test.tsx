@@ -577,6 +577,30 @@ describe('pinning the cards', () => {
   });
 });
 
+/** The answers in the period are never an exact number (owner, 14 Dec 2026). */
+describe('the answers a rate is based on', () => {
+  it('are rounded down under Visibility and in the cards’ tooltips, as on Tracked AI answers', () => {
+    render(plan(47, 50), { totalResults: 1_672, mentioningResults: 399 });
+    const lines = [...container.querySelectorAll('[data-slot="kpi-see-answers"]')].map(
+      (b) => b.parentElement!.textContent,
+    );
+    expect(lines[0]).toBe('Based on 1.6K+ answers·See answers');
+    // Fewer answers, such as those naming you, stay exact.
+    expect(lines[1]).toBe('399 answers name you·See answers');
+    // "How is this calculated?" gives the same sample.
+    act(() =>
+      container
+        .querySelector<HTMLButtonElement>(
+          'button[aria-label="Visibility: how is this calculated?"]',
+        )!
+        .click(),
+    );
+    const active = document.querySelector('[role="dialog"] [data-active]');
+    expect(active?.textContent).toContain('Based on 1.6K+ answers in this period.');
+    expect(document.body.innerHTML).not.toMatch(/1,672|1672/);
+  });
+});
+
 describe('the Tracked AI answers card', () => {
   const card = () =>
     [...container.querySelectorAll<HTMLElement>('[data-slot="card"]')].find(

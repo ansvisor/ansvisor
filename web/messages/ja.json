@@ -11843,7 +11843,7 @@
       "netSentimentTip": "言及タブと同様に、ブランド名が挙げられた回答におけるポジティブな割合からネガティブな割合を引いた値です。",
       "sentimentSplit": "ポジティブ: {positive} · ネガティブ: {negative}",
       "sampleTip": {
-        "all": "{count, plural, other {この期間の#件の回答に基づきます。}}",
+        "all": "{count, plural, other {この期間の{shown}件の回答に基づきます。}}",
         "named": "この期間中にあなたについて言及した{count, plural, other {#件の回答}}に基づいています。",
         "placed": "この期間中にあなたを順位付けした{count, plural, other {#件の回答}}に基づいています。",
         "links": "この期間の{count, plural, other {#件の引用リンク}}に基づきます。"
@@ -11869,7 +11869,7 @@
       "citationShare": "引用シェア",
       "citationShareTip": "AI の回答が引用するすべてのリンクに占めるあなたの割合。",
       "citationShareSub": "の引用リンクがあなたのもの",
-      "basedOnAnswers": "{count, plural, other {#件の回答に基づく}}",
+      "basedOnAnswers": "{count, plural, other {{shown}件の回答に基づく}}",
       "answersNameYou": "{count, plural, other {#件の回答があなたに言及}}",
       "seeAnswers": "回答を見る",
       "seeAnswersLabel": "{metric}: この数値の元になった回答を見る",
@@ -19438,7 +19438,7 @@
         "promptsWithMentionsSub": "/ 追跡されたPrompt {count}件中",
         "netSentiment": "ネットセンチメント",
         "netSentimentTip": "{brand}に言及した回答におけるポジティブな割合からネガティブな割合を引いた値（-100〜+100）です。中立のメンションも合計に含まれます。",
-        "sampleTip": "この期間の{count, plural, other {#件の追跡された回答}}に基づく。",
+        "sampleTip": "この期間の{count, plural, other {{shown}件の追跡された回答}}に基づく。",
         "sampleTipNamed": "この期間の{count, plural, other {{brand}に言及した#件の回答}}に基づく。",
         "splitLabel": "ポジティブ {positive}件、中立 {neutral}件、ネガティブ {negative}件",
         "lowSample": "{count, plural, other {サンプル数不足 · #件の回答}}"

@@ -11848,7 +11848,7 @@
       "netSentimentTip": "Porcentaje positivo menos negativo de las respuestas que nombran a su marca, como en la pestaña Menciones.",
       "sentimentSplit": "{positive} pos · {negative} neg",
       "sampleTip": {
-        "all": "{count, plural, one {Basado en # respuesta} other {Basado en # respuestas}} en este periodo.",
+        "all": "{count, plural, one {Basado en {shown} respuesta} other {Basado en {shown} respuestas}} en este periodo.",
         "named": "{count, plural, one {Basado en # respuesta que le menciona} other {Basado en # respuestas que le mencionan}} en este periodo.",
         "placed": "{count, plural, one {Basado en # respuesta que le posiciona} other {Basado en # respuestas que le posicionan}} en este periodo.",
         "links": "{count, plural, one {Basado en # enlace citado} other {Basado en # enlaces citados}} en este periodo."
@@ -11874,7 +11874,7 @@
       "citationShare": "Cuota de citas",
       "citationShareTip": "Su parte de todos los enlaces que citan las respuestas de IA.",
       "citationShareSub": "de los enlaces citados son suyos",
-      "basedOnAnswers": "{count, plural, one {Basado en # respuesta} other {Basado en # respuestas}}",
+      "basedOnAnswers": "{count, plural, one {Basado en {shown} respuesta} other {Basado en {shown} respuestas}}",
       "answersNameYou": "{count, plural, one {# respuesta te menciona} other {# respuestas te mencionan}}",
       "seeAnswers": "Ver respuestas",
       "seeAnswersLabel": "{metric}: ver las respuestas detrás",
@@ -19443,7 +19443,7 @@
         "promptsWithMentionsSub": "de {count} prompts monitorizados",
         "netSentiment": "Sentimiento neto",
         "netSentimentTip": "Porcentaje positivo menos porcentaje negativo de las respuestas que mencionan a {brand}, de −100 a +100. Las menciones neutras cuentan en el total.",
-        "sampleTip": "{count, plural, one {Basado en # respuesta monitorizada} other {Basado en # respuestas monitorizadas}} en este periodo.",
+        "sampleTip": "{count, plural, one {Basado en {shown} respuesta monitorizada} other {Basado en {shown} respuestas monitorizadas}} en este periodo.",
         "sampleTipNamed": "{count, plural, one {Basado en # respuesta que menciona a {brand}} other {Basado en # respuestas que mencionan a {brand}}} en este periodo.",
         "splitLabel": "{positive} positivo, {neutral} neutro, {negative} negativo",
         "lowSample": "{count, plural, one {Muestra baja · # respuesta} other {Muestra baja · # respuestas}}"
