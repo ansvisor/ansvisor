@@ -1,14 +1,84 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { promptVolumeEstimate, type VolumeEstimate } from '@/lib/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import { promptDemandLevels } from '@/lib/prompt-demand-level';
+import { readMeasuredDemandLevels } from '@/lib/prompt-demand-levels-read';
 
 /** Prompt ids per request, so the filter stays well inside a URL's length. */
 const DEMAND_CHUNK = 150;
 
+/** Rows per request: PostgREST's own cap. */
+const PAGE = 1000;
+
 /**
- * The estimated monthly AI searches of these prompts, for the Affected tab's
- * Volume column and the Why (AC-003): each as an estimate, a range and how
- * sure it is (PROMPT-013). prompt_volumes is a server-only table,
+ * These prompts' Demand levels, High, Medium or Low, as Tracked Prompts shows
+ * them (lib/prompt-demand-level.ts): for the Affected tab's Demand column and
+ * the action's exports. No estimated AI searches reach a user (owner,
+ * 2026-12-14), so only the level leaves the server.
+ *
+ * The level ranks a prompt among all the brand's prompts, not only these, so
+ * it matches Tracked Prompts. The brand's prompts are read with `client`: the
+ * signed-in user's (RLS), or the admin client once the API has checked the
+ * key's organization. Only those prompts' volumes are then read with the
+ * admin client (prompt_volumes is server-only). Ids that aren't the brand's
+ * get no level.
+ */
+export async function readPromptDemandLevels(
+  client: SupabaseClient,
+  brandId: string,
+  promptIds: string[],
+): Promise<Map<string, DemandLevel>> {
+  const wanted = new Set(promptIds);
+  if (wanted.size === 0) return new Map();
+
+  const prompts: { id: string; isActive: boolean }[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await client
+      .from('prompts')
+      .select('id, is_active, prompt_sets!inner(brand_id)')
+      .eq('prompt_sets.brand_id', brandId)
+      .order('id')
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as { id: string; is_active: boolean | null }[];
+    for (const row of rows) prompts.push({ id: row.id, isActive: row.is_active !== false });
+    if (rows.length < PAGE) break;
+  }
+  if (!prompts.some((p) => wanted.has(p.id))) return new Map();
+
+  const ids = prompts.map((p) => p.id);
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += DEMAND_CHUNK) chunks.push(ids.slice(i, i + DEMAND_CHUNK));
+  const [reads, measured] = await Promise.all([
+    Promise.all(
+      chunks.map(async (chunk) => {
+        const { data, error } = await supabaseAdmin
+          .from('prompt_volumes')
+          .select('prompt_id, est_ai_volume')
+          .in('prompt_id', chunk);
+        if (error) throw new Error(error.message);
+        return (data ?? []) as { prompt_id: string; est_ai_volume: number | null }[];
+      }),
+    ),
+    readMeasuredDemandLevels(client, brandId),
+  ]);
+  const volumes = new Map<string, { estAiVolume: number }>();
+  for (const row of reads.flat()) {
+    volumes.set(row.prompt_id, { estAiVolume: Number(row.est_ai_volume ?? 0) });
+  }
+
+  const levels = new Map<string, DemandLevel>();
+  for (const [id, level] of promptDemandLevels(prompts, volumes, measured)) {
+    if (wanted.has(id)) levels.set(id, level);
+  }
+  return levels;
+}
+
+/**
+ * The estimated monthly AI searches of these prompts, each as an estimate, a
+ * range and how sure it is (PROMPT-013). Internal: the prompt swap ranks by
+ * it, and nothing shows it to a user. prompt_volumes is a server-only table,
  * so the prompts are first checked to be the brand's with `client` — the
  * signed-in user's (RLS), or the admin client once the API has checked the
  * key's organization — and only theirs are read with the admin client.

@@ -8,7 +8,8 @@ import { pagePath } from '@/lib/content/overlap';
 /**
  * "What to do for {an online store | a SaaS | an app | a travel brand}"
  * (AC-ACTION-PLAN spec §5, P-2): the page the action's prompts pick, with
- * the measured reasons behind it, then up to two more worth doing for the
+ * the measured reasons behind it (how many prompts ask for it; their share of
+ * the searches picks it but isn't shown, owner 2026-12-14), then up to two more worth doing for the
  * same prompts; on a store's live category page with no buying guide yet,
  * a guide next to that page first (P-7). Start now (§10) sits under it: the
  * play is what it writes.
@@ -39,7 +40,6 @@ export function PlaySection({ play, children }: { play: ActionPlay; children?: R
                   play: play.id,
                   prompts: reason.prompts,
                   of: reason.of,
-                  share: reason.share,
                 })}
           </p>
         ))}
@@ -57,7 +57,11 @@ export function PlaySection({ play, children }: { play: ActionPlay; children?: R
                       page: pagePath(option.linkTo),
                       category: option.category,
                     })
-                  : t('alsoLine', { name: t(`plays.${option.id}`), share: option.share })}
+                  : t('alsoLine', {
+                      name: t(`plays.${option.id}`),
+                      prompts: option.prompts,
+                      of: option.of,
+                    })}
               </li>
             ))}
           </ul>

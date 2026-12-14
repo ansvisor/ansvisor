@@ -2924,10 +2924,6 @@
         "sentToContent": "Sent to Content",
         "sentToWebhook": "Sent to the webhook",
         "item": "Item",
-        "volume": "Volume",
-        "volumeType": "Volume type",
-        "volumeConfidence": "Volume confidence",
-        "estimatedVolume": "{volume} (estimate, {confidence} confidence)",
         "lostPage": "Lost page",
         "citedInstead": "Cited instead",
         "affectedPrompt": "Prompt",
@@ -2943,7 +2939,9 @@
         "firstDetected": "First detected",
         "lastDetected": "Last detected",
         "date": "Date",
-        "event": "Event"
+        "event": "Event",
+        "demand": "Demand",
+        "demandValue": "Demand: {level}"
       },
       "drawer": {
         "actionId": "Action ID",
@@ -2987,7 +2985,6 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# page} other {# pages}}",
           "prompt": "Prompt",
-          "volume": "Volume",
           "lostOn": "Lost on",
           "platforms": "Platforms",
           "lostPage": "Your lost page",
@@ -3005,7 +3002,8 @@
           "competitors": "Competitors",
           "topics": "Topics",
           "more": "Showing {shown} of {total}",
-          "empty": "Nothing recorded to list for this action."
+          "empty": "Nothing recorded to list for this action.",
+          "demand": "Demand"
         },
         "targets": {
           "title": "Prompts and pages",
@@ -3039,8 +3037,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompts in {label}",
-            "inTopic": " in {topic}",
-            "volume": " ({volume} AI searches a month, estimated)"
+            "inTopic": " in {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
@@ -3451,8 +3448,7 @@
           "plan": "Plan",
           "planNew": "Write new content: none of your prompts tracked this topic when it was sent",
           "planExpand": "Grow what covers it: your prompts tracked this topic when it was sent",
-          "demand": "Suggested prompts when sent",
-          "demandValue": "{count, plural, one {# prompt} other {# prompts}} · <range></range>"
+          "suggested": "Suggested prompts when sent"
         },
         "contentDraft": {
           "source": "Source",
@@ -3640,9 +3636,9 @@
         },
         "buyingGuideReason": "The topic is about your {category} category, with {inStock, plural, one {# product} other {# products}} in stock and no live page yet. A buying guide for the topic answers its questions and links the category’s best sellers.",
         "categoryReason": "The topic is about your {category} category, whose page {page} is live with {inStock, plural, one {# product} other {# products}} in stock. Optimize it for the topic’s questions; its best sellers are picked for its shopping path.",
-        "reason": "{prompts, number} of {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {ask to compare options} best_of {ask for the best options} guide {ask how to do something or fix a problem} definition {ask what something is} other {ask for this}}: {share, number, percent} of their estimated AI searches.",
+        "reason": "{prompts, number} of {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {ask to compare options} best_of {ask for the best options} guide {ask how to do something or fix a problem} definition {ask what something is} other {ask for this}}.",
         "also": "Also worth doing here",
-        "alsoLine": "{name} · {share, number, percent} of the AI searches",
+        "alsoLine": "{name} · {prompts, number} of {of, plural, one {# prompt} other {# prompts}}",
         "alsoGuideLine": "{name} next to {page}: no page of yours guides shoppers to your {category} category yet. Link it to that page and the category’s best sellers."
       },
       "newAction": {
@@ -4368,9 +4364,9 @@
         "goal": "Lead the topic, or close most of the gap."
       },
       "topic_opportunity": {
-        "title": "Capture {demand}/mo of estimated AI demand in {topic}",
+        "title": "Capture the AI demand in {topic}",
         "titleGeneric": "Capture the AI demand in a topic",
-        "description": "Sent from Visibility: prompts suggested for one of your topics, with the monthly AI demand behind them.",
+        "description": "Sent from Visibility: prompts suggested for one of your topics.",
         "goal": "Get the brand into AI answers for the topic's suggested prompts."
       },
       "mention_review": {
@@ -18872,43 +18868,6 @@
       "estQueries": "Est. queries:",
       "share": "Share:"
     }
-  },
-  "volumeEstimate": {
-    "title": "How we estimate AI search volume",
-    "method": "The median monthly Google searches for this prompt's related keywords × the share of Google searches that now get an AI answer ({rate}%).",
-    "methodTotal": "The sum of {count, plural, one {# prompt's estimate} other {# prompts' estimates}}. Each is the median monthly Google searches for its related keywords × the share of Google searches that now get an AI answer ({rate}%).",
-    "methodKeyword": "This keyword's monthly Google searches × the share of Google searches that now get an AI answer ({rate}%). Its Google volume is measured; the AI share is an estimate, so the range is ±25%.",
-    "methodGuess": "An AI's estimate for a prompt you don't track yet, scaled to your tracked prompts' estimates. Track the prompt to get one from its keywords' Google searches.",
-    "methodSnapshot": "This opportunity's question's estimate when it was made. Its current estimate couldn't be read, so this one may be out of date.",
-    "methodGuessTotal": "The sum of an AI's estimates for suggested prompts you don't track yet, each scaled to your tracked prompts' estimates. Track them to get estimates from their keywords' Google searches.",
-    "methodAverage": "The average of {count, plural, one {# prompt's estimate} other {# prompts' estimates}}. Each is the median monthly Google searches for its related keywords × the share of Google searches that now get an AI answer ({rate}%).",
-    "keywords": "{measured} of {keywords} related keywords have Google search data.",
-    "noKeywords": "None of its related keywords has Google search data yet.",
-    "rangeSpread": "The range is the AI share of the middle half of them, within half to twice the estimate.",
-    "rangeOne": "With one to go by, the range is half to twice the estimate.",
-    "mix": "Confidence by prompt: {high} high, {medium} medium, {low} low.",
-    "sources": "Sources: Google search volume from DataForSEO ({month}) and an AI answer share of {rate}%.",
-    "sourcesSnapshot": "Source: the opportunity's question's estimate, kept when it was made.",
-    "sourcesGuess": "Source: Ansvisor's AI, from your tracked prompts' estimates.",
-    "sourcesUndated": "Sources: Google search volume from DataForSEO and an AI answer share of {rate}%.",
-    "confidence": "Confidence: {level} · updated {date}",
-    "confidenceSuggested": "Confidence: {level} · suggested {date}",
-    "confidenceUndated": "Confidence: {level}",
-    "stale": "Fetched over six months ago, so one level less sure. Refresh volumes for a newer estimate.",
-    "lowNote": "Low confidence: shown in grey, and not used to rank on its own.",
-    "lowNoteSnapshot": "Low confidence: an old estimate, shown in grey.",
-    "lowNoteGuess": "Low confidence: an AI's guess, shown in grey.",
-    "measuredNote": "Measured numbers, such as your visibility or Search Console clicks, never carry this badge.",
-    "level": {
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low"
-    },
-    "badge": "Estimate",
-    "badgeLow": "Estimate · low confidence",
-    "badgeLabel": "Estimate, {level} confidence: how it's built",
-    "label": "{range} a month, estimated, {level} confidence",
-    "perMonth": "/mo"
   },
   "promptDemand": {
     "title": "Demand · is this asked for real?",

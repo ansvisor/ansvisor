@@ -2922,10 +2922,6 @@
         "sentToContent": "İçerik'e gönderildi",
         "sentToWebhook": "Webhook'a gönderildi",
         "item": "Öğe",
-        "volume": "Hacim",
-        "volumeType": "Hacim türü",
-        "volumeConfidence": "Hacim güvenilirliği",
-        "estimatedVolume": "{volume} (tahmin, {confidence} güvenilirlik)",
         "lostPage": "Kaybedilen sayfa",
         "citedInstead": "Bunun yerine atıf yapılan",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "İlk tespit edilme",
         "lastDetected": "Son tespit edilme",
         "date": "Tarih",
-        "event": "Olay"
+        "event": "Olay",
+        "demand": "Talep",
+        "demandValue": "Talep: {level}"
       },
       "drawer": {
         "actionId": "Aksiyon Kimliği",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, one {# prompt} other {# prompt}}",
           "pages": "{count, plural, one {# sayfa} other {# sayfa}}",
           "prompt": "Prompt",
-          "volume": "Hacim",
           "lostOn": "Kaybedildiği tarih",
           "platforms": "Platformlar",
           "lostPage": "Kaybedilen sayfanız",
@@ -3003,7 +3000,8 @@
           "competitors": "Rakipler",
           "topics": "Konular",
           "more": "{total} değerden {shown} kadarı gösteriliyor",
-          "empty": "Bu aksiyon için listelenecek hiçbir şey kaydedilmedi."
+          "empty": "Bu aksiyon için listelenecek hiçbir şey kaydedilmedi.",
+          "demand": "Talep"
         },
         "targets": {
           "title": "Promptlar ve sayfalar",
@@ -3037,8 +3035,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label} konusundaki promptlar",
-            "inTopic": " {topic} içinde",
-            "volume": " (ayda tahmini {volume} AI araması)"
+            "inTopic": " {topic} içinde"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompt}}",
@@ -3449,8 +3446,7 @@
           "plan": "Plan",
           "planNew": "Yeni İçerik yazın: Gönderildiğinde prompt'larınızdan hiçbiri bu konuyu takip etmiyordu",
           "planExpand": "Kapsayanı genişletin: Gönderildiğinde prompt'larınız bu konuyu takip ediyordu",
-          "demand": "Gönderildiğinde önerilen prompt'lar",
-          "demandValue": "{count, plural, one {# prompt} other {# prompt}} · <range></range>"
+          "suggested": "Gönderildiğinde önerilen prompt'lar"
         },
         "contentDraft": {
           "source": "Kaynak",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "Bu konu, stokta {inStock, plural, one {# ürün} other {# ürün}} bulunan ve henüz yayında bir sayfası olmayan {category} kategorinizle ilgilidir. Konuya ilişkin bir satın alma rehberi, soruları yanıtlar ve kategorinin en çok satanlarına bağlantı verir.",
         "categoryReason": "Bu konu, {inStock, plural, one {# ürün} other {# ürün}} stoğuyla {page} sayfası yayında olan {category} kategorinizle ilgilidir. Sayfayı konunun soruları için optimize edin; en çok satan ürünleri alışveriş akışı için belirlendi.",
-        "reason": "{of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi {play, select, comparison {seçenekleri karşılaştırmayı istiyor} best_of {en iyi seçenekleri istiyor} guide {bir şeyin nasıl yapılacağını veya bir sorunun nasıl çözüleceğini soruyor} definition {bir şeyin ne olduğunu soruyor} other {bunu soruyor}}: Tahmini AI aramalarının {share, number, percent} kadarı.",
+        "reason": "{of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi {play, select, comparison {seçenekleri karşılaştırmayı istiyor} best_of {en iyi seçenekleri istiyor} guide {bir şeyin nasıl yapılacağını veya bir sorunun nasıl çözüleceğini soruyor} definition {bir şeyin ne olduğunu soruyor} other {bunu soruyor}}.",
         "also": "Burada yapmaya değer diğer işlemler",
-        "alsoLine": "{name} · AI aramalarının {share, number, percent} kadarı",
+        "alsoLine": "{name} · {of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi",
         "alsoGuideLine": "{page} yanındaki {name}: Henüz hiçbir sayfanız alışveriş yapanları {category} kategorinize yönlendirmiyor. Bu sayfaya ve kategorinin en çok satanlarına bağlantı verin."
       },
       "newAction": {
@@ -4379,9 +4375,9 @@
         "goal": "Konuda liderliği alın veya farkın büyük kısmını kapatın."
       },
       "topic_opportunity": {
-        "title": "{topic} konusunda aylık tahmini {demand} AI talebini yakalayın",
+        "title": "{topic} konusundaki AI talebini yakalayın",
         "titleGeneric": "Bir konudaki AI talebini yakalayın",
-        "description": "Görünürlük üzerinden gönderildi: Konularınızdan biri için önerilen Prompt'lar ve arkalarındaki aylık AI talebi.",
+        "description": "Görünürlük üzerinden gönderildi: Konularınızdan biri için önerilen Prompt'lar.",
         "goal": "Markanın, konunun önerilen Prompt'ları için verilen AI yanıtlarında yer almasını sağlayın."
       },
       "mention_review": {
@@ -19253,43 +19249,6 @@
       "estQueries": "Tahm. sorgu:",
       "share": "Pay:"
     }
-  },
-  "volumeEstimate": {
-    "title": "AI arama hacmini nasıl tahmin ediyoruz?",
-    "method": "Bu prompt'un ilgili anahtar kelimelerinin aylık medyan Google aramaları × artık bir AI yanıtı alan Google aramalarının payı (%{rate}).",
-    "methodTotal": "{count, plural, one {# prompt tahmininin} other {# prompt tahmininin}} toplamı. Her biri, ilgili anahtar kelimelerinin aylık medyan Google aramaları × artık bir AI yanıtı alan Google aramalarının payıdır (%{rate}).",
-    "methodKeyword": "Bu anahtar kelimenin aylık Google aramaları × artık bir AI yanıtı alan Google aramalarının payı (%{rate}). Google hacmi ölçülmüştür; AI payı bir tahmindir, bu nedenle aralık ±%25'tir.",
-    "methodGuess": "Henüz izlemediğiniz bir prompt için izlenen prompt'larınızın tahminlerine göre ölçeklendirilmiş bir AI tahmini. Anahtar kelimelerinin Google aramalarından bir tahmin almak için prompt'u izleyin.",
-    "methodSnapshot": "Bu fırsat sorusunun oluşturulduğu andaki tahmini. Güncel tahmini okunamadı, bu nedenle güncelliğini yitirmiş olabilir.",
-    "methodGuessTotal": "Henüz izlemediğiniz önerilen prompt'lar için her biri izlenen prompt'larınızın tahminlerine göre ölçeklendirilmiş AI tahminlerinin toplamı. Anahtar kelimelerinin Google aramalarından tahminler almak için bunları izleyin.",
-    "methodAverage": "{count, plural, one {# prompt tahmininin} other {# prompt tahmininin}} ortalaması. Her biri, ilgili anahtar kelimelerinin aylık medyan Google aramaları × artık bir AI yanıtı alan Google aramalarının payıdır (%{rate}).",
-    "keywords": "{keywords} ilgili anahtar kelimeden {measured} tanesi Google arama verisine sahip.",
-    "noKeywords": "İlgili anahtar kelimelerinin hiçbirinde henüz Google arama verisi yok.",
-    "rangeSpread": "Aralık, bunların orta yarısının AI payı olup tahminin yarısı ile iki katı arasındadır.",
-    "rangeOne": "Referans alınacak tek bir veri olduğunda aralık, tahminin yarısı ile iki katı arasındadır.",
-    "mix": "Prompt bazında güvenilirlik: {high} yüksek, {medium} orta, {low} düşük.",
-    "sources": "Kaynaklar: DataForSEO kaynaklı Google arama hacmi ({month}) ve %{rate} oranında AI yanıt payı.",
-    "sourcesSnapshot": "Kaynak: Fırsat sorusunun oluşturulduğu andaki tahmini.",
-    "sourcesGuess": "Kaynak: Takip edilen prompt'larınızın tahminlerine dayalı Ansvisor AI.",
-    "sourcesUndated": "Kaynaklar: DataForSEO kaynaklı Google arama hacmi ve %{rate} oranında AI yanıt payı.",
-    "confidence": "Güvenilirlik: {level} · güncellendi: {date}",
-    "confidenceSuggested": "Güvenilirlik: {level} · önerildi: {date}",
-    "confidenceUndated": "Güvenilirlik: {level}",
-    "stale": "Altı aydan daha uzun süre önce alındığından güven düzeyi bir kademe düşürüldü. Daha güncel bir tahmin için hacimleri yenileyin.",
-    "lowNote": "Düşük güvenilirlik: gri renkle gösterilir ve tek başına sıralamada kullanılmaz.",
-    "lowNoteSnapshot": "Düşük güvenilirlik: eski bir tahmin, gri renkle gösterilir.",
-    "lowNoteGuess": "Düşük güvenilirlik: bir AI tahmini, gri renkle gösterilir.",
-    "measuredNote": "Görünürlük veya Search Console tıklamaları gibi ölçülen sayılar hiçbir zaman bu rozeti taşımaz.",
-    "level": {
-      "high": "Yüksek",
-      "medium": "Orta",
-      "low": "Düşük"
-    },
-    "badge": "Tahmin",
-    "badgeLow": "Tahmin · düşük güvenilirlik",
-    "badgeLabel": "Tahmin, {level} güvenilirlik: nasıl oluşturuldu",
-    "label": "Ayda {range}, tahmini, {level} güvenilirlik",
-    "perMonth": "/ay"
   },
   "promptDemand": {
     "title": "Talep · bu gerçekten soruluyor mu?",

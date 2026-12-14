@@ -2922,10 +2922,6 @@
         "sentToContent": "Envoyé vers Contenu",
         "sentToWebhook": "Envoyé au webhook",
         "item": "Élément",
-        "volume": "Volume",
-        "volumeType": "Type de volume",
-        "volumeConfidence": "Niveau de confiance du volume",
-        "estimatedVolume": "{volume} (estimation, confiance {confidence})",
         "lostPage": "Page perdue",
         "citedInstead": "Cité à la place",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "Détecté pour la première fois",
         "lastDetected": "Dernière détection",
         "date": "Date",
-        "event": "Événement"
+        "event": "Événement",
+        "demand": "Demande",
+        "demandValue": "Demande : {level}"
       },
       "drawer": {
         "actionId": "ID d'action",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# page} other {# pages}}",
           "prompt": "Prompt",
-          "volume": "Volume",
           "lostOn": "Perdu le",
           "platforms": "Plateformes",
           "lostPage": "Votre page perdue",
@@ -3003,7 +3000,8 @@
           "competitors": "Concurrents",
           "topics": "Sujets",
           "more": "Affichage de {shown} sur {total}",
-          "empty": "Rien d'enregistré à lister pour cette action."
+          "empty": "Rien d'enregistré à lister pour cette action.",
+          "demand": "Demande"
         },
         "targets": {
           "title": "Prompts et pages",
@@ -3037,8 +3035,7 @@
             "prompt": "« {label} »",
             "page": "{label}",
             "topic": "prompts dans {label}",
-            "inTopic": " dans {topic}",
-            "volume": " (estimation de {volume} recherches IA par mois)"
+            "inTopic": " dans {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
@@ -3449,8 +3446,7 @@
           "plan": "Plan",
           "planNew": "Rédiger du nouveau contenu : aucun de vos prompts ne suivait ce sujet lors de l'envoi",
           "planExpand": "Développer la couverture existante : vos prompts suivaient ce sujet lors de l'envoi",
-          "demand": "Prompts suggérés lors de l'envoi",
-          "demandValue": "{count, plural, one {# prompt} other {# prompts}} · <range></range>"
+          "suggested": "Prompts suggérés lors de l'envoi"
         },
         "contentDraft": {
           "source": "Source",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "Le sujet concerne votre catégorie {category}, avec {inStock, plural, one {# produit} other {# produits}} en stock et aucune page en ligne pour le moment. Un guide d'achat sur ce sujet répond aux questions et renvoie vers les meilleures ventes de la catégorie.",
         "categoryReason": "Le sujet concerne votre catégorie {category}, dont la page {page} est en ligne avec {inStock, plural, one {# produit} other {# produits}} en stock. Optimisez-la pour les questions liées au sujet ; ses meilleures ventes sont sélectionnées pour son parcours d'achat.",
-        "reason": "{prompts, number} sur {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {demandent de comparer des options} best_of {demandent les meilleures options} guide {demandent comment faire quelque chose ou résoudre un problème} definition {demandent ce qu'est une chose} other {demandent ceci}} : {share, number, percent} de leurs recherches IA estimées.",
+        "reason": "{prompts, number} sur {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {demandent de comparer des options} best_of {demandent les meilleures options} guide {demandent comment faire quelque chose ou résoudre un problème} definition {demandent ce qu'est une chose} other {demandent ceci}}.",
         "also": "Également utile à faire ici",
-        "alsoLine": "{name} · {share, number, percent} des recherches IA",
+        "alsoLine": "{name} · {prompts, number} sur {of, plural, one {# prompt} other {# prompts}}",
         "alsoGuideLine": "{name} à côté de {page} : aucune de vos pages ne guide encore les acheteurs vers votre catégorie {category}. Liez-la à cette page et aux meilleures ventes de la catégorie."
       },
       "newAction": {
@@ -4391,9 +4387,9 @@
         "goal": "Prendre la tête du sujet ou combler la majeure partie de l'écart."
       },
       "topic_opportunity": {
-        "title": "Capter {demand}/mois de la demande IA estimée sur {topic}",
+        "title": "Capter la demande IA sur {topic}",
         "titleGeneric": "Capter la demande IA sur un sujet",
-        "description": "Envoyé depuis Visibilité : des prompts suggérés pour l'un de vos sujets, avec la demande IA mensuelle associée.",
+        "description": "Envoyé depuis Visibilité : des prompts suggérés pour l'un de vos sujets.",
         "goal": "Faire apparaître la marque dans les réponses de l'IA pour les prompts suggérés sur ce sujet."
       },
       "mention_review": {
@@ -19271,43 +19267,6 @@
       "estQueries": "Req. est. :",
       "share": "Part :"
     }
-  },
-  "volumeEstimate": {
-    "title": "Comment nous estimons le volume de recherche IA",
-    "method": "La médiane mensuelle des recherches Google pour les mots-clés associés à ce prompt × la part des recherches Google obtenant désormais une réponse d'IA ({rate}%).",
-    "methodTotal": "La somme des {count, plural, one {estimations pour # prompt} other {estimations pour # prompts}}. Chacune correspond à la médiane mensuelle des recherches Google pour ses mots-clés associés × la part des recherches Google obtenant désormais une réponse d'IA ({rate}%).",
-    "methodKeyword": "Recherches Google mensuelles pour ce mot-clé × la part des recherches Google obtenant désormais une réponse d'IA ({rate}%). Son volume Google est mesuré ; la part IA étant une estimation, la fourchette est de ±25 %.",
-    "methodGuess": "L'estimation d'une IA pour un prompt que vous ne suivez pas encore, ajustée selon les estimations de vos prompts suivis. Suivez le prompt pour en obtenir une à partir des recherches Google de ses mots-clés.",
-    "methodSnapshot": "L'estimation de la question de cette opportunité lors de sa création. Son estimation actuelle n'a pas pu être récupérée, celle-ci peut donc être obsolète.",
-    "methodGuessTotal": "La somme des estimations d'une IA pour les prompts suggérés que vous ne suivez pas encore, chacune ajustée selon les estimations de vos prompts suivis. Suivez-les pour obtenir des estimations à partir des recherches Google de leurs mots-clés.",
-    "methodAverage": "La moyenne de {count, plural, one {l'estimation de # prompt} other {l'estimation de # prompts}}. Chacune correspond à la médiane des recherches mensuelles Google pour ses mots-clés associés × la part des recherches Google obtenant désormais une réponse par IA ({rate} %).",
-    "keywords": "{measured} mots-clés associés sur {keywords} disposent de données de recherche Google.",
-    "noKeywords": "Aucun de ses mots-clés associés ne dispose encore de données de recherche Google.",
-    "rangeSpread": "La fourchette correspond à la part d'IA de la moitié centrale d'entre eux, comprise entre la moitié et le double de l'estimation.",
-    "rangeOne": "Avec un seul élément de référence, la fourchette s'étend de la moitié au double de l'estimation.",
-    "mix": "Confiance par prompt : {high} élevée, {medium} moyenne, {low} faible.",
-    "sources": "Sources : volume de recherche Google issu de DataForSEO ({month}) et part de réponses par IA de {rate} %.",
-    "sourcesSnapshot": "Source : estimation de la question de l'opportunité, conservée lors de sa création.",
-    "sourcesGuess": "Source : IA d'Ansvisor, d'après les estimations de vos prompts suivis.",
-    "sourcesUndated": "Sources : volume de recherche Google issu de DataForSEO et part de réponses par IA de {rate} %.",
-    "confidence": "Confiance : {level} · mis à jour le {date}",
-    "confidenceSuggested": "Confiance : {level} · suggéré le {date}",
-    "confidenceUndated": "Confiance : {level}",
-    "stale": "Récupéré il y a plus de six mois, d'où un niveau de certitude inférieur. Actualisez les volumes pour obtenir une estimation plus récente.",
-    "lowNote": "Confiance faible : affiché en gris et non utilisé seul pour le classement.",
-    "lowNoteSnapshot": "Confiance faible : ancienne estimation, affichée en gris.",
-    "lowNoteGuess": "Confiance faible : estimation de l'IA, affichée en gris.",
-    "measuredNote": "Les données mesurées, comme votre visibilité ou les clics Search Console, ne portent jamais ce badge.",
-    "level": {
-      "high": "Élevée",
-      "medium": "Moyenne",
-      "low": "Faible"
-    },
-    "badge": "Estimation",
-    "badgeLow": "Estimation · confiance faible",
-    "badgeLabel": "Estimation, confiance {level} : méthode de calcul",
-    "label": "{range} par mois, estimé, confiance {level}",
-    "perMonth": "/mois"
   },
   "promptDemand": {
     "title": "Demande · est-ce réellement recherché ?",

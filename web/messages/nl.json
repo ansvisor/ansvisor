@@ -2922,10 +2922,6 @@
         "sentToContent": "Verzonden naar Content",
         "sentToWebhook": "Verzonden naar de webhook",
         "item": "Item",
-        "volume": "Volume",
-        "volumeType": "Volumetype",
-        "volumeConfidence": "Betrouwbaarheid van volume",
-        "estimatedVolume": "{volume} (schatting, {confidence} betrouwbaarheid)",
         "lostPage": "Verloren pagina",
         "citedInstead": "In plaats daarvan geciteerd",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "Eerst gedetecteerd",
         "lastDetected": "Laatst gedetecteerd",
         "date": "Datum",
-        "event": "Gebeurtenis"
+        "event": "Gebeurtenis",
+        "demand": "Vraag",
+        "demandValue": "Vraag: {level}"
       },
       "drawer": {
         "actionId": "Actie-ID",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
           "pages": "{count, plural, one {# pagina} other {# pagina's}}",
           "prompt": "Prompt",
-          "volume": "Volume",
           "lostOn": "Verloren op",
           "platforms": "Platforms",
           "lostPage": "Uw verloren pagina",
@@ -3003,7 +3000,8 @@
           "competitors": "Concurrenten",
           "topics": "Onderwerpen",
           "more": "{shown} van {total} weergegeven",
-          "empty": "Niets geregistreerd om weer te geven voor deze actie."
+          "empty": "Niets geregistreerd om weer te geven voor deze actie.",
+          "demand": "Vraag"
         },
         "targets": {
           "title": "Prompts en pagina's",
@@ -3037,8 +3035,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompts in {label}",
-            "inTopic": " in {topic}",
-            "volume": " (geschat {volume} AI-zoekopdrachten per maand)"
+            "inTopic": " in {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
@@ -3449,8 +3446,7 @@
           "plan": "Plan",
           "planNew": "Nieuwe content schrijven: geen van uw prompts volgde dit onderwerp op het moment van verzenden",
           "planExpand": "Bestaande dekking uitbreiden: uw prompts volgden dit onderwerp op het moment van verzenden",
-          "demand": "Voorgestelde prompts bij verzending",
-          "demandValue": "{count, plural, one {# prompt} other {# prompts}} · <range></range>"
+          "suggested": "Voorgestelde prompts bij verzending"
         },
         "contentDraft": {
           "source": "Bron",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "Het onderwerp gaat over uw categorie {category}, met {inStock, plural, one {# product} other {# producten}} op voorraad en nog geen live pagina. Een koopgids voor het onderwerp beantwoordt de vragen hierover en linkt naar de bestsellers van de categorie.",
         "categoryReason": "Het onderwerp gaat over uw categorie {category}, waarvan de pagina {page} live is met {inStock, plural, one {# product} other {# producten}} op voorraad. Optimaliseer deze voor de vragen binnen het onderwerp; de bestsellers zijn geselecteerd voor het kooppad.",
-        "reason": "{prompts, number} van de {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {vragen om opties te vergelijken} best_of {vragen naar de beste opties} guide {vragen hoe je iets doet of een probleem oplost} definition {vragen wat iets is} other {vragen hiernaar}}: {share, number, percent} van hun geschatte AI-zoekopdrachten.",
+        "reason": "{prompts, number} van de {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {vragen om opties te vergelijken} best_of {vragen naar de beste opties} guide {vragen hoe je iets doet of een probleem oplost} definition {vragen wat iets is} other {vragen hiernaar}}.",
         "also": "Hier ook de moeite waard",
-        "alsoLine": "{name} · {share, number, percent} van de AI-zoekopdrachten",
+        "alsoLine": "{name} · {prompts, number} van de {of, plural, one {# prompt} other {# prompts}}",
         "alsoGuideLine": "{name} naast {page}: er is nog geen pagina van u die shoppers naar uw categorie {category} leidt. Koppel deze aan die pagina en de bestsellers van de categorie."
       },
       "newAction": {
@@ -4387,9 +4383,9 @@
         "goal": "Neem de leiding in het onderwerp of dicht het grootste deel van de kloof."
       },
       "topic_opportunity": {
-        "title": "Benut {demand}/mnd aan geschatte AI-vraag in {topic}",
+        "title": "Benut de AI-vraag in {topic}",
         "titleGeneric": "Benut de AI-vraag in een onderwerp",
-        "description": "Verzonden vanuit Zichtbaarheid: voorgestelde prompts voor een van uw onderwerpen, met de bijbehorende maandelijkse AI-vraag.",
+        "description": "Verzonden vanuit Zichtbaarheid: voorgestelde prompts voor een van uw onderwerpen.",
         "goal": "Zorg dat het merk wordt opgenomen in AI-antwoorden voor de voorgestelde prompts van het onderwerp."
       },
       "mention_review": {
@@ -19258,43 +19254,6 @@
       "estQueries": "Gesch. zoekopdrachten:",
       "share": "Aandeel:"
     }
-  },
-  "volumeEstimate": {
-    "title": "Hoe we het AI-zoekvolume schatten",
-    "method": "De mediane maandelijkse Google-zoekopdrachten voor de gerelateerde zoekwoorden van deze prompt × het aandeel van Google-zoekopdrachten dat nu een AI-antwoord krijgt ({rate}%).",
-    "methodTotal": "De som van de schattingen van {count, plural, one {# prompt} other {# prompts}}. Elk is de mediane maandelijkse Google-zoekopdrachten voor de gerelateerde zoekwoorden × het aandeel van Google-zoekopdrachten dat nu een AI-antwoord krijgt ({rate}%).",
-    "methodKeyword": "De maandelijkse Google-zoekopdrachten voor dit zoekwoord × het aandeel van Google-zoekopdrachten dat nu een AI-antwoord krijgt ({rate}%). Het Google-volume is gemeten; het AI-aandeel is een schatting, waardoor de marge ±25% is.",
-    "methodGuess": "Een schatting van een AI voor een prompt die u nog niet volgt, geschaald naar de schattingen van uw gevolgde prompts. Volg de prompt om een schatting te krijgen op basis van de Google-zoekopdrachten van de zoekwoorden.",
-    "methodSnapshot": "De schatting van de vraag van deze kans op het moment dat deze werd aangemaakt. De huidige schatting kon niet worden gelezen, dus deze kan verouderd zijn.",
-    "methodGuessTotal": "De som van de AI-schattingen voor voorgestelde prompts die u nog niet volgt, elk geschaald naar de schattingen van uw gevolgde prompts. Volg ze om schattingen te krijgen op basis van de Google-zoekopdrachten van hun zoekwoorden.",
-    "methodAverage": "Het gemiddelde van {count, plural, one {de schatting van # prompt} other {de schattingen van # prompts}}. Elk is de mediane maandelijkse Google-zoekopdrachten voor de gerelateerde zoekwoorden × het aandeel Google-zoekopdrachten dat nu een AI-antwoord krijgt ({rate}%).",
-    "keywords": "{measured} van {keywords} gerelateerde zoekwoorden hebben Google-zoekgegevens.",
-    "noKeywords": "Geen van de gerelateerde zoekwoorden heeft nog Google-zoekgegevens.",
-    "rangeSpread": "Het bereik is het AI-aandeel van de middelste helft daarvan, binnen de helft tot het dubbele van de schatting.",
-    "rangeOne": "Met slechts één om op af te gaan, is het bereik de helft tot het dubbele van de schatting.",
-    "mix": "Betrouwbaarheid per prompt: {high} hoog, {medium} gemiddeld, {low} laag.",
-    "sources": "Bronnen: Google-zoekvolume van DataForSEO ({month}) en een AI-antwoordpercentage van {rate}%.",
-    "sourcesSnapshot": "Bron: de schatting van de vraag van de kans, bewaard toen deze werd gemaakt.",
-    "sourcesGuess": "Bron: AI van Ansvisor, op basis van de schattingen van uw gevolgde prompts.",
-    "sourcesUndated": "Bronnen: Google-zoekvolume van DataForSEO en een AI-antwoordpercentage van {rate}%.",
-    "confidence": "Betrouwbaarheid: {level} · bijgewerkt op {date}",
-    "confidenceSuggested": "Betrouwbaarheid: {level} · voorgesteld op {date}",
-    "confidenceUndated": "Betrouwbaarheid: {level}",
-    "stale": "Meer dan zes maanden geleden opgehaald, dus één niveau minder zeker. Vernieuw volumes voor een recentere schatting.",
-    "lowNote": "Lage betrouwbaarheid: grijs weergegeven en niet op zichzelf gebruikt voor de rangschikking.",
-    "lowNoteSnapshot": "Lage betrouwbaarheid: een oude schatting, grijs weergegeven.",
-    "lowNoteGuess": "Lage betrouwbaarheid: een schatting van een AI, grijs weergegeven.",
-    "measuredNote": "Gemeten getallen, zoals uw zichtbaarheid of Search Console-klikken, hebben nooit deze badge.",
-    "level": {
-      "high": "Hoog",
-      "medium": "Gemiddeld",
-      "low": "Laag"
-    },
-    "badge": "Schatting",
-    "badgeLow": "Schatting · lage betrouwbaarheid",
-    "badgeLabel": "Schatting, {level} betrouwbaarheid: hoe deze is opgebouwd",
-    "label": "{range} per maand, geschat, {level} betrouwbaarheid",
-    "perMonth": "/mnd"
   },
   "promptDemand": {
     "title": "Vraag · wordt dit daadwerkelijk gevraagd?",

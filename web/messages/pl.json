@@ -2922,10 +2922,6 @@
         "sentToContent": "Wysłano do Treści",
         "sentToWebhook": "Wysłano do webhooka",
         "item": "Element",
-        "volume": "Wolumen",
-        "volumeType": "Typ wolumenu",
-        "volumeConfidence": "Pewność wolumenu",
-        "estimatedVolume": "{volume} (szacunek, wiarygodność: {confidence})",
         "lostPage": "Utracona strona",
         "citedInstead": "Cytowane zamiast tego",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "Pierwsze wykrycie",
         "lastDetected": "Ostatnie wykrycie",
         "date": "Data",
-        "event": "Zdarzenie"
+        "event": "Zdarzenie",
+        "demand": "Popyt",
+        "demandValue": "Popyt: {level}"
       },
       "drawer": {
         "actionId": "Identyfikator działania",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}",
           "pages": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
           "prompt": "Prompt",
-          "volume": "Wolumen",
           "lostOn": "Utracono w dniu",
           "platforms": "Platformy",
           "lostPage": "Twoja utracona strona",
@@ -3003,7 +3000,8 @@
           "competitors": "Konkurenci",
           "topics": "Tematy",
           "more": "Wyświetlanie {shown} z {total}",
-          "empty": "Brak zarejestrowanych danych dla tej akcji."
+          "empty": "Brak zarejestrowanych danych dla tej akcji.",
+          "demand": "Popyt"
         },
         "targets": {
           "title": "Prompty i strony",
@@ -3037,8 +3035,7 @@
             "prompt": "„{label}”",
             "page": "{label}",
             "topic": "prompty w: {label}",
-            "inTopic": " w: {topic}",
-            "volume": " (szacunkowo {volume} wyszukiwań AI miesięcznie)"
+            "inTopic": " w: {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} few {prompty} many {promptów} other {promptów}}",
@@ -3449,8 +3446,7 @@
           "plan": "Plan",
           "planNew": "Napisz nową treść: żaden z Twoich promptów nie monitorował tego tematu w momencie wysłania",
           "planExpand": "Rozwiń istniejące treści: Twoje prompty monitorowały ten temat w momencie wysłania",
-          "demand": "Sugerowane prompty w momencie wysłania",
-          "demandValue": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}} · <range></range>"
+          "suggested": "Sugerowane prompty w momencie wysłania"
         },
         "contentDraft": {
           "source": "Źródło",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "Temat dotyczy kategorii {category}, która zawiera {inStock, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktów}} w magazynie i nie ma jeszcze aktywnej strony. Poradnik zakupowy na ten temat odpowiada na pytania i linkuje do bestsellerów z tej kategorii.",
         "categoryReason": "Temat dotyczy Twojej kategorii {category}, której strona {page} jest aktywna z {inStock, plural, one {# produktem} few {# produktami} many {# produktami} other {# produktu}} w magazynie. Zoptymalizuj ją pod kątem pytań związanych z tym tematem; jej bestsellery zostały wybrane na ścieżkę zakupową.",
-        "reason": "{prompts, number} z {of, plural, one {# promptu} few {# promptów} many {# promptów} other {# promptu}} {play, select, comparison {dotyczy porównania opcji} best_of {dotyczy najlepszych opcji} guide {dotyczy tego, jak coś zrobić lub rozwiązać problem} definition {dotyczy wyjaśnienia pojęcia} other {dotyczy tego}}: {share, number, percent} ich szacowanych wyszukiwań AI.",
+        "reason": "{prompts, number} z {of, plural, one {# promptu} few {# promptów} many {# promptów} other {# promptu}} {play, select, comparison {dotyczy porównania opcji} best_of {dotyczy najlepszych opcji} guide {dotyczy tego, jak coś zrobić lub rozwiązać problem} definition {dotyczy wyjaśnienia pojęcia} other {dotyczy tego}}.",
         "also": "Warto tu również zrobić",
-        "alsoLine": "{name} · {share, number, percent} wyszukiwań AI",
+        "alsoLine": "{name} · {prompts, number} z {of, plural, one {# promptu} few {# promptów} many {# promptów} other {# promptu}}",
         "alsoGuideLine": "{name} obok {page}: żadna z Twoich stron nie prowadzi jeszcze kupujących do Twojej kategorii {category}. Podlinkuj ją do tej strony oraz do bestsellerów z tej kategorii."
       },
       "newAction": {
@@ -4381,9 +4377,9 @@
         "goal": "Obejmij prowadzenie w temacie lub zniweluj większość luki."
       },
       "topic_opportunity": {
-        "title": "Przejmij szacowany popyt AI w wysokości {demand}/mies. w temacie {topic}",
+        "title": "Przejmij popyt AI w temacie {topic}",
         "titleGeneric": "Przejmij popyt AI w temacie",
-        "description": "Wysłano z Widoczności: prompty sugerowane dla jednego z Twoich tematów wraz z powiązanym z nimi miesięcznym popytem AI.",
+        "description": "Wysłano z Widoczności: prompty sugerowane dla jednego z Twoich tematów.",
         "goal": "Wprowadź markę do odpowiedzi AI na prompty sugerowane dla tego tematu."
       },
       "mention_review": {
@@ -19252,43 +19248,6 @@
       "estQueries": "Szac. zapytania:",
       "share": "Udział:"
     }
-  },
-  "volumeEstimate": {
-    "title": "Jak szacujemy wolumen wyszukiwań AI",
-    "method": "Mediana miesięcznych wyszukiwań w Google dla powiązanych słów kluczowych tego Promptu × odsetek wyszukiwań w Google, które otrzymują teraz odpowiedź AI ({rate}%).",
-    "methodTotal": "Suma szacunków dla {count, plural, one {# Promptu} few {# Promptów} many {# Promptów} other {# Promptów}}. Każdy z nich to mediana miesięcznych wyszukiwań w Google dla powiązanych słów kluczowych × odsetek wyszukiwań w Google, które otrzymują teraz odpowiedź AI ({rate}%).",
-    "methodKeyword": "Miesięczna liczba wyszukiwań tego słowa kluczowego w Google × odsetek wyszukiwań w Google, które otrzymują teraz odpowiedź AI ({rate}%). Wolumen w Google jest mierzony; udział AI jest szacunkiem, więc zakres wynosi ±25%.",
-    "methodGuess": "Szacunek AI dla Promptu, którego jeszcze nie śledzisz, przeskalowany względem szacunków Twoich śledzonych Promptów. Zacznij śledzić ten Prompt, aby uzyskać wynik na podstawie wyszukiwań jego słów kluczowych w Google.",
-    "methodSnapshot": "Szacunek dla pytania z tej okazji w momencie jej utworzenia. Nie udało się odczytać bieżącego szacunku, więc ta wartość może być nieaktualna.",
-    "methodGuessTotal": "Suma szacunków AI dla sugerowanych Promptów, których jeszcze nie śledzisz, z których każdy jest przeskalowany względem szacunków Twoich śledzonych Promptów. Zacznij je śledzić, aby uzyskać szacunki na podstawie wyszukiwań ich słów kluczowych w Google.",
-    "methodAverage": "Średnia z szacunków dla {count, plural, one {# prompta} few {# promptów} many {# promptów} other {# prompta}}. Każdy z nich to mediana miesięcznych wyszukiwań w Google dla powiązanych słów kluczowych × odsetek wyszukiwań w Google z odpowiedzią AI ({rate}%).",
-    "keywords": "{measured} z {keywords} powiązanych słów kluczowych ma dane wyszukiwania z Google.",
-    "noKeywords": "Żadne z powiązanych słów kluczowych nie ma jeszcze danych wyszukiwania z Google.",
-    "rangeSpread": "Zakres to udział AI dla środkowej połowy z nich, w przedziale od połowy do dwukrotności szacunku.",
-    "rangeOne": "Mając tylko jeden, zakres wynosi od połowy do dwukrotności szacunku.",
-    "mix": "Poziom pewności według promptów: {high} wysoki, {medium} średni, {low} niski.",
-    "sources": "Źródła: wolumen wyszukiwań Google z DataForSEO ({month}) oraz udział odpowiedzi AI na poziomie {rate}%.",
-    "sourcesSnapshot": "Źródło: szacunek pytania dla danej szansy, zachowany w momencie jej utworzenia.",
-    "sourcesGuess": "Źródło: AI Ansvisor na podstawie szacunków dla monitorowanych promptów.",
-    "sourcesUndated": "Źródła: wolumen wyszukiwań Google z DataForSEO oraz udział odpowiedzi AI na poziomie {rate}%.",
-    "confidence": "Pewność: {level} · zaktualizowano {date}",
-    "confidenceSuggested": "Pewność: {level} · zasugerowano {date}",
-    "confidenceUndated": "Pewność: {level}",
-    "stale": "Pobrano ponad sześć miesięcy temu, więc poziom pewności jest o jeden niższy. Odśwież wolumeny, aby uzyskać nowszy szacunek.",
-    "lowNote": "Niska pewność: wyświetlana na szaro i niewykorzystywana samodzielnie do ustalania pozycji.",
-    "lowNoteSnapshot": "Niska pewność: stary szacunek, wyświetlany na szaro.",
-    "lowNoteGuess": "Niska pewność: przypuszczenie AI, wyświetlane na szaro.",
-    "measuredNote": "Zmierzone wartości, takie jak Twoja widoczność czy kliknięcia w Search Console, nigdy nie mają tej odznaki.",
-    "level": {
-      "high": "Wysoka",
-      "medium": "Średnia",
-      "low": "Niska"
-    },
-    "badge": "Szacunek",
-    "badgeLow": "Szacunek · niska pewność",
-    "badgeLabel": "Szacunek, pewność: {level} — jak powstał",
-    "label": "{range} miesięcznie, szacunek, pewność: {level}",
-    "perMonth": "/mies."
   },
   "promptDemand": {
     "title": "Popyt · czy użytkownicy naprawdę o to pytają?",

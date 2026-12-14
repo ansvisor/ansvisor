@@ -6,7 +6,6 @@ import messages from '../../../messages/en.json';
 import type { Affected } from '@/lib/action-center/affected';
 import type { ActionTargets } from '@/lib/action-center/topic-targets';
 import { AffectedTab } from './affected-tab';
-import { promptVolumeEstimate } from '@/lib/volume-estimate';
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -78,33 +77,14 @@ describe('AffectedTab', () => {
             },
           ],
         }}
-        volumes={
-          new Map([
-            [
-              'p1',
-              promptVolumeEstimate({
-                estAiVolume: 25_100,
-                googleVolumes: { a: 40_000, b: 55_800, c: 70_000 },
-                aiVolumeMultiplier: 0.45,
-                keywords: ['a', 'b', 'c'],
-                fetchedAt: new Date(Date.now() - 12 * 86_400_000).toISOString(),
-              }),
-            ],
-          ])
-        }
+        demand={new Map([['p1', 'high']])}
       />,
     );
-    // The Volume column says its figures are estimates, with their note (2026-11-01).
-    expect(headers()).toEqual([
-      'Prompt',
-      'VolumeEstimate',
-      'Lost on',
-      'Your lost page',
-      'Cited instead',
-    ]);
+    // Its Demand level, not estimated AI searches (owner, 2026-12-14).
+    expect(headers()).toEqual(['Prompt', 'Demand', 'Lost on', 'Your lost page', 'Cited instead']);
     const cells = [...container.querySelectorAll('td')].map((td) => td.textContent);
-    // An estimate: its range (PROMPT-013).
-    expect(cells[1]).toBe('18,000–32,000');
+    expect(cells[1]).toBe('High');
+    expect(container.textContent).not.toMatch(/\d+[,–]\d+|AI searches|Estimate/);
     expect(cells[3]).toContain('/blog/best-tools');
     expect(cells[4]).toContain('profound.com');
     // The prompt opens its page; its chart icon, the Positions panel.
@@ -131,7 +111,7 @@ describe('AffectedTab', () => {
             },
           ],
         }}
-        volumes={null}
+        demand={null}
       />,
     );
     expect(headers()).toEqual(['Prompt']);
@@ -155,7 +135,7 @@ describe('AffectedTab', () => {
             },
           ],
         }}
-        volumes={null}
+        demand={null}
       />,
     );
     expect(container.textContent).toContain('60 prompts');
@@ -208,7 +188,7 @@ describe("a topic action's targets", () => {
     render(
       <AffectedTab
         affected={{ ...base, topics: ['First topic', 'Second topic'] }}
-        volumes={null}
+        demand={null}
         targets={targets}
       />,
     );
@@ -239,7 +219,7 @@ describe("a topic action's targets", () => {
   });
 
   it('lists the topic names alone until the targets are read', () => {
-    render(<AffectedTab affected={{ ...base, topics: ['First topic'] }} volumes={null} />);
+    render(<AffectedTab affected={{ ...base, topics: ['First topic'] }} demand={null} />);
     expect(container.textContent).toContain('Topics');
     expect(container.textContent).toContain('First topic');
     expect(container.querySelector('table')).toBeNull();

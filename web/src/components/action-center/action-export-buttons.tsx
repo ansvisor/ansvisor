@@ -40,14 +40,14 @@ import { viewerTimeZone } from '@/lib/time-zone';
 import { affectedCounts, type Affected } from '@/lib/action-center/affected';
 import type { ActionStory } from '@/lib/action-center/story';
 import { saveBlob } from '@/lib/download';
-import type { VolumeEstimate } from '@/lib/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
 
 interface ActionExportInput {
   action: ActionItem;
   detail: ActionDetail | null;
-  /** The Affected tab's list and its prompts' demand, as the drawer shows them (AC-003). */
+  /** The Affected tab's list and its prompts' Demand levels, as the drawer shows them (AC-003). */
   affected?: Affected | null;
-  volumes?: Map<string, VolumeEstimate> | null;
+  demand?: Map<string, DemandLevel> | null;
   /** Why and Goal as the drawer words them, from the action's data (AC-003). */
   story?: ActionStory | null;
 }
@@ -122,7 +122,7 @@ export function useActionExport({
   action,
   detail,
   affected = null,
-  volumes = null,
+  demand = null,
   story = null,
 }: ActionExportInput): {
   disabled: boolean;
@@ -154,7 +154,7 @@ export function useActionExport({
     signalCategories: useTranslations(EXPORT_NAMESPACES.signalCategories),
     priority: useTranslations(EXPORT_NAMESPACES.priority),
     affected: useTranslations(EXPORT_NAMESPACES.affected),
-    estimate: useTranslations(EXPORT_NAMESPACES.estimate),
+    demandLevel: useTranslations(EXPORT_NAMESPACES.demandLevel),
   };
   const [isBusy, setIsBusy] = useState(false);
   // The action Copy Data shows, and what to say once it is copied.
@@ -189,7 +189,7 @@ export function useActionExport({
         action,
         detail,
         affected,
-        volumes,
+        demand,
         story,
         sentFrom: await readSentFrom(),
         origin: window.location.origin,

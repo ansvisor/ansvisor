@@ -2922,10 +2922,6 @@
         "sentToContent": "An Inhalte gesendet",
         "sentToWebhook": "An den Webhook gesendet",
         "item": "Element",
-        "volume": "Volumen",
-        "volumeType": "Volumentyp",
-        "volumeConfidence": "Volumen-Konfidenz",
-        "estimatedVolume": "{volume} (Schätzung, {confidence} Konfidenz)",
         "lostPage": "Verlorene Seite",
         "citedInstead": "Stattdessen zitiert",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "Zuerst erkannt",
         "lastDetected": "Zuletzt erkannt",
         "date": "Datum",
-        "event": "Ereignis"
+        "event": "Ereignis",
+        "demand": "Nachfrage",
+        "demandValue": "Nachfrage: {level}"
       },
       "drawer": {
         "actionId": "Aktions-ID",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
           "pages": "{count, plural, one {# Seite} other {# Seiten}}",
           "prompt": "Prompt",
-          "volume": "Volumen",
           "lostOn": "Verloren am",
           "platforms": "Plattformen",
           "lostPage": "Ihre verlorene Seite",
@@ -3003,7 +3000,8 @@
           "competitors": "Mitbewerber",
           "topics": "Themen",
           "more": "{shown} von {total} angezeigt",
-          "empty": "Für diese Aktion wurden keine Einträge erfasst."
+          "empty": "Für diese Aktion wurden keine Einträge erfasst.",
+          "demand": "Nachfrage"
         },
         "targets": {
           "title": "Prompts und Seiten",
@@ -3037,8 +3035,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "Prompts in {label}",
-            "inTopic": " in {topic}",
-            "volume": " (geschätzt {volume} KI-Suchen pro Monat)"
+            "inTopic": " in {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {Prompt} other {Prompts}}",
@@ -3449,8 +3446,7 @@
           "plan": "Plan",
           "planNew": "Neue Inhalte verfassen: Keiner Ihrer Prompts hat dieses Thema beim Senden erfasst",
           "planExpand": "Vorhandene Abdeckung ausbauen: Ihre Prompts haben dieses Thema beim Senden erfasst",
-          "demand": "Vorgeschlagene Prompts beim Senden",
-          "demandValue": "{count, plural, one {# Prompt} other {# Prompts}} · <range></range>"
+          "suggested": "Vorgeschlagene Prompts beim Senden"
         },
         "contentDraft": {
           "source": "Quelle",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "Das Thema betrifft Ihre Kategorie {category} mit {inStock, plural, one {# Produkt} other {# Produkten}} auf Lager und bisher ohne Live-Seite. Ein Kaufberater zu diesem Thema beantwortet die dazugehörigen Fragen und verlinkt die Bestseller der Kategorie.",
         "categoryReason": "Das Thema betrifft Ihre Kategorie {category}, deren Seite {page} mit {inStock, plural, one {# Produkt} other {# Produkten}} auf Lager online ist. Optimieren Sie sie für die Fragen des Themas; ihre Bestseller sind für ihren Shopping-Pfad ausgewählt.",
-        "reason": "{prompts, number} von {of, plural, one {# Prompt} other {# Prompts}} {play, select, comparison {fragen nach einem Vergleich von Optionen} best_of {fragen nach den besten Optionen} guide {fragen, wie man etwas tut oder ein Problem behebt} definition {fragen, was etwas ist} other {fragen danach}}: {share, number, percent} ihrer geschätzten KI-Suchen.",
+        "reason": "{prompts, number} von {of, plural, one {# Prompt} other {# Prompts}} {play, select, comparison {fragen nach einem Vergleich von Optionen} best_of {fragen nach den besten Optionen} guide {fragen, wie man etwas tut oder ein Problem behebt} definition {fragen, was etwas ist} other {fragen danach}}.",
         "also": "Hier ebenfalls empfehlenswert",
-        "alsoLine": "{name} · {share, number, percent} der KI-Suchen",
+        "alsoLine": "{name} · {prompts, number} von {of, plural, one {# Prompt} other {# Prompts}}",
         "alsoGuideLine": "{name} neben {page}: Noch keine Ihrer Seiten führt Käufer zu Ihrer Kategorie {category}. Verlinken Sie sie mit dieser Seite und den Bestsellern der Kategorie."
       },
       "newAction": {
@@ -4391,9 +4387,9 @@
         "goal": "Führen Sie das Thema an oder schließen Sie den Großteil des Abstands."
       },
       "topic_opportunity": {
-        "title": "Erfassen Sie geschätzte {demand}/Monat an KI-Nachfrage bei {topic}",
+        "title": "KI-Nachfrage bei {topic} erfassen",
         "titleGeneric": "KI-Nachfrage bei einem Thema erfassen",
-        "description": "Gesendet von Sichtbarkeit: vorgeschlagene Prompts für eines Ihrer Themen, mit der monatlichen KI-Nachfrage dahinter.",
+        "description": "Gesendet von Sichtbarkeit: vorgeschlagene Prompts für eines Ihrer Themen.",
         "goal": "Bringen Sie die Marke in KI-Antworten für die vorgeschlagenen Prompts des Themas."
       },
       "mention_review": {
@@ -19268,43 +19264,6 @@
       "estQueries": "Gesch. Anfragen:",
       "share": "Anteil:"
     }
-  },
-  "volumeEstimate": {
-    "title": "So schätzen wir das KI-Suchvolumen",
-    "method": "Der Median der monatlichen Google-Suchanfragen für themenverwandte Keywords dieses Prompts × der Anteil der Google-Suchanfragen, die jetzt eine KI-Antwort erhalten ({rate}%).",
-    "methodTotal": "Die Summe der Schätzungen von {count, plural, one {# Prompt} other {# Prompts}}. Jede Schätzung basiert auf dem Median der monatlichen Google-Suchanfragen für zugehörige Keywords × dem Anteil der Google-Suchanfragen, die jetzt eine KI-Antwort erhalten ({rate}%).",
-    "methodKeyword": "Die monatlichen Google-Suchanfragen dieses Keywords × der Anteil der Google-Suchanfragen, die jetzt eine KI-Antwort erhalten ({rate}%). Das Google-Volumen ist gemessen; der KI-Anteil ist geschätzt, daher liegt die Spanne bei ±25%.",
-    "methodGuess": "Eine KI-Schätzung für einen Prompt, den Sie noch nicht tracken, skaliert anhand der Schätzungen Ihrer getrackten Prompts. Tracken Sie den Prompt, um einen Wert basierend auf den Google-Suchanfragen seiner Keywords zu erhalten.",
-    "methodSnapshot": "Die Schätzung für die Frage dieser Opportunity zum Zeitpunkt ihrer Erstellung. Die aktuelle Schätzung konnte nicht abgerufen werden, daher ist diese möglicherweise veraltet.",
-    "methodGuessTotal": "Die Summe der KI-Schätzungen für vorgeschlagene Prompts, die Sie noch nicht tracken, jeweils skaliert anhand der Schätzungen Ihrer getrackten Prompts. Tracken Sie sie, um Schätzungen basierend auf den Google-Suchanfragen ihrer Keywords zu erhalten.",
-    "methodAverage": "Der Durchschnitt {count, plural, one {der Schätzung von # Prompt} other {der Schätzungen von # Prompts}}. Jede entspricht dem Median der monatlichen Google-Suchanfragen für ihre zugehörigen Keywords × dem Anteil der Google-Suchanfragen, die jetzt eine KI-Antwort erhalten ({rate} %).",
-    "keywords": "{measured} von {keywords} zugehörigen Keywords verfügen über Google-Suchdaten.",
-    "noKeywords": "Keines der zugehörigen Keywords verfügt bisher über Google-Suchdaten.",
-    "rangeSpread": "Die Spanne ist der KI-Anteil der mittleren Hälfte von ihnen, zwischen der Hälfte und dem Doppelten der Schätzung.",
-    "rangeOne": "Da nur ein Wert vorliegt, liegt die Spanne zwischen der Hälfte und dem Doppelten der Schätzung.",
-    "mix": "Konfidenz nach Prompt: {high} hoch, {medium} mittel, {low} niedrig.",
-    "sources": "Quellen: Google-Suchvolumen von DataForSEO ({month}) und ein KI-Antwortanteil von {rate} %.",
-    "sourcesSnapshot": "Quelle: Schätzung zur Frage der Opportunity, gespeichert bei der Erstellung.",
-    "sourcesGuess": "Quelle: KI von Ansvisor, basierend auf den Schätzungen Ihrer getrackten Prompts.",
-    "sourcesUndated": "Quellen: Google-Suchvolumen von DataForSEO und ein KI-Antwortanteil von {rate} %.",
-    "confidence": "Konfidenz: {level} · Aktualisiert {date}",
-    "confidenceSuggested": "Konfidenz: {level} · Vorgeschlagen {date}",
-    "confidenceUndated": "Konfidenz: {level}",
-    "stale": "Vor über sechs Monaten abgerufen, daher eine Stufe weniger sicher. Aktualisieren Sie die Volumina für eine neuere Schätzung.",
-    "lowNote": "Niedrige Konfidenz: grau dargestellt und alleinstehend nicht für das Ranking verwendet.",
-    "lowNoteSnapshot": "Niedrige Konfidenz: eine alte Schätzung, grau dargestellt.",
-    "lowNoteGuess": "Niedrige Konfidenz: Vermutung einer KI, grau dargestellt.",
-    "measuredNote": "Gemessene Zahlen wie Ihre Sichtbarkeit oder Klicks in der Search Console tragen diesen Badge nie.",
-    "level": {
-      "high": "Hoch",
-      "medium": "Mittel",
-      "low": "Niedrig"
-    },
-    "badge": "Schätzung",
-    "badgeLow": "Schätzung · niedrige Konfidenz",
-    "badgeLabel": "Schätzung, Konfidenz: {level}: Zusammensetzung",
-    "label": "{range} im Monat, geschätzt, Konfidenz: {level}",
-    "perMonth": "/Monat"
   },
   "promptDemand": {
     "title": "Nachfrage · Wird das wirklich gefragt?",

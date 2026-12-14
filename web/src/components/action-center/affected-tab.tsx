@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, BarChart3 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -23,13 +22,7 @@ import {
   type AffectedPrompt,
 } from '@/lib/action-center/affected';
 import { getPlatformName } from '@/lib/traffic-platforms';
-import { sumEstimates, type VolumeEstimate } from '@/lib/volume-estimate';
-import {
-  EstimateBadge,
-  EstimateNoteTooltip,
-  EstimateRange,
-  createEstimateNoteHandle,
-} from '@/components/prompts/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
 import type { ActionTargets } from '@/lib/action-center/topic-targets';
 import { SignalWhereLine } from './signal-table';
 import { TopicTargets } from './topic-targets';
@@ -44,12 +37,12 @@ import { TopicTargets } from './topic-targets';
  */
 export function AffectedTab({
   affected,
-  volumes,
+  demand,
   targets = null,
 }: {
   affected: Affected;
-  /** Estimated monthly AI searches per prompt id; null until read, or when they can't be. */
-  volumes: Map<string, VolumeEstimate> | null;
+  /** Each prompt's Demand level, by id; null until read, or when it can't be. */
+  demand: Map<string, DemandLevel> | null;
   /** A topic action's prompts per topic; null until read, and for other actions. */
   targets?: ActionTargets | null;
 }) {
@@ -60,7 +53,7 @@ export function AffectedTab({
   return (
     <div className="space-y-6">
       {affected.prompts.length > 0 && (
-        <PromptsTable rows={affected.prompts} total={affected.promptTotal} volumes={volumes} />
+        <PromptsTable rows={affected.prompts} total={affected.promptTotal} demand={demand} />
       )}
       {affected.pages.length > 0 && <PagesTable rows={affected.pages} total={affected.pageTotal} />}
       {affected.competitors.length > 0 &&
@@ -85,18 +78,18 @@ export function AffectedTab({
 function PromptsTable({
   rows,
   total,
-  volumes,
+  demand,
 }: {
   rows: AffectedPrompt[];
   total: number;
-  volumes: Map<string, VolumeEstimate> | null;
+  demand: Map<string, DemandLevel> | null;
 }) {
   const t = useTranslations('actionCenter.actionsPage.drawer.affected');
-  // One method note for the column's ranges, as the Prompts tables do.
-  const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
-  const volumeOf = (row: AffectedPrompt) => (row.id ? (volumes?.get(row.id) ?? null) : null);
+  const tLevel = useTranslations('promptDemand.level');
+  // The level Tracked Prompts shows, not estimated AI searches (owner, 2026-12-14).
+  const levelOf = (row: AffectedPrompt) => (row.id ? (demand?.get(row.id) ?? null) : null);
   const show = {
-    volume: rows.some((row) => volumeOf(row) !== null),
+    demand: rows.some((row) => levelOf(row) !== null),
     platforms: rows.some((row) => row.platforms.length > 0),
     lost: rows.some((row) => row.lostPages.length > 0),
     citedInstead: rows.some((row) => row.citedInstead.length > 0),
@@ -111,21 +104,7 @@ function PromptsTable({
           <TableHeader>
             <TableRow>
               <TableHead className="text-xs">{t('prompt')}</TableHead>
-              {show.volume && (
-                <TableHead className="text-end text-xs">
-                  {/* The column's estimates as one total, so its badge says
-                      what they are and where they come from. */}
-                  <span className="inline-flex items-center gap-1.5">
-                    {t('volume')}
-                    <EstimateBadge
-                      estimate={sumEstimates(
-                        rows.map(volumeOf).filter((v): v is VolumeEstimate => v !== null),
-                      )}
-                      kind="total"
-                    />
-                  </span>
-                </TableHead>
-              )}
+              {show.demand && <TableHead className="text-xs">{t('demand')}</TableHead>}
               {show.platforms && (
                 <TableHead className="text-xs">
                   {show.lost ? t('lostOn') : t('platforms')}
@@ -138,7 +117,7 @@ function PromptsTable({
           </TableHeader>
           <TableBody>
             {rows.map((row) => {
-              const volume = volumeOf(row);
+              const level = levelOf(row);
               return (
                 <TableRow key={row.id ?? row.text}>
                   <TableCell className="min-w-[10rem] whitespace-normal align-top text-xs">
@@ -172,13 +151,9 @@ function PromptsTable({
                       )}
                     </div>
                   </TableCell>
-                  {show.volume && (
-                    <TableCell className="text-end align-top text-xs tabular-nums">
-                      {volume !== null ? (
-                        <EstimateRange estimate={volume} handle={volumeNote} />
-                      ) : (
-                        '—'
-                      )}
+                  {show.demand && (
+                    <TableCell className="align-top text-xs" data-demand={level ?? 'none'}>
+                      {level !== null ? tLevel(level) : '—'}
                     </TableCell>
                   )}
                   {show.platforms && (
@@ -218,7 +193,6 @@ function PromptsTable({
             })}
           </TableBody>
         </Table>
-        <EstimateNoteTooltip handle={volumeNote} />
       </div>
     </section>
   );
