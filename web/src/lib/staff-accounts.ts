@@ -3,18 +3,22 @@ import { contractPlanOf, type ContractPlanId } from '@/lib/agency-plans';
 import { ORG_PLAN_COLUMNS, usagePlanFromOrgRow } from '@/lib/guards/plan-row';
 import { readMemberEmails } from '@/lib/member-emails';
 import { getOrgLocationUsage } from '@/lib/prompt-locations';
+import { USAGE_DAYS } from '@/lib/staff-usage';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 /**
  * What Ansvisor staff's Accounts page reads (/dashboard/admin/accounts,
- * 00618): finding a workspace, its subscription and limits, and the staff's
- * changes to it. Read with the service role, so only after the page has
- * checked the person is staff (lib/chat/staff.ts). The writes are
+ * 00618): finding a workspace, its subscription and limits, what it and its
+ * brands used lately and what that cost us (00623), and the staff's changes
+ * to it. Read with the service role, so only after the page has checked the
+ * person is staff (lib/chat/staff.ts). The writes are
  * lib/actions/staff-accounts.ts. Server only; plain module.
  */
 
 export const ACCOUNT_SEARCH_LIMIT = 20;
 export const STAFF_CHANGES_LIMIT = 50;
+/** The hand-made Enterprise accounts listed at most. */
+export const HAND_MADE_LIMIT = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STRIPE_CUSTOMER = /^cus_[A-Za-z0-9]+$/;
@@ -72,6 +76,30 @@ interface AccountRow {
   agency_plans: boolean | null;
 }
 
+/** What a workspace or a brand used in the last USAGE_DAYS days (00623). */
+export interface UsageFigures {
+  /** AI answers tracking collected. */
+  answers: number;
+  /** Metered AI calls (actions, Chat, rewrites, checks), the customer's own key's too. */
+  aiUses: number;
+  /** What those calls cost us, in dollars: a call on the customer's own key costs nothing. */
+  aiCostUsd: number;
+  contentDrafts: number;
+  opportunities: number;
+  siteAudits: number;
+  /** answers × the server's answer rate, plus aiCostUsd; null when no rate is set. */
+  estCostUsd: number | null;
+}
+
+/** One of a workspace's brands with its usage; id null for what isn't tied to a brand. */
+export interface BrandUsage {
+  id: string | null;
+  name: string | null;
+  /** brands.is_active: false while the customer has paused it. */
+  active: boolean;
+  usage: UsageFigures;
+}
+
 /** One account in the list. */
 export interface AccountSummary {
   id: string;
@@ -92,6 +120,8 @@ export interface AccountSummary {
   brandLimit: number;
   stripeCustomerId: string | null;
   agencyPlans: boolean;
+  /** What it used in the last USAGE_DAYS days. */
+  usage: UsageFigures;
 }
 
 /** One account in full, for its page. */
@@ -102,6 +132,8 @@ export interface AccountDetail extends AccountSummary {
   promptLimit: number;
   /** The limits it has now: its plan's, a contract's overrides and add-ons included. */
   limits: PlanLimits;
+  /** Its brands (never the demo brand), then what isn't tied to one when it used anything. */
+  brands: BrandUsage[];
 }
 
 /** One of the staff's changes to an account (staff_account_changes). */
@@ -127,7 +159,108 @@ export interface StaffChange {
 const toPlanIdOf = (plan: string | null): PlanId =>
   plan && plan in PLANS ? (plan as PlanId) : 'starter';
 
-function summaryOf(row: AccountRow, ownerEmail: string | null, brandsUsed: number): AccountSummary {
+/**
+ * What one AI answer costs us all in (collecting and analysing it), in
+ * dollars: the server's STAFF_ANSWER_COST_USD. Kept out of the code, which
+ * is open source; null when it isn't set, and then there is no estimate.
+ */
+export function answerCostUsd(raw: string | undefined = process.env.STAFF_ANSWER_COST_USD) {
+  const value = Number((raw ?? '').trim());
+  return raw?.trim() && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+type Counts = Omit<UsageFigures, 'estCostUsd'>;
+
+const NO_COUNTS: Counts = {
+  answers: 0,
+  aiUses: 0,
+  aiCostUsd: 0,
+  contentDrafts: 0,
+  opportunities: 0,
+  siteAudits: 0,
+};
+
+const addCounts = (a: Counts, b: Counts): Counts => ({
+  answers: a.answers + b.answers,
+  aiUses: a.aiUses + b.aiUses,
+  aiCostUsd: a.aiCostUsd + b.aiCostUsd,
+  contentDrafts: a.contentDrafts + b.contentDrafts,
+  opportunities: a.opportunities + b.opportunities,
+  siteAudits: a.siteAudits + b.siteAudits,
+});
+
+/** The counts with their estimate: answers at the rate, plus the AI spend recorded. */
+export function withEstimate(counts: Counts, rate: number | null): UsageFigures {
+  return {
+    ...counts,
+    estCostUsd: rate === null ? null : counts.answers * rate + counts.aiCostUsd,
+  };
+}
+
+/** The most costly first; without a rate, the most answers first. */
+export function byCost(a: UsageFigures, b: UsageFigures): number {
+  return (b.estCostUsd ?? 0) - (a.estCostUsd ?? 0) || b.answers - a.answers || b.aiUses - a.aiUses;
+}
+
+/** A row of staff_account_usage (00623). */
+interface UsageRow {
+  organization_id: string;
+  brand_id: string | null;
+  answers: number | string | null;
+  ai_uses: number | string | null;
+  ai_cost_usd: number | string | null;
+  content_drafts: number | string | null;
+  opportunities: number | string | null;
+  site_audits: number | string | null;
+}
+
+const num = (value: number | string | null) => {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? n : 0;
+};
+
+/**
+ * Each workspace's usage since USAGE_DAYS days ago, by brand: the brand id,
+ * or null for what isn't tied to one of its brands.
+ */
+async function readUsage(
+  orgIds: string[],
+  now: Date,
+): Promise<Map<string, Map<string | null, Counts>>> {
+  const usage = new Map<string, Map<string | null, Counts>>();
+  if (orgIds.length === 0) return usage;
+  const since = new Date(now.getTime() - USAGE_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await supabaseAdmin.rpc('staff_account_usage', {
+    p_org_ids: orgIds,
+    p_since: since,
+  });
+  if (error) throw new Error(error.message);
+  for (const row of (data ?? []) as UsageRow[]) {
+    const brands = usage.get(row.organization_id) ?? new Map<string | null, Counts>();
+    const counts: Counts = {
+      answers: num(row.answers),
+      aiUses: num(row.ai_uses),
+      aiCostUsd: num(row.ai_cost_usd),
+      contentDrafts: num(row.content_drafts),
+      opportunities: num(row.opportunities),
+      siteAudits: num(row.site_audits),
+    };
+    brands.set(row.brand_id, addCounts(brands.get(row.brand_id) ?? NO_COUNTS, counts));
+    usage.set(row.organization_id, brands);
+  }
+  return usage;
+}
+
+/** A workspace's usage, its brands' and what isn't tied to one, added up. */
+const totalOf = (brands: Map<string | null, Counts> | undefined): Counts =>
+  [...(brands?.values() ?? [])].reduce(addCounts, NO_COUNTS);
+
+function summaryOf(
+  row: AccountRow,
+  ownerEmail: string | null,
+  brandsUsed: number,
+  usage: UsageFigures,
+): AccountSummary {
   const planId = toPlanIdOf(row.plan);
   const contractPlan = contractPlanOf(row);
   return {
@@ -144,6 +277,7 @@ function summaryOf(row: AccountRow, ownerEmail: string | null, brandsUsed: numbe
     brandLimit: usagePlanFromOrgRow(row).plan.limits.maxBrands,
     stripeCustomerId: row.stripe_customer_id,
     agencyPlans: row.agency_plans === true,
+    usage,
   };
 }
 
@@ -209,18 +343,101 @@ async function matchingRows(query: AccountQuery): Promise<AccountRow[]> {
   return (data ?? []) as unknown as AccountRow[];
 }
 
+/** The list's accounts: their owners, brand counts and usage read beside them. */
+async function summariesOf(rows: AccountRow[], now: Date): Promise<AccountSummary[]> {
+  const ids = rows.map((row) => row.id);
+  const [owners, brands, usage] = await Promise.all([
+    ownerEmails(ids),
+    brandCounts(ids),
+    readUsage(ids, now),
+  ]);
+  const rate = answerCostUsd();
+  return rows.map((row) =>
+    summaryOf(
+      row,
+      owners.get(row.id) ?? null,
+      brands.get(row.id) ?? 0,
+      withEstimate(totalOf(usage.get(row.id)), rate),
+    ),
+  );
+}
+
 /** The accounts a search finds, at most ACCOUNT_SEARCH_LIMIT, by name. */
-export async function searchAccounts(raw: string | null | undefined): Promise<AccountSummary[]> {
+export async function searchAccounts(
+  raw: string | null | undefined,
+  now: Date = new Date(),
+): Promise<AccountSummary[]> {
   const query = parseAccountQuery(raw);
   if (!query) return [];
-  const rows = await matchingRows(query);
-  const ids = rows.map((row) => row.id);
-  const [owners, brands] = await Promise.all([ownerEmails(ids), brandCounts(ids)]);
-  return rows.map((row) => summaryOf(row, owners.get(row.id) ?? null, brands.get(row.id) ?? 0));
+  return summariesOf(await matchingRows(query), now);
+}
+
+/**
+ * The Enterprise accounts set up by hand (no contract plan), as the trials
+ * opened for people to try the product were: at most HAND_MADE_LIMIT, the
+ * most costly in the last USAGE_DAYS days first.
+ */
+export async function listHandMadeEnterprise(now: Date = new Date()): Promise<AccountSummary[]> {
+  const { data, error } = await supabaseAdmin
+    .from('organizations')
+    .select(ACCOUNT_COLUMNS)
+    .eq('plan', 'enterprise')
+    .is('contract_plan', null)
+    .order('name')
+    .limit(HAND_MADE_LIMIT);
+  if (error) throw new Error(error.message);
+  const accounts = await summariesOf((data ?? []) as unknown as AccountRow[], now);
+  return accounts.sort((a, b) => byCost(a.usage, b.usage));
+}
+
+/** The workspace's brands, never the demo brand, by name. */
+async function readBrands(orgId: string) {
+  const { data, error } = await supabaseAdmin
+    .from('brands')
+    .select('id, name, is_active')
+    .eq('organization_id', orgId)
+    .eq('is_demo', false)
+    .order('name');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as { id: string; name: string; is_active: boolean | null }[];
+}
+
+/**
+ * Each brand with its usage, the most costly first, then what isn't tied to
+ * a brand when it used anything (Chat, briefs, an AI call whose brand is gone).
+ */
+export function brandUsageOf(
+  brands: { id: string; name: string; is_active: boolean | null }[],
+  usage: Map<string | null, Counts> | undefined,
+  rate: number | null,
+): BrandUsage[] {
+  const rows: BrandUsage[] = brands
+    .map((brand) => ({
+      id: brand.id,
+      name: brand.name,
+      active: brand.is_active !== false,
+      usage: withEstimate(usage?.get(brand.id) ?? NO_COUNTS, rate),
+    }))
+    .sort((a, b) => byCost(a.usage, b.usage));
+  const loose = usage?.get(null);
+  if (
+    loose &&
+    (loose.answers ||
+      loose.aiUses ||
+      loose.contentDrafts ||
+      loose.opportunities ||
+      loose.siteAudits)
+  ) {
+    rows.push({ id: null, name: null, active: true, usage: withEstimate(loose, rate) });
+  }
+  return rows;
 }
 
 /** One account in full; null when there is none with this id. */
-export async function loadAccount(id: string): Promise<AccountDetail | null> {
+export async function loadAccount(
+  id: string,
+  now: Date = new Date(),
+): Promise<AccountDetail | null> {
   if (!isUuid(id)) return null;
   const { data, error } = await supabaseAdmin
     .from('organizations')
@@ -230,7 +447,7 @@ export async function loadAccount(id: string): Promise<AccountDetail | null> {
   if (error) throw new Error(error.message);
   if (!data) return null;
   const row = data as unknown as AccountRow;
-  const [owners, brands, members, prompts] = await Promise.all([
+  const [owners, brands, members, prompts, brandRows, usage] = await Promise.all([
     ownerEmails([row.id]),
     brandCounts([row.id]),
     supabaseAdmin
@@ -241,15 +458,25 @@ export async function loadAccount(id: string): Promise<AccountDetail | null> {
       supabaseAdmin as unknown as Parameters<typeof getOrgLocationUsage>[0],
       row.id,
     ),
+    readBrands(row.id),
+    readUsage([row.id], now),
   ]);
   if (members.error) throw new Error(members.error.message);
   const limits = usagePlanFromOrgRow(row).plan.limits;
+  const rate = answerCostUsd();
+  const orgUsage = usage.get(row.id);
   return {
-    ...summaryOf(row, owners.get(row.id) ?? null, brands.get(row.id) ?? 0),
+    ...summaryOf(
+      row,
+      owners.get(row.id) ?? null,
+      brands.get(row.id) ?? 0,
+      withEstimate(totalOf(orgUsage), rate),
+    ),
     memberCount: members.count ?? 0,
     promptsUsed: prompts.total,
     promptLimit: limits.maxPrompts,
     limits,
+    brands: brandUsageOf(brandRows, orgUsage, rate),
   };
 }
 

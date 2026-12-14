@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DotBadge } from '@/components/ui/dot-badge';
 import {
   Dialog,
   DialogContent,
@@ -18,6 +19,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { PLANS, type PlanId, type PlanLimits } from '@/config/plans';
 import { Link, useRouter } from '@/i18n/navigation';
 import {
@@ -35,9 +44,11 @@ import {
 } from '@/lib/actions/staff-accounts';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import type { AccountDetail, StaffChange } from '@/lib/staff-accounts';
+import { USAGE_DAYS } from '@/lib/staff-usage';
 import { cn } from '@/lib/utils';
 import { AccountStatusBadge, usePlanName } from '../_account-status';
 import { StaffTitle } from '../_accounts-list';
+import { Count, EstCost } from '../_usage';
 
 /** The limits the Now / After table compares, in the mockup's order. */
 const LIMIT_ROWS = [
@@ -59,8 +70,9 @@ type Pending = { mode: 'assign' | 'change'; preset: ContractPlanId } | { mode: '
 
 /**
  * One workspace on the staff's Accounts page (00618), as the approved
- * mockup lays it out: Subscription and Agency plans side by side, the
- * contract plan under them, the staff's changes at the bottom. Assigning,
+ * mockup lays it out: Subscription and Agency plans side by side, what the
+ * account and each brand used in the last USAGE_DAYS days and what it cost
+ * us (00623), the contract plan, the staff's changes at the bottom. Assigning,
  * changing and removing a contract plan each ask for the account's name;
  * the agency plans switch (00621) changes at a click, as it charges nothing.
  */
@@ -277,6 +289,9 @@ export function AccountDetailView({
           </CardContent>
         </Card>
       </div>
+
+      <UsageCard account={account} />
+      <BrandsCard account={account} />
 
       <Card data-slot="staff-contract-plan">
         <CardHeader>
@@ -520,6 +535,131 @@ export function AccountDetailView({
         )}
       </Dialog>
     </div>
+  );
+}
+
+/** What the account used in the last USAGE_DAYS days, and what that cost us. */
+function UsageCard({ account }: { account: AccountDetail }) {
+  const t = useTranslations('staffAccounts.usage');
+  const { usage } = account;
+  const figures = [
+    ['answers', usage.answers],
+    ['aiUses', usage.aiUses],
+    ['contentDrafts', usage.contentDrafts],
+    ['opportunities', usage.opportunities],
+    ['siteAudits', usage.siteAudits],
+  ] as const;
+  return (
+    <Card data-slot="staff-usage">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          {t('title', { days: USAGE_DAYS })}
+          <span title={t('info')} aria-label={t('info')}>
+            <Info className="h-4 w-4 text-muted-foreground" aria-hidden />
+          </span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {figures.map(([key, value]) => (
+            <div key={key} className="rounded-lg border px-3 py-2">
+              <dt className="text-xs text-muted-foreground">{t(`figures.${key}`)}</dt>
+              <dd className="mt-0.5 text-lg font-semibold">
+                <Count value={value} />
+              </dd>
+            </div>
+          ))}
+          <div className="rounded-lg border bg-card px-3 py-2" data-slot="staff-usage-cost">
+            <dt className="flex items-center gap-1 text-xs text-muted-foreground">
+              {t('figures.estCost')}
+              <span title={t('estCostInfo')} aria-label={t('estCostInfo')}>
+                <Info className="h-3 w-3" aria-hidden />
+              </span>
+            </dt>
+            <dd className="mt-0.5 text-lg">
+              <EstCost value={usage.estCostUsd} strong />
+            </dd>
+          </div>
+        </dl>
+        {usage.estCostUsd === null && (
+          <p className="mt-2 text-xs text-muted-foreground">{t('noRate')}</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Each brand with its state and usage; what isn't tied to a brand last. */
+function BrandsCard({ account }: { account: AccountDetail }) {
+  const t = useTranslations('staffAccounts.brands');
+  return (
+    <Card data-slot="staff-brands">
+      <CardHeader>
+        <CardTitle className="flex flex-wrap items-baseline gap-x-2">
+          {t('title')}
+          <span className="text-sm font-normal text-muted-foreground">
+            {t('subtitle', { days: USAGE_DAYS })}
+          </span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {account.brands.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('columns.brand')}</TableHead>
+                <TableHead>{t('columns.status')}</TableHead>
+                <TableHead className="text-end">{t('columns.answers')}</TableHead>
+                <TableHead className="text-end">{t('columns.aiUses')}</TableHead>
+                <TableHead className="text-end">{t('columns.content')}</TableHead>
+                <TableHead className="text-end">{t('columns.siteAudits')}</TableHead>
+                <TableHead className="text-end">{t('columns.estCost')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {account.brands.map((brand) => (
+                <TableRow
+                  key={brand.id ?? 'not-tied'}
+                  data-brand-id={brand.id ?? undefined}
+                  className={brand.id === null ? 'text-muted-foreground' : undefined}
+                >
+                  <TableCell className={brand.id === null ? 'italic' : 'font-medium'}>
+                    {brand.name ?? t('notTied')}
+                  </TableCell>
+                  <TableCell>
+                    {brand.id !== null && (
+                      <DotBadge
+                        tone={brand.active ? 'green' : 'muted'}
+                        data-slot="staff-brand-state"
+                      >
+                        {brand.active ? t('running') : t('paused')}
+                      </DotBadge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Count value={brand.usage.answers} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Count value={brand.usage.aiUses} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Count value={brand.usage.contentDrafts} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Count value={brand.usage.siteAudits} />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <EstCost value={brand.usage.estCostUsd} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
