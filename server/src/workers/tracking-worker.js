@@ -140,6 +140,13 @@ export async function fetchAllPendingRows(fetchPage, pageSize = PENDING_PAGE_SIZ
 }
 
 /**
+ * How often a webhook run counts its answers while it is still sending its
+ * tasks. At the provider's submit pace a large run takes minutes to send,
+ * and its first answers are back within a minute.
+ */
+export const SENDING_PROGRESS_POLL_MS = 15_000;
+
+/**
  * Which drain time budget, if any, has run out (#702).
  *
  * Two budgets rather than one cap measured from submission. Before anything
@@ -791,8 +798,58 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
           { err: error, brandId, taskId, scraperId },
           'failed to record a pending task — its webhook result will be dropped',
         );
+        return;
+      }
+      recorded.add(taskId);
+    }
+
+    // The run's progress moves while it sends, not only once the last task
+    // is sent (webhook mode): every SENDING_PROGRESS_POLL_MS it counts the
+    // recorded tasks the callback has answered. Without this a large run
+    // read 0 answers for its first minutes though its answers were landing.
+    // Polling mode asks for its answers only once every task is sent.
+    const recorded = new Set();
+    let doneSending = false;
+    let sendingTimer;
+    let wakeSending = () => {};
+    async function countWhileSending() {
+      while (!doneSending) {
+        await new Promise((resolve) => {
+          wakeSending = resolve;
+          sendingTimer = setTimeout(resolve, SENDING_PROGRESS_POLL_MS);
+        });
+        if (doneSending || recorded.size === 0) continue;
+        // Only the tasks recorded before the read: a row inserted during it
+        // may be missing from it, and would count as answered.
+        const asked = new Set(recorded);
+        try {
+          const { rows, error } = await fetchAllPendingRows((offset) =>
+            supabaseAdmin
+              .from('cloro_pending_tasks')
+              .select('task_id')
+              .eq('brand_id', brandId)
+              .range(offset, offset + PENDING_PAGE_SIZE - 1),
+          );
+          // A failed read says nothing: the next one counts. Once every task
+          // is sent the drain below counts instead.
+          if (error || doneSending) continue;
+          const answered = asked.size - rows.filter((r) => asked.has(r.task_id)).length;
+          scraperProcessed = answered;
+          webhookDone = answered;
+          firstRunRollups.note(landedSoFar());
+          job.progress({
+            current: doneSoFar(),
+            total: totalTasks,
+            promptText: `Sending to AI platforms — ${asked.size} of ${scraperTasks.length} sent`,
+            model: null,
+            platform: providerLabel,
+          });
+        } catch (err) {
+          logger.warn({ err, brandId }, 'counting answers while sending failed');
+        }
       }
     }
+    const sending = useWebhooks && job ? countWhileSending() : null;
 
     // Submit all tasks concurrently
     const submissions = await Promise.allSettled(
@@ -814,6 +871,10 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
           }),
       ),
     );
+    doneSending = true;
+    clearTimeout(sendingTimer);
+    wakeSending();
+    await sending;
 
     const submitted = [];
     for (const sub of submissions) {
