@@ -83214,6 +83214,11 @@ comment on table public.staff_account_changes is
 --    both rows, as organizations' server columns do (00062): a request with an
 --    end user's JWT can't turn it off, on insert or update; the staff page
 --    writes it with the service role, which bypasses row-level security.
+--
+-- 3. The staff's log (staff_account_changes, 00618) takes the two new
+--    actions, so who turned a brand's sentiment off or on, and when, is kept
+--    with the workspace's other staff changes. One check constraint replaced
+--    on a small table, added NOT VALID and then validated, as 00621 does.
 
 -- ── 1. brands.sentiment_enabled ───────────────────────────────────────────
 ALTER TABLE public.brands
@@ -83252,4 +83257,23 @@ CREATE TRIGGER brands_guard_server_columns
   BEFORE INSERT OR UPDATE ON public.brands
   FOR EACH ROW
   EXECUTE FUNCTION public.guard_brand_server_columns();
+
+-- ── 3. The staff's log ────────────────────────────────────────────────────
+ALTER TABLE public.staff_account_changes
+  DROP CONSTRAINT IF EXISTS staff_account_changes_action_check;
+
+ALTER TABLE public.staff_account_changes
+  ADD CONSTRAINT staff_account_changes_action_check
+  CHECK (action IN (
+    'contract_plan_assigned',
+    'contract_plan_changed',
+    'contract_plan_removed',
+    'agency_plans_turned_on',
+    'agency_plans_turned_off',
+    'brand_sentiment_turned_off',
+    'brand_sentiment_turned_on'
+  )) NOT VALID;
+
+ALTER TABLE public.staff_account_changes
+  VALIDATE CONSTRAINT staff_account_changes_action_check;
 
