@@ -229,7 +229,9 @@ const MENTIONS_BASIS =
   'Built from the stored answers with no LLM call; the window before is the same length. ' +
   'Net sentiment is positive minus negative share of the responses naming the brand, ' +
   '−100…+100; under 20 mentions it is a low sample (lowSample: true): quote it as such and ' +
-  'read no change into it. Sentiment is measured for the brand only, not competitors.';
+  'read no change into it. Sentiment is measured for the brand only, not competitors. ' +
+  'sentimentOff: true means sentiment analysis is off for the brand: every sentiment is null; ' +
+  'say so rather than read a tone.';
 
 /**
  * What a client reads before any tool (MCP `instructions`): what Ansvisor

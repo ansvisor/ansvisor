@@ -4,7 +4,7 @@ route: /dashboard/settings/api-keys
 keywords: [mcp, rate limit, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-14
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -65,6 +65,10 @@ Ask in plain words, for example:
 - "Which pages and AI assistants bring us customers and revenue?"
 
 The assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data: adding topics, competitors or prompts, pausing prompts, or writing a content draft. Added prompts start at the next scheduled run. Assistants change data only when you ask.
+
+## A brand with sentiment off
+
+Ansvisor's team can turn sentiment analysis off for one brand. The assistant then gets no sentiment for that brand: mentions and answers come without a tone, and it says sentiment is off rather than guessing. Asking it to correct an answer's sentiment is refused. Chat in the app does the same.
 
 ## What your plan includes
 

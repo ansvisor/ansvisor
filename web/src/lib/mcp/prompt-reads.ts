@@ -3,6 +3,7 @@ import { getQueryFanout } from '@/lib/actions/fanout';
 import { getPromptResults } from '@/lib/actions/tracking';
 import { brandAllowed, getPromptVolumesFor } from './data';
 import { asService, latestAnswerAt, newestOf, planPlatforms } from './chat-facts';
+import { SENTIMENT_OFF_NOTE, brandSentimentOn } from './mentions';
 
 /**
  * Chat's Prompts reads (CHAT-20 §9 rows 14, 16, 18): the Query Fan-outs
@@ -118,7 +119,7 @@ export async function listAiAnswersFor(
 ) {
   if (!(await brandAllowed(auth, params.brandId))) return null;
   const limit = params.limit ?? 5;
-  const [read, platforms] = await Promise.all([
+  const [read, platforms, sentimentOn] = await Promise.all([
     // The brand's own answers only: the read filters by brand, so another brand's prompt has none.
     // More than asked, so the plan's platforms still fill the page once the rest are left out.
     asService(() =>
@@ -131,11 +132,14 @@ export async function listAiAnswersFor(
       }),
     ),
     planPlatforms(auth.organizationId!),
+    brandSentimentOn(params.brandId),
   ]);
   const answers = read.results
     .filter((r) => !platforms || platforms.includes(r.platform))
     .slice(0, limit);
   return {
+    // Staff turned the brand's sentiment off (00622): no answer has a tone.
+    ...(sentimentOn ? {} : { sentiment_off: true, sentiment_note: SENTIMENT_OFF_NOTE }),
     answers: answers.map((r) => ({
       id: r.id,
       platform: r.platform,
@@ -143,7 +147,7 @@ export async function listAiAnswersFor(
       region: r.region ?? null,
       mention_count: r.mentionCount,
       citation_count: r.citationCount,
-      sentiment: r.sentiment,
+      sentiment: sentimentOn ? r.sentiment : null,
       visibility_score: r.visibilityScore,
       answer:
         r.response.length > ANSWER_CHARS ? `${r.response.slice(0, ANSWER_CHARS)}…` : r.response,

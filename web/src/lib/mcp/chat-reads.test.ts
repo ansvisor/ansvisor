@@ -326,6 +326,31 @@ describe('Prompts reads', () => {
     expect(read?.data_as_of).toBe('2026-10-29T05:00:00Z');
   });
 
+  it('gives no tone for a brand whose sentiment staff turned off (00622)', async () => {
+    reads.answers.brands = { sentiment_enabled: false };
+    mocks.getPromptResults.mockResolvedValue({
+      total: 1,
+      results: [
+        {
+          id: 'r1',
+          platform: 'chatgpt-web',
+          response: 'Acme Coffee is pricier.',
+          createdAt: '2026-10-29T05:00:00Z',
+          mentionCount: 1,
+          citationCount: 0,
+          sentiment: 'negative',
+          visibilityScore: 50,
+        },
+      ],
+    });
+    const read = await listAiAnswersFor(auth(), { brandId: BRAND, promptId: 'p1' });
+    expect(read).toMatchObject({
+      sentiment_off: true,
+      sentiment_note: expect.stringContaining('Sentiment analysis is off'),
+    });
+    expect(read?.answers[0].sentiment).toBeNull();
+  });
+
   it("sums the Insights tab's volume, by intent, with the most demanded prompts first", async () => {
     mocks.getPromptVolumesFor.mockResolvedValue([
       {
