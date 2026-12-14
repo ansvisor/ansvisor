@@ -19,6 +19,8 @@ import { chatgptFanoutMode } from '../chatgpt-fanout.js';
 import { unavailablePlatforms } from '../answer-providers/index.js';
 import { TALLY_HOURS, sentimentTally } from '../sentiment-failures.js';
 import { RESTART_REASON } from '../job-manager.js';
+import { isCloud } from '../../config/plans.js';
+import { lastDueStart, trackingZoneOf } from '../tracking-schedule.js';
 
 /** The page reads' statement timeout, and the share of it that warns. */
 export const READ_BUDGET_S = 8;
@@ -91,6 +93,38 @@ async function runProbes() {
   return { results };
 }
 
+/**
+ * How long a brand's daily run has to finish before this report counts it:
+ * the 02:00 UTC batch has four hours before the 06:00 report, and a brand
+ * with a tracking time zone gets as long after its own start.
+ */
+export const NIGHTLY_GRACE_MS = 4 * 3600_000;
+
+/**
+ * From when each brand's completed nightly run counts (brand id → ISO): the
+ * last 24h, or, for a brand with a tracking time zone on the cloud (00627),
+ * from its latest daily start at least NIGHTLY_GRACE_MS ago when that's
+ * earlier. A brand that runs later in the day than this report (New York's
+ * 03:00 is 08:00 UTC) is judged by its run of the day before; one that ran
+ * shortly before it, by the run before that until the grace is over.
+ */
+async function nightlySince(ids, now, since) {
+  const out = new Map(ids.map((id) => [id, since]));
+  if (ids.length === 0 || !isCloud()) return out;
+  const { data, error } = await supabaseAdmin
+    .from('brands')
+    .select('id, tracking_time_zone')
+    .in('id', ids);
+  if (error) throw new Error(error.message);
+  for (const brand of data ?? []) {
+    const zone = trackingZoneOf(brand);
+    if (!zone) continue;
+    const due = lastDueStart(zone, now - NIGHTLY_GRACE_MS);
+    if (due && due.getTime() < Date.parse(since)) out.set(brand.id, due.toISOString());
+  }
+  return out;
+}
+
 async function brandNames(ids) {
   if (ids.length === 0) return new Map();
   const { data } = await supabaseAdmin.from('brands').select('id, name').in('id', ids);
@@ -99,7 +133,9 @@ async function brandNames(ids) {
 
 /**
  * The last 24h of nightly (non-manual) tracking jobs, and the brands that ran
- * nightly in the week before but have no completed run in the last 24h.
+ * nightly in the week before but have no completed run in the last 24h (for
+ * a brand with a tracking time zone, since its latest daily start that is
+ * due: nightlySince).
  */
 async function checkNightlyRuns(now) {
   const since = new Date(now - DAY_MS).toISOString();
@@ -125,10 +161,17 @@ async function checkNightlyRuns(now) {
   );
 
   const ranBefore = new Set(nightly.filter((j) => j.created_at < since).map((j) => j.brand_id));
-  const completedRecently = new Set(
-    recent.filter((j) => j.status === 'completed').map((j) => j.brand_id),
+  const sinceOf = await nightlySince([...ranBefore], now, since);
+  const completedSince = new Set(
+    nightly
+      .filter(
+        (j) =>
+          j.status === 'completed' &&
+          Date.parse(j.created_at) >= Date.parse(sinceOf.get(j.brand_id) ?? since),
+      )
+      .map((j) => j.brand_id),
   );
-  const missing = [...ranBefore].filter((id) => !completedRecently.has(id));
+  const missing = [...ranBefore].filter((id) => !completedSince.has(id));
 
   const names = await brandNames([
     ...new Set([...failed, ...stuck].map((j) => j.brand_id).concat(missing)),
