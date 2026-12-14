@@ -5031,7 +5031,7 @@
         "how long until results"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-15",
       "sections": [
         {
           "heading": null,
@@ -5055,7 +5055,7 @@
         },
         {
           "heading": "While the first tracking runs",
-          "text": "The **Visibility** page says **First tracking in progress** at the top until its first results are in, or, for a run started in your browser, **Your first answers are arriving** with how many are in; its tabs and **Competitors** say the same where they have nothing to show yet. Above the **Tracked Prompts** table, a note says \"Your first answers are arriving\", with how many are in and about how long is left, and rows still without results say **Arriving now**. Everything fills in when tracking finishes. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**."
+          "text": "The **Visibility** page says **First tracking in progress** at the top until its first results are in, or, for a run started in your browser, **Your first answers are arriving** with how many are in; its tabs and **Competitors** say the same where they have nothing to show yet. Above the **Tracked Prompts** table, a note says \"Your first answers are arriving\", with how many are in and about how long is left, and rows still without results say **Arriving now**. While the page is open, the rows fill in as answers come in, so you see them arrive one by one. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**."
         },
         {
           "heading": "Visibility says No tracking data yet",

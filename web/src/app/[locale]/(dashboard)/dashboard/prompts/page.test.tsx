@@ -127,6 +127,7 @@ const firstRun = vi.hoisted(() => ({
   finished: new Set<(brandId: string) => void>(),
 }));
 vi.mock('@/hooks/use-first-run', () => ({
+  FIRST_RUN_ROWS_POLL_MS: 20_000,
   useFirstRun: () => firstRun.run,
   onFirstRunFinished: (listener: (brandId: string) => void) => {
     firstRun.finished.add(listener);
@@ -315,12 +316,76 @@ describe("Tracked Prompts during the brand's first run", () => {
     };
     await render(false);
     expect(container.textContent).toContain(
-      'Your first answers are arriving (18 of 40) · ~6 min. This fills in when tracking finishes.',
+      'Your first answers are arriving (18 of 40) · ~6 min. Rows fill in as answers come in.',
     );
 
     firstRun.run = null;
     await render(false);
     expect(container.textContent).not.toContain('Your first answers are arriving');
+  });
+
+  describe('while it brings answers in', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const twentySeconds = () => act(async () => void vi.advanceTimersByTime(20_000));
+    const going = (queued = false): FirstRun => ({
+      brandId: 'b1',
+      queued,
+      progress: null,
+      left: null,
+    });
+
+    it('reads the table again every 20 seconds, its rows staying up meanwhile', async () => {
+      firstRun.run = going();
+      await render(false);
+      const reads = pageReads.readPromptsPageData.mock.calls.length;
+      const rows = deferred<unknown>();
+      pageReads.readPromptsPageData.mockReturnValueOnce(rows.promise);
+
+      await twentySeconds();
+      expect(pageReads.readPromptsPageData).toHaveBeenCalledTimes(reads + 1);
+      expect(container.textContent).toContain('Best coffee subscription?');
+
+      await act(async () => rows.resolve(await actions.getPromptsPageData()));
+      await twentySeconds();
+      expect(pageReads.readPromptsPageData).toHaveBeenCalledTimes(reads + 2);
+    });
+
+    it('keeps the rows, and says nothing, when such a read fails', async () => {
+      firstRun.run = going();
+      await render(false);
+      pageReads.readPromptsPageData.mockRejectedValueOnce(new Error('timeout'));
+      const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      await twentySeconds();
+      expect(container.textContent).toContain('Best coffee subscription?');
+      expect(toast.error).not.toHaveBeenCalled();
+      quiet.mockRestore();
+    });
+
+    it('reads nothing more while the run is queued, after it, or in a hidden tab', async () => {
+      firstRun.run = going(true);
+      await render(false);
+      const reads = pageReads.readPromptsPageData.mock.calls.length;
+      await twentySeconds();
+      expect(pageReads.readPromptsPageData).toHaveBeenCalledTimes(reads);
+
+      firstRun.run = null;
+      await render(false);
+      await twentySeconds();
+      expect(pageReads.readPromptsPageData).toHaveBeenCalledTimes(reads);
+
+      firstRun.run = going();
+      await render(false);
+      const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+      await twentySeconds();
+      expect(pageReads.readPromptsPageData).toHaveBeenCalledTimes(reads);
+      hidden.mockRestore();
+    });
   });
 });
 

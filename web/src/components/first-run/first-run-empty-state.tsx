@@ -20,8 +20,18 @@ export type ArrivingRun = Pick<FirstRun, 'queued' | 'progress' | 'left'> & { fir
  * it yet doesn't read as a product that doesn't work. The run comes from
  * useFirstRun, the same reading as the Action Center's line, or from
  * Visibility's run (`first` false: "New answers are arriving (3 of 40)").
+ * `live`: the page shows the answers as they land (Tracked Prompts), so it
+ * says so in place of "This fills in when tracking finishes."
  */
-export function FirstRunEmptyState({ run, className }: { run: ArrivingRun; className?: string }) {
+export function FirstRunEmptyState({
+  run,
+  className,
+  live = false,
+}: {
+  run: ArrivingRun;
+  className?: string;
+  live?: boolean;
+}) {
   const t = useTranslations('firstRun');
   const { progress, left, first = true } = run;
   const count =
@@ -46,7 +56,9 @@ export function FirstRunEmptyState({ run, className }: { run: ArrivingRun; class
             : `${t(first ? 'arriving' : 'moreArriving')}${count}${time}`}
           .
         </span>{' '}
-        <span className="text-muted-foreground">{t(first ? 'fillsIn' : 'updates')}</span>
+        <span className="text-muted-foreground">
+          {t(first ? (live ? 'fillsLive' : 'fillsIn') : 'updates')}
+        </span>
       </p>
     </div>
   );

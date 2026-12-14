@@ -786,6 +786,7 @@
     "minutesLeft": "约 {minutes} 分钟",
     "hoursLeft": "{hours, plural, other {约 # 小时}}",
     "fillsIn": "跟踪完成后将显示在此处。",
+    "fillsLive": "回答到达后，各行会随之填充。",
     "ready": "您的首批结果已就绪",
     "moreArriving": "新的回答正在生成中",
     "moreQueued": "轮到时将立即开始您的跟踪",

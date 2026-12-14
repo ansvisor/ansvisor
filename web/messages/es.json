@@ -786,6 +786,7 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# hora} other {~# horas}}",
     "fillsIn": "Esto se completará cuando finalice el seguimiento.",
+    "fillsLive": "Las filas se completan a medida que llegan las respuestas.",
     "ready": "Sus primeros resultados están listos",
     "moreArriving": "Están llegando nuevas respuestas",
     "moreQueued": "Su seguimiento comenzará en cuanto le llegue su turno",

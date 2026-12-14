@@ -786,6 +786,7 @@
     "minutesLeft": "약 {minutes}분",
     "hoursLeft": "{hours, plural, other {약 #시간}}",
     "fillsIn": "추적이 완료되면 채워집니다.",
+    "fillsLive": "답변이 도착하는 대로 행이 채워집니다.",
     "ready": "첫 번째 결과가 준비되었습니다",
     "moreArriving": "새 답변이 도착하고 있습니다",
     "moreQueued": "차례가 되는 대로 추적이 시작됩니다",

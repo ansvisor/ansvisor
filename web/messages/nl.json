@@ -786,6 +786,7 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# uur} other {~# uur}}",
     "fillsIn": "Dit wordt ingevuld wanneer de tracking is voltooid.",
+    "fillsLive": "De rijen vullen zich zodra er antwoorden binnenkomen.",
     "ready": "Uw eerste resultaten zijn gereed",
     "moreArriving": "Nieuwe antwoorden komen binnen",
     "moreQueued": "Uw tracking start zodra het aan de beurt is",
