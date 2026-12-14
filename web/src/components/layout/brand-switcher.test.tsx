@@ -278,6 +278,24 @@ describe('BrandSwitcher', () => {
   });
 
   // Development plan, item 06: Portfolio, for an account with two brands or more.
+  it('lights your brand when the pointer comes onto it, but not All brands on Portfolio', async () => {
+    await render();
+    expect(trigger().classList).toContain('brand-shine');
+    await act(async () =>
+      trigger().dispatchEvent(new MouseEvent('pointerover', { bubbles: true })),
+    );
+    expect(trigger().getAttribute('data-brand-shine')).toBe('play');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    nav.pathname = '/dashboard/portfolio';
+    await render();
+    await act(async () =>
+      trigger().dispatchEvent(new MouseEvent('pointerover', { bubbles: true })),
+    );
+    expect(trigger().getAttribute('data-brand-shine')).toBeNull();
+  });
+
   it('opens Portfolio from All brands', async () => {
     await render();
     await act(async () => (await openMenu())[0].click());

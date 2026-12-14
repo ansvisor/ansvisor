@@ -1027,6 +1027,15 @@ describe('the folded grid, and the head-to-head brought into view on a pick', ()
     expect(toggle()!.textContent).toBe('Show 7 more');
   });
 
+  it('lights your card when the pointer comes onto it', async () => {
+    await withScores(85);
+    await render(false);
+    const you = container.querySelector<HTMLElement>('[data-slot="you-card"]')!;
+    expect(you.classList).toContain('brand-shine');
+    await act(async () => you.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+    expect(you.getAttribute('data-brand-shine')).toBe('play');
+  });
+
   it('keeps the open competitor in view when it is folded away, without scrolling to it', async () => {
     await withScores(85);
     window.history.replaceState(null, '', '/?competitor=c19');

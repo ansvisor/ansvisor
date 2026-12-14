@@ -2,10 +2,10 @@
 title: Switch between light and dark mode
 route: /dashboard
 keywords: [theme during setup, dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
-synonyms: [which one is selected, selected filter, list or board selected, change colors, warm colors, cream background, stone background, beige menu, off-white menu, white menu, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, why is it light now, log out, where is settings, menu under my name]
+synonyms: [light across my brand, shiny brand, my brand shines, which one is selected, selected filter, list or board selected, change colors, warm colors, cream background, stone background, beige menu, off-white menu, white menu, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, why is it light now, log out, where is settings, menu under my name]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -26,6 +26,10 @@ Both modes use warm tones, like ansvisor.com. Light mode has a warm stone page, 
 When you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.
 
 Each screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves.
+
+## Your own brand
+
+A white light with gold edges crosses your own brand the first time you see it in a session, and again each time you point at it: the brand switcher at the top of the menu, your row on the **Leaderboard**, your card on **Competitors**, and your logo in setup. If your device is set to reduce motion, it doesn't move.
 
 ## Dark mode's work area
 

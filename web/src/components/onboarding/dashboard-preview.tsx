@@ -28,6 +28,7 @@ import {
 import { BRAND_VISIBILITY_TABS } from '@/lib/brand-visibility';
 import { getFaviconUrl } from '@/lib/favicon';
 import { cn } from '@/lib/utils';
+import { useBrandShine } from '@/hooks/use-brand-shine';
 import { isDashboardHomeItem } from '@/config/home';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useAdsEnabled } from '@/components/providers/ads-provider';
@@ -136,6 +137,9 @@ export function DashboardPreview({
     .filter((group) => group.items.length > 0);
 
   const name = brandName.trim();
+  // The menu's brand switcher has the light across your brand; so does its
+  // copy here, once the website is in (step 2 on).
+  const shine = useBrandShine('onboarding-preview', Boolean(name && domain));
   const shownTopics = topics.slice(0, MAX_ROWS);
   const shownCompetitors = competitors.slice(0, MAX_ROWS - 1);
 
@@ -165,7 +169,10 @@ export function DashboardPreview({
 
         <div className="border-b px-2 py-2">
           <div data-preview-brand className="flex items-center gap-1">
-            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-sm">
+            <div
+              className="brand-shine flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-sm"
+              {...shine}
+            >
               {name ? (
                 <BrandAvatar
                   name={name}

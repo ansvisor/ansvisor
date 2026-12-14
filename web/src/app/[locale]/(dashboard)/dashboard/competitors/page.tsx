@@ -8,6 +8,7 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useUserRole } from '@/hooks/use-user-role';
+import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
   getCompetitors,
@@ -544,10 +545,13 @@ function YouCard({
   const t = useTranslations('competitors');
   const f = numberFormat(intlLocaleOf(useLocale()));
   const domain = getPrimaryDomain(brand.domains) ?? brand.domains[0]?.domain;
+  // The light across your card: once a session, and when the pointer comes on it.
+  const shine = useBrandShine('competitors');
   return (
     <div
       data-slot="you-card"
-      className="flex min-w-0 items-center gap-3 rounded-lg border-2 border-primary bg-primary/5 p-3 dark:bg-primary/10"
+      className="brand-shine flex min-w-0 items-center gap-3 rounded-lg border-2 border-primary bg-primary/5 p-3 dark:bg-primary/10"
+      {...shine}
     >
       <RankNumber rank={rank} className="font-semibold text-foreground" />
       <BrandAvatar

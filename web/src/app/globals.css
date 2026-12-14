@@ -116,6 +116,10 @@
   --gold-foreground: #8a6420;
   --gold-glow: rgb(232 201 141 / 38%);
   --gold-pulse: rgb(28 26 23 / 35%);
+  /* The light across your own brand (brand-shine): white in the middle,
+     the gold of what is yours at its edges, so it shows on a white card. */
+  --brand-shine-core: rgb(255 255 255 / 95%);
+  --brand-shine-edge: rgb(232 201 141 / 45%);
   /* The Content Editor's column, white off the stone ground, and its agent
      card, a neutral grey on it, so the writing and the agent read apart
      (owner's call, 2026-12-08). Only the editor reads these, and they are
@@ -171,6 +175,8 @@
   --gold-foreground: #e8c98d;
   --gold-glow: rgb(242 214 168 / 22%);
   --gold-pulse: rgb(232 201 141 / 45%);
+  --brand-shine-core: rgb(255 255 255 / 24%);
+  --brand-shine-edge: rgb(232 201 141 / 18%);
   /* The Content Editor's, as the dark page and muted were before. */
   --editor-page: #1c1a17;
   --editor-agent-card: #262420;
@@ -764,6 +770,42 @@
   }
 }
 
+/*
+ * The light that crosses the person's own brand (owner's mockup, 14 Dec
+ * 2026): the menu's brand switcher, your row on the Leaderboard, your card on
+ * Competitors and your brand in setup. It crosses once when the brand first
+ * shows in a session and each time the pointer comes onto it (useBrandShine
+ * sets `data-brand-shine`), behind the words; `brand-shine-over` lays it over
+ * a logo instead. In the components layer, so an element's own position wins.
+ */
+@layer components {
+  .brand-shine {
+    position: relative;
+    isolation: isolate;
+  }
+  .brand-shine[data-brand-shine='play']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(
+        100deg,
+        transparent 38%,
+        var(--brand-shine-edge) 45%,
+        var(--brand-shine-core) 50%,
+        var(--brand-shine-edge) 55%,
+        transparent 62%
+      )
+      no-repeat 100% 0 / 300% 100%;
+    animation: brand-shine 0.9s cubic-bezier(0.45, 0, 0.2, 1) both;
+    pointer-events: none;
+  }
+  .brand-shine-over[data-brand-shine='play']::after {
+    z-index: 1;
+  }
+}
+
 /* A ring that pulses out of the screen's one main button. */
 @utility glow-pulse {
   animation: glow-pulse 2.6s ease-out infinite;
@@ -776,6 +818,16 @@
   }
   100% {
     left: 120%;
+  }
+}
+
+/* From off the left edge to off the right one (the band is 300% wide). */
+@keyframes brand-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
   }
 }
 
@@ -823,5 +875,8 @@
   .glow-shine-hover:hover::after {
     transition: none !important;
     background-position: 100% 0;
+  }
+  .brand-shine[data-brand-shine]::after {
+    display: none;
   }
 }
