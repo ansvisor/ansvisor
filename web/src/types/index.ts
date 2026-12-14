@@ -212,7 +212,14 @@ export interface PromptVolume {
   promptText: string;
   promptCategory: string;
   intent: string;
+  /** Every keyword: the prompt's own first, then the broader ones that feed it. */
   keywords: string[];
+  /**
+   * The prompt's own keywords, made of its words, which its Demand bars
+   * count (00626); null: an analysis from before, whose keywords aren't told
+   * apart.
+   */
+  promptKeywords?: string[] | null;
   /** Each keyword's monthly Google volume, under the provider's spelling. */
   googleVolumes: Record<string, number>;
   /**

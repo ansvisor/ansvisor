@@ -1,7 +1,8 @@
 'use client';
 
+import { Fragment, type ReactNode } from 'react';
 import { ArrowDown } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Tooltip,
   TooltipContent,
@@ -9,7 +10,10 @@ import {
   createTooltipHandle,
 } from '@/components/ui/tooltip';
 import { formatNumber } from '@/lib/format';
-import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
+import { keywordRegion } from '@/lib/keyword-location';
+import type { DemandKeyword, PromptDemandDetail } from '@/lib/prompt-demand-level';
+import { promptWordRanges } from '@/lib/prompt-words';
+import { formatRegionDisplay } from '@/lib/region';
 import { cn } from '@/lib/utils';
 
 /** What the shared Demand card shows: the prompt and its Demand. */
@@ -146,12 +150,107 @@ export function DemandSummary({ detail }: { detail: PromptDemandDetail }) {
   );
 }
 
+/** Keywords with their monthly searches, each with a bar as long as its share of the most searched. */
+function KeywordRows({ keywords, muted }: { keywords: DemandKeyword[]; muted?: boolean }) {
+  const top = Math.max(0, ...keywords.map((k) => k.searches ?? 0));
+  return (
+    <ul className="space-y-1.5">
+      {keywords.map((k) => (
+        <li key={k.keyword} className={cn('text-xs', muted && 'text-muted-foreground')}>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="truncate">{k.keyword}</span>
+            <span className="shrink-0 font-semibold tabular-nums">
+              {k.searches === null ? '—' : formatNumber(k.searches)}
+            </span>
+          </div>
+          <div aria-hidden className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
+            <div
+              className={cn(
+                'h-full rounded-full',
+                muted ? 'bg-muted-foreground/30' : 'bg-emerald-500/60',
+              )}
+              style={{
+                width: `${top > 0 && k.searches ? Math.max(3, Math.round((k.searches / top) * 100)) : 0}%`,
+              }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The prompt, the words its own keywords are made of marked green. */
+function MarkedPrompt({ prompt, keywords }: { prompt: string; keywords: DemandKeyword[] }) {
+  const ranges = promptWordRanges(
+    prompt,
+    keywords.map((k) => k.keyword),
+  );
+  const parts: ReactNode[] = [];
+  let at = 0;
+  for (const [start, end] of ranges) {
+    if (start > at) parts.push(<Fragment key={`t${at}`}>{prompt.slice(at, start)}</Fragment>);
+    parts.push(
+      <mark
+        key={`m${start}`}
+        className="rounded-sm bg-emerald-100 px-0.5 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100"
+      >
+        {prompt.slice(start, end)}
+      </mark>,
+    );
+    at = end;
+  }
+  if (at < prompt.length) parts.push(<Fragment key={`t${at}`}>{prompt.slice(at)}</Fragment>);
+  return (
+    <p className="rounded-md bg-muted/60 px-2.5 py-1.5 text-xs font-medium leading-snug">{parts}</p>
+  );
+}
+
+/** A group's heading and what it does: "From your prompt · sets the bars". */
+function GroupHeading({ title, chip, muted }: { title: string; chip: string; muted?: boolean }) {
+  return (
+    <p className="flex items-center gap-1.5 text-xs font-medium">
+      {title}
+      <span
+        className={cn(
+          'rounded-full px-1.5 py-px text-[10px] font-normal',
+          muted
+            ? 'bg-muted text-muted-foreground'
+            : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200',
+        )}
+      >
+        {chip}
+      </span>
+    </p>
+  );
+}
+
+/** A group's searches added up, a month. */
+function GroupTotal({ label, total, empty }: { label: string; total: number; empty?: string }) {
+  const t = useTranslations('promptDemand.card');
+  return (
+    <div className="flex items-baseline justify-between text-xs font-semibold">
+      <span>{label}</span>
+      {total > 0 || !empty ? (
+        <span className="tabular-nums">
+          {formatNumber(total)}{' '}
+          <span className="font-normal text-muted-foreground">{t('aMonth')}</span>
+        </span>
+      ) : (
+        <span className="font-normal text-muted-foreground">{empty}</span>
+      )}
+    </div>
+  );
+}
+
 /**
- * The card itself (owner, 2026-12-14): the prompt, the Google keywords its
- * topic is searched as with their monthly searches, and their total. The
- * keywords come from the prompt, not the other way round, so the card says
- * how people search the topic on Google, never that the prompt was made
- * from them.
+ * The card itself (owner, 2026-12-14): the prompt, the Google keywords it is
+ * searched as with their monthly searches, and their total. Once the brand's
+ * prompts are analyzed with their own keywords (00626, `detail.split`), it
+ * shows two groups: the prompt's own, made of its words (marked in the
+ * prompt), which set the bars, and the broader searches that feed it, as
+ * context with their own total. The footer names the country the searches
+ * were read for.
  */
 export function DemandKeywordsCard({
   prompt,
@@ -161,8 +260,27 @@ export function DemandKeywordsCard({
   detail: PromptDemandDetail;
 }) {
   const t = useTranslations('promptDemand.card');
-  const top = detail.keywords[0]?.searches ?? 0;
-  const note = detail.bars === 0 ? t('noSearches') : detail.bars === 1 ? t('whyNiche') : t('why');
+  const locale = useLocale();
+  const region = keywordRegion(detail.locationCode);
+  const place = region
+    ? t('searchesIn', { place: formatRegionDisplay(region, locale) })
+    : t('searchesWorldwide');
+  const feeds = detail.split ? detail.feeds : [];
+  const note = !detail.split
+    ? detail.bars === 0
+      ? t('noSearches')
+      : detail.bars === 1
+        ? t('whyNiche')
+        : t('why')
+    : detail.bars === 0
+      ? detail.feedsTotal > 0
+        ? t('feedsNiche', { count: formatNumber(detail.feedsTotal) })
+        : t('noSearches')
+      : detail.bars === 1
+        ? t('whyNiche')
+        : feeds.length > 0
+          ? `${t('whyOwn')} ${t('whyFeeds')}`
+          : t('whyOwn');
   return (
     <div data-demand-card className="space-y-2.5 text-start">
       <div className="flex items-center gap-2 font-semibold">
@@ -170,47 +288,52 @@ export function DemandKeywordsCard({
         <DemandBars bars={detail.bars} />
       </div>
       {prompt ? (
-        <p className="rounded-md bg-muted/60 px-2.5 py-1.5 text-xs font-medium leading-snug">
-          {prompt}
-        </p>
+        detail.split ? (
+          <MarkedPrompt prompt={prompt} keywords={detail.keywords} />
+        ) : (
+          <p className="rounded-md bg-muted/60 px-2.5 py-1.5 text-xs font-medium leading-snug">
+            {prompt}
+          </p>
+        )
       ) : null}
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <ArrowDown aria-hidden className="h-3.5 w-3.5 text-emerald-600" />
-        {t('searchedAs')}
-      </p>
-      <ul className="space-y-1.5">
-        {detail.keywords.map((k) => (
-          <li key={k.keyword} className="text-xs">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="truncate">{k.keyword}</span>
-              <span className="shrink-0 font-semibold tabular-nums">
-                {k.searches === null ? '—' : formatNumber(k.searches)}
-              </span>
+      {detail.split ? (
+        <>
+          <div data-demand-own className="space-y-1.5">
+            <GroupHeading title={t('own')} chip={t('ownChip')} />
+            <KeywordRows keywords={detail.keywords} />
+            <GroupTotal label={t('ownTotal')} total={detail.total} empty={t('tooFew')} />
+          </div>
+          {feeds.length > 0 && (
+            <div data-demand-feeds className="space-y-1.5 border-t pt-2">
+              <GroupHeading title={t('feeds')} chip={t('feedsChip')} muted />
+              <KeywordRows keywords={feeds} muted />
+              <GroupTotal label={t('together')} total={detail.feedsTotal} />
             </div>
-            <div aria-hidden className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-emerald-500/60"
-                style={{
-                  width: `${top > 0 && k.searches ? Math.max(3, Math.round((k.searches / top) * 100)) : 0}%`,
-                }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="flex items-baseline justify-between border-t pt-2 font-semibold">
-        <span>{t('together')}</span>
-        <span className="tabular-nums">
-          {formatNumber(detail.total)}{' '}
-          <span className="text-xs font-normal text-muted-foreground">{t('aMonth')}</span>
-        </span>
-      </div>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ArrowDown aria-hidden className="h-3.5 w-3.5 text-emerald-600" />
+            {t('searchedAs')}
+          </p>
+          <KeywordRows keywords={detail.keywords} />
+          <div className="flex items-baseline justify-between border-t pt-2 font-semibold">
+            <span>{t('together')}</span>
+            <span className="tabular-nums">
+              {formatNumber(detail.total)}{' '}
+              <span className="text-xs font-normal text-muted-foreground">{t('aMonth')}</span>
+            </span>
+          </div>
+        </>
+      )}
       <p className="rounded-md bg-emerald-50 px-2.5 py-2 text-xs text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
         {note}
       </p>
-      <p className="text-xs text-muted-foreground">
-        {detail.bars > 0 ? t('sourceAndStanding', { bars: detail.bars }) : t('source')}
-      </p>
+      <div className="space-y-0.5 text-xs text-muted-foreground">
+        <p>{detail.bars > 0 ? t('sourceAndStanding', { bars: detail.bars }) : t('source')}</p>
+        <p data-demand-place>{place}</p>
+      </div>
     </div>
   );
 }

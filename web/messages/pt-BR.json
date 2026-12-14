@@ -19292,7 +19292,18 @@
       "noSearches": "Estas palavras-chave têm pouquíssimas buscas no Google para serem contadas.",
       "source": "Dados do Planejador de palavras-chave do Google",
       "sourceAndStanding": "Dados do Planejador de palavras-chave do Google · {bars, plural, =5 {entre seus Prompts mais buscados} =4 {mais buscado que a maioria dos seus Prompts} =3 {mais ou menos no meio dos seus Prompts} =2 {menos buscado que a maioria dos seus Prompts} other {entre seus Prompts menos buscados}}",
-      "kpiSearches": "{count} buscas no Google por mês"
+      "kpiSearches": "{count} buscas no Google por mês",
+      "own": "Do seu Prompt",
+      "ownChip": "define as barras",
+      "ownTotal": "Buscas do seu Prompt",
+      "tooFew": "pouquíssimas para contar",
+      "feeds": "Buscas mais amplas que o alimentam",
+      "feedsChip": "contexto",
+      "whyOwn": "Quem busca as palavras do seu Prompt no Google provavelmente também faz este Prompt à IA.",
+      "whyFeeds": "As buscas mais amplas trazem mais pessoas para o tema.",
+      "feedsNiche": "Sozinho é buscado pouco demais para contar, mas {count} buscas por mês alimentam o tema dele. Uma pergunta de nicho: menos marcas a respondem, então costuma ser mais fácil ganhar.",
+      "searchesIn": "Buscas em {place}",
+      "searchesWorldwide": "Buscas no mundo todo"
     },
     "level": {
       "high": "Alta",

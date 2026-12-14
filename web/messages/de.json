@@ -19297,7 +19297,18 @@
       "noSearches": "Diese Keywords haben zu wenige Google-Suchen, um sie zu zählen.",
       "source": "Daten aus dem Google Keyword Planner",
       "sourceAndStanding": "Daten aus dem Google Keyword Planner · {bars, plural, =5 {unter Ihren meistgesuchten Prompts} =4 {häufiger gesucht als die meisten Ihrer Prompts} =3 {etwa in der Mitte Ihrer Prompts} =2 {seltener gesucht als die meisten Ihrer Prompts} other {unter Ihren am wenigsten gesuchten Prompts}}",
-      "kpiSearches": "{count} Google-Suchen pro Monat"
+      "kpiSearches": "{count} Google-Suchen pro Monat",
+      "own": "Aus Ihrem Prompt",
+      "ownChip": "bestimmt die Balken",
+      "ownTotal": "Suchen Ihres Prompts",
+      "tooFew": "zu wenige zum Zählen",
+      "feeds": "Breitere Suchen, die ihn speisen",
+      "feedsChip": "Kontext",
+      "whyOwn": "Wer die Wörter Ihres Prompts bei Google sucht, stellt diesen Prompt wahrscheinlich auch einer KI.",
+      "whyFeeds": "Die breiteren Suchen bringen mehr Menschen zum Thema.",
+      "feedsNiche": "Allein zu selten gesucht, um zu zählen, aber {count} Suchen pro Monat speisen sein Thema. Eine Nischenfrage: Weniger Marken beantworten sie, daher ist sie oft leichter zu gewinnen.",
+      "searchesIn": "Suchen in {place}",
+      "searchesWorldwide": "Weltweite Suchen"
     },
     "level": {
       "high": "Hoch",

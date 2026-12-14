@@ -19262,7 +19262,18 @@
       "noSearches": "이 키워드들은 Google 검색이 너무 적어 셀 수 없습니다.",
       "source": "Google 키워드 플래너 데이터",
       "sourceAndStanding": "Google 키워드 플래너 데이터 · {bars, plural, =5 {가장 많이 검색되는 Prompt 중 하나} =4 {대부분의 Prompt보다 많이 검색됨} =3 {Prompt 중 중간 정도} =2 {대부분의 Prompt보다 적게 검색됨} other {가장 적게 검색되는 Prompt 중 하나}}",
-      "kpiSearches": "월 {count}회 Google 검색"
+      "kpiSearches": "월 {count}회 Google 검색",
+      "own": "Prompt에서",
+      "ownChip": "막대를 정합니다",
+      "ownTotal": "Prompt 자체 검색",
+      "tooFew": "너무 적어 셀 수 없음",
+      "feeds": "이를 뒷받침하는 더 넓은 검색",
+      "feedsChip": "참고",
+      "whyOwn": "Google에서 Prompt의 단어를 검색하는 사람은 AI에게도 이 Prompt를 물어볼 가능성이 높습니다.",
+      "whyFeeds": "더 넓은 검색은 이 주제로 더 많은 사람을 데려옵니다.",
+      "feedsNiche": "단독으로는 검색이 너무 적어 셀 수 없지만, 매달 {count}건의 검색이 이 주제를 뒷받침합니다. 틈새 질문입니다. 답하는 브랜드가 적어 이기기가 더 쉬운 경우가 많습니다.",
+      "searchesIn": "{place} 검색",
+      "searchesWorldwide": "전 세계 검색"
     },
     "level": {
       "high": "높음",

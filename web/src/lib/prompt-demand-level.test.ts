@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countsOwnKeywords,
   demandFifths,
   demandKeywords,
   demandLevelOfBars,
   demandThirds,
   promptDemandDetails,
   promptDemandLevels,
+  promptsNeedingText,
   type PromptKeywordVolumes,
 } from './prompt-demand-level';
 
@@ -43,6 +45,10 @@ describe('promptDemandDetails', () => {
         { keyword: 'crm', searches: 9000 },
         { keyword: 'crm software', searches: 1000 },
       ],
+      split: false,
+      feeds: [],
+      feedsTotal: 0,
+      locationCode: null,
     });
     expect(['b', 'c', 'd', 'e'].map((id) => details.get(id)?.bars)).toEqual([4, 3, 2, 1]);
     expect(['b', 'c', 'd', 'e'].map((id) => details.get(id)?.level)).toEqual([
@@ -68,6 +74,10 @@ describe('promptDemandDetails', () => {
       level: 'low',
       total: 0,
       keywords: [{ keyword: 'rare term', searches: null }],
+      split: false,
+      feeds: [],
+      feedsTotal: 0,
+      locationCode: null,
     });
     expect(details.has('c')).toBe(false);
     expect(promptDemandDetails(prompts, new Map()).size).toBe(0);
@@ -90,6 +100,136 @@ describe('promptDemandDetails', () => {
       volumesOf({ a: 500, b: 500, c: 100 }),
     );
     expect(details.get('a')?.bars).toBe(details.get('b')?.bars);
+  });
+});
+
+/**
+ * The prompt's own keywords (owner, 2026-12-14): the card showed keywords the
+ * prompt didn't have, and two near-identical prompts got 1 and 4 bars from
+ * whichever broad term the analysis picked. Its own keywords set the bars;
+ * the broader searches that feed it are context.
+ */
+describe("promptDemandDetails with the prompt's own keywords (00626)", () => {
+  const analyzed = (
+    own: string[],
+    volumes: Record<string, number>,
+    extra: Partial<PromptKeywordVolumes> = {},
+  ): PromptKeywordVolumes => ({
+    keywords: Object.keys(volumes),
+    promptKeywords: own,
+    googleVolumes: volumes,
+    locationCode: 2792,
+    ...extra,
+  });
+
+  it('counts only its own keywords in the bars, the broader ones beside them', () => {
+    const details = promptDemandDetails(
+      ['platforms', 'tools'].map(active),
+      new Map([
+        [
+          'platforms',
+          analyzed(['aeo platforms', 'open source aeo'], {
+            'aeo platforms': 90,
+            'open source aeo': 50,
+            aeo: 27_100,
+            'ai seo': 8100,
+          }),
+        ],
+        [
+          'tools',
+          analyzed(['aeo tools', 'Open-Source AEO'], {
+            'aeo tools': 720,
+            'open source aeo': 50,
+            aeo: 27_100,
+          }),
+        ],
+      ]),
+    );
+    expect(details.get('platforms')).toEqual({
+      bars: 3,
+      level: 'medium',
+      total: 140,
+      keywords: [
+        { keyword: 'aeo platforms', searches: 90 },
+        { keyword: 'open source aeo', searches: 50 },
+      ],
+      split: true,
+      feeds: [
+        { keyword: 'aeo', searches: 27_100 },
+        { keyword: 'ai seo', searches: 8100 },
+      ],
+      feedsTotal: 35_200,
+      locationCode: 2792,
+    });
+    // Google's spelling of an own keyword is still its own.
+    expect(details.get('tools')?.total).toBe(770);
+    expect(details.get('tools')?.bars).toBe(5);
+  });
+
+  it('leaves the bars empty when its own words are searched too little, the broader ones still shown', () => {
+    const details = promptDemandDetails(
+      ['a', 'niche'].map(active),
+      new Map([
+        ['a', analyzed(['a term'], { 'a term': 500 })],
+        [
+          'niche',
+          analyzed(
+            ['self hosting aeo'],
+            { aeo: 27_100 },
+            { keywords: ['self hosting aeo', 'aeo'] },
+          ),
+        ],
+      ]),
+    );
+    expect(details.get('niche')).toMatchObject({
+      bars: 0,
+      total: 0,
+      keywords: [{ keyword: 'self hosting aeo', searches: null }],
+      feeds: [{ keyword: 'aeo', searches: 27_100 }],
+      feedsTotal: 27_100,
+    });
+  });
+
+  it("counts every keyword until all the brand's active prompts have their own", () => {
+    const volumes = new Map<string, PromptKeywordVolumes>([
+      ['new', analyzed(['own term'], { 'own term': 100, broad: 9000 })],
+      ['old', { keywords: ['category'], googleVolumes: { category: 5000 } }],
+    ]);
+    const prompts = ['new', 'old'].map(active);
+    expect(countsOwnKeywords(prompts, volumes)).toBe(false);
+    const details = promptDemandDetails(prompts, volumes);
+    expect(details.get('new')).toMatchObject({ split: false, total: 9100, feeds: [] });
+    // A prompt without an analysis doesn't hold the brand back.
+    expect(countsOwnKeywords(['new', 'unanalyzed'].map(active), volumes)).toBe(true);
+    expect(countsOwnKeywords([], volumes)).toBe(false);
+  });
+
+  it("tells a paused prompt's older analysis apart by its words", () => {
+    const volumes = new Map<string, PromptKeywordVolumes>([
+      ['a', analyzed(['crm software'], { 'crm software': 900 })],
+      [
+        'off',
+        {
+          keywords: ['crm for teams', 'sales tools'],
+          googleVolumes: { 'crm for teams': 300, 'sales tools': 4000 },
+        },
+      ],
+    ]);
+    const prompts = [
+      active('a'),
+      { id: 'off', isActive: false, text: 'Which CRM works best for small teams?' },
+    ];
+    expect(promptsNeedingText(prompts, volumes)).toEqual(['off']);
+    expect(promptDemandDetails(prompts, volumes).get('off')).toMatchObject({
+      split: true,
+      total: 300,
+      keywords: [{ keyword: 'crm for teams', searches: 300 }],
+      feeds: [{ keyword: 'sales tools', searches: 4000 }],
+    });
+    // Without its text, none of them is its own.
+    expect(
+      promptDemandDetails([active('a'), { id: 'off', isActive: false }], volumes).get('off'),
+    ).toMatchObject({ total: 0, keywords: [] });
   });
 });
 
@@ -121,6 +261,18 @@ describe('demandKeywords', () => {
       { keyword: 'project tool', searches: 200 },
       { keyword: 'zero term', searches: null },
       { keyword: 'niche phrase', searches: null },
+    ]);
+  });
+
+  it('lists a keyword once however it is spelled', () => {
+    expect(
+      demandKeywords({
+        keywords: ['Open-Source AEO', 'aeo tools'],
+        googleVolumes: { 'open source aeo': 50 },
+      }),
+    ).toEqual([
+      { keyword: 'open source aeo', searches: 50 },
+      { keyword: 'aeo tools', searches: null },
     ]);
   });
 

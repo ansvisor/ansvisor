@@ -19281,7 +19281,18 @@
       "noSearches": "Te słowa kluczowe mają zbyt mało wyszukiwań w Google, by je policzyć.",
       "source": "Dane z Planera słów kluczowych Google",
       "sourceAndStanding": "Dane z Planera słów kluczowych Google · {bars, plural, =5 {wśród Twoich najczęściej wyszukiwanych Promptów} =4 {wyszukiwany częściej niż większość Twoich Promptów} =3 {mniej więcej w środku Twoich Promptów} =2 {wyszukiwany rzadziej niż większość Twoich Promptów} other {wśród Twoich najrzadziej wyszukiwanych Promptów}}",
-      "kpiSearches": "{count} wyszukiwań w Google miesięcznie"
+      "kpiSearches": "{count} wyszukiwań w Google miesięcznie",
+      "own": "Z Twojego Promptu",
+      "ownChip": "ustala paski",
+      "ownTotal": "Wyszukiwania Twojego Promptu",
+      "tooFew": "zbyt mało, by je policzyć",
+      "feeds": "Szersze wyszukiwania, które go zasilają",
+      "feedsChip": "kontekst",
+      "whyOwn": "Osoby, które wyszukują słowa Twojego Promptu w Google, prawdopodobnie zadają też ten Prompt AI.",
+      "whyFeeds": "Szersze wyszukiwania przyciągają do tematu więcej osób.",
+      "feedsNiche": "Sam jest wyszukiwany zbyt rzadko, by go policzyć, ale {count} wyszukiwań miesięcznie zasila jego temat. Niszowe pytanie: odpowiada na nie mniej marek, więc często łatwiej wygrać.",
+      "searchesIn": "Wyszukiwania w lokalizacji {place}",
+      "searchesWorldwide": "Wyszukiwania na całym świecie"
     },
     "level": {
       "high": "Wysoki",

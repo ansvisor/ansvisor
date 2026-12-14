@@ -36,7 +36,7 @@ Each People Also Ask question has a **+ Track** button for admins and managers. 
 
 ## Demand
 
-The KPI row's **Demand** card shows the same green bars as **Tracked Prompts**, with the prompt's Google searches a month. Point at it for the Google keywords people search its topic as and each one's monthly searches. Search Console and the signals below don't change it.
+The KPI row's **Demand** card shows the same green bars as **Tracked Prompts**, with the prompt's Google searches a month. Point at it for its Google keywords and each one's monthly searches, in your brand's country: the ones made of the prompt's own words, which set the bars, and the broader searches that feed its topic. Search Console and the signals below don't change it.
 
 The page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked.
 

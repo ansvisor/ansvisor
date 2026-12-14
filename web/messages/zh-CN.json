@@ -19235,7 +19235,18 @@
       "noSearches": "这些关键词的 Google 搜索量太少，无法计数。",
       "source": "Google 关键字规划师数据",
       "sourceAndStanding": "Google 关键字规划师数据 · {bars, plural, =5 {属于你搜索量最高的 Prompt} =4 {比你大多数 Prompt 搜索得多} =3 {在你的 Prompt 中大约居中} =2 {比你大多数 Prompt 搜索得少} other {属于你搜索量最低的 Prompt}}",
-      "kpiSearches": "每月 {count} 次 Google 搜索"
+      "kpiSearches": "每月 {count} 次 Google 搜索",
+      "own": "来自你的 Prompt",
+      "ownChip": "决定柱条",
+      "ownTotal": "你的 Prompt 的搜索量",
+      "tooFew": "太少，无法计数",
+      "feeds": "为它带来流量的更广泛搜索",
+      "feedsChip": "参考",
+      "whyOwn": "在 Google 上搜索你的 Prompt 中这些词的人，很可能也会向 AI 提出这个 Prompt。",
+      "whyFeeds": "更广泛的搜索会把更多人带到这个主题。",
+      "feedsNiche": "单独的搜索量太少，无法计数，但每月有 {count} 次搜索为它的主题带来流量。这是一个小众问题：回答它的品牌更少，因此通常更容易胜出。",
+      "searchesIn": "{place}的搜索",
+      "searchesWorldwide": "全球搜索"
     },
     "level": {
       "high": "高",

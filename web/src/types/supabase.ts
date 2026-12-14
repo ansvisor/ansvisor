@@ -8346,6 +8346,7 @@ export type Database = {
           language_code: string | null
           location_code: number | null
           prompt_id: string
+          prompt_keywords: string[] | null
           total_google_volume: number
         }
         Insert: {
@@ -8362,6 +8363,7 @@ export type Database = {
           language_code?: string | null
           location_code?: number | null
           prompt_id: string
+          prompt_keywords?: string[] | null
           total_google_volume: number
         }
         Update: {
@@ -8378,6 +8380,7 @@ export type Database = {
           language_code?: string | null
           location_code?: number | null
           prompt_id?: string
+          prompt_keywords?: string[] | null
           total_google_volume?: number
         }
         Relationships: [

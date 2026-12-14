@@ -87,15 +87,16 @@ Your columns are saved for you on this brand. Admins and managers can tick **Sha
 
 ## Demand
 
-**Demand** shows how much each prompt's topic is searched on Google, compared with your other prompts, as five green bars: more bars, more searches. Search Console doesn't change it.
+**Demand** shows how much each prompt is searched on Google, compared with your other prompts, as five green bars. Search Console doesn't move it.
 
-Point at the bars for the Google keywords people search its topic as, each one's monthly searches from Google Keyword Planner, and their total. People who search these on Google are likely to ask AI the prompt too. Close keywords can share searches, so the total can count some twice.
+Point at the bars for its Google keywords and their monthly searches from Google Keyword Planner, in your brand's country:
 
-- Your active prompts are ranked by that total in fifths: the most searched fifth gets 5 bars, the least searched 1. Equal totals get the same bars, and a paused prompt is placed among the active ones.
-- Keywords with too few Google searches leave the bars empty.
-- Before its keywords are analyzed, it says **Not enough data**.
+- **From your prompt**: searches made of the prompt's own words, marked green in it. They set the bars.
+- **Broader searches that feed it**: wider searches on its topic. They don't move the bars.
 
-Demand isn't a count of AI searches. Click **Demand** to sort by the total.
+Active prompts are ranked by their own searches in fifths: the most searched fifth gets 5 bars, the least 1, and a paused prompt is placed among the active ones. Own words searched too little leave them empty: a niche question. Before its analysis it says **Not enough data**. An older analysis shows one list, all counted, until it's redone at night.
+
+Demand isn't a count of AI searches. Click it to sort.
 
 ## See prompts as a board
 

@@ -5499,7 +5499,7 @@
         },
         {
           "heading": "How it's estimated",
-          "text": "The estimate is the median monthly Google searches for the prompt's related keywords, times the AI adoption rate: the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).\n\nEvery night, Ansvisor analyzes the tracked prompts that have no volume yet: it picks five short Google keywords for each prompt's category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume."
+          "text": "The estimate is the median monthly Google searches for the prompt's related keywords, times the AI adoption rate: the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).\n\nEvery night, Ansvisor analyzes the tracked prompts that have no volume yet: it picks two or three Google searches made of each prompt's own words and two or three broader ones close to its topic, and reads their monthly Google searches in the brand's country. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume."
         },
         {
           "heading": "How the range is set",
@@ -5511,7 +5511,7 @@
         },
         {
           "heading": "How Demand is set",
-          "text": "Demand uses neither the AI estimate nor Search Console. It adds up the monthly Google searches of the prompt's keywords and ranks the brand's active prompts by that total in fifths, from 5 bars down to 1; equal totals get the same bars. A prompt whose keywords aren't analyzed yet shows **Not enough data**. Chat, the MCP server and exports name the bars as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.\n\nSite Audit's suggestions aren't tracked yet, so each is ranked by its estimate among the suggestions shown there instead.\n\nA low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them."
+          "text": "Demand uses neither the AI estimate nor Search Console. It adds up the monthly Google searches of the prompt's own keywords, the ones made of its words, and ranks the brand's active prompts by that total in fifths, from 5 bars down to 1; equal totals get the same bars. The broader searches that feed it show beside them and don't count. A prompt whose keywords aren't analyzed yet shows **Not enough data**. Chat, the MCP server and exports name the bars as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.\n\nSite Audit's suggestions aren't tracked yet, so each is ranked by its estimate among the suggestions shown there instead.\n\nA low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them."
         },
         {
           "heading": "In Chat and the MCP server",
@@ -5609,7 +5609,7 @@
         },
         {
           "heading": "Demand",
-          "text": "The KPI row's **Demand** card shows the same green bars as **Tracked Prompts**, with the prompt's Google searches a month. Point at it for the Google keywords people search its topic as and each one's monthly searches. Search Console and the signals below don't change it.\n\nThe page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked."
+          "text": "The KPI row's **Demand** card shows the same green bars as **Tracked Prompts**, with the prompt's Google searches a month. Point at it for its Google keywords and each one's monthly searches, in your brand's country: the ones made of the prompt's own words, which set the bars, and the broader searches that feed its topic. Search Console and the signals below don't change it.\n\nThe page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked."
         },
         {
           "heading": "How the signal level is scored",
@@ -5654,7 +5654,7 @@
         },
         {
           "heading": "Nothing to analyze by hand",
-          "text": "Volume analysis now runs on its own every night, so there is no **Analyze Volumes**, **Analyze New Prompts**, **Refresh Volumes** or **Re-analyze Keywords** button any more:\n\n- A tracked prompt with no volume gets one: Ansvisor picks its keywords and reads their monthly Google searches.\n- When a brand's volumes are over six months old, their Google searches are read again.\n\nA prompt you add today usually has its volume the next day. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed."
+          "text": "Volume analysis now runs on its own every night, so there is no **Analyze Volumes**, **Analyze New Prompts**, **Refresh Volumes** or **Re-analyze Keywords** button any more:\n\n- A tracked prompt with no volume gets one: Ansvisor picks its keywords, from its own words and broader ones that feed it, and reads their monthly Google searches.\n- When a brand's volumes are over six months old, their Google searches are read again.\n\nA prompt you add today usually has its volume the next day. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed."
         },
         {
           "heading": "Where you see it",
@@ -6132,7 +6132,7 @@
         },
         {
           "heading": "Demand",
-          "text": "**Demand** shows how much each prompt's topic is searched on Google, compared with your other prompts, as five green bars: more bars, more searches. Search Console doesn't change it.\n\nPoint at the bars for the Google keywords people search its topic as, each one's monthly searches from Google Keyword Planner, and their total. People who search these on Google are likely to ask AI the prompt too. Close keywords can share searches, so the total can count some twice.\n\n- Your active prompts are ranked by that total in fifths: the most searched fifth gets 5 bars, the least searched 1. Equal totals get the same bars, and a paused prompt is placed among the active ones.\n- Keywords with too few Google searches leave the bars empty.\n- Before its keywords are analyzed, it says **Not enough data**.\n\nDemand isn't a count of AI searches. Click **Demand** to sort by the total."
+          "text": "**Demand** shows how much each prompt is searched on Google, compared with your other prompts, as five green bars. Search Console doesn't move it.\n\nPoint at the bars for its Google keywords and their monthly searches from Google Keyword Planner, in your brand's country:\n\n- **From your prompt**: searches made of the prompt's own words, marked green in it. They set the bars.\n- **Broader searches that feed it**: wider searches on its topic. They don't move the bars.\n\nActive prompts are ranked by their own searches in fifths: the most searched fifth gets 5 bars, the least 1, and a paused prompt is placed among the active ones. Own words searched too little leave them empty: a niche question. Before its analysis it says **Not enough data**. An older analysis shows one list, all counted, until it's redone at night.\n\nDemand isn't a count of AI searches. Click it to sort."
         },
         {
           "heading": "See prompts as a board",

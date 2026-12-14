@@ -17,7 +17,7 @@ AI assistants don't publish how often people ask them something, so every AI sea
 
 The estimate is the median monthly Google searches for the prompt's related keywords, times the AI adoption rate: the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).
 
-Every night, Ansvisor analyzes the tracked prompts that have no volume yet: it picks five short Google keywords for each prompt's category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume.
+Every night, Ansvisor analyzes the tracked prompts that have no volume yet: it picks two or three Google searches made of each prompt's own words and two or three broader ones close to its topic, and reads their monthly Google searches in the brand's country. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume.
 
 ## How the range is set
 
@@ -33,7 +33,7 @@ Volumes fetched over six months ago count one level less until the nightly analy
 
 ## How Demand is set
 
-Demand uses neither the AI estimate nor Search Console. It adds up the monthly Google searches of the prompt's keywords and ranks the brand's active prompts by that total in fifths, from 5 bars down to 1; equal totals get the same bars. A prompt whose keywords aren't analyzed yet shows **Not enough data**. Chat, the MCP server and exports name the bars as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.
+Demand uses neither the AI estimate nor Search Console. It adds up the monthly Google searches of the prompt's own keywords, the ones made of its words, and ranks the brand's active prompts by that total in fifths, from 5 bars down to 1; equal totals get the same bars. The broader searches that feed it show beside them and don't count. A prompt whose keywords aren't analyzed yet shows **Not enough data**. Chat, the MCP server and exports name the bars as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.
 
 Site Audit's suggestions aren't tracked yet, so each is ranked by its estimate among the suggestions shown there instead.
 

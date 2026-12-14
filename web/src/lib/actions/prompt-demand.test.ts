@@ -81,25 +81,30 @@ describe('getPromptDemand', () => {
   it("ranks the brand's prompts as Tracked Prompts does, and gives the ones asked for", async () => {
     const demand = await getPromptDemand('b1', ['p1', 'p4', 'p6', 'other-brand']);
 
-    // Fifths of the brand's prompts by their keywords' searches.
+    // Fifths of the brand's prompts by their keywords' searches; analyses
+    // from before 00626, so every keyword counts.
+    const unsplit = { split: false, feeds: [], feedsTotal: 0, locationCode: null };
     expect(demand).toEqual({
       p1: {
         bars: 5,
         level: 'high',
         total: 600,
         keywords: [{ keyword: 'p1 keyword', searches: 600 }],
+        ...unsplit,
       },
       p4: {
         bars: 3,
         level: 'medium',
         total: 300,
         keywords: [{ keyword: 'p4 keyword', searches: 300 }],
+        ...unsplit,
       },
       p6: {
         bars: 1,
         level: 'low',
         total: 100,
         keywords: [{ keyword: 'p6 keyword', searches: 100 }],
+        ...unsplit,
       },
     });
     // Volumes are read for the brand's prompts alone.
