@@ -102,9 +102,18 @@ vi.mock('../lib/run-settlement.js', () => ({ settleTrackingRun }));
 const refreshRunDays = vi.hoisted(() => vi.fn());
 vi.mock('../lib/insights-rollups.js', () => ({ refreshRunDays }));
 vi.mock('../lib/ai-tracker.js', () => ({ runPrompt: vi.fn(), analyzeSentimentAI: vi.fn() }));
-vi.mock('../lib/opportunity-generator.js', () => ({ generateContentOpportunities: vi.fn() }));
-vi.mock('../lib/prompt-clusters.js', () => ({ refreshPromptClusters: vi.fn(async () => {}) }));
-vi.mock('../lib/site-pages.js', () => ({ refreshSitePages: vi.fn(async () => {}) }));
+const generateContentOpportunities = vi.hoisted(() => vi.fn());
+vi.mock('../lib/opportunity-generator.js', () => ({ generateContentOpportunities }));
+const refreshPromptClusters = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('../lib/prompt-clusters.js', () => ({ refreshPromptClusters }));
+const refreshSitePages = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('../lib/site-pages.js', () => ({ refreshSitePages }));
+// The workspace's AI budget, as the nightly run reads it (scale plan PR 7).
+const aiBudgetSpent = vi.hoisted(() => vi.fn(async () => false));
+vi.mock('../lib/plan-guard.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  aiBudgetSpent,
+}));
 const firstSuggestPrompts = vi.hoisted(() => vi.fn());
 const autoSuggestPrompts = vi.hoisted(() => vi.fn());
 vi.mock('../lib/auto-prompt-suggestions.js', () => ({ autoSuggestPrompts, firstSuggestPrompts }));
@@ -133,6 +142,10 @@ beforeEach(() => {
   firstSuggestPrompts.mockReset().mockResolvedValue({ refreshed: false });
   firstTopicIdeas.mockReset().mockResolvedValue({ written: false });
   autoSuggestPrompts.mockReset().mockResolvedValue({ refreshed: false });
+  generateContentOpportunities.mockReset().mockResolvedValue({ generated: 0 });
+  refreshPromptClusters.mockClear();
+  refreshSitePages.mockClear();
+  aiBudgetSpent.mockReset().mockResolvedValue(false);
   settleTrackingRun.mockReset().mockResolvedValue({ stamped: true, lateStamp: null });
   refreshRunDays.mockReset().mockResolvedValue(true);
 });
@@ -218,5 +231,38 @@ describe('processTrackingJob, the first prompt suggestions', () => {
     await fullRun('cron');
     expect(firstSuggestPrompts).not.toHaveBeenCalled();
     expect(firstTopicIdeas).not.toHaveBeenCalled();
+  });
+});
+
+describe('processTrackingJob, the nightly opportunities and suggestions', () => {
+  beforeEach(() => {
+    db.stampedRuns = [{ id: 'yesterday' }];
+    db.pendingPolls = [pending('t1', 't2'), []];
+    db.profile = { organization_id: 'o1' };
+  });
+
+  it('runs them on a cron run while the AI budget has room', async () => {
+    await fullRun('cron');
+    expect(aiBudgetSpent).toHaveBeenCalledExactlyOnceWith('o1');
+    expect(refreshPromptClusters).toHaveBeenCalledWith('b1');
+    expect(generateContentOpportunities).toHaveBeenCalledWith('b1', { nightly: true });
+    expect(autoSuggestPrompts).toHaveBeenCalledOnce();
+  });
+
+  it('skips their model calls on a cron run once the AI budget is used up, still reading the pages', async () => {
+    aiBudgetSpent.mockResolvedValue(true);
+    await fullRun('cron');
+    expect(aiBudgetSpent).toHaveBeenCalledExactlyOnceWith('o1');
+    expect(refreshSitePages).toHaveBeenCalledWith('b1');
+    expect(refreshPromptClusters).not.toHaveBeenCalled();
+    expect(generateContentOpportunities).not.toHaveBeenCalled();
+    expect(autoSuggestPrompts).not.toHaveBeenCalled();
+  });
+
+  it('leaves a run someone started as it was, without reading the budget', async () => {
+    aiBudgetSpent.mockResolvedValue(true);
+    await fullRun();
+    expect(aiBudgetSpent).not.toHaveBeenCalled();
+    expect(generateContentOpportunities).toHaveBeenCalledWith('b1', { nightly: false });
   });
 });

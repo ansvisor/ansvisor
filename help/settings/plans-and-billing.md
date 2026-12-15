@@ -1,15 +1,15 @@
 ---
 title: Your plan, billing and invoices
 route: /dashboard/settings/billing
-keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, enterprise plan, contract plan, agency plan, agency 10, agency 25, buy agency plan]
+keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, ai usage used up, nightly work paused, enterprise plan, contract plan, agency plan, agency 10, agency 25, buy agency plan]
 synonyms: [my subscription, upgrade plan, update card, billing address, tax id, receipts, how much do I pay, agency pricing]
 plan: starter
-updated: 2026-12-13
-last_checked: 2026-12-13
+updated: 2026-12-15
+last_checked: 2026-12-15
 owner: Cihan
 app_version: 0.4.0
 approved: false
-sources: [web/src/components/settings/billing-section.tsx, web/src/components/settings/plan-switcher.tsx, web/src/components/settings/agency-plan-cards.tsx, web/src/components/settings/ai-usage-card.tsx, web/src/components/settings/invoice-list.tsx]
+sources: [server/src/lib/sweep-ai-budget.js, web/src/components/settings/billing-section.tsx, web/src/components/settings/plan-switcher.tsx, web/src/components/settings/agency-plan-cards.tsx, web/src/components/settings/ai-usage-card.tsx, web/src/components/settings/invoice-list.tsx]
 ---
 **Settings › Plans & billing** starts with a summary of your plan, then three views: **Plans**, **Add-ons** and **Invoices**. It opens on **Plans**. Ansvisor Cloud only.
 
@@ -18,6 +18,10 @@ sources: [web/src/components/settings/billing-section.tsx, web/src/components/se
 The card at the top shows your plan, its status, its price and when it renews (or when it ends, if it is set to). Under it, the answers a month your tracking gives and the price of 1,000. Next to it, this period's AI usage: how much is used, a bar and when it resets. Hover the **(i)** for what shares it, and click **What used it** for each feature's share and, with Chat on, each agent's.
 
 **Change Plan** opens **Plans**. **Manage Billing** opens Stripe's billing page, where you update your card, billing address and tax ID.
+
+## When the AI usage is used up
+
+Once this period's AI usage is used up, the work Ansvisor does on its own each night waits too: new content opportunities and the weekly prompt suggestions, the demand analysis of newly added prompts, the Action Center's task writing, the weekly re-read of your brand's facts, and the reading of newly cited sites. Daily tracking and your answers carry on as usual. The waiting work picks up on the first night after the usage resets or a top-up is bought.
 
 ## The views
 
