@@ -67,10 +67,16 @@ describe('a waiting prompt is not tracked and not counted', () => {
   it('is left out of the tracking worker’s read, even when its id is asked for', () => {
     const worker = flat(readFileSync(root('server/src/workers/tracking-worker.js'), 'utf8'));
     expect(worker).toContain(
-      "let promptsQuery = supabaseAdmin .from('prompts') .select('*') .in('prompt_set_id', setIds) .eq('is_active', true);",
+      'await readActivePrompts(supabaseAdmin, setIds, { promptId, promptIds, });',
     );
-    expect(worker).toContain("promptsQuery = promptsQuery.eq('id', promptId);");
-    expect(worker).toContain("promptsQuery = promptsQuery.in('id', promptIds);");
+    // The worker's read (paged, server/src/lib/active-prompts.js) keeps the active filter on
+    // every query: all prompts, one asked-for id and a list of asked-for ids alike.
+    const read = flat(readFileSync(root('server/src/lib/active-prompts.js'), 'utf8'));
+    expect(read).toContain(
+      "client.from('prompts').select('*').in('prompt_set_id', setIds).eq('is_active', true);",
+    );
+    expect(read).toContain("base().eq('id', promptId)");
+    expect(read).toContain("base().in('id', chunk)");
   });
 
   it('takes no room on the plan: the quota counts active prompts only', () => {
