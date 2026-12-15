@@ -42,6 +42,7 @@ import {
   taskProblems,
 } from './quality.js';
 import { buildRetryPrompt, buildTaskWriterPrompt, taskWriterSchema } from './prompt.js';
+import { recordJobUnits } from '../../automation-jobs.js';
 import { sweepBudgetCheck } from '../../sweep-ai-budget.js';
 
 /** Whether this deployment writes tasks at all. */
@@ -564,7 +565,9 @@ const SWEEP_LIMIT = 20;
  * a brand's signal pass and once a day for the ones it missed. An
  * organization whose AI budget is already used up is skipped before any
  * action is read (`budgetSpent`, once per organization a sweep); one whose
- * budget runs out during the sweep, for the rest of it.
+ * budget runs out during the sweep, for the rest of it. So is one whose
+ * Action Center job staff turned off or capped a month (scale plan PR 6);
+ * the tasks written count toward the cap.
  * Only for tracked brands (onlyTrackedBrands): on the cloud, of
  * organizations still on a plan (2026-10-27); never a demo brand's actions
  * (00380), which are sample data; never a paused brand's (2026-12-12).
@@ -577,7 +580,8 @@ export async function sweepActionTasks({
   brandId,
   now = new Date(),
   limit = SWEEP_LIMIT,
-  budgetSpent = sweepBudgetCheck('[task-writer]'),
+  budgetSpent = sweepBudgetCheck('[task-writer]', { job: 'action_center' }),
+  record = recordJobUnits,
 } = {}) {
   if (!isTaskWriterEnabled()) return { skipped: 'disabled' };
   let query = onlyTrackedBrands(
@@ -608,8 +612,10 @@ export async function sweepActionTasks({
     }
     try {
       const result = await writeTasksForAction(action.id, { trigger: 'auto', now });
-      if (result.status === 'written') outcome.written += 1;
-      else outcome.skipped += 1;
+      if (result.status === 'written') {
+        outcome.written += 1;
+        await record(action.brands?.organization_id, 'action_center', result.tasks?.length ?? 1);
+      } else outcome.skipped += 1;
     } catch (err) {
       if (err instanceof PlanLimitError) {
         spent.add(action.brand_id);

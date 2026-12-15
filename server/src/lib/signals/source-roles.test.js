@@ -11,8 +11,14 @@ const db = vi.hoisted(() => ({
   asked: [],
   fail: new Set(),
   spent: vi.fn(async () => false),
+  blocked: vi.fn(async () => null),
 }));
 
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on, nothing counted.
+vi.mock('../automation-jobs.js', () => ({
+  automationJobBlocked: (orgId, job) => db.blocked(orgId, job),
+  recordJobUnits: async () => {},
+}));
 vi.mock('../../config/supabase.js', () => ({
   default: {
     from: () => {
@@ -52,6 +58,7 @@ beforeEach(() => {
   db.asked = [];
   db.fail = new Set();
   db.spent = vi.fn(async () => false);
+  db.blocked = vi.fn(async () => null);
 });
 
 describe('readSiteRoles', () => {
@@ -100,6 +107,15 @@ describe('readSiteRoles', () => {
     expect(roles.has('forum.example')).toBe(false);
     expect(db.asked).toEqual([]);
     expect(db.spent.mock.calls).toEqual([['o1']]);
+  });
+
+  it('asks the model nothing for a workspace whose Action Center job is off, nor reads its budget', async () => {
+    db.blocked = vi.fn(async () => 'off');
+    const roles = await readSiteRoles({ orgId: 'o1', sites: ['forum.example'] });
+    expect(roles.size).toBe(0);
+    expect(db.asked).toEqual([]);
+    expect(db.blocked.mock.calls).toEqual([['o1', 'action_center']]);
+    expect(db.spent).not.toHaveBeenCalled();
   });
 
   it('asks nothing when the budget cannot be read', async () => {

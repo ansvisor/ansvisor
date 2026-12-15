@@ -24284,6 +24284,60 @@
       "doneStarted": "{brand} runs again.",
       "notFound": "This brand isn’t in this account any more."
     },
+    "automation": {
+      "title": "Automatic jobs",
+      "subtitle": "AI work that runs by itself for this account · last {days} days",
+      "description": "Turn off a job this account doesn’t need, or cap it per month. Every job also stops once the AI budget is used up.",
+      "columns": {
+        "job": "Job",
+        "runs": "Runs",
+        "aiUses": "AI uses",
+        "estCost": "Est. cost",
+        "cap": "Monthly cap",
+        "on": "On"
+      },
+      "jobs": {
+        "sentiment": {
+          "name": "Sentiment",
+          "note": "Per brand: the brand’s Sentiment switch",
+          "runs": "Every tracking run, answers naming the brand"
+        },
+        "content_opportunities": {
+          "name": "Content opportunities",
+          "runs": "After each tracking run, with clusters and site page crawl"
+        },
+        "prompt_suggestions": {
+          "name": "Weekly prompt suggestions",
+          "runs": "After the night’s tracking, once a week"
+        },
+        "demand_analysis": {
+          "name": "Demand analysis",
+          "runs": "Every night and every 10 minutes, {prompts, number} prompts a night"
+        },
+        "action_center": {
+          "name": "Action Center",
+          "runs": "Signal pass every night, then the tasks it runs"
+        },
+        "competitor_timeline": { "name": "Competitor timeline", "runs": "Every night" },
+        "brand_facts": { "name": "Brand facts", "runs": "Read once a week" },
+        "page_opportunities": { "name": "Page opportunities", "runs": "Every night" },
+        "site_audit": {
+          "name": "Site audit",
+          "note": "Customer setting: Settings › Site audit",
+          "runs": "On the customer’s schedule"
+        }
+      },
+      "noCap": "No cap",
+      "capLabel": "Monthly cap for {job}",
+      "switchLabel": "{job} on",
+      "perBrand": "Per brand",
+      "customer": "Customer",
+      "footer": "Off: the job doesn’t run for this account. A cap stops it for the rest of the month (opportunities, tasks or runs, as each job counts). Tracking itself is controlled by Stop on each brand.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Automatic jobs saved.",
+      "invalidCap": "A cap is a whole number from 0 to {max, number}; leave it empty for no cap."
+    },
     "planLimits": {
       "title": "Custom limits",
       "description": "This Enterprise contract’s own limits. A limit not set here is the Enterprise plan’s default.",
@@ -24323,6 +24377,7 @@
       "brandStarted": "Started {brand} again",
       "accountStopped": "Stopped the account (was {status})",
       "accountStarted": "Started the account again ({status})",
+      "automationChanged": "Changed the automatic jobs",
       "limitChanged": "Changed {limit} from {from} to {to}",
       "planDefault": "the plan default"
     }

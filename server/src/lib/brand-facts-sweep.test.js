@@ -5,6 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * before whose site was read over a week ago, a bounded number a night.
  */
 
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on, nothing counted.
+vi.mock('./automation-jobs.js', () => ({
+  automationJobBlocked: async () => null,
+  recordJobUnits: async () => {},
+}));
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 let cloud;
 vi.mock('../config/plans.js', () => ({
@@ -86,6 +91,25 @@ describe('sweepBrandFacts', () => {
     expect(budgetSpent.mock.calls).toEqual([['o1'], ['o2']]);
     // o1's brands stay first in line for the next run: not marked read.
     expect(writes.filter((w) => w.table === 'brand_fact_pages')).toEqual([]);
+  });
+
+  it('skips a workspace whose brand facts job is off or capped, and counts each read', async () => {
+    const { db } = fakeDb({
+      brand_fact_pages: [row('b1', 'o1', 9), row('b2', 'o2', 8)],
+      organizations: [
+        { id: 'o1', subscription_status: 'active' },
+        { id: 'o2', subscription_status: 'active' },
+      ],
+    });
+    const refresh = vi.fn().mockResolvedValue({ noDomain: false, paused: false });
+    const budgetSpent = vi.fn(async (orgId) => (orgId === 'o1' ? 'off' : false));
+    const record = vi.fn(async () => {});
+    expect(await sweepBrandFacts({ now: NOW, db, refresh, budgetSpent, record })).toMatchObject({
+      read: 1,
+      paused: 1,
+    });
+    expect(refresh.mock.calls.map(([id]) => id)).toEqual(['b2']);
+    expect(record).toHaveBeenCalledExactlyOnceWith('o2', 'brand_facts', 1);
   });
 
   it('reads every brand when the budget has room', async () => {

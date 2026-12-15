@@ -16,6 +16,10 @@ const db = vi.hoisted(() => ({
   profile: null,
 }));
 
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on unless a test says so.
+const automationJobBlocked = vi.hoisted(() => vi.fn(async () => null));
+const recordJobUnits = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('../lib/automation-jobs.js', () => ({ automationJobBlocked, recordJobUnits }));
 vi.mock('../config/supabase.js', () => {
   const answer = (table, ops) => {
     const did = (op) => ops.includes(op);
@@ -146,6 +150,8 @@ beforeEach(() => {
   refreshPromptClusters.mockClear();
   refreshSitePages.mockClear();
   aiBudgetSpent.mockReset().mockResolvedValue(false);
+  automationJobBlocked.mockReset().mockResolvedValue(null);
+  recordJobUnits.mockReset();
   settleTrackingRun.mockReset().mockResolvedValue({ stamped: true, lateStamp: null });
   refreshRunDays.mockReset().mockResolvedValue(true);
 });
@@ -259,10 +265,33 @@ describe('processTrackingJob, the nightly opportunities and suggestions', () => 
     expect(autoSuggestPrompts).not.toHaveBeenCalled();
   });
 
+  it('skips the opportunities a staff member turned off, still suggesting prompts', async () => {
+    automationJobBlocked.mockImplementation(async (_org, job) =>
+      job === 'content_opportunities' ? 'off' : null,
+    );
+    await fullRun('cron');
+    expect(refreshSitePages).toHaveBeenCalledWith('b1');
+    expect(refreshPromptClusters).not.toHaveBeenCalled();
+    expect(generateContentOpportunities).not.toHaveBeenCalled();
+    expect(autoSuggestPrompts).toHaveBeenCalledOnce();
+  });
+
+  it('skips the weekly suggestions once their monthly cap is reached, and counts the opportunities written', async () => {
+    automationJobBlocked.mockImplementation(async (_org, job) =>
+      job === 'prompt_suggestions' ? 'cap' : null,
+    );
+    generateContentOpportunities.mockResolvedValueOnce({ generated: 2, merged: 0 });
+    await fullRun('cron');
+    expect(generateContentOpportunities).toHaveBeenCalledWith('b1', { nightly: true });
+    expect(autoSuggestPrompts).not.toHaveBeenCalled();
+    expect(recordJobUnits).toHaveBeenCalledWith('o1', 'content_opportunities', 2);
+  });
+
   it('leaves a run someone started as it was, without reading the budget', async () => {
     aiBudgetSpent.mockResolvedValue(true);
     await fullRun();
     expect(aiBudgetSpent).not.toHaveBeenCalled();
+    expect(automationJobBlocked).not.toHaveBeenCalled();
     expect(generateContentOpportunities).toHaveBeenCalledWith('b1', { nightly: false });
   });
 });

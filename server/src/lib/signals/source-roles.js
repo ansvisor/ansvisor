@@ -5,7 +5,8 @@ import { resolveModel } from '../ai-provider.js';
 import { CONTENT_READ_MAX_TOKENS } from '../content-brief.js';
 import { keptSite, sourceClassModelId } from '../content-source-class.js';
 import { logger } from '../logger.js';
-import { aiBudgetSpent, reserveAiBudget } from '../plan-guard.js';
+import { reserveAiBudget } from '../plan-guard.js';
+import { sweepBudgetCheck } from '../sweep-ai-budget.js';
 import { objectOptions } from '../structured-output.js';
 
 /**
@@ -95,16 +96,13 @@ async function readRole({ orgId, site, modelId }) {
   }
 }
 
-/** Whether `orgId`'s AI budget is used up; a read that fails counts as used up, logged. */
-async function budgetUsedUp(orgId) {
-  try {
-    const spent = await aiBudgetSpent(orgId);
-    if (spent) logger.info({ orgId }, '[source-roles] AI budget used up: sites not read');
-    return spent;
-  } catch (err) {
-    logger.error({ err, orgId }, '[source-roles] AI budget not read: sites not read');
-    return true;
-  }
+/**
+ * Whether `orgId`'s sites wait: its Action Center job turned off or capped
+ * by staff (scale plan PR 6), or its AI budget used up (PR 7). A read that
+ * fails counts as a wait, logged.
+ */
+function budgetUsedUp(orgId) {
+  return sweepBudgetCheck('[source-roles]', { job: 'action_center' })(orgId);
 }
 
 /**

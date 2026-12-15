@@ -8,6 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const tables = {};
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on, nothing counted.
+vi.mock('./automation-jobs.js', () => ({
+  automationJobBlocked: async () => null,
+  recordJobUnits: async () => {},
+}));
 vi.mock('../config/supabase.js', () => ({
   default: {
     from: (table) => {
@@ -40,7 +45,14 @@ const {
 const NOW = Date.parse('2026-12-14T15:00:00Z');
 
 /** Every call lands in `calls`, in order; `stopped` brands have a reason, `busy` ones a run in flight. */
-function deps({ stopped = {}, busy = [], fail = [], missing = new Map(), configured = true } = {}) {
+function deps({
+  stopped = {},
+  busy = [],
+  fail = [],
+  missing = new Map(),
+  configured = true,
+  stops = {},
+} = {}) {
   const calls = [];
   const held = new Set(busy);
   return {
@@ -66,6 +78,10 @@ function deps({ stopped = {}, busy = [], fail = [], missing = new Map(), configu
       },
       track: () => {},
       release: (id) => (calls.push(['release', id]), held.delete(id)),
+      // Each brand's workspace is named after it; `stops` says which skip.
+      orgsOf: async (ids) => new Map(ids.map((id) => [id, `org-${id}`])),
+      jobCheck: () => async (orgId) => stops[orgId] ?? false,
+      record: async (orgId, job, units) => calls.push(['record', orgId, job, units]),
     },
   };
 }
@@ -179,7 +195,14 @@ describe('sweepNewPromptVolumes', () => {
       ['analyze', 'large', true, false],
       ['analyze', 'small', true, false],
     ]);
-    expect(outcome).toEqual({ analyzed: 2, brands: 2, deferred: 0, busy: 0, failed: 0 });
+    expect(outcome).toEqual({
+      analyzed: 2,
+      brands: 2,
+      deferred: 0,
+      busy: 0,
+      skipped: 0,
+      failed: 0,
+    });
   });
 
   it('skips stopped brands, busy ones and ones already asked for; defers past its limit', async () => {
@@ -201,7 +224,31 @@ describe('sweepNewPromptVolumes', () => {
     expect(d.calls.filter(([call]) => call === 'analyze')).toEqual([
       ['analyze', 'fits', true, false],
     ]);
-    expect(outcome).toEqual({ analyzed: 1, brands: 1, deferred: 1, busy: 1, failed: 0 });
+    expect(outcome).toEqual({
+      analyzed: 1,
+      brands: 1,
+      deferred: 1,
+      busy: 1,
+      skipped: 0,
+      failed: 0,
+    });
+  });
+
+  it('skips a workspace whose demand analysis is off or capped, and counts what it analyzed', async () => {
+    const d = deps({
+      missing: new Map([
+        ['off', 5],
+        ['capped', 4],
+        ['open', 2],
+      ]),
+      stops: { 'org-off': 'off', 'org-capped': 'cap' },
+    });
+    const outcome = await sweepNewPromptVolumes({ now: NOW, deps: d.deps });
+    expect(d.calls.filter(([call]) => call === 'analyze' || call === 'record')).toEqual([
+      ['analyze', 'open', true, false],
+      ['record', 'org-open', 'demand_analysis', 1],
+    ]);
+    expect(outcome).toMatchObject({ analyzed: 1, brands: 1, skipped: 2 });
   });
 
   it('counts a brand whose run fails, gives it back and goes on', async () => {
@@ -213,7 +260,14 @@ describe('sweepNewPromptVolumes', () => {
       fail: ['bad'],
     });
     const outcome = await sweepNewPromptVolumes({ now: NOW, deps: d.deps });
-    expect(outcome).toEqual({ analyzed: 1, brands: 1, deferred: 0, busy: 0, failed: 1 });
+    expect(outcome).toEqual({
+      analyzed: 1,
+      brands: 1,
+      deferred: 0,
+      busy: 0,
+      skipped: 0,
+      failed: 1,
+    });
     expect(d.held.size).toBe(0);
   });
 

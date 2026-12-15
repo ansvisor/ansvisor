@@ -32,7 +32,9 @@
 
 import supabaseAdmin from '../../../config/supabase.js';
 import { onlyTrackedBrands, trackedBrandColumns } from '../../active-subscriptions.js';
+import { recordJobUnits } from '../../automation-jobs.js';
 import { logger } from '../../logger.js';
+import { sweepBudgetCheck } from '../../sweep-ai-budget.js';
 import { APPROVAL_PERMISSIONS, AUTOMATABLE_MODES, getTask } from '../tasks/registry.js';
 import { resolveBrandSources } from '../sources.js';
 import { getTool } from './tools.js';
@@ -298,7 +300,14 @@ export async function runTask(taskId, { now = new Date(), sources } = {}) {
  * cannot stop the sweep: the whole point of the layer is that a step failing
  * costs a step.
  */
-export async function sweepTaskExecution({ now = new Date() } = {}) {
+export async function sweepTaskExecution({
+  now = new Date(),
+  // A workspace whose Action Center job staff turned off or capped a month
+  // (scale plan PR 6) runs no task; each task run counts one toward the
+  // cap. No AI budget check: a tool asks no model.
+  skipOrg = sweepBudgetCheck('[task-run]', { job: 'action_center', budget: false }),
+  record = recordJobUnits,
+} = {}) {
   const { maxTaskRunsPerNight } = noise;
 
   // Candidate tasks: not finished, on an action nobody has closed. The tool
@@ -313,7 +322,7 @@ export async function sweepTaskExecution({ now = new Date() } = {}) {
   const query = supabaseAdmin
     .from('action_tasks')
     .select(
-      `id, task_key, action_id, retry_after:output->>retryAfter, actions!inner(status, brands!inner(${trackedBrandColumns()}))`,
+      `id, task_key, action_id, retry_after:output->>retryAfter, actions!inner(status, brands!inner(${trackedBrandColumns()}, organization_id))`,
     );
   const { data: rows, error } = await onlyTrackedBrands(query, 'actions.brands')
     .in('status', RUNNABLE_STATUSES)
@@ -327,14 +336,19 @@ export async function sweepTaskExecution({ now = new Date() } = {}) {
   // One waiting to be tried again doesn't take a place under the ceiling.
   const withTool = (rows ?? []).filter((row) => getTask(row.task_key)?.tool);
   const waiting = (row) => row.retry_after && Date.parse(row.retry_after) > now.getTime();
-  const runnable = withTool.filter((row) => !waiting(row));
+  const allowed = [];
+  for (const row of withTool) {
+    if (!(await skipOrg(row.actions?.brands?.organization_id))) allowed.push(row);
+  }
+  const runnable = allowed.filter((row) => !waiting(row));
   const attempts = runnable.slice(0, maxTaskRunsPerNight);
 
   const summary = {
     succeeded: 0,
     failed: 0,
     blocked: 0,
-    waitingToRetry: withTool.length - runnable.length,
+    waitingToRetry: allowed.length - runnable.length,
+    skippedForWorkspace: withTool.length - allowed.length,
     skippedForCeiling: runnable.length - attempts.length,
   };
 
@@ -342,6 +356,9 @@ export async function sweepTaskExecution({ now = new Date() } = {}) {
     try {
       const result = await runTask(row.id, { now });
       summary[result.status === 'succeeded' ? 'succeeded' : result.status] += 1;
+      if (result.status === 'succeeded') {
+        await record(row.actions?.brands?.organization_id, 'action_center', 1);
+      }
     } catch (err) {
       // An unexpected throw — a task row that vanished mid-sweep, a database
       // error. One task's problem, not the sweep's.
