@@ -527,7 +527,7 @@ ${
   }${
     catalogCandidates.length
       ? `
-- WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${Math.min(MIN_FROM_CATALOG, catalogCandidates.length)} shopping suggestions from those categories: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
+- WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${Math.min(MIN_FROM_CATALOG, catalogCandidates.length)} shopping suggestions from those categories: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it; when a category lists several shoppers' budgets, ask a separate budget question at each of them, e.g. "best phones under 50,000 TL" and "which phone should I buy for 100,000 TL"), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
       : ''
   }${
     productCandidates.length
@@ -598,7 +598,7 @@ The brand's product catalog categories (live products, price band):
 ${catalogCandidates
   .map(
     (c) =>
-      `  • "${c.category}" — ${c.products.toLocaleString('en-US')} products${c.currency ? `, ${c.priceLow}–${c.priceHigh} ${c.currency} (most under ${c.priceUnder} ${c.currency})` : ''}`,
+      `  • "${c.category}" — ${c.products.toLocaleString('en-US')} products${c.currency ? `, ${c.priceLow}–${c.priceHigh} ${c.currency} (most under ${c.priceUnder} ${c.currency})${c.priceTiers?.length > 1 ? `; shoppers' budgets: ${c.priceTiers.map((t) => t.toLocaleString('en-US')).join(', ')} ${c.currency}` : ''}` : ''}`,
   )
   .join('\n')}`
     : ''
@@ -909,6 +909,7 @@ export async function refreshBrandSuggestions(
                   priceLow: catalogCandidate.priceLow,
                   priceHigh: catalogCandidate.priceHigh,
                   priceUnder: catalogCandidate.priceUnder,
+                  priceTiers: catalogCandidate.priceTiers ?? [],
                   currency: catalogCandidate.currency,
                 }
               : null,
