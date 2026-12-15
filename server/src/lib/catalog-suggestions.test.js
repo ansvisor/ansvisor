@@ -23,6 +23,8 @@ import {
   getCatalogSuggestionCandidates,
   getCatalogTopicCandidates,
   roundPrice,
+  priceTiers,
+  MAX_PRICE_TIERS,
   withCategories,
 } from './catalog-suggestions.js';
 
@@ -83,6 +85,45 @@ describe('roundPrice', () => {
   });
 });
 
+describe('priceTiers', () => {
+  it('reads the percentiles the database sends, numbers or strings', () => {
+    const [candidate] = catalogCandidates([
+      {
+        category: 'Phones',
+        products: 40,
+        price_low: 7_999,
+        price_high: 129_999,
+        price_p25: '17499',
+        price_p50: 32_000,
+        price_p75: 48_900,
+        price_p90: 96_000,
+        currency: 'TRY',
+      },
+    ]);
+    expect(candidate.priceUnder).toBe(50_000);
+    expect(candidate.priceTiers).toEqual([20_000, 40_000, 100_000]);
+  });
+
+  it('gives a wide category several round budgets, lowest first', () => {
+    expect(priceTiers({ p25: 17_499, p50: 32_000, p75: 48_900, p90: 96_000 })).toEqual([
+      20_000, 40_000, 100_000,
+    ]);
+  });
+
+  it('gives a narrow category one budget', () => {
+    expect(priceTiers({ p25: 118, p50: 125, p75: 139, p90: 149 })).toEqual([150]);
+  });
+
+  it(`keeps ${MAX_PRICE_TIERS} budgets at most`, () => {
+    expect(priceTiers({ p25: 9, p50: 90, p75: 900, p90: 9000 })).toHaveLength(MAX_PRICE_TIERS);
+  });
+
+  it('falls back to the one budget a read without percentiles has', () => {
+    expect(priceTiers({ p75: null }, 150)).toEqual([150]);
+    expect(priceTiers({}, null)).toEqual([]);
+  });
+});
+
 describe('catalogCandidates', () => {
   it("offers the database's categories in its order, with a band where they share a currency", () => {
     expect(
@@ -121,6 +162,7 @@ describe('catalogCandidates', () => {
         priceLow: 60,
         priceHigh: 180,
         priceUnder: 150,
+        priceTiers: [150],
         currency: 'USD',
       },
       {
@@ -129,6 +171,7 @@ describe('catalogCandidates', () => {
         priceLow: null,
         priceHigh: null,
         priceUnder: null,
+        priceTiers: [],
         currency: null,
       },
       {
@@ -137,6 +180,7 @@ describe('catalogCandidates', () => {
         priceLow: null,
         priceHigh: null,
         priceUnder: null,
+        priceTiers: [],
         currency: null,
       },
     ]);
@@ -178,6 +222,7 @@ describe('getCatalogSuggestionCandidates', () => {
         priceLow: 99,
         priceHigh: 129,
         priceUnder: 150,
+        priceTiers: [150],
         currency: 'USD',
       },
     ]);

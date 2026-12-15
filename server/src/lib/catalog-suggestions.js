@@ -43,13 +43,45 @@ export function roundPrice(value) {
   return 10 * scale;
 }
 
+/** Budgets offered per category at most. */
+export const MAX_PRICE_TIERS = 4;
+/** A budget is offered only when it is this many times the one below it. */
+export const TIER_STEP = 1.5;
+
+/**
+ * Round budgets a shopper names for a category, lowest first: its 25th,
+ * 50th, 75th and 90th-percentile prices, each rounded up (roundPrice), kept
+ * only when it is TIER_STEP times the budget below it, so a narrow category
+ * gets one budget and a wide one ("phones, 8,000–120,000") gets several:
+ * 20,000, 50,000, 100,000. A read without the percentiles (before 00628)
+ * gives the one budget it has, `under`.
+ *
+ * @param {{ p25?: number|null, p50?: number|null, p75?: number|null, p90?: number|null }} percentiles
+ * @param {number|null} under
+ * @returns {number[]}
+ */
+export function priceTiers({ p25, p50, p75, p90 } = {}, under = null) {
+  const tiers = [];
+  for (const value of [p25, p50, p75, p90]) {
+    const price = roundPrice(Number(value));
+    if (price === null) continue;
+    const last = tiers[tiers.length - 1];
+    if (last !== undefined && price < last * TIER_STEP) continue;
+    tiers.push(price);
+  }
+  if (tiers.length === 0) return under === null ? [] : [under];
+  return tiers.slice(0, MAX_PRICE_TIERS);
+}
+
 /**
  * The database's categories as candidates, in its order: each one's live
  * products and, when its priced products share a currency, their lowest
  * and highest price and the round price most of them sell under (the 75th
- * percentile, rounded up).
+ * percentile, rounded up), with the round budgets shoppers name in it
+ * (priceTiers).
  *
- * @param {{ category: string, products: number, price_low: number|string|null, price_high: number|string|null, price_p75: number|string|null, currency: string|null }[]} rows
+ * @param {{ category: string, products: number, price_low: number|string|null, price_high: number|string|null, price_p75: number|string|null, currency: string|null,
+ *   price_p25?: number|string|null, price_p50?: number|string|null, price_p90?: number|string|null }[]} rows
  */
 export function catalogCandidates(rows) {
   return rows.slice(0, MAX_CANDIDATES).map((row) => {
@@ -61,6 +93,12 @@ export function catalogCandidates(rows) {
       priceLow: band ? Number(row.price_low) : null,
       priceHigh: band ? Number(row.price_high) : null,
       priceUnder: band ? under : null,
+      priceTiers: band
+        ? priceTiers(
+            { p25: row.price_p25, p50: row.price_p50, p75: row.price_p75, p90: row.price_p90 },
+            under,
+          )
+        : [],
       currency: band ? row.currency : null,
     };
   });
