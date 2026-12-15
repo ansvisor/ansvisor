@@ -64,6 +64,15 @@ describe('stickyTableClasses', () => {
     expect(c.table).not.toContain('[&_thead_th]:sticky');
   });
 
+  test('the first column is pinned from md up only: on a phone it scrolls with the table', () => {
+    const c = stickyTableClasses({ stickyHeader: true, stickyFirstColumn: true });
+    const firstColumn = c.table.split(' ').filter((cls) => cls.includes('first-child'));
+    expect(firstColumn.length).toBeGreaterThan(0);
+    for (const cls of firstColumn) expect(cls.startsWith('md:')).toBe(true);
+    // The header still pins at every width.
+    expect(c.table.split(' ')).toContain('[&_thead_th]:sticky');
+  });
+
   test("the pinned cell has the card's background and repaints the row's hover and selected tints", () => {
     const c = stickyTableClasses({ stickyFirstColumn: true });
     expect(c.table).toContain('[&_tr>*:first-child]:bg-card');

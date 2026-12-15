@@ -4727,7 +4727,7 @@ function AllPromptsTab({
                         openPositionsPanel(p.id);
                     }}
                   >
-                    {/* Pinned on the left with the checkbox (stickyFirstColumn), on the
+                    {/* Pinned on the left with the checkbox (stickyFirstColumn, from md up), on the
                         card's background, so the prompt stays in view as the table
                         scrolls sideways; the widest column, never narrower than 320px. */}
                     {/* Compact cuts it at two lines; its own "Show full text" tooltip then
