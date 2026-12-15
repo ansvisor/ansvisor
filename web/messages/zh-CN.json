@@ -474,6 +474,7 @@
       "saveBrandSettings": "保存品牌设置需要相应方案",
       "saveDomains": "保存域名需要相应方案",
       "changeShoppingMode": "更改购物模式需要相应方案",
+      "changeTrackingTime": "更改每日追踪时间需要相应方案",
       "pauseBrands": "暂停品牌需要相应方案",
       "resumeBrands": "恢复品牌需要相应方案",
       "changeConversions": "更改转化跟踪需要相应方案",
@@ -23687,6 +23688,18 @@
         "resumedToast": "追踪已恢复",
         "pausedToast": "追踪已暂停",
         "adminsOnly": "只有管理员可以更改此设置。"
+      },
+      "trackingTime": {
+        "title": "每日追踪时间",
+        "description": "Ansvisor 每晚在此时区的凌晨 3:00 左右追踪 {brand} 一次,早上即可看到最新回答。",
+        "label": "时区",
+        "notSet": "未设置(UTC 凌晨 2:00)",
+        "hint": "更改从下一晚起生效。当天已追踪过的品牌不会再次追踪。",
+        "search": "搜索时区",
+        "empty": "未找到匹配的时区。",
+        "saved": "每日追踪时间已保存",
+        "saveFailed": "无法保存每日追踪时间。请重试。",
+        "managersOnly": "只有管理员和经理可以更改此设置。"
       },
       "competitors": {
         "title": "竞争对手",

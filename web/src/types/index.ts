@@ -45,6 +45,12 @@ export interface Brand {
   conversionsConsent?: 'wait' | 'always';
   /** The thank-you survey after a conversion (00613); off by default, asked only with conversions on. */
   surveyEnabled?: boolean;
+  /**
+   * The IANA time zone the brand's daily tracking follows (00627): on the
+   * cloud it runs at about 03:00 there. Null or absent: with the 02:00 UTC
+   * batch.
+   */
+  trackingTimeZone?: string | null;
   isActive: boolean;
   /**
    * When Ansvisor staff stopped the brand (00624): it stays paused, and only

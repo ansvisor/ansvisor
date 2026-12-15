@@ -474,6 +474,7 @@
       "saveBrandSettings": "É necessário um plano para salvar as configurações da marca",
       "saveDomains": "É necessário um plano para salvar domínios",
       "changeShoppingMode": "É necessário um plano para alterar o modo de compras",
+      "changeTrackingTime": "É necessário um plano para alterar o horário do rastreamento diário",
       "pauseBrands": "É necessário um plano para pausar uma marca",
       "resumeBrands": "É necessário um plano para retomar uma marca",
       "changeConversions": "É necessário um plano para alterar o rastreamento de conversões",
@@ -23744,6 +23745,18 @@
         "resumedToast": "Rastreamento retomado",
         "pausedToast": "Rastreamento pausado",
         "adminsOnly": "Somente administradores podem alterar esta configuração."
+      },
+      "trackingTime": {
+        "title": "Horário do rastreamento diário",
+        "description": "O Ansvisor rastreia {brand} uma vez por noite, por volta das 3h neste fuso horário, para que respostas novas estejam prontas pela manhã.",
+        "label": "Fuso horário",
+        "notSet": "Não definido (2h UTC)",
+        "hint": "Uma alteração vale a partir da noite seguinte. Uma marca já rastreada naquele dia não é rastreada de novo.",
+        "search": "Pesquisar fusos horários",
+        "empty": "Nenhum fuso horário encontrado.",
+        "saved": "Horário do rastreamento diário salvo",
+        "saveFailed": "Não foi possível salvar o horário do rastreamento diário. Tente novamente.",
+        "managersOnly": "Apenas administradores e gerentes podem alterar esta configuração."
       },
       "competitors": {
         "title": "Concorrentes",

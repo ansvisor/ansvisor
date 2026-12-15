@@ -7,6 +7,7 @@ import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { createBrand, markBrandAsEcommerce, updateBrand } from '@/lib/actions/brand';
+import { viewerTimeZone } from '@/lib/time-zone';
 import { syncDomains } from '@/lib/actions/brand-domain';
 import { TopicAccordion } from '@/components/onboarding/topic-accordion';
 import { EcommerceNote } from '@/components/onboarding/ecommerce-note';
@@ -939,6 +940,7 @@ export default function OnboardingPage() {
           state: region === 'US' ? usState || undefined : undefined,
           language,
           domains: domain ? [{ domain, isPrimary: true }] : [],
+          browserTimeZone: viewerTimeZone(),
         });
         if ('error' in result) {
           toast.error(serverError(result, result.error));

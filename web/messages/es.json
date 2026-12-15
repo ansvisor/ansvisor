@@ -474,6 +474,7 @@
       "saveBrandSettings": "Guardar la configuración de la marca requiere un plan",
       "saveDomains": "Guardar dominios requiere un plan",
       "changeShoppingMode": "Cambiar el modo de compras requiere un plan",
+      "changeTrackingTime": "Cambiar la hora del seguimiento diario requiere un plan",
       "pauseBrands": "Pausar una marca requiere un plan",
       "resumeBrands": "Reanudar una marca requiere un plan",
       "changeConversions": "Cambiar el seguimiento de conversiones requiere un plan",
@@ -23743,6 +23744,18 @@
         "resumedToast": "Seguimiento reanudado",
         "pausedToast": "Seguimiento en pausa",
         "adminsOnly": "Solo los administradores pueden cambiar este ajuste."
+      },
+      "trackingTime": {
+        "title": "Hora del seguimiento diario",
+        "description": "Ansvisor hace el seguimiento de {brand} una vez por noche, hacia las 3:00 a. m. en esta zona horaria, para que las respuestas nuevas estén listas por la mañana.",
+        "label": "Zona horaria",
+        "notSet": "Sin definir (2:00 a. m. UTC)",
+        "hint": "Un cambio se aplica a partir de la noche siguiente. Una marca ya seguida ese día no se vuelve a seguir.",
+        "search": "Buscar zonas horarias",
+        "empty": "No hay coincidencias de zonas horarias.",
+        "saved": "Hora del seguimiento diario guardada",
+        "saveFailed": "No se pudo guardar la hora del seguimiento diario. Inténtelo de nuevo.",
+        "managersOnly": "Solo los administradores y gestores pueden cambiar esta configuración."
       },
       "competitors": {
         "title": "Competidores",

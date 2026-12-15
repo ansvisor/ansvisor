@@ -17,6 +17,7 @@ import { countPlanBrands } from '@/lib/plan-brand-count';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
 import { cleanBrandAliases } from '@/lib/brand-aliases';
 import { scheduleShoppingCardRematch } from '@/lib/shopping-card-rematch';
+import { effectiveTimeZone, isTimeZone } from '@/lib/time-zone';
 
 function mapDomainRow(d: Record<string, unknown>): BrandDomain {
   return {
@@ -52,6 +53,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
     conversionsEnabled: brand.conversions_enabled === true,
     conversionsConsent: brand.conversions_consent === 'always' ? 'always' : 'wait',
     surveyEnabled: brand.survey_enabled === true,
+    trackingTimeZone: (brand.tracking_time_zone as string | null | undefined) ?? null,
     isActive: brand.is_active === undefined ? true : !!brand.is_active,
     staffStoppedAt: (brand.staff_stopped_at as string | null | undefined) ?? null,
     isDemo: brand.is_demo === true,
@@ -105,6 +107,11 @@ interface CreateBrandInput {
   state?: string;
   language?: string;
   domains: { domain: string; country?: string; isPrimary: boolean }[];
+  /**
+   * The creator's browser zone (viewerTimeZone): with their own pick in
+   * Settings › Account first, it sets the brand's daily tracking time zone.
+   */
+  browserTimeZone?: string | null;
 }
 
 export type CreateBrandResult =
@@ -152,6 +159,34 @@ export async function getBrandRoom(): Promise<BrandRoom> {
 }
 
 /**
+ * The time zone a new brand's daily tracking follows (00627): its creator's,
+ * read as their times are (Settings › Account, else their browser's, else
+ * UTC: effectiveTimeZone). Their row unreadable, their browser's.
+ */
+async function creatorTrackingZone(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  browserZone: string | null | undefined,
+): Promise<string> {
+  let chosen: string | null = null;
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const { data } = await supabase
+        .from('profiles')
+        .select('time_zone')
+        .eq('id', user.id)
+        .maybeSingle();
+      chosen = (data?.time_zone as string | null | undefined) ?? null;
+    }
+  } catch {
+    chosen = null;
+  }
+  return effectiveTimeZone(chosen, browserZone);
+}
+
+/**
  * The plan limit comes back as a VALUE: production masks every error thrown
  * from a server action, so a thrown PlanLimitError reached users as the
  * meaningless digest message (same as #427 for prompts).
@@ -175,6 +210,7 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
   }
 
   const slug = slugify(input.name) || `brand-${Date.now()}`;
+  const trackingTimeZone = await creatorTrackingZone(supabase, input.browserTimeZone);
 
   // The id is chosen here and the row is read back after the insert, never
   // with `insert … returning`: that checks the select policy before the row
@@ -194,6 +230,9 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
     // a stale value from a region switch can't leak into the row.
     state: (input.region || 'US') === 'US' ? input.state || null : null,
     language: input.language || 'en',
+    // Its daily run at about 03:00 in its creator's zone (00627); changed
+    // in the brand's settings.
+    tracking_time_zone: trackingTimeZone,
   });
 
   if (insertError) throw new Error(insertError.message);
@@ -257,6 +296,8 @@ interface UpdateBrandInput {
   conversionsConsent?: ConversionsConsent;
   /** The thank-you survey after a conversion (00613): on or off. */
   surveyEnabled?: boolean;
+  /** The IANA zone the brand's daily tracking follows (00627); null = the 02:00 UTC batch. */
+  trackingTimeZone?: string | null;
 }
 
 export async function updateBrand(id: string, updates: UpdateBrandInput): Promise<Brand> {
@@ -291,6 +332,11 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
     payload.conversions_consent = updates.conversionsConsent;
   }
   if (updates.surveyEnabled !== undefined) payload.survey_enabled = updates.surveyEnabled === true;
+  if ('trackingTimeZone' in updates) {
+    const zone = updates.trackingTimeZone ?? null;
+    if (zone !== null && !isTimeZone(zone)) throw new Error('Unknown time zone');
+    payload.tracking_time_zone = zone;
+  }
 
   const { data, error } = await supabase
     .from('brands')

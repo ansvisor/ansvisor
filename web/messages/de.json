@@ -474,6 +474,7 @@
       "saveBrandSettings": "Das Speichern der Markeneinstellungen erfordert einen Plan",
       "saveDomains": "Das Speichern von Domains erfordert einen Plan",
       "changeShoppingMode": "Das Ändern des Shopping-Modus erfordert einen Plan",
+      "changeTrackingTime": "Das Ändern der täglichen Tracking-Zeit erfordert einen Plan",
       "pauseBrands": "Das Pausieren einer Marke erfordert einen Plan",
       "resumeBrands": "Das Fortsetzen einer Marke erfordert einen Plan",
       "changeConversions": "Das Ändern des Conversion-Trackings erfordert einen Plan",
@@ -23749,6 +23750,18 @@
         "resumedToast": "Tracking fortgesetzt",
         "pausedToast": "Tracking pausiert",
         "adminsOnly": "Nur Admins können diese Einstellung ändern."
+      },
+      "trackingTime": {
+        "title": "Tägliche Tracking-Zeit",
+        "description": "Ansvisor trackt {brand} einmal pro Nacht, gegen 3:00 Uhr in dieser Zeitzone, damit morgens frische Antworten bereitstehen.",
+        "label": "Zeitzone",
+        "notSet": "Nicht festgelegt (2:00 Uhr UTC)",
+        "hint": "Eine Änderung gilt ab der nächsten Nacht. Eine Marke, die an dem Tag schon getrackt wurde, wird nicht noch einmal getrackt.",
+        "search": "Zeitzonen suchen",
+        "empty": "Keine passende Zeitzone gefunden.",
+        "saved": "Tägliche Tracking-Zeit gespeichert",
+        "saveFailed": "Die tägliche Tracking-Zeit konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+        "managersOnly": "Nur Admins und Manager können diese Einstellung ändern."
       },
       "competitors": {
         "title": "Wettbewerber",

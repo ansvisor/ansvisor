@@ -474,6 +474,7 @@
       "saveBrandSettings": "Zapisywanie ustawień marki wymaga planu",
       "saveDomains": "Zapisywanie domen wymaga planu",
       "changeShoppingMode": "Zmiana trybu zakupowego wymaga planu",
+      "changeTrackingTime": "Zmiana godziny codziennego śledzenia wymaga planu",
       "pauseBrands": "Wstrzymywanie marki wymaga planu",
       "resumeBrands": "Wznawianie marki wymaga planu",
       "changeConversions": "Zmiana śledzenia konwersji wymaga planu",
@@ -23733,6 +23734,18 @@
         "resumedToast": "Śledzenie wznowione",
         "pausedToast": "Śledzenie wstrzymane",
         "adminsOnly": "Tylko administratorzy mogą zmienić to ustawienie."
+      },
+      "trackingTime": {
+        "title": "Godzina codziennego śledzenia",
+        "description": "Ansvisor śledzi markę {brand} raz na noc, około 3:00 w tej strefie czasowej, aby świeże odpowiedzi były gotowe rano.",
+        "label": "Strefa czasowa",
+        "notSet": "Nie ustawiono (2:00 UTC)",
+        "hint": "Zmiana obowiązuje od następnej nocy. Marka śledzona już tego dnia nie jest śledzona ponownie.",
+        "search": "Wyszukaj strefę czasową",
+        "empty": "Brak pasujących stref czasowych.",
+        "saved": "Zapisano godzinę codziennego śledzenia",
+        "saveFailed": "Nie udało się zapisać godziny codziennego śledzenia. Spróbuj ponownie.",
+        "managersOnly": "Tylko Administratorzy i Menedżerowie mogą zmienić to ustawienie."
       },
       "competitors": {
         "title": "Konkurenci",
