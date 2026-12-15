@@ -38,6 +38,7 @@ import { flushOutOfRunRollups, noteOutOfRunAnswer } from '../lib/out-of-run-roll
 import { slottedPlatforms } from '../config/tracking-slots.js';
 import { answerKey, answeredTodayKeys } from '../lib/answered-today.js';
 import { claimAnswers } from '../lib/answer-claims.js';
+import { readActivePrompts } from '../lib/active-prompts.js';
 import logger from '../lib/logger.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
 
@@ -343,19 +344,11 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
 
   const setIds = promptSets.map((s) => s.id);
 
-  let promptsQuery = supabaseAdmin
-    .from('prompts')
-    .select('*')
-    .in('prompt_set_id', setIds)
-    .eq('is_active', true);
-
-  if (promptId) {
-    promptsQuery = promptsQuery.eq('id', promptId);
-  } else if (promptIds && promptIds.length > 0) {
-    promptsQuery = promptsQuery.in('id', promptIds);
-  }
-
-  const { data: prompts, error: promptErr } = await promptsQuery;
+  // Paged: one plain select stopped at PostgREST's 1,000 rows.
+  const { data: prompts, error: promptErr } = await readActivePrompts(supabaseAdmin, setIds, {
+    promptId,
+    promptIds,
+  });
   if (promptErr) throw new Error(`Failed to fetch prompts: ${promptErr.message}`);
   if (!prompts || prompts.length === 0) {
     logger.info({ brandId }, 'no active prompts for brand');
