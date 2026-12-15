@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { Sidebar } from '@/components/layout/sidebar';
 import { SidebarErrorBoundary } from '@/components/layout/sidebar-error-boundary';
 import { MobileNav } from '@/components/layout/mobile-nav';
+import { MobileTopBar } from '@/components/layout/mobile-top-bar';
 import { AuthProvider } from '@/components/providers/auth-provider';
 import { PlanProvider } from '@/components/providers/plan-provider';
 import { planFromOrgRow, promptPlatformsAllowed } from '@/lib/guards/plan-row';
@@ -441,7 +442,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
                               {/* Main area, beside Chat's side panel when it is open */}
                               <ChatPanelPage className="flex flex-1 flex-col overflow-hidden">
-                                <div className="flex h-16 items-center border-b bg-card px-4 gap-3 md:hidden">
+                                {/* The phone's menu bar: it hides as the page scrolls down. */}
+                                <MobileTopBar>
                                   <ExtensionsProvider
                                     ids={extensionIds}
                                     messages={extensionMessages}
@@ -450,7 +452,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                       <MobileNav />
                                     </StaffProvider>
                                   </ExtensionsProvider>
-                                </div>
+                                </MobileTopBar>
                                 <ReadOnlyBanner />
                                 <PlanEndsBanner />
                                 <NoCardTrialBanner />

@@ -7,14 +7,15 @@ import { cn } from '@/lib/utils';
 interface TableProps extends React.ComponentProps<'table'> {
   /** Pin the header row while the rows scroll underneath it. */
   stickyHeader?: boolean;
-  /** Pin the first column while the table scrolls sideways. */
+  /** Pin the first column while the table scrolls sideways (from `md` up). */
   stickyFirstColumn?: boolean;
   /**
    * Show that the table scrolls sideways: a thin scrollbar that stays in view
    * (macOS hides its own until you scroll) and a fade on each side with
    * columns out of view. For a table inside a card: the fade is the card's
-   * colour. With a pinned first column only the end side fades: the pinned
-   * column stays clear, and its edge line shows what scrolled under it.
+   * colour. With a pinned first column only the end side fades from `md` up:
+   * the pinned column stays clear, and its edge line shows what scrolled
+   * under it.
    */
   scrollHint?: boolean;
 }
@@ -42,7 +43,9 @@ export function scrollEdges({
  * height-capped container: that keeps both the header (vertical) and the first
  * column (horizontal) pinned. Sticky cells need an opaque background so rows
  * don't show through, and the first column repaints the row hover and
- * selected tints itself.
+ * selected tints itself. The first column is pinned from `md` (768px) up
+ * only: on a phone a wide first column (the prompt's, 320px and more) fills
+ * the screen, so the table scrolled under it and seemed stuck (15 Dec 2026).
  */
 export function stickyTableClasses({
   stickyHeader = false,
@@ -56,8 +59,8 @@ export function stickyTableClasses({
       stickyHeader &&
         '[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-card [&_thead_th]:shadow-[inset_0_-1px_0_var(--border)] data-[scrolled-y]:[&_thead_th]:shadow-[inset_0_-1px_0_var(--border),0_2px_4px_-2px_rgb(0_0_0/0.12)]',
       stickyFirstColumn &&
-        '[&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:first-child]:z-[5] [&_tr>*:first-child]:bg-card [&_tbody_tr:hover>*:first-child]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] [&_tbody_tr[data-state=selected]>*:first-child]:bg-[color-mix(in_oklab,var(--gold)_8%,var(--card))] dark:[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted data-[scrolled-x]:[&_tbody_tr>*:first-child]:shadow-[inset_-1px_0_0_var(--border)]',
-      stickyHeader && stickyFirstColumn && '[&_thead_th:first-child]:z-20',
+        'md:[&_tr>*:first-child]:sticky md:[&_tr>*:first-child]:start-0 md:[&_tr>*:first-child]:z-[5] md:[&_tr>*:first-child]:bg-card md:[&_tbody_tr:hover>*:first-child]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] md:[&_tbody_tr[data-state=selected]>*:first-child]:bg-[color-mix(in_oklab,var(--gold)_8%,var(--card))] md:dark:[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted md:data-[scrolled-x]:[&_tbody_tr>*:first-child]:shadow-[inset_-1px_0_0_var(--border)]',
+      stickyHeader && stickyFirstColumn && 'md:[&_thead_th:first-child]:z-20',
     ),
   };
 }
@@ -107,7 +110,12 @@ function Table({
   return (
     <div data-slot="table-frame" className="relative">
       {container}
-      {!stickyFirstColumn && <TableScrollFade edge="start" shown={edges.start} />}
+      {/* With a pinned first column, the start fade only where it isn't pinned (phones). */}
+      <TableScrollFade
+        edge="start"
+        shown={edges.start}
+        className={stickyFirstColumn ? 'md:hidden' : undefined}
+      />
       <TableScrollFade edge="end" shown={edges.end} bar={edges.bar} />
     </div>
   );
@@ -155,10 +163,12 @@ function TableScrollFade({
   edge,
   shown,
   bar = 0,
+  className,
 }: {
   edge: 'start' | 'end';
   shown: boolean;
   bar?: number;
+  className?: string;
 }) {
   return (
     <div
@@ -172,6 +182,7 @@ function TableScrollFade({
         edge === 'start'
           ? 'start-0 bg-gradient-to-r rtl:bg-gradient-to-l'
           : 'end-0 bg-gradient-to-l rtl:bg-gradient-to-r',
+        className,
       )}
     />
   );

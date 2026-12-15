@@ -142,7 +142,9 @@ describe('LocationMatrix', () => {
     const scroller = container.querySelector('[data-slot="table-container"]')!;
     expect(scroller.className).toContain('table-scroll');
     const fades = [...container.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')];
-    expect(fades.map((fade) => fade.dataset.edge)).toEqual(['end']);
+    // The start fade only on a phone, where the prompt column isn't pinned.
+    expect(fades.map((fade) => fade.dataset.edge)).toEqual(['start', 'end']);
+    expect(fades[0].className).toContain('md:hidden');
   });
 
   it('marks a city column with the engines that answer from it (PROMPT-015d)', async () => {

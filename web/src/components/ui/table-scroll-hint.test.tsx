@@ -90,14 +90,22 @@ describe('a table with scrollHint', () => {
     expect(shown()).toEqual(['start']);
   });
 
-  it('keeps a pinned first column clear: only the end fades', () => {
+  it('keeps a pinned first column clear: the start fade shows only below md, where it is not pinned', () => {
     render(true, { stickyHeader: true, stickyFirstColumn: true });
     const fades = [...container.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')];
-    expect(fades.map((fade) => fade.dataset.edge)).toEqual(['end']);
+    expect(fades.map((fade) => fade.dataset.edge)).toEqual(['start', 'end']);
+    expect(fades[0].className).toContain('md:hidden');
+    expect(fades[1].className).not.toContain('md:hidden');
     scrollTo(150);
-    expect(shown()).toEqual(['end']);
+    expect(shown()).toEqual(['start', 'end']);
     scrollTo(300);
-    expect(shown()).toEqual([]);
+    expect(shown()).toEqual(['start']);
+  });
+
+  it('without a pinned column no fade hides from md up', () => {
+    render(true);
+    const fades = [...container.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')];
+    for (const fade of fades) expect(fade.className).not.toContain('md:hidden');
   });
 
   it('stops the end fade short of an up-and-down scrollbar, so it stays in view', () => {
