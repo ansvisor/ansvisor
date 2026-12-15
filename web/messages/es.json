@@ -11749,6 +11749,107 @@
     "viewAll": "Ver todo"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "Exportar",
+        "quick": "Descargar esta vista (CSV)",
+        "quickHint": "Al instante · columnas de resumen · hasta 50.000 filas",
+        "all": "Exportar todas las respuestas…",
+        "allHint": "Con el texto de la respuesta · se prepara en segundo plano, el enlace llega por correo",
+        "mine": "Mis exportaciones",
+        "mineHint": "{running} en preparación · {ready} listas para descargar"
+      },
+      "title": "Exportar todas las respuestas",
+      "description": "El texto completo de las respuestas de IA, con sus fuentes y menciones de competidores. Preparamos el archivo en segundo plano; puedes salir de la página.",
+      "listDescription": "Las exportaciones de esta marca de los últimos 90 días. Los archivos se eliminan {days} días después de estar listos.",
+      "tabs": {
+        "new": "Nueva exportación",
+        "list": "Mis exportaciones"
+      },
+      "range": {
+        "label": "Rango de fechas",
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "lastMonth": "Mes pasado",
+        "90d": "Últimos 90 días",
+        "custom": "Personalizado",
+        "empty": "Elige el primer y el último día.",
+        "order": "El último día es anterior al primero.",
+        "tooLong": "Una exportación abarca como máximo {max} días. Divide un periodo más largo en varias exportaciones.",
+        "future": "El rango empieza en el futuro."
+      },
+      "filters": {
+        "label": "Filtros",
+        "hint": "se aplican los filtros de la página",
+        "allStages": "Embudo: Todas"
+      },
+      "format": {
+        "label": "Formato",
+        "csv": "CSV",
+        "csvHint": "Se abre en Excel y Google Sheets. Una fila = una respuesta.",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "Para almacenes de datos y código. Fuentes y competidores anidados."
+      },
+      "layout": {
+        "label": "Archivos",
+        "single": "Un archivo",
+        "singleHint": "Todos los días del rango en un archivo.",
+        "daily": "Un archivo por día",
+        "dailyHint": "Un .zip de archivos diarios, cada uno con su encabezado. Para Excel: una hoja admite hasta 1.048.576 filas.",
+        "tooManyRows": "Una hoja de Excel admite como máximo {rows} filas y este rango tiene más. Elige Un archivo por día para abrirlo en Excel."
+      },
+      "estimate": {
+        "label": "Tamaño estimado",
+        "value": "~{answers} respuestas · ~{size} comprimido",
+        "columns": "Cada fila: fecha, prompt, tema, plataforma, modelo, región, visibilidad, sentimiento, <b>texto de la respuesta</b>, enlaces de fuentes, menciones de competidores."
+      },
+      "email": "Cuando esté listo te enviaremos por correo un enlace para descargarlo. El archivo se guarda <b>{days} días</b>.",
+      "limits": "Hasta {days} días · {open} exportaciones a la vez",
+      "cancel": "Cancelar",
+      "start": "Iniciar exportación",
+      "started": {
+        "title": "Exportación iniciada",
+        "description": "Te enviaremos un enlace por correo cuando esté lista."
+      },
+      "refused": {
+        "busy": "Ya hay {max} exportaciones en preparación. Inicia esta cuando una esté lista.",
+        "daily": "Tu espacio de trabajo inició {max} exportaciones hoy. Inténtalo de nuevo mañana.",
+        "locked": "Exportar todas las respuestas forma parte del plan {plan}.",
+        "failed": "No se pudo hacer. Inténtalo de nuevo.",
+        "gone": "Este archivo ya no está disponible. Créalo de nuevo."
+      },
+      "list": {
+        "failed": "No se pudieron leer tus exportaciones. Cierra y vuelve a abrir.",
+        "empty": "Aún no hay exportaciones. Inicia una en Nueva exportación.",
+        "range": "Rango",
+        "status": "Estado",
+        "answers": "{count, plural, one {# respuesta} other {{answers} respuestas}}",
+        "progress": "{done} / {total} días",
+        "ahead": "{count, plural, one {1 exportación por delante} other {# exportaciones por delante}}",
+        "next": "Siguiente en la cola",
+        "removedIn": "Se elimina {when}",
+        "removedOn": "Eliminado el {day}",
+        "error": {
+          "plan": "Tu plan ya no lo incluye",
+          "subscription": "Tu suscripción ha terminado",
+          "other": "Algo salió mal"
+        }
+      },
+      "status": {
+        "queued": "En cola",
+        "running": "Preparando",
+        "ready": "Lista",
+        "failed": "Error",
+        "expired": "Caducada",
+        "cancelled": "Cancelada"
+      },
+      "actions": {
+        "download": "Descargar",
+        "cancel": "Cancelar",
+        "again": "Crear de nuevo",
+        "retry": "Reintentar"
+      }
+    },
     "tracking": {
       "queued": "En cola — iniciando automáticamente",
       "analyzing": "Analizando prompts...",

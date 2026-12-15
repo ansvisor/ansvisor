@@ -522,5 +522,13 @@
       "button": "Choisir votre forfait →",
       "offerNote": "Offre limitée : {percent} % de réduction sur votre premier mois avec les forfaits mensuels. Aucun code nécessaire."
     }
+  },
+  "answerExport": {
+    "subject": "Votre export des réponses de {brand} est prêt",
+    "title": "Votre export des réponses de {brand} est prêt",
+    "details": "Du {from} au {to} · {rows} réponses · {size} · {format}, compressé (.gz)",
+    "keep": "Téléchargez-le depuis Visibilité › Exporter › Mes exports. Le fichier est conservé {days} jours.",
+    "open": "Ouvrir mes exports",
+    "footer": "Vous recevez cet e-mail car vous avez lancé cet export dans Ansvisor."
   }
 }

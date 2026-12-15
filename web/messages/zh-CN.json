@@ -11693,6 +11693,107 @@
     "viewAll": "查看全部"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "导出",
+        "quick": "下载当前视图（CSV）",
+        "quickHint": "立即下载 · 汇总列 · 最多 50,000 行",
+        "all": "导出全部回答…",
+        "allHint": "包含回答全文 · 在后台生成，链接通过邮件发送",
+        "mine": "我的导出",
+        "mineHint": "{running} 个生成中 · {ready} 个可下载"
+      },
+      "title": "导出全部回答",
+      "description": "导出 AI 回答的全文，以及来源和竞争对手提及。文件在后台生成，你可以离开此页面。",
+      "listDescription": "此品牌最近 90 天的导出。文件在生成 {days} 天后删除。",
+      "tabs": {
+        "new": "新建导出",
+        "list": "我的导出"
+      },
+      "range": {
+        "label": "日期范围",
+        "7d": "最近 7 天",
+        "30d": "最近 30 天",
+        "lastMonth": "上个月",
+        "90d": "最近 90 天",
+        "custom": "自定义",
+        "empty": "请选择开始和结束日期。",
+        "order": "结束日期早于开始日期。",
+        "tooLong": "单次导出最多 {max} 天。请将更长的时间段拆分为多次导出。",
+        "future": "日期范围从未来开始。"
+      },
+      "filters": {
+        "label": "筛选",
+        "hint": "应用页面上的筛选条件",
+        "allStages": "漏斗：全部"
+      },
+      "format": {
+        "label": "格式",
+        "csv": "CSV",
+        "csvHint": "可在 Excel 和 Google 表格中打开。一行 = 一条回答。",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "适用于数据仓库和代码。来源和竞争对手为嵌套结构。"
+      },
+      "layout": {
+        "label": "文件",
+        "single": "单个文件",
+        "singleHint": "范围内的所有日期放在一个文件中。",
+        "daily": "每天一个文件",
+        "dailyHint": "包含每日文件的 .zip，每个文件都有表头。Excel 单个工作表最多容纳 1,048,576 行。",
+        "tooManyRows": "Excel 单个工作表最多容纳 {rows} 行，而此范围超出了这个数量。请选择“每天一个文件”以便在 Excel 中打开。"
+      },
+      "estimate": {
+        "label": "预计大小",
+        "value": "约 {answers} 条回答 · 压缩后约 {size}",
+        "columns": "每行：日期、提示词、主题、平台、模型、地区、可见度、情感、<b>回答全文</b>、来源链接、竞争对手提及。"
+      },
+      "email": "生成后我们会通过邮件发送下载链接。文件保留 <b>{days} 天</b>。",
+      "limits": "最多 {days} 天 · 同时最多 {open} 个导出",
+      "cancel": "取消",
+      "start": "开始导出",
+      "started": {
+        "title": "导出已开始",
+        "description": "生成后我们会通过邮件发送链接。"
+      },
+      "refused": {
+        "busy": "已有 {max} 个导出正在生成。请在其中一个完成后再开始。",
+        "daily": "你的工作区今天已开始 {max} 个导出。请明天再试。",
+        "locked": "导出全部回答包含在 {plan} 套餐中。",
+        "failed": "操作未完成，请重试。",
+        "gone": "此文件已不可用，请重新生成。"
+      },
+      "list": {
+        "failed": "无法读取你的导出。请关闭后重新打开。",
+        "empty": "暂无导出。在“新建导出”中开始一个。",
+        "range": "范围",
+        "status": "状态",
+        "answers": "{count, plural, other {{answers} 条回答}}",
+        "progress": "{done} / {total} 天",
+        "ahead": "{count, plural, other {前面还有 # 个}}",
+        "next": "下一个处理",
+        "removedIn": "{when}删除",
+        "removedOn": "已于 {day} 删除",
+        "error": {
+          "plan": "你的套餐已不包含此功能",
+          "subscription": "你的订阅已结束",
+          "other": "出了点问题"
+        }
+      },
+      "status": {
+        "queued": "排队中",
+        "running": "生成中",
+        "ready": "已就绪",
+        "failed": "失败",
+        "expired": "已过期",
+        "cancelled": "已取消"
+      },
+      "actions": {
+        "download": "下载",
+        "cancel": "取消",
+        "again": "重新生成",
+        "retry": "重试"
+      }
+    },
     "tracking": {
       "queued": "已排队 — 将自动开始",
       "analyzing": "正在分析 Prompts...",

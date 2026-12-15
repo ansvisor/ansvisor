@@ -11387,6 +11387,107 @@
     "viewAll": "View all"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "Export",
+        "quick": "Download this view (CSV)",
+        "quickHint": "Right away · summary columns · up to 50,000 rows",
+        "all": "Export all answers…",
+        "allHint": "With the answer text · prepared in the background, the link comes by e-mail",
+        "mine": "My exports",
+        "mineHint": "{running} on the way · {ready} ready to download"
+      },
+      "title": "Export all answers",
+      "description": "The full text of the AI answers, with their sources and competitor mentions. We prepare the file in the background; you can leave the page.",
+      "listDescription": "This brand's exports of the last 90 days. Files are removed {days} days after they are ready.",
+      "tabs": {
+        "new": "New export",
+        "list": "My exports"
+      },
+      "range": {
+        "label": "Date range",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "lastMonth": "Last month",
+        "90d": "Last 90 days",
+        "custom": "Custom",
+        "empty": "Pick the first and last day.",
+        "order": "The last day comes before the first.",
+        "tooLong": "One export takes at most {max} days. Split a longer period into several exports.",
+        "future": "The range starts in the future."
+      },
+      "filters": {
+        "label": "Filters",
+        "hint": "the page's filters apply",
+        "allStages": "Funnel: All"
+      },
+      "format": {
+        "label": "Format",
+        "csv": "CSV",
+        "csvHint": "Opens in Excel and Google Sheets. One row = one answer.",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "For data warehouses and code. Sources and competitors nested."
+      },
+      "layout": {
+        "label": "Files",
+        "single": "One file",
+        "singleHint": "Every day of the range in one file.",
+        "daily": "One file per day",
+        "dailyHint": "A .zip of daily files, each with its own header. For Excel: a sheet holds up to 1,048,576 rows.",
+        "tooManyRows": "An Excel sheet holds at most {rows} rows, and this range has more. Pick One file per day to open it in Excel."
+      },
+      "estimate": {
+        "label": "Estimated size",
+        "value": "~{answers} answers · ~{size} compressed",
+        "columns": "Each row: date, prompt, topic, platform, model, region, visibility, sentiment, <b>answer text</b>, source links, competitor mentions."
+      },
+      "email": "When it is ready we e-mail you a link to download it. The file is kept for <b>{days} days</b>.",
+      "limits": "Up to {days} days · {open} exports at a time",
+      "cancel": "Cancel",
+      "start": "Start export",
+      "started": {
+        "title": "Export started",
+        "description": "We'll e-mail you a link when it's ready."
+      },
+      "refused": {
+        "busy": "{max} exports are already on their way. Start this one when one of them is ready.",
+        "daily": "Your workspace started {max} exports today. Try again tomorrow.",
+        "locked": "Exporting all answers is part of the {plan} plan.",
+        "failed": "Couldn't do that. Try again.",
+        "gone": "This file is no longer available. Create it again."
+      },
+      "list": {
+        "failed": "Couldn't read your exports. Close and open this again.",
+        "empty": "No exports yet. Start one on New export.",
+        "range": "Range",
+        "status": "Status",
+        "answers": "{count, plural, one {# answer} other {{answers} answers}}",
+        "progress": "{done} / {total} days",
+        "ahead": "{count, plural, one {1 export ahead} other {# exports ahead}}",
+        "next": "Next in line",
+        "removedIn": "Removed {when}",
+        "removedOn": "Removed on {day}",
+        "error": {
+          "plan": "Your plan no longer includes it",
+          "subscription": "Your subscription has ended",
+          "other": "Something went wrong"
+        }
+      },
+      "status": {
+        "queued": "Queued",
+        "running": "Preparing",
+        "ready": "Ready",
+        "failed": "Failed",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      },
+      "actions": {
+        "download": "Download",
+        "cancel": "Cancel",
+        "again": "Create again",
+        "retry": "Try again"
+      }
+    },
     "tracking": {
       "queued": "Queued — starting automatically",
       "analyzing": "Analyzing prompts...",

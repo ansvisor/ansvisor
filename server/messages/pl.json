@@ -522,5 +522,13 @@
       "button": "Wybierz swój plan →",
       "offerNote": "Oferta ograniczona: {percent}% zniżki na pierwszy miesiąc w planach miesięcznych. Kod nie jest potrzebny."
     }
+  },
+  "answerExport": {
+    "subject": "Eksport odpowiedzi dla {brand} jest gotowy",
+    "title": "Eksport odpowiedzi dla {brand} jest gotowy",
+    "details": "Od {from} do {to} · {rows} odpowiedzi · {size} · {format}, skompresowany (.gz)",
+    "keep": "Pobierz go w Widoczność › Eksport › Moje eksporty. Plik jest przechowywany przez {days} dni.",
+    "open": "Otwórz moje eksporty",
+    "footer": "Otrzymujesz ten e-mail, ponieważ rozpocząłeś ten eksport w Ansvisor."
   }
 }

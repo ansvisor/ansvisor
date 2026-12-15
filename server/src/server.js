@@ -32,6 +32,7 @@ import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import answerExportsRoutes from './routes/answer-exports.js';
 import internalChatBudgetRoutes from './routes/internal-chat-budget.js';
 import internalChatNoticesRoutes from './routes/internal-chat-notices.js';
 import internalChatSchedulesRoutes from './routes/internal-chat-schedules.js';
@@ -64,6 +65,7 @@ import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
 import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
 import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
+import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
 import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
@@ -984,6 +986,12 @@ app.use('/api/internal/trigger-tracking', internalTriggerTrackingRoutes);
 // within minutes, not at the nightly sweep.
 app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
 
+// --- Answer exports' download (routes/answer-exports.js, 00632) ---
+// A ready export as one .gz file, for a link the app signed (CRON_SECRET)
+// after checking the person reaches its brand. No session header: the
+// browser opens the link itself.
+app.use('/api/answer-exports', answerExportsRoutes);
+
 // --- Answer providers' webhook callbacks (routes/cloro-callback.js,
 // routes/anakin-callback.js) ---
 // After the raw body parsers mounted for these paths at the top.
@@ -1097,6 +1105,16 @@ server.listen(PORT, async () => {
     sweepNewPromptVolumes().catch((err) =>
       logger.error({ err }, '[volumes] new prompts sweep crashed'),
     );
+  });
+
+  // Answer exports (00632, scale plan PR 9): the next queued export, every
+  // minute, one at a time in this process; an hour's sweep removes the files
+  // past their days.
+  cron.schedule('* * * * *', () => {
+    runAnswerExports().catch((err) => logger.error({ err }, '[answer-export] tick crashed'));
+  });
+  cron.schedule('20 * * * *', () => {
+    expireAnswerExports().catch((err) => logger.error({ err }, '[answer-export] sweep crashed'));
   });
 
   // AI usage at 80% and 100% of the month's limit, for Admins: hourly.

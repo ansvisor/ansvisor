@@ -11755,6 +11755,107 @@
     "viewAll": "Alle anzeigen"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "Exportieren",
+        "quick": "Diese Ansicht herunterladen (CSV)",
+        "quickHint": "Sofort · Übersichtsspalten · bis zu 50.000 Zeilen",
+        "all": "Alle Antworten exportieren…",
+        "allHint": "Mit Antworttext · im Hintergrund erstellt, der Link kommt per E-Mail",
+        "mine": "Meine Exporte",
+        "mineHint": "{running} in Arbeit · {ready} bereit zum Download"
+      },
+      "title": "Alle Antworten exportieren",
+      "description": "Der vollständige Text der KI-Antworten, mit Quellen und Erwähnungen von Wettbewerbern. Wir erstellen die Datei im Hintergrund; Sie können die Seite verlassen.",
+      "listDescription": "Die Exporte dieser Marke aus den letzten 90 Tagen. Dateien werden {days} Tage nach Fertigstellung gelöscht.",
+      "tabs": {
+        "new": "Neuer Export",
+        "list": "Meine Exporte"
+      },
+      "range": {
+        "label": "Zeitraum",
+        "7d": "Letzte 7 Tage",
+        "30d": "Letzte 30 Tage",
+        "lastMonth": "Letzter Monat",
+        "90d": "Letzte 90 Tage",
+        "custom": "Benutzerdefiniert",
+        "empty": "Wählen Sie den ersten und letzten Tag.",
+        "order": "Der letzte Tag liegt vor dem ersten.",
+        "tooLong": "Ein Export umfasst höchstens {max} Tage. Teilen Sie einen längeren Zeitraum auf mehrere Exporte auf.",
+        "future": "Der Zeitraum beginnt in der Zukunft."
+      },
+      "filters": {
+        "label": "Filter",
+        "hint": "die Filter der Seite gelten",
+        "allStages": "Funnel: Alle"
+      },
+      "format": {
+        "label": "Format",
+        "csv": "CSV",
+        "csvHint": "Öffnet in Excel und Google Sheets. Eine Zeile = eine Antwort.",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "Für Data Warehouses und Code. Quellen und Wettbewerber verschachtelt."
+      },
+      "layout": {
+        "label": "Dateien",
+        "single": "Eine Datei",
+        "singleHint": "Alle Tage des Zeitraums in einer Datei.",
+        "daily": "Eine Datei pro Tag",
+        "dailyHint": "Eine .zip mit Tagesdateien, jede mit eigener Kopfzeile. Für Excel: Ein Blatt fasst bis zu 1.048.576 Zeilen.",
+        "tooManyRows": "Ein Excel-Blatt fasst höchstens {rows} Zeilen, dieser Zeitraum hat mehr. Wählen Sie Eine Datei pro Tag, um ihn in Excel zu öffnen."
+      },
+      "estimate": {
+        "label": "Geschätzte Größe",
+        "value": "~{answers} Antworten · ~{size} komprimiert",
+        "columns": "Jede Zeile: Datum, Prompt, Thema, Plattform, Modell, Region, Sichtbarkeit, Stimmung, <b>Antworttext</b>, Quellenlinks, Erwähnungen von Wettbewerbern."
+      },
+      "email": "Sobald sie fertig ist, senden wir Ihnen einen Download-Link per E-Mail. Die Datei wird <b>{days} Tage</b> aufbewahrt.",
+      "limits": "Bis zu {days} Tage · {open} Exporte gleichzeitig",
+      "cancel": "Abbrechen",
+      "start": "Export starten",
+      "started": {
+        "title": "Export gestartet",
+        "description": "Wir senden Ihnen einen Link per E-Mail, sobald er fertig ist."
+      },
+      "refused": {
+        "busy": "Es sind bereits {max} Exporte in Arbeit. Starten Sie diesen, sobald einer fertig ist.",
+        "daily": "Ihr Workspace hat heute {max} Exporte gestartet. Versuchen Sie es morgen erneut.",
+        "locked": "Der Export aller Antworten ist im Plan {plan} enthalten.",
+        "failed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
+        "gone": "Diese Datei ist nicht mehr verfügbar. Erstellen Sie sie erneut."
+      },
+      "list": {
+        "failed": "Ihre Exporte konnten nicht gelesen werden. Schließen und erneut öffnen.",
+        "empty": "Noch keine Exporte. Starten Sie einen unter Neuer Export.",
+        "range": "Zeitraum",
+        "status": "Status",
+        "answers": "{count, plural, one {# Antwort} other {{answers} Antworten}}",
+        "progress": "{done} / {total} Tage",
+        "ahead": "{count, plural, one {1 Export davor} other {# Exporte davor}}",
+        "next": "Als Nächstes dran",
+        "removedIn": "Gelöscht {when}",
+        "removedOn": "Gelöscht am {day}",
+        "error": {
+          "plan": "Ihr Plan enthält dies nicht mehr",
+          "subscription": "Ihr Abonnement ist beendet",
+          "other": "Etwas ist schiefgelaufen"
+        }
+      },
+      "status": {
+        "queued": "In der Warteschlange",
+        "running": "Wird erstellt",
+        "ready": "Bereit",
+        "failed": "Fehlgeschlagen",
+        "expired": "Abgelaufen",
+        "cancelled": "Abgebrochen"
+      },
+      "actions": {
+        "download": "Herunterladen",
+        "cancel": "Abbrechen",
+        "again": "Erneut erstellen",
+        "retry": "Erneut versuchen"
+      }
+    },
     "tracking": {
       "queued": "In der Warteschlange — startet automatisch",
       "analyzing": "Prompts werden analysiert...",
