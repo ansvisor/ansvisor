@@ -439,19 +439,20 @@ export async function inviteMember(
   // invitation up by token and routes to sign-up/accept on its own, so it
   // NEVER depends on Supabase's email OTP params.
   //
-  // Previously this returned the /auth/confirm base below, which only works
+  // Previously this returned an /auth/confirm link, which only works
   // once the invite EMAIL template appends token_hash + type. Opened directly
   // (which is exactly what the "share this link" affordance does) it has
   // neither, so /auth/confirm bounced to /sign-in?error=auth_confirm_missing_params.
   // resendInvitation already returned this direct form; inviteMember now matches.
   const shareLink = `${appUrl}/invite/${token}`;
 
-  // What we hand to Supabase as `redirectTo` for the invite EMAIL only. It
-  // becomes `{{ .RedirectTo }}` in the Invite User template, which appends
-  // token_hash + type; /auth/confirm then verifies the OTP server-side and
-  // forwards to /invite/{token}. The prefix is this environment's appUrl, so
-  // one template works for both dev and prod.
-  const emailRedirectTo = `${appUrl}/auth/confirm?next=${encodeURIComponent(`/invite/${token}`)}`;
+  // The invite EMAIL gets the same link as `redirectTo`, as resendInvitation
+  // does. The Invite User template (see /auth/confirm) passes it on as
+  // `redirect_to={{ .RedirectTo }}`; /auth/confirm verifies the OTP and then
+  // forwards here. Pointing it at /auth/confirm itself made that second hop
+  // arrive without token_hash, bounce to sign-in, and drop the new, signed-in
+  // user into onboarding, which made them a workspace of their own.
+  const emailRedirectTo = shareLink;
 
   const { data: invitation, error: insertError } = await supabaseAdmin
     .from('invitations')
