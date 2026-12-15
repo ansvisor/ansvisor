@@ -72,6 +72,9 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The same page (00622): staff turn one brand's sentiment analysis off or on.
   'staff-brand-sentiment.ts:setBrandSentiment':
     'Ansvisor staff only (STAFF_EMAILS): turns a brand’s sentiment analysis off or on, a column the client may not write; nothing that runs or costs',
+  // The staff account page (00631): staff turn a workspace's automatic jobs off or cap them.
+  'staff-automation.ts:saveAutomationSettings':
+    "Ansvisor staff only (STAFF_EMAILS): turns off or caps a workspace's automatic jobs, a column the client may not write; it only lowers what runs",
   // A brand's page on the staff Accounts page (00624): staff stop a brand, or start it again.
   'staff-brand-stop.ts:setBrandStopped':
     'Ansvisor staff only (STAFF_EMAILS): stops a brand so nothing that costs runs for it, or starts it again; a column the client may not write',

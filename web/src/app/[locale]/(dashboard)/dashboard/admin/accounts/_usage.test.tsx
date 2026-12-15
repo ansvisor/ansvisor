@@ -5,13 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import { PLANS } from '@/config/plans';
 import type { AccountDetail, AccountSummary, UsageFigures } from '@/lib/staff-accounts';
+import { AUTOMATION_JOBS, type AutomationJobs } from '@/lib/staff-automation';
 
 /**
  * The staff Accounts page's usage (00623): each account's AI answers, AI
  * uses and estimated cost in the list, the hand-made Enterprise view, the
  * Starter, Growth and Free trial tabs with each account's brands, and on an
  * account's page the usage card and each brand's row. And stopping the
- * whole account, or starting it again (00625).
+ * whole account, or starting it again (00625). And its automatic jobs (00631).
  */
 
 const accountStop = vi.hoisted(() => ({
@@ -28,6 +29,8 @@ vi.mock('@/lib/actions/staff-accounts', () => ({
 }));
 const stopBrand = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));
+const saveAutomation = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
+vi.mock('@/lib/actions/staff-automation', () => ({ saveAutomationSettings: saveAutomation }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -103,6 +106,23 @@ const DETAIL: AccountDetail = {
     },
   ],
 };
+
+/** Every job on with no cap but these, and the Action Center's AI calls of the last 30 days. */
+const automation = (over: Partial<AutomationJobs['settings']> = {}): AutomationJobs => ({
+  settings: {
+    ...(Object.fromEntries(
+      AUTOMATION_JOBS.map((job) => [job, { enabled: true, monthlyCap: null }]),
+    ) as AutomationJobs['settings']),
+    ...over,
+  },
+  usage: Object.fromEntries(
+    AUTOMATION_JOBS.map((job) => [
+      job,
+      job === 'action_center' ? { uses: 388, costUsd: 11.3 } : null,
+    ]),
+  ) as AutomationJobs['usage'],
+});
+const AUTOMATION = automation();
 
 let container: HTMLDivElement;
 let root: Root;
@@ -254,7 +274,7 @@ describe('AccountsList', () => {
 
 describe('AccountDetailView', () => {
   it('shows the usage of the last 30 days, the estimate last', async () => {
-    await render(<AccountDetailView account={DETAIL} changes={[]} />);
+    await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
     const card = $('[data-slot="staff-usage"]')!;
     expect(card.textContent).toContain('Usage · last 30 days');
     expect(card.textContent).toContain('AI answers collected12,480');
@@ -262,7 +282,7 @@ describe('AccountDetailView', () => {
   });
 
   it('lists each brand with its state, then what isn’t tied to a brand', async () => {
-    await render(<AccountDetailView account={DETAIL} changes={[]} />);
+    await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
     const rows = $$('[data-slot="staff-brands"] tbody tr');
     expect(rows.map((row) => cells(row)[0])).toEqual([
       'Brand One',
@@ -298,7 +318,7 @@ describe('AccountDetailView', () => {
       ...DETAIL,
       brands: [DETAIL.brands[0], { ...DETAIL.brands[1], stoppedAt: '2026-12-14T10:00:00Z' }],
     };
-    await render(<AccountDetailView account={stopped} changes={[]} />);
+    await render(<AccountDetailView automation={AUTOMATION} account={stopped} changes={[]} />);
     const rows = $$('[data-slot="staff-brands"] tbody tr');
     expect(cells(rows[1])[1]).toBe('Stopped by Ansvisor');
     expect(cells(rows[1]).at(-1)).toBe('Start again');
@@ -333,6 +353,7 @@ describe('AccountDetailView', () => {
     });
     await render(
       <AccountDetailView
+        automation={AUTOMATION}
         account={DETAIL}
         changes={[change('brand_stopped'), change('brand_started')]}
       />,
@@ -358,7 +379,7 @@ describe('stopping the whole account (00625)', () => {
 
   it('stops a running account once its name is typed', async () => {
     accountStop.stop.mockClear();
-    await render(<AccountDetailView account={DETAIL} changes={[]} />);
+    await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
     const card = $('[data-slot="staff-account-stop"]')!;
     expect(card.textContent).toContain('Only for an account Stripe doesn’t bill');
 
@@ -375,7 +396,7 @@ describe('stopping the whole account (00625)', () => {
   it('says a stopped account is stopped, and starts it again without its name', async () => {
     accountStop.start.mockClear();
     const stopped = { ...DETAIL, status: 'canceled', stoppedAt: '2026-12-14T10:00:00Z' };
-    await render(<AccountDetailView account={stopped} changes={[]} />);
+    await render(<AccountDetailView automation={AUTOMATION} account={stopped} changes={[]} />);
     expect(
       $('[data-slot="staff-subscription"] [data-slot="staff-account-stopped"]')?.textContent,
     ).toBe('Stopped by Ansvisor');
@@ -392,7 +413,13 @@ describe('stopping the whole account (00625)', () => {
   });
 
   it('offers no stop on an account that is read-only already', async () => {
-    await render(<AccountDetailView account={{ ...DETAIL, status: 'canceled' }} changes={[]} />);
+    await render(
+      <AccountDetailView
+        automation={AUTOMATION}
+        account={{ ...DETAIL, status: 'canceled' }}
+        changes={[]}
+      />,
+    );
     expect($('[data-action="staff-account.stop"]')).toBeNull();
     expect($('[data-slot="staff-account-stop"]')?.textContent).toContain(
       'This account is read-only already',
@@ -423,11 +450,125 @@ describe('stopping the whole account (00625)', () => {
     });
     await render(
       <AccountDetailView
+        automation={AUTOMATION}
         account={DETAIL}
         changes={[change('account_stopped', 'active'), change('account_started', 'active')]}
       />,
     );
     expect(container.textContent).toContain('Stopped the account (was active)');
     expect(container.textContent).toContain('Started the account again (active)');
+  });
+
+  describe('Automatic jobs (00631)', () => {
+    /** Types into an input as a person would, so React sees the change. */
+    async function type(input: HTMLInputElement, value: string) {
+      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      await act(async () => {
+        setValue?.call(input, value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+    const jobRow = (job: string) => $(`[data-slot="staff-automation"] tr[data-job="${job}"]`)!;
+    const save = () => act(async () => $('[data-action="staff-automation.save"]')!.click());
+
+    it('lists the jobs as the mockup does: sentiment and site audit set elsewhere', async () => {
+      await render(
+        <AccountDetailView
+          automation={automation({
+            action_center: { enabled: true, monthlyCap: 150 },
+            page_opportunities: { enabled: false, monthlyCap: null },
+          })}
+          account={DETAIL}
+          changes={[]}
+        />,
+      );
+      expect($('[data-slot="staff-automation"]')!.textContent).toContain(
+        'Automatic jobsAI work that runs by itself for this account · last 30 days',
+      );
+      expect($$('[data-slot="staff-automation"] th').map((th) => th.textContent)).toEqual([
+        'Job',
+        'Runs',
+        'AI uses',
+        'Est. cost',
+        'Monthly cap',
+        'On',
+      ]);
+      expect(
+        $$('[data-slot="staff-automation"] tbody tr').map((row) => row.getAttribute('data-job')),
+      ).toEqual(['sentiment', ...AUTOMATION_JOBS, 'site_audit']);
+
+      expect(cells(jobRow('action_center')).slice(0, 4)).toEqual([
+        'Action Center',
+        'Signal pass every night, then the tasks it runs',
+        '388',
+        '$11',
+      ]);
+      expect(jobRow('action_center').querySelector('input')?.value).toBe('150');
+      // Usage that can't be told apart is a dash; a cap left empty says so.
+      expect(cells(jobRow('brand_facts')).slice(2, 4)).toEqual(['—', '—']);
+      expect(jobRow('brand_facts').querySelector('input')?.placeholder).toBe('No cap');
+      expect(
+        jobRow('page_opportunities').querySelector('[role="switch"]')?.getAttribute('aria-checked'),
+      ).toBe('false');
+      expect(cells(jobRow('demand_analysis'))[1]).toBe(
+        'Every night and every 10 minutes, 2,000 prompts a night',
+      );
+
+      // Sentiment points to its per-brand switch; site audit is the customer's.
+      expect(jobRow('sentiment').querySelector('a')?.getAttribute('href')).toBe(
+        '/dashboard/admin/sentiment',
+      );
+      expect(jobRow('sentiment').querySelector('input, [role="switch"]')).toBeNull();
+      expect(cells(jobRow('sentiment')).at(-1)).toBe('Per brand');
+      expect(cells(jobRow('site_audit')).at(-1)).toBe('Customer');
+      expect(jobRow('site_audit').textContent).toContain('Customer setting: Settings › Site audit');
+    });
+
+    it('saves every job together, a switch and a cap at a time', async () => {
+      saveAutomation.mockClear();
+      await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
+      await act(async () =>
+        jobRow('brand_facts').querySelector<HTMLButtonElement>('[role="switch"]')!.click(),
+      );
+      await type(jobRow('content_opportunities').querySelector('input')!, '300');
+      await save();
+      expect(saveAutomation).toHaveBeenCalledOnce();
+      const [orgId, settings] = saveAutomation.mock.calls[0] as unknown as [
+        string,
+        AutomationJobs['settings'],
+      ];
+      expect(orgId).toBe(DETAIL.id);
+      expect(Object.keys(settings)).toEqual([...AUTOMATION_JOBS]);
+      expect(settings.brand_facts).toEqual({ enabled: false, monthlyCap: null });
+      expect(settings.content_opportunities).toEqual({ enabled: true, monthlyCap: 300 });
+      expect(settings.action_center).toEqual({ enabled: true, monthlyCap: null });
+    });
+
+    it('saves nothing while a cap is not a whole number', async () => {
+      saveAutomation.mockClear();
+      await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
+      await type(jobRow('demand_analysis').querySelector('input')!, '2.5');
+      await save();
+      expect(saveAutomation).not.toHaveBeenCalled();
+    });
+
+    it('logs the change with the staff’s others', async () => {
+      await render(
+        <AccountDetailView
+          automation={AUTOMATION}
+          account={DETAIL}
+          changes={[
+            {
+              id: 'a1',
+              staffEmail: 'staff@ansvisor.example',
+              action: 'automation_settings_changed',
+              details: {},
+              createdAt: '2026-12-15T10:00:00Z',
+            },
+          ]}
+        />,
+      );
+      expect(container.textContent).toContain('Changed the automatic jobs');
+    });
   });
 });

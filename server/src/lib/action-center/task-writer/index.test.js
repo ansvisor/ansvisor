@@ -84,6 +84,11 @@ function table(name) {
   return chain;
 }
 
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on, nothing counted.
+vi.mock('../../automation-jobs.js', () => ({
+  automationJobBlocked: async () => null,
+  recordJobUnits: async () => {},
+}));
 vi.mock('../../../config/supabase.js', () => ({ default: { from: (name) => table(name) } }));
 
 const generateObject = vi.fn();
@@ -622,6 +627,30 @@ describe('sweepActionTasks', () => {
     expect(await sweepActionTasks({ budgetSpent })).toEqual({ written: 1, skipped: 1, failed: 0 });
     expect(budgetSpent.mock.calls).toEqual([['o-spent'], ['o-room']]);
     expect(reserveAiBudget).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes nothing for a workspace whose Action Center job is off or capped, and counts the tasks written', async () => {
+    db.action_tasks = [];
+    generateObject.mockResolvedValue(answer([task(), task({ title: 'Second step' })]));
+    const record = vi.fn(async () => {});
+
+    const capped = vi.fn(async () => 'cap');
+    expect(await sweepActionTasks({ budgetSpent: capped, record })).toEqual({
+      written: 0,
+      skipped: 1,
+      failed: 0,
+    });
+    expect(record).not.toHaveBeenCalled();
+
+    const open = vi.fn(async () => false);
+    const outcome = await sweepActionTasks({ budgetSpent: open, record });
+    expect(outcome.written).toBe(1);
+    expect(record).toHaveBeenCalledOnce();
+    expect(record.mock.calls[0].slice(0, 2)).toEqual([
+      db.actions[0].brands.organization_id,
+      'action_center',
+    ]);
+    expect(record.mock.calls[0][2]).toBeGreaterThan(0);
   });
 
   it('writes as before when the budget has room', async () => {

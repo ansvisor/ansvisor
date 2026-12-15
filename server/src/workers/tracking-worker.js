@@ -20,6 +20,7 @@ import { generateContentOpportunities } from '../lib/opportunity-generator.js';
 import { autoSuggestPrompts, firstSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
 import { firstTopicIdeas } from '../lib/topic-ideas.js';
 import { sweepBudgetCheck } from '../lib/sweep-ai-budget.js';
+import { recordJobUnits } from '../lib/automation-jobs.js';
 import { refreshPromptClusters } from '../lib/prompt-clusters.js';
 import { refreshSitePages } from '../lib/site-pages.js';
 import { updateTargetUrlStats } from '../lib/target-url-stats.js';
@@ -1296,9 +1297,24 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         // weekly suggestions) wait while the workspace's AI budget is used
         // up (scale plan PR 7), as a person's own call would be refused; the
         // site's pages are still read (no model). A run someone started runs.
+        // Staff may also turn either job off for the workspace, or cap it a
+        // month (scale plan PR 6): an opportunities job off or capped skips
+        // its clusters too, and the site's pages are still read.
+        const orgId = brand.organization_id;
+        const nightly = source === 'cron';
+        // One budget read for both jobs; each job's own setting after it.
+        const budgetSpent = nightly
+          ? Boolean(await sweepBudgetCheck('[nightly-opportunities]')(orgId))
+          : false;
+        const jobStopped = async (job, prefix) =>
+          Boolean(await sweepBudgetCheck(prefix, { job, budget: false })(orgId));
         const aiAllowed =
-          source !== 'cron' ||
-          !(await sweepBudgetCheck('[nightly-opportunities]')(brand.organization_id));
+          !nightly ||
+          (!budgetSpent && !(await jobStopped('content_opportunities', '[nightly-opportunities]')));
+        const suggestionsAllowed =
+          nightly &&
+          !budgetSpent &&
+          !(await jobStopped('prompt_suggestions', '[auto-suggestions]'));
         (aiAllowed ? refreshPromptClusters(brandId) : Promise.resolve())
           .catch((err) => {
             logger.error({ err, brandId }, 'prompt cluster refresh failed');
@@ -1313,18 +1329,24 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
               ? generateContentOpportunities(brandId, { nightly: source === 'cron' })
               : null,
           )
+          // The night's opportunities count toward the job's monthly cap.
+          .then(async (result) => {
+            if (nightly) await recordJobUnits(orgId, 'content_opportunities', result?.generated);
+            return result;
+          })
           // A night with every need covered refreshes the brand's prompt
           // suggestions, at most weekly (auto-prompt-suggestions.js).
-          .then((result) =>
-            source === 'cron' && aiAllowed
-              ? autoSuggestPrompts(brandId, {
-                  orgId: brand.organization_id,
-                  plan: suggestionPlan,
-                  result,
-                  log: logger,
-                })
-              : null,
-          )
+          .then(async (result) => {
+            if (!suggestionsAllowed) return null;
+            const suggested = await autoSuggestPrompts(brandId, {
+              orgId,
+              plan: suggestionPlan,
+              result,
+              log: logger,
+            });
+            if (suggested?.refreshed) await recordJobUnits(orgId, 'prompt_suggestions', 1);
+            return suggested;
+          })
           .catch((err) => {
             logger.error({ err, brandId }, 'auto opportunity generation failed');
           });

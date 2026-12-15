@@ -3,6 +3,14 @@ import { contractPlanOf, type ContractPlanId } from '@/lib/agency-plans';
 import { ORG_PLAN_COLUMNS, usagePlanFromOrgRow } from '@/lib/guards/plan-row';
 import { readMemberEmails } from '@/lib/member-emails';
 import { getOrgLocationUsage } from '@/lib/prompt-locations';
+import {
+  AUTOMATION_JOBS,
+  JOB_LEDGER_FEATURE,
+  settingsFromStored,
+  type AutomationJob,
+  type AutomationJobs,
+  type JobUsage,
+} from '@/lib/staff-automation';
 import { USAGE_DAYS } from '@/lib/staff-usage';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
@@ -198,7 +206,9 @@ export interface StaffChange {
     | 'brand_started'
     // The whole account stopped or started again (00625): before and after give its status.
     | 'account_stopped'
-    | 'account_started';
+    | 'account_started'
+    // Its automatic jobs turned off, on or capped (00631): before and after give the settings.
+    | 'automation_settings_changed';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;
@@ -599,4 +609,44 @@ export async function loadStaffChanges(organizationId: string): Promise<StaffCha
     details: (row.details ?? {}) as StaffChange['details'],
     createdAt: row.created_at,
   }));
+}
+
+/**
+ * A workspace's automatic jobs for its staff page (00631): each job's
+ * setting, and its AI uses and what they cost us over the last USAGE_DAYS
+ * days where the AI usage ledger tells its calls apart (JOB_LEDGER_FEATURE);
+ * null for the rest. Null when there is no workspace with this id.
+ */
+export async function loadAutomationJobs(
+  id: string,
+  now: Date = new Date(),
+): Promise<AutomationJobs | null> {
+  if (!isUuid(id)) return null;
+  const since = new Date(now.getTime() - USAGE_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const [org, ledger] = await Promise.all([
+    supabaseAdmin.from('organizations').select('automation_settings').eq('id', id).maybeSingle(),
+    supabaseAdmin.rpc('staff_ai_usage_by_feature', { p_organization_id: id, p_since: since }),
+  ]);
+  if (org.error) throw new Error(org.error.message);
+  if (ledger.error) throw new Error(ledger.error.message);
+  if (!org.data) return null;
+  const byFeature = new Map<string, JobUsage>();
+  for (const row of (ledger.data ?? []) as {
+    feature: string | null;
+    uses: number | string | null;
+    cost_usd: number | string | null;
+  }[]) {
+    byFeature.set(row.feature ?? 'other', { uses: num(row.uses), costUsd: num(row.cost_usd) });
+  }
+  const usage = {} as Record<AutomationJob, JobUsage | null>;
+  for (const job of AUTOMATION_JOBS) {
+    const feature = JOB_LEDGER_FEATURE[job];
+    usage[job] = feature ? (byFeature.get(feature) ?? { uses: 0, costUsd: 0 }) : null;
+  }
+  return {
+    settings: settingsFromStored(
+      (org.data as { automation_settings?: unknown }).automation_settings,
+    ),
+    usage,
+  };
 }

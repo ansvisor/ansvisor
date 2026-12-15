@@ -2,6 +2,7 @@ import { activeOrgFilter } from './active-subscriptions.js';
 import { isDataForSeoConfigured } from './dataforseo.js';
 import { logger } from './logger.js';
 import { listDailyTrackingBrands } from './tracking-brands.js';
+import { recordJobUnits } from './automation-jobs.js';
 import { sweepBudgetCheck } from './sweep-ai-budget.js';
 import {
   analyzeBrandVolumes,
@@ -40,7 +41,9 @@ import {
  * is left for the next night. Neither is the model asked for a workspace
  * whose AI budget is used up (`budgetSpent`, read once per workspace a
  * run): its new prompts wait, outside tonight's limit; its old volumes are
- * still read again (no model call).
+ * still read again (no model call). A workspace whose demand analysis staff
+ * turned off, or whose monthly cap is reached (scale plan PR 6), gets
+ * neither tonight; the prompts analyzed count toward its cap.
  */
 
 /** Volumes this old are read again; the Prompts page counts them a level less (STALE_DAYS in web/src/lib/volume-estimate.ts). */
@@ -74,7 +77,8 @@ export async function sweepPromptVolumes({
   now = Date.now(),
   limit = NIGHTLY_PROMPT_LIMIT,
   deps = defaultDeps,
-  budgetSpent = sweepBudgetCheck('[volumes]'),
+  budgetSpent = sweepBudgetCheck('[volumes]', { job: 'demand_analysis' }),
+  record = recordJobUnits,
 } = {}) {
   // Without DataForSEO (a self-hosted install without its keys) every run
   // would fail at the lookup, after paying for the keywords.
@@ -114,8 +118,11 @@ export async function sweepPromptVolumes({
   let budget = limit;
   for (const brand of due) {
     let missing = brand.missing;
+    const stop = await budgetSpent(brand.org);
+    // Off or capped for the workspace: nothing tonight.
+    if (stop === 'off' || stop === 'cap') continue;
     // The model's keywords wait while the workspace's AI budget is used up.
-    if (missing > 0 && (await budgetSpent(brand.org))) {
+    if (missing > 0 && stop) {
       missing = 0;
       if (!brand.stale) continue;
     }
@@ -142,7 +149,9 @@ export async function sweepPromptVolumes({
           outdated: true,
           onProgress: (progress) => deps.track(brand.id, progress),
         });
-        outcome.analyzed += (results ?? []).filter((r) => !r.error).length;
+        const analyzed = (results ?? []).filter((r) => !r.error).length;
+        outcome.analyzed += analyzed;
+        await record(brand.org, 'demand_analysis', analyzed);
       }
     } catch (err) {
       outcome.failed += 1;

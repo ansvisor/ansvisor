@@ -46,12 +46,22 @@ import {
 } from '@/lib/actions/staff-accounts';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { setBrandStopped } from '@/lib/actions/staff-brand-stop';
+import { saveAutomationSettings } from '@/lib/actions/staff-automation';
 import type { AccountDetail, BrandUsage, StaffChange } from '@/lib/staff-accounts';
+import {
+  AUTOMATION_JOBS,
+  MAX_MONTHLY_CAP,
+  NIGHTLY_DEMAND_PROMPTS,
+  capFromInput,
+  isAutomationJob,
+  type AutomationJob,
+  type AutomationJobs,
+} from '@/lib/staff-automation';
 import { USAGE_DAYS } from '@/lib/staff-usage';
 import { cn } from '@/lib/utils';
 import { AccountStatusBadge, usePlanName } from '../_account-status';
 import { StaffTitle } from '../_accounts-list';
-import { Count, EstCost } from '../_usage';
+import { Count, EstCost, useUsd } from '../_usage';
 
 /** The limits the Now / After table compares, in the mockup's order. */
 const LIMIT_ROWS = [
@@ -90,13 +100,16 @@ const CONFIRM_BUTTON = {
  * changing and removing a contract plan each ask for the account's name;
  * the agency plans switch (00621) changes at a click, as it charges nothing.
  * Stopping the whole account (00625) asks for its name too; starting it
- * again only to confirm.
+ * again only to confirm. Below the brands, its automatic jobs (00631), saved
+ * with one button.
  */
 export function AccountDetailView({
   account,
+  automation,
   changes,
 }: {
   account: AccountDetail;
+  automation: AutomationJobs;
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -324,6 +337,7 @@ export function AccountDetailView({
 
       <UsageCard account={account} />
       <BrandsCard account={account} />
+      <AutomationCard accountId={account.id} jobs={automation} />
 
       <Card data-slot="staff-contract-plan">
         <CardHeader>
@@ -624,6 +638,183 @@ export function AccountDetailView({
   );
 }
 
+/** The jobs' rows, in the approved mockup's order: Sentiment and Site audit are set elsewhere. */
+const AUTOMATION_ROWS = [
+  'sentiment',
+  ...AUTOMATION_JOBS,
+  'site_audit',
+] as const satisfies readonly (AutomationJob | 'sentiment' | 'site_audit')[];
+
+/**
+ * The AI work that runs by itself for this account (00631, scale plan PR 6),
+ * as the approved mockup lays it out: each job's last USAGE_DAYS days of AI
+ * uses and cost where the ledger tells them apart, a monthly cap and an on
+ * switch, saved together. Sentiment is set per brand (the staff Sentiment
+ * page), Site audit by the customer: both only say where.
+ */
+function AutomationCard({ accountId, jobs }: { accountId: string; jobs: AutomationJobs }) {
+  const t = useTranslations('staffAccounts.automation');
+  const tErrors = useTranslations('staffAccounts.errors');
+  const router = useRouter();
+  const usd = useUsd();
+  const [enabled, setEnabled] = useState(() =>
+    Object.fromEntries(AUTOMATION_JOBS.map((job) => [job, jobs.settings[job].enabled])),
+  );
+  const [caps, setCaps] = useState(() =>
+    Object.fromEntries(
+      AUTOMATION_JOBS.map((job) => [job, jobs.settings[job].monthlyCap?.toString() ?? '']),
+    ),
+  );
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    const settings: Record<string, { enabled: boolean; monthlyCap: number | null }> = {};
+    for (const job of AUTOMATION_JOBS) {
+      const monthlyCap = capFromInput(caps[job]);
+      if (monthlyCap === undefined) {
+        toast.error(t('invalidCap', { max: MAX_MONTHLY_CAP }));
+        return;
+      }
+      settings[job] = { enabled: enabled[job], monthlyCap };
+    }
+    setSaving(true);
+    try {
+      const result = await saveAutomationSettings(accountId, settings);
+      if (!result.ok) {
+        toast.error(tErrors(result.reason));
+        return;
+      }
+      toast.success(t('saved'));
+      router.refresh();
+    } catch (err) {
+      toast.error(tErrors('failed', { error: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const dash = <span className="text-muted-foreground">—</span>;
+
+  return (
+    <Card data-slot="staff-automation">
+      <CardHeader>
+        <CardTitle className="flex flex-wrap items-baseline gap-x-2">
+          {t('title')}
+          <span className="text-sm font-normal text-muted-foreground">
+            {t('subtitle', { days: USAGE_DAYS })}
+          </span>
+        </CardTitle>
+        <p className="text-sm text-muted-foreground">{t('description')}</p>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('columns.job')}</TableHead>
+              <TableHead>{t('columns.runs')}</TableHead>
+              <TableHead className="text-end">{t('columns.aiUses')}</TableHead>
+              <TableHead className="text-end">{t('columns.estCost')}</TableHead>
+              <TableHead>{t('columns.cap')}</TableHead>
+              <TableHead className="text-end">{t('columns.on')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {AUTOMATION_ROWS.map((row) => {
+              const job = isAutomationJob(row) ? row : null;
+              const usage = job ? jobs.usage[job] : null;
+              const on = job ? enabled[job] : true;
+              return (
+                <TableRow key={row} data-job={row}>
+                  <TableCell className="whitespace-normal">
+                    <p className="font-medium">{t(`jobs.${row}.name`)}</p>
+                    {row === 'sentiment' && (
+                      <Link
+                        href="/dashboard/admin/sentiment"
+                        className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+                      >
+                        {t('jobs.sentiment.note')}
+                      </Link>
+                    )}
+                    {row === 'site_audit' && (
+                      <p className="text-xs text-muted-foreground">{t('jobs.site_audit.note')}</p>
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-normal text-muted-foreground">
+                    {t(`jobs.${row}.runs`, { prompts: NIGHTLY_DEMAND_PROMPTS })}
+                  </TableCell>
+                  <TableCell className="text-end">
+                    {usage ? <Count value={usage.uses} /> : dash}
+                  </TableCell>
+                  <TableCell className="text-end">
+                    {usage ? <span className="tabular-nums">{usd(usage.costUsd)}</span> : dash}
+                  </TableCell>
+                  <TableCell>
+                    {job ? (
+                      <Input
+                        inputMode="numeric"
+                        value={caps[job]}
+                        onChange={(event) =>
+                          setCaps((current) => ({ ...current, [job]: event.target.value }))
+                        }
+                        placeholder={t('noCap')}
+                        aria-label={t('capLabel', { job: t(`jobs.${job}.name`) })}
+                        className="h-8 w-20"
+                        data-slot="staff-automation-cap"
+                      />
+                    ) : (
+                      dash
+                    )}
+                  </TableCell>
+                  <TableCell className="text-end">
+                    {job ? (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={on}
+                        aria-label={t('switchLabel', { job: t(`jobs.${job}.name`) })}
+                        disabled={saving}
+                        onClick={() => setEnabled((current) => ({ ...current, [job]: !on }))}
+                        data-slot="staff-automation-switch"
+                        className={cn(
+                          'relative inline-block h-[18px] w-[30px] shrink-0 rounded-full align-middle transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-wait disabled:opacity-60',
+                          on ? 'bg-foreground' : 'bg-muted-foreground/40',
+                        )}
+                      >
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'absolute top-0.5 size-3.5 rounded-full bg-background transition-[inset-inline-start]',
+                            on ? 'start-[14px]' : 'start-0.5',
+                          )}
+                        />
+                      </button>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        {t(row === 'sentiment' ? 'perBrand' : 'customer')}
+                      </span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+        <p className="text-xs text-muted-foreground">{t('footer')}</p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={saving}
+          onClick={() => void save()}
+          data-action="staff-automation.save"
+        >
+          {saving ? t('saving') : t('save')}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 /** What the account used in the last USAGE_DAYS days, and what that cost us. */
 function UsageCard({ account }: { account: AccountDetail }) {
   const t = useTranslations('staffAccounts.usage');
@@ -859,6 +1050,7 @@ function ChangeLine({ change }: { change: StaffChange }) {
   if (change.action === 'account_stopped') {
     return t('accountStopped', { status: String(before.subscription_status ?? '—') });
   }
+  if (change.action === 'automation_settings_changed') return t('automationChanged');
   if (change.action === 'account_started') {
     return t('accountStarted', { status: String(after.subscription_status ?? '—') });
   }

@@ -2,7 +2,9 @@ import supabaseAdmin from '../config/supabase.js';
 import { brandStopReasons } from './active-subscriptions.js';
 import { selectInChunks } from './chunked-in.js';
 import { isDataForSeoConfigured } from './dataforseo.js';
+import { recordJobUnits } from './automation-jobs.js';
 import { logger } from './logger.js';
+import { sweepBudgetCheck } from './sweep-ai-budget.js';
 import { analyzeBrandVolumes } from './volume-analysis.js';
 import {
   claimVolumeAnalysis,
@@ -81,8 +83,20 @@ export async function newPromptsWithoutAnalysis(since) {
   return missing;
 }
 
+/** Each brand's workspace, for the sweep's per-workspace check. */
+async function orgsOfBrands(brandIds) {
+  const { data, error } = await selectInChunks(brandIds, (chunk) =>
+    supabaseAdmin.from('brands').select('id, organization_id').in('id', chunk),
+  );
+  if (error) throw new Error(`brands read: ${error.message}`);
+  return new Map((data ?? []).map((brand) => [brand.id, brand.organization_id]));
+}
+
 const defaultDeps = {
   configured: isDataForSeoConfigured,
+  orgsOf: orgsOfBrands,
+  jobCheck: () => sweepBudgetCheck('[volumes]', { job: 'demand_analysis' }),
+  record: recordJobUnits,
   stopReasons: brandStopReasons,
   newPrompts: newPromptsWithoutAnalysis,
   analyze: analyzeBrandVolumes,
@@ -148,7 +162,7 @@ let sweeping = false;
  * most first, up to `limit` prompts. A brand asked for already, or with a
  * run in flight, is skipped: its run is coming, or the next sweep has it.
  *
- * @returns {Promise<{ analyzed: number, brands: number, deferred: number, busy: number, failed: number } | { skipped: 'off' | 'running' }>}
+ * @returns {Promise<{ analyzed: number, brands: number, deferred: number, busy: number, skipped: number, failed: number } | { skipped: 'off' | 'running' }>}
  */
 export async function sweepNewPromptVolumes({
   now = Date.now(),
@@ -159,7 +173,7 @@ export async function sweepNewPromptVolumes({
   // A sweep longer than ten minutes isn't joined by the next.
   if (sweeping) return { skipped: 'running' };
   sweeping = true;
-  const outcome = { analyzed: 0, brands: 0, deferred: 0, busy: 0, failed: 0 };
+  const outcome = { analyzed: 0, brands: 0, deferred: 0, busy: 0, skipped: 0, failed: 0 };
   try {
     const missing = await deps.newPrompts(new Date(now - NEW_PROMPT_WINDOW_MS).toISOString());
     if (missing.size === 0) return outcome;
@@ -168,8 +182,18 @@ export async function sweepNewPromptVolumes({
       .filter(([brandId]) => !reasonOf(brandId) && !waiting.has(brandId))
       .sort((a, b) => b[1] - a[1]);
 
+    // A workspace whose demand analysis staff turned off or capped, or
+    // whose AI budget is used up, waits (scale plan PR 6 and 7).
+    const orgOf = due.length > 0 ? await deps.orgsOf(due.map(([brandId]) => brandId)) : new Map();
+    const skip = deps.jobCheck();
+
     let budget = limit;
     for (const [brandId, count] of due) {
+      const orgId = orgOf.get(brandId);
+      if (!orgId || (await skip(orgId))) {
+        outcome.skipped += 1;
+        continue;
+      }
       if (count > budget) {
         outcome.deferred += 1;
         continue;
@@ -180,7 +204,9 @@ export async function sweepNewPromptVolumes({
       }
       budget -= count;
       try {
-        outcome.analyzed += await runBrand(brandId, deps);
+        const analyzed = await runBrand(brandId, deps);
+        outcome.analyzed += analyzed;
+        await deps.record(orgId, 'demand_analysis', analyzed);
         outcome.brands += 1;
       } catch (err) {
         outcome.failed += 1;

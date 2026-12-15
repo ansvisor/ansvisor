@@ -5,6 +5,11 @@ import { describe, expect, it, vi } from 'vitest';
  * volumes are read again, with no one pressing Analyze, within a limit.
  */
 
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on, nothing counted.
+vi.mock('./automation-jobs.js', () => ({
+  automationJobBlocked: async () => null,
+  recordJobUnits: async () => {},
+}));
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 vi.mock('./volume-analysis.js', () => ({
   analyzeBrandVolumes: vi.fn(),
@@ -84,8 +89,27 @@ describe('sweepPromptVolumes', () => {
     });
     expect(calls.filter(([op]) => op === 'analyze').map(([, id]) => id)).toEqual(['c']);
     expect(calls).toContainEqual(['refresh', 'b']);
-    // Only brands with new prompts ask: b has none.
-    expect(budgetSpent.mock.calls).toEqual([['spent'], ['room']]);
+    // Each brand due asks (the run's check reads each workspace once).
+    expect(budgetSpent.mock.calls).toEqual([['spent'], ['room'], ['spent']]);
+  });
+
+  it('does nothing tonight for a workspace whose demand analysis is off or capped, and counts the prompts analyzed', async () => {
+    const { deps: d, calls } = deps([
+      { id: 'a', org: 'off', total: 5, analyzed: 0 },
+      { id: 'b', org: 'capped', total: 4, analyzed: 4, oldest: daysAgo(STALE_DAYS + 1) },
+      { id: 'c', org: 'room', total: 3, analyzed: 0 },
+    ]);
+    const stops = { off: 'off', capped: 'cap' };
+    const budgetSpent = vi.fn(async (orgId) => stops[orgId] ?? false);
+    const record = vi.fn(async () => {});
+    expect(await sweepPromptVolumes({ now: NOW, deps: d, budgetSpent, record })).toMatchObject({
+      analyzed: 3,
+      refreshed: 0,
+    });
+    expect(calls.filter(([op]) => op === 'analyze' || op === 'refresh')).toEqual([
+      ['analyze', 'c', true, true],
+    ]);
+    expect(record).toHaveBeenCalledExactlyOnceWith('room', 'demand_analysis', 3);
   });
 
   it('analyzes as before when the budget has room', async () => {
