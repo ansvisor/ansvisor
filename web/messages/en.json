@@ -24405,7 +24405,7 @@
       "creditsLeft": "Estimated credits left",
       "noBalance": "Enter the balance after a top-up",
       "fromBalance": "From the balance entered",
-    "usedUp": "Used up: top up, then enter the new balance",
+      "usedUp": "Used up: top up, then enter the new balance",
       "daysLeft": "About {days} days at this use",
       "estimate": "The provider has no balance API. The estimate is the balance entered after the last top-up, minus the credits its tasks reported from that day on. A refused task's message carries the real balance."
     },
