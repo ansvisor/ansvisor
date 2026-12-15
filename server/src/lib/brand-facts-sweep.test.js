@@ -12,6 +12,8 @@ vi.mock('../config/plans.js', () => ({
   isSubscriptionActive: (status) => status === 'active' || status === 'trialing',
 }));
 vi.mock('./brand-facts.js', () => ({ refreshOnce: vi.fn() }));
+// The run's AI budget check (sweep-ai-budget.js): no workspace spent unless a test says so.
+vi.mock('./sweep-ai-budget.js', () => ({ sweepBudgetCheck: () => async () => false }));
 
 const { GONE_KEEP_DAYS, REFRESH_DAYS, SWEEP_DEADLINE_MS, sweepBrandFacts } =
   await import('./brand-facts-sweep.js');
@@ -64,6 +66,42 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('sweepBrandFacts', () => {
+  it('skips a workspace whose AI budget is used up before any read, asking once per workspace', async () => {
+    const { db, writes } = fakeDb({
+      brand_fact_pages: [row('b1', 'o1', 9), row('b2', 'o1', 9), row('b3', 'o2', 8)],
+      organizations: [
+        { id: 'o1', subscription_status: 'active' },
+        { id: 'o2', subscription_status: 'active' },
+      ],
+    });
+    const refresh = vi.fn().mockResolvedValue({ noDomain: false, paused: false });
+    const budgetSpent = vi.fn(async (orgId) => orgId === 'o1');
+    expect(await sweepBrandFacts({ now: NOW, db, refresh, budgetSpent })).toEqual({
+      read: 1,
+      paused: 1,
+      skipped: 0,
+      failed: 0,
+    });
+    expect(refresh.mock.calls.map(([id]) => id)).toEqual(['b3']);
+    expect(budgetSpent.mock.calls).toEqual([['o1'], ['o2']]);
+    // o1's brands stay first in line for the next run: not marked read.
+    expect(writes.filter((w) => w.table === 'brand_fact_pages')).toEqual([]);
+  });
+
+  it('reads every brand when the budget has room', async () => {
+    const { db } = fakeDb({
+      brand_fact_pages: [row('b1', 'o1', 9), row('b2', 'o1', 9)],
+      organizations: [{ id: 'o1', subscription_status: 'active' }],
+    });
+    const refresh = vi.fn().mockResolvedValue({ noDomain: false, paused: false });
+    const budgetSpent = vi.fn(async () => false);
+    expect(await sweepBrandFacts({ now: NOW, db, refresh, budgetSpent })).toMatchObject({
+      read: 2,
+      paused: 0,
+    });
+    expect(budgetSpent).toHaveBeenCalledTimes(2);
+  });
+
   it('reads the active brands read over a week ago, each once, the longest waiting first', async () => {
     const { db, reads } = fakeDb({
       brand_fact_pages: [

@@ -3,6 +3,7 @@ import { isCloud, isSubscriptionActive } from '../config/plans.js';
 import { refreshOnce } from './brand-facts.js';
 import { qualityPhase } from './content-quality.js';
 import { logger } from './logger.js';
+import { sweepBudgetCheck } from './sweep-ai-budget.js';
 
 /**
  * A brand's facts read again each week (Quality spec §10, CE-047): the
@@ -32,7 +33,9 @@ const DAY_MS = 86_400_000;
  * A read the AI budget stopped is `paused`: its pages are marked read (by
  * the read itself) and failed, read again when someone opens its facts or
  * next week; the workspace's other brands wait for the next run, and
- * don't count toward `limit`.
+ * don't count toward `limit`. A workspace whose AI budget is already used
+ * up is skipped before any read (`budgetSpent`, read once per workspace):
+ * its brands stay first in line for the next run.
  *
  * @returns {Promise<{ read: number, paused: number, skipped: number, failed: number } | { skipped: 'off' }>}
  */
@@ -41,6 +44,7 @@ export async function sweepBrandFacts({
   limit = SWEEP_LIMIT,
   db = supabaseAdmin,
   refresh = refreshOnce,
+  budgetSpent = sweepBudgetCheck('[brand-facts]'),
 } = {}) {
   if (qualityPhase() < 2) return { skipped: 'off' };
   const nowIso = new Date(now).toISOString();
@@ -89,6 +93,11 @@ export async function sweepBrandFacts({
       continue;
     }
     if (spent.has(brand.orgId)) continue;
+    if (await budgetSpent(brand.orgId)) {
+      spent.add(brand.orgId);
+      outcome.paused += 1;
+      continue;
+    }
     tried += 1;
     try {
       const result = await refresh(brand.id, { orgId: brand.orgId, now });

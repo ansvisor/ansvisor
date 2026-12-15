@@ -600,6 +600,33 @@ export async function aiBudgetOf(orgId, { credits = true } = {}) {
 }
 
 /**
+ * Whether the workspace's AI budget is used up, for a scheduled job (a
+ * nightly sweep) before it spends on the workspace's brands: the period's
+ * spend, holds in flight included and own-key steps left out
+ * (ai_usage_by_feature), has reached the budget, purchased credits included
+ * as a hold's check counts them (aiBudgetOf). True too without an active
+ * plan (cloud), where reserveAiBudget refuses every call. An unlimited
+ * budget (self-hosted) is never used up, and reads nothing more.
+ */
+export async function aiBudgetSpent(orgId) {
+  let budget;
+  try {
+    budget = await aiBudgetOf(orgId);
+  } catch (err) {
+    if (err instanceof PlanLimitError) return true;
+    throw err;
+  }
+  if (budget.budgetUsd === null) return false;
+  const { data, error } = await supabaseAdmin.rpc('ai_usage_by_feature', {
+    p_organization_id: orgId,
+    p_since: budget.since,
+  });
+  if (error) throw new Error(error.message);
+  const spent = (data ?? []).reduce((sum, row) => sum + (Number(row.cost_usd) || 0), 0);
+  return spent >= budget.budgetUsd;
+}
+
+/**
  * What a call holds before it runs: the org's median cost over its last
  * RECENT_CALLS calls this period, never less than the model's typical one.
  * Calls average about twice the typical estimate and reach five times it (a

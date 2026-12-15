@@ -19,6 +19,7 @@ import { applyPlanOverrides, applyTrialAiBudget } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
 import { autoSuggestPrompts, firstSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
 import { firstTopicIdeas } from '../lib/topic-ideas.js';
+import { sweepBudgetCheck } from '../lib/sweep-ai-budget.js';
 import { refreshPromptClusters } from '../lib/prompt-clusters.js';
 import { refreshSitePages } from '../lib/site-pages.js';
 import { updateTargetUrlStats } from '../lib/target-url-stats.js';
@@ -38,6 +39,8 @@ import { flushOutOfRunRollups, noteOutOfRunAnswer } from '../lib/out-of-run-roll
 import { slottedPlatforms } from '../config/tracking-slots.js';
 import { answerKey, answeredTodayKeys } from '../lib/answered-today.js';
 import { claimAnswers } from '../lib/answer-claims.js';
+import { readActivePrompts } from '../lib/active-prompts.js';
+import { modelConcurrency, settlePool } from '../lib/concurrency.js';
 import logger from '../lib/logger.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
 
@@ -343,19 +346,11 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
 
   const setIds = promptSets.map((s) => s.id);
 
-  let promptsQuery = supabaseAdmin
-    .from('prompts')
-    .select('*')
-    .in('prompt_set_id', setIds)
-    .eq('is_active', true);
-
-  if (promptId) {
-    promptsQuery = promptsQuery.eq('id', promptId);
-  } else if (promptIds && promptIds.length > 0) {
-    promptsQuery = promptsQuery.in('id', promptIds);
-  }
-
-  const { data: prompts, error: promptErr } = await promptsQuery;
+  // Paged: one plain select stopped at PostgREST's 1,000 rows.
+  const { data: prompts, error: promptErr } = await readActivePrompts(supabaseAdmin, setIds, {
+    promptId,
+    promptIds,
+  });
   if (promptErr) throw new Error(`Failed to fetch prompts: ${promptErr.message}`);
   if (!prompts || prompts.length === 0) {
     logger.info({ brandId }, 'no active prompts for brand');
@@ -644,79 +639,78 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
 
   async function runModelTasks() {
     if (modelTasks.length === 0) return;
-    logger.info({ count: modelTasks.length }, 'running ai model tasks concurrently');
+    // A window, not every call at once: a 10,000-prompt brand has thousands
+    // of model calls, which would hit the providers' limits and the memory.
+    const limit = modelConcurrency();
+    logger.info({ count: modelTasks.length, limit }, 'running ai model tasks concurrently');
 
-    await Promise.allSettled(
-      modelTasks.map(async ({ prompt, modelName, region }) => {
-        if (job) {
-          job.progress({
-            current: doneSoFar(),
-            total: totalTasks,
-            promptText: prompt.text.slice(0, 80),
-            model: modelName,
-            region,
-            platform: resolveModelPlatform(modelName),
-          });
-        }
+    await settlePool(modelTasks, limit, async ({ prompt, modelName, region }) => {
+      if (job) {
+        job.progress({
+          current: doneSoFar(),
+          total: totalTasks,
+          promptText: prompt.text.slice(0, 80),
+          model: modelName,
+          region,
+          platform: resolveModelPlatform(modelName),
+        });
+      }
 
-        try {
-          const aiResponse = await runPrompt(prompt.text, modelName, region);
+      try {
+        const aiResponse = await runPrompt(prompt.text, modelName, region);
 
-          const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
-          const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
-          const sentimentResult =
-            unanalysed ??
-            (await analyzeSentimentAI(
-              aiResponse.text,
-              brandInfo.brandName,
-              brandInfo.domains,
-              brandInfo.aliases,
-            ));
-          // A failed analysis is saved neutral, and counted (sentiment-failures.js).
-          if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
-          const metrics = parseResponse(
-            aiResponse,
-            brandInfo,
-            sentimentResult.sentiment,
-            competitors,
-          );
+        const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+        const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
+        const sentimentResult =
+          unanalysed ??
+          (await analyzeSentimentAI(
+            aiResponse.text,
+            brandInfo.brandName,
+            brandInfo.domains,
+            brandInfo.aliases,
+          ));
+        // A failed analysis is saved neutral, and counted (sentiment-failures.js).
+        if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
+        const metrics = parseResponse(
+          aiResponse,
+          brandInfo,
+          sentimentResult.sentiment,
+          competitors,
+        );
 
-          await insertResult({
-            prompt_id: prompt.id,
-            brand_id: brandId,
-            platform: resolveModelPlatform(modelName),
-            response: aiResponse.text,
-            citations: aiResponse.citations,
-            mention_count: metrics.mentionCount,
-            citation_count: metrics.citationCount,
-            sentiment: metrics.sentiment,
-            visibility_score: metrics.visibilityScore,
-            model_used: aiResponse.model,
-            region,
-            competitor_mentions: metrics.competitorMentions,
-            mention_position: metrics.mentionPosition,
-            mentioned_entity_count: metrics.mentionedEntityCount,
-            // The searches the model ran, where its API gives them (OpenAI's web_search).
-            search_queries: Array.isArray(aiResponse.search_queries)
-              ? aiResponse.search_queries
-              : [],
-          });
-        } catch (err) {
-          logger.error({ err, model: modelName, region }, 'ai model task failed');
-        }
+        await insertResult({
+          prompt_id: prompt.id,
+          brand_id: brandId,
+          platform: resolveModelPlatform(modelName),
+          response: aiResponse.text,
+          citations: aiResponse.citations,
+          mention_count: metrics.mentionCount,
+          citation_count: metrics.citationCount,
+          sentiment: metrics.sentiment,
+          visibility_score: metrics.visibilityScore,
+          model_used: aiResponse.model,
+          region,
+          competitor_mentions: metrics.competitorMentions,
+          mention_position: metrics.mentionPosition,
+          mentioned_entity_count: metrics.mentionedEntityCount,
+          // The searches the model ran, where its API gives them (OpenAI's web_search).
+          search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
+        });
+      } catch (err) {
+        logger.error({ err, model: modelName, region }, 'ai model task failed');
+      }
 
-        completedTasks++;
-        if (job) {
-          job.progress({
-            current: doneSoFar(),
-            total: totalTasks,
-            promptText: prompt.text.slice(0, 80),
-            model: modelName,
-            platform: resolveModelPlatform(modelName),
-          });
-        }
-      }),
-    );
+      completedTasks++;
+      if (job) {
+        job.progress({
+          current: doneSoFar(),
+          total: totalTasks,
+          promptText: prompt.text.slice(0, 80),
+          model: modelName,
+          platform: resolveModelPlatform(modelName),
+        });
+      }
+    });
   }
 
   // 6. Phase 1: Collect & run all scraper (platform) tasks first. A prompt's
@@ -1298,7 +1292,14 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         });
       }
       if (hasFeature(plan, 'content_optimization')) {
-        refreshPromptClusters(brandId)
+        // The nightly run's model calls below (clusters, opportunities, the
+        // weekly suggestions) wait while the workspace's AI budget is used
+        // up (scale plan PR 7), as a person's own call would be refused; the
+        // site's pages are still read (no model). A run someone started runs.
+        const aiAllowed =
+          source !== 'cron' ||
+          !(await sweepBudgetCheck('[nightly-opportunities]')(brand.organization_id));
+        (aiAllowed ? refreshPromptClusters(brandId) : Promise.resolve())
           .catch((err) => {
             logger.error({ err, brandId }, 'prompt cluster refresh failed');
           })
@@ -1307,11 +1308,15 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
             logger.error({ err, brandId }, 'site page inventory refresh failed');
           })
           // Only the nightly cron run may add another angle (at most one a night).
-          .then(() => generateContentOpportunities(brandId, { nightly: source === 'cron' }))
+          .then(() =>
+            aiAllowed
+              ? generateContentOpportunities(brandId, { nightly: source === 'cron' })
+              : null,
+          )
           // A night with every need covered refreshes the brand's prompt
           // suggestions, at most weekly (auto-prompt-suggestions.js).
           .then((result) =>
-            source === 'cron'
+            source === 'cron' && aiAllowed
               ? autoSuggestPrompts(brandId, {
                   orgId: brand.organization_id,
                   plan: suggestionPlan,

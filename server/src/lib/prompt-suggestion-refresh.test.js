@@ -193,6 +193,22 @@ describe('refreshBrandSuggestions', () => {
     expect(system).toContain('ask a separate budget question at each of them');
   });
 
+  it('asks every part of an online store for store-choice questions, and no other brand', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    for (const [{ system }] of generateObject.mock.calls) {
+      expect(system).not.toContain('WHERE SHOPPERS BUY');
+    }
+    generateObject.mockClear();
+    // One part gets the catalog's one category; every part learns it is a store.
+    getCatalogSuggestionCandidates.mockResolvedValueOnce([
+      { category: 'Phones', categoryId: 'c1', products: 40, currency: null },
+    ]);
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    const systems = generateObject.mock.calls.map(([args]) => args.system);
+    expect(systems).toHaveLength(4);
+    for (const system of systems) expect(system).toContain('WHERE SHOPPERS BUY');
+  });
+
   it('asks for 50 in two parts on a plan that tracks at most 50 prompts', async () => {
     await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter });
     expect(getOrgPlan).not.toHaveBeenCalled();
