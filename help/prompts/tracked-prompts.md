@@ -1,7 +1,7 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition]
+keywords: [tracked prompts, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
 updated: 2026-12-15
@@ -64,6 +64,8 @@ The line then says **Tracking N prompts now**. Their rows say **Arriving now** a
 ## Once a day
 
 Each prompt is asked once a day on each platform and location. A run started later the same day leaves out what was already answered that day (UTC), so tracking a prompt twice never doubles its answers.
+
+For a brand with 1,000 prompts or more, the default 30-day view's figures are worked out once a day, after the day's tracking, so the table opens quickly. Answers that arrive later that day, such as from **Track now**, show up there the next day. Prompts added since then, other date ranges and a single location show the latest answers.
 
 ## Rows without figures
 

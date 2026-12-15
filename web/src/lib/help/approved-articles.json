@@ -6018,6 +6018,9 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "large brand",
+        "figures updated daily",
+        "1000 prompts",
         "what is a topic",
         "prompt column tip",
         "topic column tip",
@@ -6135,7 +6138,7 @@
         },
         {
           "heading": "Once a day",
-          "text": "Each prompt is asked once a day on each platform and location. A run started later the same day leaves out what was already answered that day (UTC), so tracking a prompt twice never doubles its answers."
+          "text": "Each prompt is asked once a day on each platform and location. A run started later the same day leaves out what was already answered that day (UTC), so tracking a prompt twice never doubles its answers.\n\nFor a brand with 1,000 prompts or more, the default 30-day view's figures are worked out once a day, after the day's tracking, so the table opens quickly. Answers that arrive later that day, such as from **Track now**, show up there the next day. Prompts added since then, other date ranges and a single location show the latest answers."
         },
         {
           "heading": "Rows without figures",

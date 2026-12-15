@@ -25,6 +25,10 @@ export const SKIPPED = {
     'AI spend on suggestion relevance: nothing is spent for a demo brand.',
   visibility_lost_month_snapshots:
     "Lost's stored 30 days (00598), kept for brands past 1,000 prompts: a demo brand is smaller, so its tab reads the 30 days live.",
+  prompt_summaries_30d:
+    "Tracked Prompts' stored 30 days (00630), kept for brands past 1,000 prompts: a demo brand is smaller, so its table reads its answers live.",
+  prompt_summaries_30d_brands:
+    "When each brand's Tracked Prompts 30 days were stored (00630): never for a demo brand, which is smaller than 1,000 prompts and left out of the nightly sweep.",
   fast_rollups_ready:
     'The brands whose Topics and Perception reads use the summed rollups (00536), listed by the backfill script (src/scripts/backfill-fast-rollups.js), which leaves demo brands out: a demo brand is small, and reads the rollups it always has.',
   brand_number_counters:

@@ -51,6 +51,14 @@ import {
   type PlatformPositionRow,
   type PromptPositionCell,
 } from '@/lib/prompt-position-summary';
+import {
+  positionRowsFromSummaries,
+  promptsAddedSince,
+  visibilityFigures,
+  visibilityRowsFromSummaries,
+  type PromptSummaryRow,
+  type StoredPromptSummaries,
+} from '@/lib/prompt-summaries';
 import { assertWritable } from '@/lib/subscription-guard';
 import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
 import { isManager } from '@/lib/session-role';
@@ -1680,38 +1688,61 @@ export async function getPromptsPageData(
   };
   // The plan-limit numbers aren't here: the usage cards read them from
   // GET /api/prompts/usage, which reads counters instead of counting prompts.
+  const promptSetsRead = getPromptSets(brandId);
+  // The table opens on the last 30 days, every location: a brand with many
+  // prompts has those figures stored once a day (00630), as its 30 days of
+  // answers are too many to read here. Any other window or location, and a
+  // brand without fresh rows, reads the answers.
+  const stored =
+    !opts?.from && !opts?.to && !opts?.region && days === DEFAULT_PROMPT_RANGE_DAYS
+      ? storedColumns(brandId, window, promptSetsRead).catch((err) => {
+          console.error('[prompts] stored 30 days read failed, reading the answers:', err);
+          return null;
+        })
+      : Promise.resolve(null);
   const [
     promptSets,
-    visibility,
-    positionRows,
+    [visibility, positionRows],
     volumesResult,
     improving,
     withoutAnswers,
     tableViews,
   ] = await Promise.all([
-    getPromptSets(brandId),
-    // The visibility columns scan the window's answers too: a timeout shows —
-    // in them, with a note, rather than blanking the table as if the brand
-    // had no prompts.
-    getPromptVisibilitySummaries(brandId, {
-      days,
-      from: opts?.from,
-      to: opts?.to,
-      region: opts?.region,
-    }).then(
-      (summaries) => ({ summaries, degraded: false }),
-      (err) => {
-        console.error('[prompts] visibility summaries fetch failed, rendering without them:', err);
-        return { summaries: {} as Record<string, PromptVisibilitySummary>, degraded: true };
-      },
+    promptSetsRead,
+    stored.then(
+      (columns) =>
+        columns ??
+        Promise.all([
+          // The visibility columns scan the window's answers too: a timeout
+          // shows — in them, with a note, rather than blanking the table as if
+          // the brand had no prompts.
+          getPromptVisibilitySummaries(brandId, {
+            days,
+            from: opts?.from,
+            to: opts?.to,
+            region: opts?.region,
+          }).then(
+            (summaries) => ({ summaries, degraded: false }),
+            (err) => {
+              console.error(
+                '[prompts] visibility summaries fetch failed, rendering without them:',
+                err,
+              );
+              return { summaries: {} as Record<string, PromptVisibilitySummary>, degraded: true };
+            },
+          ),
+          // The Positions column scans every answer in the window and the one
+          // before it. A timeout shows — in that column instead of failing the
+          // table; the web deploying before 00153 falls back to 00123's rows.
+          getPositionRows(brandId, window, opts?.region).catch((err) => {
+            console.error(
+              '[prompts] position summaries fetch failed, rendering without them:',
+              err,
+            );
+            return noPositionRows();
+          }),
+        ] as const),
     ),
-    // The Positions column scans every answer in the window and the one
-    // before it. A timeout shows — in that column instead of failing the
-    // table; the web deploying before 00153 falls back to 00123's rows.
-    getPositionRows(brandId, window, opts?.region).catch((err) => {
-      console.error('[prompts] position summaries fetch failed, rendering without them:', err);
-      return noPositionRows();
-    }),
     opts?.volumes === false
       ? { volumes: [] as PromptVolume[], quota: null, degraded: false }
       : getPromptVolumes(brandId).then(
@@ -1774,6 +1805,66 @@ export async function getPromptsPageData(
     ...(withoutAnswers !== undefined ? { withoutAnswers } : {}),
     ...(tableViews !== undefined ? { tableViews } : {}),
   };
+}
+
+/**
+ * The table's columns from the stored 30 days (00630): the visibility
+ * figures and position sums as the two reads below give them, the rows of
+ * the prompts added since they were stored read from those prompts' own
+ * answers. Null when the brand has no rows from the last 36 hours (a brand
+ * with few prompts never has), or more prompts were added since than one
+ * read takes: the page then reads every answer, as before.
+ */
+async function storedColumns(
+  brandId: string,
+  window: { from: string; to?: string },
+  promptSetsRead: Promise<PromptSet[]>,
+): Promise<
+  | readonly [
+      { summaries: Record<string, PromptVisibilitySummary>; degraded: boolean },
+      PositionRows,
+    ]
+  | null
+> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('prompt_summaries_30d_read', { p_brand_id: brandId });
+  // A database before 00630 has no rows to read.
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  const stored = data as unknown as StoredPromptSummaries | null;
+  if (!stored) return null;
+
+  const prompts = (await promptSetsRead).flatMap((ps) => ps.prompts);
+  const added = promptsAddedSince(prompts, stored.computed_at);
+  if (added === null) return null;
+  let rows = stored.rows;
+  if (added.length > 0) {
+    const before = previousWindow(window);
+    const live = await supabase.rpc('prompt_summaries_live', {
+      p_brand_id: brandId,
+      p_prompt_ids: added,
+      p_prev_from: before.from,
+      p_from: window.from,
+      p_to: window.to ?? new Date().toISOString(),
+    });
+    if (live.error) throw new Error(live.error.message);
+    const ids = new Set(added);
+    rows = [
+      ...rows.filter((r) => !ids.has(r.prompt_id)),
+      ...((live.data ?? []) as unknown as PromptSummaryRow[]),
+    ];
+  }
+
+  const included = await includedPositionPlatforms(brandId);
+  const summaries: Record<string, PromptVisibilitySummary> = {};
+  for (const row of visibilityRowsFromSummaries(rows)) {
+    summaries[row.prompt_id] = visibilityFigures(row);
+  }
+  const { current, previous } = positionRowsFromSummaries(rows);
+  return [
+    { summaries, degraded: false },
+    included ? { included, current, previous } : noPositionRows(),
+  ] as const;
 }
 
 interface PositionRows {

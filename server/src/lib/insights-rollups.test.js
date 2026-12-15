@@ -36,6 +36,13 @@ vi.mock('./lost-snapshot.js', () => ({
   refreshLostMonthSnapshot: (...a) => refreshLostMonthSnapshot(...a),
 }));
 
+// Tracked Prompts' stored 30 days (00630); its own behavior is in
+// prompt-summaries.test.js.
+const refreshPromptSummaries = vi.fn();
+vi.mock('./prompt-summaries.js', () => ({
+  refreshPromptSummaries: (...a) => refreshPromptSummaries(...a),
+}));
+
 import {
   rebuildQueuedInsightsRollups,
   refreshBrandDays,
@@ -98,6 +105,7 @@ beforeEach(() => {
   refreshMentionTermsDaily.mockReset().mockResolvedValue(true);
   refreshLostSnapshot.mockReset().mockResolvedValue(true);
   refreshLostMonthSnapshot.mockReset().mockResolvedValue(true);
+  refreshPromptSummaries.mockReset().mockResolvedValue(true);
   rebuildQueuedCitationRollups.mockReset().mockResolvedValue({ rebuilt: 0, failed: 0 });
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-08-21T05:30:00Z'));
@@ -256,6 +264,15 @@ describe('refreshBrandDays', () => {
   });
 });
 
+describe('refreshForCompletedRun and Tracked Prompts (00630)', () => {
+  it("stores the brand's Tracked Prompts 30 days without waiting for it", async () => {
+    rpc.mockResolvedValue({ error: null });
+    refreshPromptSummaries.mockReturnValue(new Promise(() => {}));
+    await refreshForCompletedRun('brand-1', '2026-08-21T03:10:00Z');
+    expect(refreshPromptSummaries).toHaveBeenCalledWith('brand-1');
+  });
+});
+
 describe('sweepInsightsRollups', () => {
   function brandsList(rows, error = null) {
     brandRows = rows;
@@ -289,6 +306,7 @@ describe('sweepInsightsRollups', () => {
     expect(refreshPerceptionSnapshots.mock.calls).toEqual([['a'], ['b']]);
     expect(refreshLostSnapshot.mock.calls).toEqual([['a'], ['b']]);
     expect(refreshLostMonthSnapshot.mock.calls).toEqual([['a'], ['b']]);
+    expect(refreshPromptSummaries.mock.calls).toEqual([['a'], ['b']]);
     expect(rebuildQueuedCitationRollups).toHaveBeenCalledTimes(1);
   });
 

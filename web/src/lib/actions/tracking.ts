@@ -23,6 +23,7 @@ import {
   type SamePromptComparison,
 } from '@/lib/insights-same-prompts';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
+import { visibilityFigures } from '@/lib/prompt-summaries';
 import type {
   PromptResult,
   AIPlatform,
@@ -2878,32 +2879,8 @@ export async function getPromptVisibilitySummaries(
   );
 
   const result: Record<string, PromptVisibilitySummary> = {};
-  for (const row of data) {
-    const runs = Number(row.runs ?? 0);
-    const visibleRuns = Number(row.visible_runs ?? 0);
-    const mentionAnswers = Number(row.mention_answers ?? 0);
-    const citationAnswers = Number(row.citation_answers ?? 0);
-    const positionFactor = row.position_factor ?? null;
-    result[row.prompt_id] = {
-      avgVisibility: row.avg_visibility ?? 0,
-      avgVisibilityVisible: row.avg_visibility_visible ?? null,
-      totalMentions: Number(row.total_mentions ?? 0),
-      totalCitations: Number(row.total_citations ?? 0),
-      runs,
-      visibleRuns,
-      visibilityRate: runs > 0 ? Math.round((visibleRuns / runs) * 1000) / 10 : 0,
-      score: computeAiVisibilityScore({
-        answers: runs,
-        mentionAnswers,
-        citationAnswers,
-        positionFactor,
-      }),
-      mentionAnswers,
-      citationAnswers,
-      positionFactor,
-      lastRunAt: row.last_run_at,
-    };
-  }
+  // The same reading as the stored 30 days' (lib/prompt-summaries.ts, 00630).
+  for (const row of data) result[row.prompt_id] = visibilityFigures(row);
   return result;
 }
 
