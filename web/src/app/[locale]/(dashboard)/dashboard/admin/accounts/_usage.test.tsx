@@ -18,6 +18,7 @@ import { AUTOMATION_JOBS, type AutomationJobs } from '@/lib/staff-automation';
 const accountStop = vi.hoisted(() => ({
   stop: vi.fn(async () => ({ ok: true as const })),
   start: vi.fn(async () => ({ ok: true as const })),
+  setLimit: vi.fn(async () => ({ ok: true as const })),
 }));
 vi.mock('@/lib/actions/staff-accounts', () => ({
   assignContractPlan: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock('@/lib/actions/staff-accounts', () => ({
   setAgencyPlans: vi.fn(),
   stopAccount: accountStop.stop,
   startAccount: accountStop.start,
+  setPlanLimit: accountStop.setLimit,
 }));
 const stopBrand = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));
@@ -82,6 +84,7 @@ const DETAIL: AccountDetail = {
   promptsUsed: 40,
   promptLimit: 100,
   limits: PLANS.enterprise.limits,
+  planOverrides: null,
   brands: [
     {
       id: '22222222-2222-4222-8222-222222222222',
@@ -570,5 +573,93 @@ describe('stopping the whole account (00625)', () => {
       );
       expect(container.textContent).toContain('Changed the automatic jobs');
     });
+  });
+});
+
+describe('custom limits (scale PR 8)', () => {
+  const row = (key: string) => $(`[data-slot="staff-plan-limits"] tr[data-limit="${key}"]`)!;
+  const button = (key: string, label: string) =>
+    [...row(key).querySelectorAll('button')].find((b) => b.textContent === label)!;
+
+  async function type(text: string) {
+    const input = container.querySelector<HTMLInputElement>(
+      '[data-slot="staff-plan-limits"] input',
+    )!;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(input, text);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  it('shows each limit’s plan default, and this account’s own beside it', async () => {
+    await render(
+      <AccountDetailView
+        automation={AUTOMATION}
+        account={{ ...DETAIL, planOverrides: { maxBrands: 4, maxPrompts: -1, allowedModels: [] } }}
+        changes={[]}
+      />,
+    );
+    expect(cells(row('maxBrands'))).toEqual(['Brands', '1', '4Custom', 'ChangeUse plan default']);
+    expect(cells(row('maxPrompts'))).toEqual([
+      'Prompts',
+      '3,000',
+      'UnlimitedCustom',
+      'ChangeUse plan default',
+    ]);
+    expect(cells(row('maxPlatforms'))).toEqual(['AI platforms', '6', 'Plan default', 'Set']);
+  });
+
+  it('sets a limit, only a whole number in range, and gives one back to the plan', async () => {
+    accountStop.setLimit.mockClear();
+    await render(
+      <AccountDetailView
+        automation={AUTOMATION}
+        account={{ ...DETAIL, planOverrides: { maxBrands: 4 } }}
+        changes={[]}
+      />,
+    );
+    await act(async () => button('maxPrompts', 'Set').click());
+    expect(row('maxPrompts').textContent).toContain('1 to 100,000');
+    await type('100001');
+    expect(button('maxPrompts', 'Save').disabled).toBe(true);
+    await type('2.5');
+    expect(button('maxPrompts', 'Save').disabled).toBe(true);
+    await type('10000');
+    await act(async () => button('maxPrompts', 'Save').click());
+    expect(accountStop.setLimit).toHaveBeenCalledWith(DETAIL.id, 'maxPrompts', 10_000);
+
+    await act(async () => button('maxBrands', 'Use plan default').click());
+    expect(accountStop.setLimit).toHaveBeenLastCalledWith(DETAIL.id, 'maxBrands', null);
+  });
+
+  it('is only on an Enterprise contract set up by hand', async () => {
+    await render(
+      <AccountDetailView
+        automation={AUTOMATION}
+        account={{ ...DETAIL, handMadeEnterprise: false, contractPlan: 'agency_10' }}
+        changes={[]}
+      />,
+    );
+    expect($('[data-slot="staff-plan-limits"]')).toBeNull();
+  });
+
+  it('logs a limit set and given back', async () => {
+    const change = (before: number | null, after: number | null) => ({
+      id: `${before}-${after}`,
+      staffEmail: 'staff@ansvisor.example',
+      action: 'plan_limit_changed' as const,
+      details: { before: { maxPrompts: before }, after: { maxPrompts: after } },
+      createdAt: '2026-12-15T10:00:00Z',
+    });
+    await render(
+      <AccountDetailView
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[change(null, 10_000), change(10_000, null)]}
+      />,
+    );
+    expect(container.textContent).toContain('Changed Prompts from the plan default to 10,000');
+    expect(container.textContent).toContain('Changed Prompts from 10,000 to the plan default');
   });
 });

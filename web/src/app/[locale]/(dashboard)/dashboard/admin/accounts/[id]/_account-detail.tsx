@@ -58,10 +58,12 @@ import {
   type AutomationJobs,
 } from '@/lib/staff-automation';
 import { USAGE_DAYS } from '@/lib/staff-usage';
+import { isOverrideKey } from '@/lib/staff-plan-overrides';
 import { cn } from '@/lib/utils';
 import { AccountStatusBadge, usePlanName } from '../_account-status';
 import { StaffTitle } from '../_accounts-list';
 import { Count, EstCost, useUsd } from '../_usage';
+import { PlanLimitsCard } from './_plan-limits';
 
 /** The limits the Now / After table compares, in the mockup's order. */
 const LIMIT_ROWS = [
@@ -484,6 +486,8 @@ export function AccountDetailView({
           )}
         </CardContent>
       </Card>
+
+      {account.handMadeEnterprise && <PlanLimitsCard account={account} />}
 
       <Card data-slot="staff-account-stop">
         <CardHeader>
@@ -1019,6 +1023,8 @@ function BrandsCard({ account }: { account: AccountDetail }) {
 /** One line of the staff's log, from the change's before and after. */
 function ChangeLine({ change }: { change: StaffChange }) {
   const t = useTranslations('staffAccounts.log');
+  const tAccounts = useTranslations('staffAccounts');
+  const tLimits = useTranslations('staffAccounts.planLimits');
   const tContract = useTranslations('contractPlans');
   const { before = {}, after = {} } = change.details;
   const contractName = (value: unknown) =>
@@ -1053,6 +1059,17 @@ function ChangeLine({ change }: { change: StaffChange }) {
   if (change.action === 'automation_settings_changed') return t('automationChanged');
   if (change.action === 'account_started') {
     return t('accountStarted', { status: String(after.subscription_status ?? '—') });
+  }
+  if (change.action === 'plan_limit_changed') {
+    const key = Object.keys(after)[0];
+    const limit = isOverrideKey(key) ? tLimits(`rows.${key}`) : String(key ?? '—');
+    const shown = (value: unknown) =>
+      typeof value !== 'number'
+        ? t('planDefault')
+        : value < 0
+          ? tAccounts('unlimited')
+          : formatNumber(value);
+    return t('limitChanged', { limit, from: shown(before[key]), to: shown(after[key]) });
   }
   if (change.action === 'contract_plan_changed') {
     return t('changed', {

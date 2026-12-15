@@ -5747,6 +5747,10 @@
         "source filter",
         "product prompts",
         "catalog suggestions",
+        "budget prompts",
+        "price tiers",
+        "where to buy",
+        "store questions",
         "generate by topic",
         "edit suggestion",
         "regenerate prompts",
@@ -5811,7 +5815,7 @@
         },
         {
           "heading": "Shopping suggestions from your catalog",
-          "text": "For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:\n\n- the questions a shopper asks before buying in a category, using its price band;\n- buyer questions about the products that sell most, or that AI shopping answers show most.\n\nEach row names the category or the product it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again."
+          "text": "For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:\n\n- the questions a shopper asks before buying in a category, using its price band. A category with a wide price range gets a question at each budget shoppers name in it, such as \"best phones under 50,000 TL\" and \"under 100,000 TL\";\n- buyer questions about the products that sell most, or that AI shopping answers show most.\n\nEvery refresh for an online shop also suggests a few questions where AI picks a store, such as where to buy an original product with warranty, or the most reliable online store for a category. Those answers are where your store can be named.\n\nEach row names the category or the product it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again."
         },
         {
           "heading": "A brand without topics",
@@ -6018,6 +6022,9 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "large brand",
+        "figures updated daily",
+        "1000 prompts",
         "what is a topic",
         "prompt column tip",
         "topic column tip",
@@ -6135,7 +6142,7 @@
         },
         {
           "heading": "Once a day",
-          "text": "Each prompt is asked once a day on each platform and location. A run started later the same day leaves out what was already answered that day (UTC), so tracking a prompt twice never doubles its answers."
+          "text": "Each prompt is asked once a day on each platform and location. A run started later the same day leaves out what was already answered that day (UTC), so tracking a prompt twice never doubles its answers.\n\nFor a brand with 1,000 prompts or more, the default 30-day view's figures are worked out once a day, after the day's tracking, so the table opens quickly. Answers that arrive later that day, such as from **Track now**, show up there the next day. Prompts added since then, other date ranges and a single location show the latest answers."
         },
         {
           "heading": "Rows without figures",

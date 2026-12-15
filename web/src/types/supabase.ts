@@ -10903,6 +10903,20 @@ export type Database = {
         Args: { p_brand_id: string; p_day_from: string; p_day_to: string }
         Returns: string[]
       }
+      prompt_summaries_30d_read: {
+        Args: { p_brand_id: string }
+        Returns: Json
+      }
+      prompt_summaries_live: {
+        Args: {
+          p_brand_id: string
+          p_from: string
+          p_prev_from: string
+          p_prompt_ids: string[]
+          p_to: string
+        }
+        Returns: Json
+      }
       prompt_usage_summary: {
         Args: { p_brand_id: string }
         Returns: {

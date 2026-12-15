@@ -184,6 +184,8 @@ export interface AccountDetail extends AccountSummary {
   promptLimit: number;
   /** The limits it has now: its plan's, a contract's overrides and add-ons included. */
   limits: PlanLimits;
+  /** organizations.plan_overrides as stored: staff set a hand-made Enterprise contract's here. */
+  planOverrides: unknown;
   /** Its brands (never the demo brand), then what isn't tied to one when it used anything. */
   brands: BrandUsage[];
 }
@@ -208,7 +210,9 @@ export interface StaffChange {
     | 'account_stopped'
     | 'account_started'
     // Its automatic jobs turned off, on or capped (00631): before and after give the settings.
-    | 'automation_settings_changed';
+    | 'automation_settings_changed'
+    // A hand-made Enterprise contract's own limit (scale PR 8): before and after give it, null for the plan's.
+    | 'plan_limit_changed';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;
@@ -589,6 +593,7 @@ export async function loadAccount(
     promptsUsed: prompts.total,
     promptLimit: limits.maxPrompts,
     limits,
+    planOverrides: row.plan_overrides ?? null,
     brands: brandUsageOf(brandRows, orgUsage, rate),
   };
 }

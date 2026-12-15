@@ -24235,6 +24235,7 @@
       "not_running": "This account is read-only already, so there is nothing to stop.",
       "stripe_subscription": "Stripe bills this account. Cancel its subscription in Stripe instead, or Stripe would open it again.",
       "not_stopped": "This account isn’t stopped.",
+      "not_hand_made_enterprise": "Only an Enterprise contract set up by hand has its own limits. A contract plan’s limits are its preset’s.",
       "failed": "Couldn’t save that: {error}"
     },
     "usage": {
@@ -24337,6 +24338,31 @@
       "saved": "Automatic jobs saved.",
       "invalidCap": "A cap is a whole number from 0 to {max, number}; leave it empty for no cap."
     },
+    "planLimits": {
+      "title": "Custom limits",
+      "description": "This Enterprise contract’s own limits. A limit not set here is the Enterprise plan’s default.",
+      "limit": "Limit",
+      "planDefault": "Plan default",
+      "thisAccount": "This account",
+      "custom": "Custom",
+      "usesDefault": "Plan default",
+      "set": "Set",
+      "change": "Change",
+      "useDefault": "Use plan default",
+      "save": "Save",
+      "cancel": "Cancel",
+      "range": "1 to {max}",
+      "saved": "{limit} set to {value}.",
+      "reset": "{limit} is back to the plan default.",
+      "note": "Lowering a limit removes nothing the customer already added; they can’t add more until they are under it. Add-ons they bought come on top.",
+      "rows": {
+        "maxBrands": "Brands",
+        "maxPrompts": "Prompts",
+        "maxPlatforms": "AI platforms",
+        "maxTeamMembers": "Team members",
+        "maxDomainsPerBrand": "Domains per brand"
+      }
+    },
     "log": {
       "title": "Staff changes",
       "empty": "No changes yet.",
@@ -24351,7 +24377,9 @@
       "brandStarted": "Started {brand} again",
       "accountStopped": "Stopped the account (was {status})",
       "accountStarted": "Started the account again ({status})",
-      "automationChanged": "Changed the automatic jobs"
+      "automationChanged": "Changed the automatic jobs",
+      "limitChanged": "Changed {limit} from {from} to {to}",
+      "planDefault": "the plan default"
     }
   },
   "staffSentiment": {
