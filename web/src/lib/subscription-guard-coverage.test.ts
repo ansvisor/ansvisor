@@ -65,6 +65,9 @@ const OPEN_ACTIONS: Record<string, string> = {
     'Ansvisor staff only (STAFF_EMAILS): makes a workspace read-only so nothing that costs runs for it; columns the client may not write',
   'staff-accounts.ts:startAccount':
     'Ansvisor staff only (STAFF_EMAILS): puts back the status a workspace staff stopped had; columns the client may not write',
+  // The staff Accounts page (scale PR 8): a hand-made Enterprise contract's own limits.
+  'staff-accounts.ts:setPlanLimit':
+    "Ansvisor staff only (STAFF_EMAILS): sets a hand-made Enterprise contract's own limits in plan_overrides, a column the client may not write; nothing that runs or costs",
   // The staff Sentiment page (00622): the API analyses again the answers saved
   // neutral while the sentiment analysis failed, across every workspace.
   'sentiment-repair.ts:startSentimentRepair':

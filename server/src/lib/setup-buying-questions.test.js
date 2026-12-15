@@ -4,6 +4,8 @@ import {
   buyingTopicsKeepRule,
   buyingTopicsRule,
   onlineStoreSignal,
+  storeChoiceRule,
+  MIN_STORE_CHOICE,
 } from './setup-buying-questions.js';
 
 /** An online store's setup asks buying questions (Lacoste setup, 1 Dec 2026). */
@@ -65,5 +67,19 @@ describe("an online store's prompts", () => {
     }
     expect(rule).toContain('never the name "Lacoste"');
     expect(rule).toContain('Turkish');
+  });
+});
+
+describe('storeChoiceRule', () => {
+  it('asks an online store for questions where the answer picks a store', () => {
+    const rule = storeChoiceRule({ store: true, brandName: 'Acme' });
+    expect(rule).toContain('WHERE SHOPPERS BUY');
+    expect(rule).toContain(`At least ${MIN_STORE_CHOICE} suggestions`);
+    expect(rule).toContain('original or warranted');
+    expect(rule).toContain('never the name "Acme" nor another store\'s name');
+  });
+
+  it('asks nothing of a brand that is not an online store', () => {
+    expect(storeChoiceRule({ store: false, brandName: 'Acme' })).toBe('');
   });
 });

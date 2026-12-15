@@ -5,7 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * one site a call, the address alone, and what it read kept for everyone.
  */
 
-const db = vi.hoisted(() => ({ kept: [], upserts: [], asked: [], fail: new Set() }));
+const db = vi.hoisted(() => ({
+  kept: [],
+  upserts: [],
+  asked: [],
+  fail: new Set(),
+  spent: vi.fn(async () => false),
+}));
 
 vi.mock('../../config/supabase.js', () => ({
   default: {
@@ -23,6 +29,7 @@ vi.mock('../../config/supabase.js', () => ({
 vi.mock('../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock('../ai-provider.js', () => ({ resolveModel: (id) => id }));
 vi.mock('../plan-guard.js', () => ({
+  aiBudgetSpent: (orgId) => db.spent(orgId),
   reserveAiBudget: async () => ({ charge: vi.fn(), keep: vi.fn(), release: vi.fn() }),
 }));
 vi.mock('ai', () => ({
@@ -44,6 +51,7 @@ beforeEach(() => {
   db.upserts = [];
   db.asked = [];
   db.fail = new Set();
+  db.spent = vi.fn(async () => false);
 });
 
 describe('readSiteRoles', () => {
@@ -79,6 +87,28 @@ describe('readSiteRoles', () => {
     const roles = await readSiteRoles({ orgId: 'o1', sites: ['shop.example', 'forum.example'] });
     expect(roles.has('forum.example')).toBe(false);
     expect(roles.get('shop.example')).toBe('commerce');
+  });
+
+  it('asks the model nothing while the AI budget is used up, checking it once', async () => {
+    db.kept = [{ host: 'shop.example', role: 'commerce', classified_at: recent }];
+    db.spent = vi.fn(async () => true);
+    const roles = await readSiteRoles({
+      orgId: 'o1',
+      sites: ['shop.example', 'forum.example', 'blog.example'],
+    });
+    expect(roles.get('shop.example')).toBe('commerce');
+    expect(roles.has('forum.example')).toBe(false);
+    expect(db.asked).toEqual([]);
+    expect(db.spent.mock.calls).toEqual([['o1']]);
+  });
+
+  it('asks nothing when the budget cannot be read', async () => {
+    db.spent = vi.fn(async () => {
+      throw new Error('database down');
+    });
+    const roles = await readSiteRoles({ orgId: 'o1', sites: ['forum.example'] });
+    expect(roles.size).toBe(0);
+    expect(db.asked).toEqual([]);
   });
 
   it('never asks about an address that isn’t a public site name', async () => {

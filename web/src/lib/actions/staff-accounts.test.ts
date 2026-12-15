@@ -88,6 +88,7 @@ const {
   changeContractPlan,
   removeContractPlan,
   setAgencyPlans,
+  setPlanLimit,
   startAccount,
   stopAccount,
 } = await import('./staff-accounts');
@@ -593,5 +594,126 @@ describe('startAccount (00625)', () => {
     expect(await startAccount('not-a-uuid')).toEqual({ ok: false, reason: 'invalid' });
     expect(await startAccount(OTHER_ORG)).toEqual({ ok: false, reason: 'not_found' });
     expect(state.updates).toEqual([]);
+  });
+});
+
+describe('setPlanLimit (scale PR 8)', () => {
+  /** An Enterprise contract set up by hand, with overrides set by SQL before. */
+  const handMade = (overrides: Row = {}) =>
+    org({
+      plan: 'enterprise',
+      stripe_customer_id: null,
+      plan_overrides: { allowedModels: ['claude-sonnet-5'], maxBrands: 3 },
+      ...overrides,
+    });
+
+  beforeEach(() => {
+    state.orgs = [handMade()];
+  });
+
+  it('tells anyone but staff nothing is there, and changes nothing', async () => {
+    for (const user of [
+      null,
+      { email: 'admin@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' },
+    ]) {
+      state.user = user;
+      await expect(setPlanLimit(ORG, 'maxPrompts', 10_000)).rejects.toThrow('Not found');
+    }
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+
+  it('sets a limit, keeps every other key, with one log row', async () => {
+    expect(await setPlanLimit(ORG, 'maxPrompts', 10_000)).toEqual({ ok: true });
+    expect(state.updates).toEqual([
+      {
+        table: 'organizations',
+        payload: {
+          plan_overrides: { allowedModels: ['claude-sonnet-5'], maxBrands: 3, maxPrompts: 10_000 },
+        },
+        filters: [
+          ['eq', 'id', ORG],
+          ['eq', 'plan', 'enterprise'],
+        ],
+      },
+    ]);
+    expect(state.inserts).toEqual([
+      {
+        table: 'staff_account_changes',
+        payload: {
+          organization_id: ORG,
+          staff_email: 'staff@ansvisor.example',
+          action: 'plan_limit_changed',
+          details: { before: { maxPrompts: null }, after: { maxPrompts: 10_000 } },
+        },
+      },
+    ]);
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('changes one set before, and removes it to give back the plan’s', async () => {
+    expect(await setPlanLimit(ORG, 'maxBrands', 5)).toEqual({ ok: true });
+    expect(state.inserts[0].payload).toMatchObject({
+      details: { before: { maxBrands: 3 }, after: { maxBrands: 5 } },
+    });
+    expect(await setPlanLimit(ORG, 'maxBrands', null)).toEqual({ ok: true });
+    expect(state.orgs[0].plan_overrides).toEqual({ allowedModels: ['claude-sonnet-5'] });
+    expect(state.inserts[1].payload).toMatchObject({
+      details: { before: { maxBrands: 5 }, after: { maxBrands: null } },
+    });
+  });
+
+  it('leaves no empty overrides behind', async () => {
+    state.orgs = [handMade({ plan_overrides: { maxBrands: 3 } })];
+    expect(await setPlanLimit(ORG, 'maxBrands', null)).toEqual({ ok: true });
+    expect(state.updates[0].payload).toEqual({ plan_overrides: null });
+  });
+
+  it('writes and logs nothing when it is that way already', async () => {
+    expect(await setPlanLimit(ORG, 'maxBrands', 3)).toEqual({ ok: true });
+    expect(await setPlanLimit(ORG, 'maxPrompts', null)).toEqual({ ok: true });
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+
+  it('refuses a limit it doesn’t set, and a value that isn’t a whole number in range', async () => {
+    for (const [key, value] of [
+      ['improveMonthlyBudgetUsd', 100],
+      ['allowedModels', 1],
+      ['maxPrompts', 0],
+      ['maxPrompts', -1],
+      ['maxPrompts', 1.5],
+      ['maxPrompts', 100_001],
+      ['maxPrompts', '10000'],
+      ['maxPlatforms', 21],
+      ['maxBrands', Number.NaN],
+    ] as const) {
+      expect(await setPlanLimit(ORG, key as 'maxPrompts', value as number)).toEqual({
+        ok: false,
+        reason: 'invalid',
+      });
+    }
+    expect(await setPlanLimit(ORG, 'maxPrompts', 100_000)).toEqual({ ok: true });
+    expect(state.updates).toHaveLength(1);
+  });
+
+  it('refuses a bad id, a workspace that isn’t there, and any but a hand-made Enterprise', async () => {
+    expect(await setPlanLimit('not-a-uuid', 'maxBrands', 2)).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+    expect(await setPlanLimit(OTHER_ORG, 'maxBrands', 2)).toEqual({
+      ok: false,
+      reason: 'not_found',
+    });
+    for (const other of [handMade({ plan: 'growth' }), handMade({ contract_plan: 'agency_10' })]) {
+      state.orgs = [other];
+      expect(await setPlanLimit(ORG, 'maxBrands', 2)).toEqual({
+        ok: false,
+        reason: 'not_hand_made_enterprise',
+      });
+    }
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
   });
 });
