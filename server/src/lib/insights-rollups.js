@@ -30,6 +30,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { logger } from './logger.js';
 import { rebuildQueuedCitationRollups, refreshCitationsDaily } from './citations-rollups.js';
 import { refreshLostMonthSnapshot, refreshLostSnapshot } from './lost-snapshot.js';
+import { refreshPromptSummaries } from './prompt-summaries.js';
 import {
   refreshMentionTermsDaily,
   refreshMentionsDaily,
@@ -106,6 +107,9 @@ export async function refreshForCompletedRun(brandId, runStartedAtIso) {
   if (each.insights) {
     void refreshLostSnapshot(brandId).then(() => refreshLostMonthSnapshot(brandId));
   }
+  // Tracked Prompts' stored 30 days (00630) read the answers, not the
+  // rollups: stored for a brand with many prompts, not waited for either.
+  void refreshPromptSummaries(brandId);
   return {
     ok: each.insights,
     rollups: each.insights && each.citations && each.mentions,
@@ -263,6 +267,9 @@ export async function sweepInsightsRollups({ days = SWEEP_DAYS } = {}) {
       await refreshLostSnapshot(brand.id);
       await refreshLostMonthSnapshot(brand.id);
     }
+    // Tracked Prompts' stored 30 days (00630), so they move on a day even
+    // without a run; the database skips a brand with few prompts.
+    await refreshPromptSummaries(brand.id);
     if (ok && citationsOk && mentionsOk) refreshed++;
     else failed++;
   }
