@@ -17,6 +17,13 @@ import { periodEndIso } from '@/lib/billing/period-end';
 import { isChatStaff } from '@/lib/chat/staff';
 import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
 import { isStripeCustomerId, isUuid } from '@/lib/staff-accounts';
+import {
+  isOverrideKey,
+  isValidOverride,
+  overrideValueOf,
+  withOverride,
+  type OverrideKey,
+} from '@/lib/staff-plan-overrides';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -36,7 +43,8 @@ import { createClient } from '@/lib/supabase/server';
  * charged, refunded or deleted in Stripe or the app.
  *
  * And stopping a whole account, or starting it again (00625): see
- * stopAccount.
+ * stopAccount. And a hand-made Enterprise contract's own limits (scale PR 8):
+ * see setPlanLimit.
  *
  * A refusal comes back as a reason the page words; an error from Stripe or
  * the database is thrown.
@@ -60,7 +68,8 @@ export type StaffAccountRefusal =
   | 'non_standard_price'
   | 'not_running'
   | 'stripe_subscription'
-  | 'not_stopped';
+  | 'not_stopped'
+  | 'not_hand_made_enterprise';
 
 export type StaffAccountResult = { ok: true } | { ok: false; reason: StaffAccountRefusal };
 
@@ -71,7 +80,8 @@ type StaffChangeAction =
   | 'agency_plans_turned_on'
   | 'agency_plans_turned_off'
   | 'account_stopped'
-  | 'account_started';
+  | 'account_started'
+  | 'plan_limit_changed';
 
 const ORG_COLUMNS =
   'id, name, plan, contract_plan, agency_plans, subscription_status, stripe_customer_id, stripe_subscription_id, staff_stopped_at, staff_stopped_status';
@@ -531,6 +541,58 @@ export async function startAccount(orgId: string): Promise<StaffAccountResult> {
   if (error) throw new Error(error.message);
 
   await logChange(org.id, email, 'account_started', before, stopSnapshot(status, null));
+  revalidate(org.id);
+  return { ok: true };
+}
+
+/**
+ * Sets one of a hand-made Enterprise contract's own limits (scale PR 8):
+ * brands, prompts, AI platforms, team members or domains per brand, in
+ * organizations.plan_overrides over the Enterprise plan's; null removes it,
+ * and the plan's applies again. Every other key there is kept. Only on
+ * Enterprise without a contract plan: a contract plan's limits are its
+ * preset's, and overrides on any other plan are never read. A value is a
+ * whole number from 1 to the limit's ceiling (lib/staff-plan-overrides.ts).
+ * Nothing already added is removed when a limit goes down; adding more
+ * waits until the account is under it. Logged; the same value again
+ * changes nothing and logs nothing.
+ */
+export async function setPlanLimit(
+  orgId: string,
+  key: OverrideKey,
+  value: number | null,
+): Promise<StaffAccountResult> {
+  const email = await staffEmail();
+  if (!isUuid(orgId) || !isOverrideKey(key)) return refuse('invalid');
+  if (value !== null && !isValidOverride(key, value)) return refuse('invalid');
+
+  const { data, error: readError } = await supabaseAdmin
+    .from('organizations')
+    .select('id, plan, contract_plan, plan_overrides')
+    .eq('id', orgId)
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
+  const org = data as {
+    id: string;
+    plan: string | null;
+    contract_plan: string | null;
+    plan_overrides: unknown;
+  } | null;
+  if (!org) return refuse('not_found');
+  if (org.plan !== 'enterprise' || contractPlanOf(org)) return refuse('not_hand_made_enterprise');
+
+  const before = overrideValueOf(org.plan_overrides, key);
+  if (before === value) return { ok: true };
+
+  const { error } = await supabaseAdmin
+    .from('organizations')
+    .update({ plan_overrides: withOverride(org.plan_overrides, key, value) })
+    .eq('id', org.id)
+    // Only on the plan read: a contract plan assigned in between keeps its preset's.
+    .eq('plan', 'enterprise');
+  if (error) throw new Error(error.message);
+
+  await logChange(org.id, email, 'plan_limit_changed', { [key]: before }, { [key]: value });
   revalidate(org.id);
   return { ok: true };
 }
