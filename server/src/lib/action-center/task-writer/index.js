@@ -42,6 +42,7 @@ import {
   taskProblems,
 } from './quality.js';
 import { buildRetryPrompt, buildTaskWriterPrompt, taskWriterSchema } from './prompt.js';
+import { sweepBudgetCheck } from '../../sweep-ai-budget.js';
 
 /** Whether this deployment writes tasks at all. */
 export function isTaskWriterEnabled() {
@@ -561,7 +562,9 @@ const SWEEP_LIMIT = 20;
 /**
  * Write the tasks of recent actions that have none written yet. Runs after
  * a brand's signal pass and once a day for the ones it missed. An
- * organization whose budget is spent is skipped for the rest of the sweep.
+ * organization whose AI budget is already used up is skipped before any
+ * action is read (`budgetSpent`, once per organization a sweep); one whose
+ * budget runs out during the sweep, for the rest of it.
  * Only for tracked brands (onlyTrackedBrands): on the cloud, of
  * organizations still on a plan (2026-10-27); never a demo brand's actions
  * (00380), which are sample data; never a paused brand's (2026-12-12).
@@ -570,12 +573,19 @@ const SWEEP_LIMIT = 20;
  *
  * @param {{ brandId?: string, now?: Date, limit?: number }} [options]
  */
-export async function sweepActionTasks({ brandId, now = new Date(), limit = SWEEP_LIMIT } = {}) {
+export async function sweepActionTasks({
+  brandId,
+  now = new Date(),
+  limit = SWEEP_LIMIT,
+  budgetSpent = sweepBudgetCheck('[task-writer]'),
+} = {}) {
   if (!isTaskWriterEnabled()) return { skipped: 'disabled' };
   let query = onlyTrackedBrands(
     supabaseAdmin
       .from('actions')
-      .select(`id, brand_id, kind, status, brands!inner(${trackedBrandColumns()})`),
+      .select(
+        `id, brand_id, kind, status, brands!inner(organization_id, ${trackedBrandColumns()})`,
+      ),
   )
     .is('tasks_generated_at', null)
     .gte('created_at', new Date(now.getTime() - SWEEP_WINDOW_MS).toISOString())
@@ -591,6 +601,11 @@ export async function sweepActionTasks({ brandId, now = new Date(), limit = SWEE
   const outcome = { written: 0, skipped: 0, failed: 0 };
   for (const action of actions ?? []) {
     if (spent.has(action.brand_id)) continue;
+    if (await budgetSpent(action.brands?.organization_id)) {
+      spent.add(action.brand_id);
+      outcome.skipped += 1;
+      continue;
+    }
     try {
       const result = await writeTasksForAction(action.id, { trigger: 'auto', now });
       if (result.status === 'written') outcome.written += 1;

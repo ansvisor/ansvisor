@@ -72,3 +72,22 @@ export function buyingPromptsRule({ brandName, langName, perTopic = 5, fifths = 
 ${BUYING_KINDS.replace(/^- /gm, '  - ')}
   Generic, never the name "${brandName}", written as shoppers who speak ${langName} would ask.`;
 }
+
+/** Store-choice suggestions a part of a refresh writes at least, for an online store. */
+export const MIN_STORE_CHOICE = 3;
+
+/**
+ * The prompt suggestions' rule for an online store (a site typed
+ * 'ecommerce', or one with a product catalog): a few questions where the
+ * answer picks a STORE, not a product, since that is where a store or a
+ * marketplace is named (the customer meeting, 15 Dec 2026: "where to buy
+ * original phones", "the most reliable site for electronics"). '' for any
+ * other brand.
+ *
+ * @param {{ store: boolean, brandName: string, count?: number }} input
+ */
+export function storeChoiceRule({ store, brandName, count = MIN_STORE_CHOICE }) {
+  if (!store) return '';
+  return `
+- WHERE SHOPPERS BUY: "${brandName}" sells online, and AI answers name stores when a shopper asks where to buy. At least ${count} suggestions must be such store-choice questions about the product categories it sells: where to buy an original or warranted product ("where to buy an original iPhone with warranty"), the most reliable or cheapest online store for a category, where to buy it with installments, a campaign or fast delivery, or how online stores for it compare. Generic: never the name "${brandName}" nor another store's name.`;
+}

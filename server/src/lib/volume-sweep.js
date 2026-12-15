@@ -2,6 +2,7 @@ import { activeOrgFilter } from './active-subscriptions.js';
 import { isDataForSeoConfigured } from './dataforseo.js';
 import { logger } from './logger.js';
 import { listDailyTrackingBrands } from './tracking-brands.js';
+import { sweepBudgetCheck } from './sweep-ai-budget.js';
 import {
   analyzeBrandVolumes,
   getVolumeProgress,
@@ -36,7 +37,10 @@ import {
  *     keywords).
  * Outside the volume quota, like the analysis at the end of a brand's setup:
  * nobody asked for this run. A brand with a run in flight (volume-claims.js)
- * is left for the next night.
+ * is left for the next night. Neither is the model asked for a workspace
+ * whose AI budget is used up (`budgetSpent`, read once per workspace a
+ * run): its new prompts wait, outside tonight's limit; its old volumes are
+ * still read again (no model call).
  */
 
 /** Volumes this old are read again; the Prompts page counts them a level less (STALE_DAYS in web/src/lib/volume-estimate.ts). */
@@ -70,6 +74,7 @@ export async function sweepPromptVolumes({
   now = Date.now(),
   limit = NIGHTLY_PROMPT_LIMIT,
   deps = defaultDeps,
+  budgetSpent = sweepBudgetCheck('[volumes]'),
 } = {}) {
   // Without DataForSEO (a self-hosted install without its keys) every run
   // would fail at the lookup, after paying for the keywords.
@@ -93,7 +98,9 @@ export async function sweepPromptVolumes({
       const missing = Math.max(0, total - analyzed) + outdated;
       const oldest = analyzed > outdated ? await deps.oldestFetch(brand.id) : null;
       const stale = oldest !== null && Date.parse(oldest) < staleBefore;
-      if (missing > 0 || stale) due.push({ id: brand.id, missing, stale });
+      if (missing > 0 || stale) {
+        due.push({ id: brand.id, org: brand.organization_id, missing, stale });
+      }
     } catch (err) {
       outcome.failed += 1;
       logger.error({ err, brandId: brand.id }, '[volumes] nightly read failed for brand');
@@ -107,6 +114,11 @@ export async function sweepPromptVolumes({
   let budget = limit;
   for (const brand of due) {
     let missing = brand.missing;
+    // The model's keywords wait while the workspace's AI budget is used up.
+    if (missing > 0 && (await budgetSpent(brand.org))) {
+      missing = 0;
+      if (!brand.stale) continue;
+    }
     if (missing > budget) {
       outcome.deferred += 1;
       missing = 0;
