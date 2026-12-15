@@ -6060,6 +6060,7 @@
         "waiting platform",
         "bulk resume",
         "resume prompts",
+        "resume tracks now",
         "skip a guide step",
         "finish the guide",
         "board",
@@ -6187,7 +6188,7 @@
         },
         {
           "heading": "Pause or resume several prompts",
-          "text": "Tick prompts in the table to open the bar of bulk actions. **Pause** stops tracking the selected prompts; paused prompts don't count against your plan. **Resume** starts them again, and each one counts once for every location it tracks.\n\nBefore you click **Resume**, the bar says what it uses, such as \"Uses 3 of your 10 prompt locations left\". When the selected prompts need more prompt locations than you have left, the bar says how many they need, **Resume** stays off, and a button shows the way to more: see Growth on Starter, add tracking on Growth, or contact us on Enterprise. Nothing is resumed until all of them fit, so pick fewer prompts, pause others first, or raise your limit."
+          "text": "Tick prompts in the table to open the bar of bulk actions. **Pause** stops tracking the selected prompts; paused prompts don't count against your plan. **Resume** starts them again, and each one counts once for every location it tracks.\n\nBefore you click **Resume**, the bar says what it uses, such as \"Uses 3 of your 10 prompt locations left\". When the selected prompts need more prompt locations than you have left, the bar says how many they need, **Resume** stays off, and a button shows the way to more: see Growth on Starter, add tracking on Growth, or contact us on Enterprise. Nothing is resumed until all of them fit, so pick fewer prompts, pause others first, or raise your limit.\n\nResumed prompts are tracked straight away, not at the next daily run. One already answered today isn't asked again."
         },
         {
           "heading": "Open a prompt or act on it",

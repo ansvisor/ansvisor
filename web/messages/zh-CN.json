@@ -18320,7 +18320,10 @@
       "failed": "无法开始跟踪",
       "alreadyAnswered": "这些 Prompt 已有答案。",
       "bulkSome": "立即跟踪 {count} 个",
-      "bulkTitle": "{count, plural, other {开始跟踪 # 个尚无答案的选定 Prompt}}"
+      "bulkTitle": "{count, plural, other {开始跟踪 # 个尚无答案的选定 Prompt}}",
+      "resumedTracking": "{count, plural, other {已恢复：正在追踪 # 个提示词}}",
+      "resumedLater": "{count, plural, other {已恢复。将在下一次每日运行中追踪。}}",
+      "resumedAnswered": "{count, plural, other {已恢复。已有今天的回答。}}"
     },
     "usage": {
       "slots": {

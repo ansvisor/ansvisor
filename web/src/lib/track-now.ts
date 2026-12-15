@@ -37,10 +37,15 @@ export type TrackNowResult =
    */
   | { ok: false; status: number; message: string | null; code: string | null };
 
-/** Start tracking these prompts now (POST /api/tracking/analyze-new). Never throws. */
+/**
+ * Start tracking these prompts now (POST /api/tracking/analyze-new). Never
+ * throws. `resumed`: the prompts were just resumed, so one with answers from
+ * before its pause is tracked too, unless it has one today.
+ */
 export async function trackPromptsNow(
   brandId: string,
   promptIds: string[],
+  { resumed = false }: { resumed?: boolean } = {},
 ): Promise<TrackNowResult> {
   try {
     const headers = await authHeaders();
@@ -48,7 +53,7 @@ export async function trackPromptsNow(
     const res = await fetch(`${BROWSER_API_BASE_URL}/api/tracking/analyze-new`, {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ brandId, promptIds }),
+      body: JSON.stringify(resumed ? { brandId, promptIds, resumed } : { brandId, promptIds }),
     });
     const body = (await res.json().catch(() => ({}))) as {
       jobId?: unknown;

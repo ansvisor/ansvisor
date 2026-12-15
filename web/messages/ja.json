@@ -18371,7 +18371,10 @@
       "failed": "追跡を開始できませんでした",
       "alreadyAnswered": "これらのPromptにはすでに回答があります。",
       "bulkSome": "今すぐ{count}件を追跡",
-      "bulkTitle": "{count, plural, other {まだ回答のない選択した#件のPromptの追跡を開始}}"
+      "bulkTitle": "{count, plural, other {まだ回答のない選択した#件のPromptの追跡を開始}}",
+      "resumedTracking": "{count, plural, other {再開しました：#件のプロンプトを今すぐトラッキング中}}",
+      "resumedLater": "{count, plural, other {再開しました。次回の日次実行でトラッキングされます。}}",
+      "resumedAnswered": "{count, plural, other {再開しました。今日の回答はすでにあります。}}"
     },
     "usage": {
       "slots": {

@@ -18347,7 +18347,10 @@
       "failed": "추적을 시작할 수 없습니다",
       "alreadyAnswered": "이러한 Prompt에는 이미 답변이 있습니다.",
       "bulkSome": "지금 {count}개 추적",
-      "bulkTitle": "{count, plural, other {아직 답변이 없는 선택된 Prompt #개 추적 시작}}"
+      "bulkTitle": "{count, plural, other {아직 답변이 없는 선택된 Prompt #개 추적 시작}}",
+      "resumedTracking": "{count, plural, other {재개됨: 프롬프트 #개를 지금 추적 중}}",
+      "resumedLater": "{count, plural, other {재개됨. 다음 일일 실행에서 추적됩니다.}}",
+      "resumedAnswered": "{count, plural, other {재개됨. 오늘의 답변이 이미 있습니다.}}"
     },
     "usage": {
       "slots": {

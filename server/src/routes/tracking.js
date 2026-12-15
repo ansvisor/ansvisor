@@ -5,6 +5,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { enforceOnDemandTrackingQuota, TrackingQuotaError } from '../lib/tracking-quota.js';
 import { MANAGER_ROLES, allowRole, assertBrandAccess, assertRole } from '../lib/access.js';
 import { selectInChunks } from '../lib/chunked-in.js';
+import { utcDayStart } from '../lib/answered-today.js';
 
 const router = Router();
 
@@ -88,13 +89,19 @@ router.post('/check', async (req, res) => {
 
 /**
  * POST /api/tracking/analyze-new
- * Body: { brandId }
+ * Body: { brandId, promptIds?, resumed? }
  * Finds prompts with no results yet and runs tracking only for those.
+ * With `resumed` (prompts just resumed, which may have answers from before
+ * their pause), a prompt is left out only when it has an answer today (UTC):
+ * the worker skips what was already asked today, so nothing is asked twice.
  * Enforces daily on-demand limit and cooldown in cloud mode.
  */
 router.post('/analyze-new', async (req, res) => {
   try {
-    const { brandId, promptIds: clientPromptIds } = req.body;
+    const { brandId, promptIds: clientPromptIds, resumed: resumedRaw } = req.body;
+    // Only for the ids the client sends: resuming names its prompts.
+    const resumed =
+      resumedRaw === true && Array.isArray(clientPromptIds) && clientPromptIds.length > 0;
     if (!brandId) {
       return res.status(400).json({ success: false, message: 'brandId is required' });
     }
@@ -164,16 +171,21 @@ router.post('/analyze-new', async (req, res) => {
     // stops the client from re-submitting IDs read from a stale "unanalyzed"
     // dialog while an earlier on-demand run's async webhook results are still
     // landing, which previously caused duplicate Cloro/LLM spend.
+    // Resumed prompts: only an answer from today (UTC) counts, as one answer
+    // a day does.
+    const sinceToday = resumed ? utcDayStart() : null;
     let newPromptIds = candidateIds;
     if (candidateIds.length > 0) {
       const { data: existingResults, error: existingErr } = await selectInChunks(
         candidateIds,
-        (chunk) =>
-          supabaseAdmin
+        (chunk) => {
+          const query = supabaseAdmin
             .from('prompt_results')
             .select('prompt_id')
             .eq('brand_id', brandId)
-            .in('prompt_id', chunk),
+            .in('prompt_id', chunk);
+          return sinceToday ? query.gte('created_at', sinceToday) : query;
+        },
       );
       if (existingErr) throw existingErr;
 

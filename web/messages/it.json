@@ -18381,7 +18381,10 @@
       "failed": "Impossibile avviare il monitoraggio",
       "alreadyAnswered": "Questi prompt hanno già delle risposte.",
       "bulkSome": "Monitora {count} ora",
-      "bulkTitle": "{count, plural, one {Inizia a monitorare il prompt selezionato senza ancora risposte} other {Inizia a monitorare i # prompt selezionati senza ancora risposte}}"
+      "bulkTitle": "{count, plural, one {Inizia a monitorare il prompt selezionato senza ancora risposte} other {Inizia a monitorare i # prompt selezionati senza ancora risposte}}",
+      "resumedTracking": "{count, plural, one {Ripreso: monitoraggio di # prompt in corso} other {Ripresi: monitoraggio di # prompt in corso}}",
+      "resumedLater": "{count, plural, one {Ripreso. Verrà monitorato nella prossima esecuzione giornaliera.} other {Ripresi. Verranno monitorati nella prossima esecuzione giornaliera.}}",
+      "resumedAnswered": "{count, plural, one {Ripreso. Ha già le risposte di oggi.} other {Ripresi. Hanno già le risposte di oggi.}}"
     },
     "usage": {
       "slots": {

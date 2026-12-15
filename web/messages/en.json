@@ -17986,7 +17986,10 @@
       "failed": "Couldn't start tracking",
       "alreadyAnswered": "These prompts have answers already.",
       "bulkSome": "Track {count} now",
-      "bulkTitle": "{count, plural, one {Start tracking the selected prompt with no answers yet} other {Start tracking the # selected prompts with no answers yet}}"
+      "bulkTitle": "{count, plural, one {Start tracking the selected prompt with no answers yet} other {Start tracking the # selected prompts with no answers yet}}",
+      "resumedTracking": "{count, plural, one {Resumed: tracking # prompt now} other {Resumed: tracking # prompts now}}",
+      "resumedLater": "{count, plural, one {Resumed. It's tracked in the next daily run.} other {Resumed. They're tracked in the next daily run.}}",
+      "resumedAnswered": "{count, plural, one {Resumed. It has today's answers already.} other {Resumed. They have today's answers already.}}"
     },
     "usage": {
       "slots": {

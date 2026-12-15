@@ -18382,7 +18382,10 @@
       "failed": "Tracking konnte nicht gestartet werden",
       "alreadyAnswered": "Diese Prompts haben bereits Antworten.",
       "bulkSome": "Jetzt {count} tracken",
-      "bulkTitle": "{count, plural, one {Tracking für den ausgewählten Prompt ohne bisherige Antworten starten} other {Tracking für die # ausgewählten Prompts ohne bisherige Antworten starten}}"
+      "bulkTitle": "{count, plural, one {Tracking für den ausgewählten Prompt ohne bisherige Antworten starten} other {Tracking für die # ausgewählten Prompts ohne bisherige Antworten starten}}",
+      "resumedTracking": "{count, plural, one {Fortgesetzt: # Prompt wird jetzt getrackt} other {Fortgesetzt: # Prompts werden jetzt getrackt}}",
+      "resumedLater": "{count, plural, one {Fortgesetzt. Er wird beim nächsten täglichen Lauf getrackt.} other {Fortgesetzt. Sie werden beim nächsten täglichen Lauf getrackt.}}",
+      "resumedAnswered": "{count, plural, one {Fortgesetzt. Er hat die heutigen Antworten bereits.} other {Fortgesetzt. Sie haben die heutigen Antworten bereits.}}"
     },
     "usage": {
       "slots": {
