@@ -39,6 +39,7 @@ import { slottedPlatforms } from '../config/tracking-slots.js';
 import { answerKey, answeredTodayKeys } from '../lib/answered-today.js';
 import { claimAnswers } from '../lib/answer-claims.js';
 import { readActivePrompts } from '../lib/active-prompts.js';
+import { modelConcurrency, settlePool } from '../lib/concurrency.js';
 import logger from '../lib/logger.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
 
@@ -637,79 +638,78 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
 
   async function runModelTasks() {
     if (modelTasks.length === 0) return;
-    logger.info({ count: modelTasks.length }, 'running ai model tasks concurrently');
+    // A window, not every call at once: a 10,000-prompt brand has thousands
+    // of model calls, which would hit the providers' limits and the memory.
+    const limit = modelConcurrency();
+    logger.info({ count: modelTasks.length, limit }, 'running ai model tasks concurrently');
 
-    await Promise.allSettled(
-      modelTasks.map(async ({ prompt, modelName, region }) => {
-        if (job) {
-          job.progress({
-            current: doneSoFar(),
-            total: totalTasks,
-            promptText: prompt.text.slice(0, 80),
-            model: modelName,
-            region,
-            platform: resolveModelPlatform(modelName),
-          });
-        }
+    await settlePool(modelTasks, limit, async ({ prompt, modelName, region }) => {
+      if (job) {
+        job.progress({
+          current: doneSoFar(),
+          total: totalTasks,
+          promptText: prompt.text.slice(0, 80),
+          model: modelName,
+          region,
+          platform: resolveModelPlatform(modelName),
+        });
+      }
 
-        try {
-          const aiResponse = await runPrompt(prompt.text, modelName, region);
+      try {
+        const aiResponse = await runPrompt(prompt.text, modelName, region);
 
-          const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
-          const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
-          const sentimentResult =
-            unanalysed ??
-            (await analyzeSentimentAI(
-              aiResponse.text,
-              brandInfo.brandName,
-              brandInfo.domains,
-              brandInfo.aliases,
-            ));
-          // A failed analysis is saved neutral, and counted (sentiment-failures.js).
-          if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
-          const metrics = parseResponse(
-            aiResponse,
-            brandInfo,
-            sentimentResult.sentiment,
-            competitors,
-          );
+        const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+        const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
+        const sentimentResult =
+          unanalysed ??
+          (await analyzeSentimentAI(
+            aiResponse.text,
+            brandInfo.brandName,
+            brandInfo.domains,
+            brandInfo.aliases,
+          ));
+        // A failed analysis is saved neutral, and counted (sentiment-failures.js).
+        if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
+        const metrics = parseResponse(
+          aiResponse,
+          brandInfo,
+          sentimentResult.sentiment,
+          competitors,
+        );
 
-          await insertResult({
-            prompt_id: prompt.id,
-            brand_id: brandId,
-            platform: resolveModelPlatform(modelName),
-            response: aiResponse.text,
-            citations: aiResponse.citations,
-            mention_count: metrics.mentionCount,
-            citation_count: metrics.citationCount,
-            sentiment: metrics.sentiment,
-            visibility_score: metrics.visibilityScore,
-            model_used: aiResponse.model,
-            region,
-            competitor_mentions: metrics.competitorMentions,
-            mention_position: metrics.mentionPosition,
-            mentioned_entity_count: metrics.mentionedEntityCount,
-            // The searches the model ran, where its API gives them (OpenAI's web_search).
-            search_queries: Array.isArray(aiResponse.search_queries)
-              ? aiResponse.search_queries
-              : [],
-          });
-        } catch (err) {
-          logger.error({ err, model: modelName, region }, 'ai model task failed');
-        }
+        await insertResult({
+          prompt_id: prompt.id,
+          brand_id: brandId,
+          platform: resolveModelPlatform(modelName),
+          response: aiResponse.text,
+          citations: aiResponse.citations,
+          mention_count: metrics.mentionCount,
+          citation_count: metrics.citationCount,
+          sentiment: metrics.sentiment,
+          visibility_score: metrics.visibilityScore,
+          model_used: aiResponse.model,
+          region,
+          competitor_mentions: metrics.competitorMentions,
+          mention_position: metrics.mentionPosition,
+          mentioned_entity_count: metrics.mentionedEntityCount,
+          // The searches the model ran, where its API gives them (OpenAI's web_search).
+          search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
+        });
+      } catch (err) {
+        logger.error({ err, model: modelName, region }, 'ai model task failed');
+      }
 
-        completedTasks++;
-        if (job) {
-          job.progress({
-            current: doneSoFar(),
-            total: totalTasks,
-            promptText: prompt.text.slice(0, 80),
-            model: modelName,
-            platform: resolveModelPlatform(modelName),
-          });
-        }
-      }),
-    );
+      completedTasks++;
+      if (job) {
+        job.progress({
+          current: doneSoFar(),
+          total: totalTasks,
+          promptText: prompt.text.slice(0, 80),
+          model: modelName,
+          platform: resolveModelPlatform(modelName),
+        });
+      }
+    });
   }
 
   // 6. Phase 1: Collect & run all scraper (platform) tasks first. A prompt's
