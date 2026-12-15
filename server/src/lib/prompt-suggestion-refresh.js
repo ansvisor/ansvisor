@@ -17,6 +17,7 @@ import {
   getCatalogProductCandidates,
   getCatalogSuggestionCandidates,
 } from './catalog-suggestions.js';
+import { storeChoiceRule } from './setup-buying-questions.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { yearRule } from './current-year.js';
 import { isLiveBusinessHubRow } from './business-hub/topic-prompts.js';
@@ -36,7 +37,7 @@ export async function loadSuggestionContext(brandId) {
   ] = await Promise.all([
     supabaseAdmin
       .from('brands')
-      .select('name, description, language, region')
+      .select('name, description, language, region, site_type')
       .eq('id', brandId)
       .single(),
     supabaseAdmin
@@ -417,6 +418,13 @@ async function generateSuggestions(
     getCatalogProductCandidates(brandId, { trackedTexts }),
   ]);
 
+  // An online store, by its site type or its catalog, also gets questions
+  // where the answer picks a store (setup-buying-questions.js).
+  const store =
+    ctx.brand?.site_type === 'ecommerce' ||
+    catalogCandidates.length > 0 ||
+    productCandidates.length > 0;
+
   const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const aiModel = resolveModel(promptModel);
   const parts = Math.max(1, Math.ceil(target / SUGGESTIONS_PER_CALL));
@@ -433,6 +441,7 @@ async function generateSuggestions(
         part,
         parts,
         stage,
+        store,
         gscCandidates: partOf(gscCandidates, part, parts),
         gaCandidates: partOf(gaCandidates, part, parts),
         catalogCandidates: partOf(catalogCandidates, part, parts),
@@ -475,6 +484,7 @@ async function generatePart({
   part,
   parts,
   stage,
+  store = false,
   gscCandidates,
   gaCandidates,
   catalogCandidates,
@@ -524,7 +534,7 @@ ${
       ? `
 - THE BRAND'S OWN ANALYTICS: a list of pages from this brand's Google Analytics is provided, each with what the page itself says it is about. Derive at least ${Math.min(MIN_FROM_ANALYTICS, gaCandidates.length)} suggestions from those pages. Write the prompt at the level of the need the page serves, NOT the page's product name or URL — a model number nobody types into an AI assistant becomes the category question that leads to it ("best noise-cancelling headphones", not "ANS-2400 Pro Black"). For each such suggestion set sourcePage to the EXACT landing page path, verbatim. Never set sourcePage on suggestions that did not come from that list, and never set both sourceQuery and sourcePage on the same suggestion.`
       : ''
-  }${
+  }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogCandidates.length
       ? `
 - WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${Math.min(MIN_FROM_CATALOG, catalogCandidates.length)} shopping suggestions from those categories: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
