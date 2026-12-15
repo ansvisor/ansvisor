@@ -103,6 +103,8 @@ vi.mock('../../plan-guard.js', () => ({
   reserveAiBudget: (...args) => reserveAiBudget(...args),
   PlanLimitError,
 }));
+// The sweep's AI budget check (sweep-ai-budget.js): no organization spent unless a test says so.
+vi.mock('../../sweep-ai-budget.js', () => ({ sweepBudgetCheck: () => async () => false }));
 vi.mock('../definitions/index.js', () => ({
   loadDefinitions: async () => [{ id: 'recover_lost_citations', name: 'Recover Lost Citations' }],
 }));
@@ -592,6 +594,45 @@ describe('sweepActionTasks', () => {
     expect(reserveAiBudget).toHaveBeenCalledTimes(1);
   });
 
+  it('skips an organization whose AI budget is already used up, before the model or a hold', async () => {
+    db.actions = [
+      {
+        ...db.actions[0],
+        id: 'spent',
+        brand_id: 'b-spent',
+        brands: { ...db.actions[0].brands, organization_id: 'o-spent' },
+      },
+      {
+        ...db.actions[0],
+        id: 'spent-2',
+        brand_id: 'b-spent',
+        brands: { ...db.actions[0].brands, organization_id: 'o-spent' },
+      },
+      {
+        ...db.actions[0],
+        id: 'room',
+        brand_id: 'b1',
+        brands: { ...db.actions[0].brands, organization_id: 'o-room' },
+      },
+    ];
+    db.action_tasks = [];
+    generateObject.mockResolvedValue(answer([task()]));
+    const budgetSpent = vi.fn(async (orgId) => orgId === 'o-spent');
+
+    expect(await sweepActionTasks({ budgetSpent })).toEqual({ written: 1, skipped: 1, failed: 0 });
+    expect(budgetSpent.mock.calls).toEqual([['o-spent'], ['o-room']]);
+    expect(reserveAiBudget).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes as before when the budget has room', async () => {
+    db.action_tasks = [];
+    generateObject.mockResolvedValue(answer([task()]));
+    const budgetSpent = vi.fn(async () => false);
+
+    expect(await sweepActionTasks({ budgetSpent })).toEqual({ written: 1, skipped: 0, failed: 0 });
+    expect(budgetSpent).toHaveBeenCalledTimes(1);
+  });
+
   /**
    * Once the plan has ended (2026-10-27), on the cloud: its actions are left
    * out by the query itself, so they never reach the model or the budget.
@@ -620,7 +661,7 @@ describe('sweepActionTasks', () => {
       expect(selects).toContainEqual({
         table: 'actions',
         columns:
-          'id, brand_id, kind, status, brands!inner(is_demo, is_active, organizations!inner(subscription_status))',
+          'id, brand_id, kind, status, brands!inner(organization_id, is_demo, is_active, organizations!inner(subscription_status))',
       });
       expect(reserveAiBudget).toHaveBeenCalledTimes(1);
       expect(ops.filter((op) => op.table === 'actions' && op.op === 'update')).not.toContainEqual(
@@ -660,7 +701,7 @@ describe('sweepActionTasks', () => {
       expect(await sweepActionTasks()).toEqual({ written: 1, skipped: 0, failed: 0 });
       expect(selects).toContainEqual({
         table: 'actions',
-        columns: 'id, brand_id, kind, status, brands!inner(is_demo, is_active)',
+        columns: 'id, brand_id, kind, status, brands!inner(organization_id, is_demo, is_active)',
       });
     });
 

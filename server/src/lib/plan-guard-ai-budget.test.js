@@ -17,6 +17,8 @@ let recent;
 let ors;
 // The `eq` filters its prompt_improve_usage reads ask for.
 let filters;
+// What ai_usage_by_feature answers: the period's spend by feature.
+let spendRows;
 
 function query(table) {
   const op = { table, kind: 'select', filters: [] };
@@ -58,11 +60,13 @@ beforeEach(async () => {
   ops = [];
   ors = [];
   filters = [];
+  spendRows = { data: [], error: null };
   vi.doMock('../config/supabase.js', () => ({
     default: {
       from: (t) => query(t),
       rpc: async (fn, args) => {
         rpcCalls.push({ fn, args });
+        if (fn === 'ai_usage_by_feature') return spendRows;
         return { data: reserved, error: null };
       },
     },
@@ -289,5 +293,48 @@ describe('getImproveQuotaStatus', () => {
     expect(status.spentUsd).toBeCloseTo(0.105);
     // Starter's $5 (#1435): $4.895 left at $0.02 a call; the checks' $0.0005 would make it 9,790.
     expect(status.generationsLeft).toBe(244);
+  });
+});
+
+/** A scheduled job's check before it spends on a workspace (scale plan PR 7). */
+describe('aiBudgetSpent', () => {
+  it('is used up once the period’s spend reaches the budget (Starter: $5)', async () => {
+    spendRows = {
+      data: [
+        { feature: 'content', cost_usd: 3 },
+        { feature: 'action_center', cost_usd: '2' },
+      ],
+      error: null,
+    };
+    expect(await guard.aiBudgetSpent('o1')).toBe(true);
+    expect(rpcCalls).toEqual([
+      {
+        fn: 'ai_usage_by_feature',
+        args: { p_organization_id: 'o1', p_since: expect.any(String) },
+      },
+    ]);
+  });
+
+  it('has room while the spend is under it', async () => {
+    spendRows = { data: [{ feature: 'content', cost_usd: 4.99 }], error: null };
+    expect(await guard.aiBudgetSpent('o1')).toBe(false);
+  });
+
+  it('is used up without an active plan, reading no spend', async () => {
+    org = { ...org, subscription_status: 'canceled' };
+    expect(await guard.aiBudgetSpent('o1')).toBe(true);
+    expect(rpcCalls).toEqual([]);
+  });
+
+  it('throws when the spend cannot be read', async () => {
+    spendRows = { data: null, error: { message: 'timeout' } };
+    await expect(guard.aiBudgetSpent('o1')).rejects.toThrow('timeout');
+  });
+
+  it('is never used up on a self-hosted install, and reads nothing', async () => {
+    process.env.IS_CLOUD = 'false';
+    spendRows = { data: [{ feature: 'content', cost_usd: 1000 }], error: null };
+    expect(await guard.aiBudgetSpent('o1')).toBe(false);
+    expect(rpcCalls).toEqual([]);
   });
 });

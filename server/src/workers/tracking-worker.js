@@ -19,6 +19,7 @@ import { applyPlanOverrides, applyTrialAiBudget } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
 import { autoSuggestPrompts, firstSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
 import { firstTopicIdeas } from '../lib/topic-ideas.js';
+import { sweepBudgetCheck } from '../lib/sweep-ai-budget.js';
 import { refreshPromptClusters } from '../lib/prompt-clusters.js';
 import { refreshSitePages } from '../lib/site-pages.js';
 import { updateTargetUrlStats } from '../lib/target-url-stats.js';
@@ -1291,7 +1292,14 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         });
       }
       if (hasFeature(plan, 'content_optimization')) {
-        refreshPromptClusters(brandId)
+        // The nightly run's model calls below (clusters, opportunities, the
+        // weekly suggestions) wait while the workspace's AI budget is used
+        // up (scale plan PR 7), as a person's own call would be refused; the
+        // site's pages are still read (no model). A run someone started runs.
+        const aiAllowed =
+          source !== 'cron' ||
+          !(await sweepBudgetCheck('[nightly-opportunities]')(brand.organization_id));
+        (aiAllowed ? refreshPromptClusters(brandId) : Promise.resolve())
           .catch((err) => {
             logger.error({ err, brandId }, 'prompt cluster refresh failed');
           })
@@ -1300,11 +1308,15 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
             logger.error({ err, brandId }, 'site page inventory refresh failed');
           })
           // Only the nightly cron run may add another angle (at most one a night).
-          .then(() => generateContentOpportunities(brandId, { nightly: source === 'cron' }))
+          .then(() =>
+            aiAllowed
+              ? generateContentOpportunities(brandId, { nightly: source === 'cron' })
+              : null,
+          )
           // A night with every need covered refreshes the brand's prompt
           // suggestions, at most weekly (auto-prompt-suggestions.js).
           .then((result) =>
-            source === 'cron'
+            source === 'cron' && aiAllowed
               ? autoSuggestPrompts(brandId, {
                   orgId: brand.organization_id,
                   plan: suggestionPlan,

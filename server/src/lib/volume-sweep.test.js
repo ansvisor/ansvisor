@@ -15,6 +15,8 @@ vi.mock('./volume-analysis.js', () => ({
 vi.mock('./tracking-brands.js', () => ({ listDailyTrackingBrands: vi.fn() }));
 vi.mock('./active-subscriptions.js', () => ({ activeOrgFilter: vi.fn() }));
 vi.mock('./dataforseo.js', () => ({ isDataForSeoConfigured: vi.fn() }));
+// The run's AI budget check (sweep-ai-budget.js): no workspace spent unless a test says so.
+vi.mock('./sweep-ai-budget.js', () => ({ sweepBudgetCheck: () => async () => false }));
 
 const { STALE_DAYS, sweepPromptVolumes } = await import('./volume-sweep.js');
 
@@ -66,6 +68,35 @@ function deps(brands, { subscribed = () => true, busy = [], fail = [] } = {}) {
 }
 
 describe('sweepPromptVolumes', () => {
+  it('skips the model for a workspace whose AI budget is used up, still reading its old volumes', async () => {
+    const { deps: d, calls } = deps([
+      { id: 'a', org: 'spent', total: 5, analyzed: 0 },
+      { id: 'b', org: 'spent', total: 4, analyzed: 4, oldest: daysAgo(STALE_DAYS + 1) },
+      { id: 'c', org: 'room', total: 3, analyzed: 0 },
+    ]);
+    const budgetSpent = vi.fn(async (orgId) => orgId === 'spent');
+    expect(await sweepPromptVolumes({ now: NOW, deps: d, budgetSpent, limit: 3 })).toEqual({
+      analyzed: 3,
+      refreshed: 1,
+      deferred: 0,
+      busy: 0,
+      failed: 0,
+    });
+    expect(calls.filter(([op]) => op === 'analyze').map(([, id]) => id)).toEqual(['c']);
+    expect(calls).toContainEqual(['refresh', 'b']);
+    // Only brands with new prompts ask: b has none.
+    expect(budgetSpent.mock.calls).toEqual([['spent'], ['room']]);
+  });
+
+  it('analyzes as before when the budget has room', async () => {
+    const { deps: d, calls } = deps([{ id: 'a', org: 'room', total: 2, analyzed: 0 }]);
+    const budgetSpent = vi.fn(async () => false);
+    expect(await sweepPromptVolumes({ now: NOW, deps: d, budgetSpent })).toMatchObject({
+      analyzed: 2,
+    });
+    expect(calls).toContainEqual(['analyze', 'a', true, true]);
+  });
+
   it('does nothing without DataForSEO', async () => {
     const { deps: d, calls } = deps([{ id: 'a', total: 3, analyzed: 0 }]);
     d.configured = () => false;
