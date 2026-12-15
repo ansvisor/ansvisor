@@ -18385,7 +18385,10 @@
       "failed": "Impossible de lancer le suivi",
       "alreadyAnswered": "Ces Prompts ont déjà des réponses.",
       "bulkSome": "Suivre {count} maintenant",
-      "bulkTitle": "{count, plural, one {Commencer à suivre le Prompt sélectionné sans réponse pour l'instant} other {Commencer à suivre les # Prompts sélectionnés sans réponse pour l'instant}}"
+      "bulkTitle": "{count, plural, one {Commencer à suivre le Prompt sélectionné sans réponse pour l'instant} other {Commencer à suivre les # Prompts sélectionnés sans réponse pour l'instant}}",
+      "resumedTracking": "{count, plural, one {Repris : suivi de # prompt maintenant} other {Repris : suivi de # prompts maintenant}}",
+      "resumedLater": "{count, plural, one {Repris. Il sera suivi lors du prochain passage quotidien.} other {Repris. Ils seront suivis lors du prochain passage quotidien.}}",
+      "resumedAnswered": "{count, plural, one {Repris. Il a déjà les réponses du jour.} other {Repris. Ils ont déjà les réponses du jour.}}"
     },
     "usage": {
       "slots": {

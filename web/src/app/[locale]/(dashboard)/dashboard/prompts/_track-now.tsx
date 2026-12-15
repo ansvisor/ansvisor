@@ -100,14 +100,28 @@ export function useTrackNow({
   const settling = asked?.brandId === brandId && now - asked.at < TRACK_NOW_SETTLE_MS;
 
   const start = useCallback(
-    async (promptIds: string[]) => {
-      if (!brandId || promptIds.length === 0 || starting) return;
+    async (promptIds: string[], { resumed = false }: { resumed?: boolean } = {}) => {
+      if (!brandId || promptIds.length === 0) return;
+      if (starting) {
+        // A run is starting already: resumed prompts still get tonight's run.
+        if (resumed) toast.success(t('resumedLater', { count: promptIds.length }));
+        return;
+      }
       setStarting(true);
       try {
-        const result = await trackPromptsNow(brandId, promptIds);
+        const result = resumed
+          ? await trackPromptsNow(brandId, promptIds, { resumed })
+          : await trackPromptsNow(brandId, promptIds);
         if (!result.ok) {
           // The plan isn't active: the upgrade dialog, as the guarded buttons do.
           if (result.status === 402) failureToast('subscription');
+          // Resumed all the same: the daily run tracks them (the plan's
+          // on-demand runs for today are used, or the wait between runs).
+          else if (resumed)
+            toast.success(
+              t('resumedLater', { count: promptIds.length }),
+              result.message ? { description: result.message } : undefined,
+            );
           else
             toast.error(t('failed'), result.message ? { description: result.message } : undefined);
           return;
@@ -120,12 +134,13 @@ export function useTrackNow({
           at,
         }));
         if (result.jobId === null) {
-          toast.info(t('alreadyAnswered'));
+          if (resumed) toast.success(t('resumedAnswered', { count: promptIds.length }));
+          else toast.info(t('alreadyAnswered'));
           return;
         }
         saveTrackingJob({ jobId: result.jobId, brandId, startedAt: at, promptIds });
         setStarted({ brandId, count: result.count });
-        toast.success(t('startedToast', { count: result.count }), {
+        toast.success(t(resumed ? 'resumedTracking' : 'startedToast', { count: result.count }), {
           description: t('startedBody'),
         });
       } finally {
@@ -145,6 +160,7 @@ export function useTrackNow({
     starting,
     /** How many the run started from here tracks, on this brand; null before one. */
     startedCount: started && started.brandId === brandId ? started.count : null,
+    /** Track these now; `resumed` for prompts just resumed (their toast says so). */
     start,
   };
 }

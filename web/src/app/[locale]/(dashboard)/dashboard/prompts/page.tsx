@@ -2255,6 +2255,7 @@ export default function PromptsPage() {
                         arriving: trackNow.arriving,
                         busy: trackNow.starting,
                         onTrack: (prompts: Prompt[]) => startTrackNow(prompts.map((p) => p.id)),
+                        onResumed: (ids: string[]) => void trackNow.start(ids, { resumed: true }),
                       }
                     : undefined
                 }
@@ -2863,6 +2864,8 @@ function AllPromptsTab({
     /** A run is starting: the button waits for it. */
     busy: boolean;
     onTrack: (prompts: Prompt[]) => void;
+    /** Prompts just resumed: tracked now rather than at the next daily run. */
+    onResumed: (ids: string[]) => void;
   };
   /** Which rows show, set by the usage cards above (PROMPT-012) or the Status filter. */
   statusFilter: PromptStatusFilter;
@@ -3142,6 +3145,13 @@ function AllPromptsTab({
           );
           return;
         }
+        onChanged();
+        // Resumed by someone who can track: its tracking starts now, and
+        // that toast says it was resumed.
+        if (!prompt.isActive && trackNow) {
+          trackNow.onResumed([prompt.id]);
+          return;
+        }
         toast.success(
           prompt.isActive
             ? tPrompts('rowMenu.paused')
@@ -3150,12 +3160,11 @@ function AllPromptsTab({
               : tPrompts('rowMenu.resumed'),
           { description: prompt.text },
         );
-        onChanged();
       } catch (err) {
         toast.error(serverError(err, tErrors('updateFailed')));
       }
     },
-    [onChanged, onSwap, tWaiting, tErrors, serverError, tPrompts],
+    [onChanged, onSwap, tWaiting, tErrors, serverError, tPrompts, trackNow],
   );
 
   // Bulk Pause / Resume: one write for the selected prompts that change.
@@ -3180,7 +3189,10 @@ function AllPromptsTab({
           return;
         }
         if (result.updated > 0) {
-          toast.success(tPrompts('table.bulkDone', { action: verb, count: result.updated }));
+          // Resumed by someone who can track: tracking starts now, and that
+          // toast says they were resumed.
+          if (isActive && trackNow) trackNow.onResumed(ids);
+          else toast.success(tPrompts('table.bulkDone', { action: verb, count: result.updated }));
         }
         if (result.updated < ids.length) {
           toast.error(
@@ -3196,7 +3208,7 @@ function AllPromptsTab({
         setBulkBusy(false);
       }
     },
-    [onChanged, tErrors, serverError, tPrompts],
+    [onChanged, tErrors, serverError, tPrompts, trackNow],
   );
 
   // "Suggest content" (PROMPT-006): one content opportunity for a prompt,

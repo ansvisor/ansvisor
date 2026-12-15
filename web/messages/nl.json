@@ -18372,7 +18372,10 @@
       "failed": "Tracking kon niet worden gestart",
       "alreadyAnswered": "Deze prompts hebben al antwoorden.",
       "bulkSome": "Nu {count} volgen",
-      "bulkTitle": "{count, plural, one {De geselecteerde prompt zonder antwoorden beginnen te volgen} other {De # geselecteerde prompts zonder antwoorden beginnen te volgen}}"
+      "bulkTitle": "{count, plural, one {De geselecteerde prompt zonder antwoorden beginnen te volgen} other {De # geselecteerde prompts zonder antwoorden beginnen te volgen}}",
+      "resumedTracking": "{count, plural, one {Hervat: # prompt wordt nu gevolgd} other {Hervat: # prompts worden nu gevolgd}}",
+      "resumedLater": "{count, plural, one {Hervat. Hij wordt gevolgd bij de volgende dagelijkse run.} other {Hervat. Ze worden gevolgd bij de volgende dagelijkse run.}}",
+      "resumedAnswered": "{count, plural, one {Hervat. Hij heeft de antwoorden van vandaag al.} other {Hervat. Ze hebben de antwoorden van vandaag al.}}"
     },
     "usage": {
       "slots": {

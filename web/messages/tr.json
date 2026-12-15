@@ -18367,7 +18367,10 @@
       "failed": "Takip başlatılamadı",
       "alreadyAnswered": "Bu Prompt'ların zaten yanıtları var.",
       "bulkSome": "Şimdi {count} adedi takip et",
-      "bulkTitle": "{count, plural, one {Henüz yanıtı olmayan seçili Prompt'u takip etmeye başlayın} other {Henüz yanıtı olmayan seçili # Prompt'u takip etmeye başlayın}}"
+      "bulkTitle": "{count, plural, one {Henüz yanıtı olmayan seçili Prompt'u takip etmeye başlayın} other {Henüz yanıtı olmayan seçili # Prompt'u takip etmeye başlayın}}",
+      "resumedTracking": "{count, plural, one {Devam ettirildi: # prompt şimdi takip ediliyor} other {Devam ettirildi: # prompt şimdi takip ediliyor}}",
+      "resumedLater": "{count, plural, one {Devam ettirildi. Bir sonraki günlük takipte sorulacak.} other {Devam ettirildi. Bir sonraki günlük takipte sorulacaklar.}}",
+      "resumedAnswered": "{count, plural, one {Devam ettirildi. Bugünün cevapları zaten var.} other {Devam ettirildi. Bugünün cevapları zaten var.}}"
     },
     "usage": {
       "slots": {

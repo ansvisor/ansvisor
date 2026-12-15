@@ -18366,7 +18366,10 @@
       "failed": "Nie udało się rozpocząć śledzenia",
       "alreadyAnswered": "Te Prompty mają już odpowiedzi.",
       "bulkSome": "Śledź teraz ({count})",
-      "bulkTitle": "{count, plural, one {Rozpocznij śledzenie wybranego promptu bez odpowiedzi} few {Rozpocznij śledzenie # wybranych promptów bez odpowiedzi} many {Rozpocznij śledzenie # wybranych promptów bez odpowiedzi} other {Rozpocznij śledzenie # wybranego promptu bez odpowiedzi}}"
+      "bulkTitle": "{count, plural, one {Rozpocznij śledzenie wybranego promptu bez odpowiedzi} few {Rozpocznij śledzenie # wybranych promptów bez odpowiedzi} many {Rozpocznij śledzenie # wybranych promptów bez odpowiedzi} other {Rozpocznij śledzenie # wybranego promptu bez odpowiedzi}}",
+      "resumedTracking": "{count, plural, one {Wznowiono: śledzenie # promptu teraz} few {Wznowiono: śledzenie # promptów teraz} many {Wznowiono: śledzenie # promptów teraz} other {Wznowiono: śledzenie # promptu teraz}}",
+      "resumedLater": "{count, plural, one {Wznowiono. Zostanie śledzony w następnym codziennym przebiegu.} other {Wznowiono. Zostaną śledzone w następnym codziennym przebiegu.}}",
+      "resumedAnswered": "{count, plural, one {Wznowiono. Ma już dzisiejsze odpowiedzi.} other {Wznowiono. Mają już dzisiejsze odpowiedzi.}}"
     },
     "usage": {
       "slots": {

@@ -18377,7 +18377,10 @@
       "failed": "Não foi possível iniciar o monitoramento",
       "alreadyAnswered": "Estes prompts já têm respostas.",
       "bulkSome": "Rastrear {count} agora",
-      "bulkTitle": "{count, plural, one {Começar a rastrear o Prompt selecionado ainda sem respostas} other {Começar a rastrear os # Prompts selecionados ainda sem respostas}}"
+      "bulkTitle": "{count, plural, one {Começar a rastrear o Prompt selecionado ainda sem respostas} other {Começar a rastrear os # Prompts selecionados ainda sem respostas}}",
+      "resumedTracking": "{count, plural, one {Retomado: rastreando # prompt agora} other {Retomados: rastreando # prompts agora}}",
+      "resumedLater": "{count, plural, one {Retomado. Será rastreado na próxima execução diária.} other {Retomados. Serão rastreados na próxima execução diária.}}",
+      "resumedAnswered": "{count, plural, one {Retomado. Já tem as respostas de hoje.} other {Retomados. Já têm as respostas de hoje.}}"
     },
     "usage": {
       "slots": {

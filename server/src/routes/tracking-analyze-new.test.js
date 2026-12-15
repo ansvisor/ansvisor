@@ -14,12 +14,24 @@ const assertBrandAccess = vi.fn();
 
 let inSizes = [];
 let failTable = null;
+// Answers the brand's prompts have, each with the day it came: the
+// prompt_results read returns those on or after its `gte` day, if any.
+let answers = [];
+let resultsSince = [];
 
 function builder(table) {
   const filters = {};
+  let since = null;
   const chain = {
     select: () => chain,
     eq: () => chain,
+    gte: (column, value) => {
+      if (table === 'prompt_results' && column === 'created_at') {
+        since = value;
+        resultsSince.push(value);
+      }
+      return chain;
+    },
     in: (column, values) => {
       inSizes.push({ table, column, size: values.length });
       filters[column] = values;
@@ -38,8 +50,12 @@ function builder(table) {
       if (table === 'prompts') {
         return resolve({ data: (filters.id ?? []).map((id) => ({ id })), error: null });
       }
-      // No prompt has results yet: every imported prompt is new.
-      return resolve({ data: [], error: null });
+      // By default no prompt has results yet: every imported prompt is new.
+      const asked = new Set(filters.prompt_id ?? []);
+      const rows = answers
+        .filter((a) => asked.has(a.promptId) && (!since || a.at >= since))
+        .map((a) => ({ prompt_id: a.promptId }));
+      return resolve({ data: rows, error: null });
     },
   };
   return chain;
@@ -98,6 +114,8 @@ describe('POST /analyze-new', () => {
   beforeEach(() => {
     inSizes = [];
     failTable = null;
+    answers = [];
+    resultsSince = [];
     createJob.mockReset().mockResolvedValue({ id: 'job-1' });
     runTrackingJob.mockReset();
     assertBrandAccess.mockReset().mockResolvedValue({
@@ -124,6 +142,64 @@ describe('POST /analyze-new', () => {
 
     expect(res.statusCode).toBe(500);
     expect(res.body).toMatchObject({ success: false });
+    expect(createJob).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /analyze-new for prompts just resumed', () => {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const startOfToday = today.toISOString();
+  const lastWeek = new Date(today.getTime() - 7 * 86_400_000).toISOString();
+  const [older, fresh, never] = ids;
+
+  beforeEach(() => {
+    inSizes = [];
+    failTable = null;
+    resultsSince = [];
+    // One answered before its pause, one already today, one never.
+    answers = [
+      { promptId: older, at: lastWeek },
+      { promptId: fresh, at: new Date(today.getTime() + 3_600_000).toISOString() },
+    ];
+    createJob.mockReset().mockResolvedValue({ id: 'job-1' });
+    assertBrandAccess.mockReset().mockResolvedValue({
+      brand: { id: 'b1', organization_id: 'org-1', is_demo: false, is_active: true },
+      orgId: 'org-1',
+      role: 'manager',
+    });
+  });
+
+  it('tracks a resumed prompt answered before its pause, and leaves out one answered today', async () => {
+    const res = await analyzeNew({
+      brandId: 'b1',
+      promptIds: [older, fresh, never],
+      resumed: true,
+    });
+
+    expect(res.body).toMatchObject({ success: true, jobId: 'job-1', newCount: 2 });
+    expect(createJob.mock.calls[0][0].data.promptIds).toEqual([older, never]);
+    expect(resultsSince).toEqual([startOfToday]);
+  });
+
+  it('still tracks only prompts never answered without the flag', async () => {
+    const res = await analyzeNew({ brandId: 'b1', promptIds: [older, fresh, never] });
+
+    expect(res.body).toMatchObject({ success: true, newCount: 1 });
+    expect(createJob.mock.calls[0][0].data.promptIds).toEqual([never]);
+    expect(resultsSince).toEqual([]);
+  });
+
+  it('ignores the flag without prompt ids: a whole brand is never re-asked this way', async () => {
+    await analyzeNew({ brandId: 'b1', resumed: true });
+
+    expect(resultsSince).toEqual([]);
+  });
+
+  it('starts nothing when every resumed prompt was answered today', async () => {
+    const res = await analyzeNew({ brandId: 'b1', promptIds: [fresh], resumed: true });
+
+    expect(res.body).toMatchObject({ success: true, newCount: 0 });
     expect(createJob).not.toHaveBeenCalled();
   });
 });

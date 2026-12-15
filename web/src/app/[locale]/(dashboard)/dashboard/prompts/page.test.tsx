@@ -2120,6 +2120,108 @@ describe('Track now', () => {
     expect(jobStore.saveTrackingJob).not.toHaveBeenCalled();
   });
 
+  describe('after a paused prompt is resumed', () => {
+    // p2 was answered before it stopped; tracked again it is asked now, not
+    // at night. Shown with the waiting ones (Show them), which resume the same way.
+    const paused: Prompt = {
+      ...answered,
+      isActive: false,
+      waitingSince: '2026-11-10T09:00:00.000Z',
+    };
+    const withPaused = () =>
+      actions.getPromptsPageData.mockImplementation(
+        async (_brandId: string, opts?: { withoutAnswers?: boolean }) => ({
+          volumes: [],
+          quota: null,
+          promptSets: [{ prompts: [prompt, paused, fresh] }],
+          visibility: { p2: answers },
+          positions: {},
+          ...(opts?.withoutAnswers ? { withoutAnswers: ['p1', 'p3'] } : {}),
+        }),
+      );
+    const showPaused = async () => {
+      await act(async () => button('Show them')!.click());
+    };
+    const resumeFromRow = async () => {
+      await showPaused();
+      const trigger = container.querySelector<HTMLElement>(
+        `[aria-label="Actions for ${paused.text}"]`,
+      )!;
+      await act(async () => trigger.click());
+      const resume = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+        (el) => el.textContent === 'Track it',
+      )!;
+      await act(async () => resume.click());
+    };
+
+    beforeEach(() => {
+      withPaused();
+      actions.setPromptActive.mockResolvedValue({ success: true });
+      trackNowApi.trackPromptsNow.mockResolvedValue({ ok: true, jobId: 'job-2', count: 1 });
+    });
+
+    it('tracks it at once from its row, answered before or not, and says both in one toast', async () => {
+      await render(false);
+      await resumeFromRow();
+      expect(actions.setPromptActive).toHaveBeenCalledWith('p2', true);
+      expect(trackNowApi.trackPromptsNow).toHaveBeenCalledExactlyOnceWith('b1', ['p2'], {
+        resumed: true,
+      });
+      expect(jobStore.saveTrackingJob).toHaveBeenCalledWith(
+        expect.objectContaining({ jobId: 'job-2', brandId: 'b1', promptIds: ['p2'] }),
+      );
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith('Resumed: tracking 1 prompt now', {
+        description: expect.any(String),
+      });
+      expect(line('started')?.textContent).toContain('Tracking 1 prompt now');
+    });
+
+    it('tracks the ones resumed from the bulk bar', async () => {
+      await render(false);
+      await showPaused();
+      await select(paused);
+      await act(async () => bulkButton('Resume')!.click());
+      expect(actions.setPromptsActive).toHaveBeenCalledWith(['p2'], true);
+      expect(trackNowApi.trackPromptsNow).toHaveBeenCalledExactlyOnceWith('b1', ['p2'], {
+        resumed: true,
+      });
+    });
+
+    it('says the daily run tracks it when today’s on-demand runs are used, not an error', async () => {
+      trackNowApi.trackPromptsNow.mockResolvedValue({
+        ok: false,
+        status: 429,
+        message: 'Daily on-demand analysis limit reached (10/day).',
+        code: null,
+      });
+      await render(false);
+      await resumeFromRow();
+      expect(toast.error).not.toHaveBeenCalled();
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        "Resumed. It's tracked in the next daily run.",
+        { description: 'Daily on-demand analysis limit reached (10/day).' },
+      );
+      expect(jobStore.saveTrackingJob).not.toHaveBeenCalled();
+    });
+
+    it('says it has today’s answers when there is nothing to ask', async () => {
+      trackNowApi.trackPromptsNow.mockResolvedValue({ ok: true, jobId: null, count: 0 });
+      await render(false);
+      await resumeFromRow();
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        "Resumed. It has today's answers already.",
+      );
+    });
+
+    it('starts nothing when a prompt is paused', async () => {
+      await render(false);
+      await select(prompt);
+      await act(async () => bulkButton('Pause')!.click());
+      expect(actions.setPromptsActive).toHaveBeenCalledWith(['p1'], false);
+      expect(trackNowApi.trackPromptsNow).not.toHaveBeenCalled();
+    });
+  });
+
   describe('while their answers come in', () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
