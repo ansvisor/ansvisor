@@ -8,7 +8,7 @@ updated: 2026-12-16
 last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.4.0
-approved: false
+approved: true
 sources: [docs/guides/prompts.mdx]
 ---
 Each prompt is asked once a day on every platform and location it tracks. On Growth and Enterprise, Ansvisor can let your workspace ask some prompts up to four times a day, to catch answers that change during the day. Contact us to turn it on. Admins and managers then choose the runs per prompt.
