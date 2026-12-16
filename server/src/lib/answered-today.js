@@ -5,13 +5,17 @@
  * provider, and the plan sells one a day: a run that came after another the
  * same day asks only what that one left unanswered.
  *
- * This reads which of a run's prompts already have an answer today, as keys
- * of prompt × platform × location (× model for the API models), and which
- * were asked today and still wait for theirs (cloro_pending_tasks): a run
+ * This counts the answers a run's prompts already have today, by keys of
+ * prompt × platform × location (× model for the API models), with those
+ * asked today that still wait for theirs (cloro_pending_tasks): a run
  * that starts while another's answers are on their way doesn't ask them
  * again (2026-12-11, a brand set up got 12 answers twice). A pending task
  * older than two hours is swept (cleanupStalePendingTasks), so a task the
  * provider never answers holds its pair at most that long.
+ *
+ * A prompt on more than one run a day (00638, daily-runs.js) is asked again
+ * while its count is below its runs due so far; on one run, any count is
+ * "answered today", as before.
  */
 import supabaseAdmin from '../config/supabase.js';
 
@@ -31,17 +35,20 @@ export function utcDayStart(now = new Date()) {
 }
 
 /**
- * The keys of the answers these prompts got today (UTC), and of the scraper
- * tasks asked for them today that are still pending. Scraper answers are
- * keyed without a model (one per engine); API-model answers with theirs.
- * Throws when either can't be read: the caller decides what that means.
+ * How many answers these prompts got today (UTC), with the scraper tasks
+ * asked for them today that are still pending, by key: a key that isn't
+ * there has none. Scraper answers are keyed without a model (one per
+ * engine); API-model answers with theirs. Throws when either can't be read:
+ * the caller decides what that means.
  *
  * @param {string} brandId
  * @param {string[]} promptIds
  * @param {{ apiPlatforms: Set<string>, now?: Date }} opts the platforms API models store
+ * @returns {Promise<Map<string, number>>}
  */
 export async function answeredTodayKeys(brandId, promptIds, { apiPlatforms, now = new Date() }) {
-  const keys = new Set();
+  const keys = new Map();
+  const count = (key) => keys.set(key, (keys.get(key) ?? 0) + 1);
   const since = utcDayStart(now);
   for (let i = 0; i < promptIds.length; i += CHUNK) {
     const ids = promptIds.slice(i, i + CHUNK);
@@ -56,7 +63,7 @@ export async function answeredTodayKeys(brandId, promptIds, { apiPlatforms, now 
         .range(from, from + PAGE - 1);
       if (error) throw new Error(`answers today: ${error.message}`);
       for (const row of data ?? []) {
-        keys.add(
+        count(
           answerKey({
             promptId: row.prompt_id,
             platform: row.platform,
@@ -67,7 +74,7 @@ export async function answeredTodayKeys(brandId, promptIds, { apiPlatforms, now 
       }
       if (!data || data.length < PAGE) break;
     }
-    for (const key of await pendingKeys(brandId, ids, since)) keys.add(key);
+    for (const key of await pendingKeys(brandId, ids, since)) count(key);
   }
   return keys;
 }

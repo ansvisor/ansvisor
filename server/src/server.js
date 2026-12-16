@@ -56,6 +56,7 @@ import { runTrackingJob, recoverWaitingJobs } from './lib/job-runner.js';
 import { joinPersonRoom } from './lib/socket-rooms.js';
 import { listDailyTrackingBrands } from './lib/tracking-brands.js';
 import { runLocalTracking, startLocalTracking } from './lib/local-tracking.js';
+import { runExtraRuns } from './lib/extra-runs.js';
 import { trackingZoneOf } from './lib/tracking-schedule.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
 import { fillInsightsRollupsOnStart } from './lib/insights-backfill.js';
@@ -285,6 +286,20 @@ async function queueDailyRun(brandId) {
     type: 'tracking',
     brandId,
     data: { brandId, immediate: false },
+    maxAttempts: 3,
+  });
+  runTrackingJob(job.id, io);
+}
+
+/**
+ * A run of a brand's prompts on more than one run a day whose run hour this
+ * is (extra-runs.js). Not a full run: it stamps no tracking_runs row.
+ */
+async function queueExtraRun(brandId, promptIds) {
+  const job = await createJob({
+    type: 'tracking',
+    brandId,
+    data: { brandId, promptIds, immediate: false },
     maxAttempts: 3,
   });
   runTrackingJob(job.id, io);
@@ -1180,11 +1195,19 @@ server.listen(PORT, async () => {
   startAdsSync({ syncers: adsSyncers() });
 
   // Each brand with a tracking time zone (00627): its daily run at about
-  // 03:00 there, checked every hour. Cloud only: a self-hosted install runs
-  // every brand in its one daily cron below.
+  // 03:00 there, checked every hour. And in the same pass, prompts on more
+  // than one run a day whose run hour this is (00638). Cloud only: a
+  // self-hosted install runs every brand in its one daily cron below.
   if (isCloud()) {
     startLocalTracking({
-      run: () => runLocalTracking({ eligible: dailyRunEligible, queue: queueDailyRun }),
+      run: async () => {
+        const daily = await runLocalTracking({ eligible: dailyRunEligible, queue: queueDailyRun });
+        const extra = await runExtraRuns({ queue: queueExtraRun }).catch((err) => {
+          logger.error({ err }, '[extra-runs] hourly pass crashed');
+          return null;
+        });
+        return { ...daily, extra };
+      },
     });
   }
 
