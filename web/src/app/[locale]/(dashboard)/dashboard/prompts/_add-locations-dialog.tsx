@@ -140,7 +140,12 @@ export function AddLocationsDialog({
       .map((code) => ({ code, count: 0 })),
   ];
   const change = planBulkLocationChange(
-    targets.map((p) => ({ id: p.id, regions: p.regions, isActive: p.isActive })),
+    targets.map((p) => ({
+      id: p.id,
+      regions: p.regions,
+      isActive: p.isActive,
+      dailyRuns: p.dailyRuns,
+    })),
     mode,
     locations,
   );

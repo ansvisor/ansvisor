@@ -16,6 +16,8 @@ import { platformsToWait, settlePrompt, type SlottedPrompt } from '@/lib/prompt-
 export interface TrackedPrompt {
   id: string;
   regions: readonly unknown[] | null;
+  /** Its runs a day (00638). */
+  daily_runs?: number | null;
 }
 
 /**
@@ -27,12 +29,12 @@ export function promptsToWait(
   maxLocations: number,
 ): string[] {
   if (maxLocations < 0) return [];
-  let total = newestFirst.reduce((sum, p) => sum + promptLocationCount(p.regions), 0);
+  let total = newestFirst.reduce((sum, p) => sum + promptLocationCount(p.regions, p.daily_runs), 0);
   const waiting: string[] = [];
   for (const prompt of newestFirst) {
     if (total <= maxLocations) break;
     waiting.push(prompt.id);
-    total -= promptLocationCount(prompt.regions);
+    total -= promptLocationCount(prompt.regions, prompt.daily_runs);
   }
   return waiting;
 }
@@ -82,7 +84,7 @@ export async function waitOverCapacity(
     const page = unwrap(
       await supabaseAdmin
         .from('prompts')
-        .select('id, regions')
+        .select('id, regions, daily_runs')
         .in(
           'prompt_set_id',
           sets.map((s) => s.id),
@@ -167,7 +169,7 @@ export async function waitOverSlots(
   if (!slots) return 0;
   const tracked = await trackedPrompts<SlottedPrompt>(
     organizationId,
-    'id, platforms, waiting_platforms, models, regions',
+    'id, platforms, waiting_platforms, models, regions, daily_runs',
   );
   const moves = platformsToWait(tracked, slots);
   if (!moves.size) return 0;

@@ -115,6 +115,11 @@ export interface Prompt {
    * suggestion, By topic or setup (00610). Absent otherwise.
    */
   funnelStage?: FunnelStage | null;
+  /**
+   * How many times a day it is asked (00638), when more than once: each run
+   * counts its locations against the plan. Absent on one run a day.
+   */
+  dailyRuns?: number;
 }
 
 export interface Topic {

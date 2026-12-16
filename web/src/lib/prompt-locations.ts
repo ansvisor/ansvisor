@@ -1,5 +1,6 @@
 import type { createClient } from '@/lib/supabase/server';
 import type { Plan } from '@/config/plans';
+import { isDailyRuns } from '@/lib/daily-runs';
 
 /**
  * Location-based prompt quota (#691).
@@ -23,12 +24,20 @@ type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
  * or missing region list still runs once (the worker falls back to a single
  * untargeted pass), so it costs one.
  *
+ * A prompt asked more than once a day (00638, prompts.daily_runs) counts its
+ * locations once for each run: three runs in two locations count 6.
+ *
  * Mirrored in SQL by `org_prompt_location_usage` (00070, active prompts only
- * since 00128) as `greatest(coalesce(array_length(regions,1),0),1)` — the
- * two definitions must not drift.
+ * since 00128, runs since 00638) as
+ * `greatest(coalesce(array_length(regions,1),0),1) * daily_runs` — the two
+ * definitions must not drift.
  */
-export function promptLocationCount(regions: readonly unknown[] | null | undefined): number {
-  return Array.isArray(regions) && regions.length > 0 ? regions.length : 1;
+export function promptLocationCount(
+  regions: readonly unknown[] | null | undefined,
+  dailyRuns?: unknown,
+): number {
+  const locations = Array.isArray(regions) && regions.length > 0 ? regions.length : 1;
+  return locations * (isDailyRuns(dailyRuns) ? dailyRuns : 1);
 }
 
 export interface OrgLocationUsage {
@@ -105,9 +114,17 @@ export async function getOrgSlotUsage(
  * resuming the old ones can't get past the limit.
  */
 export function activationDelta(
-  prompts: readonly { isActive: boolean; regions?: readonly unknown[] | null }[],
+  prompts: readonly {
+    isActive: boolean;
+    regions?: readonly unknown[] | null;
+    /** Its runs a day (00638): each counts its locations once. */
+    dailyRuns?: number | null;
+  }[],
 ): number {
-  return prompts.reduce((sum, p) => (p.isActive ? sum : sum + promptLocationCount(p.regions)), 0);
+  return prompts.reduce(
+    (sum, p) => (p.isActive ? sum : sum + promptLocationCount(p.regions, p.dailyRuns)),
+    0,
+  );
 }
 
 /**
@@ -185,6 +202,8 @@ export interface PromptLocations {
   regions: string[];
   /** Paused prompts take no room on the plan, so their changes cost nothing. */
   isActive?: boolean;
+  /** Its runs a day (00638): a location added counts once for each. */
+  dailyRuns?: number | null;
 }
 
 export interface BulkLocationChange {
@@ -253,7 +272,8 @@ export function planBulkLocationChange(
       continue;
     }
 
-    const delta = promptLocationCount(next) - promptLocationCount(current);
+    const delta =
+      promptLocationCount(next, prompt.dailyRuns) - promptLocationCount(current, prompt.dailyRuns);
     plan.changes.push({ promptId: prompt.id, regions: next, delta });
     // A paused prompt's locations count only once it is resumed.
     if (prompt.isActive !== false) plan.delta += delta;
