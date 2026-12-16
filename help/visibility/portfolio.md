@@ -4,14 +4,14 @@ route: /dashboard/portfolio
 keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner, bulk actions, select brands, pause tracking, pause several brands, generate reports, bulk report]
 synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands, pause many brands at once, make a report for every brand, report for all clients]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-16
+last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.3.0
 approved: false
-sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src/app/[locale]/(dashboard)/dashboard/portfolio/_bulk-actions.tsx, web/src/lib/actions/portfolio.ts]
+sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src/components/layout/portfolio-nav-link.tsx, web/src/app/[locale]/(dashboard)/dashboard/portfolio/_bulk-actions.tsx, web/src/lib/actions/portfolio.ts]
 ---
-**Portfolio** shows every brand of your account on one screen: its visibility, how it moved since last week, its AI revenue, its lost prompts, its open actions and its last report. It's there when you can see two brands or more; the sample brand doesn't count. Open it from **Portfolio**, first in the left menu under the brand menu, or from **All brands** at the top of the brand menu. While you're on Portfolio, the brand menu shows **All brands**.
+**Portfolio** shows every brand of your account on one screen: its visibility, how it moved since last week, its AI revenue, its lost prompts, its open actions and its last report. It's there when you can see two brands or more; the sample brand doesn't count. Open it from **Portfolio**, with the briefcase icon, first in the left menu under the brand menu, or from **All brands** at the top of the brand menu. While you're on Portfolio, the brand menu shows **All brands**.
 
 ## The summary cards
 
