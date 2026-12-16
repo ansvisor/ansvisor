@@ -174,6 +174,7 @@ export const DEMO_GUARDED = [
   guard('DELETE /catalog/categories', brandIn('query')),
   guard('PUT /catalog/topic-categories', brandIn('body')),
   guard('DELETE /catalog/topic-categories', brandIn('query')),
+  guard('PUT /catalog/suggestion-focus', brandIn('body')),
   guard('POST /catalog/upload', brandIn('query')),
 
   // Webflow (cms.js): the demo's connection is a sample.
