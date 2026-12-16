@@ -17735,15 +17735,15 @@
           }
         }
       },
-      "addAll": "Add All",
+      "addAll": "Track All",
       "newSuggestions": "Find New Prompts",
       "language": {
         "label": "Language",
         "title": "The language new suggestions are written in. It starts on your brand's content language."
       },
       "generatingSuggestions": "Generating…",
-      "addingAll": "Adding…",
-      "addAllTitle": "Add every suggestion listed below to your tracked prompts",
+      "addingAll": "Starting…",
+      "addAllTitle": "Start tracking every suggestion listed below",
       "addAllDone": "{count, plural, one {# prompt added to your tracked list} other {# prompts added to your tracked list}}",
       "addAllHandled": "These suggestions were already added or dismissed",
       "addAllFailed": "Couldn't add the suggestions",

@@ -18121,15 +18121,15 @@
           }
         }
       },
-      "addAll": "Alles toevoegen",
+      "addAll": "Alles volgen",
       "newSuggestions": "Nieuwe prompts vinden",
       "language": {
         "label": "Taal",
         "title": "De taal waarin nieuwe suggesties worden geschreven. Begint bij de contenttaal van je merk."
       },
       "generatingSuggestions": "Bezig met genereren…",
-      "addingAll": "Toevoegen…",
-      "addAllTitle": "Voeg elke hieronder getoonde suggestie toe aan uw gevolgde prompts",
+      "addingAll": "Starten…",
+      "addAllTitle": "Begin met het volgen van elke hieronder getoonde suggestie",
       "addAllDone": "{count, plural, one {# prompt toegevoegd aan uw gevolgde lijst} other {# prompts toegevoegd aan uw gevolgde lijst}}",
       "addAllHandled": "Deze suggesties waren al toegevoegd of verwijderd",
       "addAllFailed": "Kon de suggesties niet toevoegen",

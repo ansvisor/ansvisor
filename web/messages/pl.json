@@ -18115,15 +18115,15 @@
           }
         }
       },
-      "addAll": "Dodaj wszystko",
+      "addAll": "Śledź wszystko",
       "newSuggestions": "Znajdź nowe prompty",
       "language": {
         "label": "Język",
         "title": "Język, w którym powstają nowe sugestie. Domyślnie język treści Twojej marki."
       },
       "generatingSuggestions": "Generowanie…",
-      "addingAll": "Dodawanie…",
-      "addAllTitle": "Dodaj wszystkie poniższe sugestie do śledzonych promptów",
+      "addingAll": "Uruchamianie…",
+      "addAllTitle": "Zacznij śledzić wszystkie poniższe sugestie",
       "addAllDone": "{count, plural, one {Dodano # prompt do listy śledzonych} few {Dodano # prompty do listy śledzonych} many {Dodano # promptów do listy śledzonych} other {Dodano # promptu do listy śledzonych}}",
       "addAllHandled": "Te sugestie zostały już dodane lub odrzucone",
       "addAllFailed": "Nie udało się dodać sugestii",

@@ -126,7 +126,7 @@ async function render(
 }
 
 const addAllButton = () =>
-  [...container.querySelectorAll('button')].find((b) => b.textContent === 'Add All');
+  [...container.querySelectorAll('button')].find((b) => b.textContent === 'Track All');
 const rows = () => container.querySelectorAll('li');
 
 // Add All asks first (UX-01): the dialog's Add N button confirms it.
@@ -171,8 +171,8 @@ describe('SuggestionsCard — Add All', () => {
     );
     const at = (label: string) => labels.indexOf(label);
     expect(at('Find New Prompts')).toBeGreaterThan(-1);
-    expect(at('Add All')).toBe(at('Find New Prompts') + 1);
-    expect(at('Clear All')).toBe(at('Add All') + 1);
+    expect(at('Track All')).toBe(at('Find New Prompts') + 1);
+    expect(at('Clear All')).toBe(at('Track All') + 1);
   });
 
   it('tracks every suggestion listed and takes them off the list', async () => {
@@ -687,7 +687,7 @@ describe('SuggestionsCard by role', () => {
     viewer.role = 'analyst';
     await render(2);
     expect(labels()).not.toContain('Find New Prompts');
-    expect(labels()).not.toContain('Add All');
+    expect(labels()).not.toContain('Track All');
     expect(labels()).not.toContain('Add to tracked prompts');
     expect(labels()).toContain('Clear All');
     expect(labels().filter((l) => l === 'Dismiss suggestion')).toHaveLength(2);
@@ -697,7 +697,12 @@ describe('SuggestionsCard by role', () => {
     viewer.role = 'agency_partner';
     await render(2);
     expect(rows()).toHaveLength(2);
-    for (const label of ['Add All', 'Clear All', 'Add to tracked prompts', 'Dismiss suggestion']) {
+    for (const label of [
+      'Track All',
+      'Clear All',
+      'Add to tracked prompts',
+      'Dismiss suggestion',
+    ]) {
       expect(labels(), label).not.toContain(label);
     }
   });
@@ -722,7 +727,7 @@ describe('SuggestionsCard by role', () => {
     await render(1);
     for (const label of [
       'Find New Prompts',
-      'Add All',
+      'Track All',
       'Clear All',
       'Add to tracked prompts',
       'Dismiss suggestion',

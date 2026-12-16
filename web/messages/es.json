@@ -18125,15 +18125,15 @@
           }
         }
       },
-      "addAll": "Añadir todas",
+      "addAll": "Monitorizar todas",
       "newSuggestions": "Buscar nuevos prompts",
       "language": {
         "label": "Idioma",
         "title": "El idioma en que se escriben las nuevas sugerencias. Empieza con el idioma de contenido de tu marca."
       },
       "generatingSuggestions": "Generando…",
-      "addingAll": "Añadiendo…",
-      "addAllTitle": "Añada todas las sugerencias listadas a continuación a sus Prompts monitorizados",
+      "addingAll": "Iniciando…",
+      "addAllTitle": "Empiece a monitorizar todas las sugerencias listadas a continuación",
       "addAllDone": "{count, plural, one {# Prompt añadido a su lista de seguimiento} other {# Prompts añadidos a su lista de seguimiento}}",
       "addAllHandled": "Estas sugerencias ya se habían añadido o descartado",
       "addAllFailed": "No se pudieron añadir las sugerencias",

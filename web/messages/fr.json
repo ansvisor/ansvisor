@@ -18134,15 +18134,15 @@
           }
         }
       },
-      "addAll": "Tout ajouter",
+      "addAll": "Tout suivre",
       "newSuggestions": "Trouver de nouveaux Prompts",
       "language": {
         "label": "Langue",
         "title": "La langue des nouvelles suggestions. Elle part de la langue de contenu de votre marque."
       },
       "generatingSuggestions": "Génération…",
-      "addingAll": "Ajout en cours…",
-      "addAllTitle": "Ajouter toutes les suggestions ci-dessous à vos Prompts suivis",
+      "addingAll": "Lancement…",
+      "addAllTitle": "Suivre toutes les suggestions ci-dessous",
       "addAllDone": "{count, plural, one {# Prompt ajouté à votre liste de suivi} other {# Prompts ajoutés à votre liste de suivi}}",
       "addAllHandled": "Ces suggestions ont déjà été ajoutées ou masquées",
       "addAllFailed": "Impossible d'ajouter les suggestions",

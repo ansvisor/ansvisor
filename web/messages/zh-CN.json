@@ -18069,15 +18069,15 @@
           }
         }
       },
-      "addAll": "全部添加",
+      "addAll": "全部跟踪",
       "newSuggestions": "查找新 Prompt",
       "language": {
         "label": "语言",
         "title": "新建议使用的语言。默认是您品牌的内容语言。"
       },
       "generatingSuggestions": "正在生成…",
-      "addingAll": "正在添加…",
-      "addAllTitle": "将下方列出的所有建议添加到您跟踪的 Prompts 中",
+      "addingAll": "正在开始…",
+      "addAllTitle": "开始跟踪下方列出的所有建议",
       "addAllDone": "{count, plural, other {已将 # 个 Prompt 添加到您的跟踪列表}}",
       "addAllHandled": "这些建议之前已被添加或忽略",
       "addAllFailed": "无法添加这些建议",
