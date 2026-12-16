@@ -51,10 +51,10 @@ describe('answeredTodayKeys', () => {
       now: new Date('2026-12-04T15:30:00Z'),
     });
     expect(keys).toEqual(
-      new Set([
-        answerKey({ promptId: 'p1', platform: 'chatgpt-web', region: 'TR' }),
-        answerKey({ promptId: 'p2', platform: 'gemini-web' }),
-        answerKey({ promptId: 'p1', platform: 'claude', region: 'US', model: 'claude-y' }),
+      new Map([
+        [answerKey({ promptId: 'p1', platform: 'chatgpt-web', region: 'TR' }), 1],
+        [answerKey({ promptId: 'p2', platform: 'gemini-web' }), 1],
+        [answerKey({ promptId: 'p1', platform: 'claude', region: 'US', model: 'claude-y' }), 1],
       ]),
     );
     expect(db.calls[0].since).toBe('2026-12-04T00:00:00.000Z');
@@ -72,14 +72,25 @@ describe('answeredTodayKeys', () => {
       now: new Date('2026-12-11T10:09:00Z'),
     });
     expect(keys).toEqual(
-      new Set([
-        answerKey({ promptId: 'p1', platform: 'chatgpt-web' }),
-        answerKey({ promptId: 'p2', platform: 'chatgpt-web' }),
-        answerKey({ promptId: 'p2', platform: 'google-ai-overview', region: 'TR' }),
+      new Map([
+        [answerKey({ promptId: 'p1', platform: 'chatgpt-web' }), 1],
+        [answerKey({ promptId: 'p2', platform: 'chatgpt-web' }), 1],
+        [answerKey({ promptId: 'p2', platform: 'google-ai-overview', region: 'TR' }), 1],
       ]),
     );
     const pendingRead = db.calls.find((call) => call.table === 'cloro_pending_tasks');
     expect(pendingRead).toMatchObject({ ids: ['p1', 'p2'], since: '2026-12-11T00:00:00.000Z' });
+    db.pending = [];
+  });
+
+  it('counts each answer and pending task, for prompts on more than one run a day', async () => {
+    db.rows = [
+      { prompt_id: 'p1', platform: 'chatgpt-web', region: 'TR', model_used: null },
+      { prompt_id: 'p1', platform: 'chatgpt-web', region: 'TR', model_used: null },
+    ];
+    db.pending = [{ prompt_id: 'p1', scraper_id: 'chatgpt-web', region: 'TR' }];
+    const keys = await answeredTodayKeys('b1', ['p1'], { apiPlatforms });
+    expect(keys.get(answerKey({ promptId: 'p1', platform: 'chatgpt-web', region: 'TR' }))).toBe(3);
     db.pending = [];
   });
 

@@ -37,6 +37,7 @@ import {
   progressiveRollups,
 } from '../lib/first-run-rollups.js';
 import { flushOutOfRunRollups, noteOutOfRunAnswer } from '../lib/out-of-run-rollups.js';
+import { effectiveMaxDailyRuns, promptRuns, runZoneOf, runsDueNow } from '../lib/daily-runs.js';
 import { slottedPlatforms } from '../config/tracking-slots.js';
 import { answerKey, answeredTodayKeys } from '../lib/answered-today.js';
 import { claimAnswers } from '../lib/answer-claims.js';
@@ -91,8 +92,15 @@ export async function loadOrgPlanRow(orgId) {
     supabaseAdmin.from('organizations').select(columns).eq('id', orgId).single();
   // The no-card trial's columns too (00582): its plan is the trial's.
   const trial = 'subscription_status, trial_without_card, no_card_trial_plan';
-  const { data, error } = await read(`plan, plan_overrides, add_on_slots, ${trial}`);
+  // Runs per day (00638): what staff allowed; 1 where the column isn't there yet.
+  const { data, error } = await read(
+    `plan, plan_overrides, add_on_slots, max_daily_runs, ${trial}`,
+  );
   if (!error) return data;
+  if (/max_daily_runs/.test(error.message ?? '')) {
+    const again = await read(`plan, plan_overrides, add_on_slots, ${trial}`);
+    if (again.data) return { ...again.data, max_daily_runs: 1 };
+  }
   if (/add_on_slots/.test(error.message ?? '')) {
     const again = await read(`plan, plan_overrides, ${trial}`);
     return again.data ? { ...again.data, add_on_slots: {} } : null;
@@ -316,7 +324,10 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
     .from('brands')
     // `state` is deliberately not read: it is the default location offered
     // when new prompts are created, not a tracking-time override (#691).
-    .select('id, name, organization_id, shopping_mode_enabled, sentiment_enabled')
+    // Its tracking time zone sets the hours of its prompts' runs (daily-runs.js).
+    .select(
+      'id, name, organization_id, shopping_mode_enabled, sentiment_enabled, tracking_time_zone',
+    )
     .eq('id', brandId)
     .single();
   if (brandErr || !brand) throw new Error(`Brand not found: ${brandId}`);
@@ -420,9 +431,13 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   // (00564). A prompt can still list one it has no slots for (a plan change,
   // an older save), so it's filtered here: every platform run is paid.
   let slotted = null;
+  // Runs per day (daily-runs.js): the most a prompt of this workspace may
+  // have now. 1 off the cloud, where every run asks every prompt.
+  let maxRuns = 1;
   if (isCloud()) {
     const org = await loadOrgPlanRow(brand.organization_id);
     plan = runPlan(org);
+    maxRuns = effectiveMaxDailyRuns(org?.plan, org?.max_daily_runs);
     allowedModels = plan.limits.allowedModels ?? null;
     if (allowedModels) {
       logger.info({ brandId, allowedModels }, 'api-model tracking plan-gated for this org');
@@ -467,14 +482,26 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   });
   // One answer a day (answered-today.js): on the cloud, what these prompts
   // were answered on today isn't asked again, whatever started this run.
-  // Unreadable: nothing skipped, as tracking must go on.
-  let answeredToday = new Set();
+  // Unreadable: nothing skipped, as tracking must go on. A prompt on more
+  // than one run a day (daily-runs.js) is asked again while its answers
+  // today are fewer than its run hours that have come.
+  let answeredToday = new Map();
+  const runZone = runZoneOf(brand);
+  const runNow = new Date();
+  const due = new Map();
+  const runsDue = (prompt) => {
+    if (!due.has(prompt.id)) {
+      due.set(prompt.id, runsDueNow(promptRuns(prompt, maxRuns), runZone, runNow));
+    }
+    return due.get(prompt.id);
+  };
+  const answered = (prompt, key) => (answeredToday.get(key) ?? 0) >= runsDue(prompt);
   if (isCloud()) {
     try {
       answeredToday = await answeredTodayKeys(
         brandId,
         prompts.map((p) => p.id),
-        { apiPlatforms: API_MODEL_PLATFORMS },
+        { apiPlatforms: API_MODEL_PLATFORMS, now: runNow },
       );
     } catch (err) {
       logger.error({ err, brandId }, "today's answers unreadable; nothing skipped");
@@ -485,12 +512,13 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   const scraperLocations = (prompt, scraperId) =>
     supportedScraperLocations(prompt, scraperId).filter(
       (region) =>
-        !answeredToday.has(answerKey({ promptId: prompt.id, platform: scraperId, region })),
+        !answered(prompt, answerKey({ promptId: prompt.id, platform: scraperId, region })),
     );
   const modelLocations = (prompt, modelName) =>
     locationsForModels(locationsFor(prompt)).filter(
       (region) =>
-        !answeredToday.has(
+        !answered(
+          prompt,
           answerKey({
             promptId: prompt.id,
             platform: resolveModelPlatform(modelName),
@@ -506,9 +534,12 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   if (isCloud()) {
     const toAsk = [];
     for (const prompt of prompts) {
+      const ask = (key) => {
+        if (!answered(prompt, key)) toAsk.push(key);
+      };
       for (const modelName of allowedModelsFor(prompt)) {
         for (const region of locationsForModels(locationsFor(prompt))) {
-          toAsk.push(
+          ask(
             answerKey({
               promptId: prompt.id,
               platform: resolveModelPlatform(modelName),
@@ -520,14 +551,11 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
       }
       for (const scraperId of allowedPlatformsFor(prompt)) {
         for (const region of supportedScraperLocations(prompt, scraperId)) {
-          toAsk.push(answerKey({ promptId: prompt.id, platform: scraperId, region }));
+          ask(answerKey({ promptId: prompt.id, platform: scraperId, region }));
         }
       }
     }
-    const claim = claimAnswers(
-      brandId,
-      toAsk.filter((key) => !answeredToday.has(key)),
-    );
+    const claim = claimAnswers(brandId, toAsk);
     holdClaim(claim);
     if (claim.taken.size > 0) {
       logger.info(
@@ -535,7 +563,7 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         'prompt × engine × location pairs another run is asking now, not asked again',
       );
     }
-    for (const key of claim.taken) answeredToday.add(key);
+    for (const key of claim.taken) answeredToday.set(key, Infinity);
   }
 
   // 4. Count total tasks: one per prompt × engine × location that engine can
