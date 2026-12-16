@@ -97,7 +97,8 @@
     "text_required": "Prompt metnini girin.",
     "limit_check_failed": "Planınızdaki Prompt konumları kontrol edilemedi. Tekrar deneyin.",
     "too_many_prompts": "Tek seferde en fazla {max, number} Prompt içe aktarın.",
-    "platforms_not_in_plan": "{platforms} planınızda yok. Ayarlar › Faturalandırma'dan platform slot'u ekleyin."
+    "platforms_not_in_plan": "{platforms} planınızda yok. Ayarlar › Faturalandırma'dan platform slot'u ekleyin.",
+    "daily_runs_not_allowed": "{max, plural, one {Çalışma alanınızın Prompt'ları günde bir kez takip edilir. Daha sık takip için bizimle iletişime geçin.} other {Çalışma alanınızın Prompt'ları günde en fazla # kez takip edilebilir.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Chat ayarlarını değiştirmek bir plan gerektirir",
       "changeTags": "Etiketleri değiştirmek bir plan gerektirir",
       "removeTags": "Etiketleri kaldırmak bir plan gerektirir",
-      "addActions": "Aksiyon eklemek için bir plan gerekir"
+      "addActions": "Aksiyon eklemek için bir plan gerekir",
+      "setDailyRuns": "Günlük takip sayısını değiştirmek bir plan gerektirir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -18696,7 +18698,8 @@
         "competition": "Rekabet",
         "runs": "Çalıştırmalar",
         "added": "Eklendi",
-        "lastRun": "Son çalıştırma"
+        "lastRun": "Son çalıştırma",
+        "perDay": "Günde"
       },
       "picker": {
         "button": "Sütunlar · {count}",
@@ -18737,7 +18740,8 @@
         "added": "Bu promptun eklendiği tarih.",
         "lastRun": "Bu promptun en son kontrol edildiği tarih.",
         "prompt": "İnsanların AI'a sorduğu soru.",
-        "topic": "İnsanların AI'a hangi konuda sorduğu."
+        "topic": "İnsanların AI'a hangi konuda sorduğu.",
+        "perDay": "Bu Prompt'un her platformda günde kaç kez sorulduğu. Her takip, konumlarını planınızda bir kez sayar."
       },
       "improving": {
         "label": "{code} · İyileştiriliyor",
@@ -19198,7 +19202,8 @@
         "showResponse": "Yanıtı göster",
         "hideResponse": "Yanıtı gizle",
         "openFullPage": "Tam sayfada aç",
-        "showingLatest": "Bu platform için {total, plural, one {# çalıştırmanın} other {# çalıştırmanın}} en son {shown} tanesi gösteriliyor."
+        "showingLatest": "Bu platform için {total, plural, one {# çalıştırmanın} other {# çalıştırmanın}} en son {shown} tanesi gösteriliyor.",
+        "run": "{run}. takip"
       },
       "sources": {
         "title": "En İyi Kaynaklar",
@@ -19251,7 +19256,9 @@
         "empty": "Bu Prompt için açık fırsat yok.",
         "briefReady": "Brief hazır",
         "viewAll": "Tümünü gör ({total})"
-      }
+      },
+      "dailyRuns": "Günde {count}×",
+      "dailyRunsTitle": "Her platformda günde {count} kez soruluyor. Görünürlük, günün ortalamasını gösterir."
     },
     "outcomes": {
       "volumes": {
@@ -19439,6 +19446,25 @@
       "empty": "Hacim verisi yok",
       "estQueries": "Tahm. sorgu:",
       "share": "Pay:"
+    },
+    "dailyRuns": {
+      "title": "Günlük takip sayısı",
+      "lead": "Seçili Prompt'ların her platformda günde kaç kez sorulacağı. Görünürlük, günün takiplerinin ortalamasını gösterir.",
+      "selected": "{count, plural, one {# Prompt seçili} other {# Prompt seçili}}",
+      "times": "{count, plural, one {Günde bir kez} other {Günde # kez}}",
+      "default": "Varsayılan",
+      "zone": "Yaklaşık başlangıç saatleri, {zone} saatiyle.",
+      "utc": "Yaklaşık başlangıç saatleri, UTC.",
+      "usage": "Prompt konumları",
+      "usageTip": "Her takip, bir Prompt'un konumlarını planınızda bir kez sayar. Duraklatılan Prompt'lar devam ettirilene kadar sayılmaz.",
+      "usageLine": "{before} → {after} / {max}",
+      "over": "Bu, planınızdaki Prompt konum hakkını aşıyor. Daha az takip seçin veya bazı Prompt'ları duraklatın.",
+      "saved": "{count, plural, one {# Prompt artık} other {# Prompt artık}} {runs, plural, one {günde bir kez} other {günde # kez}} takip ediliyor.",
+      "saveFailed": "Günlük takip sayısı değiştirilemedi. Lütfen tekrar deneyin.",
+      "cancel": "İptal",
+      "save": "Kaydet",
+      "cell": "{count}×",
+      "bulkButton": "Günlük takip"
     }
   },
   "promptDemand": {

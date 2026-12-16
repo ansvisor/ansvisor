@@ -97,7 +97,8 @@
     "text_required": "Wpisz treść Promptu.",
     "limit_check_failed": "Nie udało się sprawdzić lokalizacji Promptów w Twoim planie. Spróbuj ponownie.",
     "too_many_prompts": "Importuj najwyżej {max, number} Promptów naraz.",
-    "platforms_not_in_plan": "{platforms} nie {count, plural, one {jest} few {są} many {są} other {są}} w Twoim planie. Dodaj slot platformy w Ustawienia › Rozliczenia."
+    "platforms_not_in_plan": "{platforms} nie {count, plural, one {jest} few {są} many {są} other {są}} w Twoim planie. Dodaj slot platformy w Ustawienia › Rozliczenia.",
+    "daily_runs_not_allowed": "{max, plural, one {Prompty Twojego obszaru roboczego są uruchamiane raz dziennie. Skontaktuj się z nami, aby uruchamiać je częściej.} few {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} many {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} other {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Zmiana ustawień modułu Chat wymaga planu",
       "changeTags": "Zmiana tagów wymaga planu",
       "removeTags": "Usuwanie tagów wymaga planu",
-      "addActions": "Dodawanie działań wymaga planu"
+      "addActions": "Dodawanie działań wymaga planu",
+      "setDailyRuns": "Zmiana liczby uruchomień dziennie wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -18695,7 +18697,8 @@
         "competition": "Konkurencja",
         "runs": "Uruchomienia",
         "added": "Dodano",
-        "lastRun": "Ostatnie uruchomienie"
+        "lastRun": "Ostatnie uruchomienie",
+        "perDay": "Dziennie"
       },
       "picker": {
         "button": "Kolumny · {count}",
@@ -18736,7 +18739,8 @@
         "added": "Kiedy dodano ten prompt.",
         "lastRun": "Kiedy ten prompt był ostatnio sprawdzany.",
         "prompt": "O co ludzie pytają AI.",
-        "topic": "Temat, o który ludzie pytają AI."
+        "topic": "Temat, o który ludzie pytają AI.",
+        "perDay": "Ile razy dziennie ten Prompt jest zadawany na każdej platformie. Każde uruchomienie liczy jego lokalizacje raz w Twoim planie."
       },
       "improving": {
         "label": "{code} · Ulepszanie",
@@ -19197,7 +19201,8 @@
         "showResponse": "Pokaż odpowiedź",
         "hideResponse": "Ukryj odpowiedź",
         "openFullPage": "Otwórz pełną stronę",
-        "showingLatest": "Pokazano najnowsze {shown} z {total, plural, one {# uruchomienia} few {# uruchomień} many {# uruchomień} other {# uruchomienia}} dla tej platformy."
+        "showingLatest": "Pokazano najnowsze {shown} z {total, plural, one {# uruchomienia} few {# uruchomień} many {# uruchomień} other {# uruchomienia}} dla tej platformy.",
+        "run": "Uruchomienie {run}"
       },
       "sources": {
         "title": "Najważniejsze źródła",
@@ -19250,7 +19255,9 @@
         "empty": "Brak otwartych szans dla tego Promptu.",
         "briefReady": "Brief gotowy",
         "viewAll": "Zobacz wszystkie ({total})"
-      }
+      },
+      "dailyRuns": "{count}× dziennie",
+      "dailyRunsTitle": "Zadawany {count} razy dziennie na każdej platformie. Widoczność pokazuje średnią dnia."
     },
     "outcomes": {
       "volumes": {
@@ -19438,6 +19445,25 @@
       "empty": "Brak danych o wolumenie",
       "estQueries": "Szac. zapytania:",
       "share": "Udział:"
+    },
+    "dailyRuns": {
+      "title": "Uruchomienia dziennie",
+      "lead": "Ile razy dziennie wybrane Prompty są zadawane na każdej platformie. Widoczność pokazuje średnią dnia ze wszystkich uruchomień.",
+      "selected": "{count, plural, one {Wybrano # Prompt} few {Wybrano # Prompty} many {Wybrano # Promptów} other {Wybrano # Promptu}}",
+      "times": "{count, plural, one {Raz dziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}",
+      "default": "Domyślnie",
+      "zone": "Przybliżone godziny rozpoczęcia w strefie {zone}.",
+      "utc": "Przybliżone godziny rozpoczęcia w UTC.",
+      "usage": "Lokalizacje Prompts",
+      "usageTip": "Każde uruchomienie liczy lokalizacje Promptu raz w Twoim planie. Wstrzymane Prompty nie są liczone, dopóki nie zostaną wznowione.",
+      "usageLine": "{before} → {after} z {max}",
+      "over": "To więcej niż limit lokalizacji Prompts w Twoim planie. Wybierz mniej uruchomień lub wstrzymaj niektóre Prompty.",
+      "saved": "Zapisano: {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} — {runs, plural, one {raz dziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}.",
+      "saveFailed": "Nie udało się zmienić liczby uruchomień dziennie. Spróbuj ponownie.",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "cell": "{count}×",
+      "bulkButton": "Uruchomienia dziennie"
     }
   },
   "promptDemand": {

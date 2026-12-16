@@ -47,6 +47,7 @@ export function ColumnsPanel({
   views,
   onViewsChange,
   locations,
+  runsShown = false,
 }: {
   brandId: string;
   brandName: string;
@@ -55,6 +56,8 @@ export function ColumnsPanel({
   onViewsChange: (views: PromptTableViews) => void;
   /** The locations the brand's prompts track, for location columns. */
   locations: string[];
+  /** Whether the workspace has runs a day (00638): its column is listed only then. */
+  runsShown?: boolean;
 }) {
   const t = useTranslations('prompts.columns.picker');
   const locale = useLocale();
@@ -108,7 +111,7 @@ export function ColumnsPanel({
     report(await removePromptTableView(brandId, 'mine'));
   };
 
-  const shown = visibleColumns(view).length;
+  const shown = visibleColumns(view).filter((id) => runsShown || id !== 'perDay').length;
   return (
     <Popover>
       <PopoverTrigger
@@ -136,6 +139,7 @@ export function ColumnsPanel({
             <span className="text-xs">{t('always')}</span>
           </li>
           {view.order.map((id, i) => {
+            if (id === 'perDay' && !runsShown) return null;
             const label = labelOf(id);
             const location = isLocationColumn(id);
             const visible = !view.hidden.includes(id);

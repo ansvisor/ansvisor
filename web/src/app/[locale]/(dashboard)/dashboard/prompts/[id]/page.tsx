@@ -79,7 +79,7 @@ import {
 } from '@/components/citations/source-cells';
 import { TablePager, usePagination } from '@/components/table-pager';
 import { MODEL_PROVIDER_LABELS, PLATFORM_LABELS } from '@/config/platform-labels';
-import { groupByPlatform, type PlatformGroup } from './grouping';
+import { dayRuns, groupByPlatform, type PlatformGroup } from './grouping';
 import { dayRangeBounds, viewerTimeZone } from '@/lib/time-zone';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { PROMPT_ANSWERS_ANCHOR } from '@/lib/prompt-answers-link';
@@ -512,14 +512,18 @@ function PlatformResultGroup({
   group,
   expanded,
   onToggle,
+  dailyRuns = 1,
 }: {
   group: PlatformGroup;
   expanded: boolean;
   onToggle: () => void;
+  /** The prompt's runs a day (00638): above 1, each answer says which run it was. */
+  dailyRuns?: number;
 }) {
   const t = useTranslations('prompts.detail.group');
   const locale = intlLocaleOf(useLocale());
   const visibleRuns = group.results.slice(0, 10);
+  const runOf = useMemo(() => (dailyRuns > 1 ? dayRuns(group.results) : null), [dailyRuns, group]);
   const hiddenCount = group.results.length - visibleRuns.length;
   // Several answers can be open at once, so two runs can be read side by side.
   const [openRuns, setOpenRuns] = useState<Set<string>>(new Set());
@@ -611,6 +615,15 @@ function PlatformResultGroup({
                         <Clock className="h-3 w-3" />
                         {formatTimestamp(result.createdAt, locale)}
                       </span>
+                      {runOf?.has(result.id) && (
+                        <Badge
+                          variant="outline"
+                          className="ms-1.5 h-4 px-1.5 text-[10px] tabular-nums"
+                          data-run={runOf.get(result.id)}
+                        >
+                          {t('run', { run: runOf.get(result.id)! })}
+                        </Badge>
+                      )}
                     </div>
                     <div className="hidden text-center tabular-nums sm:block">
                       {t.rich('mentionCount', { count: result.mentionCount, ...countParts })}
@@ -1037,6 +1050,16 @@ export default function PromptDetailPage() {
               >
                 {data.prompt.isActive ? t('active') : t('paused')}
               </Badge>
+              {data.prompt.dailyRuns > 1 && (
+                <Badge
+                  variant="outline"
+                  className="text-xs"
+                  title={t('dailyRunsTitle', { count: data.prompt.dailyRuns })}
+                  data-slot="prompt-daily-runs"
+                >
+                  {t('dailyRuns', { count: data.prompt.dailyRuns })}
+                </Badge>
+              )}
               {data.summary.lastCheckedAt && (
                 <Badge variant="outline" className="gap-1 text-xs">
                   <Clock className="h-3 w-3" />
@@ -1138,6 +1161,7 @@ export default function PromptDetailPage() {
                     group={group}
                     expanded={expanded.has(group.key)}
                     onToggle={() => togglePlatform(group.key)}
+                    dailyRuns={data.prompt.dailyRuns}
                   />
                 ))
               )}

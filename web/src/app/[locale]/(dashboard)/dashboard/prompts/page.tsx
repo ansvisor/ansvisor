@@ -236,6 +236,7 @@ import {
 } from './_location-matrix';
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
+import { DailyRunsDialog } from './_daily-runs-dialog';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
 import type { SlotMeter } from '@/lib/prompt-usage-summary';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
@@ -2984,7 +2985,16 @@ function AllPromptsTab({
   // The columns shown and their order (PROMPT-015a): the person's view, else
   // the brand's shared one, else today's. Read with the rows, so the table
   // opens on them.
-  const columns = visibleColumns(effectiveView(tableViews.mine, tableViews.brand));
+  // Runs a day (00638): its column and bulk action only where staff allowed
+  // the workspace more than one, or a prompt still has more.
+  const maxDailyRuns = locationQuota?.maxDailyRuns ?? 1;
+  const runsShown = maxDailyRuns > 1 || allRows.some((p) => (p.dailyRuns ?? 1) > 1);
+  const brandZone = useBrandStore(
+    (st) => st.brands.find((b) => b.id === activeBrandId)?.trackingTimeZone ?? null,
+  );
+  const columns = visibleColumns(effectiveView(tableViews.mine, tableViews.brand)).filter(
+    (id) => runsShown || id !== 'perDay',
+  );
   // The Improve link sits in the Work cell; with Work hidden (the default),
   // under the prompt's position, whose panel it opens.
   const workShown = columns.includes('work');
@@ -3507,6 +3517,8 @@ function AllPromptsTab({
   }>({ open: false, preset: null });
   // Add or remove platforms on the selected prompts (00564), where the plan
   // has tracking slots.
+  // How many times a day the selected prompts run (00638).
+  const [dailyRunsOpen, setDailyRunsOpen] = useState(false);
   const [bulkPlatforms, setBulkPlatforms] = useState<{
     open: boolean;
     preset: BulkPlatformsPreset | null;
@@ -3928,6 +3940,11 @@ function AllPromptsTab({
         {tColumns('labels.platforms')}
       </ColHead>
     ),
+    perDay: (
+      <ColHead key="perDay" className="text-center" tooltip={tTips('perDay')}>
+        {tColumns('labels.perDay')}
+      </ColHead>
+    ),
     work: (
       <ColHead key="work" className="text-center" tooltip={tTips('work')}>
         {tColumns('labels.work')}
@@ -4192,6 +4209,7 @@ function AllPromptsTab({
               views={tableViews}
               onViewsChange={onTableViewsChange}
               locations={trackedLocations}
+              runsShown={runsShown}
             />
           )}
           {onSuggestPrompts && (
@@ -4290,6 +4308,11 @@ function AllPromptsTab({
             onSuggestContent={guard(() => void suggestFor(selectedPrompts), {
               action: tActions('suggestContent'),
             })}
+            onDailyRuns={
+              maxDailyRuns > 1
+                ? guard(() => setDailyRunsOpen(true), { action: tActions('setDailyRuns') })
+                : undefined
+            }
             onAddLocations={guard(() => setAddLocations({ open: true, preset: { mode: 'add' } }), {
               action: tActions('changeLocations'),
             })}
@@ -4532,6 +4555,18 @@ function AllPromptsTab({
                   platforms: (
                     <TableCell key="platforms" className="whitespace-nowrap">
                       <PlatformMarks platforms={p.platforms} />
+                    </TableCell>
+                  ),
+                  perDay: (
+                    <TableCell
+                      key="perDay"
+                      className={cn(
+                        'text-center text-xs tabular-nums',
+                        (p.dailyRuns ?? 1) > 1 ? 'font-medium' : 'text-muted-foreground',
+                      )}
+                      data-daily-runs={p.dailyRuns ?? 1}
+                    >
+                      {tPrompts('dailyRuns.cell', { count: p.dailyRuns ?? 1 })}
                     </TableCell>
                   ),
                   work: (
@@ -4964,6 +4999,18 @@ function AllPromptsTab({
             preset={bulkTags.preset}
             onDone={onChanged}
           />
+          {maxDailyRuns > 1 && (
+            <DailyRunsDialog
+              open={dailyRunsOpen}
+              onOpenChange={setDailyRunsOpen}
+              prompts={filtered}
+              selectedIds={selectedIds}
+              maxRuns={maxDailyRuns}
+              zone={brandZone}
+              quota={locationQuota}
+              onDone={onChanged}
+            />
+          )}
           {slots && (
             <BulkPlatformsDialog
               open={bulkPlatforms.open}

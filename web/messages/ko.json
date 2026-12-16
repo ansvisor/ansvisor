@@ -97,7 +97,8 @@
     "text_required": "Prompt 텍스트를 입력하세요.",
     "limit_check_failed": "요금제의 Prompt 위치를 확인하지 못했습니다. 다시 시도하세요.",
     "too_many_prompts": "한 번에 최대 {max, number}개의 Prompt를 가져오세요.",
-    "platforms_not_in_plan": "{platforms}은(는) 요금제에 포함되어 있지 않습니다. 설정 › 결제에서 플랫폼 slot을 추가하세요."
+    "platforms_not_in_plan": "{platforms}은(는) 요금제에 포함되어 있지 않습니다. 설정 › 결제에서 플랫폼 slot을 추가하세요.",
+    "daily_runs_not_allowed": "{max, plural, one {워크스페이스의 Prompt는 하루 1회 실행됩니다. 더 자주 실행하려면 문의해 주세요.} other {워크스페이스의 Prompt는 하루 최대 #회까지 실행할 수 있습니다.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Chat 설정을 변경하려면 플랜이 필요합니다",
       "changeTags": "태그를 변경하려면 플랜이 필요합니다",
       "removeTags": "태그를 삭제하려면 플랜이 필요합니다",
-      "addActions": "액션을 추가하려면 요금제가 필요합니다"
+      "addActions": "액션을 추가하려면 요금제가 필요합니다",
+      "setDailyRuns": "하루 실행 횟수를 변경하려면 요금제가 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -18676,7 +18678,8 @@
         "competition": "경쟁",
         "runs": "실행 수",
         "added": "추가됨",
-        "lastRun": "최근 실행"
+        "lastRun": "최근 실행",
+        "perDay": "하루"
       },
       "picker": {
         "button": "열 · {count}",
@@ -18717,7 +18720,8 @@
         "added": "이 프롬프트가 추가된 시점입니다.",
         "lastRun": "이 프롬프트가 마지막으로 확인된 시점입니다.",
         "prompt": "사람들이 AI에게 묻는 것.",
-        "topic": "사람들이 AI에게 묻는 주제."
+        "topic": "사람들이 AI에게 묻는 주제.",
+        "perDay": "이 Prompt를 각 플랫폼에서 하루에 몇 번 질문하는지입니다. 각 실행은 위치를 요금제에서 한 번씩 계산합니다."
       },
       "improving": {
         "label": "{code} · 개선 중",
@@ -19178,7 +19182,8 @@
         "showResponse": "답변 보기",
         "hideResponse": "답변 숨기기",
         "openFullPage": "전체 페이지로 열기",
-        "showingLatest": "이 플랫폼의 {total, plural, one {#회} other {#회}} 실행 중 최근 {shown}회를 표시합니다."
+        "showingLatest": "이 플랫폼의 {total, plural, one {#회} other {#회}} 실행 중 최근 {shown}회를 표시합니다.",
+        "run": "실행 {run}"
       },
       "sources": {
         "title": "상위 출처",
@@ -19231,7 +19236,9 @@
         "empty": "이 Prompt에 열린 기회가 없습니다.",
         "briefReady": "브리프 준비됨",
         "viewAll": "모두 보기 ({total})"
-      }
+      },
+      "dailyRuns": "하루 {count}회",
+      "dailyRunsTitle": "각 플랫폼에서 하루 {count}회 질문합니다. 가시성에는 그날의 평균이 표시됩니다."
     },
     "outcomes": {
       "volumes": {
@@ -19419,6 +19426,25 @@
       "empty": "검색량 데이터가 없습니다",
       "estQueries": "예상 쿼리:",
       "share": "점유율:"
+    },
+    "dailyRuns": {
+      "title": "하루 실행 횟수",
+      "lead": "선택한 Prompt를 각 플랫폼에서 하루에 몇 번 질문할지 설정합니다. 가시성에는 그날 실행의 평균이 표시됩니다.",
+      "selected": "{count, plural, other {Prompt #개 선택됨}}",
+      "times": "{count, plural, one {하루 1회} other {하루 #회}}",
+      "default": "기본값",
+      "zone": "대략적인 시작 시간({zone}).",
+      "utc": "대략적인 시작 시간(UTC).",
+      "usage": "Prompt 위치",
+      "usageTip": "각 실행은 Prompt의 위치를 요금제에서 한 번씩 계산합니다. 일시중지된 Prompt는 재개될 때까지 계산되지 않습니다.",
+      "usageLine": "{before} → {after} / {max}",
+      "over": "요금제의 Prompt 위치 한도를 초과합니다. 실행 횟수를 줄이거나 일부 Prompt를 일시중지하세요.",
+      "saved": "Prompt {count, plural, other {#개}}가 이제 {runs, plural, one {하루 1회} other {하루 #회}} 실행됩니다.",
+      "saveFailed": "하루 실행 횟수를 변경하지 못했습니다. 다시 시도해 주세요.",
+      "cancel": "취소",
+      "save": "저장",
+      "cell": "{count}×",
+      "bulkButton": "하루 실행 횟수"
     }
   },
   "promptDemand": {

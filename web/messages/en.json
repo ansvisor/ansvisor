@@ -97,7 +97,8 @@
     "text_required": "Enter the prompt's text.",
     "limit_check_failed": "Couldn't check your plan's prompt locations. Try again.",
     "too_many_prompts": "Import at most {max, number} prompts at a time.",
-    "platforms_not_in_plan": "{platforms} {count, plural, one {isn't} other {aren't}} in your plan. Add platform slots in Settings › Billing."
+    "platforms_not_in_plan": "{platforms} {count, plural, one {isn't} other {aren't}} in your plan. Add platform slots in Settings › Billing.",
+    "daily_runs_not_allowed": "{max, plural, one {Your workspace's prompts run once a day. Contact us to run them more often.} other {Your workspace's prompts can run at most # times a day.}}"
   },
   "aiUsage": {
     "meter": {
@@ -516,7 +517,8 @@
       "changeChatSettings": "Changing Chat's settings needs a plan",
       "changeTags": "Changing tags needs a plan",
       "removeTags": "Removing tags needs a plan",
-      "addActions": "Adding actions needs a plan"
+      "addActions": "Adding actions needs a plan",
+      "setDailyRuns": "Changing runs a day needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -18315,7 +18317,8 @@
         "competition": "Competition",
         "runs": "Runs",
         "added": "Added",
-        "lastRun": "Last run"
+        "lastRun": "Last run",
+        "perDay": "Per day"
       },
       "picker": {
         "button": "Columns · {count}",
@@ -18356,7 +18359,8 @@
         "added": "When this prompt was added.",
         "lastRun": "When this prompt was last checked.",
         "prompt": "What people ask AI.",
-        "topic": "The subject people ask AI about."
+        "topic": "The subject people ask AI about.",
+        "perDay": "How many times a day this prompt is asked on each platform. Each run counts its locations once on your plan."
       },
       "runsCell": {
         "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
@@ -18817,7 +18821,8 @@
         "showResponse": "Show response",
         "hideResponse": "Hide response",
         "openFullPage": "Open full page",
-        "showingLatest": "Showing latest {shown} of {total, plural, one {# run} other {# runs}} for this platform."
+        "showingLatest": "Showing latest {shown} of {total, plural, one {# run} other {# runs}} for this platform.",
+        "run": "Run {run}"
       },
       "sources": {
         "title": "Top Sources",
@@ -18870,7 +18875,9 @@
         "empty": "No open opportunities for this prompt.",
         "briefReady": "Brief ready",
         "viewAll": "View all {total}"
-      }
+      },
+      "dailyRuns": "{count}× a day",
+      "dailyRunsTitle": "Asked {count} times a day on each platform. Visibility shows the day's average."
     },
     "outcomes": {
       "volumes": {
@@ -19058,6 +19065,25 @@
       "empty": "No volume data available",
       "estQueries": "Est. queries:",
       "share": "Share:"
+    },
+    "dailyRuns": {
+      "title": "Runs a day",
+      "lead": "How many times a day the selected prompts are asked on each platform. Visibility shows the day's average across runs.",
+      "selected": "{count, plural, one {# prompt selected} other {# prompts selected}}",
+      "times": "{count, plural, one {Once a day} other {# times a day}}",
+      "default": "Default",
+      "zone": "Approximate start times in {zone}.",
+      "utc": "Approximate start times in UTC.",
+      "usage": "Prompt locations",
+      "usageTip": "Each run counts a prompt's locations once on your plan. Paused prompts don't count until they are resumed.",
+      "usageLine": "{before} → {after} of {max}",
+      "over": "That's more than your plan's prompt locations. Pick fewer runs or pause some prompts.",
+      "saved": "{count, plural, one {# prompt now runs} other {# prompts now run}} {runs, plural, one {once a day} other {# times a day}}.",
+      "saveFailed": "Couldn't change the runs a day. Try again.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "cell": "{count}×",
+      "bulkButton": "Runs a day"
     }
   },
   "promptDemand": {

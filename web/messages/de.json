@@ -97,7 +97,8 @@
     "text_required": "Geben Sie den Text des Prompts ein.",
     "limit_check_failed": "Die Prompt-Standorte Ihres Plans konnten nicht geprüft werden. Versuchen Sie es erneut.",
     "too_many_prompts": "Importieren Sie höchstens {max, number} Prompts auf einmal.",
-    "platforms_not_in_plan": "{platforms} {count, plural, one {ist} other {sind}} nicht in Ihrem Plan. Fügen Sie Plattform-Slots unter Einstellungen › Abrechnung hinzu."
+    "platforms_not_in_plan": "{platforms} {count, plural, one {ist} other {sind}} nicht in Ihrem Plan. Fügen Sie Plattform-Slots unter Einstellungen › Abrechnung hinzu.",
+    "daily_runs_not_allowed": "{max, plural, one {Die Prompts Ihres Workspaces laufen einmal am Tag. Kontaktieren Sie uns für häufigere Abfragen.} other {Die Prompts Ihres Workspaces können höchstens # Mal am Tag laufen.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Das Ändern der Chat-Einstellungen erfordert ein Abo",
       "changeTags": "Das Ändern von Tags erfordert ein Abo",
       "removeTags": "Das Entfernen von Tags erfordert ein Abo",
-      "addActions": "Aktionen hinzufügen erfordert einen Plan"
+      "addActions": "Aktionen hinzufügen erfordert einen Plan",
+      "setDailyRuns": "Das Ändern der Abfragen pro Tag erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -18711,7 +18713,8 @@
         "competition": "Wettbewerb",
         "runs": "Durchläufe",
         "added": "Hinzugefügt",
-        "lastRun": "Letzter Durchlauf"
+        "lastRun": "Letzter Durchlauf",
+        "perDay": "Pro Tag"
       },
       "picker": {
         "button": "Spalten · {count}",
@@ -18752,7 +18755,8 @@
         "added": "Wann dieser Prompt hinzugefügt wurde.",
         "lastRun": "Wann dieser Prompt zuletzt überprüft wurde.",
         "prompt": "Was Menschen KI fragen.",
-        "topic": "Worüber Menschen KI fragen."
+        "topic": "Worüber Menschen KI fragen.",
+        "perDay": "Wie oft am Tag dieser Prompt auf jeder Plattform gestellt wird. Jede Abfrage zählt seine Standorte einmal in Ihrem Tarif."
       },
       "improving": {
         "label": "{code} · Verbessern",
@@ -19213,7 +19217,8 @@
         "showResponse": "Antwort anzeigen",
         "hideResponse": "Antwort ausblenden",
         "openFullPage": "Ganze Seite öffnen",
-        "showingLatest": "Die neuesten {shown} von {total, plural, one {# Ausführung} other {# Ausführungen}} für diese Plattform."
+        "showingLatest": "Die neuesten {shown} von {total, plural, one {# Ausführung} other {# Ausführungen}} für diese Plattform.",
+        "run": "Abfrage {run}"
       },
       "sources": {
         "title": "Top-Quellen",
@@ -19266,7 +19271,9 @@
         "empty": "Keine offenen Potenziale für diesen Prompt.",
         "briefReady": "Brief fertig",
         "viewAll": "Alle {total} anzeigen"
-      }
+      },
+      "dailyRuns": "{count}× am Tag",
+      "dailyRunsTitle": "Wird auf jeder Plattform {count} Mal am Tag gestellt. Die Sichtbarkeit zeigt den Tagesdurchschnitt."
     },
     "outcomes": {
       "volumes": {
@@ -19454,6 +19461,25 @@
       "empty": "Keine Volumendaten verfügbar",
       "estQueries": "Gesch. Anfragen:",
       "share": "Anteil:"
+    },
+    "dailyRuns": {
+      "title": "Abfragen pro Tag",
+      "lead": "Wie oft am Tag die ausgewählten Prompts auf jeder Plattform gestellt werden. Die Sichtbarkeit zeigt den Tagesdurchschnitt aller Abfragen.",
+      "selected": "{count, plural, one {# Prompt ausgewählt} other {# Prompts ausgewählt}}",
+      "times": "{count, plural, one {Einmal am Tag} other {# Mal am Tag}}",
+      "default": "Standard",
+      "zone": "Ungefähre Startzeiten in {zone}.",
+      "utc": "Ungefähre Startzeiten in UTC.",
+      "usage": "Prompt-Standorte",
+      "usageTip": "Jede Abfrage zählt die Standorte eines Prompts einmal in Ihrem Tarif. Pausierte Prompts zählen erst, wenn sie fortgesetzt werden.",
+      "usageLine": "{before} → {after} von {max}",
+      "over": "Das übersteigt die Prompt-Standorte Ihres Tarifs. Wählen Sie weniger Abfragen oder pausieren Sie einige Prompts.",
+      "saved": "{count, plural, one {# Prompt läuft jetzt} other {# Prompts laufen jetzt}} {runs, plural, one {einmal am Tag} other {# Mal am Tag}}.",
+      "saveFailed": "Die Abfragen pro Tag konnten nicht geändert werden. Bitte versuchen Sie es erneut.",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "cell": "{count}×",
+      "bulkButton": "Abfragen pro Tag"
     }
   },
   "promptDemand": {

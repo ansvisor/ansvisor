@@ -97,7 +97,8 @@
     "text_required": "Voer de tekst van de Prompt in.",
     "limit_check_failed": "De Prompt-locaties van uw abonnement konden niet worden gecontroleerd. Probeer het opnieuw.",
     "too_many_prompts": "Importeer maximaal {max, number} Prompts tegelijk.",
-    "platforms_not_in_plan": "{platforms} {count, plural, one {zit} other {zitten}} niet in uw abonnement. Voeg platform-slots toe via Instellingen › Facturatie."
+    "platforms_not_in_plan": "{platforms} {count, plural, one {zit} other {zitten}} niet in uw abonnement. Voeg platform-slots toe via Instellingen › Facturatie.",
+    "daily_runs_not_allowed": "{max, plural, one {De Prompts van uw werkruimte lopen één keer per dag. Neem contact met ons op om ze vaker te laten lopen.} other {De Prompts van uw werkruimte kunnen maximaal # keer per dag lopen.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Voor het wijzigen van de chatinstellingen is een abonnement vereist",
       "changeTags": "Voor het wijzigen van tags is een abonnement vereist",
       "removeTags": "Voor het verwijderen van tags is een abonnement vereist",
-      "addActions": "Acties toevoegen vereist een abonnement"
+      "addActions": "Acties toevoegen vereist een abonnement",
+      "setDailyRuns": "Runs per dag wijzigen vereist een abonnement"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -18701,7 +18703,8 @@
         "competition": "Concurrentie",
         "runs": "Runs",
         "added": "Toegevoegd",
-        "lastRun": "Laatste run"
+        "lastRun": "Laatste run",
+        "perDay": "Per dag"
       },
       "picker": {
         "button": "Kolommen · {count}",
@@ -18742,7 +18745,8 @@
         "added": "Wanneer deze prompt is toegevoegd.",
         "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd.",
         "prompt": "Wat mensen aan AI vragen.",
-        "topic": "Het onderwerp waarover mensen AI vragen stellen."
+        "topic": "Het onderwerp waarover mensen AI vragen stellen.",
+        "perDay": "Hoe vaak per dag deze Prompt op elk platform wordt gesteld. Elke run telt zijn locaties één keer mee in uw abonnement."
       },
       "improving": {
         "label": "{code} · Verbeteren",
@@ -19203,7 +19207,8 @@
         "showResponse": "Antwoord tonen",
         "hideResponse": "Antwoord verbergen",
         "openFullPage": "Volledige pagina openen",
-        "showingLatest": "De laatste {shown} van {total, plural, one {# uitvoering} other {# uitvoeringen}} voor dit platform."
+        "showingLatest": "De laatste {shown} van {total, plural, one {# uitvoering} other {# uitvoeringen}} voor dit platform.",
+        "run": "Run {run}"
       },
       "sources": {
         "title": "Belangrijkste bronnen",
@@ -19256,7 +19261,9 @@
         "empty": "Geen open kansen voor deze Prompt.",
         "briefReady": "Brief klaar",
         "viewAll": "Alle {total} bekijken"
-      }
+      },
+      "dailyRuns": "{count}× per dag",
+      "dailyRunsTitle": "Wordt {count} keer per dag op elk platform gesteld. Zichtbaarheid toont het daggemiddelde."
     },
     "outcomes": {
       "volumes": {
@@ -19444,6 +19451,25 @@
       "empty": "Geen volumegegevens beschikbaar",
       "estQueries": "Gesch. zoekopdrachten:",
       "share": "Aandeel:"
+    },
+    "dailyRuns": {
+      "title": "Runs per dag",
+      "lead": "Hoe vaak per dag de geselecteerde Prompts op elk platform worden gesteld. Zichtbaarheid toont het daggemiddelde over de runs.",
+      "selected": "{count, plural, one {# Prompt geselecteerd} other {# Prompts geselecteerd}}",
+      "times": "{count, plural, one {Eén keer per dag} other {# keer per dag}}",
+      "default": "Standaard",
+      "zone": "Geschatte starttijden in {zone}.",
+      "utc": "Geschatte starttijden in UTC.",
+      "usage": "Prompt-locaties",
+      "usageTip": "Elke run telt de locaties van een Prompt één keer mee in uw abonnement. Gepauzeerde Prompts tellen pas mee als ze worden hervat.",
+      "usageLine": "{before} → {after} van {max}",
+      "over": "Dat is meer dan de Prompt-locaties van uw abonnement. Kies minder runs of pauzeer enkele Prompts.",
+      "saved": "{count, plural, one {# Prompt loopt nu} other {# Prompts lopen nu}} {runs, plural, one {één keer per dag} other {# keer per dag}}.",
+      "saveFailed": "De runs per dag konden niet worden gewijzigd. Probeer het opnieuw.",
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "cell": "{count}×",
+      "bulkButton": "Runs per dag"
     }
   },
   "promptDemand": {

@@ -391,6 +391,7 @@ describe('locationQuotaFromUsage', () => {
       used: 46,
       planId: 'starter',
       planName: 'Starter',
+      maxDailyRuns: 1,
     });
     expect(
       locationQuotaFromUsage(

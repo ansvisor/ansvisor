@@ -21,6 +21,8 @@ export const PROMPT_COLUMNS = [
   'volume',
   'competition',
   'runs',
+  // Runs a day (00638): shown only where the workspace may have more than one.
+  'perDay',
   'added',
   'lastRun',
 ] as const;
