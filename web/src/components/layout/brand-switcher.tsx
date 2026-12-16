@@ -31,7 +31,16 @@ import {
 import { BrandAvatar } from '@/components/brand-avatar';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Check, ChevronsUpDown, Eye, EyeOff, LayoutGrid, Plus, Settings } from 'lucide-react';
+import {
+  Briefcase,
+  Check,
+  ChevronsUpDown,
+  Eye,
+  EyeOff,
+  LayoutGrid,
+  Plus,
+  Settings,
+} from 'lucide-react';
 
 interface BrandSwitcherProps {
   collapsed?: boolean;
@@ -182,7 +191,7 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
         >
           {onPortfolio ? (
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border bg-background">
-              <LayoutGrid className="h-3.5 w-3.5" />
+              <Briefcase className="h-3.5 w-3.5" />
             </span>
           ) : activeBrand ? (
             <BrandAvatar
@@ -222,7 +231,7 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
               className="flex items-center gap-2"
             >
               <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border">
-                <LayoutGrid className="h-3 w-3" />
+                <Briefcase className="h-3 w-3" />
               </div>
               <div className="flex-1 overflow-hidden">
                 <p className="truncate text-sm font-medium">{t('portfolio.allBrands')}</p>

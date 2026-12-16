@@ -1058,11 +1058,11 @@
         "chatgpt advertising"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-16",
       "sections": [
         {
           "heading": null,
-          "text": "**Ads** is in early access. The menu shows it under **Analytics** with an **Early access** label."
+          "text": "**Ads** is in early access. It's off the left menu for now: open it from a link the Ansvisor team sends you."
         },
         {
           "heading": "What Ads brings",
