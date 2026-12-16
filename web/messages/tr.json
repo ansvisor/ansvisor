@@ -499,6 +499,7 @@
       "connectStores": "Bir mağaza bağlamak bir plan gerektirir",
       "updateStoreSignIn": "Bir mağazanın giriş bilgilerini güncellemek bir plan gerektirir",
       "changeCategoryPages": "Bir kategorinin sayfasını değiştirmek bir plan gerektirir",
+      "changeFocusCategories": "Odak kategorilerini değiştirmek bir plan gerektirir",
       "connectCms": "CMS'inizi bağlamak bir plan gerektirir",
       "setUpIndexNow": "IndexNow kurulumu yapmak bir plan gerektirir",
       "saveCmsSettings": "CMS ayarlarını kaydetmek bir plan gerektirir",
@@ -17962,6 +17963,55 @@
         "filter": "Alışveriş",
         "productLabel": "Kataloğunuzdaki ürün: {product}",
         "categoryLabel": "Kataloğunuzdaki kategori: {category}"
+      },
+      "catalogFocus": {
+        "title": "Katalogdan öneriler",
+        "size": "{categories, plural, one {# kategori} other {# kategori}}, {products, plural, one {# ürün} other {# ürün}}",
+        "focus": "Odak:",
+        "none": "Henüz yok: her kategoriye sırayla gelir.",
+        "next": "{order, select, best_selling {Sıradakiler, en çok satandan:} other {Sıradakiler, en çok ürünü olandan:}}",
+        "round": "{round, number}. tur: {total, number} kategoriden {position, number} tanesine sıra geldi",
+        "choose": "Odak kategorilerini seç",
+        "slot": {
+          "focus": "Odak",
+          "rotation": "Sırayla",
+          "focusTip": "Öne aldığınız bir kategoriden.",
+          "rotationTip": "Sırası gelen bir kategoriden. Diğerleri sonraki yenilemelerde gelir."
+        },
+        "dialog": {
+          "title": "Odak kategorileri",
+          "description": "Katalog önerileri önce bu kategorilerden gelir. Diğerleri sırayla gelir; zamanla her kategoriye sıra gelir.",
+          "search": "Kategori ara…",
+          "columns": {
+            "category": "Kategori",
+            "products": "Ürün",
+            "price": "Fiyat aralığı",
+            "sales": "Satış · 30g"
+          },
+          "salesTip": "Son 30 günde satılan adet: AI cevaplarından gelen siparişler ve Google Analytics satın almaları.",
+          "loadFailed": "Kategoriler yüklenemedi. Tekrar deneyin.",
+          "empty": "Eşleşen kategori yok.",
+          "shown": "{total, number} kategoriden {shown, number} tanesi gösteriliyor",
+          "more": "Daha fazla göster",
+          "rest": {
+            "title": "Diğer kategoriler, sırayla",
+            "best_selling": "En çok satandan",
+            "best_sellingTip": "30 günde en çok satan ve AI alışveriş kartında en çok görünen önce. Satış yoksa en çok ürünü olan.",
+            "largest": "En çok ürünü olandan",
+            "largestTip": "En çok ürünü olan kategoriler önce.",
+            "note": "Her yenilemede odak kategorileriniz ve sıradaki {count, number} kategori gelir. Sırayla yalnız en alt kategoriler gelir. Sonuncudan sonra tur baştan başlar."
+          },
+          "limit": "{max, number} odak kategoriden {count, number} seçili",
+          "full": "{max, number} / {max, number} odak kategori: planınızın sınırı",
+          "cancel": "İptal",
+          "save": "Kaydet",
+          "saved": "Odak kategorileri kaydedildi. Sonraki yenileme bunları kullanır.",
+          "errors": {
+            "too_many": "Planınız en fazla {max, number} odak kategori tutar.",
+            "not_found": "Bir kategori artık kataloğunuzda yok. Pencereyi yeniden açıp tekrar deneyin.",
+            "failed": "Odak kategorileri kaydedilemedi. Tekrar deneyin."
+          }
+        }
       },
       "addAll": "Tümünü Ekle",
       "newSuggestions": "Yeni prompt bul",

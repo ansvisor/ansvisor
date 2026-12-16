@@ -499,6 +499,7 @@
       "connectStores": "Il collegamento di uno store richiede un piano",
       "updateStoreSignIn": "L'aggiornamento dell'accesso a uno store richiede un piano",
       "changeCategoryPages": "La modifica della pagina di una categoria richiede un piano",
+      "changeFocusCategories": "Modificare le categorie focus richiede un piano",
       "connectCms": "Il collegamento del CMS richiede un piano",
       "setUpIndexNow": "La configurazione di IndexNow richiede un piano",
       "saveCmsSettings": "Il salvataggio delle impostazioni del CMS richiede un piano",
@@ -17976,6 +17977,55 @@
         "filter": "Shopping",
         "productLabel": "Prodotto dal tuo catalogo: {product}",
         "categoryLabel": "Categoria dal tuo catalogo: {category}"
+      },
+      "catalogFocus": {
+        "title": "Suggerimenti dal tuo catalogo",
+        "size": "{categories, plural, one {# categoria} other {# categorie}}, {products, plural, one {# prodotto} other {# prodotti}}",
+        "focus": "Focus:",
+        "none": "Nessuna per ora: ogni categoria ha il suo turno.",
+        "next": "{order, select, best_selling {Prossime a turno, prima le più vendute:} other {Prossime a turno, prima le più grandi:}}",
+        "round": "Giro {round, number}: {position, number} di {total, number} categorie hanno avuto il loro turno",
+        "choose": "Scegli le categorie focus",
+        "slot": {
+          "focus": "Focus",
+          "rotation": "A turno",
+          "focusTip": "Da una categoria che hai messo per prima.",
+          "rotationTip": "Da una categoria a cui toccava. Le altre arrivano nei prossimi aggiornamenti."
+        },
+        "dialog": {
+          "title": "Categorie focus",
+          "description": "I suggerimenti del catalogo arrivano prima da queste categorie. Le altre vanno a turno, così col tempo tocca a tutte.",
+          "search": "Cerca categorie…",
+          "columns": {
+            "category": "Categoria",
+            "products": "Prodotti",
+            "price": "Fascia di prezzo",
+            "sales": "Venduti · 30 g"
+          },
+          "salesTip": "Unità vendute negli ultimi 30 giorni: ordini dalle risposte dell’IA e acquisti in Google Analytics.",
+          "loadFailed": "Impossibile caricare le categorie. Riprova.",
+          "empty": "Nessuna categoria corrisponde.",
+          "shown": "{shown, number} di {total, number} categorie mostrate",
+          "more": "Mostra altro",
+          "rest": {
+            "title": "Le altre categorie, a turno",
+            "best_selling": "Prima le più vendute",
+            "best_sellingTip": "Più unità vendute e schede di acquisto IA in 30 giorni. Senza vendite, più prodotti.",
+            "largest": "Prima quelle con più prodotti",
+            "largestTip": "Prima le categorie con più prodotti.",
+            "note": "Ogni aggiornamento propone le tue categorie focus e le {count, number} successive a turno. Vanno a turno solo le categorie più specifiche. Dopo l’ultima, il giro ricomincia."
+          },
+          "limit": "{count, number} di {max, number} categorie focus",
+          "full": "{max, number} di {max, number} categorie focus: il massimo del tuo piano",
+          "cancel": "Annulla",
+          "save": "Salva",
+          "saved": "Categorie focus salvate. Il prossimo aggiornamento le usa.",
+          "errors": {
+            "too_many": "Il tuo piano consente al massimo {max, number} categorie focus.",
+            "not_found": "Una categoria non è più nel tuo catalogo. Riapri questa finestra e riprova.",
+            "failed": "Impossibile salvare le categorie focus. Riprova."
+          }
+        }
       },
       "addAll": "Aggiungi tutto",
       "newSuggestions": "Trova nuovi prompt",

@@ -27,6 +27,8 @@ import {
   Clock,
   ShoppingBag,
   Package,
+  Pin,
+  RotateCw,
   Building2,
   Tags,
   ChevronDown,
@@ -44,6 +46,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { StageBadge } from '@/components/prompts/stage-badge';
 import { InfoTip } from '@/components/settings/info-tip';
+import { CatalogFocus } from './_catalog-focus';
 import { FUNNEL_STAGES, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 import {
   readLastSuggestionStage,
@@ -1201,6 +1204,8 @@ export function SuggestionsCard({
           onAddTopic={onAddTopic}
           onNoTopics={topicFirst.show}
         />
+        {/* A store's focus categories and the next in turn (scale PR 24). */}
+        <CatalogFocus brandId={brandId} canManage={canManage} />
         {limitNote && (
           <div
             role="alert"
@@ -1429,6 +1434,26 @@ export function SuggestionsCard({
                                 <span className="truncate">{category.category}</span>
                               </Badge>
                             )
+                          )}
+                          {/* A focus category's, or one whose turn it was (scale PR 24). */}
+                          {category?.slot && (
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                'gap-1 text-xs font-normal',
+                                category.slot === 'focus'
+                                  ? 'border-transparent bg-foreground text-background'
+                                  : 'bg-muted text-muted-foreground',
+                              )}
+                              title={t(`catalogFocus.slot.${category.slot}Tip`)}
+                            >
+                              {category.slot === 'focus' ? (
+                                <Pin className="h-3 w-3" />
+                              ) : (
+                                <RotateCw className="h-3 w-3" />
+                              )}
+                              {t(`catalogFocus.slot.${category.slot}`)}
+                            </Badge>
                           )}
                           {/* Measured figures only: a suggestion's guessed AI
                               searches don't show (owner, 2026-12-14). */}

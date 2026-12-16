@@ -499,6 +499,7 @@
       "connectStores": "Das Verbinden eines Stores erfordert ein kostenpflichtiges Abo",
       "updateStoreSignIn": "Das Aktualisieren der Store-Anmeldung erfordert ein kostenpflichtiges Abo",
       "changeCategoryPages": "Das Ändern der Seite einer Kategorie erfordert ein kostenpflichtiges Abo",
+      "changeFocusCategories": "Das Ändern der Fokuskategorien erfordert einen Plan",
       "connectCms": "Das Verbinden Ihres CMS erfordert ein kostenpflichtiges Abo",
       "setUpIndexNow": "Das Einrichten von IndexNow erfordert ein kostenpflichtiges Abo",
       "saveCmsSettings": "Das Speichern der CMS-Einstellungen erfordert ein kostenpflichtiges Abo",
@@ -17977,6 +17978,55 @@
         "filter": "Shopping",
         "productLabel": "Produkt aus Ihrem Katalog: {product}",
         "categoryLabel": "Kategorie aus Ihrem Katalog: {category}"
+      },
+      "catalogFocus": {
+        "title": "Vorschläge aus Ihrem Katalog",
+        "size": "{categories, plural, one {# Kategorie} other {# Kategorien}}, {products, plural, one {# Produkt} other {# Produkte}}",
+        "focus": "Fokus:",
+        "none": "Noch keiner: Jede Kategorie kommt der Reihe nach dran.",
+        "next": "{order, select, best_selling {Als Nächstes, meistverkaufte zuerst:} other {Als Nächstes, größte zuerst:}}",
+        "round": "Runde {round, number}: {position, number} von {total, number} Kategorien waren dran",
+        "choose": "Fokuskategorien wählen",
+        "slot": {
+          "focus": "Fokus",
+          "rotation": "Der Reihe nach",
+          "focusTip": "Aus einer Kategorie, die Sie vorangestellt haben.",
+          "rotationTip": "Aus einer Kategorie, die an der Reihe war. Die anderen folgen bei späteren Aktualisierungen."
+        },
+        "dialog": {
+          "title": "Fokuskategorien",
+          "description": "Katalogvorschläge kommen zuerst aus diesen Kategorien. Die anderen kommen der Reihe nach, sodass mit der Zeit jede Kategorie dran ist.",
+          "search": "Kategorien suchen…",
+          "columns": {
+            "category": "Kategorie",
+            "products": "Produkte",
+            "price": "Preisspanne",
+            "sales": "Verkauft · 30 T"
+          },
+          "salesTip": "In den letzten 30 Tagen verkaufte Einheiten: Bestellungen aus KI-Antworten und Käufe in Google Analytics.",
+          "loadFailed": "Die Kategorien konnten nicht geladen werden. Versuchen Sie es erneut.",
+          "empty": "Keine passende Kategorie.",
+          "shown": "{shown, number} von {total, number} Kategorien angezeigt",
+          "more": "Mehr anzeigen",
+          "rest": {
+            "title": "Die anderen Kategorien, der Reihe nach",
+            "best_selling": "Meistverkaufte zuerst",
+            "best_sellingTip": "Die meisten verkauften Einheiten und KI-Shopping-Karten in 30 Tagen. Ohne Verkäufe die meisten Produkte.",
+            "largest": "Die meisten Produkte zuerst",
+            "largestTip": "Die Kategorien mit den meisten Produkten zuerst.",
+            "note": "Jede Aktualisierung nimmt Ihre Fokuskategorien und die nächsten {count, number} der Reihe nach. Nur die spezifischsten Kategorien kommen an die Reihe. Nach der letzten beginnt die Runde von vorn."
+          },
+          "limit": "{count, number} von {max, number} Fokuskategorien",
+          "full": "{max, number} von {max, number} Fokuskategorien: das Maximum Ihres Plans",
+          "cancel": "Abbrechen",
+          "save": "Speichern",
+          "saved": "Fokuskategorien gespeichert. Die nächste Aktualisierung verwendet sie.",
+          "errors": {
+            "too_many": "Ihr Plan erlaubt höchstens {max, number} Fokuskategorien.",
+            "not_found": "Eine Kategorie ist nicht mehr in Ihrem Katalog. Öffnen Sie dies erneut und versuchen Sie es noch einmal.",
+            "failed": "Die Fokuskategorien konnten nicht gespeichert werden. Versuchen Sie es erneut."
+          }
+        }
       },
       "addAll": "Alle hinzufügen",
       "newSuggestions": "Neue Prompts finden",

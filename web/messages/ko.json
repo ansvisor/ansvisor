@@ -499,6 +499,7 @@
       "connectStores": "스토어를 연결하려면 요금제가 필요합니다",
       "updateStoreSignIn": "스토어 로그인을 업데이트하려면 요금제가 필요합니다",
       "changeCategoryPages": "카테고리 페이지를 변경하려면 요금제가 필요합니다",
+      "changeFocusCategories": "집중 카테고리를 변경하려면 요금제가 필요합니다",
       "connectCms": "CMS를 연결하려면 요금제가 필요합니다",
       "setUpIndexNow": "IndexNow를 설정하려면 요금제가 필요합니다",
       "saveCmsSettings": "CMS 설정을 저장하려면 요금제가 필요합니다",
@@ -17942,6 +17943,55 @@
         "filter": "쇼핑",
         "productLabel": "내 카탈로그의 제품: {product}",
         "categoryLabel": "내 카탈로그의 카테고리: {category}"
+      },
+      "catalogFocus": {
+        "title": "카탈로그 기반 제안",
+        "size": "{categories, plural, other {카테고리 #개}}, {products, plural, other {상품 #개}}",
+        "focus": "집중:",
+        "none": "아직 없음: 모든 카테고리가 차례로 사용됩니다.",
+        "next": "{order, select, best_selling {다음 차례(판매량 순):} other {다음 차례(상품 수 순):}}",
+        "round": "{round, number}회차: 카테고리 {total, number}개 중 {position, number}개 차례 완료",
+        "choose": "집중 카테고리 선택",
+        "slot": {
+          "focus": "집중",
+          "rotation": "차례",
+          "focusTip": "우선으로 지정한 카테고리에서 나온 제안입니다.",
+          "rotationTip": "차례가 된 카테고리에서 나온 제안입니다. 나머지는 이후 새로고침에서 사용됩니다."
+        },
+        "dialog": {
+          "title": "집중 카테고리",
+          "description": "카탈로그 제안은 먼저 이 카테고리에서 나옵니다. 나머지는 차례로 사용되어, 시간이 지나면 모든 카테고리에 차례가 옵니다.",
+          "search": "카테고리 검색…",
+          "columns": {
+            "category": "카테고리",
+            "products": "상품",
+            "price": "가격대",
+            "sales": "판매 · 30일"
+          },
+          "salesTip": "최근 30일 판매 수량: AI 답변에서 들어온 주문과 Google 애널리틱스 구매입니다.",
+          "loadFailed": "카테고리를 불러오지 못했습니다. 다시 시도하세요.",
+          "empty": "일치하는 카테고리가 없습니다.",
+          "shown": "카테고리 {total, number}개 중 {shown, number}개 표시",
+          "more": "더 보기",
+          "rest": {
+            "title": "나머지 카테고리, 차례로",
+            "best_selling": "판매량 많은 순",
+            "best_sellingTip": "30일간 판매 수량과 AI 쇼핑 카드가 많은 순. 판매가 없으면 상품 수 순.",
+            "largest": "상품 수 많은 순",
+            "largestTip": "상품이 가장 많은 카테고리부터.",
+            "note": "새로고침할 때마다 집중 카테고리와 다음 차례 {count, number}개가 사용됩니다. 가장 세부적인 카테고리만 차례가 옵니다. 마지막 다음에는 처음부터 다시 시작합니다."
+          },
+          "limit": "집중 카테고리 {count, number}/{max, number}",
+          "full": "집중 카테고리 {max, number}/{max, number}: 요금제 최대치",
+          "cancel": "취소",
+          "save": "저장",
+          "saved": "집중 카테고리를 저장했습니다. 다음 새로고침부터 사용됩니다.",
+          "errors": {
+            "too_many": "요금제에서 집중 카테고리는 최대 {max, number}개입니다.",
+            "not_found": "카탈로그에 없는 카테고리가 있습니다. 다시 열고 시도하세요.",
+            "failed": "집중 카테고리를 저장하지 못했습니다. 다시 시도하세요."
+          }
+        }
       },
       "addAll": "모두 추가",
       "newSuggestions": "새 Prompt 찾기",

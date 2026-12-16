@@ -116,6 +116,14 @@ export interface PlanLimits {
    */
   maxCatalogProducts: number;
   /**
+   * Catalog categories a brand puts first for prompt suggestions (scale PR
+   * 24, 00635): Starter 3, Growth 20, Enterprise 100; -1 = no cap (the API
+   * keeps 200 at most). The API refuses more.
+   */
+  maxCatalogFocus: number;
+  /** The brand's other catalog categories that take a turn each suggestion refresh. */
+  catalogRotationPerRefresh: number;
+  /**
    * GB of Files a workspace keeps (CHAT-06 item 26, STORAGE-COSTS.md):
    * Starter 5, Growth 25, Enterprise from the contract (1% of it at
    * $0.05 a GB: $499 → 99 GB), set per customer via
@@ -260,6 +268,11 @@ export const PLANS: Record<PlanId, Plan> = {
       maxBotEventsPerMonth: -1,
       maxBotRawRecordsPerMonth: -1,
       maxCatalogProducts: -1,
+      // Catalog prompt suggestions (scale PR 24, 00635): the categories a
+      // brand puts first (-1 = no cap), and how many of the others take a
+      // turn each refresh.
+      maxCatalogFocus: -1,
+      catalogRotationPerRefresh: 15,
       maxStorageGb: -1,
       maxDailyOnDemand: -1,
       onDemandCooldownMinutes: 0,
@@ -318,6 +331,8 @@ export const PLANS: Record<PlanId, Plan> = {
       maxBotEventsPerMonth: 0,
       maxBotRawRecordsPerMonth: 0,
       maxCatalogProducts: 5_000,
+      maxCatalogFocus: 3,
+      catalogRotationPerRefresh: 5,
       maxStorageGb: 5,
       maxDailyOnDemand: 3,
       onDemandCooldownMinutes: 15,
@@ -374,6 +389,8 @@ export const PLANS: Record<PlanId, Plan> = {
       maxBotEventsPerMonth: 2_000_000,
       maxBotRawRecordsPerMonth: 20_000_000,
       maxCatalogProducts: 50_000,
+      maxCatalogFocus: 20,
+      catalogRotationPerRefresh: 10,
       maxStorageGb: 25,
       maxDailyOnDemand: 10,
       onDemandCooldownMinutes: 5,
@@ -437,6 +454,8 @@ export const PLANS: Record<PlanId, Plan> = {
       maxBotEventsPerMonth: 20_000_000,
       maxBotRawRecordsPerMonth: 200_000_000,
       maxCatalogProducts: -1,
+      maxCatalogFocus: 100,
+      catalogRotationPerRefresh: 15,
       maxStorageGb: 99,
       maxDailyOnDemand: -1,
       onDemandCooldownMinutes: 0,

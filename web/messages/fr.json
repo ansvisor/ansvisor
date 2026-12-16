@@ -499,6 +499,7 @@
       "connectStores": "Connecter une boutique nécessite un forfait",
       "updateStoreSignIn": "Mettre à jour la connexion d'une boutique nécessite un forfait",
       "changeCategoryPages": "Modifier la page d'une catégorie nécessite un forfait",
+      "changeFocusCategories": "Modifier les catégories prioritaires nécessite un plan",
       "connectCms": "Connecter votre CMS nécessite un forfait",
       "setUpIndexNow": "Configurer IndexNow nécessite un forfait",
       "saveCmsSettings": "Enregistrer les paramètres du CMS nécessite un forfait",
@@ -17980,6 +17981,55 @@
         "filter": "Shopping",
         "productLabel": "Produit de votre catalogue : {product}",
         "categoryLabel": "Catégorie de votre catalogue : {category}"
+      },
+      "catalogFocus": {
+        "title": "Suggestions issues de votre catalogue",
+        "size": "{categories, plural, one {# catégorie} other {# catégories}}, {products, plural, one {# produit} other {# produits}}",
+        "focus": "Priorité :",
+        "none": "Aucune pour l’instant : chaque catégorie passe à son tour.",
+        "next": "{order, select, best_selling {Prochaines, les plus vendues d’abord :} other {Prochaines, les plus grandes d’abord :}}",
+        "round": "Tour {round, number} : {position, number} catégories sur {total, number} sont passées",
+        "choose": "Choisir les catégories prioritaires",
+        "slot": {
+          "focus": "Priorité",
+          "rotation": "À tour de rôle",
+          "focusTip": "D’une catégorie que vous avez mise en avant.",
+          "rotationTip": "D’une catégorie dont c’était le tour. Les autres viendront lors des prochaines actualisations."
+        },
+        "dialog": {
+          "title": "Catégories prioritaires",
+          "description": "Les suggestions du catalogue viennent d’abord de ces catégories. Les autres passent à tour de rôle : avec le temps, chaque catégorie a son tour.",
+          "search": "Rechercher des catégories…",
+          "columns": {
+            "category": "Catégorie",
+            "products": "Produits",
+            "price": "Fourchette de prix",
+            "sales": "Vendus · 30 j"
+          },
+          "salesTip": "Unités vendues ces 30 derniers jours : commandes issues des réponses d’IA et achats dans Google Analytics.",
+          "loadFailed": "Impossible de charger les catégories. Réessayez.",
+          "empty": "Aucune catégorie ne correspond.",
+          "shown": "{shown, number} catégories sur {total, number} affichées",
+          "more": "Afficher plus",
+          "rest": {
+            "title": "Les autres catégories, à tour de rôle",
+            "best_selling": "Les plus vendues d’abord",
+            "best_sellingTip": "Le plus d’unités vendues et de cartes d’achat IA sur 30 jours. Sans ventes, le plus de produits.",
+            "largest": "Le plus de produits d’abord",
+            "largestTip": "Les catégories ayant le plus de produits d’abord.",
+            "note": "Chaque actualisation propose vos catégories prioritaires et les {count, number} suivantes. Seules les catégories les plus précises passent à leur tour. Après la dernière, le tour recommence."
+          },
+          "limit": "{count, number} catégories prioritaires sur {max, number}",
+          "full": "{max, number} catégories prioritaires sur {max, number} : le maximum de votre plan",
+          "cancel": "Annuler",
+          "save": "Enregistrer",
+          "saved": "Catégories prioritaires enregistrées. La prochaine actualisation les utilise.",
+          "errors": {
+            "too_many": "Votre plan permet {max, number} catégories prioritaires au maximum.",
+            "not_found": "Une catégorie n’est plus dans votre catalogue. Rouvrez cette fenêtre et réessayez.",
+            "failed": "Impossible d’enregistrer les catégories prioritaires. Réessayez."
+          }
+        }
       },
       "addAll": "Tout ajouter",
       "newSuggestions": "Trouver de nouveaux Prompts",

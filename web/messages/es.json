@@ -499,6 +499,7 @@
       "connectStores": "Conectar una tienda requiere un plan",
       "updateStoreSignIn": "Actualizar el inicio de sesión de una tienda requiere un plan",
       "changeCategoryPages": "Cambiar la página de una categoría requiere un plan",
+      "changeFocusCategories": "Cambiar las categorías foco requiere un plan",
       "connectCms": "Conectar su CMS requiere un plan",
       "setUpIndexNow": "Configurar IndexNow requiere un plan",
       "saveCmsSettings": "Guardar la configuración del CMS requiere un plan",
@@ -17971,6 +17972,55 @@
         "filter": "Compras",
         "productLabel": "Producto de su catálogo: {product}",
         "categoryLabel": "Categoría de su catálogo: {category}"
+      },
+      "catalogFocus": {
+        "title": "Sugerencias de tu catálogo",
+        "size": "{categories, plural, one {# categoría} other {# categorías}}, {products, plural, one {# producto} other {# productos}}",
+        "focus": "Foco:",
+        "none": "Ninguna aún: cada categoría tiene su turno.",
+        "next": "{order, select, best_selling {Siguientes en turno, las más vendidas primero:} other {Siguientes en turno, las más grandes primero:}}",
+        "round": "Ronda {round, number}: {position, number} de {total, number} categorías tuvieron su turno",
+        "choose": "Elegir categorías foco",
+        "slot": {
+          "focus": "Foco",
+          "rotation": "Por turno",
+          "focusTip": "De una categoría que pusiste primero.",
+          "rotationTip": "De una categoría a la que le tocaba. Las demás llegan en próximas actualizaciones."
+        },
+        "dialog": {
+          "title": "Categorías foco",
+          "description": "Las sugerencias del catálogo salen primero de estas categorías. Las demás van por turnos, así que con el tiempo a todas les toca.",
+          "search": "Buscar categorías…",
+          "columns": {
+            "category": "Categoría",
+            "products": "Productos",
+            "price": "Rango de precios",
+            "sales": "Vendidos · 30 d"
+          },
+          "salesTip": "Unidades vendidas en los últimos 30 días: pedidos desde respuestas de IA y compras en Google Analytics.",
+          "loadFailed": "No se pudieron cargar las categorías. Inténtalo de nuevo.",
+          "empty": "Ninguna categoría coincide.",
+          "shown": "{shown, number} de {total, number} categorías mostradas",
+          "more": "Mostrar más",
+          "rest": {
+            "title": "Las demás categorías, por turnos",
+            "best_selling": "Las más vendidas primero",
+            "best_sellingTip": "Más unidades vendidas y tarjetas de compra de IA en 30 días. Sin ventas, más productos.",
+            "largest": "Más productos primero",
+            "largestTip": "Las categorías con más productos primero.",
+            "note": "Cada actualización ofrece tus categorías foco y las {count, number} siguientes en turno. Solo las categorías más específicas tienen turno. Tras la última, la ronda vuelve a empezar."
+          },
+          "limit": "{count, number} de {max, number} categorías foco",
+          "full": "{max, number} de {max, number} categorías foco: el máximo de tu plan",
+          "cancel": "Cancelar",
+          "save": "Guardar",
+          "saved": "Categorías foco guardadas. La próxima actualización las usa.",
+          "errors": {
+            "too_many": "Tu plan admite {max, number} categorías foco como máximo.",
+            "not_found": "Una categoría ya no está en tu catálogo. Ábrelo de nuevo y vuelve a intentarlo.",
+            "failed": "No se pudieron guardar las categorías foco. Inténtalo de nuevo."
+          }
+        }
       },
       "addAll": "Añadir todas",
       "newSuggestions": "Buscar nuevos prompts",

@@ -51,6 +51,8 @@ vi.mock('@/lib/actions/topic', () => topicActions);
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
+// The catalog's focus strip reads the API on its own (_catalog-focus.test.tsx).
+vi.mock('./_catalog-focus', () => ({ CatalogFocus: () => null }));
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,

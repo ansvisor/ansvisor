@@ -23,6 +23,11 @@ export const PLANS = {
       maxBotEventsPerMonth: -1,
       maxBotRawRecordsPerMonth: -1,
       maxCatalogProducts: -1,
+      // Catalog prompt suggestions (scale PR 24, 00635): the categories a
+      // brand puts first (-1 = no cap), and how many of the others take a
+      // turn each refresh.
+      maxCatalogFocus: -1,
+      catalogRotationPerRefresh: 15,
       maxDailyOnDemand: -1,
       onDemandCooldownMinutes: 0,
       features: [
@@ -87,6 +92,8 @@ export const PLANS = {
       // customer through plan_overrides; -1 = no cap. Products past it aren't
       // synced. Decided 2026-10-28.
       maxCatalogProducts: 5_000,
+      maxCatalogFocus: 3,
+      catalogRotationPerRefresh: 5,
       maxDailyOnDemand: 3,
       onDemandCooldownMinutes: 15,
       allowedScrapers: ['chatgpt-web', 'gemini-web'],
@@ -134,6 +141,8 @@ export const PLANS = {
       maxBotEventsPerMonth: 2_000_000,
       maxBotRawRecordsPerMonth: 20_000_000,
       maxCatalogProducts: 50_000,
+      maxCatalogFocus: 20,
+      catalogRotationPerRefresh: 10,
       maxDailyOnDemand: 10,
       onDemandCooldownMinutes: 5,
       // API-model tracking (Claude) is not part of Growth — scraper engines
@@ -194,6 +203,8 @@ export const PLANS = {
       maxBotEventsPerMonth: 20_000_000,
       maxBotRawRecordsPerMonth: 200_000_000,
       maxCatalogProducts: -1,
+      maxCatalogFocus: 100,
+      catalogRotationPerRefresh: 15,
       maxDailyOnDemand: -1,
       onDemandCooldownMinutes: 0,
       // API-model tracking (Claude) is a per-customer opt-in on Enterprise:

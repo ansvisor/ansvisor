@@ -111,6 +111,7 @@ vi.mock('../lib/ga-suggestions.js', () => ({ getGaSuggestionCandidates: async ()
 const getCatalogSuggestionCandidates = vi.fn();
 const getCatalogProductCandidates = vi.fn();
 vi.mock('../lib/catalog-suggestions.js', () => ({
+  advanceCatalogRotation: async () => {},
   getCatalogSuggestionCandidates,
   getCatalogProductCandidates,
 }));

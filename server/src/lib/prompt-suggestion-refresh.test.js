@@ -26,6 +26,7 @@ vi.mock('./gsc-suggestions.js', () => ({
 }));
 vi.mock('./ga-suggestions.js', () => ({ getGaSuggestionCandidates: vi.fn(async () => []) }));
 vi.mock('./catalog-suggestions.js', () => ({
+  advanceCatalogRotation: vi.fn(async () => {}),
   getCatalogSuggestionCandidates: vi.fn(async () => []),
   getCatalogProductCandidates: vi.fn(async () => []),
 }));

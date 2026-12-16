@@ -14,6 +14,7 @@ import { withRetry } from './retry.js';
 import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
 import {
+  advanceCatalogRotation,
   getCatalogProductCandidates,
   getCatalogSuggestionCandidates,
 } from './catalog-suggestions.js';
@@ -390,7 +391,7 @@ async function settleRating(log, reservation, { modelId, attempts, usage }) {
  */
 async function generateSuggestions(
   brandId,
-  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language, stage },
+  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language, stage, plan = null },
 ) {
   const ctx = await loadSuggestionContext(brandId);
   const langName = getLanguageName(language || ctx.brand.language);
@@ -410,11 +411,13 @@ async function generateSuggestions(
 
   // What the brand sells (ECOM-003): its catalog's categories and price bands
   // — [] without a catalog, which keeps every prompt block below unchanged.
+  // Its focus categories first, then the others in turn (scale PR 24), as
+  // many as the plan takes.
   // Its top products (AC plan P-8) ride in the same call: best-selling or
   // most shown on AI shopping cards, none a prompt of the brand already names.
   const trackedTexts = await brandPromptTexts(brandId, log);
   const [catalogCandidates, productCandidates] = await Promise.all([
-    getCatalogSuggestionCandidates(brandId),
+    getCatalogSuggestionCandidates(brandId, { plan }),
     getCatalogProductCandidates(brandId, { trackedTexts }),
   ]);
 
@@ -537,7 +540,11 @@ ${
   }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogCandidates.length
       ? `
-- WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${Math.min(MIN_FROM_CATALOG, catalogCandidates.length)} shopping suggestions from those categories: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it; when a category lists several shoppers' budgets, ask a separate budget question at each of them, e.g. "best phones under 50,000 TL" and "which phone should I buy for 100,000 TL"), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
+- WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${Math.min(MIN_FROM_CATALOG, catalogCandidates.length)} shopping suggestions from those categories: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it; when a category lists several shoppers' budgets, ask a separate budget question at each of them, e.g. "best phones under 50,000 TL" and "which phone should I buy for 100,000 TL"), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.${
+          catalogCandidates.some((c) => c.slot === 'focus')
+            ? ' Categories marked [focus] are the ones the brand put first: derive at least one suggestion from each of them before the others.'
+            : ''
+        }`
       : ''
   }${
     productCandidates.length
@@ -608,7 +615,7 @@ The brand's product catalog categories (live products, price band):
 ${catalogCandidates
   .map(
     (c) =>
-      `  • "${c.category}" — ${c.products.toLocaleString('en-US')} products${c.currency ? `, ${c.priceLow}–${c.priceHigh} ${c.currency} (most under ${c.priceUnder} ${c.currency})${c.priceTiers?.length > 1 ? `; shoppers' budgets: ${c.priceTiers.map((t) => t.toLocaleString('en-US')).join(', ')} ${c.currency}` : ''}` : ''}`,
+      `  • "${c.category}"${c.slot === 'focus' ? ' [focus]' : ''} — ${c.products.toLocaleString('en-US')} products${c.currency ? `, ${c.priceLow}–${c.priceHigh} ${c.currency} (most under ${c.priceUnder} ${c.currency})${c.priceTiers?.length > 1 ? `; shoppers' budgets: ${c.priceTiers.map((t) => t.toLocaleString('en-US')).join(', ')} ${c.currency}` : ''}` : ''}`,
   )
   .join('\n')}`
     : ''
@@ -819,6 +826,7 @@ export async function refreshBrandSuggestions(
     target: keep ? Math.max(1, fullList - keeping) : fullList,
     language,
     stage,
+    plan: orgPlan,
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
@@ -921,6 +929,8 @@ export async function refreshBrandSuggestions(
                   priceUnder: catalogCandidate.priceUnder,
                   priceTiers: catalogCandidate.priceTiers ?? [],
                   currency: catalogCandidate.currency,
+                  // A focus category's, or one whose turn it was (scale PR 24).
+                  ...(catalogCandidate.slot ? { slot: catalogCandidate.slot } : {}),
                 }
               : null,
       status: 'new',
@@ -931,5 +941,8 @@ export async function refreshBrandSuggestions(
     });
   }
 
-  return replaceNewSuggestions(brandId, rows, log, { keep });
+  const written = await replaceNewSuggestions(brandId, rows, log, { keep });
+  // The list is written: the catalog's next categories take the next turn.
+  await advanceCatalogRotation(brandId, catalogCandidates);
+  return written;
 }
