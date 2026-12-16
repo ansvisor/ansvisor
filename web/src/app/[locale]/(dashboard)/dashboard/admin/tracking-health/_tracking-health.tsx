@@ -230,6 +230,7 @@ function SettingsForm({ settings }: { settings: TrackingAlertSettings }) {
   const [balance, setBalance] = useState('');
   const [warnDays, setWarnDays] = useState(String(settings.warn_days));
   const [diskGb, setDiskGb] = useState(String(settings.disk_limit_gb));
+  const [recipients, setRecipients] = useState((settings.alert_recipients ?? []).join(', '));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null);
 
@@ -244,6 +245,7 @@ function SettingsForm({ settings }: { settings: TrackingAlertSettings }) {
         balance: cleaned === '' ? null : Number(cleaned),
         warnDays: Number(warnDays),
         diskLimitGb: Number(diskGb),
+        recipients,
       });
       if (!result.ok) {
         setMessage({ text: t(result.reason), failed: true });
@@ -301,10 +303,27 @@ function SettingsForm({ settings }: { settings: TrackingAlertSettings }) {
             onChange={(e) => setDiskGb(e.target.value)}
           />
         </div>
+        <div className="min-w-64 flex-1 space-y-1.5">
+          <Label htmlFor="tracking-recipients">{t('recipients')}</Label>
+          <Input
+            id="tracking-recipients"
+            type="text"
+            inputMode="email"
+            autoComplete="off"
+            value={recipients}
+            placeholder={t('recipientsPlaceholder')}
+            onChange={(e) => setRecipients(e.target.value)}
+          />
+        </div>
         <Button type="submit" variant="outline" disabled={busy}>
           {t('save')}
         </Button>
       </div>
+      <p className="text-xs text-muted-foreground">
+        {(settings.alert_recipients ?? []).length > 0
+          ? t('recipientsSaved', { count: (settings.alert_recipients ?? []).length })
+          : t('recipientsHint')}
+      </p>
       <p className="text-xs text-muted-foreground">
         {settings.topped_up_at
           ? t('lastTopUp', {

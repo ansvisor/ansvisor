@@ -316,6 +316,16 @@ describe('alertRecipients', () => {
     ).toEqual(['b@x.test', 'c@x.test']);
     expect(alertRecipients({})).toEqual([]);
   });
+
+  it('takes the list staff saved first (00636), else the server’s', () => {
+    const env = { TRACKING_ALERT_RECIPIENTS: 'b@x.test' };
+    expect(alertRecipients(env, [' ops@x.test', 'cto@x.test', 'ops@x.test'])).toEqual([
+      'ops@x.test',
+      'cto@x.test',
+    ]);
+    expect(alertRecipients(env, [])).toEqual(['b@x.test']);
+    expect(alertRecipients(env, null)).toEqual(['b@x.test']);
+  });
 });
 
 describe('alertLines', () => {
@@ -359,6 +369,20 @@ describe('sendTrackingAlerts', () => {
       rows: [{ kind: 'credits', last_sent_at: new Date(NOW).toISOString() }],
     });
     expect(mail.sendEmail.mock.calls[0][0]).toMatchObject({ to: ['staff@x.test'] });
+  });
+
+  it('e-mails the list saved on the page over the server’s', async () => {
+    process.env.TRACKING_ALERT_RECIPIENTS = 'staff@x.test';
+    db.tables.tracking_alert_settings = [{ ...SETTINGS, alert_recipients: ['ops@x.test'] }];
+    mail.sendEmail.mockResolvedValue(true);
+    expect(await sendTrackingAlerts(NOW, { health })).toEqual(['credits']);
+    expect(mail.sendEmail.mock.calls[0][0]).toMatchObject({ to: ['ops@x.test'] });
+  });
+
+  it('sends with only the saved list, no server list', async () => {
+    db.tables.tracking_alert_settings = [{ ...SETTINGS, alert_recipients: ['ops@x.test'] }];
+    mail.sendEmail.mockResolvedValue(true);
+    expect(await sendTrackingAlerts(NOW, { health })).toEqual(['credits']);
   });
 
   it('waits an hour before sending the same kind again', async () => {

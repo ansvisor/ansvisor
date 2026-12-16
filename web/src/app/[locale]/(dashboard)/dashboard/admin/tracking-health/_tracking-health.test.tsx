@@ -152,6 +152,22 @@ describe('TrackingHealthView', () => {
     expect(container.textContent).toContain('Alerts to staff');
   });
 
+  it('shows the alert recipients saved, or that the server’s list is used (00636)', () => {
+    render(health());
+    expect(container.querySelector<HTMLInputElement>('#tracking-recipients')!.value).toBe('');
+    expect(container.textContent).toContain('Empty: the API server’s list is used.');
+  });
+
+  it('fills the field with the recipients saved (00636)', () => {
+    const saved = health();
+    saved.settings = { ...saved.settings, alert_recipients: ['ops@x.test', 'cto@x.test'] };
+    render(saved);
+    expect(container.querySelector<HTMLInputElement>('#tracking-recipients')!.value).toBe(
+      'ops@x.test, cto@x.test',
+    );
+    expect(container.textContent).toContain('2 addresses saved');
+  });
+
   it('saves the balance after a top-up, then reads the page again', async () => {
     render(health());
     const balance = container.querySelector<HTMLInputElement>('#tracking-balance')!;
@@ -169,6 +185,7 @@ describe('TrackingHealthView', () => {
       balance: 2_000_000,
       warnDays: 3,
       diskLimitGb: 200,
+      recipients: '',
     });
     expect(router.refresh).toHaveBeenCalled();
   });

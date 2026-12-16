@@ -54,6 +54,7 @@ const DEFAULT_SETTINGS = {
   topped_up_at: null,
   warn_days: 3,
   disk_limit_gb: 200,
+  alert_recipients: [],
 };
 
 const utcDay = (at) => new Date(at).toISOString().slice(0, 10);
@@ -354,7 +355,9 @@ export function alertsDue(health, now) {
 async function readSettings() {
   const { data, error } = await supabaseAdmin
     .from('tracking_alert_settings')
-    .select('balance_after_top_up, topped_up_at, warn_days, disk_limit_gb, updated_at')
+    .select(
+      'balance_after_top_up, topped_up_at, warn_days, disk_limit_gb, alert_recipients, updated_at',
+    )
     .maybeSingle();
   if (error) throw new Error(error.message);
   return { ...DEFAULT_SETTINGS, ...(data ?? {}) };
@@ -476,12 +479,31 @@ export async function collectTrackingHealth(now = Date.now()) {
 
 // ── Alerts ─────────────────────────────────────────────────────────────────
 
-export function alertRecipients(env = process.env) {
-  const list = (env.TRACKING_ALERT_RECIPIENTS || env.HEALTH_REPORT_RECIPIENTS || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+/**
+ * Who the alerts e-mail: the list staff saved on the Tracking health page
+ * (00636), else the API server's (TRACKING_ALERT_RECIPIENTS, else the daily
+ * health report's).
+ */
+export function alertRecipients(env = process.env, saved = []) {
+  const own = (Array.isArray(saved) ? saved : []).map((s) => String(s).trim()).filter(Boolean);
+  const list = own.length
+    ? own
+    : (env.TRACKING_ALERT_RECIPIENTS || env.HEALTH_REPORT_RECIPIENTS || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
   return [...new Set(list)];
+}
+
+/** The saved list read now; the server's list when the settings can't be read. */
+async function currentRecipients() {
+  try {
+    const settings = await readSettings();
+    return alertRecipients(process.env, settings.alert_recipients);
+  } catch (err) {
+    logger.warn({ err }, '[tracking-health] settings unreadable, using the server list');
+    return alertRecipients();
+  }
 }
 
 const number = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
@@ -537,7 +559,7 @@ const TITLES = {
  * ALERT_GAP_MS. `only` limits the kinds looked at. Returns the kinds sent.
  */
 export async function sendTrackingAlerts(now = Date.now(), { only = ALERT_KINDS, health } = {}) {
-  const to = alertRecipients();
+  const to = await currentRecipients();
   if (to.length === 0) return [];
   const sends = await readSends();
   const open = only.filter((k) => !sends[k] || now - Date.parse(sends[k]) >= ALERT_GAP_MS);
@@ -571,7 +593,7 @@ export async function sendTrackingAlerts(now = Date.now(), { only = ALERT_KINDS,
 
 /** From a credit refusal (provider-usage.js): write the counts, then alert. */
 export async function alertCreditRefusal(now = Date.now()) {
-  if (alertRecipients().length === 0) return [];
+  if ((await currentRecipients()).length === 0) return [];
   const sends = await readSends();
   if (sends.credits && now - Date.parse(sends.credits) < ALERT_GAP_MS) return [];
   await flushProviderUsage();

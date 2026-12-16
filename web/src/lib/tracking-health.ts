@@ -98,6 +98,8 @@ export interface TrackingAlertSettings {
   topped_up_at: string | null;
   warn_days: number;
   disk_limit_gb: number;
+  /** Who the alerts e-mail (00636); empty: the API server's list. */
+  alert_recipients?: string[];
 }
 
 type Part<T> = T | { error: string } | null;
@@ -122,6 +124,29 @@ export const DISK_WARN_PERCENT = 80;
 export const MAX_WARN_DAYS = 60;
 export const MAX_DISK_GB = 100_000;
 export const MAX_BALANCE = 1_000_000_000_000;
+export const MAX_RECIPIENTS = 20;
+
+const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+
+/**
+ * The alert recipients typed on the page (00636): addresses split on commas,
+ * semicolons or new lines, lower-cased, each once. Null when one isn't an
+ * e-mail address or there are more than MAX_RECIPIENTS.
+ */
+export function parseRecipients(text: string): string[] | null {
+  const list = [
+    ...new Set(
+      text
+        .split(/[,;\n]/)
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  if (list.length > MAX_RECIPIENTS || list.some((s) => s.length > 254 || !EMAIL.test(s))) {
+    return null;
+  }
+  return list;
+}
 
 /** A part the server could read, else null. */
 export function readable<T>(part: Part<T>): T | null {
