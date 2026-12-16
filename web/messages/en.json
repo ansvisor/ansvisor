@@ -24167,6 +24167,7 @@
     "title": "Accounts",
     "description": "Find an account to see its plan, what it used and cost us lately, and link it to its subscription in Stripe.",
     "sentimentLink": "Sentiment",
+    "trackingHealthLink": "Tracking health",
     "searchLabel": "Search accounts",
     "searchPlaceholder": "Account name, e-mail, account ID or Stripe customer (cus_…)",
     "search": "Search",
@@ -24481,6 +24482,120 @@
       "automationChanged": "Changed the automatic jobs",
       "limitChanged": "Changed {limit} from {from} to {to}",
       "planDefault": "the plan default"
+    }
+  },
+  "staffTrackingHealth": {
+    "accountsLink": "Accounts",
+    "title": "Tracking health",
+    "description": "Whether today's tracking finishes for every brand, what the scraping provider refused, and how big the answer tables are. Staff are e-mailed when something below needs attention.",
+    "unavailable": "The API server didn't answer. It may be down, or not on this release yet.",
+    "refusing": {
+      "title": "The scraping provider is refusing tasks for credits.",
+      "body": "{count} tasks refused today, the last at {time}. No brand on this provider gets new answers until credits are topped up.",
+      "balance": "The balance it reported: {balance}."
+    },
+    "provider": {
+      "title": "Scraping provider",
+      "unreadable": "Couldn't read the provider's counts.",
+      "refusedCredits": "Refused for credits today",
+      "firstAt": "First at {time}",
+      "otherRefusals": "Other refusals today",
+      "otherNote": "Rate limit {rateLimit} · server error {server} · other {other}",
+      "creditsToday": "Credits used today",
+      "average": "{credits} a day over the last 7 days",
+      "creditsLeft": "Estimated credits left",
+      "noBalance": "Enter the balance after a top-up",
+      "fromBalance": "From the balance entered",
+      "usedUp": "Used up: top up, then enter the new balance",
+      "daysLeft": "About {days} days at this use",
+      "estimate": "The provider has no balance API. The estimate is the balance entered after the last top-up, minus the credits its tasks reported from that day on. A refused task's message carries the real balance."
+    },
+    "settings": {
+      "balance": "Balance after top-up",
+      "warnDays": "Warn when fewer days left than",
+      "disk": "Database disk (GB)",
+      "save": "Save",
+      "saved": "Saved.",
+      "hint": "Leave the balance empty to keep the one saved.",
+      "lastTopUp": "Last top-up: {balance}, saved {time}. Leave the balance empty to keep it.",
+      "invalid": "Use whole numbers: a balance of 0 or more, 1–60 days and a disk of 1 GB or more.",
+      "failed": "Couldn't save. Try again."
+    },
+    "runs": {
+      "title": "Today's runs",
+      "unreadable": "Couldn't read today's runs.",
+      "due": "Brands due",
+      "done": "Done",
+      "running": "Still running",
+      "notStarted": "Not started",
+      "notStartedNote": "{hours} h past its start",
+      "failed": "Failed",
+      "planned": "Tasks asked",
+      "answered": "Answered",
+      "waiting": "Waiting for an answer",
+      "waitingNote": "{count} for over an hour",
+      "missing": "Missing (refused or lost)",
+      "none": "No brand tracks daily yet.",
+      "noProblems": "Nothing wrong with today's runs.",
+      "brand": "Brand",
+      "ran": "Ran",
+      "notYet": "Not started",
+      "answeredColumn": "Answered",
+      "waitingColumn": "Waiting",
+      "missingColumn": "Missing",
+      "statusColumn": "Status",
+      "folded": "Problems first. {count, plural, =0 {No brand is folded.} one {# brand with nothing wrong is folded.} other {# brands with nothing wrong are folded.}} Times are in each brand's own time zone.",
+      "showingAll": "All brands, problems first. Times are in each brand's own time zone.",
+      "showAll": "Show all {count}",
+      "problemsOnly": "Problems only",
+      "status": {
+        "done": "Done",
+        "running": "Running",
+        "queued": "Queued",
+        "not_started": "Not started",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "late": "Late",
+        "missing": "{count} missing"
+      }
+    },
+    "zones": {
+      "title": "Last run by time zone",
+      "zone": "Time zone",
+      "brands": "Brands",
+      "start": "Start (local)",
+      "lastDone": "Last brand done (local)",
+      "took": "Took",
+      "tasks": "Tasks",
+      "stillRunning": "Still running",
+      "note": "Red when the last brand finishes more than {hours} hours after the start."
+    },
+    "database": {
+      "title": "Database size",
+      "unreadable": "Couldn't read the database's size.",
+      "table": "Table",
+      "size": "Size",
+      "rows": "Rows (estimate)",
+      "growth": "Last 7 days",
+      "share": "Share of the disk",
+      "other": "Everything else",
+      "database": "Database",
+      "ofDisk": "{percent}% of {disk}",
+      "weeksToFull": "At this week's growth the disk is full in about {weeks} weeks. Staff are e-mailed at {percent}%.",
+      "noGrowth": "The week's growth shows once there are a few days of sizes. Staff are e-mailed at {percent}%."
+    },
+    "alerts": {
+      "title": "Alerts to staff",
+      "description": "E-mailed to the team: at once, then at most once an hour while it lasts.",
+      "when": "When",
+      "lastSent": "Last sent",
+      "kinds": {
+        "credits": "The scraping provider refuses a task for credits",
+        "low_credits": "Estimated credits last fewer days than the limit above",
+        "late_run": "A brand's run hasn't finished {hours} hours after its start",
+        "backlog": "Over {count} tasks waiting more than an hour",
+        "disk": "Database above {percent}% of its disk"
+      }
     }
   },
   "staffSentiment": {

@@ -128,6 +128,7 @@ mirrors the MCP tool of the same purpose and returns the same data.
 | `GET /visibility-trend` | `brand_id`, `granularity` (`day`/`week`), dates, `model`, `region`, `topic_id` | buckets over time, with an average competitor score |
 | `GET /competitor-comparison` | `brand_id`, dates, `model`, `region`, `topic_id` | per-entry `visibility_rate_pct`, mentions, citations, share of voice, split per model and platform |
 | `GET /citations` | `brand_id`, dates, `model`, `region`, `topic_id`, `limit`, `source_filter` (`all`/`owned`/`competitor`/`external`) | source-type breakdown, top domains and URLs |
+| `GET /answers` | `brand_id`, dates, `platform`, `prompt_id`, `limit` (default 100, max 500), `cursor` | `{ answers: [...], next_cursor }`: the stored AI answers in full, oldest first, each with its prompt, response text, citations, competitors named, the brand's mentions and position, visibility score and sentiment. For exports; for a question about one answer use `GET /mentions/{id}` |
 | `GET /ai-traffic` | `brand_id`, dates | AI-referred visits per platform, landing pages, countries, and `tracking`: `not_detected` (the tracking snippet isn't seen on the brand's site, so 0 visits means nothing is measured yet: say so and point to installing it on the AI Traffic page), `installed_quiet` (installed, no AI visit in the last 7 days) or `active` |
 
 **Mentions & sentiment**

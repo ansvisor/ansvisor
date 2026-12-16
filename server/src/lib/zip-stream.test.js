@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { crc32, createZipWriter } from './zip-stream.js';
 import { readZip } from './read-zip.test-helper.js';
 
-/** The streamed .zip (00632's "one file per day"): read back as any unzip does. */
+/** The streamed .zip (00633's "one file per day"): read back as any unzip does. */
 
 async function zipOf(files) {
   const chunks = [];

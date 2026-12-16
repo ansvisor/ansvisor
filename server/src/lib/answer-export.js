@@ -2,14 +2,14 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { csvRowLines, toCsv } from './csv.js';
 
 /**
- * Answer exports (00632, scale plan PR 9): every AI answer of a brand in a
+ * Answer exports (00633, scale plan PR 9): every AI answer of a brand in a
  * range of days, with its full text, as one gzipped CSV or NDJSON file. The
  * worker (answer-export-worker.js) writes it day by day as gzip parts; the
  * download route streams the parts in name order as one file. This module
  * holds what both need and nothing that reads the database.
  */
 
-/** The private bucket the parts are kept in (00632). */
+/** The private bucket the parts are kept in (00633). */
 export const EXPORT_BUCKET = 'answer-exports';
 
 /** How long a ready file is kept, and its link works (owner, 2026-12-15: 7 days). */
@@ -127,7 +127,7 @@ export function formatRecords(records, format) {
 export const csvHeaderLine = () => `${toCsv([], CSV_HEADERS)}\n`;
 
 /**
- * How the download is laid out (00632 layout): one gzip file of every day,
+ * How the download is laid out (00633 layout): one gzip file of every day,
  * or a .zip of one file per day (a spreadsheet takes 1,048,576 rows; a large
  * brand's month is more), each a whole CSV with its header, or NDJSON.
  */
@@ -159,7 +159,7 @@ export function partsByDay(names) {
 }
 
 /**
- * The filters an export keeps (00632 filters): only these keys, each a short
+ * The filters an export keeps (00633 filters): only these keys, each a short
  * text. Anything else is dropped.
  */
 export function cleanFilters(raw) {

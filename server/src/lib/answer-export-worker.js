@@ -23,7 +23,7 @@ import { STAGE_INTENTS } from './opportunity-stage.js';
 import { applyPlanOverrides } from './plan-guard.js';
 
 /**
- * The answer exports' worker (00632, scale plan PR 9). The server's cron
+ * The answer exports' worker (00633, scale plan PR 9). The server's cron
  * calls runAnswerExports every minute: it takes the oldest queued export
  * (claim_answer_export, SKIP LOCKED) and writes it, one at a time in this
  * process, so a month of a 10,000-prompt brand never runs beside another

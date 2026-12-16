@@ -1,7 +1,7 @@
 /**
  * GET /api/answer-exports/:id/download?expires=…&signature=… — a ready
  * answer export as one .gz file, or as a .zip of one file per day
- * (00632, scale plan PR 9).
+ * (00633, scale plan PR 9).
  *
  * The app signs the link (CRON_SECRET, lib/answer-export.js) after checking
  * that the person reaches the export's brand, for ten minutes; this route

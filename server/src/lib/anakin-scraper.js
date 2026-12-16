@@ -20,6 +20,7 @@
 import { googleLocationFor, parseLocation } from './locations.js';
 import { stripEntityMarkup } from './entity-markup.js';
 import { logger } from './logger.js';
+import { noteProviderCredits } from './provider-usage.js';
 
 export const ANAKIN_API = 'https://api.anakin.io';
 
@@ -297,6 +298,8 @@ export async function submitScraperTask(promptText, scraperId, region, opts = {}
         {
           status: res.status,
           code,
+          // An out-of-credit refusal (402) says the balance left.
+          balance: data?.error?.balance ?? null,
         },
       );
     }
@@ -375,6 +378,7 @@ export async function pollScraperResult(taskId, scraperId, opts = {}) {
         { taskId, scraperId, polls, credits: job.credits_used },
         'anakin task completed',
       );
+      noteProviderCredits('anakin', job.credits_used);
       return parseScraperResponse(job, scraperId, { region: opts.region });
     }
     if (job?.status === 'failed' || job?.status === 'EXECUTION_FAILED') {

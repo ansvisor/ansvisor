@@ -5,7 +5,7 @@ vi.mock('../config/supabase.js', () => ({ default: {} }));
 
 import { exportsUrl, renderAnswerExportReadyEmail, sizeIn } from './answer-export-email.js';
 
-/** "Your export is ready" (00632): what it says, in the reader's language. */
+/** "Your export is ready" (00633): what it says, in the reader's language. */
 
 const INPUT = {
   brandName: 'Acme <b>',

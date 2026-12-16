@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00632: Answer exports — every AI answer of a date range, with its full text
+-- 00633: Answer exports — every AI answer of a date range, with its full text
 -- ============================================================================
 -- Visibility's quick CSV has no answer text and stops at 50,000 rows: an
 -- enterprise brand (10,000 prompts × 4 platforms) makes more than that in a
@@ -79,7 +79,7 @@ create policy "answer_exports: member read"
   using (brand_id in (select public.user_brand_ids()));
 
 comment on table public.answer_exports is
-  'Answer exports (00632): a brand''s AI answers of a range of UTC days, with their full text, written by the API''s worker as gzip parts in the private answer-exports bucket. Members who reach the brand read; the service role writes.';
+  'Answer exports (00633): a brand''s AI answers of a range of UTC days, with their full text, written by the API''s worker as gzip parts in the private answer-exports bucket. Members who reach the brand read; the service role writes.';
 
 -- The worker's next job: the oldest queued, else a running one whose worker
 -- went quiet for p_stale (a restart mid-run). Marks it running and beats.
@@ -110,7 +110,7 @@ revoke all on function public.claim_answer_export(interval) from public, anon, a
 grant execute on function public.claim_answer_export(interval) to service_role;
 
 comment on function public.claim_answer_export(interval) is
-  'Answer exports (00632): the API worker''s next job (oldest queued, or a running one quiet for p_stale), marked running. SKIP LOCKED: two servers never take one job. Service role only.';
+  'Answer exports (00633): the API worker''s next job (oldest queued, or a running one quiet for p_stale), marked running. SKIP LOCKED: two servers never take one job. Service role only.';
 
 insert into storage.buckets (id, name, public)
 values ('answer-exports', 'answer-exports', false)

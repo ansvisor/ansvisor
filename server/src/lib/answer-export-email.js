@@ -5,7 +5,7 @@ import { deliverEmail } from './email.js';
 import { DEFAULT_LOCALE, formatNumberIn, translator, uiLanguagesOf } from './i18n.js';
 
 /**
- * "Your export is ready" (00632, scale plan PR 9): to the person who asked,
+ * "Your export is ready" (00633, scale plan PR 9): to the person who asked,
  * while they still belong to the workspace and reach the brand. The link
  * opens Visibility's exports list in the app, where they sign in and
  * download; the e-mail never carries the file or a link that works without

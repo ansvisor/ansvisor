@@ -2,7 +2,7 @@ import { gunzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * The answer exports' worker (00632): a fake database and bucket in memory,
+ * The answer exports' worker (00633): a fake database and bucket in memory,
  * read the way the worker reads them, and the file it writes opened again.
  */
 

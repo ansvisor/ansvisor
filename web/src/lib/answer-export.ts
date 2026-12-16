@@ -1,5 +1,5 @@
 /**
- * Answer exports (00632, scale plan PR 9): Visibility › Export › All
+ * Answer exports (00633, scale plan PR 9): Visibility › Export › All
  * answers. A person picks a range and a format; the API's worker writes
  * every answer of it, with its full text, as one gzipped file, and e-mails
  * them when it is ready (server/src/lib/answer-export-worker.js). The rules
@@ -33,7 +33,7 @@ export const EXPORT_STATUSES = [
 ] as const;
 export type AnswerExportStatus = (typeof EXPORT_STATUSES)[number];
 
-/** The longest range one export takes, in days (00632's check). */
+/** The longest range one export takes, in days (00633's check). */
 export const EXPORT_MAX_DAYS = 92;
 /** Exports a workspace may have queued or running at once. */
 export const EXPORT_MAX_OPEN = 2;

@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { EXPORT_FORMATS, EXPORT_LAYOUTS, EXPORT_MAX_DAYS, EXPORT_STATUSES } from './answer-export';
 
 /**
- * 00632: answer exports (Visibility › Export › All answers). The repository
+ * 00633: answer exports (Visibility › Export › All answers). The repository
  * has no database tests, so the SQL is read, as for the other migrations.
  */
 
 const dir = fileURLToPath(new URL('../../../supabase/migrations', import.meta.url));
-const file = readdirSync(dir).find((name) => name.startsWith('00632_'));
-if (!file) throw new Error('no migration 00632');
+const file = readdirSync(dir).find((name) => name.startsWith('00633_'));
+if (!file) throw new Error('no migration 00633');
 const RAW = readFileSync(`${dir}/${file}`, 'utf8');
 
 const oneLine = (sql: string) =>
@@ -29,7 +29,7 @@ const STATEMENTS = (
   .map((s) => s.trim())
   .filter(Boolean);
 
-describe('00632 applies in seconds: schema and functions only', () => {
+describe('00633 applies in seconds: schema and functions only', () => {
   it('adds a table, its indexes and access, the claim function and a bucket', () => {
     const allowed =
       /^(?:create table if not exists public\.answer_exports |create index if not exists answer_exports_|alter table public\.answer_exports enable row level security$|revoke |grant |drop policy if exists |create policy |comment on |create or replace function public\.claim_answer_export\(|insert into storage\.buckets |notify pgrst)/;
