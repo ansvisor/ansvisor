@@ -38,7 +38,7 @@ const PROVIDERS = [
 }[];
 
 /** Keeps `next` for /auth/callback (10 minutes), or clears an old one when there is none. */
-function rememberNext(next: string | null | undefined) {
+export function rememberNext(next: string | null | undefined) {
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = next
     ? `${NEXT_COOKIE}=${encodeURIComponent(safeNextPath(next))}; Path=/; Max-Age=${NEXT_COOKIE_MAX_AGE}; SameSite=Lax${secure}`

@@ -11540,6 +11540,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continuar con la cuenta de empresa (SSO)",
+      "found": "{domain} inicia sesión con una cuenta de empresa. No necesitas contraseña: irás a la página de inicio de sesión de tu empresa y volverás a Ansvisor.",
+      "continue": "Continuar con la cuenta de empresa",
+      "opening": "Abriendo el inicio de sesión de tu empresa…",
+      "otherEmail": "Usar otro correo",
+      "withPassword": "Iniciar sesión con contraseña",
+      "noSso": "{domain} no tiene inicio de sesión de empresa configurado. Pregunta al administrador de Ansvisor de tu empresa o inicia sesión con tu correo y contraseña.",
+      "errors": {
+        "failed": "El inicio de sesión de empresa no funcionó. Inténtalo de nuevo o pregunta al administrador de Ansvisor de tu empresa.",
+        "seats": "El espacio de trabajo de Ansvisor de tu empresa no tiene plazas libres. Pide a su administrador que añada plazas.",
+        "start": "No se pudo abrir el inicio de sesión de tu empresa. Inténtalo de nuevo."
+      }
+    },
     "signIn": "Iniciar sesión",
     "logIn": "Iniciar sesión",
     "logInTitle": "Inicie sesión en Ansvisor",

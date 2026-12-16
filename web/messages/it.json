@@ -11545,6 +11545,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continua con l'account aziendale (SSO)",
+      "found": "{domain} accede con un account aziendale. Nessuna password: andrai alla pagina di accesso della tua azienda e tornerai su Ansvisor.",
+      "continue": "Continua con l'account aziendale",
+      "opening": "Apertura dell'accesso della tua azienda…",
+      "otherEmail": "Usa un'altra e-mail",
+      "withPassword": "Accedi con la password",
+      "noSso": "Per {domain} non è configurato un accesso aziendale. Chiedi all'admin Ansvisor della tua azienda o accedi con e-mail e password.",
+      "errors": {
+        "failed": "L'accesso aziendale non è riuscito. Riprova o chiedi all'admin Ansvisor della tua azienda.",
+        "seats": "Lo spazio di lavoro Ansvisor della tua azienda non ha più posti liberi. Chiedi al suo admin di aggiungerne.",
+        "start": "Impossibile aprire l'accesso della tua azienda. Riprova."
+      }
+    },
     "signIn": "Accedi",
     "logIn": "Accedi",
     "logInTitle": "Accedi ad Ansvisor",

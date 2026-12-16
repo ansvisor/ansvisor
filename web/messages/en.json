@@ -11175,6 +11175,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continue with company account (SSO)",
+      "found": "{domain} signs in with a company account. No password needed: you'll go to your company's sign-in page and come back to Ansvisor.",
+      "continue": "Continue with company account",
+      "opening": "Opening your company's sign-in…",
+      "otherEmail": "Use another e-mail",
+      "withPassword": "Log in with a password",
+      "noSso": "{domain} has no company sign-in set up. Ask your company's Ansvisor admin, or log in with your e-mail and password.",
+      "errors": {
+        "failed": "Company sign-in didn't work. Try again, or ask your company's Ansvisor admin.",
+        "seats": "Your company's Ansvisor workspace has no seats left. Ask its admin to add seats.",
+        "start": "Couldn't open your company's sign-in. Try again."
+      }
+    },
     "signIn": "Sign in",
     "logIn": "Log in",
     "logInTitle": "Log in to Ansvisor",

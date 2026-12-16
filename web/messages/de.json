@@ -11546,6 +11546,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Mit Firmenkonto fortfahren (SSO)",
+      "found": "{domain} meldet sich mit einem Firmenkonto an. Kein Passwort nötig: Sie gehen zur Anmeldeseite Ihres Unternehmens und kommen zu Ansvisor zurück.",
+      "continue": "Mit Firmenkonto fortfahren",
+      "opening": "Anmeldeseite Ihres Unternehmens wird geöffnet…",
+      "otherEmail": "Andere E-Mail verwenden",
+      "withPassword": "Mit Passwort anmelden",
+      "noSso": "Für {domain} ist keine Firmenanmeldung eingerichtet. Fragen Sie den Ansvisor-Admin Ihres Unternehmens oder melden Sie sich mit E-Mail und Passwort an.",
+      "errors": {
+        "failed": "Die Firmenanmeldung hat nicht geklappt. Versuchen Sie es erneut oder fragen Sie den Ansvisor-Admin Ihres Unternehmens.",
+        "seats": "Der Ansvisor-Arbeitsbereich Ihres Unternehmens hat keine freien Plätze mehr. Bitten Sie den Admin, Plätze hinzuzufügen.",
+        "start": "Die Anmeldeseite Ihres Unternehmens konnte nicht geöffnet werden. Versuchen Sie es erneut."
+      }
+    },
     "signIn": "Anmelden",
     "logIn": "Anmelden",
     "logInTitle": "Bei Ansvisor anmelden",
