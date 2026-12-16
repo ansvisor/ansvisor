@@ -8494,6 +8494,7 @@ export type Database = {
         Row: {
           category: string | null
           created_at: string
+          daily_runs: number
           funnel_stage: string | null
           id: string
           is_active: boolean
@@ -8512,6 +8513,7 @@ export type Database = {
         Insert: {
           category?: string | null
           created_at?: string
+          daily_runs?: number
           funnel_stage?: string | null
           id?: string
           is_active?: boolean
@@ -8530,6 +8532,7 @@ export type Database = {
         Update: {
           category?: string | null
           created_at?: string
+          daily_runs?: number
           funnel_stage?: string | null
           id?: string
           is_active?: boolean

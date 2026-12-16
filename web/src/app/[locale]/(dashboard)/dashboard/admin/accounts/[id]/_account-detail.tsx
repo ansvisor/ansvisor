@@ -47,7 +47,9 @@ import {
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { setBrandStopped } from '@/lib/actions/staff-brand-stop';
 import { saveAutomationSettings } from '@/lib/actions/staff-automation';
-import type { AccountDetail, BrandUsage, StaffChange } from '@/lib/staff-accounts';
+import { saveDailyRuns } from '@/lib/actions/staff-daily-runs';
+import { DAILY_RUNS_CHOICES, dailyRunsAllowedOn } from '@/lib/daily-runs';
+import type { AccountDetail, BrandUsage, DailyRunsState, StaffChange } from '@/lib/staff-accounts';
 import {
   AUTOMATION_JOBS,
   MAX_MONTHLY_CAP,
@@ -103,15 +105,17 @@ const CONFIRM_BUTTON = {
  * the agency plans switch (00621) changes at a click, as it charges nothing.
  * Stopping the whole account (00625) asks for its name too; starting it
  * again only to confirm. Below the brands, its automatic jobs (00631), saved
- * with one button.
+ * with one button, and its runs per day (00638).
  */
 export function AccountDetailView({
   account,
   automation,
+  dailyRuns,
   changes,
 }: {
   account: AccountDetail;
   automation: AutomationJobs;
+  dailyRuns: DailyRunsState;
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -340,6 +344,7 @@ export function AccountDetailView({
       <UsageCard account={account} />
       <BrandsCard account={account} />
       <AutomationCard accountId={account.id} jobs={automation} />
+      <DailyRunsCard accountId={account.id} planId={account.planId} state={dailyRuns} />
 
       <Card data-slot="staff-contract-plan">
         <CardHeader>
@@ -1057,6 +1062,13 @@ function ChangeLine({ change }: { change: StaffChange }) {
     return t('accountStopped', { status: String(before.subscription_status ?? '—') });
   }
   if (change.action === 'automation_settings_changed') return t('automationChanged');
+  if (change.action === 'daily_runs_changed') {
+    const runs = (value: unknown) => (typeof value === 'number' && value > 1 ? value : 1);
+    return t('dailyRunsChanged', {
+      from: runs(before.max_daily_runs),
+      to: runs(after.max_daily_runs),
+    });
+  }
   if (change.action === 'account_started') {
     return t('accountStarted', { status: String(after.subscription_status ?? '—') });
   }
@@ -1078,4 +1090,123 @@ function ChangeLine({ change }: { change: StaffChange }) {
     });
   }
   return t('removed', { from: contractName(before.contract_plan), to: planName(after.plan) });
+}
+
+/**
+ * Runs per day (00638): off unless the customer asks. Staff turn it on for
+ * a Growth or Enterprise account and pick the most runs a prompt can have;
+ * the customer's Admins and Managers then choose each prompt's runs. Each
+ * change saves at once. Turning it off or lowering it brings the prompts
+ * above it down at once; nothing is deleted.
+ */
+function DailyRunsCard({
+  accountId,
+  planId,
+  state,
+}: {
+  accountId: string;
+  planId: PlanId;
+  state: DailyRunsState;
+}) {
+  const t = useTranslations('staffAccounts.dailyRuns');
+  const tErrors = useTranslations('staffAccounts.errors');
+  const router = useRouter();
+  const [allowance, setAllowance] = useState(state.allowance);
+  const [saving, setSaving] = useState(false);
+  const allowed = dailyRunsAllowedOn(planId);
+  const on = allowance > 1;
+
+  async function save(next: number) {
+    const before = allowance;
+    setAllowance(next);
+    setSaving(true);
+    try {
+      const result = await saveDailyRuns(accountId, next);
+      if (!result.ok) {
+        setAllowance(before);
+        toast.error(result.reason === 'plan' ? t('planOnly') : tErrors(result.reason));
+        return;
+      }
+      toast.success(next > 1 ? t('saved', { runs: next }) : t('turnedOff'));
+      router.refresh();
+    } catch (err) {
+      setAllowance(before);
+      toast.error(tErrors('failed', { error: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Card data-slot="staff-daily-runs">
+      <CardHeader>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <CardTitle>{t('title')}</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={on}
+            aria-label={t('toggle')}
+            disabled={saving || (!allowed && !on)}
+            onClick={() => void save(on ? 1 : DAILY_RUNS_CHOICES[0])}
+            data-slot="staff-daily-runs-switch"
+            className={cn(
+              'relative mt-0.5 h-[18px] w-[30px] shrink-0 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60',
+              on ? 'bg-foreground' : 'bg-muted-foreground/40',
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'absolute top-0.5 size-3.5 rounded-full bg-background transition-[inset-inline-start]',
+                on ? 'start-[14px]' : 'start-0.5',
+              )}
+            />
+          </button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {!allowed && !on ? (
+          <p className="text-sm text-muted-foreground">{t('planOnly')}</p>
+        ) : (
+          <div className="flex flex-wrap gap-x-8 gap-y-3">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">{t('most')}</p>
+              <div className="mt-1.5 flex gap-1.5" role="group" aria-label={t('most')}>
+                {DAILY_RUNS_CHOICES.map((runs) => (
+                  <button
+                    key={runs}
+                    type="button"
+                    disabled={saving || !on || !allowed}
+                    aria-pressed={allowance === runs}
+                    onClick={() => void save(runs)}
+                    className={cn(
+                      'h-7 min-w-8 rounded-full px-2.5 text-xs tabular-nums disabled:cursor-not-allowed',
+                      allowance === runs ? SEGMENT_ON : SEGMENT_OFF,
+                      !on && 'opacity-50',
+                    )}
+                  >
+                    {runs}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">{t('inUse')}</p>
+              <p className="mt-1.5 text-sm">
+                {t('inUseLine', {
+                  prompts: formatNumber(state.promptsOnMore),
+                  locations: formatNumber(state.extraLocations),
+                })}
+              </p>
+            </div>
+          </div>
+        )}
+        <p className="text-xs text-muted-foreground">{t('note')}</p>
+      </CardContent>
+    </Card>
+  );
 }
