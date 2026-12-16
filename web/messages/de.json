@@ -18131,15 +18131,15 @@
           }
         }
       },
-      "addAll": "Alle hinzufügen",
+      "addAll": "Alle tracken",
       "newSuggestions": "Neue Prompts finden",
       "language": {
         "label": "Sprache",
         "title": "Die Sprache, in der neue Vorschläge geschrieben werden. Sie startet mit der Inhaltssprache Ihrer Marke."
       },
       "generatingSuggestions": "Wird erstellt…",
-      "addingAll": "Wird hinzugefügt…",
-      "addAllTitle": "Jeden unten aufgeführten Vorschlag zu Ihren getrackten Prompts hinzufügen",
+      "addingAll": "Wird gestartet…",
+      "addAllTitle": "Alle unten aufgeführten Vorschläge tracken",
       "addAllDone": "{count, plural, one {# Prompt zu Ihrer getrackten Liste hinzugefügt} other {# Prompts zu Ihrer getrackten Liste hinzugefügt}}",
       "addAllHandled": "Diese Vorschläge wurden bereits hinzugefügt oder verworfen",
       "addAllFailed": "Vorschläge konnten nicht hinzugefügt werden",

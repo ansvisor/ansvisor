@@ -18106,15 +18106,15 @@
           }
         }
       },
-      "addAll": "إضافة الكل",
+      "addAll": "تتبّع الكل",
       "newSuggestions": "ابحث عن Prompts جديدة",
       "language": {
         "label": "اللغة",
         "title": "اللغة التي تُكتب بها الاقتراحات الجديدة. تبدأ بلغة محتوى علامتك التجارية."
       },
       "generatingSuggestions": "جارٍ الإنشاء…",
-      "addingAll": "جارٍ الإضافة…",
-      "addAllTitle": "إضافة كل اقتراح مدرج أدناه إلى قائمة Prompts التي تتبعها",
+      "addingAll": "جارٍ البدء…",
+      "addAllTitle": "ابدأ تتبّع كل اقتراح مدرج أدناه",
       "addAllDone": "تمت إضافة {count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# من Prompts} other {# Prompt}} إلى قائمة التتبع الخاصة بك",
       "addAllHandled": "تمت إضافة هذه الاقتراحات بالفعل أو تم تجاهلها",
       "addAllFailed": "تعذر إضافة الاقتراحات",
