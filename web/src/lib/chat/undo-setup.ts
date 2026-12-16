@@ -24,7 +24,7 @@ async function readPrompts(brandId: string | null, promptIds: string[]) {
   if (promptIds.length === 0) return [];
   let read = supabaseAdmin
     .from('prompts')
-    .select('id, text, is_active, regions')
+    .select('id, text, is_active, regions, daily_runs')
     .in('id', promptIds);
   if (brandId) {
     const sets = await brandPromptSets(brandId);
@@ -38,6 +38,7 @@ async function readPrompts(brandId: string | null, promptIds: string[]) {
     text: string;
     is_active: boolean;
     regions: string[] | null;
+    daily_runs: number | null;
   }[];
 }
 
@@ -140,7 +141,7 @@ const pausePrompts: UndoRule = {
       if (!org) return 'gone';
       const usage = await getOrgLocationUsage(supabaseAdmin, orgId);
       const adding = activationDelta(
-        paused.map((row) => ({ isActive: false, regions: row.regions })),
+        paused.map((row) => ({ isActive: false, regions: row.regions, dailyRuns: row.daily_runs })),
       );
       const full = locationLimitMessage(planFromOrgRow(org), usage.total, adding);
       if (full) return { refused: 'quota_exceeded', message: full };

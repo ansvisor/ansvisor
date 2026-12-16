@@ -272,3 +272,30 @@ describe('waiting (plan full) (Simplify PR 15)', () => {
     });
   });
 });
+
+describe('runs per day (00638)', () => {
+  it('counts a prompt’s locations once for each run a day', () => {
+    expect(promptLocationCount(['TR', 'DE'], 3)).toBe(6);
+    expect(promptLocationCount([], 2)).toBe(2);
+    expect(promptLocationCount(['TR'], undefined)).toBe(1);
+    // Not a number of runs: one run, as the column's default.
+    expect(promptLocationCount(['TR'], 9)).toBe(1);
+  });
+
+  it('brings a paused prompt’s runs back when it is resumed', () => {
+    expect(activationDelta([{ isActive: false, regions: ['TR', 'DE'], dailyRuns: 2 }])).toBe(4);
+  });
+
+  it('prices a location added to a prompt on more runs once a run', () => {
+    const plan = planBulkLocationChange(
+      [
+        { id: 'a', regions: ['TR'], dailyRuns: 3 },
+        { id: 'b', regions: ['TR'] },
+      ],
+      'add',
+      ['DE'],
+    );
+    expect(plan.changes.map((c) => c.delta)).toEqual([3, 1]);
+    expect(plan.delta).toBe(4);
+  });
+});
