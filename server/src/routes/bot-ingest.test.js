@@ -35,7 +35,7 @@ vi.mock('../lib/plan-guard.js', () => ({
   },
 }));
 
-const { default: router } = await import('./bot-ingest.js');
+const { default: router, senderSecret } = await import('./bot-ingest.js');
 const { PlanLimitError } = await import('../lib/plan-guard.js');
 const { botIngestKey } = await import('../middleware/rate-limiter.js');
 const { clearVerifiedTokens } = await import('../middleware/verified-tokens.js');
@@ -73,6 +73,21 @@ const post = (secret, body) =>
     body: JSON.stringify(body),
   });
 
+describe('senderSecret (#2165)', () => {
+  const basic = (value) => `Basic ${Buffer.from(value).toString('base64')}`;
+
+  it('reads a bearer token, or the password of Basic authentication', () => {
+    expect(senderSecret('Bearer abot_x')).toBe('abot_x');
+    expect(senderSecret(basic('ansvisor:abot_x'))).toBe('abot_x');
+    expect(senderSecret(basic('ansvisor:abot:with:colons'))).toBe('abot:with:colons');
+  });
+
+  it('reads nothing from a missing header or Basic authentication without a password', () => {
+    expect(senderSecret(undefined)).toBe('');
+    expect(senderSecret(basic('ansvisor'))).toBe('');
+  });
+});
+
 describe('Fastly HTTPS logging domain challenge', () => {
   it('returns the wildcard Fastly service proof without exposing a connection secret', async () => {
     const res = await fetch(url.replace('/bots/ingest', '/.well-known/fastly/logging/challenge'));
@@ -99,6 +114,20 @@ describe('POST /bots/ingest', () => {
     ]);
     expect(ingestLogFile).not.toHaveBeenCalled();
     expect(logFileRead).not.toHaveBeenCalled();
+  });
+
+  it("finds an Akamai DataStream connection by the secret in Basic authentication's password", async () => {
+    connectionForSecret.mockResolvedValue(null);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Basic ${Buffer.from('ansvisor:abot_akamai').toString('base64')}`,
+      },
+      body: '{}',
+    });
+    expect(res.status).toBe(401);
+    expect(connectionForSecret).toHaveBeenCalledWith('abot_akamai');
   });
 
   it("reads a Vercel drain's entries as one file, keyed by its body", async () => {

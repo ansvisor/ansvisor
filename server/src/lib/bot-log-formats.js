@@ -322,6 +322,52 @@ export async function readNetlifyBody(text) {
   return { records: lines.length, requests };
 }
 
+/** DataStream 2's reqTimeSec, epoch seconds (with or without a fraction), as an ISO time. */
+function akamaiTime(value) {
+  const n = Number(value);
+  return value !== '' && Number.isFinite(n) ? isoTime(n * 1000) : undefined;
+}
+
+/** A DataStream 2 value is RFC 1738 escaped: '+' is a space and %XX a byte. */
+function akamaiDecode(value) {
+  if (typeof value !== 'string') return value;
+  const plain = value.replace(/\+/g, ' ');
+  try {
+    return decodeURIComponent(plain);
+  } catch {
+    return plain;
+  }
+}
+
+/**
+ * Akamai DataStream 2 (#2165): JSON log lines sent to a custom HTTPS
+ * destination. Every value is a string; `UA` is RFC 1738 escaped, and
+ * `reqPath` may come with or without its leading slash.
+ */
+export async function readAkamaiBody(text) {
+  const lines = await readLines(text);
+  const requests = lines
+    .filter((l) => l && typeof l === 'object' && 'UA' in l)
+    .map((l) => {
+      const path = typeof l.reqPath === 'string' ? l.reqPath.replace(/^\/?/, '/') : '/';
+      const query = typeof l.queryStr === 'string' && l.queryStr ? `?${l.queryStr}` : '';
+      const status = Number(l.statusCode);
+      return {
+        userAgent: akamaiDecode(l.UA),
+        ip: l.cliIP,
+        url:
+          typeof l.reqHost === 'string' && l.reqHost
+            ? `https://${l.reqHost}${path}${query}`
+            : `${path}${query}`,
+        status: Number.isFinite(status) ? status : l.statusCode,
+        at: akamaiTime(l.reqTimeSec),
+        country: l.country,
+      };
+    })
+    .filter((r) => r.at !== undefined);
+  return { records: lines.length, requests };
+}
+
 const READERS = {
   cloudflare_worker: readWorkerBody,
   cloudflare_logpush: readLogpushBody,
@@ -329,6 +375,7 @@ const READERS = {
   log_webhook: readJsonLinesBody,
   fastly_log_stream: readFastlyBody,
   netlify_log_drain: readNetlifyBody,
+  akamai_datastream: readAkamaiBody,
   log_upload: readUploadBody,
 };
 

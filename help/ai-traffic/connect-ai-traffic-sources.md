@@ -70,3 +70,11 @@ Netlify log drains are available on Enterprise plans. On **AI Traffic Analytics*
 In Netlify, open your site's **Log drains** and add a **General HTTP endpoint** drain. Use the endpoint from Ansvisor, keep the format Netlify suggests for HTTP endpoints, and add the **Authorization** header with the bearer value.
 
 Netlify sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
+
+## Connect Akamai AI bot logs
+
+On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.
+
+In Akamai Control Center, create a DataStream 2 stream for your site's property and tick the data set fields Ansvisor lists. Choose **JSON** as the log format and **Custom HTTPS** as the destination. Set the endpoint, and set **Authentication** to **Basic** with the username and password.
+
+DataStream sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.

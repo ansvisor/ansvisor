@@ -36,6 +36,7 @@ import { LogTooLargeError, readSenderBody } from '../lib/bot-log-formats.js';
 import { WORKER_SECRET_NAME, buildWorkerScript } from '../lib/bot-worker-script.js';
 import {
   FASTLY_LOG_FORMAT,
+  akamaiDataStream,
   logpushJob,
   netlifyLogDrain,
   vercelDrain,
@@ -163,6 +164,7 @@ router.post('/connections/:brandId', async (req, res) => {
       vercelDrain: kind === 'vercel_drain' ? vercelDrain({ endpoint, secret }) : null,
       fastlyLogFormat: kind === 'fastly_log_stream' ? FASTLY_LOG_FORMAT : null,
       netlifyDrain: kind === 'netlify_log_drain' ? netlifyLogDrain({ endpoint, secret }) : null,
+      akamaiStream: kind === 'akamai_datastream' ? akamaiDataStream({ endpoint, secret }) : null,
     });
   } catch (error) {
     return fail(req, res, error, 'create the AI bot connection');

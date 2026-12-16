@@ -16327,6 +16327,9 @@
       "copyEndpoint": "Endpoint URL",
       "copyHeader": "Custom header",
       "copyFastlyFormat": "Fastly JSON log format",
+      "copyUsername": "Username",
+      "copyPassword": "Password",
+      "copyAkamaiFields": "Data set fields to log",
       "vercelFormat": "Format: JSON. Log sources: {sources}.",
       "done": "Done",
       "kinds": {
@@ -16354,6 +16357,11 @@
           "name": "Netlify log drain",
           "what": "Netlify sends your site's request logs to Ansvisor over HTTPS; only AI bots with a verified user agent and source IP are counted.",
           "cost": "Netlify log drains are on Enterprise plans. All incoming log records count toward the monthly raw-log cap, including requests that are not AI bots."
+        },
+        "akamai_datastream": {
+          "name": "Akamai DataStream 2",
+          "what": "Akamai DataStream 2 sends your property's request logs to Ansvisor over HTTPS; only AI bots with a verified user agent and source IP are counted.",
+          "cost": "DataStream 2 is part of your Akamai contract. All incoming log records count toward the monthly raw-log cap, including requests that are not AI bots."
         },
         "log_webhook": {
           "name": "Any server (webhook)",
@@ -16387,6 +16395,11 @@
           "In Netlify, open your site's Log drains (Enterprise plans) and add a General HTTP endpoint drain.",
           "Set the endpoint URL below and choose JSON as the format, then add the custom Authorization header below.",
           "Ansvisor reads each record's user_agent, client_ip, url, status_code, timestamp and country, and keeps only the AI bots."
+        ],
+        "akamai_datastream": [
+          "In Akamai Control Center, create a DataStream 2 stream for your site's property and tick the data set fields below.",
+          "Choose JSON as the log format, then Custom HTTPS as the destination, and set the endpoint URL below.",
+          "Set Authentication to Basic with the username and password below. DataStream won't send a custom Authorization header, so the secret goes as the password."
         ],
         "log_webhook": [
           "In your log shipper (Vector, Fluent Bit, Logstash or your own script), add an HTTP output that POSTs to the endpoint below.",

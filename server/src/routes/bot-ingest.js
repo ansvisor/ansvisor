@@ -1,7 +1,8 @@
 /**
  * POST /bots/ingest — AI-bot requests from a brand's own edge (AT-010, spec
  * §6.1). Public, outside /api: the sender is the customer's Cloudflare,
- * Vercel or Fastly, authenticated by its connection secret (Authorization: Bearer)
+ * Vercel, Fastly, Netlify or Akamai, authenticated by its connection secret
+ * (Authorization: Bearer, or Basic authentication's password for Akamai)
  * before its body is read, so a caller without one can't make the server
  * take in 20 MB. The body is read by the connection's kind
  * (bot-log-formats.js): a Worker's JSON batch, a Logpush file, a Vercel
@@ -52,9 +53,23 @@ export const NOT_STORED = { received: 0, verified: 0, stored: 0, inactive: true 
  * otherwise. Once the organization's plan has ended, 200 with nothing read
  * (whether it has is remembered a few minutes, active-subscriptions.js).
  */
+/**
+ * The connection secret from an Authorization header: a bearer token, or the
+ * password of Basic authentication, for a sender that can't set a custom
+ * Authorization header (Akamai DataStream 2, #2165).
+ */
+export function senderSecret(authorization) {
+  const header = typeof authorization === 'string' ? authorization.trim() : '';
+  const basic = /^Basic\s+(\S+)$/i.exec(header);
+  if (!basic) return header.replace(/^Bearer\s+/i, '');
+  const decoded = Buffer.from(basic[1], 'base64').toString('utf8');
+  const colon = decoded.indexOf(':');
+  return colon === -1 ? '' : decoded.slice(colon + 1);
+}
+
 async function sender(req, res, next) {
   try {
-    const secret = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const secret = senderSecret(req.headers.authorization);
     const connection = await connectionForSecret(secret);
     if (!connection) return res.status(401).json({ error: 'unknown_connection' });
     // Its next requests count against the connection's bucket, not the IP's.

@@ -9,6 +9,7 @@ import {
   readFastlyBody,
   readJsonLinesBody,
   readLogpushBody,
+  readAkamaiBody,
   readNetlifyBody,
   readSenderBody,
   readUploadBody,
@@ -185,6 +186,64 @@ describe('Netlify log drain', () => {
     });
     const throughReader = await readSenderBody('netlify_log_drain', Buffer.from(lines));
     expect(throughReader.requests).toHaveLength(1);
+  });
+});
+
+describe('Akamai DataStream 2 (#2165)', () => {
+  it('reads JSON log lines: decodes the user agent, joins host, path and query, and drops a record without a time', async () => {
+    const lines = [
+      JSON.stringify({
+        version: '1',
+        reqTimeSec: '1794990000',
+        cliIP: '20.171.206.9',
+        UA: 'Mozilla%2F5.0+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%3B+compatible%3B+GPTBot%2F1.2%29',
+        reqHost: 'acme.example',
+        reqPath: 'pricing/plans',
+        queryStr: 'ref=nav',
+        statusCode: '200',
+        country: 'US',
+      }),
+      JSON.stringify({
+        reqTimeSec: '1794990061.25',
+        cliIP: '203.0.113.9',
+        UA: 'Mozilla%2F5.0+Chrome%2F129',
+        reqPath: '/about',
+        statusCode: '404',
+      }),
+      JSON.stringify({ reqTimeSec: '-', cliIP: '203.0.113.10', UA: 'curl%2F8.0', reqPath: '/' }),
+      JSON.stringify({ version: '1', streamId: '58736' }),
+    ].join('\n');
+    const parsed = await readAkamaiBody(lines);
+    expect(parsed).toEqual({
+      records: 4,
+      requests: [
+        {
+          userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)',
+          ip: '20.171.206.9',
+          url: 'https://acme.example/pricing/plans?ref=nav',
+          status: 200,
+          at: '2026-11-18T08:20:00.000Z',
+          country: 'US',
+        },
+        {
+          userAgent: 'Mozilla/5.0 Chrome/129',
+          ip: '203.0.113.9',
+          url: '/about',
+          status: 404,
+          at: '2026-11-18T08:21:01.250Z',
+          country: undefined,
+        },
+      ],
+    });
+    const throughReader = await readSenderBody('akamai_datastream', Buffer.from(lines));
+    expect(throughReader.requests).toHaveLength(2);
+  });
+
+  it('keeps a user agent with a malformed escape as sent, with its plus signs as spaces', async () => {
+    const parsed = await readAkamaiBody(
+      JSON.stringify({ reqTimeSec: '1794990000', cliIP: '1.1.1.1', UA: 'Bot+100%', reqPath: '/' }),
+    );
+    expect(parsed.requests[0].userAgent).toBe('Bot 100%');
   });
 });
 
