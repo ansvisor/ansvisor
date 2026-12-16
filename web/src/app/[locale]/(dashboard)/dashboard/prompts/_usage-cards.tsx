@@ -188,6 +188,7 @@ export function locationQuotaFromUsage(usage: PromptUsageSummary): LocationQuota
     used,
     planId: usage.plan.key,
     planName: isKnownPlan(usage.plan.key) ? PLANS[usage.plan.key].name : usage.plan.name,
+    maxDailyRuns: usage.plan.maxDailyRuns ?? 1,
   };
 }
 

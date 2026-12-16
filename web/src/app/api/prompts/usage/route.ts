@@ -1,3 +1,4 @@
+import { effectiveMaxDailyRuns } from '@/lib/daily-runs';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -42,13 +43,19 @@ export async function GET(req: Request) {
     // The brand with its organization's plan columns, and the counts, in one
     // round trip. RLS: only a brand of the caller's own organization comes
     // back, and the RPC returns no row for any other.
-    const [{ data: brand, error: brandError }, row] = await Promise.all([
+    const [{ data: brand, error: brandError }, row, { data: runsRow }] = await Promise.all([
       supabase
         .from('brands')
         .select(`organization_id, organizations(${ORG_PLAN_COLUMNS})`)
         .eq('id', brandId)
         .maybeSingle(),
       fetchPromptUsageRow(supabase, brandId),
+      // Runs per day (00638): what Ansvisor staff allowed the organization.
+      supabase
+        .from('brands')
+        .select('organizations(max_daily_runs)')
+        .eq('id', brandId)
+        .maybeSingle(),
     ]);
     if (brandError) throw new Error(brandError.message);
     if (!brand || !row) return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
@@ -65,9 +72,18 @@ export async function GET(req: Request) {
         console.error('[prompts/usage] Slot usage not read:', err);
       }
     }
-    return NextResponse.json(toPromptUsageSummary(row, plan, new Date(), { ended, slots }), {
-      headers: { 'Cache-Control': 'private, no-store' },
-    });
+    // Runs per day (00638): what staff allowed, on a plan that has it.
+    const maxDailyRuns = effectiveMaxDailyRuns(
+      plan.id,
+      (runsRow as { organizations?: { max_daily_runs?: unknown } | null } | null)?.organizations
+        ?.max_daily_runs,
+    );
+    return NextResponse.json(
+      toPromptUsageSummary(row, plan, new Date(), { ended, slots, maxDailyRuns }),
+      {
+        headers: { 'Cache-Control': 'private, no-store' },
+      },
+    );
   } catch (err) {
     console.error('[prompts/usage]', err);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });

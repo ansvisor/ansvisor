@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PromptResultWithText } from '@/lib/actions/tracking';
-import { groupByPlatform } from './grouping';
+import { dayRuns, groupByPlatform } from './grouping';
 
 function result(overrides: Partial<PromptResultWithText>): PromptResultWithText {
   return {
@@ -74,5 +74,17 @@ describe('groupByPlatform', () => {
 
     expect(groups).toHaveLength(2);
     expect(groups.map((group) => group.key).sort()).toEqual(['chatgpt-web', 'grok-web']);
+  });
+});
+
+describe('dayRuns (00638)', () => {
+  it('numbers each UTC day’s answers per model and location, oldest first', () => {
+    const runs = dayRuns([
+      result({ id: 'b', createdAt: '2026-12-16T14:05:00.000Z', region: 'US' }),
+      result({ id: 'a', createdAt: '2026-12-16T02:05:00.000Z', region: 'US' }),
+      result({ id: 'de', createdAt: '2026-12-16T14:06:00.000Z', region: 'DE' }),
+      result({ id: 'next', createdAt: '2026-12-17T02:05:00.000Z', region: 'US' }),
+    ]);
+    expect(Object.fromEntries(runs)).toEqual({ a: 1, b: 2, de: 1, next: 1 });
   });
 });

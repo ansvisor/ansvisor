@@ -30,6 +30,7 @@ const onViewsChange = vi.fn((next: PromptTableViews) => {
   render();
 });
 let canManage = true;
+let runsShown = false;
 
 function render() {
   act(() => {
@@ -42,6 +43,7 @@ function render() {
           views={views}
           onViewsChange={onViewsChange}
           locations={['US', 'TR']}
+          runsShown={runsShown}
         />
       </NextIntlClientProvider>,
     );
@@ -67,6 +69,7 @@ beforeEach(() => {
   onViewsChange.mockClear();
   views = { mine: null, brand: null };
   canManage = true;
+  runsShown = false;
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -79,6 +82,19 @@ afterEach(() => {
 });
 
 describe('ColumnsPanel', () => {
+  it('lists Per day only where the workspace has runs a day (00638)', async () => {
+    await open();
+    expect(document.body.textContent).not.toContain('Per day');
+    act(() => root.unmount());
+    root = createRoot(container);
+    runsShown = true;
+    await open();
+    expect(container.textContent).toContain('Columns · 14');
+    expect(item('Per day').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
   it('shows every column but Work on by default, and saves a hidden one for the person', async () => {
     await open();
     expect(container.textContent).toContain('Columns · 13');

@@ -97,7 +97,8 @@
     "text_required": "请输入 Prompt 的文本。",
     "limit_check_failed": "无法检查你套餐的 Prompt 地区数。请重试。",
     "too_many_prompts": "每次最多导入 {max, number} 个 Prompt。",
-    "platforms_not_in_plan": "{platforms} 不在你的套餐中。请在 设置 › 账单 中添加平台 slot。"
+    "platforms_not_in_plan": "{platforms} 不在你的套餐中。请在 设置 › 账单 中添加平台 slot。",
+    "daily_runs_not_allowed": "{max, plural, one {您工作区的 Prompt 每天运行 1 次。如需更频繁运行,请联系我们。} other {您工作区的 Prompt 每天最多可运行 # 次。}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "更改 Chat 设置需要订阅方案",
       "changeTags": "更改标签需要订阅方案",
       "removeTags": "移除标签需要订阅方案",
-      "addActions": "添加操作需要订阅方案"
+      "addActions": "添加操作需要订阅方案",
+      "setDailyRuns": "更改每日运行次数需要有效方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -18649,7 +18651,8 @@
         "competition": "竞争度",
         "runs": "运行次数",
         "added": "添加时间",
-        "lastRun": "上次运行"
+        "lastRun": "上次运行",
+        "perDay": "每天"
       },
       "picker": {
         "button": "列 · {count}",
@@ -18690,7 +18693,8 @@
         "added": "添加此 Prompt 的时间。",
         "lastRun": "此 Prompt 上次检查的时间。",
         "prompt": "人们向 AI 提出的问题。",
-        "topic": "人们向 AI 询问的主题。"
+        "topic": "人们向 AI 询问的主题。",
+        "perDay": "此 Prompt 每天在每个平台上被提问的次数。每次运行都会在您的套餐中将其位置计算一次。"
       },
       "improving": {
         "label": "{code} · 优化中",
@@ -19151,7 +19155,8 @@
         "showResponse": "显示回答",
         "hideResponse": "隐藏回答",
         "openFullPage": "打开完整页面",
-        "showingLatest": "显示此平台 {total, plural, one {# 次} other {# 次}}运行中最近的 {shown} 次。"
+        "showingLatest": "显示此平台 {total, plural, one {# 次} other {# 次}}运行中最近的 {shown} 次。",
+        "run": "第 {run} 次运行"
       },
       "sources": {
         "title": "热门来源",
@@ -19204,7 +19209,9 @@
         "empty": "此 Prompt 没有待处理的机会。",
         "briefReady": "简报已就绪",
         "viewAll": "查看全部 {total} 个"
-      }
+      },
+      "dailyRuns": "每天 {count}×",
+      "dailyRunsTitle": "每天在每个平台上提问 {count} 次。可见度显示当天的平均值。"
     },
     "outcomes": {
       "volumes": {
@@ -19392,6 +19399,25 @@
       "empty": "暂无搜索量数据",
       "estQueries": "预估查询量：",
       "share": "占比："
+    },
+    "dailyRuns": {
+      "title": "每日运行次数",
+      "lead": "所选 Prompt 每天在每个平台上被提问的次数。可见度显示当天各次运行的平均值。",
+      "selected": "{count, plural, other {已选择 # 个 Prompt}}",
+      "times": "{count, plural, one {每天 1 次} other {每天 # 次}}",
+      "default": "默认",
+      "zone": "大致开始时间（{zone}）。",
+      "utc": "大致开始时间（UTC）。",
+      "usage": "Prompt 位置",
+      "usageTip": "每次运行都会在您的套餐中将 Prompt 的位置计算一次。已暂停的 Prompt 在恢复前不计入。",
+      "usageLine": "{before} → {after} / {max}",
+      "over": "这超出了您套餐的 Prompt 位置额度。请选择更少的运行次数或暂停部分 Prompt。",
+      "saved": "{count, plural, other {# 个 Prompt}}现在{runs, plural, one {每天运行 1 次} other {每天运行 # 次}}。",
+      "saveFailed": "无法更改每日运行次数。请重试。",
+      "cancel": "取消",
+      "save": "保存",
+      "cell": "{count}×",
+      "bulkButton": "每日运行次数"
     }
   },
   "promptDemand": {

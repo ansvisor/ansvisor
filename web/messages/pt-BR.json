@@ -97,7 +97,8 @@
     "text_required": "Digite o texto do Prompt.",
     "limit_check_failed": "Não foi possível verificar os locais de Prompt do seu plano. Tente de novo.",
     "too_many_prompts": "Importe no máximo {max, number} Prompts de cada vez.",
-    "platforms_not_in_plan": "{platforms} não {count, plural, one {está} other {estão}} no seu plano. Adicione slots de plataforma em Configurações › Faturamento."
+    "platforms_not_in_plan": "{platforms} não {count, plural, one {está} other {estão}} no seu plano. Adicione slots de plataforma em Configurações › Faturamento.",
+    "daily_runs_not_allowed": "{max, plural, one {Os Prompts do seu espaço de trabalho são executados uma vez por dia. Fale conosco para executá-los com mais frequência.} other {Os Prompts do seu espaço de trabalho podem ser executados no máximo # vezes por dia.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Alterar as configurações do Chat exige um plano",
       "changeTags": "Alterar tags exige um plano",
       "removeTags": "Remover tags exige um plano",
-      "addActions": "Adicionar ações requer um plano"
+      "addActions": "Adicionar ações requer um plano",
+      "setDailyRuns": "Alterar as execuções por dia requer um plano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} por mês, faturado anualmente",
@@ -18706,7 +18708,8 @@
         "competition": "Concorrência",
         "runs": "Execuções",
         "added": "Adicionado",
-        "lastRun": "Última execução"
+        "lastRun": "Última execução",
+        "perDay": "Por dia"
       },
       "picker": {
         "button": "Colunas · {count}",
@@ -18747,7 +18750,8 @@
         "added": "Quando este prompt foi adicionado.",
         "lastRun": "Quando este prompt foi verificado pela última vez.",
         "prompt": "O que as pessoas perguntam à IA.",
-        "topic": "O assunto sobre o qual as pessoas perguntam à IA."
+        "topic": "O assunto sobre o qual as pessoas perguntam à IA.",
+        "perDay": "Quantas vezes por dia este Prompt é perguntado em cada plataforma. Cada execução conta seus locais uma vez no seu plano."
       },
       "improving": {
         "label": "{code} · Otimizando",
@@ -19208,7 +19212,8 @@
         "showResponse": "Mostrar resposta",
         "hideResponse": "Ocultar resposta",
         "openFullPage": "Abrir página completa",
-        "showingLatest": "Mostrando as {shown} mais recentes de {total, plural, one {# execução} other {# execuções}} desta plataforma."
+        "showingLatest": "Mostrando as {shown} mais recentes de {total, plural, one {# execução} other {# execuções}} desta plataforma.",
+        "run": "Execução {run}"
       },
       "sources": {
         "title": "Principais fontes",
@@ -19261,7 +19266,9 @@
         "empty": "Nenhuma oportunidade aberta para este Prompt.",
         "briefReady": "Brief pronto",
         "viewAll": "Ver todas ({total})"
-      }
+      },
+      "dailyRuns": "{count}× por dia",
+      "dailyRunsTitle": "Perguntado {count} vezes por dia em cada plataforma. A visibilidade mostra a média do dia."
     },
     "outcomes": {
       "volumes": {
@@ -19449,6 +19456,25 @@
       "empty": "Sem dados de volume disponíveis",
       "estQueries": "Consultas est.:",
       "share": "Participação:"
+    },
+    "dailyRuns": {
+      "title": "Execuções por dia",
+      "lead": "Quantas vezes por dia os Prompts selecionados são perguntados em cada plataforma. A visibilidade mostra a média do dia entre as execuções.",
+      "selected": "{count, plural, one {# Prompt selecionado} other {# Prompts selecionados}}",
+      "times": "{count, plural, one {Uma vez por dia} other {# vezes por dia}}",
+      "default": "Padrão",
+      "zone": "Horários de início aproximados em {zone}.",
+      "utc": "Horários de início aproximados em UTC.",
+      "usage": "Locais de Prompts",
+      "usageTip": "Cada execução conta os locais de um Prompt uma vez no seu plano. Prompts pausados não contam até serem retomados.",
+      "usageLine": "{before} → {after} de {max}",
+      "over": "Isso ultrapassa os locais de Prompts do seu plano. Escolha menos execuções ou pause alguns Prompts.",
+      "saved": "{count, plural, one {# Prompt agora é executado} other {# Prompts agora são executados}} {runs, plural, one {uma vez por dia} other {# vezes por dia}}.",
+      "saveFailed": "Não foi possível alterar as execuções por dia. Tente novamente.",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "cell": "{count}×",
+      "bulkButton": "Execuções por dia"
     }
   },
   "promptDemand": {

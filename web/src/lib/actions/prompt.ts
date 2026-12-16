@@ -27,6 +27,7 @@ import {
 import { DEFAULT_PROMPT_RANGE_DAYS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import { PROMPT_DELETE_BATCH } from '@/lib/prompt-bulk-actions';
 import { isValidLocation } from '@/lib/region';
+import { effectiveMaxDailyRuns, isDailyRuns } from '@/lib/daily-runs';
 import { createLimiter } from '@/lib/limiter';
 import {
   MATRIX_READS_AT_ONCE,
@@ -169,7 +170,9 @@ export type PromptErrorCode =
   | 'prompts_unavailable'
   | 'text_required'
   | 'limit_check_failed'
-  | 'too_many_prompts';
+  | 'too_many_prompts'
+  // More runs a day than the workspace may have (00638).
+  | 'daily_runs_not_allowed';
 
 /** The figures and names a refusal's words carry. */
 export type PromptErrorValues = Record<string, string | number>;
@@ -961,14 +964,21 @@ export interface LocationQuota {
    * set by getLocationQuota, absent where the quota comes from elsewhere.
    */
   region?: string;
+  /**
+   * The most runs a day the workspace's prompts may have (00638): 1 unless
+   * Ansvisor staff allowed more, on Growth or Enterprise. Set by
+   * getLocationQuota.
+   */
+  maxDailyRuns?: number;
 }
 
 export async function getLocationQuota(brandId: string): Promise<LocationQuota> {
   const supabase = await createClient();
   const { organizationId: orgId, region } = await getBrandContext(supabase, brandId);
-  const [plan, usage] = await Promise.all([
+  const [plan, usage, maxDailyRuns] = await Promise.all([
     getOrgPlan(orgId),
     getOrgLocationUsage(supabase, orgId),
+    orgDailyRunsAllowance(supabase, orgId),
   ]);
   return {
     maxPrompts: plan.limits.maxPrompts,
@@ -976,6 +986,7 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
     planId: plan.id,
     planName: plan.name,
     region,
+    maxDailyRuns: effectiveMaxDailyRuns(plan.id, maxDailyRuns),
   };
 }
 
@@ -1588,6 +1599,139 @@ export async function setPromptsActive(
     .select('id');
   if (error) return { error: error.message };
   return { updated: data?.length ?? 0 };
+}
+
+/** What staff allowed the workspace (organizations.max_daily_runs, 00638); 1 when unreadable. */
+async function orgDailyRunsAllowance(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  organizationId: string,
+): Promise<number> {
+  const { data } = await supabase
+    .from('organizations')
+    .select('max_daily_runs')
+    .eq('id', organizationId)
+    .maybeSingle();
+  const value = (data as { max_daily_runs?: unknown } | null)?.max_daily_runs;
+  return isDailyRuns(value) ? value : 1;
+}
+
+export type SetPromptsDailyRunsResult =
+  | { updated: number }
+  | {
+      error: string;
+      code?: 'plan_limit' | PromptErrorCode;
+      limit?: 'locations';
+      values?: PromptErrorValues;
+    };
+
+/**
+ * How many times a day these prompts are asked (00638), 1 to what Ansvisor
+ * staff allowed the workspace. Each run counts a prompt's locations once on
+ * the plan, so raising it is metered like adding locations: when the plan
+ * has no room for the active prompts' extra runs, nothing is written. Paused
+ * prompts take no room until resumed. The database refuses a prompt above
+ * the workspace's allowance too (guard_prompt_daily_runs). RLS decides which
+ * prompts the caller may change. Errors come back as values.
+ */
+export async function setPromptsDailyRuns(
+  promptIds: string[],
+  runs: number,
+): Promise<SetPromptsDailyRunsResult> {
+  await assertWritable();
+  const ids = [...new Set(promptIds)].filter(Boolean);
+  if (!isDailyRuns(runs)) {
+    return {
+      error: 'Runs a day must be 1 to 4.',
+      code: 'daily_runs_not_allowed',
+      values: { max: 4 },
+    };
+  }
+  if (ids.length === 0) return { error: 'Select at least one prompt.', code: 'no_prompt' };
+  const supabase = await createClient();
+
+  const rows: {
+    id: string;
+    regions: string[];
+    dailyRuns: number;
+    isActive: boolean;
+    orgId: string;
+  }[] = [];
+  for (let i = 0; i < ids.length; i += BULK_LOCATION_READ_CHUNK) {
+    const { data, error } = await supabase
+      .from('prompts')
+      .select(
+        'id, regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))',
+      )
+      .in('id', ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
+    if (error) return { error: error.message };
+    for (const row of data ?? []) {
+      const orgId = (row.prompt_sets as unknown as { brands: { organization_id: string } } | null)
+        ?.brands?.organization_id;
+      if (!orgId) continue;
+      rows.push({
+        id: row.id as string,
+        regions: (row.regions as string[] | null) ?? [],
+        dailyRuns: (row.daily_runs as number | null) ?? 1,
+        isActive: row.is_active !== false,
+        orgId,
+      });
+    }
+  }
+  const orgIds = new Set(rows.map((row) => row.orgId));
+  if (rows.length === 0 || orgIds.size !== 1) {
+    return { error: 'None of the selected prompts are available.', code: 'prompts_unavailable' };
+  }
+  const [orgId] = orgIds;
+  const changing = rows.filter((row) => row.dailyRuns !== runs);
+  if (changing.length === 0) return { updated: 0 };
+
+  const [plan, allowance] = await Promise.all([
+    getOrgPlan(orgId),
+    orgDailyRunsAllowance(supabase, orgId),
+  ]);
+  const most = effectiveMaxDailyRuns(plan.id, allowance);
+  if (runs > most) {
+    return {
+      error: `Your workspace's prompts can run at most ${most} ${most === 1 ? 'time' : 'times'} a day.`,
+      code: 'daily_runs_not_allowed',
+      values: { max: most },
+    };
+  }
+
+  const adding = changing
+    .filter((row) => row.isActive)
+    .reduce(
+      (sum, row) =>
+        sum +
+        promptLocationCount(row.regions, runs) -
+        promptLocationCount(row.regions, row.dailyRuns),
+      0,
+    );
+  if (adding > 0) {
+    let limitError: string | null;
+    try {
+      const usage = await getOrgLocationUsage(supabase, orgId);
+      limitError = locationLimitMessage(plan, usage.total, adding);
+    } catch {
+      return { error: 'Could not check your plan. Try again.', code: 'limit_check_failed' };
+    }
+    if (limitError) return { error: limitError, code: 'plan_limit', limit: 'locations' };
+  }
+
+  let updated = 0;
+  for (let i = 0; i < changing.length; i += BULK_LOCATION_READ_CHUNK) {
+    const { data, error } = await supabase
+      .from('prompts')
+      .update({ daily_runs: runs })
+      .in(
+        'id',
+        changing.slice(i, i + BULK_LOCATION_READ_CHUNK).map((row) => row.id),
+      )
+      .select('id');
+    if (error) return { error: error.message };
+    updated += data?.length ?? 0;
+  }
+  return { updated };
 }
 
 /**
