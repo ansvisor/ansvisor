@@ -7,11 +7,11 @@ import { BRAND_VISIBILITY_TABS } from '@/lib/brand-visibility';
 import { ACTION_CENTER_TABS } from '@/lib/action-center/tabs';
 
 /**
- * The left menu has one line per area: an area's pages (its `children` in
- * config/dashboard.ts) are reached only from the tabs on its own page. This
- * guard fails when a page on an area's list has no tab that reaches it, or
- * when a new area with pages has no page tabs at all, so no page is left
- * with no way in.
+ * An area's pages (its `children` in config/dashboard.ts) are the tabs on its
+ * own page, and the entries under it in the left menu, which a person can
+ * close (owner, 2026-12-16). This guard fails when a page on an area's list
+ * has no tab that reaches it, or when a new area with pages has no page tabs
+ * at all, so no page is left with no way in from its own page.
  */
 
 const DASHBOARD = join(__dirname, '../app/[locale]/(dashboard)/dashboard');
@@ -92,6 +92,17 @@ const TAB_SOURCES: Record<string, TabSource> = {
   '/dashboard/content': {
     name: 'SectionTabs in ContentHeader, drawn by each of Content’s pages',
     reachable: (item) => contentTabsReach(item),
+  },
+  // Site Audit's one page, its tabs at their own addresses (withAuditTab):
+  // Overview plain, the others ?tab=<value>.
+  '/dashboard/audit': {
+    name: 'the Site Audit page’s tabs (TabsTrigger values)',
+    reachable: () => {
+      const page = read(join(DASHBOARD, 'audit/page.tsx'));
+      return [...page.matchAll(/<TabsTrigger value="(\w+)"/g)].map(([, value]) =>
+        value === 'overview' ? '/dashboard/audit' : `/dashboard/audit?tab=${value}`,
+      );
+    },
   },
 };
 

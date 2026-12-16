@@ -52,6 +52,10 @@ describe('menuSectionOf', () => {
     expect(menuSectionOf('/pricing')).toBeNull();
   });
 
+  it('names a tab at its own query by its page (Site Audit’s ?tab=pages)', () => {
+    expect(menuSectionOf('/dashboard/audit?tab=pages')).toBe('audit');
+  });
+
   // Lost this week, though under Overview's address, is a section of its own
   // (owner, 2026-12-09).
   it('names Lost this week insights-lost, apart from Overview', () => {

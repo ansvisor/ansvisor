@@ -4,14 +4,14 @@ route: /dashboard
 keywords: [menu dot, green dot, yellow dot, red dot, grey dot, grey ring, new results, needs you, needs attention, working on it, waiting for answers, settings dot, account menu dot]
 synonyms: [what does the dot mean, colored dot, notification dot, badge in the menu, unread]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-11-30
+updated: 2026-12-16
+last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/menu-access.mdx, docs/guides/action-center.mdx]
 ---
-Small dots in the main menu show where something is new since you last opened a page, where something broke, and where Ansvisor is working right now.
+Small dots in the main menu show where something is new since you last opened a page, where something broke, and where Ansvisor is working right now. While an area's pages are open under it in the menu, each dot is on its page; closed, the area shows its pages' strongest dot.
 
 ## Green: New results
 

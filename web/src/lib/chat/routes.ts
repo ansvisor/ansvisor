@@ -4,7 +4,7 @@ import { dashboardNav } from '@/config/dashboard';
 import { type Feature, isCloud } from '@/config/plans';
 import { ALL_DATE_PRESETS } from '@/config/date-presets';
 import { PROMPT_RANGE_PRESETS, SCRAPER_GROUPS } from '@/config/prompt-options';
-import { dashboardNavLabelKeys } from '@/lib/dashboard-navigation';
+import { dashboardNavLabelKeys, isQueryTabEntry } from '@/lib/dashboard-navigation';
 import { adsEnabled } from '@/lib/ads/flag';
 import {
   SETTINGS_SECTIONS,
@@ -209,8 +209,9 @@ export function routeRegistry({
       const name = navName(item.title);
       out.push(route(item.href as ChatHref, name, null, item.requiredFeature));
       for (const child of item.children ?? []) {
-        // Content's Opportunities is the item's own address.
-        if (child.href === item.href) continue;
+        // Content's Opportunities is the item's own address; Site Audit's
+        // tabs (?tab=pages) are its own page.
+        if (child.href === item.href || isQueryTabEntry(child.href)) continue;
         out.push(
           route(
             child.href as ChatHref,

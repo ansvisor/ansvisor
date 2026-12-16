@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { usePathname, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
@@ -64,6 +65,8 @@ const noPrefetch = () => ({
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // Site Audit's tabs are its entries by the address's query (?tab=pages).
+  const searchParams = useSearchParams();
   // Adjust-state-during-render: a page change (a link here, or a mode or a
   // Settings section picked) closes the menu behind it.
   const [openedOn, setOpenedOn] = useState(pathname);
@@ -297,7 +300,11 @@ export function MobileNav() {
                       if (children.length === 0) return link;
                       // A submenu (the Action Center, Prompts, Brand Visibility,
                       // Content), always shown on mobile.
-                      const currentChild = activeChildHref(children, pathname);
+                      const currentChild = activeChildHref(
+                        children,
+                        pathname,
+                        searchParams.toString(),
+                      );
                       return (
                         <div key={item.href}>
                           {link}

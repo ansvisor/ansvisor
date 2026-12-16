@@ -1,5 +1,5 @@
 import type { NavChild, NavGroup, NavItem } from '@/config/dashboard';
-import { CHAT_AGENTIC_HREF, CHAT_HREF } from '@/lib/dashboard-navigation';
+import { CHAT_AGENTIC_HREF, CHAT_HREF, isQueryTabEntry } from '@/lib/dashboard-navigation';
 
 /**
  * The pages Chat's "Add workspace page" lists (the owner's request of
@@ -41,14 +41,18 @@ export function workspacePageGroups(
     const single: WorkspacePage[] = [];
     for (const item of group.items) {
       if (item.href === CHAT_HREF || item.href === CHAT_AGENTIC_HREF) continue;
-      const pages = item.children?.length ? childrenOf(item) : [];
-      if (pages.length > 0) {
+      // Site Audit's tabs (?tab=pages) are its one page: it is a page alone.
+      const pages = item.children?.length
+        ? childrenOf(item).filter((page) => !isQueryTabEntry(page.href))
+        : [];
+      const onlyItself = pages.length === 1 && pages[0].href === item.href;
+      if (pages.length > 0 && !onlyItself) {
         out.push({
           key: item.href,
           label: label(item.title),
           pages: pages.map((page) => ({ href: page.href, label: label(page.title) })),
         });
-      } else if (!item.children?.length) {
+      } else if (!item.children?.length || onlyItself) {
         single.push({ href: item.href, label: label(item.title) });
       }
     }

@@ -203,6 +203,8 @@ describe('the dots after a nightly run', () => {
   });
 
   it('shows green on what has new results and yellow on what needs you, on the items', async () => {
+    // Off every area, so each is closed and carries its pages' dot.
+    nav.pathname = '/dashboard/reports';
     await render();
     expect(dotted()).toEqual({
       // Prompt Suggestions' yellow over Tracked Prompts' green.
@@ -212,6 +214,14 @@ describe('the dots after a nightly run', () => {
       '/dashboard/action-center': 'yellow',
       '/dashboard/content': 'yellow',
     });
+  });
+
+  it('moves an open area’s dot to its pages under it', async () => {
+    await render();
+    // The Action Center, shown, is open: its pages carry the dots.
+    expect(dotIn(link('/dashboard/action-center'))).toBeNull();
+    const pages = container.querySelector('[data-nav-pages="/dashboard/action-center"]')!;
+    expect(Object.values(dotted(pages))).toContain('yellow');
   });
 
   it('turns Prompts yellow while prompts wait (plan full) (PR 16)', async () => {
@@ -240,6 +250,7 @@ describe('the dots after a nightly run', () => {
   });
 
   it('shows dots alone: no words beside Visibility, no count, none on a group’s title', async () => {
+    nav.pathname = '/dashboard/reports';
     await render();
     expect(link('/dashboard/insights')!.textContent).toBe('Visibility');
     expect(dotIn(link('/dashboard/insights'))).toBe('green');
