@@ -18111,6 +18111,8 @@
           "empty": "Keine passende Kategorie.",
           "shown": "{shown, number} von {total, number} Kategorien angezeigt",
           "more": "Mehr anzeigen",
+          "feedNote": "Kategorien stammen aus Ihrem Produkt-Feed: Er enthält {count, plural, one {# Kategorie} other {# Kategorien}}. Neue Kategorien erscheinen hier, sobald sie im Feed sind.",
+          "manageCatalog": "Katalog verwalten",
           "rest": {
             "title": "Die anderen Kategorien, der Reihe nach",
             "best_selling": "Meistverkaufte zuerst",

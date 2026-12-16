@@ -18114,6 +18114,8 @@
           "empty": "Aucune catégorie ne correspond.",
           "shown": "{shown, number} catégories sur {total, number} affichées",
           "more": "Afficher plus",
+          "feedNote": "Les catégories viennent de votre flux produits : il en contient {count, plural, one {#} other {#}}. Les nouvelles catégories apparaissent ici dès qu'elles sont dans votre flux.",
+          "manageCatalog": "Gérer le catalogue",
           "rest": {
             "title": "Les autres catégories, à tour de rôle",
             "best_selling": "Les plus vendues d’abord",

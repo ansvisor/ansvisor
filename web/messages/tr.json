@@ -18096,6 +18096,8 @@
           "empty": "Eşleşen kategori yok.",
           "shown": "{total, number} kategoriden {shown, number} tanesi gösteriliyor",
           "more": "Daha fazla göster",
+          "feedNote": "Kategoriler ürün feed'inizden gelir: feed'inizde {count, number} kategori var. Feed'e eklenen yeni kategoriler burada görünür.",
+          "manageCatalog": "Kataloğu yönet",
           "rest": {
             "title": "Diğer kategoriler, sırayla",
             "best_selling": "En çok satandan",

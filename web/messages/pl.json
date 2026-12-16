@@ -18095,6 +18095,8 @@
           "empty": "Brak pasujących kategorii.",
           "shown": "Pokazano {shown, number} z {total, number} kategorii",
           "more": "Pokaż więcej",
+          "feedNote": "Kategorie pochodzą z Twojego feedu produktów: liczba kategorii w feedzie: {count, number}. Nowe kategorie pojawią się tutaj, gdy trafią do feedu.",
+          "manageCatalog": "Zarządzaj katalogiem",
           "rest": {
             "title": "Pozostałe kategorie, po kolei",
             "best_selling": "Najlepiej sprzedające się najpierw",

@@ -18049,6 +18049,8 @@
           "empty": "没有匹配的类别。",
           "shown": "已显示 {total, number} 个类别中的 {shown, number} 个",
           "more": "显示更多",
+          "feedNote": "类别来自您的商品 Feed：其中有 {count, number} 个类别。新类别加入 Feed 后会显示在这里。",
+          "manageCatalog": "管理目录",
           "rest": {
             "title": "其他类别，轮流使用",
             "best_selling": "销量优先",

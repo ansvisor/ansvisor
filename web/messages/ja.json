@@ -18100,6 +18100,8 @@
           "empty": "一致するカテゴリはありません。",
           "shown": "{total, number}カテゴリ中{shown, number}カテゴリを表示",
           "more": "さらに表示",
+          "feedNote": "カテゴリは商品フィードから取得されます。フィードには {count, number} 件のカテゴリがあります。新しいカテゴリはフィードに追加されるとここに表示されます。",
+          "manageCatalog": "カタログを管理",
           "rest": {
             "title": "ほかのカテゴリ（順番）",
             "best_selling": "売れ筋から",

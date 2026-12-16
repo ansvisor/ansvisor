@@ -17715,6 +17715,8 @@
           "empty": "No category matches.",
           "shown": "{shown, number} of {total, number} categories shown",
           "more": "Show more",
+          "feedNote": "Categories come from your product feed: it has {count, plural, one {# category} other {# categories}}. New categories show here once they're in your feed.",
+          "manageCatalog": "Manage catalog",
           "rest": {
             "title": "The other categories, in turn",
             "best_selling": "Best-selling first",
