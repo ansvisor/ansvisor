@@ -24506,6 +24506,18 @@
       "saved": "Automatic jobs saved.",
       "invalidCap": "A cap is a whole number from 0 to {max, number}; leave it empty for no cap."
     },
+    "dailyRuns": {
+      "title": "Runs per day",
+      "description": "Let this account ask a prompt more than once a day. Off unless the customer asks for it.",
+      "toggle": "Allow more than one run a day",
+      "most": "Most runs a prompt can have",
+      "inUse": "In use now",
+      "inUseLine": "{prompts} prompts on 2+ runs · +{locations} prompt locations",
+      "note": "Each extra run counts as one more prompt location against this account’s prompt limit. Turning this off or lowering it brings every prompt above it down at once; nothing is deleted.",
+      "planOnly": "Only Growth and Enterprise accounts can have more than one run a day.",
+      "saved": "Prompts can now run up to {runs} times a day.",
+      "turnedOff": "Runs per day is off: every prompt runs once a day."
+    },
     "planLimits": {
       "title": "Custom limits",
       "description": "This Enterprise contract’s own limits. A limit not set here is the Enterprise plan’s default.",
@@ -24546,6 +24558,7 @@
       "accountStopped": "Stopped the account (was {status})",
       "accountStarted": "Started the account again ({status})",
       "automationChanged": "Changed the automatic jobs",
+      "dailyRunsChanged": "Changed runs per day from {from} to {to}",
       "limitChanged": "Changed {limit} from {from} to {to}",
       "planDefault": "the plan default"
     }
