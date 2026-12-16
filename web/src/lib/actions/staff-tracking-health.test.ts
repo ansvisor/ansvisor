@@ -99,4 +99,35 @@ describe('saveTrackingSettings', () => {
       reason: 'failed',
     });
   });
+  it('saves the alert recipients typed, each once and lower-cased (00636)', async () => {
+    expect(
+      await saveTrackingSettings({
+        balance: null,
+        warnDays: 3,
+        diskLimitGb: 200,
+        recipients: 'Ops@x.test; cto@x.test,\nops@x.test',
+      }),
+    ).toEqual({ ok: true });
+    expect(state.upserts[0].payload.alert_recipients).toEqual(['ops@x.test', 'cto@x.test']);
+  });
+
+  it('saves an empty list, so the server’s list is used', async () => {
+    await saveTrackingSettings({ balance: null, warnDays: 3, diskLimitGb: 200, recipients: '  ' });
+    expect(state.upserts[0].payload.alert_recipients).toEqual([]);
+  });
+
+  it('leaves the recipients alone when none are sent', async () => {
+    await saveTrackingSettings({ balance: null, warnDays: 3, diskLimitGb: 200 });
+    expect(state.upserts[0].payload).not.toHaveProperty('alert_recipients');
+  });
+
+  it('refuses a list that is not e-mail addresses, or too long, writing nothing', async () => {
+    const many = Array.from({ length: 21 }, (_, n) => `p${n}@x.test`).join(',');
+    for (const recipients of ['ops@x.test, not-an-address', many]) {
+      expect(
+        await saveTrackingSettings({ balance: null, warnDays: 3, diskLimitGb: 200, recipients }),
+      ).toEqual({ ok: false, reason: 'invalidRecipients' });
+    }
+    expect(state.upserts).toEqual([]);
+  });
 });

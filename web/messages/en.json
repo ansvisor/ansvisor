@@ -24580,6 +24580,11 @@
       "hint": "Leave the balance empty to keep the one saved.",
       "lastTopUp": "Last top-up: {balance}, saved {time}. Leave the balance empty to keep it.",
       "invalid": "Use whole numbers: a balance of 0 or more, 1–60 days and a disk of 1 GB or more.",
+      "recipients": "Alert e-mails go to",
+      "recipientsPlaceholder": "ops@ansvisor.com, cto@ansvisor.com",
+      "recipientsHint": "Empty: the API server’s list is used. Separate addresses with commas.",
+      "invalidRecipients": "Use e-mail addresses separated by commas, at most 20.",
+      "recipientsSaved": "{count, plural, one {# address saved} other {# addresses saved}}; empty the field to use the API server’s list.",
       "failed": "Couldn't save. Try again."
     },
     "runs": {
