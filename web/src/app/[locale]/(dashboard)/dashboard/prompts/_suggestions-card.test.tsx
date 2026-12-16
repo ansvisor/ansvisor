@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgetReads } from '@/lib/read-cache';
 import messages from '../../../../../../messages/en.json';
 import type { PromptSuggestion, TrackSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
@@ -162,6 +163,9 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
 });
+
+// Each test opens the page fresh: nothing kept from the one before.
+afterEach(() => forgetReads());
 
 describe('SuggestionsCard — Add All', () => {
   it('sits between Find New Prompts and Clear All', async () => {
@@ -873,6 +877,35 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       expect.stringContaining('best hiking backpacks under $150'),
       expect.stringContaining('Atmos AG 65 vs Deuter Aircontact'),
     ]);
+  });
+});
+
+describe('SuggestionsCard — opened again', () => {
+  it('shows the last list at once, then reads it anew without a spinner', async () => {
+    await render(3);
+    expect(rows()).toHaveLength(3);
+    act(() => root.unmount());
+    root = createRoot(container);
+    // The next read hangs: what shows is the list kept from the last visit.
+    let answer: (value: unknown) => void = () => {};
+    actions.getPromptSuggestions.mockReturnValue(new Promise((r) => (answer = r)));
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <UpgradeDialogContext.Provider
+            value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
+          >
+            <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={null} />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(rows()).toHaveLength(3);
+    expect(actions.getPromptSuggestions).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      answer({ ok: true, suggestions: [suggestion(1)], stale: false });
+    });
+    expect(rows()).toHaveLength(1);
   });
 });
 

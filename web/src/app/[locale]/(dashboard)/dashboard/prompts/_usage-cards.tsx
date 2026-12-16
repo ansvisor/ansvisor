@@ -12,6 +12,7 @@ import { CONTACT_SALES_URL, PLANS, type PlanId } from '@/config/plans';
 import type { LocationQuota } from '@/lib/actions/prompt';
 import { getPromptUsage } from '@/lib/prompt-usage';
 import type { PromptUsageSummary, SlotMeter } from '@/lib/prompt-usage-summary';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { cn } from '@/lib/utils';
 
 /**
@@ -121,7 +122,13 @@ export function usePromptUsage(
   brandId: string | null,
   version: number,
 ): { state: PromptUsageState; retry: () => void } {
-  const [load, setLoad] = useState<UsageLoad | null>(null);
+  // The brand's last numbers show at once on a visit back; the read below replaces them.
+  const [load, setLoad] = useState<UsageLoad | null>(() => {
+    const usage = brandId
+      ? peekRead<PromptUsageSummary>(readKey(brandId, 'promptUsage'))
+      : undefined;
+    return brandId && usage ? { brandId, status: 'ready', usage } : null;
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -135,9 +142,18 @@ export function usePromptUsage(
         if (!res.ok) throw new Error(`usage ${res.status}`);
         return (await res.json()) as PromptUsageSummary;
       })
-      .then((usage) => setLoad({ brandId, status: 'ready', usage }))
+      .then((usage) => {
+        rememberRead(readKey(brandId, 'promptUsage'), usage);
+        setLoad({ brandId, status: 'ready', usage });
+      })
       .catch(() => {
-        if (!controller.signal.aborted) setLoad({ brandId, status: 'error' });
+        // Numbers already up (kept from the last visit) stay up.
+        if (!controller.signal.aborted)
+          setLoad((prev) =>
+            prev?.brandId === brandId && prev.status === 'ready'
+              ? prev
+              : { brandId, status: 'error' },
+          );
       });
     return () => controller.abort();
   }, [brandId, version, attempt]);
@@ -148,8 +164,13 @@ export function usePromptUsage(
     setAttempt((a) => a + 1);
   }, []);
   // Another brand's numbers never show while the new brand's load.
-  const state: PromptUsageState =
-    !load || load.brandId !== brandId
+  const kept =
+    brandId && load?.brandId !== brandId
+      ? peekRead<PromptUsageSummary>(readKey(brandId, 'promptUsage'))
+      : undefined;
+  const state: PromptUsageState = kept
+    ? { status: 'ready', usage: kept }
+    : !load || load.brandId !== brandId
       ? { status: 'loading' }
       : load.status === 'ready'
         ? { status: 'ready', usage: load.usage }

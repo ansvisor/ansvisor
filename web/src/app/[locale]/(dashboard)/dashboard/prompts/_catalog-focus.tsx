@@ -27,6 +27,7 @@ import {
   type SuggestionFocus,
 } from '@/lib/catalog-client';
 import { formatNumber } from '@/lib/format';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { priceText } from '@/lib/shopping/price';
 import { cn } from '@/lib/utils';
 
@@ -63,14 +64,20 @@ export function CatalogFocus({ brandId, canManage }: { brandId: string; canManag
     void getSuggestionFocus(brandId).then((result) => {
       if (cancelled) return;
       // A failed read leaves the strip out: the suggestions still work.
-      setState({ brandId, focus: result.ok ? result.value : null });
+      const focus = result.ok ? result.value : null;
+      if (focus) rememberRead(readKey(brandId, 'catalogFocus'), focus);
+      setState({ brandId, focus });
     });
     return () => {
       cancelled = true;
     };
   }, [brandId, reads]);
 
-  const focus = state?.brandId === brandId ? state.focus : null;
+  // Opening the page again: the last strip shows while it's read anew.
+  const focus =
+    state?.brandId === brandId
+      ? state.focus
+      : (peekRead<SuggestionFocus>(readKey(brandId, 'catalogFocus')) ?? null);
   if (!focus || focus.categories === 0) return null;
 
   const progress = focus.rotationTotal

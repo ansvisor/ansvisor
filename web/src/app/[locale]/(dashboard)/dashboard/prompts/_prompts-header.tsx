@@ -28,6 +28,7 @@ import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import type { LocationsWarning } from './_usage-cards';
 import { useDataSourcesDismissed } from './_data-sources-panel';
 import { InfoTip } from '@/components/settings/info-tip';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 
 /**
  * The Prompts page's header pieces (the owner's one-row mockup, 2026-11-30,
@@ -307,7 +308,13 @@ type ListCounts = { brandId: string; suggestions?: number; topics?: number };
  * leaves the tabs without their counts: nothing else waits on them.
  */
 export function usePromptListCounts(brandId: string | null, version: number) {
-  const [counts, setCounts] = useState<ListCounts | null>(null);
+  // The brand's last counts show at once on a visit back; the read below replaces them.
+  const [counts, setCounts] = useState<ListCounts | null>(() =>
+    brandId ? (peekRead<ListCounts>(readKey(brandId, 'promptListCounts')) ?? null) : null,
+  );
+  useEffect(() => {
+    if (counts?.brandId) rememberRead(readKey(counts.brandId, 'promptListCounts'), counts);
+  }, [counts]);
 
   useEffect(() => {
     if (!brandId) return;
@@ -343,7 +350,12 @@ export function usePromptListCounts(brandId: string | null, version: number) {
   );
 
   // Another brand's counts never show while the new brand's load.
-  const current = counts?.brandId === brandId ? counts : null;
+  const current =
+    counts?.brandId === brandId
+      ? counts
+      : brandId
+        ? (peekRead<ListCounts>(readKey(brandId, 'promptListCounts')) ?? null)
+        : null;
   return { suggestions: current?.suggestions, topics: current?.topics, report };
 }
 
