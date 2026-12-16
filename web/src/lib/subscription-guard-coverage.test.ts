@@ -194,6 +194,8 @@ const OPEN_ROUTES: Record<string, string> = {
   'aeo/[...path]:PUT': 'a proxy to the API, which answers 402 itself',
   'aeo/[...path]:PATCH': 'a proxy to the API, which answers 402 itself',
   'aeo/[...path]:DELETE': 'a proxy to the API, which answers 402 itself',
+  // Company sign-in (00639): the log-in page asks whether a domain has SSO.
+  'auth/sso:POST': 'before sign-in, only reads whether a domain has company sign-in: no write',
   'agent/conversations/[id]:DELETE': 'deleting a conversation starts no cost',
   'keys:POST': 'a key costs nothing and only reads while read-only (2026-10-14 decision)',
   'keys/[id]:DELETE': 'revoking a key takes back access',
