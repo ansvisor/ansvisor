@@ -522,5 +522,13 @@
       "button": "플랜 선택하기 →",
       "offerNote": "한정 혜택: 월간 플랜 첫 달 {percent}% 할인. 코드가 필요 없습니다."
     }
+  },
+  "answerExport": {
+    "subject": "{brand} 답변 내보내기가 준비되었습니다",
+    "title": "{brand} 답변 내보내기가 준비되었습니다",
+    "details": "{from}~{to} · 답변 {rows}개 · {size} · {format}, 압축(.gz)",
+    "keep": "가시성 › 내보내기 › 내 내보내기에서 다운로드하세요. 파일은 {days}일 동안 보관됩니다.",
+    "open": "내 내보내기 열기",
+    "footer": "Ansvisor에서 이 내보내기를 시작하셨기 때문에 이 이메일을 받으셨습니다."
   }
 }

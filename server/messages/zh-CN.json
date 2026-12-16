@@ -522,5 +522,13 @@
       "button": "选择您的方案 →",
       "offerNote": "限时优惠：月付方案首月立减 {percent}%。无需优惠码。"
     }
+  },
+  "answerExport": {
+    "subject": "{brand} 的回答导出已就绪",
+    "title": "{brand} 的回答导出已就绪",
+    "details": "{from} 至 {to} · {rows} 条回答 · {size} · {format}，已压缩（.gz）",
+    "keep": "请在 可见度 › 导出 › 我的导出 中下载。文件保留 {days} 天。",
+    "open": "打开我的导出",
+    "footer": "您收到此邮件是因为您在 Ansvisor 中发起了此次导出。"
   }
 }

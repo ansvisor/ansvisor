@@ -862,6 +862,97 @@ export type Database = {
           },
         ]
       }
+      answer_exports: {
+        Row: {
+          brand_id: string
+          byte_size: number
+          created_at: string
+          day_from: string
+          day_to: string
+          days_done: number
+          days_total: number | null
+          error: string | null
+          expires_at: string | null
+          filters: Json
+          format: string
+          heartbeat_at: string | null
+          id: string
+          layout: string
+          organization_id: string
+          ready_at: string | null
+          requested_by: string | null
+          row_count: number
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          brand_id: string
+          byte_size?: number
+          created_at?: string
+          day_from: string
+          day_to: string
+          days_done?: number
+          days_total?: never
+          error?: string | null
+          expires_at?: string | null
+          filters?: Json
+          format?: string
+          heartbeat_at?: string | null
+          id?: string
+          layout?: string
+          organization_id: string
+          ready_at?: string | null
+          requested_by?: string | null
+          row_count?: number
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          brand_id?: string
+          byte_size?: number
+          created_at?: string
+          day_from?: string
+          day_to?: string
+          days_done?: number
+          days_total?: never
+          error?: string | null
+          expires_at?: string | null
+          filters?: Json
+          format?: string
+          heartbeat_at?: string | null
+          id?: string
+          layout?: string
+          organization_id?: string
+          ready_at?: string | null
+          requested_by?: string | null
+          row_count?: number
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "answer_exports_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "answer_exports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "answer_exports_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_keys: {
         Row: {
           created_at: string

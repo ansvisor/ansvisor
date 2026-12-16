@@ -11745,6 +11745,107 @@
     "viewAll": "Alles bekijken"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "Exporteren",
+        "quick": "Deze weergave downloaden (CSV)",
+        "quickHint": "Direct · samenvattende kolommen · tot 50.000 rijen",
+        "all": "Alle antwoorden exporteren…",
+        "allHint": "Met de antwoordtekst · op de achtergrond gemaakt, de link komt per e-mail",
+        "mine": "Mijn exports",
+        "mineHint": "{running} onderweg · {ready} klaar om te downloaden"
+      },
+      "title": "Alle antwoorden exporteren",
+      "description": "De volledige tekst van de AI-antwoorden, met hun bronnen en vermeldingen van concurrenten. We maken het bestand op de achtergrond; je kunt de pagina verlaten.",
+      "listDescription": "De exports van dit merk van de afgelopen 90 dagen. Bestanden worden {days} dagen nadat ze klaar zijn verwijderd.",
+      "tabs": {
+        "new": "Nieuwe export",
+        "list": "Mijn exports"
+      },
+      "range": {
+        "label": "Periode",
+        "7d": "Laatste 7 dagen",
+        "30d": "Laatste 30 dagen",
+        "lastMonth": "Vorige maand",
+        "90d": "Laatste 90 dagen",
+        "custom": "Aangepast",
+        "empty": "Kies de eerste en de laatste dag.",
+        "order": "De laatste dag valt vóór de eerste.",
+        "tooLong": "Eén export beslaat hooguit {max} dagen. Verdeel een langere periode over meerdere exports.",
+        "future": "De periode begint in de toekomst."
+      },
+      "filters": {
+        "label": "Filters",
+        "hint": "de filters van de pagina gelden",
+        "allStages": "Funnel: Alle"
+      },
+      "format": {
+        "label": "Formaat",
+        "csv": "CSV",
+        "csvHint": "Opent in Excel en Google Sheets. Eén rij = één antwoord.",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "Voor datawarehouses en code. Bronnen en concurrenten genest."
+      },
+      "layout": {
+        "label": "Bestanden",
+        "single": "Eén bestand",
+        "singleHint": "Alle dagen van de periode in één bestand.",
+        "daily": "Eén bestand per dag",
+        "dailyHint": "Een .zip met dagbestanden, elk met een eigen kopregel. Voor Excel: een blad bevat maximaal 1.048.576 rijen.",
+        "tooManyRows": "Een Excel-blad bevat maximaal {rows} rijen en deze periode heeft er meer. Kies Eén bestand per dag om het in Excel te openen."
+      },
+      "estimate": {
+        "label": "Geschatte grootte",
+        "value": "~{answers} antwoorden · ~{size} gecomprimeerd",
+        "columns": "Elke rij: datum, prompt, onderwerp, platform, model, regio, zichtbaarheid, sentiment, <b>antwoordtekst</b>, bronlinks, vermeldingen van concurrenten."
+      },
+      "email": "Als het klaar is, mailen we je een downloadlink. Het bestand wordt <b>{days} dagen</b> bewaard.",
+      "limits": "Tot {days} dagen · {open} exports tegelijk",
+      "cancel": "Annuleren",
+      "start": "Export starten",
+      "started": {
+        "title": "Export gestart",
+        "description": "We mailen je een link als hij klaar is."
+      },
+      "refused": {
+        "busy": "Er zijn al {max} exports onderweg. Start deze als er een klaar is.",
+        "daily": "Je workspace heeft vandaag {max} exports gestart. Probeer het morgen opnieuw.",
+        "locked": "Alle antwoorden exporteren hoort bij het {plan}-plan.",
+        "failed": "Dat lukte niet. Probeer het opnieuw.",
+        "gone": "Dit bestand is niet meer beschikbaar. Maak het opnieuw."
+      },
+      "list": {
+        "failed": "Je exports konden niet worden gelezen. Sluit en open opnieuw.",
+        "empty": "Nog geen exports. Start er een bij Nieuwe export.",
+        "range": "Periode",
+        "status": "Status",
+        "answers": "{count, plural, one {# antwoord} other {{answers} antwoorden}}",
+        "progress": "{done} / {total} dagen",
+        "ahead": "{count, plural, one {1 export ervoor} other {# exports ervoor}}",
+        "next": "Volgende in de rij",
+        "removedIn": "Verwijderd {when}",
+        "removedOn": "Verwijderd op {day}",
+        "error": {
+          "plan": "Je plan bevat dit niet meer",
+          "subscription": "Je abonnement is beëindigd",
+          "other": "Er ging iets mis"
+        }
+      },
+      "status": {
+        "queued": "In de wachtrij",
+        "running": "Wordt gemaakt",
+        "ready": "Klaar",
+        "failed": "Mislukt",
+        "expired": "Verlopen",
+        "cancelled": "Geannuleerd"
+      },
+      "actions": {
+        "download": "Downloaden",
+        "cancel": "Annuleren",
+        "again": "Opnieuw maken",
+        "retry": "Opnieuw proberen"
+      }
+    },
     "tracking": {
       "queued": "In de wachtrij — start automatisch",
       "analyzing": "Prompts analyseren...",
