@@ -4,8 +4,8 @@ route: /dashboard/insights
 keywords: [export answers, download answers, answer text, export all answers, my exports, csv export, ndjson]
 synonyms: [download ai responses, full answer text, bulk export, raw data export, export to data warehouse, answers file]
 plan: growth
-updated: 2026-12-15
-last_checked: 2026-12-15
+updated: 2026-12-16
+last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.4.0
 approved: false
@@ -24,6 +24,12 @@ On Visibility, the **Export** menu has two ways out. **Download this view (CSV)*
 6. Choose **Start export**.
 
 The dialog shows about how many answers and how large the file will be. A workspace can prepare two exports at a time.
+
+## What each row holds
+
+Each row is one AI answer: when it came, the prompt and its topic, the platform, model and region, and the **run** column. Then its mention and citation counts, visibility score, sentiment, sources, the competitors it names, and the full answer.
+
+**Run** is 1 for a prompt's first answer of a day (UTC) on that platform, model and region. A prompt asked more than once a day has 2, 3 or 4 for the day's later answers. Visibility averages a day's answers.
 
 ## Download it
 

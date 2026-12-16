@@ -268,6 +268,35 @@ describe('processExport', () => {
     expect(records[0]).toMatchObject({ prompt: 'Best phones', topic: 'Phones' });
   });
 
+  it('numbers each day’s runs of a prompt on an engine, model and location', async () => {
+    const results = [
+      result(1, '2026-12-01', 1),
+      result(2, '2026-12-01', 2, { prompt_id: 'p2' }),
+      result(3, '2026-12-01', 3),
+      result(4, '2026-12-01', 4, { region: 'US' }),
+      result(5, '2026-12-01', 5),
+      // A new UTC day starts again from 1.
+      result(6, '2026-12-02', 1),
+    ];
+    const job = newJob({ format: 'ndjson' });
+    state.db = fakeDb({ tables: baseTables(results, job) });
+
+    await processExport(job);
+
+    const records = fileText(state.db, job)
+      .trimEnd()
+      .split('\n')
+      .map((l) => JSON.parse(l));
+    expect(records.map((r) => [r.response, r.run])).toEqual([
+      ['answer 1', 1],
+      ['answer 2', 1],
+      ['answer 3', 2],
+      ['answer 4', 1],
+      ['answer 5', 3],
+      ['answer 6', 1],
+    ]);
+  });
+
   it('keeps a funnel stage’s prompts, read from insights_prompt_filter', async () => {
     const results = [result(1, '2026-12-01', 1), result(2, '2026-12-01', 2, { prompt_id: 'p2' })];
     const job = newJob({ filters: { stage: 'compare' } });

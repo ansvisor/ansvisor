@@ -12,6 +12,7 @@ import {
   dayBounds,
   dayPartName,
   exportDays,
+  dayRunCounter,
   exportFolder,
   exportRecord,
   formatRecords,
@@ -254,12 +255,15 @@ export async function writeDay(job, day, { prompts, keep, beat = async () => {} 
     pending = [];
   };
 
+  // Every answer of the day is counted, kept or not: its run is the day's.
+  const runOf = dayRunCounter();
   let after = null;
   for (;;) {
     const page = await readPage(job, day, after);
     for (const row of page) {
+      const run = runOf(row);
       if (keep && !keep.has(row.prompt_id)) continue;
-      pending.push(exportRecord(row, prompts.get(row.prompt_id)));
+      pending.push(exportRecord(row, prompts.get(row.prompt_id), run));
       if (pending.length >= EXPORT_PART_ROWS) await flush();
     }
     if (page.length < EXPORT_PAGE_ROWS) break;
