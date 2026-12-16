@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { AgentBackdrop } from '@/components/auth/agent-backdrop';
+import { AuthMark } from '@/components/auth/auth-mark';
 import { AuthLanguageMenu, type AuthLanguages } from '@/components/auth/auth-language-menu';
 import { siteConfig } from '@/config/site';
 import { cn } from '@/lib/utils';
@@ -120,7 +121,7 @@ export function AuthShell({
             className="w-full max-w-[544px] rounded-2xl border bg-card px-5 pt-7 pb-6 shadow-[0_30px_80px_rgba(60,45,30,0.10)] sm:px-8 sm:pt-10 sm:pb-8 dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
           >
             <div data-slot="auth-title" className="flex flex-col items-center text-center">
-              <Mark />
+              <AuthMark />
               <h1 className="mt-4.5 text-balance font-[family-name:var(--font-jakarta)] text-[30px] font-bold leading-[1.15] tracking-[-0.02em]">
                 {title}
               </h1>
@@ -241,38 +242,6 @@ function HomeLink({ label }: { label: string }) {
       <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
       {label}
     </a>
-  );
-}
-
-/**
- * The logo in a small rounded square, above the title on sign-up and log-in.
- * The auth pages' logos carry the logo dot's gold (#E3B66A, 2026-12-05).
- */
-function Mark() {
-  const logo = 'size-8 shrink-0';
-
-  return (
-    <span
-      data-slot="auth-mark"
-      className="flex size-13 items-center justify-center rounded-[14px] border bg-background"
-    >
-      <Image
-        src="/logo_light_gold.svg"
-        alt=""
-        width={32}
-        height={32}
-        className={cn(logo, 'dark:hidden')}
-        priority
-      />
-      <Image
-        src="/logo_dark_gold.svg"
-        alt=""
-        width={32}
-        height={32}
-        className={cn(logo, 'hidden dark:block')}
-        priority
-      />
-    </span>
   );
 }
 

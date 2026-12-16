@@ -185,6 +185,11 @@ describe('AuthShell, for sign-up and log-in (a title, in one card)', () => {
     const [mark, h1, line] = [...title.children];
     expect(mark.getAttribute('data-slot')).toBe('auth-mark');
     expect(mark.getAttribute('class')).toContain('size-13');
+    // A link to the website in a new tab, with the menu's brand light.
+    expect(mark.tagName).toBe('A');
+    expect(mark.getAttribute('href')).toBe('https://www.ansvisor.com');
+    expect(mark.getAttribute('target')).toBe('_blank');
+    expect(mark.getAttribute('class')).toContain('brand-shine');
     // The page's colour, set apart from the card around it.
     expect(mark.getAttribute('class')).toContain('bg-background');
     expect(mark.getAttribute('class')).toMatch(/(^| )border( |$)/);
