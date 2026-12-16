@@ -19020,7 +19020,7 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platform}} yanıtladı"
     },
     "bulkImport": {
-      "intro": "Prompt'ları her satıra bir tane gelecek şekilde yapıştırın ya da <b>tek bir sütunda</b>, her satırda bir Prompt olan bir dosya kullanın. <b>Prompt</b> başlıklı ilk satır üst bilgi olarak okunur (isteğe bağlı). İçe aktarılan Prompt'lar, Tek sekmesinde seçilen platformları, burada seçtiğiniz konuyu ve markanın konumunu kullanır; bunları daha sonra Tüm Prompt'lar içinde Düzenle ile değiştirebilirsiniz.",
+      "intro": "Prompt'ları her satıra bir tane gelecek şekilde yapıştırın ya da her satırda bir Prompt olan, <b>Prompt</b> sütunlu bir dosya kullanın (en fazla 10.000). İsteğe bağlı <b>Topic</b> ve <b>Tags</b> sütunları her Prompt'la birlikte gelir (etiketleri virgülle ayırın); üst bilgisi olmayan bir dosya tek sütunluk Prompt listesi olarak okunur. Kendi konusu olmayan Prompt'lar burada seçtiğiniz konuyu alır. İçe aktarılan Prompt'lar Tek sekmesinde seçilen platformları ve markanın konumunu kullanır; bunları daha sonra Tüm Prompt'lar içinde Düzenle ile değiştirebilirsiniz.",
       "drop": ".xlsx veya .csv dosyasını bırakın ya da göz atmak için tıklayın",
       "perRow": "Satır başına bir Prompt · en fazla {max} satır",
       "template": "Şablonu indir",
@@ -19036,7 +19036,7 @@
       "inUse": "· {used} / {max} Prompt konumu kullanımda",
       "truncated": "Yalnızca ilk {max} satır okundu; {more} satır dışarıda bırakıldı. Daha büyük dosyaları bölün.",
       "truncatedLines": "Yalnızca ilk {max} satır okundu; {more} satır dışarıda bırakıldı.",
-      "extraColumns": "Yalnızca Prompt sütunu okunur; dosyadaki diğer sütunlar yok sayıldı.",
+      "extraColumns": "Yalnızca Prompt, Topic ve Tags sütunları okunur; dosyadaki diğer sütunlar yok sayıldı.",
       "noneImportable": "Hiçbir Prompt içe aktarılamıyor. {plan} planınız en fazla {max} Prompt konumunu takip eder ve {used} tanesi zaten kullanımda.",
       "someImportable": "{total} Prompt'tan yalnızca {valid} tanesi içe aktarılacak. {plan} planınız en fazla {max} Prompt konumunu takip eder ve {used} tanesi zaten kullanımda. Kalan {count, plural, one {# Prompt} other {# Prompt}} ({row}. satırdan itibaren) içe aktarılmayacak.",
       "toAddMore": "Daha fazla Prompt eklemek için {starter, select, yes {planınızı yükseltin} other {bizimle iletişime geçin}}.",
@@ -19059,11 +19059,22 @@
       "downloadNotImported": "İçe aktarılmayan Prompt'ları indir (.csv)",
       "downloadErrors": "Hataları indir (.csv)",
       "importButton": "{count, plural, one {# Prompt} other {# Prompt}} içe aktar",
-      "importedSome": "{imported} içe aktarıldı · {notImported} plan sınırı nedeniyle içe aktarılmadı",
-      "importedAll": "{count, plural, one {# Prompt içe aktarıldı} other {# Prompt içe aktarıldı}}",
       "analyzing": "Şimdi analiz ediliyorlar. Konuları ve konumları Tüm Prompt'lar içinde Düzenle ile belirleyin.",
       "nextRun": "Bir sonraki takip çalıştırmasında işleme alınacaklar.",
-      "failed": "İçe aktarma başarısız oldu. Lütfen tekrar deneyin."
+      "failed": "İçe aktarma başarısız oldu. Lütfen tekrar deneyin.",
+      "previewFirst": "{total} satırın ilk {shown} tanesi gösteriliyor. Yukarıdaki sayılar hepsini kapsar.",
+      "progress": "İçe aktarılıyor: {done} / {total}…",
+      "summary": {
+        "title": "İçe aktarma tamamlandı",
+        "stopped": "İçe aktarma durdu",
+        "again": "Aşağıda sayılan Prompt'lar kaydedildi. Kalanları eklemek için aynı dosyayı yeniden içe aktarın: kaydedilenler yinelenen olarak atlanır.",
+        "added": "Eklendi ve takip ediliyor",
+        "waiting": "Kaydedildi, yer bekliyor",
+        "duplicates": "Atlandı: zaten takip ediliyor ya da tekrarlanmış",
+        "errors": "Atlandı: boş ya da çok uzun",
+        "notRead": "Okunmadı: satır sınırının ötesinde",
+        "done": "Bitti"
+      }
     },
     "board": {
       "layout": "Pano",

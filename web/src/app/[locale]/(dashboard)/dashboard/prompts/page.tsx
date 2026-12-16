@@ -1011,9 +1011,9 @@ function AddPromptDialog({
                 }
                 onImported={() => {
                   PROMPT_ADD.completed();
-                  onClose();
                   onAdded();
                 }}
+                onDone={onClose}
               />
             </TabsContent>
           </Tabs>

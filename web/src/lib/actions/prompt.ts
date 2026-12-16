@@ -1302,6 +1302,8 @@ export type ImportPromptsResult =
        * absent when none waits.
        */
       waitingIdx?: number[];
+      /** Rows not saved because the brand already tracks the text (or an earlier row had it). */
+      duplicates?: number;
       analysisStarted: boolean;
     }
   | { error: string; code?: typeof NO_TOPICS | PromptErrorCode; values?: PromptErrorValues };
@@ -1325,6 +1327,7 @@ export async function importPrompts(
 ): Promise<ImportPromptsResult> {
   await assertWritable({ brandId });
   if (rows.length === 0) return { importedIdx: [], promptIds: [], analysisStarted: false };
+  // The dialog sends a long file in chunks of IMPORT_CHUNK_SIZE (lib/prompt-import).
   if (rows.length > 1000) {
     return {
       error: 'Import at most 1,000 prompts at a time.',
@@ -1349,6 +1352,7 @@ export async function importPrompts(
     importedIdx: imported.map((r) => r.idx),
     promptIds: imported.map((r) => r.id),
     ...(waitingIdx.length > 0 && { waitingIdx }),
+    ...(result.duplicates > 0 && { duplicates: result.duplicates }),
     analysisStarted: started,
   };
 }

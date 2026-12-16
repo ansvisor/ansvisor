@@ -18973,7 +18973,7 @@
       "platformsAnswered": "{count, plural, other {# 个平台}}已回答"
     },
     "bulkImport": {
-      "intro": "每行粘贴一个 Prompt,或使用将 Prompt 放在<b>同一列</b>、每行一个的文件。若第一行标题为 <b>Prompt</b>,将被视为表头(可选)。导入的 Prompt 将使用“单个”中所选的平台、此处选择的主题以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”更改。",
+      "intro": "每行粘贴一个 Prompt,或使用带有 <b>Prompt</b> 列、每行一个 Prompt 的文件(最多 10,000 个)。可选的 <b>Topic</b> 和 <b>Tags</b> 列随每个 Prompt 一起导入(标签用逗号分隔);没有表头的文件将作为一列 Prompt 读取。没有自带主题的 Prompt 将使用此处选择的主题。导入的 Prompt 将使用“单个”中所选的平台以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”更改。",
       "drop": "拖放 .xlsx 或 .csv 文件,或点击浏览",
       "perRow": "每行一个 Prompt · 最多 {max} 行",
       "template": "下载模板",
@@ -18989,7 +18989,7 @@
       "inUse": "· 已使用 {used} / {max} 个 Prompt 地区位置",
       "truncated": "仅读取了前 {max} 行,另有 {more} 行未读取。请拆分较大的文件。",
       "truncatedLines": "仅读取了前 {max} 行,另有 {more} 行未读取。",
-      "extraColumns": "仅读取 Prompt 列,文件中的其他列已被忽略。",
+      "extraColumns": "仅读取 Prompt、Topic 和 Tags 列,文件中的其他列已被忽略。",
       "noneImportable": "无法导入任何 Prompt。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。",
       "someImportable": "在 {total} 个 Prompt 中,仅会导入 {valid} 个。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。其余 {count, plural, other {# 个 Prompt}}(从第 {row} 行起)将不会被导入。",
       "toAddMore": "如需添加更多 Prompt,请{starter, select, yes {升级您的套餐} other {联系我们}}。",
@@ -19012,11 +19012,22 @@
       "downloadNotImported": "下载未导入的 Prompt(.csv)",
       "downloadErrors": "下载错误(.csv)",
       "importButton": "导入 {count, plural, other {# 个 Prompt}}",
-      "importedSome": "已导入 {imported} 个 · 因套餐限额有 {notImported} 个未导入",
-      "importedAll": "已导入 {count, plural, other {# 个 Prompt}}",
       "analyzing": "正在分析。可在“全部 Prompts”中通过“编辑”设置主题和地区。",
       "nextRun": "它们将在下一次追踪运行时被处理。",
-      "failed": "导入失败,请重试。"
+      "failed": "导入失败,请重试。",
+      "previewFirst": "显示 {total} 行中的前 {shown} 行。上方的计数涵盖所有行。",
+      "progress": "正在导入 {done} / {total}…",
+      "summary": {
+        "title": "导入完成",
+        "stopped": "导入已停止",
+        "again": "下方统计的 Prompt 已保存。再次导入同一文件即可添加其余部分:已保存的将作为重复项跳过。",
+        "added": "已添加并追踪",
+        "waiting": "已保存,等待空位",
+        "duplicates": "已跳过:已在追踪或重复",
+        "errors": "已跳过:为空或过长",
+        "notRead": "未读取:超出行数上限",
+        "done": "完成"
+      }
     },
     "board": {
       "layout": "看板",

@@ -93,7 +93,7 @@ describe('a waiting prompt is not tracked and not counted', () => {
   });
 });
 
-describe('import_prompts (00535, 00610)', () => {
+describe('import_prompts (00535, 00610, 00634)', () => {
   const fn = lastDefinition('import_prompts');
 
   it('replaces the 4-argument version with an optional p_over_limit, skip by default', () => {
@@ -126,9 +126,15 @@ describe('import_prompts (00535, 00610)', () => {
   });
 
   it('keeps each row’s funnel stage when it is one of the three (00610)', () => {
-    expect(fn).toContain('is_active, waiting_since, funnel_stage)');
+    expect(fn).toContain('is_active, waiting_since, funnel_stage, tags)');
     expect(fn).toContain(
-      "case when v_row ->> 'funnel_stage' in ('learn', 'compare', 'choose') then v_row ->> 'funnel_stage' end )",
+      "case when v_row ->> 'funnel_stage' in ('learn', 'compare', 'choose') then v_row ->> 'funnel_stage' end,",
+    );
+  });
+
+  it('keeps each row’s tags, none when the row has none (00634)', () => {
+    expect(fn).toContain(
+      "case when jsonb_typeof(v_row -> 'tags') = 'array' then array(select jsonb_array_elements_text(v_row -> 'tags')) else '{}'::text[] end )",
     );
   });
 

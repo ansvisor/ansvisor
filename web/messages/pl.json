@@ -19019,7 +19019,7 @@
       "platformsAnswered": "{count, plural, one {Odpowiedziała # platforma} few {Odpowiedziały # platformy} many {Odpowiedziało # platform} other {Odpowiedziało # platformy}}"
     },
     "bulkImport": {
-      "intro": "Wklej Prompty, po jednym w wierszu, albo użyj pliku z Promptami w <b>jednej kolumnie</b>, po jednym w wierszu. Pierwszy wiersz zatytułowany <b>Prompt</b> jest traktowany jako nagłówek (opcjonalnie). Importowane Prompty używają platform wybranych w zakładce Pojedynczy, tematu wybranego tutaj oraz lokalizacji marki; zmienisz je później przez Edytuj w Wszystkie Prompty.",
+      "intro": "Wklej Prompty, po jednym w wierszu, albo użyj pliku z kolumną <b>Prompt</b>, po jednym w wierszu, do 10 000. Opcjonalne kolumny <b>Topic</b> i <b>Tags</b> należą do każdego Promptu (tagi oddziel przecinkami); plik bez nagłówka jest odczytywany jako jedna kolumna Promptów. Prompty bez własnego tematu dostają temat wybrany tutaj. Importowane Prompty używają platform wybranych w zakładce Pojedynczy oraz lokalizacji marki; zmienisz je później przez Edytuj w Wszystkie Prompty.",
       "drop": "Upuść plik .xlsx lub .csv albo kliknij, aby wybrać",
       "perRow": "Jeden Prompt na wiersz · do {max} wierszy",
       "template": "Pobierz szablon",
@@ -19035,7 +19035,7 @@
       "inUse": "· wykorzystano {used} z {max} lokalizacji Promptów",
       "truncated": "Odczytano tylko pierwsze {max} wierszy; pominięto jeszcze {more}. Podziel większe pliki.",
       "truncatedLines": "Odczytano tylko pierwsze {max} wierszy; pominięto jeszcze {more}.",
-      "extraColumns": "Odczytywana jest tylko kolumna z Promptem; pozostałe kolumny pliku zostały zignorowane.",
+      "extraColumns": "Odczytywane są tylko kolumny Prompt, Topic i Tags; pozostałe kolumny pliku zostały zignorowane.",
       "noneImportable": "Nie można zaimportować żadnych Promptów. Twój plan {plan} obejmuje do {max} lokalizacji Promptów, a {used} jest już wykorzystanych.",
       "someImportable": "Zaimportowanych zostanie tylko {valid} z {total} Prompts. Twój plan {plan} umożliwia śledzenie maksymalnie {max} lokalizacji Prompts, a {used} jest już wykorzystanych. Pozostałe {count, plural, one {# Prompt} few {# Prompts} many {# Prompts} other {# Prompts}} (od wiersza {row}) nie zostanie zaimportowane.",
       "toAddMore": "Aby dodać więcej Promptów, {starter, select, yes {zmień plan na wyższy} other {skontaktuj się z nami}}.",
@@ -19058,11 +19058,22 @@
       "downloadNotImported": "Pobierz niezaimportowane Prompty (.csv)",
       "downloadErrors": "Pobierz błędy (.csv)",
       "importButton": "Importuj {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}",
-      "importedSome": "Zaimportowano: {imported} · niezaimportowano z powodu limitu planu: {notImported}",
-      "importedAll": "{count, plural, one {Zaimportowano # Prompt} few {Zaimportowano # Prompty} many {Zaimportowano # Promptów} other {Zaimportowano # Promptu}}",
       "analyzing": "Trwa ich analiza. Ustaw tematy i lokalizacje przez Edytuj w Wszystkie Prompty.",
       "nextRun": "Zostaną uwzględnione w następnym przebiegu śledzenia.",
-      "failed": "Import nie powiódł się. Spróbuj ponownie."
+      "failed": "Import nie powiódł się. Spróbuj ponownie.",
+      "previewFirst": "Wyświetlono pierwsze {shown} z {total} wierszy. Liczby powyżej obejmują wszystkie.",
+      "progress": "Importowanie {done} z {total}…",
+      "summary": {
+        "title": "Import zakończony",
+        "stopped": "Import zatrzymany",
+        "again": "Prompty policzone poniżej zostały zapisane. Zaimportuj ten sam plik ponownie, aby dodać resztę: zapisane zostaną pominięte jako duplikaty.",
+        "added": "Dodane i monitorowane",
+        "waiting": "Zapisane, czekają na miejsce",
+        "duplicates": "Pominięte: już monitorowane lub powtórzone",
+        "errors": "Pominięte: puste lub za długie",
+        "notRead": "Nieodczytane: ponad limit wierszy",
+        "done": "Gotowe"
+      }
     },
     "board": {
       "layout": "Tablica",

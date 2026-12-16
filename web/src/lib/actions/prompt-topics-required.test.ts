@@ -65,6 +65,8 @@ vi.mock('@/lib/supabase/server', () => ({
         },
         order: () => chain,
         limit: () => chain,
+        // The tracked texts, read page by page for the duplicate check.
+        range: () => chain,
         insert: (row: Record<string, unknown>) => {
           inserts.push({ table, row });
           inserted = row;
