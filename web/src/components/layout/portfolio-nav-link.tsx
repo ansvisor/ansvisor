@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { LayoutGrid } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { PORTFOLIO_PATH, hasPortfolio } from '@/lib/portfolio';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -55,7 +55,7 @@ export function PortfolioNavLink({
           )}
           title={compact ? label : undefined}
         >
-          <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden />
+          <Briefcase className="h-4 w-4 shrink-0" aria-hidden />
           {!compact && <span className="flex-1 truncate">{label}</span>}
         </span>
       </Link>
