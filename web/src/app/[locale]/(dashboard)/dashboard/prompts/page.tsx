@@ -134,6 +134,7 @@ import { getDraftForPrompt } from '@/lib/actions/content-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
+import { forgetReads, peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { visibilityBarClass, visibilityColorClass } from '@/lib/visibility-tone';
 import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
@@ -1569,6 +1570,10 @@ export default function PromptsPage() {
     brandId: string;
     ids: string[] | null;
   } | null>(null);
+  useEffect(() => {
+    if (columnViews)
+      rememberRead(readKey(columnViews.brandId, 'promptTableViews'), columnViews.views);
+  }, [columnViews]);
   // The brand whose first read (with its column views) came back.
   const firstReadFor = useRef<string | null>(null);
   // The latest table read: one sent earlier that lands after it is dropped,
@@ -1579,7 +1584,10 @@ export default function PromptsPage() {
   // (no spinner) and a failed or degraded read says nothing: the next one, or
   // the read at the run's end, brings them.
   const loadData = useCallback(
-    async (isCancelled?: () => boolean, { quiet = false }: { quiet?: boolean } = {}) => {
+    async (
+      isCancelled?: () => boolean,
+      { quiet = false, fromCache = false }: { quiet?: boolean; fromCache?: boolean } = {},
+    ) => {
       const seq = ++loadSeq.current;
       const stale = () => seq !== loadSeq.current || Boolean(isCancelled?.());
       if (!activeBrandId) {
@@ -1593,7 +1601,41 @@ export default function PromptsPage() {
 
       const brandId = activeBrandId;
       const first = firstReadFor.current !== brandId;
-      if (!quiet) {
+      const args = {
+        days: range?.days,
+        from: range?.from,
+        to: range?.to,
+        region: regionFilter || undefined,
+        withoutAnswers: canManage,
+      };
+      const key = readKey(brandId, 'promptsPage', args);
+      const apply = (page: Awaited<ReturnType<typeof readPromptsPageData>>, isFirst: boolean) => {
+        setAllPrompts(page.promptSets.flatMap((ps) => ps.prompts));
+        setVisibility(page.visibility);
+        setPositions(page.positions);
+        setImprovingRead({ brandId, byPrompt: page.improving ?? {} });
+        if (page.withoutAnswers !== undefined) {
+          setWithoutAnswers({ brandId, ids: page.withoutAnswers });
+        }
+        if (isFirst) {
+          firstReadFor.current = brandId;
+          setColumnViews(page.tableViews ? { brandId, views: page.tableViews } : null);
+        }
+      };
+      let silent = quiet;
+      // Opening the page again: the last read shows at once and this one
+      // replaces it quietly, with no spinner. Never after a change (fromCache
+      // off): the rows before it would show for a moment.
+      const kept = quiet || !fromCache ? undefined : peekRead<Parameters<typeof apply>[0]>(key);
+      if (kept) {
+        // The column views are kept apart (below), as Columns last left them.
+        const views = peekRead<PromptTableViews>(readKey(brandId, 'promptTableViews'));
+        apply({ ...kept, tableViews: views }, first && views !== undefined);
+        setLoadFailed(false);
+        setLoading(false);
+        silent = true;
+      }
+      if (!silent) {
         setLoading(true);
         setLoadFailed(false);
       }
@@ -1604,32 +1646,19 @@ export default function PromptsPage() {
         // actions, as it did as a server action. The volumes are read beside
         // it (loadVolumes), so the rows never wait for the volumes API.
         const page = await readPromptsPageData(brandId, {
-          days: range?.days,
-          from: range?.from,
-          to: range?.to,
-          region: regionFilter || undefined,
+          ...args,
           first,
-          withoutAnswers: canManage,
           volumes: false,
         });
         if (stale()) return;
-        const prompts = page.promptSets.flatMap((ps) => ps.prompts);
-        setAllPrompts(prompts);
-        setVisibility(page.visibility);
-        setPositions(page.positions);
-        setImprovingRead({ brandId, byPrompt: page.improving ?? {} });
-        if (page.withoutAnswers !== undefined) {
-          setWithoutAnswers({ brandId, ids: page.withoutAnswers });
-        }
-        if (first) {
-          firstReadFor.current = brandId;
-          setColumnViews(page.tableViews ? { brandId, views: page.tableViews } : null);
-        }
-        if (page.visibilityDegraded && !quiet) toast.warning(tPrompts('visibilityDegraded'));
+        // A degraded read isn't kept: the next visit reads it whole.
+        if (!page.visibilityDegraded) rememberRead(key, page);
+        apply(page, first);
+        if (page.visibilityDegraded && !silent) toast.warning(tPrompts('visibilityDegraded'));
       } catch (err) {
         if (stale()) return;
         console.error('Failed to load prompt data:', err);
-        if (quiet) return;
+        if (silent) return;
         setLoadFailed(true);
         toast.error(tPrompts('page.loadFailed'));
       } finally {
@@ -1642,7 +1671,7 @@ export default function PromptsPage() {
   useEffect(() => {
     if (!promptDataWanted) return undefined;
     let cancelled = false;
-    loadData(() => cancelled);
+    loadData(() => cancelled, { fromCache: true });
     return () => {
       cancelled = true;
     };
@@ -1674,13 +1703,23 @@ export default function PromptsPage() {
     const stale = () => seq !== volumesSeq.current;
     if (!activeBrandId) return;
     const brandId = activeBrandId;
-    const shown = volumesFor.current === brandId;
+    const volumesKey = readKey(brandId, 'promptVolumes');
+    let shown = volumesFor.current === brandId;
+    // Opening the page again: the last volumes show while they're read anew.
+    const keptVolumes = shown ? undefined : peekRead<PromptVolume[]>(volumesKey);
+    if (keptVolumes) {
+      volumesFor.current = brandId;
+      setVolumes(keptVolumes);
+      setVolumesState('ready');
+      shown = true;
+    }
     if (!shown) setVolumesState('loading');
     for (let attempt = 0; ; attempt += 1) {
       try {
         const read = await readPromptVolumes(brandId);
         if (stale()) return;
         volumesFor.current = brandId;
+        rememberRead(volumesKey, read.volumes);
         setVolumes(read.volumes);
         setVolumesState('ready');
         setArrivalStatus((prev) =>
@@ -1723,11 +1762,13 @@ export default function PromptsPage() {
   // locations' figures (PROMPT-015b) anew.
   const reloadAfterChange = useCallback(() => {
     clearLocationMatrixCache();
+    // The brand's kept reads predate the change: the next visit reads anew.
+    if (activeBrandId) forgetReads(activeBrandId);
     setUsageVersion((v) => v + 1);
     watchNextReadRef.current = true;
     void loadVolumes();
     return loadData();
-  }, [loadData, loadVolumes]);
+  }, [activeBrandId, loadData, loadVolumes]);
 
   // The brand's first tracking run, once it's done: its answers are read in
   // (visibility, mentions, citations, positions) with no reload.

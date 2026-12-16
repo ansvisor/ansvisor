@@ -2,6 +2,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgetReads } from '@/lib/read-cache';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { Prompt } from '@/types';
@@ -297,6 +298,9 @@ afterEach(() => {
   container.remove();
   vi.unstubAllGlobals();
 });
+
+// Each test opens the page fresh: nothing kept from the one before.
+afterEach(() => forgetReads());
 
 describe("Tracked Prompts during the brand's first run", () => {
   it('reads the table again once the run is done, for this brand only', async () => {
