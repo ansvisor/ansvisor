@@ -293,11 +293,11 @@ function FocusDialog({
           {category.name}
         </span>
       </span>
-      <span className="text-right tabular-nums">{formatNumber(category.products)}</span>
-      <span className="hidden text-right text-muted-foreground tabular-nums sm:block">
+      <span className="text-end tabular-nums">{formatNumber(category.products)}</span>
+      <span className="hidden text-end text-muted-foreground tabular-nums sm:block">
         {priceRange(category)}
       </span>
-      <span className="hidden text-right text-muted-foreground tabular-nums sm:block">
+      <span className="hidden text-end text-muted-foreground tabular-nums sm:block">
         {formatNumber(category.sales)}
       </span>
     </label>
@@ -312,13 +312,13 @@ function FocusDialog({
         </DialogHeader>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 start-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('search')}
             aria-label={t('search')}
-            className="pl-8"
+            className="ps-8"
           />
         </div>
 
@@ -331,8 +331,8 @@ function FocusDialog({
           >
             <span />
             <span>{t('columns.category')}</span>
-            <span className="text-right">{t('columns.products')}</span>
-            <span className="hidden text-right sm:block">{t('columns.price')}</span>
+            <span className="text-end">{t('columns.products')}</span>
+            <span className="hidden text-end sm:block">{t('columns.price')}</span>
             <span className="hidden items-center justify-end gap-1 sm:flex">
               {t('columns.sales')}
               <InfoTip label={t('columns.sales')} text={t('salesTip')} />
@@ -388,7 +388,7 @@ function FocusDialog({
                 aria-checked={order === value}
                 onClick={() => setOrder(value)}
                 className={cn(
-                  'flex items-start gap-2.5 rounded-lg border p-2.5 text-left',
+                  'flex items-start gap-2.5 rounded-lg border p-2.5 text-start',
                   order === value ? 'border-foreground' : 'hover:bg-muted/50',
                 )}
               >
