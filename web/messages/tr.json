@@ -11740,6 +11740,107 @@
     "viewAll": "Tümünü görüntüle"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "Dışa aktar",
+        "quick": "Bu görünümü indir (CSV)",
+        "quickHint": "Hemen iner · özet sütunlar · en fazla 50.000 satır",
+        "all": "Tüm cevapları dışa aktar…",
+        "allHint": "Cevap metniyle · arka planda hazırlanır, link e-postayla gelir",
+        "mine": "Dışa aktarmalarım",
+        "mineHint": "{running} hazırlanıyor · {ready} indirilmeye hazır"
+      },
+      "title": "Tüm cevapları dışa aktar",
+      "description": "AI cevaplarının tam metni, kaynakları ve rakip anmalarıyla. Dosyayı arka planda hazırlarız; sayfadan ayrılabilirsiniz.",
+      "listDescription": "Bu markanın son 90 gündeki dışa aktarmaları. Dosyalar hazır olduktan {days} gün sonra silinir.",
+      "tabs": {
+        "new": "Yeni dışa aktarma",
+        "list": "Dışa aktarmalarım"
+      },
+      "range": {
+        "label": "Tarih aralığı",
+        "7d": "Son 7 gün",
+        "30d": "Son 30 gün",
+        "lastMonth": "Geçen ay",
+        "90d": "Son 90 gün",
+        "custom": "Özel",
+        "empty": "İlk ve son günü seçin.",
+        "order": "Son gün ilk günden önce.",
+        "tooLong": "Bir dışa aktarma en fazla {max} gün alır. Daha uzun bir dönemi birkaç dışa aktarmaya bölün.",
+        "future": "Aralık gelecekte başlıyor."
+      },
+      "filters": {
+        "label": "Filtreler",
+        "hint": "sayfadakiler uygulanır",
+        "allStages": "Huni: Tümü"
+      },
+      "format": {
+        "label": "Biçim",
+        "csv": "CSV",
+        "csvHint": "Excel ve Google Sheets açar. Bir satır = bir cevap.",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "Veri ambarı ve kod için. Kaynaklar ve rakipler iç içe."
+      },
+      "layout": {
+        "label": "Dosyalar",
+        "single": "Tek dosya",
+        "singleHint": "Aralığın her günü tek dosyada.",
+        "daily": "Gün başına bir dosya",
+        "dailyHint": "Günlük dosyaların .zip'i, her birinin kendi başlığı var. Excel için: bir sayfa en fazla 1.048.576 satır alır.",
+        "tooManyRows": "Bir Excel sayfası en fazla {rows} satır alır, bu aralıkta daha fazlası var. Excel'de açmak için Gün başına bir dosya'yı seçin."
+      },
+      "estimate": {
+        "label": "Tahmini boyut",
+        "value": "~{answers} cevap · ~{size} sıkıştırılmış",
+        "columns": "Her satır: tarih, soru, konu, platform, model, bölge, görünürlük, duygu, <b>cevap metni</b>, kaynak linkleri, rakip anmaları."
+      },
+      "email": "Hazır olunca size e-postayla indirme linki göndeririz. Dosya <b>{days} gün</b> saklanır.",
+      "limits": "En fazla {days} gün · aynı anda {open} dışa aktarma",
+      "cancel": "İptal",
+      "start": "Dışa aktarmayı başlat",
+      "started": {
+        "title": "Dışa aktarma başladı",
+        "description": "Hazır olunca e-postayla link göndereceğiz."
+      },
+      "refused": {
+        "busy": "Zaten {max} dışa aktarma hazırlanıyor. Biri hazır olunca bunu başlatın.",
+        "daily": "Çalışma alanınız bugün {max} dışa aktarma başlattı. Yarın tekrar deneyin.",
+        "locked": "Tüm cevapları dışa aktarma {plan} planında var.",
+        "failed": "Bu yapılamadı. Tekrar deneyin.",
+        "gone": "Bu dosya artık yok. Yeniden oluşturun."
+      },
+      "list": {
+        "failed": "Dışa aktarmalarınız okunamadı. Kapatıp yeniden açın.",
+        "empty": "Henüz dışa aktarma yok. Yeni dışa aktarma sekmesinden başlatın.",
+        "range": "Aralık",
+        "status": "Durum",
+        "answers": "{count, plural, one {# cevap} other {{answers} cevap}}",
+        "progress": "{done} / {total} gün",
+        "ahead": "{count, plural, one {Önünde 1 iş var} other {Önünde # iş var}}",
+        "next": "Sıradaki",
+        "removedIn": "{when} silinir",
+        "removedOn": "{day} tarihinde silindi",
+        "error": {
+          "plan": "Planınız artık bunu içermiyor",
+          "subscription": "Aboneliğiniz sona erdi",
+          "other": "Bir hata oldu"
+        }
+      },
+      "status": {
+        "queued": "Sırada",
+        "running": "Hazırlanıyor",
+        "ready": "Hazır",
+        "failed": "Başarısız",
+        "expired": "Süresi doldu",
+        "cancelled": "İptal edildi"
+      },
+      "actions": {
+        "download": "İndir",
+        "cancel": "İptal et",
+        "again": "Yeniden oluştur",
+        "retry": "Tekrar dene"
+      }
+    },
     "tracking": {
       "queued": "Sıraya alındı — otomatik olarak başlıyor",
       "analyzing": "Prompt'lar analiz ediliyor...",

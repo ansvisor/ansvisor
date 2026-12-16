@@ -522,5 +522,13 @@
       "button": "Kies uw abonnement →",
       "offerNote": "Beperkte aanbieding: {percent}% korting op uw eerste maand bij maandabonnementen. Geen code nodig."
     }
+  },
+  "answerExport": {
+    "subject": "Je antwoordexport voor {brand} is klaar",
+    "title": "Je antwoordexport voor {brand} is klaar",
+    "details": "{from} tot {to} · {rows} antwoorden · {size} · {format}, gecomprimeerd (.gz)",
+    "keep": "Download hem via Zichtbaarheid › Exporteren › Mijn exports. Het bestand wordt {days} dagen bewaard.",
+    "open": "Mijn exports openen",
+    "footer": "Je ontvangt deze e-mail omdat je deze export in Ansvisor hebt gestart."
   }
 }

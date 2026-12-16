@@ -522,5 +522,13 @@
       "button": "Planınızı seçin →",
       "offerNote": "Sınırlı teklif: aylık planlarda ilk ayınıza %{percent} indirim. Kod gerekmez."
     }
+  },
+  "answerExport": {
+    "subject": "{brand} cevap dışa aktarmanız hazır",
+    "title": "{brand} cevap dışa aktarmanız hazır",
+    "details": "{from} – {to} · {rows} cevap · {size} · {format}, sıkıştırılmış (.gz)",
+    "keep": "Görünürlük › Dışa aktar › Dışa aktarmalarım'dan indirin. Dosya {days} gün saklanır.",
+    "open": "Dışa aktarmalarımı aç",
+    "footer": "Bu e-postayı Ansvisor'da bu dışa aktarmayı başlattığınız için alıyorsunuz."
   }
 }

@@ -522,5 +522,13 @@
       "button": "Tarif wählen →",
       "offerNote": "Begrenztes Angebot: {percent} % Rabatt auf Ihren ersten Monat bei monatlichen Tarifen. Kein Code nötig."
     }
+  },
+  "answerExport": {
+    "subject": "Ihr Antwort-Export für {brand} ist fertig",
+    "title": "Ihr Antwort-Export für {brand} ist fertig",
+    "details": "{from} bis {to} · {rows} Antworten · {size} · {format}, komprimiert (.gz)",
+    "keep": "Laden Sie ihn unter Sichtbarkeit › Export › Meine Exporte herunter. Die Datei wird {days} Tage aufbewahrt.",
+    "open": "Meine Exporte öffnen",
+    "footer": "Sie erhalten diese E-Mail, weil Sie diesen Export in Ansvisor gestartet haben."
   }
 }

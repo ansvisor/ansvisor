@@ -11720,6 +11720,107 @@
     "viewAll": "모두 보기"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "내보내기",
+        "quick": "이 보기 다운로드(CSV)",
+        "quickHint": "바로 다운로드 · 요약 열 · 최대 50,000행",
+        "all": "모든 답변 내보내기…",
+        "allHint": "답변 텍스트 포함 · 백그라운드에서 준비되며 링크는 이메일로 전송",
+        "mine": "내 내보내기",
+        "mineHint": "준비 중 {running}개 · 다운로드 가능 {ready}개"
+      },
+      "title": "모든 답변 내보내기",
+      "description": "AI 답변의 전체 텍스트를 출처 및 경쟁사 언급과 함께 내보냅니다. 파일은 백그라운드에서 준비되므로 페이지를 떠나도 됩니다.",
+      "listDescription": "최근 90일 동안의 이 브랜드 내보내기입니다. 파일은 준비된 후 {days}일이 지나면 삭제됩니다.",
+      "tabs": {
+        "new": "새 내보내기",
+        "list": "내 내보내기"
+      },
+      "range": {
+        "label": "기간",
+        "7d": "최근 7일",
+        "30d": "최근 30일",
+        "lastMonth": "지난달",
+        "90d": "최근 90일",
+        "custom": "직접 지정",
+        "empty": "시작일과 종료일을 선택하세요.",
+        "order": "종료일이 시작일보다 앞서 있습니다.",
+        "tooLong": "한 번의 내보내기는 최대 {max}일입니다. 더 긴 기간은 여러 번으로 나누세요.",
+        "future": "기간이 미래에 시작합니다."
+      },
+      "filters": {
+        "label": "필터",
+        "hint": "페이지의 필터가 적용됩니다",
+        "allStages": "퍼널: 전체"
+      },
+      "format": {
+        "label": "형식",
+        "csv": "CSV",
+        "csvHint": "Excel과 Google Sheets에서 열립니다. 한 행 = 답변 하나.",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "데이터 웨어하우스와 코드용. 출처와 경쟁사가 중첩됩니다."
+      },
+      "layout": {
+        "label": "파일",
+        "single": "파일 하나",
+        "singleHint": "기간의 모든 날짜를 파일 하나에 담습니다.",
+        "daily": "하루에 파일 하나",
+        "dailyHint": "날짜별 파일을 .zip으로 묶으며, 파일마다 머리글이 있습니다. Excel 시트는 최대 1,048,576행을 담습니다.",
+        "tooManyRows": "Excel 시트는 최대 {rows}행을 담는데 이 기간은 그보다 많습니다. Excel에서 열려면 하루에 파일 하나를 선택하세요."
+      },
+      "estimate": {
+        "label": "예상 크기",
+        "value": "답변 약 {answers}개 · 압축 후 약 {size}",
+        "columns": "각 행: 날짜, 프롬프트, 주제, 플랫폼, 모델, 지역, 가시성, 감성, <b>답변 텍스트</b>, 출처 링크, 경쟁사 언급."
+      },
+      "email": "준비되면 다운로드 링크를 이메일로 보내드립니다. 파일은 <b>{days}일</b> 동안 보관됩니다.",
+      "limits": "최대 {days}일 · 동시에 {open}개",
+      "cancel": "취소",
+      "start": "내보내기 시작",
+      "started": {
+        "title": "내보내기를 시작했습니다",
+        "description": "준비되면 이메일로 링크를 보내드립니다."
+      },
+      "refused": {
+        "busy": "이미 {max}개의 내보내기를 준비 중입니다. 하나가 끝나면 시작하세요.",
+        "daily": "워크스페이스가 오늘 {max}개의 내보내기를 시작했습니다. 내일 다시 시도하세요.",
+        "locked": "모든 답변 내보내기는 {plan} 플랜에 포함됩니다.",
+        "failed": "처리하지 못했습니다. 다시 시도하세요.",
+        "gone": "이 파일은 더 이상 없습니다. 다시 만드세요."
+      },
+      "list": {
+        "failed": "내보내기를 불러오지 못했습니다. 닫았다가 다시 여세요.",
+        "empty": "아직 내보내기가 없습니다. 새 내보내기에서 시작하세요.",
+        "range": "기간",
+        "status": "상태",
+        "answers": "{count, plural, other {답변 {answers}개}}",
+        "progress": "{done} / {total}일",
+        "ahead": "{count, plural, other {앞에 #개}}",
+        "next": "다음 순서",
+        "removedIn": "{when} 삭제",
+        "removedOn": "{day}에 삭제됨",
+        "error": {
+          "plan": "현재 플랜에 더 이상 포함되지 않습니다",
+          "subscription": "구독이 종료되었습니다",
+          "other": "문제가 발생했습니다"
+        }
+      },
+      "status": {
+        "queued": "대기 중",
+        "running": "준비 중",
+        "ready": "완료",
+        "failed": "실패",
+        "expired": "만료됨",
+        "cancelled": "취소됨"
+      },
+      "actions": {
+        "download": "다운로드",
+        "cancel": "취소",
+        "again": "다시 만들기",
+        "retry": "다시 시도"
+      }
+    },
     "tracking": {
       "queued": "대기 중 — 자동으로 시작됩니다",
       "analyzing": "Prompt 분석 중...",

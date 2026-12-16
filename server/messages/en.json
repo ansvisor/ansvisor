@@ -522,5 +522,13 @@
       "button": "Choose your plan →",
       "offerNote": "Limited offer: {percent}% off your first month on monthly plans. No code needed."
     }
+  },
+  "answerExport": {
+    "subject": "Your {brand} answer export is ready",
+    "title": "Your {brand} answer export is ready",
+    "details": "{from} to {to} · {rows} answers · {size} · {format}, compressed (.gz)",
+    "keep": "Download it from Visibility › Export › My exports. The file is kept for {days} days.",
+    "open": "Open my exports",
+    "footer": "You get this e-mail because you started this export in Ansvisor."
   }
 }

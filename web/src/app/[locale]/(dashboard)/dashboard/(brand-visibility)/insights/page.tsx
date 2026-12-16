@@ -58,7 +58,7 @@ import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 import { StageFilter } from './_stage-filter';
 import { getDateRange } from '@/lib/date-range';
-import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { AnswerExportMenu } from './_answer-export';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   BarChart3,
@@ -69,7 +69,6 @@ import {
   FlaskConical,
   Users,
   ArrowRight,
-  Download,
   RotateCw,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -392,12 +391,27 @@ export default function InsightsPage() {
   const tPlatforms = useTranslations('insights.platforms');
   const tLeaderboard = useTranslations('insights.leaderboard');
   const tFunnel = useTranslations('insights.funnel');
+  const tAnswerExport = useTranslations('insights.answerExport');
   const caughtError = useCaughtErrorText();
   const serverError = useServerErrorText();
   const router = useRouter();
   const { isCloud } = usePlanContext();
   const locale = useLocale();
   const brand = useBrandStore((s) => s.getActiveBrand());
+  const brands = useBrandStore((s) => s.brands);
+  const setActiveBrand = useBrandStore((s) => s.setActiveBrand);
+  // The export's e-mail links here with ?exports=<brand>: switch to that
+  // brand once, when it is one of the person's, and open My exports.
+  const [exportsLink, setExportsLink] = useState<'list' | null>(null);
+  const exportsLinkRead = useRef(false);
+  useEffect(() => {
+    if (exportsLinkRead.current || brands.length === 0) return;
+    exportsLinkRead.current = true;
+    const named = new URLSearchParams(window.location.search).get('exports');
+    if (!named || !brands.some((b) => b.id === named)) return;
+    setActiveBrand(named);
+    setExportsLink('list');
+  }, [brands, setActiveBrand]);
   // A brand whose figures are old (paused, or no run for 36 hours): shown
   // dated, with no change, no "since yesterday" and no next goal.
   const freshness = useBrandFreshness();
@@ -954,23 +968,29 @@ export default function InsightsPage() {
   const headerActions = (
     <TabHeaderActions>
       <FormulaDialog />
-      <HeaderIconAction label={tCommon('exportCsv')}>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={tCommon('exportCsv')}
-          aria-busy={isExporting || undefined}
-          className="text-muted-foreground"
-          onClick={handleExportCsv}
-          disabled={isExporting}
-        >
-          {isExporting ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Download className="h-4 w-4" />
-          )}
-        </Button>
-      </HeaderIconAction>
+      <AnswerExportMenu
+        brandId={brand?.id ?? ''}
+        filters={{
+          model: filters.model || undefined,
+          region: filters.region || undefined,
+          topicId: filters.topic || undefined,
+          stage: filters.stage || undefined,
+        }}
+        filterLabels={[
+          filters.model ? modelName(filters.model) : tCommon('allPlatforms'),
+          filters.region ? formatRegionDisplay(filters.region, locale) : tCommon('allRegions'),
+          (filters.topic && topicName) || tCommon('allTopics'),
+          filters.stage
+            ? tFunnel('stageLabel', {
+                name: tFunnel(`stage.${filters.stage}.name`),
+                code: tFunnel(`stage.${filters.stage}.code`),
+              })
+            : tAnswerExport('filters.allStages'),
+        ]}
+        quickExporting={isExporting}
+        onQuickCsv={handleExportCsv}
+        openFor={exportsLink}
+      />
     </TabHeaderActions>
   );
 
