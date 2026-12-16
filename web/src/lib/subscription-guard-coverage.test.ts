@@ -78,6 +78,9 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff account page (00631): staff turn a workspace's automatic jobs off or cap them.
   'staff-automation.ts:saveAutomationSettings':
     "Ansvisor staff only (STAFF_EMAILS): turns off or caps a workspace's automatic jobs, a column the client may not write; it only lowers what runs",
+  // The staff Tracking health page (00632): the provider's balance after a top-up and the alert limits.
+  'staff-tracking-health.ts:saveTrackingSettings':
+    "Ansvisor staff only (STAFF_EMAILS): the scraping provider's balance and the staff alerts' limits, a table only the server reads; no customer's data, nothing that runs or costs",
   // A brand's page on the staff Accounts page (00624): staff stop a brand, or start it again.
   'staff-brand-stop.ts:setBrandStopped':
     'Ansvisor staff only (STAFF_EMAILS): stops a brand so nothing that costs runs for it, or starts it again; a column the client may not write',

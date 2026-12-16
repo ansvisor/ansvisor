@@ -43,6 +43,7 @@ import { claimAnswers } from '../lib/answer-claims.js';
 import { readActivePrompts } from '../lib/active-prompts.js';
 import { modelConcurrency, settlePool } from '../lib/concurrency.js';
 import logger from '../lib/logger.js';
+import { noteProviderRefusal } from '../lib/provider-usage.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
 
 /** The platforms the API models' answers are stored under (resolveModelPlatform). */
@@ -573,6 +574,8 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   // 5. Shared counters & helper
   let insertedCount = 0;
   let completedTasks = 0;
+  // Tasks the provider refused at submission (no answer will come for them).
+  let refusedTasks = 0;
   // Webhook tasks the drain counts as done: those answered while it waits,
   // and all of them once it ends. Apart from completedTasks because in
   // webhook mode the API models run beside the drain (phase 2), and both
@@ -880,11 +883,15 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         );
         submitted.push(sub.value);
       } else {
-        const failedTask = scraperTasks[submissions.indexOf(sub)];
+        const index = submissions.indexOf(sub);
+        const failedTask = scraperTasks[index];
         logger.error(
           { err: sub.reason, scraperId: failedTask.scraperId },
           'failed to submit scraper task',
         );
+        // Counted for staff's Tracking health: a 402 means the credits ran out.
+        noteProviderRefusal(taskProviders[index].name, sub.reason);
+        refusedTasks++;
         completedTasks++;
       }
     }
@@ -1401,5 +1408,8 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
     lateStamp: settlement.lateStamp,
     // The brand's first full run: its stamp e-mails "Your first results are ready".
     firstRun,
+    // Staff's Tracking health: tasks planned and refused at submission.
+    plannedTasks: totalTasks,
+    refusedTasks,
   };
 }

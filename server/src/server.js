@@ -41,6 +41,7 @@ import internalChatGoLiveRoutes from './routes/internal-chat-go-live.js';
 import internalChatQualityRoutes from './routes/internal-chat-quality.js';
 import internalActionCenterRoutes from './routes/internal-action-center.js';
 import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js';
+import internalTrackingHealthRoutes from './routes/internal-tracking-health.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
 import { pruneLlmVerdicts } from './lib/audit/llm-verdicts.js';
@@ -122,6 +123,8 @@ import { sweepCompetitorTimeline } from './lib/action-center/competitor-timeline
 import { sweepActionTasks } from './lib/action-center/task-writer/index.js';
 import { sweepTaskChecks } from './lib/action-center/task-checks.js';
 import { sendHealthReport } from './lib/health/report.js';
+import { alertCreditRefusal, sendTrackingAlerts } from './lib/health/tracking-health.js';
+import { onCreditRefusal, startProviderUsageFlush } from './lib/provider-usage.js';
 import { checkPromptUsageCounters } from './lib/prompt-usage-counters.js';
 import { refreshCloroCountries } from './lib/cloro-countries.js';
 import { chatAgenticDeployed } from './lib/chat-flag.js';
@@ -828,6 +831,9 @@ app.use('/api/internal/action-center', internalActionCenterRoutes);
 // Why the sentiment analysis fails on this server, and the repair of the
 // answers it saved as neutral, as a job here (routes/internal-sentiment-repair.js).
 app.use('/api/internal/sentiment-repair', internalSentimentRepairRoutes);
+// Staff's Tracking health page: runs, provider credits, database size
+// (routes/internal-tracking-health.js).
+app.use('/api/internal/tracking-health', internalTrackingHealthRoutes);
 
 // --- Internal Improve send endpoint (CRON_SECRET auth, called by web MCP layer) ---
 // The web MCP layer verifies the caller's `ans_` API key org owns the prompt
@@ -1097,6 +1103,16 @@ server.listen(PORT, async () => {
     sweepNewPromptVolumes().catch((err) =>
       logger.error({ err }, '[volumes] new prompts sweep crashed'),
     );
+  });
+
+  // What the scraping provider used and refused, written once a minute; a
+  // refusal for credits e-mails staff at once, and every hour the runs,
+  // credits and database are checked (lib/health/tracking-health.js). Each
+  // kind of alert goes out at most once an hour.
+  startProviderUsageFlush();
+  onCreditRefusal(({ now }) => alertCreditRefusal(now));
+  cron.schedule('20 * * * *', () => {
+    sendTrackingAlerts().catch((err) => logger.error({ err }, '[tracking-health] alerts crashed'));
   });
 
   // AI usage at 80% and 100% of the month's limit, for Admins: hourly.

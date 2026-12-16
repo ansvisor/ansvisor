@@ -29,6 +29,7 @@ import { fetchJob, parseScraperResponse } from '../lib/anakin-scraper.js';
 import { handleScraperResult } from '../lib/cloro-result-handler.js';
 import { verifyAnakinWebhook } from '../lib/anakin-webhook-verify.js';
 import { isBrandActive, isBrandActiveCached } from '../lib/active-subscriptions.js';
+import { noteProviderCredits } from '../lib/provider-usage.js';
 
 const router = Router();
 
@@ -185,6 +186,7 @@ router.post('/', async (req, res) => {
       await forget(taskId);
     }
 
+    noteProviderCredits('anakin', job?.credits_used);
     req.log.info(
       { taskId, scraperId: pending.scraper_id, credits: job?.credits_used ?? null },
       'anakin callback: job processed and inserted',
