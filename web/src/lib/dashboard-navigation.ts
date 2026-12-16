@@ -27,6 +27,9 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   Opportunities: 'contentOpportunities',
   Library: 'contentLibrary',
   'Site Audit': 'audit',
+  // Site Audit's tabs (Overview is the one above).
+  Pages: 'auditPages',
+  Issues: 'auditIssues',
   Citations: 'citations',
   Mentions: 'mentions',
   Products: 'products',
@@ -83,19 +86,46 @@ export function getDashboardNavLabel(title: string, t: Translator): string {
 }
 
 /**
+ * Whether an entry is a tab of its area's page at its own query (Site
+ * Audit's /dashboard/audit?tab=pages): the same page as the area's, so not
+ * a page of its own anywhere pages are listed (Chat's routes and pages).
+ */
+export function isQueryTabEntry(href: string): boolean {
+  return href.includes('?');
+}
+
+/**
+ * Whether the page shown is at this route: its address, or a page under it.
+ * A route with a query (a tab's) is shown when the address is the same and
+ * has each of its query's values (`search`: the address's query).
+ */
+function showsRoute(route: string, pathname: string, search: string): boolean {
+  const [path, query] = route.split('?');
+  if (query === undefined) return pathname === route || pathname.startsWith(`${route}/`);
+  if (pathname !== path) return false;
+  const shown = new URLSearchParams(search);
+  return [...new URLSearchParams(query)].every(([key, value]) => shown.get(key) === value);
+}
+
+/**
  * The submenu entry the current page belongs to: its own route, or a page
  * under it (a topic's page sits under Topics, a draft under the Editor), or
  * one it names as its own (`currentOn`: History on KPIs).
  * When one entry's route holds another's
  * (Opportunities is /dashboard/content, the Library is
- * /dashboard/content/library), the longer match wins, so only one is current.
+ * /dashboard/content/library), the longer match wins, so only one is current:
+ * Site Audit's Pages (/dashboard/audit?tab=pages) over its Overview.
  */
-export function activeChildHref(children: NavChild[], pathname: string): string | null {
+export function activeChildHref(
+  children: NavChild[],
+  pathname: string,
+  search = '',
+): string | null {
   let best: string | null = null;
   let bestLength = -1;
   for (const { href, currentOn = [] } of children) {
     for (const route of [href, ...currentOn]) {
-      const matches = pathname === route || pathname.startsWith(`${route}/`);
+      const matches = showsRoute(route, pathname, search);
       if (matches && route.length > bestLength) {
         best = href;
         bestLength = route.length;

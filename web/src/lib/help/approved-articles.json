@@ -4966,11 +4966,11 @@
         "unread"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-16",
       "sections": [
         {
           "heading": null,
-          "text": "Small dots in the main menu show where something is new since you last opened a page, where something broke, and where Ansvisor is working right now."
+          "text": "Small dots in the main menu show where something is new since you last opened a page, where something broke, and where Ansvisor is working right now. While an area's pages are open under it in the menu, each dot is on its page; closed, the area shows its pages' strongest dot."
         },
         {
           "heading": "Green: New results",
@@ -7118,6 +7118,9 @@
         "customize menu",
         "sidebar sections",
         "page tabs",
+        "open an area",
+        "close an area",
+        "menu arrow",
         "menu preview",
         "connect ai apps",
         "mcp button"
@@ -7130,15 +7133,15 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-16",
       "sections": [
         {
           "heading": null,
           "text": "**Menu access** in Settings decides which sections are on each person's left menu, so everyone sees the part of Ansvisor they use. It only hides: a section off someone's menu still opens from a link, and what their role can do there doesn't change. Point at the **(i)** beside the page's subtitle for these rules. Ansvisor opens on **Prompts › Tracked Prompts**, or on the Action Center's **Today** tab for someone whose menu leaves Prompts off. To change what someone can do, change their role in **Settings › Team & access**.\n\nThe page has three tabs: **Roles**, **People** (with how many people it lists) and **Who can change**."
         },
         {
-          "heading": "One line per area",
-          "text": "The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for. Click **Visibility**, **Prompts**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Lost this week**, **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
+          "heading": "Areas and their pages",
+          "text": "The left menu lists the areas under **Analytics** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",

@@ -887,6 +887,8 @@
     "prompts": "Prompts",
     "content": "Content",
     "audit": "Audit",
+    "auditPages": "Pages",
+    "auditIssues": "Issues",
     "competitors": "Competitors",
     "citations": "Citations",
     "mentions": "Mentions",

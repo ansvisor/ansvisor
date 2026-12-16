@@ -142,9 +142,14 @@ describe('the menu', () => {
     expect(container.querySelector('[data-mode="chat"]')?.getAttribute('href')).toBe(
       '/dashboard/chat',
     );
+    // Visibility, the area shown, with its pages open under it (owner, 2026-12-16).
     expect(rows()).toEqual([
       '# Analytics',
       'Visibility',
+      'Overview',
+      'Lost prompts',
+      'Mentions',
+      'Citations',
       'Prompts',
       'Competitors',
       'AI Referral Traffic',
@@ -232,20 +237,24 @@ describe('the menu', () => {
     expect(link('/dashboard/action-center')).not.toBeNull();
   });
 
-  it('marks the Action Center current on each of its pages: Agents’ too, and KPIs', async () => {
-    for (const path of [
-      '/dashboard/action-center/today',
-      '/dashboard/action-center/signals',
-      '/dashboard/agents/new',
-      '/dashboard/action-center/history',
-      '/dashboard/action-center/kpis',
+  it('opens the Action Center on each of its pages, the page shown its entry: Agents’ too, and KPIs History’s', async () => {
+    for (const [path, entry] of [
+      ['/dashboard/action-center/today', '/dashboard/action-center/today'],
+      ['/dashboard/action-center/signals', '/dashboard/action-center/signals'],
+      ['/dashboard/agents/new', '/dashboard/agents'],
+      ['/dashboard/action-center/history', '/dashboard/action-center/history'],
+      ['/dashboard/action-center/kpis', '/dashboard/action-center/history'],
     ]) {
       nav.pathname = path;
       await render();
       expect(
         [...container.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href')),
         path,
-      ).toEqual(['/dashboard/action-center']);
+      ).toEqual([entry]);
+      // The area keeps the current page's words, without its card.
+      expect(link('/dashboard/action-center')!.firstElementChild!.className, path).toContain(
+        'font-semibold',
+      );
     }
   });
 

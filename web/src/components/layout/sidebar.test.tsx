@@ -259,32 +259,68 @@ describe('Sidebar', () => {
         );
       });
 
-    it('is one link, like any other item, with no submenu to open', async () => {
-      await renderSidebar();
-      for (const href of ['/dashboard/content', '/dashboard/prompts']) {
-        const links = container.querySelectorAll<HTMLElement>(`a[href="${href}"]`);
-        expect(links, href).toHaveLength(1);
-        expect(links[0].dataset.navItem, href).toBe('link');
-      }
-      // Its pages aren't on the menu.
-      expect(container.querySelector('a[href="/dashboard/content/plan"]')).toBeNull();
-      expect(container.querySelector('a[href="/dashboard/prompts/tracked"]')).toBeNull();
-      // Nothing opens or folds.
-      expect(container.querySelector('aside ul')).toBeNull();
-      expect(container.querySelector('aside [aria-expanded]')).toBeNull();
-      expect(
-        container.querySelector(
-          '[data-nav-item="parent"], [data-nav-item="child"], [data-submenu]',
-        ),
-      ).toBeNull();
-    });
+    beforeEach(() => localStorage.removeItem('ansvisor.sidebar.openAreas'));
 
-    it('is the current item on any of its pages', async () => {
+    const hrefs = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((a) => a.getAttribute('href'));
+    const chevron = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`button[aria-label="Show or hide ${label}"]`)!;
+
+    it('shows the pages of the area shown under it, each other area closed (owner, 2026-12-16)', async () => {
       nav.pathname = '/dashboard/content/plan';
       await renderSidebar();
-      expect(
-        [...container.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href')),
-      ).toEqual(['/dashboard/content']);
+      // Each item is one link still, to its first page.
+      for (const href of ['/dashboard/content', '/dashboard/prompts']) {
+        expect(
+          container.querySelectorAll(`a[href="${href}"][data-nav-item="link"]`),
+          href,
+        ).toHaveLength(1);
+      }
+      expect(hrefs('[data-nav-pages="/dashboard/content"] a')).toEqual([
+        '/dashboard/content',
+        '/dashboard/content/plan',
+      ]);
+      expect(chevron('Content').getAttribute('aria-expanded')).toBe('true');
+      // The page shown is its entry, not the area's link.
+      expect(hrefs('[aria-current="page"]')).toEqual(['/dashboard/content/plan']);
+      // Another area's pages wait behind its chevron.
+      expect(container.querySelector('a[href="/dashboard/prompts/tracked"]')).toBeNull();
+      expect(chevron('Prompts').getAttribute('aria-expanded')).toBe('false');
+      // An item with no pages has no chevron.
+      expect(container.querySelector('button[aria-label="Show or hide Reports"]')).toBeNull();
+    });
+
+    it('opens and closes an area with its chevron, and keeps the choice', async () => {
+      nav.pathname = '/dashboard/content/plan';
+      await renderSidebar();
+      await act(async () => chevron('Prompts').click());
+      expect(hrefs('[data-nav-pages="/dashboard/prompts"] a')).toEqual([
+        '/dashboard/prompts/tracked',
+      ]);
+      await act(async () => chevron('Content').click());
+      expect(container.querySelector('[data-nav-pages="/dashboard/content"]')).toBeNull();
+      // Closed, the area's link is the page shown's.
+      expect(hrefs('[aria-current="page"]')).toEqual(['/dashboard/content']);
+      expect(JSON.parse(localStorage.getItem('ansvisor.sidebar.openAreas')!)).toEqual({
+        '/dashboard/prompts': true,
+        '/dashboard/content': false,
+      });
+
+      // Another visit: Prompts still open; Content, shown, opens again.
+      act(() => root.unmount());
+      root = createRoot(container);
+      await renderSidebar();
+      expect(container.querySelector('[data-nav-pages="/dashboard/prompts"]')).not.toBeNull();
+      expect(container.querySelector('[data-nav-pages="/dashboard/content"]')).not.toBeNull();
+    });
+
+    it('shows no pages and no chevrons as icons alone', async () => {
+      nav.pathname = '/dashboard/content/plan';
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderSidebar();
+      expect(container.querySelector('[data-nav-pages]')).toBeNull();
+      expect(container.querySelector('aside [aria-expanded]')).toBeNull();
+      expect(hrefs('[aria-current="page"]')).toEqual(['/dashboard/content']);
     });
 
     it('moves between the links with the up and down arrows alone', async () => {

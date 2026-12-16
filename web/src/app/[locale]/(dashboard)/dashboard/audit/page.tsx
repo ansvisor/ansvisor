@@ -233,6 +233,16 @@ export default function SiteAuditPage() {
   const [tab, setTab] = useState<AuditTab>(
     () => parseAuditTab(searchParams.get('tab')) ?? 'overview',
   );
+  // A link to another of its tabs while the page is open (the menu's Pages
+  // or Issues) changes only the address: the tab shown follows it, and
+  // opening Issues clears its dot, as its tab does. Adjust-state-during-render.
+  const addressTab = parseAuditTab(searchParams.get('tab')) ?? 'overview';
+  const [linkedTab, setLinkedTab] = useState(addressTab);
+  if (linkedTab !== addressTab) {
+    setLinkedTab(addressTab);
+    setTab(addressTab);
+    if (addressTab === 'issues') setOppOpened(activeBrandId ?? null);
+  }
   // The Pages tab's list, or its Board (?view=board): one column per work status.
   const [pageView, setPageView] = useState<AuditPageView>(() =>
     parseAuditPageView(searchParams.get('view')),

@@ -64,7 +64,7 @@ export interface NavChild {
   requiresChatAgentic?: boolean;
   /**
    * Pages of another address it is also the current entry on: History on
-   * KPIs, one of its views.
+   * KPIs, one of its views; Site Audit's Issues on ?tab=opportunities.
    */
   currentOn?: string[];
 }
@@ -73,10 +73,11 @@ export interface NavItem {
   title: string;
   href: string;
   /**
-   * The area's pages. The sidebar shows the item as one link (to its first
-   * page); the pages are the tabs on the area's own page (SectionTabs and
-   * the area tabs), and the mobile menu's submenu. Every one must be
-   * reachable from those tabs: lib/nav-pages-reachable.test.ts checks it.
+   * The area's pages: the tabs on the area's own page (SectionTabs and the
+   * area tabs), and the entries under the item in the sidebar and the mobile
+   * menu. Every one must be reachable from those tabs:
+   * lib/nav-pages-reachable.test.ts checks it. A page's tab at its own query
+   * (Site Audit's ?tab=pages) is an entry too, of the same page.
    */
   children?: NavChild[];
   icon: React.ComponentType<{ className?: string }>;
@@ -265,6 +266,18 @@ export const dashboardNav: NavGroup[] = [
         href: '/dashboard/audit',
         icon: Gauge,
         requiredFeature: 'content_optimization',
+        // Its tabs, one page with each tab at its own address (?tab=), the
+        // menu's entries too (owner, 2026-12-16). Issues is the address
+        // Opportunities had (?tab=opportunities) too.
+        children: [
+          { title: 'Overview', href: '/dashboard/audit' },
+          { title: 'Pages', href: '/dashboard/audit?tab=pages' },
+          {
+            title: 'Issues',
+            href: '/dashboard/audit?tab=issues',
+            currentOn: ['/dashboard/audit?tab=opportunities'],
+          },
+        ],
       },
       // Reports draws on both Analytics and Site Audit; Brand Visibility's
       // header also opens it, on each of its tabs.

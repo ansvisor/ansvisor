@@ -886,6 +886,8 @@
     "prompts": "Prompts",
     "content": "콘텐츠",
     "audit": "감사",
+    "auditPages": "페이지",
+    "auditIssues": "문제",
     "competitors": "경쟁사",
     "citations": "인용",
     "mentions": "멘션",
