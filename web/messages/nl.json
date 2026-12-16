@@ -11547,6 +11547,7 @@
       "errors": {
         "failed": "Inloggen met je bedrijfsaccount lukte niet. Probeer het opnieuw of vraag de Ansvisor-beheerder van je bedrijf.",
         "seats": "De Ansvisor-werkruimte van je bedrijf heeft geen plaatsen meer. Vraag de beheerder plaatsen toe te voegen.",
+        "required": "Je bedrijf vraagt je in te loggen met je bedrijfsaccount. Typ je werk-e-mail en kies Doorgaan met bedrijfsaccount.",
         "start": "De inlogpagina van je bedrijf kon niet worden geopend. Probeer het opnieuw."
       }
     },
@@ -21405,6 +21406,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Inloggen met bedrijfsaccount (SSO)",
+      "planOnly": "Inloggen met bedrijfsaccount zit in het Enterprise-abonnement.",
+      "notConnected": "Nog niet gekoppeld. Stuur een bericht naar support, dan regelen we het samen met je IT-team.",
+      "connected": "Gekoppeld voor {domains}. Mensen met deze e-mailadressen loggen in via je bedrijf.",
+      "enforce": "Alleen inloggen met bedrijfsaccount",
+      "enforceHint": "Mensen met {domains} kunnen niet inloggen met een wachtwoord, Google of GitHub. Beheerders kunnen dat altijd, zodat je weer binnen kunt komen.",
+      "role": "Rol bij de eerste keer inloggen",
+      "brands": "Merken die ze zien",
+      "scope": { "all": "Alle merken", "selected": "Geselecteerde merken" },
+      "note": "Dit geldt alleen voor mensen die voor het eerst inloggen. Wijzig de rol van iemand later onder Leden.",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "saved": "Inloggen met bedrijfsaccount opgeslagen.",
+      "errors": {
+        "not_admin": "Alleen beheerders kunnen inloggen met bedrijfsaccount wijzigen.",
+        "plan": "Inloggen met bedrijfsaccount zit in het Enterprise-abonnement.",
+        "not_connected": "Inloggen met bedrijfsaccount is nog niet gekoppeld.",
+        "invalid": "Er klopt iets niet in het formulier. Controleer het en probeer het opnieuw.",
+        "brands": "Kies minstens één van je merken.",
+        "failed": "Opslaan is niet gelukt. Probeer het opnieuw."
+      }
+    },
     "billingStatus": {
       "canceled": "Opgezegd",
       "pastDue": "Betaling achterstallig",
@@ -21440,6 +21464,7 @@
     "rolesAccess": "Rollen en toegang",
     "teamRolesAccess": "Team, rollen en toegang",
     "teamViews": {
+      "sso": "Inloggen (SSO)",
       "label": "Teamweergaven",
       "members": "Leden",
       "roles": "Rollen en rechten",

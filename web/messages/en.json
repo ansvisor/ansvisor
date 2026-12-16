@@ -11186,6 +11186,7 @@
       "errors": {
         "failed": "Company sign-in didn't work. Try again, or ask your company's Ansvisor admin.",
         "seats": "Your company's Ansvisor workspace has no seats left. Ask its admin to add seats.",
+        "required": "Your company asks you to sign in with your company account. Type your work e-mail and choose Continue with company account.",
         "start": "Couldn't open your company's sign-in. Try again."
       }
     },
@@ -21020,6 +21021,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Company sign-in (SSO)",
+      "planOnly": "Company sign-in comes with the Enterprise plan.",
+      "notConnected": "Not connected yet. Write to support and we'll set it up with your IT team.",
+      "connected": "Connected for {domains}. People with these e-mail addresses sign in through your company.",
+      "enforce": "Only company sign-in",
+      "enforceHint": "People on {domains} can't sign in with a password, Google or GitHub. Admins always can, so you can get back in.",
+      "role": "Role the first time someone signs in",
+      "brands": "Brands they see",
+      "scope": { "all": "All brands", "selected": "Selected brands" },
+      "note": "This applies only to people signing in for the first time. Change anyone's role later under Members.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Company sign-in saved.",
+      "errors": {
+        "not_admin": "Only Admins can change company sign-in.",
+        "plan": "Company sign-in comes with the Enterprise plan.",
+        "not_connected": "Company sign-in isn't connected yet.",
+        "invalid": "Something in the form isn't right. Check it and try again.",
+        "brands": "Pick at least one of your brands.",
+        "failed": "Couldn't save. Please try again."
+      }
+    },
     "billingStatus": {
       "canceled": "Canceled",
       "pastDue": "Past Due",
@@ -21055,6 +21079,7 @@
     "rolesAccess": "Roles & access",
     "teamRolesAccess": "Team, roles & access",
     "teamViews": {
+      "sso": "Sign-in (SSO)",
       "label": "Team views",
       "members": "Members",
       "roles": "Roles & permissions",

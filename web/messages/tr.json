@@ -11539,6 +11539,7 @@
       "errors": {
         "failed": "Şirket hesabıyla giriş olmadı. Tekrar deneyin ya da şirketinizin Ansvisor yöneticisine sorun.",
         "seats": "Şirketinizin Ansvisor çalışma alanında boş kullanıcı yeri kalmadı. Yöneticisinden yer eklemesini isteyin.",
+        "required": "Şirketiniz şirket hesabıyla giriş yapmanızı istiyor. İş e-postanızı yazıp Şirket hesabıyla devam et'i seçin.",
         "start": "Şirketinizin giriş sayfası açılamadı. Tekrar deneyin."
       }
     },
@@ -21400,6 +21401,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Şirket hesabıyla giriş (SSO)",
+      "planOnly": "Şirket hesabıyla giriş Enterprise planında var.",
+      "notConnected": "Henüz bağlı değil. Destek ekibine yazın, BT ekibinizle birlikte kuralım.",
+      "connected": "{domains} için bağlı. Bu e-posta adresleriyle gelenler şirketiniz üzerinden giriş yapar.",
+      "enforce": "Yalnızca şirket hesabıyla giriş",
+      "enforceHint": "{domains} adresleri şifre, Google veya GitHub ile giriş yapamaz. Adminler her zaman yapabilir, böylece hesaba geri dönebilirsiniz.",
+      "role": "İlk girişte verilecek rol",
+      "brands": "Görecekleri markalar",
+      "scope": { "all": "Tüm markalar", "selected": "Seçili markalar" },
+      "note": "Bu yalnızca ilk kez giriş yapanlara uygulanır. Rolleri sonra Üyeler sekmesinden değiştirebilirsiniz.",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Şirket hesabıyla giriş kaydedildi.",
+      "errors": {
+        "not_admin": "Şirket hesabıyla girişi yalnızca Adminler değiştirebilir.",
+        "plan": "Şirket hesabıyla giriş Enterprise planında var.",
+        "not_connected": "Şirket hesabıyla giriş henüz bağlı değil.",
+        "invalid": "Formda bir sorun var. Kontrol edip tekrar deneyin.",
+        "brands": "Markalarınızdan en az birini seçin.",
+        "failed": "Kaydedilemedi. Lütfen tekrar deneyin."
+      }
+    },
     "billingStatus": {
       "canceled": "İptal edildi",
       "pastDue": "Ödeme gecikti",
@@ -21435,6 +21459,7 @@
     "rolesAccess": "Roller ve erişim",
     "teamRolesAccess": "Ekip, roller ve erişim",
     "teamViews": {
+      "sso": "Giriş (SSO)",
       "label": "Ekip görünümleri",
       "members": "Üyeler",
       "roles": "Roller ve izinler",
