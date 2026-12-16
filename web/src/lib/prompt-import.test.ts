@@ -1,19 +1,27 @@
 /**
  * prompt-import.test.ts  (PROMPT-005)
  *
- * Tests reading a one-column prompt file and the bulk-import preview:
- * duplicates, errors and the plan limit taken in file order.
+ * Tests reading a prompt file (a Prompt column, with optional Topic and Tags
+ * columns) and the bulk-import preview: duplicates, errors and the plan limit
+ * taken in file order; and the chunks a long import is sent in (scale plan
+ * PR 10: 10,000 rows).
  */
 
 import { describe, expect, test } from 'vitest';
 import {
+  FILE_HEADERS,
+  IMPORT_CHUNK_SIZE,
   MAX_IMPORT_ROWS,
   buildPreview,
   cellsToText,
+  chunks,
+  importColumns,
+  parseTagCell,
   parseCsv,
   parsePasted,
   promptColumn,
   promptKey,
+  rowsForCsv,
   type PreviewContext,
 } from './prompt-import';
 
@@ -154,12 +162,21 @@ describe('buildPreview', () => {
     expect(
       buildPreview(
         [
-          ['Prompt', 'Topic'],
+          ['Prompt', 'Notes'],
           ['A', 'x'],
         ],
         ctx(),
       ).extraColumns,
     ).toBe(true);
+    expect(
+      buildPreview(
+        [
+          ['Prompt', 'Topic', 'Tags'],
+          ['A', 'x', 'y'],
+        ],
+        ctx(),
+      ).extraColumns,
+    ).toBe(false);
     expect(buildPreview([['Prompt'], ['A']], ctx()).extraColumns).toBe(false);
   });
 
@@ -172,5 +189,87 @@ describe('buildPreview', () => {
 
   test('promptKey ignores case and inner whitespace', () => {
     expect(promptKey('  Best   COFFEE ')).toBe(promptKey('best coffee'));
+  });
+});
+
+describe('Topic and Tags columns', () => {
+  test('a header names them beside the Prompt column, in any order and case', () => {
+    expect(importColumns([['TAGS', 'prompt', 'Category']])).toEqual({
+      column: 1,
+      hasHeader: true,
+      topic: 2,
+      tags: 0,
+    });
+    expect(importColumns([['Best coffee', 'Topic']])).toEqual({
+      column: 0,
+      hasHeader: false,
+      topic: null,
+      tags: null,
+    });
+  });
+
+  test('each row keeps its topic and its tags, split and cleaned', () => {
+    const p = buildPreview(
+      [
+        ['Prompt', 'Topic', 'Tags'],
+        ['Best coffee', '  Coffee   beans ', 'brand, comparison;  brand | tr'],
+        ['Best tea', '', ''],
+      ],
+      ctx(),
+    );
+    expect(p.importable.map((r) => [r.topic, r.tags])).toEqual([
+      ['Coffee beans', ['brand', 'comparison', 'tr']],
+      [null, []],
+    ]);
+  });
+
+  test('a long topic is cut to 60 characters and tags stop at 10', () => {
+    const p = buildPreview(
+      [
+        ['Prompt', 'Topic', 'Tags'],
+        ['A', 't'.repeat(80), Array.from({ length: 12 }, (_, i) => `tag${i}`).join(',')],
+      ],
+      ctx(),
+    );
+    expect(p.rows[0].topic).toHaveLength(60);
+    expect(p.rows[0].tags).toHaveLength(10);
+    expect(parseTagCell(' , ;')).toEqual([]);
+  });
+
+  test('the downloads keep a row’s topic and tags, so the file imports again as it is', () => {
+    const p = buildPreview(
+      [
+        ['Prompt', 'Topic', 'Tags'],
+        ['', 'Coffee', 'a, b'],
+      ],
+      ctx(),
+    );
+    expect(FILE_HEADERS).toEqual(['Prompt', 'Topic', 'Tags']);
+    expect(rowsForCsv(p.rows, true)).toEqual([
+      { Prompt: '', Topic: 'Coffee', Tags: 'a, b', reason: 'Empty prompt' },
+    ]);
+  });
+});
+
+describe('10,000 rows', () => {
+  test('a 10,000-row file is read whole, with duplicates of tracked texts skipped', () => {
+    const sheet = [
+      ['Prompt', 'Topic'],
+      ...Array.from({ length: 10_000 }, (_, i) => [`Prompt number ${i}`, `Topic ${i % 40}`]),
+    ];
+    const existingTexts = Array.from({ length: 1_500 }, (_, i) => `PROMPT   number ${i}`);
+    const p = buildPreview(sheet, ctx({ existingTexts }));
+    expect(MAX_IMPORT_ROWS).toBe(10_000);
+    expect(p.truncated).toBe(0);
+    expect(p.counts).toEqual({ valid: 8_500, duplicates: 1_500, errors: 0, overLimit: 0 });
+  });
+
+  test('is sent in chunks of 500, in order', () => {
+    const items = Array.from({ length: 1_201 }, (_, i) => i);
+    const parts = chunks(items, IMPORT_CHUNK_SIZE);
+    expect(IMPORT_CHUNK_SIZE).toBe(500);
+    expect(parts.map((part) => part.length)).toEqual([500, 500, 201]);
+    expect(parts.flat()).toEqual(items);
+    expect(chunks([], 500)).toEqual([]);
   });
 });

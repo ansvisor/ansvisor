@@ -35,6 +35,15 @@ vi.mock('@/lib/visibility-reads', () => ({
   getDataHealth: async () => ({ rows: [], expected: 0, received: 0, missing: 0, percent: null }),
 }));
 vi.mock('@/lib/actions/tracking', () => ({ exportPromptResults: actions.exportPromptResults }));
+// The Export menu's background exports (00633): none here.
+vi.mock('@/lib/actions/answer-exports', () => ({
+  listAnswerExports: vi.fn(async () => ({ ok: true, exports: [] })),
+  startAnswerExport: vi.fn(),
+  estimateAnswerExport: vi.fn(async () => ({ ok: true, answers: 0, bytes: 0 })),
+  cancelAnswerExport: vi.fn(),
+  retryAnswerExport: vi.fn(),
+  answerExportDownloadUrl: vi.fn(),
+}));
 // The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
 vi.mock('@/lib/actions/open-actions-by-kpi', () => ({
   getOpenActionCountsByKpi: vi.fn(async () => ({})),

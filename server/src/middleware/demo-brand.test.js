@@ -552,6 +552,8 @@ describe('coverage of the write routes', () => {
     expect(outside.sort()).toEqual([
       // Anakin's finished jobs (ANAKIN_WEBHOOK_SECRET): a task a run submitted, by its job id.
       'anakin-callback.js',
+      // An answer export's file (a link the web signed with CRON_SECRET): a read.
+      'answer-exports.js',
       'bot-ingest.js',
       'cloro-callback.js',
       // A person's Today ranking for the AEO Operator (CRON_SECRET, called by the web): a read.
@@ -578,6 +580,9 @@ describe('coverage of the write routes', () => {
       // The staff Sentiment page's repair (CRON_SECRET, called by the web's staff page): every
       // brand's answers but the demo ones, which the job skips itself.
       'internal-sentiment-repair.js',
+      // The staff Tracking health page's read (CRON_SECRET, called by the web's staff page):
+      // reads only, no brand's write.
+      'internal-tracking-health.js',
       // The first run after a payment (CRON_SECRET): refuses a demo brand itself.
       'internal-trigger-tracking.js',
       // The free report card's form on www.ansvisor.com: no sign-in and no brand (00472).

@@ -136,6 +136,13 @@ export function AccountsList({
           >
             {t('sentimentLink')}
           </Link>
+          {' · '}
+          <Link
+            href="/dashboard/admin/tracking-health"
+            className="text-foreground underline-offset-4 hover:underline"
+          >
+            {t('trackingHealthLink')}
+          </Link>
         </p>
       </StaffTitle>
 

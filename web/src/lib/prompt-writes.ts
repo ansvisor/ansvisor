@@ -9,6 +9,8 @@ import { NO_TOPICS, NO_TOPICS_MESSAGE, brandHasTopics } from '@/lib/topics-requi
 import type { Plan } from '@/config/plans';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
+import { normalizeTags } from '@/lib/prompt-tags';
+import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 
 /**
  * Saving new prompts for a brand (PROMPT-005's import, Chat's and MCP's
@@ -108,6 +110,8 @@ export interface ImportPromptRow {
   regions: string[];
   /** The funnel stage it was written for ("By topic"), kept on the prompt (00610). */
   funnelStage?: FunnelStage | null;
+  /** Custom tags (a file's Tags column), kept on the prompt (00634); at most 10. */
+  tags?: string[];
 }
 
 /** One saved row: tracked, or waiting for a spot when the plan's locations ran out. */
@@ -118,7 +122,11 @@ export interface ImportedPromptRow {
 }
 
 export type ImportPromptRowsResult =
-  | { imported: ImportedPromptRow[] }
+  | {
+      imported: ImportedPromptRow[];
+      /** Rows not saved because the brand already tracks the text, or an earlier row had it. */
+      duplicates: number;
+    }
   | { error: string; code?: typeof NO_TOPICS };
 
 /**
@@ -165,18 +173,29 @@ export async function importPromptRowsWith(
   }
 
   const { organizationId: orgId } = await getBrandContext(supabase, brandId);
-  const [plan, { data: brandRow }, { data: existing }, { data: topicRows }] = await Promise.all([
+  const [plan, { data: brandRow }, existingRead, { data: topicRows }] = await Promise.all([
     getOrgPlan(orgId, supabase),
     supabase.from('brands').select('shopping_mode_enabled').eq('id', brandId).single(),
-    supabase
-      .from('prompts')
-      .select('text, prompt_sets!inner(brand_id)')
-      .eq('prompt_sets.brand_id', brandId),
+    // Every text the brand tracks, page by page: PostgREST returns at most
+    // 1,000 rows a request, and a brand with more would let duplicates in.
+    readAllRpcRows<{ text: string }>((from, to) =>
+      supabase
+        .from('prompts')
+        .select('text, prompt_sets!inner(brand_id)')
+        .eq('prompt_sets.brand_id', brandId)
+        .order('id', { ascending: true })
+        .range(from, to),
+    ).then(
+      (rows) => ({ rows, error: null }),
+      (err: Error) => ({ rows: [], error: err }),
+    ),
     supabase.from('topics').select('id, name').eq('brand_id', brandId),
   ]);
+  if (existingRead.error) return { error: existingRead.error.message };
   const shopping = !!brandRow?.shopping_mode_enabled;
   const keyOf = textKey;
-  const seen = new Set((existing ?? []).map((p) => keyOf(p.text as string)));
+  const seen = new Set(existingRead.rows.map((p) => keyOf(p.text)));
+  let duplicates = 0;
   const topicIds = new Map((topicRows ?? []).map((t) => [keyOf(t.name as string), t.id as string]));
   // A topic by its id only when it is one of this brand's, under its name now
   // (renamed since the caller read it). Any other id counts as none: the row
@@ -186,7 +205,10 @@ export async function importPromptRowsWith(
   const clean = rows.flatMap((r) => {
     const text = r.text.trim().replace(/\s+/g, ' ');
     if (!text || text.length > 500) return [];
-    if (seen.has(keyOf(text))) return [];
+    if (seen.has(keyOf(text))) {
+      duplicates += 1;
+      return [];
+    }
     seen.add(keyOf(text));
     const regions = [...new Set(r.regions.map((c) => c.trim().toUpperCase()))].filter(
       isValidLocation,
@@ -234,6 +256,8 @@ export async function importPromptRowsWith(
       regions: r.regions,
       // Unknown to import_prompts before 00610, and so left out there.
       funnel_stage: parseFunnelStage(r.funnelStage) ?? '',
+      // Unknown to import_prompts before 00634, and so left out there.
+      tags: normalizeTags(r.tags ?? []),
     })),
   });
   if (error) return { error: error.message };
@@ -242,7 +266,7 @@ export async function importPromptRowsWith(
   await settleOrgSlots(orgId, plan);
   // Their keyword analysis (funnel stage, Demand) within minutes.
   if (inserted?.length) await askNewPromptVolumes(brandId);
-  return { imported: (inserted ?? []) as ImportedPromptRow[] };
+  return { imported: (inserted ?? []) as ImportedPromptRow[], duplicates };
 }
 
 export type AddTopicPromptsResult =

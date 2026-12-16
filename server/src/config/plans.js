@@ -53,6 +53,8 @@ export const PLANS = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above. No route reads it yet.
         'ads_read',
+        // Answer exports (00633): every answer with its text, as a file. Growth and above.
+        'answer_export',
         // Settings › Activity log (00602): the operator's own workspace.
         'audit_log',
       ],
@@ -171,6 +173,8 @@ export const PLANS = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Answer exports (00633): every answer with its text, as a file. Growth and above.
+        'answer_export',
       ],
     },
   },
@@ -235,6 +239,8 @@ export const PLANS = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Answer exports (00633): every answer with its text, as a file. Growth and above.
+        'answer_export',
         // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
         'audit_log',
       ],

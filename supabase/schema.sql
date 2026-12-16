@@ -84463,6 +84463,424 @@ ALTER TABLE public.staff_account_changes
   VALIDATE CONSTRAINT staff_account_changes_action_check;
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00632_tracking_health.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00632: tracking health, for Ansvisor staff
+-- ============================================================================
+-- Scale plan PR 13. When the scraping provider runs out of credits, every
+-- brand on it stops getting answers, and until now a refused task was only
+-- logged. The server now counts what the provider used and refused, and staff
+-- get an e-mail and a page (/dashboard/admin/tracking-health) before a
+-- customer notices (server/src/lib/health/tracking-health.js).
+--
+-- 1. `tracking_provider_days`: per UTC day and provider, the credits its
+--    finished tasks reported, and the tasks it refused: for credits (HTTP
+--    402), for its rate limit (429), with a server error (5xx), or otherwise.
+--    The last balance a credit refusal reported is kept with the day.
+--
+-- 2. `tracking_provider_note(...)`: adds a batch of those counts to a day.
+--    The server sums them in memory and writes about once a minute.
+--
+-- 3. `tracking_alert_settings`: one row. The balance staff enter after a
+--    top-up (the provider has no balance API), the days of credit left that
+--    warn, and the database disk's size.
+--
+-- 4. `tracking_alert_sends`: when each kind of staff alert last went out, so
+--    one lasting problem is e-mailed at most once an hour.
+--
+-- 5. `tracking_db_size_days`: the database's and the two answer tables'
+--    size, once a day, for the week's growth.
+--
+-- 6. `tracking_db_sizes()` and `tracking_pending_by_brand()`: reads for the
+--    page and the alerts.
+--
+-- All of it is for the server's service role only: RLS on with no policies,
+-- and nothing granted to anon or authenticated.
+--
+-- Schema and functions only (CLAUDE.md rule 2): every table starts empty.
+
+-- ── 1. tracking_provider_days ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS public.tracking_provider_days (
+  day date NOT NULL,
+  provider text NOT NULL CHECK (char_length(provider) BETWEEN 1 AND 32),
+  credits_used numeric NOT NULL DEFAULT 0 CHECK (credits_used >= 0),
+  refused_credits integer NOT NULL DEFAULT 0 CHECK (refused_credits >= 0),
+  refused_rate_limit integer NOT NULL DEFAULT 0 CHECK (refused_rate_limit >= 0),
+  refused_server integer NOT NULL DEFAULT 0 CHECK (refused_server >= 0),
+  refused_other integer NOT NULL DEFAULT 0 CHECK (refused_other >= 0),
+  first_credit_refusal_at timestamptz,
+  last_credit_refusal_at timestamptz,
+  last_reported_balance numeric,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (day, provider)
+);
+
+COMMENT ON TABLE public.tracking_provider_days IS
+  'Per UTC day and scraping provider: credits its tasks reported and tasks it refused (00632). Written by the server only.';
+
+ALTER TABLE public.tracking_provider_days ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.tracking_provider_days FROM anon, authenticated;
+GRANT ALL ON TABLE public.tracking_provider_days TO service_role;
+
+-- ── 2. Add a batch of counts to a day ─────────────────────────────────────
+CREATE OR REPLACE FUNCTION public.tracking_provider_note(
+  p_day date,
+  p_provider text,
+  p_credits numeric,
+  p_refused_credits integer,
+  p_refused_rate_limit integer,
+  p_refused_server integer,
+  p_refused_other integer,
+  p_first_credit_refusal_at timestamptz,
+  p_last_credit_refusal_at timestamptz,
+  p_balance numeric
+)
+RETURNS void
+LANGUAGE sql
+SET search_path = public
+AS $$
+  INSERT INTO public.tracking_provider_days AS d (
+    day, provider, credits_used, refused_credits, refused_rate_limit,
+    refused_server, refused_other, first_credit_refusal_at,
+    last_credit_refusal_at, last_reported_balance, updated_at
+  )
+  VALUES (
+    p_day, p_provider, greatest(coalesce(p_credits, 0), 0),
+    greatest(coalesce(p_refused_credits, 0), 0),
+    greatest(coalesce(p_refused_rate_limit, 0), 0),
+    greatest(coalesce(p_refused_server, 0), 0),
+    greatest(coalesce(p_refused_other, 0), 0),
+    p_first_credit_refusal_at, p_last_credit_refusal_at, p_balance, now()
+  )
+  ON CONFLICT (day, provider) DO UPDATE SET
+    credits_used = d.credits_used + EXCLUDED.credits_used,
+    refused_credits = d.refused_credits + EXCLUDED.refused_credits,
+    refused_rate_limit = d.refused_rate_limit + EXCLUDED.refused_rate_limit,
+    refused_server = d.refused_server + EXCLUDED.refused_server,
+    refused_other = d.refused_other + EXCLUDED.refused_other,
+    first_credit_refusal_at = least(d.first_credit_refusal_at, EXCLUDED.first_credit_refusal_at),
+    last_credit_refusal_at = greatest(d.last_credit_refusal_at, EXCLUDED.last_credit_refusal_at),
+    last_reported_balance = coalesce(EXCLUDED.last_reported_balance, d.last_reported_balance),
+    updated_at = now();
+$$;
+
+REVOKE ALL ON FUNCTION public.tracking_provider_note(
+  date, text, numeric, integer, integer, integer, integer, timestamptz, timestamptz, numeric
+) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.tracking_provider_note(
+  date, text, numeric, integer, integer, integer, integer, timestamptz, timestamptz, numeric
+) TO service_role;
+
+-- ── 3. tracking_alert_settings ────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS public.tracking_alert_settings (
+  id boolean PRIMARY KEY DEFAULT true CHECK (id),
+  balance_after_top_up numeric CHECK (balance_after_top_up IS NULL OR balance_after_top_up >= 0),
+  topped_up_at timestamptz,
+  warn_days integer NOT NULL DEFAULT 3 CHECK (warn_days BETWEEN 1 AND 60),
+  disk_limit_gb integer NOT NULL DEFAULT 200 CHECK (disk_limit_gb BETWEEN 1 AND 100000),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE public.tracking_alert_settings IS
+  'One row: the scraping provider balance staff entered after a top-up, the days of credit left that warn, and the database disk size (00632).';
+
+ALTER TABLE public.tracking_alert_settings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.tracking_alert_settings FROM anon, authenticated;
+GRANT ALL ON TABLE public.tracking_alert_settings TO service_role;
+
+-- ── 4. tracking_alert_sends ───────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS public.tracking_alert_sends (
+  kind text PRIMARY KEY CHECK (kind IN ('credits', 'low_credits', 'late_run', 'backlog', 'disk')),
+  last_sent_at timestamptz NOT NULL
+);
+
+COMMENT ON TABLE public.tracking_alert_sends IS
+  'When each kind of tracking alert last e-mailed staff, so a lasting problem is sent at most once an hour (00632).';
+
+ALTER TABLE public.tracking_alert_sends ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.tracking_alert_sends FROM anon, authenticated;
+GRANT ALL ON TABLE public.tracking_alert_sends TO service_role;
+
+-- ── 5. tracking_db_size_days ──────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS public.tracking_db_size_days (
+  day date PRIMARY KEY,
+  database_bytes bigint NOT NULL,
+  results_bytes bigint NOT NULL,
+  citations_bytes bigint NOT NULL
+);
+
+COMMENT ON TABLE public.tracking_db_size_days IS
+  'The database and answer tables'' size, once a day, for the staff page''s weekly growth (00632).';
+
+ALTER TABLE public.tracking_db_size_days ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.tracking_db_size_days FROM anon, authenticated;
+GRANT ALL ON TABLE public.tracking_db_size_days TO service_role;
+
+-- ── 6. Reads ──────────────────────────────────────────────────────────────
+-- Sizes from the catalog: no table scan. Rows are the planner's estimate.
+CREATE OR REPLACE FUNCTION public.tracking_db_sizes()
+RETURNS TABLE (
+  database_bytes bigint,
+  results_bytes bigint,
+  results_rows bigint,
+  citations_bytes bigint,
+  citations_rows bigint
+)
+LANGUAGE sql
+STABLE
+SET search_path = public
+AS $$
+  SELECT
+    pg_database_size(current_database()),
+    pg_total_relation_size('public.prompt_results'::regclass),
+    greatest((SELECT reltuples FROM pg_class WHERE oid = 'public.prompt_results'::regclass), 0)::bigint,
+    pg_total_relation_size('public.prompt_result_citations'::regclass),
+    greatest((SELECT reltuples FROM pg_class WHERE oid = 'public.prompt_result_citations'::regclass), 0)::bigint;
+$$;
+
+REVOKE ALL ON FUNCTION public.tracking_db_sizes() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.tracking_db_sizes() TO service_role;
+
+-- Tasks sent to the provider and not answered yet, per brand, and how many
+-- of them for over an hour.
+CREATE OR REPLACE FUNCTION public.tracking_pending_by_brand()
+RETURNS TABLE (brand_id uuid, pending bigint, over_an_hour bigint)
+LANGUAGE sql
+STABLE
+SET search_path = public
+AS $$
+  SELECT
+    t.brand_id,
+    count(*),
+    count(*) FILTER (WHERE t.submitted_at < now() - interval '1 hour')
+  FROM public.cloro_pending_tasks t
+  GROUP BY t.brand_id;
+$$;
+
+REVOKE ALL ON FUNCTION public.tracking_pending_by_brand() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.tracking_pending_by_brand() TO service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00633_answer_exports.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00633: Answer exports — every AI answer of a date range, with its full text
+-- ============================================================================
+-- Visibility's quick CSV has no answer text and stops at 50,000 rows: an
+-- enterprise brand (10,000 prompts × 4 platforms) makes more than that in a
+-- day. A person now asks for a range (at most 92 days) and a format (CSV or
+-- NDJSON, gzipped); the API's worker writes the file in the background and
+-- e-mails them when it is ready (scale plan PR 9).
+--
+--   * answer_exports: one row a request. Members who reach the brand read
+--     its exports; the app inserts them (after its own checks) and the API's
+--     worker changes them, both with the service role.
+--   * claim_answer_export(): the worker's next job, the oldest queued one or
+--     one whose worker stopped beating, taken under SKIP LOCKED so two
+--     servers never take the same one.
+--   * answer-exports bucket: private. The worker writes each day's rows as
+--     gzip parts ({organization_id}/{export_id}/…); the API streams the parts
+--     one after the other as one .gz file (gzip members joined are one valid
+--     gzip stream), so no part comes near the storage's size limit. Nothing
+--     here is ever public; parts are removed when the file expires.
+--
+-- Schema only: a new, empty table, its indexes, a function and a bucket.
+
+create table if not exists public.answer_exports (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  brand_id uuid not null references public.brands (id) on delete cascade,
+  requested_by uuid references public.profiles (id) on delete set null,
+  -- The range, in UTC days, both included (as Visibility's own ranges).
+  day_from date not null,
+  day_to date not null,
+  -- The page's filters at the time: model, region, topicId, stage.
+  filters jsonb not null default '{}'::jsonb,
+  format text not null check (format in ('csv', 'ndjson')),
+  -- The download: one gzip file, or a .zip of one file per day (for spreadsheets).
+  layout text not null default 'single' check (layout in ('single', 'daily')),
+  status text not null default 'queued'
+    check (status in ('queued', 'running', 'ready', 'failed', 'expired', 'cancelled')),
+  days_total integer generated always as ((day_to - day_from) + 1) stored,
+  -- Days written; a worker that restarts goes on from the next one.
+  days_done integer not null default 0,
+  row_count bigint not null default 0,
+  byte_size bigint not null default 0,
+  error text check (error is null or char_length(error) <= 500),
+  created_at timestamptz not null default now(),
+  started_at timestamptz,
+  -- The worker's sign of life: a running job without one for minutes is taken again.
+  heartbeat_at timestamptz,
+  ready_at timestamptz,
+  expires_at timestamptz,
+  constraint answer_exports_range check (day_to >= day_from and day_to - day_from < 92),
+  constraint answer_exports_days_done check (days_done between 0 and (day_to - day_from) + 1)
+);
+
+-- The dialog's list: a brand's exports, newest first.
+create index if not exists answer_exports_brand_created
+  on public.answer_exports (brand_id, created_at desc);
+
+-- The worker's queue and the app's limits (jobs not finished, per workspace).
+create index if not exists answer_exports_open
+  on public.answer_exports (status, created_at)
+  where status in ('queued', 'running');
+
+-- The expiry sweep.
+create index if not exists answer_exports_ready_expires
+  on public.answer_exports (expires_at)
+  where status = 'ready';
+
+alter table public.answer_exports enable row level security;
+revoke all on table public.answer_exports from anon, authenticated;
+grant select on table public.answer_exports to authenticated;
+grant all on table public.answer_exports to service_role;
+
+drop policy if exists "answer_exports: member read" on public.answer_exports;
+create policy "answer_exports: member read"
+  on public.answer_exports
+  for select
+  to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+comment on table public.answer_exports is
+  'Answer exports (00633): a brand''s AI answers of a range of UTC days, with their full text, written by the API''s worker as gzip parts in the private answer-exports bucket. Members who reach the brand read; the service role writes.';
+
+-- The worker's next job: the oldest queued, else a running one whose worker
+-- went quiet for p_stale (a restart mid-run). Marks it running and beats.
+create or replace function public.claim_answer_export(p_stale interval default interval '10 minutes')
+returns setof public.answer_exports
+language sql
+volatile
+security invoker
+set search_path = ''
+as $$
+  update public.answer_exports e
+  set status = 'running',
+      started_at = coalesce(e.started_at, now()),
+      heartbeat_at = now()
+  where e.id = (
+    select q.id
+    from public.answer_exports q
+    where q.status = 'queued'
+       or (q.status = 'running' and (q.heartbeat_at is null or q.heartbeat_at < now() - p_stale))
+    order by q.created_at
+    limit 1
+    for update skip locked
+  )
+  returning e.*;
+$$;
+
+revoke all on function public.claim_answer_export(interval) from public, anon, authenticated;
+grant execute on function public.claim_answer_export(interval) to service_role;
+
+comment on function public.claim_answer_export(interval) is
+  'Answer exports (00633): the API worker''s next job (oldest queued, or a running one quiet for p_stale), marked running. SKIP LOCKED: two servers never take one job. Service role only.';
+
+insert into storage.buckets (id, name, public)
+values ('answer-exports', 'answer-exports', false)
+-- Run again, it leaves the bucket as an admin may have set it.
+on conflict (id) do nothing;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00634_import_prompts_tags.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00634: Bulk import — each row's custom tags
+-- ============================================================================
+-- Scale plan PR 10. Bulk import (PROMPT-005) reads an optional "Tags" column,
+-- so a list of thousands of prompts keeps the tags it was sorted by.
+-- import_prompts (00122, 00535, 00610) is the same, and also writes each
+-- row's `tags` (an array of text, as prompts.tags has it since 00497); a row
+-- without them gets the column's default, no tags.
+--
+-- Functions only: nothing is backfilled and no row is touched. Callers that
+-- send no `tags` key (Chat, Generate by topic, older web builds) behave as
+-- before.
+
+create or replace function public.import_prompts(
+  p_prompt_set_id uuid,
+  p_organization_id uuid,
+  p_max_locations integer,
+  p_rows jsonb,
+  p_over_limit text default 'skip'
+)
+returns table (idx integer, id uuid, waiting boolean)
+language plpgsql
+volatile
+security invoker
+set search_path = ''
+as $$
+declare
+  v_used bigint;
+  v_row jsonb;
+  v_regions text[];
+  v_cost integer;
+  v_id uuid;
+  v_over boolean := false;
+begin
+  if p_over_limit is null or p_over_limit not in ('skip', 'wait') then
+    raise exception 'p_over_limit must be skip or wait' using errcode = '22023';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended('import_prompts:' || p_organization_id::text, 0));
+
+  select coalesce(sum(u.locations), 0) into v_used
+  from public.org_prompt_location_usage(p_organization_id) u;
+
+  for v_row in select value from jsonb_array_elements(p_rows) loop
+    v_regions := array(select jsonb_array_elements_text(v_row -> 'regions'));
+    -- Same unit as org_prompt_location_usage: one per region, minimum one.
+    v_cost := greatest(coalesce(array_length(v_regions, 1), 0), 1);
+    v_over := v_over or (p_max_locations <> -1 and v_used + v_cost > p_max_locations);
+    exit when v_over and p_over_limit = 'skip';
+
+    insert into public.prompts
+      (prompt_set_id, text, category, topic_id, platforms, models, regions, is_active, waiting_since,
+       funnel_stage, tags)
+    values (
+      p_prompt_set_id,
+      v_row ->> 'text',
+      nullif(v_row ->> 'category', ''),
+      nullif(v_row ->> 'topic_id', '')::uuid,
+      array(select jsonb_array_elements_text(v_row -> 'platforms')),
+      array(select jsonb_array_elements_text(v_row -> 'models')),
+      v_regions,
+      not v_over,
+      case when v_over then now() end,
+      -- The stage it was written for; none when absent or unknown (00610).
+      case when v_row ->> 'funnel_stage' in ('learn', 'compare', 'choose')
+        then v_row ->> 'funnel_stage' end,
+      -- The row's custom tags (00634); none when absent.
+      case when jsonb_typeof(v_row -> 'tags') = 'array'
+        then array(select jsonb_array_elements_text(v_row -> 'tags'))
+        else '{}'::text[] end
+    )
+    returning prompts.id into v_id;
+
+    if not v_over then
+      v_used := v_used + v_cost;
+    end if;
+    idx := (v_row ->> 'idx')::integer;
+    id := v_id;
+    waiting := v_over;
+    return next;
+  end loop;
+end;
+$$;
+
+revoke all on function public.import_prompts(uuid, uuid, integer, jsonb, text) from public, anon;
+grant execute on function public.import_prompts(uuid, uuid, integer, jsonb, text) to authenticated, service_role;
+
+comment on function public.import_prompts(uuid, uuid, integer, jsonb, text) is
+  'Bulk-inserts prompts [{idx, text, category, topic_id, platforms, models, regions, funnel_stage?, tags?}] in order under a per-organization advisory lock, up to p_max_locations tracked locations for the org (-1 = unlimited). Past the limit: p_over_limit ''skip'' (default) stops there, ''wait'' saves the rest waiting for a spot (inactive, waiting_since now; 00535). funnel_stage: learn, compare or choose, else null (00610). tags: text array, else none (00634). Returns (idx, id, waiting) for each saved row. PROMPT-005.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00635_catalog_focus_categories.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- Focus categories and a rotation for catalog prompt suggestions (scale PR 24).

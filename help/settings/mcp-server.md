@@ -1,15 +1,15 @@
 ---
 title: Use Ansvisor in AI assistants with MCP
 route: /dashboard/settings/api-keys
-keywords: [mcp, rate limit, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
+keywords: [mcp, rate limit, download ai answers, export answers, answers api, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-12-14
+updated: 2026-12-15
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/mcp-server.mdx, web/messages/en.json]
+sources: [docs/guides/mcp-server.mdx, docs/api-reference/metrics.mdx, web/messages/en.json]
 ---
 Ansvisor has an MCP (Model Context Protocol) server, so AI assistants such as Claude, ChatGPT, Codex, Cursor, VS Code, Windsurf, Gemini CLI and Zed can query your Ansvisor data in a normal conversation. There is nothing to install. Claude and ChatGPT connect by signing in to Ansvisor. Other assistants connect with an API key from **Settings › MCP & API Keys**.
 
@@ -103,6 +103,10 @@ Ansvisor never sends a page to your CMS through MCP. Instead, the assistant can 
 On Ansvisor Cloud, a workspace without an active plan is read-only. Its API keys keep working for reading, but every change is refused until an admin chooses a plan in **Settings › Billing**. Retrying doesn't help. New API keys can still be created; on a read-only workspace they only read.
 
 Apps connected by signing in stay connected, but Ansvisor answers every request, reads too, by saying the plan has ended, so the assistant can tell you why. They work again once an admin chooses a plan. A self-hosted instance is never read-only.
+
+## Download every AI answer
+
+Your developers can copy every AI answer Ansvisor stored for a brand into your own systems, such as a data warehouse or BI tool, with an API key. Each answer comes in full: the prompt, the AI platform, the answer text, the sources it cites, the competitors it names, where it names your brand, its visibility score and its sentiment. They can choose a date range, one AI platform or one prompt, and read up to 500 answers at a time. A key reads only the brands its owner may use. The developer documentation under Metrics API explains how.
 
 ## Too many requests
 

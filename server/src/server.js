@@ -32,6 +32,7 @@ import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import answerExportsRoutes from './routes/answer-exports.js';
 import internalChatBudgetRoutes from './routes/internal-chat-budget.js';
 import internalChatNoticesRoutes from './routes/internal-chat-notices.js';
 import internalChatSchedulesRoutes from './routes/internal-chat-schedules.js';
@@ -41,6 +42,7 @@ import internalChatGoLiveRoutes from './routes/internal-chat-go-live.js';
 import internalChatQualityRoutes from './routes/internal-chat-quality.js';
 import internalActionCenterRoutes from './routes/internal-action-center.js';
 import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js';
+import internalTrackingHealthRoutes from './routes/internal-tracking-health.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
 import { pruneLlmVerdicts } from './lib/audit/llm-verdicts.js';
@@ -64,6 +66,7 @@ import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
 import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
 import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
+import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
 import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
@@ -122,6 +125,8 @@ import { sweepCompetitorTimeline } from './lib/action-center/competitor-timeline
 import { sweepActionTasks } from './lib/action-center/task-writer/index.js';
 import { sweepTaskChecks } from './lib/action-center/task-checks.js';
 import { sendHealthReport } from './lib/health/report.js';
+import { alertCreditRefusal, sendTrackingAlerts } from './lib/health/tracking-health.js';
+import { onCreditRefusal, startProviderUsageFlush } from './lib/provider-usage.js';
 import { checkPromptUsageCounters } from './lib/prompt-usage-counters.js';
 import { refreshCloroCountries } from './lib/cloro-countries.js';
 import { chatAgenticDeployed } from './lib/chat-flag.js';
@@ -828,6 +833,9 @@ app.use('/api/internal/action-center', internalActionCenterRoutes);
 // Why the sentiment analysis fails on this server, and the repair of the
 // answers it saved as neutral, as a job here (routes/internal-sentiment-repair.js).
 app.use('/api/internal/sentiment-repair', internalSentimentRepairRoutes);
+// Staff's Tracking health page: runs, provider credits, database size
+// (routes/internal-tracking-health.js).
+app.use('/api/internal/tracking-health', internalTrackingHealthRoutes);
 
 // --- Internal Improve send endpoint (CRON_SECRET auth, called by web MCP layer) ---
 // The web MCP layer verifies the caller's `ans_` API key org owns the prompt
@@ -984,6 +992,12 @@ app.use('/api/internal/trigger-tracking', internalTriggerTrackingRoutes);
 // within minutes, not at the nightly sweep.
 app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
 
+// --- Answer exports' download (routes/answer-exports.js, 00633) ---
+// A ready export as one .gz file, for a link the app signed (CRON_SECRET)
+// after checking the person reaches its brand. No session header: the
+// browser opens the link itself.
+app.use('/api/answer-exports', answerExportsRoutes);
+
 // --- Answer providers' webhook callbacks (routes/cloro-callback.js,
 // routes/anakin-callback.js) ---
 // After the raw body parsers mounted for these paths at the top.
@@ -1097,6 +1111,25 @@ server.listen(PORT, async () => {
     sweepNewPromptVolumes().catch((err) =>
       logger.error({ err }, '[volumes] new prompts sweep crashed'),
     );
+  });
+
+  // Answer exports (00633, scale plan PR 9): the next queued export, every
+  // minute, one at a time in this process; an hour's sweep removes the files
+  // past their days.
+  cron.schedule('* * * * *', () => {
+    runAnswerExports().catch((err) => logger.error({ err }, '[answer-export] tick crashed'));
+  });
+  cron.schedule('20 * * * *', () => {
+    expireAnswerExports().catch((err) => logger.error({ err }, '[answer-export] sweep crashed'));
+  });
+  // What the scraping provider used and refused, written once a minute; a
+  // refusal for credits e-mails staff at once, and every hour the runs,
+  // credits and database are checked (lib/health/tracking-health.js). Each
+  // kind of alert goes out at most once an hour.
+  startProviderUsageFlush();
+  onCreditRefusal(({ now }) => alertCreditRefusal(now));
+  cron.schedule('20 * * * *', () => {
+    sendTrackingAlerts().catch((err) => logger.error({ err }, '[tracking-health] alerts crashed'));
   });
 
   // AI usage at 80% and 100% of the month's limit, for Admins: hourly.

@@ -11751,6 +11751,107 @@
     "viewAll": "Ver tudo"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "Exportar",
+        "quick": "Baixar esta visualização (CSV)",
+        "quickHint": "Na hora · colunas de resumo · até 50.000 linhas",
+        "all": "Exportar todas as respostas…",
+        "allHint": "Com o texto da resposta · preparado em segundo plano, o link chega por e-mail",
+        "mine": "Minhas exportações",
+        "mineHint": "{running} em preparo · {ready} prontas para baixar"
+      },
+      "title": "Exportar todas as respostas",
+      "description": "O texto completo das respostas da IA, com fontes e menções a concorrentes. Preparamos o arquivo em segundo plano; você pode sair da página.",
+      "listDescription": "As exportações desta marca dos últimos 90 dias. Os arquivos são removidos {days} dias depois de prontos.",
+      "tabs": {
+        "new": "Nova exportação",
+        "list": "Minhas exportações"
+      },
+      "range": {
+        "label": "Período",
+        "7d": "Últimos 7 dias",
+        "30d": "Últimos 30 dias",
+        "lastMonth": "Mês passado",
+        "90d": "Últimos 90 dias",
+        "custom": "Personalizado",
+        "empty": "Escolha o primeiro e o último dia.",
+        "order": "O último dia vem antes do primeiro.",
+        "tooLong": "Uma exportação cobre no máximo {max} dias. Divida um período maior em várias exportações.",
+        "future": "O período começa no futuro."
+      },
+      "filters": {
+        "label": "Filtros",
+        "hint": "os filtros da página se aplicam",
+        "allStages": "Funil: Todas"
+      },
+      "format": {
+        "label": "Formato",
+        "csv": "CSV",
+        "csvHint": "Abre no Excel e no Google Sheets. Uma linha = uma resposta.",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "Para data warehouses e código. Fontes e concorrentes aninhados."
+      },
+      "layout": {
+        "label": "Arquivos",
+        "single": "Um arquivo",
+        "singleHint": "Todos os dias do período em um arquivo.",
+        "daily": "Um arquivo por dia",
+        "dailyHint": "Um .zip de arquivos diários, cada um com seu cabeçalho. Para o Excel: uma planilha comporta até 1.048.576 linhas.",
+        "tooManyRows": "Uma planilha do Excel comporta no máximo {rows} linhas e este período tem mais. Escolha Um arquivo por dia para abrir no Excel."
+      },
+      "estimate": {
+        "label": "Tamanho estimado",
+        "value": "~{answers} respostas · ~{size} compactado",
+        "columns": "Cada linha: data, prompt, tópico, plataforma, modelo, região, visibilidade, sentimento, <b>texto da resposta</b>, links das fontes, menções a concorrentes."
+      },
+      "email": "Quando estiver pronto, enviaremos por e-mail um link para baixar. O arquivo fica disponível por <b>{days} dias</b>.",
+      "limits": "Até {days} dias · {open} exportações por vez",
+      "cancel": "Cancelar",
+      "start": "Iniciar exportação",
+      "started": {
+        "title": "Exportação iniciada",
+        "description": "Enviaremos um link por e-mail quando estiver pronta."
+      },
+      "refused": {
+        "busy": "Já há {max} exportações em preparo. Inicie esta quando uma ficar pronta.",
+        "daily": "Seu workspace iniciou {max} exportações hoje. Tente novamente amanhã.",
+        "locked": "Exportar todas as respostas faz parte do plano {plan}.",
+        "failed": "Não foi possível. Tente novamente.",
+        "gone": "Este arquivo não está mais disponível. Crie-o novamente."
+      },
+      "list": {
+        "failed": "Não foi possível ler suas exportações. Feche e abra novamente.",
+        "empty": "Nenhuma exportação ainda. Inicie uma em Nova exportação.",
+        "range": "Período",
+        "status": "Status",
+        "answers": "{count, plural, one {# resposta} other {{answers} respostas}}",
+        "progress": "{done} / {total} dias",
+        "ahead": "{count, plural, one {1 exportação na frente} other {# exportações na frente}}",
+        "next": "Próxima da fila",
+        "removedIn": "Removida {when}",
+        "removedOn": "Removida em {day}",
+        "error": {
+          "plan": "Seu plano não inclui mais isso",
+          "subscription": "Sua assinatura terminou",
+          "other": "Algo deu errado"
+        }
+      },
+      "status": {
+        "queued": "Na fila",
+        "running": "Preparando",
+        "ready": "Pronta",
+        "failed": "Falhou",
+        "expired": "Expirada",
+        "cancelled": "Cancelada"
+      },
+      "actions": {
+        "download": "Baixar",
+        "cancel": "Cancelar",
+        "again": "Criar novamente",
+        "retry": "Tentar novamente"
+      }
+    },
     "tracking": {
       "queued": "Na fila — iniciando automaticamente",
       "analyzing": "Analisando Prompts...",
@@ -18979,7 +19080,7 @@
       "platformsAnswered": "{count, plural, one {# plataforma respondeu} other {# plataformas responderam}}"
     },
     "bulkImport": {
-      "intro": "Cole os Prompts, um por linha, ou use um arquivo com eles em <b>uma coluna</b>, um por linha. Uma primeira linha com o título <b>Prompt</b> é lida como cabeçalho (opcional). Os Prompts importados usam as plataformas selecionadas em Individual, o tópico escolhido aqui e a localização da marca; altere-os depois com Editar em Todos os Prompts.",
+      "intro": "Cole os Prompts, um por linha, ou use um arquivo com uma coluna <b>Prompt</b>, um por linha, até 10.000. As colunas opcionais <b>Topic</b> e <b>Tags</b> acompanham cada Prompt (separe as tags com vírgulas); um arquivo sem cabeçalho é lido como uma única coluna de Prompts. Prompts sem tópico próprio recebem o tópico escolhido aqui. Os Prompts importados usam as plataformas selecionadas em Individual e a localização da marca; altere-os depois com Editar em Todos os Prompts.",
       "drop": "Solte um arquivo .xlsx ou .csv ou clique para procurar",
       "perRow": "Um Prompt por linha · até {max} linhas",
       "template": "Baixar modelo",
@@ -18995,7 +19096,7 @@
       "inUse": "· {used} / {max} localizações de Prompts em uso",
       "truncated": "Somente as primeiras {max} linhas foram lidas; {more} ficaram de fora. Divida arquivos maiores.",
       "truncatedLines": "Somente as primeiras {max} linhas foram lidas; {more} ficaram de fora.",
-      "extraColumns": "Somente a coluna de Prompts é lida; as demais colunas do arquivo foram ignoradas.",
+      "extraColumns": "Somente as colunas Prompt, Topic e Tags são lidas; as demais colunas do arquivo foram ignoradas.",
       "noneImportable": "Nenhum Prompt pode ser importado. Seu plano {plan} monitora até {max} localizações de Prompts e {used} já estão em uso.",
       "someImportable": "Somente {valid} de {total} Prompts serão importados. Seu plano {plan} monitora até {max} localizações de Prompts e {used} já estão em uso. {count, plural, one {O Prompt restante (a partir da linha {row}) não será importado} other {Os # Prompts restantes (a partir da linha {row}) não serão importados}}.",
       "toAddMore": "Para adicionar mais Prompts, {starter, select, yes {faça upgrade do seu plano} other {entre em contato conosco}}.",
@@ -19018,11 +19119,22 @@
       "downloadNotImported": "Baixar Prompts não importados (.csv)",
       "downloadErrors": "Baixar erros (.csv)",
       "importButton": "Importar {count, plural, one {# Prompt} other {# Prompts}}",
-      "importedSome": "{imported} importado(s) · {notImported} não importado(s) devido ao limite do plano",
-      "importedAll": "{count, plural, one {# Prompt importado} other {# Prompts importados}}",
       "analyzing": "Analisando agora. Defina tópicos e localizações com Editar em Todos os Prompts.",
       "nextRun": "Eles serão incluídos na próxima execução de monitoramento.",
-      "failed": "Falha na importação. Tente novamente."
+      "failed": "Falha na importação. Tente novamente.",
+      "previewFirst": "Mostrando as primeiras {shown} de {total} linhas. As contagens acima incluem todas.",
+      "progress": "Importando {done} de {total}…",
+      "summary": {
+        "title": "Importação concluída",
+        "stopped": "Importação interrompida",
+        "again": "Os Prompts contados abaixo foram salvos. Importe o mesmo arquivo de novo para adicionar o restante: os salvos são ignorados como duplicados.",
+        "added": "Adicionados e monitorados",
+        "waiting": "Salvos, aguardando uma vaga",
+        "duplicates": "Ignorados: já monitorados ou repetidos",
+        "errors": "Ignorados: vazios ou longos demais",
+        "notRead": "Não lidos: além do limite de linhas",
+        "done": "Concluir"
+      }
     },
     "board": {
       "layout": "Quadro",

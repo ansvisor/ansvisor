@@ -11694,6 +11694,107 @@
     "viewAll": "查看全部"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "导出",
+        "quick": "下载当前视图（CSV）",
+        "quickHint": "立即下载 · 汇总列 · 最多 50,000 行",
+        "all": "导出全部回答…",
+        "allHint": "包含回答全文 · 在后台生成，链接通过邮件发送",
+        "mine": "我的导出",
+        "mineHint": "{running} 个生成中 · {ready} 个可下载"
+      },
+      "title": "导出全部回答",
+      "description": "导出 AI 回答的全文，以及来源和竞争对手提及。文件在后台生成，你可以离开此页面。",
+      "listDescription": "此品牌最近 90 天的导出。文件在生成 {days} 天后删除。",
+      "tabs": {
+        "new": "新建导出",
+        "list": "我的导出"
+      },
+      "range": {
+        "label": "日期范围",
+        "7d": "最近 7 天",
+        "30d": "最近 30 天",
+        "lastMonth": "上个月",
+        "90d": "最近 90 天",
+        "custom": "自定义",
+        "empty": "请选择开始和结束日期。",
+        "order": "结束日期早于开始日期。",
+        "tooLong": "单次导出最多 {max} 天。请将更长的时间段拆分为多次导出。",
+        "future": "日期范围从未来开始。"
+      },
+      "filters": {
+        "label": "筛选",
+        "hint": "应用页面上的筛选条件",
+        "allStages": "漏斗：全部"
+      },
+      "format": {
+        "label": "格式",
+        "csv": "CSV",
+        "csvHint": "可在 Excel 和 Google 表格中打开。一行 = 一条回答。",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "适用于数据仓库和代码。来源和竞争对手为嵌套结构。"
+      },
+      "layout": {
+        "label": "文件",
+        "single": "单个文件",
+        "singleHint": "范围内的所有日期放在一个文件中。",
+        "daily": "每天一个文件",
+        "dailyHint": "包含每日文件的 .zip，每个文件都有表头。Excel 单个工作表最多容纳 1,048,576 行。",
+        "tooManyRows": "Excel 单个工作表最多容纳 {rows} 行，而此范围超出了这个数量。请选择“每天一个文件”以便在 Excel 中打开。"
+      },
+      "estimate": {
+        "label": "预计大小",
+        "value": "约 {answers} 条回答 · 压缩后约 {size}",
+        "columns": "每行：日期、提示词、主题、平台、模型、地区、可见度、情感、<b>回答全文</b>、来源链接、竞争对手提及。"
+      },
+      "email": "生成后我们会通过邮件发送下载链接。文件保留 <b>{days} 天</b>。",
+      "limits": "最多 {days} 天 · 同时最多 {open} 个导出",
+      "cancel": "取消",
+      "start": "开始导出",
+      "started": {
+        "title": "导出已开始",
+        "description": "生成后我们会通过邮件发送链接。"
+      },
+      "refused": {
+        "busy": "已有 {max} 个导出正在生成。请在其中一个完成后再开始。",
+        "daily": "你的工作区今天已开始 {max} 个导出。请明天再试。",
+        "locked": "导出全部回答包含在 {plan} 套餐中。",
+        "failed": "操作未完成，请重试。",
+        "gone": "此文件已不可用，请重新生成。"
+      },
+      "list": {
+        "failed": "无法读取你的导出。请关闭后重新打开。",
+        "empty": "暂无导出。在“新建导出”中开始一个。",
+        "range": "范围",
+        "status": "状态",
+        "answers": "{count, plural, other {{answers} 条回答}}",
+        "progress": "{done} / {total} 天",
+        "ahead": "{count, plural, other {前面还有 # 个}}",
+        "next": "下一个处理",
+        "removedIn": "{when}删除",
+        "removedOn": "已于 {day} 删除",
+        "error": {
+          "plan": "你的套餐已不包含此功能",
+          "subscription": "你的订阅已结束",
+          "other": "出了点问题"
+        }
+      },
+      "status": {
+        "queued": "排队中",
+        "running": "生成中",
+        "ready": "已就绪",
+        "failed": "失败",
+        "expired": "已过期",
+        "cancelled": "已取消"
+      },
+      "actions": {
+        "download": "下载",
+        "cancel": "取消",
+        "again": "重新生成",
+        "retry": "重试"
+      }
+    },
     "tracking": {
       "queued": "已排队 — 将自动开始",
       "analyzing": "正在分析 Prompts...",
@@ -18922,7 +19023,7 @@
       "platformsAnswered": "{count, plural, other {# 个平台}}已回答"
     },
     "bulkImport": {
-      "intro": "每行粘贴一个 Prompt,或使用将 Prompt 放在<b>同一列</b>、每行一个的文件。若第一行标题为 <b>Prompt</b>,将被视为表头(可选)。导入的 Prompt 将使用“单个”中所选的平台、此处选择的主题以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”更改。",
+      "intro": "每行粘贴一个 Prompt,或使用带有 <b>Prompt</b> 列、每行一个 Prompt 的文件(最多 10,000 个)。可选的 <b>Topic</b> 和 <b>Tags</b> 列随每个 Prompt 一起导入(标签用逗号分隔);没有表头的文件将作为一列 Prompt 读取。没有自带主题的 Prompt 将使用此处选择的主题。导入的 Prompt 将使用“单个”中所选的平台以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”更改。",
       "drop": "拖放 .xlsx 或 .csv 文件,或点击浏览",
       "perRow": "每行一个 Prompt · 最多 {max} 行",
       "template": "下载模板",
@@ -18938,7 +19039,7 @@
       "inUse": "· 已使用 {used} / {max} 个 Prompt 地区位置",
       "truncated": "仅读取了前 {max} 行,另有 {more} 行未读取。请拆分较大的文件。",
       "truncatedLines": "仅读取了前 {max} 行,另有 {more} 行未读取。",
-      "extraColumns": "仅读取 Prompt 列,文件中的其他列已被忽略。",
+      "extraColumns": "仅读取 Prompt、Topic 和 Tags 列,文件中的其他列已被忽略。",
       "noneImportable": "无法导入任何 Prompt。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。",
       "someImportable": "在 {total} 个 Prompt 中,仅会导入 {valid} 个。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。其余 {count, plural, other {# 个 Prompt}}(从第 {row} 行起)将不会被导入。",
       "toAddMore": "如需添加更多 Prompt,请{starter, select, yes {升级您的套餐} other {联系我们}}。",
@@ -18961,11 +19062,22 @@
       "downloadNotImported": "下载未导入的 Prompt(.csv)",
       "downloadErrors": "下载错误(.csv)",
       "importButton": "导入 {count, plural, other {# 个 Prompt}}",
-      "importedSome": "已导入 {imported} 个 · 因套餐限额有 {notImported} 个未导入",
-      "importedAll": "已导入 {count, plural, other {# 个 Prompt}}",
       "analyzing": "正在分析。可在“全部 Prompts”中通过“编辑”设置主题和地区。",
       "nextRun": "它们将在下一次追踪运行时被处理。",
-      "failed": "导入失败,请重试。"
+      "failed": "导入失败,请重试。",
+      "previewFirst": "显示 {total} 行中的前 {shown} 行。上方的计数涵盖所有行。",
+      "progress": "正在导入 {done} / {total}…",
+      "summary": {
+        "title": "导入完成",
+        "stopped": "导入已停止",
+        "again": "下方统计的 Prompt 已保存。再次导入同一文件即可添加其余部分:已保存的将作为重复项跳过。",
+        "added": "已添加并追踪",
+        "waiting": "已保存,等待空位",
+        "duplicates": "已跳过:已在追踪或重复",
+        "errors": "已跳过:为空或过长",
+        "notRead": "未读取:超出行数上限",
+        "done": "完成"
+      }
     },
     "board": {
       "layout": "看板",

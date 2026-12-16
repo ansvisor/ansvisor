@@ -5431,7 +5431,9 @@
       "keywords": [
         "add prompt",
         "bulk import",
+        "csv import",
         "paste prompts",
+        "prompt tags",
         "track prompts",
         "new prompt",
         "generate by topic",
@@ -5443,7 +5445,7 @@
         "track a search"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-16",
       "sections": [
         {
           "heading": null,
@@ -5459,7 +5461,7 @@
         },
         {
           "heading": "Add many at once",
-          "text": "In the same dialog, open the **Bulk import** tab. Upload a one-column Excel or CSV file of prompts, or paste them in the **Paste prompts** box, one per line; either takes up to 1,000. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog, the **Topic** picked for the batch (**No topic** unless you pick one) and the brand's location. Change a prompt's topic later from its **Edit**, and add locations with **Track in more locations**."
+          "text": "In the same dialog, open the **Bulk import** tab. Upload an Excel or CSV file with a **Prompt** column, or paste prompts in the **Paste prompts** box, one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each prompt (separate tags with commas), and **Download template** has all three. A preview marks each row **Valid**, **Duplicate** or **Error**; a prompt the brand tracks or the file repeats, case and spacing aside, is skipped. Valid rows go in 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, the prompts before it stay saved: import the same file again to add the rest. Past your plan's limit, prompts are saved as **Waiting · plan full**. Each gets the dialog's platforms and models and the brand's location; a row without a topic gets the batch's **Topic**."
         },
         {
           "heading": "Add from suggestions",
@@ -6999,6 +7001,9 @@
       "keywords": [
         "mcp",
         "rate limit",
+        "download ai answers",
+        "export answers",
+        "answers api",
         "too many requests",
         "mcp server",
         "connect ai apps",
@@ -7026,7 +7031,7 @@
         "disconnect app"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-15",
       "sections": [
         {
           "heading": null,
@@ -7087,6 +7092,10 @@
         {
           "heading": "When the plan has ended",
           "text": "On Ansvisor Cloud, a workspace without an active plan is read-only. Its API keys keep working for reading, but every change is refused until an admin chooses a plan in **Settings › Billing**. Retrying doesn't help. New API keys can still be created; on a read-only workspace they only read.\n\nApps connected by signing in stay connected, but Ansvisor answers every request, reads too, by saying the plan has ended, so the assistant can tell you why. They work again once an admin chooses a plan. A self-hosted instance is never read-only."
+        },
+        {
+          "heading": "Download every AI answer",
+          "text": "Your developers can copy every AI answer Ansvisor stored for a brand into your own systems, such as a data warehouse or BI tool, with an API key. Each answer comes in full: the prompt, the AI platform, the answer text, the sources it cites, the competitors it names, where it names your brand, its visibility score and its sentiment. They can choose a date range, one AI platform or one prompt, and read up to 500 answers at a time. A key reads only the brands its owner may use. The developer documentation under Metrics API explains how."
         },
         {
           "heading": "Too many requests",

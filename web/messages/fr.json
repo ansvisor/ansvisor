@@ -11759,6 +11759,107 @@
     "viewAll": "Tout afficher"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "Exporter",
+        "quick": "Télécharger cette vue (CSV)",
+        "quickHint": "Immédiat · colonnes de synthèse · jusqu’à 50 000 lignes",
+        "all": "Exporter toutes les réponses…",
+        "allHint": "Avec le texte de la réponse · préparé en arrière-plan, le lien arrive par e-mail",
+        "mine": "Mes exports",
+        "mineHint": "{running} en préparation · {ready} prêts à télécharger"
+      },
+      "title": "Exporter toutes les réponses",
+      "description": "Le texte complet des réponses de l’IA, avec leurs sources et les mentions des concurrents. Nous préparons le fichier en arrière-plan ; vous pouvez quitter la page.",
+      "listDescription": "Les exports de cette marque des 90 derniers jours. Les fichiers sont supprimés {days} jours après être prêts.",
+      "tabs": {
+        "new": "Nouvel export",
+        "list": "Mes exports"
+      },
+      "range": {
+        "label": "Période",
+        "7d": "7 derniers jours",
+        "30d": "30 derniers jours",
+        "lastMonth": "Mois dernier",
+        "90d": "90 derniers jours",
+        "custom": "Personnalisée",
+        "empty": "Choisissez le premier et le dernier jour.",
+        "order": "Le dernier jour est avant le premier.",
+        "tooLong": "Un export couvre au plus {max} jours. Divisez une période plus longue en plusieurs exports.",
+        "future": "La période commence dans le futur."
+      },
+      "filters": {
+        "label": "Filtres",
+        "hint": "les filtres de la page s’appliquent",
+        "allStages": "Entonnoir : Toutes"
+      },
+      "format": {
+        "label": "Format",
+        "csv": "CSV",
+        "csvHint": "S’ouvre dans Excel et Google Sheets. Une ligne = une réponse.",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "Pour les entrepôts de données et le code. Sources et concurrents imbriqués."
+      },
+      "layout": {
+        "label": "Fichiers",
+        "single": "Un fichier",
+        "singleHint": "Tous les jours de la période dans un fichier.",
+        "daily": "Un fichier par jour",
+        "dailyHint": "Un .zip de fichiers quotidiens, chacun avec son en-tête. Pour Excel : une feuille contient au plus 1 048 576 lignes.",
+        "tooManyRows": "Une feuille Excel contient au plus {rows} lignes et cette période en a davantage. Choisissez Un fichier par jour pour l’ouvrir dans Excel."
+      },
+      "estimate": {
+        "label": "Taille estimée",
+        "value": "~{answers} réponses · ~{size} compressé",
+        "columns": "Chaque ligne : date, prompt, thème, plateforme, modèle, région, visibilité, sentiment, <b>texte de la réponse</b>, liens des sources, mentions des concurrents."
+      },
+      "email": "Quand il est prêt, nous vous envoyons par e-mail un lien pour le télécharger. Le fichier est conservé <b>{days} jours</b>.",
+      "limits": "Jusqu’à {days} jours · {open} exports à la fois",
+      "cancel": "Annuler",
+      "start": "Lancer l’export",
+      "started": {
+        "title": "Export lancé",
+        "description": "Nous vous enverrons un lien par e-mail quand il sera prêt."
+      },
+      "refused": {
+        "busy": "{max} exports sont déjà en préparation. Lancez celui-ci quand l’un d’eux est prêt.",
+        "daily": "Votre espace de travail a lancé {max} exports aujourd’hui. Réessayez demain.",
+        "locked": "L’export de toutes les réponses fait partie du plan {plan}.",
+        "failed": "Impossible pour le moment. Réessayez.",
+        "gone": "Ce fichier n’est plus disponible. Recréez-le."
+      },
+      "list": {
+        "failed": "Impossible de lire vos exports. Fermez et rouvrez.",
+        "empty": "Aucun export pour l’instant. Lancez-en un dans Nouvel export.",
+        "range": "Période",
+        "status": "Statut",
+        "answers": "{count, plural, one {# réponse} other {{answers} réponses}}",
+        "progress": "{done} / {total} jours",
+        "ahead": "{count, plural, one {1 export avant} other {# exports avant}}",
+        "next": "Prochain dans la file",
+        "removedIn": "Supprimé {when}",
+        "removedOn": "Supprimé le {day}",
+        "error": {
+          "plan": "Votre plan ne l’inclut plus",
+          "subscription": "Votre abonnement a pris fin",
+          "other": "Un problème est survenu"
+        }
+      },
+      "status": {
+        "queued": "En file",
+        "running": "En préparation",
+        "ready": "Prêt",
+        "failed": "Échec",
+        "expired": "Expiré",
+        "cancelled": "Annulé"
+      },
+      "actions": {
+        "download": "Télécharger",
+        "cancel": "Annuler",
+        "again": "Recréer",
+        "retry": "Réessayer"
+      }
+    },
     "tracking": {
       "queued": "En file d'attente — démarrage automatique",
       "analyzing": "Analyse des Prompts...",
@@ -18987,7 +19088,7 @@
       "platformsAnswered": "{count, plural, one {# plateforme a répondu} other {# plateformes ont répondu}}"
     },
     "bulkImport": {
-      "intro": "Collez vos Prompts, un par ligne, ou utilisez un fichier qui les place dans <b>une seule colonne</b>, un par ligne. Une première ligne intitulée <b>Prompt</b> est lue comme en-tête (facultatif). Les Prompts importés utilisent les plateformes sélectionnées sous Unique, le sujet choisi ici et la localisation de la marque ; modifiez-les ensuite avec Modifier dans Tous les Prompts.",
+      "intro": "Collez vos Prompts, un par ligne, ou utilisez un fichier avec une colonne <b>Prompt</b>, un Prompt par ligne, jusqu'à 10 000. Les colonnes facultatives <b>Topic</b> et <b>Tags</b> accompagnent chaque Prompt (séparez les tags par des virgules) ; un fichier sans en-tête est lu comme une seule colonne de Prompts. Les Prompts sans sujet propre reçoivent le sujet choisi ici. Les Prompts importés utilisent les plateformes sélectionnées sous Unique et la localisation de la marque ; modifiez-les ensuite avec Modifier dans Tous les Prompts.",
       "drop": "Déposez un fichier .xlsx ou .csv, ou cliquez pour parcourir",
       "perRow": "Un Prompt par ligne · jusqu'à {max} lignes",
       "template": "Télécharger le modèle",
@@ -19003,7 +19104,7 @@
       "inUse": "· {used} / {max} localisations de Prompts utilisées",
       "truncated": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées. Divisez les fichiers plus volumineux.",
       "truncatedLines": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées.",
-      "extraColumns": "Seule la colonne des Prompts est lue ; les autres colonnes du fichier ont été ignorées.",
+      "extraColumns": "Seules les colonnes Prompt, Topic et Tags sont lues ; les autres colonnes du fichier ont été ignorées.",
       "noneImportable": "Aucun Prompt ne peut être importé. Votre offre {plan} suit jusqu'à {max} localisations de Prompts et {used} sont déjà utilisées.",
       "someImportable": "Seuls {valid} Prompts sur {total} seront importés. Votre offre {plan} suit jusqu'à {max} localisations de Prompts et {used} sont déjà utilisées. {count, plural, one {Le # Prompt restant (à partir de la ligne {row}) ne sera pas importé} other {Les # Prompts restants (à partir de la ligne {row}) ne seront pas importés}}.",
       "toAddMore": "Pour ajouter d'autres Prompts, {starter, select, yes {changez d'offre} other {contactez-nous}}.",
@@ -19026,11 +19127,22 @@
       "downloadNotImported": "Télécharger les Prompts non importés (.csv)",
       "downloadErrors": "Télécharger les erreurs (.csv)",
       "importButton": "Importer {count, plural, one {# Prompt} other {# Prompts}}",
-      "importedSome": "{imported} importé(s) · {notImported} non importé(s) en raison de la limite de l'offre",
-      "importedAll": "{count, plural, one {# Prompt importé} other {# Prompts importés}}",
       "analyzing": "Analyse en cours. Définissez les sujets et localisations avec Modifier dans Tous les Prompts.",
       "nextRun": "Ils seront pris en compte lors de la prochaine exécution de suivi.",
-      "failed": "Échec de l'import. Veuillez réessayer."
+      "failed": "Échec de l'import. Veuillez réessayer.",
+      "previewFirst": "Affichage des {shown} premières lignes sur {total}. Les totaux ci-dessus les couvrent toutes.",
+      "progress": "Import de {done} sur {total}…",
+      "summary": {
+        "title": "Import terminé",
+        "stopped": "Import interrompu",
+        "again": "Les Prompts comptés ci-dessous ont été enregistrés. Importez à nouveau le même fichier pour ajouter le reste : ceux déjà enregistrés sont ignorés comme doublons.",
+        "added": "Ajoutés et suivis",
+        "waiting": "Enregistrés, en attente d'une place",
+        "duplicates": "Ignorés : déjà suivis ou répétés",
+        "errors": "Ignorés : vides ou trop longs",
+        "notRead": "Non lus : au-delà de la limite de lignes",
+        "done": "Terminé"
+      }
     },
     "board": {
       "layout": "Kanban",

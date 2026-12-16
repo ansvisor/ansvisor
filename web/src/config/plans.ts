@@ -45,6 +45,11 @@ export const FEATURES = [
   // (owner, 2026-12-10), and self-host as white label is; every plan's
   // changes are logged, only the page is gated.
   'audit_log',
+  // Visibility › Export › All answers (00633, scale plan PR 9): every AI
+  // answer of a range with its full text, written in the background and
+  // e-mailed when ready. Growth and above (owner, 2026-12-15); self-host too.
+  // Every plan keeps the quick CSV of the page.
+  'answer_export',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -299,6 +304,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above.
         'ads_read',
+        // Answer exports (00633): Growth and above (owner, 2026-12-15).
+        'answer_export',
         // Settings › Activity log (00602): the operator's own workspace.
         'audit_log',
       ],
@@ -420,6 +427,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Answer exports (00633): Growth and above (owner, 2026-12-15).
+        'answer_export',
       ],
     },
   },
@@ -489,6 +498,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Answer exports (00633): Growth and above (owner, 2026-12-15).
+        'answer_export',
         // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
         'audit_log',
       ],

@@ -11745,6 +11745,107 @@
     "viewAll": "すべて表示"
   },
   "insights": {
+    "answerExport": {
+      "menu": {
+        "button": "エクスポート",
+        "quick": "この表示をダウンロード（CSV）",
+        "quickHint": "すぐにダウンロード · 概要列 · 最大 50,000 行",
+        "all": "すべての回答をエクスポート…",
+        "allHint": "回答テキスト付き · バックグラウンドで作成し、リンクをメールでお送りします",
+        "mine": "マイエクスポート",
+        "mineHint": "作成中 {running} 件 · ダウンロード可能 {ready} 件"
+      },
+      "title": "すべての回答をエクスポート",
+      "description": "AI の回答の全文を、出典と競合の言及とともに出力します。ファイルはバックグラウンドで作成されるので、ページを離れても大丈夫です。",
+      "listDescription": "このブランドの過去 90 日間のエクスポートです。ファイルは作成から {days} 日後に削除されます。",
+      "tabs": {
+        "new": "新しいエクスポート",
+        "list": "マイエクスポート"
+      },
+      "range": {
+        "label": "期間",
+        "7d": "過去 7 日間",
+        "30d": "過去 30 日間",
+        "lastMonth": "先月",
+        "90d": "過去 90 日間",
+        "custom": "カスタム",
+        "empty": "開始日と終了日を選んでください。",
+        "order": "終了日が開始日より前になっています。",
+        "tooLong": "1 回のエクスポートは最大 {max} 日間です。長い期間は複数のエクスポートに分けてください。",
+        "future": "期間の開始日が未来になっています。"
+      },
+      "filters": {
+        "label": "フィルター",
+        "hint": "ページのフィルターが適用されます",
+        "allStages": "ファネル：すべて"
+      },
+      "format": {
+        "label": "形式",
+        "csv": "CSV",
+        "csvHint": "Excel と Google スプレッドシートで開けます。1 行 = 1 回答。",
+        "ndjson": "NDJSON",
+        "ndjsonHint": "データウェアハウスやコード向け。出典と競合は入れ子になります。"
+      },
+      "layout": {
+        "label": "ファイル",
+        "single": "1 つのファイル",
+        "singleHint": "期間のすべての日を 1 つのファイルにまとめます。",
+        "daily": "1 日ごとに 1 ファイル",
+        "dailyHint": "日ごとのファイルを .zip にまとめます。各ファイルに見出し行が付きます。Excel の 1 シートは最大 1,048,576 行です。",
+        "tooManyRows": "Excel の 1 シートは最大 {rows} 行ですが、この期間はそれを超えます。Excel で開くには「1 日ごとに 1 ファイル」を選んでください。"
+      },
+      "estimate": {
+        "label": "推定サイズ",
+        "value": "約 {answers} 件の回答 · 圧縮後 約 {size}",
+        "columns": "各行：日付、プロンプト、トピック、プラットフォーム、モデル、地域、可視性、センチメント、<b>回答テキスト</b>、出典リンク、競合の言及。"
+      },
+      "email": "準備ができたらダウンロード用のリンクをメールでお送りします。ファイルは <b>{days} 日間</b>保存されます。",
+      "limits": "最大 {days} 日間 · 同時に {open} 件まで",
+      "cancel": "キャンセル",
+      "start": "エクスポートを開始",
+      "started": {
+        "title": "エクスポートを開始しました",
+        "description": "準備ができたらリンクをメールでお送りします。"
+      },
+      "refused": {
+        "busy": "すでに {max} 件のエクスポートを作成中です。いずれかが完了してから開始してください。",
+        "daily": "このワークスペースは今日 {max} 件のエクスポートを開始しました。明日もう一度お試しください。",
+        "locked": "すべての回答のエクスポートは {plan} プランでご利用いただけます。",
+        "failed": "処理できませんでした。もう一度お試しください。",
+        "gone": "このファイルはもう利用できません。もう一度作成してください。"
+      },
+      "list": {
+        "failed": "エクスポートを読み込めませんでした。閉じてもう一度開いてください。",
+        "empty": "まだエクスポートはありません。「新しいエクスポート」から開始してください。",
+        "range": "期間",
+        "status": "状態",
+        "answers": "{count, plural, other {{answers} 件の回答}}",
+        "progress": "{done} / {total} 日",
+        "ahead": "{count, plural, other {前に # 件}}",
+        "next": "次に処理されます",
+        "removedIn": "{when}に削除",
+        "removedOn": "{day}に削除済み",
+        "error": {
+          "plan": "現在のプランには含まれていません",
+          "subscription": "サブスクリプションが終了しています",
+          "other": "問題が発生しました"
+        }
+      },
+      "status": {
+        "queued": "待機中",
+        "running": "作成中",
+        "ready": "完了",
+        "failed": "失敗",
+        "expired": "期限切れ",
+        "cancelled": "キャンセル済み"
+      },
+      "actions": {
+        "download": "ダウンロード",
+        "cancel": "キャンセル",
+        "again": "再作成",
+        "retry": "再試行"
+      }
+    },
     "tracking": {
       "queued": "待機中 — 自動的に開始されます",
       "analyzing": "Promptを分析中...",
@@ -18973,7 +19074,7 @@
       "platformsAnswered": "{count, plural, other {#個のプラットフォーム}}が回答しました"
     },
     "bulkImport": {
-      "intro": "Prompt を1行に1つずつ貼り付けるか、Prompt を<b>1列</b>に1行1つずつ入力したファイルを使ってください。1行目が<b>Prompt</b>というタイトルの場合はヘッダーとして読み込まれます(省略可)。インポートされた Prompt には、「単体」で選択したプラットフォーム、ここで選んだトピック、ブランドの地域が適用されます。あとから「すべての Prompts」の編集で変更できます。",
+      "intro": "Prompt を1行に1つずつ貼り付けるか、<b>Prompt</b> 列に1行1つずつ(最大10,000件)入力したファイルを使ってください。任意の <b>Topic</b> 列と <b>Tags</b> 列は各 Prompt に適用されます(タグはカンマ区切り)。ヘッダーのないファイルは Prompt の1列として読み込まれます。トピックが指定されていない Prompt には、ここで選んだトピックが適用されます。インポートされた Prompt には、「単体」で選択したプラットフォームとブランドの地域が適用されます。あとから「すべての Prompts」の編集で変更できます。",
       "drop": ".xlsx または .csv ファイルをドロップするか、クリックして選択してください",
       "perRow": "1行に1つの Prompt · 最大{max}行",
       "template": "テンプレートをダウンロード",
@@ -18989,7 +19090,7 @@
       "inUse": "· Prompt の地域枠 {used} / {max} 使用中",
       "truncated": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。大きなファイルは分割してください。",
       "truncatedLines": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。",
-      "extraColumns": "Prompt の列のみ読み込まれます。ファイルのその他の列は無視されました。",
+      "extraColumns": "Prompt、Topic、Tags の列のみ読み込まれます。ファイルのその他の列は無視されました。",
       "noneImportable": "Prompt をインポートできません。{plan}プランでは最大{max}件の Prompt の地域を追跡でき、すでに{used}件が使用中です。",
       "someImportable": "{total}件中{valid}件のPromptのみインポートされます。ご利用の{plan}プランでは最大{max}件のPromptロケーションを追跡でき、すでに{used}件が使用されています。残りの{count, plural, other {#件のPrompt}}（{row}行目以降）はインポートされません。",
       "toAddMore": "Prompt を追加するには、{starter, select, yes {プランをアップグレードしてください} other {お問い合わせください}}。",
@@ -19012,11 +19113,22 @@
       "downloadNotImported": "インポートされなかった Prompt をダウンロード(.csv)",
       "downloadErrors": "エラーをダウンロード(.csv)",
       "importButton": "{count, plural, other {#件のPrompt}}をインポート",
-      "importedSome": "{imported}件インポート · {notImported}件はプラン上限のためインポートされませんでした",
-      "importedAll": "{count, plural, other {#件のPromptをインポートしました}}",
       "analyzing": "現在分析中です。トピックと地域は「すべての Prompts」の編集で設定してください。",
       "nextRun": "次回のトラッキング実行時に処理されます。",
-      "failed": "インポートに失敗しました。もう一度お試しください。"
+      "failed": "インポートに失敗しました。もう一度お試しください。",
+      "previewFirst": "{total} 行のうち最初の {shown} 行を表示しています。上の件数はすべての行を対象にしています。",
+      "progress": "インポート中 {done} / {total}…",
+      "summary": {
+        "title": "インポートが完了しました",
+        "stopped": "インポートが停止しました",
+        "again": "以下に数えられた Prompt は保存されました。残りを追加するには同じファイルをもう一度インポートしてください。保存済みのものは重複としてスキップされます。",
+        "added": "追加して追跡中",
+        "waiting": "保存済み・空き待ち",
+        "duplicates": "スキップ:追跡済みまたは重複",
+        "errors": "スキップ:空欄または長すぎる",
+        "notRead": "未読み込み:行数の上限超過",
+        "done": "完了"
+      }
     },
     "board": {
       "layout": "ボード",
