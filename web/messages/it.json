@@ -18933,7 +18933,7 @@
       "platformsAnswered": "{count, plural, one {# piattaforma ha risposto} other {# piattaforme hanno risposto}}"
     },
     "bulkImport": {
-      "intro": "Incolla i Prompt, uno per riga, oppure usa un file con i Prompt in <b>una sola colonna</b>, uno per riga. Una prima riga intitolata <b>Prompt</b> viene letta come intestazione (facoltativa). I Prompt importati usano le piattaforme selezionate in Singolo, l'argomento scelto qui e la località del brand; puoi cambiarli in seguito con Modifica in Tutti i Prompt.",
+      "intro": "Incolla i Prompt, uno per riga, oppure usa un file con una colonna <b>Prompt</b>, uno per riga, fino a 10.000. Le colonne facoltative <b>Topic</b> e <b>Tags</b> accompagnano ogni Prompt (separa i tag con virgole); un file senza intestazione viene letto come una sola colonna di Prompt. I Prompt senza un argomento proprio ricevono quello scelto qui. I Prompt importati usano le piattaforme selezionate in Singolo e la località del brand; puoi cambiarli in seguito con Modifica in Tutti i Prompt.",
       "drop": "Trascina qui un file .xlsx o .csv, oppure fai clic per sfogliare",
       "perRow": "Un Prompt per riga · fino a {max} righe",
       "template": "Scarica il modello",
@@ -18949,7 +18949,7 @@
       "inUse": "· {used} / {max} località dei Prompt in uso",
       "truncated": "Sono state lette solo le prime {max} righe; altre {more} sono state escluse. Dividi i file più grandi.",
       "truncatedLines": "Sono state lette solo le prime {max} righe; altre {more} sono state escluse.",
-      "extraColumns": "Viene letta solo la colonna dei Prompt; le altre colonne del file sono state ignorate.",
+      "extraColumns": "Vengono lette solo le colonne Prompt, Topic e Tags; le altre colonne del file sono state ignorate.",
       "noneImportable": "Nessun Prompt può essere importato. Il tuo piano {plan} monitora fino a {max} località dei Prompt e {used} sono già in uso.",
       "someImportable": "Verranno importati solo {valid} Prompt su {total}. Il tuo piano {plan} monitora fino a {max} località dei Prompt e {used} sono già in uso. {count, plural, one {Il Prompt rimanente (dalla riga {row}) non verrà importato} other {I # Prompt rimanenti (dalla riga {row}) non verranno importati}}.",
       "toAddMore": "Per aggiungere altri Prompt, {starter, select, yes {passa a un piano superiore} other {contattaci}}.",
@@ -18972,11 +18972,22 @@
       "downloadNotImported": "Scarica i Prompt non importati (.csv)",
       "downloadErrors": "Scarica gli errori (.csv)",
       "importButton": "Importa {count, plural, one {# Prompt} other {# Prompt}}",
-      "importedSome": "{imported} importati · {notImported} non importati a causa del limite del piano",
-      "importedAll": "{count, plural, one {# Prompt importato} other {# Prompt importati}}",
       "analyzing": "Analisi in corso. Imposta argomenti e località con Modifica in Tutti i Prompt.",
       "nextRun": "Verranno acquisiti dalla prossima esecuzione di monitoraggio.",
-      "failed": "Importazione non riuscita. Riprova."
+      "failed": "Importazione non riuscita. Riprova.",
+      "previewFirst": "Sono mostrate le prime {shown} righe su {total}. I conteggi sopra le includono tutte.",
+      "progress": "Importazione {done} di {total}…",
+      "summary": {
+        "title": "Importazione completata",
+        "stopped": "Importazione interrotta",
+        "again": "I Prompt conteggiati qui sotto sono stati salvati. Importa di nuovo lo stesso file per aggiungere il resto: quelli salvati vengono saltati come duplicati.",
+        "added": "Aggiunti e monitorati",
+        "waiting": "Salvati, in attesa di un posto",
+        "duplicates": "Saltati: già monitorati o ripetuti",
+        "errors": "Saltati: vuoti o troppo lunghi",
+        "notRead": "Non letti: oltre il limite di righe",
+        "done": "Fatto"
+      }
     },
     "board": {
       "layout": "Bacheca",

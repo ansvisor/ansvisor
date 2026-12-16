@@ -18538,7 +18538,7 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} answered"
     },
     "bulkImport": {
-      "intro": "Paste prompts one per line, or use a file with them in <b>one column</b>, one per row. A first row titled <b>Prompt</b> is read as the header (optional). Imported prompts use the platforms selected under Single, the topic you pick here and the brand's location; change them later with Edit in All Prompts.",
+      "intro": "Paste prompts one per line, or use a file with a <b>Prompt</b> column, one prompt per row, up to 10,000. Optional <b>Topic</b> and <b>Tags</b> columns go with each prompt (separate tags with commas); a file without a header is read as one column of prompts. Prompts without a topic of their own get the topic you pick here. Imported prompts use the platforms selected under Single and the brand's location; change them later with Edit in All Prompts.",
       "drop": "Drop an .xlsx or .csv file, or click to browse",
       "perRow": "One prompt per row · up to {max} rows",
       "template": "Download template",
@@ -18554,7 +18554,7 @@
       "inUse": "· {used} / {max} prompt locations in use",
       "truncated": "Only the first {max} rows were read; {more} more were left out. Split larger files.",
       "truncatedLines": "Only the first {max} lines were read; {more} more were left out.",
-      "extraColumns": "Only the prompt column is read; the file's other columns were ignored.",
+      "extraColumns": "Only the Prompt, Topic and Tags columns are read; the file's other columns were ignored.",
       "noneImportable": "No prompts can be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use.",
       "someImportable": "Only {valid} of {total} prompts will be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use. The remaining {count, plural, one {# prompt} other {# prompts}} (from row {row}) won't be imported.",
       "toAddMore": "To add more prompts, {starter, select, yes {upgrade your plan} other {contact us}}.",
@@ -18577,11 +18577,22 @@
       "downloadNotImported": "Download not-imported prompts (.csv)",
       "downloadErrors": "Download errors (.csv)",
       "importButton": "Import {count, plural, one {# prompt} other {# prompts}}",
-      "importedSome": "{imported} imported · {notImported} not imported due to plan limit",
-      "importedAll": "{count, plural, one {# prompt imported} other {# prompts imported}}",
       "analyzing": "Analyzing them now. Set topics and locations with Edit in All Prompts.",
       "nextRun": "They will be picked up by the next tracking run.",
-      "failed": "Import failed. Please try again."
+      "failed": "Import failed. Please try again.",
+      "previewFirst": "Showing the first {shown} of {total} rows. The counts above cover all of them.",
+      "progress": "Importing {done} of {total}…",
+      "summary": {
+        "title": "Import finished",
+        "stopped": "Import stopped",
+        "again": "The prompts counted below were saved. Import the same file again to add the rest: the saved ones are skipped as duplicates.",
+        "added": "Added and tracked",
+        "waiting": "Saved, waiting for a spot",
+        "duplicates": "Skipped: already tracked or repeated",
+        "errors": "Skipped: empty or too long",
+        "notRead": "Not read: past the row limit",
+        "done": "Done"
+      }
     },
     "board": {
       "layout": "Board",

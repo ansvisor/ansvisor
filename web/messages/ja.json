@@ -18923,7 +18923,7 @@
       "platformsAnswered": "{count, plural, other {#個のプラットフォーム}}が回答しました"
     },
     "bulkImport": {
-      "intro": "Prompt を1行に1つずつ貼り付けるか、Prompt を<b>1列</b>に1行1つずつ入力したファイルを使ってください。1行目が<b>Prompt</b>というタイトルの場合はヘッダーとして読み込まれます(省略可)。インポートされた Prompt には、「単体」で選択したプラットフォーム、ここで選んだトピック、ブランドの地域が適用されます。あとから「すべての Prompts」の編集で変更できます。",
+      "intro": "Prompt を1行に1つずつ貼り付けるか、<b>Prompt</b> 列に1行1つずつ(最大10,000件)入力したファイルを使ってください。任意の <b>Topic</b> 列と <b>Tags</b> 列は各 Prompt に適用されます(タグはカンマ区切り)。ヘッダーのないファイルは Prompt の1列として読み込まれます。トピックが指定されていない Prompt には、ここで選んだトピックが適用されます。インポートされた Prompt には、「単体」で選択したプラットフォームとブランドの地域が適用されます。あとから「すべての Prompts」の編集で変更できます。",
       "drop": ".xlsx または .csv ファイルをドロップするか、クリックして選択してください",
       "perRow": "1行に1つの Prompt · 最大{max}行",
       "template": "テンプレートをダウンロード",
@@ -18939,7 +18939,7 @@
       "inUse": "· Prompt の地域枠 {used} / {max} 使用中",
       "truncated": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。大きなファイルは分割してください。",
       "truncatedLines": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。",
-      "extraColumns": "Prompt の列のみ読み込まれます。ファイルのその他の列は無視されました。",
+      "extraColumns": "Prompt、Topic、Tags の列のみ読み込まれます。ファイルのその他の列は無視されました。",
       "noneImportable": "Prompt をインポートできません。{plan}プランでは最大{max}件の Prompt の地域を追跡でき、すでに{used}件が使用中です。",
       "someImportable": "{total}件中{valid}件のPromptのみインポートされます。ご利用の{plan}プランでは最大{max}件のPromptロケーションを追跡でき、すでに{used}件が使用されています。残りの{count, plural, other {#件のPrompt}}（{row}行目以降）はインポートされません。",
       "toAddMore": "Prompt を追加するには、{starter, select, yes {プランをアップグレードしてください} other {お問い合わせください}}。",
@@ -18962,11 +18962,22 @@
       "downloadNotImported": "インポートされなかった Prompt をダウンロード(.csv)",
       "downloadErrors": "エラーをダウンロード(.csv)",
       "importButton": "{count, plural, other {#件のPrompt}}をインポート",
-      "importedSome": "{imported}件インポート · {notImported}件はプラン上限のためインポートされませんでした",
-      "importedAll": "{count, plural, other {#件のPromptをインポートしました}}",
       "analyzing": "現在分析中です。トピックと地域は「すべての Prompts」の編集で設定してください。",
       "nextRun": "次回のトラッキング実行時に処理されます。",
-      "failed": "インポートに失敗しました。もう一度お試しください。"
+      "failed": "インポートに失敗しました。もう一度お試しください。",
+      "previewFirst": "{total} 行のうち最初の {shown} 行を表示しています。上の件数はすべての行を対象にしています。",
+      "progress": "インポート中 {done} / {total}…",
+      "summary": {
+        "title": "インポートが完了しました",
+        "stopped": "インポートが停止しました",
+        "again": "以下に数えられた Prompt は保存されました。残りを追加するには同じファイルをもう一度インポートしてください。保存済みのものは重複としてスキップされます。",
+        "added": "追加して追跡中",
+        "waiting": "保存済み・空き待ち",
+        "duplicates": "スキップ:追跡済みまたは重複",
+        "errors": "スキップ:空欄または長すぎる",
+        "notRead": "未読み込み:行数の上限超過",
+        "done": "完了"
+      }
     },
     "board": {
       "layout": "ボード",

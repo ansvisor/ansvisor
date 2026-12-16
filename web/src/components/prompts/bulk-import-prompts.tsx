@@ -1,15 +1,26 @@
 'use client';
 
 /**
- * Add prompt → Bulk import (PROMPT-005): read a one-column .xlsx or .csv of
- * prompts in the browser, or prompts pasted one per line, preview every row
- * (valid, duplicate, error, over the plan limit), then import the rows that
- * fit in one locked server call. The batch takes the topic picked here (none
- * by default); location is set afterwards from each prompt's Edit.
+ * Add prompt → Bulk import (PROMPT-005): read an .xlsx or .csv of prompts in
+ * the browser (a Prompt column, with optional Topic and Tags columns), or
+ * prompts pasted one per line, preview every row (valid, duplicate, error),
+ * then import the valid ones in chunks of IMPORT_CHUNK_SIZE, one locked
+ * server call each, so a file of 10,000 prompts goes in (scale plan PR 10).
+ * A row's own topic wins over the one picked here (none by default); location
+ * is set afterwards from each prompt's Edit. When it is done, a summary says
+ * what was added, what waits for a spot and what was skipped.
  */
 
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
-import { AlertCircle, Download, FileSpreadsheet, Info, Loader2, Upload } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  Info,
+  Loader2,
+  Upload,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -27,14 +38,16 @@ import { cn } from '@/lib/utils';
 import { toCsv } from '@/lib/csv';
 import { formatNumber } from '@/lib/format';
 import { importPrompts } from '@/lib/actions/prompt';
-import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
+import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
+  FILE_HEADERS,
+  IMPORT_CHUNK_SIZE,
   MAX_IMPORT_ROWS,
   MAX_PROMPT_LENGTH,
-  TEMPLATE_HEADER,
   TEMPLATE_ROWS,
   buildPreview,
   cellsToText,
+  chunks,
   parseCsv,
   parsePasted,
   rowsForCsv,
@@ -56,7 +69,30 @@ interface Props {
   quota: { maxPrompts: number; used: number; planName: string; planId: string } | null;
   /** Upgrade / Contact us, as the Add prompt limit message shows them. */
   limitActions: React.ReactNode;
+  /** Prompts were saved: the list reads them again. */
   onImported: () => void;
+  /** The summary's Done: the dialog closes. */
+  onDone: () => void;
+}
+
+/** Rows the preview table shows; the counts above it cover the whole file. */
+const PREVIEW_ROWS = 500;
+
+/** What an import did, shown once it ends. */
+interface ImportSummary {
+  /** Saved and tracked from now on. */
+  added: number;
+  /** Saved waiting for a spot: the plan's prompt locations ran out. */
+  waiting: number;
+  /** Skipped: already tracked, or repeated in the file. */
+  duplicates: number;
+  /** Skipped: empty, or too long. */
+  errors: number;
+  /** Past MAX_IMPORT_ROWS, not read. */
+  notRead: number;
+  analysisStarted: boolean;
+  /** Why it stopped before the end; the chunks before it stay saved. */
+  failure: string | null;
 }
 
 function downloadCsv(name: string, csv: string) {
@@ -108,6 +144,7 @@ export function BulkImportPrompts({
   quota,
   limitActions,
   onImported,
+  onDone,
 }: Props) {
   const [sheet, setSheet] = useState<string[][] | null>(null);
   // Where the rows came from: a file, or the paste box. The latest one wins.
@@ -119,6 +156,8 @@ export function BulkImportPrompts({
   const [readError, setReadError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [summary, setSummary] = useState<ImportSummary | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const planSlots =
@@ -128,7 +167,6 @@ export function BulkImportPrompts({
   const tWaiting = useTranslations('prompts.waiting');
   const t = useTranslations('prompts.bulkImport');
   const serverError = useServerErrorText();
-  const showWaiting = useWaitingForSpotToast();
 
   const preview = useMemo(
     () => (sheet ? buildPreview(sheet, { existingTexts, freeSlots: -1 }) : null),
@@ -186,46 +224,132 @@ export function BulkImportPrompts({
   const handleImport = async () => {
     if (!preview || preview.importable.length === 0 || importing) return;
     setImporting(true);
+    const rows = preview.importable.map((r, idx) => ({
+      idx,
+      text: r.text,
+      // A row's own topic wins; else the one picked for the batch, by its id.
+      topic: r.topic ?? topic?.name ?? null,
+      ...(!r.topic && topic ? { topicId: topic.id } : {}),
+      ...(r.tags.length > 0 ? { tags: r.tags } : {}),
+      platforms: defaults.platforms,
+      models: defaults.models,
+      regions: [defaultRegion],
+    }));
+    const done: ImportSummary = {
+      added: 0,
+      waiting: 0,
+      duplicates: preview.counts.duplicates,
+      errors: preview.counts.errors,
+      notRead: preview.truncated,
+      analysisStarted: false,
+      failure: null,
+    };
+    setProgress({ done: 0, total: rows.length });
     try {
-      const result = await importPrompts(
-        brandId,
-        preview.importable.map((r, idx) => ({
-          idx,
-          text: r.text,
-          topic: topic?.name ?? null,
-          ...(topic ? { topicId: topic.id } : {}),
-          platforms: defaults.platforms,
-          models: defaults.models,
-          regions: [defaultRegion],
-        })),
-      );
-      if ('error' in result) {
-        toast.error(serverError(result, result.error));
+      for (const [n, chunk] of chunks(rows, IMPORT_CHUNK_SIZE).entries()) {
+        let result: Awaited<ReturnType<typeof importPrompts>>;
+        try {
+          result = await importPrompts(brandId, chunk);
+        } catch {
+          result = { error: t('failed') };
+        }
+        if ('error' in result) {
+          done.failure = serverError(result, result.error);
+          break;
+        }
+        const waiting = result.waitingIdx?.length ?? 0;
+        done.added += result.importedIdx.length - waiting;
+        done.waiting += waiting;
+        done.duplicates += result.duplicates ?? 0;
+        done.analysisStarted ||= result.analysisStarted;
+        setProgress({ done: (n + 1) * IMPORT_CHUNK_SIZE, total: rows.length });
+      }
+      const saved = done.added + done.waiting;
+      if (saved === 0 && done.failure) {
+        // Nothing went in: the error, as before, and the preview stays.
+        toast.error(done.failure);
         return;
       }
-      const imported = result.importedIdx.length;
-      const notImported = totalCandidates - imported;
-      const waiting = result.waitingIdx?.length ?? 0;
-      if (showWaiting('import', imported - waiting, waiting)) {
-        onImported();
-        return;
-      }
-      toast.success(
-        notImported > 0
-          ? t('importedSome', { imported, notImported })
-          : t('importedAll', { count: imported }),
-        { description: result.analysisStarted ? t('analyzing') : t('nextRun') },
-      );
-      onImported();
-    } catch {
-      toast.error(t('failed'));
+      if (done.waiting > 0) trackSavedWaiting('import', done.waiting);
+      setSummary(done);
+      if (saved > 0) onImported();
     } finally {
       setImporting(false);
+      setProgress(null);
     }
   };
 
   const linkClass =
     'inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground';
+
+  if (summary) {
+    const lines = [
+      { key: 'added', count: summary.added },
+      { key: 'waiting', count: summary.waiting },
+      { key: 'duplicates', count: summary.duplicates },
+      { key: 'errors', count: summary.errors },
+      { key: 'notRead', count: summary.notRead },
+    ] as const;
+    return (
+      <div className="space-y-3" data-testid="bulk-import-summary">
+        <div
+          className={cn(
+            'flex items-start gap-2.5 rounded-lg border p-3 text-sm',
+            summary.failure
+              ? 'border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30'
+              : 'border-emerald-200 bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/30',
+          )}
+        >
+          {summary.failure ? (
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
+          ) : (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          )}
+          <div className="space-y-1">
+            <p className="font-medium">
+              {t(summary.failure ? 'summary.stopped' : 'summary.title')}
+            </p>
+            {summary.failure && (
+              <p className="text-amber-900 dark:text-amber-200">
+                {summary.failure} {t('summary.again')}
+              </p>
+            )}
+          </div>
+        </div>
+        <ul className="space-y-1 text-sm">
+          {lines
+            .filter((line) => line.key === 'added' || line.count > 0)
+            .map((line) => (
+              <li key={line.key} className="flex justify-between gap-4 border-b py-1.5">
+                <span className="text-muted-foreground">{t(`summary.${line.key}`)}</span>
+                <span className="font-medium tabular-nums">{formatNumber(line.count)}</span>
+              </li>
+            ))}
+        </ul>
+        {summary.waiting > 0 && (
+          <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-900/50 dark:bg-amber-950/30">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
+            <div className="space-y-2">
+              <p className="text-amber-900 dark:text-amber-200">
+                {tWaiting('body', { count: summary.waiting })}
+              </p>
+              <div className="flex flex-wrap gap-2">{limitActions}</div>
+            </div>
+          </div>
+        )}
+        {summary.added > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {summary.analysisStarted ? t('analyzing') : t('nextRun')}
+          </p>
+        )}
+        <div className="flex justify-end">
+          <Button type="button" onClick={onDone}>
+            {t('summary.done')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -328,7 +452,7 @@ export function BulkImportPrompts({
 
       <button
         type="button"
-        onClick={() => downloadCsv('prompts-template.csv', toCsv(TEMPLATE_ROWS, [TEMPLATE_HEADER]))}
+        onClick={() => downloadCsv('prompts-template.csv', toCsv(TEMPLATE_ROWS, FILE_HEADERS))}
         className={linkClass}
       >
         <Download className="h-3.5 w-3.5" />
@@ -414,10 +538,17 @@ export function BulkImportPrompts({
                 </tr>
               </thead>
               <tbody>
-                {preview.rows.map((r) => (
+                {preview.rows.slice(0, PREVIEW_ROWS).map((r) => (
                   <tr key={r.row} className="border-t align-top">
                     <td className="px-2 py-1.5 tabular-nums text-muted-foreground">{r.row}</td>
-                    <td className="px-2 py-1.5 break-words">{r.text || '—'}</td>
+                    <td className="px-2 py-1.5 break-words">
+                      {r.text || '—'}
+                      {(r.topic || r.tags.length > 0) && (
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          {[r.topic, r.tags.join(', ')].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+                    </td>
                     <td className="px-2 py-1.5">
                       <Badge
                         variant="outline"
@@ -436,6 +567,14 @@ export function BulkImportPrompts({
               </tbody>
             </table>
           </div>
+          {preview.rows.length > PREVIEW_ROWS && (
+            <p className="text-xs text-muted-foreground">
+              {t('previewFirst', {
+                shown: formatNumber(PREVIEW_ROWS),
+                total: formatNumber(preview.rows.length),
+              })}
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-3">
@@ -445,7 +584,7 @@ export function BulkImportPrompts({
                   onClick={() =>
                     downloadCsv(
                       'prompts-not-imported.csv',
-                      toCsv(rowsForCsv(overRows, false), [TEMPLATE_HEADER]),
+                      toCsv(rowsForCsv(overRows, false), FILE_HEADERS),
                     )
                   }
                   className={linkClass}
@@ -460,7 +599,7 @@ export function BulkImportPrompts({
                   onClick={() =>
                     downloadCsv(
                       'prompts-errors.csv',
-                      toCsv(rowsForCsv(errorRows, true), [TEMPLATE_HEADER, 'reason']),
+                      toCsv(rowsForCsv(errorRows, true), [...FILE_HEADERS, 'reason']),
                     )
                   }
                   className={linkClass}
@@ -480,7 +619,12 @@ export function BulkImportPrompts({
               ) : (
                 <Upload className="me-2 h-4 w-4" />
               )}
-              {t('importButton', { count: preview.counts.valid })}
+              {progress
+                ? t('progress', {
+                    done: formatNumber(Math.min(progress.done, progress.total)),
+                    total: formatNumber(progress.total),
+                  })
+                : t('importButton', { count: preview.counts.valid })}
             </Button>
           </div>
         </>

@@ -64,6 +64,8 @@ beforeEach(() => {
       {
         id: 'p1',
         prompt_set_id: 'set-1',
+        // The embed importPromptRowsWith filters on (prompt_sets!inner).
+        prompt_sets: { brand_id: BRAND },
         text: 'Best CRM for teams',
         is_active: true,
         platforms: ['chatgpt-web'],
@@ -190,5 +192,63 @@ describe('importPromptRowsWith', () => {
       },
     ]);
     expect(askNewPromptVolumes).toHaveBeenCalledWith(BRAND);
+  });
+
+  it('sends each row’s tags, and counts the rows skipped as tracked already', async () => {
+    const { importPromptRowsWith } = await import('./prompt-writes');
+    plan.maxPrompts = -1;
+    const sent: Row[] = [];
+    const run = db.rpcs.import_prompts;
+    db.rpcs.import_prompts = (args) => {
+      sent.push(...(args.p_rows as Row[]));
+      return run(args);
+    };
+    const row = (idx: number, text: string, tags?: string[]) => ({
+      idx,
+      text,
+      topic: 'Pricing',
+      platforms: ['chatgpt-web'],
+      models: [],
+      regions: ['US'],
+      ...(tags ? { tags } : {}),
+    });
+    const result = await importPromptRowsWith(client(), BRAND, [
+      row(0, 'CRM for a bakery', [' local ', 'local', 'smb']),
+      row(1, 'best crm for TEAMS'),
+      row(2, 'CRM for a florist'),
+      row(3, 'crm for a  florist'),
+    ]);
+    expect(result).toMatchObject({ duplicates: 2 });
+    expect(sent.map((r) => [r.text, r.tags])).toEqual([
+      ['CRM for a bakery', ['local', 'smb']],
+      ['CRM for a florist', []],
+    ]);
+  });
+
+  it('skips a text tracked past the first 1,000 of the brand’s prompts', async () => {
+    const { importPromptRowsWith } = await import('./prompt-writes');
+    plan.maxPrompts = -1;
+    // PostgREST's max_rows (supabase/config.toml): one read returns 1,000 rows.
+    db.maxRows = 1000;
+    for (let i = 0; i < 1_200; i++) {
+      prompts().push({
+        id: `old-${String(i).padStart(4, '0')}`,
+        prompt_set_id: 'set-1',
+        prompt_sets: { brand_id: BRAND },
+        text: `Tracked prompt ${i}`,
+        is_active: true,
+      });
+    }
+    const result = await importPromptRowsWith(client(), BRAND, [
+      {
+        idx: 0,
+        text: 'Tracked prompt 1199',
+        topic: 'Pricing',
+        platforms: ['chatgpt-web'],
+        models: [],
+        regions: ['US'],
+      },
+    ]);
+    expect(result).toEqual({ imported: [], duplicates: 1 });
   });
 });

@@ -18937,7 +18937,7 @@
       "platformsAnswered": "{count, plural, one {# plateforme a répondu} other {# plateformes ont répondu}}"
     },
     "bulkImport": {
-      "intro": "Collez vos Prompts, un par ligne, ou utilisez un fichier qui les place dans <b>une seule colonne</b>, un par ligne. Une première ligne intitulée <b>Prompt</b> est lue comme en-tête (facultatif). Les Prompts importés utilisent les plateformes sélectionnées sous Unique, le sujet choisi ici et la localisation de la marque ; modifiez-les ensuite avec Modifier dans Tous les Prompts.",
+      "intro": "Collez vos Prompts, un par ligne, ou utilisez un fichier avec une colonne <b>Prompt</b>, un Prompt par ligne, jusqu'à 10 000. Les colonnes facultatives <b>Topic</b> et <b>Tags</b> accompagnent chaque Prompt (séparez les tags par des virgules) ; un fichier sans en-tête est lu comme une seule colonne de Prompts. Les Prompts sans sujet propre reçoivent le sujet choisi ici. Les Prompts importés utilisent les plateformes sélectionnées sous Unique et la localisation de la marque ; modifiez-les ensuite avec Modifier dans Tous les Prompts.",
       "drop": "Déposez un fichier .xlsx ou .csv, ou cliquez pour parcourir",
       "perRow": "Un Prompt par ligne · jusqu'à {max} lignes",
       "template": "Télécharger le modèle",
@@ -18953,7 +18953,7 @@
       "inUse": "· {used} / {max} localisations de Prompts utilisées",
       "truncated": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées. Divisez les fichiers plus volumineux.",
       "truncatedLines": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées.",
-      "extraColumns": "Seule la colonne des Prompts est lue ; les autres colonnes du fichier ont été ignorées.",
+      "extraColumns": "Seules les colonnes Prompt, Topic et Tags sont lues ; les autres colonnes du fichier ont été ignorées.",
       "noneImportable": "Aucun Prompt ne peut être importé. Votre offre {plan} suit jusqu'à {max} localisations de Prompts et {used} sont déjà utilisées.",
       "someImportable": "Seuls {valid} Prompts sur {total} seront importés. Votre offre {plan} suit jusqu'à {max} localisations de Prompts et {used} sont déjà utilisées. {count, plural, one {Le # Prompt restant (à partir de la ligne {row}) ne sera pas importé} other {Les # Prompts restants (à partir de la ligne {row}) ne seront pas importés}}.",
       "toAddMore": "Pour ajouter d'autres Prompts, {starter, select, yes {changez d'offre} other {contactez-nous}}.",
@@ -18976,11 +18976,22 @@
       "downloadNotImported": "Télécharger les Prompts non importés (.csv)",
       "downloadErrors": "Télécharger les erreurs (.csv)",
       "importButton": "Importer {count, plural, one {# Prompt} other {# Prompts}}",
-      "importedSome": "{imported} importé(s) · {notImported} non importé(s) en raison de la limite de l'offre",
-      "importedAll": "{count, plural, one {# Prompt importé} other {# Prompts importés}}",
       "analyzing": "Analyse en cours. Définissez les sujets et localisations avec Modifier dans Tous les Prompts.",
       "nextRun": "Ils seront pris en compte lors de la prochaine exécution de suivi.",
-      "failed": "Échec de l'import. Veuillez réessayer."
+      "failed": "Échec de l'import. Veuillez réessayer.",
+      "previewFirst": "Affichage des {shown} premières lignes sur {total}. Les totaux ci-dessus les couvrent toutes.",
+      "progress": "Import de {done} sur {total}…",
+      "summary": {
+        "title": "Import terminé",
+        "stopped": "Import interrompu",
+        "again": "Les Prompts comptés ci-dessous ont été enregistrés. Importez à nouveau le même fichier pour ajouter le reste : ceux déjà enregistrés sont ignorés comme doublons.",
+        "added": "Ajoutés et suivis",
+        "waiting": "Enregistrés, en attente d'une place",
+        "duplicates": "Ignorés : déjà suivis ou répétés",
+        "errors": "Ignorés : vides ou trop longs",
+        "notRead": "Non lus : au-delà de la limite de lignes",
+        "done": "Terminé"
+      }
     },
     "board": {
       "layout": "Kanban",

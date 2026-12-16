@@ -18934,7 +18934,7 @@
       "platformsAnswered": "{count, plural, one {# Plattform} other {# Plattformen}} haben geantwortet"
     },
     "bulkImport": {
-      "intro": "Fügen Sie Prompts ein, einen pro Zeile, oder nutzen Sie eine Datei mit den Prompts in <b>einer Spalte</b>, einem pro Zeile. Eine erste Zeile mit dem Titel <b>Prompt</b> wird als Kopfzeile gelesen (optional). Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen, das hier gewählte Thema und den Standort der Marke; ändern Sie sie später über „Bearbeiten“ in „Alle Prompts“.",
+      "intro": "Fügen Sie Prompts ein, einen pro Zeile, oder nutzen Sie eine Datei mit einer Spalte <b>Prompt</b>, einem Prompt pro Zeile, bis zu 10.000. Optionale Spalten <b>Topic</b> und <b>Tags</b> gehören zu jedem Prompt (Tags durch Kommas trennen); eine Datei ohne Kopfzeile wird als eine Spalte mit Prompts gelesen. Prompts ohne eigenes Thema erhalten das hier gewählte Thema. Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen und den Standort der Marke; ändern Sie sie später über „Bearbeiten“ in „Alle Prompts“.",
       "drop": "Eine .xlsx- oder .csv-Datei hierher ziehen oder klicken, um sie auszuwählen",
       "perRow": "Ein Prompt pro Zeile · bis zu {max} Zeilen",
       "template": "Vorlage herunterladen",
@@ -18950,7 +18950,7 @@
       "inUse": "· {used} / {max} Prompt-Standorte belegt",
       "truncated": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen. Teilen Sie größere Dateien auf.",
       "truncatedLines": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen.",
-      "extraColumns": "Nur die Prompt-Spalte wird gelesen; die übrigen Spalten der Datei wurden ignoriert.",
+      "extraColumns": "Nur die Spalten Prompt, Topic und Tags werden gelesen; die übrigen Spalten der Datei wurden ignoriert.",
       "noneImportable": "Es können keine Prompts importiert werden. Ihr {plan}-Tarif umfasst bis zu {max} Prompt-Standorte, davon sind {used} bereits belegt.",
       "someImportable": "Nur {valid} von {total} Prompts werden importiert. Ihr {plan}-Tarif umfasst bis zu {max} Prompt-Standorte, davon sind {used} bereits belegt. Die übrigen {count, plural, one {# Prompt} other {# Prompts}} (ab Zeile {row}) werden nicht importiert.",
       "toAddMore": "Um weitere Prompts hinzuzufügen, {starter, select, yes {upgraden Sie Ihren Tarif} other {kontaktieren Sie uns}}.",
@@ -18973,11 +18973,22 @@
       "downloadNotImported": "Nicht importierte Prompts herunterladen (.csv)",
       "downloadErrors": "Fehler herunterladen (.csv)",
       "importButton": "{count, plural, one {# Prompt} other {# Prompts}} importieren",
-      "importedSome": "{imported} importiert · {notImported} wegen Tariflimit nicht importiert",
-      "importedAll": "{count, plural, one {# Prompt importiert} other {# Prompts importiert}}",
       "analyzing": "Die Analyse läuft. Legen Sie Themen und Standorte über „Bearbeiten“ in „Alle Prompts“ fest.",
       "nextRun": "Sie werden beim nächsten Tracking-Lauf berücksichtigt.",
-      "failed": "Import fehlgeschlagen. Bitte versuchen Sie es erneut."
+      "failed": "Import fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "previewFirst": "Die ersten {shown} von {total} Zeilen werden angezeigt. Die Zahlen oben gelten für alle.",
+      "progress": "Importiere {done} von {total}…",
+      "summary": {
+        "title": "Import abgeschlossen",
+        "stopped": "Import angehalten",
+        "again": "Die unten gezählten Prompts wurden gespeichert. Importieren Sie dieselbe Datei erneut, um den Rest hinzuzufügen: Gespeicherte werden als Duplikate übersprungen.",
+        "added": "Hinzugefügt und getrackt",
+        "waiting": "Gespeichert, wartet auf einen Platz",
+        "duplicates": "Übersprungen: bereits getrackt oder wiederholt",
+        "errors": "Übersprungen: leer oder zu lang",
+        "notRead": "Nicht gelesen: über dem Zeilenlimit",
+        "done": "Fertig"
+      }
     },
     "board": {
       "layout": "Board",
