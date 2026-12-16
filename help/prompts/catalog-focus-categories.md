@@ -32,6 +32,10 @@ Under the list, pick the order the other categories take turns in:
 
 **Save** keeps your choice, and the next refresh uses it. Changing the focus or the order starts the round again.
 
+## Where the categories come from
+
+The categories come from your product feed, so the list shows only the categories in it. To get suggestions for more categories, add them to your feed: **Manage catalog** under the list opens the product catalog in **Settings › Integrations**. New categories show up after the feed syncs.
+
 ## Which categories take turns
 
 Only the most specific categories take turns: "Phones" takes its turn, not "Electronics" above it, so questions stay concrete. A category with only one product doesn't take a turn. If you pick a broad category as a focus, the categories under it take their turns first.

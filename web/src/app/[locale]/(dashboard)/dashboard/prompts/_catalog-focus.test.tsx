@@ -29,6 +29,9 @@ vi.mock('@/lib/catalog-client', () => ({
   saveSuggestionFocus: client.saveSuggestionFocus,
 }));
 vi.mock('sonner', () => ({ toast: client.toast }));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,
+}));
 
 const category = (id: string, name: string, extra: Partial<FocusCategory> = {}): FocusCategory => ({
   id,
@@ -156,6 +159,22 @@ describe('CatalogFocus', () => {
     expect(client.saveSuggestionFocus).toHaveBeenCalledWith('b1', ['f1', 'c1'], 'largest');
     expect(client.toast.success).toHaveBeenCalled();
     expect(client.getSuggestionFocus).toHaveBeenCalledTimes(2);
+  });
+
+  it('says the categories come from the feed and links to the catalog', async () => {
+    await render();
+    await click(button('Choose focus categories'));
+    await wait();
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog?.textContent).toContain(
+      'Categories come from your product feed: it has 1,248 categories.',
+    );
+    const link = [...(dialog?.querySelectorAll('a') ?? [])].find(
+      (a) => a.textContent === 'Manage catalog',
+    );
+    expect(link?.getAttribute('href')).toBe(
+      '/dashboard/settings/integrations?integration=product-catalog',
+    );
   });
 
   it("says the plan's limit when the server refuses more", async () => {

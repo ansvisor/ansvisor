@@ -18076,6 +18076,8 @@
           "empty": "일치하는 카테고리가 없습니다.",
           "shown": "카테고리 {total, number}개 중 {shown, number}개 표시",
           "more": "더 보기",
+          "feedNote": "카테고리는 제품 피드에서 가져옵니다. 피드에 카테고리가 {count, number}개 있습니다. 새 카테고리는 피드에 추가되면 여기에 표시됩니다.",
+          "manageCatalog": "카탈로그 관리",
           "rest": {
             "title": "나머지 카테고리, 차례로",
             "best_selling": "판매량 많은 순",

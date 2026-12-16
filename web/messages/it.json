@@ -18110,6 +18110,8 @@
           "empty": "Nessuna categoria corrisponde.",
           "shown": "{shown, number} di {total, number} categorie mostrate",
           "more": "Mostra altro",
+          "feedNote": "Le categorie provengono dal tuo feed prodotti: ne contiene {count, plural, one {#} other {#}}. Le nuove categorie compaiono qui quando sono nel feed.",
+          "manageCatalog": "Gestisci catalogo",
           "rest": {
             "title": "Le altre categorie, a turno",
             "best_selling": "Prima le più vendute",

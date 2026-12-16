@@ -18101,6 +18101,8 @@
           "empty": "Geen categorie gevonden.",
           "shown": "{shown, number} van {total, number} categorieën getoond",
           "more": "Meer tonen",
+          "feedNote": "Categorieën komen uit uw productfeed: die bevat {count, plural, one {# categorie} other {# categorieën}}. Nieuwe categorieën verschijnen hier zodra ze in uw feed staan.",
+          "manageCatalog": "Catalogus beheren",
           "rest": {
             "title": "De andere categorieën, om de beurt",
             "best_selling": "Bestverkopend eerst",
