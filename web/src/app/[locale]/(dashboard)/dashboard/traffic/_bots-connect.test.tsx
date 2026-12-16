@@ -426,6 +426,7 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
         format: 'json',
         headers: ['Authorization: Bearer abot_s3cret'],
       },
+      akamaiStream: null,
     } satisfies NewBotConnection);
     await act(async () => {
       root.render(

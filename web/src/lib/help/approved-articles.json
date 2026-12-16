@@ -1496,7 +1496,7 @@
         },
         {
           "heading": "Connect Akamai AI bot logs",
-          "text": "On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.\n\nIn Akamai Control Center, create a DataStream 2 stream for your site's property and tick the data set fields Ansvisor lists. Choose **JSON** as the log format and **Custom HTTPS** as the destination. Set the endpoint, and set **Authentication** to **Basic** with the username and password.\n\nDataStream sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
+          "text": "On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.\n\nIn Akamai Control Center, create a DataStream 2 stream for your site's property. Tick the data set fields, and pick the log format and the **Custom HTTPS** destination, as the setup steps in Ansvisor show. Set the endpoint, and set **Authentication** to **Basic** with the username and password.\n\nDataStream sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
         }
       ]
     },
