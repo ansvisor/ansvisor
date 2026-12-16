@@ -500,6 +500,7 @@
       "connectStores": "Connecting a store needs a plan",
       "updateStoreSignIn": "Updating a store's sign-in needs a plan",
       "changeCategoryPages": "Changing a category's page needs a plan",
+      "changeFocusCategories": "Changing the focus categories needs a plan",
       "connectCms": "Connecting your CMS needs a plan",
       "setUpIndexNow": "Setting up IndexNow needs a plan",
       "saveCmsSettings": "Saving the CMS settings needs a plan",
@@ -17682,6 +17683,55 @@
         "filter": "Shopping",
         "productLabel": "Product from your catalog: {product}",
         "categoryLabel": "Category from your catalog: {category}"
+      },
+      "catalogFocus": {
+        "title": "Suggestions from your catalog",
+        "size": "{categories, plural, one {# category} other {# categories}}, {products, plural, one {# product} other {# products}}",
+        "focus": "Focus:",
+        "none": "None yet: every category takes its turn.",
+        "next": "{order, select, best_selling {Next in turn, best-selling first:} other {Next in turn, largest first:}}",
+        "round": "Round {round, number}: {position, number} of {total, number} categories had their turn",
+        "choose": "Choose focus categories",
+        "slot": {
+          "focus": "Focus",
+          "rotation": "In turn",
+          "focusTip": "From a category you put first.",
+          "rotationTip": "From a category whose turn it was. The others come in later refreshes."
+        },
+        "dialog": {
+          "title": "Focus categories",
+          "description": "Catalog suggestions come from these categories first. The others take turns, so every category gets one over time.",
+          "search": "Search categories…",
+          "columns": {
+            "category": "Category",
+            "products": "Products",
+            "price": "Price range",
+            "sales": "Sold · 30d"
+          },
+          "salesTip": "Units sold in the last 30 days: orders from AI answers and Google Analytics purchases.",
+          "loadFailed": "Couldn't load the categories. Try again.",
+          "empty": "No category matches.",
+          "shown": "{shown, number} of {total, number} categories shown",
+          "more": "Show more",
+          "rest": {
+            "title": "The other categories, in turn",
+            "best_selling": "Best-selling first",
+            "best_sellingTip": "Most units sold and AI shopping cards in 30 days. Without sales, most products.",
+            "largest": "Most products first",
+            "largestTip": "The categories with the most products first.",
+            "note": "Each refresh offers your focus categories and the next {count, number} in turn. Only the most specific categories take turns. After the last one, the round starts again."
+          },
+          "limit": "{count, number} of {max, number} focus categories",
+          "full": "{max, number} of {max, number} focus categories: your plan's most",
+          "cancel": "Cancel",
+          "save": "Save",
+          "saved": "Focus categories saved. The next refresh uses them.",
+          "errors": {
+            "too_many": "Your plan keeps {max, number} focus categories at most.",
+            "not_found": "A category is no longer in your catalog. Open this again and retry.",
+            "failed": "Couldn't save the focus categories. Try again."
+          }
+        }
       },
       "addAll": "Add All",
       "newSuggestions": "Find New Prompts",

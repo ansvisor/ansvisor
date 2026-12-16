@@ -499,6 +499,7 @@
       "connectStores": "Połączenie sklepu wymaga planu",
       "updateStoreSignIn": "Aktualizacja logowania do sklepu wymaga planu",
       "changeCategoryPages": "Zmiana strony kategorii wymaga planu",
+      "changeFocusCategories": "Zmiana kategorii priorytetowych wymaga planu",
       "connectCms": "Połączenie Twojego CMS wymaga planu",
       "setUpIndexNow": "Konfiguracja IndexNow wymaga planu",
       "saveCmsSettings": "Zapisanie ustawień CMS wymaga planu",
@@ -18062,6 +18063,55 @@
         "filter": "Zakupy",
         "productLabel": "Produkt z Twojego katalogu: {product}",
         "categoryLabel": "Kategoria z Twojego katalogu: {category}"
+      },
+      "catalogFocus": {
+        "title": "Sugestie z Twojego katalogu",
+        "size": "{categories, plural, one {# kategoria} few {# kategorie} many {# kategorii} other {# kategorii}}, {products, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+        "focus": "Priorytet:",
+        "none": "Jeszcze brak: każda kategoria przychodzi po kolei.",
+        "next": "{order, select, best_selling {Następne w kolejce, najlepiej sprzedające się najpierw:} other {Następne w kolejce, największe najpierw:}}",
+        "round": "Runda {round, number}: {position, number} z {total, number} kategorii miało swoją kolej",
+        "choose": "Wybierz kategorie priorytetowe",
+        "slot": {
+          "focus": "Priorytet",
+          "rotation": "Po kolei",
+          "focusTip": "Z kategorii, którą postawiłeś na pierwszym miejscu.",
+          "rotationTip": "Z kategorii, której przyszła kolej. Pozostałe pojawią się przy kolejnych odświeżeniach."
+        },
+        "dialog": {
+          "title": "Kategorie priorytetowe",
+          "description": "Sugestie z katalogu pochodzą najpierw z tych kategorii. Pozostałe przychodzą po kolei, więc z czasem każda kategoria ma swoją kolej.",
+          "search": "Szukaj kategorii…",
+          "columns": {
+            "category": "Kategoria",
+            "products": "Produkty",
+            "price": "Przedział cen",
+            "sales": "Sprzedane · 30 d"
+          },
+          "salesTip": "Sprzedane sztuki w ostatnich 30 dniach: zamówienia z odpowiedzi AI i zakupy w Google Analytics.",
+          "loadFailed": "Nie udało się wczytać kategorii. Spróbuj ponownie.",
+          "empty": "Brak pasujących kategorii.",
+          "shown": "Pokazano {shown, number} z {total, number} kategorii",
+          "more": "Pokaż więcej",
+          "rest": {
+            "title": "Pozostałe kategorie, po kolei",
+            "best_selling": "Najlepiej sprzedające się najpierw",
+            "best_sellingTip": "Najwięcej sprzedanych sztuk i kart zakupowych AI w 30 dni. Bez sprzedaży najwięcej produktów.",
+            "largest": "Najwięcej produktów najpierw",
+            "largestTip": "Najpierw kategorie z największą liczbą produktów.",
+            "note": "Każde odświeżenie bierze Twoje kategorie priorytetowe i kolejne {count, number} w kolejce. Po kolei przychodzą tylko najbardziej szczegółowe kategorie. Po ostatniej runda zaczyna się od nowa."
+          },
+          "limit": "{count, number} z {max, number} kategorii priorytetowych",
+          "full": "{max, number} z {max, number} kategorii priorytetowych: maksimum Twojego planu",
+          "cancel": "Anuluj",
+          "save": "Zapisz",
+          "saved": "Zapisano kategorie priorytetowe. Następne odświeżenie ich użyje.",
+          "errors": {
+            "too_many": "Twój plan pozwala na maksymalnie {max, number} kategorii priorytetowych.",
+            "not_found": "Jednej kategorii nie ma już w katalogu. Otwórz to ponownie i spróbuj jeszcze raz.",
+            "failed": "Nie udało się zapisać kategorii priorytetowych. Spróbuj ponownie."
+          }
+        }
       },
       "addAll": "Dodaj wszystko",
       "newSuggestions": "Znajdź nowe prompty",

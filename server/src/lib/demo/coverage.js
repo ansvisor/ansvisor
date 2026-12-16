@@ -66,6 +66,8 @@ export const SKIPPED = {
     "Drafts sent to a webhook or a CMS: a demo brand never sends anything out (its drafts are the Content module's).",
   content_share_links:
     "A draft's client approval links (00606): made with an Admin's or a Manager's click, which is refused on a demo brand, so it has none and no client is ever sent a demo draft.",
+  brand_catalog_focus:
+    "A store's focus categories for catalog prompt suggestions (00635): the demo's sample catalog keeps the default turn order, and its writes are refused.",
   catalog_images:
     'Product images: the demo shows none, so no page of it ever loads an image from outside.',
   catalog_orders:

@@ -499,6 +499,7 @@
       "connectStores": "Een winkel koppelen vereist een abonnement",
       "updateStoreSignIn": "Inloggegevens van een winkel bijwerken vereist een abonnement",
       "changeCategoryPages": "Pagina van een categorie wijzigen vereist een abonnement",
+      "changeFocusCategories": "Focuscategorieën wijzigen vereist een abonnement",
       "connectCms": "Uw CMS koppelen vereist een abonnement",
       "setUpIndexNow": "IndexNow instellen vereist een abonnement",
       "saveCmsSettings": "CMS-instellingen opslaan vereist een abonnement",
@@ -18068,6 +18069,55 @@
         "filter": "Winkelen",
         "productLabel": "Product uit uw catalogus: {product}",
         "categoryLabel": "Categorie uit uw catalogus: {category}"
+      },
+      "catalogFocus": {
+        "title": "Suggesties uit je catalogus",
+        "size": "{categories, plural, one {# categorie} other {# categorieën}}, {products, plural, one {# product} other {# producten}}",
+        "focus": "Focus:",
+        "none": "Nog geen: elke categorie komt om de beurt aan bod.",
+        "next": "{order, select, best_selling {Volgende aan de beurt, bestverkopend eerst:} other {Volgende aan de beurt, grootste eerst:}}",
+        "round": "Ronde {round, number}: {position, number} van {total, number} categorieën waren aan de beurt",
+        "choose": "Focuscategorieën kiezen",
+        "slot": {
+          "focus": "Focus",
+          "rotation": "Om de beurt",
+          "focusTip": "Uit een categorie die je vooraan hebt gezet.",
+          "rotationTip": "Uit een categorie die aan de beurt was. De rest volgt bij latere vernieuwingen."
+        },
+        "dialog": {
+          "title": "Focuscategorieën",
+          "description": "Catalogussuggesties komen eerst uit deze categorieën. De rest komt om de beurt, zodat na verloop van tijd elke categorie aan bod komt.",
+          "search": "Categorieën zoeken…",
+          "columns": {
+            "category": "Categorie",
+            "products": "Producten",
+            "price": "Prijsklasse",
+            "sales": "Verkocht · 30 d"
+          },
+          "salesTip": "Verkochte eenheden in de laatste 30 dagen: bestellingen uit AI-antwoorden en aankopen in Google Analytics.",
+          "loadFailed": "De categorieën konden niet worden geladen. Probeer het opnieuw.",
+          "empty": "Geen categorie gevonden.",
+          "shown": "{shown, number} van {total, number} categorieën getoond",
+          "more": "Meer tonen",
+          "rest": {
+            "title": "De andere categorieën, om de beurt",
+            "best_selling": "Bestverkopend eerst",
+            "best_sellingTip": "Meeste verkochte eenheden en AI-shoppingkaarten in 30 dagen. Zonder verkoop de meeste producten.",
+            "largest": "Meeste producten eerst",
+            "largestTip": "De categorieën met de meeste producten eerst.",
+            "note": "Elke vernieuwing neemt je focuscategorieën en de volgende {count, number} om de beurt. Alleen de meest specifieke categorieën komen aan de beurt. Na de laatste begint de ronde opnieuw."
+          },
+          "limit": "{count, number} van {max, number} focuscategorieën",
+          "full": "{max, number} van {max, number} focuscategorieën: het maximum van je abonnement",
+          "cancel": "Annuleren",
+          "save": "Opslaan",
+          "saved": "Focuscategorieën opgeslagen. De volgende vernieuwing gebruikt ze.",
+          "errors": {
+            "too_many": "Je abonnement staat maximaal {max, number} focuscategorieën toe.",
+            "not_found": "Een categorie staat niet meer in je catalogus. Open dit opnieuw en probeer het nog eens.",
+            "failed": "De focuscategorieën konden niet worden opgeslagen. Probeer het opnieuw."
+          }
+        }
       },
       "addAll": "Alles toevoegen",
       "newSuggestions": "Nieuwe prompts vinden",

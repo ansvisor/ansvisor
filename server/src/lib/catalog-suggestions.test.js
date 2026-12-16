@@ -59,6 +59,14 @@ function fakeDb({ rpcs = {}, tables = {} } = {}) {
           return chain;
         },
         limit: () => chain,
+        maybeSingle: () => {
+          const answer = tables[table] ?? [];
+          return Promise.resolve(
+            answer instanceof Error
+              ? { data: null, error: { message: answer.message } }
+              : { data: answer[0] ?? null, error: null },
+          );
+        },
         then: (resolve, reject) => {
           const answer = tables[table] ?? [];
           return Promise.resolve(
@@ -209,9 +217,67 @@ describe('getCatalogSuggestionCandidates', () => {
     currency: 'USD',
   };
 
-  it('asks the database for the categories offered only, then their ids by name', async () => {
+  it('offers the focus categories, then the next in turn (00635), round the end, and keeps the turn', async () => {
+    const row = (name, slotless = {}) => ({
+      category_id: `cat-${name}`,
+      category: name,
+      products: 3,
+      sales: 0,
+      cards: 0,
+      price_low: 10,
+      price_high: 40,
+      price_p75: 30,
+      currency: 'USD',
+      total: 5,
+      ...slotless,
+    });
     const db = fakeDb({
-      rpcs: { catalog_suggestion_categories: [boots] },
+      rpcs: { catalog_focus_categories: [row('Boots')] },
+      tables: {
+        brand_catalog_focus: [
+          {
+            category_ids: ['cat-Boots'],
+            rotation_order: 'largest',
+            rotation_cursor: 4,
+            rotation_round: 1,
+            focus_cursor: 0,
+          },
+        ],
+      },
+    });
+    const candidates = await getCatalogSuggestionCandidates('brand-1', { db });
+    expect(candidates.map((c) => [c.category, c.categoryId, c.slot])).toEqual([
+      ['Boots', 'cat-Boots', 'focus'],
+      ['Boots', 'cat-Boots', 'rotation'],
+      ['Boots', 'cat-Boots', 'rotation'],
+    ]);
+    // The focus first, alone; then the turn from where it is, without the
+    // focus and leaves only; past the last of 5, on from the start.
+    expect(
+      db.rpc.mock.calls.map(([, args]) => [args.p_only_ids, args.p_offset, args.p_limit]),
+    ).toEqual([
+      [['cat-Boots'], 0, 1],
+      [null, 4, 7],
+      [null, 0, 4],
+    ]);
+    expect(db.rpc.mock.calls[1][1]).toMatchObject({
+      p_order: 'largest',
+      p_exclude_ids: ['cat-Boots'],
+      p_first_under: ['cat-Boots'],
+      p_leaf_only: true,
+      p_min_products: 2,
+    });
+    // Not part of the list: the turn, recorded once the refresh is written.
+    expect(Object.keys(candidates)).toEqual(['0', '1', '2']);
+    expect(candidates.rotation).toMatchObject({ exists: true, from: 4, to: 1, round: 2 });
+  });
+
+  it('asks for the largest categories before 00635, then their ids by name', async () => {
+    const db = fakeDb({
+      rpcs: {
+        catalog_focus_categories: new Error('Could not find the function'),
+        catalog_suggestion_categories: [boots],
+      },
       tables: { catalog_categories: [{ id: 'cat-boots', name: 'Boots' }] },
     });
     expect(await getCatalogSuggestionCandidates('brand-1', { db })).toEqual([
@@ -226,13 +292,13 @@ describe('getCatalogSuggestionCandidates', () => {
         currency: 'USD',
       },
     ]);
-    expect(db.rpc).toHaveBeenCalledExactlyOnceWith('catalog_suggestion_categories', {
+    expect(db.rpc).toHaveBeenLastCalledWith('catalog_suggestion_categories', {
       p_brand_id: 'brand-1',
       p_limit: MAX_CANDIDATES,
       p_min_products: MIN_PRODUCTS,
     });
     // Only the offered categories' ids, not the whole catalog.
-    expect(db.reads).toEqual([
+    expect(db.reads.filter((read) => read.table === 'catalog_categories')).toEqual([
       expect.objectContaining({
         table: 'catalog_categories',
         filters: [
@@ -245,7 +311,10 @@ describe('getCatalogSuggestionCandidates', () => {
 
   it('keeps the categories when their ids cannot be read', async () => {
     const db = fakeDb({
-      rpcs: { catalog_suggestion_categories: [boots] },
+      rpcs: {
+        catalog_focus_categories: new Error('Could not find the function'),
+        catalog_suggestion_categories: [boots],
+      },
       tables: { catalog_categories: new Error('down') },
     });
     expect(await getCatalogSuggestionCandidates('brand-1', { db })).toEqual([

@@ -499,6 +499,7 @@
       "connectStores": "ストアの接続にはプランが必要です",
       "updateStoreSignIn": "ストアのサインイン情報の更新にはプランが必要です",
       "changeCategoryPages": "カテゴリーページの変更にはプランが必要です",
+      "changeFocusCategories": "重点カテゴリの変更にはプランが必要です",
       "connectCms": "CMSの接続にはプランが必要です",
       "setUpIndexNow": "IndexNowの設定にはプランが必要です",
       "saveCmsSettings": "CMS設定の保存にはプランが必要です",
@@ -18067,6 +18068,55 @@
         "filter": "ショッピング",
         "productLabel": "カタログの商品: {product}",
         "categoryLabel": "カタログのカテゴリー: {category}"
+      },
+      "catalogFocus": {
+        "title": "カタログからの提案",
+        "size": "{categories, plural, other {#カテゴリ}}、{products, plural, other {#商品}}",
+        "focus": "重点:",
+        "none": "まだありません。すべてのカテゴリが順番に使われます。",
+        "next": "{order, select, best_selling {次の順番（売れ筋順）:} other {次の順番（商品数順）:}}",
+        "round": "{round, number}巡目: {total, number}カテゴリ中{position, number}カテゴリが使われました",
+        "choose": "重点カテゴリを選ぶ",
+        "slot": {
+          "focus": "重点",
+          "rotation": "順番",
+          "focusTip": "優先に設定したカテゴリからの提案です。",
+          "rotationTip": "順番が回ってきたカテゴリからの提案です。ほかのカテゴリは今後の更新で使われます。"
+        },
+        "dialog": {
+          "title": "重点カテゴリ",
+          "description": "カタログからの提案は、まずこれらのカテゴリから作られます。ほかのカテゴリは順番に使われ、いずれすべてのカテゴリに順番が回ります。",
+          "search": "カテゴリを検索…",
+          "columns": {
+            "category": "カテゴリ",
+            "products": "商品数",
+            "price": "価格帯",
+            "sales": "販売数・30日"
+          },
+          "salesTip": "過去30日の販売数: AI回答経由の注文とGoogleアナリティクスの購入数です。",
+          "loadFailed": "カテゴリを読み込めませんでした。もう一度お試しください。",
+          "empty": "一致するカテゴリはありません。",
+          "shown": "{total, number}カテゴリ中{shown, number}カテゴリを表示",
+          "more": "さらに表示",
+          "rest": {
+            "title": "ほかのカテゴリ（順番）",
+            "best_selling": "売れ筋から",
+            "best_sellingTip": "30日間の販売数とAIショッピングカードが多い順。販売がなければ商品数順。",
+            "largest": "商品数が多い順",
+            "largestTip": "商品数の多いカテゴリから。",
+            "note": "更新のたびに重点カテゴリと、次の{count, number}カテゴリが使われます。順番に使われるのは最も細かいカテゴリだけです。最後まで行くと最初から始まります。"
+          },
+          "limit": "重点カテゴリ {count, number}/{max, number}",
+          "full": "重点カテゴリ {max, number}/{max, number}: プランの上限です",
+          "cancel": "キャンセル",
+          "save": "保存",
+          "saved": "重点カテゴリを保存しました。次の更新から使われます。",
+          "errors": {
+            "too_many": "ご利用のプランでは重点カテゴリは最大{max, number}件です。",
+            "not_found": "カタログにないカテゴリがあります。開き直してもう一度お試しください。",
+            "failed": "重点カテゴリを保存できませんでした。もう一度お試しください。"
+          }
+        }
       },
       "addAll": "すべて追加",
       "newSuggestions": "新しいPromptを探す",

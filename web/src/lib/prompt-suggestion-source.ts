@@ -51,6 +51,8 @@ export interface CatalogSuggestionSourceData {
   /** The round price most of its products sell under. */
   priceUnder: number | null;
   currency: string | null;
+  /** A focus category's, or one whose turn it was (scale PR 24); absent before. */
+  slot?: 'focus' | 'rotation';
 }
 
 /**

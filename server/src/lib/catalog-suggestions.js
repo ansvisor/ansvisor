@@ -10,6 +10,12 @@
  * LLM handoff is deterministic. Any failure returns [] so the base
  * suggestion flow never degrades; a brand without a catalog gets no rows.
  *
+ * Scale PR 24 (00635): the categories are no longer the 8 largest every
+ * time. A person's focus categories come first, and the others take turns
+ * refresh after refresh, best-selling or largest first
+ * (catalog/suggestion-focus.js); each candidate says which (`slot`). Before
+ * that migration, the 8 largest, as before.
+ *
  * Extended for AC plan P-8 (spec §6.3), still with no call of its own:
  *  - each category keeps its id, so a prompt accepted from it remembers it
  *    (prompts.source_data, 00525);
@@ -24,11 +30,12 @@ import supabaseAdmin from '../config/supabase.js';
 import { chooseProductPages } from './action-center/product-page-groups.js';
 import { boundedTopicName } from './brand-setup-input.js';
 import { leafName } from './catalog/category-pages.js';
+import { advanceRotation, refreshCategories } from './catalog/suggestion-focus.js';
 import { topicCategories } from './catalog/topic-categories.js';
 import { foldLetters } from './letters.js';
 import { logger } from './logger.js';
 
-/** Categories offered to the model at most, those with the most products first. */
+/** Categories offered to the model before 00635, those with the most products first. */
 export const MAX_CANDIDATES = 8;
 /** A category with fewer live products than this isn't offered. */
 export const MIN_PRODUCTS = 2;
@@ -80,14 +87,21 @@ export function priceTiers({ p25, p50, p75, p90 } = {}, under = null) {
  * percentile, rounded up), with the round budgets shoppers name in it
  * (priceTiers).
  *
+ * catalog_focus_categories' rows (00635) also carry their id and `slot`
+ * ("focus" or "rotation"), which the candidates keep.
+ *
  * @param {{ category: string, products: number, price_low: number|string|null, price_high: number|string|null, price_p75: number|string|null, currency: string|null,
- *   price_p25?: number|string|null, price_p50?: number|string|null, price_p90?: number|string|null }[]} rows
+ *   price_p25?: number|string|null, price_p50?: number|string|null, price_p90?: number|string|null,
+ *   category_id?: string, slot?: 'focus'|'rotation' }[]} rows
+ * @param {number} [limit] categories kept at most
  */
-export function catalogCandidates(rows) {
-  return rows.slice(0, MAX_CANDIDATES).map((row) => {
+export function catalogCandidates(rows, limit = MAX_CANDIDATES) {
+  return rows.slice(0, limit).map((row) => {
     const under = roundPrice(Number(row.price_p75));
     const band = Boolean(row.currency) && under !== null;
     return {
+      ...(row.category_id ? { categoryId: row.category_id } : {}),
+      ...(row.slot ? { slot: row.slot } : {}),
       category: row.category,
       products: Number(row.products),
       priceLow: band ? Number(row.price_low) : null,
@@ -106,10 +120,37 @@ export function catalogCandidates(rows) {
 
 /**
  * The brand's catalog categories as shopping-question candidates, each with
- * its id (`categoryId`, null when it can't be read); [] for a brand without
- * a catalog, or when it can't be read.
+ * its id (`categoryId`, null when it can't be read) and, from 00635, its
+ * `slot`; [] for a brand without a catalog, or when it can't be read. The
+ * list carries the turn to record once the refresh is written
+ * (`candidates.rotation`, not enumerable: advanceCatalogRotation).
+ *
+ * @param {string} brandId
+ * @param {{ db?: object, plan?: object|null, now?: Date }} [options]
  */
-export async function getCatalogSuggestionCandidates(brandId, { db = supabaseAdmin } = {}) {
+export async function getCatalogSuggestionCandidates(
+  brandId,
+  { db = supabaseAdmin, plan = null, now = new Date() } = {},
+) {
+  try {
+    const { rows, rotation } = await refreshCategories(brandId, { plan, db, now });
+    const candidates = catalogCandidates(rows, rows.length);
+    Object.defineProperty(candidates, 'rotation', { value: rotation, enumerable: false });
+    return candidates;
+  } catch (err) {
+    // Before 00635, or when its read fails: the largest, as before.
+    logger.warn({ err, brandId }, '[catalog-suggestions] focus read failed, largest categories');
+    return largestCandidates(brandId, db);
+  }
+}
+
+/** The turn a refresh's categories took, recorded once its list is written. Never throws. */
+export async function advanceCatalogRotation(brandId, candidates, { db = supabaseAdmin } = {}) {
+  await advanceRotation(brandId, candidates?.rotation, { db });
+}
+
+/** The 8 largest categories (catalog_suggestion_categories, 00371/00628). */
+async function largestCandidates(brandId, db) {
   try {
     const { data, error } = await db.rpc('catalog_suggestion_categories', {
       p_brand_id: brandId,

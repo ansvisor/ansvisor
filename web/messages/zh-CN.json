@@ -499,6 +499,7 @@
       "connectStores": "连接商店需要订阅方案",
       "updateStoreSignIn": "更新商店登录信息需要订阅方案",
       "changeCategoryPages": "更改分类页面需要订阅方案",
+      "changeFocusCategories": "更改重点类别需要订阅套餐",
       "connectCms": "连接 CMS 需要订阅方案",
       "setUpIndexNow": "设置 IndexNow 需要订阅方案",
       "saveCmsSettings": "保存 CMS 设置需要订阅方案",
@@ -18016,6 +18017,55 @@
         "filter": "购物",
         "productLabel": "来自您目录的产品：{product}",
         "categoryLabel": "目录分类：{category}"
+      },
+      "catalogFocus": {
+        "title": "来自您目录的建议",
+        "size": "{categories, plural, other {# 个类别}}，{products, plural, other {# 个商品}}",
+        "focus": "重点：",
+        "none": "暂无：每个类别轮流使用。",
+        "next": "{order, select, best_selling {接下来轮到（按销量）：} other {接下来轮到（按商品数）：}}",
+        "round": "第 {round, number} 轮：{total, number} 个类别中已轮到 {position, number} 个",
+        "choose": "选择重点类别",
+        "slot": {
+          "focus": "重点",
+          "rotation": "轮流",
+          "focusTip": "来自您置于首位的类别。",
+          "rotationTip": "来自轮到的类别。其他类别会在之后的刷新中出现。"
+        },
+        "dialog": {
+          "title": "重点类别",
+          "description": "目录建议首先来自这些类别。其他类别轮流使用，久而久之每个类别都会轮到。",
+          "search": "搜索类别…",
+          "columns": {
+            "category": "类别",
+            "products": "商品",
+            "price": "价格区间",
+            "sales": "销量 · 30 天"
+          },
+          "salesTip": "过去 30 天的销量：来自 AI 回答的订单和 Google Analytics 中的购买。",
+          "loadFailed": "无法加载类别。请重试。",
+          "empty": "没有匹配的类别。",
+          "shown": "已显示 {total, number} 个类别中的 {shown, number} 个",
+          "more": "显示更多",
+          "rest": {
+            "title": "其他类别，轮流使用",
+            "best_selling": "销量优先",
+            "best_sellingTip": "30 天内销量和 AI 购物卡片最多的优先。没有销量时按商品数。",
+            "largest": "商品数优先",
+            "largestTip": "商品最多的类别优先。",
+            "note": "每次刷新都会使用您的重点类别和接下来的 {count, number} 个类别。只有最细的类别参与轮流。最后一个之后重新开始一轮。"
+          },
+          "limit": "重点类别 {count, number}/{max, number}",
+          "full": "重点类别 {max, number}/{max, number}：已达套餐上限",
+          "cancel": "取消",
+          "save": "保存",
+          "saved": "已保存重点类别。下次刷新时使用。",
+          "errors": {
+            "too_many": "您的套餐最多保留 {max, number} 个重点类别。",
+            "not_found": "有一个类别已不在您的目录中。请重新打开后再试。",
+            "failed": "无法保存重点类别。请重试。"
+          }
+        }
       },
       "addAll": "全部添加",
       "newSuggestions": "查找新 Prompt",

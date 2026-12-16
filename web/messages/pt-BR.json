@@ -499,6 +499,7 @@
       "connectStores": "Conectar uma loja requer um plano",
       "updateStoreSignIn": "Atualizar o login de uma loja requer um plano",
       "changeCategoryPages": "Alterar a página de uma categoria requer um plano",
+      "changeFocusCategories": "Alterar as categorias em foco exige um plano",
       "connectCms": "Conectar seu CMS requer um plano",
       "setUpIndexNow": "Configurar o IndexNow requer um plano",
       "saveCmsSettings": "Salvar as configurações do CMS requer um plano",
@@ -18073,6 +18074,55 @@
         "filter": "Compras",
         "productLabel": "Produto do seu catálogo: {product}",
         "categoryLabel": "Categoria do seu catálogo: {category}"
+      },
+      "catalogFocus": {
+        "title": "Sugestões do seu catálogo",
+        "size": "{categories, plural, one {# categoria} other {# categorias}}, {products, plural, one {# produto} other {# produtos}}",
+        "focus": "Foco:",
+        "none": "Nenhuma ainda: cada categoria tem a sua vez.",
+        "next": "{order, select, best_selling {Próximas na vez, mais vendidas primeiro:} other {Próximas na vez, maiores primeiro:}}",
+        "round": "Rodada {round, number}: {position, number} de {total, number} categorias tiveram sua vez",
+        "choose": "Escolher categorias em foco",
+        "slot": {
+          "focus": "Foco",
+          "rotation": "Na vez",
+          "focusTip": "De uma categoria que você colocou em primeiro.",
+          "rotationTip": "De uma categoria que estava na vez. As outras vêm nas próximas atualizações."
+        },
+        "dialog": {
+          "title": "Categorias em foco",
+          "description": "As sugestões do catálogo vêm primeiro destas categorias. As outras se revezam, então com o tempo todas têm sua vez.",
+          "search": "Buscar categorias…",
+          "columns": {
+            "category": "Categoria",
+            "products": "Produtos",
+            "price": "Faixa de preço",
+            "sales": "Vendidos · 30 d"
+          },
+          "salesTip": "Unidades vendidas nos últimos 30 dias: pedidos vindos de respostas de IA e compras no Google Analytics.",
+          "loadFailed": "Não foi possível carregar as categorias. Tente novamente.",
+          "empty": "Nenhuma categoria corresponde.",
+          "shown": "{shown, number} de {total, number} categorias exibidas",
+          "more": "Mostrar mais",
+          "rest": {
+            "title": "As outras categorias, em revezamento",
+            "best_selling": "Mais vendidas primeiro",
+            "best_sellingTip": "Mais unidades vendidas e cartões de compra de IA em 30 dias. Sem vendas, mais produtos.",
+            "largest": "Mais produtos primeiro",
+            "largestTip": "As categorias com mais produtos primeiro.",
+            "note": "Cada atualização usa suas categorias em foco e as próximas {count, number} na vez. Só as categorias mais específicas entram no revezamento. Depois da última, a rodada recomeça."
+          },
+          "limit": "{count, number} de {max, number} categorias em foco",
+          "full": "{max, number} de {max, number} categorias em foco: o máximo do seu plano",
+          "cancel": "Cancelar",
+          "save": "Salvar",
+          "saved": "Categorias em foco salvas. A próxima atualização as usa.",
+          "errors": {
+            "too_many": "Seu plano permite no máximo {max, number} categorias em foco.",
+            "not_found": "Uma categoria não está mais no seu catálogo. Abra de novo e tente outra vez.",
+            "failed": "Não foi possível salvar as categorias em foco. Tente novamente."
+          }
+        }
       },
       "addAll": "Adicionar tudo",
       "newSuggestions": "Encontrar novos prompts",
