@@ -10,6 +10,7 @@ import {
   dayPartName,
   exportDays,
   exportFileName,
+  dayRunCounter,
   exportRecord,
   formatRecords,
   isDayPart,
@@ -112,6 +113,16 @@ describe('records', () => {
     const lines = formatRecords([record, record], 'ndjson').trimEnd().split('\n');
     expect(lines).toHaveLength(2);
     expect(JSON.parse(lines[0]).response).toBe(ROW.response);
+  });
+
+  it('says which of the day’s runs an answer is, after its location', () => {
+    expect(record.run).toBe(1);
+    expect(exportRecord(ROW, undefined, 3).run).toBe(3);
+    expect(
+      CSV_HEADERS.slice(CSV_HEADERS.indexOf('region'), CSV_HEADERS.indexOf('region') + 2),
+    ).toEqual(['region', 'run']);
+    const runOf = dayRunCounter();
+    expect([ROW, ROW, { ...ROW, region: 'US' }, ROW].map(runOf)).toEqual([1, 2, 1, 3]);
   });
 
   it('gives a prompt that is gone an empty text', () => {

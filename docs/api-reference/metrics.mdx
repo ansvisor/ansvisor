@@ -150,6 +150,7 @@ Pages are cursor-based in a stable order (`created_at`, then `id`): pass the `ne
       "model": "gpt-5",
       "region": "US",
       "created_at": "2026-12-01T03:00:12.123456+00:00",
+      "run": 1,
       "response": "The full answer text…",
       "citations": [{ "position": 1, "url": "https://…", "title": "…" }],
       "brand": { "mention_count": 2, "position": 1, "brands_named": 4 },
@@ -170,7 +171,7 @@ Pages are cursor-based in a stable order (`created_at`, then `id`): pass the `ne
 }
 ```
 
-`brand.position` and each competitor's `position` say where the answer first names them among the brands it names (1 is first; `null` when it doesn't). `competitors` lists the competitors the answer names or cites, by their current name. `sentiment` is `positive`, `neutral` or `negative`; when sentiment analysis is off for the brand it is `null` and the page carries a `sentiment_note`. A `cursor` that isn't the `next_cursor` of a page answers `400`.
+`run` says which of its UTC day's answers to the same prompt on the same platform, model and region an answer is: `1` for the first. A prompt asked more than once a day has `2`, `3` or `4` for the day's later runs, and the dashboard averages a day's runs. `brand.position` and each competitor's `position` say where the answer first names them among the brands it names (1 is first; `null` when it doesn't). `competitors` lists the competitors the answer names or cites, by their current name. `sentiment` is `positive`, `neutral` or `negative`; when sentiment analysis is off for the brand it is `null` and the page carries a `sentiment_note`. A `cursor` that isn't the `next_cursor` of a page answers `400`.
 
 At 500 answers a page and 120 requests a minute, a key reads up to 60,000 answers a minute.
 

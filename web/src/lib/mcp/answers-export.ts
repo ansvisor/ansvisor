@@ -99,6 +99,12 @@ export interface AnswerItem {
   model: string | null;
   region: string | null;
   created_at: string;
+  /**
+   * Which of its UTC day's answers to this prompt on this engine, model and
+   * location it is: 1 for the first. More than 1 for a prompt asked more than
+   * once a day; Visibility averages a day's runs.
+   */
+  run: number;
   /** The full stored answer. */
   response: string;
   citations: AnswerCitation[];
@@ -199,6 +205,70 @@ export function competitorsOf(stored: unknown, names: Map<string, string>): Answ
     );
 }
 
+/** The columns `run` is counted from. */
+type RunRow = Pick<
+  AnswerRow,
+  'id' | 'prompt_id' | 'platform' | 'model_used' | 'region' | 'created_at'
+>;
+
+/** A day's answers to one prompt on one engine, model and location: what `run` counts in. */
+function runKey(row: RunRow): string {
+  const day = new Date(row.created_at).toISOString().slice(0, 10);
+  return `${row.prompt_id}|${row.platform}|${row.model_used ?? ''}|${row.region ?? ''}|${day}`;
+}
+
+/** Prompt ids per read of a page's runs. */
+const RUN_PROMPT_CHUNK = 100;
+/** PostgREST's most rows a read returns. */
+const RUN_READ_PAGE = 1000;
+
+/**
+ * Each answer's `run` on a page: its place among its UTC day's answers to
+ * the same prompt, engine, model and location, in the page's own order
+ * (created_at, id). Reads the brand's answers to the page's prompts from the
+ * first answer's day start to the last answer, so an answer whose day began
+ * on an earlier page counts that day's earlier ones too.
+ */
+export async function runsOfPage(
+  brandId: string,
+  page: RunRow[],
+  platform?: string,
+): Promise<Map<string, number>> {
+  const runs = new Map<string, number>();
+  if (page.length === 0) return runs;
+  const from = `${new Date(page[0].created_at).toISOString().slice(0, 10)}T00:00:00Z`;
+  const to = page[page.length - 1].created_at;
+  const wanted = new Set(page.map((row) => row.id));
+  const promptIds = [...new Set(page.map((row) => row.prompt_id))];
+  const seen = new Map<string, number>();
+  for (let i = 0; i < promptIds.length; i += RUN_PROMPT_CHUNK) {
+    for (let start = 0; ; start += RUN_READ_PAGE) {
+      let query = supabaseAdmin
+        .from('prompt_results')
+        .select('id, prompt_id, platform, model_used, region, created_at')
+        .eq('brand_id', brandId)
+        .in('prompt_id', promptIds.slice(i, i + RUN_PROMPT_CHUNK))
+        .gte('created_at', from)
+        .lte('created_at', to);
+      if (platform) query = query.eq('platform', platform);
+      const { data, error } = await query
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(start, start + RUN_READ_PAGE - 1);
+      if (error) throw new Error(error.message);
+      const rows = (data ?? []) as unknown as RunRow[];
+      for (const row of rows) {
+        const key = runKey(row);
+        const run = (seen.get(key) ?? 0) + 1;
+        seen.set(key, run);
+        if (wanted.has(row.id)) runs.set(row.id, run);
+      }
+      if (rows.length < RUN_READ_PAGE) break;
+    }
+  }
+  return runs;
+}
+
 /** The competitor ids a page of answers names, for one read of their current names. */
 function competitorIdsOf(rows: AnswerRow[]): string[] {
   const ids = new Set<string>();
@@ -273,6 +343,8 @@ export async function listAnswersFor(
       ? encodeAnswersCursor({ created_at: last.created_at, id: last.id })
       : null;
 
+  const runs = await runsOfPage(brand.id as string, page, params.platform);
+
   const competitorIds = competitorIdsOf(page);
   const names = new Map<string, string>();
   if (competitorIds.length > 0) {
@@ -293,6 +365,7 @@ export async function listAnswersFor(
       model: row.model_used,
       region: row.region,
       created_at: row.created_at,
+      run: runs.get(row.id) ?? 1,
       response: row.response ?? '',
       citations: citationsOf(row.citations),
       brand: {
