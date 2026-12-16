@@ -66,6 +66,11 @@ const OPEN_ACTIONS: Record<string, string> = {
   'staff-accounts.ts:startAccount':
     'Ansvisor staff only (STAFF_EMAILS): puts back the status a workspace staff stopped had; columns the client may not write',
   // The staff Accounts page (scale PR 8): a hand-made Enterprise contract's own limits.
+  // The staff Accounts page (00639): a workspace's company sign-in (SAML SSO).
+  'staff-sso.ts:saveSsoConnection':
+    "Ansvisor staff only (STAFF_EMAILS): adds or changes a workspace's company sign-in in Supabase Auth and sso_connections; nothing that runs or costs",
+  'staff-sso.ts:removeSsoConnection':
+    "Ansvisor staff only (STAFF_EMAILS): removes a workspace's company sign-in; people keep their accounts; nothing that runs or costs",
   'staff-accounts.ts:setPlanLimit':
     "Ansvisor staff only (STAFF_EMAILS): sets a hand-made Enterprise contract's own limits in plan_overrides, a column the client may not write; nothing that runs or costs",
   // The staff Sentiment page (00622): the API analyses again the answers saved

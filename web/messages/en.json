@@ -24569,6 +24569,59 @@
         "maxDomainsPerBrand": "Domains per brand"
       }
     },
+    "sso": {
+      "title": "Company sign-in (SSO)",
+      "description": "Let this workspace's people sign in through their company's identity provider (SAML 2.0: Okta, Microsoft Entra ID, Google Workspace and others).",
+      "statusOn": "Connected",
+      "statusOff": "Not connected",
+      "planOnly": "Only a plan with SSO (Enterprise) can have company sign-in.",
+      "notConfigured": "Company sign-in isn't set up on this server yet: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF are missing, or SAML SSO is off in Supabase.",
+      "acsUrl": "Our ACS URL",
+      "entityId": "Our Entity ID",
+      "copy": "Copy {what}",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select it and copy by hand.",
+      "metadata": "Their metadata URL or XML",
+      "metadataPlaceholder": "https://company.okta.com/app/…/sso/saml/metadata, or paste the XML",
+      "metadataKeep": "Leave empty to keep the current metadata",
+      "domains": "E-mail domains",
+      "domainsHint": "People with these addresses sign in here. A domain belongs to one workspace; public mail domains (gmail.com…) aren't allowed.",
+      "role": "New people join as",
+      "roles": {
+        "analyst": "Analyst",
+        "manager": "Manager"
+      },
+      "brands": "Brands for new people",
+      "scope": {
+        "all": "All brands",
+        "selected": "Selected brands"
+      },
+      "noBrands": "This workspace has no brands yet.",
+      "note": "Someone already in the workspace under the same e-mail keeps their role and brands. People are added only while the plan has seats.",
+      "connect": "Connect",
+      "save": "Save",
+      "working": "Saving…",
+      "connected": "Company sign-in connected",
+      "saved": "Company sign-in saved",
+      "remove": "Remove",
+      "removeConfirm": "Remove company sign-in? People keep their accounts.",
+      "removeYes": "Remove",
+      "cancel": "Cancel",
+      "removed": "Company sign-in removed",
+      "errors": {
+        "plan": "Only a plan with SSO (Enterprise) can have company sign-in.",
+        "metadata": "Paste their metadata: an https URL or the XML.",
+        "domains_empty": "Enter at least one e-mail domain.",
+        "domains_invalid": "“{domain}” isn't a domain.",
+        "domains_too_many": "At most 20 domains.",
+        "domains_public": "{domain} is a public mail domain; anyone can have an address there.",
+        "domain_taken": "{domain} signs in to another workspace already.",
+        "brands": "Pick at least one of this workspace's brands.",
+        "not_configured": "Company sign-in isn't set up on this server yet.",
+        "rejected": "Supabase refused it: {message}",
+        "unreachable": "Couldn't reach Supabase. Try again."
+      }
+    },
     "log": {
       "title": "Staff changes",
       "empty": "No changes yet.",
@@ -24586,6 +24639,9 @@
       "automationChanged": "Changed the automatic jobs",
       "dailyRunsChanged": "Changed runs per day from {from} to {to}",
       "limitChanged": "Changed {limit} from {from} to {to}",
+      "ssoConnected": "Connected company sign-in ({domains})",
+      "ssoChanged": "Changed company sign-in ({domains})",
+      "ssoDisconnected": "Removed company sign-in ({domains})",
       "planDefault": "the plan default"
     }
   },
