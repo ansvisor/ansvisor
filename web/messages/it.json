@@ -97,7 +97,8 @@
     "text_required": "Inserisci il testo del Prompt.",
     "limit_check_failed": "Impossibile verificare le località dei Prompt del tuo piano. Riprova.",
     "too_many_prompts": "Importa al massimo {max, number} Prompt alla volta.",
-    "platforms_not_in_plan": "{platforms} non {count, plural, one {è} other {sono}} nel tuo piano. Aggiungi slot di piattaforma in Impostazioni › Fatturazione."
+    "platforms_not_in_plan": "{platforms} non {count, plural, one {è} other {sono}} nel tuo piano. Aggiungi slot di piattaforma in Impostazioni › Fatturazione.",
+    "daily_runs_not_allowed": "{max, plural, one {I Prompt del Suo spazio di lavoro vengono eseguiti una volta al giorno. Ci contatti per eseguirli più spesso.} other {I Prompt del Suo spazio di lavoro possono essere eseguiti al massimo # volte al giorno.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "La modifica delle impostazioni della Chat richiede un piano",
       "changeTags": "La modifica dei tag richiede un piano",
       "removeTags": "La rimozione dei tag richiede un piano",
-      "addActions": "Aggiungere azioni richiede un piano"
+      "addActions": "Aggiungere azioni richiede un piano",
+      "setDailyRuns": "Per modificare le esecuzioni al giorno è necessario un piano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mese, con fatturazione annuale",
@@ -789,6 +791,8 @@
     "hoursLeft": "{hours, plural, one {~# ora} other {~# ore}}",
     "fillsIn": "Questo campo verrà compilato al termine del monitoraggio.",
     "fillsLive": "Le righe si riempiono man mano che arrivano le risposte.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Appena arrivata",
     "ready": "I primi risultati sono pronti",
     "moreArriving": "Stanno arrivando nuove risposte",
     "moreQueued": "Il monitoraggio inizierà non appena sarà il suo turno",
@@ -813,6 +817,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Righe per pagina",
       "next": "Successivo",
       "previous": "Precedente",
       "range": "{start}–{end} di {total}"
@@ -886,6 +891,8 @@
     "prompts": "Prompts",
     "content": "Contenuti",
     "audit": "Audit",
+    "auditPages": "Pagine",
+    "auditIssues": "Problemi",
     "competitors": "Concorrenti",
     "citations": "Citazioni",
     "mentions": "Menzioni",
@@ -11541,6 +11548,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continua con l'account aziendale (SSO)",
+      "found": "{domain} accede con un account aziendale. Nessuna password: andrai alla pagina di accesso della tua azienda e tornerai su Ansvisor.",
+      "continue": "Continua con l'account aziendale",
+      "opening": "Apertura dell'accesso della tua azienda…",
+      "otherEmail": "Usa un'altra e-mail",
+      "withPassword": "Accedi con la password",
+      "noSso": "Per {domain} non è configurato un accesso aziendale. Chiedi all'admin Ansvisor della tua azienda o accedi con e-mail e password.",
+      "errors": {
+        "failed": "L'accesso aziendale non è riuscito. Riprova o chiedi all'admin Ansvisor della tua azienda.",
+        "seats": "Lo spazio di lavoro Ansvisor della tua azienda non ha più posti liberi. Chiedi al suo admin di aggiungerne.",
+        "required": "La tua azienda chiede di accedere con l'account aziendale. Inserisci la tua e-mail di lavoro e scegli Continua con l'account aziendale.",
+        "start": "Impossibile aprire l'accesso della tua azienda. Riprova."
+      }
+    },
     "signIn": "Accedi",
     "logIn": "Accedi",
     "logInTitle": "Accedi ad Ansvisor",
@@ -11551,6 +11573,7 @@
     "signUpWith": "Registrati con {provider}",
     "or": "o",
     "home": "Home",
+    "logoLink": "Sito web di Ansvisor (si apre in una nuova scheda)",
     "signOut": "Esci",
     "email": "Email",
     "workEmail": "Email di lavoro",
@@ -11948,6 +11971,7 @@
       "citations": "Citazioni",
       "citationsTip": "Numero di volte in cui le risposte hanno citato le tue pagine. La variazione è rispetto al periodo precedente.",
       "vsPrevious": "rispetto al periodo precedente",
+      "firstMeasurement": "prima misurazione",
       "asOf": "al {date}",
       "netSentiment": "Sentiment netto",
       "netSentimentTip": "Percentuale positiva meno negativa delle risposte che nominano il tuo brand, come nella scheda Menzioni.",
@@ -12006,7 +12030,10 @@
       "copyFailed": "Impossibile copiare il riepilogo. Selezionare il testo e copiarlo manualmente.",
       "asOf": "Al {date}",
       "stalePaused": "Il monitoraggio è in pausa, quindi non viene mostrata alcuna variazione.",
-      "staleNoRun": "Nessuna esecuzione da allora, quindi non viene mostrata alcuna variazione."
+      "staleNoRun": "Nessuna esecuzione da allora, quindi non viene mostrata alcuna variazione.",
+      "firstMeasurement": "Prima misurazione",
+      "trendFromDay3": "andamento dal 3° giorno",
+      "firstDaysHint": "Le variazioni e la linea dell'andamento compaiono dal terzo giorno di monitoraggio."
     },
     "platforms": {
       "title": "Per piattaforma IA",
@@ -12121,6 +12148,17 @@
       "goalLegend": "Obiettivo Centro azioni",
       "actionCompleted": "Completata: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# azione completata} other {# azioni completate}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "Prima misurazione · accanto ai tuoi concorrenti",
+      "subtitle": "Punteggio di visibilità dalle prime risposte monitorate",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} punti dietro a {name}",
+      "ahead": "{value} punti davanti a {name}",
+      "tied": "Pari merito con {name}",
+      "you": "Tu",
+      "barsLabel": "Punteggio di visibilità per brand",
+      "note": "<b>La linea dell'andamento compare qui dal 3° giorno.</b> Ogni giorno si aggiunge una nuova misurazione; vedrai la tua crescita e quella dei concorrenti giorno per giorno."
     },
     "topicMap": {
       "title": "Argomenti e concorrenti",
@@ -16067,6 +16105,7 @@
       "eventDailyPulseCreated": "Daily Pulse creato",
       "eventActionTaskSent": "Attività del Centro azioni inviata",
       "eventContentDraftSent": "Pagina di Contenuti inviata",
+      "eventTrackingRunCompleted": "Dati di monitoraggio pronti",
       "url": "URL del webhook",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Chiave segreta (facoltativa)",
@@ -17880,6 +17919,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "I tuoi primi risultati sono pronti: compari in {mentioned} risposte su {answers}.",
+      "rival": "{name} è davanti a te su {count, plural, one {# prompt} other {# prompt}}.",
+      "show": "{count, plural, one {Mostra questo prompt} other {Mostra questi # prompt}}",
+      "showing": "{count, plural, one {Il prompt} other {I # prompt}} in cui {name} è in testa.",
+      "showAll": "Mostra tutti",
+      "info": "Calcolato sulle risposte dei tuoi primi giorni di monitoraggio. Un concorrente è davanti su un prompt quando l’IA cita lui e non te, o lo mette sopra di te. Finché non scegli una colonna, la tabella mostra prima i prompt in cui sei più indietro.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} citato",
+      "leaderTip": "{name} è in testa su questo prompt nelle tue prime risposte.",
+      "fixFirst": "Sistema prima questo",
+      "fixFirstTip": "Qui è in testa un concorrente e tu sei più indietro. Aprilo per vedere cosa fare.",
+      "seeAnswer": "Vedi risposta"
+    },
     "bulkResume": {
       "uses": "Usa {count} delle tue {left} combinazioni prompt/località rimaste",
       "over": "Servono {count} combinazioni prompt/località · {left} rimaste nel tuo piano"
@@ -18077,6 +18130,9 @@
         "tooltipProduct": "Una domanda dell'acquirente su “{product}”, uno dei prodotti più venduti del tuo catalogo o più mostrati nelle risposte di acquisto dell'IA.",
         "filter": "Shopping",
         "productLabel": "Prodotto dal tuo catalogo: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Prodotti del tuo catalogo: {product} e {other}",
+        "tooltipPair": "Un confronto tra “{product}” e “{other}”, due prodotti della stessa categoria del tuo catalogo che vendono di più o che le risposte di shopping dell’IA mostrano di più.",
         "categoryLabel": "Categoria dal tuo catalogo: {category}"
       },
       "catalogFocus": {
@@ -18108,6 +18164,8 @@
           "empty": "Nessuna categoria corrisponde.",
           "shown": "{shown, number} di {total, number} categorie mostrate",
           "more": "Mostra altro",
+          "feedNote": "Le categorie provengono dal tuo feed prodotti: ne contiene {count, plural, one {#} other {#}}. Le nuove categorie compaiono qui quando sono nel feed.",
+          "manageCatalog": "Gestisci catalogo",
           "rest": {
             "title": "Le altre categorie, a turno",
             "best_selling": "Prima le più vendute",
@@ -18128,15 +18186,15 @@
           }
         }
       },
-      "addAll": "Aggiungi tutto",
+      "addAll": "Monitora tutto",
       "newSuggestions": "Trova nuovi prompt",
       "language": {
         "label": "Lingua",
         "title": "La lingua in cui sono scritti i nuovi suggerimenti. Parte dalla lingua dei contenuti del tuo brand."
       },
       "generatingSuggestions": "Generazione…",
-      "addingAll": "Aggiunta in corso…",
-      "addAllTitle": "Aggiungi ogni suggerimento elencato di seguito ai tuoi Prompt monitorati",
+      "addingAll": "Avvio in corso…",
+      "addAllTitle": "Inizia a monitorare ogni suggerimento elencato di seguito",
       "addAllDone": "{count, plural, one {# prompt aggiunto all'elenco dei monitorati} other {# prompt aggiunti all'elenco dei monitorati}}",
       "addAllHandled": "Questi suggerimenti sono già stati aggiunti o rimossi",
       "addAllFailed": "Impossibile aggiungere i suggerimenti",
@@ -18705,7 +18763,8 @@
         "competition": "Concorrenza",
         "runs": "Esecuzioni",
         "added": "Aggiunto",
-        "lastRun": "Ultima esecuzione"
+        "lastRun": "Ultima esecuzione",
+        "perDay": "Al giorno"
       },
       "picker": {
         "button": "Colonne · {count}",
@@ -18726,6 +18785,7 @@
         "forbidden": "Solo gli amministratori e i gestori possono condividere una vista con il brand.",
         "remove": "Rimuovi {column}",
         "addLocation": "Aggiungi una colonna di località",
+        "addColumn": "Aggiungi colonna",
         "metric": "Metrica",
         "location": "Località",
         "add": "Aggiungi",
@@ -18746,7 +18806,8 @@
         "added": "Data di aggiunta di questo prompt.",
         "lastRun": "Data dell'ultima verifica di questo prompt.",
         "prompt": "Ciò che le persone chiedono all'IA.",
-        "topic": "L'argomento su cui le persone interrogano l'IA."
+        "topic": "L'argomento su cui le persone interrogano l'IA.",
+        "perDay": "Quante volte al giorno questo Prompt viene posto su ogni piattaforma. Ogni esecuzione conta le sue posizioni una volta nel Suo piano."
       },
       "improving": {
         "label": "{code} · In miglioramento",
@@ -19057,6 +19118,15 @@
         "none": "Nessun risultato",
         "untracked": "Non monitorato"
       },
+      "quote": {
+        "label": "Citazione dalla risposta",
+        "seeFull": "Vedi la risposta completa",
+        "seeFullLabel": "Vedi la risposta completa di {platform}",
+        "key": {
+          "brand": "Il tuo brand",
+          "competitors": "Concorrenti"
+        }
+      },
       "tone": {
         "Early": "Iniziale",
         "Mid": "Centrale",
@@ -19141,6 +19211,7 @@
       }
     },
     "board": {
+      "firstShown": "Vengono mostrati i primi {shown} prompt su {total}. Restringili con la ricerca o un filtro per vedere gli altri.",
       "layout": "Bacheca",
       "label": "Prompt per stato di lavorazione",
       "columns": {
@@ -19207,7 +19278,8 @@
         "showResponse": "Mostra risposta",
         "hideResponse": "Nascondi risposta",
         "openFullPage": "Apri pagina completa",
-        "showingLatest": "Sono mostrate le ultime {shown} di {total, plural, one {# esecuzione} other {# esecuzioni}} per questa piattaforma."
+        "showingLatest": "Sono mostrate le ultime {shown} di {total, plural, one {# esecuzione} other {# esecuzioni}} per questa piattaforma.",
+        "run": "Esecuzione {run}"
       },
       "sources": {
         "title": "Fonti principali",
@@ -19260,7 +19332,9 @@
         "empty": "Nessuna opportunità aperta per questo Prompt.",
         "briefReady": "Brief pronto",
         "viewAll": "Vedi tutte ({total})"
-      }
+      },
+      "dailyRuns": "{count}× al giorno",
+      "dailyRunsTitle": "Posto {count} volte al giorno su ogni piattaforma. La visibilità mostra la media del giorno."
     },
     "outcomes": {
       "volumes": {
@@ -19448,6 +19522,25 @@
       "empty": "Nessun dato sui volumi disponibile",
       "estQueries": "Query stim.:",
       "share": "Quota:"
+    },
+    "dailyRuns": {
+      "title": "Esecuzioni al giorno",
+      "lead": "Quante volte al giorno i Prompt selezionati vengono posti su ogni piattaforma. La visibilità mostra la media del giorno tra le esecuzioni.",
+      "selected": "{count, plural, one {# Prompt selezionato} other {# Prompt selezionati}}",
+      "times": "{count, plural, one {Una volta al giorno} other {# volte al giorno}}",
+      "default": "Predefinito",
+      "zone": "Orari di inizio approssimativi in {zone}.",
+      "utc": "Orari di inizio approssimativi in UTC.",
+      "usage": "Posizioni dei Prompt",
+      "usageTip": "Ogni esecuzione conta una volta le posizioni di un Prompt nel Suo piano. I Prompt in pausa non contano finché non vengono ripresi.",
+      "usageLine": "{before} → {after} su {max}",
+      "over": "Supera le posizioni dei Prompt del Suo piano. Scelga meno esecuzioni o metta in pausa alcuni Prompt.",
+      "saved": "{count, plural, one {# Prompt ora viene eseguito} other {# Prompt ora vengono eseguiti}} {runs, plural, one {una volta al giorno} other {# volte al giorno}}.",
+      "saveFailed": "Impossibile modificare le esecuzioni al giorno. Riprova.",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "cell": "{count}×",
+      "bulkButton": "Esecuzioni al giorno"
     }
   },
   "promptDemand": {
@@ -21369,6 +21462,116 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Esporta i tuoi dati",
+      "description": "Scarica in un unico .zip tutto ciò che Ansvisor conserva per i tuoi brand: prompt, ogni risposta dell'IA, fonti, concorrenti, Centro azioni, bozze di contenuti, team e registro attività. Per la fine di un contratto o una richiesta di dati GDPR.",
+      "prepare": "Prepara esportazione…",
+      "adminNote": "Solo gli Amministratori vedono questa sezione. Ogni esportazione e ogni download vengono scritti nel registro attività.",
+      "started": {
+        "title": "Esportazione avviata",
+        "description": "Ti scriveremo quando sarà pronta. Puoi lasciare questa pagina."
+      },
+      "list": {
+        "export": "Esportazione",
+        "status": "Stato",
+        "empty": "Ancora nessuna esportazione.",
+        "failed": "Impossibile caricare le esportazioni.",
+        "workspace": "Intero spazio di lavoro",
+        "workspaceBrands": "Intero spazio di lavoro · {count, plural, one {# brand} other {# brand}}",
+        "someBrands": "{count, plural, one {# brand} other {# brand}}",
+        "rows": "{count, plural, one {{rows} riga} other {{rows} righe}}",
+        "progress": "{percent}% preparato",
+        "queued": "Inizia a breve",
+        "removedIn": "Rimossa {when}",
+        "removedOn": "Rimossa il {day}",
+        "error": {
+          "too_large": "Oltre 4 GB: esporta meno brand",
+          "forbidden": "Solo un Amministratore può esportare",
+          "other": "Qualcosa è andato storto"
+        }
+      },
+      "status": {
+        "queued": "In coda",
+        "running": "In preparazione",
+        "ready": "Pronta",
+        "failed": "Non riuscita",
+        "expired": "Scaduta",
+        "cancelled": "Annullata"
+      },
+      "actions": {
+        "download": "Scarica",
+        "cancel": "Annulla",
+        "again": "Crea di nuovo",
+        "retry": "Riprova",
+        "close": "Annulla",
+        "start": "Avvia esportazione"
+      },
+      "dialog": {
+        "description": "Un .zip con una cartella per brand e un README che spiega ogni file. Lo prepariamo in background e ti scriviamo quando è pronto.",
+        "what": "Cosa esportare",
+        "workspace": "Intero spazio di lavoro",
+        "workspaceHint": "{count, plural, one {Il brand} other {Tutti i # brand}}, il team e il registro attività",
+        "brands": "Alcuni brand",
+        "brandsHint": "Scegli i brand; senza file del team o dello spazio di lavoro",
+        "format": "Risposte e fonti in",
+        "csvHint": "Per Excel e Google Sheets, un file al mese",
+        "ndjsonHint": "Per data warehouse e codice",
+        "contents": "Nel pacchetto",
+        "leftOut": "Esclusi: password, chiavi API e altri segreti, dati di fatturazione e conversazioni Chat (di ciascuna persona).",
+        "retention": "Conserviamo il testo completo di ogni risposta dell'IA per 13 mesi. Le risposte più vecchie includono data, piattaforma, punteggi, fonti e concorrenti, con la colonna della risposta vuota.",
+        "personal": "Il pacchetto contiene nomi ed e-mail dei membri del team: condividilo con attenzione.",
+        "estimate": "Circa {rows} risposte · {size}",
+        "limits": "Un'esportazione alla volta; uno spazio di lavoro può crearne {max} in {days} giorni.",
+        "emailTo": "Scriviamo a {email} quando è pronta. Il file viene conservato per {keep} giorni.",
+        "email": "Ti scriviamo quando è pronta. Il file viene conservato per {keep} giorni."
+      },
+      "contents": {
+        "brands": "Brand e impostazioni",
+        "prompts": "Argomenti e prompt",
+        "answers": "Ogni risposta dell'IA",
+        "sources": "Fonti",
+        "competitors": "Concorrenti",
+        "visibility": "Visibilità giornaliera",
+        "actionCenter": "Centro azioni",
+        "drafts": "Bozze di contenuti",
+        "audits": "Audit del sito",
+        "team": "Team",
+        "activity": "Registro attività"
+      },
+      "refused": {
+        "failed": "Non è stato possibile. Riprova.",
+        "not_found": "Questa esportazione non esiste più.",
+        "forbidden": "Solo un Amministratore può esportare i dati dello spazio di lavoro.",
+        "busy": "È già in preparazione un'esportazione. Attendi o annullala.",
+        "weekly": "Uno spazio di lavoro può creare {max} esportazioni in {days} giorni.",
+        "too_large": "Supererebbe i 4 GB. Scegli meno brand.",
+        "no_brands": "Scegli almeno un brand.",
+        "gone": "Questo file non è più disponibile."
+      }
+    },
+    "sso": {
+      "title": "Accesso con account aziendale (SSO)",
+      "planOnly": "L'accesso con account aziendale è incluso nel piano Enterprise.",
+      "notConnected": "Non ancora collegato. Scrivi al supporto e lo configureremo insieme al tuo team IT.",
+      "connected": "Collegato per {domains}. Chi usa questi indirizzi e-mail accede tramite la tua azienda.",
+      "enforce": "Solo accesso con account aziendale",
+      "enforceHint": "Le persone con {domains} non possono accedere con password, Google o GitHub. Gli amministratori possono sempre, così puoi rientrare.",
+      "role": "Ruolo al primo accesso",
+      "brands": "Brand visibili",
+      "scope": { "all": "Tutti i brand", "selected": "Brand selezionati" },
+      "note": "Vale solo per chi accede per la prima volta. Puoi cambiare il ruolo di chiunque in seguito in Membri.",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "saved": "Accesso con account aziendale salvato.",
+      "errors": {
+        "not_admin": "Solo gli amministratori possono modificare l'accesso con account aziendale.",
+        "plan": "L'accesso con account aziendale è incluso nel piano Enterprise.",
+        "not_connected": "L'accesso con account aziendale non è ancora collegato.",
+        "invalid": "C'è un errore nel modulo. Controllalo e riprova.",
+        "brands": "Scegli almeno uno dei tuoi brand.",
+        "failed": "Impossibile salvare. Riprova."
+      }
+    },
     "billingStatus": {
       "canceled": "Annullato",
       "pastDue": "Pagamento scaduto",
@@ -21404,6 +21607,7 @@
     "rolesAccess": "Ruoli e accessi",
     "teamRolesAccess": "Team, ruoli e accessi",
     "teamViews": {
+      "sso": "Accesso (SSO)",
       "label": "Viste del team",
       "members": "Membri",
       "roles": "Ruoli e permessi",
@@ -21642,7 +21846,8 @@
         "team": "Team",
         "brand": "Brand",
         "prompt": "Prompt",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Esportazione dati"
       },
       "columns": {
         "when": "Quando",
@@ -21651,6 +21856,11 @@
         "brand": "Brand"
       },
       "actions": {
+        "data": {
+          "export_started": "Ha avviato un'esportazione dell'intero spazio di lavoro",
+          "export_started_brands": "Ha avviato un'esportazione di alcuni brand",
+          "export_downloaded": "Ha scaricato un'esportazione di dati"
+        },
         "team": {
           "member_invited": "Ha invitato un nuovo membro come {role}",
           "invite_revoked": "Ha annullato un invito",

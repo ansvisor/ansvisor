@@ -28,6 +28,11 @@ export interface PromptUsageSummary {
     cta: PromptUsageCta | null;
     /** The organization's plan has ended: it's the plan it was on, to choose again. */
     ended?: true;
+    /**
+     * The most runs a day its prompts may have (00638), when Ansvisor staff
+     * allowed more than one. Absent: once a day.
+     */
+    maxDailyRuns?: number;
   };
   brand: { active: number; paused: number; total: number };
   account: { activePrompts: number; brands: number; locationsUsed: number };
@@ -115,11 +120,18 @@ export function toPromptUsageSummary(
   row: PromptUsageRow,
   plan: Plan,
   now: Date = new Date(),
-  { ended = false, slots }: { ended?: boolean; slots?: SlotMeter[] } = {},
+  {
+    ended = false,
+    slots,
+    maxDailyRuns = 1,
+  }: { ended?: boolean; slots?: SlotMeter[]; maxDailyRuns?: number } = {},
 ): PromptUsageSummary {
   return {
     ...(slots ? { slots } : {}),
-    plan: usagePlan(plan, ended),
+    plan: {
+      ...usagePlan(plan, ended),
+      ...(maxDailyRuns > 1 && !ended ? { maxDailyRuns } : {}),
+    },
     brand: {
       active: row.brand_active,
       paused: row.brand_paused,

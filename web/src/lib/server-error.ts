@@ -34,6 +34,8 @@ export const SERVER_ERROR_CODES = [
   'text_required',
   'limit_check_failed',
   'too_many_prompts',
+  // More runs a day than the workspace may have (setPromptsDailyRuns, 00638).
+  'daily_runs_not_allowed',
 ] as const;
 export type ServerErrorCode = (typeof SERVER_ERROR_CODES)[number];
 

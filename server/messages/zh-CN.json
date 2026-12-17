@@ -530,5 +530,13 @@
     "keep": "请在 可见度 › 导出 › 我的导出 中下载。文件保留 {days} 天。",
     "open": "打开我的导出",
     "footer": "您收到此邮件是因为您在 Ansvisor 中发起了此次导出。"
+  },
+  "accountExport": {
+    "subject": "{workspace} 的数据导出已准备就绪",
+    "title": "{workspace} 的数据导出已准备就绪",
+    "details": "{brands} 个品牌 · {rows} 行 · {size},.zip 格式",
+    "keep": "请在 设置 › 组织 › 导出数据 中下载。文件保留 {days} 天。",
+    "open": "打开设置",
+    "footer": "您收到这封邮件,是因为您在 Ansvisor 中发起了此次数据导出。"
   }
 }

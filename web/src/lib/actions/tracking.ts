@@ -191,6 +191,8 @@ export interface PromptDetailData {
     topicName?: string;
     isActive: boolean;
     createdAt: string;
+    /** How many times a day it is asked (00638); 1 for most. */
+    dailyRuns: number;
   };
   summary: {
     avgVisibilityScore: number;
@@ -2064,7 +2066,7 @@ export async function getPromptDetail(
 
   const { data: promptData, error: promptError } = await supabase
     .from('prompts')
-    .select('id, prompt_set_id, text, category, topic_id, is_active, created_at')
+    .select('id, prompt_set_id, text, category, topic_id, is_active, created_at, daily_runs')
     .eq('id', promptId)
     .single();
 
@@ -2262,6 +2264,7 @@ export async function getPromptDetail(
       topicName,
       isActive: Boolean(prompt.is_active),
       createdAt: prompt.created_at as string,
+      dailyRuns: typeof prompt.daily_runs === 'number' ? prompt.daily_runs : 1,
     },
     summary: {
       avgVisibilityScore,

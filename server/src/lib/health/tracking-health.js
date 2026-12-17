@@ -12,7 +12,8 @@
  *   backlog      over BACKLOG_LIMIT tasks have waited more than an hour
  *   disk         the database is over DISK_WARN_RATIO of its disk
  *
- * Each kind goes out at most once an hour while it lasts
+ * Each kind goes out at most once an hour while it lasts (a late run at
+ * most every 8 hours: LATE_RUN_GAP_MS)
  * (tracking_alert_sends), to TRACKING_ALERT_RECIPIENTS, else the daily
  * health report's HEALTH_REPORT_RECIPIENTS. Without either, nothing is sent.
  *
@@ -27,6 +28,7 @@ import { sendEmail } from '../email.js';
 import { logger } from '../logger.js';
 import { escapeHtml } from '../notifications/email-shell.js';
 import { flushProviderUsage } from '../provider-usage.js';
+import { dailyRunEligible } from '../tracking-brands.js';
 import { lastDueStart, trackingZoneOf } from '../tracking-schedule.js';
 
 const HOUR_MS = 3_600_000;
@@ -40,6 +42,14 @@ export const BACKLOG_LIMIT = 1_000;
 export const DISK_WARN_RATIO = 0.8;
 /** A kind of alert goes out again only after this long (an hour, less a cron's drift). */
 export const ALERT_GAP_MS = 55 * 60_000;
+/**
+ * Late runs are told at most three times a day (owner, 2026-12-17): a run
+ * that is late stays late for hours, and an hourly mail about it is noise.
+ */
+export const LATE_RUN_GAP_MS = 8 * HOUR_MS - 5 * 60_000;
+
+/** How long a kind waits before it goes out again. */
+export const alertGap = (kind) => (kind === 'late_run' ? LATE_RUN_GAP_MS : ALERT_GAP_MS);
 /** The UTC hour of the daily batch, for brands with no tracking time zone. */
 export const BATCH_HOUR_UTC = 2;
 /** Days of nightly jobs read: the brands that track daily. */
@@ -379,6 +389,23 @@ async function readProvider(now, settings) {
   return summarizeProvider(data ?? [], settings, now);
 }
 
+/**
+ * The brands whose daily run should start today, as the run itself decides
+ * (listDailyTrackingBrands + dailyRunEligible): a paused or demo brand, one
+ * Ansvisor staff stopped, a workspace without an active plan or daily
+ * monitoring, or a brand with no active prompts is skipped on purpose and is
+ * never reported as not started.
+ */
+export async function dueBrands(brands, eligible = dailyRunEligible) {
+  const plans = {};
+  const due = [];
+  for (const brand of brands) {
+    if (brand.is_active === false || brand.is_demo === true || brand.staff_stopped_at) continue;
+    if (await eligible(brand, plans)) due.push(brand);
+  }
+  return due;
+}
+
 async function readRuns(now) {
   const since = new Date(now - HISTORY_DAYS * DAY_MS).toISOString();
   const { data: jobs, error } = await supabaseAdmin
@@ -396,10 +423,10 @@ async function readRuns(now) {
   if (ids.length) {
     const { data, error: brandError } = await supabaseAdmin
       .from('brands')
-      .select('id, name, tracking_time_zone')
+      .select('id, name, organization_id, tracking_time_zone, is_active, is_demo, staff_stopped_at')
       .in('id', ids);
     if (brandError) throw new Error(brandError.message);
-    brands = data ?? [];
+    brands = await dueBrands(data ?? []);
   }
   const { data: pending, error: pendingError } = await supabaseAdmin.rpc(
     'tracking_pending_by_brand',
@@ -556,13 +583,13 @@ const TITLES = {
 
 /**
  * E-mail staff the kinds of alert that are due and weren't sent in the last
- * ALERT_GAP_MS. `only` limits the kinds looked at. Returns the kinds sent.
+ * alertGap(kind). `only` limits the kinds looked at. Returns the kinds sent.
  */
 export async function sendTrackingAlerts(now = Date.now(), { only = ALERT_KINDS, health } = {}) {
   const to = await currentRecipients();
   if (to.length === 0) return [];
   const sends = await readSends();
-  const open = only.filter((k) => !sends[k] || now - Date.parse(sends[k]) >= ALERT_GAP_MS);
+  const open = only.filter((k) => !sends[k] || now - Date.parse(sends[k]) >= alertGap(k));
   if (open.length === 0) return [];
 
   const current = health ?? (await collectTrackingHealth(now));
@@ -582,9 +609,12 @@ export async function sendTrackingAlerts(now = Date.now(), { only = ALERT_KINDS,
   const lines = alertLines(kinds, current);
   const page = `${(process.env.PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '')}/dashboard/admin/tracking-health`;
   const subject = `[Ansvisor] Tracking alert: ${kinds.map((k) => TITLES[k]).join(', ')}`;
+  const again = kinds.every((k) => k === 'late_run')
+    ? 'Sent again at most every 8 hours while it lasts.'
+    : 'Sent again at most once an hour while it lasts.';
   const html = `<div style="font-family:sans-serif;font-size:14px;line-height:1.5">
   <ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>
-  <p><a href="${escapeHtml(page)}">Open Tracking health</a>. Sent again at most once an hour while it lasts.</p>
+  <p><a href="${escapeHtml(page)}">Open Tracking health</a>. ${again}</p>
 </div>`;
   const sent = await sendEmail({ to, subject, html });
   logger.warn({ kinds, sent }, '[tracking-health] staff alert');

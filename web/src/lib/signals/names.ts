@@ -3,6 +3,7 @@ import {
   resolveAIProvider,
   type AIProviderKey,
 } from '@/components/ai-provider-avatar';
+import { isGeminiAppModel } from '@/lib/gemini-app-models';
 import { MODEL_PROVIDER_LABELS, PLATFORM_LABELS } from '@/config/platform-labels';
 import { regionLabel } from '@/lib/region';
 
@@ -37,7 +38,11 @@ const API_PLATFORMS = new Set(['chatgpt', 'gemini', 'claude']);
 const MODEL_PREFIXES = ['gpt-', 'claude-', 'gemini-', 'grok-', 'sonar', 'llama-'];
 
 function isModel(slug: string): boolean {
-  return slug in MODEL_PROVIDER_LABELS || MODEL_PREFIXES.some((prefix) => slug.startsWith(prefix));
+  return (
+    slug in MODEL_PROVIDER_LABELS ||
+    MODEL_PREFIXES.some((prefix) => slug.startsWith(prefix)) ||
+    isGeminiAppModel(slug)
+  );
 }
 
 /**

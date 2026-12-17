@@ -2,7 +2,8 @@ import { PLANS, isSubscriptionActive, type PlanId, type PlanLimits } from '@/con
 import { contractPlanOf, type ContractPlanId } from '@/lib/agency-plans';
 import { ORG_PLAN_COLUMNS, usagePlanFromOrgRow } from '@/lib/guards/plan-row';
 import { readMemberEmails } from '@/lib/member-emails';
-import { getOrgLocationUsage } from '@/lib/prompt-locations';
+import { extraRunLocations, isDailyRuns } from '@/lib/daily-runs';
+import { getOrgLocationUsage, promptLocationCount } from '@/lib/prompt-locations';
 import {
   AUTOMATION_JOBS,
   JOB_LEDGER_FEATURE,
@@ -212,7 +213,13 @@ export interface StaffChange {
     // Its automatic jobs turned off, on or capped (00631): before and after give the settings.
     | 'automation_settings_changed'
     // A hand-made Enterprise contract's own limit (scale PR 8): before and after give it, null for the plan's.
-    | 'plan_limit_changed';
+    | 'plan_limit_changed'
+    // Its runs per day (00638): before and after give max_daily_runs, 1 for off.
+    | 'daily_runs_changed'
+    // Company sign-in (00639): before and after give its domains, role and brands.
+    | 'sso_connected'
+    | 'sso_changed'
+    | 'sso_disconnected';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;
@@ -653,5 +660,62 @@ export async function loadAutomationJobs(
       (org.data as { automation_settings?: unknown }).automation_settings,
     ),
     usage,
+  };
+}
+
+/** A workspace's runs per day (00638), for its staff page. */
+export interface DailyRunsState {
+  /** The most runs a day its prompts may have, as staff set it: 1 is off. */
+  allowance: number;
+  /** Its active prompts on more than one run a day. */
+  promptsOnMore: number;
+  /** The prompt locations their extra runs add to its usage. */
+  extraLocations: number;
+}
+
+/** Rows read per page: PostgREST stops a read at 1000. */
+const DAILY_RUNS_PAGE = 1000;
+
+/**
+ * A workspace's runs per day for its staff page (00638): what staff allow
+ * it, and what its prompts on more than one run add to its prompt
+ * locations. Null when there is no workspace with this id.
+ */
+export async function loadDailyRuns(id: string): Promise<DailyRunsState | null> {
+  if (!isUuid(id)) return null;
+  const { data: org, error } = await supabaseAdmin
+    .from('organizations')
+    .select('max_daily_runs')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!org) return null;
+  const allowance = (org as { max_daily_runs?: unknown }).max_daily_runs;
+
+  let promptsOnMore = 0;
+  let extraLocations = 0;
+  for (let from = 0; ; from += DAILY_RUNS_PAGE) {
+    const { data, error: readError } = await supabaseAdmin
+      .from('prompts')
+      .select(
+        'regions, daily_runs, prompt_sets!prompts_prompt_set_id_fkey!inner(brands!prompt_sets_brand_id_fkey!inner(organization_id))',
+      )
+      .eq('prompt_sets.brands.organization_id', id)
+      .eq('is_active', true)
+      .gt('daily_runs', 1)
+      .order('id')
+      .range(from, from + DAILY_RUNS_PAGE - 1);
+    if (readError) throw new Error(readError.message);
+    const rows = (data ?? []) as unknown as { regions: unknown[] | null; daily_runs: number }[];
+    for (const row of rows) {
+      promptsOnMore += 1;
+      extraLocations += extraRunLocations(promptLocationCount(row.regions), row.daily_runs);
+    }
+    if (rows.length < DAILY_RUNS_PAGE) break;
+  }
+  return {
+    allowance: isDailyRuns(allowance) ? allowance : 1,
+    promptsOnMore,
+    extraLocations,
   };
 }

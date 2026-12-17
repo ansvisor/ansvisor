@@ -19,6 +19,13 @@ export const NAV_ACTIVE_FILL = `${MENU_LIFT} font-semibold text-foreground [&_sv
 export const NAV_ACTIVE = NAV_ACTIVE_FILL;
 
 /**
+ * An area whose page shown is open under it (Prompts over Topics): its words
+ * as the current page's, without the card, which is its page's.
+ */
+export const NAV_ACTIVE_PARENT =
+  'font-semibold text-foreground [&_svg]:text-gold-foreground dark:font-medium dark:text-primary dark:[&_svg]:text-current';
+
+/**
  * A hover is a flat cream (the menu's --sidebar-hover, `menu-surface`), never
  * the lifted white card of the page you're on, so the two never mix.
  */

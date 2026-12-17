@@ -97,7 +97,8 @@
     "text_required": "Prompt のテキストを入力してください。",
     "limit_check_failed": "プランの Prompt 地域数を確認できませんでした。もう一度お試しください。",
     "too_many_prompts": "一度にインポートできる Prompt は最大 {max, number} 件です。",
-    "platforms_not_in_plan": "{platforms} はご利用のプランに含まれていません。設定 › 請求 でプラットフォームの slot を追加してください。"
+    "platforms_not_in_plan": "{platforms} はご利用のプランに含まれていません。設定 › 請求 でプラットフォームの slot を追加してください。",
+    "daily_runs_not_allowed": "{max, plural, one {ワークスペースのPromptは1日1回実行されます。より頻繁に実行するにはお問い合わせください。} other {ワークスペースのPromptは1日最大#回まで実行できます。}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Chat設定の変更にはプランが必要です",
       "changeTags": "タグの変更にはプランが必要です",
       "removeTags": "タグの削除にはプランが必要です",
-      "addActions": "アクションの追加にはプランが必要です"
+      "addActions": "アクションの追加にはプランが必要です",
+      "setDailyRuns": "1日の実行回数の変更にはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -789,6 +791,8 @@
     "hoursLeft": "{hours, plural, other {約#時間}}",
     "fillsIn": "トラッキング完了後にここに表示されます。",
     "fillsLive": "回答が届くと、行が順に埋まります。",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "今届きました",
     "ready": "最初の結果の準備ができました",
     "moreArriving": "新しい回答が届いています",
     "moreQueued": "順番が来次第、トラッキングが開始されます",
@@ -813,6 +817,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "1ページの行数",
       "next": "次へ",
       "previous": "前へ",
       "range": "{total}件中{start}～{end}件"
@@ -886,6 +891,8 @@
     "prompts": "Prompts",
     "content": "コンテンツ",
     "audit": "監査",
+    "auditPages": "ページ",
+    "auditIssues": "問題",
     "competitors": "競合他社",
     "citations": "引用",
     "mentions": "メンション",
@@ -11531,6 +11538,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "会社アカウントで続ける（SSO）",
+      "found": "{domain} は会社アカウントでサインインします。パスワードは不要です。会社のサインインページに移動し、Ansvisor に戻ります。",
+      "continue": "会社アカウントで続ける",
+      "opening": "会社のサインインページを開いています…",
+      "otherEmail": "別のメールアドレスを使う",
+      "withPassword": "パスワードでログイン",
+      "noSso": "{domain} には会社のサインインが設定されていません。社内の Ansvisor 管理者に確認するか、メールとパスワードでログインしてください。",
+      "errors": {
+        "failed": "会社アカウントでのサインインに失敗しました。もう一度試すか、社内の Ansvisor 管理者に確認してください。",
+        "seats": "会社の Ansvisor ワークスペースに空きシートがありません。管理者にシートの追加を依頼してください。",
+        "required": "会社アカウントでのサインインが必要です。仕事用のメールアドレスを入力し、「会社アカウントで続ける」を選んでください。",
+        "start": "会社のサインインページを開けませんでした。もう一度お試しください。"
+      }
+    },
     "signIn": "サインイン",
     "logIn": "ログイン",
     "logInTitle": "Ansvisorにログイン",
@@ -11541,6 +11563,7 @@
     "signUpWith": "{provider}でサインアップ",
     "or": "または",
     "home": "ホーム",
+    "logoLink": "Ansvisor のウェブサイト（新しいタブで開きます）",
     "signOut": "サインアウト",
     "email": "メールアドレス",
     "workEmail": "勤務先メールアドレス",
@@ -11938,6 +11961,7 @@
       "citations": "引用",
       "citationsTip": "回答内でページが引用された回数です。変動は前期との比較です。",
       "vsPrevious": "前期比",
+      "firstMeasurement": "初回の計測",
       "asOf": "{date}時点",
       "netSentiment": "ネットセンチメント",
       "netSentimentTip": "言及タブと同様に、ブランド名が挙げられた回答におけるポジティブな割合からネガティブな割合を引いた値です。",
@@ -11996,7 +12020,10 @@
       "copyFailed": "サマリーをコピーできませんでした。テキストを選択してコピーしてください。",
       "asOf": "{date}時点",
       "stalePaused": "トラッキングが一時停止中のため、変動は表示されません。",
-      "staleNoRun": "それ以降実行がないため、変動は表示されません。"
+      "staleNoRun": "それ以降実行がないため、変動は表示されません。",
+      "firstMeasurement": "初回の計測",
+      "trendFromDay3": "推移は3日目から",
+      "firstDaysHint": "変化と推移の線は、トラッキング3日目から表示されます。"
     },
     "platforms": {
       "title": "AIプラットフォーム別",
@@ -12111,6 +12138,17 @@
       "goalLegend": "アクションセンターの目標",
       "actionCompleted": "完了: {title} · {date}",
       "actionsCompleted": "{count, plural, other {# 件のアクションが完了}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "初回の計測 · 競合と並べて",
+      "subtitle": "最初のトラッキング回答による可視性スコア",
+      "rank": "#{rank} / {count}",
+      "behind": "{name}まであと{value}ポイント",
+      "ahead": "{name}より{value}ポイント上",
+      "tied": "{name}と同率",
+      "you": "自社",
+      "barsLabel": "ブランド別の可視性スコア",
+      "note": "<b>推移の線は3日目からここに表示されます。</b>毎日新しい計測が加わり、自社と競合の伸びを日ごとに確認できます。"
     },
     "topicMap": {
       "title": "トピック vs 競合他社",
@@ -16057,6 +16095,7 @@
       "eventDailyPulseCreated": "デイリーパルスを作成済み",
       "eventActionTaskSent": "アクションセンターのタスクを送信済み",
       "eventContentDraftSent": "コンテンツページを送信済み",
+      "eventTrackingRunCompleted": "トラッキングデータの準備完了",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "シークレットキー（任意）",
@@ -17870,6 +17909,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "最初の結果が出ました:{answers} 件の回答のうち {mentioned} 件に登場しています。",
+      "rival": "{name} が {count} 件のプロンプトであなたより上位です。",
+      "show": "{count, plural, other {この # 件のプロンプトを表示}}",
+      "showing": "{name} が上位の {count} 件のプロンプトを表示中。",
+      "showAll": "すべて表示",
+      "info": "トラッキング最初の数日間の回答をもとに数えています。AI が競合を挙げてあなたを挙げない場合、または競合をあなたより上位に挙げた場合、そのプロンプトでは競合が上位です。列を選ぶまでは、最も遅れているプロンプトを先に表示します。",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} が言及",
+      "leaderTip": "最初の回答では、このプロンプトで {name} が上位です。",
+      "fixFirst": "まずここを改善",
+      "fixFirstTip": "競合が上位で、あなたが最も遅れているプロンプトです。開いて対策を確認しましょう。",
+      "seeAnswer": "回答を見る"
+    },
     "bulkResume": {
       "uses": "残り{left}件のPromptロケーションのうち{count}件を使用します",
       "over": "{count}件のPromptロケーションが必要です · プランの残りは{left}件"
@@ -18067,6 +18120,9 @@
         "tooltipProduct": "カタログで最も売れている商品、または AI ショッピングの回答で最も頻繁に表示される商品の1つである「{product}」に関する購入者の質問です。",
         "filter": "ショッピング",
         "productLabel": "カタログの商品: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "カタログの商品: {product} と {other}",
+        "tooltipPair": "「{product}」と「{other}」の比較。カタログの同じカテゴリーで、最も売れている、または AI のショッピング回答に最も多く表示される 2 つの商品です。",
         "categoryLabel": "カタログのカテゴリー: {category}"
       },
       "catalogFocus": {
@@ -18098,6 +18154,8 @@
           "empty": "一致するカテゴリはありません。",
           "shown": "{total, number}カテゴリ中{shown, number}カテゴリを表示",
           "more": "さらに表示",
+          "feedNote": "カテゴリは商品フィードから取得されます。フィードには {count, number} 件のカテゴリがあります。新しいカテゴリはフィードに追加されるとここに表示されます。",
+          "manageCatalog": "カタログを管理",
           "rest": {
             "title": "ほかのカテゴリ（順番）",
             "best_selling": "売れ筋から",
@@ -18118,15 +18176,15 @@
           }
         }
       },
-      "addAll": "すべて追加",
+      "addAll": "すべて追跡",
       "newSuggestions": "新しいPromptを探す",
       "language": {
         "label": "言語",
         "title": "新しい提案を書く言語です。最初はブランドのコンテンツ言語になります。"
       },
       "generatingSuggestions": "生成中…",
-      "addingAll": "追加中…",
-      "addAllTitle": "下に表示されているすべての提案を追跡対象の Prompt に追加します",
+      "addingAll": "開始中…",
+      "addAllTitle": "下に表示されているすべての提案の追跡を開始します",
       "addAllDone": "{count, plural, other {# 件の Prompt を追跡リストに追加しました}}",
       "addAllHandled": "これらの提案は既に追加されているか、非表示になっています",
       "addAllFailed": "提案を追加できませんでした",
@@ -18695,7 +18753,8 @@
         "competition": "競合",
         "runs": "実行回数",
         "added": "追加日時",
-        "lastRun": "最終実行日時"
+        "lastRun": "最終実行日時",
+        "perDay": "1日"
       },
       "picker": {
         "button": "列 · {count}",
@@ -18716,6 +18775,7 @@
         "forbidden": "ブランドとビューを共有できるのは管理者とマネージャーのみです。",
         "remove": "{column}を削除",
         "addLocation": "地域列を追加",
+        "addColumn": "列を追加",
         "metric": "指標",
         "location": "地域",
         "add": "追加",
@@ -18736,7 +18796,8 @@
         "added": "このPromptが追加された日時です。",
         "lastRun": "このPromptが最後に確認された日時です。",
         "prompt": "人々がAIに尋ねること。",
-        "topic": "人々がAIに尋ねるテーマ。"
+        "topic": "人々がAIに尋ねるテーマ。",
+        "perDay": "このPromptを各プラットフォームで1日に何回質問するか。各実行は、そのロケーションをプランで1回ずつカウントします。"
       },
       "improving": {
         "label": "{code} · 改善中",
@@ -19047,6 +19108,15 @@
         "none": "結果なし",
         "untracked": "未追跡"
       },
+      "quote": {
+        "label": "回答からの引用",
+        "seeFull": "回答全文を見る",
+        "seeFullLabel": "{platform} の回答全文を見る",
+        "key": {
+          "brand": "自社ブランド",
+          "competitors": "競合"
+        }
+      },
       "tone": {
         "Early": "早い",
         "Mid": "中間",
@@ -19131,6 +19201,7 @@
       }
     },
     "board": {
+      "firstShown": "{total} 件中、最初の {shown} 件のプロンプトを表示しています。残りを表示するには、検索またはフィルターで絞り込んでください。",
       "layout": "ボード",
       "label": "作業ステータス別のPrompt",
       "columns": {
@@ -19197,7 +19268,8 @@
         "showResponse": "回答を表示",
         "hideResponse": "回答を非表示",
         "openFullPage": "ページ全体で開く",
-        "showingLatest": "このプラットフォームの{total, plural, one {#回} other {#回}}の実行のうち、最新の{shown}回を表示しています。"
+        "showingLatest": "このプラットフォームの{total, plural, one {#回} other {#回}}の実行のうち、最新の{shown}回を表示しています。",
+        "run": "実行{run}"
       },
       "sources": {
         "title": "上位の参照元",
@@ -19250,7 +19322,9 @@
         "empty": "このPromptに未対応のオポチュニティはありません。",
         "briefReady": "ブリーフ準備完了",
         "viewAll": "すべて表示 ({total})"
-      }
+      },
+      "dailyRuns": "1日{count}回",
+      "dailyRunsTitle": "各プラットフォームで1日{count}回質問します。可視性にはその日の平均が表示されます。"
     },
     "outcomes": {
       "volumes": {
@@ -19438,6 +19512,25 @@
       "empty": "ボリュームデータがありません",
       "estQueries": "推定クエリ数:",
       "share": "シェア:"
+    },
+    "dailyRuns": {
+      "title": "1日の実行回数",
+      "lead": "選択したPromptを各プラットフォームで1日に何回質問するかを設定します。可視性には、その日の実行の平均が表示されます。",
+      "selected": "{count, plural, other {#件のPromptを選択中}}",
+      "times": "{count, plural, one {1日1回} other {1日#回}}",
+      "default": "デフォルト",
+      "zone": "おおよその開始時刻（{zone}）。",
+      "utc": "おおよその開始時刻（UTC）。",
+      "usage": "Promptロケーション",
+      "usageTip": "各実行は、Promptのロケーションをプランで1回ずつカウントします。一時停止中のPromptは再開するまでカウントされません。",
+      "usageLine": "{before} → {after} / {max}",
+      "over": "プランのPromptロケーション枠を超えています。実行回数を減らすか、一部のPromptを一時停止してください。",
+      "saved": "{count, plural, other {#件のPrompt}}を{runs, plural, one {1日1回} other {1日#回}}実行するよう変更しました。",
+      "saveFailed": "1日の実行回数を変更できませんでした。もう一度お試しください。",
+      "cancel": "キャンセル",
+      "save": "保存",
+      "cell": "{count}×",
+      "bulkButton": "1日の実行回数"
     }
   },
   "promptDemand": {
@@ -21359,6 +21452,116 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "データをエクスポート",
+      "description": "Ansvisor がブランドについて保持しているすべてを 1 つの .zip でダウンロードできます：Prompt、すべての AI 回答、ソース、競合、アクションセンター、コンテンツ下書き、チーム、アクティビティログ。契約終了時や GDPR のデータ請求にご利用ください。",
+      "prepare": "エクスポートを準備…",
+      "adminNote": "これは管理者だけに表示されます。エクスポートとダウンロードはすべてアクティビティログに記録されます。",
+      "started": {
+        "title": "エクスポートを開始しました",
+        "description": "準備ができたらメールでお知らせします。このページを離れても大丈夫です。"
+      },
+      "list": {
+        "export": "エクスポート",
+        "status": "ステータス",
+        "empty": "まだエクスポートはありません。",
+        "failed": "エクスポートを読み込めませんでした。",
+        "workspace": "ワークスペース全体",
+        "workspaceBrands": "ワークスペース全体・{count} ブランド",
+        "someBrands": "{count} ブランド",
+        "rows": "{rows} 行",
+        "progress": "{percent}% 準備済み",
+        "queued": "まもなく開始",
+        "removedIn": "{when}に削除",
+        "removedOn": "{day}に削除済み",
+        "error": {
+          "too_large": "4 GB を超えています：ブランドを減らしてください",
+          "forbidden": "エクスポートできるのは管理者のみです",
+          "other": "問題が発生しました"
+        }
+      },
+      "status": {
+        "queued": "待機中",
+        "running": "作成中",
+        "ready": "完了",
+        "failed": "失敗",
+        "expired": "期限切れ",
+        "cancelled": "キャンセル済み"
+      },
+      "actions": {
+        "download": "ダウンロード",
+        "cancel": "キャンセル",
+        "again": "再作成",
+        "retry": "再試行",
+        "close": "キャンセル",
+        "start": "エクスポートを開始"
+      },
+      "dialog": {
+        "description": "ブランドごとのフォルダーと、各ファイルを説明する README が入った 1 つの .zip です。バックグラウンドで作成し、完了したらメールでお知らせします。",
+        "what": "エクスポートする範囲",
+        "workspace": "ワークスペース全体",
+        "workspaceHint": "{count, plural, other {全 # ブランド}}、チーム、アクティビティログ",
+        "brands": "一部のブランド",
+        "brandsHint": "ブランドを選択（チームやワークスペースのファイルは含みません）",
+        "format": "回答とソースの形式",
+        "csvHint": "Excel や Google スプレッドシート向け、月ごとに 1 ファイル",
+        "ndjsonHint": "データウェアハウスやコード向け",
+        "contents": "パッケージの内容",
+        "leftOut": "含まれないもの：パスワード、API キーなどの秘密情報、請求情報、Chat の会話（各自のもの）。",
+        "retention": "AI 回答の全文は 13 か月間保存します。それより古い回答は、日付、プラットフォーム、スコア、ソース、競合を含み、回答列は空になります。",
+        "personal": "パッケージにはチームメンバーの名前とメールアドレスが含まれます。共有には注意してください。",
+        "estimate": "約 {rows} 件の回答・{size}",
+        "limits": "エクスポートは一度に 1 つずつ実行されます。1 つのワークスペースで {days} 日間に {max} 回まで作成できます。",
+        "emailTo": "完了したら {email} にメールでお知らせします。ファイルは {keep} 日間保存されます。",
+        "email": "完了したらメールでお知らせします。ファイルは {keep} 日間保存されます。"
+      },
+      "contents": {
+        "brands": "ブランドと設定",
+        "prompts": "トピックと Prompt",
+        "answers": "すべての AI 回答",
+        "sources": "ソース",
+        "competitors": "競合",
+        "visibility": "日次の可視性",
+        "actionCenter": "アクションセンター",
+        "drafts": "コンテンツ下書き",
+        "audits": "サイト監査",
+        "team": "チーム",
+        "activity": "アクティビティログ"
+      },
+      "refused": {
+        "failed": "実行できませんでした。もう一度お試しください。",
+        "not_found": "このエクスポートはもうありません。",
+        "forbidden": "ワークスペースのデータをエクスポートできるのは管理者のみです。",
+        "busy": "すでにエクスポートを作成中です。完了を待つか、キャンセルしてください。",
+        "weekly": "1 つのワークスペースで {days} 日間に作成できるエクスポートは {max} 回までです。",
+        "too_large": "4 GB を超えます。ブランドを減らしてください。",
+        "no_brands": "ブランドを 1 つ以上選択してください。",
+        "gone": "このファイルはもう利用できません。"
+      }
+    },
+    "sso": {
+      "title": "会社アカウントでのログイン（SSO）",
+      "planOnly": "会社アカウントでのログインは Enterprise プランでご利用いただけます。",
+      "notConnected": "まだ接続されていません。サポートまでご連絡ください。IT チームと一緒に設定します。",
+      "connected": "{domains} で接続済みです。これらのメールアドレスの方は、会社経由でログインします。",
+      "enforce": "会社アカウントでのログインのみ",
+      "enforceHint": "{domains} の方は、パスワード、Google、GitHub ではログインできません。管理者は常にログインできるので、元に戻せます。",
+      "role": "初回ログイン時のロール",
+      "brands": "表示するブランド",
+      "scope": { "all": "すべてのブランド", "selected": "選択したブランド" },
+      "note": "初めてログインする方にのみ適用されます。ロールは後からメンバーで変更できます。",
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "会社アカウントでのログインを保存しました。",
+      "errors": {
+        "not_admin": "会社アカウントでのログインを変更できるのは管理者のみです。",
+        "plan": "会社アカウントでのログインは Enterprise プランでご利用いただけます。",
+        "not_connected": "会社アカウントでのログインはまだ接続されていません。",
+        "invalid": "フォームに問題があります。確認してもう一度お試しください。",
+        "brands": "ブランドを 1 つ以上選んでください。",
+        "failed": "保存できませんでした。もう一度お試しください。"
+      }
+    },
     "billingStatus": {
       "canceled": "キャンセル済み",
       "pastDue": "支払い期限切れ",
@@ -21394,6 +21597,7 @@
     "rolesAccess": "ロールとアクセス権",
     "teamRolesAccess": "チーム、ロール、アクセス権",
     "teamViews": {
+      "sso": "ログイン（SSO）",
       "label": "チームビュー",
       "members": "メンバー",
       "roles": "ロールと権限",
@@ -21632,7 +21836,8 @@
         "team": "チーム",
         "brand": "ブランド",
         "prompt": "Prompt",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "データのエクスポート"
       },
       "columns": {
         "when": "日時",
@@ -21641,6 +21846,11 @@
         "brand": "ブランド"
       },
       "actions": {
+        "data": {
+          "export_started": "ワークスペース全体のエクスポートを開始しました",
+          "export_started_brands": "一部のブランドのエクスポートを開始しました",
+          "export_downloaded": "データのエクスポートをダウンロードしました"
+        },
         "team": {
           "member_invited": "新しいメンバーを{role}として招待しました",
           "invite_revoked": "招待を取り消しました",

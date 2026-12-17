@@ -30,6 +30,7 @@ export const CSV_HEADERS = [
   'platform',
   'model',
   'region',
+  'run',
   'mention_count',
   'citation_count',
   'visibility_score',
@@ -78,11 +79,30 @@ export function partsInOrder(names) {
 }
 
 /**
+ * Which of its UTC day's answers to the same prompt, engine, model and
+ * location an answer is (1 for the first), as Visibility tells a day's runs
+ * apart (prompt_results_superseded). Call it for every answer of a day, oldest
+ * first (created_at, id): it counts them.
+ *
+ * @returns {(row: Record<string, any>) => number}
+ */
+export function dayRunCounter() {
+  const seen = new Map();
+  return (row) => {
+    const key = `${row.prompt_id}|${row.platform}|${row.model_used ?? ''}|${row.region ?? ''}`;
+    const run = (seen.get(key) ?? 0) + 1;
+    seen.set(key, run);
+    return run;
+  };
+}
+
+/**
  * One answer as the export gives it.
  * @param {Record<string, any>} row a prompt_results row (RESULT_COLUMNS)
  * @param {{ text: string, topic: string } | undefined} prompt
+ * @param {number} [run] which of the day's answers it is (dayRunCounter), 1 by default
  */
-export function exportRecord(row, prompt) {
+export function exportRecord(row, prompt, run = 1) {
   const citations = Array.isArray(row.citations) ? row.citations : [];
   const competitors = Array.isArray(row.competitor_mentions) ? row.competitor_mentions : [];
   return {
@@ -94,6 +114,7 @@ export function exportRecord(row, prompt) {
     platform: row.platform,
     model: row.model_used ?? '',
     region: row.region ?? '',
+    run,
     mention_count: row.mention_count ?? 0,
     citation_count: row.citation_count ?? 0,
     visibility_score: row.visibility_score ?? 0,

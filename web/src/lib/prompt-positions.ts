@@ -13,6 +13,7 @@ import { slotPlatform } from '@/config/tracking-slots';
 import { extractHostname, normalizeDomain } from '@/lib/citations/classify';
 import { pageKey } from '@/lib/content/sources';
 import { dayIn, nextDay, startOfDayIn } from '@/lib/time-zone';
+import type { TextSegment } from '@/lib/mention-match';
 import type { Sentiment } from '@/types';
 
 /**
@@ -168,6 +169,8 @@ export function brandCitedPage(sourceLists: unknown[], brandDomains: string[]): 
 
 /** One stored answer, reduced to what the panel needs. */
 export interface PositionAnswer {
+  /** The answer's prompt_results id, for a link that opens it. */
+  id?: string;
   platform: string;
   createdAt: string;
   region: string | null;
@@ -194,6 +197,8 @@ export interface PositionStats {
 }
 
 export interface AnswerView {
+  /** The answer's prompt_results id, for a link that opens it. */
+  id?: string;
   at: string;
   region: string | null;
   mentioned: boolean;
@@ -229,6 +234,12 @@ export interface PlatformPositions {
   citationPosition: PositionStats | null;
   /** The engine's most recent answer in the window. */
   latest: AnswerView | null;
+  /**
+   * A short quote from the latest answer, split around the brand's and the
+   * competitors' names (answerQuote). The server action fills it in; null
+   * when there is no latest answer or its text is gone.
+   */
+  latestQuote: TextSegment[] | null;
   /** The latest answer misses the brand, but an earlier one in the window had it. */
   mentionedEarlier: boolean;
   citedEarlier: boolean;
@@ -314,6 +325,7 @@ function positionStats(values: number[]): PositionStats | null {
 
 function toView(a: PositionAnswer): AnswerView {
   return {
+    ...(a.id ? { id: a.id } : {}),
     at: a.createdAt,
     region: a.region,
     mentioned: a.mentioned,
@@ -365,6 +377,7 @@ function summarizePlatform(
     mentionPosition: positionStats(views.flatMap((v) => (v.mention ? [v.mention.position] : []))),
     citationPosition: positionStats(views.flatMap((v) => (v.citation ? [v.citation.rank] : []))),
     latest,
+    latestQuote: null,
     mentionedEarlier: !!latest && !latest.mentioned && earlier.some((v) => v.mentioned),
     citedEarlier: !!latest && !latest.cited && earlier.some((v) => v.cited),
     days,

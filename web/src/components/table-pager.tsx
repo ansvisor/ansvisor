@@ -3,14 +3,52 @@
 /**
  * Client-side table pagination shared by the citations page and the prompt
  * detail Top Sources card: a fixed page size, a state hook that resets on
- * filter changes, and the Previous/Next footer row.
+ * filter changes, and the Previous/Next footer row. A table may let people
+ * pick its rows per page (usePageSize), as Search Console does.
  */
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export const PAGE_SIZE = 100;
+
+export { PAGE_SIZE_OPTIONS, parsePageSize } from '@/lib/page-size';
+import { PAGE_SIZE_OPTIONS, parsePageSize } from '@/lib/page-size';
+
+/**
+ * Rows per page, remembered in this browser under `storageKey`. Starts at
+ * PAGE_SIZE when nothing (or nothing valid) is stored.
+ */
+export function usePageSize(storageKey: string): [number, (size: number) => void] {
+  const [size, setSize] = useState<number>(() => {
+    if (typeof window === 'undefined') return PAGE_SIZE;
+    try {
+      return parsePageSize(window.localStorage.getItem(storageKey)) ?? PAGE_SIZE;
+    } catch {
+      return PAGE_SIZE;
+    }
+  });
+  const choose = useCallback(
+    (next: number) => {
+      setSize(next);
+      try {
+        window.localStorage.setItem(storageKey, String(next));
+      } catch {
+        // Private mode or storage full: the choice lasts for this visit.
+      }
+    },
+    [storageKey],
+  );
+  return [size, choose];
+}
 
 /**
  * Per-table pagination state.
@@ -46,6 +84,8 @@ export function TablePager({
   start,
   end,
   onPage,
+  pageSize,
+  onPageSize,
 }: {
   page: number;
   totalPages: number;
@@ -53,9 +93,15 @@ export function TablePager({
   start: number;
   end: number;
   onPage: (p: number) => void;
+  /** With onPageSize, a "Rows per page" choice shows beside the pages. */
+  pageSize?: number;
+  onPageSize?: (size: number) => void;
 }) {
   const t = useTranslations('common.pager');
-  if (totalPages <= 1) return null;
+  const sizes = onPageSize !== undefined && pageSize !== undefined;
+  // The choice stays while there are more rows than its smallest option, so
+  // someone who picked 1,000 can come back down.
+  if (totalPages <= 1 && !(sizes && total > PAGE_SIZE_OPTIONS[0])) return null;
 
   return (
     <div className="flex items-center justify-between border-t px-4 py-3">
@@ -64,6 +110,30 @@ export function TablePager({
         {t('range', { start: String(start + 1), end: String(end), total: String(total) })}
       </span>
       <div className="flex items-center gap-2">
+        {sizes && (
+          <>
+            <span className="text-xs text-muted-foreground">{t('rowsPerPage')}</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(v) => {
+                const next = parsePageSize(v as string | null);
+                if (next) onPageSize(next);
+              }}
+              items={PAGE_SIZE_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
+            >
+              <SelectTrigger className="h-7 text-xs tabular-nums" aria-label={t('rowsPerPage')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PAGE_SIZE_OPTIONS.map((n) => (
+                  <SelectItem key={n} value={String(n)}>
+                    {n}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </>
+        )}
         <Button
           variant="outline"
           size="sm"

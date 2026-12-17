@@ -530,5 +530,13 @@
     "keep": "Download it from Visibility › Export › My exports. The file is kept for {days} days.",
     "open": "Open my exports",
     "footer": "You get this e-mail because you started this export in Ansvisor."
+  },
+  "accountExport": {
+    "subject": "Your {workspace} data export is ready",
+    "title": "Your {workspace} data export is ready",
+    "details": "{brands} brands · {rows} rows · {size}, as a .zip",
+    "keep": "Download it from Settings › Organization › Export your data. The file is kept for {days} days.",
+    "open": "Open Settings",
+    "footer": "You get this e-mail because you started this data export in Ansvisor."
   }
 }

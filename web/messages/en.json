@@ -97,7 +97,8 @@
     "text_required": "Enter the prompt's text.",
     "limit_check_failed": "Couldn't check your plan's prompt locations. Try again.",
     "too_many_prompts": "Import at most {max, number} prompts at a time.",
-    "platforms_not_in_plan": "{platforms} {count, plural, one {isn't} other {aren't}} in your plan. Add platform slots in Settings › Billing."
+    "platforms_not_in_plan": "{platforms} {count, plural, one {isn't} other {aren't}} in your plan. Add platform slots in Settings › Billing.",
+    "daily_runs_not_allowed": "{max, plural, one {Your workspace's prompts run once a day. Contact us to run them more often.} other {Your workspace's prompts can run at most # times a day.}}"
   },
   "aiUsage": {
     "meter": {
@@ -516,7 +517,8 @@
       "changeChatSettings": "Changing Chat's settings needs a plan",
       "changeTags": "Changing tags needs a plan",
       "removeTags": "Removing tags needs a plan",
-      "addActions": "Adding actions needs a plan"
+      "addActions": "Adding actions needs a plan",
+      "setDailyRuns": "Changing runs a day needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -790,6 +792,8 @@
     "hoursLeft": "{hours, plural, one {~# hour} other {~# hours}}",
     "fillsIn": "This fills in when tracking finishes.",
     "fillsLive": "Rows fill in as answers come in.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Just in",
     "ready": "Your first results are ready",
     "moreArriving": "New answers are arriving",
     "moreQueued": "Your tracking starts as soon as its turn comes",
@@ -814,6 +818,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Rows per page",
       "next": "Next",
       "previous": "Previous",
       "range": "{start}–{end} of {total}"
@@ -887,6 +892,8 @@
     "prompts": "Prompts",
     "content": "Content",
     "audit": "Audit",
+    "auditPages": "Pages",
+    "auditIssues": "Issues",
     "competitors": "Competitors",
     "citations": "Citations",
     "mentions": "Mentions",
@@ -11171,6 +11178,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continue with company account (SSO)",
+      "found": "{domain} signs in with a company account. No password needed: you'll go to your company's sign-in page and come back to Ansvisor.",
+      "continue": "Continue with company account",
+      "opening": "Opening your company's sign-in…",
+      "otherEmail": "Use another e-mail",
+      "withPassword": "Log in with a password",
+      "noSso": "{domain} has no company sign-in set up. Ask your company's Ansvisor admin, or log in with your e-mail and password.",
+      "errors": {
+        "failed": "Company sign-in didn't work. Try again, or ask your company's Ansvisor admin.",
+        "seats": "Your company's Ansvisor workspace has no seats left. Ask its admin to add seats.",
+        "required": "Your company asks you to sign in with your company account. Type your work e-mail and choose Continue with company account.",
+        "start": "Couldn't open your company's sign-in. Try again."
+      }
+    },
     "signIn": "Sign in",
     "logIn": "Log in",
     "logInTitle": "Log in to Ansvisor",
@@ -11181,6 +11203,7 @@
     "signUpWith": "Sign up with {provider}",
     "or": "or",
     "home": "Home",
+    "logoLink": "Ansvisor website (opens in a new tab)",
     "signOut": "Sign out",
     "email": "Email",
     "workEmail": "Work email",
@@ -11581,6 +11604,7 @@
       "citations": "Citations",
       "citationsTip": "Times answers cited your pages. The change is against the previous period.",
       "vsPrevious": "vs previous period",
+      "firstMeasurement": "first measurement",
       "asOf": "as of {date}",
       "netSentiment": "Net sentiment",
       "netSentimentTip": "Positive minus negative share of the answers that name your brand, as on the Mentions tab.",
@@ -11640,7 +11664,10 @@
       "copyFailed": "Couldn't copy the summary. Select the text and copy it instead.",
       "asOf": "As of {date}",
       "stalePaused": "Tracking is paused, so no change is shown.",
-      "staleNoRun": "No run since then, so no change is shown."
+      "staleNoRun": "No run since then, so no change is shown.",
+      "firstMeasurement": "First measurement",
+      "trendFromDay3": "trend from day 3",
+      "firstDaysHint": "Changes and the trend line show from the third day of tracking."
     },
     "platforms": {
       "title": "By AI platform",
@@ -11755,6 +11782,17 @@
       "goalLegend": "Action Center goal",
       "actionCompleted": "Completed: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action} other {# actions}} completed · {date}"
+    },
+    "firstMeasurement": {
+      "title": "First measurement · next to your competitors",
+      "subtitle": "Visibility score from the first tracking answers",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} points behind {name}",
+      "ahead": "{value} points ahead of {name}",
+      "tied": "Level with {name}",
+      "you": "You",
+      "barsLabel": "Visibility score by brand",
+      "note": "<b>The trend line appears here from day 3.</b> A new measurement is added every day; you'll see your rise and your competitors' day by day."
     },
     "topicMap": {
       "title": "Topics vs competitors",
@@ -15678,6 +15716,7 @@
       "eventDailyPulseCreated": "Daily Pulse created",
       "eventActionTaskSent": "Action Center task sent",
       "eventContentDraftSent": "Content page sent",
+      "eventTrackingRunCompleted": "Tracking data ready",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Secret Key (optional)",
@@ -17498,6 +17537,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Your first results are in: you're in {mentioned} of {answers} answers.",
+      "rival": "{name} is ahead of you on {count, plural, one {# prompt} other {# prompts}}.",
+      "show": "Show {count, plural, one {this prompt} other {these # prompts}}",
+      "showing": "Showing the {count, plural, one {# prompt} other {# prompts}} {name} leads.",
+      "showAll": "Show all",
+      "info": "Counted over the answers from your first days of tracking. A competitor is ahead on a prompt when the AI names it and not you, or ranks it above you. Until you pick a column, the table lists the prompts you're furthest behind on first.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} named",
+      "leaderTip": "{name} leads this prompt in your first answers.",
+      "fixFirst": "Fix this first",
+      "fixFirstTip": "A competitor leads here and you're furthest behind. Open it to see what to do.",
+      "seeAnswer": "See answer"
+    },
     "bulkResume": {
       "uses": "Uses {count} of your {left} prompt locations left",
       "over": "Needs {count} prompt locations · {left} left on your plan"
@@ -17695,6 +17748,9 @@
         "tooltipProduct": "A buyer question about “{product}”, one of the products in your catalog that sell most or that AI shopping answers show most.",
         "filter": "Shopping",
         "productLabel": "Product from your catalog: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Products from your catalog: {product} and {other}",
+        "tooltipPair": "A comparison of “{product}” and “{other}”, two products in the same category of your catalog that sell most or that AI shopping answers show most.",
         "categoryLabel": "Category from your catalog: {category}"
       },
       "catalogFocus": {
@@ -17726,6 +17782,8 @@
           "empty": "No category matches.",
           "shown": "{shown, number} of {total, number} categories shown",
           "more": "Show more",
+          "feedNote": "Categories come from your product feed: it has {count, plural, one {# category} other {# categories}}. New categories show here once they're in your feed.",
+          "manageCatalog": "Manage catalog",
           "rest": {
             "title": "The other categories, in turn",
             "best_selling": "Best-selling first",
@@ -17746,15 +17804,15 @@
           }
         }
       },
-      "addAll": "Add All",
+      "addAll": "Track All",
       "newSuggestions": "Find New Prompts",
       "language": {
         "label": "Language",
         "title": "The language new suggestions are written in. It starts on your brand's content language."
       },
       "generatingSuggestions": "Generating…",
-      "addingAll": "Adding…",
-      "addAllTitle": "Add every suggestion listed below to your tracked prompts",
+      "addingAll": "Starting…",
+      "addAllTitle": "Start tracking every suggestion listed below",
       "addAllDone": "{count, plural, one {# prompt added to your tracked list} other {# prompts added to your tracked list}}",
       "addAllHandled": "These suggestions were already added or dismissed",
       "addAllFailed": "Couldn't add the suggestions",
@@ -18323,7 +18381,8 @@
         "competition": "Competition",
         "runs": "Runs",
         "added": "Added",
-        "lastRun": "Last run"
+        "lastRun": "Last run",
+        "perDay": "Per day"
       },
       "picker": {
         "button": "Columns · {count}",
@@ -18344,6 +18403,7 @@
         "forbidden": "Only admins and managers can share a view with the brand.",
         "remove": "Remove {column}",
         "addLocation": "Add a location column",
+        "addColumn": "Add column",
         "metric": "Metric",
         "location": "Location",
         "add": "Add",
@@ -18364,7 +18424,8 @@
         "added": "When this prompt was added.",
         "lastRun": "When this prompt was last checked.",
         "prompt": "What people ask AI.",
-        "topic": "The subject people ask AI about."
+        "topic": "The subject people ask AI about.",
+        "perDay": "How many times a day this prompt is asked on each platform. Each run counts its locations once on your plan."
       },
       "runsCell": {
         "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
@@ -18675,6 +18736,15 @@
         "none": "No result",
         "untracked": "Not tracked"
       },
+      "quote": {
+        "label": "Quote from the answer",
+        "seeFull": "See the full answer",
+        "seeFullLabel": "See the full answer from {platform}",
+        "key": {
+          "brand": "Your brand",
+          "competitors": "Competitors"
+        }
+      },
       "tone": {
         "Early": "Early",
         "Mid": "Mid",
@@ -18759,6 +18829,7 @@
       }
     },
     "board": {
+      "firstShown": "Showing the first {shown} of {total} prompts. Narrow them with search or a filter to see the rest.",
       "layout": "Board",
       "label": "Prompts by work status",
       "columns": {
@@ -18825,7 +18896,8 @@
         "showResponse": "Show response",
         "hideResponse": "Hide response",
         "openFullPage": "Open full page",
-        "showingLatest": "Showing latest {shown} of {total, plural, one {# run} other {# runs}} for this platform."
+        "showingLatest": "Showing latest {shown} of {total, plural, one {# run} other {# runs}} for this platform.",
+        "run": "Run {run}"
       },
       "sources": {
         "title": "Top Sources",
@@ -18878,7 +18950,9 @@
         "empty": "No open opportunities for this prompt.",
         "briefReady": "Brief ready",
         "viewAll": "View all {total}"
-      }
+      },
+      "dailyRuns": "{count}× a day",
+      "dailyRunsTitle": "Asked {count} times a day on each platform. Visibility shows the day's average."
     },
     "outcomes": {
       "volumes": {
@@ -19066,6 +19140,25 @@
       "empty": "No volume data available",
       "estQueries": "Est. queries:",
       "share": "Share:"
+    },
+    "dailyRuns": {
+      "title": "Runs a day",
+      "lead": "How many times a day the selected prompts are asked on each platform. Visibility shows the day's average across runs.",
+      "selected": "{count, plural, one {# prompt selected} other {# prompts selected}}",
+      "times": "{count, plural, one {Once a day} other {# times a day}}",
+      "default": "Default",
+      "zone": "Approximate start times in {zone}.",
+      "utc": "Approximate start times in UTC.",
+      "usage": "Prompt locations",
+      "usageTip": "Each run counts a prompt's locations once on your plan. Paused prompts don't count until they are resumed.",
+      "usageLine": "{before} → {after} of {max}",
+      "over": "That's more than your plan's prompt locations. Pick fewer runs or pause some prompts.",
+      "saved": "{count, plural, one {# prompt now runs} other {# prompts now run}} {runs, plural, one {once a day} other {# times a day}}.",
+      "saveFailed": "Couldn't change the runs a day. Try again.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "cell": "{count}×",
+      "bulkButton": "Runs a day"
     }
   },
   "promptDemand": {
@@ -20988,6 +21081,116 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Export your data",
+      "description": "Download everything Ansvisor holds for your brands in one .zip: prompts, every AI answer, sources, competitors, Action Center, content drafts, team and Activity log. Use it when a contract ends or for a GDPR / KVKK data request.",
+      "prepare": "Prepare export…",
+      "adminNote": "Only Admins see this. Each export and each download is written to the Activity log.",
+      "started": {
+        "title": "Export started",
+        "description": "We'll e-mail you when it's ready. You can leave this page."
+      },
+      "list": {
+        "export": "Export",
+        "status": "Status",
+        "empty": "No exports yet.",
+        "failed": "Couldn't load your exports.",
+        "workspace": "Whole workspace",
+        "workspaceBrands": "Whole workspace · {count, plural, one {# brand} other {# brands}}",
+        "someBrands": "{count, plural, one {# brand} other {# brands}}",
+        "rows": "{count, plural, one {{rows} row} other {{rows} rows}}",
+        "progress": "{percent}% prepared",
+        "queued": "Starts shortly",
+        "removedIn": "Removed {when}",
+        "removedOn": "Removed on {day}",
+        "error": {
+          "too_large": "Over 4 GB: export fewer brands",
+          "forbidden": "Only an Admin can export",
+          "other": "Something went wrong"
+        }
+      },
+      "status": {
+        "queued": "Queued",
+        "running": "Preparing",
+        "ready": "Ready",
+        "failed": "Failed",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      },
+      "actions": {
+        "download": "Download",
+        "cancel": "Cancel",
+        "again": "Create again",
+        "retry": "Try again",
+        "close": "Cancel",
+        "start": "Start export"
+      },
+      "dialog": {
+        "description": "One .zip with a folder for each brand and a README that explains every file. We prepare it in the background and e-mail you when it's ready.",
+        "what": "What to export",
+        "workspace": "Whole workspace",
+        "workspaceHint": "{count, plural, one {The brand} other {All # brands}}, the team and the Activity log",
+        "brands": "Some brands",
+        "brandsHint": "Pick the brands; no team or workspace files",
+        "format": "Answers and sources as",
+        "csvHint": "For Excel and Google Sheets, one file a month",
+        "ndjsonHint": "For data warehouses and code",
+        "contents": "In the package",
+        "leftOut": "Left out: passwords, API keys and other secrets, billing details, and Chat conversations (each person's own).",
+        "retention": "We keep each AI answer's full text for 13 months. Older answers come with their date, platform, scores, sources and competitors, and an empty answer column.",
+        "personal": "The package holds team members' names and e-mails: share it with care.",
+        "estimate": "About {rows} answers · {size}",
+        "limits": "One export runs at a time; a workspace can make {max} in {days} days.",
+        "emailTo": "We e-mail {email} when it's ready. The file is kept for {keep} days.",
+        "email": "We e-mail you when it's ready. The file is kept for {keep} days."
+      },
+      "contents": {
+        "brands": "Brands & settings",
+        "prompts": "Topics & prompts",
+        "answers": "Every AI answer",
+        "sources": "Sources",
+        "competitors": "Competitors",
+        "visibility": "Daily visibility",
+        "actionCenter": "Action Center",
+        "drafts": "Content drafts",
+        "audits": "Site audits",
+        "team": "Team",
+        "activity": "Activity log"
+      },
+      "refused": {
+        "failed": "Couldn't do that. Try again.",
+        "not_found": "That export is no longer there.",
+        "forbidden": "Only an Admin can export the workspace's data.",
+        "busy": "An export is already being prepared. Wait for it, or cancel it.",
+        "weekly": "A workspace can make {max} exports in {days} days.",
+        "too_large": "This would be over 4 GB. Pick fewer brands.",
+        "no_brands": "Pick at least one brand.",
+        "gone": "This file is no longer available."
+      }
+    },
+    "sso": {
+      "title": "Company sign-in (SSO)",
+      "planOnly": "Company sign-in comes with the Enterprise plan.",
+      "notConnected": "Not connected yet. Write to support and we'll set it up with your IT team.",
+      "connected": "Connected for {domains}. People with these e-mail addresses sign in through your company.",
+      "enforce": "Only company sign-in",
+      "enforceHint": "People on {domains} can't sign in with a password, Google or GitHub. Admins always can, so you can get back in.",
+      "role": "Role the first time someone signs in",
+      "brands": "Brands they see",
+      "scope": { "all": "All brands", "selected": "Selected brands" },
+      "note": "This applies only to people signing in for the first time. Change anyone's role later under Members.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Company sign-in saved.",
+      "errors": {
+        "not_admin": "Only Admins can change company sign-in.",
+        "plan": "Company sign-in comes with the Enterprise plan.",
+        "not_connected": "Company sign-in isn't connected yet.",
+        "invalid": "Something in the form isn't right. Check it and try again.",
+        "brands": "Pick at least one of your brands.",
+        "failed": "Couldn't save. Please try again."
+      }
+    },
     "billingStatus": {
       "canceled": "Canceled",
       "pastDue": "Past Due",
@@ -21023,6 +21226,7 @@
     "rolesAccess": "Roles & access",
     "teamRolesAccess": "Team, roles & access",
     "teamViews": {
+      "sso": "Sign-in (SSO)",
       "label": "Team views",
       "members": "Members",
       "roles": "Roles & permissions",
@@ -21261,7 +21465,8 @@
         "team": "Team",
         "brand": "Brands",
         "prompt": "Prompts",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Data export"
       },
       "columns": {
         "when": "When",
@@ -21270,6 +21475,11 @@
         "brand": "Brand"
       },
       "actions": {
+        "data": {
+          "export_started": "Started an export of the whole workspace",
+          "export_started_brands": "Started an export of some brands",
+          "export_downloaded": "Downloaded a data export"
+        },
         "team": {
           "member_invited": "Invited a new member as {role}",
           "invite_revoked": "Cancelled an invitation",
@@ -24514,6 +24724,18 @@
       "saved": "Automatic jobs saved.",
       "invalidCap": "A cap is a whole number from 0 to {max, number}; leave it empty for no cap."
     },
+    "dailyRuns": {
+      "title": "Runs per day",
+      "description": "Let this account ask a prompt more than once a day. Off unless the customer asks for it.",
+      "toggle": "Allow more than one run a day",
+      "most": "Most runs a prompt can have",
+      "inUse": "In use now",
+      "inUseLine": "{prompts} prompts on 2+ runs · +{locations} prompt locations",
+      "note": "Each extra run counts as one more prompt location against this account’s prompt limit. Turning this off or lowering it brings every prompt above it down at once; nothing is deleted.",
+      "planOnly": "Only Growth and Enterprise accounts can have more than one run a day.",
+      "saved": "Prompts can now run up to {runs} times a day.",
+      "turnedOff": "Runs per day is off: every prompt runs once a day."
+    },
     "planLimits": {
       "title": "Custom limits",
       "description": "This Enterprise contract’s own limits. A limit not set here is the Enterprise plan’s default.",
@@ -24539,6 +24761,59 @@
         "maxDomainsPerBrand": "Domains per brand"
       }
     },
+    "sso": {
+      "title": "Company sign-in (SSO)",
+      "description": "Let this workspace's people sign in through their company's identity provider (SAML 2.0: Okta, Microsoft Entra ID, Google Workspace and others).",
+      "statusOn": "Connected",
+      "statusOff": "Not connected",
+      "planOnly": "Only a plan with SSO (Enterprise) can have company sign-in.",
+      "notConfigured": "Company sign-in isn't set up on this server yet: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF are missing, or SAML SSO is off in Supabase.",
+      "acsUrl": "Our ACS URL",
+      "entityId": "Our Entity ID",
+      "copy": "Copy {what}",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select it and copy by hand.",
+      "metadata": "Their metadata URL or XML",
+      "metadataPlaceholder": "https://company.okta.com/app/…/sso/saml/metadata, or paste the XML",
+      "metadataKeep": "Leave empty to keep the current metadata",
+      "domains": "E-mail domains",
+      "domainsHint": "People with these addresses sign in here. A domain belongs to one workspace; public mail domains (gmail.com…) aren't allowed.",
+      "role": "New people join as",
+      "roles": {
+        "analyst": "Analyst",
+        "manager": "Manager"
+      },
+      "brands": "Brands for new people",
+      "scope": {
+        "all": "All brands",
+        "selected": "Selected brands"
+      },
+      "noBrands": "This workspace has no brands yet.",
+      "note": "Someone already in the workspace under the same e-mail keeps their role and brands. People are added only while the plan has seats.",
+      "connect": "Connect",
+      "save": "Save",
+      "working": "Saving…",
+      "connected": "Company sign-in connected",
+      "saved": "Company sign-in saved",
+      "remove": "Remove",
+      "removeConfirm": "Remove company sign-in? People keep their accounts.",
+      "removeYes": "Remove",
+      "cancel": "Cancel",
+      "removed": "Company sign-in removed",
+      "errors": {
+        "plan": "Only a plan with SSO (Enterprise) can have company sign-in.",
+        "metadata": "Paste their metadata: an https URL or the XML.",
+        "domains_empty": "Enter at least one e-mail domain.",
+        "domains_invalid": "“{domain}” isn't a domain.",
+        "domains_too_many": "At most 20 domains.",
+        "domains_public": "{domain} is a public mail domain; anyone can have an address there.",
+        "domain_taken": "{domain} signs in to another workspace already.",
+        "brands": "Pick at least one of this workspace's brands.",
+        "not_configured": "Company sign-in isn't set up on this server yet.",
+        "rejected": "Supabase refused it: {message}",
+        "unreachable": "Couldn't reach Supabase. Try again."
+      }
+    },
     "log": {
       "title": "Staff changes",
       "empty": "No changes yet.",
@@ -24554,7 +24829,11 @@
       "accountStopped": "Stopped the account (was {status})",
       "accountStarted": "Started the account again ({status})",
       "automationChanged": "Changed the automatic jobs",
+      "dailyRunsChanged": "Changed runs per day from {from} to {to}",
       "limitChanged": "Changed {limit} from {from} to {to}",
+      "ssoConnected": "Connected company sign-in ({domains})",
+      "ssoChanged": "Changed company sign-in ({domains})",
+      "ssoDisconnected": "Removed company sign-in ({domains})",
       "planDefault": "the plan default"
     }
   },
@@ -24665,7 +24944,7 @@
     },
     "alerts": {
       "title": "Alerts to staff",
-      "description": "E-mailed to the team: at once, then at most once an hour while it lasts.",
+      "description": "E-mailed to the team: at once, then at most once an hour while it lasts (a late run at most every 8 hours).",
       "when": "When",
       "lastSent": "Last sent",
       "kinds": {

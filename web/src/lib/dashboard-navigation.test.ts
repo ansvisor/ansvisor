@@ -370,6 +370,23 @@ describe('activeChildHref', () => {
     expect(activeChildHref(prompts, '/dashboard/prompts/topicsx')).toBeNull();
     expect(activeChildHref(content, '/dashboard/audit')).toBeNull();
   });
+
+  it('marks Site Audit’s tab by the address’s query: Overview plain', () => {
+    const items = dashboardNav.flatMap((group) => group.items);
+    const children = items.find((item) => item.title === 'Site Audit')!.children!;
+    expect(activeChildHref(children, '/dashboard/audit')).toBe('/dashboard/audit');
+    expect(activeChildHref(children, '/dashboard/audit', 'tab=pages&view=board')).toBe(
+      '/dashboard/audit?tab=pages',
+    );
+    expect(activeChildHref(children, '/dashboard/audit', 'tab=issues')).toBe(
+      '/dashboard/audit?tab=issues',
+    );
+    // Issues' old address.
+    expect(activeChildHref(children, '/dashboard/audit', 'tab=opportunities')).toBe(
+      '/dashboard/audit?tab=issues',
+    );
+    expect(activeChildHref(children, '/dashboard/content', 'tab=pages')).toBeNull();
+  });
 });
 
 describe('childLinkHref', () => {

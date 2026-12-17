@@ -27,6 +27,7 @@ import {
 import { DEFAULT_PROMPT_RANGE_DAYS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import { PROMPT_DELETE_BATCH } from '@/lib/prompt-bulk-actions';
 import { isValidLocation } from '@/lib/region';
+import { effectiveMaxDailyRuns, isDailyRuns } from '@/lib/daily-runs';
 import { createLimiter } from '@/lib/limiter';
 import {
   MATRIX_READS_AT_ONCE,
@@ -109,6 +110,10 @@ function mapPromptRow(row: Record<string, unknown>): Prompt {
     ...(row.waiting_since ? { waitingSince: row.waiting_since as string } : {}),
     // Only one written for a stage (00610) carries it; none before 00610.
     ...stageField(row.funnel_stage),
+    // Only one asked more than once a day (00638) carries it.
+    ...(typeof row.daily_runs === 'number' && row.daily_runs > 1
+      ? { dailyRuns: row.daily_runs }
+      : {}),
   };
 }
 
@@ -165,7 +170,9 @@ export type PromptErrorCode =
   | 'prompts_unavailable'
   | 'text_required'
   | 'limit_check_failed'
-  | 'too_many_prompts';
+  | 'too_many_prompts'
+  // More runs a day than the workspace may have (00638).
+  | 'daily_runs_not_allowed';
 
 /** The figures and names a refusal's words carry. */
 export type PromptErrorValues = Record<string, string | number>;
@@ -410,6 +417,7 @@ export async function updatePrompt(
     platforms: string[];
     waiting: string[];
     regions: string[];
+    dailyRuns: number;
     active: boolean;
   } | null = null;
   if (
@@ -420,7 +428,7 @@ export async function updatePrompt(
     const { data: promptRow } = await supabase
       .from('prompts')
       .select(
-        'platforms, waiting_platforms, regions, is_active, prompt_sets!inner(brand_id, brands!inner(organization_id, shopping_mode_enabled))',
+        'platforms, waiting_platforms, regions, daily_runs, is_active, prompt_sets!inner(brand_id, brands!inner(organization_id, shopping_mode_enabled))',
       )
       .eq('id', id)
       .single();
@@ -436,6 +444,7 @@ export async function updatePrompt(
       platforms: (promptRow?.platforms as string[] | null) ?? [],
       waiting: (promptRow?.waiting_platforms as string[] | null) ?? [],
       regions: (promptRow?.regions as string[] | null) ?? [],
+      dailyRuns: (promptRow?.daily_runs as number | null) ?? 1,
       active: Boolean(promptRow?.is_active),
     };
   }
@@ -458,7 +467,7 @@ export async function updatePrompt(
         const added = platforms.filter((p) => slotPlatform(p) && !ctx!.platforms.includes(p));
         if (added.length) {
           const used = await getOrgSlotUsage(supabase, ctx.organizationId);
-          const need = promptLocationCount(ctx.regions);
+          const need = promptLocationCount(ctx.regions, ctx.dailyRuns);
           const full = added.find((p) => freeSlots(plan.slots!, used, p) < need);
           if (full) {
             throw new Error(
@@ -534,7 +543,7 @@ export async function updatePromptLocations(
 
   const { data: promptRow } = await supabase
     .from('prompts')
-    .select('regions, is_active, prompt_sets!inner(brands!inner(organization_id))')
+    .select('regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))')
     .eq('id', id)
     .single();
   const orgId = (
@@ -543,7 +552,11 @@ export async function updatePromptLocations(
   if (!orgId) return { error: 'Prompt not found', code: 'not_found' };
 
   // A paused prompt takes no room; its locations are counted when resumed.
-  const delta = regions.length - promptLocationCount(promptRow?.regions as string[] | null);
+  // Each location counts once a run (00638).
+  const runs = (promptRow?.daily_runs as number | null) ?? 1;
+  const delta =
+    promptLocationCount(regions, runs) -
+    promptLocationCount(promptRow?.regions as string[] | null, runs);
   if (delta > 0 && promptRow?.is_active !== false) {
     const plan = await getOrgPlan(orgId);
     const usage = await getOrgLocationUsage(supabase, orgId);
@@ -638,11 +651,19 @@ export async function bulkUpdatePromptLocations(
     };
   }
 
-  const rows: { id: string; regions: string[]; isActive: boolean; organizationId: string }[] = [];
+  const rows: {
+    id: string;
+    regions: string[];
+    dailyRuns: number;
+    isActive: boolean;
+    organizationId: string;
+  }[] = [];
   for (let i = 0; i < ids.length; i += BULK_LOCATION_READ_CHUNK) {
     const { data, error } = await supabase
       .from('prompts')
-      .select('id, regions, is_active, prompt_sets!inner(brands!inner(organization_id))')
+      .select(
+        'id, regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))',
+      )
       .in('id', ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
     if (error) return { error: error.message };
     for (const row of data ?? []) {
@@ -652,6 +673,7 @@ export async function bulkUpdatePromptLocations(
       rows.push({
         id: row.id as string,
         regions: (row.regions as string[] | null) ?? [],
+        dailyRuns: (row.daily_runs as number | null) ?? 1,
         isActive: row.is_active !== false,
         organizationId: orgId,
       });
@@ -826,6 +848,7 @@ export async function bulkUpdatePromptPlatforms(
     waiting_platforms: string[];
     models: string[];
     regions: string[];
+    daily_runs: number;
     is_active: boolean;
     organizationId: string;
   }[] = [];
@@ -833,7 +856,7 @@ export async function bulkUpdatePromptPlatforms(
     const { data, error } = await supabase
       .from('prompts')
       .select(
-        'id, platforms, waiting_platforms, models, regions, is_active, prompt_sets!inner(brands!inner(organization_id))',
+        'id, platforms, waiting_platforms, models, regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))',
       )
       .in('id', ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
     if (error) return { error: error.message };
@@ -847,6 +870,7 @@ export async function bulkUpdatePromptPlatforms(
         waiting_platforms: (row.waiting_platforms as string[] | null) ?? [],
         models: (row.models as string[] | null) ?? [],
         regions: (row.regions as string[] | null) ?? [],
+        daily_runs: (row.daily_runs as number | null) ?? 1,
         is_active: row.is_active !== false,
         organizationId: orgId,
       });
@@ -940,14 +964,21 @@ export interface LocationQuota {
    * set by getLocationQuota, absent where the quota comes from elsewhere.
    */
   region?: string;
+  /**
+   * The most runs a day the workspace's prompts may have (00638): 1 unless
+   * Ansvisor staff allowed more, on Growth or Enterprise. Set by
+   * getLocationQuota.
+   */
+  maxDailyRuns?: number;
 }
 
 export async function getLocationQuota(brandId: string): Promise<LocationQuota> {
   const supabase = await createClient();
   const { organizationId: orgId, region } = await getBrandContext(supabase, brandId);
-  const [plan, usage] = await Promise.all([
+  const [plan, usage, maxDailyRuns] = await Promise.all([
     getOrgPlan(orgId),
     getOrgLocationUsage(supabase, orgId),
+    orgDailyRunsAllowance(supabase, orgId),
   ]);
   return {
     maxPrompts: plan.limits.maxPrompts,
@@ -955,6 +986,7 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
     planId: plan.id,
     planName: plan.name,
     region,
+    maxDailyRuns: effectiveMaxDailyRuns(plan.id, maxDailyRuns),
   };
 }
 
@@ -1190,6 +1222,7 @@ export type SetPromptActiveResult =
 
 type ResumeRow = {
   regions: unknown;
+  daily_runs?: number | null;
   is_active: boolean | null;
   prompt_sets: unknown;
 };
@@ -1212,6 +1245,7 @@ async function resumeLimitError(
     rows.map((row) => ({
       isActive: row.is_active !== false,
       regions: row.regions as string[] | null,
+      dailyRuns: row.daily_runs,
     })),
   );
   if (adding <= 0) return null;
@@ -1269,7 +1303,7 @@ export async function setPromptActive(
   if (isActive) {
     const { data: row, error } = await supabase
       .from('prompts')
-      .select('regions, is_active, prompt_sets!inner(brands!inner(organization_id))')
+      .select('regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))')
       .eq('id', id)
       .single();
     if (error || !row) return { error: 'Prompt not found', code: 'not_found' };
@@ -1551,7 +1585,7 @@ export async function setPromptsActive(
   if (isActive) {
     const { data: rows, error } = await supabase
       .from('prompts')
-      .select('regions, is_active, prompt_sets!inner(brands!inner(organization_id))')
+      .select('regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))')
       .in('id', ids);
     if (error) return { error: error.message };
     const refused = await resumeLimitError(supabase, (rows ?? []) as ResumeRow[]);
@@ -1565,6 +1599,139 @@ export async function setPromptsActive(
     .select('id');
   if (error) return { error: error.message };
   return { updated: data?.length ?? 0 };
+}
+
+/** What staff allowed the workspace (organizations.max_daily_runs, 00638); 1 when unreadable. */
+async function orgDailyRunsAllowance(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  organizationId: string,
+): Promise<number> {
+  const { data } = await supabase
+    .from('organizations')
+    .select('max_daily_runs')
+    .eq('id', organizationId)
+    .maybeSingle();
+  const value = (data as { max_daily_runs?: unknown } | null)?.max_daily_runs;
+  return isDailyRuns(value) ? value : 1;
+}
+
+export type SetPromptsDailyRunsResult =
+  | { updated: number }
+  | {
+      error: string;
+      code?: 'plan_limit' | PromptErrorCode;
+      limit?: 'locations';
+      values?: PromptErrorValues;
+    };
+
+/**
+ * How many times a day these prompts are asked (00638), 1 to what Ansvisor
+ * staff allowed the workspace. Each run counts a prompt's locations once on
+ * the plan, so raising it is metered like adding locations: when the plan
+ * has no room for the active prompts' extra runs, nothing is written. Paused
+ * prompts take no room until resumed. The database refuses a prompt above
+ * the workspace's allowance too (guard_prompt_daily_runs). RLS decides which
+ * prompts the caller may change. Errors come back as values.
+ */
+export async function setPromptsDailyRuns(
+  promptIds: string[],
+  runs: number,
+): Promise<SetPromptsDailyRunsResult> {
+  await assertWritable();
+  const ids = [...new Set(promptIds)].filter(Boolean);
+  if (!isDailyRuns(runs)) {
+    return {
+      error: 'Runs a day must be 1 to 4.',
+      code: 'daily_runs_not_allowed',
+      values: { max: 4 },
+    };
+  }
+  if (ids.length === 0) return { error: 'Select at least one prompt.', code: 'no_prompt' };
+  const supabase = await createClient();
+
+  const rows: {
+    id: string;
+    regions: string[];
+    dailyRuns: number;
+    isActive: boolean;
+    orgId: string;
+  }[] = [];
+  for (let i = 0; i < ids.length; i += BULK_LOCATION_READ_CHUNK) {
+    const { data, error } = await supabase
+      .from('prompts')
+      .select(
+        'id, regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))',
+      )
+      .in('id', ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
+    if (error) return { error: error.message };
+    for (const row of data ?? []) {
+      const orgId = (row.prompt_sets as unknown as { brands: { organization_id: string } } | null)
+        ?.brands?.organization_id;
+      if (!orgId) continue;
+      rows.push({
+        id: row.id as string,
+        regions: (row.regions as string[] | null) ?? [],
+        dailyRuns: (row.daily_runs as number | null) ?? 1,
+        isActive: row.is_active !== false,
+        orgId,
+      });
+    }
+  }
+  const orgIds = new Set(rows.map((row) => row.orgId));
+  if (rows.length === 0 || orgIds.size !== 1) {
+    return { error: 'None of the selected prompts are available.', code: 'prompts_unavailable' };
+  }
+  const [orgId] = orgIds;
+  const changing = rows.filter((row) => row.dailyRuns !== runs);
+  if (changing.length === 0) return { updated: 0 };
+
+  const [plan, allowance] = await Promise.all([
+    getOrgPlan(orgId),
+    orgDailyRunsAllowance(supabase, orgId),
+  ]);
+  const most = effectiveMaxDailyRuns(plan.id, allowance);
+  if (runs > most) {
+    return {
+      error: `Your workspace's prompts can run at most ${most} ${most === 1 ? 'time' : 'times'} a day.`,
+      code: 'daily_runs_not_allowed',
+      values: { max: most },
+    };
+  }
+
+  const adding = changing
+    .filter((row) => row.isActive)
+    .reduce(
+      (sum, row) =>
+        sum +
+        promptLocationCount(row.regions, runs) -
+        promptLocationCount(row.regions, row.dailyRuns),
+      0,
+    );
+  if (adding > 0) {
+    let limitError: string | null;
+    try {
+      const usage = await getOrgLocationUsage(supabase, orgId);
+      limitError = locationLimitMessage(plan, usage.total, adding);
+    } catch {
+      return { error: 'Could not check your plan. Try again.', code: 'limit_check_failed' };
+    }
+    if (limitError) return { error: limitError, code: 'plan_limit', limit: 'locations' };
+  }
+
+  let updated = 0;
+  for (let i = 0; i < changing.length; i += BULK_LOCATION_READ_CHUNK) {
+    const { data, error } = await supabase
+      .from('prompts')
+      .update({ daily_runs: runs })
+      .in(
+        'id',
+        changing.slice(i, i + BULK_LOCATION_READ_CHUNK).map((row) => row.id),
+      )
+      .select('id');
+    if (error) return { error: error.message };
+    updated += data?.length ?? 0;
+  }
+  return { updated };
 }
 
 /**
@@ -1632,6 +1799,14 @@ export interface PromptsPageData {
    * (today's columns). Undefined when not asked for.
    */
   tableViews?: PromptTableViews | null;
+  /**
+   * A brand over the page's threshold (`serverOver`): the table pages on the
+   * server (tablePage), so the read answers this summary and no roster
+   * (promptSets, visibility, positions empty). Set by /api/prompts/read.
+   */
+  server?: import('@/lib/prompt-table-page').PromptRosterSummary;
+  /** With `server`: the table's first page, for the query the page sent. */
+  serverPage?: import('@/lib/prompt-table-page').PromptTablePage;
 }
 
 /** What the page asks of getPromptsPageData besides the rows. */

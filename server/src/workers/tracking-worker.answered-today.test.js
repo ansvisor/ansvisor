@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * it, so a second run the same day costs nothing it already paid for.
  */
 
-const db = vi.hoisted(() => ({ rpc: [], answeredAt: null }));
+const db = vi.hoisted(() => ({ rpc: [], answeredAt: null, dailyRuns: 1, maxRuns: 1 }));
 
 vi.mock('../config/supabase.js', () => {
   const answer = (table, ops) => {
@@ -23,7 +23,7 @@ vi.mock('../config/supabase.js', () => {
       case 'prompts':
         return {
           data: [
-            { id: 'p1', text: 'best x', platforms: ['chatgpt-web'] },
+            { id: 'p1', text: 'best x', platforms: ['chatgpt-web'], daily_runs: db.dailyRuns },
             { id: 'p2', text: 'cheap x', platforms: ['chatgpt-web'] },
           ],
           error: null,
@@ -33,7 +33,15 @@ vi.mock('../config/supabase.js', () => {
         if (did('not')) return { data: [{ id: 'yesterday' }], error: null };
         return { error: null };
       case 'organizations':
-        return { data: { plan: 'growth', plan_overrides: null, add_on_slots: {} }, error: null };
+        return {
+          data: {
+            plan: 'growth',
+            plan_overrides: null,
+            add_on_slots: {},
+            max_daily_runs: db.maxRuns,
+          },
+          error: null,
+        };
       case 'prompt_results':
         return { data: { id: 'result-1', created_at: db.answeredAt }, error: null };
       default:
@@ -119,7 +127,7 @@ vi.mock('../lib/answered-today.js', async (importOriginal) => ({
   answeredTodayKeys: vi.fn(async () => {
     if (answeredToday.gate) await answeredToday.gate();
     if (answeredToday.fail) throw new Error('timeout');
-    return new Set(answeredToday.keys);
+    return new Map([...answeredToday.keys].map((key) => [key, 1]));
   }),
 }));
 
@@ -135,6 +143,8 @@ beforeEach(() => {
   db.rpc = [];
   db.answeredAt = new Date().toISOString();
   cloud.on = true;
+  db.dailyRuns = 1;
+  db.maxRuns = 1;
   answeredToday.keys = new Set();
   answeredToday.fail = false;
   answeredToday.gate = null;
@@ -180,6 +190,50 @@ describe('one answer a day', () => {
     answeredToday.keys = new Set([answerKey({ promptId: 'p1', platform: 'chatgpt-web' })]);
     await run({});
     expect(asked().sort()).toEqual(['p1', 'p2']);
+  });
+});
+
+/**
+ * Runs per day (00638, daily-runs.js): a prompt on two runs, in a brand
+ * without a time zone, runs at 02:00 and 14:00 UTC. Answered once today, it
+ * is asked again from 14:00, and not before.
+ */
+describe('a prompt on more than one run a day', () => {
+  const answeredOnce = () =>
+    new Set([
+      answerKey({ promptId: 'p1', platform: 'chatgpt-web' }),
+      answerKey({ promptId: 'p2', platform: 'chatgpt-web' }),
+    ]);
+  afterEach(() => vi.useRealTimers());
+
+  it('is asked again once its second run hour has come', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-16T15:30:00Z'));
+    db.dailyRuns = 2;
+    db.maxRuns = 2;
+    answeredToday.keys = answeredOnce();
+    await run({});
+    expect(asked()).toEqual(['p1']);
+  });
+
+  it('is not asked again before its second run hour', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-16T10:00:00Z'));
+    db.dailyRuns = 2;
+    db.maxRuns = 2;
+    answeredToday.keys = answeredOnce();
+    await run({});
+    expect(asked()).toEqual([]);
+  });
+
+  it('runs once a day where staff turned it off, whatever the prompt says', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-16T15:30:00Z'));
+    db.dailyRuns = 2;
+    db.maxRuns = 1;
+    answeredToday.keys = answeredOnce();
+    await run({});
+    expect(asked()).toEqual([]);
   });
 });
 

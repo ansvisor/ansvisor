@@ -13,6 +13,16 @@ describe('modelFamilies', () => {
   });
 });
 
+describe('Gemini app answers', () => {
+  it("reads the Gemini app's model names as Gemini, one filter entry with its other slugs", () => {
+    expect(modelLabel('3.1 Flash-Lite')).toBe(modelLabel('gemini-web'));
+    expect(modelLabel('4 Hydrogen')).toBe('Gemini');
+    expect(
+      modelFamilies(['3.1 Flash-Lite', '3.5 Flash-Lite', '4 Hydrogen', 'gemini-web', 'gpt-5-5']),
+    ).toEqual(['3.1 Flash-Lite,3.5 Flash-Lite,4 Hydrogen,gemini-web', 'gpt-5-5']);
+  });
+});
+
 describe('modelFamilyValue', () => {
   const families = ['chatgpt-web,gpt-5-chat-latest', 'perplexity-web'];
 

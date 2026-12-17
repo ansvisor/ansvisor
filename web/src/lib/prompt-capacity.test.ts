@@ -162,3 +162,19 @@ describe('waitOverSlots', () => {
     await expect(waitOverSlots(ORG, { 'chatgpt-web': 250, 'claude-web': 2 }, NOW)).resolves.toBe(0);
   });
 });
+
+describe('runs per day when the plan shrinks (00638)', () => {
+  it('counts each run of a prompt on more than one', () => {
+    // 3 runs × 2 locations = 6, plus 1: past 6, the newest waits.
+    expect(
+      promptsToWait(
+        [
+          { id: 'new', regions: ['TR'] },
+          { id: 'old', regions: ['TR', 'DE'], daily_runs: 3 },
+        ],
+        6,
+      ),
+    ).toEqual(['new']);
+    expect(promptsToWait([{ id: 'only', regions: ['TR'], daily_runs: 4 }], 3)).toEqual(['only']);
+  });
+});

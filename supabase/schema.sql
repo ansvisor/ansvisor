@@ -85131,10 +85131,767 @@ COMMENT ON COLUMN public.tracking_alert_settings.alert_recipients IS
   'E-mail addresses the tracking alerts go to, set on the staff Tracking health page; empty uses the API server''s list (00636).';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00637_ai_bot_akamai_datastream.sql
+-- migrations/00638_prompt_daily_runs.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00637: Akamai DataStream 2 for AI bot traffic (#2165)
+-- 00638: a prompt can be asked up to four times a day (runs per day)
+-- ============================================================================
+-- Until now a cloud plan asked each prompt once a day on each engine and
+-- location (one answer a day, 00609 and server/src/lib/answered-today.js).
+-- Some customers want a steadier reading of answers that change from run to
+-- run, so a prompt can now run 1 to 4 times a day. It is off unless Ansvisor
+-- staff turn it on for an account (organizations.max_daily_runs, staff
+-- Accounts page), and each extra run counts against the plan like one more
+-- prompt location: a prompt run three times a day in two locations counts 6.
+--
+--   * prompts.daily_runs: 1 to 4, default 1. Every prompt has 1 today.
+--   * organizations.max_daily_runs: what staff allow the account, 1 to 4,
+--     default 1 (off); only the server sets it (the 00631 guard), and a
+--     prompt can't go above it (guard_prompt_daily_runs).
+--   * The counts that limit prompts (org_prompt_location_usage,
+--     prompt_usage_actual behind the usage counters, org_platform_slot_usage
+--     behind the per-platform tracking slots) multiply each prompt's
+--     locations by its runs.
+--   * prompt_results_superseded keeps the latest `daily_runs` answers of a
+--     UTC day for each prompt, engine, model and location instead of the
+--     latest one, so Visibility counts every run of the day: its rates are
+--     the day's average. A prompt on one run a day is counted as before.
+--
+-- Schema and functions only, applied in seconds: the column has a constant
+-- default (no table rewrite), its check is validated apart from the lock,
+-- and the partial index is empty (no prompt has more than one run yet). No
+-- backfill: every count is unchanged until staff allow an account more runs.
+
+set lock_timeout = '5s';
+
+alter table public.prompts
+  add column if not exists daily_runs smallint not null default 1;
+
+alter table public.prompts
+  drop constraint if exists prompts_daily_runs_range;
+alter table public.prompts
+  add constraint prompts_daily_runs_range check (daily_runs between 1 and 4) not valid;
+alter table public.prompts
+  validate constraint prompts_daily_runs_range;
+
+comment on column public.prompts.daily_runs is
+  'How many times a day the prompt is asked on each engine and location, 1 to 4 (00638). More than 1 only where staff allowed the account more runs (organizations.max_daily_runs); each run counts as a prompt location.';
+
+-- The few prompts on more than one run, for prompt_results_superseded.
+create index if not exists idx_prompts_daily_runs_multi
+  on public.prompts (id) include (daily_runs)
+  where daily_runs > 1;
+
+-- ─── The prompt-location quota: 00380's, times each prompt's runs ───────────
+
+create or replace function public.org_prompt_location_usage(p_organization_id uuid)
+returns table (brand_id uuid, locations bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with per_brand as (
+    select b.id,
+           sum(greatest(coalesce(array_length(p.regions, 1), 0), 1) * p.daily_runs)::bigint
+             as locations
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    join public.brands b on b.id = ps.brand_id
+    where b.organization_id = p_organization_id
+      and not b.is_demo
+      and p.is_active
+      and (
+        coalesce(auth.role(), '') = 'service_role'
+        or exists (
+          select 1 from public.profiles pf
+          where pf.id = auth.uid() and pf.organization_id = p_organization_id
+        )
+      )
+    group by b.id
+  ),
+  shown as (
+    select
+      case
+        when coalesce(auth.role(), '') = 'service_role'
+          or u.id in (select public.user_brand_ids())
+        then u.id
+      end as brand_id,
+      u.locations
+    from per_brand u
+  )
+  select s.brand_id, sum(s.locations)::bigint
+  from shown s
+  group by s.brand_id;
+$$;
+
+-- ─── The usage counters (00139): active locations times runs ────────────────
+
+create or replace function public.prompt_usage_actual(p_brand_ids uuid[] default null)
+returns table (
+  brand_id uuid,
+  organization_id uuid,
+  active_prompts integer,
+  paused_prompts integer,
+  active_locations integer
+)
+language sql
+stable
+set search_path = public
+as $$
+  select
+    b.id,
+    b.organization_id,
+    count(p.id) filter (where p.is_active)::integer,
+    count(p.id) filter (where not p.is_active)::integer,
+    coalesce(
+      sum(greatest(coalesce(array_length(p.regions, 1), 0), 1) * p.daily_runs)
+        filter (where p.is_active),
+      0
+    )::integer
+  from public.brands b
+  left join public.prompt_sets ps on ps.brand_id = b.id
+  left join public.prompts p on p.prompt_set_id = ps.id
+  where p_brand_ids is null or b.id = any(p_brand_ids)
+  group by b.id, b.organization_id;
+$$;
+
+-- ─── Tracking slots per platform (00564): locations times runs ──────────────
+
+create or replace function public.org_platform_slot_usage(p_organization_id uuid)
+returns table (platform text, slots bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select pl.platform,
+         sum(greatest(coalesce(array_length(p.regions, 1), 0), 1) * p.daily_runs)::bigint
+  from public.prompts p
+  join public.prompt_sets ps on ps.id = p.prompt_set_id
+  join public.brands b on b.id = ps.brand_id
+  cross join lateral unnest(p.platforms) as pl(platform)
+  where b.organization_id = p_organization_id
+    and not b.is_demo
+    and p.is_active
+    and (
+      coalesce(auth.role(), '') = 'service_role'
+      or exists (
+        select 1 from public.profiles pf
+        where pf.id = auth.uid() and pf.organization_id = p_organization_id
+      )
+    )
+  group by pl.platform;
+$$;
+
+-- ─── Visibility: the latest `daily_runs` answers of a day count (00609) ─────
+
+create or replace function public.prompt_results_superseded(
+  p_brand_id uuid,
+  p_day_from date,
+  p_day_to date
+)
+returns uuid[]
+language sql
+stable
+set search_path to 'public'
+as $$
+  select coalesce(array_agg(s.id), '{}')
+  from (
+    select pr.id,
+           row_number() over (
+             partition by pr.prompt_id, pr.platform, pr.model_used, pr.region,
+                          (pr.created_at at time zone 'utc')::date
+             order by pr.created_at desc, pr.id desc) as later,
+           coalesce(m.daily_runs, 1) as runs
+    from public.prompt_results pr
+    left join public.prompts m
+      on m.id = pr.prompt_id and m.daily_runs > 1
+    where pr.brand_id = p_brand_id
+      and pr.prompt_id is not null
+      and pr.created_at >= p_day_from::timestamp at time zone 'utc'
+      and pr.created_at < (p_day_to + 1)::timestamp at time zone 'utc'
+  ) s
+  where s.later > s.runs;
+$$;
+
+comment on function public.prompt_results_superseded(uuid, date, date) is
+  'One answer a day per run (00609, 00638): the ids of the brand''s answers between two UTC days beyond the latest `prompts.daily_runs` (1 for most prompts) to the same prompt on the same engine, model and location that day. Visibility counts and lists only the others. Security invoker: a signed-in caller sees only their organization''s answers.';
+
+
+-- ─── The account's allowance: set by Ansvisor staff only ─────────────────────
+
+alter table public.organizations
+  add column if not exists max_daily_runs smallint not null default 1;
+
+alter table public.organizations
+  drop constraint if exists organizations_max_daily_runs_range;
+alter table public.organizations
+  add constraint organizations_max_daily_runs_range check (max_daily_runs between 1 and 4) not valid;
+alter table public.organizations
+  validate constraint organizations_max_daily_runs_range;
+
+comment on column public.organizations.max_daily_runs is
+  'The most runs a day a prompt of this workspace may have, 1 to 4 (00638). 1 (off) unless Ansvisor staff raised it for a Growth or Enterprise account that asked, on the staff Accounts page.';
+
+-- 00631's guard, with the new column: only the server sets it.
+create or replace function public.guard_organization_server_columns()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (select rolbypassrls from pg_catalog.pg_roles where rolname = current_user) then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.plan is distinct from 'free'
+       or new.plan_overrides is not null
+       or new.subscription_status is distinct from 'incomplete'
+       or new.subscription_ends_at is not null
+       or new.stripe_customer_id is not null
+       or new.stripe_subscription_id is not null
+       or new.anthropic_api_key_encrypted is not null
+       or new.anthropic_api_key_last4 is not null
+       or new.anthropic_api_key_set_at is not null
+       or new.anthropic_api_key_set_by is not null
+       or new.legacy_key_grandfathered is distinct from false
+       or new.legacy_key_until is not null
+       or new.agency_plans is distinct from false
+       or new.contract_plan is not null
+       or new.staff_stopped_at is not null
+       or new.staff_stopped_status is not null
+       or new.automation_settings is distinct from '{}'::jsonb
+       or new.max_daily_runs is distinct from 1
+    then
+      raise exception 'organization column is managed server-side and cannot be set from the client'
+        using errcode = '42501';
+    end if;
+    return new;
+  end if;
+
+  if new.plan is distinct from old.plan
+     or new.plan_overrides is distinct from old.plan_overrides
+     or new.subscription_status is distinct from old.subscription_status
+     or new.subscription_ends_at is distinct from old.subscription_ends_at
+     or new.stripe_customer_id is distinct from old.stripe_customer_id
+     or new.stripe_subscription_id is distinct from old.stripe_subscription_id
+     or new.anthropic_api_key_encrypted is distinct from old.anthropic_api_key_encrypted
+     or new.anthropic_api_key_last4 is distinct from old.anthropic_api_key_last4
+     or new.anthropic_api_key_set_at is distinct from old.anthropic_api_key_set_at
+     or new.anthropic_api_key_set_by is distinct from old.anthropic_api_key_set_by
+     or new.legacy_key_grandfathered is distinct from old.legacy_key_grandfathered
+     or new.legacy_key_until is distinct from old.legacy_key_until
+     or new.agency_plans is distinct from old.agency_plans
+     or new.contract_plan is distinct from old.contract_plan
+     or new.staff_stopped_at is distinct from old.staff_stopped_at
+     or new.staff_stopped_status is distinct from old.staff_stopped_status
+     or new.automation_settings is distinct from old.automation_settings
+     or new.max_daily_runs is distinct from old.max_daily_runs
+  then
+    raise exception 'organization column is managed server-side and cannot be set from the client'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+-- A prompt never runs more often than its workspace allows. Prompts are
+-- written by their members (row policies), so the check is here too, not
+-- only in the app. Cheap: it reads the workspace only for a prompt on more
+-- than one run.
+create or replace function public.guard_prompt_daily_runs()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_max smallint;
+begin
+  if (select rolbypassrls from pg_catalog.pg_roles where rolname = current_user) then
+    return new;
+  end if;
+  select o.max_daily_runs into v_max
+  from public.prompt_sets ps
+  join public.brands b on b.id = ps.brand_id
+  join public.organizations o on o.id = b.organization_id
+  where ps.id = new.prompt_set_id;
+  if new.daily_runs > coalesce(v_max, 1) then
+    raise exception 'daily_runs % is over this workspace''s allowance of %',
+      new.daily_runs, coalesce(v_max, 1)
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_prompts_guard_daily_runs on public.prompts;
+create trigger trg_prompts_guard_daily_runs
+  before insert or update of daily_runs, prompt_set_id on public.prompts
+  for each row
+  when (new.daily_runs > 1)
+  execute function public.guard_prompt_daily_runs();
+
+-- ─── The staff's log (00631's list, with this change) ────────────────────────
+alter table public.staff_account_changes
+  drop constraint if exists staff_account_changes_action_check;
+
+alter table public.staff_account_changes
+  add constraint staff_account_changes_action_check
+  check (action in (
+    'contract_plan_assigned',
+    'contract_plan_changed',
+    'contract_plan_removed',
+    'agency_plans_turned_on',
+    'agency_plans_turned_off',
+    'brand_sentiment_turned_off',
+    'brand_sentiment_turned_on',
+    'brand_stopped',
+    'brand_started',
+    'account_stopped',
+    'account_started',
+    'plan_limit_changed',
+    'automation_settings_changed',
+    'daily_runs_changed'
+  )) not valid;
+
+alter table public.staff_account_changes
+  validate constraint staff_account_changes_action_check;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00639_sso_connections.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00639: sign in with a company account (SAML SSO)
+-- ============================================================================
+-- An Enterprise customer's people can sign in through their company's
+-- identity provider (Okta, Microsoft Entra ID, Google Workspace or any SAML
+-- 2.0 system). Supabase Auth runs the SAML exchange; its provider is added by
+-- Ansvisor staff from the staff Accounts page through the Supabase
+-- Management API. These tables tie that provider to a workspace:
+--
+--   * sso_connections: one per workspace. Supabase's provider id, the role
+--     and brands a person gets the first time they come in, and whether the
+--     workspace's people may only sign in this way (enforce).
+--   * sso_domains: the e-mail domains that sign in through a connection. A
+--     domain belongs to one connection only, so sign-in can tell from an
+--     e-mail address where to send someone.
+--   * join_sso_organization(): run by the auth callback after a person's
+--     first SSO sign-in. It puts them in the connection's workspace. Someone
+--     who is already a member there under the same e-mail (signed up with a
+--     password or Google before SSO) keeps their role and brands. A person
+--     already in a workspace is never moved.
+--
+-- Schema and functions only, applied in seconds: two new, empty tables.
+
+set lock_timeout = '5s';
+
+create table if not exists public.sso_connections (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null unique
+    references public.organizations (id) on delete cascade,
+  provider_id uuid not null unique,
+  default_role public.user_role not null default 'analyst',
+  brand_scope text not null default 'all',
+  brand_ids uuid[] not null default '{}',
+  enforce boolean not null default false,
+  created_by text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint sso_connections_default_role_check
+    check (default_role in ('manager', 'analyst')),
+  constraint sso_connections_brand_scope_check
+    check (brand_scope in ('all', 'selected'))
+);
+
+comment on table public.sso_connections is
+  'A workspace''s company sign-in (SAML SSO, 00639): the Supabase Auth SSO provider, the role and brands a person gets on their first sign-in, and whether its people may only sign in this way. Staff write it; the workspace''s Admins read it.';
+
+create table if not exists public.sso_domains (
+  domain text primary key,
+  connection_id uuid not null
+    references public.sso_connections (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  constraint sso_domains_domain_format
+    check (domain = lower(domain) and domain ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$')
+);
+
+create index if not exists idx_sso_domains_connection
+  on public.sso_domains (connection_id);
+
+comment on table public.sso_domains is
+  'E-mail domains that sign in through a workspace''s SSO connection (00639). A domain belongs to one connection. Server only.';
+
+alter table public.sso_connections enable row level security;
+alter table public.sso_domains enable row level security;
+
+revoke all on table public.sso_connections from anon, authenticated, service_role;
+revoke all on table public.sso_domains from anon, authenticated, service_role;
+grant select on table public.sso_connections to authenticated;
+grant select, insert, update, delete on table public.sso_connections to service_role;
+grant select, insert, update, delete on table public.sso_domains to service_role;
+
+drop policy if exists "sso_connections: admin select" on public.sso_connections;
+create policy "sso_connections: admin select" on public.sso_connections
+  for select to authenticated
+  using (
+    organization_id in (
+      select p.organization_id from public.profiles p
+      where p.id = auth.uid() and p.role = 'admin'
+    )
+  );
+
+-- ─── First SSO sign-in: join the connection's workspace ─────────────────────
+
+create or replace function public.join_sso_organization(
+  p_user_id uuid,
+  p_provider_id uuid
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_connection public.sso_connections%rowtype;
+  v_profile public.profiles%rowtype;
+  v_email text;
+  v_member public.profiles%rowtype;
+  v_role public.user_role;
+  v_scope text;
+begin
+  select * into v_connection
+  from public.sso_connections c
+  where c.provider_id = p_provider_id;
+  if not found then
+    return jsonb_build_object('joined', false, 'reason', 'no_connection');
+  end if;
+
+  select * into v_profile
+  from public.profiles p
+  where p.id = p_user_id
+  for update;
+  if not found then
+    raise exception 'profile not found' using errcode = 'P0002';
+  end if;
+
+  if v_profile.organization_id is not null then
+    return jsonb_build_object(
+      'joined', false,
+      'reason', case when v_profile.organization_id = v_connection.organization_id
+                     then 'already_member' else 'other_workspace' end,
+      'organization_id', v_profile.organization_id
+    );
+  end if;
+
+  select lower(u.email) into v_email from auth.users u where u.id = p_user_id;
+
+  -- The same person signed up another way before SSO: keep what they had.
+  select p.* into v_member
+  from public.profiles p
+  join auth.users u on u.id = p.id
+  where p.organization_id = v_connection.organization_id
+    and p.id <> p_user_id
+    and lower(u.email) = v_email
+  limit 1;
+
+  if found then
+    v_role := v_member.role;
+    v_scope := v_member.brand_scope;
+  else
+    v_role := v_connection.default_role;
+    v_scope := v_connection.brand_scope;
+  end if;
+
+  update public.profiles
+  set organization_id = v_connection.organization_id,
+      role = v_role,
+      brand_scope = v_scope,
+      onboarding_completed = true
+  where id = p_user_id;
+
+  if v_scope = 'selected' then
+    if v_member.id is not null then
+      insert into public.member_brands (organization_id, user_id, brand_id, granted_by)
+      select mb.organization_id, p_user_id, mb.brand_id, mb.granted_by
+      from public.member_brands mb
+      where mb.user_id = v_member.id
+        and mb.organization_id = v_connection.organization_id
+      on conflict (user_id, brand_id) do nothing;
+    else
+      insert into public.member_brands (organization_id, user_id, brand_id, granted_by)
+      select v_connection.organization_id, p_user_id, b.id, null
+      from public.brands b
+      where b.id = any (v_connection.brand_ids)
+        and b.organization_id = v_connection.organization_id
+        and not b.is_demo
+      on conflict (user_id, brand_id) do nothing;
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'joined', true,
+    'organization_id', v_connection.organization_id,
+    'role', v_role,
+    'brand_scope', v_scope,
+    'kept_from_member', v_member.id is not null
+  );
+end;
+$$;
+
+revoke all on function public.join_sso_organization(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.join_sso_organization(uuid, uuid) to service_role;
+
+-- ─── The staff's log (00638's list, with these changes) ─────────────────────
+alter table public.staff_account_changes
+  drop constraint if exists staff_account_changes_action_check;
+
+alter table public.staff_account_changes
+  add constraint staff_account_changes_action_check
+  check (action in (
+    'contract_plan_assigned',
+    'contract_plan_changed',
+    'contract_plan_removed',
+    'agency_plans_turned_on',
+    'agency_plans_turned_off',
+    'brand_sentiment_turned_off',
+    'brand_sentiment_turned_on',
+    'brand_stopped',
+    'brand_started',
+    'account_stopped',
+    'account_started',
+    'plan_limit_changed',
+    'automation_settings_changed',
+    'daily_runs_changed',
+    'sso_connected',
+    'sso_changed',
+    'sso_disconnected'
+  )) not valid;
+
+alter table public.staff_account_changes
+  validate constraint staff_account_changes_action_check;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00640_webhook_tracking_run_completed.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00640: "data ready" webhook event (Scale PR 19)
+-- ============================================================================
+-- A brand's webhook may subscribe to `tracking_run.completed`, sent when its
+-- full tracking run is stamped, so a pipeline pulls the day's answers from
+-- the API without polling. Opt-in: existing webhooks keep their selection.
+-- Schema only: a constraint and a comment, no data touched.
+
+alter table public.webhook_configs
+  drop constraint if exists webhook_configs_events_allowed;
+
+alter table public.webhook_configs
+  add constraint webhook_configs_events_allowed
+  check (
+    events <@ array[
+      'opportunity.sent', 'daily_pulse.created', 'action_task.sent', 'content_draft.sent',
+      'tracking_run.completed'
+    ]::text[]
+  );
+
+comment on column public.webhook_configs.events is
+  'Event types subscribed to by this webhook (opportunity.sent, daily_pulse.created, action_task.sent, content_draft.sent, tracking_run.completed). webhook.test is always sent by the test action and is not stored here.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00641_answer_text_retention.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00641: answer text retention (Scale PR 15)
+-- ============================================================================
+-- An AI answer's full text is kept for 13 months (owner, 2026-12-17). After
+-- that the row stays, with its scores, counts, mentions and citations, so
+-- every trend, total and rollup reads as before; only `response` is emptied.
+--
+-- Schema only: this file adds the function and changes no row. The nightly
+-- job (server/src/lib/answer-retention.js) calls it brand by brand, a small
+-- batch at a time: idempotent (an emptied row is never picked again) and
+-- resumable (a stopped night carries on the next one).
+
+create or replace function public.clear_old_answer_text(
+  p_brand_id uuid,
+  p_before timestamptz,
+  p_limit integer default 2000
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_cleared integer;
+begin
+  if p_brand_id is null then
+    raise exception 'A brand is required';
+  end if;
+  if p_before is null or p_before > now() - interval '13 months' then
+    raise exception 'Answer text is kept for at least 13 months';
+  end if;
+  update public.prompt_results
+  set response = ''
+  where id in (
+    select id from public.prompt_results
+    where brand_id = p_brand_id
+      and created_at < p_before
+      and response <> ''
+    order by created_at
+    limit greatest(1, least(coalesce(p_limit, 2000), 5000))
+  );
+  get diagnostics v_cleared = row_count;
+  return v_cleared;
+end;
+$$;
+
+comment on function public.clear_old_answer_text(uuid, timestamptz, integer) is
+  'Answer text retention (00641): empties response on a brand''s answers older than p_before (at least 13 months ago), oldest first, p_limit at a time; scores, counts and citations stay. Answers how many it emptied. Called nightly by the server, brand by brand.';
+
+revoke all on function public.clear_old_answer_text(uuid, timestamptz, integer) from public, anon, authenticated;
+grant execute on function public.clear_old_answer_text(uuid, timestamptz, integer) to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00642_account_exports.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00642: Account exports — all of a workspace's (or some brands') data in one .zip
+-- ============================================================================
+-- When a contract ends, or for a GDPR / KVKK data request, an Admin takes
+-- everything Ansvisor holds for the workspace in one package: its brands,
+-- topics, prompts, every AI answer, competitors, Action Center, content
+-- drafts, audits, the team and the activity log (scale plan PR 20). No
+-- secrets, no billing details, no internal costs.
+--
+--   * account_exports: one row a request. The workspace's Admins read its
+--     exports; the app inserts them (after its own checks) and the API's
+--     worker changes them, both with the service role.
+--   * claim_account_export(): the worker's next job, the oldest queued one
+--     or one whose worker stopped beating, taken under SKIP LOCKED so two
+--     servers never take the same one.
+--   * Files: the worker writes each of the package's files ("sections") as
+--     gzip parts in the private answer-exports bucket (00633), under
+--     {organization_id}/account/{export_id}/; the API zips them as the
+--     download streams. A restart goes on from the next section.
+--
+-- Schema only: a new, empty table, its indexes and a function.
+
+create table if not exists public.account_exports (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  requested_by uuid references public.profiles (id) on delete set null,
+  -- 'workspace': every brand, the team and the activity log; 'brands': the
+  -- brands listed, nothing of the workspace's own.
+  scope text not null check (scope in ('workspace', 'brands')),
+  -- The brands asked for ('brands'), or every brand when the worker started
+  -- ('workspace'): the package's brands stay the same after a restart.
+  brand_ids uuid[] not null default '{}',
+  -- The answers' format; the other files have their own (CSV, or NDJSON when nested).
+  format text not null check (format in ('csv', 'ndjson')),
+  status text not null default 'queued'
+    check (status in ('queued', 'running', 'ready', 'failed', 'expired', 'cancelled')),
+  -- Sections (the package's files, in order) written; a worker that restarts
+  -- goes on from the next one. Total is known once the worker has started.
+  sections_done integer not null default 0 check (sections_done >= 0),
+  sections_total integer check (sections_total is null or sections_total >= 0),
+  row_count bigint not null default 0,
+  byte_size bigint not null default 0,
+  error text check (error is null or char_length(error) <= 500),
+  created_at timestamptz not null default now(),
+  started_at timestamptz,
+  -- The worker's sign of life: a running job without one for minutes is taken again.
+  heartbeat_at timestamptz,
+  ready_at timestamptz,
+  expires_at timestamptz,
+  constraint account_exports_brands check (scope = 'workspace' or cardinality(brand_ids) > 0),
+  constraint account_exports_sections_done
+    check (sections_total is null or sections_done <= sections_total)
+);
+
+-- The Settings list: a workspace's exports, newest first; and its limits.
+create index if not exists account_exports_org_created
+  on public.account_exports (organization_id, created_at desc);
+
+-- The worker's queue.
+create index if not exists account_exports_open
+  on public.account_exports (status, created_at)
+  where status in ('queued', 'running');
+
+-- The expiry sweep.
+create index if not exists account_exports_ready_expires
+  on public.account_exports (expires_at)
+  where status = 'ready';
+
+alter table public.account_exports enable row level security;
+revoke all on table public.account_exports from anon, authenticated;
+grant select on table public.account_exports to authenticated;
+grant all on table public.account_exports to service_role;
+
+-- The workspace's Admins, while they belong to it (as its activity log, 00602).
+drop policy if exists "account_exports: admin read" on public.account_exports;
+create policy "account_exports: admin read"
+  on public.account_exports
+  for select
+  to authenticated
+  using (
+    organization_id in (
+      select p.organization_id
+      from public.profiles p
+      where p.id = auth.uid()
+        and p.role = 'admin'
+    )
+  );
+
+comment on table public.account_exports is
+  'Account exports (00642): all of a workspace''s or some brands'' data as one .zip, written by the API''s worker as gzip parts in the private answer-exports bucket ({organization_id}/account/{id}/). The workspace''s Admins read; the service role writes.';
+
+-- The worker's next job: the oldest queued, else a running one whose worker
+-- went quiet for p_stale (a restart mid-run). Marks it running and beats.
+create or replace function public.claim_account_export(p_stale interval default interval '10 minutes')
+returns setof public.account_exports
+language sql
+volatile
+security invoker
+set search_path = ''
+as $$
+  update public.account_exports e
+  set status = 'running',
+      started_at = coalesce(e.started_at, now()),
+      heartbeat_at = now()
+  where e.id = (
+    select q.id
+    from public.account_exports q
+    where q.status = 'queued'
+       or (q.status = 'running' and (q.heartbeat_at is null or q.heartbeat_at < now() - p_stale))
+    order by q.created_at
+    limit 1
+    for update skip locked
+  )
+  returning e.*;
+$$;
+
+revoke all on function public.claim_account_export(interval) from public, anon, authenticated;
+grant execute on function public.claim_account_export(interval) to service_role;
+
+comment on function public.claim_account_export(interval) is
+  'Account exports (00642): the API worker''s next job (oldest queued, or a running one quiet for p_stale), marked running. SKIP LOCKED: two servers never take one job. Service role only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00643_ai_bot_akamai_datastream.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00643: Akamai DataStream 2 for AI bot traffic (#2165)
 -- ============================================================================
 -- Akamai DataStream 2 posts JSON log lines to /bots/ingest from a custom HTTPS
 -- destination. DataStream won't send a custom Authorization header, so the

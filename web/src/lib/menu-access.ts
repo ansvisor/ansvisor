@@ -30,7 +30,9 @@ const OWN_SECTION_ROUTES: Record<string, string> = {
  * The section a route belongs to: '/dashboard/content/plan' → 'content', and
  * '/dashboard/insights/lost' → 'insights-lost' (OWN_SECTION_ROUTES).
  */
-export function menuSectionOf(href: string): string | null {
+export function menuSectionOf(fullHref: string): string | null {
+  // A tab at its own query (Site Audit's ?tab=pages) is its page's section.
+  const href = fullHref.split('?')[0];
   for (const [route, own] of Object.entries(OWN_SECTION_ROUTES)) {
     if (href === route || href.startsWith(`${route}/`)) return own;
   }

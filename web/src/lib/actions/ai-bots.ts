@@ -21,7 +21,7 @@ export type BotConnectionKind =
   | 'fastly_log_stream'
   // Netlify log drain (#2167, 00567).
   | 'netlify_log_drain'
-  // Akamai DataStream 2 (#2165, 00637).
+  // Akamai DataStream 2 (#2165, 00643).
   | 'akamai_datastream'
   // A generic sender of JSON lines (#2170, 00492).
   | 'log_webhook';

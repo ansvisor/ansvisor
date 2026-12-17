@@ -4,7 +4,13 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import { PLANS } from '@/config/plans';
-import type { AccountDetail, AccountSummary, UsageFigures } from '@/lib/staff-accounts';
+import type { SsoConnectionState } from '@/lib/staff-sso';
+import type {
+  AccountDetail,
+  AccountSummary,
+  DailyRunsState,
+  UsageFigures,
+} from '@/lib/staff-accounts';
 import { AUTOMATION_JOBS, type AutomationJobs } from '@/lib/staff-automation';
 
 /**
@@ -33,6 +39,14 @@ const stopBrand = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));
 const saveAutomation = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-automation', () => ({ saveAutomationSettings: saveAutomation }));
+const saveRuns = vi.hoisted(() =>
+  vi.fn(async (): Promise<{ ok: true } | { ok: false; reason: 'plan' }> => ({ ok: true })),
+);
+vi.mock('@/lib/actions/staff-daily-runs', () => ({ saveDailyRuns: saveRuns }));
+vi.mock('@/lib/actions/staff-sso', () => ({
+  saveSsoConnection: vi.fn(),
+  removeSsoConnection: vi.fn(),
+}));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -76,6 +90,16 @@ const SUMMARY: AccountSummary = {
   stripeCustomerId: null,
   agencyPlans: false,
   usage: usage({ answers: 12480, aiUses: 312, estCostUsd: 1234.4 }),
+};
+
+/** Runs per day off: no prompt on more than one run. */
+const DAILY_RUNS: DailyRunsState = { allowance: 1, promptsOnMore: 0, extraLocations: 0 };
+const SSO: SsoConnectionState = {
+  allowed: false,
+  configured: false,
+  acsUrl: 'https://project.supabase.co/auth/v1/sso/saml/acs',
+  entityId: 'https://project.supabase.co/auth/v1/sso/saml/metadata',
+  connection: null,
 };
 
 const DETAIL: AccountDetail = {
@@ -277,7 +301,15 @@ describe('AccountsList', () => {
 
 describe('AccountDetailView', () => {
   it('shows the usage of the last 30 days, the estimate last', async () => {
-    await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[]}
+      />,
+    );
     const card = $('[data-slot="staff-usage"]')!;
     expect(card.textContent).toContain('Usage · last 30 days');
     expect(card.textContent).toContain('AI answers collected12,480');
@@ -285,7 +317,15 @@ describe('AccountDetailView', () => {
   });
 
   it('lists each brand with its state, then what isn’t tied to a brand', async () => {
-    await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[]}
+      />,
+    );
     const rows = $$('[data-slot="staff-brands"] tbody tr');
     expect(rows.map((row) => cells(row)[0])).toEqual([
       'Brand One',
@@ -321,7 +361,15 @@ describe('AccountDetailView', () => {
       ...DETAIL,
       brands: [DETAIL.brands[0], { ...DETAIL.brands[1], stoppedAt: '2026-12-14T10:00:00Z' }],
     };
-    await render(<AccountDetailView automation={AUTOMATION} account={stopped} changes={[]} />);
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={stopped}
+        changes={[]}
+      />,
+    );
     const rows = $$('[data-slot="staff-brands"] tbody tr');
     expect(cells(rows[1])[1]).toBe('Stopped by Ansvisor');
     expect(cells(rows[1]).at(-1)).toBe('Start again');
@@ -356,6 +404,8 @@ describe('AccountDetailView', () => {
     });
     await render(
       <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[change('brand_stopped'), change('brand_started')]}
@@ -382,7 +432,15 @@ describe('stopping the whole account (00625)', () => {
 
   it('stops a running account once its name is typed', async () => {
     accountStop.stop.mockClear();
-    await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[]}
+      />,
+    );
     const card = $('[data-slot="staff-account-stop"]')!;
     expect(card.textContent).toContain('Only for an account Stripe doesn’t bill');
 
@@ -399,7 +457,15 @@ describe('stopping the whole account (00625)', () => {
   it('says a stopped account is stopped, and starts it again without its name', async () => {
     accountStop.start.mockClear();
     const stopped = { ...DETAIL, status: 'canceled', stoppedAt: '2026-12-14T10:00:00Z' };
-    await render(<AccountDetailView automation={AUTOMATION} account={stopped} changes={[]} />);
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={stopped}
+        changes={[]}
+      />,
+    );
     expect(
       $('[data-slot="staff-subscription"] [data-slot="staff-account-stopped"]')?.textContent,
     ).toBe('Stopped by Ansvisor');
@@ -418,6 +484,8 @@ describe('stopping the whole account (00625)', () => {
   it('offers no stop on an account that is read-only already', async () => {
     await render(
       <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, status: 'canceled' }}
         changes={[]}
@@ -453,6 +521,8 @@ describe('stopping the whole account (00625)', () => {
     });
     await render(
       <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[change('account_stopped', 'active'), change('account_started', 'active')]}
@@ -477,6 +547,8 @@ describe('stopping the whole account (00625)', () => {
     it('lists the jobs as the mockup does: sentiment and site audit set elsewhere', async () => {
       await render(
         <AccountDetailView
+          dailyRuns={DAILY_RUNS}
+          sso={SSO}
           automation={automation({
             action_center: { enabled: true, monthlyCap: 150 },
             page_opportunities: { enabled: false, monthlyCap: null },
@@ -529,7 +601,15 @@ describe('stopping the whole account (00625)', () => {
 
     it('saves every job together, a switch and a cap at a time', async () => {
       saveAutomation.mockClear();
-      await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
+      await render(
+        <AccountDetailView
+          dailyRuns={DAILY_RUNS}
+          sso={SSO}
+          automation={AUTOMATION}
+          account={DETAIL}
+          changes={[]}
+        />,
+      );
       await act(async () =>
         jobRow('brand_facts').querySelector<HTMLButtonElement>('[role="switch"]')!.click(),
       );
@@ -549,7 +629,15 @@ describe('stopping the whole account (00625)', () => {
 
     it('saves nothing while a cap is not a whole number', async () => {
       saveAutomation.mockClear();
-      await render(<AccountDetailView automation={AUTOMATION} account={DETAIL} changes={[]} />);
+      await render(
+        <AccountDetailView
+          dailyRuns={DAILY_RUNS}
+          sso={SSO}
+          automation={AUTOMATION}
+          account={DETAIL}
+          changes={[]}
+        />,
+      );
       await type(jobRow('demand_analysis').querySelector('input')!, '2.5');
       await save();
       expect(saveAutomation).not.toHaveBeenCalled();
@@ -558,6 +646,8 @@ describe('stopping the whole account (00625)', () => {
     it('logs the change with the staff’s others', async () => {
       await render(
         <AccountDetailView
+          dailyRuns={DAILY_RUNS}
+          sso={SSO}
           automation={AUTOMATION}
           account={DETAIL}
           changes={[
@@ -573,6 +663,105 @@ describe('stopping the whole account (00625)', () => {
       );
       expect(container.textContent).toContain('Changed the automatic jobs');
     });
+  });
+});
+
+describe('runs per day (00638)', () => {
+  const card = () => $('[data-slot="staff-daily-runs"]')!;
+  const toggle = () => card().querySelector<HTMLButtonElement>('[role="switch"]')!;
+  const choice = (runs: number) =>
+    [...card().querySelectorAll<HTMLButtonElement>('[role="group"] button')].find(
+      (b) => b.textContent === String(runs),
+    )!;
+
+  it('is off by default, and turns on at two runs a day', async () => {
+    saveRuns.mockClear();
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[]}
+      />,
+    );
+    expect(card().textContent).toContain('Runs per day');
+    expect(toggle().getAttribute('aria-checked')).toBe('false');
+    expect(choice(2).disabled).toBe(true);
+    await act(async () => toggle().click());
+    expect(saveRuns).toHaveBeenCalledWith(DETAIL.id, 2);
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('shows what the extra runs add, and lowers or turns it off', async () => {
+    saveRuns.mockClear();
+    await render(
+      <AccountDetailView
+        dailyRuns={{ allowance: 4, promptsOnMore: 186, extraLocations: 412 }}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[]}
+      />,
+    );
+    expect(card().textContent).toContain('186 prompts on 2+ runs · +412 prompt locations');
+    expect(choice(4).getAttribute('aria-pressed')).toBe('true');
+    await act(async () => choice(3).click());
+    expect(saveRuns).toHaveBeenLastCalledWith(DETAIL.id, 3);
+    await act(async () => toggle().click());
+    expect(saveRuns).toHaveBeenLastCalledWith(DETAIL.id, 1);
+  });
+
+  it('can’t be turned on for a Starter account', async () => {
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={{ ...DETAIL, planId: 'starter' }}
+        changes={[]}
+      />,
+    );
+    expect(toggle().disabled).toBe(true);
+    expect(card().textContent).toContain(
+      'Only Growth and Enterprise accounts can have more than one run a day.',
+    );
+  });
+
+  it('puts the switch back when the server refuses it', async () => {
+    saveRuns.mockResolvedValueOnce({ ok: false, reason: 'plan' });
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[]}
+      />,
+    );
+    await act(async () => toggle().click());
+    expect(toggle().getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('logs the change with the staff’s others', async () => {
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[
+          {
+            id: 'r1',
+            staffEmail: 'staff@ansvisor.example',
+            action: 'daily_runs_changed',
+            details: { before: { max_daily_runs: 1 }, after: { max_daily_runs: 3 } },
+            createdAt: '2026-12-16T10:00:00Z',
+          },
+        ]}
+      />,
+    );
+    expect(container.textContent).toContain('Changed runs per day from 1 to 3');
   });
 });
 
@@ -595,6 +784,8 @@ describe('custom limits (scale PR 8)', () => {
   it('shows each limit’s plan default, and this account’s own beside it', async () => {
     await render(
       <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, planOverrides: { maxBrands: 4, maxPrompts: -1, allowedModels: [] } }}
         changes={[]}
@@ -614,6 +805,8 @@ describe('custom limits (scale PR 8)', () => {
     accountStop.setLimit.mockClear();
     await render(
       <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, planOverrides: { maxBrands: 4 } }}
         changes={[]}
@@ -636,6 +829,8 @@ describe('custom limits (scale PR 8)', () => {
   it('is only on an Enterprise contract set up by hand', async () => {
     await render(
       <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, handMadeEnterprise: false, contractPlan: 'agency_10' }}
         changes={[]}
@@ -654,6 +849,8 @@ describe('custom limits (scale PR 8)', () => {
     });
     await render(
       <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[change(null, 10_000), change(10_000, null)]}

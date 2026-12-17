@@ -420,4 +420,72 @@ describe('PromptPositionsSheet', () => {
     expect(row.children[0].textContent).toMatch(/2026/);
     expect(row.children[2].textContent).toMatch(/run/);
   });
+
+  describe("quotes from each engine's latest answer", () => {
+    /** ChatGPT's latest answer quoted, Gemini with no answer to quote. */
+    function quoted(): PromptPositionsData {
+      const d = data({ unanswered: true });
+      return {
+        ...d,
+        platforms: d.platforms.map((p) =>
+          p.id === 'chatgpt-web'
+            ? {
+                ...p,
+                latest: p.latest ? { ...p.latest, id: 'r-latest' } : p.latest,
+                latestQuote: [
+                  { text: '…try ' },
+                  { text: 'Acme Coffee', kind: 'brand' as const },
+                  { text: ' or ' },
+                  { text: 'Bean Co', kind: 'competitor' as const },
+                  { text: ' for beans…' },
+                ],
+              }
+            : p,
+        ),
+      };
+    }
+
+    for (const preset of ['24h', '7d'] as const) {
+      it(`quotes the answer on its card, names marked, with a link to it (${preset})`, async () => {
+        getPromptPositions.mockResolvedValue(quoted());
+        await open(preset);
+        const quotes = [...document.querySelectorAll<HTMLElement>('[data-slot="answer-quote"]')];
+        expect(quotes).toHaveLength(1);
+        const [quote] = quotes;
+        expect(quote.closest('[data-platform], .px-3')?.textContent).toContain('ChatGPT');
+        expect(quote.querySelector('blockquote')?.textContent).toBe(
+          '…try Acme Coffee or Bean Co for beans…',
+        );
+        const marks = [...quote.querySelectorAll<HTMLElement>('mark')].map((m) => [
+          m.dataset.kind,
+          m.textContent,
+        ]);
+        expect(marks).toEqual([
+          ['brand', 'Acme Coffee'],
+          ['competitor', 'Bean Co'],
+        ]);
+        expect(quote.querySelector('mark[data-kind="brand"]')?.className).toContain(
+          'bg-emerald-500/15',
+        );
+        expect(quote.querySelector('mark[data-kind="competitor"]')?.className).toContain(
+          'bg-red-500/10',
+        );
+        expect(quote.querySelector('figcaption')?.textContent).toBe(
+          'Quote from the answerSee the full answer',
+        );
+        // The link opens this very answer on the prompt page.
+        const link = quote.querySelector('a')!;
+        expect(link.getAttribute('href')).toBe('/dashboard/prompts/p1?answer=r-latest#ai-answers');
+        expect(document.querySelector('[data-slot="quote-key"]')?.textContent).toBe(
+          'Your brandCompetitors',
+        );
+      });
+    }
+
+    it('shows no quote and no key when no answer has text to quote', async () => {
+      await open('24h');
+      expect(document.querySelector('[data-slot="answer-quote"]')).toBeNull();
+      expect(document.querySelector('[data-slot="quote-key"]')).toBeNull();
+    });
+  });
 });

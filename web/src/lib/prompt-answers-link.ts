@@ -5,7 +5,14 @@
  */
 export const PROMPT_ANSWERS_ANCHOR = 'ai-answers';
 
-/** `/dashboard/prompts/{id}#ai-answers`: the prompt page, opened on its AI answers. */
-export function promptAnswersHref(promptId: string): string {
-  return `/dashboard/prompts/${promptId}#${PROMPT_ANSWERS_ANCHOR}`;
+/** The query parameter naming the answer to open on the prompt page. */
+export const PROMPT_ANSWER_PARAM = 'answer';
+
+/**
+ * `/dashboard/prompts/{id}#ai-answers`: the prompt page, opened on its AI
+ * answers. With an answer's id, that answer is open there too.
+ */
+export function promptAnswersHref(promptId: string, answerId?: string | null): string {
+  const query = answerId ? `?${PROMPT_ANSWER_PARAM}=${encodeURIComponent(answerId)}` : '';
+  return `/dashboard/prompts/${promptId}${query}#${PROMPT_ANSWERS_ANCHOR}`;
 }

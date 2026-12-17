@@ -4,14 +4,14 @@ route: /dashboard/ads
 keywords: [ads early access, early access, chatgpt ads, contact us, ads coming soon, request ads, ads waitlist]
 synonyms: [ads beta, ads preview, sign up for ads, chatgpt advertising]
 plan: all
-updated: 2026-12-05
-last_checked: 2026-12-05
+updated: 2026-12-16
+last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [web/messages/en.json, web/src/app/[locale]/(dashboard)/dashboard/ads/_early-access.tsx, web/src/app/[locale]/(dashboard)/dashboard/ads/page.tsx, server/src/routes/ads-early-access.js, server/src/lib/ads/early-access.js]
+sources: [web/messages/en.json, web/src/app/[locale]/(dashboard)/layout.tsx, web/src/app/[locale]/(dashboard)/dashboard/ads/_early-access.tsx, web/src/app/[locale]/(dashboard)/dashboard/ads/page.tsx, server/src/routes/ads-early-access.js, server/src/lib/ads/early-access.js]
 ---
-**Ads** is in early access. The menu shows it under **Analytics** with an **Early access** label.
+**Ads** is in early access. It's off the left menu for now: open it from a link the Ansvisor team sends you.
 
 ## What Ads brings
 

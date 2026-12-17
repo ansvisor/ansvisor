@@ -110,6 +110,9 @@ describe('the filters the tabs share', () => {
   it('names an engine as Mentions does: one of its platforms', () => {
     expect(mentionsPlatformOf('chatgpt-web,gpt-5-chat-latest')).toBe('chatgpt-web');
     expect(mentionsPlatformOf('gemini-web')).toBe('gemini-web');
+    // The Gemini app's model names, without a gemini-web answer among them.
+    expect(mentionsPlatformOf('3.1 Flash-Lite,3.5 Flash-Lite,4 Hydrogen')).toBe('gemini-web');
+    expect(mentionsPlatformOf('unknown-model')).toBe('');
     // Perplexity is sold as tracking slots again (00564): one of its platforms.
     expect(mentionsPlatformOf('perplexity-web')).toBe('perplexity-web');
     expect(mentionsPlatformOf('claude-web')).toBe('claude-web');

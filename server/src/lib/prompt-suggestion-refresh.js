@@ -168,7 +168,7 @@ export const SUGGESTIONS_ON_SMALL_PLANS = 50;
  * How many suggestions a refresh writes on the plan (SUGGESTIONS_PER_REFRESH).
  * A free trial, with a card or without (plan-guard's `trial` and
  * `noCardTrial` marks), gets the full list whatever it tracks: the trial's
- * day-2 e-mail (lifecycle-emails/day-2-ideas.js) shows the 100 ideas
+ * day-3 e-mail (lifecycle-emails/day-3-first-look.js) shows the 100 ideas
  * (owner, 2026-12-08).
  */
 export function suggestionTarget(plan) {
@@ -282,6 +282,13 @@ const newSuggestionSchema = z.object({
           .describe(
             'ONLY when this suggestion was derived from one of the provided top products: the EXACT product title, verbatim. Omit for all other suggestions.',
           ),
+        sourcePair: z
+          .string()
+          .max(10)
+          .optional()
+          .describe(
+            'ONLY when this suggestion compares one of the provided pairs of products: the pair\'s key, verbatim (e.g. "M1"). Omit for all other suggestions.',
+          ),
       }),
     )
     .min(MIN_SUGGESTIONS)
@@ -387,11 +394,12 @@ async function settleRating(log, reservation, { modelId, attempts, usage }) {
  * person picked for this refresh, is the one they are written in; without
  * it, the brand's. `stage`, a funnel stage or "balanced" the person picked
  * (suggestion-funnel-stage.js), shapes how they are asked; without it, the
- * parts mix every intent, as before.
+ * parts mix every intent, as before. `keep`: a top-up, whose waiting
+ * suggestions stay (no comparison they ask is asked again).
  */
 async function generateSuggestions(
   brandId,
-  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language, stage, plan = null },
+  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language, stage, plan = null, keep = false },
 ) {
   const ctx = await loadSuggestionContext(brandId);
   const langName = getLanguageName(language || ctx.brand.language);
@@ -418,8 +426,11 @@ async function generateSuggestions(
   const trackedTexts = await brandPromptTexts(brandId, log);
   const [catalogCandidates, productCandidates] = await Promise.all([
     getCatalogSuggestionCandidates(brandId, { plan }),
-    getCatalogProductCandidates(brandId, { trackedTexts }),
+    getCatalogProductCandidates(brandId, { trackedTexts, waiting: keep }),
   ]);
+
+  // Two of those products, one category, compared (scale PR 23).
+  const pairCandidates = productCandidates.pairs ?? [];
 
   // An online store, by its site type or its catalog, also gets questions
   // where the answer picks a store (setup-buying-questions.js).
@@ -449,6 +460,7 @@ async function generateSuggestions(
         gaCandidates: partOf(gaCandidates, part, parts),
         catalogCandidates: partOf(catalogCandidates, part, parts),
         productCandidates: partOf(productCandidates, part, parts),
+        pairCandidates: partOf(pairCandidates, part, parts),
       }),
     ),
   );
@@ -467,6 +479,7 @@ async function generateSuggestions(
     gaCandidates,
     catalogCandidates,
     productCandidates,
+    pairCandidates,
     trackedTexts,
   };
 }
@@ -492,6 +505,7 @@ async function generatePart({
   gaCandidates,
   catalogCandidates,
   productCandidates,
+  pairCandidates = [],
 }) {
   const reservation = await reserveRating(orgId, brandId, promptModel, log);
   const rate = reservation !== null;
@@ -550,6 +564,11 @@ ${
     productCandidates.length
       ? `
 - THE BRAND'S TOP PRODUCTS: a list of its best-selling products, or those AI shopping answers show most, is provided, each with its type and category. Derive at least ${Math.min(MIN_FROM_PRODUCTS, productCandidates.length)} buyer suggestions from those products: what a shopper asks an AI assistant before buying a product like it — the best product of its type for a use or a person ("best {product type} for {use}"), or, when shoppers know it by its model name, how it compares with a named rival ("{product} vs {rival product}"). Never use the brand's own name. For each such suggestion set sourceProduct to the EXACT product title as listed, verbatim. Never set sourceProduct on suggestions that did not come from that list, and never set it together with sourceQuery, sourcePage or sourceCategory.`
+      : ''
+  }${
+    pairCandidates.length
+      ? `
+- MODEL COMPARISONS: pairs of the brand's own top products are provided, each pair from one category and keyed M1, M2…; both sell, or both show on AI shopping cards. Write one suggestion for each pair: the head-to-head question a shopper asks an AI assistant when choosing between the two, such as "{product A} or {product B}?" or "{product A} vs {product B}: which is better for {use}?". Name both products as shoppers know them, by their model names, without the brand's own name. For each such suggestion set sourcePair to the pair's key, verbatim (e.g. "M1"), and never set it together with sourceQuery, sourcePage, sourceCategory or sourceProduct.`
       : ''
   }`;
 
@@ -637,6 +656,22 @@ ${productCandidates
   })
   .join('\n')}`
       : ''
+  }${
+    pairCandidates.length
+      ? `
+
+Pairs of the brand's top products to compare (each from one category):
+${pairCandidates
+  .map((pair) => {
+    const [a, b] = pair.products;
+    const evidence =
+      pair.basis === 'orders'
+        ? `both sell (${a.orders.toLocaleString('en-US')} and ${b.orders.toLocaleString('en-US')} orders)`
+        : `both shown on AI shopping cards (for ${a.cardPrompts} and ${b.cardPrompts} tracked prompts)`;
+    return `  • ${pair.key}: "${a.product}" vs "${b.product}" — in "${pair.category}"${a.productType ? `, type: ${a.productType}` : ''}; ${evidence}`;
+  })
+  .join('\n')}`
+      : ''
   }
 
 Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start tracking, with topic, reason and a calibrated monthly AI search volume (estVolume).`;
@@ -665,6 +700,32 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
   } finally {
     if (rate) await settleRating(log, reservation, { modelId: promptModel, attempts, usage });
   }
+}
+
+/**
+ * A comparison's evidence, in the shape of a product's (its first product)
+ * with the product it is compared with (`pairWith`), so a list that knows
+ * only products still names the first, and a prompt accepted from it keeps
+ * both (prompts.source_data's product_ids).
+ */
+export function pairSourceData(pair) {
+  const [a, b] = pair.products;
+  return {
+    product: a.product,
+    productId: a.productId,
+    productType: a.productType ?? null,
+    category: pair.category ?? null,
+    categoryId: pair.categoryId ?? null,
+    cardPrompts: a.cardPrompts,
+    orders: a.orders,
+    pairWith: {
+      product: b.product,
+      productId: b.productId,
+      cardPrompts: b.cardPrompts,
+      orders: b.orders,
+    },
+    basis: pair.basis,
+  };
 }
 
 /** A topic's name as two are compared: case and spacing aside. */
@@ -819,6 +880,7 @@ export async function refreshBrandSuggestions(
     gaCandidates,
     catalogCandidates,
     productCandidates,
+    pairCandidates,
     trackedTexts,
   } = await generateSuggestions(brandId, {
     orgId,
@@ -827,6 +889,7 @@ export async function refreshBrandSuggestions(
     language,
     stage,
     plan: orgPlan,
+    keep,
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
@@ -843,6 +906,7 @@ export async function refreshBrandSuggestions(
     catalogCandidates.map((c) => [normalizeQuery(c.category), c]),
   );
   const candidateByProduct = new Map(productCandidates.map((c) => [normalizeQuery(c.product), c]));
+  const candidateByPair = new Map(pairCandidates.map((c) => [normalizeQuery(c.key), c]));
   // A suggestion repeating a prompt the brand has is no suggestion.
   const tracked = new Set(trackedTexts.map(promptKey));
   const topicIds = await brandTopicIds(brandId, log);
@@ -861,13 +925,18 @@ export async function refreshBrandSuggestions(
       !candidate && s.sourcePage ? candidateByPage.get(normalizeQuery(s.sourcePage)) : undefined;
     // The catalog only when neither Google source claims it: both are
     // measured demand, the catalog is what the brand sells. A product
-    // before its category: it says more of what the prompt is about.
+    // before its category: it says more of what the prompt is about, and a
+    // comparison of two before either.
+    const pairCandidate =
+      !candidate && !gaCandidate && s.sourcePair
+        ? candidateByPair.get(normalizeQuery(s.sourcePair))
+        : undefined;
     const productCandidate =
-      !candidate && !gaCandidate && s.sourceProduct
+      !candidate && !gaCandidate && !pairCandidate && s.sourceProduct
         ? candidateByProduct.get(normalizeQuery(s.sourceProduct))
         : undefined;
     const catalogCandidate =
-      !candidate && !gaCandidate && !productCandidate && s.sourceCategory
+      !candidate && !gaCandidate && !pairCandidate && !productCandidate && s.sourceCategory
         ? candidateByCategory.get(normalizeQuery(s.sourceCategory))
         : undefined;
     rows.push({
@@ -884,7 +953,7 @@ export async function refreshBrandSuggestions(
         ? 'gsc'
         : gaCandidate
           ? 'ga'
-          : catalogCandidate || productCandidate
+          : catalogCandidate || productCandidate || pairCandidate
             ? 'catalog'
             : 'llm',
       source_data: candidate
@@ -909,30 +978,32 @@ export async function refreshBrandSuggestions(
               aiPlatforms: gaCandidate.aiPlatforms,
               pageTitle: gaCandidate.page?.title ?? null,
             }
-          : productCandidate
-            ? {
-                product: productCandidate.product,
-                productId: productCandidate.productId,
-                productType: productCandidate.productType,
-                category: productCandidate.category,
-                categoryId: productCandidate.categoryId,
-                cardPrompts: productCandidate.cardPrompts,
-                orders: productCandidate.orders,
-              }
-            : catalogCandidate
+          : pairCandidate
+            ? pairSourceData(pairCandidate)
+            : productCandidate
               ? {
-                  category: catalogCandidate.category,
-                  categoryId: catalogCandidate.categoryId ?? null,
-                  products: catalogCandidate.products,
-                  priceLow: catalogCandidate.priceLow,
-                  priceHigh: catalogCandidate.priceHigh,
-                  priceUnder: catalogCandidate.priceUnder,
-                  priceTiers: catalogCandidate.priceTiers ?? [],
-                  currency: catalogCandidate.currency,
-                  // A focus category's, or one whose turn it was (scale PR 24).
-                  ...(catalogCandidate.slot ? { slot: catalogCandidate.slot } : {}),
+                  product: productCandidate.product,
+                  productId: productCandidate.productId,
+                  productType: productCandidate.productType,
+                  category: productCandidate.category,
+                  categoryId: productCandidate.categoryId,
+                  cardPrompts: productCandidate.cardPrompts,
+                  orders: productCandidate.orders,
                 }
-              : null,
+              : catalogCandidate
+                ? {
+                    category: catalogCandidate.category,
+                    categoryId: catalogCandidate.categoryId ?? null,
+                    products: catalogCandidate.products,
+                    priceLow: catalogCandidate.priceLow,
+                    priceHigh: catalogCandidate.priceHigh,
+                    priceUnder: catalogCandidate.priceUnder,
+                    priceTiers: catalogCandidate.priceTiers ?? [],
+                    currency: catalogCandidate.currency,
+                    // A focus category's, or one whose turn it was (scale PR 24).
+                    ...(catalogCandidate.slot ? { slot: catalogCandidate.slot } : {}),
+                  }
+                : null,
       status: 'new',
       expires_at: expiresAt,
       // Only when a stage was asked: a refresh without one writes its rows

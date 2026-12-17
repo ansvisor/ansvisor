@@ -395,6 +395,8 @@ describe('suggestion refresh from the top products (AC plan P-8)', () => {
     expect((await refresh()).status).toBe(200);
     expect(getCatalogProductCandidates).toHaveBeenCalledWith('b1', {
       trackedTexts: ['Is the Atmos AG 65 good for long hikes?'],
+      // A full refresh replaces the waiting suggestions: their comparisons may come again.
+      waiting: false,
     });
   });
 });

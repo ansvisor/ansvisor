@@ -145,6 +145,7 @@ export function FirstMovesBand({
   onHide,
   onShow,
   stale = null,
+  firstDays = false,
 }: {
   brandId: string;
   period: SincePeriod;
@@ -188,6 +189,11 @@ export function FirstMovesBand({
    * dated, with no change, no goal and no moves: nothing came in to move them.
    */
   stale?: { day: string | null; paused: boolean } | null;
+  /**
+   * The brand's first days (lib/insights-first-days): the summary line shows
+   * no change and no mover, and says the trend comes from day 3.
+   */
+  firstDays?: boolean;
 }) {
   const t = useTranslations('insights.firstMoves');
   const tGoal = useTranslations('competitors.goal');
@@ -246,6 +252,7 @@ export function FirstMovesBand({
       comparison={comparison}
       platformChanges={platformChanges}
       answers={answers}
+      firstDays={firstDays}
     />
   );
 
@@ -283,6 +290,7 @@ export function FirstMovesBand({
           comparison={comparison}
           platformChanges={platformChanges}
           answers={answers}
+          firstDays={firstDays}
           trailing={
             <Button
               ref={showButton}

@@ -2,6 +2,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgetReads } from '@/lib/read-cache';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { Prompt } from '@/types';
@@ -49,6 +50,7 @@ type PageDataMock = {
 const pageReads = vi.hoisted(() => ({
   readPromptsPageData: vi.fn(),
   readPromptVolumes: vi.fn(),
+  readPromptTablePage: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
 vi.mock('@/lib/prompts-reads', async (importOriginal) => ({
@@ -200,6 +202,10 @@ const jobStore = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/tracking-job-store', () => jobStore);
 
+// A brand's first results (prompts/first-results): none unless a test says so.
+const firstResults = vi.hoisted(() => ({ getFirstResults: vi.fn() }));
+vi.mock('@/lib/actions/first-results', () => firstResults);
+
 const { default: PromptsPage } = await import('./page');
 const { ChatPageSetterContext } = await import('@/components/chat/panel/chat-panel-context');
 
@@ -283,6 +289,7 @@ beforeEach(() => {
     .mockReset()
     .mockImplementation((...args: unknown[]) => actions.getPromptsPageData(...args));
   pageReads.readPromptVolumes.mockReset().mockImplementation(volumesFromPageData);
+  pageReads.readPromptTablePage.mockReset();
   visibilityReads.getBrandFilterOptions
     .mockReset()
     .mockImplementation(async () => ({ regions: filterOptions.regions }));
@@ -297,6 +304,9 @@ afterEach(() => {
   container.remove();
   vi.unstubAllGlobals();
 });
+
+// Each test opens the page fresh: nothing kept from the one before.
+afterEach(() => forgetReads());
 
 describe("Tracked Prompts during the brand's first run", () => {
   it('reads the table again once the run is done, for this brand only', async () => {
@@ -389,6 +399,108 @@ describe("Tracked Prompts during the brand's first run", () => {
       expect(pageReads.readPromptsPageData).toHaveBeenCalledTimes(reads);
       hidden.mockRestore();
     });
+  });
+});
+
+describe("Tracked Prompts in a brand's first days", () => {
+  const fresh = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const led: Prompt = { ...prompt, id: 'p1', text: 'Best coffee subscription?', createdAt: fresh };
+  const fine: Prompt = { ...prompt, id: 'p2', text: 'Cheapest coffee beans?', createdAt: fresh };
+  const answers = (score: number) => ({
+    avgVisibility: score,
+    avgVisibilityVisible: score,
+    totalMentions: 1,
+    totalCitations: 0,
+    runs: 2,
+    visibleRuns: 1,
+    visibilityRate: 50,
+    score,
+    mentionAnswers: score > 0 ? 1 : 0,
+    citationAnswers: 0,
+    positionFactor: null,
+    lastRunAt: fresh,
+  });
+  const at = (performance: string, avg: number | null) => ({
+    avg,
+    delta: null,
+    dots: [],
+    performance,
+  });
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [fine, led] }],
+      visibility: { p1: answers(0), p2: answers(60) },
+      positions: { p1: at('missing', null), p2: at('best', 1) },
+    });
+    firstResults.getFirstResults.mockResolvedValue({
+      answers: 4,
+      answersWithBrand: 2,
+      leaders: { p1: { name: 'Profound', position: 1 } },
+      topRival: { name: 'Profound', promptIds: ['p1'] },
+    });
+  });
+
+  const rows = () => [...container.querySelectorAll('tbody tr')].map((r) => r.textContent ?? '');
+
+  it('says how the first answers went, lists the furthest behind first and names who leads', async () => {
+    await render(false);
+    expect(firstResults.getFirstResults).toHaveBeenCalledWith('b1');
+    expect(container.textContent).toContain("Your first results are in: you're in 2 of 4 answers.");
+    expect(container.textContent).toContain('Profound is ahead of you on 1 prompt.');
+    expect(rows()[0]).toContain('Best coffee subscription?');
+    expect(rows()[0]).toContain('Profound #1');
+    expect(rows()[0]).toContain('Fix this first');
+    expect(rows()[1]).not.toContain('Fix this first');
+    expect(container.querySelectorAll('[data-leader]')).toHaveLength(1);
+  });
+
+  it('narrows the table to the prompts the competitor leads, until Show all', async () => {
+    await render(false);
+    await act(async () => button('Show this prompt')?.click());
+    expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(false);
+    await act(async () => button('Show all')?.click());
+    expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(true);
+  });
+
+  it('opens the panel from See answer, and the Improve tab from Fix this first', async () => {
+    await render(false);
+    await act(async () => button('See answer')?.click());
+    expect(sheet.props?.prompt).toMatchObject({ id: 'p1' });
+    await act(async () => button('Fix this first')?.click());
+    expect(sheet.props?.initialTab).toBe('improve');
+  });
+
+  it('opens on four columns, with + Add column for the rest', async () => {
+    await render(false);
+    const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
+    expect(heads.some((h) => h?.startsWith('Visibility'))).toBe(true);
+    expect(heads.some((h) => h?.startsWith('Positions'))).toBe(true);
+    expect(heads.some((h) => h?.startsWith('Mentions'))).toBe(false);
+    expect(container.querySelector('button[aria-label="Add column"]')).not.toBeNull();
+  });
+
+  it('reads and shows none of it for an older brand', async () => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt] }],
+      visibility: { p1: answers(0) },
+      positions: { p1: at('missing', null) },
+    });
+    await render(false);
+    expect(firstResults.getFirstResults).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain('Your first results are in');
+    expect(button('See answer')).toBeUndefined();
+  });
+
+  it('waits while the first run still goes on', async () => {
+    firstRun.run = { brandId: 'b1', queued: false, progress: null, left: null };
+    await render(false);
+    expect(firstResults.getFirstResults).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain('Your first results are in');
   });
 });
 
@@ -2976,5 +3088,106 @@ describe('the funnel stage filter and the Stage column', () => {
     expect(container.textContent).toContain('No Compare · MOFU prompts here.');
     await act(async () => button('Show all stages')!.click());
     expect(shown()).toEqual([learnA, learnB, choose, unstaged]);
+  });
+});
+
+describe('a large brand: the table pages on the server (Scale PR 5)', () => {
+  const counts = { tracked: 1500, active: 1500, new: 0, paused: 0, waiting: 0, all: 1500 };
+  const stage = { count: 0, visibility: null };
+  const tablePage = (rows: Prompt[], total: number) => ({
+    rows,
+    visibility: {},
+    positions: {},
+    volumes: [],
+    demand: {},
+    improving: {},
+    total,
+    page: 0,
+    pageSize: 100,
+    statusCounts: counts,
+    performanceCounts: { all: total, best: 0, good: 0, late: 0, missing: 0 },
+    stageSummary: { all: stage, learn: stage, compare: stage, choose: stage, none: stage },
+    tagOptions: [],
+    promptCount: 1500,
+    quota: null,
+    volumesDegraded: false,
+    visibilityDegraded: false,
+  });
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [],
+      visibility: {},
+      positions: {},
+      server: {
+        promptCount: 1500,
+        statusCounts: counts,
+        notable: [],
+        unseen: null,
+        locations: ['US'],
+        texts: [],
+        multipleRuns: false,
+      },
+    });
+    pageReads.readPromptTablePage.mockResolvedValue(tablePage([prompt], 1500));
+  });
+
+  it('shows the page the server read, counted out of every prompt', async () => {
+    await render(false);
+    await act(async () => {});
+    expect(pageReads.readPromptTablePage).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ withoutAnswers: true }),
+      expect.objectContaining({ page: 0, pageSize: 100, search: '', volumes: true }),
+    );
+    expect(container.textContent).toContain('Best coffee subscription?');
+    expect(container.textContent).toContain('1,500');
+  });
+
+  it('reads the first page with the summary, in one request, with ?paging=server', async () => {
+    query.search = 'paging=server';
+    const summary = (await actions.getPromptsPageData('b1')) as Record<string, unknown>;
+    actions.getPromptsPageData.mockResolvedValue({
+      ...summary,
+      serverPage: tablePage([prompt], 1500),
+    });
+    await render(false);
+    await act(async () => {});
+    expect(pageReads.readPromptsPageData).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({
+        serverOver: 1,
+        table: expect.objectContaining({ page: 0, pageSize: 100, volumes: true }),
+      }),
+    );
+    expect(container.textContent).toContain('Best coffee subscription?');
+    // Page 0 came with the summary: only the next page is read, ahead.
+    expect(pageReads.readPromptTablePage.mock.calls.map((c) => c[2].page)).toEqual([1]);
+  });
+
+  it('asks the server for the search once typing stops', async () => {
+    await render(false);
+    await act(async () => {});
+    pageReads.readPromptTablePage.mockResolvedValue(tablePage([], 0));
+    const search = container.querySelector<HTMLInputElement>(
+      'input[placeholder="Search prompts…"]',
+    );
+    expect(search).not.toBeNull();
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      set?.call(search, 'beans');
+      search!.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 350));
+    });
+    expect(pageReads.readPromptTablePage).toHaveBeenLastCalledWith(
+      'b1',
+      expect.anything(),
+      expect.objectContaining({ search: 'beans', page: 0 }),
+    );
+    expect(container.textContent).not.toContain('Best coffee subscription?');
   });
 });

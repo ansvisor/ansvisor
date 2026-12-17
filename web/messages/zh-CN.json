@@ -97,7 +97,8 @@
     "text_required": "请输入 Prompt 的文本。",
     "limit_check_failed": "无法检查你套餐的 Prompt 地区数。请重试。",
     "too_many_prompts": "每次最多导入 {max, number} 个 Prompt。",
-    "platforms_not_in_plan": "{platforms} 不在你的套餐中。请在 设置 › 账单 中添加平台 slot。"
+    "platforms_not_in_plan": "{platforms} 不在你的套餐中。请在 设置 › 账单 中添加平台 slot。",
+    "daily_runs_not_allowed": "{max, plural, one {您工作区的 Prompt 每天运行 1 次。如需更频繁运行,请联系我们。} other {您工作区的 Prompt 每天最多可运行 # 次。}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "更改 Chat 设置需要订阅方案",
       "changeTags": "更改标签需要订阅方案",
       "removeTags": "移除标签需要订阅方案",
-      "addActions": "添加操作需要订阅方案"
+      "addActions": "添加操作需要订阅方案",
+      "setDailyRuns": "更改每日运行次数需要有效方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -789,6 +791,8 @@
     "hoursLeft": "{hours, plural, other {约 # 小时}}",
     "fillsIn": "跟踪完成后将显示在此处。",
     "fillsLive": "回答到达后，各行会随之填充。",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "刚刚到达",
     "ready": "您的首批结果已就绪",
     "moreArriving": "新的回答正在生成中",
     "moreQueued": "轮到时将立即开始您的跟踪",
@@ -813,6 +817,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "每页行数",
       "next": "下一页",
       "previous": "上一页",
       "range": "第 {start}–{end} 条，共 {total} 条"
@@ -886,6 +891,8 @@
     "prompts": "Prompts",
     "content": "内容",
     "audit": "审计",
+    "auditPages": "页面",
+    "auditIssues": "问题",
     "competitors": "竞争对手",
     "citations": "引用",
     "mentions": "提及",
@@ -11480,6 +11487,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "使用公司账号继续（SSO）",
+      "found": "{domain} 使用公司账号登录。无需密码：你将前往公司的登录页面，然后返回 Ansvisor。",
+      "continue": "使用公司账号继续",
+      "opening": "正在打开公司的登录页面…",
+      "otherEmail": "使用其他邮箱",
+      "withPassword": "使用密码登录",
+      "noSso": "{domain} 尚未设置公司登录。请询问公司的 Ansvisor 管理员，或使用邮箱和密码登录。",
+      "errors": {
+        "failed": "公司账号登录未成功。请重试，或询问公司的 Ansvisor 管理员。",
+        "seats": "公司的 Ansvisor 工作区已没有空余席位。请让管理员添加席位。",
+        "required": "你的公司要求使用公司账号登录。请输入工作邮箱，然后选择“使用公司账号继续”。",
+        "start": "无法打开公司的登录页面。请重试。"
+      }
+    },
     "signIn": "登录",
     "logIn": "登录",
     "logInTitle": "登录 Ansvisor",
@@ -11490,6 +11512,7 @@
     "signUpWith": "使用 {provider} 注册",
     "or": "或",
     "home": "主页",
+    "logoLink": "Ansvisor 网站（在新标签页中打开）",
     "signOut": "退出登录",
     "email": "邮箱",
     "workEmail": "工作邮箱",
@@ -11887,6 +11910,7 @@
       "citations": "引用次数",
       "citationsTip": "回答引用您页面的次数。变化情况是与上一周期对比得出的。",
       "vsPrevious": "对比上一周期",
+      "firstMeasurement": "首次测量",
       "asOf": "截至 {date}",
       "netSentiment": "净情绪",
       "netSentimentTip": "提及您品牌的回答中正面占比减去负面占比，与“提及”标签页一致。",
@@ -11945,7 +11969,10 @@
       "copyFailed": "无法复制摘要。请选中文本后手动复制。",
       "asOf": "截至 {date}",
       "stalePaused": "追踪已暂停，因此不显示变化。",
-      "staleNoRun": "此后没有运行，因此不显示变化。"
+      "staleNoRun": "此后没有运行，因此不显示变化。",
+      "firstMeasurement": "首次测量",
+      "trendFromDay3": "第 3 天起显示趋势",
+      "firstDaysHint": "变化和趋势线从跟踪的第三天起显示。"
     },
     "platforms": {
       "title": "按 AI 平台",
@@ -12060,6 +12087,17 @@
       "goalLegend": "Action Center 目标",
       "actionCompleted": "已完成：{title} · {date}",
       "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "首次测量 · 与竞争对手并列",
+      "subtitle": "来自首批跟踪回答的可见度分数",
+      "rank": "#{rank} / {count}",
+      "behind": "落后于 {name} {value} 分",
+      "ahead": "领先于 {name} {value} 分",
+      "tied": "与 {name} 持平",
+      "you": "您",
+      "barsLabel": "各品牌的可见度分数",
+      "note": "<b>趋势线从第 3 天起在此显示。</b>每天都会新增一次测量，您将逐日看到自己和竞争对手的提升。"
     },
     "topicMap": {
       "title": "主题对比竞争对手",
@@ -16006,6 +16044,7 @@
       "eventDailyPulseCreated": "每日动态已创建",
       "eventActionTaskSent": "行动中心任务已发送",
       "eventContentDraftSent": "内容页面已发送",
+      "eventTrackingRunCompleted": "追踪数据已就绪",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "密钥（可选）",
@@ -17819,6 +17858,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "首批结果已出:{answers} 条回答中有 {mentioned} 条提到了你。",
+      "rival": "{name} 在 {count} 个提示词上领先于你。",
+      "show": "{count, plural, other {显示这 # 个提示词}}",
+      "showing": "正在显示 {name} 领先的 {count} 个提示词。",
+      "showAll": "全部显示",
+      "info": "按你最初几天的追踪回答计算。若 AI 提到竞争对手而没提到你,或把它排在你前面,则该提示词上竞争对手领先。在你选择排序列之前,表格会先列出你最落后的提示词。",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "已提及 {name}",
+      "leaderTip": "在你的首批回答中,{name} 在这个提示词上领先。",
+      "fixFirst": "先改这个",
+      "fixFirstTip": "这里竞争对手领先,而你最落后。打开查看该怎么做。",
+      "seeAnswer": "查看回答"
+    },
     "bulkResume": {
       "uses": "使用剩余 {left} 个 Prompt 地区中的 {count} 个",
       "over": "需要 {count} 个 Prompt 地区 · 套餐剩余 {left} 个"
@@ -18016,6 +18069,9 @@
         "tooltipProduct": "关于“{product}”的买家问题，该产品为您目录中最畅销或在 AI 购物回答中出现最频繁的产品之一。",
         "filter": "购物",
         "productLabel": "来自您目录的产品：{product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "你目录中的商品：{product} 和 {other}",
+        "tooltipPair": "“{product}”与“{other}”的对比：你目录中同一类别里销量最高或在 AI 购物回答中出现最多的两款商品。",
         "categoryLabel": "目录分类：{category}"
       },
       "catalogFocus": {
@@ -18047,6 +18103,8 @@
           "empty": "没有匹配的类别。",
           "shown": "已显示 {total, number} 个类别中的 {shown, number} 个",
           "more": "显示更多",
+          "feedNote": "类别来自您的商品 Feed：其中有 {count, number} 个类别。新类别加入 Feed 后会显示在这里。",
+          "manageCatalog": "管理目录",
           "rest": {
             "title": "其他类别，轮流使用",
             "best_selling": "销量优先",
@@ -18067,15 +18125,15 @@
           }
         }
       },
-      "addAll": "全部添加",
+      "addAll": "全部跟踪",
       "newSuggestions": "查找新 Prompt",
       "language": {
         "label": "语言",
         "title": "新建议使用的语言。默认是您品牌的内容语言。"
       },
       "generatingSuggestions": "正在生成…",
-      "addingAll": "正在添加…",
-      "addAllTitle": "将下方列出的所有建议添加到您跟踪的 Prompts 中",
+      "addingAll": "正在开始…",
+      "addAllTitle": "开始跟踪下方列出的所有建议",
       "addAllDone": "{count, plural, other {已将 # 个 Prompt 添加到您的跟踪列表}}",
       "addAllHandled": "这些建议之前已被添加或忽略",
       "addAllFailed": "无法添加这些建议",
@@ -18644,7 +18702,8 @@
         "competition": "竞争度",
         "runs": "运行次数",
         "added": "添加时间",
-        "lastRun": "上次运行"
+        "lastRun": "上次运行",
+        "perDay": "每天"
       },
       "picker": {
         "button": "列 · {count}",
@@ -18665,6 +18724,7 @@
         "forbidden": "只有管理员和经理才能与品牌共享视图。",
         "remove": "移除 {column}",
         "addLocation": "添加位置列",
+        "addColumn": "添加列",
         "metric": "指标",
         "location": "位置",
         "add": "添加",
@@ -18685,7 +18745,8 @@
         "added": "添加此 Prompt 的时间。",
         "lastRun": "此 Prompt 上次检查的时间。",
         "prompt": "人们向 AI 提出的问题。",
-        "topic": "人们向 AI 询问的主题。"
+        "topic": "人们向 AI 询问的主题。",
+        "perDay": "此 Prompt 每天在每个平台上被提问的次数。每次运行都会在您的套餐中将其位置计算一次。"
       },
       "improving": {
         "label": "{code} · 优化中",
@@ -18996,6 +19057,15 @@
         "none": "无结果",
         "untracked": "未追踪"
       },
+      "quote": {
+        "label": "回答摘录",
+        "seeFull": "查看完整回答",
+        "seeFullLabel": "查看 {platform} 的完整回答",
+        "key": {
+          "brand": "你的品牌",
+          "competitors": "竞争对手"
+        }
+      },
       "tone": {
         "Early": "较早",
         "Mid": "中间",
@@ -19080,6 +19150,7 @@
       }
     },
     "board": {
+      "firstShown": "显示 {total} 个提示词中的前 {shown} 个。使用搜索或筛选缩小范围以查看其余部分。",
       "layout": "看板",
       "label": "按工作状态分组的 Prompt",
       "columns": {
@@ -19146,7 +19217,8 @@
         "showResponse": "显示回答",
         "hideResponse": "隐藏回答",
         "openFullPage": "打开完整页面",
-        "showingLatest": "显示此平台 {total, plural, one {# 次} other {# 次}}运行中最近的 {shown} 次。"
+        "showingLatest": "显示此平台 {total, plural, one {# 次} other {# 次}}运行中最近的 {shown} 次。",
+        "run": "第 {run} 次运行"
       },
       "sources": {
         "title": "热门来源",
@@ -19199,7 +19271,9 @@
         "empty": "此 Prompt 没有待处理的机会。",
         "briefReady": "简报已就绪",
         "viewAll": "查看全部 {total} 个"
-      }
+      },
+      "dailyRuns": "每天 {count}×",
+      "dailyRunsTitle": "每天在每个平台上提问 {count} 次。可见度显示当天的平均值。"
     },
     "outcomes": {
       "volumes": {
@@ -19387,6 +19461,25 @@
       "empty": "暂无搜索量数据",
       "estQueries": "预估查询量：",
       "share": "占比："
+    },
+    "dailyRuns": {
+      "title": "每日运行次数",
+      "lead": "所选 Prompt 每天在每个平台上被提问的次数。可见度显示当天各次运行的平均值。",
+      "selected": "{count, plural, other {已选择 # 个 Prompt}}",
+      "times": "{count, plural, one {每天 1 次} other {每天 # 次}}",
+      "default": "默认",
+      "zone": "大致开始时间（{zone}）。",
+      "utc": "大致开始时间（UTC）。",
+      "usage": "Prompt 位置",
+      "usageTip": "每次运行都会在您的套餐中将 Prompt 的位置计算一次。已暂停的 Prompt 在恢复前不计入。",
+      "usageLine": "{before} → {after} / {max}",
+      "over": "这超出了您套餐的 Prompt 位置额度。请选择更少的运行次数或暂停部分 Prompt。",
+      "saved": "{count, plural, other {# 个 Prompt}}现在{runs, plural, one {每天运行 1 次} other {每天运行 # 次}}。",
+      "saveFailed": "无法更改每日运行次数。请重试。",
+      "cancel": "取消",
+      "save": "保存",
+      "cell": "{count}×",
+      "bulkButton": "每日运行次数"
     }
   },
   "promptDemand": {
@@ -21308,6 +21401,116 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "导出你的数据",
+      "description": "将 Ansvisor 为你的品牌保存的全部内容下载为一个 .zip：Prompt、每条 AI 回答、来源、竞争对手、行动中心、内容草稿、团队和活动日志。适用于合同结束或 GDPR 数据请求。",
+      "prepare": "准备导出…",
+      "adminNote": "只有管理员能看到此处。每次导出和下载都会写入活动日志。",
+      "started": {
+        "title": "已开始导出",
+        "description": "准备好后我们会发邮件通知你。你可以离开此页面。"
+      },
+      "list": {
+        "export": "导出",
+        "status": "状态",
+        "empty": "还没有导出。",
+        "failed": "无法加载你的导出。",
+        "workspace": "整个工作区",
+        "workspaceBrands": "整个工作区 · {count} 个品牌",
+        "someBrands": "{count} 个品牌",
+        "rows": "{rows} 行",
+        "progress": "已准备 {percent}%",
+        "queued": "即将开始",
+        "removedIn": "将于{when}删除",
+        "removedOn": "已于 {day} 删除",
+        "error": {
+          "too_large": "超过 4 GB：请减少品牌",
+          "forbidden": "只有管理员可以导出",
+          "other": "出了点问题"
+        }
+      },
+      "status": {
+        "queued": "排队中",
+        "running": "生成中",
+        "ready": "已就绪",
+        "failed": "失败",
+        "expired": "已过期",
+        "cancelled": "已取消"
+      },
+      "actions": {
+        "download": "下载",
+        "cancel": "取消",
+        "again": "重新生成",
+        "retry": "重试",
+        "close": "取消",
+        "start": "开始导出"
+      },
+      "dialog": {
+        "description": "一个 .zip，每个品牌一个文件夹，另附说明每个文件的 README。我们在后台准备，完成后发邮件通知你。",
+        "what": "导出内容",
+        "workspace": "整个工作区",
+        "workspaceHint": "{count, plural, other {全部 # 个品牌}}、团队和活动日志",
+        "brands": "部分品牌",
+        "brandsHint": "选择品牌；不含团队和工作区文件",
+        "format": "回答和来源的格式",
+        "csvHint": "适用于 Excel 和 Google 表格，每月一个文件",
+        "ndjsonHint": "适用于数据仓库和代码",
+        "contents": "包内容",
+        "leftOut": "不包含：密码、API 密钥及其他机密、账单信息，以及 Chat 对话（属于每个人自己）。",
+        "retention": "每条 AI 回答的全文保存 13 个月。更早的回答包含日期、平台、分数、来源和竞争对手，回答列为空。",
+        "personal": "包中含有团队成员的姓名和邮箱：请谨慎分享。",
+        "estimate": "约 {rows} 条回答 · {size}",
+        "limits": "同一时间只运行一个导出；每个工作区 {days} 天内可创建 {max} 次。",
+        "emailTo": "完成后我们会发邮件到 {email}。文件保留 {keep} 天。",
+        "email": "完成后我们会发邮件通知你。文件保留 {keep} 天。"
+      },
+      "contents": {
+        "brands": "品牌和设置",
+        "prompts": "主题和 Prompt",
+        "answers": "每条 AI 回答",
+        "sources": "来源",
+        "competitors": "竞争对手",
+        "visibility": "每日可见度",
+        "actionCenter": "行动中心",
+        "drafts": "内容草稿",
+        "audits": "网站审核",
+        "team": "团队",
+        "activity": "活动日志"
+      },
+      "refused": {
+        "failed": "操作失败，请重试。",
+        "not_found": "该导出已不存在。",
+        "forbidden": "只有管理员可以导出工作区的数据。",
+        "busy": "已有导出正在准备。请等待完成或取消它。",
+        "weekly": "每个工作区 {days} 天内可创建 {max} 次导出。",
+        "too_large": "将超过 4 GB。请选择更少的品牌。",
+        "no_brands": "请至少选择一个品牌。",
+        "gone": "此文件已不可用。"
+      }
+    },
+    "sso": {
+      "title": "公司账号登录（SSO）",
+      "planOnly": "公司账号登录包含在 Enterprise 套餐中。",
+      "notConnected": "尚未连接。请联系支持团队，我们会和你的 IT 团队一起设置。",
+      "connected": "已为 {domains} 连接。使用这些邮箱的人将通过公司登录。",
+      "enforce": "仅限公司账号登录",
+      "enforceHint": "{domains} 的用户无法使用密码、Google 或 GitHub 登录。管理员始终可以，这样你不会被锁在外面。",
+      "role": "首次登录时的角色",
+      "brands": "可见的品牌",
+      "scope": { "all": "所有品牌", "selected": "选定的品牌" },
+      "note": "这只适用于首次登录的人。之后可以在成员中更改任何人的角色。",
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "公司账号登录已保存。",
+      "errors": {
+        "not_admin": "只有管理员可以更改公司账号登录。",
+        "plan": "公司账号登录包含在 Enterprise 套餐中。",
+        "not_connected": "公司账号登录尚未连接。",
+        "invalid": "表单有误。请检查后重试。",
+        "brands": "请至少选择一个品牌。",
+        "failed": "保存失败。请重试。"
+      }
+    },
     "billingStatus": {
       "canceled": "已取消",
       "pastDue": "逾期未付",
@@ -21343,6 +21546,7 @@
     "rolesAccess": "角色与权限",
     "teamRolesAccess": "团队、角色与权限",
     "teamViews": {
+      "sso": "登录（SSO）",
       "label": "团队视图",
       "members": "成员",
       "roles": "角色与权限",
@@ -21581,7 +21785,8 @@
         "team": "团队",
         "brand": "品牌",
         "prompt": "Prompt",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "数据导出"
       },
       "columns": {
         "when": "时间",
@@ -21590,6 +21795,11 @@
         "brand": "品牌"
       },
       "actions": {
+        "data": {
+          "export_started": "开始导出整个工作区",
+          "export_started_brands": "开始导出部分品牌",
+          "export_downloaded": "下载了数据导出"
+        },
         "team": {
           "member_invited": "邀请了一位新成员，角色为{role}",
           "invite_revoked": "取消了一项邀请",

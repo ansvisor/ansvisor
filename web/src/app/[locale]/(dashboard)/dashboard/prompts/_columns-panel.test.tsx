@@ -4,7 +4,11 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
-import { DEFAULT_COLUMNS_VIEW, toggleColumn } from '@/lib/prompt-table-columns';
+import {
+  DEFAULT_COLUMNS_VIEW,
+  SIMPLE_COLUMNS_VIEW,
+  toggleColumn,
+} from '@/lib/prompt-table-columns';
 
 const actions = vi.hoisted(() => ({
   savePromptTableView: vi.fn(),
@@ -14,7 +18,7 @@ vi.mock('@/lib/actions/prompt-table-views', () => actions);
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
-const { ColumnsPanel } = await import('./_columns-panel');
+const { AddColumnButton, ColumnsPanel } = await import('./_columns-panel');
 
 /** The Tracked Prompts table's Columns panel (PROMPT-015a). */
 
@@ -30,6 +34,7 @@ const onViewsChange = vi.fn((next: PromptTableViews) => {
   render();
 });
 let canManage = true;
+let runsShown = false;
 
 function render() {
   act(() => {
@@ -42,6 +47,7 @@ function render() {
           views={views}
           onViewsChange={onViewsChange}
           locations={['US', 'TR']}
+          runsShown={runsShown}
         />
       </NextIntlClientProvider>,
     );
@@ -67,6 +73,7 @@ beforeEach(() => {
   onViewsChange.mockClear();
   views = { mine: null, brand: null };
   canManage = true;
+  runsShown = false;
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -79,6 +86,19 @@ afterEach(() => {
 });
 
 describe('ColumnsPanel', () => {
+  it('lists Per day only where the workspace has runs a day (00638)', async () => {
+    await open();
+    expect(document.body.textContent).not.toContain('Per day');
+    act(() => root.unmount());
+    root = createRoot(container);
+    runsShown = true;
+    await open();
+    expect(container.textContent).toContain('Columns · 14');
+    expect(item('Per day').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
   it('shows every column but Work on by default, and saves a hidden one for the person', async () => {
     await open();
     expect(container.textContent).toContain('Columns · 13');
@@ -223,5 +243,53 @@ describe('ColumnsPanel', () => {
       'Only admins and managers can share a view with the brand.',
     );
     expect(views.brand).toBeNull();
+  });
+});
+
+describe('+ Add column', () => {
+  function renderAdd(simple: boolean) {
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <AddColumnButton
+            brandId={BRAND}
+            canManage={canManage}
+            views={views}
+            onViewsChange={(next) => {
+              views = next;
+              renderAdd(simple);
+            }}
+            simple={simple}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+  const trigger = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Add column"]');
+
+  it("lists a brand's first days' hidden columns and shows one, saved for the person", async () => {
+    renderAdd(true);
+    await act(async () => trigger()!.click());
+    const offered = [...document.querySelectorAll('li button')].map((b) => b.textContent);
+    expect(offered).toContain('Topic');
+    expect(offered).not.toContain('Visibility');
+    const topic = [...document.querySelectorAll<HTMLButtonElement>('li button')].find(
+      (b) => b.textContent === 'Topic',
+    )!;
+    await act(async () => topic.click());
+    expect(views.mine?.hidden).not.toContain('topic');
+    await act(async () => vi.advanceTimersByTime(700));
+    expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
+      BRAND,
+      toggleColumn(SIMPLE_COLUMNS_VIEW, 'topic', true),
+      'mine',
+    );
+  });
+
+  it('is left off when every column shows', () => {
+    views = { mine: { order: DEFAULT_COLUMNS_VIEW.order, hidden: [] }, brand: null };
+    renderAdd(false);
+    expect(trigger()).toBeNull();
   });
 });

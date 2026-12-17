@@ -103,3 +103,13 @@ describe('stillWaiting', () => {
     expect(stillWaiting(null, ['chatgpt-web'])).toEqual([]);
   });
 });
+
+describe('slots on more than one run a day (00638)', () => {
+  it('uses a platform’s slots once a run', () => {
+    const used = slotUsage([
+      { id: 'a', platforms: ['chatgpt-web'], regions: ['TR', 'DE'], daily_runs: 2 },
+      { id: 'b', platforms: ['chatgpt-web'], regions: ['TR'] },
+    ]);
+    expect(used.get('chatgpt-web')).toBe(5);
+  });
+});

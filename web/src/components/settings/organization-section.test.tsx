@@ -16,6 +16,9 @@ const org = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/actions/organization', () => org);
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canAdmin: true }) }));
+vi.mock('@/components/settings/account-export-section', () => ({
+  AccountExportSection: () => null,
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const { OrganizationSection } = await import('./organization-section');

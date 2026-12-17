@@ -8,6 +8,8 @@ import {
   pendingColumn,
   removeColumn,
   effectiveView,
+  addableColumns,
+  SIMPLE_COLUMNS_VIEW,
   moveColumn,
   readColumnsView,
   sameView,
@@ -109,6 +111,24 @@ describe('a view', () => {
     expect(effectiveView(mine, brand)).toBe(mine);
     expect(effectiveView(null, brand)).toBe(brand);
     expect(effectiveView(null, null)).toBe(DEFAULT_COLUMNS_VIEW);
+    expect(effectiveView(null, null, true)).toBe(SIMPLE_COLUMNS_VIEW);
+    expect(effectiveView(mine, null, true)).toBe(mine);
+    expect(effectiveView(null, brand, true)).toBe(brand);
+  });
+});
+
+describe("a brand's first days", () => {
+  it('shows four columns: Prompt, Platforms, Visibility and Positions', () => {
+    expect(visibleColumns(SIMPLE_COLUMNS_VIEW)).toEqual(['platforms', 'visibility', 'positions']);
+  });
+
+  it('offers the hidden columns in the table order to + Add column', () => {
+    const offered = addableColumns(SIMPLE_COLUMNS_VIEW, false);
+    expect(offered[0]).toBe('topic');
+    expect(offered).not.toContain('visibility');
+    expect(offered).not.toContain('perDay');
+    expect(addableColumns(SIMPLE_COLUMNS_VIEW, true)).toContain('perDay');
+    expect(addableColumns({ order: ['visibility'], hidden: [] }, true)).toEqual([]);
   });
 });
 

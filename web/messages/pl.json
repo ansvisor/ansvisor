@@ -97,7 +97,8 @@
     "text_required": "Wpisz treść Promptu.",
     "limit_check_failed": "Nie udało się sprawdzić lokalizacji Promptów w Twoim planie. Spróbuj ponownie.",
     "too_many_prompts": "Importuj najwyżej {max, number} Promptów naraz.",
-    "platforms_not_in_plan": "{platforms} nie {count, plural, one {jest} few {są} many {są} other {są}} w Twoim planie. Dodaj slot platformy w Ustawienia › Rozliczenia."
+    "platforms_not_in_plan": "{platforms} nie {count, plural, one {jest} few {są} many {są} other {są}} w Twoim planie. Dodaj slot platformy w Ustawienia › Rozliczenia.",
+    "daily_runs_not_allowed": "{max, plural, one {Prompty Twojego obszaru roboczego są uruchamiane raz dziennie. Skontaktuj się z nami, aby uruchamiać je częściej.} few {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} many {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} other {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Zmiana ustawień modułu Chat wymaga planu",
       "changeTags": "Zmiana tagów wymaga planu",
       "removeTags": "Usuwanie tagów wymaga planu",
-      "addActions": "Dodawanie działań wymaga planu"
+      "addActions": "Dodawanie działań wymaga planu",
+      "setDailyRuns": "Zmiana liczby uruchomień dziennie wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -789,6 +791,8 @@
     "hoursLeft": "{hours, plural, one {~# godzina} few {~# godziny} many {~# godzin} other {~# godzin}}",
     "fillsIn": "Te dane pojawią się po zakończeniu śledzenia.",
     "fillsLive": "Wiersze wypełniają się w miarę napływu odpowiedzi.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Właśnie dotarła",
     "ready": "Twoje pierwsze wyniki są gotowe",
     "moreArriving": "Pojawiają się nowe odpowiedzi",
     "moreQueued": "Twoje śledzenie rozpocznie się, gdy tylko nadejdzie jego kolej",
@@ -813,6 +817,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Wierszy na stronę",
       "next": "Następna",
       "previous": "Poprzednia",
       "range": "{start}–{end} z {total}"
@@ -886,6 +891,8 @@
     "prompts": "Prompts",
     "content": "Treści",
     "audit": "Audyt",
+    "auditPages": "Strony",
+    "auditIssues": "Problemy",
     "competitors": "Konkurencja",
     "citations": "Cytowania",
     "mentions": "Wzmianki",
@@ -11526,6 +11533,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Kontynuuj z kontem firmowym (SSO)",
+      "found": "{domain} loguje się kontem firmowym. Hasło nie jest potrzebne: przejdziesz na stronę logowania swojej firmy i wrócisz do Ansvisor.",
+      "continue": "Kontynuuj z kontem firmowym",
+      "opening": "Otwieranie logowania Twojej firmy…",
+      "otherEmail": "Użyj innego e-maila",
+      "withPassword": "Zaloguj się hasłem",
+      "noSso": "Dla {domain} nie skonfigurowano logowania firmowego. Zapytaj administratora Ansvisor w swojej firmie lub zaloguj się e-mailem i hasłem.",
+      "errors": {
+        "failed": "Logowanie kontem firmowym nie powiodło się. Spróbuj ponownie lub zapytaj administratora Ansvisor w swojej firmie.",
+        "seats": "W obszarze roboczym Ansvisor Twojej firmy nie ma wolnych miejsc. Poproś administratora o dodanie miejsc.",
+        "required": "Twoja firma wymaga logowania kontem firmowym. Wpisz służbowy e-mail i wybierz Kontynuuj z kontem firmowym.",
+        "start": "Nie udało się otworzyć logowania Twojej firmy. Spróbuj ponownie."
+      }
+    },
     "signIn": "Zaloguj się",
     "logIn": "Zaloguj się",
     "logInTitle": "Zaloguj się do Ansvisor",
@@ -11536,6 +11558,7 @@
     "signUpWith": "Zarejestruj się przez {provider}",
     "or": "lub",
     "home": "Strona główna",
+    "logoLink": "Strona Ansvisor (otwiera się w nowej karcie)",
     "signOut": "Wyloguj się",
     "email": "E-mail",
     "workEmail": "Służbowy adres e-mail",
@@ -11933,6 +11956,7 @@
       "citations": "Cytowania",
       "citationsTip": "Liczba razy, gdy odpowiedzi cytowały Twoje strony. Zmiana w odniesieniu do poprzedniego okresu.",
       "vsPrevious": "w porównaniu z poprzednim okresem",
+      "firstMeasurement": "pierwszy pomiar",
       "asOf": "stan na {date}",
       "netSentiment": "Sentyment netto",
       "netSentimentTip": "Różnica między pozytywnym a negatywnym udziałem odpowiedzi wymieniających Twoją markę, tak jak w zakładce Wzmianki.",
@@ -11991,7 +12015,10 @@
       "copyFailed": "Nie udało się skopiować podsumowania. Zaznacz tekst i skopiuj go ręcznie.",
       "asOf": "Stan na {date}",
       "stalePaused": "Śledzenie jest wstrzymane, więc zmiana nie jest pokazywana.",
-      "staleNoRun": "Od tego czasu nie było uruchomienia, więc zmiana nie jest pokazywana."
+      "staleNoRun": "Od tego czasu nie było uruchomienia, więc zmiana nie jest pokazywana.",
+      "firstMeasurement": "Pierwszy pomiar",
+      "trendFromDay3": "trend od 3. dnia",
+      "firstDaysHint": "Zmiany i linia trendu pojawiają się od trzeciego dnia śledzenia."
     },
     "platforms": {
       "title": "Według platformy AI",
@@ -12106,6 +12133,17 @@
       "goalLegend": "Cel z Centrum działań",
       "actionCompleted": "Ukończono: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# działanie ukończone} few {# działania ukończone} many {# działań ukończonych} other {# działania ukończonego}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "Pierwszy pomiar · obok Twoich konkurentów",
+      "subtitle": "Wynik widoczności z pierwszych śledzonych odpowiedzi",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} pkt za {name}",
+      "ahead": "{value} pkt przed {name}",
+      "tied": "Remis z {name}",
+      "you": "Ty",
+      "barsLabel": "Wynik widoczności według marki",
+      "note": "<b>Linia trendu pojawi się tutaj od 3. dnia.</b> Każdego dnia dochodzi nowy pomiar; zobaczysz swój wzrost i wzrost konkurentów dzień po dniu."
     },
     "topicMap": {
       "title": "Tematy a konkurenci",
@@ -16052,6 +16090,7 @@
       "eventDailyPulseCreated": "Utworzono Daily Pulse",
       "eventActionTaskSent": "Wysłano zadanie z Centrum działań",
       "eventContentDraftSent": "Wysłano stronę treści",
+      "eventTrackingRunCompleted": "Dane śledzenia gotowe",
       "url": "Adres URL webhooka",
       "urlPlaceholder": "https://twoja-instancja-n8n.com/webhook/...",
       "secret": "Klucz tajny (opcjonalnie)",
@@ -17865,6 +17904,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Masz pierwsze wyniki: pojawiasz się w {mentioned} z {answers} odpowiedzi.",
+      "rival": "{name} wyprzedza cię w {count, plural, one {# prompcie} few {# promptach} many {# promptach} other {# promptach}}.",
+      "show": "{count, plural, one {Pokaż ten prompt} few {Pokaż te # prompty} many {Pokaż tych # promptów} other {Pokaż te prompty (#)}}",
+      "showing": "Prompty, w których prowadzi {name}: {count}.",
+      "showAll": "Pokaż wszystkie",
+      "info": "Liczone z odpowiedzi z pierwszych dni śledzenia. Konkurent prowadzi w prompcie, gdy AI wymienia jego, a nie ciebie, albo stawia go wyżej. Dopóki nie wybierzesz kolumny, tabela pokazuje najpierw prompty, w których jesteś najdalej w tyle.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} wymieniony",
+      "leaderTip": "W pierwszych odpowiedziach w tym prompcie prowadzi {name}.",
+      "fixFirst": "Popraw to najpierw",
+      "fixFirstTip": "Tu prowadzi konkurent, a ty jesteś najdalej w tyle. Otwórz, by zobaczyć, co zrobić.",
+      "seeAnswer": "Zobacz odpowiedź"
+    },
     "bulkResume": {
       "uses": "Wykorzystuje {count} z pozostałych {left} lokalizacji Promptów",
       "over": "Potrzeba {count} lokalizacji Promptów · w planie zostało {left}"
@@ -18062,6 +18115,9 @@
         "tooltipProduct": "Pytanie kupującego o „{product}”, jeden z produktów w Twoim katalogu, które sprzedają się najlepiej lub najczęściej pojawiają się w odpowiedziach zakupowych AI.",
         "filter": "Zakupy",
         "productLabel": "Produkt z Twojego katalogu: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Produkty z Twojego katalogu: {product} i {other}",
+        "tooltipPair": "Porównanie „{product}” i „{other}”, dwóch produktów z tej samej kategorii Twojego katalogu, które sprzedają się najlepiej lub które odpowiedzi zakupowe AI pokazują najczęściej.",
         "categoryLabel": "Kategoria z Twojego katalogu: {category}"
       },
       "catalogFocus": {
@@ -18093,6 +18149,8 @@
           "empty": "Brak pasujących kategorii.",
           "shown": "Pokazano {shown, number} z {total, number} kategorii",
           "more": "Pokaż więcej",
+          "feedNote": "Kategorie pochodzą z Twojego feedu produktów: liczba kategorii w feedzie: {count, number}. Nowe kategorie pojawią się tutaj, gdy trafią do feedu.",
+          "manageCatalog": "Zarządzaj katalogiem",
           "rest": {
             "title": "Pozostałe kategorie, po kolei",
             "best_selling": "Najlepiej sprzedające się najpierw",
@@ -18113,15 +18171,15 @@
           }
         }
       },
-      "addAll": "Dodaj wszystko",
+      "addAll": "Śledź wszystko",
       "newSuggestions": "Znajdź nowe prompty",
       "language": {
         "label": "Język",
         "title": "Język, w którym powstają nowe sugestie. Domyślnie język treści Twojej marki."
       },
       "generatingSuggestions": "Generowanie…",
-      "addingAll": "Dodawanie…",
-      "addAllTitle": "Dodaj wszystkie poniższe sugestie do śledzonych promptów",
+      "addingAll": "Uruchamianie…",
+      "addAllTitle": "Zacznij śledzić wszystkie poniższe sugestie",
       "addAllDone": "{count, plural, one {Dodano # prompt do listy śledzonych} few {Dodano # prompty do listy śledzonych} many {Dodano # promptów do listy śledzonych} other {Dodano # promptu do listy śledzonych}}",
       "addAllHandled": "Te sugestie zostały już dodane lub odrzucone",
       "addAllFailed": "Nie udało się dodać sugestii",
@@ -18690,7 +18748,8 @@
         "competition": "Konkurencja",
         "runs": "Uruchomienia",
         "added": "Dodano",
-        "lastRun": "Ostatnie uruchomienie"
+        "lastRun": "Ostatnie uruchomienie",
+        "perDay": "Dziennie"
       },
       "picker": {
         "button": "Kolumny · {count}",
@@ -18711,6 +18770,7 @@
         "forbidden": "Tylko Administratorzy i Menedżerowie mogą udostępniać widok dla marki.",
         "remove": "Usuń {column}",
         "addLocation": "Dodaj kolumnę lokalizacji",
+        "addColumn": "Dodaj kolumnę",
         "metric": "Metryka",
         "location": "Lokalizacja",
         "add": "Dodaj",
@@ -18731,7 +18791,8 @@
         "added": "Kiedy dodano ten prompt.",
         "lastRun": "Kiedy ten prompt był ostatnio sprawdzany.",
         "prompt": "O co ludzie pytają AI.",
-        "topic": "Temat, o który ludzie pytają AI."
+        "topic": "Temat, o który ludzie pytają AI.",
+        "perDay": "Ile razy dziennie ten Prompt jest zadawany na każdej platformie. Każde uruchomienie liczy jego lokalizacje raz w Twoim planie."
       },
       "improving": {
         "label": "{code} · Ulepszanie",
@@ -19042,6 +19103,15 @@
         "none": "Brak wyniku",
         "untracked": "Nie śledzono"
       },
+      "quote": {
+        "label": "Cytat z odpowiedzi",
+        "seeFull": "Zobacz całą odpowiedź",
+        "seeFullLabel": "Zobacz całą odpowiedź z {platform}",
+        "key": {
+          "brand": "Twoja marka",
+          "competitors": "Konkurenci"
+        }
+      },
       "tone": {
         "Early": "Początek",
         "Mid": "Środek",
@@ -19126,6 +19196,7 @@
       }
     },
     "board": {
+      "firstShown": "Wyświetlono pierwsze {shown} z {total} promptów. Zawęź je wyszukiwaniem lub filtrem, aby zobaczyć resztę.",
       "layout": "Tablica",
       "label": "Prompty według statusu pracy",
       "columns": {
@@ -19192,7 +19263,8 @@
         "showResponse": "Pokaż odpowiedź",
         "hideResponse": "Ukryj odpowiedź",
         "openFullPage": "Otwórz pełną stronę",
-        "showingLatest": "Pokazano najnowsze {shown} z {total, plural, one {# uruchomienia} few {# uruchomień} many {# uruchomień} other {# uruchomienia}} dla tej platformy."
+        "showingLatest": "Pokazano najnowsze {shown} z {total, plural, one {# uruchomienia} few {# uruchomień} many {# uruchomień} other {# uruchomienia}} dla tej platformy.",
+        "run": "Uruchomienie {run}"
       },
       "sources": {
         "title": "Najważniejsze źródła",
@@ -19245,7 +19317,9 @@
         "empty": "Brak otwartych szans dla tego Promptu.",
         "briefReady": "Brief gotowy",
         "viewAll": "Zobacz wszystkie ({total})"
-      }
+      },
+      "dailyRuns": "{count}× dziennie",
+      "dailyRunsTitle": "Zadawany {count} razy dziennie na każdej platformie. Widoczność pokazuje średnią dnia."
     },
     "outcomes": {
       "volumes": {
@@ -19433,6 +19507,25 @@
       "empty": "Brak danych o wolumenie",
       "estQueries": "Szac. zapytania:",
       "share": "Udział:"
+    },
+    "dailyRuns": {
+      "title": "Uruchomienia dziennie",
+      "lead": "Ile razy dziennie wybrane Prompty są zadawane na każdej platformie. Widoczność pokazuje średnią dnia ze wszystkich uruchomień.",
+      "selected": "{count, plural, one {Wybrano # Prompt} few {Wybrano # Prompty} many {Wybrano # Promptów} other {Wybrano # Promptu}}",
+      "times": "{count, plural, one {Raz dziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}",
+      "default": "Domyślnie",
+      "zone": "Przybliżone godziny rozpoczęcia w strefie {zone}.",
+      "utc": "Przybliżone godziny rozpoczęcia w UTC.",
+      "usage": "Lokalizacje Prompts",
+      "usageTip": "Każde uruchomienie liczy lokalizacje Promptu raz w Twoim planie. Wstrzymane Prompty nie są liczone, dopóki nie zostaną wznowione.",
+      "usageLine": "{before} → {after} z {max}",
+      "over": "To więcej niż limit lokalizacji Prompts w Twoim planie. Wybierz mniej uruchomień lub wstrzymaj niektóre Prompty.",
+      "saved": "Zapisano: {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} — {runs, plural, one {raz dziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}.",
+      "saveFailed": "Nie udało się zmienić liczby uruchomień dziennie. Spróbuj ponownie.",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "cell": "{count}×",
+      "bulkButton": "Uruchomienia dziennie"
     }
   },
   "promptDemand": {
@@ -21354,6 +21447,116 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Eksportuj swoje dane",
+      "description": "Pobierz w jednym pliku .zip wszystko, co Ansvisor przechowuje dla Twoich marek: prompty, każdą odpowiedź AI, źródła, konkurentów, Centrum działań, szkice treści, zespół i dziennik aktywności. Na koniec umowy lub do wniosku o dane RODO.",
+      "prepare": "Przygotuj eksport…",
+      "adminNote": "Widzą to tylko Administratorzy. Każdy eksport i każde pobranie trafia do dziennika aktywności.",
+      "started": {
+        "title": "Eksport rozpoczęty",
+        "description": "Napiszemy do Ciebie, gdy będzie gotowy. Możesz opuścić tę stronę."
+      },
+      "list": {
+        "export": "Eksport",
+        "status": "Status",
+        "empty": "Nie ma jeszcze eksportów.",
+        "failed": "Nie udało się wczytać eksportów.",
+        "workspace": "Cały obszar roboczy",
+        "workspaceBrands": "Cały obszar roboczy · {count, plural, one {# marka} few {# marki} many {# marek} other {# marki}}",
+        "someBrands": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marki}}",
+        "rows": "{count, plural, one {{rows} wiersz} few {{rows} wiersze} many {{rows} wierszy} other {{rows} wiersza}}",
+        "progress": "Przygotowano {percent}%",
+        "queued": "Zaraz się zacznie",
+        "removedIn": "Zostanie usunięty {when}",
+        "removedOn": "Usunięty {day}",
+        "error": {
+          "too_large": "Ponad 4 GB: wyeksportuj mniej marek",
+          "forbidden": "Eksportować może tylko Administrator",
+          "other": "Coś poszło nie tak"
+        }
+      },
+      "status": {
+        "queued": "W kolejce",
+        "running": "W przygotowaniu",
+        "ready": "Gotowy",
+        "failed": "Niepowodzenie",
+        "expired": "Wygasł",
+        "cancelled": "Anulowany"
+      },
+      "actions": {
+        "download": "Pobierz",
+        "cancel": "Anuluj",
+        "again": "Utwórz ponownie",
+        "retry": "Spróbuj ponownie",
+        "close": "Anuluj",
+        "start": "Rozpocznij eksport"
+      },
+      "dialog": {
+        "description": "Jeden plik .zip z folderem dla każdej marki i plikiem README, który opisuje każdy plik. Przygotowujemy go w tle i piszemy, gdy jest gotowy.",
+        "what": "Co wyeksportować",
+        "workspace": "Cały obszar roboczy",
+        "workspaceHint": "{count, plural, one {Marka} other {Wszystkie marki (#)}}, zespół i dziennik aktywności",
+        "brands": "Wybrane marki",
+        "brandsHint": "Wybierz marki; bez plików zespołu i obszaru roboczego",
+        "format": "Odpowiedzi i źródła jako",
+        "csvHint": "Do Excela i Arkuszy Google, jeden plik na miesiąc",
+        "ndjsonHint": "Do hurtowni danych i kodu",
+        "contents": "W paczce",
+        "leftOut": "Pominięte: hasła, klucze API i inne sekrety, dane rozliczeniowe oraz rozmowy w Chacie (należące do każdej osoby).",
+        "retention": "Pełny tekst każdej odpowiedzi AI przechowujemy przez 13 miesięcy. Starsze odpowiedzi mają datę, platformę, wyniki, źródła i konkurentów oraz pustą kolumnę odpowiedzi.",
+        "personal": "Paczka zawiera imiona, nazwiska i adresy e-mail członków zespołu: udostępniaj ją ostrożnie.",
+        "estimate": "Około {rows} odpowiedzi · {size}",
+        "limits": "Naraz działa jeden eksport; obszar roboczy może utworzyć {max} w ciągu {days} dni.",
+        "emailTo": "Napiszemy na {email}, gdy będzie gotowy. Plik jest przechowywany przez {keep} dni.",
+        "email": "Napiszemy do Ciebie, gdy będzie gotowy. Plik jest przechowywany przez {keep} dni."
+      },
+      "contents": {
+        "brands": "Marki i ustawienia",
+        "prompts": "Tematy i prompty",
+        "answers": "Każda odpowiedź AI",
+        "sources": "Źródła",
+        "competitors": "Konkurenci",
+        "visibility": "Dzienna widoczność",
+        "actionCenter": "Centrum działań",
+        "drafts": "Szkice treści",
+        "audits": "Audyty strony",
+        "team": "Zespół",
+        "activity": "Dziennik aktywności"
+      },
+      "refused": {
+        "failed": "Nie udało się. Spróbuj ponownie.",
+        "not_found": "Tego eksportu już nie ma.",
+        "forbidden": "Dane obszaru roboczego może eksportować tylko Administrator.",
+        "busy": "Eksport jest już przygotowywany. Poczekaj na niego albo go anuluj.",
+        "weekly": "Obszar roboczy może utworzyć {max} eksporty w ciągu {days} dni.",
+        "too_large": "To przekroczyłoby 4 GB. Wybierz mniej marek.",
+        "no_brands": "Wybierz co najmniej jedną markę.",
+        "gone": "Ten plik nie jest już dostępny."
+      }
+    },
+    "sso": {
+      "title": "Logowanie kontem firmowym (SSO)",
+      "planOnly": "Logowanie kontem firmowym jest dostępne w planie Enterprise.",
+      "notConnected": "Jeszcze nie połączono. Napisz do wsparcia, a skonfigurujemy to razem z Twoim zespołem IT.",
+      "connected": "Połączono dla {domains}. Osoby z tymi adresami e-mail logują się przez Twoją firmę.",
+      "enforce": "Tylko logowanie kontem firmowym",
+      "enforceHint": "Osoby z {domains} nie mogą logować się hasłem, przez Google ani GitHub. Administratorzy zawsze mogą, więc możesz wrócić na konto.",
+      "role": "Rola przy pierwszym logowaniu",
+      "brands": "Widoczne marki",
+      "scope": { "all": "Wszystkie marki", "selected": "Wybrane marki" },
+      "note": "Dotyczy tylko osób logujących się po raz pierwszy. Rolę każdej osoby możesz później zmienić w Członkowie.",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano logowanie kontem firmowym.",
+      "errors": {
+        "not_admin": "Logowanie kontem firmowym mogą zmieniać tylko administratorzy.",
+        "plan": "Logowanie kontem firmowym jest dostępne w planie Enterprise.",
+        "not_connected": "Logowanie kontem firmowym nie jest jeszcze połączone.",
+        "invalid": "Coś w formularzu jest nie tak. Sprawdź go i spróbuj ponownie.",
+        "brands": "Wybierz co najmniej jedną ze swoich marek.",
+        "failed": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    },
     "billingStatus": {
       "canceled": "Anulowany",
       "pastDue": "Zaległa płatność",
@@ -21389,6 +21592,7 @@
     "rolesAccess": "Role i dostęp",
     "teamRolesAccess": "Zespół, role i dostęp",
     "teamViews": {
+      "sso": "Logowanie (SSO)",
       "label": "Widoki zespołu",
       "members": "Członkowie",
       "roles": "Role i uprawnienia",
@@ -21627,7 +21831,8 @@
         "team": "Zespół",
         "brand": "Marki",
         "prompt": "Prompty",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Eksport danych"
       },
       "columns": {
         "when": "Kiedy",
@@ -21636,6 +21841,11 @@
         "brand": "Marka"
       },
       "actions": {
+        "data": {
+          "export_started": "Rozpoczął eksport całego obszaru roboczego",
+          "export_started_brands": "Rozpoczął eksport wybranych marek",
+          "export_downloaded": "Pobrał eksport danych"
+        },
         "team": {
           "member_invited": "Zaproszono nowego członka jako {role}",
           "invite_revoked": "Anulowano zaproszenie",

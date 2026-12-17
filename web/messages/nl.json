@@ -97,7 +97,8 @@
     "text_required": "Voer de tekst van de Prompt in.",
     "limit_check_failed": "De Prompt-locaties van uw abonnement konden niet worden gecontroleerd. Probeer het opnieuw.",
     "too_many_prompts": "Importeer maximaal {max, number} Prompts tegelijk.",
-    "platforms_not_in_plan": "{platforms} {count, plural, one {zit} other {zitten}} niet in uw abonnement. Voeg platform-slots toe via Instellingen › Facturatie."
+    "platforms_not_in_plan": "{platforms} {count, plural, one {zit} other {zitten}} niet in uw abonnement. Voeg platform-slots toe via Instellingen › Facturatie.",
+    "daily_runs_not_allowed": "{max, plural, one {De Prompts van uw werkruimte lopen één keer per dag. Neem contact met ons op om ze vaker te laten lopen.} other {De Prompts van uw werkruimte kunnen maximaal # keer per dag lopen.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Voor het wijzigen van de chatinstellingen is een abonnement vereist",
       "changeTags": "Voor het wijzigen van tags is een abonnement vereist",
       "removeTags": "Voor het verwijderen van tags is een abonnement vereist",
-      "addActions": "Acties toevoegen vereist een abonnement"
+      "addActions": "Acties toevoegen vereist een abonnement",
+      "setDailyRuns": "Runs per dag wijzigen vereist een abonnement"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -789,6 +791,8 @@
     "hoursLeft": "{hours, plural, one {~# uur} other {~# uur}}",
     "fillsIn": "Dit wordt ingevuld wanneer de tracking is voltooid.",
     "fillsLive": "De rijen vullen zich zodra er antwoorden binnenkomen.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Net binnen",
     "ready": "Uw eerste resultaten zijn gereed",
     "moreArriving": "Nieuwe antwoorden komen binnen",
     "moreQueued": "Uw tracking start zodra het aan de beurt is",
@@ -813,6 +817,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Rijen per pagina",
       "next": "Volgende",
       "previous": "Vorige",
       "range": "{start}–{end} van {total}"
@@ -886,6 +891,8 @@
     "prompts": "Prompts",
     "content": "Content",
     "audit": "Audit",
+    "auditPages": "Pagina's",
+    "auditIssues": "Problemen",
     "competitors": "Concurrenten",
     "citations": "Citaten",
     "mentions": "Vermeldingen",
@@ -11532,6 +11539,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Doorgaan met bedrijfsaccount (SSO)",
+      "found": "{domain} logt in met een bedrijfsaccount. Geen wachtwoord nodig: je gaat naar de inlogpagina van je bedrijf en komt terug bij Ansvisor.",
+      "continue": "Doorgaan met bedrijfsaccount",
+      "opening": "Inlogpagina van je bedrijf wordt geopend…",
+      "otherEmail": "Ander e-mailadres gebruiken",
+      "withPassword": "Inloggen met wachtwoord",
+      "noSso": "Voor {domain} is geen bedrijfslogin ingesteld. Vraag de Ansvisor-beheerder van je bedrijf, of log in met je e-mail en wachtwoord.",
+      "errors": {
+        "failed": "Inloggen met je bedrijfsaccount lukte niet. Probeer het opnieuw of vraag de Ansvisor-beheerder van je bedrijf.",
+        "seats": "De Ansvisor-werkruimte van je bedrijf heeft geen plaatsen meer. Vraag de beheerder plaatsen toe te voegen.",
+        "required": "Je bedrijf vraagt je in te loggen met je bedrijfsaccount. Typ je werk-e-mail en kies Doorgaan met bedrijfsaccount.",
+        "start": "De inlogpagina van je bedrijf kon niet worden geopend. Probeer het opnieuw."
+      }
+    },
     "signIn": "Inloggen",
     "logIn": "Inloggen",
     "logInTitle": "Inloggen bij Ansvisor",
@@ -11542,6 +11564,7 @@
     "signUpWith": "Aanmelden met {provider}",
     "or": "of",
     "home": "Home",
+    "logoLink": "Ansvisor-website (opent in een nieuw tabblad)",
     "signOut": "Uitloggen",
     "email": "E-mailadres",
     "workEmail": "Zakelijk e-mailadres",
@@ -11939,6 +11962,7 @@
       "citations": "Citaties",
       "citationsTip": "Aantal keren dat antwoorden uw pagina's citeerden. De verandering is ten opzichte van de vorige periode.",
       "vsPrevious": "vs. vorige periode",
+      "firstMeasurement": "eerste meting",
       "asOf": "stand {date}",
       "netSentiment": "Netto sentiment",
       "netSentimentTip": "Positief minus negatief aandeel van de antwoorden die uw merk noemen, zoals op het tabblad Vermeldingen.",
@@ -11997,7 +12021,10 @@
       "copyFailed": "Kon de samenvatting niet kopiëren. Selecteer de tekst en kopieer deze handmatig.",
       "asOf": "Stand {date}",
       "stalePaused": "De tracking is gepauzeerd, dus er wordt geen verandering getoond.",
-      "staleNoRun": "Sindsdien geen run, dus er wordt geen verandering getoond."
+      "staleNoRun": "Sindsdien geen run, dus er wordt geen verandering getoond.",
+      "firstMeasurement": "Eerste meting",
+      "trendFromDay3": "trend vanaf dag 3",
+      "firstDaysHint": "Veranderingen en de trendlijn verschijnen vanaf de derde dag van tracking."
     },
     "platforms": {
       "title": "Per AI-platform",
@@ -12112,6 +12139,17 @@
       "goalLegend": "Doel in actiecentrum",
       "actionCompleted": "Afgerond: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# actie afgerond} other {# acties afgerond}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "Eerste meting · naast uw concurrenten",
+      "subtitle": "Zichtbaarheidsscore uit de eerste trackingantwoorden",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} punten achter {name}",
+      "ahead": "{value} punten voor {name}",
+      "tied": "Gelijk met {name}",
+      "you": "U",
+      "barsLabel": "Zichtbaarheidsscore per merk",
+      "note": "<b>De trendlijn verschijnt hier vanaf dag 3.</b> Elke dag komt er een nieuwe meting bij; u ziet uw stijging en die van uw concurrenten dag na dag."
     },
     "topicMap": {
       "title": "Onderwerpen vergeleken met concurrenten",
@@ -16058,6 +16096,7 @@
       "eventDailyPulseCreated": "Daily Pulse aangemaakt",
       "eventActionTaskSent": "Actiecentrum-taak verzonden",
       "eventContentDraftSent": "Contentpagina verzonden",
+      "eventTrackingRunCompleted": "Trackinggegevens klaar",
       "url": "Webhook-URL",
       "urlPlaceholder": "https://uw-n8n-instantie.nl/webhook/...",
       "secret": "Geheime sleutel (optioneel)",
@@ -17871,6 +17910,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Je eerste resultaten zijn binnen: je staat in {mentioned} van {answers} antwoorden.",
+      "rival": "{name} staat bij {count, plural, one {# prompt} other {# prompts}} voor je.",
+      "show": "{count, plural, one {Toon deze prompt} other {Toon deze # prompts}}",
+      "showing": "{count, plural, one {De prompt} other {De # prompts}} waar {name} voorop staat.",
+      "showAll": "Alles tonen",
+      "info": "Geteld over de antwoorden van je eerste dagen tracking. Een concurrent staat voor bij een prompt als de AI hem noemt en jou niet, of hem boven jou zet. Tot je een kolom kiest, toont de tabel eerst de prompts waar je het verst achter staat.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} genoemd",
+      "leaderTip": "{name} staat bij deze prompt voorop in je eerste antwoorden.",
+      "fixFirst": "Pak dit eerst aan",
+      "fixFirstTip": "Hier staat een concurrent voorop en jij het verst achter. Open hem om te zien wat je kunt doen.",
+      "seeAnswer": "Antwoord bekijken"
+    },
     "bulkResume": {
       "uses": "Gebruikt {count} van je {left} resterende promptlocaties",
       "over": "Vereist {count} promptlocaties · {left} over in je abonnement"
@@ -18068,6 +18121,9 @@
         "tooltipProduct": "Een vraag van een koper over “{product}”, een van de producten in uw catalogus die het meest verkopen of die het vaakst in AI-winkelantwoorden verschijnen.",
         "filter": "Winkelen",
         "productLabel": "Product uit uw catalogus: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Producten uit je catalogus: {product} en {other}",
+        "tooltipPair": "Een vergelijking van ‘{product}’ en ‘{other}’, twee producten uit dezelfde categorie van je catalogus die het best verkopen of die AI-winkelantwoorden het vaakst tonen.",
         "categoryLabel": "Categorie uit uw catalogus: {category}"
       },
       "catalogFocus": {
@@ -18099,6 +18155,8 @@
           "empty": "Geen categorie gevonden.",
           "shown": "{shown, number} van {total, number} categorieën getoond",
           "more": "Meer tonen",
+          "feedNote": "Categorieën komen uit uw productfeed: die bevat {count, plural, one {# categorie} other {# categorieën}}. Nieuwe categorieën verschijnen hier zodra ze in uw feed staan.",
+          "manageCatalog": "Catalogus beheren",
           "rest": {
             "title": "De andere categorieën, om de beurt",
             "best_selling": "Bestverkopend eerst",
@@ -18119,15 +18177,15 @@
           }
         }
       },
-      "addAll": "Alles toevoegen",
+      "addAll": "Alles volgen",
       "newSuggestions": "Nieuwe prompts vinden",
       "language": {
         "label": "Taal",
         "title": "De taal waarin nieuwe suggesties worden geschreven. Begint bij de contenttaal van je merk."
       },
       "generatingSuggestions": "Bezig met genereren…",
-      "addingAll": "Toevoegen…",
-      "addAllTitle": "Voeg elke hieronder getoonde suggestie toe aan uw gevolgde prompts",
+      "addingAll": "Starten…",
+      "addAllTitle": "Begin met het volgen van elke hieronder getoonde suggestie",
       "addAllDone": "{count, plural, one {# prompt toegevoegd aan uw gevolgde lijst} other {# prompts toegevoegd aan uw gevolgde lijst}}",
       "addAllHandled": "Deze suggesties waren al toegevoegd of verwijderd",
       "addAllFailed": "Kon de suggesties niet toevoegen",
@@ -18696,7 +18754,8 @@
         "competition": "Concurrentie",
         "runs": "Runs",
         "added": "Toegevoegd",
-        "lastRun": "Laatste run"
+        "lastRun": "Laatste run",
+        "perDay": "Per dag"
       },
       "picker": {
         "button": "Kolommen · {count}",
@@ -18717,6 +18776,7 @@
         "forbidden": "Alleen beheerders en managers kunnen een weergave delen met het merk.",
         "remove": "{column} verwijderen",
         "addLocation": "Een locatiekolom toevoegen",
+        "addColumn": "Kolom toevoegen",
         "metric": "Statistiek",
         "location": "Locatie",
         "add": "Toevoegen",
@@ -18737,7 +18797,8 @@
         "added": "Wanneer deze prompt is toegevoegd.",
         "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd.",
         "prompt": "Wat mensen aan AI vragen.",
-        "topic": "Het onderwerp waarover mensen AI vragen stellen."
+        "topic": "Het onderwerp waarover mensen AI vragen stellen.",
+        "perDay": "Hoe vaak per dag deze Prompt op elk platform wordt gesteld. Elke run telt zijn locaties één keer mee in uw abonnement."
       },
       "improving": {
         "label": "{code} · Verbeteren",
@@ -19048,6 +19109,15 @@
         "none": "Geen resultaat",
         "untracked": "Niet bijgehouden"
       },
+      "quote": {
+        "label": "Citaat uit het antwoord",
+        "seeFull": "Volledig antwoord bekijken",
+        "seeFullLabel": "Volledig antwoord van {platform} bekijken",
+        "key": {
+          "brand": "Je merk",
+          "competitors": "Concurrenten"
+        }
+      },
       "tone": {
         "Early": "Vroeg",
         "Mid": "Midden",
@@ -19132,6 +19202,7 @@
       }
     },
     "board": {
+      "firstShown": "De eerste {shown} van {total} prompts worden getoond. Beperk ze met zoeken of een filter om de rest te zien.",
       "layout": "Bord",
       "label": "Prompts per werkstatus",
       "columns": {
@@ -19198,7 +19269,8 @@
         "showResponse": "Antwoord tonen",
         "hideResponse": "Antwoord verbergen",
         "openFullPage": "Volledige pagina openen",
-        "showingLatest": "De laatste {shown} van {total, plural, one {# uitvoering} other {# uitvoeringen}} voor dit platform."
+        "showingLatest": "De laatste {shown} van {total, plural, one {# uitvoering} other {# uitvoeringen}} voor dit platform.",
+        "run": "Run {run}"
       },
       "sources": {
         "title": "Belangrijkste bronnen",
@@ -19251,7 +19323,9 @@
         "empty": "Geen open kansen voor deze Prompt.",
         "briefReady": "Brief klaar",
         "viewAll": "Alle {total} bekijken"
-      }
+      },
+      "dailyRuns": "{count}× per dag",
+      "dailyRunsTitle": "Wordt {count} keer per dag op elk platform gesteld. Zichtbaarheid toont het daggemiddelde."
     },
     "outcomes": {
       "volumes": {
@@ -19439,6 +19513,25 @@
       "empty": "Geen volumegegevens beschikbaar",
       "estQueries": "Gesch. zoekopdrachten:",
       "share": "Aandeel:"
+    },
+    "dailyRuns": {
+      "title": "Runs per dag",
+      "lead": "Hoe vaak per dag de geselecteerde Prompts op elk platform worden gesteld. Zichtbaarheid toont het daggemiddelde over de runs.",
+      "selected": "{count, plural, one {# Prompt geselecteerd} other {# Prompts geselecteerd}}",
+      "times": "{count, plural, one {Eén keer per dag} other {# keer per dag}}",
+      "default": "Standaard",
+      "zone": "Geschatte starttijden in {zone}.",
+      "utc": "Geschatte starttijden in UTC.",
+      "usage": "Prompt-locaties",
+      "usageTip": "Elke run telt de locaties van een Prompt één keer mee in uw abonnement. Gepauzeerde Prompts tellen pas mee als ze worden hervat.",
+      "usageLine": "{before} → {after} van {max}",
+      "over": "Dat is meer dan de Prompt-locaties van uw abonnement. Kies minder runs of pauzeer enkele Prompts.",
+      "saved": "{count, plural, one {# Prompt loopt nu} other {# Prompts lopen nu}} {runs, plural, one {één keer per dag} other {# keer per dag}}.",
+      "saveFailed": "De runs per dag konden niet worden gewijzigd. Probeer het opnieuw.",
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "cell": "{count}×",
+      "bulkButton": "Runs per dag"
     }
   },
   "promptDemand": {
@@ -21360,6 +21453,116 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Je gegevens exporteren",
+      "description": "Download alles wat Ansvisor voor je merken bewaart in één .zip: prompts, elk AI-antwoord, bronnen, concurrenten, Action Center, contentconcepten, team en activiteitenlog. Voor het einde van een contract of een AVG-verzoek.",
+      "prepare": "Export voorbereiden…",
+      "adminNote": "Alleen Beheerders zien dit. Elke export en elke download komt in het activiteitenlog.",
+      "started": {
+        "title": "Export gestart",
+        "description": "We mailen je zodra hij klaar is. Je kunt deze pagina verlaten."
+      },
+      "list": {
+        "export": "Export",
+        "status": "Status",
+        "empty": "Nog geen exports.",
+        "failed": "Je exports konden niet worden geladen.",
+        "workspace": "Hele werkruimte",
+        "workspaceBrands": "Hele werkruimte · {count, plural, one {# merk} other {# merken}}",
+        "someBrands": "{count, plural, one {# merk} other {# merken}}",
+        "rows": "{count, plural, one {{rows} rij} other {{rows} rijen}}",
+        "progress": "{percent}% voorbereid",
+        "queued": "Begint zo",
+        "removedIn": "Wordt {when} verwijderd",
+        "removedOn": "Verwijderd op {day}",
+        "error": {
+          "too_large": "Meer dan 4 GB: exporteer minder merken",
+          "forbidden": "Alleen een Beheerder kan exporteren",
+          "other": "Er ging iets mis"
+        }
+      },
+      "status": {
+        "queued": "In de wachtrij",
+        "running": "Wordt gemaakt",
+        "ready": "Klaar",
+        "failed": "Mislukt",
+        "expired": "Verlopen",
+        "cancelled": "Geannuleerd"
+      },
+      "actions": {
+        "download": "Downloaden",
+        "cancel": "Annuleren",
+        "again": "Opnieuw maken",
+        "retry": "Opnieuw proberen",
+        "close": "Annuleren",
+        "start": "Export starten"
+      },
+      "dialog": {
+        "description": "Eén .zip met een map per merk en een README die elk bestand uitlegt. We maken hem op de achtergrond en mailen je als hij klaar is.",
+        "what": "Wat wil je exporteren",
+        "workspace": "Hele werkruimte",
+        "workspaceHint": "{count, plural, one {Het merk} other {Alle # merken}}, het team en het activiteitenlog",
+        "brands": "Enkele merken",
+        "brandsHint": "Kies de merken; zonder team- of werkruimtebestanden",
+        "format": "Antwoorden en bronnen als",
+        "csvHint": "Voor Excel en Google Sheets, één bestand per maand",
+        "ndjsonHint": "Voor datawarehouses en code",
+        "contents": "In het pakket",
+        "leftOut": "Niet inbegrepen: wachtwoorden, API-sleutels en andere geheimen, factuurgegevens en Chat-gesprekken (van ieder persoonlijk).",
+        "retention": "We bewaren de volledige tekst van elk AI-antwoord 13 maanden. Oudere antwoorden komen met datum, platform, scores, bronnen en concurrenten, en een lege antwoordkolom.",
+        "personal": "Het pakket bevat namen en e-mailadressen van teamleden: deel het zorgvuldig.",
+        "estimate": "Ongeveer {rows} antwoorden · {size}",
+        "limits": "Er loopt één export tegelijk; een werkruimte kan er {max} maken in {days} dagen.",
+        "emailTo": "We mailen naar {email} als hij klaar is. Het bestand blijft {keep} dagen bewaard.",
+        "email": "We mailen je als hij klaar is. Het bestand blijft {keep} dagen bewaard."
+      },
+      "contents": {
+        "brands": "Merken en instellingen",
+        "prompts": "Onderwerpen en prompts",
+        "answers": "Elk AI-antwoord",
+        "sources": "Bronnen",
+        "competitors": "Concurrenten",
+        "visibility": "Dagelijkse zichtbaarheid",
+        "actionCenter": "Action Center",
+        "drafts": "Contentconcepten",
+        "audits": "Site-audits",
+        "team": "Team",
+        "activity": "Activiteitenlog"
+      },
+      "refused": {
+        "failed": "Dat lukte niet. Probeer het opnieuw.",
+        "not_found": "Die export bestaat niet meer.",
+        "forbidden": "Alleen een Beheerder kan de gegevens van de werkruimte exporteren.",
+        "busy": "Er wordt al een export gemaakt. Wacht erop of annuleer hem.",
+        "weekly": "Een werkruimte kan {max} exports maken in {days} dagen.",
+        "too_large": "Dit zou meer dan 4 GB worden. Kies minder merken.",
+        "no_brands": "Kies minstens één merk.",
+        "gone": "Dit bestand is niet meer beschikbaar."
+      }
+    },
+    "sso": {
+      "title": "Inloggen met bedrijfsaccount (SSO)",
+      "planOnly": "Inloggen met bedrijfsaccount zit in het Enterprise-abonnement.",
+      "notConnected": "Nog niet gekoppeld. Stuur een bericht naar support, dan regelen we het samen met je IT-team.",
+      "connected": "Gekoppeld voor {domains}. Mensen met deze e-mailadressen loggen in via je bedrijf.",
+      "enforce": "Alleen inloggen met bedrijfsaccount",
+      "enforceHint": "Mensen met {domains} kunnen niet inloggen met een wachtwoord, Google of GitHub. Beheerders kunnen dat altijd, zodat je weer binnen kunt komen.",
+      "role": "Rol bij de eerste keer inloggen",
+      "brands": "Merken die ze zien",
+      "scope": { "all": "Alle merken", "selected": "Geselecteerde merken" },
+      "note": "Dit geldt alleen voor mensen die voor het eerst inloggen. Wijzig de rol van iemand later onder Leden.",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "saved": "Inloggen met bedrijfsaccount opgeslagen.",
+      "errors": {
+        "not_admin": "Alleen beheerders kunnen inloggen met bedrijfsaccount wijzigen.",
+        "plan": "Inloggen met bedrijfsaccount zit in het Enterprise-abonnement.",
+        "not_connected": "Inloggen met bedrijfsaccount is nog niet gekoppeld.",
+        "invalid": "Er klopt iets niet in het formulier. Controleer het en probeer het opnieuw.",
+        "brands": "Kies minstens één van je merken.",
+        "failed": "Opslaan is niet gelukt. Probeer het opnieuw."
+      }
+    },
     "billingStatus": {
       "canceled": "Opgezegd",
       "pastDue": "Betaling achterstallig",
@@ -21395,6 +21598,7 @@
     "rolesAccess": "Rollen en toegang",
     "teamRolesAccess": "Team, rollen en toegang",
     "teamViews": {
+      "sso": "Inloggen (SSO)",
       "label": "Teamweergaven",
       "members": "Leden",
       "roles": "Rollen en rechten",
@@ -21633,7 +21837,8 @@
         "team": "Team",
         "brand": "Merken",
         "prompt": "Prompts",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Gegevensexport"
       },
       "columns": {
         "when": "Wanneer",
@@ -21642,6 +21847,11 @@
         "brand": "Merk"
       },
       "actions": {
+        "data": {
+          "export_started": "Startte een export van de hele werkruimte",
+          "export_started_brands": "Startte een export van enkele merken",
+          "export_downloaded": "Downloadde een gegevensexport"
+        },
         "team": {
           "member_invited": "Heeft een nieuw lid uitgenodigd als {role}",
           "invite_revoked": "Heeft een uitnodiging ingetrokken",

@@ -1058,11 +1058,11 @@
         "chatgpt advertising"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-16",
       "sections": [
         {
           "heading": null,
-          "text": "**Ads** is in early access. The menu shows it under **Analytics** with an **Early access** label."
+          "text": "**Ads** is in early access. It's off the left menu for now: open it from a link the Ansvisor team sends you."
         },
         {
           "heading": "What Ads brings",
@@ -4970,11 +4970,11 @@
         "unread"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-16",
       "sections": [
         {
           "heading": null,
-          "text": "Small dots in the main menu show where something is new since you last opened a page, where something broke, and where Ansvisor is working right now."
+          "text": "Small dots in the main menu show where something is new since you last opened a page, where something broke, and where Ansvisor is working right now. While an area's pages are open under it in the menu, each dot is on its page; closed, the area shows its pages' strongest dot."
         },
         {
           "heading": "Green: New results",
@@ -5469,7 +5469,7 @@
         },
         {
           "heading": "Add from suggestions",
-          "text": "Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Add All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
+          "text": "Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
         },
         {
           "heading": "When the first results come",
@@ -5738,9 +5738,12 @@
     },
     {
       "id": "prompts/prompt-suggestions",
-      "title": "Prompt Suggestions and Add All",
+      "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "model comparison",
+        "product comparison",
+        "x vs y",
         "from ai searches",
         "prompt suggestions",
         "data sources",
@@ -5793,7 +5796,7 @@
         "suggestions ran out"
       ],
       "plan": "all",
-      "updated": "2026-12-15",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -5821,7 +5824,11 @@
         },
         {
           "heading": "Shopping suggestions from your catalog",
-          "text": "For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:\n\n- the questions a shopper asks before buying in a category, using its price band. A category with a wide price range gets a question at each budget shoppers name in it, such as \"best phones under 50,000 TL\" and \"under 100,000 TL\";\n- buyer questions about the products that sell most, or that AI shopping answers show most.\n\nEvery refresh for an online shop also suggests a few questions where AI picks a store, such as where to buy an original product with warranty, or the most reliable online store for a category. Those answers are where your store can be named.\n\nEach row names the category or the product it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again."
+          "text": "For an online shop with a product catalog, each refresh adds three kinds of suggestions, marked **Product catalog**:\n\n- the questions a shopper asks before buying in a category, using its price band. A category with a wide price range gets a question at each budget shoppers name in it, such as \"best phones under 50,000 TL\" and \"under 100,000 TL\";\n- buyer questions about the products that sell most, or that AI shopping answers show most;\n- model comparisons of two of them (see below).\n\nEvery refresh for an online shop also suggests a few questions where AI picks a store, such as where to buy an original product with warranty, or the most reliable online store for a category. Those answers are where your store can be named.\n\nEach row names what it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again."
+        },
+        {
+          "heading": "Model comparisons from your catalog",
+          "text": "Shoppers often ask AI to choose between two models. Each refresh pairs two of your top products from the same category, both selling or both shown on AI shopping cards, and asks the question a shopper would, such as \"Trail 40 or Summit 45 for a long hike?\". It is written in your brand's language, like every suggestion.\n\nA category gives two comparisons at most, six in all, with different products first. A pair is asked once, whichever product comes first. A pair you already track, named together in one of your prompts, or dismissed isn't suggested again; neither is one still waiting when the list fills up. Add one and both products stay linked to the prompt."
         },
         {
           "heading": "A brand without topics",
@@ -5849,7 +5856,7 @@
         },
         {
           "heading": "Edit a suggestion before adding it",
-          "text": "Admins and managers can change a suggestion's words before adding it. Click the pencil beside its text, edit it, and press Enter or the tick to keep it; Esc or the cross drops the change. The row then says **Edited**, and **+** and **Add All** add it as you wrote it, under the suggestion's topic."
+          "text": "Admins and managers can change a suggestion's words before adding it. Click the pencil beside its text, edit it, and press Enter or the tick to keep it; Esc or the cross drops the change. The row then says **Edited**, and **+** and **Track All** add it as you wrote it, under the suggestion's topic."
         },
         {
           "heading": "Generate prompts by topic",
@@ -5865,11 +5872,11 @@
         },
         {
           "heading": "Add every suggestion at once",
-          "text": "**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.\n\nThe question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, \"Uses 5 of your 3 prompt locations left · 3 go now · 2 wait because the plan is full\". On a plan with no limit, that line is left out."
+          "text": "**Track All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.\n\nThe question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, \"Uses 5 of your 3 prompt locations left · 3 go now · 2 wait because the plan is full\". On a plan with no limit, that line is left out."
         },
         {
           "heading": "When your plan's prompts are full",
-          "text": "When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting · plan full**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Make room**, or raise the limit: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
+          "text": "When your plan's prompt locations run out, **Track All** and **+** still add: the suggestions past the limit become prompts **Waiting · plan full**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Make room**, or raise the limit: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
         },
         {
           "heading": "How AI suggestions are written",
@@ -5934,6 +5941,45 @@
         {
           "heading": "Pick the date range",
           "text": "The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. The tab has no **Location** filter: it shows the searches from every location you track."
+        }
+      ]
+    },
+    {
+      "id": "prompts/runs-per-day",
+      "title": "Ask prompts more than once a day",
+      "route": "/dashboard/prompts/tracked",
+      "keywords": [
+        "runs a day",
+        "runs per day",
+        "times a day",
+        "more often",
+        "daily runs",
+        "frequency"
+      ],
+      "synonyms": [
+        "track twice a day",
+        "ask several times a day",
+        "check more often",
+        "run frequency"
+      ],
+      "plan": "growth",
+      "updated": "2026-12-16",
+      "sections": [
+        {
+          "heading": null,
+          "text": "Each prompt is asked once a day on every platform and location it tracks. On Growth and Enterprise, Ansvisor can let your workspace ask some prompts up to four times a day, to catch answers that change during the day. Contact us to turn it on. Admins and managers then choose the runs per prompt."
+        },
+        {
+          "heading": "Choose the runs a day",
+          "text": "In **Tracked Prompts**, select prompts and click **Runs a day** in the bar above the table. Pick once, 2, 3 or 4 times a day; each choice shows its approximate start times in the brand's tracking time zone. The **Per day** column shows each prompt's runs, and you can show or hide it in **Columns**."
+        },
+        {
+          "heading": "How it counts on your plan",
+          "text": "Each run counts a prompt's locations once: a prompt in 2 locations asked 3 times a day uses 6 prompt locations. The dialog shows your prompt locations before and after the change, and won't save past your plan's limit. Paused prompts don't count until they are resumed."
+        },
+        {
+          "heading": "What you see",
+          "text": "**Visibility** and the other figures use the day's average across its runs. A prompt's page shows **N× a day** next to its status, and each answer says which run of the day it was (**Run 1**, **Run 2**…)."
         }
       ]
     },
@@ -6028,6 +6074,24 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "add column",
+        "plus button",
+        "four columns",
+        "simple table",
+        "first results",
+        "who is ahead of me",
+        "competitor ahead",
+        "fix this first",
+        "see answer",
+        "first days",
+        "first answers arriving",
+        "first run progress",
+        "answers per platform",
+        "just in",
+        "what the ai said",
+        "answer quote",
+        "quote from the answer",
+        "see the full answer",
         "large brand",
         "figures updated daily",
         "1000 prompts",
@@ -6107,7 +6171,10 @@
         "not enough data",
         "sort by demand",
         "competition column",
-        "show competition"
+        "show competition",
+        "rows per page",
+        "show more rows",
+        "1000 rows"
       ],
       "synonyms": [
         "prompt list",
@@ -6116,7 +6183,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-15",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -6155,6 +6222,14 @@
           "text": "An active prompt with no volume yet is tracked as usual; only its **Stage**, **Demand** and **Competition** cells wait for its volume analysis, which runs within minutes of adding it, however you add it. Until then **Demand** says **Not enough data**. While it runs, those cells say **Analyzing...**, a spinner under **Stage**, until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
         },
         {
+          "heading": "Your first answers as they arrive",
+          "text": "While a new brand's first tracking runs, the line above the table counts the answers in, with about how long is left. A bar under it fills as they come, and a chip per platform, such as **ChatGPT 10/10**, shows each platform's answers in so far: its dot turns green when they're all in. Each row fills in as its answers land, and a row that just got its first ones is lit for a few seconds with **Just in**, so you can spot it."
+        },
+        {
+          "heading": "Your first results",
+          "text": "In a brand's first three days, once its first tracking is done, the line above the table says how many of your first answers name you and which competitor is ahead of you on the most prompts. A competitor is ahead when the AI names it and not you, or ranks it above you. **Show these prompts** narrows the table to them; **Show all** brings the rest back.\n\nUntil you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab."
+        },
+        {
           "heading": "Read each prompt in full",
           "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, as you scroll sideways (not on a phone). Its **(i)** says what a prompt is: what people ask AI. The **(i)** beside **Topic** says what a topic is: the subject they ask about.\n\nOn a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Demand or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
         },
@@ -6163,8 +6238,16 @@
           "text": "On a phone, the **Prompt** column doesn't stay put: it scrolls away with the rest of the table, so you can swipe sideways to every column. A fade on the left edge shows there is more back that way.\n\nThe bar at the top with the menu button slides away as you scroll down, so the table gets the whole screen. Scroll up a little and it comes back."
         },
         {
+          "heading": "Rows per page",
+          "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Many rows take a moment longer to show."
+        },
+        {
           "heading": "Choose your columns",
           "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "Add a column in one click",
+          "text": "The **+** at the end of the table's header lists the columns that are hidden: click one to show it. It's saved for you, as **Columns** saves it. In a brand's first three days the table starts with four columns, **Prompt**, **Platforms**, **Visibility** and **Positions**, unless you or the brand saved a view; add the others with **+** or **Columns**."
         },
         {
           "heading": "Demand",
@@ -6197,6 +6280,10 @@
         {
           "heading": "Platforms in the positions panel",
           "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them. Open a platform to see every day in the range on its own row: the date, whether you were mentioned and cited, and how many runs that day had, lined up in the same columns from day to day.\n\nThe panel's header shows the prompt's work status beside its topic; admins and managers change it there."
+        },
+        {
+          "heading": "What the AI said, in the positions panel",
+          "text": "Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's page with that answer already open. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months."
         },
         {
           "heading": "Organize with tags",
@@ -7122,6 +7209,9 @@
         "customize menu",
         "sidebar sections",
         "page tabs",
+        "open an area",
+        "close an area",
+        "menu arrow",
         "menu preview",
         "connect ai apps",
         "mcp button"
@@ -7134,15 +7224,15 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-16",
       "sections": [
         {
           "heading": null,
           "text": "**Menu access** in Settings decides which sections are on each person's left menu, so everyone sees the part of Ansvisor they use. It only hides: a section off someone's menu still opens from a link, and what their role can do there doesn't change. Point at the **(i)** beside the page's subtitle for these rules. Ansvisor opens on **Prompts › Tracked Prompts**, or on the Action Center's **Today** tab for someone whose menu leaves Prompts off. To change what someone can do, change their role in **Settings › Team & access**.\n\nThe page has three tabs: **Roles**, **People** (with how many people it lists) and **Who can change**."
         },
         {
-          "heading": "One line per area",
-          "text": "The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for. Click **Visibility**, **Prompts**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Lost this week**, **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
+          "heading": "Areas and their pages",
+          "text": "The left menu lists the areas under **Analytics** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",
@@ -7207,7 +7297,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -7247,11 +7337,11 @@
         },
         {
           "heading": "Trial tips",
-          "text": "**Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. On day two: your brand's five prompt ideas with the most demand, and **See all 100 ideas** to open **Prompt Suggestions**. If the list isn't ready, it comes when it is, up to day four. On day three, if a competitor's AI visibility score is ahead of yours: the scores, how often each AI platform named you and them, your first move in the **Action Center**, and **See all competitors**. While you lead, it doesn't come.\n\nThey come in your daytime, by the time zone in your profile, at most one a day, and each only once. Everyone who can open the brand gets them. They're on until you turn them off here; **Unsubscribe** in one of them brings you here."
+          "text": "**Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. On day three, one e-mail brings two things. If a competitor's AI visibility score is ahead of yours: the scores, how often each AI platform named you and them, your first move in the **Action Center**, and **See all competitors**. Then your brand's five prompt ideas with the most demand, and **See all 100 ideas** to open **Prompt Suggestions**. If only one part is ready, it comes with that part; if neither is, it waits, up to day five.\n\nThey come in your daytime, by the time zone in your profile, at most one a day, and each only once. Everyone who can open the brand gets them. They're on until you turn them off here; **Unsubscribe** in one of them brings you here."
         },
         {
-          "heading": "The day-five Chat tip",
-          "text": "On day five, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day five or six."
+          "heading": "The day-six Chat tip",
+          "text": "On day six, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day six."
         },
         {
           "heading": "When the free trial ends",
@@ -8079,6 +8169,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "first measurement",
+        "first days",
+        "trend from day 3",
         "tracked ai answers",
         "how many ai answers",
         "answer count",
@@ -8143,7 +8236,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -8180,6 +8273,10 @@
         {
           "heading": "The summary line",
           "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank."
+        },
+        {
+          "heading": "A brand's first days",
+          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how many points you are behind the leader.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
         },
         {
           "heading": "The key metric cards",

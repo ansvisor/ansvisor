@@ -102,6 +102,8 @@ const SERVER_ONLY = [
  * Account's or the person's own.
  */
 const NOT_BRAND_DATA = {
+  account_exports:
+    "The Account's data exports (00642), for its Admins alone, who see every brand (D3).",
   add_on_purchases: "The Account's purchases, for its admins (BRAND-ACCESS D1).",
   agent_token_usage: "A person's own monthly token use with the old Agent.",
   ai_bot_usage: "The Account's AI bot event meter against the plan (D1).",
@@ -132,6 +134,8 @@ const NOT_BRAND_DATA = {
   site_audit_auto_runs:
     "The Account's monthly auto-audit runs: slots and audit ids; each audit's rows are its brand's.",
   site_audit_settings: "The Account's auto-audit switch.",
+  sso_connections:
+    "The Account's company sign-in (00639): its identity provider and the role new people get, for its admins.",
   white_label_kits: "The Account's white-label kit, shared by its brands (00429).",
 };
 

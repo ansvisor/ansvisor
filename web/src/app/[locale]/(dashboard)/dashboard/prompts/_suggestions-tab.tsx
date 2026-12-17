@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import {
   getSuggestionSourceStates,
   type SourceState,
@@ -49,14 +50,27 @@ export function SuggestionsTab({
 }) {
   // undefined while loading; null when the read failed — both render nothing
   // source-related, so a status failure never gets in the way of suggestions.
-  const [states, setStates] = useState<SuggestionSourceStates | null | undefined>(undefined);
+  const [read, setRead] = useState<{
+    brandId: string;
+    states: SuggestionSourceStates | null;
+  } | null>(null);
+  // Opening the page again: the last states show while they're read anew.
+  const states =
+    read?.brandId === brandId
+      ? read.states
+      : peekRead<SuggestionSourceStates>(readKey(brandId, 'suggestionSources'));
+
   const [polls, setPolls] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     getSuggestionSourceStates(brandId)
-      .then((s) => !cancelled && setStates(s))
-      .catch(() => !cancelled && setStates(null));
+      .then((s) => {
+        if (cancelled) return;
+        rememberRead(readKey(brandId, 'suggestionSources'), s);
+        setRead({ brandId, states: s });
+      })
+      .catch(() => !cancelled && setRead({ brandId, states: null }));
     return () => {
       cancelled = true;
     };

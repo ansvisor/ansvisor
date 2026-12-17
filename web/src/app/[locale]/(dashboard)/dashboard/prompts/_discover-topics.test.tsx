@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgetReads } from '@/lib/read-cache';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { DiscoverTopicsCard, useTopicIdeas } from './_discover-topics';
@@ -153,6 +154,9 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
 });
+
+// Each test opens the page fresh: nothing kept from the one before.
+afterEach(() => forgetReads());
 
 describe('DiscoverTopicsCard', () => {
   it('shows the catalog ideas first, two of ten, then all and back', async () => {

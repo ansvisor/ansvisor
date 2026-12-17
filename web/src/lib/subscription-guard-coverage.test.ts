@@ -39,6 +39,14 @@ const SCHEMA = join(__dirname, '../../../supabase/schema.sql');
  * deletes) is named here when the API keeps that route open too.
  */
 const OPEN_ACTIONS: Record<string, string> = {
+  // Settings › Organization › Export your data (00642): taking your data is a right
+  // (owner, 2026-12-17), so a workspace whose plan ended may still export it.
+  'account-exports.ts:startAccountExport':
+    "an Admin's export of the workspace's own data (GDPR / KVKK portability), open on every plan and while read-only; one at a time, three in seven days",
+  'account-exports.ts:cancelAccountExport':
+    "an Admin cancels the workspace's own data export; nothing that runs or costs",
+  'account-exports.ts:retryAccountExport':
+    "an Admin starts the workspace's own data export again (portability), under the same one-at-a-time and weekly limits",
   'organization.ts:updateAccountName': "the person's own profile",
   'ga4-events.ts:claimGa4Events':
     "the person's own record of an analytics event handed out (sign_up, trial_start), nothing that runs or costs",
@@ -66,6 +74,11 @@ const OPEN_ACTIONS: Record<string, string> = {
   'staff-accounts.ts:startAccount':
     'Ansvisor staff only (STAFF_EMAILS): puts back the status a workspace staff stopped had; columns the client may not write',
   // The staff Accounts page (scale PR 8): a hand-made Enterprise contract's own limits.
+  // The staff Accounts page (00639): a workspace's company sign-in (SAML SSO).
+  'staff-sso.ts:saveSsoConnection':
+    "Ansvisor staff only (STAFF_EMAILS): adds or changes a workspace's company sign-in in Supabase Auth and sso_connections; nothing that runs or costs",
+  'staff-sso.ts:removeSsoConnection':
+    "Ansvisor staff only (STAFF_EMAILS): removes a workspace's company sign-in; people keep their accounts; nothing that runs or costs",
   'staff-accounts.ts:setPlanLimit':
     "Ansvisor staff only (STAFF_EMAILS): sets a hand-made Enterprise contract's own limits in plan_overrides, a column the client may not write; nothing that runs or costs",
   // The staff Sentiment page (00622): the API analyses again the answers saved
@@ -81,6 +94,9 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff Tracking health page (00632): the provider's balance after a top-up and the alert limits.
   'staff-tracking-health.ts:saveTrackingSettings':
     "Ansvisor staff only (STAFF_EMAILS): the scraping provider's balance and the staff alerts' limits, a table only the server reads; no customer's data, nothing that runs or costs",
+  // The staff account page (00638): staff allow a workspace's prompts more runs a day, or turn it off.
+  'staff-daily-runs.ts:saveDailyRuns':
+    "Ansvisor staff only (STAFF_EMAILS): how many runs a day a workspace's prompts may have, a column the client may not write; the customer's own prompts then count each run against their plan",
   // A brand's page on the staff Accounts page (00624): staff stop a brand, or start it again.
   'staff-brand-stop.ts:setBrandStopped':
     'Ansvisor staff only (STAFF_EMAILS): stops a brand so nothing that costs runs for it, or starts it again; a column the client may not write',
@@ -186,6 +202,8 @@ const OPEN_ROUTES: Record<string, string> = {
   'aeo/[...path]:PUT': 'a proxy to the API, which answers 402 itself',
   'aeo/[...path]:PATCH': 'a proxy to the API, which answers 402 itself',
   'aeo/[...path]:DELETE': 'a proxy to the API, which answers 402 itself',
+  // Company sign-in (00639): the log-in page asks whether a domain has SSO.
+  'auth/sso:POST': 'before sign-in, only reads whether a domain has company sign-in: no write',
   'agent/conversations/[id]:DELETE': 'deleting a conversation starts no cost',
   'keys:POST': 'a key costs nothing and only reads while read-only (2026-10-14 decision)',
   'keys/[id]:DELETE': 'revoking a key takes back access',

@@ -11,6 +11,27 @@ export interface PlatformGroup {
   totalCitations: number;
 }
 
+/**
+ * Which of its UTC day's answers each answer is, per model and location (1
+ * for the first), as Visibility tells a day's runs apart (00638): by id.
+ */
+export function dayRuns(results: readonly PromptResultWithText[]): Map<string, number> {
+  const oldestFirst = [...results].sort(
+    (a, b) =>
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id.localeCompare(b.id),
+  );
+  const seen = new Map<string, number>();
+  const runs = new Map<string, number>();
+  for (const result of oldestFirst) {
+    const day = new Date(result.createdAt).toISOString().slice(0, 10);
+    const key = `${result.platform}|${result.modelUsed ?? ''}|${result.region ?? ''}|${day}`;
+    const run = (seen.get(key) ?? 0) + 1;
+    seen.set(key, run);
+    runs.set(result.id, run);
+  }
+  return runs;
+}
+
 export function groupByPlatform(results: PromptResultWithText[]): PlatformGroup[] {
   const map = new Map<string, PromptResultWithText[]>();
   for (const result of results) {

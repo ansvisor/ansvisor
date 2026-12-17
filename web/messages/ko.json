@@ -97,7 +97,8 @@
     "text_required": "Prompt 텍스트를 입력하세요.",
     "limit_check_failed": "요금제의 Prompt 위치를 확인하지 못했습니다. 다시 시도하세요.",
     "too_many_prompts": "한 번에 최대 {max, number}개의 Prompt를 가져오세요.",
-    "platforms_not_in_plan": "{platforms}은(는) 요금제에 포함되어 있지 않습니다. 설정 › 결제에서 플랫폼 slot을 추가하세요."
+    "platforms_not_in_plan": "{platforms}은(는) 요금제에 포함되어 있지 않습니다. 설정 › 결제에서 플랫폼 slot을 추가하세요.",
+    "daily_runs_not_allowed": "{max, plural, one {워크스페이스의 Prompt는 하루 1회 실행됩니다. 더 자주 실행하려면 문의해 주세요.} other {워크스페이스의 Prompt는 하루 최대 #회까지 실행할 수 있습니다.}}"
   },
   "aiUsage": {
     "meter": {
@@ -515,7 +516,8 @@
       "changeChatSettings": "Chat 설정을 변경하려면 플랜이 필요합니다",
       "changeTags": "태그를 변경하려면 플랜이 필요합니다",
       "removeTags": "태그를 삭제하려면 플랜이 필요합니다",
-      "addActions": "액션을 추가하려면 요금제가 필요합니다"
+      "addActions": "액션을 추가하려면 요금제가 필요합니다",
+      "setDailyRuns": "하루 실행 횟수를 변경하려면 요금제가 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -789,6 +791,8 @@
     "hoursLeft": "{hours, plural, other {약 #시간}}",
     "fillsIn": "추적이 완료되면 채워집니다.",
     "fillsLive": "답변이 도착하는 대로 행이 채워집니다.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "방금 도착",
     "ready": "첫 번째 결과가 준비되었습니다",
     "moreArriving": "새 답변이 도착하고 있습니다",
     "moreQueued": "차례가 되는 대로 추적이 시작됩니다",
@@ -813,6 +817,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "페이지당 행 수",
       "next": "다음",
       "previous": "이전",
       "range": "{total}개 중 {start}–{end}"
@@ -886,6 +891,8 @@
     "prompts": "Prompts",
     "content": "콘텐츠",
     "audit": "감사",
+    "auditPages": "페이지",
+    "auditIssues": "문제",
     "competitors": "경쟁사",
     "citations": "인용",
     "mentions": "멘션",
@@ -11507,6 +11514,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "회사 계정으로 계속 (SSO)",
+      "found": "{domain}은(는) 회사 계정으로 로그인합니다. 비밀번호는 필요 없습니다. 회사 로그인 페이지로 이동한 뒤 Ansvisor로 돌아옵니다.",
+      "continue": "회사 계정으로 계속",
+      "opening": "회사 로그인 페이지를 여는 중…",
+      "otherEmail": "다른 이메일 사용",
+      "withPassword": "비밀번호로 로그인",
+      "noSso": "{domain}에는 회사 로그인이 설정되어 있지 않습니다. 회사의 Ansvisor 관리자에게 문의하거나 이메일과 비밀번호로 로그인하세요.",
+      "errors": {
+        "failed": "회사 계정 로그인에 실패했습니다. 다시 시도하거나 회사의 Ansvisor 관리자에게 문의하세요.",
+        "seats": "회사의 Ansvisor 워크스페이스에 남은 자리가 없습니다. 관리자에게 자리 추가를 요청하세요.",
+        "required": "회사에서 회사 계정으로 로그인하도록 요청합니다. 업무용 이메일을 입력하고 회사 계정으로 계속을 선택하세요.",
+        "start": "회사 로그인 페이지를 열 수 없습니다. 다시 시도하세요."
+      }
+    },
     "signIn": "로그인",
     "logIn": "로그인",
     "logInTitle": "Ansvisor에 로그인",
@@ -11517,6 +11539,7 @@
     "signUpWith": "{provider}(으)로 회원가입",
     "or": "또는",
     "home": "홈",
+    "logoLink": "Ansvisor 웹사이트(새 탭에서 열림)",
     "signOut": "로그아웃",
     "email": "이메일",
     "workEmail": "회사 이메일",
@@ -11914,6 +11937,7 @@
       "citations": "인용",
       "citationsTip": "답변에서 귀하의 페이지가 인용된 횟수입니다. 변동 수치는 이전 기간 대비입니다.",
       "vsPrevious": "이전 기간 대비",
+      "firstMeasurement": "첫 측정",
       "asOf": "{date} 기준",
       "netSentiment": "순 감성 점수",
       "netSentimentTip": "Mentions 탭에 표시되는 것처럼, 귀하의 브랜드를 언급한 답변 중 긍정 비율에서 부정 비율을 뺀 값입니다.",
@@ -11972,7 +11996,10 @@
       "copyFailed": "요약을 복사하지 못했습니다. 대신 텍스트를 선택하여 복사해 주세요.",
       "asOf": "{date} 기준",
       "stalePaused": "트래킹이 일시중지되어 변화는 표시되지 않습니다.",
-      "staleNoRun": "그 이후 실행이 없어 변화는 표시되지 않습니다."
+      "staleNoRun": "그 이후 실행이 없어 변화는 표시되지 않습니다.",
+      "firstMeasurement": "첫 측정",
+      "trendFromDay3": "추이는 3일차부터",
+      "firstDaysHint": "변화와 추이 선은 추적 3일차부터 표시됩니다."
     },
     "platforms": {
       "title": "AI 플랫폼별",
@@ -12087,6 +12114,17 @@
       "goalLegend": "Action Center 목표",
       "actionCompleted": "완료: {title} · {date}",
       "actionsCompleted": "{count, plural, other {액션 #개 완료}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "첫 측정 · 경쟁사와 나란히",
+      "subtitle": "첫 추적 답변의 가시성 점수",
+      "rank": "#{rank} / {count}",
+      "behind": "{name}보다 {value}점 뒤",
+      "ahead": "{name}보다 {value}점 앞",
+      "tied": "{name}와(과) 동률",
+      "you": "나",
+      "barsLabel": "브랜드별 가시성 점수",
+      "note": "<b>추이 선은 3일차부터 여기에 표시됩니다.</b> 매일 새 측정이 추가되어 나와 경쟁사의 상승을 날마다 볼 수 있습니다."
     },
     "topicMap": {
       "title": "주제별 경쟁사 비교",
@@ -16033,6 +16071,7 @@
       "eventDailyPulseCreated": "Daily Pulse 생성됨",
       "eventActionTaskSent": "Action Center 작업 전송됨",
       "eventContentDraftSent": "콘텐츠 페이지 전송됨",
+      "eventTrackingRunCompleted": "추적 데이터 준비 완료",
       "url": "웹훅 URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "시크릿 키(선택 사항)",
@@ -17846,6 +17885,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "첫 결과가 나왔습니다: 답변 {answers}개 중 {mentioned}개에 등장합니다.",
+      "rival": "{name}이(가) 프롬프트 {count}개에서 앞서 있습니다.",
+      "show": "{count, plural, other {이 프롬프트 #개 보기}}",
+      "showing": "{name}이(가) 앞선 프롬프트 {count}개를 보는 중입니다.",
+      "showAll": "모두 보기",
+      "info": "추적 첫 며칠간의 답변으로 계산합니다. AI가 경쟁사를 언급하고 당신은 언급하지 않거나, 경쟁사를 당신보다 위에 두면 그 프롬프트에서 경쟁사가 앞섭니다. 열을 고르기 전까지는 가장 뒤처진 프롬프트를 먼저 보여 줍니다.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} 언급됨",
+      "leaderTip": "첫 답변에서 이 프롬프트는 {name}이(가) 앞서 있습니다.",
+      "fixFirst": "이것부터 개선",
+      "fixFirstTip": "경쟁사가 앞서 있고 당신이 가장 뒤처진 프롬프트입니다. 열어서 할 일을 확인하세요.",
+      "seeAnswer": "답변 보기"
+    },
     "bulkResume": {
       "uses": "남은 프롬프트 위치 {left}개 중 {count}개를 사용합니다",
       "over": "프롬프트 위치 {count}개 필요 · 플랜에 {left}개 남음"
@@ -18043,6 +18096,9 @@
         "tooltipProduct": "가장 많이 판매되거나 AI 쇼핑 답변에 가장 자주 노출되는 카탈로그 제품 중 하나인 \"{product}\"에 대한 구매자 질문입니다.",
         "filter": "쇼핑",
         "productLabel": "내 카탈로그의 제품: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "카탈로그의 상품: {product} 및 {other}",
+        "tooltipPair": "“{product}”와(과) “{other}”의 비교: 카탈로그의 같은 카테고리에서 가장 많이 팔리거나 AI 쇼핑 답변에 가장 많이 표시되는 두 상품입니다.",
         "categoryLabel": "내 카탈로그의 카테고리: {category}"
       },
       "catalogFocus": {
@@ -18074,6 +18130,8 @@
           "empty": "일치하는 카테고리가 없습니다.",
           "shown": "카테고리 {total, number}개 중 {shown, number}개 표시",
           "more": "더 보기",
+          "feedNote": "카테고리는 제품 피드에서 가져옵니다. 피드에 카테고리가 {count, number}개 있습니다. 새 카테고리는 피드에 추가되면 여기에 표시됩니다.",
+          "manageCatalog": "카탈로그 관리",
           "rest": {
             "title": "나머지 카테고리, 차례로",
             "best_selling": "판매량 많은 순",
@@ -18094,15 +18152,15 @@
           }
         }
       },
-      "addAll": "모두 추가",
+      "addAll": "모두 추적",
       "newSuggestions": "새 Prompt 찾기",
       "language": {
         "label": "언어",
         "title": "새 제안이 작성되는 언어입니다. 처음에는 브랜드의 콘텐츠 언어로 설정됩니다."
       },
       "generatingSuggestions": "생성 중…",
-      "addingAll": "추가 중…",
-      "addAllTitle": "아래에 표시된 모든 추천을 추적 중인 Prompts에 추가합니다",
+      "addingAll": "시작 중…",
+      "addAllTitle": "아래에 표시된 모든 추천의 추적을 시작합니다",
       "addAllDone": "{count, plural, other {#개의 Prompt가 추적 목록에 추가되었습니다}}",
       "addAllHandled": "이미 추가되었거나 삭제된 추천입니다",
       "addAllFailed": "추천을 추가할 수 없습니다",
@@ -18671,7 +18729,8 @@
         "competition": "경쟁",
         "runs": "실행 수",
         "added": "추가됨",
-        "lastRun": "최근 실행"
+        "lastRun": "최근 실행",
+        "perDay": "하루"
       },
       "picker": {
         "button": "열 · {count}",
@@ -18692,6 +18751,7 @@
         "forbidden": "관리자와 매니저만 브랜드와 보기를 공유할 수 있습니다.",
         "remove": "{column} 제거",
         "addLocation": "위치 열 추가",
+        "addColumn": "열 추가",
         "metric": "지표",
         "location": "위치",
         "add": "추가",
@@ -18712,7 +18772,8 @@
         "added": "이 프롬프트가 추가된 시점입니다.",
         "lastRun": "이 프롬프트가 마지막으로 확인된 시점입니다.",
         "prompt": "사람들이 AI에게 묻는 것.",
-        "topic": "사람들이 AI에게 묻는 주제."
+        "topic": "사람들이 AI에게 묻는 주제.",
+        "perDay": "이 Prompt를 각 플랫폼에서 하루에 몇 번 질문하는지입니다. 각 실행은 위치를 요금제에서 한 번씩 계산합니다."
       },
       "improving": {
         "label": "{code} · 개선 중",
@@ -19023,6 +19084,15 @@
         "none": "결과 없음",
         "untracked": "추적 안 됨"
       },
+      "quote": {
+        "label": "답변 인용",
+        "seeFull": "전체 답변 보기",
+        "seeFullLabel": "{platform} 전체 답변 보기",
+        "key": {
+          "brand": "내 브랜드",
+          "competitors": "경쟁사"
+        }
+      },
       "tone": {
         "Early": "초반",
         "Mid": "중반",
@@ -19107,6 +19177,7 @@
       }
     },
     "board": {
+      "firstShown": "프롬프트 {total}개 중 처음 {shown}개를 표시합니다. 나머지를 보려면 검색이나 필터로 좁히세요.",
       "layout": "보드",
       "label": "작업 상태별 Prompt",
       "columns": {
@@ -19173,7 +19244,8 @@
         "showResponse": "답변 보기",
         "hideResponse": "답변 숨기기",
         "openFullPage": "전체 페이지로 열기",
-        "showingLatest": "이 플랫폼의 {total, plural, one {#회} other {#회}} 실행 중 최근 {shown}회를 표시합니다."
+        "showingLatest": "이 플랫폼의 {total, plural, one {#회} other {#회}} 실행 중 최근 {shown}회를 표시합니다.",
+        "run": "실행 {run}"
       },
       "sources": {
         "title": "상위 출처",
@@ -19226,7 +19298,9 @@
         "empty": "이 Prompt에 열린 기회가 없습니다.",
         "briefReady": "브리프 준비됨",
         "viewAll": "모두 보기 ({total})"
-      }
+      },
+      "dailyRuns": "하루 {count}회",
+      "dailyRunsTitle": "각 플랫폼에서 하루 {count}회 질문합니다. 가시성에는 그날의 평균이 표시됩니다."
     },
     "outcomes": {
       "volumes": {
@@ -19414,6 +19488,25 @@
       "empty": "검색량 데이터가 없습니다",
       "estQueries": "예상 쿼리:",
       "share": "점유율:"
+    },
+    "dailyRuns": {
+      "title": "하루 실행 횟수",
+      "lead": "선택한 Prompt를 각 플랫폼에서 하루에 몇 번 질문할지 설정합니다. 가시성에는 그날 실행의 평균이 표시됩니다.",
+      "selected": "{count, plural, other {Prompt #개 선택됨}}",
+      "times": "{count, plural, one {하루 1회} other {하루 #회}}",
+      "default": "기본값",
+      "zone": "대략적인 시작 시간({zone}).",
+      "utc": "대략적인 시작 시간(UTC).",
+      "usage": "Prompt 위치",
+      "usageTip": "각 실행은 Prompt의 위치를 요금제에서 한 번씩 계산합니다. 일시중지된 Prompt는 재개될 때까지 계산되지 않습니다.",
+      "usageLine": "{before} → {after} / {max}",
+      "over": "요금제의 Prompt 위치 한도를 초과합니다. 실행 횟수를 줄이거나 일부 Prompt를 일시중지하세요.",
+      "saved": "Prompt {count, plural, other {#개}}가 이제 {runs, plural, one {하루 1회} other {하루 #회}} 실행됩니다.",
+      "saveFailed": "하루 실행 횟수를 변경하지 못했습니다. 다시 시도해 주세요.",
+      "cancel": "취소",
+      "save": "저장",
+      "cell": "{count}×",
+      "bulkButton": "하루 실행 횟수"
     }
   },
   "promptDemand": {
@@ -21335,6 +21428,116 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "데이터 내보내기",
+      "description": "Ansvisor가 브랜드에 대해 보관하는 모든 것을 하나의 .zip으로 내려받으세요: Prompt, 모든 AI 답변, 출처, 경쟁사, 액션 센터, 콘텐츠 초안, 팀, 활동 로그. 계약이 끝날 때나 GDPR 데이터 요청에 사용하세요.",
+      "prepare": "내보내기 준비…",
+      "adminNote": "관리자만 볼 수 있습니다. 모든 내보내기와 다운로드는 활동 로그에 기록됩니다.",
+      "started": {
+        "title": "내보내기를 시작했습니다",
+        "description": "준비되면 이메일로 알려 드립니다. 이 페이지를 떠나도 됩니다."
+      },
+      "list": {
+        "export": "내보내기",
+        "status": "상태",
+        "empty": "아직 내보내기가 없습니다.",
+        "failed": "내보내기를 불러오지 못했습니다.",
+        "workspace": "전체 워크스페이스",
+        "workspaceBrands": "전체 워크스페이스 · 브랜드 {count}개",
+        "someBrands": "브랜드 {count}개",
+        "rows": "{rows}행",
+        "progress": "{percent}% 준비됨",
+        "queued": "곧 시작됩니다",
+        "removedIn": "{when} 삭제",
+        "removedOn": "{day}에 삭제됨",
+        "error": {
+          "too_large": "4GB 초과: 브랜드를 줄여 주세요",
+          "forbidden": "관리자만 내보낼 수 있습니다",
+          "other": "문제가 발생했습니다"
+        }
+      },
+      "status": {
+        "queued": "대기 중",
+        "running": "준비 중",
+        "ready": "완료",
+        "failed": "실패",
+        "expired": "만료됨",
+        "cancelled": "취소됨"
+      },
+      "actions": {
+        "download": "다운로드",
+        "cancel": "취소",
+        "again": "다시 만들기",
+        "retry": "다시 시도",
+        "close": "취소",
+        "start": "내보내기 시작"
+      },
+      "dialog": {
+        "description": "브랜드별 폴더와 모든 파일을 설명하는 README가 담긴 하나의 .zip입니다. 백그라운드에서 준비하고 완료되면 이메일로 알려 드립니다.",
+        "what": "내보낼 항목",
+        "workspace": "전체 워크스페이스",
+        "workspaceHint": "{count, plural, other {브랜드 #개 전체}}, 팀, 활동 로그",
+        "brands": "일부 브랜드",
+        "brandsHint": "브랜드를 선택하세요. 팀 및 워크스페이스 파일은 포함되지 않습니다",
+        "format": "답변과 출처 형식",
+        "csvHint": "Excel 및 Google Sheets용, 월별 파일 1개",
+        "ndjsonHint": "데이터 웨어하우스 및 코드용",
+        "contents": "패키지 구성",
+        "leftOut": "제외 항목: 비밀번호, API 키 등 비밀 정보, 결제 정보, Chat 대화(각자의 것).",
+        "retention": "AI 답변 전문은 13개월 동안 보관합니다. 그보다 오래된 답변은 날짜, 플랫폼, 점수, 출처, 경쟁사와 함께 답변 열이 빈 채로 포함됩니다.",
+        "personal": "패키지에는 팀원의 이름과 이메일이 포함됩니다. 신중하게 공유하세요.",
+        "estimate": "약 {rows}개 답변 · {size}",
+        "limits": "내보내기는 한 번에 하나씩 실행됩니다. 워크스페이스당 {days}일 동안 {max}회 만들 수 있습니다.",
+        "emailTo": "완료되면 {email}(으)로 이메일을 보냅니다. 파일은 {keep}일 동안 보관됩니다.",
+        "email": "완료되면 이메일로 알려 드립니다. 파일은 {keep}일 동안 보관됩니다."
+      },
+      "contents": {
+        "brands": "브랜드 및 설정",
+        "prompts": "주제 및 Prompt",
+        "answers": "모든 AI 답변",
+        "sources": "출처",
+        "competitors": "경쟁사",
+        "visibility": "일별 가시성",
+        "actionCenter": "액션 센터",
+        "drafts": "콘텐츠 초안",
+        "audits": "사이트 감사",
+        "team": "팀",
+        "activity": "활동 로그"
+      },
+      "refused": {
+        "failed": "실행하지 못했습니다. 다시 시도하세요.",
+        "not_found": "해당 내보내기가 더 이상 없습니다.",
+        "forbidden": "워크스페이스 데이터는 관리자만 내보낼 수 있습니다.",
+        "busy": "이미 준비 중인 내보내기가 있습니다. 완료를 기다리거나 취소하세요.",
+        "weekly": "워크스페이스당 {days}일 동안 내보내기를 {max}회 만들 수 있습니다.",
+        "too_large": "4GB를 넘게 됩니다. 브랜드를 줄여 주세요.",
+        "no_brands": "브랜드를 하나 이상 선택하세요.",
+        "gone": "이 파일은 더 이상 사용할 수 없습니다."
+      }
+    },
+    "sso": {
+      "title": "회사 계정 로그인 (SSO)",
+      "planOnly": "회사 계정 로그인은 Enterprise 플랜에서 제공됩니다.",
+      "notConnected": "아직 연결되지 않았습니다. 지원팀에 문의해 주시면 IT 팀과 함께 설정해 드립니다.",
+      "connected": "{domains}에 연결되었습니다. 이 이메일 주소를 쓰는 사람은 회사를 통해 로그인합니다.",
+      "enforce": "회사 계정 로그인만 허용",
+      "enforceHint": "{domains} 사용자는 비밀번호, Google, GitHub로 로그인할 수 없습니다. 관리자는 항상 가능하니 다시 들어올 수 있습니다.",
+      "role": "처음 로그인할 때의 역할",
+      "brands": "볼 수 있는 브랜드",
+      "scope": { "all": "모든 브랜드", "selected": "선택한 브랜드" },
+      "note": "처음 로그인하는 사람에게만 적용됩니다. 역할은 나중에 멤버에서 바꿀 수 있습니다.",
+      "save": "저장",
+      "saving": "저장 중…",
+      "saved": "회사 계정 로그인이 저장되었습니다.",
+      "errors": {
+        "not_admin": "회사 계정 로그인은 관리자만 변경할 수 있습니다.",
+        "plan": "회사 계정 로그인은 Enterprise 플랜에서 제공됩니다.",
+        "not_connected": "회사 계정 로그인이 아직 연결되지 않았습니다.",
+        "invalid": "양식에 문제가 있습니다. 확인 후 다시 시도해 주세요.",
+        "brands": "브랜드를 하나 이상 선택해 주세요.",
+        "failed": "저장하지 못했습니다. 다시 시도해 주세요."
+      }
+    },
     "billingStatus": {
       "canceled": "취소됨",
       "pastDue": "결제 연체",
@@ -21370,6 +21573,7 @@
     "rolesAccess": "역할 및 액세스",
     "teamRolesAccess": "팀, 역할 및 액세스",
     "teamViews": {
+      "sso": "로그인 (SSO)",
       "label": "팀 보기",
       "members": "멤버",
       "roles": "역할 및 권한",
@@ -21608,7 +21812,8 @@
         "team": "팀",
         "brand": "브랜드",
         "prompt": "Prompt",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "데이터 내보내기"
       },
       "columns": {
         "when": "시간",
@@ -21617,6 +21822,11 @@
         "brand": "브랜드"
       },
       "actions": {
+        "data": {
+          "export_started": "전체 워크스페이스 내보내기를 시작함",
+          "export_started_brands": "일부 브랜드 내보내기를 시작함",
+          "export_downloaded": "데이터 내보내기를 다운로드함"
+        },
         "team": {
           "member_invited": "새 멤버를 {role}(으)로 초대했습니다",
           "invite_revoked": "초대를 취소했습니다",

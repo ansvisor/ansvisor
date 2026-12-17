@@ -137,32 +137,46 @@ describe('the Visibility item', () => {
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights?range=7d');
   });
 
-  it('has no entries for Mentions or Citations: they are tabs on its page', async () => {
+  // Its pages, under it while open (owner, 2026-12-16): the same as its tabs.
+  const entries = () =>
+    [
+      ...container.querySelectorAll<HTMLAnchorElement>('[data-nav-pages="/dashboard/insights"] a'),
+    ].map((a) => a.getAttribute('href')?.split('?')[0]);
+  const current = () =>
+    [...container.querySelectorAll('[aria-current="page"]')].map(
+      (a) => a.getAttribute('href')?.split('?')[0],
+    );
+
+  it('lists its tabs’ pages under it on one of them, Mentions and Citations among them', async () => {
     await render('/dashboard/mentions');
-    // BrandVisibilityTabs lists them (brand-visibility/shell.test.tsx).
-    expect(container.querySelectorAll('a[href^="/dashboard/insights"]')).toHaveLength(1);
-    expect(container.querySelector('a[href^="/dashboard/mentions"]')).toBeNull();
-    expect(container.querySelector('a[href^="/dashboard/citations"]')).toBeNull();
+    expect(entries()).toEqual([
+      '/dashboard/insights',
+      '/dashboard/insights/lost',
+      '/dashboard/mentions',
+      '/dashboard/citations',
+    ]);
+    // Products only for a brand that sells online.
     expect(container.querySelector('a[href^="/dashboard/shopping"]')).toBeNull();
   });
 
-  it('is the current item on each of its tabs’ pages, and only it', async () => {
-    for (const path of [
-      '/dashboard/insights',
-      '/dashboard/mentions',
-      '/dashboard/citations',
-      '/dashboard/shopping',
+  it('marks the page shown, and only it: its entry, or Visibility with no entry for it', async () => {
+    for (const [path, entry] of [
+      ['/dashboard/insights', '/dashboard/insights'],
+      ['/dashboard/mentions', '/dashboard/mentions'],
+      ['/dashboard/citations', '/dashboard/citations'],
+      // Products is off the menu here: Visibility is the page's item.
+      ['/dashboard/shopping', '/dashboard/insights'],
     ]) {
       await render(path);
-      expect(visibility()?.getAttribute('aria-current'), path).toBe('page');
-      expect(container.querySelectorAll('[aria-current="page"]'), path).toHaveLength(1);
+      expect(current(), path).toEqual([entry]);
     }
   });
 
   it('links to the first of its pages the viewer’s menu keeps (menu access), and goes with all four off', async () => {
     await render('/dashboard/citations', ['insights', 'insights-lost', 'mentions']);
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/citations');
-    expect(visibility()?.getAttribute('aria-current')).toBe('page');
+    expect(entries()).toEqual(['/dashboard/citations']);
+    expect(current()).toEqual(['/dashboard/citations']);
     // With the Overview off, Lost this week is its first page.
     await render('/dashboard/citations', ['insights']);
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights/lost');

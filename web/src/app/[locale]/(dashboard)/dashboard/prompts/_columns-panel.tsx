@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ChevronDown, ChevronUp, Columns3, GripVertical, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Columns3, GripVertical, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
@@ -15,6 +15,7 @@ import {
 import {
   MAX_LOCATION_COLUMNS,
   addLocationColumn,
+  addableColumns,
   effectiveView,
   isLocationColumn,
   moveColumn,
@@ -33,6 +34,98 @@ import { cn } from '@/lib/utils';
 /** Changes are saved this long after the last one, so a few clicks save once. */
 const SAVE_AFTER_MS = 600;
 
+interface ColumnsViewProps {
+  brandId: string;
+  canManage: boolean;
+  views: PromptTableViews;
+  onViewsChange: (views: PromptTableViews) => void;
+  /** A brand's first days: with no saved view, the four-column one. */
+  simple?: boolean;
+}
+
+/**
+ * The view on screen and its changes: shown at once, saved for the person
+ * (and for the brand while theirs is shared) SAVE_AFTER_MS after the last.
+ */
+function useColumnsView({ brandId, canManage, views, onViewsChange, simple }: ColumnsViewProps) {
+  const t = useTranslations('prompts.columns.picker');
+  const view = effectiveView(views.mine, views.brand, simple);
+  // Linked to the brand's view only once an admin or manager shared their
+  // own: someone just looking at the brand's view changes theirs alone.
+  const shared =
+    canManage && views.mine !== null && views.brand !== null && sameView(views.brand, views.mine);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const report = (result: Awaited<ReturnType<typeof savePromptTableView>>) => {
+    if (!result.ok) toast.error(result.error === 'forbidden' ? t('forbidden') : t('failed'));
+  };
+
+  const change = (next: PromptColumnsView) => {
+    onViewsChange({ mine: next, brand: shared ? next : views.brand });
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      void savePromptTableView(brandId, next, 'mine').then(report);
+      if (shared) void savePromptTableView(brandId, next, 'brand').then(report);
+    }, SAVE_AFTER_MS);
+  };
+  return { view, shared, timer, report, change };
+}
+
+/**
+ * + Add column, at the end of the table's header: the columns hidden, one
+ * click to show one (saved as Columns saves it). Nothing when none is hidden.
+ */
+export function AddColumnButton({
+  runsShown = false,
+  ...props
+}: ColumnsViewProps & { runsShown?: boolean }) {
+  const t = useTranslations('prompts.columns.picker');
+  const tLabels = useTranslations('prompts.columns.labels');
+  const [open, setOpen] = useState(false);
+  const { view, change } = useColumnsView(props);
+  const offered = addableColumns(view, runsShown);
+  if (offered.length === 0) return null;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t('addColumn')}
+            title={t('addColumn')}
+          />
+        }
+      >
+        <Plus aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-56 p-1">
+        <PopoverTitle className="px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">
+          {t('addColumn')}
+        </PopoverTitle>
+        <ul aria-label={t('addColumn')}>
+          {offered.map((id) => (
+            <li key={id}>
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                onClick={() => {
+                  change(toggleColumn(view, id, true));
+                  setOpen(false);
+                }}
+              >
+                <Plus className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                {tLabels(id)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 /**
  * The Tracked Prompts table's Columns panel (PROMPT-015a): show, hide and
  * order the columns, saved for the person; an admin or manager can share
@@ -47,24 +140,32 @@ export function ColumnsPanel({
   views,
   onViewsChange,
   locations,
+  runsShown = false,
+  simple = false,
 }: {
   brandId: string;
   brandName: string;
   canManage: boolean;
   views: PromptTableViews;
   onViewsChange: (views: PromptTableViews) => void;
+  /** A brand's first days: with no saved view, the four-column one. */
+  simple?: boolean;
   /** The locations the brand's prompts track, for location columns. */
   locations: string[];
+  /** Whether the workspace has runs a day (00638): its column is listed only then. */
+  runsShown?: boolean;
 }) {
   const t = useTranslations('prompts.columns.picker');
   const locale = useLocale();
   const tLabels = useTranslations('prompts.columns.labels');
   const tMetrics = useTranslations('prompts.locations.metrics');
-  const view = effectiveView(views.mine, views.brand);
-  // Linked to the brand's view only once an admin or manager shared their
-  // own: someone just looking at the brand's view changes theirs alone.
-  const shared =
-    canManage && views.mine !== null && views.brand !== null && sameView(views.brand, views.mine);
+  const { view, shared, timer, report, change } = useColumnsView({
+    brandId,
+    canManage,
+    views,
+    onViewsChange,
+    simple,
+  });
   const [dragging, setDragging] = useState<TableColumnId | null>(null);
   const [newMetric, setNewMetric] = useState<LocationMetric>('visibility');
   const [newRegion, setNewRegion] = useState('');
@@ -74,22 +175,6 @@ export function ColumnsPanel({
     const loc = parseLocationColumn(id);
     return loc ? `${tMetrics(loc.metric)} · ${regionLabel(loc.region, locale)}` : tLabels(id);
   };
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const report = (result: Awaited<ReturnType<typeof savePromptTableView>>) => {
-    if (!result.ok) toast.error(result.error === 'forbidden' ? t('forbidden') : t('failed'));
-  };
-
-  // Shown at once; saved for the person, and for the brand while it's shared.
-  const change = (next: PromptColumnsView) => {
-    onViewsChange({ mine: next, brand: shared ? next : views.brand });
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      void savePromptTableView(brandId, next, 'mine').then(report);
-      if (shared) void savePromptTableView(brandId, next, 'brand').then(report);
-    }, SAVE_AFTER_MS);
-  };
-
   // Sharing saves the view as the person's own too, so it stays linked to
   // the brand's and their later changes keep updating both.
   const share = async (on: boolean) => {
@@ -108,7 +193,7 @@ export function ColumnsPanel({
     report(await removePromptTableView(brandId, 'mine'));
   };
 
-  const shown = visibleColumns(view).length;
+  const shown = visibleColumns(view).filter((id) => runsShown || id !== 'perDay').length;
   return (
     <Popover>
       <PopoverTrigger
@@ -136,6 +221,7 @@ export function ColumnsPanel({
             <span className="text-xs">{t('always')}</span>
           </li>
           {view.order.map((id, i) => {
+            if (id === 'perDay' && !runsShown) return null;
             const label = labelOf(id);
             const location = isLocationColumn(id);
             const visible = !view.hidden.includes(id);

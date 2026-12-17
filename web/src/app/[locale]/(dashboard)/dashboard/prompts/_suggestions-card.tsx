@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo, useTransition, useRef } from 'react';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { createPortal } from 'react-dom';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -238,17 +239,19 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
   const ga = gaSourceData(suggestion);
   const catalog = catalogSourceData(suggestion);
   const product = catalogProductSourceData(suggestion);
-  const catalogTip = product
-    ? tCatalog('tooltipProduct', { product: product.product })
-    : catalog && catalog.priceUnder !== null
-      ? tCatalog('tooltipPrice', {
-          category: catalog.category,
-          products: catalog.products,
-          price: priceText(catalog.priceUnder, catalog.currency),
-        })
-      : catalog
-        ? tCatalog('tooltip', { category: catalog.category, products: catalog.products })
-        : null;
+  const catalogTip = product?.pairWith
+    ? tCatalog('tooltipPair', { product: product.product, other: product.pairWith.product })
+    : product
+      ? tCatalog('tooltipProduct', { product: product.product })
+      : catalog && catalog.priceUnder !== null
+        ? tCatalog('tooltipPrice', {
+            category: catalog.category,
+            products: catalog.products,
+            price: priceText(catalog.priceUnder, catalog.currency),
+          })
+        : catalog
+          ? tCatalog('tooltip', { category: catalog.category, products: catalog.products })
+          : null;
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -424,6 +427,13 @@ function sourceNotice(
   return null;
 }
 
+/** The list kept between visits (lib/read-cache). */
+type KeptSuggestions = {
+  suggestions: PromptSuggestion[];
+  everGenerated: boolean;
+  businessHub: boolean;
+};
+
 export function SuggestionsCard({
   brandId,
   onAccepted,
@@ -448,14 +458,18 @@ export function SuggestionsCard({
   const canDismiss = canManage || role === 'analyst';
   // Generating suggestions costs AI: admins and managers start it.
   const tManagers = useTranslations('managersOnly');
-  const [suggestions, setSuggestions] = useState<PromptSuggestion[]>([]);
+  // The list kept from the last visit, if any, is on screen from the first paint.
+  const [keptAtOpen] = useState(() =>
+    peekRead<KeptSuggestions>(readKey(brandId, 'promptSuggestions')),
+  );
+  const [suggestions, setSuggestions] = useState<PromptSuggestion[]>(keptAtOpen?.suggestions ?? []);
   const [loading, setLoading] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(keptAtOpen !== undefined);
   const [error, setError] = useState<ReadFailure | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   // Whether the brand ever had a list; on a first visit without one the card
   // writes the first list by itself (the owner, 2026-12-01).
-  const [everGenerated, setEverGenerated] = useState(true);
+  const [everGenerated, setEverGenerated] = useState(keptAtOpen?.everGenerated ?? true);
   const firstListAsked = useRef(false);
   // A prompt added from the list this visit, and the top-up asked once since.
   const addedFromList = useRef(false);
@@ -465,7 +479,7 @@ export function SuggestionsCard({
   // The funnel stage the list is narrowed to, offered once a suggestion has one.
   const [stageFilter, setStageFilter] = useState<FunnelStage | 'all'>('all');
   // ChatGPT Business Hub's topics (BUSINESS_HUB_ENABLED, read with the list).
-  const [businessHub, setBusinessHub] = useState(false);
+  const [businessHub, setBusinessHub] = useState(keptAtOpen?.businessHub ?? false);
   const [hubOpen, setHubOpen] = useState(false);
   // Generate by topic's picker (moved from the brand's Manage prompts page).
   const [byTopicOpen, setByTopicOpen] = useState(false);
@@ -532,33 +546,59 @@ export function SuggestionsCard({
   // A failed generation in plain words, with the one thing to do (or the upgrade dialog).
   const failureToast = useFailureToast();
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    // Once more by itself when the API didn't answer, as while it restarts.
-    const read = await readWithOneRetry(() => getPromptSuggestions(brandId));
-    if (read.ok) {
-      setSuggestions(read.suggestions);
-      setEverGenerated(read.everGenerated !== false);
-      setBusinessHub(read.businessHub === true);
-      setLoaded(true);
-    } else {
-      setError(read);
+  // `quiet`: the list kept from the last visit is up; it is replaced without a
+  // spinner, and a failed read leaves it up.
+  const load = useCallback(
+    async ({ quiet = false }: { quiet?: boolean } = {}) => {
+      if (!quiet) {
+        setLoading(true);
+        setError(null);
+      }
+      // Once more by itself when the API didn't answer, as while it restarts.
+      const read = await readWithOneRetry(() => getPromptSuggestions(brandId));
+      if (read.ok) {
+        setSuggestions(read.suggestions);
+        setEverGenerated(read.everGenerated !== false);
+        setBusinessHub(read.businessHub === true);
+        setLoaded(true);
+      } else if (!quiet) {
+        setError(read);
+      }
+      if (!quiet) setLoading(false);
+    },
+    [brandId],
+  );
+
+  // The list as it stands, kept for the next visit (read, added, dismissed…).
+  // `listFor`: the brand the list on screen is for. Right after a brand
+  // switch it is still the last brand's, and isn't kept under the new one.
+  const listFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (loaded && listFor.current === brandId) {
+      rememberRead<KeptSuggestions>(readKey(brandId, 'promptSuggestions'), {
+        suggestions,
+        everGenerated,
+        businessHub,
+      });
     }
-    setLoading(false);
-  }, [brandId]);
+  }, [brandId, loaded, suggestions, everGenerated, businessHub]);
 
   useEffect(() => {
-    setLoaded(false);
-    setSuggestions([]);
-    setEverGenerated(true);
+    // Opening the page again: the last list shows at once and is read anew.
+    const kept = peekRead<KeptSuggestions>(readKey(brandId, 'promptSuggestions'));
+    setLoaded(kept !== undefined);
+    setSuggestions(kept?.suggestions ?? []);
+    setEverGenerated(kept?.everGenerated ?? true);
+    setBusinessHub(kept?.businessHub ?? false);
+    if (kept) void load({ quiet: true });
+    listFor.current = brandId;
     firstListAsked.current = false;
     addedFromList.current = false;
     topUpAsked.current = false;
     setError(null);
     setLimitNote(null);
     setEditedTexts({});
-  }, [brandId]);
+  }, [brandId, load]);
 
   // The count beside the page's Suggestions tab follows the list: read,
   // added, dismissed, cleared or refreshed.
@@ -1415,10 +1455,24 @@ export function SuggestionsCard({
                                 'max-w-[16rem] gap-1 text-xs font-normal',
                                 LABEL_TONE.yours,
                               )}
-                              title={t('catalog.productLabel', { product: product.product })}
+                              title={
+                                product.pairWith
+                                  ? t('catalog.pairTitle', {
+                                      product: product.product,
+                                      other: product.pairWith.product,
+                                    })
+                                  : t('catalog.productLabel', { product: product.product })
+                              }
                             >
                               <Package className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)} />
-                              <span className="truncate">{product.product}</span>
+                              <span className="truncate">
+                                {product.pairWith
+                                  ? t('catalog.pairLabel', {
+                                      product: product.product,
+                                      other: product.pairWith.product,
+                                    })
+                                  : product.product}
+                              </span>
                             </Badge>
                           ) : (
                             category && (

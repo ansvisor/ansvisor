@@ -70,6 +70,7 @@ import { KeepCurrentTheme } from '@/components/theme/keep-current-theme';
 import { Ga4Events } from '@/components/analytics/ga4-events';
 import { ga4MeasurementId } from '@/lib/ga4/config';
 import { sendSignupEventOnce, signupAttributionFrom } from '@/lib/signup-event';
+import { mustUseSso } from '@/lib/sso-enforce';
 
 /**
  * Whether the organization's plan lapsed after a subscription (planLapsed),
@@ -125,6 +126,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   if (!profile?.organization_id) {
     redirect('/dashboard/onboarding');
+  }
+  // "Only company sign-in" (00639): someone on their company's SSO domain
+  // who came in another way is signed out and sent to sign in through the
+  // company. Admins are never held to it, so the company can get back in.
+  if (await mustUseSso(user, profile.organization_id, profile.role)) {
+    await supabase.auth.signOut();
+    redirect('/sign-in?error=sso_required');
   }
   // Onboarding not finished goes back to it, unless setup is put off, or,
   // on the cloud, the plan lapsed after a subscription (a trial canceled or a
@@ -393,7 +401,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {/* Whether the brand on screen has current figures (lib/brand-freshness). */}
           <BrandFreshnessProvider>
             <ChatAgenticProvider enabled={chatOn}>
-              <AdsProvider enabled={adsOn} earlyAccess={isCloud()}>
+              {/* Ads' early access is off the menu for now (owner, 2026-12-16): its
+                  page still opens at /dashboard/ads on the cloud. Pass isCloud()
+                  again to list it, marked Early access. */}
+              <AdsProvider enabled={adsOn} earlyAccess={false}>
                 <DemoBrandProvider
                   demoBrand={
                     demoBrand ? { id: demoBrand.id, hidden: Boolean(demoBrand.demoHiddenAt) } : null

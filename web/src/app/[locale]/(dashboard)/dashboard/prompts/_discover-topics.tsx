@@ -39,6 +39,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 
 /**
  * "Discover new areas" on Prompts › Suggestions (topic suggestions mockup,
@@ -96,9 +97,16 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
     setHidden(stored);
   }, [brandId]);
 
-  const loaded = state?.brandId === brandId;
+  const fresh = state?.brandId === brandId;
+  // Opening the page again: the last ideas show while they're read anew.
+  const kept = fresh ? undefined : peekRead<TopicSuggestion[]>(readKey(brandId, 'topicIdeas'));
+  const shown = fresh ? state.ideas : kept;
+  const loaded = shown !== undefined;
   useEffect(() => {
-    if (!allowed || !ready || loaded) return;
+    if (state) rememberRead(readKey(state.brandId, 'topicIdeas'), state.ideas);
+  }, [state]);
+  useEffect(() => {
+    if (!allowed || !ready || fresh) return;
     let cancelled = false;
     getTopicSuggestions(brandId)
       .then((read) => {
@@ -109,7 +117,7 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
     return () => {
       cancelled = true;
     };
-  }, [allowed, ready, loaded, brandId]);
+  }, [allowed, ready, fresh, brandId]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -142,22 +150,24 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
 
   const remove = useCallback(
     (id: string) =>
-      setState((prev) =>
-        prev ? { ...prev, ideas: prev.ideas.filter((idea) => idea.id !== id) } : prev,
-      ),
-    [],
+      setState((prev) => {
+        const base = prev?.brandId === brandId ? prev.ideas : (kept ?? []);
+        return { brandId, ideas: base.filter((idea) => idea.id !== id) };
+      }),
+    [brandId, kept],
   );
   const restore = useCallback(
     (idea: TopicSuggestion) =>
-      setState((prev) =>
-        prev && !prev.ideas.some((x) => x.id === idea.id)
-          ? { ...prev, ideas: [...prev.ideas, idea] }
-          : prev,
-      ),
-    [],
+      setState((prev) => {
+        const base = prev?.brandId === brandId ? prev.ideas : (kept ?? []);
+        return base.some((x) => x.id === idea.id)
+          ? { brandId, ideas: base }
+          : { brandId, ideas: [...base, idea] };
+      }),
+    [brandId, kept],
   );
 
-  const ideas = useMemo(() => (loaded ? byIdeaStrength(state.ideas) : []), [loaded, state]);
+  const ideas = useMemo(() => (shown ? byIdeaStrength(shown) : []), [shown]);
   return { ideas, allowed, loaded, refreshing, hidden, refresh, hide, remove, restore };
 }
 

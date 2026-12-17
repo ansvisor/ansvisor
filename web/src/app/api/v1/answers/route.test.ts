@@ -53,6 +53,8 @@ function answerRow(n: number) {
   };
 }
 let answerRows: ReturnType<typeof answerRow>[];
+/** What the runs' read finds, when not the page's own answers. */
+let runRows: ReturnType<typeof answerRow>[] | null;
 let failRead: boolean;
 
 vi.mock('@/lib/supabase/admin', () => ({
@@ -90,6 +92,18 @@ vi.mock('@/lib/supabase/admin', () => ({
           call.ops.push(['limit', n]);
           limit = n;
           return chain;
+        },
+        // The runs' read (runsOfPage): every answer, earlier ones of the day included.
+        range: (from: number, to: number) => {
+          call.ops.push(['range', from, to]);
+          return {
+            then: (resolve: (value: unknown) => void) =>
+              resolve(
+                failRead
+                  ? { data: null, error: { message: 'statement timeout' } }
+                  : { data: (runRows ?? answerRows).slice(from, to + 1), error: null },
+              ),
+          };
         },
         maybeSingle: async () => result(),
         then: (resolve: (value: unknown) => void) => resolve(result()),
@@ -129,6 +143,7 @@ beforeEach(() => {
   calls.length = 0;
   brandRows = BRANDS.map((b) => ({ ...b }));
   answerRows = [answerRow(1), answerRow(2), answerRow(3)];
+  runRows = null;
   authResult = { ...AUTH };
   failRead = false;
 });
@@ -197,6 +212,7 @@ describe('GET /api/v1/answers: items', () => {
       model: 'gpt-5',
       region: 'US',
       created_at: '2026-12-01T03:00:00.123456+00:00',
+      run: 1,
       response: 'Answer 1 names Acme.',
       citations: [
         { position: 1, url: 'https://a.example/x', title: 'A' },
@@ -216,6 +232,24 @@ describe('GET /api/v1/answers: items', () => {
       sentiment: 'positive',
     });
     expect(body.sentiment_note).toBeUndefined();
+  });
+
+  it('numbers a day’s runs of a prompt on an engine, model and location, earlier pages included', async () => {
+    const at = (n: number, time: string, over: Partial<ReturnType<typeof answerRow>> = {}) => ({
+      ...answerRow(n),
+      created_at: `2026-12-05T${time}:00.000000+00:00`,
+      ...over,
+    });
+    // 03:00 was on an earlier page; this page starts at 09:00.
+    const earlier = at(1, '03:00');
+    answerRows = [at(2, '09:00'), at(3, '09:30', { region: 'DE' }), at(4, '15:00')];
+    runRows = [earlier, ...answerRows];
+    const body = await (await get(`brand_id=${BRAND}`)).json();
+    expect(body.answers.map((a: { run: number }) => a.run)).toEqual([2, 1, 3]);
+    const runRead = calls.filter((c) => c.table === 'prompt_results')[1];
+    expect(runRead.ops).toContainEqual(['eq', 'brand_id', BRAND]);
+    expect(runRead.ops).toContainEqual(['gte', 'created_at', '2026-12-05T00:00:00Z']);
+    expect(runRead.ops).toContainEqual(['lte', 'created_at', answerRows[2].created_at]);
   });
 
   it('gives no sentiment when the brand has sentiment off', async () => {

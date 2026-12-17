@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2, Pin, RotateCw, Search, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Loader2, Pin, RotateCw, Search, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { InfoTip } from '@/components/settings/info-tip';
+import { Link } from '@/i18n/navigation';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
   getSuggestionFocus,
@@ -27,7 +28,11 @@ import {
   type SuggestionFocus,
 } from '@/lib/catalog-client';
 import { formatNumber } from '@/lib/format';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { priceText } from '@/lib/shopping/price';
+
+/** Settings › Integrations with the product catalog's panel open. */
+const CATALOG_HREF = '/dashboard/settings/integrations?integration=product-catalog';
 import { cn } from '@/lib/utils';
 
 /**
@@ -63,14 +68,20 @@ export function CatalogFocus({ brandId, canManage }: { brandId: string; canManag
     void getSuggestionFocus(brandId).then((result) => {
       if (cancelled) return;
       // A failed read leaves the strip out: the suggestions still work.
-      setState({ brandId, focus: result.ok ? result.value : null });
+      const focus = result.ok ? result.value : null;
+      if (focus) rememberRead(readKey(brandId, 'catalogFocus'), focus);
+      setState({ brandId, focus });
     });
     return () => {
       cancelled = true;
     };
   }, [brandId, reads]);
 
-  const focus = state?.brandId === brandId ? state.focus : null;
+  // Opening the page again: the last strip shows while it's read anew.
+  const focus =
+    state?.brandId === brandId
+      ? state.focus
+      : (peekRead<SuggestionFocus>(readKey(brandId, 'catalogFocus')) ?? null);
   if (!focus || focus.categories === 0) return null;
 
   const progress = focus.rotationTotal
@@ -368,6 +379,16 @@ function FocusDialog({
               )}
             </div>
           )}
+          <p className="px-2 pt-2 text-xs text-muted-foreground">
+            {t('feedNote', { count: focus.categories })}{' '}
+            <Link
+              href={CATALOG_HREF}
+              className="inline-flex items-center gap-0.5 font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              {t('manageCatalog')}
+              <ArrowRight className="h-3 w-3 rtl:rotate-180" />
+            </Link>
+          </p>
         </div>
 
         <fieldset className="space-y-2 border-t pt-3">

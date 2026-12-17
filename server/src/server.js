@@ -13,6 +13,7 @@ import { webhookSecretsMatch } from './lib/webhook-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
 import { pruneWorkspaceActivity } from './lib/activity-log.js';
+import { clearOldAnswerText } from './lib/answer-retention.js';
 import Middleware from './middleware/index.js';
 import { apiLimiter } from './middleware/rate-limiter.js';
 import requestIdMiddleware from './middleware/request-id.js';
@@ -32,6 +33,7 @@ import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import accountExportsRoutes from './routes/account-exports.js';
 import answerExportsRoutes from './routes/answer-exports.js';
 import internalChatBudgetRoutes from './routes/internal-chat-budget.js';
 import internalChatNoticesRoutes from './routes/internal-chat-notices.js';
@@ -54,8 +56,9 @@ import {
 } from './lib/job-manager.js';
 import { runTrackingJob, recoverWaitingJobs } from './lib/job-runner.js';
 import { joinPersonRoom } from './lib/socket-rooms.js';
-import { listDailyTrackingBrands } from './lib/tracking-brands.js';
+import { dailyRunEligible, listDailyTrackingBrands } from './lib/tracking-brands.js';
 import { runLocalTracking, startLocalTracking } from './lib/local-tracking.js';
+import { runExtraRuns } from './lib/extra-runs.js';
 import { trackingZoneOf } from './lib/tracking-schedule.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
 import { fillInsightsRollupsOnStart } from './lib/insights-backfill.js';
@@ -66,6 +69,7 @@ import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
 import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
 import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
+import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
 import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
@@ -94,8 +98,7 @@ import { sweepAutoAudits } from './lib/audit/auto-audit-sweep.js';
 import { PlanLimitError, getAiUsage, getSiteAuditQuotaStatus } from './lib/plan-guard.js';
 import { recountBrandCitations } from './lib/citation-recount.js';
 import { startShoppingCardRematch } from './lib/shopping-card-rematch.js';
-import supabaseAdmin from './config/supabase.js';
-import { getPlan, hasFeature, isCloud, isSubscriptionActive } from './config/plans.js';
+import { isCloud } from './config/plans.js';
 import { runGscSync } from './lib/gsc-sync.js';
 import { scheduleDemandCollect, sweepPromptDemand } from './lib/prompt-demand.js';
 import { runGaSync } from './lib/ga-sync.js';
@@ -237,54 +240,26 @@ app.set('io', io);
 
 // --- Daily tracking logic (shared by internal endpoint and self-hosted cron) ---
 
-/**
- * Whether a brand's daily run should start: its workspace has an active or
- * trialing plan (every brand off the cloud) with daily monitoring, and the
- * brand has active prompts. `orgPlanCache` keeps each workspace's plan for
- * one pass. Shared by the 02:00 UTC batch and the hourly scheduler of the
- * brands with a time zone (lib/local-tracking.js).
- */
-async function dailyRunEligible(brand, orgPlanCache) {
-  if (!(brand.organization_id in orgPlanCache)) {
-    if (!isCloud()) {
-      orgPlanCache[brand.organization_id] = getPlan('self_hosted');
-    } else {
-      const { data: org } = await supabaseAdmin
-        .from('organizations')
-        .select('plan, subscription_status')
-        .eq('id', brand.organization_id)
-        .single();
-      // Skip orgs without an active or trialing Stripe subscription.
-      // Previously this fell back to starter limits, which silently kept
-      // running daily monitoring (and Cloro / AI provider spend) for
-      // unsubscribed signups.
-      if (!isSubscriptionActive(org?.subscription_status)) {
-        orgPlanCache[brand.organization_id] = null;
-      } else {
-        orgPlanCache[brand.organization_id] = getPlan(org.plan);
-      }
-    }
-  }
-
-  const plan = orgPlanCache[brand.organization_id];
-  if (!plan) return false; // unsubscribed → skip silently
-  if (!hasFeature(plan, 'daily_monitoring')) return false;
-
-  const { count } = await supabaseAdmin
-    .from('prompts')
-    .select('id, prompt_sets!inner(brand_id)', { count: 'exact', head: true })
-    .eq('prompt_sets.brand_id', brand.id)
-    .eq('is_active', true);
-
-  return (count || 0) > 0;
-}
-
 /** The brand's daily (scheduled, not on-demand) tracking job, created and started. */
 async function queueDailyRun(brandId) {
   const job = await createJob({
     type: 'tracking',
     brandId,
     data: { brandId, immediate: false },
+    maxAttempts: 3,
+  });
+  runTrackingJob(job.id, io);
+}
+
+/**
+ * A run of a brand's prompts on more than one run a day whose run hour this
+ * is (extra-runs.js). Not a full run: it stamps no tracking_runs row.
+ */
+async function queueExtraRun(brandId, promptIds) {
+  const job = await createJob({
+    type: 'tracking',
+    brandId,
+    data: { brandId, promptIds, immediate: false },
     maxAttempts: 3,
   });
   runTrackingJob(job.id, io);
@@ -460,6 +435,14 @@ async function runDailyTracking() {
   pruneWorkspaceActivity().catch((err) => {
     logger.error({ err }, '[activity-log] daily prune failed');
   });
+
+  // AI answers' full text past its 13 months (00641), on Cloud only: the
+  // rows, scores and citations stay.
+  if (isCloud()) {
+    clearOldAnswerText().catch((err) => {
+      logger.error({ err }, '[answer-retention] daily run failed');
+    });
+  }
 
   // Chat's attachments past their 90 days (00409): each file, then its row.
   sweepExpiredChatUploads().catch((err) => {
@@ -998,6 +981,11 @@ app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
 // browser opens the link itself.
 app.use('/api/answer-exports', answerExportsRoutes);
 
+// --- Account exports' download (routes/account-exports.js, 00642) ---
+// A ready package as one .zip, for a link the app signed (CRON_SECRET) for
+// one of the workspace's Admins. No session header: the browser opens it.
+app.use('/api/account-exports', accountExportsRoutes);
+
 // --- Answer providers' webhook callbacks (routes/cloro-callback.js,
 // routes/anakin-callback.js) ---
 // After the raw body parsers mounted for these paths at the top.
@@ -1122,6 +1110,15 @@ server.listen(PORT, async () => {
   cron.schedule('20 * * * *', () => {
     expireAnswerExports().catch((err) => logger.error({ err }, '[answer-export] sweep crashed'));
   });
+  // Account exports (00642, scale plan PR 20): a workspace's whole package,
+  // the same way: the next queued one every minute, one at a time in this
+  // process; the hour's sweep removes the files past their days.
+  cron.schedule('* * * * *', () => {
+    runAccountExports().catch((err) => logger.error({ err }, '[account-export] tick crashed'));
+  });
+  cron.schedule('25 * * * *', () => {
+    expireAccountExports().catch((err) => logger.error({ err }, '[account-export] sweep crashed'));
+  });
   // What the scraping provider used and refused, written once a minute; a
   // refusal for credits e-mails staff at once, and every hour the runs,
   // credits and database are checked (lib/health/tracking-health.js). Each
@@ -1180,11 +1177,19 @@ server.listen(PORT, async () => {
   startAdsSync({ syncers: adsSyncers() });
 
   // Each brand with a tracking time zone (00627): its daily run at about
-  // 03:00 there, checked every hour. Cloud only: a self-hosted install runs
-  // every brand in its one daily cron below.
+  // 03:00 there, checked every hour. And in the same pass, prompts on more
+  // than one run a day whose run hour this is (00638). Cloud only: a
+  // self-hosted install runs every brand in its one daily cron below.
   if (isCloud()) {
     startLocalTracking({
-      run: () => runLocalTracking({ eligible: dailyRunEligible, queue: queueDailyRun }),
+      run: async () => {
+        const daily = await runLocalTracking({ eligible: dailyRunEligible, queue: queueDailyRun });
+        const extra = await runExtraRuns({ queue: queueExtraRun }).catch((err) => {
+          logger.error({ err }, '[extra-runs] hourly pass crashed');
+          return null;
+        });
+        return { ...daily, extra };
+      },
     });
   }
 
