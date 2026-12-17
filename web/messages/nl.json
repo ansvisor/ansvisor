@@ -21408,6 +21408,93 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Je gegevens exporteren",
+      "description": "Download alles wat Ansvisor voor je merken bewaart in één .zip: prompts, elk AI-antwoord, bronnen, concurrenten, Action Center, contentconcepten, team en activiteitenlog. Voor het einde van een contract of een AVG-verzoek.",
+      "prepare": "Export voorbereiden…",
+      "adminNote": "Alleen Beheerders zien dit. Elke export en elke download komt in het activiteitenlog.",
+      "started": {
+        "title": "Export gestart",
+        "description": "We mailen je zodra hij klaar is. Je kunt deze pagina verlaten."
+      },
+      "list": {
+        "export": "Export",
+        "status": "Status",
+        "empty": "Nog geen exports.",
+        "failed": "Je exports konden niet worden geladen.",
+        "workspace": "Hele werkruimte",
+        "workspaceBrands": "Hele werkruimte · {count, plural, one {# merk} other {# merken}}",
+        "someBrands": "{count, plural, one {# merk} other {# merken}}",
+        "rows": "{count, plural, one {{rows} rij} other {{rows} rijen}}",
+        "progress": "{percent}% voorbereid",
+        "queued": "Begint zo",
+        "removedIn": "Wordt {when} verwijderd",
+        "removedOn": "Verwijderd op {day}",
+        "error": {
+          "too_large": "Meer dan 4 GB: exporteer minder merken",
+          "forbidden": "Alleen een Beheerder kan exporteren",
+          "other": "Er ging iets mis"
+        }
+      },
+      "status": {
+        "queued": "In de wachtrij",
+        "running": "Wordt gemaakt",
+        "ready": "Klaar",
+        "failed": "Mislukt",
+        "expired": "Verlopen",
+        "cancelled": "Geannuleerd"
+      },
+      "actions": {
+        "download": "Downloaden",
+        "cancel": "Annuleren",
+        "again": "Opnieuw maken",
+        "retry": "Opnieuw proberen",
+        "close": "Annuleren",
+        "start": "Export starten"
+      },
+      "dialog": {
+        "description": "Eén .zip met een map per merk en een README die elk bestand uitlegt. We maken hem op de achtergrond en mailen je als hij klaar is.",
+        "what": "Wat wil je exporteren",
+        "workspace": "Hele werkruimte",
+        "workspaceHint": "{count, plural, one {Het merk} other {Alle # merken}}, het team en het activiteitenlog",
+        "brands": "Enkele merken",
+        "brandsHint": "Kies de merken; zonder team- of werkruimtebestanden",
+        "format": "Antwoorden en bronnen als",
+        "csvHint": "Voor Excel en Google Sheets, één bestand per maand",
+        "ndjsonHint": "Voor datawarehouses en code",
+        "contents": "In het pakket",
+        "leftOut": "Niet inbegrepen: wachtwoorden, API-sleutels en andere geheimen, factuurgegevens en Chat-gesprekken (van ieder persoonlijk).",
+        "retention": "We bewaren de volledige tekst van elk AI-antwoord 13 maanden. Oudere antwoorden komen met datum, platform, scores, bronnen en concurrenten, en een lege antwoordkolom.",
+        "personal": "Het pakket bevat namen en e-mailadressen van teamleden: deel het zorgvuldig.",
+        "estimate": "Ongeveer {rows} antwoorden · {size}",
+        "limits": "Er loopt één export tegelijk; een werkruimte kan er {max} maken in {days} dagen.",
+        "emailTo": "We mailen naar {email} als hij klaar is. Het bestand blijft {keep} dagen bewaard.",
+        "email": "We mailen je als hij klaar is. Het bestand blijft {keep} dagen bewaard."
+      },
+      "contents": {
+        "brands": "Merken en instellingen",
+        "prompts": "Onderwerpen en prompts",
+        "answers": "Elk AI-antwoord",
+        "sources": "Bronnen",
+        "competitors": "Concurrenten",
+        "visibility": "Dagelijkse zichtbaarheid",
+        "actionCenter": "Action Center",
+        "drafts": "Contentconcepten",
+        "audits": "Site-audits",
+        "team": "Team",
+        "activity": "Activiteitenlog"
+      },
+      "refused": {
+        "failed": "Dat lukte niet. Probeer het opnieuw.",
+        "not_found": "Die export bestaat niet meer.",
+        "forbidden": "Alleen een Beheerder kan de gegevens van de werkruimte exporteren.",
+        "busy": "Er wordt al een export gemaakt. Wacht erop of annuleer hem.",
+        "weekly": "Een werkruimte kan {max} exports maken in {days} dagen.",
+        "too_large": "Dit zou meer dan 4 GB worden. Kies minder merken.",
+        "no_brands": "Kies minstens één merk.",
+        "gone": "Dit bestand is niet meer beschikbaar."
+      }
+    },
     "sso": {
       "title": "Inloggen met bedrijfsaccount (SSO)",
       "planOnly": "Inloggen met bedrijfsaccount zit in het Enterprise-abonnement.",
@@ -21705,7 +21792,8 @@
         "team": "Team",
         "brand": "Merken",
         "prompt": "Prompts",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Gegevensexport"
       },
       "columns": {
         "when": "Wanneer",
@@ -21714,6 +21802,11 @@
         "brand": "Merk"
       },
       "actions": {
+        "data": {
+          "export_started": "Startte een export van de hele werkruimte",
+          "export_started_brands": "Startte een export van enkele merken",
+          "export_downloaded": "Downloadde een gegevensexport"
+        },
         "team": {
           "member_invited": "Heeft een nieuw lid uitgenodigd als {role}",
           "invite_revoked": "Heeft een uitnodiging ingetrokken",

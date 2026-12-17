@@ -21407,6 +21407,93 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "データをエクスポート",
+      "description": "Ansvisor がブランドについて保持しているすべてを 1 つの .zip でダウンロードできます：Prompt、すべての AI 回答、ソース、競合、アクションセンター、コンテンツ下書き、チーム、アクティビティログ。契約終了時や GDPR のデータ請求にご利用ください。",
+      "prepare": "エクスポートを準備…",
+      "adminNote": "これは管理者だけに表示されます。エクスポートとダウンロードはすべてアクティビティログに記録されます。",
+      "started": {
+        "title": "エクスポートを開始しました",
+        "description": "準備ができたらメールでお知らせします。このページを離れても大丈夫です。"
+      },
+      "list": {
+        "export": "エクスポート",
+        "status": "ステータス",
+        "empty": "まだエクスポートはありません。",
+        "failed": "エクスポートを読み込めませんでした。",
+        "workspace": "ワークスペース全体",
+        "workspaceBrands": "ワークスペース全体・{count} ブランド",
+        "someBrands": "{count} ブランド",
+        "rows": "{rows} 行",
+        "progress": "{percent}% 準備済み",
+        "queued": "まもなく開始",
+        "removedIn": "{when}に削除",
+        "removedOn": "{day}に削除済み",
+        "error": {
+          "too_large": "4 GB を超えています：ブランドを減らしてください",
+          "forbidden": "エクスポートできるのは管理者のみです",
+          "other": "問題が発生しました"
+        }
+      },
+      "status": {
+        "queued": "待機中",
+        "running": "作成中",
+        "ready": "完了",
+        "failed": "失敗",
+        "expired": "期限切れ",
+        "cancelled": "キャンセル済み"
+      },
+      "actions": {
+        "download": "ダウンロード",
+        "cancel": "キャンセル",
+        "again": "再作成",
+        "retry": "再試行",
+        "close": "キャンセル",
+        "start": "エクスポートを開始"
+      },
+      "dialog": {
+        "description": "ブランドごとのフォルダーと、各ファイルを説明する README が入った 1 つの .zip です。バックグラウンドで作成し、完了したらメールでお知らせします。",
+        "what": "エクスポートする範囲",
+        "workspace": "ワークスペース全体",
+        "workspaceHint": "{count, plural, other {全 # ブランド}}、チーム、アクティビティログ",
+        "brands": "一部のブランド",
+        "brandsHint": "ブランドを選択（チームやワークスペースのファイルは含みません）",
+        "format": "回答とソースの形式",
+        "csvHint": "Excel や Google スプレッドシート向け、月ごとに 1 ファイル",
+        "ndjsonHint": "データウェアハウスやコード向け",
+        "contents": "パッケージの内容",
+        "leftOut": "含まれないもの：パスワード、API キーなどの秘密情報、請求情報、Chat の会話（各自のもの）。",
+        "retention": "AI 回答の全文は 13 か月間保存します。それより古い回答は、日付、プラットフォーム、スコア、ソース、競合を含み、回答列は空になります。",
+        "personal": "パッケージにはチームメンバーの名前とメールアドレスが含まれます。共有には注意してください。",
+        "estimate": "約 {rows} 件の回答・{size}",
+        "limits": "エクスポートは一度に 1 つずつ実行されます。1 つのワークスペースで {days} 日間に {max} 回まで作成できます。",
+        "emailTo": "完了したら {email} にメールでお知らせします。ファイルは {keep} 日間保存されます。",
+        "email": "完了したらメールでお知らせします。ファイルは {keep} 日間保存されます。"
+      },
+      "contents": {
+        "brands": "ブランドと設定",
+        "prompts": "トピックと Prompt",
+        "answers": "すべての AI 回答",
+        "sources": "ソース",
+        "competitors": "競合",
+        "visibility": "日次の可視性",
+        "actionCenter": "アクションセンター",
+        "drafts": "コンテンツ下書き",
+        "audits": "サイト監査",
+        "team": "チーム",
+        "activity": "アクティビティログ"
+      },
+      "refused": {
+        "failed": "実行できませんでした。もう一度お試しください。",
+        "not_found": "このエクスポートはもうありません。",
+        "forbidden": "ワークスペースのデータをエクスポートできるのは管理者のみです。",
+        "busy": "すでにエクスポートを作成中です。完了を待つか、キャンセルしてください。",
+        "weekly": "1 つのワークスペースで {days} 日間に作成できるエクスポートは {max} 回までです。",
+        "too_large": "4 GB を超えます。ブランドを減らしてください。",
+        "no_brands": "ブランドを 1 つ以上選択してください。",
+        "gone": "このファイルはもう利用できません。"
+      }
+    },
     "sso": {
       "title": "会社アカウントでのログイン（SSO）",
       "planOnly": "会社アカウントでのログインは Enterprise プランでご利用いただけます。",
@@ -21704,7 +21791,8 @@
         "team": "チーム",
         "brand": "ブランド",
         "prompt": "Prompt",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "データのエクスポート"
       },
       "columns": {
         "when": "日時",
@@ -21713,6 +21801,11 @@
         "brand": "ブランド"
       },
       "actions": {
+        "data": {
+          "export_started": "ワークスペース全体のエクスポートを開始しました",
+          "export_started_brands": "一部のブランドのエクスポートを開始しました",
+          "export_downloaded": "データのエクスポートをダウンロードしました"
+        },
         "team": {
           "member_invited": "新しいメンバーを{role}として招待しました",
           "invite_revoked": "招待を取り消しました",

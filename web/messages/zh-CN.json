@@ -21356,6 +21356,93 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "导出你的数据",
+      "description": "将 Ansvisor 为你的品牌保存的全部内容下载为一个 .zip：Prompt、每条 AI 回答、来源、竞争对手、行动中心、内容草稿、团队和活动日志。适用于合同结束或 GDPR 数据请求。",
+      "prepare": "准备导出…",
+      "adminNote": "只有管理员能看到此处。每次导出和下载都会写入活动日志。",
+      "started": {
+        "title": "已开始导出",
+        "description": "准备好后我们会发邮件通知你。你可以离开此页面。"
+      },
+      "list": {
+        "export": "导出",
+        "status": "状态",
+        "empty": "还没有导出。",
+        "failed": "无法加载你的导出。",
+        "workspace": "整个工作区",
+        "workspaceBrands": "整个工作区 · {count} 个品牌",
+        "someBrands": "{count} 个品牌",
+        "rows": "{rows} 行",
+        "progress": "已准备 {percent}%",
+        "queued": "即将开始",
+        "removedIn": "将于{when}删除",
+        "removedOn": "已于 {day} 删除",
+        "error": {
+          "too_large": "超过 4 GB：请减少品牌",
+          "forbidden": "只有管理员可以导出",
+          "other": "出了点问题"
+        }
+      },
+      "status": {
+        "queued": "排队中",
+        "running": "生成中",
+        "ready": "已就绪",
+        "failed": "失败",
+        "expired": "已过期",
+        "cancelled": "已取消"
+      },
+      "actions": {
+        "download": "下载",
+        "cancel": "取消",
+        "again": "重新生成",
+        "retry": "重试",
+        "close": "取消",
+        "start": "开始导出"
+      },
+      "dialog": {
+        "description": "一个 .zip，每个品牌一个文件夹，另附说明每个文件的 README。我们在后台准备，完成后发邮件通知你。",
+        "what": "导出内容",
+        "workspace": "整个工作区",
+        "workspaceHint": "{count, plural, other {全部 # 个品牌}}、团队和活动日志",
+        "brands": "部分品牌",
+        "brandsHint": "选择品牌；不含团队和工作区文件",
+        "format": "回答和来源的格式",
+        "csvHint": "适用于 Excel 和 Google 表格，每月一个文件",
+        "ndjsonHint": "适用于数据仓库和代码",
+        "contents": "包内容",
+        "leftOut": "不包含：密码、API 密钥及其他机密、账单信息，以及 Chat 对话（属于每个人自己）。",
+        "retention": "每条 AI 回答的全文保存 13 个月。更早的回答包含日期、平台、分数、来源和竞争对手，回答列为空。",
+        "personal": "包中含有团队成员的姓名和邮箱：请谨慎分享。",
+        "estimate": "约 {rows} 条回答 · {size}",
+        "limits": "同一时间只运行一个导出；每个工作区 {days} 天内可创建 {max} 次。",
+        "emailTo": "完成后我们会发邮件到 {email}。文件保留 {keep} 天。",
+        "email": "完成后我们会发邮件通知你。文件保留 {keep} 天。"
+      },
+      "contents": {
+        "brands": "品牌和设置",
+        "prompts": "主题和 Prompt",
+        "answers": "每条 AI 回答",
+        "sources": "来源",
+        "competitors": "竞争对手",
+        "visibility": "每日可见度",
+        "actionCenter": "行动中心",
+        "drafts": "内容草稿",
+        "audits": "网站审核",
+        "team": "团队",
+        "activity": "活动日志"
+      },
+      "refused": {
+        "failed": "操作失败，请重试。",
+        "not_found": "该导出已不存在。",
+        "forbidden": "只有管理员可以导出工作区的数据。",
+        "busy": "已有导出正在准备。请等待完成或取消它。",
+        "weekly": "每个工作区 {days} 天内可创建 {max} 次导出。",
+        "too_large": "将超过 4 GB。请选择更少的品牌。",
+        "no_brands": "请至少选择一个品牌。",
+        "gone": "此文件已不可用。"
+      }
+    },
     "sso": {
       "title": "公司账号登录（SSO）",
       "planOnly": "公司账号登录包含在 Enterprise 套餐中。",
@@ -21653,7 +21740,8 @@
         "team": "团队",
         "brand": "品牌",
         "prompt": "Prompt",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "数据导出"
       },
       "columns": {
         "when": "时间",
@@ -21662,6 +21750,11 @@
         "brand": "品牌"
       },
       "actions": {
+        "data": {
+          "export_started": "开始导出整个工作区",
+          "export_started_brands": "开始导出部分品牌",
+          "export_downloaded": "下载了数据导出"
+        },
         "team": {
           "member_invited": "邀请了一位新成员，角色为{role}",
           "invite_revoked": "取消了一项邀请",

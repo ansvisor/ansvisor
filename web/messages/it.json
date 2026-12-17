@@ -21417,6 +21417,93 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Esporta i tuoi dati",
+      "description": "Scarica in un unico .zip tutto ciò che Ansvisor conserva per i tuoi brand: prompt, ogni risposta dell'IA, fonti, concorrenti, Centro azioni, bozze di contenuti, team e registro attività. Per la fine di un contratto o una richiesta di dati GDPR.",
+      "prepare": "Prepara esportazione…",
+      "adminNote": "Solo gli Amministratori vedono questa sezione. Ogni esportazione e ogni download vengono scritti nel registro attività.",
+      "started": {
+        "title": "Esportazione avviata",
+        "description": "Ti scriveremo quando sarà pronta. Puoi lasciare questa pagina."
+      },
+      "list": {
+        "export": "Esportazione",
+        "status": "Stato",
+        "empty": "Ancora nessuna esportazione.",
+        "failed": "Impossibile caricare le esportazioni.",
+        "workspace": "Intero spazio di lavoro",
+        "workspaceBrands": "Intero spazio di lavoro · {count, plural, one {# brand} other {# brand}}",
+        "someBrands": "{count, plural, one {# brand} other {# brand}}",
+        "rows": "{count, plural, one {{rows} riga} other {{rows} righe}}",
+        "progress": "{percent}% preparato",
+        "queued": "Inizia a breve",
+        "removedIn": "Rimossa {when}",
+        "removedOn": "Rimossa il {day}",
+        "error": {
+          "too_large": "Oltre 4 GB: esporta meno brand",
+          "forbidden": "Solo un Amministratore può esportare",
+          "other": "Qualcosa è andato storto"
+        }
+      },
+      "status": {
+        "queued": "In coda",
+        "running": "In preparazione",
+        "ready": "Pronta",
+        "failed": "Non riuscita",
+        "expired": "Scaduta",
+        "cancelled": "Annullata"
+      },
+      "actions": {
+        "download": "Scarica",
+        "cancel": "Annulla",
+        "again": "Crea di nuovo",
+        "retry": "Riprova",
+        "close": "Annulla",
+        "start": "Avvia esportazione"
+      },
+      "dialog": {
+        "description": "Un .zip con una cartella per brand e un README che spiega ogni file. Lo prepariamo in background e ti scriviamo quando è pronto.",
+        "what": "Cosa esportare",
+        "workspace": "Intero spazio di lavoro",
+        "workspaceHint": "{count, plural, one {Il brand} other {Tutti i # brand}}, il team e il registro attività",
+        "brands": "Alcuni brand",
+        "brandsHint": "Scegli i brand; senza file del team o dello spazio di lavoro",
+        "format": "Risposte e fonti in",
+        "csvHint": "Per Excel e Google Sheets, un file al mese",
+        "ndjsonHint": "Per data warehouse e codice",
+        "contents": "Nel pacchetto",
+        "leftOut": "Esclusi: password, chiavi API e altri segreti, dati di fatturazione e conversazioni Chat (di ciascuna persona).",
+        "retention": "Conserviamo il testo completo di ogni risposta dell'IA per 13 mesi. Le risposte più vecchie includono data, piattaforma, punteggi, fonti e concorrenti, con la colonna della risposta vuota.",
+        "personal": "Il pacchetto contiene nomi ed e-mail dei membri del team: condividilo con attenzione.",
+        "estimate": "Circa {rows} risposte · {size}",
+        "limits": "Un'esportazione alla volta; uno spazio di lavoro può crearne {max} in {days} giorni.",
+        "emailTo": "Scriviamo a {email} quando è pronta. Il file viene conservato per {keep} giorni.",
+        "email": "Ti scriviamo quando è pronta. Il file viene conservato per {keep} giorni."
+      },
+      "contents": {
+        "brands": "Brand e impostazioni",
+        "prompts": "Argomenti e prompt",
+        "answers": "Ogni risposta dell'IA",
+        "sources": "Fonti",
+        "competitors": "Concorrenti",
+        "visibility": "Visibilità giornaliera",
+        "actionCenter": "Centro azioni",
+        "drafts": "Bozze di contenuti",
+        "audits": "Audit del sito",
+        "team": "Team",
+        "activity": "Registro attività"
+      },
+      "refused": {
+        "failed": "Non è stato possibile. Riprova.",
+        "not_found": "Questa esportazione non esiste più.",
+        "forbidden": "Solo un Amministratore può esportare i dati dello spazio di lavoro.",
+        "busy": "È già in preparazione un'esportazione. Attendi o annullala.",
+        "weekly": "Uno spazio di lavoro può creare {max} esportazioni in {days} giorni.",
+        "too_large": "Supererebbe i 4 GB. Scegli meno brand.",
+        "no_brands": "Scegli almeno un brand.",
+        "gone": "Questo file non è più disponibile."
+      }
+    },
     "sso": {
       "title": "Accesso con account aziendale (SSO)",
       "planOnly": "L'accesso con account aziendale è incluso nel piano Enterprise.",
@@ -21714,7 +21801,8 @@
         "team": "Team",
         "brand": "Brand",
         "prompt": "Prompt",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Esportazione dati"
       },
       "columns": {
         "when": "Quando",
@@ -21723,6 +21811,11 @@
         "brand": "Brand"
       },
       "actions": {
+        "data": {
+          "export_started": "Ha avviato un'esportazione dell'intero spazio di lavoro",
+          "export_started_brands": "Ha avviato un'esportazione di alcuni brand",
+          "export_downloaded": "Ha scaricato un'esportazione di dati"
+        },
         "team": {
           "member_invited": "Ha invitato un nuovo membro come {role}",
           "invite_revoked": "Ha annullato un invito",

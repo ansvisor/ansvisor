@@ -21402,6 +21402,93 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Eksportuj swoje dane",
+      "description": "Pobierz w jednym pliku .zip wszystko, co Ansvisor przechowuje dla Twoich marek: prompty, każdą odpowiedź AI, źródła, konkurentów, Centrum działań, szkice treści, zespół i dziennik aktywności. Na koniec umowy lub do wniosku o dane RODO.",
+      "prepare": "Przygotuj eksport…",
+      "adminNote": "Widzą to tylko Administratorzy. Każdy eksport i każde pobranie trafia do dziennika aktywności.",
+      "started": {
+        "title": "Eksport rozpoczęty",
+        "description": "Napiszemy do Ciebie, gdy będzie gotowy. Możesz opuścić tę stronę."
+      },
+      "list": {
+        "export": "Eksport",
+        "status": "Status",
+        "empty": "Nie ma jeszcze eksportów.",
+        "failed": "Nie udało się wczytać eksportów.",
+        "workspace": "Cały obszar roboczy",
+        "workspaceBrands": "Cały obszar roboczy · {count, plural, one {# marka} few {# marki} many {# marek} other {# marki}}",
+        "someBrands": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marki}}",
+        "rows": "{count, plural, one {{rows} wiersz} few {{rows} wiersze} many {{rows} wierszy} other {{rows} wiersza}}",
+        "progress": "Przygotowano {percent}%",
+        "queued": "Zaraz się zacznie",
+        "removedIn": "Zostanie usunięty {when}",
+        "removedOn": "Usunięty {day}",
+        "error": {
+          "too_large": "Ponad 4 GB: wyeksportuj mniej marek",
+          "forbidden": "Eksportować może tylko Administrator",
+          "other": "Coś poszło nie tak"
+        }
+      },
+      "status": {
+        "queued": "W kolejce",
+        "running": "W przygotowaniu",
+        "ready": "Gotowy",
+        "failed": "Niepowodzenie",
+        "expired": "Wygasł",
+        "cancelled": "Anulowany"
+      },
+      "actions": {
+        "download": "Pobierz",
+        "cancel": "Anuluj",
+        "again": "Utwórz ponownie",
+        "retry": "Spróbuj ponownie",
+        "close": "Anuluj",
+        "start": "Rozpocznij eksport"
+      },
+      "dialog": {
+        "description": "Jeden plik .zip z folderem dla każdej marki i plikiem README, który opisuje każdy plik. Przygotowujemy go w tle i piszemy, gdy jest gotowy.",
+        "what": "Co wyeksportować",
+        "workspace": "Cały obszar roboczy",
+        "workspaceHint": "{count, plural, one {Marka} other {Wszystkie marki (#)}}, zespół i dziennik aktywności",
+        "brands": "Wybrane marki",
+        "brandsHint": "Wybierz marki; bez plików zespołu i obszaru roboczego",
+        "format": "Odpowiedzi i źródła jako",
+        "csvHint": "Do Excela i Arkuszy Google, jeden plik na miesiąc",
+        "ndjsonHint": "Do hurtowni danych i kodu",
+        "contents": "W paczce",
+        "leftOut": "Pominięte: hasła, klucze API i inne sekrety, dane rozliczeniowe oraz rozmowy w Chacie (należące do każdej osoby).",
+        "retention": "Pełny tekst każdej odpowiedzi AI przechowujemy przez 13 miesięcy. Starsze odpowiedzi mają datę, platformę, wyniki, źródła i konkurentów oraz pustą kolumnę odpowiedzi.",
+        "personal": "Paczka zawiera imiona, nazwiska i adresy e-mail członków zespołu: udostępniaj ją ostrożnie.",
+        "estimate": "Około {rows} odpowiedzi · {size}",
+        "limits": "Naraz działa jeden eksport; obszar roboczy może utworzyć {max} w ciągu {days} dni.",
+        "emailTo": "Napiszemy na {email}, gdy będzie gotowy. Plik jest przechowywany przez {keep} dni.",
+        "email": "Napiszemy do Ciebie, gdy będzie gotowy. Plik jest przechowywany przez {keep} dni."
+      },
+      "contents": {
+        "brands": "Marki i ustawienia",
+        "prompts": "Tematy i prompty",
+        "answers": "Każda odpowiedź AI",
+        "sources": "Źródła",
+        "competitors": "Konkurenci",
+        "visibility": "Dzienna widoczność",
+        "actionCenter": "Centrum działań",
+        "drafts": "Szkice treści",
+        "audits": "Audyty strony",
+        "team": "Zespół",
+        "activity": "Dziennik aktywności"
+      },
+      "refused": {
+        "failed": "Nie udało się. Spróbuj ponownie.",
+        "not_found": "Tego eksportu już nie ma.",
+        "forbidden": "Dane obszaru roboczego może eksportować tylko Administrator.",
+        "busy": "Eksport jest już przygotowywany. Poczekaj na niego albo go anuluj.",
+        "weekly": "Obszar roboczy może utworzyć {max} eksporty w ciągu {days} dni.",
+        "too_large": "To przekroczyłoby 4 GB. Wybierz mniej marek.",
+        "no_brands": "Wybierz co najmniej jedną markę.",
+        "gone": "Ten plik nie jest już dostępny."
+      }
+    },
     "sso": {
       "title": "Logowanie kontem firmowym (SSO)",
       "planOnly": "Logowanie kontem firmowym jest dostępne w planie Enterprise.",
@@ -21699,7 +21786,8 @@
         "team": "Zespół",
         "brand": "Marki",
         "prompt": "Prompty",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Eksport danych"
       },
       "columns": {
         "when": "Kiedy",
@@ -21708,6 +21796,11 @@
         "brand": "Marka"
       },
       "actions": {
+        "data": {
+          "export_started": "Rozpoczął eksport całego obszaru roboczego",
+          "export_started_brands": "Rozpoczął eksport wybranych marek",
+          "export_downloaded": "Pobrał eksport danych"
+        },
         "team": {
           "member_invited": "Zaproszono nowego członka jako {role}",
           "invite_revoked": "Anulowano zaproszenie",

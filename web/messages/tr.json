@@ -21403,6 +21403,93 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Verilerinizi dışa aktarın",
+      "description": "Ansvisor'ın markalarınız için tuttuğu her şeyi tek bir .zip olarak indirin: Prompt'lar, tüm AI cevapları, kaynaklar, rakipler, Aksiyon Merkezi, içerik taslakları, ekip ve Etkinlik kaydı. Bir sözleşme bittiğinde ya da KVKK / GDPR veri talebi için kullanın.",
+      "prepare": "Dışa aktarmayı hazırla…",
+      "adminNote": "Bunu yalnız Admin'ler görür. Her dışa aktarma ve her indirme Etkinlik kaydına yazılır.",
+      "started": {
+        "title": "Dışa aktarma başladı",
+        "description": "Hazır olunca size e-posta göndereceğiz. Bu sayfadan ayrılabilirsiniz."
+      },
+      "list": {
+        "export": "Dışa aktarma",
+        "status": "Durum",
+        "empty": "Henüz dışa aktarma yok.",
+        "failed": "Dışa aktarmalarınız yüklenemedi.",
+        "workspace": "Tüm çalışma alanı",
+        "workspaceBrands": "Tüm çalışma alanı · {count} marka",
+        "someBrands": "{count} marka",
+        "rows": "{rows} satır",
+        "progress": "%{percent} hazırlandı",
+        "queued": "Birazdan başlar",
+        "removedIn": "{when} silinecek",
+        "removedOn": "{day} tarihinde silindi",
+        "error": {
+          "too_large": "4 GB'ı aşıyor: daha az marka seçin",
+          "forbidden": "Yalnız bir Admin dışa aktarabilir",
+          "other": "Bir sorun oluştu"
+        }
+      },
+      "status": {
+        "queued": "Sırada",
+        "running": "Hazırlanıyor",
+        "ready": "Hazır",
+        "failed": "Başarısız",
+        "expired": "Süresi doldu",
+        "cancelled": "İptal edildi"
+      },
+      "actions": {
+        "download": "İndir",
+        "cancel": "İptal et",
+        "again": "Yeniden oluştur",
+        "retry": "Tekrar dene",
+        "close": "Vazgeç",
+        "start": "Dışa aktarmayı başlat"
+      },
+      "dialog": {
+        "description": "Her marka için bir klasör ve her dosyayı açıklayan bir README içeren tek bir .zip. Arka planda hazırlıyoruz, hazır olunca size e-posta gönderiyoruz.",
+        "what": "Neyi dışa aktaracaksınız",
+        "workspace": "Tüm çalışma alanı",
+        "workspaceHint": "{count, plural, one {Marka} other {# markanın tümü}}, ekip ve Etkinlik kaydı",
+        "brands": "Bazı markalar",
+        "brandsHint": "Markaları seçin; ekip ve çalışma alanı dosyaları olmaz",
+        "format": "Cevaplar ve kaynaklar şu biçimde",
+        "csvHint": "Excel ve Google Sheets için, ayda bir dosya",
+        "ndjsonHint": "Veri ambarları ve kod için",
+        "contents": "Pakette olanlar",
+        "leftOut": "Dahil değil: şifreler, API anahtarları ve diğer gizli bilgiler, fatura bilgileri ve Chat konuşmaları (her kişinin kendine ait).",
+        "retention": "Her AI cevabının tam metnini 13 ay saklıyoruz. Daha eski cevaplar tarihi, platformu, skorları, kaynakları ve rakipleriyle, cevap sütunu boş olarak gelir.",
+        "personal": "Pakette ekip üyelerinin adları ve e-posta adresleri var: dikkatle paylaşın.",
+        "estimate": "Yaklaşık {rows} cevap · {size}",
+        "limits": "Aynı anda bir dışa aktarma çalışır; bir çalışma alanı {days} günde {max} tane oluşturabilir.",
+        "emailTo": "Hazır olunca {email} adresine e-posta gönderiyoruz. Dosya {keep} gün saklanır.",
+        "email": "Hazır olunca size e-posta gönderiyoruz. Dosya {keep} gün saklanır."
+      },
+      "contents": {
+        "brands": "Markalar ve ayarlar",
+        "prompts": "Konular ve Prompt'lar",
+        "answers": "Tüm AI cevapları",
+        "sources": "Kaynaklar",
+        "competitors": "Rakipler",
+        "visibility": "Günlük görünürlük",
+        "actionCenter": "Aksiyon Merkezi",
+        "drafts": "İçerik taslakları",
+        "audits": "Site denetimleri",
+        "team": "Ekip",
+        "activity": "Etkinlik kaydı"
+      },
+      "refused": {
+        "failed": "Bu yapılamadı. Tekrar deneyin.",
+        "not_found": "Bu dışa aktarma artık yok.",
+        "forbidden": "Çalışma alanının verilerini yalnız bir Admin dışa aktarabilir.",
+        "busy": "Şu anda hazırlanan bir dışa aktarma var. Bitmesini bekleyin ya da iptal edin.",
+        "weekly": "Bir çalışma alanı {days} günde {max} dışa aktarma oluşturabilir.",
+        "too_large": "Bu paket 4 GB'ı aşar. Daha az marka seçin.",
+        "no_brands": "En az bir marka seçin.",
+        "gone": "Bu dosya artık indirilemiyor."
+      }
+    },
     "sso": {
       "title": "Şirket hesabıyla giriş (SSO)",
       "planOnly": "Şirket hesabıyla giriş Enterprise planında var.",
@@ -21700,7 +21787,8 @@
         "team": "Ekip",
         "brand": "Markalar",
         "prompt": "Prompt’lar",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Veri dışa aktarma"
       },
       "columns": {
         "when": "Ne zaman",
@@ -21709,6 +21797,11 @@
         "brand": "Marka"
       },
       "actions": {
+        "data": {
+          "export_started": "Tüm çalışma alanının dışa aktarmasını başlattı",
+          "export_started_brands": "Bazı markaların dışa aktarmasını başlattı",
+          "export_downloaded": "Bir veri dışa aktarmasını indirdi"
+        },
         "team": {
           "member_invited": "Yeni bir üyeyi {role} olarak davet etti",
           "invite_revoked": "Bir daveti iptal etti",
