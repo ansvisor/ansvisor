@@ -19074,6 +19074,15 @@
         "none": "Sonuç yok",
         "untracked": "Takip edilmedi"
       },
+      "quote": {
+        "label": "Yanıttan alıntı",
+        "seeFull": "Yanıtın tamamını gör",
+        "seeFullLabel": "{platform} yanıtının tamamını gör",
+        "key": {
+          "brand": "Markanız",
+          "competitors": "Rakipler"
+        }
+      },
       "tone": {
         "Early": "Erken",
         "Mid": "Orta",

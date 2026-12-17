@@ -19027,6 +19027,15 @@
         "none": "无结果",
         "untracked": "未追踪"
       },
+      "quote": {
+        "label": "回答摘录",
+        "seeFull": "查看完整回答",
+        "seeFullLabel": "查看 {platform} 的完整回答",
+        "key": {
+          "brand": "你的品牌",
+          "competitors": "竞争对手"
+        }
+      },
       "tone": {
         "Early": "较早",
         "Mid": "中间",

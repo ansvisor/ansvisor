@@ -19088,6 +19088,15 @@
         "none": "Nessun risultato",
         "untracked": "Non monitorato"
       },
+      "quote": {
+        "label": "Citazione dalla risposta",
+        "seeFull": "Vedi la risposta completa",
+        "seeFullLabel": "Vedi la risposta completa di {platform}",
+        "key": {
+          "brand": "Il tuo brand",
+          "competitors": "Concorrenti"
+        }
+      },
       "tone": {
         "Early": "Iniziale",
         "Mid": "Centrale",

@@ -19092,6 +19092,15 @@
         "none": "Aucun résultat",
         "untracked": "Non suivi"
       },
+      "quote": {
+        "label": "Extrait de la réponse",
+        "seeFull": "Voir la réponse complète",
+        "seeFullLabel": "Voir la réponse complète de {platform}",
+        "key": {
+          "brand": "Votre marque",
+          "competitors": "Concurrents"
+        }
+      },
       "tone": {
         "Early": "Tôt",
         "Mid": "Milieu",

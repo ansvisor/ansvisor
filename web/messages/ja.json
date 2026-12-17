@@ -19078,6 +19078,15 @@
         "none": "結果なし",
         "untracked": "未追跡"
       },
+      "quote": {
+        "label": "回答からの引用",
+        "seeFull": "回答全文を見る",
+        "seeFullLabel": "{platform} の回答全文を見る",
+        "key": {
+          "brand": "自社ブランド",
+          "competitors": "競合"
+        }
+      },
       "tone": {
         "Early": "早い",
         "Mid": "中間",
