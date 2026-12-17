@@ -54,7 +54,7 @@ import {
 } from './lib/job-manager.js';
 import { runTrackingJob, recoverWaitingJobs } from './lib/job-runner.js';
 import { joinPersonRoom } from './lib/socket-rooms.js';
-import { listDailyTrackingBrands } from './lib/tracking-brands.js';
+import { dailyRunEligible, listDailyTrackingBrands } from './lib/tracking-brands.js';
 import { runLocalTracking, startLocalTracking } from './lib/local-tracking.js';
 import { runExtraRuns } from './lib/extra-runs.js';
 import { trackingZoneOf } from './lib/tracking-schedule.js';
@@ -95,8 +95,7 @@ import { sweepAutoAudits } from './lib/audit/auto-audit-sweep.js';
 import { PlanLimitError, getAiUsage, getSiteAuditQuotaStatus } from './lib/plan-guard.js';
 import { recountBrandCitations } from './lib/citation-recount.js';
 import { startShoppingCardRematch } from './lib/shopping-card-rematch.js';
-import supabaseAdmin from './config/supabase.js';
-import { getPlan, hasFeature, isCloud, isSubscriptionActive } from './config/plans.js';
+import { isCloud } from './config/plans.js';
 import { runGscSync } from './lib/gsc-sync.js';
 import { scheduleDemandCollect, sweepPromptDemand } from './lib/prompt-demand.js';
 import { runGaSync } from './lib/ga-sync.js';
@@ -237,48 +236,6 @@ io.on('connection', (socket) => {
 app.set('io', io);
 
 // --- Daily tracking logic (shared by internal endpoint and self-hosted cron) ---
-
-/**
- * Whether a brand's daily run should start: its workspace has an active or
- * trialing plan (every brand off the cloud) with daily monitoring, and the
- * brand has active prompts. `orgPlanCache` keeps each workspace's plan for
- * one pass. Shared by the 02:00 UTC batch and the hourly scheduler of the
- * brands with a time zone (lib/local-tracking.js).
- */
-async function dailyRunEligible(brand, orgPlanCache) {
-  if (!(brand.organization_id in orgPlanCache)) {
-    if (!isCloud()) {
-      orgPlanCache[brand.organization_id] = getPlan('self_hosted');
-    } else {
-      const { data: org } = await supabaseAdmin
-        .from('organizations')
-        .select('plan, subscription_status')
-        .eq('id', brand.organization_id)
-        .single();
-      // Skip orgs without an active or trialing Stripe subscription.
-      // Previously this fell back to starter limits, which silently kept
-      // running daily monitoring (and Cloro / AI provider spend) for
-      // unsubscribed signups.
-      if (!isSubscriptionActive(org?.subscription_status)) {
-        orgPlanCache[brand.organization_id] = null;
-      } else {
-        orgPlanCache[brand.organization_id] = getPlan(org.plan);
-      }
-    }
-  }
-
-  const plan = orgPlanCache[brand.organization_id];
-  if (!plan) return false; // unsubscribed → skip silently
-  if (!hasFeature(plan, 'daily_monitoring')) return false;
-
-  const { count } = await supabaseAdmin
-    .from('prompts')
-    .select('id, prompt_sets!inner(brand_id)', { count: 'exact', head: true })
-    .eq('prompt_sets.brand_id', brand.id)
-    .eq('is_active', true);
-
-  return (count || 0) > 0;
-}
 
 /** The brand's daily (scheduled, not on-demand) tracking job, created and started. */
 async function queueDailyRun(brandId) {
