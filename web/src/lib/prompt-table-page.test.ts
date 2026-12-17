@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import type { PromptsPageData } from '@/lib/actions/prompt';
+import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
+import type { PromptPositionCell } from '@/lib/prompt-position-summary';
+import type { Prompt } from '@/types';
+import { buildPromptTablePage, type PromptTableQuery } from './prompt-table-page';
+
+const NOW = Date.parse('2026-12-17T12:00:00Z');
+
+function prompt(i: number, over: Partial<Prompt> = {}): Prompt {
+  return {
+    id: `p${i}`,
+    promptSetId: 's',
+    text: `prompt ${i}`,
+    platforms: [],
+    regions: [],
+    models: [],
+    tags: i % 2 === 0 ? ['even'] : [],
+    isActive: true,
+    workStatus: null,
+    targetUrlCount: 0,
+    citedUrlCount: 0,
+    createdAt: '2026-11-01T00:00:00Z',
+    ...over,
+  };
+}
+
+const prompts = Array.from({ length: 250 }, (_, i) => prompt(i));
+const visibility: Record<string, PromptVisibilitySummary> = Object.fromEntries(
+  prompts.map((p, i) => [p.id, { score: i } as unknown as PromptVisibilitySummary]),
+);
+const positions: Record<string, PromptPositionCell> = Object.fromEntries(
+  prompts.map((p, i) => [
+    p.id,
+    {
+      avg: null,
+      delta: null,
+      dots: [],
+      performance: i < 10 ? 'late' : 'good',
+    } as PromptPositionCell,
+  ]),
+);
+
+const data = {
+  promptSets: [{ id: 's', brandId: 'b', name: 'set', prompts, createdAt: '', updatedAt: '' }],
+  visibility,
+  positions,
+  volumes: [],
+  quota: null,
+  volumesDegraded: false,
+  visibilityDegraded: false,
+  improving: {},
+} as unknown as PromptsPageData;
+
+const query: PromptTableQuery = {
+  page: 0,
+  pageSize: 100,
+  search: '',
+  status: 'all',
+  work: 'all',
+  tags: [],
+  tagMatch: 'all',
+  stage: 'all',
+  performance: 'all',
+  sort: null,
+  dir: 'desc',
+  board: false,
+};
+
+describe('buildPromptTablePage', () => {
+  it('answers one page in the table’s order, with the figures of its rows only', () => {
+    const page = buildPromptTablePage(data, query, NOW);
+    expect(page.total).toBe(250);
+    expect(page.rows).toHaveLength(100);
+    expect(page.rows[0].id).toBe('p249');
+    expect(Object.keys(page.visibility)).toHaveLength(100);
+    expect(Object.keys(page.positions)).toEqual(page.rows.map((p) => p.id));
+    expect(page.promptCount).toBe(250);
+  });
+
+  it('pages on, and keeps a page past the end on the last one', () => {
+    expect(buildPromptTablePage(data, { ...query, page: 2 }, NOW).rows.map((p) => p.id)).toEqual([
+      'p49',
+      ...Array.from({ length: 49 }, (_, i) => `p${48 - i}`),
+    ]);
+    const past = buildPromptTablePage(data, { ...query, page: 9 }, NOW);
+    expect(past.page).toBe(2);
+    expect(past.rows).toHaveLength(50);
+  });
+
+  it('searches and filters before paging, and counts the menus from every row', () => {
+    const page = buildPromptTablePage(
+      data,
+      { ...query, tags: ['even'], performance: 'late', pageSize: 50 },
+      NOW,
+    );
+    expect(page.total).toBe(5);
+    expect(page.rows.every((p) => p.tags.includes('even'))).toBe(true);
+    expect(page.performanceCounts).toEqual({ all: 125, best: 0, good: 120, late: 5, missing: 0 });
+    expect(page.statusCounts.all).toBe(250);
+    expect(page.tagOptions).toEqual(['even']);
+  });
+
+  it('sorts by the column asked for', () => {
+    const page = buildPromptTablePage(data, { ...query, sort: 'visibility', dir: 'asc' }, NOW);
+    expect(page.rows[0].id).toBe('p0');
+  });
+
+  it('answers an empty roster as one empty page', () => {
+    const empty = { ...data, promptSets: [] } as PromptsPageData;
+    const page = buildPromptTablePage(empty, query, NOW);
+    expect(page).toMatchObject({ rows: [], total: 0, page: 0 });
+  });
+});
