@@ -21026,6 +21026,93 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "Export your data",
+      "description": "Download everything Ansvisor holds for your brands in one .zip: prompts, every AI answer, sources, competitors, Action Center, content drafts, team and Activity log. Use it when a contract ends or for a GDPR / KVKK data request.",
+      "prepare": "Prepare export…",
+      "adminNote": "Only Admins see this. Each export and each download is written to the Activity log.",
+      "started": {
+        "title": "Export started",
+        "description": "We'll e-mail you when it's ready. You can leave this page."
+      },
+      "list": {
+        "export": "Export",
+        "status": "Status",
+        "empty": "No exports yet.",
+        "failed": "Couldn't load your exports.",
+        "workspace": "Whole workspace",
+        "workspaceBrands": "Whole workspace · {count, plural, one {# brand} other {# brands}}",
+        "someBrands": "{count, plural, one {# brand} other {# brands}}",
+        "rows": "{count, plural, one {{rows} row} other {{rows} rows}}",
+        "progress": "{percent}% prepared",
+        "queued": "Starts shortly",
+        "removedIn": "Removed {when}",
+        "removedOn": "Removed on {day}",
+        "error": {
+          "too_large": "Over 4 GB: export fewer brands",
+          "forbidden": "Only an Admin can export",
+          "other": "Something went wrong"
+        }
+      },
+      "status": {
+        "queued": "Queued",
+        "running": "Preparing",
+        "ready": "Ready",
+        "failed": "Failed",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      },
+      "actions": {
+        "download": "Download",
+        "cancel": "Cancel",
+        "again": "Create again",
+        "retry": "Try again",
+        "close": "Cancel",
+        "start": "Start export"
+      },
+      "dialog": {
+        "description": "One .zip with a folder for each brand and a README that explains every file. We prepare it in the background and e-mail you when it's ready.",
+        "what": "What to export",
+        "workspace": "Whole workspace",
+        "workspaceHint": "{count, plural, one {The brand} other {All # brands}}, the team and the Activity log",
+        "brands": "Some brands",
+        "brandsHint": "Pick the brands; no team or workspace files",
+        "format": "Answers and sources as",
+        "csvHint": "For Excel and Google Sheets, one file a month",
+        "ndjsonHint": "For data warehouses and code",
+        "contents": "In the package",
+        "leftOut": "Left out: passwords, API keys and other secrets, billing details, and Chat conversations (each person's own).",
+        "retention": "We keep each AI answer's full text for 13 months. Older answers come with their date, platform, scores, sources and competitors, and an empty answer column.",
+        "personal": "The package holds team members' names and e-mails: share it with care.",
+        "estimate": "About {rows} answers · {size}",
+        "limits": "One export runs at a time; a workspace can make {max} in {days} days.",
+        "emailTo": "We e-mail {email} when it's ready. The file is kept for {keep} days.",
+        "email": "We e-mail you when it's ready. The file is kept for {keep} days."
+      },
+      "contents": {
+        "brands": "Brands & settings",
+        "prompts": "Topics & prompts",
+        "answers": "Every AI answer",
+        "sources": "Sources",
+        "competitors": "Competitors",
+        "visibility": "Daily visibility",
+        "actionCenter": "Action Center",
+        "drafts": "Content drafts",
+        "audits": "Site audits",
+        "team": "Team",
+        "activity": "Activity log"
+      },
+      "refused": {
+        "failed": "Couldn't do that. Try again.",
+        "not_found": "That export is no longer there.",
+        "forbidden": "Only an Admin can export the workspace's data.",
+        "busy": "An export is already being prepared. Wait for it, or cancel it.",
+        "weekly": "A workspace can make {max} exports in {days} days.",
+        "too_large": "This would be over 4 GB. Pick fewer brands.",
+        "no_brands": "Pick at least one brand.",
+        "gone": "This file is no longer available."
+      }
+    },
     "sso": {
       "title": "Company sign-in (SSO)",
       "planOnly": "Company sign-in comes with the Enterprise plan.",
@@ -21323,7 +21410,8 @@
         "team": "Team",
         "brand": "Brands",
         "prompt": "Prompts",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "Data export"
       },
       "columns": {
         "when": "When",
@@ -21332,6 +21420,11 @@
         "brand": "Brand"
       },
       "actions": {
+        "data": {
+          "export_started": "Started an export of the whole workspace",
+          "export_started_brands": "Started an export of some brands",
+          "export_downloaded": "Downloaded a data export"
+        },
         "team": {
           "member_invited": "Invited a new member as {role}",
           "invite_revoked": "Cancelled an invitation",

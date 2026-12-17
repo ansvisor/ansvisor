@@ -21,6 +21,8 @@ export const ACTIVITY_AREAS = {
   ],
   prompt: ['prompt.added', 'prompt.deleted', 'prompt.bulk_added', 'prompt.bulk_deleted'],
   cms: ['cms.draft_sent', 'cms.connected', 'cms.disconnected'],
+  // Settings › Organization › Export your data (00642): a package started, and taken.
+  data: ['data.export_started', 'data.export_downloaded'],
 } as const;
 
 export type ActivityArea = keyof typeof ACTIVITY_AREAS;
@@ -29,7 +31,14 @@ export type ActivityAction = (typeof ACTIVITY_AREAS)[ActivityArea][number];
 export const ACTIVITY_ACTIONS: readonly ActivityAction[] = Object.values(ACTIVITY_AREAS).flat();
 
 /** What a change was made to. */
-export type ActivityTargetType = 'member' | 'invitation' | 'brand' | 'prompt' | 'draft' | 'cms';
+export type ActivityTargetType =
+  | 'member'
+  | 'invitation'
+  | 'brand'
+  | 'prompt'
+  | 'draft'
+  | 'cms'
+  | 'export';
 
 export const isActivityAction = (value: string): value is ActivityAction =>
   (ACTIVITY_ACTIONS as readonly string[]).includes(value);

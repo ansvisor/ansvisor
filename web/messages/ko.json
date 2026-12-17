@@ -21386,6 +21386,93 @@
     }
   },
   "settings": {
+    "accountExport": {
+      "title": "데이터 내보내기",
+      "description": "Ansvisor가 브랜드에 대해 보관하는 모든 것을 하나의 .zip으로 내려받으세요: Prompt, 모든 AI 답변, 출처, 경쟁사, 액션 센터, 콘텐츠 초안, 팀, 활동 로그. 계약이 끝날 때나 GDPR 데이터 요청에 사용하세요.",
+      "prepare": "내보내기 준비…",
+      "adminNote": "관리자만 볼 수 있습니다. 모든 내보내기와 다운로드는 활동 로그에 기록됩니다.",
+      "started": {
+        "title": "내보내기를 시작했습니다",
+        "description": "준비되면 이메일로 알려 드립니다. 이 페이지를 떠나도 됩니다."
+      },
+      "list": {
+        "export": "내보내기",
+        "status": "상태",
+        "empty": "아직 내보내기가 없습니다.",
+        "failed": "내보내기를 불러오지 못했습니다.",
+        "workspace": "전체 워크스페이스",
+        "workspaceBrands": "전체 워크스페이스 · 브랜드 {count}개",
+        "someBrands": "브랜드 {count}개",
+        "rows": "{rows}행",
+        "progress": "{percent}% 준비됨",
+        "queued": "곧 시작됩니다",
+        "removedIn": "{when} 삭제",
+        "removedOn": "{day}에 삭제됨",
+        "error": {
+          "too_large": "4GB 초과: 브랜드를 줄여 주세요",
+          "forbidden": "관리자만 내보낼 수 있습니다",
+          "other": "문제가 발생했습니다"
+        }
+      },
+      "status": {
+        "queued": "대기 중",
+        "running": "준비 중",
+        "ready": "완료",
+        "failed": "실패",
+        "expired": "만료됨",
+        "cancelled": "취소됨"
+      },
+      "actions": {
+        "download": "다운로드",
+        "cancel": "취소",
+        "again": "다시 만들기",
+        "retry": "다시 시도",
+        "close": "취소",
+        "start": "내보내기 시작"
+      },
+      "dialog": {
+        "description": "브랜드별 폴더와 모든 파일을 설명하는 README가 담긴 하나의 .zip입니다. 백그라운드에서 준비하고 완료되면 이메일로 알려 드립니다.",
+        "what": "내보낼 항목",
+        "workspace": "전체 워크스페이스",
+        "workspaceHint": "{count, plural, other {브랜드 #개 전체}}, 팀, 활동 로그",
+        "brands": "일부 브랜드",
+        "brandsHint": "브랜드를 선택하세요. 팀 및 워크스페이스 파일은 포함되지 않습니다",
+        "format": "답변과 출처 형식",
+        "csvHint": "Excel 및 Google Sheets용, 월별 파일 1개",
+        "ndjsonHint": "데이터 웨어하우스 및 코드용",
+        "contents": "패키지 구성",
+        "leftOut": "제외 항목: 비밀번호, API 키 등 비밀 정보, 결제 정보, Chat 대화(각자의 것).",
+        "retention": "AI 답변 전문은 13개월 동안 보관합니다. 그보다 오래된 답변은 날짜, 플랫폼, 점수, 출처, 경쟁사와 함께 답변 열이 빈 채로 포함됩니다.",
+        "personal": "패키지에는 팀원의 이름과 이메일이 포함됩니다. 신중하게 공유하세요.",
+        "estimate": "약 {rows}개 답변 · {size}",
+        "limits": "내보내기는 한 번에 하나씩 실행됩니다. 워크스페이스당 {days}일 동안 {max}회 만들 수 있습니다.",
+        "emailTo": "완료되면 {email}(으)로 이메일을 보냅니다. 파일은 {keep}일 동안 보관됩니다.",
+        "email": "완료되면 이메일로 알려 드립니다. 파일은 {keep}일 동안 보관됩니다."
+      },
+      "contents": {
+        "brands": "브랜드 및 설정",
+        "prompts": "주제 및 Prompt",
+        "answers": "모든 AI 답변",
+        "sources": "출처",
+        "competitors": "경쟁사",
+        "visibility": "일별 가시성",
+        "actionCenter": "액션 센터",
+        "drafts": "콘텐츠 초안",
+        "audits": "사이트 감사",
+        "team": "팀",
+        "activity": "활동 로그"
+      },
+      "refused": {
+        "failed": "실행하지 못했습니다. 다시 시도하세요.",
+        "not_found": "해당 내보내기가 더 이상 없습니다.",
+        "forbidden": "워크스페이스 데이터는 관리자만 내보낼 수 있습니다.",
+        "busy": "이미 준비 중인 내보내기가 있습니다. 완료를 기다리거나 취소하세요.",
+        "weekly": "워크스페이스당 {days}일 동안 내보내기를 {max}회 만들 수 있습니다.",
+        "too_large": "4GB를 넘게 됩니다. 브랜드를 줄여 주세요.",
+        "no_brands": "브랜드를 하나 이상 선택하세요.",
+        "gone": "이 파일은 더 이상 사용할 수 없습니다."
+      }
+    },
     "sso": {
       "title": "회사 계정 로그인 (SSO)",
       "planOnly": "회사 계정 로그인은 Enterprise 플랜에서 제공됩니다.",
@@ -21683,7 +21770,8 @@
         "team": "팀",
         "brand": "브랜드",
         "prompt": "Prompt",
-        "cms": "CMS"
+        "cms": "CMS",
+        "data": "데이터 내보내기"
       },
       "columns": {
         "when": "시간",
@@ -21692,6 +21780,11 @@
         "brand": "브랜드"
       },
       "actions": {
+        "data": {
+          "export_started": "전체 워크스페이스 내보내기를 시작함",
+          "export_started_brands": "일부 브랜드 내보내기를 시작함",
+          "export_downloaded": "데이터 내보내기를 다운로드함"
+        },
         "team": {
           "member_invited": "새 멤버를 {role}(으)로 초대했습니다",
           "invite_revoked": "초대를 취소했습니다",

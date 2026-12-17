@@ -117,6 +117,16 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
             text: t('actions.cms.disconnected', { provider: provider() }),
             detail: str(d.site),
           };
+        case 'data.export_started':
+          return {
+            text:
+              d.scope === 'brands'
+                ? t('actions.data.export_started_brands')
+                : t('actions.data.export_started'),
+            detail: brands(),
+          };
+        case 'data.export_downloaded':
+          return { text: t('actions.data.export_downloaded'), detail: brands() };
       }
     },
     [t, tSettings],

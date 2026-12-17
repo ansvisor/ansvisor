@@ -39,6 +39,14 @@ const SCHEMA = join(__dirname, '../../../supabase/schema.sql');
  * deletes) is named here when the API keeps that route open too.
  */
 const OPEN_ACTIONS: Record<string, string> = {
+  // Settings › Organization › Export your data (00642): taking your data is a right
+  // (owner, 2026-12-17), so a workspace whose plan ended may still export it.
+  'account-exports.ts:startAccountExport':
+    "an Admin's export of the workspace's own data (GDPR / KVKK portability), open on every plan and while read-only; one at a time, three in seven days",
+  'account-exports.ts:cancelAccountExport':
+    "an Admin cancels the workspace's own data export; nothing that runs or costs",
+  'account-exports.ts:retryAccountExport':
+    "an Admin starts the workspace's own data export again (portability), under the same one-at-a-time and weekly limits",
   'organization.ts:updateAccountName': "the person's own profile",
   'ga4-events.ts:claimGa4Events':
     "the person's own record of an analytics event handed out (sign_up, trial_start), nothing that runs or costs",
