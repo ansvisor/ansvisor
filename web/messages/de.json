@@ -11558,6 +11558,7 @@
       "errors": {
         "failed": "Die Firmenanmeldung hat nicht geklappt. Versuchen Sie es erneut oder fragen Sie den Ansvisor-Admin Ihres Unternehmens.",
         "seats": "Der Ansvisor-Arbeitsbereich Ihres Unternehmens hat keine freien Plätze mehr. Bitten Sie den Admin, Plätze hinzuzufügen.",
+        "required": "Ihr Unternehmen verlangt die Anmeldung mit dem Firmenkonto. Geben Sie Ihre geschäftliche E-Mail ein und wählen Sie Mit Firmenkonto fortfahren.",
         "start": "Die Anmeldeseite Ihres Unternehmens konnte nicht geöffnet werden. Versuchen Sie es erneut."
       }
     },
@@ -21417,6 +21418,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Anmeldung mit Firmenkonto (SSO)",
+      "planOnly": "Die Anmeldung mit Firmenkonto gibt es im Enterprise-Tarif.",
+      "notConnected": "Noch nicht verbunden. Schreiben Sie an den Support, dann richten wir es gemeinsam mit Ihrem IT-Team ein.",
+      "connected": "Verbunden für {domains}. Wer eine solche E-Mail-Adresse nutzt, meldet sich über Ihr Unternehmen an.",
+      "enforce": "Nur Anmeldung mit Firmenkonto",
+      "enforceHint": "Personen mit {domains} können sich nicht mit Passwort, Google oder GitHub anmelden. Admins können das immer, damit Sie wieder ins Konto kommen.",
+      "role": "Rolle bei der ersten Anmeldung",
+      "brands": "Sichtbare Marken",
+      "scope": { "all": "Alle Marken", "selected": "Ausgewählte Marken" },
+      "note": "Das gilt nur für Personen, die sich zum ersten Mal anmelden. Die Rolle können Sie später unter Mitglieder ändern.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Anmeldung mit Firmenkonto gespeichert.",
+      "errors": {
+        "not_admin": "Nur Admins können die Anmeldung mit Firmenkonto ändern.",
+        "plan": "Die Anmeldung mit Firmenkonto gibt es im Enterprise-Tarif.",
+        "not_connected": "Die Anmeldung mit Firmenkonto ist noch nicht verbunden.",
+        "invalid": "Im Formular stimmt etwas nicht. Prüfen Sie es und versuchen Sie es erneut.",
+        "brands": "Wählen Sie mindestens eine Ihrer Marken aus.",
+        "failed": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut."
+      }
+    },
     "billingStatus": {
       "canceled": "Gekündigt",
       "pastDue": "Zahlung überfällig",
@@ -21452,6 +21476,7 @@
     "rolesAccess": "Rollen & Zugriff",
     "teamRolesAccess": "Team, Rollen & Zugriff",
     "teamViews": {
+      "sso": "Anmeldung (SSO)",
       "label": "Team-Ansichten",
       "members": "Mitglieder",
       "roles": "Rollen & Rechte",

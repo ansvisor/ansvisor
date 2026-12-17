@@ -11496,6 +11496,7 @@
       "errors": {
         "failed": "公司账号登录未成功。请重试，或询问公司的 Ansvisor 管理员。",
         "seats": "公司的 Ansvisor 工作区已没有空余席位。请让管理员添加席位。",
+        "required": "你的公司要求使用公司账号登录。请输入工作邮箱，然后选择“使用公司账号继续”。",
         "start": "无法打开公司的登录页面。请重试。"
       }
     },
@@ -21355,6 +21356,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "公司账号登录（SSO）",
+      "planOnly": "公司账号登录包含在 Enterprise 套餐中。",
+      "notConnected": "尚未连接。请联系支持团队，我们会和你的 IT 团队一起设置。",
+      "connected": "已为 {domains} 连接。使用这些邮箱的人将通过公司登录。",
+      "enforce": "仅限公司账号登录",
+      "enforceHint": "{domains} 的用户无法使用密码、Google 或 GitHub 登录。管理员始终可以，这样你不会被锁在外面。",
+      "role": "首次登录时的角色",
+      "brands": "可见的品牌",
+      "scope": { "all": "所有品牌", "selected": "选定的品牌" },
+      "note": "这只适用于首次登录的人。之后可以在成员中更改任何人的角色。",
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "公司账号登录已保存。",
+      "errors": {
+        "not_admin": "只有管理员可以更改公司账号登录。",
+        "plan": "公司账号登录包含在 Enterprise 套餐中。",
+        "not_connected": "公司账号登录尚未连接。",
+        "invalid": "表单有误。请检查后重试。",
+        "brands": "请至少选择一个品牌。",
+        "failed": "保存失败。请重试。"
+      }
+    },
     "billingStatus": {
       "canceled": "已取消",
       "pastDue": "逾期未付",
@@ -21390,6 +21414,7 @@
     "rolesAccess": "角色与权限",
     "teamRolesAccess": "团队、角色与权限",
     "teamViews": {
+      "sso": "登录（SSO）",
       "label": "团队视图",
       "members": "成员",
       "roles": "角色与权限",

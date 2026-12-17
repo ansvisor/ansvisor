@@ -11552,6 +11552,7 @@
       "errors": {
         "failed": "El inicio de sesión de empresa no funcionó. Inténtalo de nuevo o pregunta al administrador de Ansvisor de tu empresa.",
         "seats": "El espacio de trabajo de Ansvisor de tu empresa no tiene plazas libres. Pide a su administrador que añada plazas.",
+        "required": "Tu empresa te pide iniciar sesión con la cuenta de empresa. Escribe tu correo de trabajo y elige Continuar con la cuenta de empresa.",
         "start": "No se pudo abrir el inicio de sesión de tu empresa. Inténtalo de nuevo."
       }
     },
@@ -21411,6 +21412,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Inicio de sesión con cuenta de empresa (SSO)",
+      "planOnly": "El inicio de sesión con cuenta de empresa está incluido en el plan Enterprise.",
+      "notConnected": "Aún no está conectado. Escribe a soporte y lo configuraremos con tu equipo de TI.",
+      "connected": "Conectado para {domains}. Quienes tengan estos correos inician sesión a través de tu empresa.",
+      "enforce": "Solo inicio de sesión con cuenta de empresa",
+      "enforceHint": "Las personas de {domains} no pueden iniciar sesión con contraseña, Google ni GitHub. Los administradores siempre pueden, así podrás volver a entrar.",
+      "role": "Rol la primera vez que alguien inicia sesión",
+      "brands": "Marcas que ven",
+      "scope": { "all": "Todas las marcas", "selected": "Marcas seleccionadas" },
+      "note": "Esto solo se aplica a quienes inician sesión por primera vez. Puedes cambiar el rol de cualquiera más tarde en Miembros.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Inicio de sesión con cuenta de empresa guardado.",
+      "errors": {
+        "not_admin": "Solo los administradores pueden cambiar el inicio de sesión con cuenta de empresa.",
+        "plan": "El inicio de sesión con cuenta de empresa está incluido en el plan Enterprise.",
+        "not_connected": "El inicio de sesión con cuenta de empresa aún no está conectado.",
+        "invalid": "Hay algo incorrecto en el formulario. Revísalo e inténtalo de nuevo.",
+        "brands": "Elige al menos una de tus marcas.",
+        "failed": "No se pudo guardar. Inténtalo de nuevo."
+      }
+    },
     "billingStatus": {
       "canceled": "Cancelado",
       "pastDue": "Pago vencido",
@@ -21446,6 +21470,7 @@
     "rolesAccess": "Roles y acceso",
     "teamRolesAccess": "Equipo, roles y acceso",
     "teamViews": {
+      "sso": "Inicio de sesión (SSO)",
       "label": "Vistas del equipo",
       "members": "Miembros",
       "roles": "Roles y permisos",

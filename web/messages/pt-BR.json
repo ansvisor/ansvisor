@@ -11553,6 +11553,7 @@
       "errors": {
         "failed": "O login com a conta da empresa não funcionou. Tente de novo ou fale com o admin do Ansvisor da sua empresa.",
         "seats": "O workspace do Ansvisor da sua empresa não tem mais vagas. Peça ao admin para adicionar vagas.",
+        "required": "Sua empresa pede que você entre com a conta da empresa. Digite seu e-mail de trabalho e escolha Continuar com conta da empresa.",
         "start": "Não foi possível abrir o login da sua empresa. Tente de novo."
       }
     },
@@ -21412,6 +21413,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Login com conta da empresa (SSO)",
+      "planOnly": "O login com conta da empresa vem com o plano Enterprise.",
+      "notConnected": "Ainda não conectado. Escreva para o suporte e configuramos junto com a sua equipe de TI.",
+      "connected": "Conectado para {domains}. Quem usa esses e-mails entra pela sua empresa.",
+      "enforce": "Somente login com conta da empresa",
+      "enforceHint": "Pessoas de {domains} não podem entrar com senha, Google ou GitHub. Administradores sempre podem, para você conseguir voltar.",
+      "role": "Função no primeiro login",
+      "brands": "Marcas que eles veem",
+      "scope": { "all": "Todas as marcas", "selected": "Marcas selecionadas" },
+      "note": "Isso vale só para quem entra pela primeira vez. Mude a função de qualquer pessoa depois em Membros.",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Login com conta da empresa salvo.",
+      "errors": {
+        "not_admin": "Somente administradores podem alterar o login com conta da empresa.",
+        "plan": "O login com conta da empresa vem com o plano Enterprise.",
+        "not_connected": "O login com conta da empresa ainda não está conectado.",
+        "invalid": "Algo no formulário não está certo. Confira e tente de novo.",
+        "brands": "Escolha pelo menos uma das suas marcas.",
+        "failed": "Não foi possível salvar. Tente novamente."
+      }
+    },
     "billingStatus": {
       "canceled": "Cancelado",
       "pastDue": "Pagamento atrasado",
@@ -21447,6 +21471,7 @@
     "rolesAccess": "Funções e acesso",
     "teamRolesAccess": "Equipe, funções e acesso",
     "teamViews": {
+      "sso": "Login (SSO)",
       "label": "Visões da equipe",
       "members": "Membros",
       "roles": "Funções e permissões",

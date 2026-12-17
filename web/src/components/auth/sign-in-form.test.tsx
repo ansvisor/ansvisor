@@ -297,6 +297,7 @@ describe('SignInForm', () => {
     it.each([
       ['sso', "Company sign-in didn't work."],
       ['sso_seats', 'has no seats left'],
+      ['sso_required', 'Your company asks you to sign in with your company account.'],
     ])('says why a company sign-in came back (?error=%s)', (error, shown) => {
       window.history.replaceState(null, '', `/en/sign-in?error=${error}`);
       render();

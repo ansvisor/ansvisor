@@ -114,6 +114,8 @@ function client() {
     },
   };
 }
+// Only company sign-in (00639) holds no one here.
+vi.mock('@/lib/sso-enforce', () => ({ mustUseSso: async () => false }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => client() }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => client() }));
 vi.mock('next/headers', async (original) => ({

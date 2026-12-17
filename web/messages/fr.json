@@ -11561,6 +11561,7 @@
       "errors": {
         "failed": "La connexion d'entreprise n'a pas fonctionné. Réessayez ou demandez à l'admin Ansvisor de votre entreprise.",
         "seats": "L'espace de travail Ansvisor de votre entreprise n'a plus de places. Demandez à son admin d'en ajouter.",
+        "required": "Votre entreprise vous demande de vous connecter avec votre compte d'entreprise. Saisissez votre e-mail professionnel et choisissez Continuer avec le compte d'entreprise.",
         "start": "Impossible d'ouvrir la connexion de votre entreprise. Réessayez."
       }
     },
@@ -21420,6 +21421,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Connexion avec le compte d'entreprise (SSO)",
+      "planOnly": "La connexion avec le compte d'entreprise est incluse dans le plan Enterprise.",
+      "notConnected": "Pas encore connecté. Écrivez au support et nous le configurerons avec votre équipe informatique.",
+      "connected": "Connecté pour {domains}. Les personnes avec ces adresses e-mail se connectent via votre entreprise.",
+      "enforce": "Connexion avec le compte d'entreprise uniquement",
+      "enforceHint": "Les personnes de {domains} ne peuvent pas se connecter avec un mot de passe, Google ou GitHub. Les administrateurs le peuvent toujours, pour que vous puissiez revenir.",
+      "role": "Rôle à la première connexion",
+      "brands": "Marques visibles",
+      "scope": { "all": "Toutes les marques", "selected": "Marques sélectionnées" },
+      "note": "Cela ne concerne que les personnes qui se connectent pour la première fois. Vous pourrez modifier le rôle de chacun plus tard dans Membres.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Connexion avec le compte d'entreprise enregistrée.",
+      "errors": {
+        "not_admin": "Seuls les administrateurs peuvent modifier la connexion avec le compte d'entreprise.",
+        "plan": "La connexion avec le compte d'entreprise est incluse dans le plan Enterprise.",
+        "not_connected": "La connexion avec le compte d'entreprise n'est pas encore connectée.",
+        "invalid": "Le formulaire contient une erreur. Vérifiez-le et réessayez.",
+        "brands": "Choisissez au moins une de vos marques.",
+        "failed": "Enregistrement impossible. Veuillez réessayer."
+      }
+    },
     "billingStatus": {
       "canceled": "Annulé",
       "pastDue": "Paiement en retard",
@@ -21455,6 +21479,7 @@
     "rolesAccess": "Rôles et accès",
     "teamRolesAccess": "Équipe, rôles et accès",
     "teamViews": {
+      "sso": "Connexion (SSO)",
       "label": "Vues de l'équipe",
       "members": "Membres",
       "roles": "Rôles et autorisations",
