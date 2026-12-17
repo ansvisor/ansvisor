@@ -37,9 +37,15 @@ export function namesAny(text: string, terms: string[]): boolean {
   return namesRegex(terms)?.test(text) ?? false;
 }
 
-/** "[label](https://…)" → "label"; bare URLs dropped. */
+/**
+ * "[label](https://…)" → "label"; bare URLs dropped; numbered source marks
+ * ("[1]", "[[1]](https://…)", "[2](https://…)") dropped with the space before.
+ */
 function stripUrls(text: string): string {
-  return text.replace(/\[([^\]]*)\]\([^)]+\)/g, '$1').replace(/https?:\/\/[^\s)>\]]+/g, '');
+  return text
+    .replace(/[ \t]*\[\[?\d+\]?\](?:\([^)]*\))?/g, '')
+    .replace(/\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/[^\s)>\]]+/g, '');
 }
 
 /** A table's line under its header: "| :--- | ---: |". */
