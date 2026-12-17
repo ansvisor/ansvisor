@@ -18099,6 +18099,9 @@
         "tooltipProduct": "Eine Käuferfrage zu „{product}“, einem der meistverkauften Produkte Ihres Katalogs oder einem, das in KI-Shopping-Antworten am häufigsten angezeigt wird.",
         "filter": "Shopping",
         "productLabel": "Produkt aus Ihrem Katalog: {product}",
+        "pairLabel": "{product} vs. {other}",
+        "pairTitle": "Produkte aus Ihrem Katalog: {product} und {other}",
+        "tooltipPair": "Ein Vergleich von „{product}“ und „{other}“, zwei Produkten derselben Kategorie Ihres Katalogs, die sich am besten verkaufen oder in KI-Shopping-Antworten am häufigsten erscheinen.",
         "categoryLabel": "Kategorie aus Ihrem Katalog: {category}"
       },
       "catalogFocus": {

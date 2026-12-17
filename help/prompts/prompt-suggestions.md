@@ -1,15 +1,15 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions]
+keywords: [model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out]
 plan: all
-updated: 2026-12-16
+updated: 2026-12-17
 last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/prompts.mdx, web/src/lib/label-tones.ts, web/src/lib/actions/discover-topics.ts, web/src/lib/funnel-stages.ts]
+sources: [docs/guides/prompts.mdx, server/src/lib/catalog-suggestions.js, web/src/lib/label-tones.ts, web/src/lib/actions/discover-topics.ts, web/src/lib/funnel-stages.ts]
 ---
 **Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself a few minutes after your brand's first results come in; if it isn't there yet, your first visit to **Suggestions** writes it.
 
@@ -46,14 +46,21 @@ You never need a new topic to add prompts: the suggestions below go to the topic
 
 ## Shopping suggestions from your catalog
 
-For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:
+For an online shop with a product catalog, each refresh adds three kinds of suggestions, marked **Product catalog**:
 
 - the questions a shopper asks before buying in a category, using its price band. A category with a wide price range gets a question at each budget shoppers name in it, such as "best phones under 50,000 TL" and "under 100,000 TL";
-- buyer questions about the products that sell most, or that AI shopping answers show most.
+- buyer questions about the products that sell most, or that AI shopping answers show most;
+- model comparisons of two of them (see below).
 
 Every refresh for an online shop also suggests a few questions where AI picks a store, such as where to buy an original product with warranty, or the most reliable online store for a category. Those answers are where your store can be named.
 
-Each row names the category or the product it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again.
+Each row names what it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again.
+
+## Model comparisons from your catalog
+
+Shoppers often ask AI to choose between two models. Each refresh pairs two of your top products from the same category, both selling or both shown on AI shopping cards, and asks the question a shopper would, such as "Trail 40 or Summit 45 for a long hike?". It is written in your brand's language, like every suggestion.
+
+A category gives two comparisons at most, six in all, with different products first. A pair is asked once, whichever product comes first. A pair you already track, named together in one of your prompts, or dismissed isn't suggested again; neither is one still waiting when the list fills up. Add one and both products stay linked to the prompt.
 
 ## A brand without topics
 

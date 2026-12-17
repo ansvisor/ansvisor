@@ -17703,6 +17703,9 @@
         "tooltipProduct": "A buyer question about “{product}”, one of the products in your catalog that sell most or that AI shopping answers show most.",
         "filter": "Shopping",
         "productLabel": "Product from your catalog: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Products from your catalog: {product} and {other}",
+        "tooltipPair": "A comparison of “{product}” and “{other}”, two products in the same category of your catalog that sell most or that AI shopping answers show most.",
         "categoryLabel": "Category from your catalog: {category}"
       },
       "catalogFocus": {

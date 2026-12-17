@@ -18088,6 +18088,9 @@
         "tooltipProduct": "カタログで最も売れている商品、または AI ショッピングの回答で最も頻繁に表示される商品の1つである「{product}」に関する購入者の質問です。",
         "filter": "ショッピング",
         "productLabel": "カタログの商品: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "カタログの商品: {product} と {other}",
+        "tooltipPair": "「{product}」と「{other}」の比較。カタログの同じカテゴリーで、最も売れている、または AI のショッピング回答に最も多く表示される 2 つの商品です。",
         "categoryLabel": "カタログのカテゴリー: {category}"
       },
       "catalogFocus": {

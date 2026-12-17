@@ -18102,6 +18102,9 @@
         "tooltipProduct": "Une question d'acheteur sur « {product} », l'un des produits les plus vendus de votre catalogue ou les plus affichés dans les réponses d'achat de l'IA.",
         "filter": "Shopping",
         "productLabel": "Produit de votre catalogue : {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Produits de votre catalogue : {product} et {other}",
+        "tooltipPair": "Une comparaison entre « {product} » et « {other} », deux produits de la même catégorie de votre catalogue qui se vendent le plus ou que les réponses shopping de l’IA montrent le plus.",
         "categoryLabel": "Catégorie de votre catalogue : {category}"
       },
       "catalogFocus": {

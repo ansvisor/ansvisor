@@ -83,7 +83,8 @@ const {
   refreshBrandSuggestions,
   suggestionTarget,
 } = await import('./prompt-suggestion-refresh.js');
-const { getCatalogSuggestionCandidates } = await import('./catalog-suggestions.js');
+const { getCatalogProductCandidates, getCatalogSuggestionCandidates } =
+  await import('./catalog-suggestions.js');
 
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const growth = { limits: { maxPrompts: 250 } };
@@ -192,6 +193,67 @@ describe('refreshBrandSuggestions', () => {
     const [{ system, prompt }] = generateObject.mock.calls[0];
     expect(prompt).toContain("shoppers' budgets: 20,000, 40,000, 100,000 TRY");
     expect(system).toContain('ask a separate budget question at each of them');
+  });
+
+  it('asks a comparison of two top products and keeps both on the suggestion', async () => {
+    const pack = (id, product, orders) => ({
+      productId: id,
+      product,
+      productType: 'Backpack',
+      category: 'Hiking backpacks',
+      categoryId: 'c-packs',
+      cardPrompts: 0,
+      orders,
+      aiVisits: 0,
+    });
+    const products = [];
+    Object.defineProperty(products, 'pairs', {
+      value: [
+        {
+          key: 'M1',
+          pairKey: 'p-1|p-2',
+          basis: 'orders',
+          category: 'Hiking backpacks',
+          categoryId: 'c-packs',
+          products: [pack('p-1', 'Atmos AG 65', 9), pack('p-2', 'Exos 48', 8)],
+        },
+      ],
+    });
+    getCatalogProductCandidates.mockResolvedValueOnce(products);
+    generateObject.mockImplementation(async ({ system }) => {
+      const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
+      const list = partList(part);
+      if (system.includes('MODEL COMPARISONS')) {
+        list[0] = { ...list[0], text: 'Atmos AG 65 or Exos 48 for a week-long hike?' };
+        list[0].sourcePair = 'm1';
+      }
+      return { object: { suggestions: list }, usage: {} };
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, keeping: 10 });
+    expect(getCatalogProductCandidates).toHaveBeenLastCalledWith('b1', {
+      trackedTexts: [],
+      waiting: true,
+    });
+    // Only the part given the pair is asked for it.
+    const [first, second] = generateObject.mock.calls.map(([args]) => args);
+    expect(first.system).toContain('MODEL COMPARISONS');
+    expect(first.prompt).toContain('M1: "Atmos AG 65" vs "Exos 48" — in "Hiking backpacks"');
+    expect(first.prompt).toContain('both sell (9 and 8 orders)');
+    expect(second.system).not.toContain('MODEL COMPARISONS');
+
+    const row = inserted.find((r) => r.suggested_text.startsWith('Atmos AG 65 or Exos 48'));
+    expect(row.source).toBe('catalog');
+    expect(row.source_data).toEqual({
+      product: 'Atmos AG 65',
+      productId: 'p-1',
+      productType: 'Backpack',
+      category: 'Hiking backpacks',
+      categoryId: 'c-packs',
+      cardPrompts: 0,
+      orders: 9,
+      pairWith: { product: 'Exos 48', productId: 'p-2', cardPrompts: 0, orders: 8 },
+      basis: 'orders',
+    });
   });
 
   it('asks every part of an online store for store-choice questions, and no other brand', async () => {

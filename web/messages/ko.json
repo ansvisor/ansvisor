@@ -18064,6 +18064,9 @@
         "tooltipProduct": "가장 많이 판매되거나 AI 쇼핑 답변에 가장 자주 노출되는 카탈로그 제품 중 하나인 \"{product}\"에 대한 구매자 질문입니다.",
         "filter": "쇼핑",
         "productLabel": "내 카탈로그의 제품: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "카탈로그의 상품: {product} 및 {other}",
+        "tooltipPair": "“{product}”와(과) “{other}”의 비교: 카탈로그의 같은 카테고리에서 가장 많이 팔리거나 AI 쇼핑 답변에 가장 많이 표시되는 두 상품입니다.",
         "categoryLabel": "내 카탈로그의 카테고리: {category}"
       },
       "catalogFocus": {

@@ -18037,6 +18037,9 @@
         "tooltipProduct": "关于“{product}”的买家问题，该产品为您目录中最畅销或在 AI 购物回答中出现最频繁的产品之一。",
         "filter": "购物",
         "productLabel": "来自您目录的产品：{product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "你目录中的商品：{product} 和 {other}",
+        "tooltipPair": "“{product}”与“{other}”的对比：你目录中同一类别里销量最高或在 AI 购物回答中出现最多的两款商品。",
         "categoryLabel": "目录分类：{category}"
       },
       "catalogFocus": {

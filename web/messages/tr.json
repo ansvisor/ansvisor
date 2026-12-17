@@ -18084,6 +18084,9 @@
         "tooltipProduct": "Kataloğunuzda en çok satan veya AI alışveriş yanıtlarında en çok gösterilen ürünlerden biri olan “{product}” hakkında bir alıcı sorusu.",
         "filter": "Alışveriş",
         "productLabel": "Kataloğunuzdaki ürün: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Kataloğunuzdaki ürünler: {product} ve {other}",
+        "tooltipPair": "“{product}” ile “{other}” karşılaştırması: kataloğunuzda aynı kategoride, en çok satan ya da yapay zekâ alışveriş yanıtlarında en çok görünen iki ürün.",
         "categoryLabel": "Kataloğunuzdaki kategori: {category}"
       },
       "catalogFocus": {

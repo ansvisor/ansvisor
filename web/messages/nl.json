@@ -18089,6 +18089,9 @@
         "tooltipProduct": "Een vraag van een koper over “{product}”, een van de producten in uw catalogus die het meest verkopen of die het vaakst in AI-winkelantwoorden verschijnen.",
         "filter": "Winkelen",
         "productLabel": "Product uit uw catalogus: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Producten uit je catalogus: {product} en {other}",
+        "tooltipPair": "Een vergelijking van ‘{product}’ en ‘{other}’, twee producten uit dezelfde categorie van je catalogus die het best verkopen of die AI-winkelantwoorden het vaakst tonen.",
         "categoryLabel": "Categorie uit uw catalogus: {category}"
       },
       "catalogFocus": {
