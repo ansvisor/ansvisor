@@ -89,6 +89,10 @@ function knownProvider(id: string): KnownAIProvider | null {
   if (key.startsWith('naver')) return 'naver';
   // Baidu's Wenxin app answers with its ERNIE models.
   if (key.startsWith('wenxin') || key.startsWith('ernie')) return 'wenxin';
+  // The Gemini app names its model without "Gemini": its answers come with
+  // "3.1 Flash-Lite", "3.5 Flash-Lite" or "4 Hydrogen" (Anakin, Dec 2026).
+  // No other engine reports a bare version number and a name.
+  if (/^\d+(\.\d+)* [a-z]/.test(key)) return 'google';
   return null;
 }
 
