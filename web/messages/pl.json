@@ -16057,6 +16057,7 @@
       "eventDailyPulseCreated": "Utworzono Daily Pulse",
       "eventActionTaskSent": "Wysłano zadanie z Centrum działań",
       "eventContentDraftSent": "Wysłano stronę treści",
+      "eventTrackingRunCompleted": "Dane śledzenia gotowe",
       "url": "Adres URL webhooka",
       "urlPlaceholder": "https://twoja-instancja-n8n.com/webhook/...",
       "secret": "Klucz tajny (opcjonalnie)",

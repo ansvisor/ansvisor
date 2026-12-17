@@ -16067,6 +16067,7 @@
       "eventDailyPulseCreated": "Daily Pulse creado",
       "eventActionTaskSent": "Tarea del Centro de acciones enviada",
       "eventContentDraftSent": "Página de Contenido enviada",
+      "eventTrackingRunCompleted": "Datos de seguimiento listos",
       "url": "URL del webhook",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Clave secreta (opcional)",

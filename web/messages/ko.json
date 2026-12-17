@@ -16038,6 +16038,7 @@
       "eventDailyPulseCreated": "Daily Pulse 생성됨",
       "eventActionTaskSent": "Action Center 작업 전송됨",
       "eventContentDraftSent": "콘텐츠 페이지 전송됨",
+      "eventTrackingRunCompleted": "추적 데이터 준비 완료",
       "url": "웹훅 URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "시크릿 키(선택 사항)",
