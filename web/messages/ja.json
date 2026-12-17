@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "1ページの行数",
       "next": "次へ",
       "previous": "前へ",
       "range": "{total}件中{start}～{end}件"
@@ -16062,6 +16063,7 @@
       "eventDailyPulseCreated": "デイリーパルスを作成済み",
       "eventActionTaskSent": "アクションセンターのタスクを送信済み",
       "eventContentDraftSent": "コンテンツページを送信済み",
+      "eventTrackingRunCompleted": "トラッキングデータの準備完了",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "シークレットキー（任意）",

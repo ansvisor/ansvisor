@@ -798,6 +798,7 @@ export async function saveWebhookConfig(
     'daily_pulse.created',
     'action_task.sent',
     'content_draft.sent',
+    'tracking_run.completed',
   ];
   const events = Array.from(new Set(config.events)).filter((event) =>
     allowedEvents.includes(event),

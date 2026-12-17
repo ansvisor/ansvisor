@@ -5934,6 +5934,45 @@
       ]
     },
     {
+      "id": "prompts/runs-per-day",
+      "title": "Ask prompts more than once a day",
+      "route": "/dashboard/prompts/tracked",
+      "keywords": [
+        "runs a day",
+        "runs per day",
+        "times a day",
+        "more often",
+        "daily runs",
+        "frequency"
+      ],
+      "synonyms": [
+        "track twice a day",
+        "ask several times a day",
+        "check more often",
+        "run frequency"
+      ],
+      "plan": "growth",
+      "updated": "2026-12-16",
+      "sections": [
+        {
+          "heading": null,
+          "text": "Each prompt is asked once a day on every platform and location it tracks. On Growth and Enterprise, Ansvisor can let your workspace ask some prompts up to four times a day, to catch answers that change during the day. Contact us to turn it on. Admins and managers then choose the runs per prompt."
+        },
+        {
+          "heading": "Choose the runs a day",
+          "text": "In **Tracked Prompts**, select prompts and click **Runs a day** in the bar above the table. Pick once, 2, 3 or 4 times a day; each choice shows its approximate start times in the brand's tracking time zone. The **Per day** column shows each prompt's runs, and you can show or hide it in **Columns**."
+        },
+        {
+          "heading": "How it counts on your plan",
+          "text": "Each run counts a prompt's locations once: a prompt in 2 locations asked 3 times a day uses 6 prompt locations. The dialog shows your prompt locations before and after the change, and won't save past your plan's limit. Paused prompts don't count until they are resumed."
+        },
+        {
+          "heading": "What you see",
+          "text": "**Visibility** and the other figures use the day's average across its runs. A prompt's page shows **N× a day** next to its status, and each answer says which run of the day it was (**Run 1**, **Run 2**…)."
+        }
+      ]
+    },
+    {
       "id": "prompts/topics",
       "title": "Topics tab for prompts grouped by theme",
       "route": "/dashboard/prompts/topics",
@@ -6103,7 +6142,10 @@
         "not enough data",
         "sort by demand",
         "competition column",
-        "show competition"
+        "show competition",
+        "rows per page",
+        "show more rows",
+        "1000 rows"
       ],
       "synonyms": [
         "prompt list",
@@ -6112,7 +6154,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-15",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -6157,6 +6199,10 @@
         {
           "heading": "On a phone",
           "text": "On a phone, the **Prompt** column doesn't stay put: it scrolls away with the rest of the table, so you can swipe sideways to every column. A fade on the left edge shows there is more back that way.\n\nThe bar at the top with the menu button slides away as you scroll down, so the table gets the whole screen. Scroll up a little and it comes back."
+        },
+        {
+          "heading": "Rows per page",
+          "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Many rows take a moment longer to show."
         },
         {
           "heading": "Choose your columns",
@@ -7206,7 +7252,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -7246,11 +7292,11 @@
         },
         {
           "heading": "Trial tips",
-          "text": "**Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. On day two: your brand's five prompt ideas with the most demand, and **See all 100 ideas** to open **Prompt Suggestions**. If the list isn't ready, it comes when it is, up to day four. On day three, if a competitor's AI visibility score is ahead of yours: the scores, how often each AI platform named you and them, your first move in the **Action Center**, and **See all competitors**. While you lead, it doesn't come.\n\nThey come in your daytime, by the time zone in your profile, at most one a day, and each only once. Everyone who can open the brand gets them. They're on until you turn them off here; **Unsubscribe** in one of them brings you here."
+          "text": "**Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. On day three, one e-mail brings two things. If a competitor's AI visibility score is ahead of yours: the scores, how often each AI platform named you and them, your first move in the **Action Center**, and **See all competitors**. Then your brand's five prompt ideas with the most demand, and **See all 100 ideas** to open **Prompt Suggestions**. If only one part is ready, it comes with that part; if neither is, it waits, up to day five.\n\nThey come in your daytime, by the time zone in your profile, at most one a day, and each only once. Everyone who can open the brand gets them. They're on until you turn them off here; **Unsubscribe** in one of them brings you here."
         },
         {
-          "heading": "The day-five Chat tip",
-          "text": "On day five, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day five or six."
+          "heading": "The day-six Chat tip",
+          "text": "On day six, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day six."
         },
         {
           "heading": "When the free trial ends",

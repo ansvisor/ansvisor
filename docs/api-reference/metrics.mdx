@@ -175,6 +175,8 @@ Pages are cursor-based in a stable order (`created_at`, then `id`): pass the `ne
 
 At 500 answers a page and 120 requests a minute, a key reads up to 60,000 answers a minute.
 
+On Ansvisor Cloud an answer's full text is kept for 13 months; `response` is empty for an older answer, while its scores, mentions and citations stay.
+
 ## Using it from Looker Studio
 
 Until a native Community Connector ships, any generic JSON/API connector (or a small Apps Script that calls these endpoints with `UrlFetchApp`) works: point it at `/api/v1/visibility-trend` with your key in the `Authorization` header and join on the `date` column. The endpoints are also what a future official connector will consume.
