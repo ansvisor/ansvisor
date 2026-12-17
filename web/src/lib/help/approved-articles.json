@@ -6070,6 +6070,10 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "add column",
+        "plus button",
+        "four columns",
+        "simple table",
         "first results",
         "who is ahead of me",
         "competitor ahead",
@@ -6224,6 +6228,10 @@
         {
           "heading": "Choose your columns",
           "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "Add a column in one click",
+          "text": "The **+** at the end of the table's header lists the columns that are hidden: click one to show it. It's saved for you, as **Columns** saves it. In a brand's first three days the table starts with four columns, **Prompt**, **Platforms**, **Visibility** and **Positions**, unless you or the brand saved a view; add the others with **+** or **Columns**."
         },
         {
           "heading": "Demand",

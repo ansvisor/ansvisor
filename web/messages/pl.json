@@ -18753,6 +18753,7 @@
         "forbidden": "Tylko Administratorzy i Menedżerowie mogą udostępniać widok dla marki.",
         "remove": "Usuń {column}",
         "addLocation": "Dodaj kolumnę lokalizacji",
+        "addColumn": "Dodaj kolumnę",
         "metric": "Metryka",
         "location": "Lokalizacja",
         "add": "Dodaj",

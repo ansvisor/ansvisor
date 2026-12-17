@@ -18373,6 +18373,7 @@
         "forbidden": "Only admins and managers can share a view with the brand.",
         "remove": "Remove {column}",
         "addLocation": "Add a location column",
+        "addColumn": "Add column",
         "metric": "Metric",
         "location": "Location",
         "add": "Add",

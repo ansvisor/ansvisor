@@ -18734,6 +18734,7 @@
         "forbidden": "관리자와 매니저만 브랜드와 보기를 공유할 수 있습니다.",
         "remove": "{column} 제거",
         "addLocation": "위치 열 추가",
+        "addColumn": "열 추가",
         "metric": "지표",
         "location": "위치",
         "add": "추가",

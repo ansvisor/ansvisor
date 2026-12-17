@@ -18768,6 +18768,7 @@
         "forbidden": "Solo gli amministratori e i gestori possono condividere una vista con il brand.",
         "remove": "Rimuovi {column}",
         "addLocation": "Aggiungi una colonna di località",
+        "addColumn": "Aggiungi colonna",
         "metric": "Metrica",
         "location": "Località",
         "add": "Aggiungi",

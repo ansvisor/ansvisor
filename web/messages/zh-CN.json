@@ -18707,6 +18707,7 @@
         "forbidden": "只有管理员和经理才能与品牌共享视图。",
         "remove": "移除 {column}",
         "addLocation": "添加位置列",
+        "addColumn": "添加列",
         "metric": "指标",
         "location": "位置",
         "add": "添加",

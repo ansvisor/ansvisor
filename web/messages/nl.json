@@ -18759,6 +18759,7 @@
         "forbidden": "Alleen beheerders en managers kunnen een weergave delen met het merk.",
         "remove": "{column} verwijderen",
         "addLocation": "Een locatiekolom toevoegen",
+        "addColumn": "Kolom toevoegen",
         "metric": "Statistiek",
         "location": "Locatie",
         "add": "Toevoegen",
