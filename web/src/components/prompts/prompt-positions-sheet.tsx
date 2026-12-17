@@ -74,6 +74,7 @@ import type {
   PositionsSummary,
 } from '@/lib/prompt-positions';
 import type { Sentiment } from '@/types';
+import type { MentionKind, TextSegment } from '@/lib/mention-match';
 import { actionCenterLink } from '@/lib/prompt-improve';
 import { promptAnswersHref } from '@/lib/prompt-answers-link';
 import { actionCode } from '@/lib/action-center/action-ref';
@@ -785,13 +786,14 @@ function LatestView({
           <ImproveTrigger improve={improve} />
           <ExtensionTabTriggers name="prompts.positions.tabs" />
         </TabsList>
-        <TabsContent value="platforms" className="mt-3">
+        <TabsContent value="platforms" className="mt-3 space-y-3">
+          <QuoteKey platforms={data.platforms} />
           <div className="divide-y rounded-lg border">
             {data.platforms.map((p) =>
               p.access.state === 'locked' ? (
                 <LockedRow key={p.id} platform={p} planId={data.planId} />
               ) : (
-                <LatestRow key={p.id} platform={p} />
+                <LatestRow key={p.id} platform={p} promptId={data.prompt.id} />
               ),
             )}
           </div>
@@ -817,9 +819,9 @@ function LatestView({
 
 /**
  * A platform's latest answer: its mention on the left and its citation on
- * the right, under the platform's name.
+ * the right, under the platform's name, then a quote from it.
  */
-function LatestRow({ platform: p }: { platform: PlatformPositions }) {
+function LatestRow({ platform: p, promptId }: { platform: PlatformPositions; promptId: string }) {
   const t = useTranslations('prompts.positionsSheet');
   const dates = useDateFormats();
   return (
@@ -858,7 +860,89 @@ function LatestRow({ platform: p }: { platform: PlatformPositions }) {
           </div>
         </dl>
       )}
+      <AnswerQuote platform={p} promptId={promptId} />
     </div>
+  );
+}
+
+// ─── Quotes from the latest answers ───────────────────────────────────────────
+
+/** Your brand green, competitors red, inside a quote and in its key. */
+const QUOTE_MARK_CLASS: Record<MentionKind, string> = {
+  brand:
+    'rounded-sm bg-emerald-500/15 px-0.5 font-semibold text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200',
+  competitor:
+    'rounded-sm bg-red-500/10 px-0.5 font-semibold text-red-800 dark:bg-red-400/15 dark:text-red-200',
+};
+
+const QUOTE_KEY_CLASS: Record<MentionKind, string> = {
+  brand: 'bg-emerald-500 dark:bg-emerald-400',
+  competitor: 'bg-red-500 dark:bg-red-400',
+};
+
+/** What a quote's marks mean, above the cards when any card has a quote. */
+function QuoteKey({ platforms }: { platforms: PlatformPositions[] }) {
+  const t = useTranslations('prompts.positionsSheet.quote');
+  if (!platforms.some((p) => p.latestQuote)) return null;
+  const kinds: [MentionKind, string][] = [
+    ['brand', t('key.brand')],
+    ['competitor', t('key.competitors')],
+  ];
+  return (
+    <div
+      data-slot="quote-key"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground"
+    >
+      {kinds.map(([kind, label]) => (
+        <span key={kind} className="inline-flex items-center gap-1.5">
+          <span className={cn('h-2.5 w-2.5 rounded-[3px]', QUOTE_KEY_CLASS[kind])} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function QuoteText({ segments }: { segments: TextSegment[] }) {
+  return (
+    <>
+      {segments.map((segment, i) =>
+        segment.kind ? (
+          <mark key={i} data-kind={segment.kind} className={QUOTE_MARK_CLASS[segment.kind]}>
+            {segment.text}
+          </mark>
+        ) : (
+          segment.text
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * A few lines of the engine's latest answer around your brand's first
+ * mention (its opening when it doesn't name you), cut on the server, with a
+ * link to the prompt's answers. Nothing when the answer's text is gone.
+ */
+function AnswerQuote({ platform: p, promptId }: { platform: PlatformPositions; promptId: string }) {
+  const t = useTranslations('prompts.positionsSheet.quote');
+  if (!p.latestQuote) return null;
+  return (
+    <figure data-slot="answer-quote" className="mt-3">
+      <blockquote className="rounded-e-md border-s-[3px] border-gold bg-muted px-3 py-2 text-xs leading-relaxed text-foreground">
+        <QuoteText segments={p.latestQuote} />
+      </blockquote>
+      <figcaption className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span className="text-muted-foreground">{t('label')}</span>
+        <Link
+          href={promptAnswersHref(promptId)}
+          aria-label={t('seeFullLabel', { platform: p.label })}
+          className="font-medium text-foreground underline underline-offset-2 hover:text-muted-foreground"
+        >
+          {t('seeFull')}
+        </Link>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -929,12 +1013,18 @@ function PeriodView({
         </TabsList>
         <TabsContent value="platforms" className="mt-3 space-y-3">
           <HeatmapLegend />
+          <QuoteKey platforms={data.platforms} />
           <div className="divide-y rounded-lg border">
             {data.platforms.map((p) =>
               p.access.state === 'locked' ? (
                 <LockedRow key={p.id} platform={p} planId={data.planId} />
               ) : (
-                <PlatformPeriodRow key={p.id} platform={p} days={s.days} />
+                <PlatformPeriodRow
+                  key={p.id}
+                  platform={p}
+                  days={s.days}
+                  promptId={data.prompt.id}
+                />
               ),
             )}
           </div>
@@ -1166,7 +1256,15 @@ function runsNote(d: PlatformDay, t: SheetT): string {
   return t('runsNote', { runs, mentioned, cited });
 }
 
-function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions; days: string[] }) {
+function PlatformPeriodRow({
+  platform: p,
+  days,
+  promptId,
+}: {
+  platform: PlatformPositions;
+  days: string[];
+  promptId: string;
+}) {
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(DAYS_PAGE);
   const t = useTranslations('prompts.positionsSheet');
@@ -1213,6 +1311,7 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
         />
       </button>
       <Heatmap platform={p} days={days} />
+      <AnswerQuote platform={p} promptId={promptId} />
 
       {open && (
         <div className="mt-3 space-y-2">

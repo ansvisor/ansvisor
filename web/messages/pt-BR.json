@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, one {~# hora} other {~# horas}}",
     "fillsIn": "Isso é preenchido quando o rastreamento termina.",
     "fillsLive": "As linhas são preenchidas conforme as respostas chegam.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Acabou de chegar",
     "ready": "Seus primeiros resultados estão prontos",
     "moreArriving": "Novas respostas estão chegando",
     "moreQueued": "Seu rastreamento começa assim que chegar a vez dele",
@@ -11965,6 +11967,7 @@
       "citations": "Citações",
       "citationsTip": "Vezes em que as respostas citaram suas páginas. A variação é em relação ao período anterior.",
       "vsPrevious": "vs período anterior",
+      "firstMeasurement": "primeira medição",
       "asOf": "em {date}",
       "netSentiment": "Sentimento líquido",
       "netSentimentTip": "Parcela positiva menos a negativa das respostas que mencionam sua marca, como na aba Menções.",
@@ -12023,7 +12026,10 @@
       "copyFailed": "Não foi possível copiar o resumo. Selecione o texto e copie manualmente.",
       "asOf": "Em {date}",
       "stalePaused": "O monitoramento está pausado, então nenhuma variação é exibida.",
-      "staleNoRun": "Nenhuma execução desde então, então nenhuma variação é exibida."
+      "staleNoRun": "Nenhuma execução desde então, então nenhuma variação é exibida.",
+      "firstMeasurement": "Primeira medição",
+      "trendFromDay3": "tendência a partir do dia 3",
+      "firstDaysHint": "As variações e a linha de tendência aparecem a partir do terceiro dia de monitoramento."
     },
     "platforms": {
       "title": "Por plataforma de IA",
@@ -12138,6 +12144,17 @@
       "goalLegend": "Meta da Central de ações",
       "actionCompleted": "Concluída: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# ação concluída} other {# ações concluídas}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "Primeira medição · ao lado dos seus concorrentes",
+      "subtitle": "Pontuação de visibilidade das primeiras respostas monitoradas",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} pontos atrás de {name}",
+      "ahead": "{value} pontos à frente de {name}",
+      "tied": "Empatado com {name}",
+      "you": "Você",
+      "barsLabel": "Pontuação de visibilidade por marca",
+      "note": "<b>A linha de tendência aparece aqui a partir do dia 3.</b> Uma nova medição é adicionada todos os dias; você verá a sua evolução e a dos concorrentes dia a dia."
     },
     "topicMap": {
       "title": "Tópicos vs concorrentes",
@@ -19096,6 +19113,15 @@
         "cited": "Apenas citado",
         "none": "Sem resultado",
         "untracked": "Não monitorado"
+      },
+      "quote": {
+        "label": "Trecho da resposta",
+        "seeFull": "Ver a resposta completa",
+        "seeFullLabel": "Ver a resposta completa do {platform}",
+        "key": {
+          "brand": "Sua marca",
+          "competitors": "Concorrentes"
+        }
       },
       "tone": {
         "Early": "Início",

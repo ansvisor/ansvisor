@@ -6080,6 +6080,14 @@
         "fix this first",
         "see answer",
         "first days",
+        "first answers arriving",
+        "first run progress",
+        "answers per platform",
+        "just in",
+        "what the ai said",
+        "answer quote",
+        "quote from the answer",
+        "see the full answer",
         "large brand",
         "figures updated daily",
         "1000 prompts",
@@ -6210,6 +6218,10 @@
           "text": "An active prompt with no volume yet is tracked as usual; only its **Stage**, **Demand** and **Competition** cells wait for its volume analysis, which runs within minutes of adding it, however you add it. Until then **Demand** says **Not enough data**. While it runs, those cells say **Analyzing...**, a spinner under **Stage**, until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
         },
         {
+          "heading": "Your first answers as they arrive",
+          "text": "While a new brand's first tracking runs, the line above the table counts the answers in, with about how long is left. A bar under it fills as they come, and a chip per platform, such as **ChatGPT 10/10**, shows each platform's answers in so far: its dot turns green when they're all in. Each row fills in as its answers land, and a row that just got its first ones is lit for a few seconds with **Just in**, so you can spot it."
+        },
+        {
           "heading": "Your first results",
           "text": "In a brand's first three days, once its first tracking is done, the line above the table says how many of your first answers name you and which competitor is ahead of you on the most prompts. A competitor is ahead when the AI names it and not you, or ranks it above you. **Show these prompts** narrows the table to them; **Show all** brings the rest back.\n\nUntil you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab."
         },
@@ -6264,6 +6276,10 @@
         {
           "heading": "Platforms in the positions panel",
           "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them. Open a platform to see every day in the range on its own row: the date, whether you were mentioned and cited, and how many runs that day had, lined up in the same columns from day to day.\n\nThe panel's header shows the prompt's work status beside its topic; admins and managers change it there."
+        },
+        {
+          "heading": "What the AI said, in the positions panel",
+          "text": "Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's AI answers. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months."
         },
         {
           "heading": "Organize with tags",
@@ -8149,6 +8165,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "first measurement",
+        "first days",
+        "trend from day 3",
         "tracked ai answers",
         "how many ai answers",
         "answer count",
@@ -8213,7 +8232,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -8250,6 +8269,10 @@
         {
           "heading": "The summary line",
           "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank."
+        },
+        {
+          "heading": "A brand's first days",
+          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how many points you are behind the leader.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
         },
         {
           "heading": "The key metric cards",

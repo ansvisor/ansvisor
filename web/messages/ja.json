@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, other {約#時間}}",
     "fillsIn": "トラッキング完了後にここに表示されます。",
     "fillsLive": "回答が届くと、行が順に埋まります。",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "今届きました",
     "ready": "最初の結果の準備ができました",
     "moreArriving": "新しい回答が届いています",
     "moreQueued": "順番が来次第、トラッキングが開始されます",
@@ -11959,6 +11961,7 @@
       "citations": "引用",
       "citationsTip": "回答内でページが引用された回数です。変動は前期との比較です。",
       "vsPrevious": "前期比",
+      "firstMeasurement": "初回の計測",
       "asOf": "{date}時点",
       "netSentiment": "ネットセンチメント",
       "netSentimentTip": "言及タブと同様に、ブランド名が挙げられた回答におけるポジティブな割合からネガティブな割合を引いた値です。",
@@ -12017,7 +12020,10 @@
       "copyFailed": "サマリーをコピーできませんでした。テキストを選択してコピーしてください。",
       "asOf": "{date}時点",
       "stalePaused": "トラッキングが一時停止中のため、変動は表示されません。",
-      "staleNoRun": "それ以降実行がないため、変動は表示されません。"
+      "staleNoRun": "それ以降実行がないため、変動は表示されません。",
+      "firstMeasurement": "初回の計測",
+      "trendFromDay3": "推移は3日目から",
+      "firstDaysHint": "変化と推移の線は、トラッキング3日目から表示されます。"
     },
     "platforms": {
       "title": "AIプラットフォーム別",
@@ -12132,6 +12138,17 @@
       "goalLegend": "アクションセンターの目標",
       "actionCompleted": "完了: {title} · {date}",
       "actionsCompleted": "{count, plural, other {# 件のアクションが完了}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "初回の計測 · 競合と並べて",
+      "subtitle": "最初のトラッキング回答による可視性スコア",
+      "rank": "#{rank} / {count}",
+      "behind": "{name}まであと{value}ポイント",
+      "ahead": "{name}より{value}ポイント上",
+      "tied": "{name}と同率",
+      "you": "自社",
+      "barsLabel": "ブランド別の可視性スコア",
+      "note": "<b>推移の線は3日目からここに表示されます。</b>毎日新しい計測が加わり、自社と競合の伸びを日ごとに確認できます。"
     },
     "topicMap": {
       "title": "トピック vs 競合他社",
@@ -19090,6 +19107,15 @@
         "cited": "引用のみ",
         "none": "結果なし",
         "untracked": "未追跡"
+      },
+      "quote": {
+        "label": "回答からの引用",
+        "seeFull": "回答全文を見る",
+        "seeFullLabel": "{platform} の回答全文を見る",
+        "key": {
+          "brand": "自社ブランド",
+          "competitors": "競合"
+        }
       },
       "tone": {
         "Early": "早い",

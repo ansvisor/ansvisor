@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, other {약 #시간}}",
     "fillsIn": "추적이 완료되면 채워집니다.",
     "fillsLive": "답변이 도착하는 대로 행이 채워집니다.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "방금 도착",
     "ready": "첫 번째 결과가 준비되었습니다",
     "moreArriving": "새 답변이 도착하고 있습니다",
     "moreQueued": "차례가 되는 대로 추적이 시작됩니다",
@@ -11935,6 +11937,7 @@
       "citations": "인용",
       "citationsTip": "답변에서 귀하의 페이지가 인용된 횟수입니다. 변동 수치는 이전 기간 대비입니다.",
       "vsPrevious": "이전 기간 대비",
+      "firstMeasurement": "첫 측정",
       "asOf": "{date} 기준",
       "netSentiment": "순 감성 점수",
       "netSentimentTip": "Mentions 탭에 표시되는 것처럼, 귀하의 브랜드를 언급한 답변 중 긍정 비율에서 부정 비율을 뺀 값입니다.",
@@ -11993,7 +11996,10 @@
       "copyFailed": "요약을 복사하지 못했습니다. 대신 텍스트를 선택하여 복사해 주세요.",
       "asOf": "{date} 기준",
       "stalePaused": "트래킹이 일시중지되어 변화는 표시되지 않습니다.",
-      "staleNoRun": "그 이후 실행이 없어 변화는 표시되지 않습니다."
+      "staleNoRun": "그 이후 실행이 없어 변화는 표시되지 않습니다.",
+      "firstMeasurement": "첫 측정",
+      "trendFromDay3": "추이는 3일차부터",
+      "firstDaysHint": "변화와 추이 선은 추적 3일차부터 표시됩니다."
     },
     "platforms": {
       "title": "AI 플랫폼별",
@@ -12108,6 +12114,17 @@
       "goalLegend": "Action Center 목표",
       "actionCompleted": "완료: {title} · {date}",
       "actionsCompleted": "{count, plural, other {액션 #개 완료}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "첫 측정 · 경쟁사와 나란히",
+      "subtitle": "첫 추적 답변의 가시성 점수",
+      "rank": "#{rank} / {count}",
+      "behind": "{name}보다 {value}점 뒤",
+      "ahead": "{name}보다 {value}점 앞",
+      "tied": "{name}와(과) 동률",
+      "you": "나",
+      "barsLabel": "브랜드별 가시성 점수",
+      "note": "<b>추이 선은 3일차부터 여기에 표시됩니다.</b> 매일 새 측정이 추가되어 나와 경쟁사의 상승을 날마다 볼 수 있습니다."
     },
     "topicMap": {
       "title": "주제별 경쟁사 비교",
@@ -19066,6 +19083,15 @@
         "cited": "인용만",
         "none": "결과 없음",
         "untracked": "추적 안 됨"
+      },
+      "quote": {
+        "label": "답변 인용",
+        "seeFull": "전체 답변 보기",
+        "seeFullLabel": "{platform} 전체 답변 보기",
+        "key": {
+          "brand": "내 브랜드",
+          "competitors": "경쟁사"
+        }
       },
       "tone": {
         "Early": "초반",

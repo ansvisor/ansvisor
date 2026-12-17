@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, one {~# Stunde} other {~# Stunden}}",
     "fillsIn": "Dies wird ausgefüllt, sobald das Tracking abgeschlossen ist.",
     "fillsLive": "Die Zeilen füllen sich, sobald Antworten eintreffen.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Gerade eingetroffen",
     "ready": "Ihre ersten Ergebnisse sind bereit",
     "moreArriving": "Neue Antworten treffen ein",
     "moreQueued": "Ihr Tracking beginnt, sobald es an der Reihe ist",
@@ -11970,6 +11972,7 @@
       "citations": "Zitierungen",
       "citationsTip": "Häufigkeit, mit der Antworten Ihre Seiten zitiert haben. Die Veränderung bezieht sich auf den vorherigen Zeitraum.",
       "vsPrevious": "vs. vorheriger Zeitraum",
+      "firstMeasurement": "erste Messung",
       "asOf": "Stand: {date}",
       "netSentiment": "Netto-Sentiment",
       "netSentimentTip": "Positiver minus negativer Anteil der Antworten, die Ihre Marke nennen, wie im Reiter „Erwähnungen“.",
@@ -12028,7 +12031,10 @@
       "copyFailed": "Zusammenfassung konnte nicht kopiert werden. Bitte Text markieren und manuell kopieren.",
       "asOf": "Stand: {date}",
       "stalePaused": "Das Tracking ist pausiert, daher wird keine Änderung angezeigt.",
-      "staleNoRun": "Seitdem gab es keinen Durchlauf, daher wird keine Änderung angezeigt."
+      "staleNoRun": "Seitdem gab es keinen Durchlauf, daher wird keine Änderung angezeigt.",
+      "firstMeasurement": "Erste Messung",
+      "trendFromDay3": "Trend ab Tag 3",
+      "firstDaysHint": "Veränderungen und die Trendlinie erscheinen ab dem dritten Tracking-Tag."
     },
     "platforms": {
       "title": "Nach KI-Plattform",
@@ -12143,6 +12149,17 @@
       "goalLegend": "Aktionszentrum-Ziel",
       "actionCompleted": "Erledigt: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# Aktion} other {# Aktionen}} erledigt · {date}"
+    },
+    "firstMeasurement": {
+      "title": "Erste Messung · neben Ihren Wettbewerbern",
+      "subtitle": "Sichtbarkeitswert aus den ersten Tracking-Antworten",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} Punkte hinter {name}",
+      "ahead": "{value} Punkte vor {name}",
+      "tied": "Gleichauf mit {name}",
+      "you": "Sie",
+      "barsLabel": "Sichtbarkeitswert nach Marke",
+      "note": "<b>Die Trendlinie erscheint hier ab Tag 3.</b> Jeden Tag kommt eine neue Messung hinzu; Sie sehen Ihren Anstieg und den Ihrer Wettbewerber Tag für Tag."
     },
     "topicMap": {
       "title": "Themen im Mitbewerbervergleich",
@@ -19101,6 +19118,15 @@
         "cited": "Nur zitiert",
         "none": "Kein Ergebnis",
         "untracked": "Nicht erfasst"
+      },
+      "quote": {
+        "label": "Zitat aus der Antwort",
+        "seeFull": "Ganze Antwort ansehen",
+        "seeFullLabel": "Ganze Antwort von {platform} ansehen",
+        "key": {
+          "brand": "Ihre Marke",
+          "competitors": "Wettbewerber"
+        }
       },
       "tone": {
         "Early": "Früh",

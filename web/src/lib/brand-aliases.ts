@@ -26,6 +26,17 @@ export function cleanBrandAliases(raw: readonly unknown[] | null | undefined): s
   return out;
 }
 
+/**
+ * A name without its notes in brackets: "Lacoste (Eren)" → "Lacoste", which
+ * tracking matches as the brand's name too (server/src/lib/brand-aliases.js).
+ */
+export function withoutBracketNote(name: string | null | undefined): string {
+  return String(name ?? '')
+    .replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** The comma-separated field as names ("Acme, Acme Store" → ["Acme", "Acme Store"]). */
 export function parseBrandAliases(text: string): string[] {
   return cleanBrandAliases(text.split(/[,،、，]/));

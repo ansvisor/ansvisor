@@ -161,6 +161,33 @@ describe('a first measurement', () => {
 });
 
 /**
+ * A brand's first days (lib/insights-first-days, the owner's mockup of 17
+ * Dec 2026): on day 2 the period before has answers, but a day against a day
+ * says nothing yet, so no change, no "Up most / Down most", no "vs" dates.
+ */
+describe("a brand's first days", () => {
+  // insights.summary's own keys (the shared `t` above has compare's firstMeasurement).
+  const tSummary = (key: string, values: Record<string, string | number> = {}) =>
+    ({ firstMeasurement: 'First measurement', trendFromDay3: 'trend from day 3' })[key] ??
+    t(key, values);
+
+  it('drop the change, the movers and the compared dates, and say the trend comes from day 3', () => {
+    const day2 = input({ firstDays: true });
+    const facts = summaryFacts(day2, tSummary);
+    expect(summaryText(facts, summaryContext(day2, tSummary, t))).toBe(
+      '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · First measurement · trend from day 3',
+    );
+  });
+
+  it('leave old figures to say their day', () => {
+    const old = input({ firstDays: true, stale: { day: 'Oct 8', paused: false } });
+    expect(summaryContext(old, tSummary, t)).toBe(
+      'As of Oct 8 · No run since then, so no change is shown.',
+    );
+  });
+});
+
+/**
  * A brand whose figures are old (paused, or no run in 36 hours): they stay,
  * dated, with no change and no mover, since nothing new came in.
  */
