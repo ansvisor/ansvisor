@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { ENGINE_NAMES, platformLabel } from '@/config/platform-labels';
+import { isGeminiAppModel } from '@/lib/gemini-app-models';
 import { cn } from '@/lib/utils';
 
 /** The engines with a mark of their own. */
@@ -89,10 +90,8 @@ function knownProvider(id: string): KnownAIProvider | null {
   if (key.startsWith('naver')) return 'naver';
   // Baidu's Wenxin app answers with its ERNIE models.
   if (key.startsWith('wenxin') || key.startsWith('ernie')) return 'wenxin';
-  // The Gemini app names its model without "Gemini": its answers come with
-  // "3.1 Flash-Lite", "3.5 Flash-Lite" or "4 Hydrogen" (Anakin, Dec 2026).
-  // No other engine reports a bare version number and a name.
-  if (/^\d+(\.\d+)* [a-z]/.test(key)) return 'google';
+  // The Gemini app's own model names ("3.1 Flash-Lite").
+  if (isGeminiAppModel(key)) return 'google';
   return null;
 }
 
