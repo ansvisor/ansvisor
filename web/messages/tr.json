@@ -923,7 +923,7 @@
     "switchToDark": "Koyu moda geç",
     "switchToLight": "Açık moda geç",
     "feedback": "Geri bildirim gönder",
-    "trackedPrompts": "Takip Edilen Prompts",
+    "trackedPrompts": "Takip Edilen Prompt'lar",
     "promptSuggestions": "Prompt Önerileri",
     "topics": "Konular",
     "queryFanouts": "Sorgu Fan-out'ları",
@@ -6999,8 +6999,8 @@
       },
       "body": {
         "visibility": "**Görünürlük** sayfasını açtım. Burası, takip ettiğiniz prompt''lar için AI yanıtlarının markanızdan ne sıklıkla bahsettiğini ve atıfta bulunduğunu gösterir.\n\n1. **Genel Bakış**: 0 ile 100 arasındaki Görünürlük puanınız, takip ettiğiniz markalar arasındaki sıralamanız ve nelerin değiştiği.\n2. **Bahsedilmeler**: AI yanıtlarının sizden nerede, hangi tonda ve hangi rakiplerin yanında bahsettiği.\n3. **Atıflar**: AI yanıtlarının atıfta bulunduğu siteler ve sayfalar ile rakipleriniz için atıfta bulunup sizin için bulunmadıkları.\n4. Seçtiğiniz tarih aralığı, platform, ülke ve konu, sekmeler arasında geçiş yaparken sabit kalır.\n\nBurada gördüklerinizle ilgili bana dilediğinizi sorabilirsiniz.",
-        "prompts": "Burası **Prompts**: alıcılarınızın AI''a sorduğu ve Ansvisor''ın sizin için AI motorlarına her gün yönelttiği sorular.\n\n1. **Takip Edilen Prompts**, seçtiğiniz tarih aralığındaki sonuçlarıyla birlikte her prompt''u listeler.\n2. **Konular**, prompt''larınızı temaya göre gruplandırır; böylece durumunuzu daha üst düzeyden görebilirsiniz.\n3. **Prompt Önerileri**, takip etmeye değer yeni prompt''lar sunar. Takip etmeye başlamak için birinin üzerindeki **+** işaretine basın.\n4. Eklediğiniz bir prompt, ilk sonuçlarını bir sonraki günlük çalıştırmada alır.\n\nSizin için birkaç prompt önermemi ister misiniz?",
-        "positions": "Tekrar **Takip Edilen Prompts** üzerindeyiz; bu kez her yanıtta nerede yer aldığınızı görüyoruz.\n\n1. **Konumlar**, AI yanıtlarındaki ortalama konumunuzu ve değişimini gösterir. Her platform için üzerine gelin veya konumlar paneli için grafiğini açın.\n2. **Performans**, prompt''ları adınızın geçtiği yere göre gruplandırır: En İyi, İyi, Geç veya Eksik.\n3. **Tablo | Konumlar** anahtarı, her prompt''u takip ettiğiniz ülkeler, eyaletler ve şehirler genelinde karşılaştırır.\n4. **Daha fazla konumda takip et**, prompt''larınıza yerler ekler. Her prompt, planınızda konum başına bir kez sayılır.\n\nHer platformun yanıtlarını içeren kendi sayfasını açmak için herhangi bir prompt''a tıklayın.",
+        "prompts": "Burası **Prompts**: alıcılarınızın AI''a sorduğu ve Ansvisor''ın sizin için AI motorlarına her gün yönelttiği sorular.\n\n1. **Takip Edilen Prompt''lar**, seçtiğiniz tarih aralığındaki sonuçlarıyla birlikte her prompt''u listeler.\n2. **Konular**, prompt''larınızı temaya göre gruplandırır; böylece durumunuzu daha üst düzeyden görebilirsiniz.\n3. **Prompt Önerileri**, takip etmeye değer yeni prompt''lar sunar. Takip etmeye başlamak için birinin üzerindeki **+** işaretine basın.\n4. Eklediğiniz bir prompt, ilk sonuçlarını bir sonraki günlük çalıştırmada alır.\n\nSizin için birkaç prompt önermemi ister misiniz?",
+        "positions": "Tekrar **Takip Edilen Prompt''lar** üzerindeyiz; bu kez her yanıtta nerede yer aldığınızı görüyoruz.\n\n1. **Konumlar**, AI yanıtlarındaki ortalama konumunuzu ve değişimini gösterir. Her platform için üzerine gelin veya konumlar paneli için grafiğini açın.\n2. **Performans**, prompt''ları adınızın geçtiği yere göre gruplandırır: En İyi, İyi, Geç veya Eksik.\n3. **Tablo | Konumlar** anahtarı, her prompt''u takip ettiğiniz ülkeler, eyaletler ve şehirler genelinde karşılaştırır.\n4. **Daha fazla konumda takip et**, prompt''larınıza yerler ekler. Her prompt, planınızda konum başına bir kez sayılır.\n\nHer platformun yanıtlarını içeren kendi sayfasını açmak için herhangi bir prompt''a tıklayın.",
         "content": "Burası **İçerik** altındaki **Fırsatlar**: AI yanıtlarının sizden henüz bahsetmediği yerlerde bahsetmesi için neleri yazmanız veya değiştirmeniz gerektiği.\n\n1. Ansvisor, takip verileriniz geldikçe her biri kendi **Etki** ve **Puan** değerine sahip fırsatları kendiliğinden önerir.\n2. Bir satırın **…** menüsündeki **Bunu yaz**, İçerik Ajanı''nın sayfayı sizin incelemeniz için özetlemesini ve yazmasını sağlar.\n3. **Plan**, sırada neyin oluşturulacağını, optimize edileceğini veya korunacağını sıralar.\n4. **Kütüphane**, taslaklarınızı saklar ve tamamlanan bir sayfayı CMS''inize gönderir.\n\nİlk fırsatlarınız takip verileri oluştuktan sonra gelir.",
         "connections": "Burası Ansvisor''ın kendi araçlarınıza bağlandığı **Ayarlar › Entegrasyonlar** sayfasıdır.\n\n1. **Google Search Console**: prompt önerileri ve arama-AI içgörüleri için gerçek arama sorgularınız ve gösterimleriniz.\n2. **Google Analytics**: AI trafik geçmişinizin temeli olan GA4 oturumları ve dönüşümleri.\n3. Biri bağlandıktan sonra, her markanın okuyacağı mülkü seçin.\n4. CMS''iniz (Webflow, WordPress, Framer veya Wix), sayfaları doğrudan İçerik Düzenleyici''den alır.\n\nBir entegrasyonu yalnızca yöneticiler ve müdürler bağlayabilir veya değiştirebilir."
       },
@@ -17959,8 +17959,8 @@
     "waiting": {
       "resultTitle": "{added} eklendi, {waiting} bekliyor · plan dolu",
       "savedTitle": "{count, plural, one {Kaydedildi, ancak henüz takip edilmiyor} other {# Prompt kaydedildi, ancak henüz takip edilmiyor}}",
-      "body": "Planınızdaki prompt konumlarının tümü kullanımda olduğundan {count, plural, one {bekliyor} other {bekliyorlar}}. {count, plural, one {Takip etmek} other {Onları takip etmek}} için Takip Edilen Prompts bölümünden daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya plan limitinizi artırın.",
-      "open": "Takip Edilen Prompts'a Git",
+      "body": "Planınızdaki prompt konumlarının tümü kullanımda olduğundan {count, plural, one {bekliyor} other {bekliyorlar}}. {count, plural, one {Takip etmek} other {Onları takip etmek}} için Takip Edilen Prompt'lar bölümünden daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya plan limitinizi artırın.",
+      "open": "Takip Edilen Prompt'lara Git",
       "full": "Planınızdaki prompt konumlarının tümü kullanımda. Şimdi ekleyeceğiniz Prompts bekleyen olarak kaydedilir ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmez.",
       "overNote": "Plan limitinizi aşan {count, plural, one {# Prompt} other {# Prompt}}, bekleyen olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
       "brandNote": "Planınız {room} Prompt daha takip edebilir: Diğer {count} tanesi bekleyen olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
@@ -17989,7 +17989,7 @@
         "title": "Kaydedildi ancak henüz takip edilmiyor",
         "titlePaused": "Planınız dolu olduğu için devam ettirilemiyor",
         "titleRoom": "Artık bunun için bir prompt konumu boş",
-        "waitingIs": "“{text}”, Takip Edilen Prompts içinde Bekliyor · plan dolu olarak görünüyor.",
+        "waitingIs": "“{text}”, Takip Edilen Prompt'lar içinde Bekliyor · plan dolu olarak görünüyor.",
         "pausedIs": "“{text}” duraklatıldı.",
         "limit": "{plan} planınız en fazla {max} prompt konumunu takip eder ve {full, select, yes {{max} konumun tümü} other {{used} tanesi}} kullanımda.",
         "needs": "{count} konumda takip ediliyor, bu nedenle {count} prompt konumuna ihtiyacı var.",
@@ -18024,7 +18024,7 @@
         "notEnough": "Yeterli boş prompt konumu yok",
         "failed": "Takip edilemedi",
         "restored": "Seçtiğiniz Prompts tekrar takip ediliyor.",
-        "notRestored": "Seçtiğiniz bazı Prompts hâlâ duraklatılmış olabilir. Takip Edilen Prompts bölümünü kontrol edin."
+        "notRestored": "Seçtiğiniz bazı Prompts hâlâ duraklatılmış olabilir. Takip Edilen Prompt'lar bölümünü kontrol edin."
       },
       "today": {
         "line": "{count, plural, one {# Prompt bekliyor · plan dolu.} other {# Prompt bekliyor · plan dolu.}}",
@@ -18187,7 +18187,7 @@
       "addOne": "Takip edilen Prompt'lara ekle",
       "addOneDone": "Prompt takip listenize eklendi",
       "addOneFailed": "Prompt eklenemedi",
-      "openTracked": "Takip Edilen Prompts'a Git",
+      "openTracked": "Takip Edilen Prompt'lara Git",
       "closeLimitNote": "Kapat",
       "include": "Bu prompt'u dahil et",
       "topic": "Konu",
