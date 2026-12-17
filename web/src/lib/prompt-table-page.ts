@@ -12,7 +12,8 @@ import type { PromptsPageData } from '@/lib/actions/prompt';
 import { stageOfIntent, type FunnelStage } from '@/lib/funnel-stages';
 import { promptDemandDetails, type PromptDemandDetail } from '@/lib/prompt-demand-level';
 import { stageSummaries, type StageFilter, type StageSummary } from '@/lib/prompt-stage-filter';
-import { countByStatus, type PromptStatusFilter } from '@/lib/prompt-status';
+import { matrixLocations } from '@/lib/prompt-location-matrix';
+import { countByStatus, promptStatus, type PromptStatusFilter } from '@/lib/prompt-status';
 import {
   countPerformance,
   orderPrompts,
@@ -151,5 +152,53 @@ export function buildPromptTablePage(
     visibilityDegraded: data.visibilityDegraded,
     ...(data.withoutAnswers !== undefined ? { withoutAnswers: data.withoutAnswers } : {}),
     ...(data.tableViews !== undefined ? { tableViews: data.tableViews } : {}),
+  };
+}
+
+/**
+ * What the page needs of every prompt when a large brand's table pages on
+ * the server: the counts and the few prompts the banners and cards name,
+ * instead of the whole roster (Scale PR 5).
+ */
+export interface PromptRosterSummary {
+  promptCount: number;
+  statusCounts: Record<PromptStatusFilter, number>;
+  /** The New and Waiting prompts: the usage cards' and the waiting banner's. */
+  notable: Prompt[];
+  /** The tracked prompt asked most that the brand never shows up in; Chat's. */
+  unseen: { id: string; text: string } | null;
+  /** The locations the prompts track, most tracked first. */
+  locations: string[];
+  /** Every prompt's text, for Add prompt's duplicate check. */
+  texts: string[];
+  /** Whether a prompt is asked more than once a day: the Runs column. */
+  multipleRuns: boolean;
+}
+
+/** At most this many New and Waiting prompts: the banners name a few. */
+const NOTABLE_MAX = 500;
+
+export function buildPromptRosterSummary(data: PromptsPageData, now: number): PromptRosterSummary {
+  const prompts = data.promptSets.flatMap((ps) => ps.prompts);
+  const notable: Prompt[] = [];
+  for (const p of prompts) {
+    if (notable.length >= NOTABLE_MAX) break;
+    const status = promptStatus(p, now);
+    if (status === 'new' || status === 'waiting') notable.push(p);
+  }
+  let unseen: Prompt | null = null;
+  for (const p of prompts) {
+    const v = data.visibility[p.id];
+    if (!v || v.runs === 0 || v.visibleRuns !== 0) continue;
+    if (!unseen || v.runs > data.visibility[unseen.id].runs) unseen = p;
+  }
+  return {
+    promptCount: prompts.length,
+    statusCounts: countByStatus(prompts, now),
+    notable,
+    unseen: unseen ? { id: unseen.id, text: unseen.text } : null,
+    locations: matrixLocations(prompts),
+    texts: prompts.map((p) => p.text),
+    multipleRuns: prompts.some((p) => (p.dailyRuns ?? 1) > 1),
   };
 }

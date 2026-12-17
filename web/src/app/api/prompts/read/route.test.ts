@@ -193,4 +193,75 @@ describe('POST /api/prompts/read', () => {
       expect(res.status).toBe(400);
     });
   });
+
+  describe('pageData with serverOver', () => {
+    const many = (n: number) => ({
+      promptSets: [
+        {
+          prompts: Array.from({ length: n }, (_, i) => ({
+            id: `p${i}`,
+            text: `prompt ${i}`,
+            isActive: true,
+            createdAt: '2026-01-01T00:00:00Z',
+            tags: [],
+            regions: ['US'],
+          })),
+        },
+      ],
+      visibility: {},
+      positions: {},
+      volumes: [],
+      quota: null,
+      volumesDegraded: false,
+      visibilityDegraded: false,
+      improving: {},
+      tableViews: { mine: null },
+    });
+
+    it('answers the roster as before at or under the threshold', async () => {
+      user = { id: 'so1' };
+      reads.getPromptsPageData.mockResolvedValue(many(3));
+      const res = await post({ read: 'pageData', args: [BRAND, { serverOver: 3, first: true }] });
+      const { data } = await res.json();
+      expect(data.promptSets[0].prompts).toHaveLength(3);
+      expect(data.server).toBeUndefined();
+    });
+
+    it('answers a summary and no roster over it', async () => {
+      user = { id: 'so2' };
+      reads.getPromptsPageData.mockResolvedValue(many(4));
+      const res = await post({ read: 'pageData', args: [BRAND, { serverOver: 3 }] });
+      const { data } = await res.json();
+      expect(data.promptSets).toEqual([]);
+      expect(data.server).toMatchObject({ promptCount: 4, locations: ['US'] });
+      expect(data.server.texts).toHaveLength(4);
+      expect(data.tableViews).toBeUndefined();
+    });
+
+    it('shares the roster read with the table page, and reads anew when fresh', async () => {
+      user = { id: 'so3' };
+      reads.getPromptsPageData.mockResolvedValue(many(4));
+      await post({ read: 'pageData', args: [BRAND, { days: 30, serverOver: 3, first: true }] });
+      const page = {
+        page: 0,
+        pageSize: 50,
+        search: '',
+        status: 'all',
+        work: 'all',
+        tags: [],
+        tagMatch: 'all',
+        stage: 'all',
+        performance: 'all',
+        sort: null,
+        dir: 'desc',
+        board: false,
+        volumes: false,
+      };
+      const res = await post({ read: 'tablePage', args: [BRAND, { days: 30 }, page] });
+      expect((await res.json()).data.total).toBe(4);
+      expect(reads.getPromptsPageData).toHaveBeenCalledTimes(1);
+      await post({ read: 'tablePage', args: [BRAND, { days: 30, fresh: true }, page] });
+      expect(reads.getPromptsPageData).toHaveBeenCalledTimes(2);
+    });
+  });
 });

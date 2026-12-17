@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import { getPromptsPageData } from '@/lib/actions/prompt';
+import { getPromptsPageData, type PromptsPageData } from '@/lib/actions/prompt';
 import { getPromptVolumes, getVolumeAnalysisStatus } from '@/lib/actions/volumes';
 import { PAGE_SIZE_OPTIONS } from '@/lib/page-size';
-import { cachedRead, readCacheKey } from '@/lib/prompts-read-cache';
-import { buildPromptTablePage } from '@/lib/prompt-table-page';
+import { cachedRead, forgetBrandReads, readCacheKey } from '@/lib/prompts-read-cache';
+import { buildPromptRosterSummary, buildPromptTablePage } from '@/lib/prompt-table-page';
 import { PERFORMANCE_FILTERS } from '@/lib/prompt-table';
 import { STAGE_FILTERS } from '@/lib/prompt-stage-filter';
 
@@ -34,6 +34,14 @@ const pageDataOptions = z
     first: z.boolean().nullish(),
     withoutAnswers: z.boolean().nullish(),
     volumes: z.boolean().nullish(),
+    /**
+     * A brand with more prompts than this answers a summary in place of its
+     * roster, and its table pages on the server (tablePage). Unset: always
+     * the roster, as before.
+     */
+    serverOver: z.number().int().min(1).max(1_000_000).nullish(),
+    /** Read anew, not from the minute's cache: after a change. */
+    fresh: z.boolean().nullish(),
   })
   .strict()
   .nullish();
@@ -94,6 +102,19 @@ function pageOptions(options: PageDataOptions) {
     : undefined;
 }
 
+/** A large brand's page read: the summary, with no roster or figures. */
+function serverPageData(data: PromptsPageData, now: number): PromptsPageData {
+  return {
+    ...data,
+    promptSets: [],
+    visibility: {},
+    positions: {},
+    volumes: [],
+    improving: {},
+    server: buildPromptRosterSummary(data, now),
+  };
+}
+
 export async function POST(req: Request) {
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: 'invalid' }, { status: 400 });
@@ -106,20 +127,48 @@ export async function POST(req: Request) {
 
   const { read } = parsed.data;
   const [brandId] = parsed.data.args;
+  // The roster and its figures for the minute's cache: one entry per window
+  // and location, whichever read asks (the summary, a table page), with the
+  // column views and Track now's prompts read along. A change asks `fresh`.
+  const roster = (options: PageDataOptions) => {
+    const base = pageOptions(options);
+    const key = {
+      days: base?.days,
+      from: base?.from,
+      to: base?.to,
+      region: base?.region,
+      withoutAnswers: base?.withoutAnswers,
+    };
+    if (options?.fresh) forgetBrandReads(brandId);
+    return cachedRead(readCacheKey(user.id, brandId, 'pageData', key), () =>
+      getPromptsPageData(brandId, { ...key, first: true, volumes: false }),
+    );
+  };
   let run: () => Promise<unknown>;
   if (parsed.data.read === 'pageData') {
     const options = parsed.data.args[1];
-    run = () => getPromptsPageData(brandId, pageOptions(options));
+    const serverOver = options?.serverOver;
+    if (!serverOver) {
+      run = () => getPromptsPageData(brandId, pageOptions(options));
+    } else {
+      // The roster through the minute's cache, as tablePage reads it: a large
+      // brand answers a summary, and its table's first page reads the same.
+      run = async () => {
+        const data = await roster(options);
+        const now = Date.now();
+        const count = data.promptSets.reduce((n, ps) => n + ps.prompts.length, 0);
+        const page = count > serverOver ? serverPageData(data, now) : data;
+        // The column views come with the page's first read only, as before.
+        return options?.first ? page : { ...page, tableViews: undefined };
+      };
+    }
   } else if (parsed.data.read === 'tablePage') {
     const [, options, query] = parsed.data.args;
     // The roster and its figures, and the volumes apart: each is read once a
     // minute however often the person pages, searches or sorts.
-    const rowsOptions = { ...pageOptions(options), volumes: false };
     run = async () => {
       const [data, volumes] = await Promise.all([
-        cachedRead(readCacheKey(user.id, brandId, 'pageData', rowsOptions), () =>
-          getPromptsPageData(brandId, rowsOptions),
-        ),
+        roster(options),
         query.volumes
           ? cachedRead(readCacheKey(user.id, brandId, 'volumes', null), () =>
               getPromptVolumes(brandId),

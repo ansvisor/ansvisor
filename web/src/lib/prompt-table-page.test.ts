@@ -3,7 +3,11 @@ import type { PromptsPageData } from '@/lib/actions/prompt';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
 import type { PromptPositionCell } from '@/lib/prompt-position-summary';
 import type { Prompt } from '@/types';
-import { buildPromptTablePage, type PromptTableQuery } from './prompt-table-page';
+import {
+  buildPromptRosterSummary,
+  buildPromptTablePage,
+  type PromptTableQuery,
+} from './prompt-table-page';
 
 const NOW = Date.parse('2026-12-17T12:00:00Z');
 
@@ -110,5 +114,40 @@ describe('buildPromptTablePage', () => {
     const empty = { ...data, promptSets: [] } as PromptsPageData;
     const page = buildPromptTablePage(empty, query, NOW);
     expect(page).toMatchObject({ rows: [], total: 0, page: 0 });
+  });
+});
+
+describe('buildPromptRosterSummary', () => {
+  it('counts every prompt and names the few the banners need', () => {
+    const withWaiting = {
+      ...data,
+      promptSets: [
+        {
+          id: 's',
+          prompts: [
+            ...prompts.slice(0, 3),
+            prompt(900, {
+              isActive: false,
+              waitingSince: '2026-12-10T00:00:00Z',
+            } as Partial<Prompt>),
+            prompt(901, { createdAt: '2026-12-17T08:00:00Z' }),
+          ],
+        },
+      ],
+    } as unknown as PromptsPageData;
+    const summary = buildPromptRosterSummary(withWaiting, NOW);
+    expect(summary.promptCount).toBe(5);
+    expect(summary.notable.map((p) => p.id).sort()).toEqual(['p900', 'p901']);
+    expect(summary.texts).toHaveLength(5);
+  });
+
+  it('names the most asked prompt the brand never shows up in', () => {
+    const vis = {
+      p0: { runs: 5, visibleRuns: 0 },
+      p1: { runs: 9, visibleRuns: 0 },
+      p2: { runs: 20, visibleRuns: 3 },
+    } as unknown as PromptsPageData['visibility'];
+    const summary = buildPromptRosterSummary({ ...data, visibility: vis }, NOW);
+    expect(summary.unseen).toEqual({ id: 'p1', text: 'prompt 1' });
   });
 });

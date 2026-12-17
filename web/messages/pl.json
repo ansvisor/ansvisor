@@ -19155,6 +19155,7 @@
       }
     },
     "board": {
+      "firstShown": "Wyświetlono pierwsze {shown} z {total} promptów. Zawęź je wyszukiwaniem lub filtrem, aby zobaczyć resztę.",
       "layout": "Tablica",
       "label": "Prompty według statusu pracy",
       "columns": {

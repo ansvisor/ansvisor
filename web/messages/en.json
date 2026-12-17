@@ -18775,6 +18775,7 @@
       }
     },
     "board": {
+      "firstShown": "Showing the first {shown} of {total} prompts. Narrow them with search or a filter to see the rest.",
       "layout": "Board",
       "label": "Prompts by work status",
       "columns": {

@@ -19161,6 +19161,7 @@
       }
     },
     "board": {
+      "firstShown": "De eerste {shown} van {total} prompts worden getoond. Beperk ze met zoeken of een filter om de rest te zien.",
       "layout": "Bord",
       "label": "Prompts per werkstatus",
       "columns": {

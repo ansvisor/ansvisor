@@ -19156,6 +19156,7 @@
       }
     },
     "board": {
+      "firstShown": "{total} prompt'tan ilk {shown} tanesi gösteriliyor. Diğerlerini görmek için arama ya da filtreyle daraltın.",
       "layout": "Pano",
       "label": "Çalışma durumuna göre Prompt'lar",
       "columns": {

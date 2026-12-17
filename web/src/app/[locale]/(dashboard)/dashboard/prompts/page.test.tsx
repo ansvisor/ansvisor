@@ -50,6 +50,7 @@ type PageDataMock = {
 const pageReads = vi.hoisted(() => ({
   readPromptsPageData: vi.fn(),
   readPromptVolumes: vi.fn(),
+  readPromptTablePage: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
 vi.mock('@/lib/prompts-reads', async (importOriginal) => ({
@@ -284,6 +285,7 @@ beforeEach(() => {
     .mockReset()
     .mockImplementation((...args: unknown[]) => actions.getPromptsPageData(...args));
   pageReads.readPromptVolumes.mockReset().mockImplementation(volumesFromPageData);
+  pageReads.readPromptTablePage.mockReset();
   visibilityReads.getBrandFilterOptions
     .mockReset()
     .mockImplementation(async () => ({ regions: filterOptions.regions }));
@@ -2980,5 +2982,85 @@ describe('the funnel stage filter and the Stage column', () => {
     expect(container.textContent).toContain('No Compare · MOFU prompts here.');
     await act(async () => button('Show all stages')!.click());
     expect(shown()).toEqual([learnA, learnB, choose, unstaged]);
+  });
+});
+
+describe('a large brand: the table pages on the server (Scale PR 5)', () => {
+  const counts = { tracked: 1500, active: 1500, new: 0, paused: 0, waiting: 0, all: 1500 };
+  const stage = { count: 0, visibility: null };
+  const tablePage = (rows: Prompt[], total: number) => ({
+    rows,
+    visibility: {},
+    positions: {},
+    volumes: [],
+    demand: {},
+    improving: {},
+    total,
+    page: 0,
+    pageSize: 100,
+    statusCounts: counts,
+    performanceCounts: { all: total, best: 0, good: 0, late: 0, missing: 0 },
+    stageSummary: { all: stage, learn: stage, compare: stage, choose: stage, none: stage },
+    tagOptions: [],
+    promptCount: 1500,
+    quota: null,
+    volumesDegraded: false,
+    visibilityDegraded: false,
+  });
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [],
+      visibility: {},
+      positions: {},
+      server: {
+        promptCount: 1500,
+        statusCounts: counts,
+        notable: [],
+        unseen: null,
+        locations: ['US'],
+        texts: [],
+        multipleRuns: false,
+      },
+    });
+    pageReads.readPromptTablePage.mockResolvedValue(tablePage([prompt], 1500));
+  });
+
+  it('shows the page the server read, counted out of every prompt', async () => {
+    await render(false);
+    await act(async () => {});
+    expect(pageReads.readPromptTablePage).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ withoutAnswers: true }),
+      expect.objectContaining({ page: 0, pageSize: 100, search: '', volumes: true }),
+    );
+    expect(container.textContent).toContain('Best coffee subscription?');
+    expect(container.textContent).toContain('1,500');
+  });
+
+  it('asks the server for the search once typing stops', async () => {
+    await render(false);
+    await act(async () => {});
+    pageReads.readPromptTablePage.mockResolvedValue(tablePage([], 0));
+    const search = container.querySelector<HTMLInputElement>(
+      'input[placeholder="Search prompts…"]',
+    );
+    expect(search).not.toBeNull();
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      set?.call(search, 'beans');
+      search!.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 350));
+    });
+    expect(pageReads.readPromptTablePage).toHaveBeenLastCalledWith(
+      'b1',
+      expect.anything(),
+      expect.objectContaining({ search: 'beans', page: 0 }),
+    );
+    expect(container.textContent).not.toContain('Best coffee subscription?');
   });
 });
