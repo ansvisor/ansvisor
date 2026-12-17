@@ -16058,6 +16058,7 @@
       "eventDailyPulseCreated": "Günlük Nabız oluşturuldu",
       "eventActionTaskSent": "Aksiyon Merkezi görevi gönderildi",
       "eventContentDraftSent": "İçerik sayfası gönderildi",
+      "eventTrackingRunCompleted": "Takip verisi hazır",
       "url": "Webhook URL'si",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Gizli Anahtar (isteğe bağlı)",
