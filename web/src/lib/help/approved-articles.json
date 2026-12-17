@@ -6070,6 +6070,12 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "first results",
+        "who is ahead of me",
+        "competitor ahead",
+        "fix this first",
+        "see answer",
+        "first days",
         "first answers arriving",
         "first run progress",
         "answers per platform",
@@ -6210,6 +6216,10 @@
         {
           "heading": "Your first answers as they arrive",
           "text": "While a new brand's first tracking runs, the line above the table counts the answers in, with about how long is left. A bar under it fills as they come, and a chip per platform, such as **ChatGPT 10/10**, shows each platform's answers in so far: its dot turns green when they're all in. Each row fills in as its answers land, and a row that just got its first ones is lit for a few seconds with **Just in**, so you can spot it."
+        },
+        {
+          "heading": "Your first results",
+          "text": "In a brand's first three days, once its first tracking is done, the line above the table says how many of your first answers name you and which competitor is ahead of you on the most prompts. A competitor is ahead when the AI names it and not you, or ranks it above you. **Show these prompts** narrows the table to them; **Show all** brings the rest back.\n\nUntil you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab."
         },
         {
           "heading": "Read each prompt in full",

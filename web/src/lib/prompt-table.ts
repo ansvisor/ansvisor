@@ -42,9 +42,17 @@ export function activeSortOf(rawSort: string | null): AllPromptsSortKey {
   return isAllPromptsSortKey(rawSort) ? rawSort : 'visibility';
 }
 
-/** With Late or Missing picked and no column, the furthest behind come first. */
-export function isLatenessOrder(performance: PerformanceFilter, rawSort: string | null): boolean {
-  return isBehind(performance) && !isAllPromptsSortKey(rawSort);
+/**
+ * With Late or Missing picked and no column, the furthest behind come first;
+ * so too, until a column is picked, in a brand's first days (`firstDays`),
+ * so its first look shows where it's missing.
+ */
+export function isLatenessOrder(
+  performance: PerformanceFilter,
+  rawSort: string | null,
+  firstDays = false,
+): boolean {
+  return (isBehind(performance) || firstDays) && !isAllPromptsSortKey(rawSort);
 }
 
 export interface PromptSearch {
@@ -123,6 +131,8 @@ export interface PromptOrder {
   /** The `sort` in the URL; null (or unknown) until a header is clicked. */
   rawSort: string | null;
   dir: SortDir;
+  /** A brand's first days: the furthest behind first until a column is picked. */
+  firstDays?: boolean;
 }
 
 export interface PromptFigures {
@@ -135,7 +145,7 @@ export interface PromptFigures {
 /** The staged rows at the Performance picked, in the table's order. */
 export function orderPrompts(
   staged: readonly Prompt[],
-  { performance, rawSort, dir }: PromptOrder,
+  { performance, rawSort, dir, firstDays = false }: PromptOrder,
   { visibility, positions, demandOf }: PromptFigures,
   now: number,
 ): Prompt[] {
@@ -143,7 +153,7 @@ export function orderPrompts(
     performance === 'all'
       ? [...staged]
       : staged.filter((p) => positions[p.id]?.performance === performance);
-  if (isLatenessOrder(performance, rawSort)) {
+  if (isLatenessOrder(performance, rawSort, firstDays)) {
     // Equally far behind: the more visible prompt first, as the table opens.
     const score = (p: Prompt) => visibility[p.id]?.score ?? 0;
     return list.sort(

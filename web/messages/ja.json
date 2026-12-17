@@ -17909,6 +17909,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "最初の結果が出ました:{answers} 件の回答のうち {mentioned} 件に登場しています。",
+      "rival": "{name} が {count} 件のプロンプトであなたより上位です。",
+      "show": "{count, plural, other {この # 件のプロンプトを表示}}",
+      "showing": "{name} が上位の {count} 件のプロンプトを表示中。",
+      "showAll": "すべて表示",
+      "info": "トラッキング最初の数日間の回答をもとに数えています。AI が競合を挙げてあなたを挙げない場合、または競合をあなたより上位に挙げた場合、そのプロンプトでは競合が上位です。列を選ぶまでは、最も遅れているプロンプトを先に表示します。",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} が言及",
+      "leaderTip": "最初の回答では、このプロンプトで {name} が上位です。",
+      "fixFirst": "まずここを改善",
+      "fixFirstTip": "競合が上位で、あなたが最も遅れているプロンプトです。開いて対策を確認しましょう。",
+      "seeAnswer": "回答を見る"
+    },
     "bulkResume": {
       "uses": "残り{left}件のPromptロケーションのうち{count}件を使用します",
       "over": "{count}件のPromptロケーションが必要です · プランの残りは{left}件"

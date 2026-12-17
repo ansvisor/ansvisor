@@ -202,6 +202,10 @@ const jobStore = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/tracking-job-store', () => jobStore);
 
+// A brand's first results (prompts/first-results): none unless a test says so.
+const firstResults = vi.hoisted(() => ({ getFirstResults: vi.fn() }));
+vi.mock('@/lib/actions/first-results', () => firstResults);
+
 const { default: PromptsPage } = await import('./page');
 const { ChatPageSetterContext } = await import('@/components/chat/panel/chat-panel-context');
 
@@ -395,6 +399,99 @@ describe("Tracked Prompts during the brand's first run", () => {
       expect(pageReads.readPromptsPageData).toHaveBeenCalledTimes(reads);
       hidden.mockRestore();
     });
+  });
+});
+
+describe("Tracked Prompts in a brand's first days", () => {
+  const fresh = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const led: Prompt = { ...prompt, id: 'p1', text: 'Best coffee subscription?', createdAt: fresh };
+  const fine: Prompt = { ...prompt, id: 'p2', text: 'Cheapest coffee beans?', createdAt: fresh };
+  const answers = (score: number) => ({
+    avgVisibility: score,
+    avgVisibilityVisible: score,
+    totalMentions: 1,
+    totalCitations: 0,
+    runs: 2,
+    visibleRuns: 1,
+    visibilityRate: 50,
+    score,
+    mentionAnswers: score > 0 ? 1 : 0,
+    citationAnswers: 0,
+    positionFactor: null,
+    lastRunAt: fresh,
+  });
+  const at = (performance: string, avg: number | null) => ({
+    avg,
+    delta: null,
+    dots: [],
+    performance,
+  });
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [fine, led] }],
+      visibility: { p1: answers(0), p2: answers(60) },
+      positions: { p1: at('missing', null), p2: at('best', 1) },
+    });
+    firstResults.getFirstResults.mockResolvedValue({
+      answers: 4,
+      answersWithBrand: 2,
+      leaders: { p1: { name: 'Profound', position: 1 } },
+      topRival: { name: 'Profound', promptIds: ['p1'] },
+    });
+  });
+
+  const rows = () => [...container.querySelectorAll('tbody tr')].map((r) => r.textContent ?? '');
+
+  it('says how the first answers went, lists the furthest behind first and names who leads', async () => {
+    await render(false);
+    expect(firstResults.getFirstResults).toHaveBeenCalledWith('b1');
+    expect(container.textContent).toContain("Your first results are in: you're in 2 of 4 answers.");
+    expect(container.textContent).toContain('Profound is ahead of you on 1 prompt.');
+    expect(rows()[0]).toContain('Best coffee subscription?');
+    expect(rows()[0]).toContain('Profound #1');
+    expect(rows()[0]).toContain('Fix this first');
+    expect(rows()[1]).not.toContain('Fix this first');
+    expect(container.querySelectorAll('[data-leader]')).toHaveLength(1);
+  });
+
+  it('narrows the table to the prompts the competitor leads, until Show all', async () => {
+    await render(false);
+    await act(async () => button('Show this prompt')?.click());
+    expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(false);
+    await act(async () => button('Show all')?.click());
+    expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(true);
+  });
+
+  it('opens the panel from See answer, and the Improve tab from Fix this first', async () => {
+    await render(false);
+    await act(async () => button('See answer')?.click());
+    expect(sheet.props?.prompt).toMatchObject({ id: 'p1' });
+    await act(async () => button('Fix this first')?.click());
+    expect(sheet.props?.initialTab).toBe('improve');
+  });
+
+  it('reads and shows none of it for an older brand', async () => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt] }],
+      visibility: { p1: answers(0) },
+      positions: { p1: at('missing', null) },
+    });
+    await render(false);
+    expect(firstResults.getFirstResults).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain('Your first results are in');
+    expect(button('See answer')).toBeUndefined();
+  });
+
+  it('waits while the first run still goes on', async () => {
+    firstRun.run = { brandId: 'b1', queued: false, progress: null, left: null };
+    await render(false);
+    expect(firstResults.getFirstResults).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain('Your first results are in');
   });
 });
 

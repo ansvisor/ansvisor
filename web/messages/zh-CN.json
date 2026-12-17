@@ -17858,6 +17858,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "首批结果已出:{answers} 条回答中有 {mentioned} 条提到了你。",
+      "rival": "{name} 在 {count} 个提示词上领先于你。",
+      "show": "{count, plural, other {显示这 # 个提示词}}",
+      "showing": "正在显示 {name} 领先的 {count} 个提示词。",
+      "showAll": "全部显示",
+      "info": "按你最初几天的追踪回答计算。若 AI 提到竞争对手而没提到你,或把它排在你前面,则该提示词上竞争对手领先。在你选择排序列之前,表格会先列出你最落后的提示词。",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "已提及 {name}",
+      "leaderTip": "在你的首批回答中,{name} 在这个提示词上领先。",
+      "fixFirst": "先改这个",
+      "fixFirstTip": "这里竞争对手领先,而你最落后。打开查看该怎么做。",
+      "seeAnswer": "查看回答"
+    },
     "bulkResume": {
       "uses": "使用剩余 {left} 个 Prompt 地区中的 {count} 个",
       "over": "需要 {count} 个 Prompt 地区 · 套餐剩余 {left} 个"

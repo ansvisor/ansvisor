@@ -17885,6 +17885,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "첫 결과가 나왔습니다: 답변 {answers}개 중 {mentioned}개에 등장합니다.",
+      "rival": "{name}이(가) 프롬프트 {count}개에서 앞서 있습니다.",
+      "show": "{count, plural, other {이 프롬프트 #개 보기}}",
+      "showing": "{name}이(가) 앞선 프롬프트 {count}개를 보는 중입니다.",
+      "showAll": "모두 보기",
+      "info": "추적 첫 며칠간의 답변으로 계산합니다. AI가 경쟁사를 언급하고 당신은 언급하지 않거나, 경쟁사를 당신보다 위에 두면 그 프롬프트에서 경쟁사가 앞섭니다. 열을 고르기 전까지는 가장 뒤처진 프롬프트를 먼저 보여 줍니다.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} 언급됨",
+      "leaderTip": "첫 답변에서 이 프롬프트는 {name}이(가) 앞서 있습니다.",
+      "fixFirst": "이것부터 개선",
+      "fixFirstTip": "경쟁사가 앞서 있고 당신이 가장 뒤처진 프롬프트입니다. 열어서 할 일을 확인하세요.",
+      "seeAnswer": "답변 보기"
+    },
     "bulkResume": {
       "uses": "남은 프롬프트 위치 {left}개 중 {count}개를 사용합니다",
       "over": "프롬프트 위치 {count}개 필요 · 플랜에 {left}개 남음"
