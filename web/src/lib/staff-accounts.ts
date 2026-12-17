@@ -215,7 +215,11 @@ export interface StaffChange {
     // A hand-made Enterprise contract's own limit (scale PR 8): before and after give it, null for the plan's.
     | 'plan_limit_changed'
     // Its runs per day (00638): before and after give max_daily_runs, 1 for off.
-    | 'daily_runs_changed';
+    | 'daily_runs_changed'
+    // Company sign-in (00639): before and after give its domains, role and brands.
+    | 'sso_connected'
+    | 'sso_changed'
+    | 'sso_disconnected';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;

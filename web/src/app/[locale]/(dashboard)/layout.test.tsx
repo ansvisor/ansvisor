@@ -135,6 +135,8 @@ vi.mock('@/lib/demo/demo-client', () => ({
 
 const pass = ({ children }: { children: ReactNode }) => <>{children}</>;
 const none = () => null;
+const ssoRule = vi.hoisted(() => ({ mustUseSso: vi.fn(async () => false) }));
+vi.mock('@/lib/sso-enforce', () => ssoRule);
 vi.mock('@/components/layout/sidebar', () => ({ Sidebar: none }));
 vi.mock('@/components/layout/sidebar-error-boundary', () => ({ SidebarErrorBoundary: pass }));
 vi.mock('@/components/layout/mobile-nav', () => ({ MobileNav: none }));

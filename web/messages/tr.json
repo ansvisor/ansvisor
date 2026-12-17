@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Sayfa başına satır",
       "next": "Sonraki",
       "previous": "Önceki",
       "range": "{start}–{end} / {total}"
@@ -11528,6 +11529,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Şirket hesabıyla devam et (SSO)",
+      "found": "{domain} şirket hesabıyla giriş kullanıyor. Şifre gerekmez; şirketinizin giriş sayfasına gidip Ansvisor'a döneceksiniz.",
+      "continue": "Şirket hesabıyla devam et",
+      "opening": "Şirketinizin giriş sayfası açılıyor…",
+      "otherEmail": "Başka bir e-postayla giriş yap",
+      "withPassword": "Şifreyle giriş yap",
+      "noSso": "{domain} için tanımlı bir şirket girişi yok. Şirketinizin Ansvisor yöneticisine sorun ya da e-posta ve şifreyle giriş yapın.",
+      "errors": {
+        "failed": "Şirket hesabıyla giriş olmadı. Tekrar deneyin ya da şirketinizin Ansvisor yöneticisine sorun.",
+        "seats": "Şirketinizin Ansvisor çalışma alanında boş kullanıcı yeri kalmadı. Yöneticisinden yer eklemesini isteyin.",
+        "required": "Şirketiniz şirket hesabıyla giriş yapmanızı istiyor. İş e-postanızı yazıp Şirket hesabıyla devam et'i seçin.",
+        "start": "Şirketinizin giriş sayfası açılamadı. Tekrar deneyin."
+      }
+    },
     "signIn": "Giriş yap",
     "logIn": "Giriş yap",
     "logInTitle": "Ansvisor'a giriş yapın",
@@ -16058,6 +16074,7 @@
       "eventDailyPulseCreated": "Günlük Nabız oluşturuldu",
       "eventActionTaskSent": "Aksiyon Merkezi görevi gönderildi",
       "eventContentDraftSent": "İçerik sayfası gönderildi",
+      "eventTrackingRunCompleted": "Takip verisi hazır",
       "url": "Webhook URL'si",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Gizli Anahtar (isteğe bağlı)",
@@ -21386,6 +21403,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Şirket hesabıyla giriş (SSO)",
+      "planOnly": "Şirket hesabıyla giriş Enterprise planında var.",
+      "notConnected": "Henüz bağlı değil. Destek ekibine yazın, BT ekibinizle birlikte kuralım.",
+      "connected": "{domains} için bağlı. Bu e-posta adresleriyle gelenler şirketiniz üzerinden giriş yapar.",
+      "enforce": "Yalnızca şirket hesabıyla giriş",
+      "enforceHint": "{domains} adresleri şifre, Google veya GitHub ile giriş yapamaz. Adminler her zaman yapabilir, böylece hesaba geri dönebilirsiniz.",
+      "role": "İlk girişte verilecek rol",
+      "brands": "Görecekleri markalar",
+      "scope": { "all": "Tüm markalar", "selected": "Seçili markalar" },
+      "note": "Bu yalnızca ilk kez giriş yapanlara uygulanır. Rolleri sonra Üyeler sekmesinden değiştirebilirsiniz.",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Şirket hesabıyla giriş kaydedildi.",
+      "errors": {
+        "not_admin": "Şirket hesabıyla girişi yalnızca Adminler değiştirebilir.",
+        "plan": "Şirket hesabıyla giriş Enterprise planında var.",
+        "not_connected": "Şirket hesabıyla giriş henüz bağlı değil.",
+        "invalid": "Formda bir sorun var. Kontrol edip tekrar deneyin.",
+        "brands": "Markalarınızdan en az birini seçin.",
+        "failed": "Kaydedilemedi. Lütfen tekrar deneyin."
+      }
+    },
     "billingStatus": {
       "canceled": "İptal edildi",
       "pastDue": "Ödeme gecikti",
@@ -21421,6 +21461,7 @@
     "rolesAccess": "Roller ve erişim",
     "teamRolesAccess": "Ekip, roller ve erişim",
     "teamViews": {
+      "sso": "Giriş (SSO)",
       "label": "Ekip görünümleri",
       "members": "Üyeler",
       "roles": "Roller ve izinler",

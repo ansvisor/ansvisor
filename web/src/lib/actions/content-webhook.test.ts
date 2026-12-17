@@ -54,6 +54,14 @@ describe('saveWebhookConfig', () => {
     expect(saved.events).toEqual(['content_draft.sent', 'opportunity.sent']);
   });
 
+  it('keeps Tracking data ready', async () => {
+    const saved = await saveWebhookConfig('brand-1', {
+      webhookUrl: 'https://hooks.example/abc',
+      events: ['tracking_run.completed'],
+    });
+    expect(saved.events).toEqual(['tracking_run.completed']);
+  });
+
   it('needs one event it sends', async () => {
     await expect(
       saveWebhookConfig('brand-1', { webhookUrl: 'https://hooks.example/abc', events: ['x'] }),

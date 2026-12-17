@@ -66,6 +66,11 @@ const OPEN_ACTIONS: Record<string, string> = {
   'staff-accounts.ts:startAccount':
     'Ansvisor staff only (STAFF_EMAILS): puts back the status a workspace staff stopped had; columns the client may not write',
   // The staff Accounts page (scale PR 8): a hand-made Enterprise contract's own limits.
+  // The staff Accounts page (00639): a workspace's company sign-in (SAML SSO).
+  'staff-sso.ts:saveSsoConnection':
+    "Ansvisor staff only (STAFF_EMAILS): adds or changes a workspace's company sign-in in Supabase Auth and sso_connections; nothing that runs or costs",
+  'staff-sso.ts:removeSsoConnection':
+    "Ansvisor staff only (STAFF_EMAILS): removes a workspace's company sign-in; people keep their accounts; nothing that runs or costs",
   'staff-accounts.ts:setPlanLimit':
     "Ansvisor staff only (STAFF_EMAILS): sets a hand-made Enterprise contract's own limits in plan_overrides, a column the client may not write; nothing that runs or costs",
   // The staff Sentiment page (00622): the API analyses again the answers saved
@@ -189,6 +194,8 @@ const OPEN_ROUTES: Record<string, string> = {
   'aeo/[...path]:PUT': 'a proxy to the API, which answers 402 itself',
   'aeo/[...path]:PATCH': 'a proxy to the API, which answers 402 itself',
   'aeo/[...path]:DELETE': 'a proxy to the API, which answers 402 itself',
+  // Company sign-in (00639): the log-in page asks whether a domain has SSO.
+  'auth/sso:POST': 'before sign-in, only reads whether a domain has company sign-in: no write',
   'agent/conversations/[id]:DELETE': 'deleting a conversation starts no cost',
   'keys:POST': 'a key costs nothing and only reads while read-only (2026-10-14 decision)',
   'keys/[id]:DELETE': 'revoking a key takes back access',

@@ -262,7 +262,7 @@ import { readUrlChoice } from '@/lib/url-state';
 import { promptsTableState } from './table-state';
 import { formatDate, formatNumber, intlLocaleOf } from '@/lib/format';
 import { promptDemandDetails, type PromptDemandDetail } from '@/lib/prompt-demand-level';
-import { usePagination, TablePager } from '@/components/table-pager';
+import { usePagination, usePageSize, TablePager } from '@/components/table-pager';
 import { PromptPositionsSheet } from '@/components/prompts/prompt-positions-sheet';
 import { isRowOwnClick } from '@/lib/row-click';
 import { promptAnswersHref } from '@/lib/prompt-answers-link';
@@ -3732,7 +3732,10 @@ function AllPromptsTab({
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(() => countByStatus(allRows, now), [allRows, now]);
-  const promptsPager = usePagination(filtered.length, promptsResetKey);
+  // Rows per page, as picked under the table (Search Console's choice:
+  // 50 to 1,000), kept in this browser.
+  const [pageSize, setPageSize] = usePageSize('ansvisor.prompts.pageSize');
+  const promptsPager = usePagination(filtered.length, `${promptsResetKey}::${pageSize}`, pageSize);
 
   // What Chat's side panel sees of the table (the owner's plan, item 8): the sort picked (none
   // until a header is), the search, the page of prompts on screen and how many match.
@@ -4864,6 +4867,8 @@ function AllPromptsTab({
             start={promptsPager.start}
             end={promptsPager.end}
             onPage={promptsPager.setPage}
+            pageSize={pageSize}
+            onPageSize={setPageSize}
           />
         )}
         {filtered.length === 0 &&

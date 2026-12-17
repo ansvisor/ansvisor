@@ -816,6 +816,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Rows per page",
       "next": "Next",
       "previous": "Previous",
       "range": "{start}–{end} of {total}"
@@ -11175,6 +11176,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continue with company account (SSO)",
+      "found": "{domain} signs in with a company account. No password needed: you'll go to your company's sign-in page and come back to Ansvisor.",
+      "continue": "Continue with company account",
+      "opening": "Opening your company's sign-in…",
+      "otherEmail": "Use another e-mail",
+      "withPassword": "Log in with a password",
+      "noSso": "{domain} has no company sign-in set up. Ask your company's Ansvisor admin, or log in with your e-mail and password.",
+      "errors": {
+        "failed": "Company sign-in didn't work. Try again, or ask your company's Ansvisor admin.",
+        "seats": "Your company's Ansvisor workspace has no seats left. Ask its admin to add seats.",
+        "required": "Your company asks you to sign in with your company account. Type your work e-mail and choose Continue with company account.",
+        "start": "Couldn't open your company's sign-in. Try again."
+      }
+    },
     "signIn": "Sign in",
     "logIn": "Log in",
     "logInTitle": "Log in to Ansvisor",
@@ -15683,6 +15699,7 @@
       "eventDailyPulseCreated": "Daily Pulse created",
       "eventActionTaskSent": "Action Center task sent",
       "eventContentDraftSent": "Content page sent",
+      "eventTrackingRunCompleted": "Tracking data ready",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Secret Key (optional)",
@@ -21006,6 +21023,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Company sign-in (SSO)",
+      "planOnly": "Company sign-in comes with the Enterprise plan.",
+      "notConnected": "Not connected yet. Write to support and we'll set it up with your IT team.",
+      "connected": "Connected for {domains}. People with these e-mail addresses sign in through your company.",
+      "enforce": "Only company sign-in",
+      "enforceHint": "People on {domains} can't sign in with a password, Google or GitHub. Admins always can, so you can get back in.",
+      "role": "Role the first time someone signs in",
+      "brands": "Brands they see",
+      "scope": { "all": "All brands", "selected": "Selected brands" },
+      "note": "This applies only to people signing in for the first time. Change anyone's role later under Members.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Company sign-in saved.",
+      "errors": {
+        "not_admin": "Only Admins can change company sign-in.",
+        "plan": "Company sign-in comes with the Enterprise plan.",
+        "not_connected": "Company sign-in isn't connected yet.",
+        "invalid": "Something in the form isn't right. Check it and try again.",
+        "brands": "Pick at least one of your brands.",
+        "failed": "Couldn't save. Please try again."
+      }
+    },
     "billingStatus": {
       "canceled": "Canceled",
       "pastDue": "Past Due",
@@ -21041,6 +21081,7 @@
     "rolesAccess": "Roles & access",
     "teamRolesAccess": "Team, roles & access",
     "teamViews": {
+      "sso": "Sign-in (SSO)",
       "label": "Team views",
       "members": "Members",
       "roles": "Roles & permissions",
@@ -24569,6 +24610,59 @@
         "maxDomainsPerBrand": "Domains per brand"
       }
     },
+    "sso": {
+      "title": "Company sign-in (SSO)",
+      "description": "Let this workspace's people sign in through their company's identity provider (SAML 2.0: Okta, Microsoft Entra ID, Google Workspace and others).",
+      "statusOn": "Connected",
+      "statusOff": "Not connected",
+      "planOnly": "Only a plan with SSO (Enterprise) can have company sign-in.",
+      "notConfigured": "Company sign-in isn't set up on this server yet: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF are missing, or SAML SSO is off in Supabase.",
+      "acsUrl": "Our ACS URL",
+      "entityId": "Our Entity ID",
+      "copy": "Copy {what}",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select it and copy by hand.",
+      "metadata": "Their metadata URL or XML",
+      "metadataPlaceholder": "https://company.okta.com/app/…/sso/saml/metadata, or paste the XML",
+      "metadataKeep": "Leave empty to keep the current metadata",
+      "domains": "E-mail domains",
+      "domainsHint": "People with these addresses sign in here. A domain belongs to one workspace; public mail domains (gmail.com…) aren't allowed.",
+      "role": "New people join as",
+      "roles": {
+        "analyst": "Analyst",
+        "manager": "Manager"
+      },
+      "brands": "Brands for new people",
+      "scope": {
+        "all": "All brands",
+        "selected": "Selected brands"
+      },
+      "noBrands": "This workspace has no brands yet.",
+      "note": "Someone already in the workspace under the same e-mail keeps their role and brands. People are added only while the plan has seats.",
+      "connect": "Connect",
+      "save": "Save",
+      "working": "Saving…",
+      "connected": "Company sign-in connected",
+      "saved": "Company sign-in saved",
+      "remove": "Remove",
+      "removeConfirm": "Remove company sign-in? People keep their accounts.",
+      "removeYes": "Remove",
+      "cancel": "Cancel",
+      "removed": "Company sign-in removed",
+      "errors": {
+        "plan": "Only a plan with SSO (Enterprise) can have company sign-in.",
+        "metadata": "Paste their metadata: an https URL or the XML.",
+        "domains_empty": "Enter at least one e-mail domain.",
+        "domains_invalid": "“{domain}” isn't a domain.",
+        "domains_too_many": "At most 20 domains.",
+        "domains_public": "{domain} is a public mail domain; anyone can have an address there.",
+        "domain_taken": "{domain} signs in to another workspace already.",
+        "brands": "Pick at least one of this workspace's brands.",
+        "not_configured": "Company sign-in isn't set up on this server yet.",
+        "rejected": "Supabase refused it: {message}",
+        "unreachable": "Couldn't reach Supabase. Try again."
+      }
+    },
     "log": {
       "title": "Staff changes",
       "empty": "No changes yet.",
@@ -24586,6 +24680,9 @@
       "automationChanged": "Changed the automatic jobs",
       "dailyRunsChanged": "Changed runs per day from {from} to {to}",
       "limitChanged": "Changed {limit} from {from} to {to}",
+      "ssoConnected": "Connected company sign-in ({domains})",
+      "ssoChanged": "Changed company sign-in ({domains})",
+      "ssoDisconnected": "Removed company sign-in ({domains})",
       "planDefault": "the plan default"
     }
   },

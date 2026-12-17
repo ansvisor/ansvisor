@@ -13,6 +13,7 @@ import { webhookSecretsMatch } from './lib/webhook-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
 import { pruneWorkspaceActivity } from './lib/activity-log.js';
+import { clearOldAnswerText } from './lib/answer-retention.js';
 import Middleware from './middleware/index.js';
 import { apiLimiter } from './middleware/rate-limiter.js';
 import requestIdMiddleware from './middleware/request-id.js';
@@ -432,6 +433,14 @@ async function runDailyTracking() {
   pruneWorkspaceActivity().catch((err) => {
     logger.error({ err }, '[activity-log] daily prune failed');
   });
+
+  // AI answers' full text past its 13 months (00641), on Cloud only: the
+  // rows, scores and citations stay.
+  if (isCloud()) {
+    clearOldAnswerText().catch((err) => {
+      logger.error({ err }, '[answer-retention] daily run failed');
+    });
+  }
 
   // Chat's attachments past their 90 days (00409): each file, then its row.
   sweepExpiredChatUploads().catch((err) => {

@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Wierszy na stronę",
       "next": "Następna",
       "previous": "Poprzednia",
       "range": "{start}–{end} z {total}"
@@ -11530,6 +11531,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Kontynuuj z kontem firmowym (SSO)",
+      "found": "{domain} loguje się kontem firmowym. Hasło nie jest potrzebne: przejdziesz na stronę logowania swojej firmy i wrócisz do Ansvisor.",
+      "continue": "Kontynuuj z kontem firmowym",
+      "opening": "Otwieranie logowania Twojej firmy…",
+      "otherEmail": "Użyj innego e-maila",
+      "withPassword": "Zaloguj się hasłem",
+      "noSso": "Dla {domain} nie skonfigurowano logowania firmowego. Zapytaj administratora Ansvisor w swojej firmie lub zaloguj się e-mailem i hasłem.",
+      "errors": {
+        "failed": "Logowanie kontem firmowym nie powiodło się. Spróbuj ponownie lub zapytaj administratora Ansvisor w swojej firmie.",
+        "seats": "W obszarze roboczym Ansvisor Twojej firmy nie ma wolnych miejsc. Poproś administratora o dodanie miejsc.",
+        "required": "Twoja firma wymaga logowania kontem firmowym. Wpisz służbowy e-mail i wybierz Kontynuuj z kontem firmowym.",
+        "start": "Nie udało się otworzyć logowania Twojej firmy. Spróbuj ponownie."
+      }
+    },
     "signIn": "Zaloguj się",
     "logIn": "Zaloguj się",
     "logInTitle": "Zaloguj się do Ansvisor",
@@ -16057,6 +16073,7 @@
       "eventDailyPulseCreated": "Utworzono Daily Pulse",
       "eventActionTaskSent": "Wysłano zadanie z Centrum działań",
       "eventContentDraftSent": "Wysłano stronę treści",
+      "eventTrackingRunCompleted": "Dane śledzenia gotowe",
       "url": "Adres URL webhooka",
       "urlPlaceholder": "https://twoja-instancja-n8n.com/webhook/...",
       "secret": "Klucz tajny (opcjonalnie)",
@@ -21385,6 +21402,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Logowanie kontem firmowym (SSO)",
+      "planOnly": "Logowanie kontem firmowym jest dostępne w planie Enterprise.",
+      "notConnected": "Jeszcze nie połączono. Napisz do wsparcia, a skonfigurujemy to razem z Twoim zespołem IT.",
+      "connected": "Połączono dla {domains}. Osoby z tymi adresami e-mail logują się przez Twoją firmę.",
+      "enforce": "Tylko logowanie kontem firmowym",
+      "enforceHint": "Osoby z {domains} nie mogą logować się hasłem, przez Google ani GitHub. Administratorzy zawsze mogą, więc możesz wrócić na konto.",
+      "role": "Rola przy pierwszym logowaniu",
+      "brands": "Widoczne marki",
+      "scope": { "all": "Wszystkie marki", "selected": "Wybrane marki" },
+      "note": "Dotyczy tylko osób logujących się po raz pierwszy. Rolę każdej osoby możesz później zmienić w Członkowie.",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano logowanie kontem firmowym.",
+      "errors": {
+        "not_admin": "Logowanie kontem firmowym mogą zmieniać tylko administratorzy.",
+        "plan": "Logowanie kontem firmowym jest dostępne w planie Enterprise.",
+        "not_connected": "Logowanie kontem firmowym nie jest jeszcze połączone.",
+        "invalid": "Coś w formularzu jest nie tak. Sprawdź go i spróbuj ponownie.",
+        "brands": "Wybierz co najmniej jedną ze swoich marek.",
+        "failed": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    },
     "billingStatus": {
       "canceled": "Anulowany",
       "pastDue": "Zaległa płatność",
@@ -21420,6 +21460,7 @@
     "rolesAccess": "Role i dostęp",
     "teamRolesAccess": "Zespół, role i dostęp",
     "teamViews": {
+      "sso": "Logowanie (SSO)",
       "label": "Widoki zespołu",
       "members": "Członkowie",
       "roles": "Role i uprawnienia",

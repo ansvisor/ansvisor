@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Righe per pagina",
       "next": "Successivo",
       "previous": "Precedente",
       "range": "{start}–{end} di {total}"
@@ -11545,6 +11546,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continua con l'account aziendale (SSO)",
+      "found": "{domain} accede con un account aziendale. Nessuna password: andrai alla pagina di accesso della tua azienda e tornerai su Ansvisor.",
+      "continue": "Continua con l'account aziendale",
+      "opening": "Apertura dell'accesso della tua azienda…",
+      "otherEmail": "Usa un'altra e-mail",
+      "withPassword": "Accedi con la password",
+      "noSso": "Per {domain} non è configurato un accesso aziendale. Chiedi all'admin Ansvisor della tua azienda o accedi con e-mail e password.",
+      "errors": {
+        "failed": "L'accesso aziendale non è riuscito. Riprova o chiedi all'admin Ansvisor della tua azienda.",
+        "seats": "Lo spazio di lavoro Ansvisor della tua azienda non ha più posti liberi. Chiedi al suo admin di aggiungerne.",
+        "required": "La tua azienda chiede di accedere con l'account aziendale. Inserisci la tua e-mail di lavoro e scegli Continua con l'account aziendale.",
+        "start": "Impossibile aprire l'accesso della tua azienda. Riprova."
+      }
+    },
     "signIn": "Accedi",
     "logIn": "Accedi",
     "logInTitle": "Accedi ad Ansvisor",
@@ -16072,6 +16088,7 @@
       "eventDailyPulseCreated": "Daily Pulse creato",
       "eventActionTaskSent": "Attività del Centro azioni inviata",
       "eventContentDraftSent": "Pagina di Contenuti inviata",
+      "eventTrackingRunCompleted": "Dati di monitoraggio pronti",
       "url": "URL del webhook",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Chiave segreta (facoltativa)",
@@ -21400,6 +21417,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "Accesso con account aziendale (SSO)",
+      "planOnly": "L'accesso con account aziendale è incluso nel piano Enterprise.",
+      "notConnected": "Non ancora collegato. Scrivi al supporto e lo configureremo insieme al tuo team IT.",
+      "connected": "Collegato per {domains}. Chi usa questi indirizzi e-mail accede tramite la tua azienda.",
+      "enforce": "Solo accesso con account aziendale",
+      "enforceHint": "Le persone con {domains} non possono accedere con password, Google o GitHub. Gli amministratori possono sempre, così puoi rientrare.",
+      "role": "Ruolo al primo accesso",
+      "brands": "Brand visibili",
+      "scope": { "all": "Tutti i brand", "selected": "Brand selezionati" },
+      "note": "Vale solo per chi accede per la prima volta. Puoi cambiare il ruolo di chiunque in seguito in Membri.",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "saved": "Accesso con account aziendale salvato.",
+      "errors": {
+        "not_admin": "Solo gli amministratori possono modificare l'accesso con account aziendale.",
+        "plan": "L'accesso con account aziendale è incluso nel piano Enterprise.",
+        "not_connected": "L'accesso con account aziendale non è ancora collegato.",
+        "invalid": "C'è un errore nel modulo. Controllalo e riprova.",
+        "brands": "Scegli almeno uno dei tuoi brand.",
+        "failed": "Impossibile salvare. Riprova."
+      }
+    },
     "billingStatus": {
       "canceled": "Annullato",
       "pastDue": "Pagamento scaduto",
@@ -21435,6 +21475,7 @@
     "rolesAccess": "Ruoli e accessi",
     "teamRolesAccess": "Team, ruoli e accessi",
     "teamViews": {
+      "sso": "Accesso (SSO)",
       "label": "Viste del team",
       "members": "Membri",
       "roles": "Ruoli e permessi",

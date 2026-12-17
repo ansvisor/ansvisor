@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "1ページの行数",
       "next": "次へ",
       "previous": "前へ",
       "range": "{total}件中{start}～{end}件"
@@ -11535,6 +11536,21 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "会社アカウントで続ける（SSO）",
+      "found": "{domain} は会社アカウントでサインインします。パスワードは不要です。会社のサインインページに移動し、Ansvisor に戻ります。",
+      "continue": "会社アカウントで続ける",
+      "opening": "会社のサインインページを開いています…",
+      "otherEmail": "別のメールアドレスを使う",
+      "withPassword": "パスワードでログイン",
+      "noSso": "{domain} には会社のサインインが設定されていません。社内の Ansvisor 管理者に確認するか、メールとパスワードでログインしてください。",
+      "errors": {
+        "failed": "会社アカウントでのサインインに失敗しました。もう一度試すか、社内の Ansvisor 管理者に確認してください。",
+        "seats": "会社の Ansvisor ワークスペースに空きシートがありません。管理者にシートの追加を依頼してください。",
+        "required": "会社アカウントでのサインインが必要です。仕事用のメールアドレスを入力し、「会社アカウントで続ける」を選んでください。",
+        "start": "会社のサインインページを開けませんでした。もう一度お試しください。"
+      }
+    },
     "signIn": "サインイン",
     "logIn": "ログイン",
     "logInTitle": "Ansvisorにログイン",
@@ -16062,6 +16078,7 @@
       "eventDailyPulseCreated": "デイリーパルスを作成済み",
       "eventActionTaskSent": "アクションセンターのタスクを送信済み",
       "eventContentDraftSent": "コンテンツページを送信済み",
+      "eventTrackingRunCompleted": "トラッキングデータの準備完了",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "シークレットキー（任意）",
@@ -21390,6 +21407,29 @@
     }
   },
   "settings": {
+    "sso": {
+      "title": "会社アカウントでのログイン（SSO）",
+      "planOnly": "会社アカウントでのログインは Enterprise プランでご利用いただけます。",
+      "notConnected": "まだ接続されていません。サポートまでご連絡ください。IT チームと一緒に設定します。",
+      "connected": "{domains} で接続済みです。これらのメールアドレスの方は、会社経由でログインします。",
+      "enforce": "会社アカウントでのログインのみ",
+      "enforceHint": "{domains} の方は、パスワード、Google、GitHub ではログインできません。管理者は常にログインできるので、元に戻せます。",
+      "role": "初回ログイン時のロール",
+      "brands": "表示するブランド",
+      "scope": { "all": "すべてのブランド", "selected": "選択したブランド" },
+      "note": "初めてログインする方にのみ適用されます。ロールは後からメンバーで変更できます。",
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "会社アカウントでのログインを保存しました。",
+      "errors": {
+        "not_admin": "会社アカウントでのログインを変更できるのは管理者のみです。",
+        "plan": "会社アカウントでのログインは Enterprise プランでご利用いただけます。",
+        "not_connected": "会社アカウントでのログインはまだ接続されていません。",
+        "invalid": "フォームに問題があります。確認してもう一度お試しください。",
+        "brands": "ブランドを 1 つ以上選んでください。",
+        "failed": "保存できませんでした。もう一度お試しください。"
+      }
+    },
     "billingStatus": {
       "canceled": "キャンセル済み",
       "pastDue": "支払い期限切れ",
@@ -21425,6 +21465,7 @@
     "rolesAccess": "ロールとアクセス権",
     "teamRolesAccess": "チーム、ロール、アクセス権",
     "teamViews": {
+      "sso": "ログイン（SSO）",
       "label": "チームビュー",
       "members": "メンバー",
       "roles": "ロールと権限",

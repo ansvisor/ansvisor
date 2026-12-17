@@ -66,6 +66,8 @@ import { AccountStatusBadge, usePlanName } from '../_account-status';
 import { StaffTitle } from '../_accounts-list';
 import { Count, EstCost, useUsd } from '../_usage';
 import { PlanLimitsCard } from './_plan-limits';
+import { SsoCard } from './_sso';
+import type { SsoConnectionState } from '@/lib/staff-sso';
 
 /** The limits the Now / After table compares, in the mockup's order. */
 const LIMIT_ROWS = [
@@ -111,11 +113,13 @@ export function AccountDetailView({
   account,
   automation,
   dailyRuns,
+  sso,
   changes,
 }: {
   account: AccountDetail;
   automation: AutomationJobs;
   dailyRuns: DailyRunsState;
+  sso: SsoConnectionState;
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -493,6 +497,7 @@ export function AccountDetailView({
       </Card>
 
       {account.handMadeEnterprise && <PlanLimitsCard account={account} />}
+      <SsoCard accountId={account.id} brands={account.brandStates} state={sso} />
 
       <Card data-slot="staff-account-stop">
         <CardHeader>
@@ -1068,6 +1073,21 @@ function ChangeLine({ change }: { change: StaffChange }) {
       from: runs(before.max_daily_runs),
       to: runs(after.max_daily_runs),
     });
+  }
+  if (
+    change.action === 'sso_connected' ||
+    change.action === 'sso_changed' ||
+    change.action === 'sso_disconnected'
+  ) {
+    const side = change.action === 'sso_disconnected' ? before : after;
+    const domains = Array.isArray(side.domains) ? side.domains.join(', ') : '—';
+    const key =
+      change.action === 'sso_connected'
+        ? 'ssoConnected'
+        : change.action === 'sso_changed'
+          ? 'ssoChanged'
+          : 'ssoDisconnected';
+    return t(key, { domains });
   }
   if (change.action === 'account_started') {
     return t('accountStarted', { status: String(after.subscription_status ?? '—') });
