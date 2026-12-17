@@ -17507,6 +17507,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Your first results are in: you're in {mentioned} of {answers} answers.",
+      "rival": "{name} is ahead of you on {count, plural, one {# prompt} other {# prompts}}.",
+      "show": "Show {count, plural, one {this prompt} other {these # prompts}}",
+      "showing": "Showing the {count, plural, one {# prompt} other {# prompts}} {name} leads.",
+      "showAll": "Show all",
+      "info": "Counted over the answers from your first days of tracking. A competitor is ahead on a prompt when the AI names it and not you, or ranks it above you. Until you pick a column, the table lists the prompts you're furthest behind on first.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} named",
+      "leaderTip": "{name} leads this prompt in your first answers.",
+      "fixFirst": "Fix this first",
+      "fixFirstTip": "A competitor leads here and you're furthest behind. Open it to see what to do.",
+      "seeAnswer": "See answer"
+    },
     "bulkResume": {
       "uses": "Uses {count} of your {left} prompt locations left",
       "over": "Needs {count} prompt locations · {left} left on your plan"

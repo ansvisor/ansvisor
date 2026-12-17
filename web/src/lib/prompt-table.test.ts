@@ -168,4 +168,18 @@ describe('orderPrompts', () => {
     );
     expect(ids.map((p) => p.id)).toEqual(['low']);
   });
+
+  it("puts the furthest behind first in a brand's first days, until a column is picked", () => {
+    expect(isLatenessOrder('all', null, true)).toBe(true);
+    expect(isLatenessOrder('all', 'mentions', true)).toBe(false);
+    const ids = orderPrompts(
+      rows,
+      { performance: 'all', rawSort: null, dir: 'desc', firstDays: true },
+      figures,
+      NOW,
+    ).map((p) => p.id);
+    expect(ids[0]).toBe('none');
+    expect(ids.indexOf('low')).toBeLessThan(ids.indexOf('high'));
+    expect(ids.at(-1)).toBe('high');
+  });
 });

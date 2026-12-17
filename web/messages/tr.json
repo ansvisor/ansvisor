@@ -17888,6 +17888,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "İlk sonuçların hazır: {answers} cevabın {mentioned} tanesinde varsın.",
+      "rival": "{name} {count} prompt'ta senden önde.",
+      "show": "{count, plural, one {Bu prompt'u göster} other {Bu # prompt'u göster}}",
+      "showing": "{name} markasının önde olduğu {count} prompt gösteriliyor.",
+      "showAll": "Tümünü göster",
+      "info": "İlk takip günlerindeki cevaplar üzerinden sayılır. Yapay zekâ bir prompt'ta rakibi anıp seni anmıyorsa ya da rakibi senden üstte sıralıyorsa rakip öndedir. Bir sütun seçene kadar tablo en geride olduğun prompt'ları önce listeler.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} anıldı",
+      "leaderTip": "İlk cevaplarında bu prompt'ta {name} önde.",
+      "fixFirst": "Önce bunu düzelt",
+      "fixFirstTip": "Burada bir rakip önde ve sen en gerideysin. Ne yapacağını görmek için aç.",
+      "seeAnswer": "Cevabı gör"
+    },
     "bulkResume": {
       "uses": "Kalan {left} prompt konumunuzdan {count} tanesini kullanır",
       "over": "{count} prompt konumu gerekiyor · planınızda {left} kaldı"

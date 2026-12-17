@@ -17903,6 +17903,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Deine ersten Ergebnisse sind da: Du kommst in {mentioned} von {answers} Antworten vor.",
+      "rival": "{name} liegt bei {count, plural, one {# Prompt} other {# Prompts}} vor dir.",
+      "show": "{count, plural, one {Diesen Prompt zeigen} other {Diese # Prompts zeigen}}",
+      "showing": "{count, plural, one {# Prompt} other {# Prompts}}, bei denen {name} vorn liegt.",
+      "showAll": "Alle zeigen",
+      "info": "Gezählt über die Antworten deiner ersten Tracking-Tage. Ein Wettbewerber liegt vorn, wenn die KI ihn nennt und dich nicht oder ihn vor dir einordnet. Bis du eine Spalte wählst, stehen die Prompts oben, bei denen du am weitesten zurückliegst.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} genannt",
+      "leaderTip": "{name} liegt bei diesem Prompt in deinen ersten Antworten vorn.",
+      "fixFirst": "Zuerst angehen",
+      "fixFirstTip": "Hier liegt ein Wettbewerber vorn und du am weitesten zurück. Öffne ihn, um zu sehen, was zu tun ist.",
+      "seeAnswer": "Antwort ansehen"
+    },
     "bulkResume": {
       "uses": "Nutzt {count} deiner {left} verbleibenden Prompt-Standorte",
       "over": "Braucht {count} Prompt-Standorte · {left} in deinem Plan übrig"

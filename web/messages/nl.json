@@ -17893,6 +17893,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Je eerste resultaten zijn binnen: je staat in {mentioned} van {answers} antwoorden.",
+      "rival": "{name} staat bij {count, plural, one {# prompt} other {# prompts}} voor je.",
+      "show": "{count, plural, one {Toon deze prompt} other {Toon deze # prompts}}",
+      "showing": "{count, plural, one {De prompt} other {De # prompts}} waar {name} voorop staat.",
+      "showAll": "Alles tonen",
+      "info": "Geteld over de antwoorden van je eerste dagen tracking. Een concurrent staat voor bij een prompt als de AI hem noemt en jou niet, of hem boven jou zet. Tot je een kolom kiest, toont de tabel eerst de prompts waar je het verst achter staat.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} genoemd",
+      "leaderTip": "{name} staat bij deze prompt voorop in je eerste antwoorden.",
+      "fixFirst": "Pak dit eerst aan",
+      "fixFirstTip": "Hier staat een concurrent voorop en jij het verst achter. Open hem om te zien wat je kunt doen.",
+      "seeAnswer": "Antwoord bekijken"
+    },
     "bulkResume": {
       "uses": "Gebruikt {count} van je {left} resterende promptlocaties",
       "over": "Vereist {count} promptlocaties · {left} over in je abonnement"

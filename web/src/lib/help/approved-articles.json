@@ -6070,6 +6070,12 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "first results",
+        "who is ahead of me",
+        "competitor ahead",
+        "fix this first",
+        "see answer",
+        "first days",
         "large brand",
         "figures updated daily",
         "1000 prompts",
@@ -6198,6 +6204,10 @@
         {
           "heading": "Rows without figures",
           "text": "An active prompt with no volume yet is tracked as usual; only its **Stage**, **Demand** and **Competition** cells wait for its volume analysis, which runs within minutes of adding it, however you add it. Until then **Demand** says **Not enough data**. While it runs, those cells say **Analyzing...**, a spinner under **Stage**, until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
+        },
+        {
+          "heading": "Your first results",
+          "text": "In a brand's first three days, once its first tracking is done, the line above the table says how many of your first answers name you and which competitor is ahead of you on the most prompts. A competitor is ahead when the AI names it and not you, or ranks it above you. **Show these prompts** narrows the table to them; **Show all** brings the rest back.\n\nUntil you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab."
         },
         {
           "heading": "Read each prompt in full",

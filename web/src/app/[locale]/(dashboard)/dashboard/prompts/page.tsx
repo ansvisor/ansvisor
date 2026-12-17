@@ -144,6 +144,9 @@ import {
 } from '@/lib/prompt-position-summary';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
+import { FirstResultsLine } from '@/components/prompts/first-results-line';
+import { getFirstResults } from '@/lib/actions/first-results';
+import { fixFirst, inFirstDays, type FirstResults, type PromptLeader } from '@/lib/first-results';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -2045,6 +2048,39 @@ export default function PromptsPage() {
 
   // The export carries the volumes: it waits for them, as the table's cells do.
   const promptCount = server ? server.summary.promptCount : allPrompts.length;
+
+  // A brand's first days (inFirstDays): once its first run is done, the line
+  // above the table says how its first answers went and who leads; the table
+  // lists the prompts it's furthest behind on first, each row naming the
+  // competitor ahead there. Not for a large brand read through the server.
+  const firstDays = !server && inFirstDays(allPrompts, now.getTime());
+  const firstRunGoing = Boolean(firstRun);
+  const answeredCount = Object.keys(visibility).length;
+  const [firstResults, setFirstResults] = useState<{
+    brandId: string;
+    results: FirstResults;
+  } | null>(null);
+  useEffect(() => {
+    if (!firstDays || firstRunGoing || !activeBrandId || answeredCount === 0) return undefined;
+    let live = true;
+    getFirstResults(activeBrandId)
+      .then((results) => {
+        if (live) setFirstResults({ brandId: activeBrandId, results });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [firstDays, firstRunGoing, activeBrandId, answeredCount]);
+  const shownFirstResults =
+    firstDays && firstResults?.brandId === activeBrandId ? firstResults.results : null;
+  // "Show these 14 prompts": the table narrowed to them, until Show all.
+  const [onlyPrompts, setOnlyPrompts] = useState<{
+    brandId: string;
+    ids: ReadonlySet<string>;
+  } | null>(null);
+  const onlyPromptIds =
+    shownFirstResults && onlyPrompts?.brandId === activeBrandId ? onlyPrompts.ids : null;
   const canExport = !loading && volumesState !== 'loading' && promptCount > 0;
 
   // Tracked's count beside its tab and under the title: the table's own
@@ -2326,6 +2362,14 @@ export default function PromptsPage() {
                 />
               )}
               {firstRun && promptCount > 0 && <FirstRunEmptyState run={firstRun} live />}
+              {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && (
+                <FirstResultsLine
+                  results={shownFirstResults}
+                  showing={onlyPromptIds !== null}
+                  onShow={(ids) => setOnlyPrompts({ brandId: activeBrandId, ids: new Set(ids) })}
+                  onShowAll={() => setOnlyPrompts(null)}
+                />
+              )}
               <AllPromptsTab
                 suggestionCount={listCounts.suggestions}
                 onSuggestPrompts={() => showSection('all', 'suggestions')}
@@ -2406,6 +2450,9 @@ export default function PromptsPage() {
                     )}
                   </>
                 }
+                firstDays={firstDays}
+                firstResults={shownFirstResults}
+                onlyPromptIds={onlyPromptIds}
                 trackNow={
                   canManage
                     ? {
@@ -2510,6 +2557,23 @@ export default function PromptsPage() {
  * prompt that was tracked but never named reads "Not mentioned", not the "—"
  * of a prompt with no answers.
  */
+/** In a brand's first days, the competitor ahead on a prompt: "Profound #1". */
+function LeaderLine({ leader }: { leader: PromptLeader | undefined }) {
+  const t = useTranslations('prompts.firstResults');
+  if (!leader) return null;
+  return (
+    <span
+      className="block max-w-[5.5rem] truncate text-[11px] font-medium text-red-700 dark:text-red-400"
+      title={t('leaderTip', { name: leader.name })}
+      data-leader
+    >
+      {leader.position === null
+        ? t('leaderUnranked', { name: leader.name })
+        : t('leader', { name: leader.name, position: leader.position })}
+    </span>
+  );
+}
+
 function PositionValue({
   cell,
   vis,
@@ -2946,6 +3010,9 @@ function AllPromptsTab({
   locationFilter,
   notices,
   trackNow,
+  firstDays = false,
+  firstResults = null,
+  onlyPromptIds = null,
   statusFilter,
   onStatusFilterChange,
   onSwap,
@@ -3009,6 +3076,12 @@ function AllPromptsTab({
    * Track now in the bulk bar, for the selected prompts with no answers yet;
    * undefined for those who can't track.
    */
+  /** A brand's first days: the furthest behind first until a column is picked. */
+  firstDays?: boolean;
+  /** Its first results (getFirstResults): who leads each prompt, and so which to fix first. */
+  firstResults?: FirstResults | null;
+  /** Only these prompts, from the first results' line; null for all. */
+  onlyPromptIds?: ReadonlySet<string> | null;
   trackNow?: {
     /** The active prompts with no answers yet. */
     noAnswers: ReadonlySet<string>;
@@ -3056,6 +3129,7 @@ function AllPromptsTab({
   const tManagers = useTranslations('managersOnly');
   const failureToast = useFailureToast();
   const tPrompts = useTranslations('prompts');
+  const tFirstResults = useTranslations('prompts.firstResults');
   const tVolumes = useTranslations('prompts.volumeInsights');
   // A large brand's page, read from the server for the search, filters, sort
   // and page set below (serverQuery). The rows and their figures stand in
@@ -3722,7 +3796,7 @@ function AllPromptsTab({
   const dir: SortDir = searchParams.get('dir') === 'asc' ? 'asc' : 'desc';
   // With Late or Missing picked and no column, the furthest behind come first
   // (see compareLateness).
-  const latenessOrder = isLatenessOrder(performanceFilter, rawSort);
+  const latenessOrder = isLatenessOrder(performanceFilter, rawSort, firstDays);
 
   // Click a header to sort: a new column starts at desc ("show me the extremes");
   // re-clicking the active column toggles desc⇄asc. Persisted to the URL so the
@@ -3880,8 +3954,8 @@ function AllPromptsTab({
       server
         ? staged
         : orderPrompts(
-            staged,
-            { performance: performanceFilter, rawSort, dir },
+            onlyPromptIds ? staged.filter((p) => onlyPromptIds.has(p.id)) : staged,
+            { performance: performanceFilter, rawSort, dir, firstDays },
             {
               visibility,
               positions,
@@ -3889,7 +3963,31 @@ function AllPromptsTab({
             },
             now,
           ),
-    [server, staged, performanceFilter, rawSort, dir, visibility, positions, demandByPromptId, now],
+    [
+      server,
+      staged,
+      onlyPromptIds,
+      performanceFilter,
+      rawSort,
+      dir,
+      firstDays,
+      visibility,
+      positions,
+      demandByPromptId,
+      now,
+    ],
+  );
+  // The one prompt to start on: a competitor leads it and the brand is
+  // furthest behind there ("Fix this first").
+  const fixFirstId = useMemo(
+    () =>
+      firstResults
+        ? fixFirst(
+            firstResults,
+            Object.fromEntries(Object.entries(positions).map(([id, c]) => [id, c?.avg ?? null])),
+          )
+        : null,
+    [firstResults, positions],
   );
   // The rows matching the search and filters: a large brand's, on every page.
   const matchCount = server ? (serverPage?.total ?? 0) : filtered.length;
@@ -3898,7 +3996,7 @@ function AllPromptsTab({
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${stageFilter}::${activeSort}::${dir}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(
@@ -4825,7 +4923,10 @@ function AllPromptsTab({
                           {pendingAt === 'positions' ? (
                             noAnswers('positions')
                           ) : (
-                            <PositionValue cell={positions[p.id]} vis={vis} />
+                            <>
+                              <PositionValue cell={positions[p.id]} vis={vis} />
+                              <LeaderLine leader={firstResults?.leaders[p.id]} />
+                            </>
                           )}
                           {!workShown && improving[p.id] && (
                             <div>
@@ -4836,9 +4937,21 @@ function AllPromptsTab({
                             </div>
                           )}
                         </div>
-                        <div className="w-6">
-                          {/* Whenever it has answers: a prompt never named is the one to open. */}
-                          {opensPositionsPanel(vis) && (
+                        <div className={firstDays ? undefined : 'w-6'}>
+                          {/* Whenever it has answers: a prompt never named is the one to open.
+                              In the first days it says so in words: See answer. */}
+                          {opensPositionsPanel(vis) && firstDays && (
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant="outline"
+                              aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              onClick={() => openPositionsPanel(p.id)}
+                            >
+                              {tFirstResults('seeAnswer')}
+                            </Button>
+                          )}
+                          {opensPositionsPanel(vis) && !firstDays && (
                             <Button
                               type="button"
                               size="icon-xs"
@@ -4981,6 +5094,17 @@ function AllPromptsTab({
                           className="-mt-0.5 shrink-0"
                         />
                       </div>
+                      {fixFirstId === p.id && (
+                        <button
+                          type="button"
+                          className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-2.5 py-0.5 text-[11px] font-semibold text-gold-foreground hover:bg-gold/30"
+                          title={tFirstResults('fixFirstTip')}
+                          onClick={() => openPositionsPanel(p.id, 'improve')}
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
+                          {tFirstResults('fixFirst')}
+                        </button>
+                      )}
                       {(p.tags ?? []).length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-1">
                           {(p.tags ?? []).map((tag) => (

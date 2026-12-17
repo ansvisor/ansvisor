@@ -17887,6 +17887,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Masz pierwsze wyniki: pojawiasz się w {mentioned} z {answers} odpowiedzi.",
+      "rival": "{name} wyprzedza cię w {count, plural, one {# prompcie} few {# promptach} many {# promptach} other {# promptach}}.",
+      "show": "{count, plural, one {Pokaż ten prompt} few {Pokaż te # prompty} many {Pokaż tych # promptów} other {Pokaż te prompty (#)}}",
+      "showing": "Prompty, w których prowadzi {name}: {count}.",
+      "showAll": "Pokaż wszystkie",
+      "info": "Liczone z odpowiedzi z pierwszych dni śledzenia. Konkurent prowadzi w prompcie, gdy AI wymienia jego, a nie ciebie, albo stawia go wyżej. Dopóki nie wybierzesz kolumny, tabela pokazuje najpierw prompty, w których jesteś najdalej w tyle.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} wymieniony",
+      "leaderTip": "W pierwszych odpowiedziach w tym prompcie prowadzi {name}.",
+      "fixFirst": "Popraw to najpierw",
+      "fixFirstTip": "Tu prowadzi konkurent, a ty jesteś najdalej w tyle. Otwórz, by zobaczyć, co zrobić.",
+      "seeAnswer": "Zobacz odpowiedź"
+    },
     "bulkResume": {
       "uses": "Wykorzystuje {count} z pozostałych {left} lokalizacji Promptów",
       "over": "Potrzeba {count} lokalizacji Promptów · w planie zostało {left}"

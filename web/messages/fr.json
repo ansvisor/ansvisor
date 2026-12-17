@@ -17906,6 +17906,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Vos premiers résultats sont là : vous apparaissez dans {mentioned} réponses sur {answers}.",
+      "rival": "{name} est devant vous sur {count, plural, one {# prompt} other {# prompts}}.",
+      "show": "{count, plural, one {Afficher ce prompt} other {Afficher ces # prompts}}",
+      "showing": "{count, plural, one {Le prompt} other {Les # prompts}} où {name} est en tête.",
+      "showAll": "Tout afficher",
+      "info": "Calculé sur les réponses de vos premiers jours de suivi. Un concurrent est devant sur un prompt quand l’IA le cite et pas vous, ou le classe au-dessus de vous. Tant que vous ne choisissez pas de colonne, le tableau affiche d’abord les prompts où vous êtes le plus en retard.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} cité",
+      "leaderTip": "{name} est en tête sur ce prompt dans vos premières réponses.",
+      "fixFirst": "À corriger d’abord",
+      "fixFirstTip": "Un concurrent est en tête ici et vous êtes le plus en retard. Ouvrez-le pour voir quoi faire.",
+      "seeAnswer": "Voir la réponse"
+    },
     "bulkResume": {
       "uses": "Utilise {count} de vos {left} emplacements de prompt restants",
       "over": "Nécessite {count} emplacements de prompt · {left} restants dans votre forfait"

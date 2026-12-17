@@ -17898,6 +17898,20 @@
     }
   },
   "prompts": {
+    "firstResults": {
+      "line": "Seus primeiros resultados chegaram: você aparece em {mentioned} de {answers} respostas.",
+      "rival": "{name} está à sua frente em {count, plural, one {# prompt} other {# prompts}}.",
+      "show": "{count, plural, one {Mostrar este prompt} other {Mostrar estes # prompts}}",
+      "showing": "Mostrando {count, plural, one {o prompt} other {os # prompts}} que {name} lidera.",
+      "showAll": "Mostrar todos",
+      "info": "Contado sobre as respostas dos seus primeiros dias de monitoramento. Um concorrente está à frente em um prompt quando a IA o cita e não você, ou o coloca acima de você. Até você escolher uma coluna, a tabela mostra primeiro os prompts em que você está mais atrás.",
+      "leader": "{name} #{position}",
+      "leaderUnranked": "{name} citado",
+      "leaderTip": "{name} lidera este prompt nas suas primeiras respostas.",
+      "fixFirst": "Corrija isto primeiro",
+      "fixFirstTip": "Aqui um concorrente lidera e você está mais atrás. Abra para ver o que fazer.",
+      "seeAnswer": "Ver resposta"
+    },
     "bulkResume": {
       "uses": "Usa {count} dos seus {left} locais de prompt restantes",
       "over": "Precisa de {count} locais de prompt · restam {left} no seu plano"
