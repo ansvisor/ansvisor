@@ -175,7 +175,7 @@ The panel's header shows the prompt's work status beside its topic; admins and m
 
 ## What the AI said, in the positions panel
 
-Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's AI answers. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months.
+Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's page with that answer already open. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months.
 
 ## Organize with tags
 

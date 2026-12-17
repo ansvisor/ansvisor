@@ -935,7 +935,7 @@ function AnswerQuote({ platform: p, promptId }: { platform: PlatformPositions; p
       <figcaption className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span className="text-muted-foreground">{t('label')}</span>
         <Link
-          href={promptAnswersHref(promptId)}
+          href={promptAnswersHref(promptId, p.latest?.id)}
           aria-label={t('seeFullLabel', { platform: p.label })}
           className="font-medium text-foreground underline underline-offset-2 hover:text-muted-foreground"
         >

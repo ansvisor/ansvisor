@@ -216,6 +216,7 @@ export async function getPromptPositions(
     const cited = Number(row.citation_count ?? 0) > 0;
     const sentiment = row.sentiment as string | null;
     return {
+      id: row.id as string,
       platform: row.platform as string,
       createdAt: row.created_at as string,
       region: (row.region as string | null) ?? null,

@@ -169,6 +169,8 @@ export function brandCitedPage(sourceLists: unknown[], brandDomains: string[]): 
 
 /** One stored answer, reduced to what the panel needs. */
 export interface PositionAnswer {
+  /** The answer's prompt_results id, for a link that opens it. */
+  id?: string;
   platform: string;
   createdAt: string;
   region: string | null;
@@ -195,6 +197,8 @@ export interface PositionStats {
 }
 
 export interface AnswerView {
+  /** The answer's prompt_results id, for a link that opens it. */
+  id?: string;
   at: string;
   region: string | null;
   mentioned: boolean;
@@ -321,6 +325,7 @@ function positionStats(values: number[]): PositionStats | null {
 
 function toView(a: PositionAnswer): AnswerView {
   return {
+    ...(a.id ? { id: a.id } : {}),
     at: a.createdAt,
     region: a.region,
     mentioned: a.mentioned,
