@@ -11954,6 +11954,7 @@
       "citations": "Cytowania",
       "citationsTip": "Liczba razy, gdy odpowiedzi cytowały Twoje strony. Zmiana w odniesieniu do poprzedniego okresu.",
       "vsPrevious": "w porównaniu z poprzednim okresem",
+      "firstMeasurement": "pierwszy pomiar",
       "asOf": "stan na {date}",
       "netSentiment": "Sentyment netto",
       "netSentimentTip": "Różnica między pozytywnym a negatywnym udziałem odpowiedzi wymieniających Twoją markę, tak jak w zakładce Wzmianki.",
@@ -12012,7 +12013,10 @@
       "copyFailed": "Nie udało się skopiować podsumowania. Zaznacz tekst i skopiuj go ręcznie.",
       "asOf": "Stan na {date}",
       "stalePaused": "Śledzenie jest wstrzymane, więc zmiana nie jest pokazywana.",
-      "staleNoRun": "Od tego czasu nie było uruchomienia, więc zmiana nie jest pokazywana."
+      "staleNoRun": "Od tego czasu nie było uruchomienia, więc zmiana nie jest pokazywana.",
+      "firstMeasurement": "Pierwszy pomiar",
+      "trendFromDay3": "trend od 3. dnia",
+      "firstDaysHint": "Zmiany i linia trendu pojawiają się od trzeciego dnia śledzenia."
     },
     "platforms": {
       "title": "Według platformy AI",
@@ -12127,6 +12131,17 @@
       "goalLegend": "Cel z Centrum działań",
       "actionCompleted": "Ukończono: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# działanie ukończone} few {# działania ukończone} many {# działań ukończonych} other {# działania ukończonego}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "Pierwszy pomiar · obok Twoich konkurentów",
+      "subtitle": "Wynik widoczności z pierwszych śledzonych odpowiedzi",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} pkt za {name}",
+      "ahead": "{value} pkt przed {name}",
+      "tied": "Remis z {name}",
+      "you": "Ty",
+      "barsLabel": "Wynik widoczności według marki",
+      "note": "<b>Linia trendu pojawi się tutaj od 3. dnia.</b> Każdego dnia dochodzi nowy pomiar; zobaczysz swój wzrost i wzrost konkurentów dzień po dniu."
     },
     "topicMap": {
       "title": "Tematy a konkurenci",

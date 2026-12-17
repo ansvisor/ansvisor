@@ -91,6 +91,27 @@ describe('the leaderboard', () => {
     expect(container.textContent).toContain('Rival');
   });
 
+  it('shows no change in a brand’s first days', () => {
+    act(() =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <Leaderboard
+            brands={[
+              brand({ name: 'Rival', competitorId: 'c1', score: 30, scoreChange: 2.5 }),
+              brand({ name: 'Mine', isOwnBrand: true, score: 8, scoreChange: -1.5 }),
+            ]}
+            providerRows={[]}
+            platforms={null}
+            firstDays
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    expect(container.textContent).not.toContain('↑');
+    expect(container.textContent).not.toContain('↓');
+    expect(container.textContent).toContain('30');
+  });
+
   it('lights your row, and only yours, when the pointer comes onto it', async () => {
     act(() => {
       root.render(

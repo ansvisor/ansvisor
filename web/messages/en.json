@@ -11602,6 +11602,7 @@
       "citations": "Citations",
       "citationsTip": "Times answers cited your pages. The change is against the previous period.",
       "vsPrevious": "vs previous period",
+      "firstMeasurement": "first measurement",
       "asOf": "as of {date}",
       "netSentiment": "Net sentiment",
       "netSentimentTip": "Positive minus negative share of the answers that name your brand, as on the Mentions tab.",
@@ -11661,7 +11662,10 @@
       "copyFailed": "Couldn't copy the summary. Select the text and copy it instead.",
       "asOf": "As of {date}",
       "stalePaused": "Tracking is paused, so no change is shown.",
-      "staleNoRun": "No run since then, so no change is shown."
+      "staleNoRun": "No run since then, so no change is shown.",
+      "firstMeasurement": "First measurement",
+      "trendFromDay3": "trend from day 3",
+      "firstDaysHint": "Changes and the trend line show from the third day of tracking."
     },
     "platforms": {
       "title": "By AI platform",
@@ -11776,6 +11780,17 @@
       "goalLegend": "Action Center goal",
       "actionCompleted": "Completed: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action} other {# actions}} completed · {date}"
+    },
+    "firstMeasurement": {
+      "title": "First measurement · next to your competitors",
+      "subtitle": "Visibility score from the first tracking answers",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} points behind {name}",
+      "ahead": "{value} points ahead of {name}",
+      "tied": "Level with {name}",
+      "you": "You",
+      "barsLabel": "Visibility score by brand",
+      "note": "<b>The trend line appears here from day 3.</b> A new measurement is added every day; you'll see your rise and your competitors' day by day."
     },
     "topicMap": {
       "title": "Topics vs competitors",

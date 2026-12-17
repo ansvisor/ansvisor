@@ -27,7 +27,8 @@ import { arrowChange, TONE_TEXT } from './kpi-format';
  * of voice; and under your row, the gap to the brand ahead and the platform
  * where it leads you most. Each brand's line counts the prompts it shows up
  * in, mentioned or cited, out of the prompts with answers (20/200 prompts).
- * A brand whose figures are old (`stale`, lib/brand-freshness) shows no change.
+ * A brand whose figures are old (`stale`, lib/brand-freshness) shows no change,
+ * nor does a brand in its first days (`firstDays`, lib/insights-first-days).
  */
 export function Leaderboard({
   brands,
@@ -37,6 +38,7 @@ export function Leaderboard({
   competitorsHref = (competitorId) =>
     competitorId ? `/dashboard/competitors?competitor=${competitorId}` : '/dashboard/competitors',
   stale = false,
+  firstDays = false,
   className,
 }: {
   /** Brands in rank order, yours included. */
@@ -56,6 +58,8 @@ export function Leaderboard({
   competitorsHref?: (competitorId?: string) => string;
   /** The brand's figures are old: nothing came in to move them, so no change shows. */
   stale?: boolean;
+  /** The brand's first days: a day or two compare next to nothing, so no change shows. */
+  firstDays?: boolean;
   className?: string;
 }) {
   const t = useTranslations('insights.leaderboard');
@@ -120,7 +124,8 @@ export function Leaderboard({
             }
 
             const entry = brands[line.index];
-            const change = lowSample || stale ? null : arrowChange(entry.scoreChange, locale);
+            const change =
+              lowSample || stale || firstDays ? null : arrowChange(entry.scoreChange, locale);
             return (
               <li key={`${line.index}-${entry.competitorId ?? entry.name}`}>
                 <div

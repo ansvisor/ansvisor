@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { CoverageKpi, InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
 import type { PromptComparison } from '@/lib/insights-same-prompts';
+import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
@@ -68,6 +69,8 @@ function render(
     coverage?: CoverageKpi | null;
     openActions?: OpenActionCounts | null;
     stale?: { day: string | null; paused: boolean } | null;
+    firstDays?: boolean;
+    series?: KpiSeriesDay[] | null;
   } = {},
   /** Open "Show all", so every card is on the page (the default here). */
   showAll = true,
@@ -291,6 +294,37 @@ describe('a first measurement', () => {
     expect(container.textContent?.match(/vs previous period/g)).toHaveLength(2);
     expect(container.textContent).toMatch(/\+12/);
     expect(container.textContent).toMatch(/\+50/);
+  });
+});
+
+/**
+ * A brand's first days (lib/insights-first-days, the owner's mockup of 17 Dec
+ * 2026): even with an earlier day to compare, no card shows a change or a
+ * small daily line, and "vs previous period" reads "first measurement".
+ */
+describe("a brand's first days", () => {
+  const compared: PromptComparison = {
+    basis: 'same',
+    samePrompts: 10,
+    newPrompts: 50,
+    droppedPrompts: 0,
+  };
+  const twoDays = [
+    { mentions: 100, citations: 30 },
+    { mentions: 120, citations: 25 },
+  ] as unknown as KpiSeriesDay[];
+
+  it('show no change and no daily line, and say first measurement', () => {
+    // The five pinned cards (Mentions, Citations and Tracked AI answers among them).
+    render(plan(47, 50), {}, { comparison: compared, series: twoDays }, false);
+    expect(container.querySelectorAll('polyline').length).toBeGreaterThan(0);
+
+    render(plan(47, 50), {}, { comparison: compared, series: twoDays, firstDays: true }, false);
+    expect(container.textContent).not.toContain('vs previous period');
+    expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
+    // Mentions, Citations and Tracked AI answers.
+    expect(container.textContent?.match(/first measurement/g)).toHaveLength(3);
+    expect(container.querySelectorAll('polyline')).toHaveLength(0);
   });
 });
 

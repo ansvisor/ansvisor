@@ -11955,6 +11955,7 @@
       "citations": "Atıflar",
       "citationsTip": "Yanıtlarda sayfalarınıza atıfta bulunulma sayısı. Değişim, önceki döneme göredir.",
       "vsPrevious": "önceki döneme göre",
+      "firstMeasurement": "ilk ölçüm",
       "asOf": "{date} itibarıyla",
       "netSentiment": "Net duygu",
       "netSentimentTip": "Bahsedilmeler sekmesinde olduğu gibi, markanızın adını geçiren yanıtların pozitif eksi negatif oranı.",
@@ -12013,7 +12014,10 @@
       "copyFailed": "Özet kopyalanamadı. Bunun yerine metni seçip kopyalayın.",
       "asOf": "{date} itibarıyla",
       "stalePaused": "Takip duraklatıldığı için değişim gösterilmiyor.",
-      "staleNoRun": "O günden beri çalıştırma olmadığı için değişim gösterilmiyor."
+      "staleNoRun": "O günden beri çalıştırma olmadığı için değişim gösterilmiyor.",
+      "firstMeasurement": "İlk ölçüm",
+      "trendFromDay3": "trend 3. günden itibaren",
+      "firstDaysHint": "Değişimler ve trend çizgisi takibin üçüncü gününden itibaren görünür."
     },
     "platforms": {
       "title": "AI platformuna göre",
@@ -12128,6 +12132,17 @@
       "goalLegend": "Aksiyon Merkezi hedefi",
       "actionCompleted": "Tamamlandı: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# aksiyon} other {# aksiyon}} tamamlandı · {date}"
+    },
+    "firstMeasurement": {
+      "title": "İlk ölçüm · rakiplerle yan yana",
+      "subtitle": "İlk takip yanıtlarından görünürlük puanı",
+      "rank": "#{rank} / {count}",
+      "behind": "{name} gerisinde {value} puan",
+      "ahead": "{name} önünde {value} puan",
+      "tied": "{name} ile eşit",
+      "you": "Siz",
+      "barsLabel": "Markaya göre görünürlük puanı",
+      "note": "<b>Trend çizgisi burada 3. günden itibaren görünür.</b> Her gün yeni bir ölçüm eklenir; kendi yükselişinizi ve rakiplerinizinkini gün gün görürsünüz."
     },
     "topicMap": {
       "title": "Rakiplere karşı konular",

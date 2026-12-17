@@ -11908,6 +11908,7 @@
       "citations": "引用次数",
       "citationsTip": "回答引用您页面的次数。变化情况是与上一周期对比得出的。",
       "vsPrevious": "对比上一周期",
+      "firstMeasurement": "首次测量",
       "asOf": "截至 {date}",
       "netSentiment": "净情绪",
       "netSentimentTip": "提及您品牌的回答中正面占比减去负面占比，与“提及”标签页一致。",
@@ -11966,7 +11967,10 @@
       "copyFailed": "无法复制摘要。请选中文本后手动复制。",
       "asOf": "截至 {date}",
       "stalePaused": "追踪已暂停，因此不显示变化。",
-      "staleNoRun": "此后没有运行，因此不显示变化。"
+      "staleNoRun": "此后没有运行，因此不显示变化。",
+      "firstMeasurement": "首次测量",
+      "trendFromDay3": "第 3 天起显示趋势",
+      "firstDaysHint": "变化和趋势线从跟踪的第三天起显示。"
     },
     "platforms": {
       "title": "按 AI 平台",
@@ -12081,6 +12085,17 @@
       "goalLegend": "Action Center 目标",
       "actionCompleted": "已完成：{title} · {date}",
       "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "首次测量 · 与竞争对手并列",
+      "subtitle": "来自首批跟踪回答的可见度分数",
+      "rank": "#{rank} / {count}",
+      "behind": "落后于 {name} {value} 分",
+      "ahead": "领先于 {name} {value} 分",
+      "tied": "与 {name} 持平",
+      "you": "您",
+      "barsLabel": "各品牌的可见度分数",
+      "note": "<b>趋势线从第 3 天起在此显示。</b>每天都会新增一次测量，您将逐日看到自己和竞争对手的提升。"
     },
     "topicMap": {
       "title": "主题对比竞争对手",

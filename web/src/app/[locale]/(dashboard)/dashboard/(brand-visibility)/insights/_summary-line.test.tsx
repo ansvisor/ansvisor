@@ -48,11 +48,13 @@ async function render({
   full,
   competitors = null,
   comparison = null,
+  firstDays = false,
 }: {
   since?: string;
   full?: boolean;
   competitors?: CompetitorComparisonData | null;
   comparison?: PromptComparison | null;
+  firstDays?: boolean;
 } = {}) {
   await act(async () => {
     root.render(
@@ -63,6 +65,7 @@ async function render({
           trend={trend}
           competitors={competitors}
           comparison={comparison}
+          firstDays={firstDays}
           platformChanges={[
             { name: 'Google AI Mode', cur: 31.3, prev: 29.8, change: 1.5 },
             { name: 'Gemini', cur: 36.7, prev: 38.1, change: -1.4 },
@@ -211,6 +214,22 @@ describe('the summary line', () => {
     for (const button of [askWhy()!, copy()!]) {
       expect(note.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+  });
+
+  it('in a brand’s first days, drops the change and the movers and says First measurement, in bold', async () => {
+    await render({
+      full: true,
+      comparison: { basis: 'same', samePrompts: 5, newPrompts: 0, droppedPrompts: 0 },
+      firstDays: true,
+    });
+    const line = container.querySelector('[data-slot="since-line"]')!;
+    expect(line.textContent).toContain('27.4 visibility');
+    expect(line.textContent).not.toContain('+0.1');
+    expect(line.textContent).not.toContain('Up most');
+    expect(line.textContent).not.toContain('Down most');
+    const context = line.querySelector('[data-slot="summary-context"]')!;
+    expect(context.textContent).toBe('First measurement · trend from day 3');
+    expect(context.querySelector('.font-semibold')?.textContent).toBe('First measurement');
   });
 
   it('with the band hidden, shows the whole line as before: the score, the rank and the labels', async () => {

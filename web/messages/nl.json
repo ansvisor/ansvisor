@@ -11960,6 +11960,7 @@
       "citations": "Citaties",
       "citationsTip": "Aantal keren dat antwoorden uw pagina's citeerden. De verandering is ten opzichte van de vorige periode.",
       "vsPrevious": "vs. vorige periode",
+      "firstMeasurement": "eerste meting",
       "asOf": "stand {date}",
       "netSentiment": "Netto sentiment",
       "netSentimentTip": "Positief minus negatief aandeel van de antwoorden die uw merk noemen, zoals op het tabblad Vermeldingen.",
@@ -12018,7 +12019,10 @@
       "copyFailed": "Kon de samenvatting niet kopiëren. Selecteer de tekst en kopieer deze handmatig.",
       "asOf": "Stand {date}",
       "stalePaused": "De tracking is gepauzeerd, dus er wordt geen verandering getoond.",
-      "staleNoRun": "Sindsdien geen run, dus er wordt geen verandering getoond."
+      "staleNoRun": "Sindsdien geen run, dus er wordt geen verandering getoond.",
+      "firstMeasurement": "Eerste meting",
+      "trendFromDay3": "trend vanaf dag 3",
+      "firstDaysHint": "Veranderingen en de trendlijn verschijnen vanaf de derde dag van tracking."
     },
     "platforms": {
       "title": "Per AI-platform",
@@ -12133,6 +12137,17 @@
       "goalLegend": "Doel in actiecentrum",
       "actionCompleted": "Afgerond: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# actie afgerond} other {# acties afgerond}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "Eerste meting · naast uw concurrenten",
+      "subtitle": "Zichtbaarheidsscore uit de eerste trackingantwoorden",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} punten achter {name}",
+      "ahead": "{value} punten voor {name}",
+      "tied": "Gelijk met {name}",
+      "you": "U",
+      "barsLabel": "Zichtbaarheidsscore per merk",
+      "note": "<b>De trendlijn verschijnt hier vanaf dag 3.</b> Elke dag komt er een nieuwe meting bij; u ziet uw stijging en die van uw concurrenten dag na dag."
     },
     "topicMap": {
       "title": "Onderwerpen vergeleken met concurrenten",
