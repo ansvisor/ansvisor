@@ -69,6 +69,13 @@ export interface CatalogProductSuggestionSourceData {
   /** Tracked prompts whose AI shopping cards showed it, in the last 30 days. */
   cardPrompts: number;
   orders: number;
+  /**
+   * A comparison (scale PR 23): the other product of the same category it is
+   * asked against, both selling or both shown on AI shopping cards (`basis`).
+   * Absent on a question about one product.
+   */
+  pairWith?: { product: string; productId: string; cardPrompts: number; orders: number };
+  basis?: 'orders' | 'cards';
 }
 
 /**
@@ -225,7 +232,12 @@ export function promptSourceData(
   if (product) {
     return {
       kind: 'catalog_product',
-      product_ids: [product.productId],
+      // A comparison keeps both products.
+      product_ids:
+        typeof product.pairWith?.productId === 'string' &&
+        product.pairWith.productId !== product.productId
+          ? [product.productId, product.pairWith.productId]
+          : [product.productId],
       category_id: product.categoryId ?? null,
       category: product.category ? product.category.slice(0, CATEGORY_CHARS) : null,
       suggested_at: s.generatedAt,

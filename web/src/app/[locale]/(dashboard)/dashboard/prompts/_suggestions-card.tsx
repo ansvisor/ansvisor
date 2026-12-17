@@ -239,17 +239,19 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
   const ga = gaSourceData(suggestion);
   const catalog = catalogSourceData(suggestion);
   const product = catalogProductSourceData(suggestion);
-  const catalogTip = product
-    ? tCatalog('tooltipProduct', { product: product.product })
-    : catalog && catalog.priceUnder !== null
-      ? tCatalog('tooltipPrice', {
-          category: catalog.category,
-          products: catalog.products,
-          price: priceText(catalog.priceUnder, catalog.currency),
-        })
-      : catalog
-        ? tCatalog('tooltip', { category: catalog.category, products: catalog.products })
-        : null;
+  const catalogTip = product?.pairWith
+    ? tCatalog('tooltipPair', { product: product.product, other: product.pairWith.product })
+    : product
+      ? tCatalog('tooltipProduct', { product: product.product })
+      : catalog && catalog.priceUnder !== null
+        ? tCatalog('tooltipPrice', {
+            category: catalog.category,
+            products: catalog.products,
+            price: priceText(catalog.priceUnder, catalog.currency),
+          })
+        : catalog
+          ? tCatalog('tooltip', { category: catalog.category, products: catalog.products })
+          : null;
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -1453,10 +1455,24 @@ export function SuggestionsCard({
                                 'max-w-[16rem] gap-1 text-xs font-normal',
                                 LABEL_TONE.yours,
                               )}
-                              title={t('catalog.productLabel', { product: product.product })}
+                              title={
+                                product.pairWith
+                                  ? t('catalog.pairTitle', {
+                                      product: product.product,
+                                      other: product.pairWith.product,
+                                    })
+                                  : t('catalog.productLabel', { product: product.product })
+                              }
                             >
                               <Package className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)} />
-                              <span className="truncate">{product.product}</span>
+                              <span className="truncate">
+                                {product.pairWith
+                                  ? t('catalog.pairLabel', {
+                                      product: product.product,
+                                      other: product.pairWith.product,
+                                    })
+                                  : product.product}
+                              </span>
                             </Badge>
                           ) : (
                             category && (

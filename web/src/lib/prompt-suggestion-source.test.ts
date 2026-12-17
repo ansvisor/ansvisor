@@ -175,6 +175,27 @@ describe('promptSourceData', () => {
     });
   });
 
+  it('keeps both products for a prompt accepted from a comparison (scale PR 23)', () => {
+    const OTHER_ID = '7a1c2b9e-3333-4c3d-8e9f-000000000003';
+    const pair: CatalogProductSuggestionSourceData = {
+      ...productData,
+      pairWith: { product: 'Exos 48', productId: OTHER_ID, cardPrompts: 0, orders: 8 },
+      basis: 'orders',
+    };
+    const s = { source: 'catalog' as const, sourceData: pair };
+    expect(catalogProductSourceData(s)).toBe(pair);
+    expect(fromCatalog(s)).toBe(true);
+    const kept = promptSourceData({ ...s, generatedAt: SUGGESTED_AT });
+    expect(kept).toEqual({
+      kind: 'catalog_product',
+      product_ids: [PRODUCT_ID, OTHER_ID],
+      category_id: CATEGORY_ID,
+      category: 'Bags > Hiking backpacks',
+      suggested_at: SUGGESTED_AT,
+    });
+    expect(validPromptSourceData(kept)).toEqual(kept);
+  });
+
   it('keeps the category, by name too, for one accepted from a category', () => {
     expect(
       promptSourceData({ source: 'catalog', sourceData: categoryData, generatedAt: SUGGESTED_AT }),

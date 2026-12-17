@@ -18084,6 +18084,9 @@
         "tooltipProduct": "Pytanie kupującego o „{product}”, jeden z produktów w Twoim katalogu, które sprzedają się najlepiej lub najczęściej pojawiają się w odpowiedziach zakupowych AI.",
         "filter": "Zakupy",
         "productLabel": "Produkt z Twojego katalogu: {product}",
+        "pairLabel": "{product} vs {other}",
+        "pairTitle": "Produkty z Twojego katalogu: {product} i {other}",
+        "tooltipPair": "Porównanie „{product}” i „{other}”, dwóch produktów z tej samej kategorii Twojego katalogu, które sprzedają się najlepiej lub które odpowiedzi zakupowe AI pokazują najczęściej.",
         "categoryLabel": "Kategoria z Twojego katalogu: {category}"
       },
       "catalogFocus": {
