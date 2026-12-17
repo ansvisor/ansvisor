@@ -6070,6 +6070,14 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "first answers arriving",
+        "first run progress",
+        "answers per platform",
+        "just in",
+        "what the ai said",
+        "answer quote",
+        "quote from the answer",
+        "see the full answer",
         "large brand",
         "figures updated daily",
         "1000 prompts",
@@ -6200,6 +6208,10 @@
           "text": "An active prompt with no volume yet is tracked as usual; only its **Stage**, **Demand** and **Competition** cells wait for its volume analysis, which runs within minutes of adding it, however you add it. Until then **Demand** says **Not enough data**. While it runs, those cells say **Analyzing...**, a spinner under **Stage**, until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
         },
         {
+          "heading": "Your first answers as they arrive",
+          "text": "While a new brand's first tracking runs, the line above the table counts the answers in, with about how long is left. A bar under it fills as they come, and a chip per platform, such as **ChatGPT 10/10**, shows each platform's answers in so far: its dot turns green when they're all in. Each row fills in as its answers land, and a row that just got its first ones is lit for a few seconds with **Just in**, so you can spot it."
+        },
+        {
           "heading": "Read each prompt in full",
           "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, as you scroll sideways (not on a phone). Its **(i)** says what a prompt is: what people ask AI. The **(i)** beside **Topic** says what a topic is: the subject they ask about.\n\nOn a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Demand or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
         },
@@ -6246,6 +6258,10 @@
         {
           "heading": "Platforms in the positions panel",
           "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them. Open a platform to see every day in the range on its own row: the date, whether you were mentioned and cited, and how many runs that day had, lined up in the same columns from day to day.\n\nThe panel's header shows the prompt's work status beside its topic; admins and managers change it there."
+        },
+        {
+          "heading": "What the AI said, in the positions panel",
+          "text": "Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's AI answers. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months."
         },
         {
           "heading": "Organize with tags",

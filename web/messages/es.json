@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, one {~# hora} other {~# horas}}",
     "fillsIn": "Esto se completará cuando finalice el seguimiento.",
     "fillsLive": "Las filas se completan a medida que llegan las respuestas.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Acaba de llegar",
     "ready": "Sus primeros resultados están listos",
     "moreArriving": "Están llegando nuevas respuestas",
     "moreQueued": "Su seguimiento comenzará en cuanto le llegue su turno",
@@ -19095,6 +19097,15 @@
         "cited": "Solo citado",
         "none": "Sin resultado",
         "untracked": "Sin seguimiento"
+      },
+      "quote": {
+        "label": "Cita de la respuesta",
+        "seeFull": "Ver la respuesta completa",
+        "seeFullLabel": "Ver la respuesta completa de {platform}",
+        "key": {
+          "brand": "Tu marca",
+          "competitors": "Competidores"
+        }
       },
       "tone": {
         "Early": "Al principio",

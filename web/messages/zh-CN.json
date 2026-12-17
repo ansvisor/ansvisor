@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, other {约 # 小时}}",
     "fillsIn": "跟踪完成后将显示在此处。",
     "fillsLive": "回答到达后，各行会随之填充。",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "刚刚到达",
     "ready": "您的首批结果已就绪",
     "moreArriving": "新的回答正在生成中",
     "moreQueued": "轮到时将立即开始您的跟踪",
@@ -19039,6 +19041,15 @@
         "cited": "仅被引用",
         "none": "无结果",
         "untracked": "未追踪"
+      },
+      "quote": {
+        "label": "回答摘录",
+        "seeFull": "查看完整回答",
+        "seeFullLabel": "查看 {platform} 的完整回答",
+        "key": {
+          "brand": "你的品牌",
+          "competitors": "竞争对手"
+        }
       },
       "tone": {
         "Early": "较早",
