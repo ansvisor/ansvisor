@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ComponentType, useCallback } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { buildCitationDetailHref } from '@/components/citations/filter-bar';
@@ -82,7 +82,7 @@ import { MODEL_PROVIDER_LABELS, PLATFORM_LABELS } from '@/config/platform-labels
 import { dayRuns, groupByPlatform, type PlatformGroup } from './grouping';
 import { dayRangeBounds, viewerTimeZone } from '@/lib/time-zone';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
-import { PROMPT_ANSWERS_ANCHOR } from '@/lib/prompt-answers-link';
+import { PROMPT_ANSWER_PARAM, PROMPT_ANSWERS_ANCHOR } from '@/lib/prompt-answers-link';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
@@ -513,10 +513,13 @@ function PlatformResultGroup({
   expanded,
   onToggle,
   dailyRuns = 1,
+  openRunId = null,
 }: {
   group: PlatformGroup;
   expanded: boolean;
   onToggle: () => void;
+  /** The answer a link asked for (?answer=): open from the start. */
+  openRunId?: string | null;
   /** The prompt's runs a day (00638): above 1, each answer says which run it was. */
   dailyRuns?: number;
 }) {
@@ -526,7 +529,9 @@ function PlatformResultGroup({
   const runOf = useMemo(() => (dailyRuns > 1 ? dayRuns(group.results) : null), [dailyRuns, group]);
   const hiddenCount = group.results.length - visibleRuns.length;
   // Several answers can be open at once, so two runs can be read side by side.
-  const [openRuns, setOpenRuns] = useState<Set<string>>(new Set());
+  const [openRuns, setOpenRuns] = useState<Set<string>>(
+    () => new Set(openRunId && group.results.some((r) => r.id === openRunId) ? [openRunId] : []),
+  );
   const toggleRun = (id: string) =>
     setOpenRuns((prev) => {
       const next = new Set(prev);
@@ -592,7 +597,11 @@ function PlatformResultGroup({
             {visibleRuns.map((result, index) => {
               const open = openRuns.has(result.id);
               return (
-                <div key={result.id} className={cn(index > 0 && 'border-t')}>
+                <div
+                  key={result.id}
+                  data-answer-id={result.id}
+                  className={cn('scroll-mt-20', index > 0 && 'border-t')}
+                >
                   <div
                     role="button"
                     tabIndex={0}
@@ -700,6 +709,8 @@ export default function PromptDetailPage() {
   const params = useParams();
   const router = useRouter();
   const promptId = params.id as string;
+  // A link from the positions panel names the answer to open (?answer=).
+  const linkedAnswerId = useSearchParams()?.get(PROMPT_ANSWER_PARAM) ?? null;
 
   const { canManage } = useUserRole();
   const t = useTranslations('prompts.detail');
@@ -878,7 +889,12 @@ export default function PromptDetailPage() {
         setData(detail);
 
         const groups = groupByPlatform(detail.results);
-        setExpanded(new Set(groups.length > 0 ? [groups[0].key] : []));
+        // The linked answer's platform, else the first one.
+        const linked = linkedAnswerId
+          ? groups.find((g) => g.results.some((r) => r.id === linkedAnswerId))
+          : undefined;
+        const first = linked ?? groups[0];
+        setExpanded(new Set(first ? [first.key] : []));
       } catch (err) {
         if (isCancelled?.()) return;
 
@@ -893,7 +909,7 @@ export default function PromptDetailPage() {
         }
       }
     },
-    [promptId, datePreset, customFrom, customTo, t],
+    [promptId, datePreset, customFrom, customTo, t, linkedAnswerId],
   );
 
   useEffect(() => {
@@ -913,8 +929,16 @@ export default function PromptDetailPage() {
   const hasData = data !== null;
   useEffect(() => {
     if (!hasData || window.location.hash !== `#${PROMPT_ANSWERS_ANCHOR}`) return;
-    document.getElementById(PROMPT_ANSWERS_ANCHOR)?.scrollIntoView?.({ block: 'start' });
-  }, [hasData]);
+    // The linked answer itself when it's on the page, else the section.
+    const answer = linkedAnswerId
+      ? Array.from(document.querySelectorAll<HTMLElement>('[data-answer-id]')).find(
+          (el) => el.dataset.answerId === linkedAnswerId,
+        )
+      : undefined;
+    (answer ?? document.getElementById(PROMPT_ANSWERS_ANCHOR))?.scrollIntoView?.({
+      block: 'start',
+    });
+  }, [hasData, linkedAnswerId]);
 
   const togglePlatform = (key: string) =>
     setExpanded((prev) => {
@@ -1162,6 +1186,7 @@ export default function PromptDetailPage() {
                     expanded={expanded.has(group.key)}
                     onToggle={() => togglePlatform(group.key)}
                     dailyRuns={data.prompt.dailyRuns}
+                    openRunId={linkedAnswerId}
                   />
                 ))
               )}

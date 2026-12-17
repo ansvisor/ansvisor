@@ -6,4 +6,9 @@ describe('promptAnswersHref', () => {
     expect(promptAnswersHref('p1')).toBe('/dashboard/prompts/p1#ai-answers');
     expect(PROMPT_ANSWERS_ANCHOR).toBe('ai-answers');
   });
+
+  it('names the answer to open when given one', () => {
+    expect(promptAnswersHref('p1', 'r1')).toBe('/dashboard/prompts/p1?answer=r1#ai-answers');
+    expect(promptAnswersHref('p1', null)).toBe('/dashboard/prompts/p1#ai-answers');
+  });
 });

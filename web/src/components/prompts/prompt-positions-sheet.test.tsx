@@ -431,6 +431,7 @@ describe('PromptPositionsSheet', () => {
           p.id === 'chatgpt-web'
             ? {
                 ...p,
+                latest: p.latest ? { ...p.latest, id: 'r-latest' } : p.latest,
                 latestQuote: [
                   { text: '…try ' },
                   { text: 'Acme Coffee', kind: 'brand' as const },
@@ -472,8 +473,9 @@ describe('PromptPositionsSheet', () => {
         expect(quote.querySelector('figcaption')?.textContent).toBe(
           'Quote from the answerSee the full answer',
         );
+        // The link opens this very answer on the prompt page.
         const link = quote.querySelector('a')!;
-        expect(link.getAttribute('href')).toBe('/dashboard/prompts/p1#ai-answers');
+        expect(link.getAttribute('href')).toBe('/dashboard/prompts/p1?answer=r-latest#ai-answers');
         expect(document.querySelector('[data-slot="quote-key"]')?.textContent).toBe(
           'Your brandCompetitors',
         );
