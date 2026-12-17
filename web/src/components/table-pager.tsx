@@ -20,14 +20,8 @@ import {
 
 export const PAGE_SIZE = 100;
 
-/** The rows per page a person can pick (owner, 17 Dec 2026). */
-export const PAGE_SIZE_OPTIONS = [50, 100, 250, 500, 1000] as const;
-
-/** A stored rows-per-page choice, when it is one of the options. */
-export function parsePageSize(value: string | null): number | null {
-  const n = Number(value);
-  return (PAGE_SIZE_OPTIONS as readonly number[]).includes(n) ? n : null;
-}
+export { PAGE_SIZE_OPTIONS, parsePageSize } from '@/lib/page-size';
+import { PAGE_SIZE_OPTIONS, parsePageSize } from '@/lib/page-size';
 
 /**
  * Rows per page, remembered in this browser under `storageKey`. Starts at

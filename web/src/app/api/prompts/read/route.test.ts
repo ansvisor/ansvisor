@@ -121,4 +121,76 @@ describe('POST /api/prompts/read', () => {
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: 'Failed to load' });
   });
+
+  describe('tablePage', () => {
+    const query = {
+      page: 0,
+      pageSize: 50,
+      search: 'shoe',
+      status: 'tracked',
+      work: 'all',
+      tags: [],
+      tagMatch: 'all',
+      stage: 'all',
+      performance: 'all',
+      sort: null,
+      dir: 'desc',
+      board: false,
+      volumes: false,
+    };
+    const roster = {
+      promptSets: [
+        {
+          prompts: [
+            {
+              id: 'a',
+              text: 'best shoe',
+              isActive: true,
+              createdAt: '2026-01-01T00:00:00Z',
+              tags: [],
+            },
+            { id: 'b', text: 'socks', isActive: true, createdAt: '2026-01-01T00:00:00Z', tags: [] },
+          ],
+        },
+      ],
+      visibility: {},
+      positions: {},
+      volumes: [],
+      quota: null,
+      volumesDegraded: false,
+      visibilityDegraded: false,
+      improving: {},
+    };
+
+    it('answers one searched page, reading the roster without the volumes', async () => {
+      user = { id: 'tp1' };
+      reads.getPromptsPageData.mockResolvedValue(roster);
+      const res = await post({ read: 'tablePage', args: [BRAND, { days: 30 }, query] });
+      expect(res.status).toBe(200);
+      const { data } = await res.json();
+      expect(data.rows.map((p: { id: string }) => p.id)).toEqual(['a']);
+      expect(data.total).toBe(1);
+      expect(reads.getPromptsPageData).toHaveBeenCalledWith(
+        BRAND,
+        expect.objectContaining({ days: 30, volumes: false }),
+      );
+      expect(reads.getPromptVolumes).not.toHaveBeenCalled();
+    });
+
+    it('reads the roster once a minute however often the page changes', async () => {
+      user = { id: 'tp2' };
+      reads.getPromptsPageData.mockResolvedValue(roster);
+      await post({ read: 'tablePage', args: [BRAND, { days: 30 }, query] });
+      await post({ read: 'tablePage', args: [BRAND, { days: 30 }, { ...query, search: '' }] });
+      expect(reads.getPromptsPageData).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses a page size it does not offer', async () => {
+      const res = await post({
+        read: 'tablePage',
+        args: [BRAND, null, { ...query, pageSize: 70 }],
+      });
+      expect(res.status).toBe(400);
+    });
+  });
 });
