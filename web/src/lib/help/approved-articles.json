@@ -6070,6 +6070,10 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "what the ai said",
+        "answer quote",
+        "quote from the answer",
+        "see the full answer",
         "large brand",
         "figures updated daily",
         "1000 prompts",
@@ -6246,6 +6250,10 @@
         {
           "heading": "Platforms in the positions panel",
           "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them. Open a platform to see every day in the range on its own row: the date, whether you were mentioned and cited, and how many runs that day had, lined up in the same columns from day to day.\n\nThe panel's header shows the prompt's work status beside its topic; admins and managers change it there."
+        },
+        {
+          "heading": "What the AI said, in the positions panel",
+          "text": "Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's AI answers. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months."
         },
         {
           "heading": "Organize with tags",

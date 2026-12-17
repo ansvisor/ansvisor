@@ -18691,6 +18691,15 @@
         "none": "No result",
         "untracked": "Not tracked"
       },
+      "quote": {
+        "label": "Quote from the answer",
+        "seeFull": "See the full answer",
+        "seeFullLabel": "See the full answer from {platform}",
+        "key": {
+          "brand": "Your brand",
+          "competitors": "Competitors"
+        }
+      },
       "tone": {
         "Early": "Early",
         "Mid": "Mid",

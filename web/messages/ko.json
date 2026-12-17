@@ -19052,6 +19052,15 @@
         "none": "결과 없음",
         "untracked": "추적 안 됨"
       },
+      "quote": {
+        "label": "답변 인용",
+        "seeFull": "전체 답변 보기",
+        "seeFullLabel": "{platform} 전체 답변 보기",
+        "key": {
+          "brand": "내 브랜드",
+          "competitors": "경쟁사"
+        }
+      },
       "tone": {
         "Early": "초반",
         "Mid": "중반",
