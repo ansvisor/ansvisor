@@ -37,6 +37,8 @@ export type PromptsReadOptions = NonNullable<Parameters<typeof prompt.getPrompts
   serverOver?: number;
   /** Not from the server's minute of cache: after a change. */
   fresh?: boolean;
+  /** With serverOver: the table's first page, read in the same request. */
+  table?: PromptTableQuery & { volumes: boolean };
 };
 
 export const readPromptsPageData = (

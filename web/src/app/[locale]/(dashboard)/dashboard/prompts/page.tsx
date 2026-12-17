@@ -166,7 +166,14 @@ import {
   VOLUME_READ_RETRIES,
 } from '@/lib/prompts-reads';
 import type { PromptRosterSummary, PromptTableQuery } from '@/lib/prompt-table-page';
-import { useServerTablePage, type ServerTableSource } from './_server-table';
+import {
+  expectsServerPaging,
+  rememberServerPaging,
+  tableQueryKey,
+  useServerTablePage,
+  type Query as ServerTableQuery,
+  type ServerTableSource,
+} from './_server-table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
@@ -1338,7 +1345,11 @@ export default function PromptsPage() {
     brandId: string;
     summary: PromptRosterSummary;
     version: number;
+    seed: ServerTableSource['seed'];
   } | null>(null);
+  // The table's search, filters, sort and page as it last rendered: a large
+  // brand's read asks for that page with the summary, in one request.
+  const tableQueryRef = useRef<ServerTableQuery | null>(null);
   const [visibility, setVisibility] = useState<Record<string, PromptVisibilitySummary>>({});
   const [positions, setPositions] = useState<Record<string, PromptPositionCell>>({});
   const [loading, setLoading] = useState(true);
@@ -1631,9 +1642,29 @@ export default function PromptsPage() {
         serverOver: serverPagingOver,
       };
       const key = readKey(brandId, 'promptsPage', args);
-      const apply = (page: Awaited<ReturnType<typeof readPromptsPageData>>, isFirst: boolean) => {
+      // A brand expected to page on the server sends its table's query, and
+      // the first page comes back with the summary.
+      const table =
+        serverPagingOver !== undefined && (serverPagingOver === 1 || expectsServerPaging(brandId))
+          ? tableQueryRef.current
+          : null;
+      const apply = (
+        page: Awaited<ReturnType<typeof readPromptsPageData>>,
+        isFirst: boolean,
+        sent: ServerTableQuery | null = null,
+      ) => {
         setServerRead((prev) =>
-          page.server ? { brandId, summary: page.server, version: (prev?.version ?? 0) + 1 } : null,
+          page.server
+            ? {
+                brandId,
+                summary: page.server,
+                version: (prev?.version ?? 0) + 1,
+                seed:
+                  sent && page.serverPage
+                    ? { key: tableQueryKey(sent), page: page.serverPage }
+                    : null,
+              }
+            : null,
         );
         setAllPrompts(page.promptSets.flatMap((ps) => ps.prompts));
         setVisibility(page.visibility);
@@ -1676,11 +1707,13 @@ export default function PromptsPage() {
           volumes: false,
           // After a change, the server's minute of cache predates it.
           fresh: !fromCache,
+          table: table ?? undefined,
         });
         if (stale()) return;
+        if (serverPagingOver !== undefined) rememberServerPaging(brandId, Boolean(page.server));
         // A degraded read isn't kept: the next visit reads it whole.
         if (!page.visibilityDegraded) rememberRead(key, page);
-        apply(page, first);
+        apply(page, first, table);
         if (page.visibilityDegraded && !silent) toast.warning(tPrompts('visibilityDegraded'));
       } catch (err) {
         if (stale()) return;
@@ -2302,12 +2335,14 @@ export default function PromptsPage() {
                 failed={loadFailed}
                 onRetry={() => void loadData()}
                 prompts={allPrompts}
+                tableQueryRef={tableQueryRef}
                 server={
                   server
                     ? {
                         brandId: server.brandId,
                         summary: server.summary,
                         version: server.version,
+                        seed: server.seed,
                         options: {
                           days: range?.days,
                           from: range?.from,
@@ -2923,6 +2958,7 @@ function AllPromptsTab({
   suggestionCount = null,
   onSuggestPrompts,
   server = null,
+  tableQueryRef,
 }: {
   /** Suggestions waiting on the Suggestions tab, for the Suggest prompts button; null until read. */
   suggestionCount?: number | null;
@@ -3013,6 +3049,8 @@ function AllPromptsTab({
    * and `prompts` and the figures are empty. Null: the roster, as before.
    */
   server?: (ServerTableSource & { summary: PromptRosterSummary }) | null;
+  /** Where the table leaves its query, for the page's next read (Scale PR 5). */
+  tableQueryRef?: { current: ServerTableQuery | null };
 }) {
   const tCommon = useTranslations('common');
   const tManagers = useTranslations('managersOnly');
@@ -3877,23 +3915,25 @@ function AllPromptsTab({
   // A large brand's page holds just the rows on screen; the Board shows the
   // first BOARD_SERVER_ROWS, with a note to narrow them.
   const shownRows = server ? filtered : filtered.slice(promptsPager.start, promptsPager.end);
-  const nextServerQuery = server
-    ? {
-        page: board ? 0 : promptsPager.page,
-        pageSize: board ? BOARD_SERVER_ROWS : pageSize,
-        search: search.trim(),
-        status: statusFilter,
-        work: workFilter,
-        tags: tagFilter,
-        tagMatch,
-        stage: stageFilter,
-        performance: performanceFilter,
-        sort: rawSort,
-        dir,
-        board,
-        volumes: true,
-      }
-    : null;
+  const tableQuery: ServerTableQuery = {
+    page: board ? 0 : promptsPager.page,
+    pageSize: board ? BOARD_SERVER_ROWS : pageSize,
+    search: search.trim(),
+    status: statusFilter,
+    work: workFilter,
+    tags: tagFilter,
+    tagMatch,
+    stage: stageFilter,
+    performance: performanceFilter,
+    sort: rawSort,
+    dir,
+    board,
+    volumes: true,
+  };
+  const nextServerQuery = server ? tableQuery : null;
+  useEffect(() => {
+    if (tableQueryRef) tableQueryRef.current = tableQuery;
+  });
   if (JSON.stringify(nextServerQuery) !== JSON.stringify(serverQuery)) {
     setServerQuery(nextServerQuery);
   }

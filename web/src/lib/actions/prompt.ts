@@ -1805,6 +1805,8 @@ export interface PromptsPageData {
    * (promptSets, visibility, positions empty). Set by /api/prompts/read.
    */
   server?: import('@/lib/prompt-table-page').PromptRosterSummary;
+  /** With `server`: the table's first page, for the query the page sent. */
+  serverPage?: import('@/lib/prompt-table-page').PromptTablePage;
 }
 
 /** What the page asks of getPromptsPageData besides the rows. */

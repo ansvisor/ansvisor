@@ -20,6 +20,16 @@ export interface ServerTableSource {
   options: PromptsReadOptions;
   /** Bumped with each read of the page: the rows are read again. */
   version: number;
+  /**
+   * The first page, read with the summary for the query the page sent
+   * (its key, tableQueryKey): shown without a read of its own.
+   */
+  seed?: { key: string; page: PromptTablePage } | null;
+}
+
+/** A query's key: the first page read with the summary is matched by it. */
+export function tableQueryKey(query: Query): string {
+  return JSON.stringify(query);
 }
 
 /** How long typing in the search waits before it asks the server. */
@@ -27,7 +37,7 @@ export const SEARCH_WAIT_MS = 300;
 /** The most pages kept in this browser for a source: the ones read ahead. */
 const KEPT_PAGES = 20;
 
-type Query = PromptTableQuery & { volumes: boolean };
+export type Query = PromptTableQuery & { volumes: boolean };
 
 export function useServerTablePage(source: ServerTableSource | null, query: Query | null) {
   const [page, setPage] = useState<PromptTablePage | null>(null);
@@ -41,7 +51,7 @@ export function useServerTablePage(source: ServerTableSource | null, query: Quer
   const sourceKey = source ? JSON.stringify([source.brandId, source.options, source.version]) : '';
   if (keptFor.current !== sourceKey) {
     keptFor.current = sourceKey;
-    kept.current = new Map();
+    kept.current = new Map(source?.seed ? [[source.seed.key, source.seed.page]] : []);
   }
 
   // The source as last rendered: the reads follow its key, not each new object.
@@ -51,7 +61,7 @@ export function useServerTablePage(source: ServerTableSource | null, query: Quer
     (q: Query) => {
       const source = sourceRef.current;
       if (!source) return Promise.reject(new Error('no source'));
-      const key = JSON.stringify(q);
+      const key = tableQueryKey(q);
       const hit = kept.current.get(key);
       if (hit) return Promise.resolve(hit);
       return readPromptTablePage(source.brandId, source.options, q).then((read) => {
@@ -133,4 +143,35 @@ export function useServerTablePage(source: ServerTableSource | null, query: Quer
   }, [fetchPage, queryKey]);
 
   return { page: source ? page : null, failed, reading, retry };
+}
+
+// The brands this browser last saw paged on the server: their next read asks
+// for the table's first page with the summary. A wrong guess costs a volumes
+// read the page makes anyway; no guess costs one read after the other.
+const SERVER_BRANDS_KEY = 'ansvisor.prompts.serverBrands';
+const KEPT_BRANDS = 50;
+
+function serverBrands(): string[] {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(SERVER_BRANDS_KEY) ?? '[]');
+    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Whether a brand's table paged on the server when this browser last read it. */
+export function expectsServerPaging(brandId: string): boolean {
+  return serverBrands().includes(brandId);
+}
+
+/** Notes whether a brand's table pages on the server, for its next read. */
+export function rememberServerPaging(brandId: string, paged: boolean) {
+  const brands = serverBrands().filter((id) => id !== brandId);
+  if (paged) brands.unshift(brandId);
+  try {
+    window.localStorage.setItem(SERVER_BRANDS_KEY, JSON.stringify(brands.slice(0, KEPT_BRANDS)));
+  } catch {
+    // Storage full or off: the next read just takes one read after the other.
+  }
 }
