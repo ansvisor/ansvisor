@@ -18,6 +18,14 @@ describe('answerProse', () => {
     ).toBe('Top tools: # · Tool · License. 6 · Oneglanse · MIT. 7 · Acme · MIT. All free.');
   });
 
+  it('drops numbered source marks, linked or not', () => {
+    expect(
+      answerProse(
+        'Audit toolkits [[1]](https://a.com/x). Acme leads [2](https://b.com) and Brewline [3].',
+      ),
+    ).toBe('Audit toolkits. Acme leads and Brewline.');
+  });
+
   it('keeps a pipe inside a sentence', () => {
     expect(answerProse('Use A | B when needed.')).toBe('Use A | B when needed.');
   });
