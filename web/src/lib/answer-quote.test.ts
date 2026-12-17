@@ -21,6 +21,15 @@ const marked = (segments: TextSegment[] | null) =>
   (segments ?? []).filter((s) => s.kind).map((s) => [s.kind, s.text]);
 
 describe('answerQuote', () => {
+  it('quotes a table as words, without its pipes or rule lines', () => {
+    const quote = answerQuote(
+      '| # | Tool | License |\n| :--- | :--- | :--- |\n| 6 | Brewline | MIT |\n| 7 | Acme Coffee | MIT |',
+      names,
+    );
+    expect(text(quote)).toBe('# · Tool · License. 6 · Brewline · MIT. 7 · Acme Coffee · MIT.');
+    expect(text(quote)).not.toContain('|');
+  });
+
   it('quotes the start of the answer when the brand comes first', () => {
     const quote = answerQuote(`Acme Coffee leads the list. ${words(80)}`, names);
     expect(text(quote).startsWith('Acme Coffee leads the list.')).toBe(true);

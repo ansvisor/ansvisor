@@ -9,6 +9,18 @@ describe('answerProse', () => {
       ),
     ).toBe('Best picks Acme is great, see quoted 1. #1 pick');
   });
+
+  it('reads a table as rows of words, without its pipes or rule lines', () => {
+    expect(
+      answerProse(
+        'Top tools:\n\n| # | Tool | License |\n| :--- | :---: | ---: |\n| 6 | Oneglanse | MIT |\n|7|**Acme**|MIT|\n\nAll free.',
+      ),
+    ).toBe('Top tools: # · Tool · License. 6 · Oneglanse · MIT. 7 · Acme · MIT. All free.');
+  });
+
+  it('keeps a pipe inside a sentence', () => {
+    expect(answerProse('Use A | B when needed.')).toBe('Use A | B when needed.');
+  });
 });
 
 describe('mentionExcerpt', () => {
