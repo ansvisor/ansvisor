@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Sayfa başına satır",
       "next": "Sonraki",
       "previous": "Önceki",
       "range": "{start}–{end} / {total}"

@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Filas por página",
       "next": "Siguiente",
       "previous": "Anterior",
       "range": "{start}–{end} de {total}"

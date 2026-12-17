@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "1ページの行数",
       "next": "次へ",
       "previous": "前へ",
       "range": "{total}件中{start}～{end}件"
