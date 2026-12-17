@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, one {~# heure} other {~# heures}}",
     "fillsIn": "Ceci se remplira une fois le suivi terminé.",
     "fillsLive": "Les lignes se remplissent à mesure que les réponses arrivent.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Vient d’arriver",
     "ready": "Vos premiers résultats sont prêts",
     "moreArriving": "De nouvelles réponses arrivent",
     "moreQueued": "Votre suivi commencera dès que son tour viendra",

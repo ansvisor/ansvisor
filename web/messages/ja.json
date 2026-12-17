@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, other {約#時間}}",
     "fillsIn": "トラッキング完了後にここに表示されます。",
     "fillsLive": "回答が届くと、行が順に埋まります。",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "今届きました",
     "ready": "最初の結果の準備ができました",
     "moreArriving": "新しい回答が届いています",
     "moreQueued": "順番が来次第、トラッキングが開始されます",

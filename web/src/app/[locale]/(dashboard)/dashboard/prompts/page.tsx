@@ -144,6 +144,8 @@ import {
 } from '@/lib/prompt-position-summary';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
+import { useJustIn } from '@/hooks/use-just-in';
+import { platformFill } from '@/lib/first-run-fill';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -2035,6 +2037,15 @@ export default function PromptsPage() {
     }, FIRST_RUN_ROWS_POLL_MS);
     return () => clearInterval(timer);
   }, [filling, promptDataWanted, loading, loadData]);
+  // The first run's answers as they land: each platform's count beside the
+  // banner, and the rows that just got theirs lit for a moment.
+  const answeredIds = useMemo(() => new Set(Object.keys(visibility)), [visibility]);
+  const justIn = useJustIn(answeredIds, filling);
+  const firstRunPlatforms = useMemo(
+    () =>
+      firstRun && !firstRun.queued && !server ? platformFill(allPrompts, positions) : undefined,
+    [firstRun, server, allPrompts, positions],
+  );
   const startTrackNow = guard((ids: string[]) => void trackNow.start(ids), {
     action: tActions('trackPrompts'),
   });
@@ -2325,7 +2336,9 @@ export default function PromptsPage() {
                   addMore={canSwap && locationQuota?.planId === 'growth'}
                 />
               )}
-              {firstRun && promptCount > 0 && <FirstRunEmptyState run={firstRun} live />}
+              {firstRun && promptCount > 0 && (
+                <FirstRunEmptyState run={firstRun} live platforms={firstRunPlatforms} />
+              )}
               <AllPromptsTab
                 suggestionCount={listCounts.suggestions}
                 onSuggestPrompts={() => showSection('all', 'suggestions')}
@@ -2406,6 +2419,7 @@ export default function PromptsPage() {
                     )}
                   </>
                 }
+                justIn={justIn}
                 trackNow={
                   canManage
                     ? {
@@ -2946,6 +2960,7 @@ function AllPromptsTab({
   locationFilter,
   notices,
   trackNow,
+  justIn,
   statusFilter,
   onStatusFilterChange,
   onSwap,
@@ -3009,6 +3024,8 @@ function AllPromptsTab({
    * Track now in the bulk bar, for the selected prompts with no answers yet;
    * undefined for those who can't track.
    */
+  /** Prompts whose first answers just landed (useJustIn): lit for a moment. */
+  justIn?: ReadonlySet<string>;
   trackNow?: {
     /** The active prompts with no answers yet. */
     noAnswers: ReadonlySet<string>;
@@ -3056,6 +3073,7 @@ function AllPromptsTab({
   const tManagers = useTranslations('managersOnly');
   const failureToast = useFailureToast();
   const tPrompts = useTranslations('prompts');
+  const tFirstRun = useTranslations('firstRun');
   const tVolumes = useTranslations('prompts.volumeInsights');
   // A large brand's page, read from the server for the search, filters, sort
   // and page set below (serverQuery). The rows and their figures stand in
@@ -4944,9 +4962,11 @@ function AllPromptsTab({
                   <TableRow
                     key={p.id}
                     className={cn(
-                      'hover:bg-muted/50',
+                      'hover:bg-muted/50 transition-colors duration-700',
                       opensPositionsPanel(vis) && 'cursor-pointer',
+                      justIn?.has(p.id) && 'bg-[var(--gold-glow)]',
                     )}
+                    data-just-in={justIn?.has(p.id) || undefined}
                     data-state={selectedIds.has(p.id) ? 'selected' : undefined}
                     // A click on the row's free space opens See positions, as the
                     // chart button does (which stays, for the keyboard).
@@ -4980,6 +5000,14 @@ function AllPromptsTab({
                           reference={{ type: 'prompt', id: p.id, label: p.text }}
                           className="-mt-0.5 shrink-0"
                         />
+                        {justIn?.has(p.id) && (
+                          <Badge
+                            variant="secondary"
+                            className="shrink-0 bg-[var(--gold-glow)] text-[10px] text-gold-foreground"
+                          >
+                            {tFirstRun('justIn')}
+                          </Badge>
+                        )}
                       </div>
                       {(p.tags ?? []).length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-1">
