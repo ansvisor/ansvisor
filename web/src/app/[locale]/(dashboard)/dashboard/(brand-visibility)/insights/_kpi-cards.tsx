@@ -461,6 +461,11 @@ interface KpiRowsProps {
    * change; the cards that would say what it is against say the day instead.
    */
   stale?: { day: string | null; paused: boolean } | null;
+  /**
+   * The brand's first days (lib/insights-first-days): no card shows a change
+   * or a sparkline, and "vs previous period" reads "first measurement".
+   */
+  firstDays?: boolean;
 }
 
 /**
@@ -484,6 +489,7 @@ export function KpiRows({
   mentionsHref = '/dashboard/mentions',
   openActions = null,
   stale = null,
+  firstDays = false,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
   const locale = useLocale();
@@ -512,7 +518,8 @@ export function KpiRows({
   // A brand's first measurement has no earlier period: no card shows a
   // change, and Tracked prompts no "+N" new prompts (every prompt is new).
   // Nor do figures that are old: nothing came in since to move them.
-  const first = isFirstMeasurement({ comparison }) || stale !== null;
+  // Nor in a brand's first days: a day or two compare next to nothing.
+  const first = isFirstMeasurement({ comparison }) || stale !== null || firstDays;
   const changeOf = (delta: Change | null) => (first ? null : delta);
   const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
   const neutral = (delta: Change | null): Change | null => delta && { ...delta, tone: 'neutral' };
@@ -575,9 +582,11 @@ export function KpiRows({
   const vsPrevious = (change: number | null) =>
     stale
       ? stale.day && t('asOf', { date: stale.day })
-      : change === null || first
-        ? null
-        : t('vsPrevious');
+      : firstDays
+        ? t('firstMeasurement')
+        : change === null || first
+          ? null
+          : t('vsPrevious');
 
   const quota =
     trackedPrompts && trackedPrompts.quotaLimit !== -1
@@ -597,8 +606,9 @@ export function KpiRows({
             ? t('limitReached')
             : t('slotsLeft', { count: quota.limit - quota.used });
 
+  // No small daily line in a brand's first days: a point or two draw nothing worth reading.
   const daily = <K extends keyof KpiSeriesDay>(key: K) =>
-    series ? series.map((d) => d[key] as number | null) : null;
+    series && !firstDays ? series.map((d) => d[key] as number | null) : null;
 
   // The person's row (profiles.kpi_pins), this browser's copy first so the
   // row doesn't move when the profile answers. A row pinned before Tracked
@@ -706,7 +716,7 @@ export function KpiRows({
               : t('lowSample', { count: samples.visibility.count })
             : visibilitySub
         }
-        spark={trend ? trend.points.map((p) => p.values.you ?? null) : null}
+        spark={trend && !firstDays ? trend.points.map((p) => p.values.you ?? null) : null}
         onClick={() => onBreakdown('visibility')}
         {...formulaFor('visibility', t('visibility'))}
         answers={seeAnswers(

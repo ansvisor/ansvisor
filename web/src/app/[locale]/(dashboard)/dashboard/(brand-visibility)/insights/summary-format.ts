@@ -45,6 +45,12 @@ export interface SummaryInput {
    * line says what day it is as of. Absent or null, the figures are current.
    */
   stale?: { day: string | null; paused: boolean } | null;
+  /**
+   * The brand's first days (lib/insights-first-days): its answers don't
+   * cover three days yet, so nothing is compared, whatever the period
+   * before holds, and the line says the trend comes from day 3.
+   */
+  firstDays?: boolean;
 }
 
 /**
@@ -70,7 +76,7 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
   const f = numberFormat(locale);
   const lowSample = input.answers !== undefined && input.answers < LOW_SAMPLE_ANSWERS;
   // Nothing before this period, or nothing new since the figures' day: no change, nothing moved.
-  const first = isFirstMeasurement(input) || Boolean(input.stale);
+  const first = isFirstMeasurement(input) || Boolean(input.stale) || Boolean(input.firstDays);
 
   // No score without the trend: a missing read must not read as 0. Under 20
   // answers the score says so, and no change is read into so few.
@@ -132,7 +138,8 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
 
 /**
  * What the change compares: the previous window and the prompts left out or
- * in; on a first measurement, that there is nothing earlier to compare. For
+ * in; on a first measurement, that there is nothing earlier to compare (in
+ * the brand's first days, that the trend comes from day 3). For
  * figures that are old, the day they are as of and why no change shows.
  */
 export function summaryContext(
@@ -144,6 +151,7 @@ export function summaryContext(
     const why = t(input.stale.paused ? 'stalePaused' : 'staleNoRun');
     return input.stale.day ? `${t('asOf', { date: input.stale.day })} · ${why}` : why;
   }
+  if (input.firstDays) return `${t('firstMeasurement')} · ${t('trendFromDay3')}`;
   if (isFirstMeasurement(input)) return tCompare('firstMeasurement');
   const { trend, comparison } = input;
   const parts = [

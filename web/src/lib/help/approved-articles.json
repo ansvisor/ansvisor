@@ -8147,6 +8147,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "first measurement",
+        "first days",
+        "trend from day 3",
         "tracked ai answers",
         "how many ai answers",
         "answer count",
@@ -8211,7 +8214,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -8248,6 +8251,10 @@
         {
           "heading": "The summary line",
           "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank."
+        },
+        {
+          "heading": "A brand's first days",
+          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how many points you are behind the leader.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
         },
         {
           "heading": "The key metric cards",

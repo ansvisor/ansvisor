@@ -1260,3 +1260,43 @@ describe('the Share of funnel card', () => {
     expect(card()).toBeNull();
   });
 });
+
+// ─── A brand's first days (the owner's mockup, 17 Dec 2026) ─────────────────
+
+describe("a brand's first days", () => {
+  const brandCreated = (createdAt: string) =>
+    useBrandStore.setState({
+      brands: [
+        { id: 'b1', name: 'Brewline Coffee', slug: 'brewline', domains: [], createdAt } as never,
+      ],
+      activeBrandId: 'b1',
+    });
+  const block = (text: string) =>
+    [...container.querySelectorAll('div')].find((d) => d.textContent === text)!;
+  const follows = (a: Node, b: Node) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('puts the comparison above the KPI cards, the first measurement in the trend’s place', async () => {
+    brandCreated(new Date().toISOString());
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    const first = container.querySelector('[data-slot="first-measurement"]');
+    expect(first).not.toBeNull();
+    expect(first!.textContent).toContain('#3 / 4');
+    expect(first!.textContent).toContain('18.5 points behind Profound');
+    expect(container.textContent).not.toContain('TREND');
+    // The comparison row comes before the cards.
+    expect(follows(block('LEADERBOARD'), block('KPI CARDS'))).toBe(true);
+    expect((leaderboard.props as { firstDays?: boolean }).firstDays).toBe(true);
+  });
+
+  it('keeps the trend and the usual order once the brand is three days old', async () => {
+    brandCreated('2026-01-05T09:00:00Z');
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    expect(container.querySelector('[data-slot="first-measurement"]')).toBeNull();
+    expect(container.textContent).toContain('TREND');
+    expect(follows(block('KPI CARDS'), block('LEADERBOARD'))).toBe(true);
+    expect((leaderboard.props as { firstDays?: boolean }).firstDays).toBe(false);
+  });
+});

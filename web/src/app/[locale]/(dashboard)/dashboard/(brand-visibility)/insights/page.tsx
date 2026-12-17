@@ -90,6 +90,8 @@ import { DataHealthCard } from './_data-health';
 import type { DataHealthRun } from '@/lib/data-health';
 import { Leaderboard } from './_leaderboard';
 import { TrendCard } from './_trend-card';
+import { FirstMeasurementCard } from './_first-measurement';
+import { isFirstDays } from '@/lib/insights-first-days';
 import { trendLines, type TrendMarkerData } from '@/lib/insights-trend';
 import { TopicHeatmap } from './_topic-heatmap';
 import { FunnelShareCard } from './_funnel-share';
@@ -1075,6 +1077,17 @@ export default function InsightsPage() {
     ? platforms?.map((row) => ({ ...row, change: null, worst: false }))
     : platforms;
   const shownWhyChanged = stale ? null : whyChanged;
+  // A brand's first days (its answers don't cover 3 days yet; the owner's
+  // mockup, 17 Dec 2026): the comparison with competitors comes first, the
+  // trend card shows the first measurement as bars, and nothing shows a change.
+  // Old figures are said as such instead.
+  const firstDays =
+    !stale &&
+    isFirstDays({
+      createdAt: brand.createdAt,
+      isDemo: brand.isDemo,
+      trendDays: rateTrend ? rateTrend.points.map((p) => p.day) : null,
+    });
 
   const handleResetFilters = () => {
     const resetFilters = { ...DEFAULT_FILTERS };
@@ -1098,6 +1111,70 @@ export default function InsightsPage() {
           name: line.name,
         }))
       : null;
+
+  // Competitor Comparison. A failed read of it is not "no competitors".
+  const comparisonRow = competitorsPending ? (
+    <Skeleton data-slot="insights-section-retrying" className="h-72 w-full rounded-xl" />
+  ) : competitorsFailed ? (
+    <ReadError
+      compact
+      title={tBrandVisibility('readError.competitors')}
+      onRetry={retryFailedSections}
+    />
+  ) : competitorData ? (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      {/* First days: the first measurement next to the competitors, from the leaderboard's figures. */}
+      {firstDays ? (
+        <FirstMeasurementCard className="lg:col-span-3" brands={competitorData.brands} />
+      ) : trendPending ? (
+        <Skeleton
+          data-slot="insights-section-retrying"
+          className="h-72 w-full rounded-xl lg:col-span-3"
+        />
+      ) : trendFailed ? (
+        <ReadError
+          compact
+          className="lg:col-span-3"
+          title={tBrandVisibility('readError.trend')}
+          onRetry={retryFailedSections}
+        />
+      ) : (
+        <TrendCard
+          className="lg:col-span-3"
+          brandId={brand.id}
+          data={rateTrend}
+          markers={trendMarkers}
+          rangeLabel={trendRangeLabel}
+          answers={summary?.totalResults}
+          onPinnedChange={(pinned) => setRateTrend((current) => current && { ...current, pinned })}
+        />
+      )}
+
+      <Leaderboard
+        className="lg:col-span-2"
+        brands={competitorData.brands}
+        providerRows={competitorData.providerRows}
+        platforms={platforms}
+        answers={summary?.totalResults}
+        stale={stale !== null}
+        firstDays={firstDays}
+        competitorsHref={(competitorId) =>
+          competitorsHref(
+            { range: filters.datePreset, from: filters.dateFrom, to: filters.dateTo },
+            competitorId,
+          )
+        }
+      />
+    </div>
+  ) : (
+    <NoCompetitorsTeaser
+      href={competitorsHref({
+        range: filters.datePreset,
+        from: filters.dateFrom,
+        to: filters.dateTo,
+      })}
+    />
+  );
 
   return (
     <div className="space-y-6">
@@ -1172,7 +1249,11 @@ export default function InsightsPage() {
                 onHide={firstMoves.hide}
                 onShow={firstMoves.show}
                 stale={stale}
+                firstDays={firstDays}
               />
+
+              {/* In a brand's first days, the comparison comes first (item 8). */}
+              {firstDays && comparisonRow}
 
               {/* KPI cards (VIS-003): four larger ones, then five smaller. */}
               <div data-tour="visibility" className="rounded-xl">
@@ -1200,73 +1281,11 @@ export default function InsightsPage() {
                   })}
                   openActions={openActions?.brandId === brand.id ? openActions.counts : null}
                   stale={stale}
+                  firstDays={firstDays}
                 />
               </div>
 
-              {/* Competitor Comparison. A failed read of it is not "no competitors". */}
-              {competitorsPending ? (
-                <Skeleton
-                  data-slot="insights-section-retrying"
-                  className="h-72 w-full rounded-xl"
-                />
-              ) : competitorsFailed ? (
-                <ReadError
-                  compact
-                  title={tBrandVisibility('readError.competitors')}
-                  onRetry={retryFailedSections}
-                />
-              ) : competitorData ? (
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-                  {trendPending ? (
-                    <Skeleton
-                      data-slot="insights-section-retrying"
-                      className="h-72 w-full rounded-xl lg:col-span-3"
-                    />
-                  ) : trendFailed ? (
-                    <ReadError
-                      compact
-                      className="lg:col-span-3"
-                      title={tBrandVisibility('readError.trend')}
-                      onRetry={retryFailedSections}
-                    />
-                  ) : (
-                    <TrendCard
-                      className="lg:col-span-3"
-                      brandId={brand.id}
-                      data={rateTrend}
-                      markers={trendMarkers}
-                      rangeLabel={trendRangeLabel}
-                      answers={summary?.totalResults}
-                      onPinnedChange={(pinned) =>
-                        setRateTrend((current) => current && { ...current, pinned })
-                      }
-                    />
-                  )}
-
-                  <Leaderboard
-                    className="lg:col-span-2"
-                    brands={competitorData.brands}
-                    providerRows={competitorData.providerRows}
-                    platforms={platforms}
-                    answers={summary?.totalResults}
-                    stale={stale !== null}
-                    competitorsHref={(competitorId) =>
-                      competitorsHref(
-                        { range: filters.datePreset, from: filters.dateFrom, to: filters.dateTo },
-                        competitorId,
-                      )
-                    }
-                  />
-                </div>
-              ) : (
-                <NoCompetitorsTeaser
-                  href={competitorsHref({
-                    range: filters.datePreset,
-                    from: filters.dateFrom,
-                    to: filters.dateTo,
-                  })}
-                />
-              )}
+              {!firstDays && comparisonRow}
 
               {/* By AI platform (VIS-008) and Why it changed (VIS-009), side by side as in the mockup.
                   Beside them, the ChatGPT Business Hub card: its own read, shown only once

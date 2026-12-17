@@ -11975,6 +11975,7 @@
       "citations": "Citations",
       "citationsTip": "Nombre de fois où les réponses ont cité vos pages. L'évolution est calculée par rapport à la période précédente.",
       "vsPrevious": "par rapport à la période précédente",
+      "firstMeasurement": "première mesure",
       "asOf": "au {date}",
       "netSentiment": "Sentiment net",
       "netSentimentTip": "Part positive moins part négative des réponses qui nomment votre marque, comme dans l'onglet Mentions.",
@@ -12033,7 +12034,10 @@
       "copyFailed": "Impossible de copier le résumé. Sélectionnez le texte et copiez-le manuellement.",
       "asOf": "Au {date}",
       "stalePaused": "Le suivi est en pause : aucune variation n'est affichée.",
-      "staleNoRun": "Aucun suivi depuis : aucune variation n'est affichée."
+      "staleNoRun": "Aucun suivi depuis : aucune variation n'est affichée.",
+      "firstMeasurement": "Première mesure",
+      "trendFromDay3": "tendance à partir du 3e jour",
+      "firstDaysHint": "Les variations et la courbe de tendance s'affichent à partir du troisième jour de suivi."
     },
     "platforms": {
       "title": "Par plateforme d'IA",
@@ -12148,6 +12152,17 @@
       "goalLegend": "Objectif du Centre d'actions",
       "actionCompleted": "Terminée : {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action terminée} other {# actions terminées}} · {date}"
+    },
+    "firstMeasurement": {
+      "title": "Première mesure · face à vos concurrents",
+      "subtitle": "Score de visibilité issu des premières réponses suivies",
+      "rank": "#{rank} / {count}",
+      "behind": "{value} points derrière {name}",
+      "ahead": "{value} points devant {name}",
+      "tied": "À égalité avec {name}",
+      "you": "Vous",
+      "barsLabel": "Score de visibilité par marque",
+      "note": "<b>La courbe de tendance apparaît ici à partir du 3e jour.</b> Une nouvelle mesure s'ajoute chaque jour ; vous verrez votre progression et celle de vos concurrents jour après jour."
     },
     "topicMap": {
       "title": "Sujets vs concurrents",

@@ -126,6 +126,8 @@ export function SummaryLine({
     </HeaderIconAction>
   );
   // Figures that are old say their day and why nothing moved: no comparison to explain.
+  // A brand's first days lead with "First measurement", in bold (the owner's mockup, 17 Dec 2026).
+  const firstDays = Boolean(input.firstDays) && !input.stale;
   const contextNode = context && (
     <span
       data-slot="summary-context"
@@ -133,10 +135,20 @@ export function SummaryLine({
       title={
         input.stale
           ? undefined
-          : tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')
+          : firstDays
+            ? t('firstDaysHint')
+            : tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')
       }
     >
-      {context}
+      {firstDays ? (
+        <>
+          <span className="font-semibold text-foreground">{t('firstMeasurement')}</span>
+          {' · '}
+          {t('trendFromDay3')}
+        </>
+      ) : (
+        context
+      )}
     </span>
   );
 
