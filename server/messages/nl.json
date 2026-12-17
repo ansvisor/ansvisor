@@ -530,5 +530,13 @@
     "keep": "Download hem via Zichtbaarheid › Exporteren › Mijn exports. Het bestand wordt {days} dagen bewaard.",
     "open": "Mijn exports openen",
     "footer": "Je ontvangt deze e-mail omdat je deze export in Ansvisor hebt gestart."
+  },
+  "accountExport": {
+    "subject": "Je data-export van {workspace} is klaar",
+    "title": "Je data-export van {workspace} is klaar",
+    "details": "{brands} merken · {rows} rijen · {size}, als .zip",
+    "keep": "Download hem via Instellingen › Organisatie › Je gegevens exporteren. Het bestand wordt {days} dagen bewaard.",
+    "open": "Instellingen openen",
+    "footer": "Je ontvangt deze e-mail omdat je deze data-export in Ansvisor hebt gestart."
   }
 }

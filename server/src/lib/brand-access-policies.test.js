@@ -102,6 +102,8 @@ const SERVER_ONLY = [
  * Account's or the person's own.
  */
 const NOT_BRAND_DATA = {
+  account_exports:
+    "The Account's data exports (00642), for its Admins alone, who see every brand (D3).",
   add_on_purchases: "The Account's purchases, for its admins (BRAND-ACCESS D1).",
   agent_token_usage: "A person's own monthly token use with the old Agent.",
   ai_bot_usage: "The Account's AI bot event meter against the plan (D1).",

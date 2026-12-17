@@ -530,5 +530,13 @@
     "keep": "Pobierz go w Widoczność › Eksport › Moje eksporty. Plik jest przechowywany przez {days} dni.",
     "open": "Otwórz moje eksporty",
     "footer": "Otrzymujesz ten e-mail, ponieważ rozpocząłeś ten eksport w Ansvisor."
+  },
+  "accountExport": {
+    "subject": "Eksport danych {workspace} jest gotowy",
+    "title": "Eksport danych {workspace} jest gotowy",
+    "details": "Marki: {brands} · wiersze: {rows} · {size}, jako .zip",
+    "keep": "Pobierz go w Ustawienia › Organizacja › Eksportuj dane. Plik jest przechowywany przez {days} dni.",
+    "open": "Otwórz ustawienia",
+    "footer": "Otrzymujesz tę wiadomość, ponieważ rozpocząłeś ten eksport danych w Ansvisor."
   }
 }

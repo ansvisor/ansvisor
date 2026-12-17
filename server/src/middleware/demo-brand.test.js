@@ -550,6 +550,8 @@ describe('coverage of the write routes', () => {
       (file) => file !== 'index.js' && !index.includes(`from './${file}'`),
     );
     expect(outside.sort()).toEqual([
+      // An account export's .zip (a link the web signed with CRON_SECRET for an Admin): a read.
+      'account-exports.js',
       // Anakin's finished jobs (ANAKIN_WEBHOOK_SECRET): a task a run submitted, by its job id.
       'anakin-callback.js',
       // An answer export's file (a link the web signed with CRON_SECRET): a read.

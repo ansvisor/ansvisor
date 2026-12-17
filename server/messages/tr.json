@@ -530,5 +530,13 @@
     "keep": "Görünürlük › Dışa aktar › Dışa aktarmalarım'dan indirin. Dosya {days} gün saklanır.",
     "open": "Dışa aktarmalarımı aç",
     "footer": "Bu e-postayı Ansvisor'da bu dışa aktarmayı başlattığınız için alıyorsunuz."
+  },
+  "accountExport": {
+    "subject": "{workspace} veri dışa aktarmanız hazır",
+    "title": "{workspace} veri dışa aktarmanız hazır",
+    "details": "{brands} marka · {rows} satır · {size}, .zip olarak",
+    "keep": "Ayarlar › Organizasyon › Verilerini dışa aktar'dan indirin. Dosya {days} gün saklanır.",
+    "open": "Ayarları aç",
+    "footer": "Bu e-postayı Ansvisor'da bu veri dışa aktarmasını başlattığınız için alıyorsunuz."
   }
 }

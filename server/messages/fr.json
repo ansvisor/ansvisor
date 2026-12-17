@@ -530,5 +530,13 @@
     "keep": "Téléchargez-le depuis Visibilité › Exporter › Mes exports. Le fichier est conservé {days} jours.",
     "open": "Ouvrir mes exports",
     "footer": "Vous recevez cet e-mail car vous avez lancé cet export dans Ansvisor."
+  },
+  "accountExport": {
+    "subject": "Votre export de données {workspace} est prêt",
+    "title": "Votre export de données {workspace} est prêt",
+    "details": "{brands} marques · {rows} lignes · {size}, en .zip",
+    "keep": "Téléchargez-le depuis Paramètres › Organisation › Exporter vos données. Le fichier est conservé {days} jours.",
+    "open": "Ouvrir les paramètres",
+    "footer": "Vous recevez cet e-mail car vous avez lancé cet export de données dans Ansvisor."
   }
 }
