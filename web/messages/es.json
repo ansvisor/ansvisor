@@ -18780,6 +18780,7 @@
         "forbidden": "Solo los administradores y gestores pueden compartir una vista con la marca.",
         "remove": "Eliminar {column}",
         "addLocation": "Añadir una columna de ubicación",
+        "addColumn": "Añadir columna",
         "metric": "Métrica",
         "location": "Ubicación",
         "add": "Añadir",

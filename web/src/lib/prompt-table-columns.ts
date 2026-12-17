@@ -70,6 +70,18 @@ export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = {
   hidden: ['work'],
 };
 
+/**
+ * A brand's first days (owner, 2026-12-17): four columns, so someone new reads
+ * the table at a glance: Prompt, Platforms, Visibility and Positions. + Add
+ * column and Columns bring the others back, and a view the person or the
+ * brand saved wins.
+ */
+const SIMPLE_SHOWN: readonly PromptColumnId[] = ['platforms', 'visibility', 'positions'];
+export const SIMPLE_COLUMNS_VIEW: PromptColumnsView = {
+  order: [...PROMPT_COLUMNS],
+  hidden: PROMPT_COLUMNS.filter((id) => !SIMPLE_SHOWN.includes(id)),
+};
+
 const KNOWN = new Set<string>(PROMPT_COLUMNS);
 const isColumn = (id: unknown): id is TableColumnId =>
   typeof id === 'string' && (KNOWN.has(id) || isLocationColumn(id));
@@ -203,10 +215,20 @@ export function pendingColumn(
   );
 }
 
-/** The view a person sees: theirs, else the brand's, else the default. */
+/**
+ * The view a person sees: theirs, else the brand's, else the default; the
+ * four-column one in a brand's first days (`simple`).
+ */
 export function effectiveView(
   mine: PromptColumnsView | null,
   brand: PromptColumnsView | null,
+  simple = false,
 ): PromptColumnsView {
-  return mine ?? brand ?? DEFAULT_COLUMNS_VIEW;
+  return mine ?? brand ?? (simple ? SIMPLE_COLUMNS_VIEW : DEFAULT_COLUMNS_VIEW);
+}
+
+/** The table's own columns a view hides, in order: what + Add column offers. */
+export function addableColumns(view: PromptColumnsView, runsShown: boolean): PromptColumnId[] {
+  const hidden = new Set<TableColumnId>(view.hidden);
+  return PROMPT_COLUMNS.filter((id) => hidden.has(id) && (runsShown || id !== 'perDay'));
 }

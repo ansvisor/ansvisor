@@ -18771,6 +18771,7 @@
         "forbidden": "Yalnızca yöneticiler markayla bir görünüm paylaşabilir.",
         "remove": "{column} sütununu kaldır",
         "addLocation": "Konum sütunu ekle",
+        "addColumn": "Sütun ekle",
         "metric": "Metrik",
         "location": "Konum",
         "add": "Ekle",

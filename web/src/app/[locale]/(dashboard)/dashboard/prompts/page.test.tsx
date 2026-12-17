@@ -473,6 +473,15 @@ describe("Tracked Prompts in a brand's first days", () => {
     expect(sheet.props?.initialTab).toBe('improve');
   });
 
+  it('opens on four columns, with + Add column for the rest', async () => {
+    await render(false);
+    const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
+    expect(heads.some((h) => h?.startsWith('Visibility'))).toBe(true);
+    expect(heads.some((h) => h?.startsWith('Positions'))).toBe(true);
+    expect(heads.some((h) => h?.startsWith('Mentions'))).toBe(false);
+    expect(container.querySelector('button[aria-label="Add column"]')).not.toBeNull();
+  });
+
   it('reads and shows none of it for an older brand', async () => {
     actions.getPromptsPageData.mockResolvedValue({
       volumes: [],

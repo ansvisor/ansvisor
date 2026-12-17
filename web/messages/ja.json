@@ -18775,6 +18775,7 @@
         "forbidden": "ブランドとビューを共有できるのは管理者とマネージャーのみです。",
         "remove": "{column}を削除",
         "addLocation": "地域列を追加",
+        "addColumn": "列を追加",
         "metric": "指標",
         "location": "地域",
         "add": "追加",

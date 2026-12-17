@@ -18789,6 +18789,7 @@
         "forbidden": "Seuls les administrateurs et gestionnaires peuvent partager une vue avec la marque.",
         "remove": "Supprimer {column}",
         "addLocation": "Ajouter une colonne de lieu",
+        "addColumn": "Ajouter une colonne",
         "metric": "Métrique",
         "location": "Lieu",
         "add": "Ajouter",

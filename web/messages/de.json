@@ -18786,6 +18786,7 @@
         "forbidden": "Nur Administratoren und Manager können eine Ansicht mit der Marke teilen.",
         "remove": "{column} entfernen",
         "addLocation": "Standortspalte hinzufügen",
+        "addColumn": "Spalte hinzufügen",
         "metric": "Metrik",
         "location": "Standort",
         "add": "Hinzufügen",

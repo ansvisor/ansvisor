@@ -232,7 +232,7 @@ import { isAllPromptsSortKey, type AllPromptsSortKey, type SortDir } from './pro
 import { BulkActionBar } from './_bulk-action-bar';
 import { resumeQuota } from './_resume-quota';
 import { TagFilter } from './_tag-filter';
-import { ColumnsPanel } from './_columns-panel';
+import { AddColumnButton, ColumnsPanel } from './_columns-panel';
 import { PlanLimitButtons } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
@@ -3225,9 +3225,9 @@ function AllPromptsTab({
   const brandZone = useBrandStore(
     (st) => st.brands.find((b) => b.id === activeBrandId)?.trackingTimeZone ?? null,
   );
-  const columns = visibleColumns(effectiveView(tableViews.mine, tableViews.brand)).filter(
-    (id) => runsShown || id !== 'perDay',
-  );
+  const columns = visibleColumns(
+    effectiveView(tableViews.mine, tableViews.brand, firstDays),
+  ).filter((id) => runsShown || id !== 'perDay');
   // The Improve link sits in the Work cell; with Work hidden (the default),
   // under the prompt's position, whose panel it opens.
   const workShown = columns.includes('work');
@@ -4470,6 +4470,7 @@ function AllPromptsTab({
               onViewsChange={onTableViewsChange}
               locations={trackedLocations}
               runsShown={runsShown}
+              simple={firstDays}
             />
           )}
           {onSuggestPrompts && (
@@ -4713,11 +4714,18 @@ function AllPromptsTab({
                     headCells[id as PromptColumnId]
                   );
                 })}
-                {onEditPrompt && (
-                  <TableHead className="text-end pe-6 w-[60px]">
-                    <span className="sr-only">{tPrompts('table.actions')}</span>
-                  </TableHead>
-                )}
+                {/* + Add column, then the row menus' column. */}
+                <TableHead className="text-end pe-6 w-[60px]">
+                  <AddColumnButton
+                    brandId={activeBrandId}
+                    canManage={canManage}
+                    views={tableViews}
+                    onViewsChange={onTableViewsChange}
+                    runsShown={runsShown}
+                    simple={firstDays}
+                  />
+                  {onEditPrompt && <span className="sr-only">{tPrompts('table.actions')}</span>}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
