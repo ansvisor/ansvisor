@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, one {~# uur} other {~# uur}}",
     "fillsIn": "Dit wordt ingevuld wanneer de tracking is voltooid.",
     "fillsLive": "De rijen vullen zich zodra er antwoorden binnenkomen.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Net binnen",
     "ready": "Uw eerste resultaten zijn gereed",
     "moreArriving": "Nieuwe antwoorden komen binnen",
     "moreQueued": "Uw tracking start zodra het aan de beurt is",
@@ -19090,6 +19092,15 @@
         "cited": "Alleen geciteerd",
         "none": "Geen resultaat",
         "untracked": "Niet bijgehouden"
+      },
+      "quote": {
+        "label": "Citaat uit het antwoord",
+        "seeFull": "Volledig antwoord bekijken",
+        "seeFullLabel": "Volledig antwoord van {platform} bekijken",
+        "key": {
+          "brand": "Je merk",
+          "competitors": "Concurrenten"
+        }
       },
       "tone": {
         "Early": "Vroeg",

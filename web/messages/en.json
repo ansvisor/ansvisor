@@ -792,6 +792,8 @@
     "hoursLeft": "{hours, plural, one {~# hour} other {~# hours}}",
     "fillsIn": "This fills in when tracking finishes.",
     "fillsLive": "Rows fill in as answers come in.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "Just in",
     "ready": "Your first results are ready",
     "moreArriving": "New answers are arriving",
     "moreQueued": "Your tracking starts as soon as its turn comes",
@@ -18704,6 +18706,15 @@
         "cited": "Cited only",
         "none": "No result",
         "untracked": "Not tracked"
+      },
+      "quote": {
+        "label": "Quote from the answer",
+        "seeFull": "See the full answer",
+        "seeFullLabel": "See the full answer from {platform}",
+        "key": {
+          "brand": "Your brand",
+          "competitors": "Competitors"
+        }
       },
       "tone": {
         "Early": "Early",

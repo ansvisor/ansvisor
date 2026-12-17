@@ -791,6 +791,8 @@
     "hoursLeft": "{hours, plural, zero {~# ساعة} one {~ساعة واحدة} two {~ساعتان} few {~# ساعات} many {~# ساعة} other {~# ساعة}}",
     "fillsIn": "سيتم ملء هذا عند اكتمال التتبع.",
     "fillsLive": "تمتلئ الصفوف مع وصول الإجابات.",
+    "platformCount": "{platform} {done}/{total}",
+    "justIn": "وصلت للتو",
     "ready": "نتائجك الأولى جاهزة",
     "moreArriving": "إجابات جديدة قيد الوصول",
     "moreQueued": "سيبدأ التتبع بمجرد أن يحين دوره",
@@ -19075,6 +19077,15 @@
         "cited": "استشهاد فقط",
         "none": "لا توجد نتيجة",
         "untracked": "غير متتبع"
+      },
+      "quote": {
+        "label": "اقتباس من الإجابة",
+        "seeFull": "عرض الإجابة كاملة",
+        "seeFullLabel": "عرض إجابة {platform} كاملة",
+        "key": {
+          "brand": "علامتك التجارية",
+          "competitors": "المنافسون"
+        }
       },
       "tone": {
         "Early": "مبكر",
