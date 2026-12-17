@@ -23,29 +23,6 @@ export const runtime = 'nodejs';
 /** A read slower than this is logged as a warning, not as info. */
 const SLOW_READ_MS = 2000;
 
-// getPromptsPageData's options (PromptsPageDataOptions). JSON has no
-// undefined: an option left out arrives as null, and is passed as undefined.
-const pageDataOptions = z
-  .object({
-    days: z.number().int().min(1).max(3650).nullish(),
-    from: z.string().max(40).nullish(),
-    to: z.string().max(40).nullish(),
-    region: z.string().max(32).nullish(),
-    first: z.boolean().nullish(),
-    withoutAnswers: z.boolean().nullish(),
-    volumes: z.boolean().nullish(),
-    /**
-     * A brand with more prompts than this answers a summary in place of its
-     * roster, and its table pages on the server (tablePage). Unset: always
-     * the roster, as before.
-     */
-    serverOver: z.number().int().min(1).max(1_000_000).nullish(),
-    /** Read anew, not from the minute's cache: after a change. */
-    fresh: z.boolean().nullish(),
-  })
-  .strict()
-  .nullish();
-
 // One page of the table, searched, filtered and sorted on the server
 // (lib/prompt-table-page.ts), for a brand too large to send whole.
 const tableQuery = z
@@ -69,6 +46,35 @@ const tableQuery = z
     volumes: z.boolean(),
   })
   .strict();
+
+// getPromptsPageData's options (PromptsPageDataOptions). JSON has no
+// undefined: an option left out arrives as null, and is passed as undefined.
+const pageDataOptions = z
+  .object({
+    days: z.number().int().min(1).max(3650).nullish(),
+    from: z.string().max(40).nullish(),
+    to: z.string().max(40).nullish(),
+    region: z.string().max(32).nullish(),
+    first: z.boolean().nullish(),
+    withoutAnswers: z.boolean().nullish(),
+    volumes: z.boolean().nullish(),
+    /**
+     * A brand with more prompts than this answers a summary in place of its
+     * roster, and its table pages on the server (tablePage). Unset: always
+     * the roster, as before.
+     */
+    serverOver: z.number().int().min(1).max(1_000_000).nullish(),
+    /** Read anew, not from the minute's cache: after a change. */
+    fresh: z.boolean().nullish(),
+    /**
+     * With serverOver: the table's first page for this query, read in the
+     * same request as the summary (and its volumes beside the roster), so a
+     * large brand's table waits for one read, not two in a row.
+     */
+    table: tableQuery.nullish(),
+  })
+  .strict()
+  .nullish();
 
 // The names are lib/prompts-reads.ts's; each takes the brand first.
 const body = z.discriminatedUnion('read', [
@@ -144,6 +150,29 @@ export async function POST(req: Request) {
       getPromptsPageData(brandId, { ...key, first: true, volumes: false }),
     );
   };
+  // The brand's volumes through the minute's cache, for a table page.
+  const volumesFor = () =>
+    cachedRead(readCacheKey(user.id, brandId, 'volumes', null), () =>
+      getPromptVolumes(brandId),
+    ).then(
+      (r) => ({ volumes: r.volumes, quota: r.quota ?? null, degraded: false }),
+      () => ({ volumes: [], quota: null, degraded: true }),
+    );
+  type TableQuery = z.infer<typeof tableQuery>;
+  type Volumes = Awaited<ReturnType<typeof volumesFor>>;
+  const tablePageOf = (data: PromptsPageData, volumes: Volumes | null, query: TableQuery) =>
+    buildPromptTablePage(
+      volumes
+        ? {
+            ...data,
+            volumes: volumes.volumes,
+            quota: volumes.quota,
+            volumesDegraded: volumes.degraded,
+          }
+        : data,
+      query as Parameters<typeof buildPromptTablePage>[1],
+      Date.now(),
+    );
   let run: () => Promise<unknown>;
   if (parsed.data.read === 'pageData') {
     const options = parsed.data.args[1];
@@ -154,10 +183,22 @@ export async function POST(req: Request) {
       // The roster through the minute's cache, as tablePage reads it: a large
       // brand answers a summary, and its table's first page reads the same.
       run = async () => {
-        const data = await roster(options);
+        const table = options?.table ?? null;
+        // The volumes are read beside the roster only when the page expects
+        // a large brand (it sends its table's query), and only kept for one.
+        const [data, volumes] = await Promise.all([
+          roster(options),
+          table?.volumes ? volumesFor() : null,
+        ]);
         const now = Date.now();
         const count = data.promptSets.reduce((n, ps) => n + ps.prompts.length, 0);
-        const page = count > serverOver ? serverPageData(data, now) : data;
+        const page: PromptsPageData =
+          count > serverOver
+            ? {
+                ...serverPageData(data, now),
+                serverPage: table ? tablePageOf(data, volumes, table) : undefined,
+              }
+            : data;
         // The column views come with the page's first read only, as before.
         return options?.first ? page : { ...page, tableViews: undefined };
       };
@@ -169,27 +210,9 @@ export async function POST(req: Request) {
     run = async () => {
       const [data, volumes] = await Promise.all([
         roster(options),
-        query.volumes
-          ? cachedRead(readCacheKey(user.id, brandId, 'volumes', null), () =>
-              getPromptVolumes(brandId),
-            ).then(
-              (r) => ({ volumes: r.volumes, quota: r.quota ?? null, degraded: false }),
-              () => ({ volumes: [], quota: null, degraded: true }),
-            )
-          : null,
+        query.volumes ? volumesFor() : null,
       ]);
-      return buildPromptTablePage(
-        volumes
-          ? {
-              ...data,
-              volumes: volumes.volumes,
-              quota: volumes.quota,
-              volumesDegraded: volumes.degraded,
-            }
-          : data,
-        query as Parameters<typeof buildPromptTablePage>[1],
-        Date.now(),
-      );
+      return tablePageOf(data, volumes, query);
     };
   } else {
     // The volumes and whether an analysis is running for the brand (null

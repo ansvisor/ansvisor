@@ -3,7 +3,14 @@ import { act, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PromptTablePage } from '@/lib/prompt-table-page';
-import { SEARCH_WAIT_MS, useServerTablePage, type ServerTableSource } from './_server-table';
+import {
+  expectsServerPaging,
+  rememberServerPaging,
+  SEARCH_WAIT_MS,
+  tableQueryKey,
+  useServerTablePage,
+  type ServerTableSource,
+} from './_server-table';
 
 const reads = vi.hoisted(() => ({ readPromptTablePage: vi.fn() }));
 vi.mock('@/lib/prompts-reads', () => ({ readPromptTablePage: reads.readPromptTablePage }));
@@ -87,6 +94,30 @@ describe('useServerTablePage', () => {
     expect(result?.page?.page).toBe(0);
     await settle(20);
     expect(reads.readPromptTablePage.mock.calls[0][2].search).toBe('shoe');
+  });
+
+  it('shows the page read with the summary without a read of its own', async () => {
+    const seeded = { ...source, version: 2, seed: { key: tableQueryKey(query), page: pageOf(0) } };
+    function Seeded() {
+      const value = useServerTablePage(seeded, query);
+      useEffect(() => {
+        result = value;
+      });
+      return null;
+    }
+    act(() => root.render(<Seeded />));
+    await settle();
+    expect(result?.page?.page).toBe(0);
+    // Only the next page, read ahead.
+    expect(reads.readPromptTablePage.mock.calls.map((c) => c[2].page)).toEqual([1]);
+  });
+
+  it('remembers which brands page on the server', () => {
+    expect(expectsServerPaging('b9')).toBe(false);
+    rememberServerPaging('b9', true);
+    expect(expectsServerPaging('b9')).toBe(true);
+    rememberServerPaging('b9', false);
+    expect(expectsServerPaging('b9')).toBe(false);
   });
 
   it('says a failed read failed, and reads again on retry', async () => {

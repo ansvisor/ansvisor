@@ -3040,6 +3040,27 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
     expect(container.textContent).toContain('1,500');
   });
 
+  it('reads the first page with the summary, in one request, with ?paging=server', async () => {
+    query.search = 'paging=server';
+    const summary = (await actions.getPromptsPageData('b1')) as Record<string, unknown>;
+    actions.getPromptsPageData.mockResolvedValue({
+      ...summary,
+      serverPage: tablePage([prompt], 1500),
+    });
+    await render(false);
+    await act(async () => {});
+    expect(pageReads.readPromptsPageData).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({
+        serverOver: 1,
+        table: expect.objectContaining({ page: 0, pageSize: 100, volumes: true }),
+      }),
+    );
+    expect(container.textContent).toContain('Best coffee subscription?');
+    // Page 0 came with the summary: only the next page is read, ahead.
+    expect(pageReads.readPromptTablePage.mock.calls.map((c) => c[2].page)).toEqual([1]);
+  });
+
   it('asks the server for the search once typing stops', async () => {
     await render(false);
     await act(async () => {});
