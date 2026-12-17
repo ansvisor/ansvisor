@@ -25,8 +25,6 @@ import {
   locationsLeftOnPlan,
   locationsWarning,
   planEnded,
-  matchesStatusFilter,
-  newFirst,
   planUsageHref,
   promptStatus,
   usePromptUsage,
@@ -138,12 +136,10 @@ import { forgetReads, peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { visibilityBarClass, visibilityColorClass } from '@/lib/visibility-tone';
 import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
-  compareLateness,
   opensPositionsPanel,
   positionCellKind,
   type PlatformDot,
   type PlatformDotState,
-  type PromptPerformance,
   type PromptPositionCell,
 } from '@/lib/prompt-position-summary';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -213,13 +209,7 @@ import {
 import { toCsv } from '@/lib/csv';
 import { formatRelative } from '@/lib/format-relative';
 import { frictionFlow } from '@/lib/friction-events';
-import {
-  compareNullsLast,
-  comparePromptSortRows,
-  isAllPromptsSortKey,
-  type AllPromptsSortKey,
-  type SortDir,
-} from './prompt-sort';
+import { isAllPromptsSortKey, type AllPromptsSortKey, type SortDir } from './prompt-sort';
 import { BulkActionBar } from './_bulk-action-bar';
 import { resumeQuota } from './_resume-quota';
 import { TagFilter } from './_tag-filter';
@@ -250,11 +240,18 @@ import {
 } from '@/lib/prompt-table-columns';
 import { stageOfIntent } from '@/lib/funnel-stages';
 import {
-  STAGE_FILTERS,
-  matchesStage,
-  stageSummaries,
-  type StageFilter,
-} from '@/lib/prompt-stage-filter';
+  PERFORMANCE_FILTERS,
+  activeSortOf,
+  countPerformance,
+  isBehind,
+  isLatenessOrder,
+  orderPrompts,
+  searchPrompts,
+  stagePrompts,
+  tagOptionsOf,
+  type PerformanceFilter,
+} from '@/lib/prompt-table';
+import { STAGE_FILTERS, stageSummaries, type StageFilter } from '@/lib/prompt-stage-filter';
 import {
   awaitsFirstAnswers,
   matrixLocations,
@@ -2761,13 +2758,6 @@ const STATUS_FILTERS: PromptStatusFilter[] = [
   'all',
 ];
 
-type PerformanceFilter = 'all' | PromptPerformance;
-
-const PERFORMANCE_FILTERS: PerformanceFilter[] = ['all', 'best', 'good', 'late', 'missing'];
-
-/** Late and Missing order the table furthest behind first (see compareLateness). */
-const isBehind = (filter: PerformanceFilter) => filter === 'late' || filter === 'missing';
-
 /** The Work filter's options, each named by its key under prompts. */
 const WORK_FILTER_LABELS: Record<string, string> = {
   all: 'workFilter.all',
@@ -3574,11 +3564,11 @@ function AllPromptsTab({
   );
 
   const rawSort = searchParams.get('sort');
-  const activeSort: AllPromptsSortKey = isAllPromptsSortKey(rawSort) ? rawSort : 'visibility';
+  const activeSort: AllPromptsSortKey = activeSortOf(rawSort);
   const dir: SortDir = searchParams.get('dir') === 'asc' ? 'asc' : 'desc';
   // With Late or Missing picked and no column, the furthest behind come first
   // (see compareLateness).
-  const latenessOrder = isBehind(performanceFilter) && !isAllPromptsSortKey(rawSort);
+  const latenessOrder = isLatenessOrder(performanceFilter, rawSort);
 
   // Click a header to sort: a new column starts at desc ("show me the extremes");
   // re-clicking the active column toggles desc⇄asc. Persisted to the URL so the
@@ -3636,33 +3626,17 @@ function AllPromptsTab({
   // Search, prompt status and work status first: the Performance counts are
   // out of these. The Board has no Work filter: its columns are the statuses.
   const board = layout === 'board';
-  const searched = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    let list = [...prompts];
-    if (q) {
-      list = list.filter(
-        (p) => p.text.toLowerCase().includes(q) || (p.category ?? '').toLowerCase().includes(q),
-      );
-    }
-    list = list.filter((p) => matchesStatusFilter(p, statusFilter, now));
-    if (workFilter !== 'all' && !board) {
-      list = list.filter((p) =>
-        workFilter === 'none' ? statusOf(p) === null : statusOf(p) === workFilter,
-      );
-    }
-    if (tagFilter.length > 0) {
-      list = list.filter((p) =>
-        tagMatch === 'all'
-          ? tagFilter.every((tag) => (p.tags ?? []).includes(tag))
-          : tagFilter.some((tag) => (p.tags ?? []).includes(tag)),
-      );
-    }
-    return list;
-  }, [prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now]);
-  const tagOptions = useMemo(
-    () => [...new Set(prompts.flatMap((p) => p.tags ?? []))].sort(),
-    [prompts],
+  const searched = useMemo(
+    () =>
+      searchPrompts(
+        prompts,
+        { search, status: statusFilter, work: workFilter, tags: tagFilter, tagMatch, board },
+        statusOf,
+        now,
+      ),
+    [prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now],
   );
+  const tagOptions = useMemo(() => tagOptionsOf(prompts), [prompts]);
   // A bulk removal can take the last prompt carrying a filtered tag, and the
   // popover lists only live options, so the filter would stick on a tag that
   // can't be cleared — with no tags left it would vanish while the table
@@ -3686,10 +3660,7 @@ function AllPromptsTab({
   // The two menus count for each other: Performance out of the stage picked,
   // the stages out of the performance picked.
   const staged = useMemo(
-    () =>
-      stageFilter === 'all'
-        ? searched
-        : searched.filter((p) => matchesStage(stageOf(p), stageFilter)),
+    () => stagePrompts(searched, stageFilter, stageOf),
     [searched, stageFilter, stageOf],
   );
   const stageSummary = useMemo(
@@ -3725,20 +3696,7 @@ function AllPromptsTab({
         });
   };
 
-  const performanceCounts = useMemo(() => {
-    const counts: Record<PerformanceFilter, number> = {
-      all: staged.length,
-      best: 0,
-      good: 0,
-      late: 0,
-      missing: 0,
-    };
-    for (const p of staged) {
-      const performance = positions[p.id]?.performance;
-      if (performance) counts[performance] += 1;
-    }
-    return counts;
-  }, [staged, positions]);
+  const performanceCounts = useMemo(() => countPerformance(staged, positions), [staged, positions]);
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -3751,44 +3709,20 @@ function AllPromptsTab({
           }),
   }));
 
-  const filtered = useMemo(() => {
-    const list =
-      performanceFilter === 'all'
-        ? [...staged]
-        : staged.filter((p) => positions[p.id]?.performance === performanceFilter);
-    if (latenessOrder) {
-      // Equally far behind: the more visible prompt first, as the table opens.
-      const score = (p: Prompt) => visibility[p.id]?.score ?? 0;
-      return list.sort(
-        (a, b) =>
-          compareLateness(positions[a.id], positions[b.id]) ||
-          compareNullsLast(score(a), score(b), 'desc'),
-      );
-    }
-
-    const rowOf = (p: Prompt) => ({
-      createdAt: p.createdAt,
-      visibility: visibility[p.id],
-      position: positions[p.id],
-      demand: demandByPromptId.get(p.id)?.total ?? null,
-    });
-
-    const sorted = list.sort((a, b) => comparePromptSortRows(activeSort, rowOf(a), rowOf(b), dir));
-    // Until a column is picked, prompts added within the last day lead: Track
-    // on Insights opens this table to show them.
-    return isAllPromptsSortKey(rawSort) ? sorted : newFirst(sorted, now);
-  }, [
-    staged,
-    performanceFilter,
-    latenessOrder,
-    rawSort,
-    activeSort,
-    dir,
-    visibility,
-    positions,
-    demandByPromptId,
-    now,
-  ]);
+  const filtered = useMemo(
+    () =>
+      orderPrompts(
+        staged,
+        { performance: performanceFilter, rawSort, dir },
+        {
+          visibility,
+          positions,
+          demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
+        },
+        now,
+      ),
+    [staged, performanceFilter, rawSort, dir, visibility, positions, demandByPromptId, now],
+  );
 
   // Pagination for the main prompt list.  resetKey encodes every variable that
   // changes the visible row set (search text, sort column, sort direction, work
