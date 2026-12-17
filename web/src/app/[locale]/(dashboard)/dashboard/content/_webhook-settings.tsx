@@ -31,12 +31,14 @@ const WEBHOOK_EVENTS = [
   { value: 'daily_pulse.created', label: 'eventDailyPulseCreated' },
   { value: 'action_task.sent', label: 'eventActionTaskSent' },
   { value: 'content_draft.sent', label: 'eventContentDraftSent' },
+  { value: 'tracking_run.completed', label: 'eventTrackingRunCompleted' },
 ] as const;
 
-// Pages sent to the CMS (#1331) are opt-in, as in the column's default: a
-// workflow set up for opportunities doesn't expect them.
+// Pages sent to the CMS (#1331) and "data ready" are opt-in, as in the
+// column's default: a workflow set up for opportunities doesn't expect them.
+const OPT_IN_EVENTS: readonly string[] = ['content_draft.sent', 'tracking_run.completed'];
 const DEFAULT_WEBHOOK_EVENTS = WEBHOOK_EVENTS.map(({ value }) => value).filter(
-  (value) => value !== 'content_draft.sent',
+  (value) => !OPT_IN_EVENTS.includes(value),
 );
 
 interface WebhookSettingsDialogProps {

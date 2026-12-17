@@ -10,7 +10,7 @@
  *
  * Only where staff allowed the workspace more runs (organizations
  * max_daily_runs) on a plan that has them, with an active subscription and
- * daily monitoring, as the daily run (server.js dailyRunEligible). Runs with
+ * daily monitoring, as the daily run (tracking-brands.js dailyRunEligible). Runs with
  * the hourly pass of the daily runs in their brands' time zones
  * (local-tracking.js). Logs carry counts and ids, never names.
  */

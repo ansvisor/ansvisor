@@ -129,102 +129,112 @@ describe('the trial day', () => {
 });
 
 describe('the trial e-mails sweep', () => {
-  it('sends the day-2 ideas once, from day 2, to who has Trial tips on', async () => {
-    expect(await sendLifecycleEmails(at(1))).toBe(0);
-    expect(await sendLifecycleEmails(at(2))).toBe(1);
+  const rival = {
+    answers: 60,
+    mention_answers: 12,
+    by_competitor: [{ competitor_id: 'c1', name: 'Rival Bakery', mention_answers: 30 }],
+  };
+
+  it('sends one day-3 mail, the competitor and the ideas together, to who has Trial tips on', async () => {
+    db.visibility = rival;
+    // Nothing on day 2 any more (owner, 2026-12-17: fewer mails in the first week).
+    expect(await sendLifecycleEmails(at(2))).toBe(0);
+    expect(await sendLifecycleEmails(at(3))).toBe(1);
     expect(sendEmail).toHaveBeenCalledTimes(1);
     const [message] = sendEmail.mock.calls[0];
     expect(message.to).toEqual(['ana@example.test']);
-    expect(message.subject).toBe('Your 100 AI prompt ideas are ready');
-    // Its links say which e-mail brought the visit.
-    expect(message.html).toContain('utm_campaign=day2_ideas&amp;utm_content=prompts-suggestions');
+    expect(message.subject).toBe('Rival Bakery is ahead of you in AI answers');
+    // Both halves, and its links say which e-mail brought the visit.
+    expect(message.html).toContain('Rival Bakery');
+    expect(message.html).toContain('Question 99 about running a small bakery');
+    expect(message.html).toContain(
+      'utm_campaign=day3_first_look&amp;utm_content=prompts-suggestions',
+    );
     expect(message.headers['List-Unsubscribe']).toMatch(
       /^<.+\/dashboard\/settings\?tab=notifications>$/,
     );
     expect(claims.sent).toEqual([
-      { kind: TRIAL_TIPS_KIND, userId: 'ana', subject: 'day2_ideas:o1' },
+      { kind: TRIAL_TIPS_KIND, userId: 'ana', subject: 'day3_first_look:o1' },
     ]);
     // Already sent: never again.
-    expect(await sendLifecycleEmails(at(2, '11:05'))).toBe(0);
-    expect(await sendLifecycleEmails(at(3))).toBe(0);
+    expect(await sendLifecycleEmails(at(3, '11:05'))).toBe(0);
+    expect(await sendLifecycleEmails(at(4))).toBe(0);
     expect(sendEmail).toHaveBeenCalledTimes(1);
   });
 
-  it('sends the day-3 competitor mail a day after the ideas, once a competitor is ahead', async () => {
-    claims.now = at(2).toISOString();
-    expect(await sendLifecycleEmails(at(2))).toBe(1);
-    // Day 3, but the brand leads: nothing yet.
+  it('sends only the ideas when the brand leads, only the competitor when the list waits', async () => {
     db.visibility = { answers: 60, mention_answers: 40, by_competitor: [] };
-    claims.now = at(3).toISOString();
-    expect(await sendLifecycleEmails(at(3))).toBe(0);
-    db.visibility = {
-      answers: 60,
-      mention_answers: 12,
-      by_competitor: [{ competitor_id: 'c1', name: 'Rival Bakery', mention_answers: 30 }],
-    };
+    expect(await sendLifecycleEmails(at(3))).toBe(1);
+    expect(sendEmail.mock.calls[0][0].subject).toBe('Your 100 AI prompt ideas are ready');
+
+    claims.rows = [];
+    db.visibility = rival;
+    db.suggestions = db.suggestions.slice(0, 10);
     expect(await sendLifecycleEmails(at(3, '11:05'))).toBe(1);
-    expect(sendEmail.mock.calls[1][0].subject).toBe('Rival Bakery is ahead of you in AI answers');
-    expect(claims.sent.map((send) => send.subject)).toEqual([
-      'day2_ideas:o1',
-      'day3_competitor:o1',
-    ]);
-    expect(await sendLifecycleEmails(at(4))).toBe(0);
+    const { html } = sendEmail.mock.calls[1][0];
+    expect(html).toContain('Rival Bakery');
+    expect(html).not.toContain('Question');
   });
 
-  it('sends the day-5 Ask Chat tip from day 5, once, while Chat is on for the workspace', async () => {
-    claims.now = at(4).toISOString();
-    expect(await sendLifecycleEmails(at(4))).toBe(1);
-    expect(claims.sent.map((send) => send.subject)).toEqual(['day2_ideas:o1']);
-    // Chat off for the workspace: it waits.
+  it('waits while neither half is ready, and gives up after day 5', async () => {
+    db.visibility = { answers: 60, mention_answers: 40, by_competitor: [] };
+    db.suggestions = db.suggestions.slice(0, 10);
+    expect(await sendLifecycleEmails(at(3))).toBe(0);
+    expect(claims.rows).toEqual([]);
+    db.visibility = rival;
+    expect(await sendLifecycleEmails(at(5))).toBe(1);
+    claims.rows = [];
+    expect(await sendLifecycleEmails(at(6))).toBe(0);
+  });
+
+  it('skips the day-3 mail for whoever had the old competitor mail', async () => {
+    db.visibility = rival;
+    claims.rows = [
+      {
+        kind: TRIAL_TIPS_KIND,
+        user_id: 'ana',
+        subject: 'day3_competitor:o1',
+        created_at: at(1).toISOString(),
+      },
+    ];
+    expect(await sendLifecycleEmails(at(3))).toBe(0);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('sends the Ask Chat tip on day 6, once, while Chat is on for the workspace', async () => {
+    db.visibility = rival;
+    claims.now = at(3).toISOString();
+    expect(await sendLifecycleEmails(at(3))).toBe(1);
+    // Day 5: not yet (moved to day 6, after "Your trial ends").
+    process.env.CHAT_AGENTIC = 'true';
     claims.now = at(5).toISOString();
     expect(await sendLifecycleEmails(at(5))).toBe(0);
-    process.env.CHAT_AGENTIC = 'true';
-    expect(await sendLifecycleEmails(at(5, '11:05'))).toBe(1);
-    expect(sendEmail.mock.calls[1][0].subject).toBe('Ask Ansvisor anything, on any page');
-    expect(claims.sent.map((send) => send.subject)).toEqual(['day2_ideas:o1', 'day5_ask_chat:o1']);
+    // Chat off for the workspace: it waits.
+    delete process.env.CHAT_AGENTIC;
+    claims.now = at(6).toISOString();
     expect(await sendLifecycleEmails(at(6))).toBe(0);
+    process.env.CHAT_AGENTIC = 'true';
+    expect(await sendLifecycleEmails(at(6, '11:05'))).toBe(1);
+    expect(sendEmail.mock.calls[1][0].subject).toBe('Ask Ansvisor anything, on any page');
+    expect(claims.sent.map((send) => send.subject)).toEqual([
+      'day3_first_look:o1',
+      'day5_ask_chat:o1',
+    ]);
+    expect(await sendLifecycleEmails(at(7))).toBe(0);
     expect(sendEmail).toHaveBeenCalledTimes(2);
   });
 
-  it('sends the day-3 mail while the day-2 list is still waiting', async () => {
-    db.suggestions = db.suggestions.slice(0, 10);
-    db.visibility = {
-      answers: 60,
-      mention_answers: 12,
-      by_competitor: [{ competitor_id: 'c1', name: 'Rival Bakery', mention_answers: 30 }],
-    };
-    claims.now = at(3).toISOString();
-    expect(await sendLifecycleEmails(at(3))).toBe(1);
-    expect(claims.sent.map((send) => send.subject)).toEqual(['day3_competitor:o1']);
-    // The ideas list arrives an hour later: not the same day.
-    db.suggestions = Array.from({ length: 100 }, (_, i) => suggestion(i));
-    expect(await sendLifecycleEmails(at(3, '11:05'))).toBe(0);
+  it('sends in each person’s own daytime', async () => {
+    // Day 3 at 03:05 UTC: night in UTC, 12:05 in Tokyo.
+    expect(await sendLifecycleEmails(at(4, '03:05'))).toBe(0);
+    db.zones = new Map([['ana', 'Asia/Tokyo']]);
+    expect(await sendLifecycleEmails(at(4, '03:05'))).toBe(1);
   });
 
   it('sends nobody whose Trial tips are off', async () => {
     audience.map = new Map([['bo', 'off']]);
     expect(await sendLifecycleEmails(at(2))).toBe(0);
     expect(sendEmail).not.toHaveBeenCalled();
-  });
-
-  it('waits for the list, tries again next sweep, and gives up after day 4', async () => {
-    db.suggestions = db.suggestions.slice(0, 10);
-    expect(await sendLifecycleEmails(at(2))).toBe(0);
-    expect(claims.rows).toEqual([]);
-    db.suggestions = Array.from({ length: 100 }, (_, i) => suggestion(i));
-    expect(await sendLifecycleEmails(at(2, '11:05'))).toBe(1);
-
-    claims.rows = [];
-    expect(await sendLifecycleEmails(at(4))).toBe(1);
-    claims.rows = [];
-    expect(await sendLifecycleEmails(at(5))).toBe(0);
-  });
-
-  it('sends in each person’s own daytime', async () => {
-    // Day 2 at 03:05 UTC: night in UTC, 12:05 in Tokyo.
-    expect(await sendLifecycleEmails(at(3, '03:05'))).toBe(0);
-    db.zones = new Map([['ana', 'Asia/Tokyo']]);
-    expect(await sendLifecycleEmails(at(3, '03:05'))).toBe(1);
   });
 
   it('only in the cloud, with e-mail set up, and only with a brand', async () => {
@@ -269,15 +279,13 @@ describe('which mail is due', () => {
     expect(dueMail({ ...base, sends: [sent(first, 'ana', ONE_A_DAY_MS + 60_000)] })).toBe(second);
   });
 
-  it('lists the mails in day order: day-2 ideas, day-3 competitor, day-5 Ask Chat, day-8 offer', () => {
+  it('lists the mails in day order: day-3 first look, day-6 Ask Chat, day-8 offer', () => {
     expect(LIFECYCLE_MAILS.map((mail) => mail.key)).toEqual([
-      'day2_ideas',
-      'day3_competitor',
+      'day3_first_look',
       'day5_ask_chat',
       'day8_offer',
     ]);
     expect(LIFECYCLE_MAILS.map(audienceOf)).toEqual([
-      AUDIENCES.trialing,
       AUDIENCES.trialing,
       AUDIENCES.trialing,
       AUDIENCES.endedUnpaid,
@@ -384,14 +392,14 @@ describe('a trial that ended unpaid', () => {
   });
 
   it('leaves the trial mails to trialing workspaces', async () => {
-    // An ended trial on day 2 to 5 (canceled early) gets none of them.
+    // An ended trial on day 3 to 6 (canceled early) gets none of them.
     db.orgs = [];
     db.ended = [noCardEnded];
     db.admins = ['ana'];
-    expect(await sendLifecycleEmails(at(2))).toBe(0);
-    // A trialing workspace still gets its day-2 mail.
+    expect(await sendLifecycleEmails(at(3))).toBe(0);
+    // A trialing workspace still gets its day-3 mail.
     db.orgs = [noCardOrg];
-    expect(await sendLifecycleEmails(at(2, '11:05'))).toBe(1);
-    expect(claims.sent.map((send) => send.subject)).toEqual(['day2_ideas:o1']);
+    expect(await sendLifecycleEmails(at(3, '11:05'))).toBe(1);
+    expect(claims.sent.map((send) => send.subject)).toEqual(['day3_first_look:o1']);
   });
 });

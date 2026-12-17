@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Lignes par page",
       "next": "Suivant",
       "previous": "Précédent",
       "range": "{start}–{end} sur {total}"
@@ -16091,6 +16092,7 @@
       "eventDailyPulseCreated": "Daily Pulse créé",
       "eventActionTaskSent": "Tâche du Centre d'actions envoyée",
       "eventContentDraftSent": "Page de Contenu envoyée",
+      "eventTrackingRunCompleted": "Données de suivi prêtes",
       "url": "URL du webhook",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Clé secrète (facultatif)",

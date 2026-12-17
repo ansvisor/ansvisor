@@ -17,6 +17,7 @@ const supportedEvents = new Set([
   'daily_pulse.created',
   'action_task.sent',
   'content_draft.sent',
+  'tracking_run.completed',
   'webhook.test',
 ]);
 
