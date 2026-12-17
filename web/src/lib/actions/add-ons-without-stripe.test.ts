@@ -3,11 +3,10 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { FakeSupabase } from '@/lib/chat/testing/fake-supabase';
 
 /**
- * Without STRIPE_SECRET_KEY (local development, self-hosted), lib/stripe.ts
- * throws when it is loaded. The add-on actions never load it until a
- * purchase starts, so their module, and every action bundled with it on
- * Settings, still loads; a purchase answers "unavailable". The real
- * lib/stripe.ts here: nothing mocks it.
+ * Without STRIPE_SECRET_KEY (local development, self-hosted), the add-on
+ * actions' module, and every action bundled with it on Settings, still loads,
+ * and so does lib/stripe.ts (it creates its client on first use); a purchase
+ * answers "unavailable". The real lib/stripe.ts here: nothing mocks it.
  */
 
 const savedKey = process.env.STRIPE_SECRET_KEY;
@@ -30,8 +29,8 @@ afterAll(() => {
 });
 
 describe('the add-on actions without a Stripe key', () => {
-  it('load, though lib/stripe.ts itself can’t', async () => {
-    await expect(import('@/lib/stripe')).rejects.toThrow();
+  it('load, and so does lib/stripe.ts', async () => {
+    await expect(import('@/lib/stripe')).resolves.toHaveProperty('stripe');
     await expect(import('./add-ons')).resolves.toMatchObject({
       startAddOnPurchase: expect.any(Function),
       getBillingAddOns: expect.any(Function),

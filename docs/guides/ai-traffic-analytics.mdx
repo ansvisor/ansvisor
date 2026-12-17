@@ -237,6 +237,12 @@ In Akamai Control Center, create a DataStream 2 stream for your site's property.
 
 DataStream sends every request log; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
 
+#### WordPress plugin
+
+On a WordPress site without Cloudflare, Vercel, Fastly or Netlify, and without access to its server logs, use the **Ansvisor AI Bots** plugin in [`integrations/wordpress`](https://github.com/ansvisor/ansvisor/tree/main/integrations/wordpress). Choose **Any server (webhook)** in the connection dialog and copy the endpoint and the secret. Install and activate the plugin, then paste both in **Settings › Ansvisor AI bots**. Behind a proxy or CDN, also pick the header that carries the visitor's IP.
+
+The plugin sends only requests whose user agent names an AI bot, in batches, after the page has been sent, so it doesn't slow the site. Requests served from a page cache or a CDN in front of WordPress never reach the plugin.
+
 #### Send logs from any server
 
 On a server or CDN without a sender of its own, choose **Any server (webhook)**. **Create connection** shows the endpoint (`POST /bots/ingest` on the API's public address) and a header with the connection's secret, `Authorization: Bearer abot_…`, shown once. Point an HTTP output of your log shipper at it.

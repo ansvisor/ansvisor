@@ -103,11 +103,15 @@ vi.mock('@/lib/supabase/admin', () => ({
     auth: {
       admin: {
         listUsers: async () => ({ data: { users: [] } }),
-        inviteUserByEmail: async () => ({}),
+        inviteUserByEmail: (...args: unknown[]) => inviteUserByEmail(...args),
       },
     },
   },
 }));
+// The invite email Supabase sends: who to, and where its link leads.
+const inviteUserByEmail = vi.hoisted(() =>
+  vi.fn<(...args: unknown[]) => Promise<object>>(async () => ({})),
+);
 vi.mock('@/lib/member-emails', () => ({
   readMemberEmails: async () =>
     new Map([
@@ -179,6 +183,19 @@ describe('inviteMember', () => {
     db.calls = [];
     await inviteMember('dee@acme.test', 'admin', { scope: 'selected', brandIds: [ACME] });
     expect(inserted('invitations')).toMatchObject({ brand_scope: 'all', brand_ids: [] });
+  });
+
+  it('sends the invite email on to the invitation page, the link it shares', async () => {
+    const result = await inviteMember('cal@acme.test', 'analyst');
+    if (!('inviteLink' in result)) throw new Error('no invite link');
+    // /auth/confirm verifies the email's OTP, then forwards to redirectTo. A
+    // redirectTo of /auth/confirm itself arrives there without the OTP, and the
+    // invitee lands in onboarding with a workspace of their own.
+    expect(result.inviteLink).toMatch(/\/invite\/[0-9a-f]{64}$/);
+    expect(inviteUserByEmail).toHaveBeenLastCalledWith('cal@acme.test', {
+      redirectTo: result.inviteLink,
+      data: { invitation_token: result.inviteLink.split('/invite/')[1] },
+    });
   });
 
   it('refuses Selected brands with none of the organization’s', async () => {
