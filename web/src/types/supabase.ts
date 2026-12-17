@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_exports: {
+        Row: {
+          brand_ids: string[]
+          byte_size: number
+          created_at: string
+          error: string | null
+          expires_at: string | null
+          format: string
+          heartbeat_at: string | null
+          id: string
+          organization_id: string
+          ready_at: string | null
+          requested_by: string | null
+          row_count: number
+          scope: string
+          sections_done: number
+          sections_total: number | null
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          brand_ids?: string[]
+          byte_size?: number
+          created_at?: string
+          error?: string | null
+          expires_at?: string | null
+          format: string
+          heartbeat_at?: string | null
+          id?: string
+          organization_id: string
+          ready_at?: string | null
+          requested_by?: string | null
+          row_count?: number
+          scope: string
+          sections_done?: number
+          sections_total?: number | null
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          brand_ids?: string[]
+          byte_size?: number
+          created_at?: string
+          error?: string | null
+          expires_at?: string | null
+          format?: string
+          heartbeat_at?: string | null
+          id?: string
+          organization_id?: string
+          ready_at?: string | null
+          requested_by?: string | null
+          row_count?: number
+          scope?: string
+          sections_done?: number
+          sections_total?: number | null
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_exports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_exports_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       action_entities: {
         Row: {
           action_id: string

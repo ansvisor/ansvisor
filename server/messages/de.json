@@ -530,5 +530,13 @@
     "keep": "Laden Sie ihn unter Sichtbarkeit › Export › Meine Exporte herunter. Die Datei wird {days} Tage aufbewahrt.",
     "open": "Meine Exporte öffnen",
     "footer": "Sie erhalten diese E-Mail, weil Sie diesen Export in Ansvisor gestartet haben."
+  },
+  "accountExport": {
+    "subject": "Ihr Datenexport für {workspace} ist bereit",
+    "title": "Ihr Datenexport für {workspace} ist bereit",
+    "details": "{brands} Marken · {rows} Zeilen · {size}, als .zip",
+    "keep": "Laden Sie ihn unter Einstellungen › Organisation › Daten exportieren herunter. Die Datei wird {days} Tage aufbewahrt.",
+    "open": "Einstellungen öffnen",
+    "footer": "Sie erhalten diese E-Mail, weil Sie diesen Datenexport in Ansvisor gestartet haben."
   }
 }

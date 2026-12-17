@@ -33,6 +33,7 @@ import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import accountExportsRoutes from './routes/account-exports.js';
 import answerExportsRoutes from './routes/answer-exports.js';
 import internalChatBudgetRoutes from './routes/internal-chat-budget.js';
 import internalChatNoticesRoutes from './routes/internal-chat-notices.js';
@@ -68,6 +69,7 @@ import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
 import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
 import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
+import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
 import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
@@ -979,6 +981,11 @@ app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
 // browser opens the link itself.
 app.use('/api/answer-exports', answerExportsRoutes);
 
+// --- Account exports' download (routes/account-exports.js, 00642) ---
+// A ready package as one .zip, for a link the app signed (CRON_SECRET) for
+// one of the workspace's Admins. No session header: the browser opens it.
+app.use('/api/account-exports', accountExportsRoutes);
+
 // --- Answer providers' webhook callbacks (routes/cloro-callback.js,
 // routes/anakin-callback.js) ---
 // After the raw body parsers mounted for these paths at the top.
@@ -1102,6 +1109,15 @@ server.listen(PORT, async () => {
   });
   cron.schedule('20 * * * *', () => {
     expireAnswerExports().catch((err) => logger.error({ err }, '[answer-export] sweep crashed'));
+  });
+  // Account exports (00642, scale plan PR 20): a workspace's whole package,
+  // the same way: the next queued one every minute, one at a time in this
+  // process; the hour's sweep removes the files past their days.
+  cron.schedule('* * * * *', () => {
+    runAccountExports().catch((err) => logger.error({ err }, '[account-export] tick crashed'));
+  });
+  cron.schedule('25 * * * *', () => {
+    expireAccountExports().catch((err) => logger.error({ err }, '[account-export] sweep crashed'));
   });
   // What the scraping provider used and refused, written once a minute; a
   // refusal for credits e-mails staff at once, and every hour the runs,
