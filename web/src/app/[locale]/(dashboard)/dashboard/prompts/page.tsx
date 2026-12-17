@@ -159,7 +159,14 @@ import {
   updatePrompt,
   type LocationQuota,
 } from '@/lib/actions/prompt';
-import { readPromptsPageData, readPromptVolumes, VOLUME_READ_RETRIES } from '@/lib/prompts-reads';
+import {
+  readPromptsPageData,
+  readPromptVolumes,
+  SERVER_PAGING_OVER,
+  VOLUME_READ_RETRIES,
+} from '@/lib/prompts-reads';
+import type { PromptRosterSummary, PromptTableQuery } from '@/lib/prompt-table-page';
+import { useServerTablePage, type ServerTableSource } from './_server-table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
@@ -438,6 +445,11 @@ const VALID_TABS = ['all', 'topics', 'fanout'] as const;
 const NO_TABLE_VIEWS: PromptTableViews = { mine: null, brand: null };
 /** No Improve action tracked for any prompt (PROMPT-008). */
 const NO_IMPROVING: Record<string, ImprovingAction> = {};
+const NO_PROMPTS: Prompt[] = [];
+const NO_FIGURES: Record<string, PromptVisibilitySummary> = {};
+const NO_POSITIONS: Record<string, PromptPositionCell> = {};
+/** A large brand's Board shows this many prompts at most; a note says to narrow them. */
+const BOARD_SERVER_ROWS = 500;
 
 /**
  * The window a tab opens on. Query Fan-out opens on 7 days: one day of
@@ -1319,6 +1331,14 @@ const VOLUME_WATCH_MS = 30 * 60_000;
 export default function PromptsPage() {
   const [volumes, setVolumes] = useState<PromptVolume[]>([]);
   const [allPrompts, setAllPrompts] = useState<Prompt[]>([]);
+  // A large brand (over SERVER_PAGING_OVER prompts): its table pages on the
+  // server, and the page keeps this summary in place of the roster. Version:
+  // bumped with each read, so the table reads its page again.
+  const [serverRead, setServerRead] = useState<{
+    brandId: string;
+    summary: PromptRosterSummary;
+    version: number;
+  } | null>(null);
   const [visibility, setVisibility] = useState<Record<string, PromptVisibilitySummary>>({});
   const [positions, setPositions] = useState<Record<string, PromptPositionCell>>({});
   const [loading, setLoading] = useState(true);
@@ -1372,6 +1392,9 @@ export default function PromptsPage() {
   const now = useNow({ updateInterval: 60_000 });
   const locationQuota = useMemo(() => (usage ? locationQuotaFromUsage(usage) : null), [usage]);
   const searchParams = useSearchParams();
+  // `?paging=server` pages any brand's table on the server: both ways
+  // measured on one brand before the threshold moves.
+  const serverPagingOver = searchParams.get('paging') === 'server' ? 1 : SERVER_PAGING_OVER;
   // Prompts saved past the plan's limit wait for a spot (00535), with their
   // own Status, a banner, and the swap dialog. Today's "Free up a spot"
   // opens the waiting prompts, and the dialog for the oldest.
@@ -1605,9 +1628,13 @@ export default function PromptsPage() {
         to: range?.to,
         region: regionFilter || undefined,
         withoutAnswers: canManage,
+        serverOver: serverPagingOver,
       };
       const key = readKey(brandId, 'promptsPage', args);
       const apply = (page: Awaited<ReturnType<typeof readPromptsPageData>>, isFirst: boolean) => {
+        setServerRead((prev) =>
+          page.server ? { brandId, summary: page.server, version: (prev?.version ?? 0) + 1 } : null,
+        );
         setAllPrompts(page.promptSets.flatMap((ps) => ps.prompts));
         setVisibility(page.visibility);
         setPositions(page.positions);
@@ -1647,6 +1674,8 @@ export default function PromptsPage() {
           ...args,
           first,
           volumes: false,
+          // After a change, the server's minute of cache predates it.
+          fresh: !fromCache,
         });
         if (stale()) return;
         // A degraded read isn't kept: the next visit reads it whole.
@@ -1663,7 +1692,7 @@ export default function PromptsPage() {
         if (!stale()) setLoading(false);
       }
     },
-    [activeBrandId, range, regionFilter, tPrompts, canManage],
+    [activeBrandId, range, regionFilter, tPrompts, canManage, serverPagingOver],
   );
 
   useEffect(() => {
@@ -1780,7 +1809,11 @@ export default function PromptsPage() {
 
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
-  const waitingFirst = useMemo(() => oldestWaiting(allPrompts), [allPrompts]);
+  const server = serverRead?.brandId === activeBrandId ? serverRead : null;
+  // What the banners and cards see of every prompt: the roster, or a large
+  // brand's New and Waiting prompts from the summary.
+  const notablePrompts = server ? server.summary.notable : allPrompts;
+  const waitingFirst = useMemo(() => oldestWaiting(notablePrompts), [notablePrompts]);
   // Opened with ?swap=1 (Today's "Free up a spot"): once the prompts are in,
   // the dialog for the prompt waiting longest. The link's words then leave the URL.
   useEffect(() => {
@@ -1939,9 +1972,13 @@ export default function PromptsPage() {
   // prompts with no answers yet, for admins and managers, who can track them
   // now. They come with the table's read (getPromptsPageData), again after
   // a change, rather than from a read of their own once the table is in.
+  // A large brand's are its prompts without answers, which are active.
   const activePromptIds = useMemo(
-    () => new Set(allPrompts.filter((p) => p.isActive).map((p) => p.id)),
-    [allPrompts],
+    () =>
+      server
+        ? new Set(withoutAnswers?.brandId === activeBrandId ? withoutAnswers.ids : [])
+        : new Set(allPrompts.filter((p) => p.isActive).map((p) => p.id)),
+    [allPrompts, server, withoutAnswers, activeBrandId],
   );
   const trackNow = useTrackNow({
     brandId: activeBrandId,
@@ -1974,13 +2011,16 @@ export default function PromptsPage() {
   const showsRange = tab === 'topics' || tab === 'fanout' || (tab === 'all' && view === 'tracked');
 
   // The export carries the volumes: it waits for them, as the table's cells do.
-  const canExport = !loading && volumesState !== 'loading' && allPrompts.length > 0;
+  const promptCount = server ? server.summary.promptCount : allPrompts.length;
+  const canExport = !loading && volumesState !== 'loading' && promptCount > 0;
 
   // Tracked's count beside its tab and under the title: the table's own
   // (Active + New), once the prompts are read.
   const trackedCount =
-    allPrompts.length > 0 || (!loading && !loadFailed)
-      ? countByStatus(allPrompts, now.getTime()).tracked
+    promptCount > 0 || (!loading && !loadFailed)
+      ? server
+        ? server.summary.statusCounts.tracked
+        : countByStatus(allPrompts, now.getTime()).tracked
       : undefined;
   // The plan's prompt locations once nearly or fully used: said beside the
   // menu's Show usage and in the table's status line. Plan & usage's link.
@@ -1991,7 +2031,29 @@ export default function PromptsPage() {
     if (!canExport) return;
 
     const rangeSuffix = rangePreset;
-    const rows = allPrompts.map((p) => ({
+    // A large brand's table holds one page: the export reads every prompt.
+    let prompts = allPrompts;
+    let figures = visibility;
+    let demand = demandByPromptId;
+    if (server && activeBrandId) {
+      try {
+        const page = await readPromptsPageData(activeBrandId, {
+          days: range?.days,
+          from: range?.from,
+          to: range?.to,
+          region: regionFilter || undefined,
+          volumes: false,
+        });
+        prompts = page.promptSets.flatMap((ps) => ps.prompts);
+        figures = page.visibility;
+        demand = promptDemandDetails(prompts, volumeByPromptId);
+      } catch (err) {
+        console.error('Failed to read the prompts for the export:', err);
+        toast.error(tPrompts('page.loadFailed'));
+        return;
+      }
+    }
+    const rows = prompts.map((p) => ({
       text: p.text,
       topic_id: p.topicId ?? '',
       category: p.category ?? '',
@@ -2000,16 +2062,16 @@ export default function PromptsPage() {
       regions: p.regions.join(', '),
       is_active: p.isActive,
       created_at: p.createdAt,
-      demand: demandByPromptId.get(p.id)?.level ?? '',
+      demand: demand.get(p.id)?.level ?? '',
       intent: volumeByPromptId.get(p.id)?.intent ?? '',
-      [`ai_visibility_score_${rangeSuffix}`]: visibility[p.id]?.score ?? '',
-      [`visibility_rate_${rangeSuffix}`]: visibility[p.id]?.visibilityRate ?? '',
-      [`visible_runs_${rangeSuffix}`]: visibility[p.id]?.visibleRuns ?? '',
-      [`avg_visibility_${rangeSuffix}`]: visibility[p.id]?.avgVisibility ?? '',
-      [`total_mentions_${rangeSuffix}`]: visibility[p.id]?.totalMentions ?? '',
-      [`total_citations_${rangeSuffix}`]: visibility[p.id]?.totalCitations ?? '',
-      [`runs_${rangeSuffix}`]: visibility[p.id]?.runs ?? '',
-      last_run_at: visibility[p.id]?.lastRunAt ?? '',
+      [`ai_visibility_score_${rangeSuffix}`]: figures[p.id]?.score ?? '',
+      [`visibility_rate_${rangeSuffix}`]: figures[p.id]?.visibilityRate ?? '',
+      [`visible_runs_${rangeSuffix}`]: figures[p.id]?.visibleRuns ?? '',
+      [`avg_visibility_${rangeSuffix}`]: figures[p.id]?.avgVisibility ?? '',
+      [`total_mentions_${rangeSuffix}`]: figures[p.id]?.totalMentions ?? '',
+      [`total_citations_${rangeSuffix}`]: figures[p.id]?.totalCitations ?? '',
+      [`runs_${rangeSuffix}`]: figures[p.id]?.runs ?? '',
+      last_run_at: figures[p.id]?.lastRunAt ?? '',
     }));
 
     const csv = toCsv(rows, promptExportHeaders(rangeSuffix));
@@ -2026,22 +2088,29 @@ export default function PromptsPage() {
     URL.revokeObjectURL(url);
   }, [
     activeBrand?.slug,
+    activeBrandId,
     canExport,
     allPrompts,
     visibility,
     volumeByPromptId,
     demandByPromptId,
     rangePreset,
+    server,
+    range,
+    regionFilter,
+    tPrompts,
   ]);
 
   // Chat's side panel sees the page (W1-08): its range, its location where
   // the tab reads one, and a tracked prompt the brand doesn't show up for
   // (the one asked most).
   const tracked = tab === 'all' && view === 'tracked';
-  const unseen = allPrompts
-    .filter((prompt) => (visibility[prompt.id]?.runs ?? 0) > 0)
-    .filter((prompt) => visibility[prompt.id].visibleRuns === 0)
-    .sort((a, b) => visibility[b.id].runs - visibility[a.id].runs)[0];
+  const unseen = server
+    ? server.summary.unseen
+    : allPrompts
+        .filter((prompt) => (visibility[prompt.id]?.runs ?? 0) > 0)
+        .filter((prompt) => visibility[prompt.id].visibleRuns === 0)
+        .sort((a, b) => visibility[b.id].runs - visibility[a.id].runs)[0];
   useChatPageContext(
     activeBrandId
       ? {
@@ -2099,9 +2168,7 @@ export default function PromptsPage() {
         <PromptsSummaryLine
           tracked={trackedCount}
           // Every prompt, paused ones too, as Visibility counts them for a paused brand.
-          pausedBrandPrompts={
-            brandPaused && trackedCount !== undefined ? allPrompts.length : undefined
-          }
+          pausedBrandPrompts={brandPaused && trackedCount !== undefined ? promptCount : undefined}
           locationsLeft={locationsLeftOnPlan(usageState)}
         />
       </HeaderWithAiUsage>
@@ -2209,7 +2276,7 @@ export default function PromptsPage() {
                 <PromptUsageCards
                   state={usageState}
                   brandName={activeBrand?.name}
-                  prompts={allPrompts}
+                  prompts={notablePrompts}
                   filter={statusFilter}
                   onFilter={setStatusFilter}
                   onRetry={retryUsage}
@@ -2218,14 +2285,14 @@ export default function PromptsPage() {
               )}
               {!loading && waitingFirst && (
                 <WaitingBanner
-                  prompts={allPrompts}
+                  prompts={notablePrompts}
                   quota={locationQuota}
                   onShow={() => setStatusFilter('waiting')}
                   onFreeUp={canSwap ? () => setSwapFor(waitingFirst.id) : undefined}
                   addMore={canSwap && locationQuota?.planId === 'growth'}
                 />
               )}
-              {firstRun && allPrompts.length > 0 && <FirstRunEmptyState run={firstRun} live />}
+              {firstRun && promptCount > 0 && <FirstRunEmptyState run={firstRun} live />}
               <AllPromptsTab
                 suggestionCount={listCounts.suggestions}
                 onSuggestPrompts={() => showSection('all', 'suggestions')}
@@ -2235,6 +2302,22 @@ export default function PromptsPage() {
                 failed={loadFailed}
                 onRetry={() => void loadData()}
                 prompts={allPrompts}
+                server={
+                  server
+                    ? {
+                        brandId: server.brandId,
+                        summary: server.summary,
+                        version: server.version,
+                        options: {
+                          days: range?.days,
+                          from: range?.from,
+                          to: range?.to,
+                          region: regionFilter || undefined,
+                          withoutAnswers: canManage,
+                        },
+                      }
+                    : null
+                }
                 activeBrandId={activeBrandId}
                 volumeByPromptId={volumeByPromptId}
                 demandByPromptId={demandByPromptId}
@@ -2263,7 +2346,8 @@ export default function PromptsPage() {
                       value={regionFilter}
                       onChange={setRegionFilter}
                     />
-                  ) : regionsFor !== activeBrandId && matrixLocations(allPrompts).length > 1 ? (
+                  ) : regionsFor !== activeBrandId &&
+                    (server ? server.summary.locations : matrixLocations(allPrompts)).length > 1 ? (
                     <Skeleton data-location-filter-pending className="h-8 w-32" />
                   ) : null
                 }
@@ -2353,7 +2437,7 @@ export default function PromptsPage() {
           brandId={activeBrandId}
           shoppingEnabled={!!activeBrand?.shoppingModeEnabled}
           locationQuota={locationQuota}
-          existingTexts={allPrompts.map((p) => p.text)}
+          existingTexts={server ? server.summary.texts : allPrompts.map((p) => p.text)}
           defaultRegion={brandLocation(activeBrand?.region, activeBrand?.state)}
           open={addPromptOpen}
           onClose={() => setAddPromptOpen(false)}
@@ -2809,12 +2893,12 @@ function AllPromptsTab({
   loading,
   failed,
   onRetry,
-  prompts: allRows,
+  prompts: rosterRows,
   activeBrandId,
-  volumeByPromptId,
-  demandByPromptId,
-  visibility,
-  positions,
+  volumeByPromptId: rosterVolumes,
+  demandByPromptId: rosterDemand,
+  visibility: rosterVisibility,
+  positions: rosterPositions,
   rangeLabel,
   positionsWindow,
   positionsPreset,
@@ -2838,6 +2922,7 @@ function AllPromptsTab({
   locationQuota = null,
   suggestionCount = null,
   onSuggestPrompts,
+  server = null,
 }: {
   /** Suggestions waiting on the Suggestions tab, for the Suggest prompts button; null until read. */
   suggestionCount?: number | null;
@@ -2923,12 +3008,38 @@ function AllPromptsTab({
   onChanged: () => void;
   /** What Chat's side panel sees of the table (its sort, search and rows on screen); null when gone. */
   onChatView?: (view: ChatPageView | null) => void;
+  /**
+   * A large brand: the table reads its page from the server (Scale PR 5),
+   * and `prompts` and the figures are empty. Null: the roster, as before.
+   */
+  server?: (ServerTableSource & { summary: PromptRosterSummary }) | null;
 }) {
   const tCommon = useTranslations('common');
   const tManagers = useTranslations('managersOnly');
   const failureToast = useFailureToast();
   const tPrompts = useTranslations('prompts');
   const tVolumes = useTranslations('prompts.volumeInsights');
+  // A large brand's page, read from the server for the search, filters, sort
+  // and page set below (serverQuery). The rows and their figures stand in
+  // for the roster's; the menus' counts come with them.
+  const [serverQuery, setServerQuery] = useState<(PromptTableQuery & { volumes: boolean }) | null>(
+    null,
+  );
+  const serverTable = useServerTablePage(server, server ? serverQuery : null);
+  const serverPage = serverTable.page;
+  const allRows = server ? (serverPage?.rows ?? NO_PROMPTS) : rosterRows;
+  const visibility = server ? (serverPage?.visibility ?? NO_FIGURES) : rosterVisibility;
+  const positions = server ? (serverPage?.positions ?? NO_POSITIONS) : rosterPositions;
+  const serverVolumes = useMemo(
+    () => new Map((serverPage?.volumes ?? []).map((v) => [v.promptId, v])),
+    [serverPage],
+  );
+  const serverDemand = useMemo(
+    () => new Map(Object.entries(serverPage?.demand ?? {})),
+    [serverPage],
+  );
+  const volumeByPromptId = server ? serverVolumes : rosterVolumes;
+  const demandByPromptId = server ? serverDemand : rosterDemand;
   // The active prompts a running analysis is filling in: their Volume and
   // Competition cells say the figures are on their way, not a dash.
   const volumeOnItsWay = (p: Prompt) =>
@@ -2978,7 +3089,9 @@ function AllPromptsTab({
   // Runs a day (00638): its column and bulk action only where staff allowed
   // the workspace more than one, or a prompt still has more.
   const maxDailyRuns = locationQuota?.maxDailyRuns ?? 1;
-  const runsShown = maxDailyRuns > 1 || allRows.some((p) => (p.dailyRuns ?? 1) > 1);
+  const runsShown =
+    maxDailyRuns > 1 ||
+    (server ? server.summary.multipleRuns : allRows.some((p) => (p.dailyRuns ?? 1) > 1));
   const brandZone = useBrandStore(
     (st) => st.brands.find((b) => b.id === activeBrandId)?.trackingTimeZone ?? null,
   );
@@ -3012,7 +3125,10 @@ function AllPromptsTab({
     window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
   };
   // The locations the prompts track, for the Locations view and location columns.
-  const trackedLocations = useMemo(() => matrixLocations(allRows), [allRows]);
+  const trackedLocations = useMemo(
+    () => (server ? server.summary.locations : matrixLocations(allRows)),
+    [server, allRows],
+  );
   // Location columns in the Table view read their figures, once per location shown.
   const columnRegions = [
     ...new Set(columns.map((id) => parseLocationColumn(id)?.region).filter(Boolean)),
@@ -3628,15 +3744,21 @@ function AllPromptsTab({
   const board = layout === 'board';
   const searched = useMemo(
     () =>
-      searchPrompts(
-        prompts,
-        { search, status: statusFilter, work: workFilter, tags: tagFilter, tagMatch, board },
-        statusOf,
-        now,
-      ),
-    [prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now],
+      server
+        ? prompts
+        : searchPrompts(
+            prompts,
+            { search, status: statusFilter, work: workFilter, tags: tagFilter, tagMatch, board },
+            statusOf,
+            now,
+          ),
+    [server, prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now],
   );
-  const tagOptions = useMemo(() => tagOptionsOf(prompts), [prompts]);
+  // A large brand's tags come with its page: none to prune by until it's read.
+  const tagOptions = useMemo(
+    () => (server ? (serverPage?.tagOptions ?? null) : tagOptionsOf(prompts)),
+    [server, serverPage, prompts],
+  );
   // A bulk removal can take the last prompt carrying a filtered tag, and the
   // popover lists only live options, so the filter would stick on a tag that
   // can't be cleared — with no tags left it would vanish while the table
@@ -3645,7 +3767,7 @@ function AllPromptsTab({
   if (tagFilterBrand !== activeBrandId) {
     setTagFilterBrand(activeBrandId);
     if (tagFilter.length > 0) setTagFilter([]);
-  } else if (tagFilter.length > 0) {
+  } else if (tagFilter.length > 0 && tagOptions) {
     const live = tagFilter.filter((tag) => tagOptions.includes(tag));
     if (live.length !== tagFilter.length) setTagFilter(live);
   }
@@ -3660,20 +3782,22 @@ function AllPromptsTab({
   // The two menus count for each other: Performance out of the stage picked,
   // the stages out of the performance picked.
   const staged = useMemo(
-    () => stagePrompts(searched, stageFilter, stageOf),
-    [searched, stageFilter, stageOf],
+    () => (server ? searched : stagePrompts(searched, stageFilter, stageOf)),
+    [server, searched, stageFilter, stageOf],
   );
   const stageSummary = useMemo(
     () =>
-      stageSummaries(
-        performanceFilter === 'all'
-          ? searched
-          : searched.filter((p) => positions[p.id]?.performance === performanceFilter),
-        stageOf,
-        // A prompt with no answers in the range shows a dash, so it isn't averaged in.
-        (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
-      ),
-    [searched, performanceFilter, positions, stageOf, visibility],
+      server && serverPage
+        ? serverPage.stageSummary
+        : stageSummaries(
+            performanceFilter === 'all'
+              ? searched
+              : searched.filter((p) => positions[p.id]?.performance === performanceFilter),
+            stageOf,
+            // A prompt with no answers in the range shows a dash, so it isn't averaged in.
+            (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
+          ),
+    [server, serverPage, searched, performanceFilter, positions, stageOf, visibility],
   );
   const stageName = (stage: StageFilter) =>
     stage === 'all' || stage === 'none'
@@ -3696,7 +3820,11 @@ function AllPromptsTab({
         });
   };
 
-  const performanceCounts = useMemo(() => countPerformance(staged, positions), [staged, positions]);
+  const performanceCounts = useMemo(
+    () =>
+      server && serverPage ? serverPage.performanceCounts : countPerformance(staged, positions),
+    [server, serverPage, staged, positions],
+  );
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -3711,18 +3839,22 @@ function AllPromptsTab({
 
   const filtered = useMemo(
     () =>
-      orderPrompts(
-        staged,
-        { performance: performanceFilter, rawSort, dir },
-        {
-          visibility,
-          positions,
-          demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
-        },
-        now,
-      ),
-    [staged, performanceFilter, rawSort, dir, visibility, positions, demandByPromptId, now],
+      server
+        ? staged
+        : orderPrompts(
+            staged,
+            { performance: performanceFilter, rawSort, dir },
+            {
+              visibility,
+              positions,
+              demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
+            },
+            now,
+          ),
+    [server, staged, performanceFilter, rawSort, dir, visibility, positions, demandByPromptId, now],
   );
+  // The rows matching the search and filters: a large brand's, on every page.
+  const matchCount = server ? (serverPage?.total ?? 0) : filtered.length;
 
   // Pagination for the main prompt list.  resetKey encodes every variable that
   // changes the visible row set (search text, sort column, sort direction, work
@@ -3731,11 +3863,40 @@ function AllPromptsTab({
   const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${stageFilter}::${activeSort}::${dir}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
-  const statusCounts = useMemo(() => countByStatus(allRows, now), [allRows, now]);
+  const statusCounts = useMemo(
+    () =>
+      server
+        ? (serverPage?.statusCounts ?? server.summary.statusCounts)
+        : countByStatus(allRows, now),
+    [server, serverPage, allRows, now],
+  );
   // Rows per page, as picked under the table (Search Console's choice:
   // 50 to 1,000), kept in this browser.
   const [pageSize, setPageSize] = usePageSize('ansvisor.prompts.pageSize');
-  const promptsPager = usePagination(filtered.length, `${promptsResetKey}::${pageSize}`, pageSize);
+  const promptsPager = usePagination(matchCount, `${promptsResetKey}::${pageSize}`, pageSize);
+  // A large brand's page holds just the rows on screen; the Board shows the
+  // first BOARD_SERVER_ROWS, with a note to narrow them.
+  const shownRows = server ? filtered : filtered.slice(promptsPager.start, promptsPager.end);
+  const nextServerQuery = server
+    ? {
+        page: board ? 0 : promptsPager.page,
+        pageSize: board ? BOARD_SERVER_ROWS : pageSize,
+        search: search.trim(),
+        status: statusFilter,
+        work: workFilter,
+        tags: tagFilter,
+        tagMatch,
+        stage: stageFilter,
+        performance: performanceFilter,
+        sort: rawSort,
+        dir,
+        board,
+        volumes: true,
+      }
+    : null;
+  if (JSON.stringify(nextServerQuery) !== JSON.stringify(serverQuery)) {
+    setServerQuery(nextServerQuery);
+  }
 
   // What Chat's side panel sees of the table (the owner's plan, item 8): the sort picked (none
   // until a header is), the search, the page of prompts on screen and how many match.
@@ -3748,11 +3909,11 @@ function AllPromptsTab({
             ? { sort: { key: 'behind', dir: 'desc' } }
             : {}),
         ...(search.trim() ? { search: search.trim() } : {}),
-        rows: viewRows(filtered.slice(promptsPager.start, promptsPager.end), (p) => ({
+        rows: viewRows(shownRows, (p) => ({
           ref: p.id,
           label: p.text,
         })),
-        total: filtered.length,
+        total: matchCount,
       } satisfies ChatPageView);
   useEffect(() => {
     onChatView?.(chatView ? (JSON.parse(chatView) as ChatPageView) : null);
@@ -3788,18 +3949,19 @@ function AllPromptsTab({
   // read a page: a link under the Work chip opens the Improve tab.
   const improving = useImprovingPrompts(
     activeBrandId,
-    !loading && layout === 'table' && columns.includes('work')
-      ? filtered.slice(promptsPager.start, promptsPager.end).map((p) => p.id)
-      : [],
+    !loading && layout === 'table' && columns.includes('work') ? shownRows.map((p) => p.id) : [],
     positionsId !== null,
     improvingSeed,
   );
 
   // Sorted by volume, the rows wait for the volumes rather than move when they come.
   const state = promptsTableState({
-    loading: loading || (volumesPending && activeSort === 'volume' && !latenessOrder),
-    failed,
-    rows: prompts.length,
+    loading:
+      loading ||
+      (server !== null && serverPage === null && !serverTable.failed) ||
+      (!server && volumesPending && activeSort === 'volume' && !latenessOrder),
+    failed: failed || (server !== null && serverPage === null && serverTable.failed),
+    rows: server ? server.summary.promptCount : prompts.length,
   });
   if (state === 'loading') {
     return (
@@ -3815,7 +3977,12 @@ function AllPromptsTab({
         <CardContent className="py-14 text-center text-sm">
           <AlertCircle className="mx-auto h-9 w-9 text-destructive/60" />
           <p className="mt-2 font-medium">{tPrompts('loadError')}</p>
-          <Button className="mt-4 gap-2" size="sm" variant="outline" onClick={onRetry}>
+          <Button
+            className="mt-4 gap-2"
+            size="sm"
+            variant="outline"
+            onClick={server && !failed ? serverTable.retry : onRetry}
+          >
             <RotateCw className="h-4 w-4" />
             {tCommon('retry')}
           </Button>
@@ -3846,7 +4013,7 @@ function AllPromptsTab({
     );
   }
 
-  const pageRows = filtered.slice(promptsPager.start, promptsPager.end);
+  const pageRows = shownRows;
   const pageIds = pageRows.map((p) => p.id);
   const selectedPrompts = pageRows.filter((p) => selectedIds.has(p.id));
   const bulkResumeQuota = resumeQuota(selectedPrompts, locationQuota);
@@ -4071,7 +4238,7 @@ function AllPromptsTab({
           )}
           {locationFilter}
           <TagFilter
-            tagOptions={tagOptions}
+            tagOptions={tagOptions ?? tagFilter}
             tagFilter={tagFilter}
             tagMatch={tagMatch}
             onFilterChange={setTagFilter}
@@ -4325,6 +4492,14 @@ function AllPromptsTab({
         ) : board ? (
           filtered.length > 0 && (
             <div className="px-4 pb-4 pt-1 sm:px-6">
+              {server && matchCount > BOARD_SERVER_ROWS && (
+                <p data-board-first-shown className="pb-2 text-xs text-muted-foreground">
+                  {tBoard('firstShown', {
+                    shown: format.number(BOARD_SERVER_ROWS),
+                    total: format.number(matchCount),
+                  })}
+                </p>
+              )}
               <PromptBoard
                 prompts={filtered}
                 statusOf={statusOf}
@@ -4863,7 +5038,7 @@ function AllPromptsTab({
           <TablePager
             page={promptsPager.page}
             totalPages={promptsPager.totalPages}
-            total={filtered.length}
+            total={matchCount}
             start={promptsPager.start}
             end={promptsPager.end}
             onPage={promptsPager.setPage}

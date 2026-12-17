@@ -19170,6 +19170,7 @@
       }
     },
     "board": {
+      "firstShown": "Vengono mostrati i primi {shown} prompt su {total}. Restringili con la ricerca o un filtro per vedere gli altri.",
       "layout": "Bacheca",
       "label": "Prompt per stato di lavorazione",
       "columns": {

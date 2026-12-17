@@ -19174,6 +19174,7 @@
       }
     },
     "board": {
+      "firstShown": "Affichage des {shown} premiers prompts sur {total}. Affinez avec la recherche ou un filtre pour voir les autres.",
       "layout": "Kanban",
       "label": "Prompts par statut de travail",
       "columns": {

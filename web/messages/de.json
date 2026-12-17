@@ -19171,6 +19171,7 @@
       }
     },
     "board": {
+      "firstShown": "Die ersten {shown} von {total} Prompts werden angezeigt. Grenzen Sie sie mit der Suche oder einem Filter ein, um die übrigen zu sehen.",
       "layout": "Board",
       "label": "Prompts nach Arbeitsstatus",
       "columns": {

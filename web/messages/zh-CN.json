@@ -19109,6 +19109,7 @@
       }
     },
     "board": {
+      "firstShown": "显示 {total} 个提示词中的前 {shown} 个。使用搜索或筛选缩小范围以查看其余部分。",
       "layout": "看板",
       "label": "按工作状态分组的 Prompt",
       "columns": {

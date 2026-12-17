@@ -19136,6 +19136,7 @@
       }
     },
     "board": {
+      "firstShown": "프롬프트 {total}개 중 처음 {shown}개를 표시합니다. 나머지를 보려면 검색이나 필터로 좁히세요.",
       "layout": "보드",
       "label": "작업 상태별 Prompt",
       "columns": {

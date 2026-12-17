@@ -1799,6 +1799,12 @@ export interface PromptsPageData {
    * (today's columns). Undefined when not asked for.
    */
   tableViews?: PromptTableViews | null;
+  /**
+   * A brand over the page's threshold (`serverOver`): the table pages on the
+   * server (tablePage), so the read answers this summary and no roster
+   * (promptSets, visibility, positions empty). Set by /api/prompts/read.
+   */
+  server?: import('@/lib/prompt-table-page').PromptRosterSummary;
 }
 
 /** What the page asks of getPromptsPageData besides the rows. */
