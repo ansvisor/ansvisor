@@ -24696,7 +24696,7 @@
     },
     "alerts": {
       "title": "Alerts to staff",
-      "description": "E-mailed to the team: at once, then at most once an hour while it lasts.",
+      "description": "E-mailed to the team: at once, then at most once an hour while it lasts (a late run at most every 8 hours).",
       "when": "When",
       "lastSent": "Last sent",
       "kinds": {
