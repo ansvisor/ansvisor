@@ -1,6 +1,20 @@
 import Stripe from 'stripe';
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+let client: Stripe | undefined;
+
+/**
+ * The Stripe client, created on first use. Created on import, it threw
+ * ("Neither apiKey nor config.authenticator provided") wherever
+ * STRIPE_SECRET_KEY is unset (local, self-hosted). That took down every
+ * Server Action bundled with a module importing this one, such as Settings ›
+ * Team's, though none of them touch Stripe.
+ */
+export const stripe = new Proxy({} as Stripe, {
+  get(_target, property) {
+    client ??= new Stripe(process.env.STRIPE_SECRET_KEY!);
+    return Reflect.get(client, property, client);
+  },
+});
 
 export const PRICE_IDS = {
   starter: {
