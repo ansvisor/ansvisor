@@ -1,14 +1,14 @@
 /**
- * Ask Anakin for one answer and show where its query fan-out is, if
+ * Ask the answer provider for one answer and show where its query fan-out is, if
  * anywhere: every field that looks like a search the engine ran, and what we
- * would store. Since the move to Anakin only ChatGPT's answers carry their
+ * would store. Since the provider change only ChatGPT's answers carry their
  * searches (Prompts › Query fan-outs lists Gemini, Google AI Mode, Google AI
- * Overviews and Bing AI Mode as "not shared"); Anakin's docs name no fan-out
+ * Overviews and Bing AI Mode as "not shared"); the provider's docs name no fan-out
  * field, so this reads a real answer to find out.
  *
- * Run from server/, with ANAKIN_API_KEY in .env. Sends ONE task per run,
- * billed by Anakin like a tracked answer:
- *   node src/scripts/probe-anakin-fanout.js [platform] ["prompt"] [country] [param=value ...]
+ * Run from server/, with the provider's API key in .env. Sends ONE task per
+ * run, billed like a tracked answer:
+ *   node src/scripts/probe-provider-fanout.js [platform] ["prompt"] [country] [param=value ...]
  *   platform defaults to gemini-web; e.g. google-aimode, google-aio, copilot-web
  *   extra params go into the action's params, e.g. force_search=true
  *   (Gemini), paa_aioverview=true (AI Overviews), include_html=true
@@ -21,8 +21,8 @@ import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  ANAKIN_API,
-  ANAKIN_ENGINES,
+  ANAKIN_API as PROVIDER_API,
+  ANAKIN_ENGINES as PROVIDER_ENGINES,
   answerPayload,
   buildTaskBody,
   parseScraperResponse,
@@ -37,12 +37,12 @@ const [
 
 const key = process.env.ANAKIN_API_KEY;
 if (!key) {
-  console.error('ANAKIN_API_KEY is not set (server/.env).');
+  console.error("The provider's API key is not set (server/.env).");
   process.exit(1);
 }
-if (!ANAKIN_ENGINES[platform]) {
+if (!PROVIDER_ENGINES[platform]) {
   console.error(
-    `Unknown platform "${platform}". One of: ${Object.keys(ANAKIN_ENGINES).join(', ')}`,
+    `Unknown platform "${platform}". One of: ${Object.keys(PROVIDER_ENGINES).join(', ')}`,
   );
   process.exit(1);
 }
@@ -62,7 +62,7 @@ const body = buildTaskBody(prompt, platform, country.toUpperCase());
 body.params = { ...body.params, ...Object.fromEntries(extra.map(parseParam).filter(Boolean)) };
 
 const headers = { 'X-API-Key': key, 'Content-Type': 'application/json' };
-const submit = await fetch(`${ANAKIN_API}/v1/wire/task`, {
+const submit = await fetch(`${PROVIDER_API}/v1/wire/task`, {
   method: 'POST',
   headers,
   body: JSON.stringify(body),
@@ -73,20 +73,20 @@ if (!submit.ok || !submitted.job_id) {
   process.exit(1);
 }
 console.log(
-  `Submitted ${platform} (${body.action_id}) with params ${Object.keys(body.params).join(', ')}; waiting for Anakin…`,
+  `Submitted ${platform} (${body.action_id}) with params ${Object.keys(body.params).join(', ')}; waiting for the answer…`,
 );
 
 let job = {};
 for (let i = 0; i < 60; i++) {
   await new Promise((resolve) => setTimeout(resolve, 10_000));
-  const res = await fetch(`${ANAKIN_API}/v1/wire/jobs/${encodeURIComponent(submitted.job_id)}`, {
+  const res = await fetch(`${PROVIDER_API}/v1/wire/jobs/${encodeURIComponent(submitted.job_id)}`, {
     headers,
   });
   job = await res.json().catch(() => ({}));
   if (['completed', 'failed', 'EXECUTION_FAILED'].includes(job.status)) break;
 }
 
-const file = join(tmpdir(), `anakin-fanout-${platform}-${Date.now()}.json`);
+const file = join(tmpdir(), `provider-fanout-${platform}-${Date.now()}.json`);
 writeFileSync(file, JSON.stringify(job, null, 2));
 
 const describe = (value) =>
