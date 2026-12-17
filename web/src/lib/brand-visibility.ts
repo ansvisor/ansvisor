@@ -3,6 +3,7 @@ import { MODEL_PROVIDER_LABELS, PLATFORM_LABELS } from '@/config/platform-labels
 import { PROMPT_RANGE_PRESETS } from '@/config/prompt-options';
 import { periodForRange } from '@/lib/lost-prompts';
 import { DEFAULT_MENTIONS_FILTERS } from '@/lib/mentions-filters';
+import { isGeminiAppModel } from '@/lib/gemini-app-models';
 import { modelLabel } from '@/lib/model-families';
 import { POSITION_PLATFORMS } from '@/lib/prompt-positions';
 import type { Brand } from '@/types';
@@ -153,8 +154,11 @@ export function mentionsPlatformOf(engine: string): string {
   const byId = POSITION_PLATFORMS.find((platform) => slugs.includes(platform.id));
   if (byId) return byId.id;
   // Only a slug with a name of its own names a platform, as in
-  // modelFamilyValue.
-  const name = MODEL_PROVIDER_LABELS[slugs[0]] ?? PLATFORM_LABELS[slugs[0]];
+  // modelFamilyValue; the Gemini app's model names are Gemini's.
+  const name =
+    MODEL_PROVIDER_LABELS[slugs[0]] ??
+    PLATFORM_LABELS[slugs[0]] ??
+    (isGeminiAppModel(slugs[0]) ? modelLabel(slugs[0]) : undefined);
   if (!name) return '';
   // Claude's API models answer under "claude", not the Claude app (claude-web).
   if (MODEL_PROVIDER_LABELS[slugs[0]] === 'Claude' && slugs[0] !== 'claude-web') return 'claude';
