@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "每页行数",
       "next": "下一页",
       "previous": "上一页",
       "range": "第 {start}–{end} 条，共 {total} 条"
@@ -16025,6 +16026,7 @@
       "eventDailyPulseCreated": "每日动态已创建",
       "eventActionTaskSent": "行动中心任务已发送",
       "eventContentDraftSent": "内容页面已发送",
+      "eventTrackingRunCompleted": "追踪数据已就绪",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "密钥（可选）",

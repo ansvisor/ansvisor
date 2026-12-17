@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "عدد الصفوف في الصفحة",
       "next": "التالي",
       "previous": "السابق",
       "range": "{start}–{end} من {total}"
@@ -16062,6 +16063,7 @@
       "eventDailyPulseCreated": "تم إنشاء النبض اليومي",
       "eventActionTaskSent": "تم إرسال مهمة مركز الإجراءات",
       "eventContentDraftSent": "تم إرسال صفحة المحتوى",
+      "eventTrackingRunCompleted": "بيانات التتبع جاهزة",
       "url": "عنوان URL لـ Webhook",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "المفتاح السري (اختياري)",

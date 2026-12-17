@@ -816,6 +816,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Rows per page",
       "next": "Next",
       "previous": "Previous",
       "range": "{start}–{end} of {total}"
@@ -15697,6 +15698,7 @@
       "eventDailyPulseCreated": "Daily Pulse created",
       "eventActionTaskSent": "Action Center task sent",
       "eventContentDraftSent": "Content page sent",
+      "eventTrackingRunCompleted": "Tracking data ready",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Secret Key (optional)",
@@ -24766,7 +24768,7 @@
     },
     "alerts": {
       "title": "Alerts to staff",
-      "description": "E-mailed to the team: at once, then at most once an hour while it lasts.",
+      "description": "E-mailed to the team: at once, then at most once an hour while it lasts (a late run at most every 8 hours).",
       "when": "When",
       "lastSent": "Last sent",
       "kinds": {

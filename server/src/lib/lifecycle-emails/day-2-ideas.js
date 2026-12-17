@@ -4,7 +4,10 @@ import { newSuggestions } from './reads.js';
 import { COLORS, button, eyebrow, heading, lifecycleHtml, paragraph } from './shell.js';
 
 /**
- * The trial's day-2 e-mail, "Your 100 AI prompt ideas are ready": the five
+ * The trial's prompt ideas, "Your 100 AI prompt ideas are ready". Since
+ * 2026-12-17 (owner: fewer mails in the first week) they are sent inside
+ * the day-3 mail (day-3-first-look.js), not on day 2 on their own; this
+ * module keeps their list and their part of the mail: the five
  * prompt suggestions of the workspace's first brand with the most demand, and
  * a button to the rest in Prompts › Suggestions. Every trial gets a list of
  * 100 (suggestionTarget); until the brand has one (MIN_READY), it waits for a
@@ -43,8 +46,33 @@ export function topIdeas(rows, n = TOP) {
  * @param {string} [locale]
  * @returns {{ subject: string, html: string }}
  */
-export function renderDay2Ideas({ brand, count, top }, locale = DEFAULT_LOCALE) {
+export function renderDay2Ideas(data, locale = DEFAULT_LOCALE) {
   const t = translator(locale);
+  const { brand, count, top } = data;
+  const body =
+    eyebrow(t('lifecycle.day2Ideas.eyebrow', { count, brand })) +
+    heading(t('lifecycle.day2Ideas.title', { brand })) +
+    ideasSection(data, t);
+  return {
+    subject: t('lifecycle.day2Ideas.subject', { count }),
+    html: lifecycleHtml({
+      preheader: t('lifecycle.day2Ideas.preheader', { count, shown: top.length }),
+      body,
+      why: t('lifecycle.why'),
+      change: t('notifications.change'),
+      unsubscribe: t('lifecycle.unsubscribe'),
+    }),
+  };
+}
+
+/**
+ * The ideas' part of a mail, after its heading: the intro, the five, how
+ * many more, and the button to the list. Also the second half of the
+ * day-3 mail (day-3-first-look.js).
+ * @param {{ count: number, top: Array<{ suggested_text: string, topic_name?: string|null }> }} data
+ * @param {(key: string, values?: object) => string} t
+ */
+export function ideasSection({ count, top }, t) {
   const shown = top.length;
   const cell = `padding:12px 14px;border-bottom:1px solid ${COLORS.line};`;
   const rows = top
@@ -59,9 +87,7 @@ export function renderDay2Ideas({ brand, count, top }, locale = DEFAULT_LOCALE) 
     .join('');
   const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${COLORS.line};border-radius:12px;border-collapse:separate;margin:0 0 8px;"><tr><td style="padding:10px 14px;background:${COLORS.stone};border-radius:12px 12px 0 0;font-size:12px;font-weight:700;color:${COLORS.muted};text-transform:uppercase;letter-spacing:.04em;">${escapeHtml(t('lifecycle.day2Ideas.tableHead', { shown, count }))}</td></tr>${rows}</table>`;
   const more = count - shown;
-  const body =
-    eyebrow(t('lifecycle.day2Ideas.eyebrow', { count, brand })) +
-    heading(t('lifecycle.day2Ideas.title', { brand })) +
+  return (
     paragraph(t('lifecycle.day2Ideas.intro', { count, shown })) +
     table +
     (more > 0
@@ -72,17 +98,8 @@ export function renderDay2Ideas({ brand, count, top }, locale = DEFAULT_LOCALE) 
         })
       : '') +
     button(t('lifecycle.day2Ideas.button', { count }), suggestionsUrl()) +
-    paragraph(t('lifecycle.day2Ideas.note'), { size: 13, color: COLORS.muted, bottom: 0 });
-  return {
-    subject: t('lifecycle.day2Ideas.subject', { count }),
-    html: lifecycleHtml({
-      preheader: t('lifecycle.day2Ideas.preheader', { count, shown }),
-      body,
-      why: t('lifecycle.why'),
-      change: t('notifications.change'),
-      unsubscribe: t('lifecycle.unsubscribe'),
-    }),
-  };
+    paragraph(t('lifecycle.day2Ideas.note'), { size: 13, color: COLORS.muted, bottom: 0 })
+  );
 }
 
 /** The day-2 e-mail, as the sweep (index.js) runs each mail. */

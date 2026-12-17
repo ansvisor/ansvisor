@@ -168,7 +168,7 @@ export const SUGGESTIONS_ON_SMALL_PLANS = 50;
  * How many suggestions a refresh writes on the plan (SUGGESTIONS_PER_REFRESH).
  * A free trial, with a card or without (plan-guard's `trial` and
  * `noCardTrial` marks), gets the full list whatever it tracks: the trial's
- * day-2 e-mail (lifecycle-emails/day-2-ideas.js) shows the 100 ideas
+ * day-3 e-mail (lifecycle-emails/day-3-first-look.js) shows the 100 ideas
  * (owner, 2026-12-08).
  */
 export function suggestionTarget(plan) {

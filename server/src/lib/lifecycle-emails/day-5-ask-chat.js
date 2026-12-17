@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, translator } from '../i18n.js';
 import { COLORS, button, eyebrow, heading, lifecycleHtml, paragraph } from './shell.js';
 
 /**
- * The trial's day-5 e-mail, "Ask Ansvisor anything, on any page": a tip,
+ * The trial's day-6 e-mail (day 5 until 2026-12-17), "Ask Ansvisor anything, on any page": a tip,
  * the same for everyone, with no data beyond the brand. A picture of Ask
  * Chat open beside the Prompts page, three things to ask it, a button to the
  * app, how to work in Chat alone (the Chat button by the logo), and the MCP
@@ -108,7 +108,9 @@ export function renderDay5AskChat(_data, locale = DEFAULT_LOCALE) {
 /** The day-5 e-mail, as the sweep (index.js) runs each mail. */
 export const DAY_5_ASK_CHAT = Object.freeze({
   key: 'day5_ask_chat',
-  firstDay: 5,
+  // Day 6 since 2026-12-17 (owner: fewer mails in a row), the day after
+  // "Your trial ends"; the key stays, so no one gets it twice.
+  firstDay: 6,
   lastDay: 6,
   /** The brand, or null while Chat is off for the workspace (it never comes then). */
   prepare: ({ org, brand }) => (chatAgenticEnabled(org.id) ? { brand: brand.name } : null),

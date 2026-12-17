@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Rijen per pagina",
       "next": "Volgende",
       "previous": "Vorige",
       "range": "{start}–{end} van {total}"
@@ -16077,6 +16078,7 @@
       "eventDailyPulseCreated": "Daily Pulse aangemaakt",
       "eventActionTaskSent": "Actiecentrum-taak verzonden",
       "eventContentDraftSent": "Contentpagina verzonden",
+      "eventTrackingRunCompleted": "Trackinggegevens klaar",
       "url": "Webhook-URL",
       "urlPlaceholder": "https://uw-n8n-instantie.nl/webhook/...",
       "secret": "Geheime sleutel (optioneel)",
