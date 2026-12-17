@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import { PLANS } from '@/config/plans';
+import type { SsoConnectionState } from '@/lib/staff-sso';
 import type {
   AccountDetail,
   AccountSummary,
@@ -42,6 +43,10 @@ const saveRuns = vi.hoisted(() =>
   vi.fn(async (): Promise<{ ok: true } | { ok: false; reason: 'plan' }> => ({ ok: true })),
 );
 vi.mock('@/lib/actions/staff-daily-runs', () => ({ saveDailyRuns: saveRuns }));
+vi.mock('@/lib/actions/staff-sso', () => ({
+  saveSsoConnection: vi.fn(),
+  removeSsoConnection: vi.fn(),
+}));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -89,6 +94,13 @@ const SUMMARY: AccountSummary = {
 
 /** Runs per day off: no prompt on more than one run. */
 const DAILY_RUNS: DailyRunsState = { allowance: 1, promptsOnMore: 0, extraLocations: 0 };
+const SSO: SsoConnectionState = {
+  allowed: false,
+  configured: false,
+  acsUrl: 'https://project.supabase.co/auth/v1/sso/saml/acs',
+  entityId: 'https://project.supabase.co/auth/v1/sso/saml/metadata',
+  connection: null,
+};
 
 const DETAIL: AccountDetail = {
   ...SUMMARY,
@@ -292,6 +304,7 @@ describe('AccountDetailView', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[]}
@@ -307,6 +320,7 @@ describe('AccountDetailView', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[]}
@@ -350,6 +364,7 @@ describe('AccountDetailView', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={stopped}
         changes={[]}
@@ -390,6 +405,7 @@ describe('AccountDetailView', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[change('brand_stopped'), change('brand_started')]}
@@ -419,6 +435,7 @@ describe('stopping the whole account (00625)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[]}
@@ -443,6 +460,7 @@ describe('stopping the whole account (00625)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={stopped}
         changes={[]}
@@ -467,6 +485,7 @@ describe('stopping the whole account (00625)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, status: 'canceled' }}
         changes={[]}
@@ -503,6 +522,7 @@ describe('stopping the whole account (00625)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[change('account_stopped', 'active'), change('account_started', 'active')]}
@@ -528,6 +548,7 @@ describe('stopping the whole account (00625)', () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
+          sso={SSO}
           automation={automation({
             action_center: { enabled: true, monthlyCap: 150 },
             page_opportunities: { enabled: false, monthlyCap: null },
@@ -583,6 +604,7 @@ describe('stopping the whole account (00625)', () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
+          sso={SSO}
           automation={AUTOMATION}
           account={DETAIL}
           changes={[]}
@@ -610,6 +632,7 @@ describe('stopping the whole account (00625)', () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
+          sso={SSO}
           automation={AUTOMATION}
           account={DETAIL}
           changes={[]}
@@ -624,6 +647,7 @@ describe('stopping the whole account (00625)', () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
+          sso={SSO}
           automation={AUTOMATION}
           account={DETAIL}
           changes={[
@@ -655,6 +679,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[]}
@@ -673,6 +698,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={{ allowance: 4, promptsOnMore: 186, extraLocations: 412 }}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[]}
@@ -690,6 +716,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, planId: 'starter' }}
         changes={[]}
@@ -706,6 +733,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[]}
@@ -719,6 +747,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[
@@ -756,6 +785,7 @@ describe('custom limits (scale PR 8)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, planOverrides: { maxBrands: 4, maxPrompts: -1, allowedModels: [] } }}
         changes={[]}
@@ -776,6 +806,7 @@ describe('custom limits (scale PR 8)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, planOverrides: { maxBrands: 4 } }}
         changes={[]}
@@ -799,6 +830,7 @@ describe('custom limits (scale PR 8)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, handMadeEnterprise: false, contractPlan: 'agency_10' }}
         changes={[]}
@@ -818,6 +850,7 @@ describe('custom limits (scale PR 8)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
         changes={[change(null, 10_000), change(10_000, null)]}
