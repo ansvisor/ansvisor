@@ -6142,7 +6142,10 @@
         "not enough data",
         "sort by demand",
         "competition column",
-        "show competition"
+        "show competition",
+        "rows per page",
+        "show more rows",
+        "1000 rows"
       ],
       "synonyms": [
         "prompt list",
@@ -6151,7 +6154,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-15",
+      "updated": "2026-12-17",
       "sections": [
         {
           "heading": null,
@@ -6196,6 +6199,10 @@
         {
           "heading": "On a phone",
           "text": "On a phone, the **Prompt** column doesn't stay put: it scrolls away with the rest of the table, so you can swipe sideways to every column. A fade on the left edge shows there is more back that way.\n\nThe bar at the top with the menu button slides away as you scroll down, so the table gets the whole screen. Scroll up a little and it comes back."
+        },
+        {
+          "heading": "Rows per page",
+          "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Many rows take a moment longer to show."
         },
         {
           "heading": "Choose your columns",

@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "عدد الصفوف في الصفحة",
       "next": "التالي",
       "previous": "السابق",
       "range": "{start}–{end} من {total}"

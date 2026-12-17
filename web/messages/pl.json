@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "Wierszy na stronę",
       "next": "Następna",
       "previous": "Poprzednia",
       "range": "{start}–{end} z {total}"

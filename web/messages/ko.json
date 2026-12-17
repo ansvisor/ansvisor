@@ -815,6 +815,7 @@
   },
   "common": {
     "pager": {
+      "rowsPerPage": "페이지당 행 수",
       "next": "다음",
       "previous": "이전",
       "range": "{total}개 중 {start}–{end}"
