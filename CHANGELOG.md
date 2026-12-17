@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **SpecStream as an optional web-research provider.** With `SPECSTREAM_API_KEY` set, adding `specstream` to `WEB_RESEARCH_PROVIDERS` lets SpecStream's web search (fast tier) carry the suggestion research. Opt-in, so Tavily stays the default
+
 ## [0.4.0] - 2026-12-04
 
 ### Highlights

@@ -276,6 +276,54 @@ async function keenableResearch(modelString, prompt, query) {
 }
 
 /**
+ * Research via SpecStream's web search API when `SPECSTREAM_API_KEY` is set,
+ * only when `WEB_RESEARCH_PROVIDERS` names `specstream`. Uses the fast tier
+ * (`speed=fast`). Results sit under `data.sources`; a row's text is its
+ * snippet, or its highlights when the snippet is empty. A failed call's
+ * `error.message` is kept in the log. Same distill-search-synthesize shape as
+ * Tavily; any failure returns null so the caller falls through.
+ */
+async function specstreamResearch(modelString, prompt, query) {
+  const key = process.env.SPECSTREAM_API_KEY;
+  if (!key) return null;
+  try {
+    if (!query) throw new Error('empty search query');
+    const params = new URLSearchParams({ q: query, num: '8', speed: 'fast' });
+    const res = await fetch(`https://api.specstream.ai/v1/web-search?${params}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+      redirect: 'error',
+    });
+    if (!res.ok) {
+      let message = '';
+      try {
+        const body = await res.json();
+        if (typeof body?.error?.message === 'string') message = body.error.message;
+      } catch {
+        // not JSON: the status alone says enough
+      }
+      throw new Error(`SpecStream search HTTP ${res.status}${message ? `: ${message}` : ''}`);
+    }
+    const data = await res.json();
+    const rows = (Array.isArray(data?.data?.sources) ? data.data.sources : []).flatMap((r) => {
+      if (typeof r?.url !== 'string' || !URL.canParse(r.url)) return [];
+      const snippet =
+        typeof r.snippet === 'string' && r.snippet.trim()
+          ? r.snippet
+          : (Array.isArray(r.highlights) ? r.highlights : [])
+              .filter((text) => typeof text === 'string' && text.trim())
+              .join(' ');
+      return [[typeof r.title === 'string' ? r.title : '', r.url, snippet]];
+    });
+    if (!rows.length) throw new Error('SpecStream returned no results');
+    return await synthesize(modelString, prompt, rows, rows.length);
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'specstream research failed; falling back');
+    return null;
+  }
+}
+
+/**
  * The plain-model synthesis every SERP provider shares: turn the fetched
  * results into the research answer the caller asked for.
  */
@@ -302,13 +350,14 @@ const SERP_PROVIDERS = [
   { name: 'scrapedo', keyEnv: 'SCRAPEDO_API_KEY', search: scrapedoResearch },
   { name: 'firecrawl', keyEnv: 'FIRECRAWL_API_KEY', search: firecrawlResearch },
   { name: 'keenable', keyEnv: 'KEENABLE_API_KEY', keyless: true, search: keenableResearch },
+  { name: 'specstream', keyEnv: 'SPECSTREAM_API_KEY', search: specstreamResearch },
 ];
 
 /**
  * The providers that will actually run, in order: `WEB_RESEARCH_PROVIDERS`
  * (comma-separated, default `tavily`) names them and their
- * order, so Cloro, Context, Scrape.do, Firecrawl and Keenable are opt-in
- * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable`): an install that
+ * order, so Cloro, Context, Scrape.do, Firecrawl, Keenable and SpecStream are opt-in
+ * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable,specstream`): an install that
  * already holds one of those keys for tracking or Site Audit should not start
  * spending those credits on suggestion research it never signed up for.
  * Unknown names are ignored and a provider without its API key is skipped
@@ -332,7 +381,7 @@ export function serpProviderOrder() {
  * The research phase of the suggestion routes: one generateText call, with web
  * search attached when available — the SERP providers in
  * `WEB_RESEARCH_PROVIDERS` order (Tavily by default; Cloro, Context, Scrape.do,
- * Firecrawl and Keenable opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
+ * Firecrawl, Keenable and SpecStream opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
  * provider, so a quota wall on that call cannot repeat itself down the line.
  * Returns the text plus how many sources the answer drew on, so callers can
  * log it — a research step that silently stops searching shows up as
