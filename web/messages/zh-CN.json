@@ -11485,6 +11485,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "使用公司账号继续（SSO）",
+      "found": "{domain} 使用公司账号登录。无需密码：你将前往公司的登录页面，然后返回 Ansvisor。",
+      "continue": "使用公司账号继续",
+      "opening": "正在打开公司的登录页面…",
+      "otherEmail": "使用其他邮箱",
+      "withPassword": "使用密码登录",
+      "noSso": "{domain} 尚未设置公司登录。请询问公司的 Ansvisor 管理员，或使用邮箱和密码登录。",
+      "errors": {
+        "failed": "公司账号登录未成功。请重试，或询问公司的 Ansvisor 管理员。",
+        "seats": "公司的 Ansvisor 工作区已没有空余席位。请让管理员添加席位。",
+        "start": "无法打开公司的登录页面。请重试。"
+      }
+    },
     "signIn": "登录",
     "logIn": "登录",
     "logInTitle": "登录 Ansvisor",

@@ -11542,6 +11542,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continuar com conta da empresa (SSO)",
+      "found": "{domain} entra com uma conta da empresa. Não precisa de senha: você vai para a página de login da sua empresa e volta para o Ansvisor.",
+      "continue": "Continuar com conta da empresa",
+      "opening": "Abrindo o login da sua empresa…",
+      "otherEmail": "Usar outro e-mail",
+      "withPassword": "Entrar com senha",
+      "noSso": "{domain} não tem login de empresa configurado. Fale com o admin do Ansvisor da sua empresa ou entre com e-mail e senha.",
+      "errors": {
+        "failed": "O login com a conta da empresa não funcionou. Tente de novo ou fale com o admin do Ansvisor da sua empresa.",
+        "seats": "O workspace do Ansvisor da sua empresa não tem mais vagas. Peça ao admin para adicionar vagas.",
+        "start": "Não foi possível abrir o login da sua empresa. Tente de novo."
+      }
+    },
     "signIn": "Entrar",
     "logIn": "Entrar",
     "logInTitle": "Entre no Ansvisor",

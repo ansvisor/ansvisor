@@ -11531,6 +11531,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Kontynuuj z kontem firmowym (SSO)",
+      "found": "{domain} loguje się kontem firmowym. Hasło nie jest potrzebne: przejdziesz na stronę logowania swojej firmy i wrócisz do Ansvisor.",
+      "continue": "Kontynuuj z kontem firmowym",
+      "opening": "Otwieranie logowania Twojej firmy…",
+      "otherEmail": "Użyj innego e-maila",
+      "withPassword": "Zaloguj się hasłem",
+      "noSso": "Dla {domain} nie skonfigurowano logowania firmowego. Zapytaj administratora Ansvisor w swojej firmie lub zaloguj się e-mailem i hasłem.",
+      "errors": {
+        "failed": "Logowanie kontem firmowym nie powiodło się. Spróbuj ponownie lub zapytaj administratora Ansvisor w swojej firmie.",
+        "seats": "W obszarze roboczym Ansvisor Twojej firmy nie ma wolnych miejsc. Poproś administratora o dodanie miejsc.",
+        "start": "Nie udało się otworzyć logowania Twojej firmy. Spróbuj ponownie."
+      }
+    },
     "signIn": "Zaloguj się",
     "logIn": "Zaloguj się",
     "logInTitle": "Zaloguj się do Ansvisor",

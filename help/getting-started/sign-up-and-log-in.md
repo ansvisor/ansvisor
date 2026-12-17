@@ -1,7 +1,7 @@
 ---
 title: Sign up and log in
 route: /dashboard
-keywords: [sign up, log in, logo, sign in, create account, password, forgot password, reset password, google, github]
+keywords: [sign up, log in, sso, logo, sign in, create account, password, forgot password, reset password, google, github]
 synonyms: [register, login button grey, button looks disabled, can't log in, new account, password strength, change my password, no confirmation email, verification email not received, already have an account]
 plan: all
 updated: 2026-12-16
@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [web/messages/en.json]
 ---
-You create an Ansvisor account on **Sign up** and come back on **Log in**. Both pages offer **Google** and **GitHub** first, then your e-mail address and a password. On a wide screen, gold dots move behind the form and light up as the Ansvisor agent passes. A band of light crosses the Ansvisor logo above the title when you point at it; click the logo to open the Ansvisor website in a new tab.
+You create an Ansvisor account on **Sign up** and come back on **Log in**. Both pages offer **Google** and **GitHub** first, then your e-mail address and a password. If your company signs in through its own system, type your work e-mail on **Log in** and choose **Continue with company account** (see Sign in with your company account). On a wide screen, gold dots move behind the form and light up as the Ansvisor agent passes. A band of light crosses the Ansvisor logo above the title when you point at it; click the logo to open the Ansvisor website in a new tab.
 
 ## Filling in the form
 

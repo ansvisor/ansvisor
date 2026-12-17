@@ -11529,6 +11529,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Şirket hesabıyla devam et (SSO)",
+      "found": "{domain} şirket hesabıyla giriş kullanıyor. Şifre gerekmez; şirketinizin giriş sayfasına gidip Ansvisor'a döneceksiniz.",
+      "continue": "Şirket hesabıyla devam et",
+      "opening": "Şirketinizin giriş sayfası açılıyor…",
+      "otherEmail": "Başka bir e-postayla giriş yap",
+      "withPassword": "Şifreyle giriş yap",
+      "noSso": "{domain} için tanımlı bir şirket girişi yok. Şirketinizin Ansvisor yöneticisine sorun ya da e-posta ve şifreyle giriş yapın.",
+      "errors": {
+        "failed": "Şirket hesabıyla giriş olmadı. Tekrar deneyin ya da şirketinizin Ansvisor yöneticisine sorun.",
+        "seats": "Şirketinizin Ansvisor çalışma alanında boş kullanıcı yeri kalmadı. Yöneticisinden yer eklemesini isteyin.",
+        "start": "Şirketinizin giriş sayfası açılamadı. Tekrar deneyin."
+      }
+    },
     "signIn": "Giriş yap",
     "logIn": "Giriş yap",
     "logInTitle": "Ansvisor'a giriş yapın",

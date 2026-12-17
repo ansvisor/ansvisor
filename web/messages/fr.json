@@ -11550,6 +11550,20 @@
     }
   },
   "auth": {
+    "sso": {
+      "link": "Continuer avec le compte d'entreprise (SSO)",
+      "found": "{domain} se connecte avec un compte d'entreprise. Pas besoin de mot de passe : vous irez sur la page de connexion de votre entreprise, puis reviendrez sur Ansvisor.",
+      "continue": "Continuer avec le compte d'entreprise",
+      "opening": "Ouverture de la connexion de votre entreprise…",
+      "otherEmail": "Utiliser une autre adresse",
+      "withPassword": "Se connecter avec un mot de passe",
+      "noSso": "Aucune connexion d'entreprise n'est configurée pour {domain}. Demandez à l'admin Ansvisor de votre entreprise, ou connectez-vous avec votre e-mail et votre mot de passe.",
+      "errors": {
+        "failed": "La connexion d'entreprise n'a pas fonctionné. Réessayez ou demandez à l'admin Ansvisor de votre entreprise.",
+        "seats": "L'espace de travail Ansvisor de votre entreprise n'a plus de places. Demandez à son admin d'en ajouter.",
+        "start": "Impossible d'ouvrir la connexion de votre entreprise. Réessayez."
+      }
+    },
     "signIn": "Se connecter",
     "logIn": "Se connecter",
     "logInTitle": "Connectez-vous à Ansvisor",
