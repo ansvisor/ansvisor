@@ -7,7 +7,8 @@ import { topOpenAction, visibilityAggregates } from './reads.js';
 import { COLORS, eyebrow, heading, lifecycleHtml, paragraph } from './shell.js';
 
 /**
- * The trial's day-3 e-mail, "{competitor} is ahead of you in AI answers":
+ * The trial's competitor comparison, "{competitor} is ahead of you in AI
+ * answers", the first half of the day-3 mail (day-3-first-look.js):
  * the AI Visibility Score of the workspace's first brand and its top
  * competitors over the last WINDOW_DAYS days, the score the Competitors page
  * and Overview show (ai_visibility_aggregates_daily through
@@ -223,16 +224,12 @@ function moveBox(move, competitor, t) {
 }
 
 /**
- * @param {{ brand: string, days: number, competitor: string,
- *   mentions: { yours: number, theirs: number },
- *   bars: Array<{ name: string, score: number, you: boolean, ahead: boolean }>,
- *   platforms: Array<{ platform: string, yours: number, theirs: number }>,
- *   move: { id: string, title: string } | null }} data
- * @param {string} [locale]
- * @returns {{ subject: string, html: string }}
+ * The competitor part of a mail, eyebrow to buttons. Also the first half of
+ * the day-3 mail (day-3-first-look.js).
+ * @param {object} data as renderDay3Competitor's
+ * @param {(key: string, values?: object) => string} t
  */
-export function renderDay3Competitor(data, locale = DEFAULT_LOCALE) {
-  const t = translator(locale);
+export function competitorBody(data, t) {
   const { brand, competitor } = data;
   const bars =
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 6px;">` +
@@ -257,7 +254,7 @@ export function renderDay3Competitor(data, locale = DEFAULT_LOCALE) {
     `<td><a href="${escapeHtml(addCompetitorsUrl())}" style="display:inline-block;border:1px solid ${COLORS.ink};color:${COLORS.ink};text-decoration:none;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:600;">${escapeHtml(t('lifecycle.day3Competitor.addButton'))}</a></td>` +
     `</tr></table>` +
     `<p style="margin:14px 0 0;font-size:13px;line-height:1.55;color:${COLORS.muted};">${escapeHtml(t('lifecycle.day3Competitor.addNote'))}</p>`;
-  const body =
+  return (
     eyebrow(t('lifecycle.day3Competitor.eyebrow', { brand, days: data.days })) +
     heading(t('lifecycle.day3Competitor.title', { competitor })) +
     paragraph(t('lifecycle.day3Competitor.scoreLead'), {
@@ -268,7 +265,23 @@ export function renderDay3Competitor(data, locale = DEFAULT_LOCALE) {
     bars +
     platforms +
     moveBox(data.move, competitor, t) +
-    buttons;
+    buttons
+  );
+}
+
+/**
+ * @param {{ brand: string, days: number, competitor: string,
+ *   mentions: { yours: number, theirs: number },
+ *   bars: Array<{ name: string, score: number, you: boolean, ahead: boolean }>,
+ *   platforms: Array<{ platform: string, yours: number, theirs: number }>,
+ *   move: { id: string, title: string } | null }} data
+ * @param {string} [locale]
+ * @returns {{ subject: string, html: string }}
+ */
+export function renderDay3Competitor(data, locale = DEFAULT_LOCALE) {
+  const t = translator(locale);
+  const { brand, competitor } = data;
+  const body = competitorBody(data, t);
   return {
     subject: t('lifecycle.day3Competitor.subject', { competitor }),
     html: lifecycleHtml({

@@ -1,4 +1,5 @@
 import supabaseAdmin from '../config/supabase.js';
+import { getPlan, hasFeature, isCloud, isSubscriptionActive } from '../config/plans.js';
 
 /** Rows a read pages through at a time (PostgREST's default ceiling). */
 const PAGE = 1000;
@@ -84,4 +85,48 @@ export async function releaseDailyRun(brand, claimedAt) {
     .eq('id', brand.id)
     .eq('daily_tracking_at', claimedAt.toISOString());
   if (error) throw new Error(`release daily run: ${error.message}`);
+}
+
+/**
+ * Whether a brand's daily run should start: its workspace has an active or
+ * trialing plan (every brand off the cloud) with daily monitoring, and the
+ * brand has active prompts. `orgPlanCache` keeps each workspace's plan for
+ * one pass. Shared by the 02:00 UTC batch and the hourly scheduler of the
+ * brands with a time zone (lib/local-tracking.js), and by the tracking
+ * health check (health/tracking-health.js), so a brand the run skips on
+ * purpose is never reported as late.
+ */
+export async function dailyRunEligible(brand, orgPlanCache) {
+  if (!(brand.organization_id in orgPlanCache)) {
+    if (!isCloud()) {
+      orgPlanCache[brand.organization_id] = getPlan('self_hosted');
+    } else {
+      const { data: org } = await supabaseAdmin
+        .from('organizations')
+        .select('plan, subscription_status')
+        .eq('id', brand.organization_id)
+        .single();
+      // Skip orgs without an active or trialing Stripe subscription.
+      // Previously this fell back to starter limits, which silently kept
+      // running daily monitoring (and Cloro / AI provider spend) for
+      // unsubscribed signups.
+      if (!isSubscriptionActive(org?.subscription_status)) {
+        orgPlanCache[brand.organization_id] = null;
+      } else {
+        orgPlanCache[brand.organization_id] = getPlan(org.plan);
+      }
+    }
+  }
+
+  const plan = orgPlanCache[brand.organization_id];
+  if (!plan) return false; // unsubscribed → skip silently
+  if (!hasFeature(plan, 'daily_monitoring')) return false;
+
+  const { count } = await supabaseAdmin
+    .from('prompts')
+    .select('id, prompt_sets!inner(brand_id)', { count: 'exact', head: true })
+    .eq('prompt_sets.brand_id', brand.id)
+    .eq('is_active', true);
+
+  return (count || 0) > 0;
 }

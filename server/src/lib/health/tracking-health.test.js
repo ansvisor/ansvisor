@@ -27,6 +27,8 @@ vi.mock('../../config/supabase.js', () => ({
 vi.mock('../../config/plans.js', () => ({ isCloud: () => true }));
 vi.mock('../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock('../email.js', () => mail);
+const eligibility = vi.hoisted(() => ({ dailyRunEligible: vi.fn(async () => true) }));
+vi.mock('../tracking-brands.js', () => eligibility);
 
 const {
   batchStart,
@@ -38,6 +40,7 @@ const {
   alertRecipients,
   alertLines,
   sendTrackingAlerts,
+  dueBrands,
   LATE_AFTER_MS,
 } = await import('./tracking-health.js');
 
@@ -392,5 +395,58 @@ describe('sendTrackingAlerts', () => {
     ];
     expect(await sendTrackingAlerts(NOW, { health })).toEqual([]);
     expect(mail.sendEmail).not.toHaveBeenCalled();
+  });
+
+  const late = {
+    settings: SETTINGS,
+    provider: null,
+    runs: {
+      rows: [{ name: 'Acme', status: 'not_started', late: false }],
+      summary: { tasks: { waitingOverAnHour: 0 } },
+    },
+    database: null,
+  };
+
+  it('tells a late run at most every 8 hours (owner, 2026-12-17)', async () => {
+    process.env.TRACKING_ALERT_RECIPIENTS = 'staff@x.test';
+    mail.sendEmail.mockResolvedValue(true);
+    db.tables.tracking_alert_sends = [
+      { kind: 'late_run', last_sent_at: new Date(NOW - 7 * 3600_000).toISOString() },
+    ];
+    expect(await sendTrackingAlerts(NOW, { health: late })).toEqual([]);
+    db.tables.tracking_alert_sends = [
+      { kind: 'late_run', last_sent_at: new Date(NOW - 8 * 3600_000).toISOString() },
+    ];
+    expect(await sendTrackingAlerts(NOW, { health: late })).toEqual(['late_run']);
+    expect(mail.sendEmail.mock.calls[0][0].html).toContain('at most every 8 hours');
+  });
+});
+
+describe('dueBrands', () => {
+  it('leaves out the brands the daily run skips on purpose', async () => {
+    const brand = (id, extra = {}) => ({
+      id,
+      organization_id: 'o1',
+      is_active: true,
+      is_demo: false,
+      staff_stopped_at: null,
+      ...extra,
+    });
+    const eligible = vi.fn(async (b) => b.id !== 'no-plan');
+    const due = await dueBrands(
+      [
+        brand('ok'),
+        brand('paused', { is_active: false }),
+        brand('demo', { is_demo: true }),
+        brand('stopped', { staff_stopped_at: '2026-12-10T00:00:00Z' }),
+        brand('no-plan'),
+      ],
+      eligible,
+    );
+    expect(due.map((b) => b.id)).toEqual(['ok']);
+    // Each workspace's plan is read once for the pass.
+    expect(eligible.mock.calls.every(([, plans]) => plans === eligible.mock.calls[0][1])).toBe(
+      true,
+    );
   });
 });
