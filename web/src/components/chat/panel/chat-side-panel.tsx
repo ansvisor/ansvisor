@@ -23,6 +23,7 @@ import type { ChatThread } from '@/lib/chat/thread';
 import { getDashboardNavLabel } from '@/lib/dashboard-navigation';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { ChatBrandScopeToggle, OtherBrandChatNote, useChatBrandScope } from '../chat-brand-scope';
 import { ChatActionsProvider, useChatActions } from '../chat-actions';
 import { ChatPanelMenu, RenameField } from '../chat-menus';
 import { ChatThreadView } from '../chat-thread-view';
@@ -125,6 +126,7 @@ export function ChatSidePanel() {
   const [started, setStarted] = useState(false);
   const [view, setView] = useState<PanelView>({ kind: 'chat', key: 0, thread: null });
   const [history, setHistory] = useState<HistoryState | null>(null);
+  const { query: scopeQuery } = useChatBrandScope();
   /** The chat in the panel, once it has one: its ⋯ menu, and New chat says it stays in the list. */
   const [row, setRow] = useState<ChatListItem | null>(null);
   /** The panel was off (Chat's page, the editor) with a chat in it: read it again when back. */
@@ -277,7 +279,8 @@ export function ChatSidePanel() {
       return;
     }
     setHistory({ status: 'loading' });
-    const res = await fetch(`/api/chat/conversations?limit=${HISTORY_LIMIT}`, {
+    const scope = scopeQuery ? `&${scopeQuery}` : '';
+    const res = await fetch(`/api/chat/conversations?limit=${HISTORY_LIMIT}${scope}`, {
       cache: 'no-store',
     }).catch(() => null);
     const body = (await res?.json().catch(() => null)) as
@@ -448,7 +451,10 @@ export function ChatSidePanel() {
         <div data-slot="panel-scroll" className="relative min-h-0 flex-1 overflow-y-auto">
           {history && (
             <nav aria-label={t('history')} className="flex flex-col gap-1 p-3">
-              <h3 className="px-2 pb-1 text-xs font-medium text-muted-foreground">{t('recent')}</h3>
+              <div className="flex items-center justify-between gap-2 px-2 pb-1 text-xs text-muted-foreground">
+                <h3 className="font-medium">{t('recent')}</h3>
+                <ChatBrandScopeToggle />
+              </div>
               {history.status === 'loading' &&
                 [0, 1, 2].map((row) => <Skeleton key={row} className="h-9 w-full" />)}
               {history.status === 'error' && (
@@ -490,6 +496,11 @@ export function ChatSidePanel() {
           )}
           <div className={cn('flex min-h-full flex-col', history && 'hidden')}>
             {tourFocus && <TourLabel topic={tourFocus.topic} />}
+            {row && view.kind === 'chat' && (
+              <div className="px-3 pt-3">
+                <OtherBrandChatNote chatBrandId={row.brandId} onNewChat={newChat} />
+              </div>
+            )}
             {view.kind === 'loading' ? (
               <div role="status" aria-label={t('loading')} className="flex flex-col gap-3 p-4">
                 <Skeleton className="ms-auto h-9 w-3/5" />

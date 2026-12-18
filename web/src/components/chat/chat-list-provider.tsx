@@ -13,6 +13,7 @@ import {
 import { usePathname } from '@/i18n/navigation';
 import type { ChatListItem, ChatListResult } from '@/lib/chat/conversations';
 import { anyUnderWay } from '@/lib/chat/menu-groups';
+import { useChatBrandScope } from './chat-brand-scope';
 
 /**
  * The person's chats for every part of the Chat shell (the menu, Home's
@@ -54,9 +55,13 @@ export function ChatListProvider({ children }: { children: ReactNode }) {
     archived: 0,
   });
   const busy = useRef(false);
+  // The open brand's chats and the workspace's, or every brand's (All brands).
+  const { query } = useChatBrandScope();
 
   const refresh = useCallback(async () => {
-    const res = await fetch('/api/chat/conversations', { cache: 'no-store' }).catch(() => null);
+    const res = await fetch(`/api/chat/conversations${query ? `?${query}` : ''}`, {
+      cache: 'no-store',
+    }).catch(() => null);
     const body = (await res?.json().catch(() => null)) as
       | ({ ok: true } & ChatListResult)
       | { ok: false }
@@ -69,7 +74,7 @@ export function ChatListProvider({ children }: { children: ReactNode }) {
     busy.current = anyUnderWay(body.chats);
     setList({ chats: body.chats, total: body.total, archived: body.archived });
     setStatus('ready');
-  }, []);
+  }, [query]);
 
   // Again on every page change: a chat started or opened there shows at once.
   useEffect(() => {

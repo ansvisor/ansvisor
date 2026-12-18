@@ -7101,6 +7101,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Tüm markalar",
+      "only": "Yalnızca {brand}",
+      "allHint": "Burada yalnızca {brand} değil, tüm markaların sohbetlerini göster",
+      "onlyHint": "Yalnızca {brand} sohbetlerini ve markaya bağlı olmayanları göster",
+      "about": "Bu sohbet {brand} hakkında.",
+      "newFor": "{brand} için yeni sohbet"
+    },
     "unavailable": {
       "title": "Bu sohbet kullanılamıyor.",
       "newChat": "Yeni sohbet"

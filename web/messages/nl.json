@@ -7109,6 +7109,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Alle merken",
+      "only": "Alleen {brand}",
+      "allHint": "Toon hier de chats van alle merken, niet alleen van {brand}",
+      "onlyHint": "Toon alleen de chats van {brand} en die zonder merk",
+      "about": "Deze chat gaat over {brand}.",
+      "newFor": "Nieuwe chat voor {brand}"
+    },
     "unavailable": {
       "title": "Deze chat is niet beschikbaar.",
       "newChat": "Nieuwe chat"

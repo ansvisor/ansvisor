@@ -7084,6 +7084,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "모든 브랜드",
+      "only": "{brand}만",
+      "allHint": "{brand}뿐 아니라 모든 브랜드의 채팅 표시",
+      "onlyHint": "{brand} 채팅과 브랜드 없는 채팅만 표시",
+      "about": "이 채팅은 {brand}에 관한 것입니다.",
+      "newFor": "{brand} 새 채팅"
+    },
     "unavailable": {
       "title": "이 채팅을 사용할 수 없습니다.",
       "newChat": "새 채팅"
