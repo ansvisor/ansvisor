@@ -1479,6 +1479,63 @@
         "weekTitle": "Priorytety na ten tydzień",
         "needsPlan": "Wymaga planu"
       },
+      "strip": {
+        "label": "Dzisiejszy fokus w skrócie",
+        "title": "{count, plural, =0 {Dzisiejszy fokus} one {Dzisiejszy fokus · 1 zadanie} few {Dzisiejszy fokus · # zadania} many {Dzisiejszy fokus · # zadań} other {Dzisiejszy fokus · # zadania}}",
+        "time": {
+          "minutes": "około {count} min",
+          "hours": "około {count} godz."
+        },
+        "reason": "Zacznij od tego o największym wpływie: {reason}",
+        "noReason": "Zacznij od tego o największym wpływie.",
+        "allDone": "Wszystko na dziś zrobione.",
+        "empty": "Teraz nie ma na czym się skupić. Nowe działania pojawią się po nocnym sprawdzeniu.",
+        "progress": "Zrobione: {done} z {total}",
+        "start": "Zacznij pierwsze zadanie"
+      },
+      "board": {
+        "label": "Dzisiejsze zadania według statusu",
+        "chipsLabel": "Pokaż",
+        "chips": {
+          "all": "Wszystkie",
+          "agent": "Agent może to zrobić",
+          "high": "Duży wpływ",
+          "mine": "Przypisane do mnie"
+        },
+        "columns": {
+          "todo": "Do zrobienia",
+          "in_progress": "W toku",
+          "done": "Zrobione"
+        },
+        "hint": {
+          "todo": "Jeszcze nie rozpoczęte",
+          "in_progress": "W realizacji",
+          "done": "Zrobione dziś",
+          "review": "Na Twoją akceptację {count, plural, one {czeka 1} few {czekają #} many {czeka #} other {czeka #}}",
+          "time": {
+            "minutes": "zostało około {count} min",
+            "hours": "zostało około {count} godz."
+          }
+        },
+        "empty": "Nic tu nie ma",
+        "impact": "Wpływ: {level}",
+        "agentCan": "Agent może to zrobić",
+        "cardTime": {
+          "minutes": "~{count} min",
+          "hours": "~{count} godz."
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} few {# prompty} many {# promptów} other {# promptu}}",
+        "measured": "Wynik zostanie zmierzony w kolejnych uruchomieniach",
+        "primary": {
+          "agent": "Zleć agentowi",
+          "review": "Przejrzyj i zatwierdź",
+          "continue": "Kontynuuj",
+          "start": "Zacznij"
+        },
+        "doneStays": "Zrobione zadanie pozostaje tu zrobione. Otwórz je ponownie w Actions.",
+        "yesterday": "Wczoraj zrobione: {count, plural, one {1 zadanie} few {# zadania} many {# zadań} other {# zadania}}"
+      },
       "stand": {
         "title": "Twój status",
         "change": "{change} od wczoraj",

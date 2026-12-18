@@ -1479,6 +1479,63 @@
         "weekTitle": "本周焦点",
         "needsPlan": "待规划"
       },
+      "strip": {
+        "label": "今日重点概览",
+        "title": "{count, plural, =0 {今日重点} other {今日重点 · # 项任务}}",
+        "time": {
+          "minutes": "约 {count} 分钟",
+          "hours": "约 {count} 小时"
+        },
+        "reason": "从影响最大的开始：{reason}",
+        "noReason": "从影响最大的开始。",
+        "allDone": "今天的任务都已完成。",
+        "empty": "目前没有需要关注的内容。新的行动会在夜间检查后出现。",
+        "progress": "已完成 {done}/{total}",
+        "start": "开始第一项任务"
+      },
+      "board": {
+        "label": "按状态查看今日任务",
+        "chipsLabel": "显示",
+        "chips": {
+          "all": "全部",
+          "agent": "智能体可完成",
+          "high": "高影响",
+          "mine": "分配给我"
+        },
+        "columns": {
+          "todo": "待办",
+          "in_progress": "进行中",
+          "done": "已完成"
+        },
+        "hint": {
+          "todo": "尚未开始",
+          "in_progress": "正在进行",
+          "done": "今日完成",
+          "review": "{count} 项等待你的批准",
+          "time": {
+            "minutes": "剩余约 {count} 分钟",
+            "hours": "剩余约 {count} 小时"
+          }
+        },
+        "empty": "这里没有内容",
+        "impact": "{level}影响",
+        "agentCan": "智能体可完成",
+        "cardTime": {
+          "minutes": "~{count} 分钟",
+          "hours": "~{count} 小时"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count} 个提示词",
+        "measured": "结果将在接下来的运行中衡量",
+        "primary": {
+          "agent": "让智能体来做",
+          "review": "审阅并批准",
+          "continue": "继续",
+          "start": "开始"
+        },
+        "doneStays": "已完成的任务在这里保持完成。可在 Actions 中重新打开。",
+        "yesterday": "昨天完成了 {count} 项任务"
+      },
       "stand": {
         "title": "当前现状",
         "change": "较昨日 {change}",

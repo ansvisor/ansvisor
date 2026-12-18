@@ -1479,6 +1479,63 @@
         "weekTitle": "Foco desta semana",
         "needsPlan": "Precisa de um plano"
       },
+      "strip": {
+        "label": "Foco de hoje em resumo",
+        "title": "{count, plural, =0 {Foco de hoje} one {Foco de hoje · 1 tarefa} other {Foco de hoje · # tarefas}}",
+        "time": {
+          "minutes": "cerca de {count} min",
+          "hours": "cerca de {count} h"
+        },
+        "reason": "Comece pela de maior impacto: {reason}",
+        "noReason": "Comece pela de maior impacto.",
+        "allDone": "Tudo de hoje está feito.",
+        "empty": "Nada para focar agora. Novas ações chegam após a verificação noturna.",
+        "progress": "{done} de {total} feitas",
+        "start": "Começar a primeira tarefa"
+      },
+      "board": {
+        "label": "Tarefas de hoje por status",
+        "chipsLabel": "Mostrar",
+        "chips": {
+          "all": "Todas",
+          "agent": "O agente pode fazer",
+          "high": "Alto impacto",
+          "mine": "Atribuídas a mim"
+        },
+        "columns": {
+          "todo": "A fazer",
+          "in_progress": "Em andamento",
+          "done": "Feito"
+        },
+        "hint": {
+          "todo": "Ainda não iniciadas",
+          "in_progress": "Em execução",
+          "done": "Feitas hoje",
+          "review": "{count, plural, one {1 aguarda} other {# aguardam}} sua aprovação",
+          "time": {
+            "minutes": "faltam cerca de {count} min",
+            "hours": "faltam cerca de {count} h"
+          }
+        },
+        "empty": "Nada aqui",
+        "impact": "Impacto {level}",
+        "agentCan": "O agente pode fazer",
+        "cardTime": {
+          "minutes": "~{count} min",
+          "hours": "~{count} h"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
+        "measured": "O resultado será medido nas próximas execuções",
+        "primary": {
+          "agent": "Deixar o agente fazer",
+          "review": "Revisar e aprovar",
+          "continue": "Continuar",
+          "start": "Começar"
+        },
+        "doneStays": "Uma tarefa feita continua feita aqui. Reabra-a em Actions.",
+        "yesterday": "{count, plural, one {1 tarefa feita} other {# tarefas feitas}} ontem"
+      },
       "stand": {
         "title": "Sua situação atual",
         "change": "{change} desde ontem",

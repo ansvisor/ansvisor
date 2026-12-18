@@ -1479,6 +1479,63 @@
         "weekTitle": "今週のフォーカス",
         "needsPlan": "プランが必要です"
       },
+      "strip": {
+        "label": "今日のフォーカスの概要",
+        "title": "{count, plural, =0 {今日のフォーカス} other {今日のフォーカス · #件のタスク}}",
+        "time": {
+          "minutes": "約{count}分",
+          "hours": "約{count}時間"
+        },
+        "reason": "最も効果の大きいものから始めましょう：{reason}",
+        "noReason": "最も効果の大きいものから始めましょう。",
+        "allDone": "今日のタスクはすべて完了しました。",
+        "empty": "今は取り組むものがありません。新しいアクションは夜間チェックの後に届きます。",
+        "progress": "{total}件中{done}件完了",
+        "start": "最初のタスクを始める"
+      },
+      "board": {
+        "label": "ステータス別の今日のタスク",
+        "chipsLabel": "表示",
+        "chips": {
+          "all": "すべて",
+          "agent": "エージェントが対応可能",
+          "high": "影響大",
+          "mine": "自分に割り当て"
+        },
+        "columns": {
+          "todo": "未着手",
+          "in_progress": "進行中",
+          "done": "完了"
+        },
+        "hint": {
+          "todo": "まだ始まっていません",
+          "in_progress": "作業中",
+          "done": "今日完了",
+          "review": "{count}件があなたの承認待ち",
+          "time": {
+            "minutes": "残り約{count}分",
+            "hours": "残り約{count}時間"
+          }
+        },
+        "empty": "ここには何もありません",
+        "impact": "影響度：{level}",
+        "agentCan": "エージェントが対応可能",
+        "cardTime": {
+          "minutes": "~{count}分",
+          "hours": "~{count}時間"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count}件のプロンプト",
+        "measured": "結果は次回以降の実行で測定されます",
+        "primary": {
+          "agent": "エージェントに任せる",
+          "review": "確認して承認",
+          "continue": "続ける",
+          "start": "開始"
+        },
+        "doneStays": "完了したタスクはここでは完了のままです。Actionsから再開できます。",
+        "yesterday": "昨日{count}件のタスクを完了"
+      },
       "stand": {
         "title": "現在の状況",
         "change": "昨日比 {change}",
