@@ -16,18 +16,21 @@ export async function pendingInvitationToken(
 ): Promise<string | null> {
   const address = email?.trim().toLowerCase();
   if (!address) return null;
-  const { data, error } = await supabaseAdmin
-    .from('invitations')
-    .select('token')
-    .eq('email', address)
-    .eq('status', 'pending')
-    .gt('expires_at', new Date().toISOString())
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) {
-    console.error('[pending-invitation] read failed', error.message);
+  // A lookup that fails never keeps anyone from onboarding.
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('invitations')
+      .select('token')
+      .eq('email', address)
+      .eq('status', 'pending')
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return (data?.token as string | undefined) ?? null;
+  } catch (err) {
+    console.error('[pending-invitation] read failed', err);
     return null;
   }
-  return (data?.token as string | undefined) ?? null;
 }
