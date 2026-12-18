@@ -576,6 +576,8 @@ describe('coverage of the write routes', () => {
       // Chat's scheduled jobs' e-mails (CRON_SECRET, called by the web's worker): a job's own
       // recipients, checked as they are sent; nothing a demo brand writes.
       'internal-chat-schedules.js',
+      // An invitation's e-mail (CRON_SECRET, called by the web): no brand, only the invitation.
+      'internal-invite-email.js',
       // Saved prompts' keyword analysis (CRON_SECRET, called by the web): refuses a demo, paused
       // or stopped brand itself, before claiming it.
       'internal-new-prompt-volumes.js',
