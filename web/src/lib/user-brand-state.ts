@@ -77,9 +77,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  *                  still accepted, so a page loaded before a release still
  *                  saves and a rollback finds it, but no longer read
  *   new-areas      Today's "Open a new area", a brand's first days, Not now
+ *   this-month-card
+ *                  Brand Visibility › Overview's "Ansvisor this month for you"
+ *   earned-card    Brand Visibility › Overview's "What we earned you"
  */
 const HIDDEN_KEY =
-  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
+  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
 
 export function isNavArea(value: unknown): value is NavArea {
   return typeof value === 'string' && (NAV_AREAS as readonly string[]).includes(value);
@@ -110,6 +113,9 @@ export const FIRST_MOVES_OPEN = 'first-moves-open';
 
 /** The key Today's "Open a new area" (a brand's first days) hides under when Not now is clicked. */
 export const NEW_AREAS_CARD = 'new-areas';
+
+/** The keys the Overview's value cards hide under, for good until shown again. */
+export const VALUE_CARD_KEYS = { thisMonth: 'this-month-card', earned: 'earned-card' } as const;
 
 /** The key "New area to track"'s Not now snoozes. */
 export const topicKey = (key: string) => `topic:${key.trim()}`;

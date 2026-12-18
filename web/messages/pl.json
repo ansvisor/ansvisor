@@ -12135,6 +12135,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor w tym miesiącu dla Ciebie",
+      "hide": "Ukryj kartę",
       "infoLabel": "O tej karcie",
       "info": "Działania ukończone w Action Center w tym miesiącu. Wykonane przez agentów: agent sam opublikował zmianę. Za Twoją zgodą: zatwierdziłeś to, co przygotował agent, albo zrobiłeś to sam. Każda liczba jest zmierzona, poza zaoszczędzonym czasem, który jest szacunkiem.",
       "loading": "Wczytywanie pracy z tego miesiąca",
@@ -12273,8 +12274,15 @@
       "actionCompleted": "Ukończono: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# działanie ukończone} few {# działania ukończone} many {# działań ukończonych} other {# działania ukończonego}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Ukryte: {cards}",
+      "show": "Pokaż",
+      "hideFailed": "Nie udało się ukryć karty",
+      "showFailed": "Nie udało się pokazać kart"
+    },
     "earned": {
       "title": "Co dla Ciebie zyskaliśmy",
+      "hide": "Ukryj kartę",
       "infoLabel": "O tej karcie",
       "info": "Twoja widoczność od startu z Ansvisor, Twoja pozycja wśród konkurentów i wizyty, które asystenci AI przyprowadzili na Twoją stronę. Tylko zmierzone dane: widoczność z śledzonych odpowiedzi, wizyty z podłączonego źródła ruchu AI.",
       "loading": "Wczytywanie",

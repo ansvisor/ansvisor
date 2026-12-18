@@ -12146,6 +12146,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor este mês por você",
+      "hide": "Ocultar cartão",
       "infoLabel": "Sobre este cartão",
       "info": "Ações concluídas no Action Center este mês. Feitas por agentes: um agente publicou a mudança sozinho. Com sua aprovação: você aprovou o que um agente preparou ou fez você mesmo. Todos os números são medidos, exceto o tempo economizado, que é uma estimativa.",
       "loading": "Carregando o trabalho deste mês",
@@ -12284,8 +12285,15 @@
       "actionCompleted": "Concluída: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# ação concluída} other {# ações concluídas}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Ocultos: {cards}",
+      "show": "Mostrar",
+      "hideFailed": "Não foi possível ocultar o cartão",
+      "showFailed": "Não foi possível mostrar os cartões"
+    },
     "earned": {
       "title": "O que fizemos você ganhar",
+      "hide": "Ocultar cartão",
       "infoLabel": "Sobre este cartão",
       "info": "Sua visibilidade desde que você começou com o Ansvisor, sua posição entre concorrentes e as visitas que assistentes de IA levaram ao seu site. Só dados medidos: visibilidade das respostas monitoradas, visitas da sua fonte de tráfego de IA conectada.",
       "loading": "Carregando",

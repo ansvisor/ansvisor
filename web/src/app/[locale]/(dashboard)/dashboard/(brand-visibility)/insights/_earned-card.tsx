@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { InfoTip } from '@/components/settings/info-tip';
 import { ReadError } from '@/components/brand-visibility/read-error';
+import { HideCardButton } from './_hide-card-button';
 import { getInsightsSections } from '@/lib/visibility-reads';
 import { getTrafficSources, getTrafficTrend } from '@/lib/traffic-reads';
 import { getDateRange } from '@/lib/date-range';
@@ -365,12 +366,15 @@ export function EarnedCard({
   className,
   reads = DEFAULT_READS,
   now: nowProp,
+  onHide,
 }: {
   brandId: string;
   brandName: string;
   createdAt: string | null | undefined;
   className?: string;
   reads?: EarnedReads;
+  /** Hides the card for the person on the brand (the Overview's value cards). */
+  onHide?: () => void;
   /** For tests: today. */
   now?: Date;
 }) {
@@ -488,25 +492,28 @@ export function EarnedCard({
             </CardTitle>
             <InfoTip label={t('infoLabel')} text={t('info')} />
           </div>
-          <Select
-            value={period}
-            onValueChange={(v) => v && setPeriod(v as EarnedPeriod)}
-            items={[
-              { value: 'since', label: sinceLabel },
-              { value: 'month', label: t('period.month') },
-            ]}
-          >
-            <SelectTrigger
-              aria-label={t('period.label')}
-              className="h-7 shrink-0 rounded-full bg-card px-3 text-xs text-muted-foreground"
+          <div className="flex shrink-0 items-center gap-1">
+            <Select
+              value={period}
+              onValueChange={(v) => v && setPeriod(v as EarnedPeriod)}
+              items={[
+                { value: 'since', label: sinceLabel },
+                { value: 'month', label: t('period.month') },
+              ]}
             >
-              <SelectValue>{() => pillText}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="since">{sinceLabel}</SelectItem>
-              <SelectItem value="month">{t('period.month')}</SelectItem>
-            </SelectContent>
-          </Select>
+              <SelectTrigger
+                aria-label={t('period.label')}
+                className="h-7 shrink-0 rounded-full bg-card px-3 text-xs text-muted-foreground"
+              >
+                <SelectValue>{() => pillText}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="since">{sinceLabel}</SelectItem>
+                <SelectItem value="month">{t('period.month')}</SelectItem>
+              </SelectContent>
+            </Select>
+            {onHide && <HideCardButton label={t('hide')} onHide={onHide} />}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">

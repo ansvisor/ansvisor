@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { InfoTip } from '@/components/settings/info-tip';
 import { ReadError } from '@/components/brand-visibility/read-error';
+import { HideCardButton } from './_hide-card-button';
 import { ActionIcon } from '@/components/action-center/action-table';
 import { actionTexts } from '@/lib/action-center/display';
 import { platformLabel } from '@/config/platform-labels';
@@ -200,10 +201,13 @@ export function ThisMonthCard({
   className,
   read = getThisMonthWork,
   now: nowProp,
+  onHide,
 }: {
   brandId: string;
   className?: string;
   read?: typeof getThisMonthWork;
+  /** Hides the card for the person on the brand (the Overview's value cards). */
+  onHide?: () => void;
   /** For tests: the moment the month is read up to. */
   now?: Date;
 }) {
@@ -251,9 +255,12 @@ export function ThisMonthCard({
             </CardTitle>
             <InfoTip label={t('infoLabel')} text={t('info')} />
           </div>
-          <span className="shrink-0 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">
-            {month}
-          </span>
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">
+              {month}
+            </span>
+            {onHide && <HideCardButton label={t('hide')} onHide={onHide} />}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">

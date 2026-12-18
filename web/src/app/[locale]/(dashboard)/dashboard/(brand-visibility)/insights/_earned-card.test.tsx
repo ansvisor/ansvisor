@@ -117,11 +117,18 @@ afterEach(() => {
   container.remove();
 });
 
-async function render(r: EarnedReads) {
+async function render(r: EarnedReads, onHide?: () => void) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <EarnedCard brandId="b1" brandName="Acme" createdAt={CREATED} now={NOW} reads={r} />
+        <EarnedCard
+          brandId="b1"
+          brandName="Acme"
+          createdAt={CREATED}
+          now={NOW}
+          reads={r}
+          onHide={onHide}
+        />
       </NextIntlClientProvider>,
     );
   });
@@ -188,5 +195,13 @@ describe('EarnedCard', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(
       "Couldn't load what we earned you",
     );
+  });
+
+  it('hides from the icon at its corner when the page lets it', async () => {
+    const onHide = vi.fn();
+    await render(reads(), onHide);
+    const hide = container.querySelector<HTMLButtonElement>('button[aria-label="Hide card"]');
+    await act(async () => hide!.click());
+    expect(onHide).toHaveBeenCalledTimes(1);
   });
 });

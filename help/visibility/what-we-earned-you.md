@@ -27,3 +27,6 @@ With AI traffic connected, the card shows the visits AI assistants sent to your 
 
 ## Sharing the summary
 **Share summary** lets you copy the card's figures as text, or open an e-mail with them to send to your manager. Nothing is sent by Ansvisor itself.
+
+## Hiding the card
+The eye icon at the card's top right hides **What we earned you** for you on this brand, on every device. A line in its place names the hidden cards; **Show** brings them back. Hiding it changes nothing for your teammates.

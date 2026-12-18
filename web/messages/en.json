@@ -11784,6 +11784,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor this month for you",
+      "hide": "Hide card",
       "infoLabel": "About this card",
       "info": "Actions completed in Action Center this month. Done by agents: an agent took the change live on its own. With your approval: you approved what an agent prepared, or did it yourself. Every number is measured except time saved, which is an estimate.",
       "loading": "Loading this month's work",
@@ -11922,8 +11923,15 @@
       "actionCompleted": "Completed: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action} other {# actions}} completed · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Hidden: {cards}",
+      "show": "Show",
+      "hideFailed": "Couldn't hide the card",
+      "showFailed": "Couldn't show the cards"
+    },
     "earned": {
       "title": "What we earned you",
+      "hide": "Hide card",
       "infoLabel": "About this card",
       "info": "Your visibility since you started with Ansvisor, your rank among competitors, and the visits AI assistants sent to your site. Measured data only: visibility from your tracked answers, visits from your connected AI traffic source.",
       "loading": "Loading what we earned you",

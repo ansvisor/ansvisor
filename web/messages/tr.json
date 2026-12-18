@@ -12136,6 +12136,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor bu ay sizin için",
+      "hide": "Kartı gizle",
       "infoLabel": "Bu kart hakkında",
       "info": "Bu ay Action Center'da tamamlanan işler. Ajanların yaptıkları: değişikliği bir ajan kendi başına yayına aldı. Sizin onayınızla: bir ajanın hazırladığını onayladınız ya da kendiniz yaptınız. Kazanılan zaman dışındaki her sayı ölçülmüştür; kazanılan zaman bir tahmindir.",
       "loading": "Bu ayın işleri yükleniyor",
@@ -12274,8 +12275,15 @@
       "actionCompleted": "Tamamlandı: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# aksiyon} other {# aksiyon}} tamamlandı · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Gizlendi: {cards}",
+      "show": "Göster",
+      "hideFailed": "Kart gizlenemedi",
+      "showFailed": "Kartlar gösterilemedi"
+    },
     "earned": {
       "title": "Kazandırdıklarımız",
+      "hide": "Kartı gizle",
       "infoLabel": "Bu kart hakkında",
       "info": "Ansvisor'a başladığınızdan bu yana görünürlüğünüz, rakipler arasındaki sıranız ve AI asistanlarından sitenize gelen ziyaretler. Yalnız ölçülen veri: görünürlük takip edilen yanıtlarınızdan, ziyaretler bağlı AI trafiği kaynağınızdan.",
       "loading": "Kazandırdıklarımız yükleniyor",

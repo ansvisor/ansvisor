@@ -12154,6 +12154,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor ce mois-ci pour vous",
+      "hide": "Masquer la carte",
       "infoLabel": "À propos de cette carte",
       "info": "Actions terminées dans Action Center ce mois-ci. Faites par des agents : un agent a mis la modification en ligne seul. Avec votre accord : vous avez validé ce qu'un agent a préparé, ou vous l'avez fait vous-même. Chaque chiffre est mesuré, sauf le temps gagné, qui est une estimation.",
       "loading": "Chargement du travail de ce mois",
@@ -12292,8 +12293,15 @@
       "actionCompleted": "Terminée : {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action terminée} other {# actions terminées}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Masquées : {cards}",
+      "show": "Afficher",
+      "hideFailed": "Impossible de masquer la carte",
+      "showFailed": "Impossible d'afficher les cartes"
+    },
     "earned": {
       "title": "Ce que nous vous avons fait gagner",
+      "hide": "Masquer la carte",
       "infoLabel": "À propos de cette carte",
       "info": "Votre visibilité depuis vos débuts avec Ansvisor, votre rang parmi vos concurrents et les visites que les assistants IA ont envoyées sur votre site. Uniquement des données mesurées : visibilité issue de vos réponses suivies, visites issues de votre source de trafic IA connectée.",
       "loading": "Chargement",

@@ -12141,6 +12141,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor deze maand voor u",
+      "hide": "Kaart verbergen",
       "infoLabel": "Over deze kaart",
       "info": "Acties die deze maand in Action Center zijn afgerond. Door agents gedaan: een agent zette de wijziging zelf live. Met uw goedkeuring: u keurde goed wat een agent voorbereidde, of deed het zelf. Elk getal is gemeten, behalve bespaarde tijd, dat is een schatting.",
       "loading": "Werk van deze maand laden",
@@ -12279,8 +12280,15 @@
       "actionCompleted": "Afgerond: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# actie afgerond} other {# acties afgerond}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Verborgen: {cards}",
+      "show": "Tonen",
+      "hideFailed": "Kaart kon niet worden verborgen",
+      "showFailed": "Kaarten konden niet worden getoond"
+    },
     "earned": {
       "title": "Wat we voor u hebben opgeleverd",
+      "hide": "Kaart verbergen",
       "infoLabel": "Over deze kaart",
       "info": "Uw zichtbaarheid sinds uw start met Ansvisor, uw positie tussen concurrenten en de bezoeken die AI-assistenten naar uw site stuurden. Alleen gemeten data: zichtbaarheid uit uw gevolgde antwoorden, bezoeken uit uw gekoppelde AI-verkeersbron.",
       "loading": "Laden",

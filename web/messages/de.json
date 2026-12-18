@@ -12151,6 +12151,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor diesen Monat für Sie",
+      "hide": "Karte ausblenden",
       "infoLabel": "Über diese Karte",
       "info": "Diesen Monat im Action Center abgeschlossene Aktionen. Von Agenten erledigt: Ein Agent hat die Änderung selbst live geschaltet. Mit Ihrer Freigabe: Sie haben freigegeben, was ein Agent vorbereitet hat, oder es selbst erledigt. Jede Zahl ist gemessen, außer der gesparten Zeit, die eine Schätzung ist.",
       "loading": "Arbeit dieses Monats wird geladen",
@@ -12289,8 +12290,15 @@
       "actionCompleted": "Erledigt: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# Aktion} other {# Aktionen}} erledigt · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Ausgeblendet: {cards}",
+      "show": "Anzeigen",
+      "hideFailed": "Karte konnte nicht ausgeblendet werden",
+      "showFailed": "Karten konnten nicht angezeigt werden"
+    },
     "earned": {
       "title": "Was wir für Sie erreicht haben",
+      "hide": "Karte ausblenden",
       "infoLabel": "Über diese Karte",
       "info": "Ihre Sichtbarkeit seit Ihrem Start mit Ansvisor, Ihr Rang unter den Wettbewerbern und die Besuche, die KI-Assistenten auf Ihre Website gebracht haben. Nur gemessene Daten: Sichtbarkeit aus Ihren getrackten Antworten, Besuche aus Ihrer verbundenen KI-Traffic-Quelle.",
       "loading": "Wird geladen",

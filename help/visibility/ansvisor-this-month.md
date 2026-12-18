@@ -24,3 +24,6 @@ This counts the prompts whose average position, rounded as on **Tracked Prompts*
 
 ## Last tasks and their results
 The card lists the last three completed tasks with their type, when they were completed, and their measured result: a position change on one platform, such as #6 → #3, or new citations. **Measuring** means the result is not read yet. When a result was read and nothing rose, the card shows none. At the bottom, the card counts the open tasks waiting for you, and **Action Center** opens them.
+
+## Hiding the card
+The eye icon at the card's top right hides **Ansvisor this month for you** for you on this brand, on every device. A line in its place names the hidden cards; **Show** brings them back. Hiding it changes nothing for your teammates.

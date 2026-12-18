@@ -12089,6 +12089,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor 本月为您完成",
+      "hide": "隐藏卡片",
       "infoLabel": "关于此卡片",
       "info": "本月在 Action Center 完成的行动。由代理完成：代理自行上线了更改。经您批准：您批准了代理准备的内容，或亲自完成。除节省的时间是估算外，其他数字均为实测。",
       "loading": "正在加载本月工作",
@@ -12227,8 +12228,15 @@
       "actionCompleted": "已完成：{title} · {date}",
       "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "已隐藏：{cards}",
+      "show": "显示",
+      "hideFailed": "无法隐藏卡片",
+      "showFailed": "无法显示卡片"
+    },
     "earned": {
       "title": "我们为您带来的成果",
+      "hide": "隐藏卡片",
       "infoLabel": "关于此卡片",
       "info": "自您开始使用 Ansvisor 以来的可见度、在竞争对手中的排名，以及 AI 助手带到您网站的访问量。仅含实测数据：可见度来自您跟踪的回答，访问量来自已连接的 AI 流量来源。",
       "loading": "正在加载",
