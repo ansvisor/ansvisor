@@ -20,6 +20,7 @@ import { planTasks } from './tasks/plan.js';
 import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 import { priorityOnCreate } from './priority-data.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const MENTION_ACTION_KIND = 'mention_review';
 
@@ -176,6 +177,7 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind: MENTION_ACTION_KIND,

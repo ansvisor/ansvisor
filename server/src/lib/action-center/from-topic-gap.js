@@ -17,6 +17,7 @@ import { planTasks } from './tasks/plan.js';
 import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 import { priorityOnCreate } from './priority-data.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const TOPIC_GAP_ACTION_KIND = 'topic_competitor_gap';
 
@@ -172,6 +173,7 @@ export async function sendTopicGapToActionCenter(
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category: 'compete',
       kind: TOPIC_GAP_ACTION_KIND,

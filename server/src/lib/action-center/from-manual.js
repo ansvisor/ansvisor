@@ -31,6 +31,7 @@ import {
   readBaseline,
 } from './from-chat.js';
 import { MANUAL_PRIORITY_LEVELS, manualPriority } from './priority.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const MANUAL_SOURCE = 'manual';
 export const MAX_MANUAL_TASKS = 8;
@@ -168,6 +169,7 @@ export async function createManualAction(brandId, opts) {
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category: opts.category,
       kind: CHAT_ACTION_KIND,

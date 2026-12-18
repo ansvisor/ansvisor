@@ -44,6 +44,7 @@ import { measureBasket } from './basket-metrics.js';
 import { readPlatformStates } from './improve-outcome.js';
 import { priorityOnCreate } from './priority-data.js';
 import { actionCode } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const CHAT_ACTION_KIND = 'chat_finding';
 /** The `source` Chat's actions and History events carry (CHAT-20 §10a). */
@@ -707,6 +708,7 @@ export async function sendChatAction(
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category: proposal.category,
       kind: CHAT_ACTION_KIND,
