@@ -80,13 +80,13 @@ describe('the rows for Today, Agents, History and the Signals summary', () => {
       get_today: '/dashboard/action-center/today',
       list_my_agents: '/dashboard/agents',
       list_agent_runs: '/dashboard/agents',
-      get_action_history: '/dashboard/action-center/history',
+      get_action_history: '/dashboard/action-center/actions',
       get_signals_summary: '/dashboard/action-center/signals',
     });
     expect(row('get_today').description).toContain('Action Center › Today');
     expect(row('list_my_agents').description).toContain('Action Center › Agents');
     expect(row('list_agent_runs').description).toContain('Runs tab');
-    expect(row('get_action_history').description).toContain('Action Center › History');
+    expect(row('get_action_history').description).toContain('Status Completed or Dismissed');
     expect(row('get_signals_summary').description).toContain("The Signals page's summary cards");
   });
 

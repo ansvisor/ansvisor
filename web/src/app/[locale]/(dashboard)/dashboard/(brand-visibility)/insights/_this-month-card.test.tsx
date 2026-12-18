@@ -24,6 +24,7 @@ const work = (over: Partial<ThisMonthWork> = {}): ThisMonthWork => ({
   completed: 37,
   byAgents: 12,
   withYou: 25,
+  withAgentHelp: 9,
   savedMinutes: 22 * 60,
   movedUp: {
     count: 14,
@@ -67,6 +68,7 @@ const work = (over: Partial<ThisMonthWork> = {}): ThisMonthWork => ({
       result: { kind: 'measuring' },
     },
   ],
+  measured: [],
   open: 15,
   capped: false,
   ...over,
@@ -152,9 +154,11 @@ describe('ThisMonthCard', () => {
         completed: 0,
         byAgents: 0,
         withYou: 0,
+        withAgentHelp: 0,
         savedMinutes: null,
         movedUp: null,
         recent: [],
+        measured: [],
         open: 0,
       }),
     }));

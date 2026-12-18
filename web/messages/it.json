@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Mostra le azioni di tutti i KPI",
       "filters": {
+        "closed": "Chiuse",
+        "closedRanges": {
+          "all": "Sempre",
+          "7d": "Ultimi 7 giorni",
+          "30d": "Ultimi 30 giorni",
+          "90d": "Ultimi 90 giorni"
+        },
         "priority": "Priorità",
         "status": "Stato",
         "assignee": "Assegnatario",
@@ -2693,6 +2700,7 @@
         "due_date": "Data di scadenza"
       },
       "table": {
+        "result": "Risultato",
         "priority": "Punteggio di priorità",
         "action": "Azione",
         "status": "Stato",
@@ -2822,12 +2830,62 @@
         "description": "Seleziona un brand per visualizzare le sue azioni."
       },
       "updateFailed": "Impossibile aggiornare l'azione.",
+      "monthSummary": {
+        "loading": "Caricamento del riepilogo del mese",
+        "readError": "Impossibile caricare il riepilogo del mese",
+        "title": "Questo mese finora",
+        "copy": "Copia riepilogo",
+        "copied": "Riepilogo copiato",
+        "copyFailed": "Impossibile copiare il riepilogo",
+        "scorecard": {
+          "title": "Risultati per tipo · ultimi {days} giorni",
+          "infoLabel": "Informazioni sui risultati per tipo",
+          "loading": "Caricamento dei risultati per tipo",
+          "kpis": "KPI"
+        },
+        "copyTitle": "Action Center questo mese",
+        "copyWho": "Agenti da soli: {agents} · agenti con il team: {helped} · team: {team}",
+        "copyRank": "Posizione {before} → {after}",
+        "copyCitations": "Citazioni {before} → {after}",
+        "tileInfoLabel": "Informazioni su questo numero",
+        "tiles": {
+          "came": {
+            "label": "Arrivate",
+            "info": "Azioni create questo mese: trovate dall’analisi notturna, create da un agente o inviate da una persona."
+          },
+          "accepted": {
+            "label": "Prese in carico",
+            "info": "Azioni prese in carico questo mese: accettate da Suggerite o inviate qui da una persona."
+          },
+          "completed": {
+            "label": "Completate",
+            "info": "Azioni completate questo mese."
+          },
+          "stuck": {
+            "label": "Bloccate",
+            "info": "Azioni aperte ora: obsolete (New e non toccate da 30 giorni) o scadute."
+          }
+        },
+        "who": {
+          "title": "Chi ha fatto il lavoro",
+          "empty": "Nessuna azione completata questo mese.",
+          "agents": "{count} da agenti da soli",
+          "helped": "{count} da agenti con il team",
+          "team": "{count} dal team"
+        },
+        "measured": {
+          "title": "Risultati misurati",
+          "info": "Azioni completate questo mese con un risultato misurato come migliore: una posizione più alta su una piattaforma IA o più citazioni. Quelle ancora in misurazione o senza miglioramento non sono elencate.",
+          "empty": "Ancora nessun miglioramento misurato questo mese. I risultati si leggono 7, 14 e 30 giorni dopo il completamento di un’azione."
+        }
+      },
       "board": {
         "label": "Bacheca delle azioni",
         "viewLabel": "Vista",
         "view": {
           "list": "Elenco",
-          "board": "Bacheca"
+          "board": "Bacheca",
+          "summary": "Riepilogo"
         },
         "hint": "Ogni colonna è ordinata per punteggio di priorità. Il pulsante su una scheda la fa avanzare.",
         "columns": {
@@ -2835,7 +2893,7 @@
           "new": "Non ancora iniziate",
           "in_progress": "Qualcuno del tuo team o un agente ci sta lavorando",
           "on_hold": "In pausa finché qualcosa non cambia",
-          "completed": "Completate negli ultimi {days} giorni; le più vecchie sono in Cronologia"
+          "completed": "Completate negli ultimi {days} giorni; le più vecchie sono nell’Elenco, Stato: Completata"
         },
         "empty": "Niente qui",
         "more": "Mostra altre {count}",
@@ -24212,6 +24270,46 @@
         "failed": "Impossibile salvare. Riprova.",
         "invalid": "Controlla il nome del cliente (massimo 80 caratteri) e il responsabile.",
         "notAllowed": "Solo Admin e Manager con accesso a questo brand possono modificarlo."
+      },
+      "tabs": {
+        "label": "Viste del portfolio",
+        "visibility": "Visibilità",
+        "work": "Lavoro"
+      },
+      "work": {
+        "cards": {
+          "done": "Completato a {month}",
+          "doneSub": "{agents} dagli agenti · {team} dal team",
+          "suggested": "In attesa di decisione",
+          "suggestedSub": "{count, plural, one {Suggerito in # brand} other {Suggerito in # brand}}",
+          "review": "In attesa di approvazione",
+          "reviewSub": "Lavoro con un’attività in revisione",
+          "stuck": "Bloccato",
+          "stuckSub": "Nessun cambiamento da un mese o scaduto"
+        },
+        "tableTitle": "Lavoro per brand",
+        "sortLabel": "Ordina i brand",
+        "sorts": {
+          "stuck": "Prima i bloccati",
+          "suggested": "Suggeriti",
+          "done": "Completati",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Suggerite",
+          "toDo": "Da fare",
+          "inProgress": "In corso",
+          "done": "Completate · {month}",
+          "split": "Agenti · team",
+          "measured": "Misurate",
+          "stuck": "Bloccate"
+        },
+        "inReview": "{count} in revisione",
+        "splitLabel": "{agents} dagli agenti, {team} dal team",
+        "openBrand": "Apri il riepilogo Actions di {name}",
+        "rowFailed": "Impossibile leggere il lavoro di questo brand",
+        "footer": "Fai clic su una riga per aprire Actions › Summary del brand. Completate, Agenti · team e Misurate contano questo mese; Bloccate è il lavoro aperto senza cambiamenti da un mese o scaduto.",
+        "loadFailed": "Impossibile caricare il lavoro dei brand."
       },
       "openBrand": "Apri la Visibilità di {name}",
       "rowFailed": "Impossibile leggere i dati di questo brand",

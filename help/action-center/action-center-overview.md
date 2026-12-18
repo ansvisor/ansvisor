@@ -4,8 +4,8 @@ route: /dashboard/action-center
 keywords: [action center, actions, signals, kpis, history, prioritized work]
 synonyms: [to-do list, work list, what to do next, recommendations, home page]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-11-30
+updated: 2026-12-18
+last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -21,7 +21,7 @@ Every tab is titled **Action Center**, with a line about the tab under it. At th
 - **Actions**: every action, ranked by Priority Score.
 - **Signals**: what changed across your AI visibility data.
 - **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.
-- **History**: what was done, and what it moved. **KPIs**, the goals you track for the brand, is one of its views.
+- Past actions are on **Actions › List** (**Status: Completed**); the month and **Results by kind** on **Summary**, where **KPIs** opens.
 
 Admins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for you** on Today.
 

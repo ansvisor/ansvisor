@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Tüm KPI'ların aksiyonlarını göster",
       "filters": {
+        "closed": "Kapanış",
+        "closedRanges": {
+          "all": "Her zaman",
+          "7d": "Son 7 gün",
+          "30d": "Son 30 gün",
+          "90d": "Son 90 gün"
+        },
         "priority": "Öncelik",
         "status": "Durum",
         "assignee": "Atanan",
@@ -2693,6 +2700,7 @@
         "due_date": "Bitiş tarihi"
       },
       "table": {
+        "result": "Sonuç",
         "priority": "Öncelik Skoru",
         "action": "Aksiyon",
         "status": "Durum",
@@ -2822,12 +2830,62 @@
         "description": "Aksiyonlarını görüntülemek için bir marka seçin."
       },
       "updateFailed": "Aksiyon güncellenemedi.",
+      "monthSummary": {
+        "loading": "Ayın özeti yükleniyor",
+        "readError": "Ayın özeti yüklenemedi",
+        "title": "Bu ay şu ana kadar",
+        "copy": "Özeti kopyala",
+        "copied": "Özet kopyalandı",
+        "copyFailed": "Özet kopyalanamadı",
+        "scorecard": {
+          "title": "Türe göre sonuçlar · son {days} gün",
+          "infoLabel": "Türe göre sonuçlar hakkında",
+          "loading": "Türe göre sonuçlar yükleniyor",
+          "kpis": "KPI'lar"
+        },
+        "copyTitle": "Bu ay Action Center",
+        "copyWho": "Ajanlar tek başına: {agents} · ajanlar ekiple: {helped} · ekip: {team}",
+        "copyRank": "Sıra {before} → {after}",
+        "copyCitations": "Atıf {before} → {after}",
+        "tileInfoLabel": "Bu sayı hakkında",
+        "tiles": {
+          "came": {
+            "label": "Gelen",
+            "info": "Bu ay oluşturulan aksiyonlar: gece taramasının bulduğu, bir ajanın açtığı ya da bir kişinin gönderdiği."
+          },
+          "accepted": {
+            "label": "Üstlenilen",
+            "info": "Bu ay birinin üstlendiği aksiyonlar: Önerilenlerden kabul edilen ya da bir kişinin buraya gönderdiği."
+          },
+          "completed": {
+            "label": "Tamamlanan",
+            "info": "Bu ay tamamlanan aksiyonlar."
+          },
+          "stuck": {
+            "label": "Takılan",
+            "info": "Şu an açık aksiyonlar: bayatlamış (30 gündür New ve dokunulmamış) ya da bitiş tarihi geçmiş."
+          }
+        },
+        "who": {
+          "title": "İşi kim yaptı",
+          "empty": "Bu ay henüz tamamlanan aksiyon yok.",
+          "agents": "{count} ajanlar tek başına",
+          "helped": "{count} ajanlar ekiple",
+          "team": "{count} ekip"
+        },
+        "measured": {
+          "title": "Ölçülen sonuçlar",
+          "info": "Bu ay tamamlanan ve sonucu daha iyi ölçülen aksiyonlar: bir yapay zekâ platformunda daha üst sıra ya da daha çok atıf. Ölçümü süren ya da kazanç ölçülmeyen aksiyonlar listelenmez.",
+          "empty": "Bu ay henüz ölçülen kazanç yok. Sonuçlar bir aksiyon bittikten 7, 14 ve 30 gün sonra okunur."
+        }
+      },
       "board": {
         "label": "Aksiyon panosu",
         "viewLabel": "Görünüm",
         "view": {
           "list": "Liste",
-          "board": "Pano"
+          "board": "Pano",
+          "summary": "Özet"
         },
         "hint": "Her sütun Öncelik Skoru'na göre sıralı. Karttaki düğme kartı bir sonraki adıma taşır.",
         "columns": {
@@ -2835,7 +2893,7 @@
           "new": "Henüz başlanmadı",
           "in_progress": "Ekibinizden biri ya da bir ajan üzerinde çalışıyor",
           "on_hold": "Bir şey değişene kadar durduruldu",
-          "completed": "Son {days} günde tamamlananlar; daha eskiler Geçmiş'te"
+          "completed": "Son {days} günde tamamlananlar; daha eskiler List'te, Durum: Tamamlanan"
         },
         "empty": "Burada bir şey yok",
         "more": "{count} tane daha göster",
@@ -24198,6 +24256,46 @@
         "failed": "Kaydedilemedi. Tekrar deneyin.",
         "invalid": "Müşteri adını (en çok 80 karakter) ve sorumluyu kontrol edin.",
         "notAllowed": "Bunu yalnız bu markaya erişimi olan Admin ve Manager'lar değiştirebilir."
+      },
+      "tabs": {
+        "label": "Portföy görünümleri",
+        "visibility": "Görünürlük",
+        "work": "İş"
+      },
+      "work": {
+        "cards": {
+          "done": "{month} ayında biten",
+          "doneSub": "{agents} ajanlarla · {team} ekiple",
+          "suggested": "Karar bekleyen",
+          "suggestedSub": "{count, plural, one {# markada önerilen} other {# markada önerilen}}",
+          "review": "Onay bekleyen",
+          "reviewSub": "Görevi incelemede olan işler",
+          "stuck": "Takılan",
+          "stuckSub": "Bir aydır değişmeyen ya da süresi geçen"
+        },
+        "tableTitle": "Markaya göre iş",
+        "sortLabel": "Markaları sırala",
+        "sorts": {
+          "stuck": "Önce takılanlar",
+          "suggested": "Önerilen",
+          "done": "Biten",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Önerilen",
+          "toDo": "Yapılacak",
+          "inProgress": "Devam eden",
+          "done": "Biten · {month}",
+          "split": "Ajan · ekip",
+          "measured": "Ölçülen",
+          "stuck": "Takılan"
+        },
+        "inReview": "{count} incelemede",
+        "splitLabel": "{agents} ajanlarla, {team} ekiple",
+        "openBrand": "{name} için Actions özetini aç",
+        "rowFailed": "Bu markanın işleri okunamadı",
+        "footer": "Markanın Actions › Summary ekranını açmak için bir satıra tıklayın. Biten, Ajan · ekip ve Ölçülen bu ayı sayar; Takılan, bir aydır değişmeyen ya da süresi geçen açık işlerdir.",
+        "loadFailed": "Markaların işleri yüklenemedi."
       },
       "openBrand": "{name} için Görünürlük'ü aç",
       "rowFailed": "Bu markanın rakamları okunamadı",

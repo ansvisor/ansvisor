@@ -2678,6 +2678,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Show actions for every KPI",
       "filters": {
+        "closed": "Closed",
+        "closedRanges": {
+          "all": "Any time",
+          "7d": "Past 7 days",
+          "30d": "Past 30 days",
+          "90d": "Past 90 days"
+        },
         "priority": "Priority",
         "status": "Status",
         "assignee": "Assignee",
@@ -2695,6 +2702,7 @@
         "due_date": "Due date"
       },
       "table": {
+        "result": "Result",
         "priority": "Priority Score",
         "action": "Action",
         "status": "Status",
@@ -2824,12 +2832,62 @@
         "description": "Select a brand to view its actions."
       },
       "updateFailed": "Couldn't update the action.",
+      "monthSummary": {
+        "loading": "Loading the month's summary",
+        "readError": "Couldn't load the month's summary",
+        "title": "This month so far",
+        "copy": "Copy summary",
+        "copied": "Summary copied",
+        "copyFailed": "Couldn't copy the summary",
+        "scorecard": {
+          "title": "Results by kind · past {days} days",
+          "infoLabel": "About results by kind",
+          "loading": "Loading results by kind",
+          "kpis": "KPIs"
+        },
+        "copyTitle": "Action Center this month",
+        "copyWho": "Done by agents: {agents} · agents with the team: {helped} · team: {team}",
+        "copyRank": "Position {before} → {after}",
+        "copyCitations": "Citations {before} → {after}",
+        "tileInfoLabel": "About this number",
+        "tiles": {
+          "came": {
+            "label": "Came in",
+            "info": "Actions created this month: found by the nightly run, made by an agent or sent by a person."
+          },
+          "accepted": {
+            "label": "Taken on",
+            "info": "Actions someone took on this month: accepted from Suggested, or sent here by a person."
+          },
+          "completed": {
+            "label": "Done",
+            "info": "Actions completed this month."
+          },
+          "stuck": {
+            "label": "Stuck",
+            "info": "Open actions now: stale (New and untouched for 30 days) or past their due date."
+          }
+        },
+        "who": {
+          "title": "Who did the work",
+          "empty": "No actions completed yet this month.",
+          "agents": "{count} by agents on their own",
+          "helped": "{count} by agents with the team",
+          "team": "{count} by the team"
+        },
+        "measured": {
+          "title": "Measured results",
+          "info": "Completed actions this month whose result was measured as better: a higher position on an AI platform or more citations. Actions still being measured, or measured with no gain, are not listed.",
+          "empty": "No measured gains yet this month. Results are read 7, 14 and 30 days after an action is done."
+        }
+      },
       "board": {
         "label": "Actions board",
         "viewLabel": "View",
         "view": {
           "list": "List",
-          "board": "Board"
+          "board": "Board",
+          "summary": "Summary"
         },
         "hint": "Each column is ordered by Priority Score. The button on a card moves it on.",
         "columns": {
@@ -2837,7 +2895,7 @@
           "new": "Not started yet",
           "in_progress": "Someone on your team or an agent is on it",
           "on_hold": "Paused until something changes",
-          "completed": "Done in the last {days} days; older ones are on History"
+          "completed": "Done in the last {days} days; older ones are on List, Status: Completed"
         },
         "empty": "Nothing here",
         "more": "Show {count} more",
@@ -23837,6 +23895,46 @@
         "failed": "Couldn't save. Try again.",
         "invalid": "Check the client name (up to 80 characters) and the owner.",
         "notAllowed": "Only Admins and Managers with access to this brand can change it."
+      },
+      "tabs": {
+        "label": "Portfolio views",
+        "visibility": "Visibility",
+        "work": "Work"
+      },
+      "work": {
+        "cards": {
+          "done": "Done in {month}",
+          "doneSub": "{agents} by agents · {team} by the team",
+          "suggested": "Waiting for a decision",
+          "suggestedSub": "{count, plural, one {Suggested in # brand} other {Suggested across # brands}}",
+          "review": "Waiting for approval",
+          "reviewSub": "Work with a task in review",
+          "stuck": "Stuck",
+          "stuckSub": "No change for a month or past its due date"
+        },
+        "tableTitle": "Work by brand",
+        "sortLabel": "Sort the brands",
+        "sorts": {
+          "stuck": "Stuck first",
+          "suggested": "Suggested",
+          "done": "Done",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Suggested",
+          "toDo": "To do",
+          "inProgress": "In progress",
+          "done": "Done · {month}",
+          "split": "Agents · team",
+          "measured": "Measured",
+          "stuck": "Stuck"
+        },
+        "inReview": "{count} in review",
+        "splitLabel": "{agents} by agents, {team} by the team",
+        "openBrand": "Open the Actions summary for {name}",
+        "rowFailed": "Couldn't read this brand's work",
+        "footer": "Click a row to open the brand's Actions › Summary. Done, agents · team and Measured count this month; Stuck is open work with no change for a month or past its due date.",
+        "loadFailed": "Couldn't load the brands' work."
       },
       "openBrand": "Open Visibility for {name}",
       "rowFailed": "Couldn't read this brand's figures",

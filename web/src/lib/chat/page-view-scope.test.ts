@@ -295,7 +295,6 @@ describe('the rows of the pages that send their context since step 9: each ref a
   it.each([
     ['/dashboard/action-center/today', ['AC-12', 'S-07', ID]],
     [SIGNALS, ['S-07', ID]],
-    ['/dashboard/action-center/history', ['AC-12', 'ai_visibility', 'json-ld-validity']],
     ['/dashboard/action-center/kpis', ['ai_visibility', 'json-ld-validity']],
     ['/dashboard/action-center/review', [ID]],
     ['/dashboard/agents', [ID]],
@@ -338,7 +337,6 @@ describe('the rows of the pages that send their context since step 9: each ref a
     expect(viewRefKind('ai_visibility')).toBe('key');
     expect(pageTakesRef('/dashboard/mentions', 'ai_visibility')).toBe(false);
     // A code of another kind than the page's: a signal's on History, an action's on Signals.
-    expect(pageTakesRef('/dashboard/action-center/history', 'S-07')).toBe(false);
     expect(pageTakesRef(SIGNALS, 'AC-12')).toBe(false);
   });
 

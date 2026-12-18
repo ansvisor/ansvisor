@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Mostrar as ações de todos os KPIs",
       "filters": {
+        "closed": "Fechadas",
+        "closedRanges": {
+          "all": "Qualquer data",
+          "7d": "Últimos 7 dias",
+          "30d": "Últimos 30 dias",
+          "90d": "Últimos 90 dias"
+        },
         "priority": "Prioridade",
         "status": "Status",
         "assignee": "Responsável",
@@ -2693,6 +2700,7 @@
         "due_date": "Data de conclusão"
       },
       "table": {
+        "result": "Resultado",
         "priority": "Pontuação de prioridade",
         "action": "Ação",
         "status": "Status",
@@ -2822,12 +2830,62 @@
         "description": "Selecione uma marca para ver suas ações."
       },
       "updateFailed": "Não foi possível atualizar a ação.",
+      "monthSummary": {
+        "loading": "Carregando o resumo do mês",
+        "readError": "Não foi possível carregar o resumo do mês",
+        "title": "Este mês até agora",
+        "copy": "Copiar resumo",
+        "copied": "Resumo copiado",
+        "copyFailed": "Não foi possível copiar o resumo",
+        "scorecard": {
+          "title": "Resultados por tipo · últimos {days} dias",
+          "infoLabel": "Sobre resultados por tipo",
+          "loading": "Carregando resultados por tipo",
+          "kpis": "KPIs"
+        },
+        "copyTitle": "Action Center este mês",
+        "copyWho": "Agentes sozinhos: {agents} · agentes com a equipe: {helped} · equipe: {team}",
+        "copyRank": "Posição {before} → {after}",
+        "copyCitations": "Citações {before} → {after}",
+        "tileInfoLabel": "Sobre este número",
+        "tiles": {
+          "came": {
+            "label": "Recebidas",
+            "info": "Ações criadas este mês: encontradas pela análise noturna, criadas por um agente ou enviadas por uma pessoa."
+          },
+          "accepted": {
+            "label": "Assumidas",
+            "info": "Ações que alguém assumiu este mês: aceitas de Sugeridas ou enviadas aqui por uma pessoa."
+          },
+          "completed": {
+            "label": "Concluídas",
+            "info": "Ações concluídas este mês."
+          },
+          "stuck": {
+            "label": "Paradas",
+            "info": "Ações abertas agora: obsoletas (New e sem mudanças há 30 dias) ou atrasadas."
+          }
+        },
+        "who": {
+          "title": "Quem fez o trabalho",
+          "empty": "Nenhuma ação concluída este mês ainda.",
+          "agents": "{count} por agentes sozinhos",
+          "helped": "{count} por agentes com a equipe",
+          "team": "{count} pela equipe"
+        },
+        "measured": {
+          "title": "Resultados medidos",
+          "info": "Ações concluídas este mês com resultado medido como melhor: posição mais alta em uma plataforma de IA ou mais citações. As ainda em medição ou medidas sem ganho não aparecem.",
+          "empty": "Ainda não há ganhos medidos este mês. Os resultados são lidos 7, 14 e 30 dias após a conclusão de uma ação."
+        }
+      },
       "board": {
         "label": "Quadro de ações",
         "viewLabel": "Visualização",
         "view": {
           "list": "Lista",
-          "board": "Quadro"
+          "board": "Quadro",
+          "summary": "Resumo"
         },
         "hint": "Cada coluna é ordenada pela pontuação de prioridade. O botão de um cartão o leva adiante.",
         "columns": {
@@ -2835,7 +2893,7 @@
           "new": "Ainda não iniciadas",
           "in_progress": "Alguém da sua equipe ou um agente está cuidando disso",
           "on_hold": "Pausadas até que algo mude",
-          "completed": "Concluídas nos últimos {days} dias; as mais antigas estão no Histórico"
+          "completed": "Concluídas nos últimos {days} dias; as mais antigas estão na Lista, Status: Concluída"
         },
         "empty": "Nada aqui",
         "more": "Mostrar mais {count}",
@@ -24208,6 +24266,46 @@
         "failed": "Não foi possível salvar. Tente novamente.",
         "invalid": "Confira o nome do cliente (até 80 caracteres) e o responsável.",
         "notAllowed": "Somente Admins e Managers com acesso a esta marca podem alterar isso."
+      },
+      "tabs": {
+        "label": "Visões do portfólio",
+        "visibility": "Visibilidade",
+        "work": "Trabalho"
+      },
+      "work": {
+        "cards": {
+          "done": "Concluído em {month}",
+          "doneSub": "{agents} por agentes · {team} pela equipe",
+          "suggested": "Aguardando decisão",
+          "suggestedSub": "{count, plural, one {Sugerido em # marca} other {Sugerido em # marcas}}",
+          "review": "Aguardando aprovação",
+          "reviewSub": "Trabalho com uma tarefa em revisão",
+          "stuck": "Parado",
+          "stuckSub": "Sem mudança há um mês ou com prazo vencido"
+        },
+        "tableTitle": "Trabalho por marca",
+        "sortLabel": "Ordenar as marcas",
+        "sorts": {
+          "stuck": "Parados primeiro",
+          "suggested": "Sugeridos",
+          "done": "Concluídos",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Sugeridas",
+          "toDo": "A fazer",
+          "inProgress": "Em andamento",
+          "done": "Concluídas · {month}",
+          "split": "Agentes · equipe",
+          "measured": "Medidas",
+          "stuck": "Paradas"
+        },
+        "inReview": "{count} em revisão",
+        "splitLabel": "{agents} por agentes, {team} pela equipe",
+        "openBrand": "Abrir o resumo de Actions de {name}",
+        "rowFailed": "Não foi possível ler o trabalho desta marca",
+        "footer": "Clique em uma linha para abrir Actions › Summary da marca. Concluídas, Agentes · equipe e Medidas contam este mês; Paradas é o trabalho aberto sem mudança há um mês ou com prazo vencido.",
+        "loadFailed": "Não foi possível carregar o trabalho das marcas."
       },
       "openBrand": "Abrir a Visibilidade de {name}",
       "rowFailed": "Não foi possível ler os números desta marca",

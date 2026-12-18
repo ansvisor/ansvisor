@@ -25,8 +25,8 @@ import type { ChatTool } from './registry/define-tool';
  * The page's search (its view, the owner's plan of 2026-11-16, item 8) is
  * one more list filter: it fills `search` on the reads of the page's own
  * list that take one (Prompts' list_prompts, Content's
- * list_content_opportunities, Mentions' reads; since step 9 History's
- * get_action_history, Agents' list_my_agents and Products'
+ * list_content_opportunities, Mentions' reads; since step 9 Agents'
+ * list_my_agents and Products'
  * list_catalog_products), as the lookups' own words
  * (#2460: at most 8 words of the first 200 characters, escaped by the read),
  * unless the model gave its own search or named rows, or the question asks

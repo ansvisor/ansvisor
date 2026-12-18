@@ -76,6 +76,7 @@ import { ActionCenterTabs } from '@/components/action-center/action-center-tabs'
 import { ActionBulkBar } from '@/components/action-center/action-bulk-bar';
 import { ActionTable } from '@/components/action-center/action-table';
 import { ActionBoard } from '@/components/action-center/action-board';
+import { MonthSummary } from '@/components/action-center/month-summary';
 import {
   getAuditInboxPages,
   getContentAreaCard,
@@ -124,6 +125,20 @@ const isOpen = (action: ActionItem) => isOpenAction(action.status);
 type StatusChoice = ActionStatus | 'open' | 'all' | 'stale';
 const STATUS_CHOICES: StatusChoice[] = ['open', 'all', ...ACTION_STATUSES, 'stale'];
 const DEFAULT_STATUS: StatusChoice = 'open';
+
+/**
+ * When a closed action closed (History moved into Actions, PR 6b): the
+ * Closed filter shows with a closed status, as History's range did.
+ */
+const CLOSED_DAYS = { all: null, '7d': 7, '30d': 30, '90d': 90 } as const;
+type ClosedRange = keyof typeof CLOSED_DAYS;
+const CLOSED_RANGES = Object.keys(CLOSED_DAYS) as ClosedRange[];
+const closedWithin = (action: ActionItem, range: ClosedRange, now: number) => {
+  const days = CLOSED_DAYS[range];
+  if (days === null) return true;
+  const at = Date.parse(action.completedAt ?? action.updatedAt);
+  return Number.isFinite(at) && now - at <= days * 86_400_000;
+};
 
 const matchesStatus = (action: ActionItem, status: StatusChoice) =>
   status === 'all'
@@ -227,6 +242,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [kpi, setKpi] = useState<ActionKpiKey | null>(null);
   const [priority, setPriority] = useState<PriorityLevel | 'all'>('all');
   const [status, setStatus] = useState<StatusChoice>(DEFAULT_STATUS);
+  const [closed, setClosed] = useState<ClosedRange>('all');
+  const closedStatus = status === 'completed' || status === 'dismissed';
   const [assignee, setAssignee] = useState<string>('all');
   // Most recently updated first, by the date the list shows (Updated).
   const [sort, setSort] = useState<ActionSort>(DEFAULT_ACTION_SORT);
@@ -286,6 +303,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
       readUrlChoice<PriorityLevel | 'all'>('priority', ['all', ...PRIORITY_LEVELS], 'all'),
     );
     setStatus(readUrlChoice<StatusChoice>('status', STATUS_CHOICES, DEFAULT_STATUS));
+    setClosed(readUrlChoice<ClosedRange>('closed', CLOSED_RANGES, 'all'));
     setAssignee(readUrlParam('assignee') || 'all');
     // An old link's ?sort=newest lands on the one date sort.
     setSort(parseActionSort(readUrlParam('sort')));
@@ -307,6 +325,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             category,
             priority,
             status,
+            closed: closedStatus ? closed : 'all',
             assignee,
             sort,
             q: search.trim(),
@@ -318,6 +337,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             category: 'all',
             priority: 'all',
             status: DEFAULT_STATUS,
+            closed: 'all',
             assignee: 'all',
             sort: DEFAULT_ACTION_SORT,
             from: 'all',
@@ -328,7 +348,20 @@ function ActionsContent({ brand }: { brand: Brand }) {
       300,
     );
     return () => clearTimeout(timer);
-  }, [urlRead, category, priority, status, assignee, sort, search, fromProducts, view, kpi]);
+  }, [
+    urlRead,
+    category,
+    priority,
+    status,
+    closed,
+    closedStatus,
+    assignee,
+    sort,
+    search,
+    fromProducts,
+    view,
+    kpi,
+  ]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -553,11 +586,19 @@ function ActionsContent({ brand }: { brand: Brand }) {
     });
   }, [actions, topIds, focus, category, fromProducts, kpi, priority, assignee, search, tTexts, t]);
 
-  const visible = useMemo(
-    () => filtered.filter((action) => matchesStatus(action, status)).sort(compareActions(sort)),
-    [filtered, status, sort],
-  );
+  const visible = useMemo(() => {
+    const now = Date.now();
+    return filtered
+      .filter(
+        (action) =>
+          matchesStatus(action, status) && (!closedStatus || closedWithin(action, closed, now)),
+      )
+      .sort(compareActions(sort));
+  }, [filtered, status, closedStatus, closed, sort]);
   const board = view === 'board';
+  const listView = view === 'list';
+  // Summary (unified work, PR 5) reads the month on its own: the list's filters don't apply.
+  const summaryView = view === 'summary';
 
   // Suggested's live area cards (unified work, PR 4): read with the Board,
   // again when the brand changes; a part that fails leaves its card out.
@@ -727,7 +768,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     category !== 'all' ||
     kpi !== null ||
     priority !== 'all' ||
-    (!board && status !== DEFAULT_STATUS) ||
+    (listView && status !== DEFAULT_STATUS) ||
+    (listView && closedStatus && closed !== 'all') ||
     assignee !== 'all' ||
     search !== '';
 
@@ -737,6 +779,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setKpi(null);
     setPriority('all');
     setStatus(DEFAULT_STATUS);
+    setClosed('all');
     setAssignee('all');
     setSearch('');
   };
@@ -930,7 +973,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
       <Card data-slot="actions-list" className="gap-0 py-0">
         <div data-slot="actions-toolbar" className="space-y-3 border-b px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={cn('flex flex-wrap items-center gap-2', summaryView && 'hidden')}>
               <CategoryPill
                 label={t('allActions')}
                 count={inStatus.length}
@@ -970,7 +1013,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
               {/* One choice per column; a header click turns it the other way round, and
                   the trigger names that too ("Least recently updated"). The Board orders
                   each column by the Priority Score. */}
-              {board ? (
+              {summaryView ? null : board ? (
                 <p className="text-xs text-muted-foreground">{t('board.hint')}</p>
               ) : (
                 <Select
@@ -994,7 +1037,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={cn('flex flex-wrap items-center gap-2', summaryView && 'hidden')}>
             <FilterSelect
               label={t('filters.priority')}
               value={priority}
@@ -1002,7 +1045,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
               options={PRIORITY_LEVELS.map((v) => ({ value: v, label: t(`priority.levels.${v}`) }))}
               allLabel={t('filters.all')}
             />
-            {!board && (
+            {listView && (
               <FilterSelect
                 label={t('filters.status')}
                 value={status}
@@ -1012,6 +1055,18 @@ function ActionsContent({ brand }: { brand: Brand }) {
                   label: t(`status.${v}`),
                 }))}
                 allLabel={t('filters.all')}
+              />
+            )}
+            {listView && closedStatus && (
+              <FilterSelect
+                label={t('filters.closed')}
+                value={closed}
+                onChange={(v) => setClosed(v as ClosedRange)}
+                options={CLOSED_RANGES.filter((v) => v !== 'all').map((v) => ({
+                  value: v,
+                  label: t(`filters.closedRanges.${v}`),
+                }))}
+                allLabel={t('filters.closedRanges.all')}
               />
             )}
             <FilterSelect
@@ -1046,7 +1101,9 @@ function ActionsContent({ brand }: { brand: Brand }) {
           </div>
         </div>
 
-        {board && (filtered.length > 0 || areaCards) ? (
+        {summaryView ? (
+          <MonthSummary brandId={brand.id} />
+        ) : board && (filtered.length > 0 || areaCards) ? (
           <div className="p-4">
             <ActionBoard
               actions={filtered}
@@ -1068,7 +1125,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
               canDelete={canManage}
             />
           </div>
-        ) : !board && visible.length > 0 ? (
+        ) : listView && visible.length > 0 ? (
           <ActionTable
             actions={visible}
             newIds={newIds}
@@ -1084,6 +1141,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             checkedIds={canManage ? checked : undefined}
             onCheckedChange={canManage ? toggleChecked : undefined}
             proofs={proofs?.ids === proofIds ? proofs.tags : undefined}
+            showResult={status === 'completed' || status === 'all'}
           />
         ) : (
           <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -1104,7 +1162,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
       </Card>
 
       {/* Under the card, so it stays at the window's bottom edge while rows are ticked. */}
-      {!board && visible.length > 0 && (
+      {listView && visible.length > 0 && (
         <ActionBulkBar
           titles={picked.map((action) => actionTexts(action, tTexts).title)}
           busy={bulkBusy}
@@ -1166,7 +1224,12 @@ function ActionsContent({ brand }: { brand: Brand }) {
         view={view}
         onChange={setView}
         label={t('board.viewLabel')}
-        labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+        labels={{
+          list: t('board.view.list'),
+          board: t('board.view.board'),
+          summary: t('board.view.summary'),
+        }}
+        views={ACTION_VIEWS}
         actionPrefix="actions.view"
       />
     </>,

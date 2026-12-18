@@ -5,7 +5,7 @@ keywords: [chat, chats by brand, other brand chats, all brands, ask chat, date r
 synonyms: [assistant, ai agent, agent chat, ask ansvisor]
 plan: all
 updated: 2026-12-18
-last_checked: 2026-12-02
+last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -160,13 +160,13 @@ Chat names each action by its title, with its number after it as a link: **Recov
 
 Ask about an action by its code, such as "What is AC-12?", and Chat reads that action, whatever its status. A code the brand doesn't have gets a plain "not found" (codes are per brand), never a guess.
 
-## Ask about Today, your agents and their runs, and History over any range
+## Ask about Today, your agents and their runs, and past actions over any range
 
 Chat reads what these pages show you:
 
 - **Today**: your focus cards in their order, **Since yesterday**, **Waiting for you**, where you stand and, on Mondays, **Last week**. Asked on Today, "What should I do first?" means your first focus card. Chat reads your own Today, so it answers in your chats, not in an agent's run.
 - **Agents**: your agents by tab (**Mine**, **Workspace**, **Paused**, **Archived**), each with its schedule, mode and last run, and one agent's runs on this brand: when each ran, how it ended, and which wait for your OK. Only agents you can see.
-- **History**: the actions of any period, with the page's filters (status, type, priority, source, search) and its summary cards, newest first.
+- **Past actions**: the actions of any period, by status, type, priority, source or search, newest first, as **Actions › List** lists the closed ones.
 - **Signals**: the summary cards over a period.
 
 ## Work through your Action Center tasks
@@ -202,7 +202,7 @@ When Chat reads one of your Site Audits, a card under the answer shows it: the p
 
 ## More of your data Chat reads
 
-Chat also reads, on any page: the **History** scorecard of what each kind of action did; tasks waiting for review (Admins and Managers); Product Visibility's products, shelves, readiness and what AI says about a product, and your catalog's sources; the **Content** plan, one opportunity in full, and a draft's live page results and sources; a saved report's content; prompts across locations and your prompt usage; topic suggestions; and how many Site Audits are left this month. Ask about them as the page shows them, such as "Which kinds of actions worked?" or "What does the October report say?"
+Chat also reads, on any page: **Results by kind** (on **Actions › Summary**), what each kind of action did; tasks waiting for review (Admins and Managers); Product Visibility's products, shelves, readiness and what AI says about a product, and your catalog's sources; the **Content** plan, one opportunity in full, and a draft's live page results and sources; a saved report's content; prompts across locations and your prompt usage; topic suggestions; and how many Site Audits are left this month. Ask about them as the page shows them, such as "Which kinds of actions worked?" or "What does the October report say?"
 
 ## Where a page opens
 

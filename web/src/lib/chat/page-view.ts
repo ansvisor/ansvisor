@@ -175,17 +175,6 @@ export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
     // The open drawer.
     'signal',
   ],
-  '/dashboard/action-center/history': [
-    'view',
-    'range',
-    'status',
-    'type',
-    'priority',
-    'source',
-    'sort',
-    'by',
-    'q',
-  ],
   // The open competitor (?competitor=) and the period.
   '/dashboard/competitors': ['preset', 'from', 'to', 'competitor'],
   '/dashboard/shopping': ['tab'],
