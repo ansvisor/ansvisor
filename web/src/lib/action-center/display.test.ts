@@ -219,7 +219,7 @@ describe('actionTexts', () => {
     expect(texts.title).toBe('Turn AI answers citing /guides/espresso into visits');
     // Plurals read as their `other` branch here (see `t` above).
     expect(texts.description).toBe(
-      'Sent from AI Traffic Analytics: AI answers cited these pages 80 times in the range, and none sent a visit.',
+      'Sent from AI Traffic & Revenue: AI answers cited these pages 80 times in the range, and none sent a visit.',
     );
     const skipped = {
       reason: 'no_ai_traffic',
@@ -232,7 +232,7 @@ describe('actionTexts', () => {
     const many = actionTexts(action({ kind: 'traffic_pages', payload: skipped }), t);
     expect(many.title).toBe('Capture AI traffic for 10 pages');
     expect(many.description).toBe(
-      'Sent from AI Traffic Analytics: 10 pages with visitors or in your sitemap that got no AI visit in the range.',
+      'Sent from AI Traffic & Revenue: 10 pages with visitors or in your sitemap that got no AI visit in the range.',
     );
     // An action without the list it came from still reads, from its targets.
     expect(
