@@ -1431,7 +1431,7 @@
         "building": "Zbieranie danych · {have}/{need} uruchomień",
         "watchingTitle": "Obserwowane ustalenia",
         "infoLabel": "Jak Ansvisor czeka na wystarczające dowody",
-        "info": "Ansvisor otwiera działanie, gdy dowody są wystarczająco mocne. Poprawki z Audytu witryny i pilne alerty pojawiają się od razu. Działania na podstawie odpowiedzi AI czekają na 7 uruchomień śledzenia, aby każdy prompt miał 7 odpowiedzi na każdej platformie. Trendy z Search Console, Analytics i ruchu z AI czekają na 28 dni danych. Spadek w całej Twojej marce otwiera się, gdy utrzymuje się przez 3 noce. Do tego czasu ustalenie jest tu obserwowane, a nie otwierane jako działanie.",
+        "info": "Ansvisor otwiera działanie, gdy dowody są wystarczająco mocne. Poprawki z Audytu witryny i pilne alerty pojawiają się od razu. Działania na podstawie odpowiedzi AI czekają na 7 uruchomień śledzenia, aby każdy prompt miał 7 odpowiedzi na każdej platformie. Trendy z Search Console, Analytics i ruchu z AI czekają na 28 dni danych. Spadek w całej Twojej marce otwiera się, gdy utrzymuje się przez 3 noce. Do tego czasu ustalenie jest tu obserwowane, a nie otwierane jako działanie. Ustalenie musi też utrzymać się przez 3 nocne przebiegi: wahanie z jednego dnia w odpowiedziach AI nigdy nie otwiera działania.",
         "planIn": "{count, plural, one {Plan tygodniowy za # uruchomienie} few {Plan tygodniowy za # uruchomienia} many {Plan tygodniowy za # uruchomień} other {Plan tygodniowy za # uruchomienia}}",
         "now": {
           "title": "Gotowe teraz",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, one {# sygnał} few {# sygnały} many {# sygnałów} other {# sygnału}}",
           "runs": "{have}/{need} uruchomień · {left, plural, one {potwierdzenie po # kolejnym uruchomieniu} few {potwierdzenie po # kolejnych uruchomieniach} many {potwierdzenie po # kolejnych uruchomieniach} other {potwierdzenie po # kolejnych uruchomieniach}}",
           "days": "{source}: {have}/{need} dni danych · {left, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}}",
-          "nights": "Spadek utrzymuje się {have}/{need} nocy · {left, plural, one {otworzy się, jeśli utrzyma się jeszcze # noc} few {otworzy się, jeśli utrzyma się jeszcze # noce} many {otworzy się, jeśli utrzyma się jeszcze # nocy} other {otworzy się, jeśli utrzyma się jeszcze # nocy}}"
+          "nights": "Spadek utrzymuje się {have}/{need} nocy · {left, plural, one {otworzy się, jeśli utrzyma się jeszcze # noc} few {otworzy się, jeśli utrzyma się jeszcze # noce} many {otworzy się, jeśli utrzyma się jeszcze # nocy} other {otworzy się, jeśli utrzyma się jeszcze # nocy}}",
+          "lasting": "Trwa {have}/{need} przebiegów · {left, plural, one {otworzy się, jeśli potrwa jeszcze # przebieg} few {otworzy się, jeśli potrwa jeszcze # przebiegi} many {otworzy się, jeśli potrwa jeszcze # przebiegów} other {otworzy się, jeśli potrwa jeszcze # przebiegu}}"
         },
         "plan": {
           "title": "Plan tygodniowy",

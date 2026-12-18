@@ -1431,7 +1431,7 @@
         "building": "Veri birikiyor · {have}/{need} çalıştırma",
         "watchingTitle": "Bulgular izleniyor",
         "infoLabel": "Ansvisor ne zaman aksiyon açar",
-        "info": "Ansvisor, kanıtı yeterince güçlü olduğunda bir aksiyon açar. Site Denetimi düzeltmeleri ve acil uyarılar hemen gelir. AI yanıtlarından çıkan aksiyonlar 7 takip çalıştırmasını bekler; böylece her prompt'un her platformda 7 yanıtı olur. Search Console, Analytics ve AI trafiği eğilimleri 28 günlük veriyi bekler. Markanızın genelindeki bir düşüş, 3 gece sürdüğünde açılır. O zamana kadar bulgu burada izlenir, aksiyon olarak açılmaz.",
+        "info": "Ansvisor, kanıtı yeterince güçlü olduğunda bir aksiyon açar. Site Denetimi düzeltmeleri ve acil uyarılar hemen gelir. AI yanıtlarından çıkan aksiyonlar 7 takip çalıştırmasını bekler; böylece her prompt'un her platformda 7 yanıtı olur. Search Console, Analytics ve AI trafiği eğilimleri 28 günlük veriyi bekler. Markanızın genelindeki bir düşüş, 3 gece sürdüğünde açılır. O zamana kadar bulgu burada izlenir, aksiyon olarak açılmaz. Bir bulgu ayrıca 3 gece çalıştırması boyunca sürmelidir: AI yanıtlarındaki tek günlük bir iniş çıkış asla aksiyon açmaz.",
         "planIn": "{count, plural, one {Haftalık plana # çalıştırma kaldı} other {Haftalık plana # çalıştırma kaldı}}",
         "now": {
           "title": "Şimdi yapılabilir",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, one {# sinyal} other {# sinyal}}",
           "runs": "{have}/{need} çalıştırma · {left, plural, one {# çalıştırma sonra kesinleşir} other {# çalıştırma sonra kesinleşir}}",
           "days": "{have}/{need} günlük {source} verisi · {left, plural, one {# gün kaldı} other {# gün kaldı}}",
-          "nights": "Düşüş {have}/{need} gecedir sürüyor · {left, plural, one {# gece daha sürerse açılır} other {# gece daha sürerse açılır}}"
+          "nights": "Düşüş {have}/{need} gecedir sürüyor · {left, plural, one {# gece daha sürerse açılır} other {# gece daha sürerse açılır}}",
+          "lasting": "{have}/{need} çalıştırmadır sürüyor · {left, plural, one {# çalıştırma daha sürerse açılır} other {# çalıştırma daha sürerse açılır}}"
         },
         "plan": {
           "title": "Haftalık plan",

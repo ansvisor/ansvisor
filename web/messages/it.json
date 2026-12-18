@@ -1431,7 +1431,7 @@
         "building": "Raccolta dati · {have}/{need} esecuzioni",
         "watchingTitle": "Rilevazioni in osservazione",
         "infoLabel": "Come Ansvisor attende prove sufficienti",
-        "info": "Ansvisor apre un'azione quando le prove sono abbastanza solide. Le correzioni dell'Audit del sito e gli avvisi urgenti arrivano subito. Le azioni dalle risposte dell'IA attendono 7 esecuzioni del monitoraggio, così ogni prompt ha 7 risposte su ogni piattaforma. Le tendenze di Search Console, Analytics e traffico IA attendono 28 giorni di dati. Un calo su tutto il tuo brand si apre quando dura da 3 notti. Fino ad allora la rilevazione resta in osservazione qui, senza diventare un'azione.",
+        "info": "Ansvisor apre un'azione quando le prove sono abbastanza solide. Le correzioni dell'Audit del sito e gli avvisi urgenti arrivano subito. Le azioni dalle risposte dell'IA attendono 7 esecuzioni del monitoraggio, così ogni prompt ha 7 risposte su ogni piattaforma. Le tendenze di Search Console, Analytics e traffico IA attendono 28 giorni di dati. Un calo su tutto il tuo brand si apre quando dura da 3 notti. Fino ad allora la rilevazione resta in osservazione qui, senza diventare un'azione. Un rilevamento deve anche durare 3 esecuzioni notturne: un'oscillazione di un solo giorno nelle risposte dell'IA non apre mai un'azione.",
         "planIn": "{count, plural, one {Piano settimanale tra # esecuzione} other {Piano settimanale tra # esecuzioni}}",
         "now": {
           "title": "Pronto ora",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, one {# segnale} other {# segnali}}",
           "runs": "{have}/{need} esecuzioni · {left, plural, one {confermato dopo # altra esecuzione} other {confermato dopo altre # esecuzioni}}",
           "days": "{have}/{need} giorni di dati da {source} · {left, plural, one {manca # giorno} other {mancano # giorni}}",
-          "nights": "Calo da {have}/{need} notti · {left, plural, one {si apre se dura ancora # notte} other {si apre se dura ancora # notti}}"
+          "nights": "Calo da {have}/{need} notti · {left, plural, one {si apre se dura ancora # notte} other {si apre se dura ancora # notti}}",
+          "lasting": "Durato {have}/{need} esecuzioni · {left, plural, one {si apre se dura ancora # esecuzione} other {si apre se dura ancora # esecuzioni}}"
         },
         "plan": {
           "title": "Piano settimanale",

@@ -8,6 +8,9 @@ import supabaseAdmin from '../../config/supabase.js';
 
 const DAY_MS = 86_400_000;
 
+/** Recorded passes read for a finding's lasting wait: more than it ever needs. */
+const PASSES_READ = 10;
+
 /** The oldest row's date or time in a source's data, or null. */
 async function earliest(db, table, column, brandId) {
   const { data, error } = await db
@@ -41,12 +44,14 @@ const OLDEST = {
  * @param {string} brandId
  * @param {{ now: Date, sources?: string[], db?: object }} options
  *   `sources`: the trend sources to read, those the brand has
- * @returns {Promise<{ runs: number, days: Record<string, number> }>}
+ * @returns {Promise<{ runs: number, days: Record<string, number>, passes: string[] }>}
  *   `runs`: tracking runs, tonight's included (the pass records it after
- *   actions are generated); `days`: days of data per source, 1 on its first
+ *   actions are generated); `days`: days of data per source, 1 on its first;
+ *   `passes`: the latest recorded passes' times, newest first, enough to tell
+ *   whether a finding has lasted (maturity.js, lastingRuns)
  */
 export async function readMaturityFacts(brandId, { now, sources = [], db = supabaseAdmin } = {}) {
-  const [runs, ...oldest] = await Promise.all([
+  const [runs, passes, ...oldest] = await Promise.all([
     db
       .from('signal_runs')
       .select('id', { count: 'exact', head: true })
@@ -55,6 +60,17 @@ export async function readMaturityFacts(brandId, { now, sources = [], db = supab
       .then(({ count, error }) => {
         if (error) throw new Error(error.message);
         return count ?? 0;
+      }),
+    db
+      .from('signal_runs')
+      .select('ran_at')
+      .eq('brand_id', brandId)
+      .eq('outcome', 'recorded')
+      .order('ran_at', { ascending: false })
+      .limit(PASSES_READ)
+      .then(({ data, error }) => {
+        if (error) throw new Error(error.message);
+        return (data ?? []).map((row) => row.ran_at).filter(Boolean);
       }),
     ...sources.filter((source) => OLDEST[source]).map((source) => OLDEST[source](db, brandId)),
   ]);
@@ -66,5 +82,5 @@ export async function readMaturityFacts(brandId, { now, sources = [], db = supab
       days[source] =
         first === null ? 0 : Math.max(1, Math.floor((now.getTime() - first) / DAY_MS) + 1);
     });
-  return { runs: runs + 1, days };
+  return { runs: runs + 1, days, passes };
 }

@@ -1431,7 +1431,7 @@
         "building": "Gegevens verzamelen · {have}/{need} runs",
         "watchingTitle": "Bevindingen onder observatie",
         "infoLabel": "Hoe Ansvisor op voldoende bewijs wacht",
-        "info": "Ansvisor opent een actie zodra het bewijs sterk genoeg is. Oplossingen uit de Site-audit en dringende meldingen komen meteen. Acties uit AI-antwoorden wachten op 7 trackingruns, zodat elke prompt op elk platform 7 antwoorden heeft. Trends uit Search Console, Analytics en AI-verkeer wachten op 28 dagen aan gegevens. Een daling over uw hele merk wordt geopend zodra die 3 nachten aanhoudt. Tot die tijd wordt een bevinding hier gevolgd en niet als actie geopend.",
+        "info": "Ansvisor opent een actie zodra het bewijs sterk genoeg is. Oplossingen uit de Site-audit en dringende meldingen komen meteen. Acties uit AI-antwoorden wachten op 7 trackingruns, zodat elke prompt op elk platform 7 antwoorden heeft. Trends uit Search Console, Analytics en AI-verkeer wachten op 28 dagen aan gegevens. Een daling over uw hele merk wordt geopend zodra die 3 nachten aanhoudt. Tot die tijd wordt een bevinding hier gevolgd en niet als actie geopend. Een bevinding moet ook 3 nachtelijke runs aanhouden: een schommeling van één dag in AI-antwoorden opent nooit een actie.",
         "planIn": "{count, plural, one {Weekplan over # run} other {Weekplan over # runs}}",
         "now": {
           "title": "Nu klaar",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, one {# signaal} other {# signalen}}",
           "runs": "{have}/{need} runs · {left, plural, one {bevestigd na nog # run} other {bevestigd na nog # runs}}",
           "days": "{have}/{need} dagen gegevens uit {source} · {left, plural, one {nog # dag} other {nog # dagen}}",
-          "nights": "Daling houdt {have}/{need} nachten aan · {left, plural, one {opent als die nog # nacht aanhoudt} other {opent als die nog # nachten aanhoudt}}"
+          "nights": "Daling houdt {have}/{need} nachten aan · {left, plural, one {opent als die nog # nacht aanhoudt} other {opent als die nog # nachten aanhoudt}}",
+          "lasting": "{have}/{need} runs aangehouden · {left, plural, one {opent als het nog # run aanhoudt} other {opent als het nog # runs aanhoudt}}"
         },
         "plan": {
           "title": "Weekplan",

@@ -75,6 +75,7 @@ describe('DataStatusSection', () => {
           wait: { unit: 'days', source: 'search_console', have: 12, need: 28 },
         },
         { kind: 'recover_visibility', signals: 1, wait: { unit: 'nights', have: 2, need: 3 } },
+        { kind: 'protect_visibility', signals: 1, wait: { unit: 'lasting', have: 1, need: 3 } },
       ],
     });
     expect(section()?.querySelector('h2')?.textContent).toContain('Findings being watched');
@@ -86,6 +87,10 @@ describe('DataStatusSection', () => {
     ).toContain('12/28 days of Search Console data · 16 days to go');
     expect(container.querySelector('[data-watched="recover_visibility"]')?.textContent).toContain(
       'Drop held 2/3 nights · opens if it holds 1 more night',
+    );
+    // A one-night change waits to last (Plan v3, item 8).
+    expect(container.querySelector('[data-watched="protect_visibility"]')?.textContent).toContain(
+      'Lasted 1/3 runs · opens if it lasts 2 more runs',
     );
   });
 

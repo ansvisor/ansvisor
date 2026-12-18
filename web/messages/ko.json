@@ -1431,7 +1431,7 @@
         "building": "데이터 수집 중 · {have}/{need}회 실행",
         "watchingTitle": "관찰 중인 발견 사항",
         "infoLabel": "Ansvisor가 근거를 기다리는 방식",
-        "info": "Ansvisor는 근거가 충분히 쌓이면 작업을 엽니다. 사이트 감사 수정 사항과 긴급 알림은 바로 표시됩니다. AI 답변에서 나온 작업은 각 Prompt가 모든 플랫폼에서 7개의 답변을 갖도록 7회의 추적 실행을 기다립니다. Search Console, Analytics, AI 트래픽 추세는 28일간의 데이터를 기다립니다. 브랜드 전체의 하락은 3일 연속 이어지면 열립니다. 그때까지 발견 사항은 작업으로 열리지 않고 여기에서 관찰됩니다.",
+        "info": "Ansvisor는 근거가 충분히 쌓이면 작업을 엽니다. 사이트 감사 수정 사항과 긴급 알림은 바로 표시됩니다. AI 답변에서 나온 작업은 각 Prompt가 모든 플랫폼에서 7개의 답변을 갖도록 7회의 추적 실행을 기다립니다. Search Console, Analytics, AI 트래픽 추세는 28일간의 데이터를 기다립니다. 브랜드 전체의 하락은 3일 연속 이어지면 열립니다. 그때까지 발견 사항은 작업으로 열리지 않고 여기에서 관찰됩니다. 또한 발견 사항은 야간 실행 3회 동안 지속되어야 합니다. AI 답변의 하루 동안의 변동으로는 절대 액션이 열리지 않습니다.",
         "planIn": "{count, plural, other {주간 플랜까지 #회 실행 남음}}",
         "now": {
           "title": "지금 바로 가능",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, other {신호 #개}}",
           "runs": "{have}/{need}회 실행 · {left, plural, other {#회 더 실행하면 확정}}",
           "days": "{source} 데이터 {have}/{need}일 · {left, plural, other {#일 남음}}",
-          "nights": "하락 {have}/{need}일 연속 유지 · {left, plural, other {#일 더 이어지면 열림}}"
+          "nights": "하락 {have}/{need}일 연속 유지 · {left, plural, other {#일 더 이어지면 열림}}",
+          "lasting": "{have}/{need}회 실행 동안 지속 · {left, plural, other {#회 더 지속되면 열립니다}}"
         },
         "plan": {
           "title": "주간 플랜",

@@ -14,6 +14,8 @@ const definitions = (await loadDefinitions()).filter((definition) => definition.
 const byId = (id) => definitions.find((definition) => definition.id === id);
 const NOW = new Date('2026-12-10T03:00:00Z');
 const daysAgo = (n) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
+/** The wait every AI-answer, trend and drop kind adds: its finding lasting 3 passes. */
+const LASTING = { unit: 'lasting', need: 3 };
 
 describe('what each kind waits for', () => {
   it('names only kinds that exist', () => {
@@ -32,12 +34,15 @@ describe('what each kind waits for', () => {
   });
 
   it('makes a brand-wide drop wait 3 nights', () => {
-    expect(maturityWaits(byId('recover_visibility'))).toEqual([{ unit: 'nights', need: 3 }]);
+    expect(maturityWaits(byId('recover_visibility'))).toEqual([
+      { unit: 'nights', need: 3 },
+      LASTING,
+    ]);
   });
 
   it('makes AI-answer kinds wait 7 runs', () => {
     for (const id of ['create_content_for_topics', 'close_competitor_gap', 'protect_visibility']) {
-      expect(maturityWaits(byId(id))).toEqual([{ unit: 'runs', need: 7 }]);
+      expect(maturityWaits(byId(id))).toEqual([{ unit: 'runs', need: 7 }, LASTING]);
     }
   });
 
@@ -45,19 +50,22 @@ describe('what each kind waits for', () => {
     expect(maturityWaits(byId('recover_search_performance'))).toEqual([
       { unit: 'runs', need: 7 },
       { unit: 'days', source: 'search_console', need: 28 },
+      LASTING,
     ]);
     expect(maturityWaits(byId('protect_converting_ai_pages'))).toEqual([
       { unit: 'days', source: 'analytics', need: 28 },
+      LASTING,
     ]);
     expect(maturityWaits(byId('recover_ai_traffic'))).toEqual([
       { unit: 'days', source: 'ai_traffic', need: 28 },
+      LASTING,
     ]);
   });
 
   it('gives every kind a wait of known units only', () => {
     for (const definition of definitions) {
       for (const wait of maturityWaits(definition)) {
-        expect(['runs', 'days', 'nights']).toContain(wait.unit);
+        expect(['runs', 'days', 'nights', 'lasting']).toContain(wait.unit);
         expect(wait.need).toBeGreaterThan(0);
       }
     }
@@ -125,6 +133,68 @@ describe('maturityOf', () => {
   });
 });
 
+describe('a finding that lasts (Plan v3, item 8)', () => {
+  const topics = () => byId('create_content_for_topics');
+  // Nightly passes recorded at 03:30 UTC, the latest last night; tonight's isn't recorded yet.
+  const passTimes = [1, 2, 3, 4, 5].map((n) =>
+    new Date(NOW.getTime() - n * 86_400_000 + 1_800_000).toISOString(),
+  );
+  /** A signal found by tonight's pass (0), or the pass `n` nights ago. */
+  const foundNightsAgo = (n) => ({
+    detected_at: new Date(NOW.getTime() - n * 86_400_000 + 600_000).toISOString(),
+  });
+  const judge = (definition, signals) =>
+    maturityOf(definition, { runs: 60, days: {}, signals, passes: passTimes, now: NOW });
+
+  it('watches a one-night drop: found tonight, it opens no action', () => {
+    expect(judge(topics(), [foundNightsAgo(0)])).toEqual({
+      mature: false,
+      wait: { unit: 'lasting', have: 1, need: 3 },
+    });
+    expect(judge(byId('protect_visibility'), [foundNightsAgo(0)]).mature).toBe(false);
+  });
+
+  it('still watches it on its second night', () => {
+    expect(judge(topics(), [foundNightsAgo(1)]).wait).toEqual({
+      unit: 'lasting',
+      have: 2,
+      need: 3,
+    });
+  });
+
+  it('opens the action once the finding has lasted 3 passes', () => {
+    expect(judge(topics(), [foundNightsAgo(2)])).toEqual({ mature: true, wait: null });
+    expect(judge(topics(), [foundNightsAgo(0), foundNightsAgo(4)]).mature).toBe(true);
+  });
+
+  it('opens urgent, Site Audit and setup kinds at once', () => {
+    for (const id of [...URGENT_KINDS, 'fix_canonical_tags', 'fix_low_scores']) {
+      expect(judge(byId(id), [foundNightsAgo(0)])).toEqual({ mature: true, wait: null });
+    }
+  });
+
+  it('never opens one from a signal that closed before 3 passes', () => {
+    // A closed signal isn't among the finding's open signals; what is left is new tonight.
+    expect(judge(topics(), [foundNightsAgo(0)]).mature).toBe(false);
+    // With nothing open left, no finding is judged: it is never made ready.
+    expect(judge(topics(), []).mature).toBe(false);
+  });
+
+  it('waits with a drop’s nights too, whichever has more to go', () => {
+    expect(judge(byId('recover_visibility'), [foundNightsAgo(1)]).wait).toMatchObject({
+      have: 2,
+      need: 3,
+    });
+    expect(judge(byId('recover_visibility'), [foundNightsAgo(2)]).mature).toBe(true);
+  });
+
+  it('is not judged without the passes read', () => {
+    expect(
+      maturityOf(topics(), { runs: 60, days: {}, signals: [foundNightsAgo(0)], now: NOW }).mature,
+    ).toBe(true);
+  });
+});
+
 describe('readMaturityFacts', () => {
   /** A client whose tables answer as given: `count` for signal_runs, else rows. */
   function db({ count = 0, rows = {}, fail = null } = {}) {
@@ -162,8 +232,12 @@ describe('readMaturityFacts', () => {
 
   it("counts the brand's recorded runs, tonight's included", async () => {
     const client = db({ count: 2 });
-    expect(await readMaturityFacts('b1', { now: NOW, db: client })).toEqual({ runs: 3, days: {} });
-    expect(client.reads).toEqual(['signal_runs']);
+    expect(await readMaturityFacts('b1', { now: NOW, db: client })).toEqual({
+      runs: 3,
+      days: {},
+      passes: [],
+    });
+    expect(client.reads).toEqual(['signal_runs', 'signal_runs']);
   });
 
   it('reads the days of data of the trend sources asked for, 1 on the first', async () => {
@@ -180,7 +254,7 @@ describe('readMaturityFacts', () => {
       sources: ['search_console', 'ai_traffic', 'volumes'],
       db: client,
     });
-    expect(facts).toEqual({ runs: 10, days: { search_console: 30, ai_traffic: 3 } });
+    expect(facts).toEqual({ runs: 10, days: { search_console: 30, ai_traffic: 3 }, passes: [] });
   });
 
   it('counts a source with no rows as day 0', async () => {

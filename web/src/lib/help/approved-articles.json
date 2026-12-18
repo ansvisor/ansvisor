@@ -964,6 +964,9 @@
         "data maturity",
         "7 runs",
         "28 days",
+        "lasts 3 runs",
+        "one-night drop",
+        "why no action yet",
         "0 measured conversions",
         "set up conversions",
         "yesterday ai brought",
@@ -1052,6 +1055,10 @@
         {
           "heading": "While your data builds up",
           "text": "For a new brand, a bar at the top of Today says how far its data has come, such as **Collecting data · 3/7 runs**. Ansvisor opens an action only once its evidence is strong enough:\n\n- **Ready now**: Site Audit fixes and urgent alerts, measured from your site. They don't wait.\n- **Being watched**: early findings from AI answers, not actions yet. Each says how far it has come, such as \"3/7 runs\". Actions from AI answers wait for 7 tracking runs, so each prompt has 7 answers on every platform.\n- **Weekly plan**: your first weekly plan opens on run 7.\n\nSearch Console, Analytics and AI traffic trends wait for 28 days of data, and a drop across your brand opens once it has held 3 nights. Until then the bar lists them as watched. It goes away once nothing is waiting."
+        },
+        {
+          "heading": "Changes must last before an action opens",
+          "text": "On any brand, new or not, a change seen in AI answers or trends opens an action only after it lasts about 3 runs: a single day's swing is normal, so a one-night drop is watched, never acted on. The bar shows it as \"Lasted 1/3 runs\". Site Audit fixes and urgent alerts still come right away."
         },
         {
           "heading": "Mondays",
