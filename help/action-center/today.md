@@ -67,7 +67,7 @@ A chip shows only when an action has that source. Actions the nightly check rais
 
 ## List or Board
 
-At the right of the tabs, **List** and **Board** switch how Today shows your work, as on the Actions tab. **List** is the page described above and is where Today opens. The choice is kept in the page's address (`?view=board`), so a refresh or a shared link keeps it.
+At the right of the tabs, **List** and **Board** switch how Today shows your work, as on the Actions tab. **List** is the page described above and is where Today opens. The choice is kept in the page's address, so a refresh or a shared link keeps it.
 
 ## Today's Board
 

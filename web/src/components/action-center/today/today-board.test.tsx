@@ -150,9 +150,9 @@ describe('TodayBoardView', () => {
     const strip = container.querySelector('[data-today-strip="board"]')!;
     expect(strip.textContent).toContain("Today's focus · 3 tasks · about 45 min");
     expect(strip.textContent).toContain('1 of 3 done');
-    expect(strip.querySelector('[data-action="today.strip.start"]')?.getAttribute('href')).toContain(
-      'action=a',
-    );
+    expect(
+      strip.querySelector('[data-action="today.strip.start"]')?.getAttribute('href'),
+    ).toContain('action=a');
   });
 
   it('shows only the cards under a chip', async () => {
@@ -169,7 +169,9 @@ describe('TodayBoardView', () => {
     const one = action('a');
     await draw([focusCard(one)], [one]);
     reads.updateActionStatus.mockResolvedValue(undefined);
-    const move = container.querySelector<HTMLButtonElement>('[data-action="today.board.move.new"]')!;
+    const move = container.querySelector<HTMLButtonElement>(
+      '[data-action="today.board.move.new"]',
+    )!;
     await act(async () => move.click());
     expect(reads.updateActionStatus).toHaveBeenCalledWith('brand', 'a', 'in_progress');
   });

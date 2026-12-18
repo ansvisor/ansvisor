@@ -166,6 +166,7 @@ export function TodayPage() {
   const [view, setView] = useState<TodayView>(DEFAULT_TODAY_VIEW);
   const [viewRead, setViewRead] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
     setView(readUrlChoice<TodayView>('view', TODAY_VIEWS, DEFAULT_TODAY_VIEW));
     setViewRead(true);
   }, []);
