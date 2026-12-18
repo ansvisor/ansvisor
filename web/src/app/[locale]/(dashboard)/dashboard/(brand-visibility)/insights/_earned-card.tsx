@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Link } from '@/i18n/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
@@ -23,6 +22,7 @@ import {
 import { InfoTip } from '@/components/settings/info-tip';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { HideCardButton } from './_hide-card-button';
+import { TrafficSetupDialog } from './_traffic-setup-dialog';
 import { getInsightsSections } from '@/lib/visibility-reads';
 import { getTrafficSources, getTrafficTrend } from '@/lib/traffic-reads';
 import { getDateRange } from '@/lib/date-range';
@@ -55,9 +55,6 @@ import {
   type EarnedTraffic,
   type EarnedWindow,
 } from '@/lib/insights-earned';
-
-/** Where "Connect AI traffic" goes: AI Traffic's Overview, where the snippet and Google Analytics are set up. */
-export const CONNECT_TRAFFIC_HREF = '/dashboard/traffic';
 
 const CHART_WIDTH = 560;
 const CHART_HEIGHT = 120;
@@ -383,6 +380,7 @@ export function EarnedCard({
   const f = numberFormat(locale);
   const [period, setPeriod] = useState<EarnedPeriod>(DEFAULT_EARNED_PERIOD);
   const [attempt, setAttempt] = useState(0);
+  const [setupOpen, setSetupOpen] = useState(false);
   const [result, setResult] = useState<{ key: string; data: EarnedData | null } | null>(null);
 
   const today = utcDay(nowProp ?? new Date());
@@ -484,6 +482,12 @@ export function EarnedCard({
 
   return (
     <Card className={cn(CARD_MIN_HEIGHT, className)} data-testid="earned-card">
+      <TrafficSetupDialog
+        brandId={brandId}
+        open={setupOpen}
+        onOpenChange={setSetupOpen}
+        onConnected={() => setAttempt((n) => n + 1)}
+      />
       <CardHeader className="pb-0">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-1.5">
@@ -606,12 +610,14 @@ export function EarnedCard({
                 />
                 <div className="flex items-center justify-between gap-3.5 rounded-xl border border-dashed p-4 text-sm">
                   <span>{t('empty')}</span>
-                  <Link
-                    href={CONNECT_TRAFFIC_HREF}
-                    className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 rounded-full')}
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="shrink-0 rounded-full"
+                    onClick={() => setSetupOpen(true)}
                   >
                     {t('connect')}
-                  </Link>
+                  </Button>
                 </div>
               </div>
             ) : data.traffic ? (

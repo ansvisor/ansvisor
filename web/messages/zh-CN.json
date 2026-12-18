@@ -12268,7 +12268,17 @@
       "monthColumnPartial": "{month}：{visits}（部分月份）",
       "other": "其他",
       "empty": "这些可见度为您的网站带来了多少访问？连接 AI 流量，查看证据。",
-      "connect": "连接 AI 流量",
+      "connect": "设置",
+      "setup": {
+        "title": "开启 AI 流量跟踪",
+        "intro": "Ansvisor 可从以下任一来源读取 AI 带到您网站的访问。开始只需一个，每多一个就多一些数据。",
+        "snippetPitch": "按页面实时查看 AI 访问。将其添加到网站 head，或发送给您的开发人员。",
+        "gaPitch": "跟踪代码无数据日子的 AI 访问，以及互动访问、关键事件和收入。",
+        "gscPitch": "Google 点击，以及 AI 回答可能正在抢走点击的页面。",
+        "oneIsEnough": "首次访问后一天内，访问量会显示在此卡片上。",
+        "askAdmin": "只有管理员和经理可以连接来源。请联系其中一位，或把跟踪代码发给您的开发人员。",
+        "open": "打开 AI 流量"
+      },
       "share": {
         "line": "把这份摘要发给您的经理",
         "button": "分享摘要",

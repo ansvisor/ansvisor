@@ -12320,7 +12320,17 @@
       "monthColumnPartial": "{month}: {visits} (deel van de maand)",
       "other": "Overig",
       "empty": "Hoeveel bezoeken bracht deze zichtbaarheid? Koppel AI-verkeer en zie het bewijs.",
-      "connect": "AI-verkeer koppelen",
+      "connect": "Instellen",
+      "setup": {
+        "title": "AI-verkeer bijhouden aanzetten",
+        "intro": "Ansvisor leest AI-bezoeken aan uw site uit elk van deze bronnen. Eén is genoeg om te beginnen; elke bron voegt meer toe.",
+        "snippetPitch": "AI-bezoeken per pagina, direct. Voeg het toe aan de head van uw site of stuur het naar uw developer.",
+        "gaPitch": "AI-bezoeken op dagen zonder snippetdata, plus betrokken bezoeken, belangrijke gebeurtenissen en omzet.",
+        "gscPitch": "Google-klikken en de pagina's waar AI-antwoorden ze mogelijk wegnemen.",
+        "oneIsEnough": "Bezoeken verschijnen binnen een dag na het eerste op deze kaart.",
+        "askAdmin": "Alleen admins en managers kunnen een bron koppelen. Vraag het een van hen of stuur de snippet naar uw developer.",
+        "open": "AI-verkeer openen"
+      },
       "share": {
         "line": "Stuur deze samenvatting naar uw manager",
         "button": "Samenvatting delen",

@@ -12314,7 +12314,17 @@
       "monthColumnPartial": "{month}: {visits} (część miesiąca)",
       "other": "Inne",
       "empty": "Ile wizyt przyniosła ta widoczność? Podłącz ruch AI i zobacz dowód.",
-      "connect": "Podłącz ruch AI",
+      "connect": "Skonfiguruj",
+      "setup": {
+        "title": "Włącz śledzenie ruchu z AI",
+        "intro": "Ansvisor odczytuje wizyty z AI na Twojej stronie z dowolnego z tych źródeł. Na start wystarczy jedno; każde dodaje więcej.",
+        "snippetPitch": "Wizyty z AI strona po stronie, na bieżąco. Dodaj go do sekcji head strony lub wyślij programiście.",
+        "gaPitch": "Wizyty z AI w dni bez danych ze snippetu, a także zaangażowane wizyty, kluczowe zdarzenia i przychód.",
+        "gscPitch": "Kliknięcia z Google i strony, na których odpowiedzi AI mogą je przejmować.",
+        "oneIsEnough": "Wizyty pojawią się na tej karcie w ciągu dnia od pierwszej.",
+        "askAdmin": "Źródło mogą podłączyć tylko administratorzy i menedżerowie. Poproś jednego z nich lub wyślij snippet programiście.",
+        "open": "Otwórz Ruch z AI"
+      },
       "share": {
         "line": "Wyślij to podsumowanie przełożonemu",
         "button": "Udostępnij podsumowanie",
