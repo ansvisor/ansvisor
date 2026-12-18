@@ -32,6 +32,15 @@ import { ActionCenterHeader } from '../action-center-header';
 import { ActionCenterTabs } from '../action-center-tabs';
 import { PlaybookChooser, RecommendationReason } from './playbook-chooser';
 import { PlaybookStepRow } from './playbook-step';
+import { PlaybookBoardView } from './playbook-board';
+import { BoardViewToggle } from '@/components/board/view-toggle';
+import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
+import {
+  DEFAULT_PLAYBOOK_VIEW,
+  PLAYBOOK_VIEWS,
+  type PlaybookView as PlaybookViewChoice,
+} from '@/lib/playbooks/board';
+import type { PlaybookStep } from '@/lib/playbooks/state';
 import { PlaybookActionsContext, type PlaybookActionsValue } from './playbook-step-actions';
 
 type Load =
@@ -60,6 +69,11 @@ function goTo(id: string) {
  * brand's data (lib/playbooks/state.ts) so none is ticked by hand. Every
  * step's buttons open the page that does the work; admins and managers
  * start, change the goal, and skip a step or bring it back.
+ *
+ * Once started, a List / Board choice sits at the right of the tabs (Plan
+ * v3, item 8; `?view=board`, as the Actions tab keeps it). List, the
+ * default, is the page above; Board shows the goal and the steps in To do,
+ * In progress and Done (playbook-board.tsx).
  */
 export function PlaybookPage() {
   const t = useTranslations('playbooks');
@@ -80,6 +94,17 @@ export function PlaybookPage() {
   const [browsingFor, setBrowsingFor] = useState<string | null>(null);
   const browsing = browsingFor !== null && browsingFor === brandId;
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  const tBoard = useTranslations('actionCenter.actionsPage.board');
+  // List, the default, or Board: ?view=board, as the Actions tab keeps it.
+  const [view, setView] = useState<PlaybookViewChoice>(DEFAULT_PLAYBOOK_VIEW);
+  const [viewRead, setViewRead] = useState(false);
+  useEffect(() => {
+    setView(readUrlChoice<PlaybookViewChoice>('view', PLAYBOOK_VIEWS, DEFAULT_PLAYBOOK_VIEW));
+    setViewRead(true);
+  }, []);
+  useEffect(() => {
+    if (viewRead) writeUrlParams({ view }, { view: DEFAULT_PLAYBOOK_VIEW });
+  }, [viewRead, view]);
 
   useEffect(() => {
     if (!brandId) return;
@@ -191,10 +216,32 @@ export function PlaybookPage() {
     );
   };
 
+  // A step's button was followed: only the day-14 report needs to know it was opened from its step.
+  const openStep = (step: PlaybookStep) => {
+    if (!brandId || !playbook?.started || !canManage) return;
+    if (step.done.kind !== 'day') return;
+    void markPlaybookStepOpened(brandId, step.key).catch(() => {});
+  };
+  // The Board is for a started playbook; the chooser and goals stay on the List.
+  const hasViews = playbook?.started === true && !browsing;
+  const board = hasViews && view === 'board';
+
   return (
     <div className="space-y-6">
       <ActionCenterHeader page={tTabs('playbook')} subtitle={t('page.subtitle')} />
-      <ActionCenterTabs />
+      <ActionCenterTabs
+        actions={
+          hasViews ? (
+            <BoardViewToggle
+              view={view}
+              onChange={setView}
+              label={tBoard('viewLabel')}
+              labels={{ list: tBoard('view.list'), board: tBoard('view.board') }}
+              actionPrefix="playbook.view"
+            />
+          ) : undefined
+        }
+      />
       {!brandId ? (
         <p className="text-sm text-muted-foreground">{t('page.noBrand')}</p>
       ) : load.status === 'failed' ? (
@@ -211,7 +258,9 @@ export function PlaybookPage() {
       ) : (
         <PlaybookActionsContext.Provider value={actions}>
           <div className="space-y-4" data-playbook={playbook.option.key}>
-            {playbook.started && browsing ? (
+            {board ? (
+              <PlaybookBoardView playbook={playbook} agentsOn={agentsOn} onOpen={openStep} />
+            ) : playbook.started && browsing ? (
               <PlaybookChooser
                 type={playbook.type}
                 brandName={brandName ?? null}
@@ -241,11 +290,12 @@ export function PlaybookPage() {
                 onStart={start}
               />
             )}
-            {!browsing && playbook.started && playbook.results && (
+            {!board && !browsing && playbook.started && playbook.results && (
               <ResultsCard results={playbook.results} day={playbook.day} />
             )}
-            {!browsing && <PhaseStrip phases={playbook.phases} />}
-            {!browsing &&
+            {!board && !browsing && <PhaseStrip phases={playbook.phases} />}
+            {!board &&
+              !browsing &&
               playbook.phases.map((phase, index) => (
                 <PhaseSection
                   key={phase.phase}
@@ -261,12 +311,7 @@ export function PlaybookPage() {
                       t('page.skipFailed'),
                     )
                   }
-                  onOpen={(step) => {
-                    // Only the day-14 report needs to know it was opened from its step.
-                    if (!playbook.started || !canManage) return;
-                    if (step.done.kind !== 'day') return;
-                    void markPlaybookStepOpened(brandId, step.key).catch(() => {});
-                  }}
+                  onOpen={openStep}
                 />
               ))}
           </div>

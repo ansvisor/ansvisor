@@ -24906,6 +24906,24 @@
     "noChecks": "Nessuna scheda richiede un controllo: ogni scheda ha trovato abbastanza domande corrispondenti al relativo sito."
   },
   "playbooks": {
+    "board": {
+      "label": "Passi del Playbook per stato",
+      "columns": {
+        "todo": "Da fare",
+        "in_progress": "In corso",
+        "done": "Fatto"
+      },
+      "hint": {
+        "todo": "Niente da iniziare",
+        "in_progress": "Niente in corso",
+        "done": "Ancora niente di fatto"
+      },
+      "steps": "{single, select, yes {Passo {range}} other {Passi {range}}}",
+      "empty": "Niente qui",
+      "more": "Mostra altri {count}",
+      "stepPhase": "Passo {n} · {phase}",
+      "next": "Passo successivo"
+    },
     "results": {
       "title": "Da quando hai iniziato",
       "about": "Misurato sui tuoi dati dal giorno 1 del tuo playbook.",

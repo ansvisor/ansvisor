@@ -24896,6 +24896,24 @@
     "noChecks": "確認が必要なカードはありません。すべてのカードでサイトに一致する十分な質問が見つかりました。"
   },
   "playbooks": {
+    "board": {
+      "label": "ステータス別のPlaybookステップ",
+      "columns": {
+        "todo": "未着手",
+        "in_progress": "進行中",
+        "done": "完了"
+      },
+      "hint": {
+        "todo": "始めるステップはありません",
+        "in_progress": "進行中のステップはありません",
+        "done": "まだ完了したものはありません"
+      },
+      "steps": "{single, select, yes {ステップ{range}} other {ステップ{range}}}",
+      "empty": "ここには何もありません",
+      "more": "さらに{count}件表示",
+      "stepPhase": "ステップ{n} · {phase}",
+      "next": "次のステップ"
+    },
     "results": {
       "title": "開始してから",
       "about": "Playbookの1日目からのデータで測定しています。",

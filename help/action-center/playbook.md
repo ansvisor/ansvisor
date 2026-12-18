@@ -1,11 +1,11 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand]
+keywords: [playbook, list or board, playbook board, to do, in progress, done, status box, one main button, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-18
+last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -39,6 +39,16 @@ Click a phase to jump to it. Done steps fold away under **Show completed steps**
 ## Each step
 
 A step says what to do and why, who usually does it (**Manager**, **Content team** or **Tech team**), about how long it takes and when it ticks itself, with a bar when it counts something, such as prompts or pages ready. Its buttons start the work. **Grow and measure** steps say **After the first wins** but can be started any time.
+
+## List or Board
+
+Once a goal is picked, **List** and **Board** sit at the right of the tabs, as on the Actions tab. **List** is the page described here and is where the Playbook opens; the choice is kept in the page's address, so a refresh or a shared link keeps it.
+
+On the **List**, each step's box is blue once its count has started, and a step has one main button at most; a long label ends in "…".
+
+## The Playbook Board
+
+**Board** shows your goal on the dark card (the day of 14, how many steps are done, a bar per step and **Next step**), then three columns: **To do**, **In progress** (a step waiting for its data, or whose count has started, such as 2 of 3 drafts) and **Done** (done or skipped). Each card says **Step 3 · Content**, who does it, about how long, its count, and has one main button. Steps tick themselves from your data, so cards don't move by hand. Changing the goal, **Skip** and giving a step to someone are on the **List**.
 
 ## Turn on conversions
 

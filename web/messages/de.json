@@ -24907,6 +24907,24 @@
     "noChecks": "Keine Karte muss geprüft werden: Jede Karte hat genügend Fragen gefunden, die zu ihrer Website passen."
   },
   "playbooks": {
+    "board": {
+      "label": "Playbook-Schritte nach Status",
+      "columns": {
+        "todo": "Zu erledigen",
+        "in_progress": "In Arbeit",
+        "done": "Erledigt"
+      },
+      "hint": {
+        "todo": "Nichts mehr zu beginnen",
+        "in_progress": "Nichts in Arbeit",
+        "done": "Noch nichts erledigt"
+      },
+      "steps": "{single, select, yes {Schritt {range}} other {Schritte {range}}}",
+      "empty": "Hier ist nichts",
+      "more": "{count} weitere anzeigen",
+      "stepPhase": "Schritt {n} · {phase}",
+      "next": "Nächster Schritt"
+    },
     "results": {
       "title": "Seit deinem Start",
       "about": "Gemessen an deinen Daten seit Tag 1 deines Playbooks.",

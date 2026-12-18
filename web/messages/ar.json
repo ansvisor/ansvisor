@@ -24882,6 +24882,24 @@
     "noChecks": "لا توجد بطاقة تحتاج إلى فحص: عثرت كل بطاقة على أسئلة كافية تتطابق مع موقعها."
   },
   "playbooks": {
+    "board": {
+      "label": "خطوات Playbook حسب الحالة",
+      "columns": {
+        "todo": "للتنفيذ",
+        "in_progress": "قيد التنفيذ",
+        "done": "مكتملة"
+      },
+      "hint": {
+        "todo": "لا شيء متبقٍ للبدء",
+        "in_progress": "لا شيء قيد التنفيذ",
+        "done": "لم يكتمل شيء بعد"
+      },
+      "steps": "{single, select, yes {الخطوة {range}} other {الخطوات {range}}}",
+      "empty": "لا شيء هنا",
+      "more": "عرض {count} أخرى",
+      "stepPhase": "الخطوة {n} · {phase}",
+      "next": "الخطوة التالية"
+    },
     "results": {
       "title": "منذ بدأت",
       "about": "تم القياس من بياناتك منذ اليوم الأول من Playbook.",

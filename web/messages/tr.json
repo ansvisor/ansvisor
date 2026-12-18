@@ -24892,6 +24892,24 @@
     "noChecks": "Kontrol edilmesi gereken kart yok: her kart, sitesiyle eşleşen yeterli soru buldu."
   },
   "playbooks": {
+    "board": {
+      "label": "Duruma göre Playbook adımları",
+      "columns": {
+        "todo": "Yapılacak",
+        "in_progress": "Devam ediyor",
+        "done": "Tamamlandı"
+      },
+      "hint": {
+        "todo": "Başlanacak adım kalmadı",
+        "in_progress": "Devam eden adım yok",
+        "done": "Henüz tamamlanan yok"
+      },
+      "steps": "{single, select, yes {Adım {range}} other {Adım {range}}}",
+      "empty": "Burada bir şey yok",
+      "more": "{count} tane daha göster",
+      "stepPhase": "Adım {n} · {phase}",
+      "next": "Sıradaki adım"
+    },
     "results": {
       "title": "Başladığından beri",
       "about": "Playbook'unun 1. gününden beri verilerinle ölçüldü.",

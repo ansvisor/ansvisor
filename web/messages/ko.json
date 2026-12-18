@@ -24872,6 +24872,24 @@
     "noChecks": "확인이 필요한 카드가 없습니다. 모든 카드가 사이트에 맞는 충분한 질문을 찾았습니다."
   },
   "playbooks": {
+    "board": {
+      "label": "상태별 Playbook 단계",
+      "columns": {
+        "todo": "할 일",
+        "in_progress": "진행 중",
+        "done": "완료"
+      },
+      "hint": {
+        "todo": "시작할 단계가 없습니다",
+        "in_progress": "진행 중인 단계가 없습니다",
+        "done": "아직 완료된 단계가 없습니다"
+      },
+      "steps": "{single, select, yes {{range}단계} other {{range}단계}}",
+      "empty": "항목이 없습니다",
+      "more": "{count}개 더 보기",
+      "stepPhase": "{n}단계 · {phase}",
+      "next": "다음 단계"
+    },
     "results": {
       "title": "시작 이후",
       "about": "Playbook 1일차부터의 데이터로 측정했습니다.",

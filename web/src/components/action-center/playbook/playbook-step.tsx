@@ -9,6 +9,7 @@ import { stepActionHref } from '@/lib/playbooks/links';
 import type { DoneRule, StepAction } from '@/lib/playbooks/definitions';
 import type { PlaybookStep } from '@/lib/playbooks/state';
 import { cn } from '@/lib/utils';
+import { oneMainButton, playbookColumnOf } from '@/lib/playbooks/board';
 import {
   AddCompetitorsButton,
   AddPromptsButton,
@@ -52,6 +53,10 @@ const OWNER_TONE: Record<PlaybookStep['owner'], string> = {
  * data has a line says it (step.detail): the snippet's first AI visit
  * beside its title, Turn on conversions' AI visits of the last 7 days in
  * place of its why.
+ *
+ * Its status box (Plan v3, item 8): a tick when done, a clock while its
+ * data is on its way, blue once its count has started, empty to do. It has
+ * one main button at most; a long label ends in "…" so nothing moves.
  */
 export function PlaybookStepRow({
   step,
@@ -92,6 +97,8 @@ export function PlaybookStepRow({
   const assignee = useAssigneeName(step);
   const progressKind = step.done.kind as keyof typeof PROGRESS_KINDS;
   const showProgress = step.progress && progressKind in PROGRESS_KINDS && !complete;
+  const underWay = step.state === 'open' && playbookColumnOf(step) === 'in_progress';
+  const actions = oneMainButton(step.actions);
 
   return (
     <li
@@ -108,7 +115,9 @@ export function PlaybookStepRow({
             'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500',
           step.state === 'skipped' && 'border-dashed text-muted-foreground',
           step.state === 'waiting' && 'border-amber-500 text-amber-600 dark:text-amber-400',
+          underWay && 'border-blue-500 bg-blue-500/15 dark:border-blue-400 dark:bg-blue-400/15',
         )}
+        data-step-status={underWay ? 'in_progress' : step.state}
       >
         {step.state === 'done' ? (
           <Check className="size-3.5" strokeWidth={3} />
@@ -198,7 +207,7 @@ export function PlaybookStepRow({
         <div className="col-start-2 flex flex-col gap-2.5 sm:col-start-3 sm:w-[300px] sm:items-end">
           {/* The buttons that do the work first; giving it to a person and skipping on a quieter line under them. */}
           <div className="flex flex-wrap gap-2 sm:justify-end">
-            {step.actions
+            {actions
               .filter((action) => action.kind !== 'assign')
               .map((action) => (
                 <StepButton
@@ -211,7 +220,7 @@ export function PlaybookStepRow({
               ))}
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-            {step.actions
+            {actions
               .filter((action) => action.kind === 'assign')
               .map((action) => (
                 <StepButton
@@ -267,7 +276,7 @@ const PROGRESS_KINDS = {
  * a link opens its page, and an agent's sets up its ready agent (the plans,
  * without agents on the plan).
  */
-function StepButton({
+export function StepButton({
   action,
   step,
   agentsOn,
@@ -311,10 +320,11 @@ function StepLink({
       data-action={action.label}
       className={cn(
         buttonVariants({ variant: action.primary && !upgrade ? 'default' : 'outline' }),
-        'h-8',
+        'h-8 max-w-full',
       )}
+      title={upgrade ? t('agent_upgrade') : t(action.label)}
     >
-      {upgrade ? t('agent_upgrade') : t(action.label)}
+      <span className="truncate">{upgrade ? t('agent_upgrade') : t(action.label)}</span>
     </Link>
   );
 }

@@ -24897,6 +24897,24 @@
     "noChecks": "Geen kaarten te controleren: voor elke kaart zijn voldoende vragen gevonden die bij de site passen."
   },
   "playbooks": {
+    "board": {
+      "label": "Playbook-stappen per status",
+      "columns": {
+        "todo": "Te doen",
+        "in_progress": "Bezig",
+        "done": "Klaar"
+      },
+      "hint": {
+        "todo": "Niets meer om te starten",
+        "in_progress": "Niets onderweg",
+        "done": "Nog niets klaar"
+      },
+      "steps": "{single, select, yes {Stap {range}} other {Stappen {range}}}",
+      "empty": "Hier staat niets",
+      "more": "Nog {count} tonen",
+      "stepPhase": "Stap {n} · {phase}",
+      "next": "Volgende stap"
+    },
     "results": {
       "title": "Sinds je start",
       "about": "Gemeten op basis van je data vanaf dag 1 van je playbook.",

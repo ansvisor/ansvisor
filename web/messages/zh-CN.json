@@ -24845,6 +24845,24 @@
     "noChecks": "无需检查卡片：每张卡片都找到了与其网站相匹配的足够问题。"
   },
   "playbooks": {
+    "board": {
+      "label": "按状态查看 Playbook 步骤",
+      "columns": {
+        "todo": "待办",
+        "in_progress": "进行中",
+        "done": "已完成"
+      },
+      "hint": {
+        "todo": "没有待开始的步骤",
+        "in_progress": "没有进行中的步骤",
+        "done": "尚无完成的步骤"
+      },
+      "steps": "{single, select, yes {第 {range} 步} other {第 {range} 步}}",
+      "empty": "这里没有内容",
+      "more": "再显示 {count} 项",
+      "stepPhase": "第 {n} 步 · {phase}",
+      "next": "下一步"
+    },
     "results": {
       "title": "自开始以来",
       "about": "根据你的数据,自 Playbook 第 1 天起统计。",

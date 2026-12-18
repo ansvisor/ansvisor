@@ -24902,6 +24902,24 @@
     "noChecks": "Nenhum card precisa de verificação: todos os cards encontraram perguntas suficientes correspondentes aos seus sites."
   },
   "playbooks": {
+    "board": {
+      "label": "Etapas do Playbook por status",
+      "columns": {
+        "todo": "A fazer",
+        "in_progress": "Em andamento",
+        "done": "Feito"
+      },
+      "hint": {
+        "todo": "Nada mais para começar",
+        "in_progress": "Nada em andamento",
+        "done": "Nada feito ainda"
+      },
+      "steps": "{single, select, yes {Etapa {range}} other {Etapas {range}}}",
+      "empty": "Nada aqui",
+      "more": "Mostrar mais {count}",
+      "stepPhase": "Etapa {n} · {phase}",
+      "next": "Próxima etapa"
+    },
     "results": {
       "title": "Desde que você começou",
       "about": "Medido com seus dados desde o dia 1 do seu playbook.",
