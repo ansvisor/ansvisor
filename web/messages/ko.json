@@ -12218,6 +12218,57 @@
       "actionCompleted": "완료: {title} · {date}",
       "actionsCompleted": "{count, plural, other {액션 #개 완료}} · {date}"
     },
+    "earned": {
+      "title": "Ansvisor가 만든 성과",
+      "infoLabel": "이 카드 정보",
+      "info": "Ansvisor를 시작한 이후의 가시성, 경쟁사 중 순위, AI 어시스턴트가 사이트로 보낸 방문입니다. 측정된 데이터만: 가시성은 추적 중인 답변에서, 방문은 연결된 AI 트래픽 소스에서 가져옵니다.",
+      "loading": "불러오는 중",
+      "readError": "불러오지 못했습니다",
+      "period": {
+        "label": "기간",
+        "since": "시작 이후",
+        "month": "이번 달",
+        "last12": "최근 12개월"
+      },
+      "lengthDays": "{count, plural, other {#일}}",
+      "lengthMonths": "{count}개월",
+      "scoreCaption": "가시성 점수",
+      "scoreInfoLabel": "변화 측정 방법",
+      "scoreInfo": "취소선: 기간 중 답변이 있었던 처음 {days}일의 평균. 큰 숫자: 최근 {days}일의 평균. 평균을 내면 하루의 답변만으로 변화가 정해지지 않습니다. 선 위의 표시는 완료된 Action Center 작업입니다.",
+      "noScore": "이 기간에는 아직 비교할 만큼의 답변이 없습니다.",
+      "gainsLabel": "월별 상승",
+      "ladder": "경쟁사 중",
+      "ladderCount": "{count}개 브랜드",
+      "ladderInfoLabel": "순위를 읽는 방법",
+      "ladderInfo": "기간의 처음 7일, 중간 주, 최근 7일 동안 경쟁사 중 가시성 순위입니다.",
+      "visitsTitle": "AI가 사이트로 보낸 방문",
+      "visitsInfoLabel": "방문 비교 방법",
+      "visitsInfo": "최근 {days}일 동안 AI 어시스턴트에서 온 방문을 기간의 처음 {days}일과 비교합니다. 연결된 AI 트래픽 소스에서 가져옵니다.",
+      "lastDays": "최근 {days}일",
+      "firstDays": "처음 {days}일: {visits}",
+      "monthsLabel": "월별 방문",
+      "monthColumn": "{month}: {visits}",
+      "monthColumnPartial": "{month}: {visits} (월의 일부)",
+      "other": "기타",
+      "empty": "이 가시성이 사이트에 몇 번의 방문을 가져왔을까요? AI 트래픽을 연결하고 증거를 확인하세요.",
+      "connect": "AI 트래픽 연결",
+      "share": {
+        "line": "이 요약을 관리자에게 보내세요",
+        "button": "요약 공유",
+        "copy": "요약 복사",
+        "email": "요약 이메일로 보내기",
+        "copied": "요약을 복사했습니다",
+        "copyFailed": "요약을 복사하지 못했습니다"
+      },
+      "summary": {
+        "subject": "{brand}: Ansvisor가 만든 성과",
+        "period": "기간: {period}",
+        "visibility": "가시성 점수: {start} → {now} ({change})",
+        "rank": "경쟁사 중 순위: {ranks} ({count}개 브랜드 중)",
+        "visits": "AI가 우리 사이트로 보낸 방문: {visits}",
+        "visitsCompare": "AI가 우리 사이트로 보낸 방문: 최근 {days}일 {current}, 처음 {days}일 {baseline}"
+      }
+    },
     "firstMeasurement": {
       "title": "첫 측정 · 경쟁사와 나란히",
       "subtitle": "첫 추적 답변의 가시성 점수",

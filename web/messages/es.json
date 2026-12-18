@@ -12247,6 +12247,57 @@
       "actionCompleted": "Completada: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# acción completada} other {# acciones completadas}} · {date}"
     },
+    "earned": {
+      "title": "Lo que te hemos hecho ganar",
+      "infoLabel": "Sobre esta tarjeta",
+      "info": "Tu visibilidad desde que empezaste con Ansvisor, tu posición entre competidores y las visitas que los asistentes de IA enviaron a tu sitio. Solo datos medidos: visibilidad de tus respuestas seguidas, visitas de tu fuente de tráfico de IA conectada.",
+      "loading": "Cargando",
+      "readError": "No se pudo cargar",
+      "period": {
+        "label": "Periodo",
+        "since": "Desde que empezaste",
+        "month": "Este mes",
+        "last12": "Últimos 12 meses"
+      },
+      "lengthDays": "{count, plural, one {# día} other {# días}}",
+      "lengthMonths": "{count} meses",
+      "scoreCaption": "Puntuación de visibilidad",
+      "scoreInfoLabel": "Cómo se mide el cambio",
+      "scoreInfo": "Tachado: la media de tus primeros {days, plural, one {día} other {# días}} con respuestas en el periodo. Número grande: la media de tus últimos {days, plural, one {día} other {# días}}. Promediar días evita que las respuestas de un solo día decidan el cambio. Las marcas en la línea son tareas completadas de Action Center.",
+      "noScore": "Aún no hay suficientes respuestas en este periodo para comparar.",
+      "gainsLabel": "Ganancia por mes",
+      "ladder": "Entre competidores",
+      "ladderCount": "{count} marcas",
+      "ladderInfoLabel": "Cómo se lee la posición",
+      "ladderInfo": "Tu posición por visibilidad entre tus competidores en los primeros 7 días del periodo, su semana central y los últimos 7 días.",
+      "visitsTitle": "Visitas de IA a tu sitio",
+      "visitsInfoLabel": "Cómo se comparan las visitas",
+      "visitsInfo": "Visitas de asistentes de IA en tus últimos {days} días, frente a tus primeros {days} días del periodo. Leídas de tu fuente de tráfico de IA conectada.",
+      "lastDays": "últimos {days} días",
+      "firstDays": "primeros {days} días: {visits}",
+      "monthsLabel": "Visitas por mes",
+      "monthColumn": "{month}: {visits}",
+      "monthColumnPartial": "{month}: {visits} (parte del mes)",
+      "other": "Otros",
+      "empty": "¿Cuántas visitas trajo esta visibilidad? Conecta el tráfico de IA y ve la prueba.",
+      "connect": "Conectar tráfico de IA",
+      "share": {
+        "line": "Envía este resumen a tu responsable",
+        "button": "Compartir resumen",
+        "copy": "Copiar resumen",
+        "email": "Enviar resumen por correo",
+        "copied": "Resumen copiado",
+        "copyFailed": "No se pudo copiar el resumen"
+      },
+      "summary": {
+        "subject": "{brand}: lo que Ansvisor nos hizo ganar",
+        "period": "Periodo: {period}",
+        "visibility": "Puntuación de visibilidad: {start} → {now} ({change})",
+        "rank": "Posición entre competidores: {ranks} de {count} marcas",
+        "visits": "Visitas de IA a nuestro sitio: {visits}",
+        "visitsCompare": "Visitas de IA a nuestro sitio: {current} en los últimos {days} días, frente a {baseline} en los primeros {days} días"
+      }
+    },
     "firstMeasurement": {
       "title": "Primera medición · junto a sus competidores",
       "subtitle": "Puntuación de visibilidad de las primeras respuestas de seguimiento",

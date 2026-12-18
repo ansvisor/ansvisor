@@ -12253,6 +12253,57 @@
       "actionCompleted": "Erledigt: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# Aktion} other {# Aktionen}} erledigt · {date}"
     },
+    "earned": {
+      "title": "Was wir für Sie erreicht haben",
+      "infoLabel": "Über diese Karte",
+      "info": "Ihre Sichtbarkeit seit Ihrem Start mit Ansvisor, Ihr Rang unter den Wettbewerbern und die Besuche, die KI-Assistenten auf Ihre Website gebracht haben. Nur gemessene Daten: Sichtbarkeit aus Ihren getrackten Antworten, Besuche aus Ihrer verbundenen KI-Traffic-Quelle.",
+      "loading": "Wird geladen",
+      "readError": "Konnte nicht geladen werden",
+      "period": {
+        "label": "Zeitraum",
+        "since": "Seit Ihrem Start",
+        "month": "Dieser Monat",
+        "last12": "Letzte 12 Monate"
+      },
+      "lengthDays": "{count, plural, one {# Tag} other {# Tage}}",
+      "lengthMonths": "{count} Monate",
+      "scoreCaption": "Sichtbarkeitswert",
+      "scoreInfoLabel": "Wie die Veränderung gemessen wird",
+      "scoreInfo": "Durchgestrichen: der Durchschnitt Ihrer ersten {days, plural, one {Tag} other {# Tage}} mit Antworten im Zeitraum. Große Zahl: der Durchschnitt Ihrer letzten {days, plural, one {Tag} other {# Tage}}. Der Durchschnitt verhindert, dass die Antworten eines einzelnen Tages die Veränderung bestimmen. Markierungen auf der Linie sind abgeschlossene Action-Center-Aufgaben.",
+      "noScore": "In diesem Zeitraum gibt es noch nicht genug Antworten für einen Vergleich.",
+      "gainsLabel": "Zuwachs pro Monat",
+      "ladder": "Unter Wettbewerbern",
+      "ladderCount": "{count} Marken",
+      "ladderInfoLabel": "Wie der Rang gelesen wird",
+      "ladderInfo": "Ihr Sichtbarkeitsrang unter Ihren Wettbewerbern in den ersten 7 Tagen des Zeitraums, in seiner mittleren Woche und in den letzten 7 Tagen.",
+      "visitsTitle": "KI-Besuche auf Ihrer Website",
+      "visitsInfoLabel": "Wie Besuche verglichen werden",
+      "visitsInfo": "Besuche von KI-Assistenten in Ihren letzten {days} Tagen, verglichen mit Ihren ersten {days} Tagen im Zeitraum. Aus Ihrer verbundenen KI-Traffic-Quelle gelesen.",
+      "lastDays": "letzte {days} Tage",
+      "firstDays": "erste {days} Tage: {visits}",
+      "monthsLabel": "Besuche pro Monat",
+      "monthColumn": "{month}: {visits}",
+      "monthColumnPartial": "{month}: {visits} (Teil des Monats)",
+      "other": "Sonstige",
+      "empty": "Wie viele Besuche hat diese Sichtbarkeit gebracht? Verbinden Sie KI-Traffic und sehen Sie den Beweis.",
+      "connect": "KI-Traffic verbinden",
+      "share": {
+        "line": "Senden Sie diese Zusammenfassung an Ihre Führungskraft",
+        "button": "Zusammenfassung teilen",
+        "copy": "Zusammenfassung kopieren",
+        "email": "Zusammenfassung per E-Mail",
+        "copied": "Zusammenfassung kopiert",
+        "copyFailed": "Zusammenfassung konnte nicht kopiert werden"
+      },
+      "summary": {
+        "subject": "{brand}: was Ansvisor für uns erreicht hat",
+        "period": "Zeitraum: {period}",
+        "visibility": "Sichtbarkeitswert: {start} → {now} ({change})",
+        "rank": "Rang unter Wettbewerbern: {ranks} von {count} Marken",
+        "visits": "KI-Besuche auf unserer Website: {visits}",
+        "visitsCompare": "KI-Besuche auf unserer Website: {current} in den letzten {days} Tagen, gegenüber {baseline} in den ersten {days} Tagen"
+      }
+    },
     "firstMeasurement": {
       "title": "Erste Messung · neben Ihren Wettbewerbern",
       "subtitle": "Sichtbarkeitswert aus den ersten Tracking-Antworten",

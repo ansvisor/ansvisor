@@ -12243,6 +12243,57 @@
       "actionCompleted": "Afgerond: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# actie afgerond} other {# acties afgerond}} · {date}"
     },
+    "earned": {
+      "title": "Wat we voor u hebben opgeleverd",
+      "infoLabel": "Over deze kaart",
+      "info": "Uw zichtbaarheid sinds uw start met Ansvisor, uw positie tussen concurrenten en de bezoeken die AI-assistenten naar uw site stuurden. Alleen gemeten data: zichtbaarheid uit uw gevolgde antwoorden, bezoeken uit uw gekoppelde AI-verkeersbron.",
+      "loading": "Laden",
+      "readError": "Kon niet worden geladen",
+      "period": {
+        "label": "Periode",
+        "since": "Sinds uw start",
+        "month": "Deze maand",
+        "last12": "Laatste 12 maanden"
+      },
+      "lengthDays": "{count, plural, one {# dag} other {# dagen}}",
+      "lengthMonths": "{count} maanden",
+      "scoreCaption": "Zichtbaarheidsscore",
+      "scoreInfoLabel": "Hoe de verandering wordt gemeten",
+      "scoreInfo": "Doorgestreept: het gemiddelde van uw eerste {days, plural, one {dag} other {# dagen}} met antwoorden in de periode. Groot getal: het gemiddelde van uw laatste {days, plural, one {dag} other {# dagen}}. Middelen voorkomt dat de antwoorden van één dag de verandering bepalen. Markeringen op de lijn zijn afgeronde Action Center-taken.",
+      "noScore": "Nog niet genoeg antwoorden in deze periode om te vergelijken.",
+      "gainsLabel": "Winst per maand",
+      "ladder": "Tussen concurrenten",
+      "ladderCount": "{count} merken",
+      "ladderInfoLabel": "Hoe de positie wordt gelezen",
+      "ladderInfo": "Uw positie op zichtbaarheid tussen uw concurrenten in de eerste 7 dagen van de periode, de middelste week en de laatste 7 dagen.",
+      "visitsTitle": "AI-bezoeken aan uw site",
+      "visitsInfoLabel": "Hoe bezoeken worden vergeleken",
+      "visitsInfo": "Bezoeken van AI-assistenten in uw laatste {days} dagen, vergeleken met uw eerste {days} dagen in de periode. Gelezen uit uw gekoppelde AI-verkeersbron.",
+      "lastDays": "laatste {days} dagen",
+      "firstDays": "eerste {days} dagen: {visits}",
+      "monthsLabel": "Bezoeken per maand",
+      "monthColumn": "{month}: {visits}",
+      "monthColumnPartial": "{month}: {visits} (deel van de maand)",
+      "other": "Overig",
+      "empty": "Hoeveel bezoeken bracht deze zichtbaarheid? Koppel AI-verkeer en zie het bewijs.",
+      "connect": "AI-verkeer koppelen",
+      "share": {
+        "line": "Stuur deze samenvatting naar uw manager",
+        "button": "Samenvatting delen",
+        "copy": "Samenvatting kopiëren",
+        "email": "Samenvatting e-mailen",
+        "copied": "Samenvatting gekopieerd",
+        "copyFailed": "Samenvatting kon niet worden gekopieerd"
+      },
+      "summary": {
+        "subject": "{brand}: wat Ansvisor ons heeft opgeleverd",
+        "period": "Periode: {period}",
+        "visibility": "Zichtbaarheidsscore: {start} → {now} ({change})",
+        "rank": "Positie tussen concurrenten: {ranks} van {count} merken",
+        "visits": "AI-bezoeken aan onze site: {visits}",
+        "visitsCompare": "AI-bezoeken aan onze site: {current} in de laatste {days} dagen, tegenover {baseline} in de eerste {days} dagen"
+      }
+    },
     "firstMeasurement": {
       "title": "Eerste meting · naast uw concurrenten",
       "subtitle": "Zichtbaarheidsscore uit de eerste trackingantwoorden",

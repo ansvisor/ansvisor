@@ -12242,6 +12242,57 @@
       "actionCompleted": "完了: {title} · {date}",
       "actionsCompleted": "{count, plural, other {# 件のアクションが完了}} · {date}"
     },
+    "earned": {
+      "title": "Ansvisor がもたらした成果",
+      "infoLabel": "このカードについて",
+      "info": "Ansvisor を始めてからの可視性、競合の中での順位、AI アシスタントからサイトへの訪問数です。計測データのみ：可視性は追跡中の回答から、訪問は接続済みの AI トラフィックソースから取得します。",
+      "loading": "読み込み中",
+      "readError": "読み込めませんでした",
+      "period": {
+        "label": "期間",
+        "since": "開始以来",
+        "month": "今月",
+        "last12": "過去12か月"
+      },
+      "lengthDays": "{count, plural, other {#日}}",
+      "lengthMonths": "{count}か月",
+      "scoreCaption": "可視性スコア",
+      "scoreInfoLabel": "変化の計測方法",
+      "scoreInfo": "取り消し線：期間内で回答があった最初の {days} 日の平均。大きな数字：直近 {days} 日の平均。平均することで、1日だけの回答が変化を決めないようにしています。線上のマークは完了した Action Center のタスクです。",
+      "noScore": "この期間には比較できるだけの回答がまだありません。",
+      "gainsLabel": "月ごとの伸び",
+      "ladder": "競合の中で",
+      "ladderCount": "{count} ブランド",
+      "ladderInfoLabel": "順位の読み方",
+      "ladderInfo": "期間の最初の7日間、中間の週、直近7日間における、競合の中での可視性の順位です。",
+      "visitsTitle": "AI からサイトへの訪問",
+      "visitsInfoLabel": "訪問の比較方法",
+      "visitsInfo": "直近 {days} 日間の AI アシスタントからの訪問を、期間の最初の {days} 日間と比べています。接続済みの AI トラフィックソースから取得します。",
+      "lastDays": "直近 {days} 日",
+      "firstDays": "最初の {days} 日: {visits}",
+      "monthsLabel": "月別の訪問",
+      "monthColumn": "{month}: {visits}",
+      "monthColumnPartial": "{month}: {visits}（月の一部）",
+      "other": "その他",
+      "empty": "この可視性はサイトに何件の訪問をもたらしたでしょう？AI トラフィックを接続して、証拠を確認しましょう。",
+      "connect": "AI トラフィックを接続",
+      "share": {
+        "line": "この概要を上司に送る",
+        "button": "概要を共有",
+        "copy": "概要をコピー",
+        "email": "概要をメールで送る",
+        "copied": "概要をコピーしました",
+        "copyFailed": "概要をコピーできませんでした"
+      },
+      "summary": {
+        "subject": "{brand}: Ansvisor がもたらした成果",
+        "period": "期間: {period}",
+        "visibility": "可視性スコア: {start} → {now} ({change})",
+        "rank": "競合の中での順位: {ranks}（{count} ブランド中）",
+        "visits": "AI から当社サイトへの訪問: {visits}",
+        "visitsCompare": "AI から当社サイトへの訪問: 直近 {days} 日で {current}、最初の {days} 日は {baseline}"
+      }
+    },
     "firstMeasurement": {
       "title": "初回の計測 · 競合と並べて",
       "subtitle": "最初のトラッキング回答による可視性スコア",
