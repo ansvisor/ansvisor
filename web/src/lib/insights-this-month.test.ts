@@ -257,6 +257,30 @@ describe('thisMonthWork', () => {
     expect(result.open).toBe(15);
     expect(result.recent.map((r) => r.id)).toEqual(['d', 'b', 'c']);
     expect(result.recent[0].credit).toBe('agent');
+    expect(result.withAgentHelp).toBe(0);
+  });
+
+  it('counts the work an agent helped a person with, and lists the measured gains only', () => {
+    const rows = [
+      action({ id: 'helped', completed_at: '2026-12-10T10:00:00Z' }),
+      action({
+        id: 'cited',
+        completed_at: '2026-12-11T10:00:00Z',
+        validation: { metrics: [{ metric: 'citations', before: 1, after: 4 }] },
+      }),
+      action({ id: 'waiting', completed_at: '2026-12-12T10:00:00Z' }),
+    ];
+    const result = thisMonthWork({
+      completed: rows,
+      work: new Map([['helped', work({ shipModes: ['assisted'] })]]),
+      movedUp: null,
+      open: 0,
+      capped: false,
+    });
+    expect(result.withAgentHelp).toBe(1);
+    expect(result.measured.map((r) => [r.id, r.result])).toEqual([
+      ['cited', { kind: 'citations', before: 1, after: 4 }],
+    ]);
   });
 });
 

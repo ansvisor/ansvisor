@@ -11,7 +11,7 @@ import { comparePriority } from '@/lib/action-center/priority';
  */
 
 /** List, the default, or Board: `?view=board`. */
-export const ACTION_VIEWS = ['list', 'board'] as const;
+export const ACTION_VIEWS = ['list', 'board', 'summary'] as const;
 export type ActionView = (typeof ACTION_VIEWS)[number];
 export const DEFAULT_ACTION_VIEW: ActionView = 'list';
 
@@ -28,7 +28,7 @@ export type BoardColumn = (typeof BOARD_COLUMNS)[number];
  * taken on the moment they are made, so never Suggested, also before 00644
  * recorded it.
  */
-const SENT_BY_A_PERSON: readonly string[] = [
+export const SENT_BY_A_PERSON: readonly string[] = [
   'audit_page',
   'chat_finding',
   'content_draft',

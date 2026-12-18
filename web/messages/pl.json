@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Pokaż działania dla wszystkich KPI",
       "filters": {
+        "closed": "Zamknięte",
+        "closedRanges": {
+          "all": "Kiedykolwiek",
+          "7d": "Ostatnie 7 dni",
+          "30d": "Ostatnie 30 dni",
+          "90d": "Ostatnie 90 dni"
+        },
         "priority": "Priorytet",
         "status": "Status",
         "assignee": "Osoba przypisana",
@@ -2695,6 +2702,7 @@
         "due_date": "Termin"
       },
       "table": {
+        "result": "Wynik",
         "priority": "Wynik priorytetu",
         "action": "Działanie",
         "status": "Status",
@@ -2824,12 +2832,62 @@
         "description": "Wybierz markę, aby zobaczyć jej działania."
       },
       "updateFailed": "Nie udało się zaktualizować działania.",
+      "monthSummary": {
+        "loading": "Wczytywanie podsumowania miesiąca",
+        "readError": "Nie udało się wczytać podsumowania miesiąca",
+        "title": "Ten miesiąc do tej pory",
+        "copy": "Kopiuj podsumowanie",
+        "copied": "Skopiowano podsumowanie",
+        "copyFailed": "Nie udało się skopiować podsumowania",
+        "scorecard": {
+          "title": "Wyniki według rodzaju · ostatnie {days} dni",
+          "infoLabel": "O wynikach według rodzaju",
+          "loading": "Wczytywanie wyników według rodzaju",
+          "kpis": "KPI"
+        },
+        "copyTitle": "Action Center w tym miesiącu",
+        "copyWho": "Agenci sami: {agents} · agenci z zespołem: {helped} · zespół: {team}",
+        "copyRank": "Pozycja {before} → {after}",
+        "copyCitations": "Cytowania {before} → {after}",
+        "tileInfoLabel": "O tej liczbie",
+        "tiles": {
+          "came": {
+            "label": "Przyszły",
+            "info": "Działania utworzone w tym miesiącu: znalezione przez nocne skanowanie, utworzone przez agenta lub wysłane przez osobę."
+          },
+          "accepted": {
+            "label": "Podjęte",
+            "info": "Działania, które ktoś podjął w tym miesiącu: zaakceptowane z Sugerowanych lub wysłane tu przez osobę."
+          },
+          "completed": {
+            "label": "Zrobione",
+            "info": "Działania ukończone w tym miesiącu."
+          },
+          "stuck": {
+            "label": "Utknęły",
+            "info": "Otwarte teraz działania: przestarzałe (30 dni New i nieruszane) lub po terminie."
+          }
+        },
+        "who": {
+          "title": "Kto wykonał pracę",
+          "empty": "W tym miesiącu nie ukończono jeszcze działań.",
+          "agents": "{count} przez agentów samodzielnie",
+          "helped": "{count} przez agentów z zespołem",
+          "team": "{count} przez zespół"
+        },
+        "measured": {
+          "title": "Zmierzone wyniki",
+          "info": "Działania ukończone w tym miesiącu z wynikiem zmierzonym jako lepszy: wyższa pozycja na platformie AI lub więcej cytowań. Działania wciąż mierzone lub zmierzone bez zysku nie są wymienione.",
+          "empty": "W tym miesiącu brak jeszcze zmierzonych zysków. Wyniki są odczytywane 7, 14 i 30 dni po ukończeniu działania."
+        }
+      },
       "board": {
         "label": "Tablica działań",
         "viewLabel": "Widok",
         "view": {
           "list": "Lista",
-          "board": "Tablica"
+          "board": "Tablica",
+          "summary": "Podsumowanie"
         },
         "hint": "Każda kolumna jest posortowana według wyniku priorytetu. Przycisk na karcie przesuwa ją dalej.",
         "columns": {
@@ -2837,7 +2895,7 @@
           "new": "Jeszcze nierozpoczęte",
           "in_progress": "Zajmuje się tym ktoś z zespołu lub agent",
           "on_hold": "Wstrzymane, dopóki coś się nie zmieni",
-          "completed": "Ukończone w ciągu ostatnich {days} dni; starsze są w Historii"
+          "completed": "Ukończone w ciągu ostatnich {days} dni; starsze są na Liście, Status: Ukończone"
         },
         "empty": "Nic tu nie ma",
         "more": "Pokaż jeszcze {count}",
@@ -24197,6 +24255,46 @@
         "failed": "Nie udało się zapisać. Spróbuj ponownie.",
         "invalid": "Sprawdź nazwę klienta (do 80 znaków) i opiekuna.",
         "notAllowed": "Zmienić to mogą tylko Admini i Managerowie z dostępem do tej marki."
+      },
+      "tabs": {
+        "label": "Widoki portfolio",
+        "visibility": "Widoczność",
+        "work": "Praca"
+      },
+      "work": {
+        "cards": {
+          "done": "Ukończone w {month}",
+          "doneSub": "{agents} przez agentów · {team} przez zespół",
+          "suggested": "Czeka na decyzję",
+          "suggestedSub": "{count, plural, one {Sugerowane w # marce} few {Sugerowane w # markach} many {Sugerowane w # markach} other {Sugerowane w # markach}}",
+          "review": "Czeka na zatwierdzenie",
+          "reviewSub": "Praca z zadaniem w przeglądzie",
+          "stuck": "Utknęło",
+          "stuckSub": "Bez zmian od miesiąca lub po terminie"
+        },
+        "tableTitle": "Praca według marki",
+        "sortLabel": "Sortuj marki",
+        "sorts": {
+          "stuck": "Najpierw utknięte",
+          "suggested": "Sugerowane",
+          "done": "Ukończone",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Sugerowane",
+          "toDo": "Do zrobienia",
+          "inProgress": "W toku",
+          "done": "Ukończone · {month}",
+          "split": "Agenci · zespół",
+          "measured": "Zmierzone",
+          "stuck": "Utknięte"
+        },
+        "inReview": "{count} w przeglądzie",
+        "splitLabel": "{agents} przez agentów, {team} przez zespół",
+        "openBrand": "Otwórz podsumowanie Actions dla {name}",
+        "rowFailed": "Nie udało się odczytać pracy tej marki",
+        "footer": "Kliknij wiersz, aby otworzyć Actions › Summary marki. Ukończone, Agenci · zespół i Zmierzone liczą ten miesiąc; Utknięte to otwarta praca bez zmian od miesiąca lub po terminie.",
+        "loadFailed": "Nie udało się wczytać pracy marek."
       },
       "openBrand": "Otwórz Widoczność marki {name}",
       "rowFailed": "Nie udało się odczytać danych tej marki",

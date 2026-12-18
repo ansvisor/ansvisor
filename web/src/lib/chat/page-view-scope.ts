@@ -126,13 +126,6 @@ export const PAGE_REFS: Readonly<Record<string, readonly PageRef[]>> = {
     SIGNAL_CODES,
     { kind: 'id', read: 'ids with list_signals ids' },
   ],
-  '/dashboard/action-center/history': [
-    ACTION_CODES,
-    {
-      kind: 'key',
-      read: "a kind of action (the Scorecard's rows) with get_action_scorecard, its row of that kind",
-    },
-  ],
   '/dashboard/action-center/kpis': [
     { kind: 'key', read: 'KPI keys with get_action_center_kpis, the KPI with that key' },
   ],

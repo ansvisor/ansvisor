@@ -126,7 +126,7 @@ describe('routeRegistry', () => {
 
   // The menu's pages in its order, the Action Center's tabs under it, Agents among them.
   it('reads the menu: the tabs under the Action Center, Visibility before Prompts', () => {
-    for (const id of ['action-center/actions', 'action-center/signals', 'action-center/history']) {
+    for (const id of ['action-center/actions', 'action-center/signals']) {
       expect(routeById(id, routes)).toMatchObject({ section: 'Action Center' });
     }
     // KPIs, no tab, is still a page Chat opens.
