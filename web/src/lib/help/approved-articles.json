@@ -6,6 +6,12 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "summary view",
+        "month summary",
+        "copy summary",
+        "who did the work",
+        "stuck actions",
+        "measured results",
         "affected demand",
         "demand column",
         "filters stay in view",
@@ -108,7 +114,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-18",
       "sections": [
         {
           "heading": null,
@@ -161,6 +167,10 @@
         {
           "heading": "Board view",
           "text": "**List** and **Board**, beside the category chips, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.\n\nThe Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
+        },
+        {
+          "heading": "Summary view",
+          "text": "**Summary**, beside **List** and **Board**, shows this month so far for the brand on one screen. It's for an account manager or an executive and only reads; the list's filters don't apply to it.\n\n- **Came in**: actions created this month.\n- **Taken on**: actions accepted from Suggested or sent here by a person this month.\n- **Done**: actions completed this month.\n- **Stuck**: open actions that are stale or past their due date.\n\n**Who did the work** splits the month's done actions three ways: agents on their own, agents with the team (an agent prepared it and a person approved or finished it), and the team alone.\n\n**Measured results** lists the latest done actions whose result was measured as better: a higher position or more citations. Nothing is estimated.\n\n**Copy summary** copies these lines for a report or a chat."
         },
         {
           "heading": "Status, dismiss and delete",

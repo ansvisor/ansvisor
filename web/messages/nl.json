@@ -2822,12 +2822,56 @@
         "description": "Selecteer een merk om de bijbehorende acties te bekijken."
       },
       "updateFailed": "Kon de actie niet bijwerken.",
+      "monthSummary": {
+        "loading": "Samenvatting van de maand laden",
+        "readError": "Samenvatting van de maand kon niet worden geladen",
+        "title": "Deze maand tot nu toe",
+        "copy": "Samenvatting kopiëren",
+        "copied": "Samenvatting gekopieerd",
+        "copyFailed": "Samenvatting kon niet worden gekopieerd",
+        "copyTitle": "Action Center deze maand",
+        "copyWho": "Agents alleen: {agents} · agents met het team: {helped} · team: {team}",
+        "copyRank": "Positie {before} → {after}",
+        "copyCitations": "Citaties {before} → {after}",
+        "tileInfoLabel": "Over dit getal",
+        "tiles": {
+          "came": {
+            "label": "Binnengekomen",
+            "info": "Acties die deze maand zijn gemaakt: gevonden door de nachtelijke run, gemaakt door een agent of gestuurd door een persoon."
+          },
+          "accepted": {
+            "label": "Opgepakt",
+            "info": "Acties die iemand deze maand oppakte: geaccepteerd vanuit Voorgesteld of hierheen gestuurd door een persoon."
+          },
+          "completed": {
+            "label": "Klaar",
+            "info": "Acties die deze maand zijn afgerond."
+          },
+          "stuck": {
+            "label": "Vastgelopen",
+            "info": "Nu open acties: verouderd (30 dagen New en onaangeroerd) of over de einddatum."
+          }
+        },
+        "who": {
+          "title": "Wie het werk deed",
+          "empty": "Deze maand nog geen acties afgerond.",
+          "agents": "{count} door agents alleen",
+          "helped": "{count} door agents met het team",
+          "team": "{count} door het team"
+        },
+        "measured": {
+          "title": "Gemeten resultaten",
+          "info": "Deze maand afgeronde acties met een beter gemeten resultaat: een hogere positie op een AI-platform of meer citaties. Acties die nog gemeten worden of zonder winst zijn gemeten, staan er niet in.",
+          "empty": "Deze maand nog geen gemeten winst. Resultaten worden 7, 14 en 30 dagen na afronding van een actie gelezen."
+        }
+      },
       "board": {
         "label": "Actiebord",
         "viewLabel": "Weergave",
         "view": {
           "list": "Lijst",
-          "board": "Bord"
+          "board": "Bord",
+          "summary": "Samenvatting"
         },
         "hint": "Elke kolom is gesorteerd op prioriteitsscore. Met de knop op een kaart zet u die een stap verder.",
         "columns": {

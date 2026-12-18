@@ -2822,12 +2822,56 @@
         "description": "选择一个品牌以查看其行动。"
       },
       "updateFailed": "无法更新该操作。",
+      "monthSummary": {
+        "loading": "正在加载本月摘要",
+        "readError": "无法加载本月摘要",
+        "title": "本月至今",
+        "copy": "复制摘要",
+        "copied": "已复制摘要",
+        "copyFailed": "无法复制摘要",
+        "copyTitle": "本月 Action Center",
+        "copyWho": "代理独立完成：{agents} · 代理与团队：{helped} · 团队：{team}",
+        "copyRank": "排名 {before} → {after}",
+        "copyCitations": "引用 {before} → {after}",
+        "tileInfoLabel": "关于此数字",
+        "tiles": {
+          "came": {
+            "label": "新增",
+            "info": "本月创建的行动：由夜间扫描发现、由代理创建或由他人发送。"
+          },
+          "accepted": {
+            "label": "已接手",
+            "info": "本月有人接手的行动：从建议中接受，或由他人发送到这里。"
+          },
+          "completed": {
+            "label": "已完成",
+            "info": "本月完成的行动。"
+          },
+          "stuck": {
+            "label": "停滞",
+            "info": "当前未完成的行动：已过时（New 状态且 30 天未处理）或已逾期。"
+          }
+        },
+        "who": {
+          "title": "谁完成了工作",
+          "empty": "本月还没有完成的行动。",
+          "agents": "代理独立完成 {count}",
+          "helped": "代理与团队 {count}",
+          "team": "团队 {count}"
+        },
+        "measured": {
+          "title": "已衡量的结果",
+          "info": "本月完成且结果被衡量为更好的行动：在 AI 平台上排名更高或引用更多。仍在衡量中或衡量后无提升的行动不列出。",
+          "empty": "本月还没有衡量到的提升。结果会在行动完成后第 7、14 和 30 天读取。"
+        }
+      },
       "board": {
         "label": "行动看板",
         "viewLabel": "视图",
         "view": {
           "list": "列表",
-          "board": "看板"
+          "board": "看板",
+          "summary": "摘要"
         },
         "hint": "每一列按优先级评分排序。卡片上的按钮可将其推进到下一步。",
         "columns": {

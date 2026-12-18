@@ -2822,12 +2822,56 @@
         "description": "Seleziona un brand per visualizzare le sue azioni."
       },
       "updateFailed": "Impossibile aggiornare l'azione.",
+      "monthSummary": {
+        "loading": "Caricamento del riepilogo del mese",
+        "readError": "Impossibile caricare il riepilogo del mese",
+        "title": "Questo mese finora",
+        "copy": "Copia riepilogo",
+        "copied": "Riepilogo copiato",
+        "copyFailed": "Impossibile copiare il riepilogo",
+        "copyTitle": "Action Center questo mese",
+        "copyWho": "Agenti da soli: {agents} · agenti con il team: {helped} · team: {team}",
+        "copyRank": "Posizione {before} → {after}",
+        "copyCitations": "Citazioni {before} → {after}",
+        "tileInfoLabel": "Informazioni su questo numero",
+        "tiles": {
+          "came": {
+            "label": "Arrivate",
+            "info": "Azioni create questo mese: trovate dall’analisi notturna, create da un agente o inviate da una persona."
+          },
+          "accepted": {
+            "label": "Prese in carico",
+            "info": "Azioni prese in carico questo mese: accettate da Suggerite o inviate qui da una persona."
+          },
+          "completed": {
+            "label": "Completate",
+            "info": "Azioni completate questo mese."
+          },
+          "stuck": {
+            "label": "Bloccate",
+            "info": "Azioni aperte ora: obsolete (New e non toccate da 30 giorni) o scadute."
+          }
+        },
+        "who": {
+          "title": "Chi ha fatto il lavoro",
+          "empty": "Nessuna azione completata questo mese.",
+          "agents": "{count} da agenti da soli",
+          "helped": "{count} da agenti con il team",
+          "team": "{count} dal team"
+        },
+        "measured": {
+          "title": "Risultati misurati",
+          "info": "Azioni completate questo mese con un risultato misurato come migliore: una posizione più alta su una piattaforma IA o più citazioni. Quelle ancora in misurazione o senza miglioramento non sono elencate.",
+          "empty": "Ancora nessun miglioramento misurato questo mese. I risultati si leggono 7, 14 e 30 giorni dopo il completamento di un’azione."
+        }
+      },
       "board": {
         "label": "Bacheca delle azioni",
         "viewLabel": "Vista",
         "view": {
           "list": "Elenco",
-          "board": "Bacheca"
+          "board": "Bacheca",
+          "summary": "Riepilogo"
         },
         "hint": "Ogni colonna è ordinata per punteggio di priorità. Il pulsante su una scheda la fa avanzare.",
         "columns": {

@@ -2822,12 +2822,56 @@
         "description": "Sélectionnez une marque pour afficher ses actions."
       },
       "updateFailed": "Impossible de mettre à jour l'action.",
+      "monthSummary": {
+        "loading": "Chargement de la synthèse du mois",
+        "readError": "Impossible de charger la synthèse du mois",
+        "title": "Ce mois-ci jusqu’à présent",
+        "copy": "Copier la synthèse",
+        "copied": "Synthèse copiée",
+        "copyFailed": "Impossible de copier la synthèse",
+        "copyTitle": "Action Center ce mois-ci",
+        "copyWho": "Agents seuls : {agents} · agents avec l’équipe : {helped} · équipe : {team}",
+        "copyRank": "Position {before} → {after}",
+        "copyCitations": "Citations {before} → {after}",
+        "tileInfoLabel": "À propos de ce chiffre",
+        "tiles": {
+          "came": {
+            "label": "Arrivées",
+            "info": "Actions créées ce mois-ci : trouvées par l’analyse nocturne, créées par un agent ou envoyées par une personne."
+          },
+          "accepted": {
+            "label": "Prises en charge",
+            "info": "Actions prises en charge ce mois-ci : acceptées depuis Suggérées ou envoyées ici par une personne."
+          },
+          "completed": {
+            "label": "Terminées",
+            "info": "Actions terminées ce mois-ci."
+          },
+          "stuck": {
+            "label": "Bloquées",
+            "info": "Actions ouvertes en ce moment : obsolètes (New et intactes depuis 30 jours) ou en retard."
+          }
+        },
+        "who": {
+          "title": "Qui a fait le travail",
+          "empty": "Aucune action terminée ce mois-ci.",
+          "agents": "{count} par des agents seuls",
+          "helped": "{count} par des agents avec l’équipe",
+          "team": "{count} par l’équipe"
+        },
+        "measured": {
+          "title": "Résultats mesurés",
+          "info": "Actions terminées ce mois-ci dont le résultat mesuré est meilleur : une position plus haute sur une plateforme d’IA ou plus de citations. Celles encore en mesure ou mesurées sans gain ne sont pas listées.",
+          "empty": "Aucun gain mesuré ce mois-ci. Les résultats sont lus 7, 14 et 30 jours après la fin d’une action."
+        }
+      },
       "board": {
         "label": "Tableau des actions",
         "viewLabel": "Affichage",
         "view": {
           "list": "Liste",
-          "board": "Tableau"
+          "board": "Tableau",
+          "summary": "Synthèse"
         },
         "hint": "Chaque colonne est triée par score de priorité. Le bouton d’une carte la fait avancer.",
         "columns": {

@@ -2822,12 +2822,56 @@
         "description": "Wählen Sie eine Marke aus, um deren Aktionen anzuzeigen."
       },
       "updateFailed": "Aktion konnte nicht aktualisiert werden.",
+      "monthSummary": {
+        "loading": "Monatsübersicht wird geladen",
+        "readError": "Monatsübersicht konnte nicht geladen werden",
+        "title": "Dieser Monat bisher",
+        "copy": "Übersicht kopieren",
+        "copied": "Übersicht kopiert",
+        "copyFailed": "Übersicht konnte nicht kopiert werden",
+        "copyTitle": "Action Center diesen Monat",
+        "copyWho": "Agenten allein: {agents} · Agenten mit dem Team: {helped} · Team: {team}",
+        "copyRank": "Position {before} → {after}",
+        "copyCitations": "Zitierungen {before} → {after}",
+        "tileInfoLabel": "Über diese Zahl",
+        "tiles": {
+          "came": {
+            "label": "Eingegangen",
+            "info": "In diesem Monat erstellte Aktionen: vom nächtlichen Lauf gefunden, von einem Agenten erstellt oder von einer Person gesendet."
+          },
+          "accepted": {
+            "label": "Übernommen",
+            "info": "Aktionen, die diesen Monat jemand übernommen hat: aus „Vorgeschlagen“ angenommen oder von einer Person hierher gesendet."
+          },
+          "completed": {
+            "label": "Erledigt",
+            "info": "In diesem Monat abgeschlossene Aktionen."
+          },
+          "stuck": {
+            "label": "Hängt fest",
+            "info": "Jetzt offene Aktionen: veraltet (30 Tage New und unberührt) oder überfällig."
+          }
+        },
+        "who": {
+          "title": "Wer die Arbeit gemacht hat",
+          "empty": "Diesen Monat noch keine Aktion abgeschlossen.",
+          "agents": "{count} von Agenten allein",
+          "helped": "{count} von Agenten mit dem Team",
+          "team": "{count} vom Team"
+        },
+        "measured": {
+          "title": "Gemessene Ergebnisse",
+          "info": "Diesen Monat abgeschlossene Aktionen mit gemessener Verbesserung: eine höhere Position auf einer KI-Plattform oder mehr Zitierungen. Aktionen, die noch gemessen werden oder ohne Gewinn gemessen wurden, sind nicht aufgeführt.",
+          "empty": "Diesen Monat noch keine gemessenen Gewinne. Ergebnisse werden 7, 14 und 30 Tage nach Abschluss einer Aktion gelesen."
+        }
+      },
       "board": {
         "label": "Aktionsboard",
         "viewLabel": "Ansicht",
         "view": {
           "list": "Liste",
-          "board": "Board"
+          "board": "Board",
+          "summary": "Übersicht"
         },
         "hint": "Jede Spalte ist nach Prioritätswert sortiert. Die Schaltfläche auf einer Karte schiebt sie weiter.",
         "columns": {

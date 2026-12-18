@@ -75,6 +75,7 @@ import { ActionCenterTabs } from '@/components/action-center/action-center-tabs'
 import { ActionBulkBar } from '@/components/action-center/action-bulk-bar';
 import { ActionTable } from '@/components/action-center/action-table';
 import { ActionBoard } from '@/components/action-center/action-board';
+import { MonthSummary } from '@/components/action-center/month-summary';
 import { BoardViewToggle } from '@/components/board/view-toggle';
 import { Card } from '@/components/ui/card';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
@@ -551,6 +552,9 @@ function ActionsContent({ brand }: { brand: Brand }) {
     [filtered, status, sort],
   );
   const board = view === 'board';
+  const listView = view === 'list';
+  // Summary (unified work, PR 5) reads the month on its own: the list's filters don't apply.
+  const summaryView = view === 'summary';
 
   // Each listed action's proof tag (Proof Engine PR 3), read beside the list:
   // again only when the actions in view change, not their order.
@@ -696,7 +700,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
     category !== 'all' ||
     kpi !== null ||
     priority !== 'all' ||
-    (!board && status !== DEFAULT_STATUS) ||
+    (listView && status !== DEFAULT_STATUS) ||
     assignee !== 'all' ||
     search !== '';
 
@@ -897,7 +901,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
       <Card data-slot="actions-list" className="gap-0 py-0">
         <div data-slot="actions-toolbar" className="space-y-3 border-b px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={cn('flex flex-wrap items-center gap-2', summaryView && 'hidden')}>
               <CategoryPill
                 label={t('allActions')}
                 count={inStatus.length}
@@ -937,13 +941,18 @@ function ActionsContent({ brand }: { brand: Brand }) {
                 view={view}
                 onChange={setView}
                 label={t('board.viewLabel')}
-                labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+                labels={{
+                  list: t('board.view.list'),
+                  board: t('board.view.board'),
+                  summary: t('board.view.summary'),
+                }}
+                views={ACTION_VIEWS}
                 actionPrefix="actions.view"
               />
               {/* One choice per column; a header click turns it the other way round, and
                   the trigger names that too ("Least recently updated"). The Board orders
                   each column by the Priority Score. */}
-              {board ? (
+              {summaryView ? null : board ? (
                 <p className="text-xs text-muted-foreground">{t('board.hint')}</p>
               ) : (
                 <Select
@@ -967,7 +976,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={cn('flex flex-wrap items-center gap-2', summaryView && 'hidden')}>
             <FilterSelect
               label={t('filters.priority')}
               value={priority}
@@ -975,7 +984,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
               options={PRIORITY_LEVELS.map((v) => ({ value: v, label: t(`priority.levels.${v}`) }))}
               allLabel={t('filters.all')}
             />
-            {!board && (
+            {listView && (
               <FilterSelect
                 label={t('filters.status')}
                 value={status}
@@ -1019,7 +1028,9 @@ function ActionsContent({ brand }: { brand: Brand }) {
           </div>
         </div>
 
-        {board && filtered.length > 0 ? (
+        {summaryView ? (
+          <MonthSummary brandId={brand.id} />
+        ) : board && filtered.length > 0 ? (
           <div className="p-4">
             <ActionBoard
               actions={filtered}
@@ -1029,7 +1040,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
               busyIds={busyIds}
             />
           </div>
-        ) : !board && visible.length > 0 ? (
+        ) : listView && visible.length > 0 ? (
           <ActionTable
             actions={visible}
             newIds={newIds}
@@ -1065,7 +1076,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
       </Card>
 
       {/* Under the card, so it stays at the window's bottom edge while rows are ticked. */}
-      {!board && visible.length > 0 && (
+      {listView && visible.length > 0 && (
         <ActionBulkBar
           titles={picked.map((action) => actionTexts(action, tTexts).title)}
           busy={bulkBusy}

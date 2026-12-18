@@ -2822,12 +2822,56 @@
         "description": "Seleccione una marca para ver sus acciones."
       },
       "updateFailed": "No se pudo actualizar la acción.",
+      "monthSummary": {
+        "loading": "Cargando el resumen del mes",
+        "readError": "No se pudo cargar el resumen del mes",
+        "title": "Este mes hasta ahora",
+        "copy": "Copiar resumen",
+        "copied": "Resumen copiado",
+        "copyFailed": "No se pudo copiar el resumen",
+        "copyTitle": "Action Center este mes",
+        "copyWho": "Agentes solos: {agents} · agentes con el equipo: {helped} · equipo: {team}",
+        "copyRank": "Posición {before} → {after}",
+        "copyCitations": "Citas {before} → {after}",
+        "tileInfoLabel": "Sobre este número",
+        "tiles": {
+          "came": {
+            "label": "Entrantes",
+            "info": "Acciones creadas este mes: encontradas por la revisión nocturna, creadas por un agente o enviadas por una persona."
+          },
+          "accepted": {
+            "label": "Asumidas",
+            "info": "Acciones que alguien asumió este mes: aceptadas desde Sugeridas o enviadas aquí por una persona."
+          },
+          "completed": {
+            "label": "Hechas",
+            "info": "Acciones completadas este mes."
+          },
+          "stuck": {
+            "label": "Atascadas",
+            "info": "Acciones abiertas ahora: obsoletas (New y sin tocar 30 días) o vencidas."
+          }
+        },
+        "who": {
+          "title": "Quién hizo el trabajo",
+          "empty": "Aún no hay acciones completadas este mes.",
+          "agents": "{count} por agentes solos",
+          "helped": "{count} por agentes con el equipo",
+          "team": "{count} por el equipo"
+        },
+        "measured": {
+          "title": "Resultados medidos",
+          "info": "Acciones completadas este mes con un resultado medido como mejor: una posición más alta en una plataforma de IA o más citas. No se listan las que aún se miden ni las medidas sin mejora.",
+          "empty": "Aún no hay mejoras medidas este mes. Los resultados se leen 7, 14 y 30 días después de completar una acción."
+        }
+      },
       "board": {
         "label": "Tablero de acciones",
         "viewLabel": "Vista",
         "view": {
           "list": "Lista",
-          "board": "Tablero"
+          "board": "Tablero",
+          "summary": "Resumen"
         },
         "hint": "Cada columna está ordenada por puntuación de prioridad. El botón de una tarjeta la hace avanzar.",
         "columns": {
