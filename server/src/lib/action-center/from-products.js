@@ -25,6 +25,7 @@ import { brandLanguage } from './brand-language.js';
 import { planTasks } from './tasks/plan.js';
 import { getTask } from './tasks/registry.js';
 import { brandNoOf } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const PRODUCT_ACTION_KIND = 'shopping_product';
 export const CATEGORY_ACTION_KIND = 'shopping_category';
@@ -186,6 +187,7 @@ export async function sendProductActions(brandId, { target, work, promptIds, use
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind,

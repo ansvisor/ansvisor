@@ -149,6 +149,9 @@ describe('sendAuditToActionCenter', () => {
       kpi_keys: ['citations', 'ai_referral_traffic'],
       baseline: { score: 0.42, failing: 2 },
       dedup_key: auditDedupKey(URL_),
+      // Sent by a person: taken on at once, so it never waits in Suggested.
+      accepted_by: 'u1',
+      accepted_at: expect.any(String),
     });
     expect(action.payload).toMatchObject({
       auditId: AUDIT,

@@ -57,6 +57,7 @@ import {
   type ComposerVariant,
 } from './composer/chat-composer';
 import { useUserRole } from '@/hooks/use-user-role';
+import { OtherBrandChatNote } from './chat-brand-scope';
 import { ActionSentCard } from './run/action-sent-card';
 import { ScheduleMadeCards } from './run/schedule-made-cards';
 import { ReadyByLine } from './run/ready-by-line';
@@ -919,6 +920,8 @@ export function ChatThreadView({
               'mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-5 px-5 py-6'
       }
     >
+      {/* On the Chat page; the side panel says it over its own chat. */}
+      {variant === 'dock' && thread?.brandId && <OtherBrandChatNote chatBrandId={thread.brandId} />}
       {turns.length === 0 && empty}
       {turns.length > 0 && (
         <ol className="m-0 flex list-none flex-col gap-5 p-0">

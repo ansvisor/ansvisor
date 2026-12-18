@@ -2835,6 +2835,7 @@
         },
         "hint": "Each column is ordered by Priority Score. The button on a card moves it on.",
         "columns": {
+          "suggested": "Ansvisor or an agent suggested these; no one has taken them on yet",
           "new": "Not started yet",
           "in_progress": "Someone on your team or an agent is on it",
           "on_hold": "Paused until something changes",
@@ -2852,7 +2853,32 @@
           "on_hold": "Resume: move to In Progress"
         },
         "due": "Due {date}",
-        "completedOn": "Completed {date}"
+        "areas": {
+          "waiting": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
+          "nothing": "Nothing waiting here now",
+          "audit": {
+            "title": "Site Audit pages",
+            "open": "Open Site Audit"
+          },
+          "content": {
+            "title": "Content opportunities",
+            "open": "Open Content"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Open Prompts",
+            "todo": "To do",
+            "suggestion": "New idea"
+          }
+        },
+        "completedOn": "Completed {date}",
+        "suggested": "Suggested",
+        "toDo": "To do",
+        "accept": "Accept",
+        "assign": "Assign",
+        "dismiss": "Dismiss",
+        "acceptHint": "Take it on: it moves to To do and becomes yours if no one has it",
+        "accepted": "Moved to To do"
       },
       "priority": {
         "label": "Priority",
@@ -3286,6 +3312,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {An agent}} sent “{title}” to {to} on its own",
           "agent_published": "{named, select, yes {{agent}} other {An agent}} published “{title}” on {to}, on its own",
           "still_relevant": "Kept as still relevant: no longer stale",
+          "accepted": "Accepted from Suggested: moved to To do",
           "went_live": "Marked as live: measured against similar untouched prompts at day 7, 14, 30 and 90"
         },
         "eventParts": {
@@ -6787,6 +6814,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "All brands",
+      "only": "Only {brand}",
+      "allHint": "Show every brand's chats here, not only {brand}'s",
+      "onlyHint": "Show only {brand}'s chats and the ones about no brand",
+      "about": "This chat is about {brand}.",
+      "newFor": "New chat for {brand}"
+    },
     "unavailable": {
       "title": "This chat isn't available.",
       "newChat": "New chat"
@@ -25666,6 +25701,37 @@
       "open_sources": "Open the sources",
       "add_prompts_count": "{count, plural, one {Add # suggested prompt} other {Add # suggested prompts}}"
     },
+    "actionsShort": {
+      "track_topics": "Add",
+      "set_kpis": "Set",
+      "assign": "Assign",
+      "connect_store": "Connect",
+      "copy_snippet": "Get",
+      "set_up_conversions": "Set up",
+      "connect_google": "Connect",
+      "connect_hubspot": "Connect",
+      "see_integrations": "See",
+      "add_prompts": "Add",
+      "review_first": "Review",
+      "add_competitors": "Add",
+      "choose": "Choose",
+      "open_shelf": "Open",
+      "plan_report": "Plan",
+      "open_in_editor": "Open",
+      "start_in_editor": "Start",
+      "agent": "Delegate",
+      "agent_upgrade": "Upgrade",
+      "list_products": "List",
+      "go_to_shelves": "Open",
+      "see_links": "See",
+      "open_prompts": "Open",
+      "see_sources": "See",
+      "run_audit": "Run",
+      "see_lists": "See",
+      "see_pages": "See",
+      "see_differences": "See",
+      "open_sources": "Open"
+    },
     "doneWhen": {
       "topics": "Ticks itself at {min} topics",
       "kpis": "Ticks itself once a KPI is saved",
@@ -25708,6 +25774,7 @@
       "default": "Our pick to start with. Once your prompts' search data is in, we recommend from it."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# prompt suggestion ready} other {# prompt suggestions ready}}",
       "seeAllGoals": "See all goals",
       "backToPlaybook": "Back to my playbook",
       "inProgress": "In progress",

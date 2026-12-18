@@ -2833,6 +2833,7 @@
         },
         "hint": "각 열은 우선순위 점수순으로 정렬됩니다. 카드의 버튼을 누르면 다음 단계로 이동합니다.",
         "columns": {
+          "suggested": "Ansvisor 또는 에이전트가 제안했고 아직 아무도 맡지 않았습니다",
           "new": "아직 시작하지 않음",
           "in_progress": "팀원이나 에이전트가 진행 중",
           "on_hold": "상황이 바뀔 때까지 일시 중지",
@@ -2850,7 +2851,32 @@
           "on_hold": "재개: 진행 중으로 이동"
         },
         "due": "기한 {date}",
-        "completedOn": "{date} 완료"
+        "areas": {
+          "waiting": "{count, plural, =0 {대기 없음} other {#개 대기 중}}",
+          "nothing": "지금 여기서 대기 중인 항목이 없습니다",
+          "audit": {
+            "title": "Site Audit 페이지",
+            "open": "Site Audit 열기"
+          },
+          "content": {
+            "title": "콘텐츠 기회",
+            "open": "Content 열기"
+          },
+          "prompts": {
+            "title": "프롬프트",
+            "open": "Prompts 열기",
+            "todo": "할 일",
+            "suggestion": "새 아이디어"
+          }
+        },
+        "completedOn": "{date} 완료",
+        "suggested": "제안됨",
+        "toDo": "할 일",
+        "accept": "수락",
+        "assign": "배정",
+        "dismiss": "무시",
+        "acceptHint": "맡기: 할 일로 옮겨지고 담당자가 없으면 내가 맡게 됩니다",
+        "accepted": "할 일로 옮겼습니다"
       },
       "priority": {
         "label": "우선순위",
@@ -3284,6 +3310,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {에이전트}}가 자체적으로 \"{title}\"(을)를 {to}(으)로 전송했습니다",
           "agent_published": "{named, select, yes {{agent}} other {에이전트}}가 자체적으로 \"{title}\"(을)를 {to}에 게시했습니다",
           "still_relevant": "여전히 유효한 것으로 유지됨: 더 이상 만료되지 않음",
+          "accepted": "제안에서 수락: 할 일로 이동",
           "went_live": "게시됨으로 표시: 7, 14, 30, 90일째에 변경하지 않은 비슷한 Prompt와 비교합니다"
         },
         "eventParts": {
@@ -7093,6 +7120,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "모든 브랜드",
+      "only": "{brand}만",
+      "allHint": "{brand}뿐 아니라 모든 브랜드의 채팅 표시",
+      "onlyHint": "{brand} 채팅과 브랜드 없는 채팅만 표시",
+      "about": "이 채팅은 {brand}에 관한 것입니다.",
+      "newFor": "{brand} 새 채팅"
+    },
     "unavailable": {
       "title": "이 채팅을 사용할 수 없습니다.",
       "newChat": "새 채팅"
@@ -25372,6 +25407,37 @@
       "see_differences": "차이점 보기",
       "open_sources": "출처 열기"
     },
+    "actionsShort": {
+      "track_topics": "추가",
+      "set_kpis": "설정",
+      "assign": "할당",
+      "connect_store": "연결",
+      "copy_snippet": "받기",
+      "set_up_conversions": "설정",
+      "connect_google": "연결",
+      "connect_hubspot": "연결",
+      "see_integrations": "보기",
+      "add_prompts": "추가",
+      "review_first": "검토",
+      "add_competitors": "추가",
+      "choose": "선택",
+      "open_shelf": "열기",
+      "plan_report": "계획",
+      "open_in_editor": "열기",
+      "start_in_editor": "시작",
+      "agent": "맡기기",
+      "agent_upgrade": "업그레이드",
+      "list_products": "목록",
+      "go_to_shelves": "열기",
+      "see_links": "보기",
+      "open_prompts": "열기",
+      "see_sources": "보기",
+      "run_audit": "실행",
+      "see_lists": "보기",
+      "see_pages": "보기",
+      "see_differences": "보기",
+      "open_sources": "열기"
+    },
     "doneWhen": {
       "topics": "주제가 {min}개가 되면 자동으로 체크됩니다",
       "kpis": "KPI가 저장되면 자동으로 체크됩니다",
@@ -25414,6 +25480,7 @@
       "default": "시작하기 좋은 추천입니다. Prompts의 검색 데이터가 모이면 그 데이터를 바탕으로 추천해 드립니다."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, other {프롬프트 제안 #개 준비됨}}",
       "seeAllGoals": "모든 목표 보기",
       "backToPlaybook": "내 플레이북으로 돌아가기",
       "inProgress": "진행 중",

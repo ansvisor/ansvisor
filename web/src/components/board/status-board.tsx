@@ -28,6 +28,11 @@ export interface StatusBoardColumn<T> {
   loadingMore?: boolean;
   /** Shown instead of the cards, such as while the column is read or after it failed. */
   placeholder?: ReactNode;
+  /**
+   * Shown above the cards and never paged, such as the Action Center's area
+   * cards in Suggested. With it, an empty column doesn't say it's empty.
+   */
+  lead?: ReactNode;
 }
 
 /**
@@ -168,12 +173,15 @@ export function StatusBoard<T>({
                 </h3>
                 <p className="mt-0.5 text-xs text-muted-foreground">{column.hint}</p>
               </header>
+              {!column.placeholder && column.lead}
               {column.placeholder ? (
                 column.placeholder
               ) : cards.length === 0 ? (
-                <p className="rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
-                  {emptyText}
-                </p>
+                column.lead ? null : (
+                  <p className="rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
+                    {emptyText}
+                  </p>
+                )
               ) : (
                 <ul className="flex flex-col gap-2">
                   {cards.slice(0, limit).map((item) => (

@@ -25,6 +25,7 @@ import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
 import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const TRAFFIC_PAGES_ACTION_KIND = 'traffic_pages';
 
@@ -230,6 +231,7 @@ export async function sendTrafficPagesToActionCenter(brandId, { pages, reason, f
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind: TRAFFIC_PAGES_ACTION_KIND,

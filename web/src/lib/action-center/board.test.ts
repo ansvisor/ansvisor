@@ -5,6 +5,7 @@ import {
   BOARD_COMPLETED_DAYS,
   boardColumns,
   isInReview,
+  isSuggested,
   nextBoardStatus,
 } from './board';
 
@@ -38,14 +39,15 @@ const action = (id: string, extra: Partial<ActionItem> = {}): ActionItem => ({
 });
 
 const ids = (list: ActionItem[]) => list.map((a) => a.id);
+const accepted = { acceptedAt: '2026-12-02T09:00:00Z' };
 
 describe('boardColumns', () => {
   it('puts each action in its status’s column, highest priority first, unscored last', () => {
     const columns = boardColumns(
       [
-        action('n-low', { priorityScore: 40 }),
-        action('n-unscored', { priorityScore: null, priorityLevel: null }),
-        action('n-high', { priorityScore: 92, priorityLevel: 'critical' }),
+        action('n-low', { ...accepted, priorityScore: 40 }),
+        action('n-unscored', { ...accepted, priorityScore: null, priorityLevel: null }),
+        action('n-high', { ...accepted, priorityScore: 92, priorityLevel: 'critical' }),
         action('p1', { status: 'in_progress', priorityScore: 70 }),
         action('h1', { status: 'on_hold' }),
       ],
@@ -56,6 +58,23 @@ describe('boardColumns', () => {
     expect(ids(columns.in_progress)).toEqual(['p1']);
     expect(ids(columns.on_hold)).toEqual(['h1']);
     expect(columns.completed).toEqual([]);
+    expect(columns.suggested).toEqual([]);
+  });
+
+  it('keeps the New actions no one has taken on in Suggested, the rest in To do', () => {
+    const columns = boardColumns(
+      [
+        action('nightly'),
+        action('accepted', accepted),
+        action('assigned', {
+          assignee: { id: 'u1', fullName: 'Ece', email: null, avatarUrl: null },
+        }),
+        action('sent', { kind: 'audit_page' }),
+      ],
+      NOW,
+    );
+    expect(ids(columns.suggested)).toEqual(['nightly']);
+    expect(ids(columns.new).sort()).toEqual(['accepted', 'assigned', 'sent']);
   });
 
   it('keeps the last 30 days’ completed actions, latest first, and leaves out dismissed and replaced ones', () => {
@@ -105,5 +124,15 @@ describe('isInReview', () => {
     expect(
       isInReview(action('a', { status: 'completed', dotFacts: { ...facts, taskWaiting: true } })),
     ).toBe(false);
+  });
+});
+
+describe('isSuggested', () => {
+  it('is a New action no one accepted, no one has and no person sent', () => {
+    expect(isSuggested(action('a'))).toBe(true);
+    expect(isSuggested(action('a', accepted))).toBe(false);
+    expect(isSuggested(action('a', { status: 'in_progress' }))).toBe(false);
+    expect(isSuggested(action('a', { kind: 'chat_finding' }))).toBe(false);
+    expect(isSuggested(action('a', { kind: 'business_hub_setup' }))).toBe(true);
   });
 });

@@ -2833,6 +2833,7 @@
         },
         "hint": "Her sütun Öncelik Skoru'na göre sıralı. Karttaki düğme kartı bir sonraki adıma taşır.",
         "columns": {
+          "suggested": "Ansvisor ya da bir ajan önerdi; henüz kimse üstlenmedi",
           "new": "Henüz başlanmadı",
           "in_progress": "Ekibinizden biri ya da bir ajan üzerinde çalışıyor",
           "on_hold": "Bir şey değişene kadar durduruldu",
@@ -2850,7 +2851,32 @@
           "on_hold": "Sürdür: Devam Ediyor'a taşı"
         },
         "due": "Termin {date}",
-        "completedOn": "{date} tarihinde tamamlandı"
+        "areas": {
+          "waiting": "{count, plural, =0 {Bekleyen yok} other {# bekliyor}}",
+          "nothing": "Şu an burada bekleyen yok",
+          "audit": {
+            "title": "Site Audit sayfaları",
+            "open": "Site Audit'i aç"
+          },
+          "content": {
+            "title": "İçerik fırsatları",
+            "open": "Content'i aç"
+          },
+          "prompts": {
+            "title": "Prompt'lar",
+            "open": "Prompts'u aç",
+            "todo": "Yapılacak",
+            "suggestion": "Yeni fikir"
+          }
+        },
+        "completedOn": "{date} tarihinde tamamlandı",
+        "suggested": "Önerilen",
+        "toDo": "Yapılacak",
+        "accept": "Kabul et",
+        "assign": "Ata",
+        "dismiss": "Reddet",
+        "acceptHint": "Üstlen: Yapılacak'a geçer, kimsenin değilse senin olur",
+        "accepted": "Yapılacak'a taşındı"
       },
       "priority": {
         "label": "Öncelik",
@@ -3284,6 +3310,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Bir ajan}}, “{title}” ögesini {to} hedefine kendi kendine gönderdi",
           "agent_published": "{named, select, yes {{agent}} other {Bir ajan}}, “{title}” ögesini {to} üzerinde kendi kendine yayımladı",
           "still_relevant": "Hâlâ geçerli olarak tutuldu: artık eski değil",
+          "accepted": "Önerilenlerden kabul edildi: Yapılacak'a taşındı",
           "went_live": "Yayında olarak işaretlendi: 7, 14, 30 ve 90. günlerde dokunulmamış benzer prompt'larla karşılaştırılır"
         },
         "eventParts": {
@@ -7110,6 +7137,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Tüm markalar",
+      "only": "Yalnızca {brand}",
+      "allHint": "Burada yalnızca {brand} değil, tüm markaların sohbetlerini göster",
+      "onlyHint": "Yalnızca {brand} sohbetlerini ve markaya bağlı olmayanları göster",
+      "about": "Bu sohbet {brand} hakkında.",
+      "newFor": "{brand} için yeni sohbet"
+    },
     "unavailable": {
       "title": "Bu sohbet kullanılamıyor.",
       "newChat": "Yeni sohbet"
@@ -25392,6 +25427,37 @@
       "see_differences": "Farklara bak",
       "open_sources": "Kaynakları aç"
     },
+    "actionsShort": {
+      "track_topics": "Ekle",
+      "set_kpis": "Belirle",
+      "assign": "Ata",
+      "connect_store": "Bağla",
+      "copy_snippet": "Al",
+      "set_up_conversions": "Kur",
+      "connect_google": "Bağla",
+      "connect_hubspot": "Bağla",
+      "see_integrations": "Gör",
+      "add_prompts": "Ekle",
+      "review_first": "İncele",
+      "add_competitors": "Ekle",
+      "choose": "Seç",
+      "open_shelf": "Aç",
+      "plan_report": "Planla",
+      "open_in_editor": "Aç",
+      "start_in_editor": "Başla",
+      "agent": "Devret",
+      "agent_upgrade": "Yükselt",
+      "list_products": "Listele",
+      "go_to_shelves": "Aç",
+      "see_links": "Gör",
+      "open_prompts": "Aç",
+      "see_sources": "Gör",
+      "run_audit": "Çalıştır",
+      "see_lists": "Gör",
+      "see_pages": "Gör",
+      "see_differences": "Gör",
+      "open_sources": "Aç"
+    },
     "doneWhen": {
       "topics": "{min} konuya ulaşınca kendiliğinden işaretlenir",
       "kpis": "Bir KPI kaydedilince kendiliğinden işaretlenir",
@@ -25434,6 +25500,7 @@
       "default": "Başlamak için seçimimiz. Prompt’larınızın arama verisi geldikten sonra öneriyi buna göre yaparız."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# prompt önerisi hazır} other {# prompt önerisi hazır}}",
       "seeAllGoals": "Tüm hedefleri gör",
       "backToPlaybook": "Playbook’uma dön",
       "inProgress": "Devam ediyor",

@@ -15,7 +15,9 @@ import {
   AddPromptsButton,
   ConnectButton,
   EditorButton,
+  PromptSuggestionsNote,
   StepAssignPicker,
+  useActionLabel,
   useAssigneeName,
 } from './playbook-step-actions';
 
@@ -201,6 +203,9 @@ export function PlaybookStepRow({
             <RotateCw className="size-3.5" aria-hidden="true" />
             {t(`doneWhen.${step.done.kind}`, doneWhenValues(step.done))}
           </span>
+          {!complete && actions.some((action) => action.kind === 'add_prompts') && (
+            <PromptSuggestionsNote className="font-medium text-foreground/80" />
+          )}
         </p>
       </div>
       {!complete && step.state !== 'waiting' ? (
@@ -281,21 +286,25 @@ export function StepButton({
   step,
   agentsOn,
   onOpen,
+  short = false,
 }: {
   action: StepAction;
   step: PlaybookStep;
   agentsOn: boolean;
   onOpen: () => void;
+  /** A narrow board card: the button says only its verb. */
+  short?: boolean;
 }) {
   if (action.kind === 'assign') return <StepAssignPicker step={step} />;
-  const link = <StepLink action={action} agentsOn={agentsOn} onOpen={onOpen} />;
+  const link = <StepLink action={action} agentsOn={agentsOn} onOpen={onOpen} short={short} />;
   if (action.kind === 'add_prompts')
-    return <AddPromptsButton primary={!!action.primary} fallback={link} />;
+    return <AddPromptsButton primary={!!action.primary} fallback={link} short={short} />;
   if (action.kind === 'add_competitors')
-    return <AddCompetitorsButton primary={!!action.primary} fallback={link} />;
-  if (action.kind === 'connect') return <ConnectButton action={action} fallback={link} />;
+    return <AddCompetitorsButton primary={!!action.primary} fallback={link} short={short} />;
+  if (action.kind === 'connect')
+    return <ConnectButton action={action} fallback={link} short={short} />;
   if (action.kind === 'editor')
-    return <EditorButton action={action} fallback={link} onOpen={onOpen} />;
+    return <EditorButton action={action} fallback={link} onOpen={onOpen} short={short} />;
   return link;
 }
 
@@ -304,12 +313,15 @@ function StepLink({
   action,
   agentsOn,
   onOpen,
+  short,
 }: {
   action: StepAction;
   agentsOn: boolean;
   onOpen: () => void;
+  short: boolean;
 }) {
   const t = useTranslations('playbooks.actions');
+  const labelOf = useActionLabel(short);
   const upgrade = action.kind === 'agent' && !agentsOn;
   const href = upgrade ? CHOOSE_PLAN_HREF : stepActionHref(action);
   if (!href) return null;
@@ -324,7 +336,7 @@ function StepLink({
       )}
       title={upgrade ? t('agent_upgrade') : t(action.label)}
     >
-      <span className="truncate">{upgrade ? t('agent_upgrade') : t(action.label)}</span>
+      <span className="truncate">{labelOf(upgrade ? 'agent_upgrade' : action.label).text}</span>
     </Link>
   );
 }
