@@ -28,7 +28,7 @@ import {
 import { actionDots, localDay, pickDot } from '@/lib/page-dots';
 import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
+import { ActionMenu, AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
 import { DismissReasonDialog } from './dismiss-reason-dialog';
 
 /** Each column's dot, the colour its status badge has in the list. */
@@ -58,6 +58,10 @@ export function ActionBoard({
   onAccept,
   busyIds,
   canMove = true,
+  onDelete,
+  onKeep,
+  onStartNow,
+  canDelete = false,
 }: {
   /** The actions the list's filters keep, whatever their status. */
   actions: ActionItem[];
@@ -68,6 +72,11 @@ export function ActionBoard({
   onAccept?: (action: ActionItem) => void;
   busyIds?: Set<string>;
   canMove?: boolean;
+  /** With it, each card has the list's ... menu: a status, keep, start, delete. */
+  onDelete?: (action: ActionItem) => void;
+  onKeep?: (action: ActionItem) => void;
+  onStartNow?: (action: ActionItem) => void;
+  canDelete?: boolean;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
   const tTexts = useTranslations('actionCenter.actionTexts');
@@ -107,6 +116,20 @@ export function ActionBoard({
           onSelect={onSelect}
           onMove={onMove}
           onAccept={onAccept}
+          menu={
+            onDelete ? (
+              <ActionMenu
+                action={action}
+                title={actionTexts(shownAction(action), tTexts).title}
+                canDelete={canDelete}
+                disabled={busyIds?.has(action.id) ?? false}
+                onStatusChange={onMove}
+                onKeep={onKeep}
+                onDelete={onDelete}
+                onStartNow={onStartNow}
+              />
+            ) : null
+          }
         />
       )}
       emptyText={t('board.empty')}
@@ -125,6 +148,7 @@ function BoardCard({
   onSelect,
   onMove,
   onAccept,
+  menu,
 }: {
   action: ActionItem;
   title: string;
@@ -134,6 +158,8 @@ function BoardCard({
   onSelect: (action: ActionItem) => void;
   onMove: (action: ActionItem, status: ActionStatus, reason?: ActionDismissReason | null) => void;
   onAccept?: (action: ActionItem) => void;
+  /** The list's ... menu, at the card's top right. */
+  menu?: React.ReactNode;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
   const tCategories = useTranslations('actionCenter.actionCategories');
@@ -190,6 +216,11 @@ function BoardCard({
         )}
         {isNew && <NewMark />}
         <PageDot dot={pickDot(actionDots(action, action.dotFacts, localDay(new Date())), viewer)} />
+        {menu && (
+          <div className="-my-1 -me-1 ms-auto" data-slot="board-card-menu">
+            {menu}
+          </div>
+        )}
       </div>
 
       <button

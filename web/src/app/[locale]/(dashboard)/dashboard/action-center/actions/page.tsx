@@ -1031,6 +1031,10 @@ function ActionsContent({ brand }: { brand: Brand }) {
                 )
               }
               busyIds={busyIds}
+              onKeep={keepAction}
+              onDelete={removeAction}
+              onStartNow={(action) => void startFromRow(action)}
+              canDelete={canManage}
             />
           </div>
         ) : !board && visible.length > 0 ? (
