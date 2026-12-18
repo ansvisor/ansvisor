@@ -73,7 +73,7 @@ describe('DashboardPreview', () => {
       'Visibility',
       'Prompts',
       'Competitors',
-      'AI Referral Traffic',
+      'AI Traffic & Revenue',
       'Ads',
       'Action Center',
       'Content',
@@ -85,7 +85,7 @@ describe('DashboardPreview', () => {
     const titles = [...container.querySelectorAll('aside [data-nav-group]')].map(
       (title) => title.textContent,
     );
-    expect(titles).toEqual(['Analytics', 'Execution']);
+    expect(titles).toEqual(['Analytics & Data', 'Execution']);
     expect(menu()).not.toContain('Agent Center');
   });
 
@@ -100,7 +100,7 @@ describe('DashboardPreview', () => {
     await render(true);
     expect(menu()).not.toContain('Ads');
     await render(true, true);
-    expect(menu().indexOf('Ads')).toBe(menu().indexOf('AI Referral Traffic') + 1);
+    expect(menu().indexOf('Ads')).toBe(menu().indexOf('AI Traffic & Revenue') + 1);
     // With its New pill, as on the real menu.
     expect(items()[menu().indexOf('Ads')].querySelector('[data-slot="new-pill"]')).not.toBeNull();
   });

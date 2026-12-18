@@ -53,7 +53,7 @@ describe('TrafficPagesContext', () => {
         { page: '/shop/beans', citations: 1, sessions: 240, aiVisits: 0 },
       ],
     });
-    expect(text).toContain('AI Traffic Analytics › Pages · Cited, not clicked');
+    expect(text).toContain('AI Traffic & Revenue › Pages · Cited, not clicked');
     expect(text).toContain('Sep 18, 2026 – Oct 18, 2026');
     expect(text).toContain('/guides/espresso80 citations · 0 sessions · 0 AI visits');
     expect(text).toContain('/shop/beans1 citation · 240 sessions · 0 AI visits');

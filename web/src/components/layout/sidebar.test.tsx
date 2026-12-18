@@ -906,7 +906,7 @@ describe('Sidebar', () => {
       await renderSidebar();
       const title = container.querySelector('[data-nav-group="Analytics"]')!;
       expect(title.tagName).toBe('DIV');
-      expect(title.textContent).toBe('Analytics');
+      expect(title.textContent).toBe('Analytics & Data');
       // Under each title, a quieter line says what the group helps a team do.
       expect(container.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
         'Track · measure · discover',

@@ -885,7 +885,7 @@
     "chatSetUp": "설정",
     "actionCenter": "Action Center",
     "insights": "가시성",
-    "traffic": "AI 추천 트래픽",
+    "traffic": "AI 트래픽 및 매출",
     "ads": "광고",
     "adsEarlyAccess": "얼리 액세스",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "제품",
     "reports": "보고서",
     "settings": "설정",
-    "analytics": "분석",
+    "analytics": "분석 및 데이터",
     "execution": "실행",
     "analyticsHint": "추적 · 측정 · 발견",
     "executionHint": "실행 · 개선 · 성과",
@@ -3523,7 +3523,7 @@
         },
         "noSignalsTopicOpportunity": "이 작업은 가시성의 '기회'에서 전송되었으므로 감지 신호가 없습니다. 근거 데이터는 개요 탭의 주제 및 추천 Prompts에서 확인할 수 있습니다.",
         "noSignalsMentionReview": "이 작업은 멘션에서 전송되었으므로 감지 신호가 없습니다. 근거 데이터는 개요 탭에 인용된 답변에서 확인할 수 있습니다.",
-        "noSignalsTrafficPages": "이 작업은 AI 트래픽 분석에서 전송되었으므로 감지 신호가 없습니다. 근거 데이터는 개요 탭의 페이지 및 수치에서 확인할 수 있습니다.",
+        "noSignalsTrafficPages": "이 작업은 AI 트래픽 및 매출에서 전송되었으므로 감지 신호가 없습니다. 근거 데이터는 개요 탭의 페이지 및 수치에서 확인할 수 있습니다.",
         "noSignalsAuditPage": "이 작업은 사이트 감사 리포트에서 전송되었으므로 감지 신호가 없습니다. 근거 데이터는 개요 탭의 페이지 및 실패한 점검 항목에서 확인할 수 있습니다.",
         "noSignalsShoppingLinks": "이 작업은 동기화 후 카탈로그 점검에서 생성되었으므로 감지 신호가 없습니다. 근거 데이터는 개요 탭의 페이지 및 제품에서 확인할 수 있습니다.",
         "noSignalsChat": "이 작업은 Chat에서 전송되었으므로 감지 시그널이 없습니다. 관련 근거는 개요 탭의 발견 내용과 향후 기록에 추가되는 내용입니다.",
@@ -3644,7 +3644,7 @@
         },
         "trafficPages": {
           "source": "소스",
-          "sourceValue": "AI 트래픽 분석 › 페이지 · {list}",
+          "sourceValue": "AI 트래픽 및 매출 › 페이지 · {list}",
           "lists": {
             "cited_not_clicked": "인용되었으나 클릭 없음",
             "no_ai_traffic": "AI 트래픽 없음"
@@ -4481,9 +4481,9 @@
         "citedTitleMany": "{count, plural, other {#개 페이지}}를 인용한 AI 답변을 방문으로 전환하기",
         "noAiTitle": "{page}의 AI 트래픽 확보하기",
         "noAiTitleMany": "{count, plural, other {#개 페이지}}의 AI 트래픽 확보하기",
-        "description": "AI 트래픽 애널리틱스에서 전송됨: 페이지 섹션의 페이지입니다.",
-        "citedDescription": "AI 트래픽 애널리틱스에서 전송됨: 해당 기간 동안 AI 답변이 {count, plural, other {이 페이지들}}을(를) {citations, plural, other {#회}} 인용했으나 방문으로 이어지지 않았습니다.",
-        "noAiDescription": "AI 트래픽 애널리틱스에서 전송됨: 방문자가 있거나 사이트맵에 포함되어 있지만 해당 기간 동안 AI 방문이 발생하지 않은 {count, plural, other {#개 페이지}}입니다.",
+        "description": "AI 트래픽 및 매출에서 전송됨: 페이지 섹션의 페이지입니다.",
+        "citedDescription": "AI 트래픽 및 매출에서 전송됨: 해당 기간 동안 AI 답변이 {count, plural, other {이 페이지들}}을(를) {citations, plural, other {#회}} 인용했으나 방문으로 이어지지 않았습니다.",
+        "noAiDescription": "AI 트래픽 및 매출에서 전송됨: 방문자가 있거나 사이트맵에 포함되어 있지만 해당 기간 동안 AI 방문이 발생하지 않은 {count, plural, other {#개 페이지}}입니다.",
         "goal": "이 페이지들로의 AI 유입 방문을 유치하세요."
       },
       "chat_finding": {
@@ -5241,8 +5241,8 @@
       "step": "제품 가시성 읽기"
     },
     "aiReferralTraffic": {
-      "name": "AI 추천 트래픽 읽기",
-      "step": "AI 추천 트래픽 읽기"
+      "name": "AI 트래픽 및 매출 읽기",
+      "step": "AI 트래픽 및 매출 읽기"
     },
     "siteAudits": {
       "name": "사이트 감사 읽기",
@@ -8342,7 +8342,7 @@
         "citations": "인용",
         "competitors": "경쟁업체",
         "product_visibility": "제품 가시성",
-        "ai_traffic": "AI 추천 트래픽",
+        "ai_traffic": "AI 트래픽 및 매출",
         "site_audit": "사이트 감사",
         "action_center": "작업 센터",
         "content": "콘텐츠",
@@ -16366,7 +16366,7 @@
       "pagesTable": "인기 랜딩 페이지"
     },
     "loadingRange": "선택한 기간 로드 중",
-    "title": "AI 트래픽 분석",
+    "title": "AI 트래픽 및 매출",
     "description": "어떤 AI 봇이 웹사이트를 크롤링하고 있는지 추적하세요.",
     "totalCrawls": "총 크롤링 수",
     "uniqueBots": "고유 봇 수",
@@ -16383,7 +16383,7 @@
     "noTrafficInPeriodDescription": "{range} 동안 AI 유입 방문이 없습니다. 다른 기간의 트래픽 데이터가 있습니다.",
     "showAllData": "전체 데이터 보기",
     "noBrandTitle": "선택된 브랜드 없음",
-    "noBrandDescription": "AI 트래픽 분석을 보려면 브랜드를 선택하세요.",
+    "noBrandDescription": "AI 트래픽 및 매출을 보려면 브랜드를 선택하세요.",
     "noDataTitle": "아직 트래픽 데이터가 없습니다",
     "noDataDescriptionNoSnippet": "웹사이트에 추적 스니펫을 추가하여 AI 유입 트래픽 데이터 수집을 시작하세요.",
     "snippetTitle": "웹사이트에 이 스니펫을 추가하세요",
@@ -24287,7 +24287,7 @@
         "howTitle": "작동 방식",
         "how1": "스크립트는 AI 플랫폼(ChatGPT, Perplexity, Claude, Gemini, Copilot 등)에서 오는 방문자를 감지합니다",
         "how2": "AI를 통한 방문만 추적되며 일반 트래픽은 무시됩니다",
-        "how3": "데이터는 AI 트래픽 분석 대시보드에 표시됩니다",
+        "how3": "데이터는 AI 트래픽 및 매출 페이지에 표시됩니다",
         "how4": "스크립트는 가볍고(약 1KB) 페이지 성능에 영향을 주지 않습니다",
         "none": "이 브랜드에는 사용할 수 있는 트래킹 코드가 없습니다.",
         "noneHint": "트래킹 코드는 브랜드를 만들 때 자동으로 생성됩니다."
@@ -24603,7 +24603,7 @@
           "label": "감사 설문",
           "infoLabel": "감사 설문 정보",
           "help": "주문이나 양식 제출 후 사이트의 작은 카드가 \"저희를 어떻게 알게 되셨나요?\"라고 묻습니다. 클릭 없이 사람을 보내는 AI를 보여 줍니다.",
-          "details": "사이트 언어로, 모든 방문자에게, 브라우저당 90일에 한 번 묻습니다. 답변은 AI 트래픽 분석에 표시됩니다.",
+          "details": "사이트 언어로, 모든 방문자에게, 브라우저당 90일에 한 번 묻습니다. 답변은 AI 트래픽 및 매출에 표시됩니다.",
           "retag": "설문을 사용하려면 아래 태그를 다시 복사하세요. 이제 data-s=\"1\"이 포함됩니다.",
           "infoShopify": "Shopify 결제 페이지의 주문에는 카드가 표시되지 않습니다. Shopify 픽셀은 스토어 페이지와 별도로 실행됩니다.",
           "infoPrivacy": "카드에는 Ansvisor가 표시되지 않습니다. 답변, 브라우저가 AI 어시스턴트에서 왔는지 여부, 목표, 금액, 페이지만 저장하며 이름, 이메일, IP, 양식 내용은 절대 저장하지 않습니다.",

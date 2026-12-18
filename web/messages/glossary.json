@@ -96,13 +96,13 @@
       "it": "Audit",
       "pt-BR": "Auditoria"
     },
-    "AI Traffic Analytics": {
-      "tr": "AI Trafik Analitiği",
-      "de": "KI-Traffic-Analyse",
-      "fr": "Analyse du trafic IA",
-      "es": "Analítica de tráfico IA",
-      "it": "Analisi traffico IA",
-      "pt-BR": "Análise de tráfego de IA"
+    "AI Traffic & Revenue": {
+      "tr": "AI Trafik ve Gelir",
+      "de": "KI-Traffic & Umsatz",
+      "fr": "Trafic et revenus IA",
+      "es": "Tráfico e ingresos de IA",
+      "it": "Traffico e ricavi IA",
+      "pt-BR": "Tráfego e receita de IA"
     },
     "Reports": {
       "tr": "Raporlar",

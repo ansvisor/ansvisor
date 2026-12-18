@@ -343,7 +343,7 @@ describe('the dots after a nightly run', () => {
       'Action Center, Needs you',
     );
     expect(link('/dashboard/traffic')?.getAttribute('aria-label')).toBe(
-      'AI Referral Traffic, Needs you',
+      'AI Traffic & Revenue, Needs you',
     );
     // An icon without a dot is named plainly (UX audit CH-01).
     expect(link('/dashboard/audit')?.getAttribute('aria-label')).toBe('Audit');

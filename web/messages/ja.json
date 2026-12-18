@@ -885,7 +885,7 @@
     "chatSetUp": "設定",
     "actionCenter": "アクションセンター",
     "insights": "視認性",
-    "traffic": "AIリファラルトラフィック",
+    "traffic": "AIトラフィックと収益",
     "ads": "広告",
     "adsEarlyAccess": "早期アクセス",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "製品",
     "reports": "レポート",
     "settings": "設定",
-    "analytics": "アナリティクス",
+    "analytics": "アナリティクスとデータ",
     "execution": "実行",
     "analyticsHint": "追跡 · 測定 · 発見",
     "executionHint": "実行 · 改善 · 成果",
@@ -3523,7 +3523,7 @@
         },
         "noSignalsTopicOpportunity": "このアクションは可視性の「機会」から送信されたため、検出シグナルはありません。その根拠は「概要」タブのトピックと推奨Promptsです。",
         "noSignalsMentionReview": "このアクションは「メンション」から送信されたため、検出シグナルはありません。その根拠は「概要」タブに引用されている回答です。",
-        "noSignalsTrafficPages": "このアクションは「AIトラフィック分析」から送信されたため、検出シグナルはありません。その根拠は「概要」タブのページと数値です。",
+        "noSignalsTrafficPages": "このアクションは「AIトラフィックと収益」から送信されたため、検出シグナルはありません。その根拠は「概要」タブのページと数値です。",
         "noSignalsAuditPage": "このアクションは「サイト監査」レポートから送信されたため、検出シグナルはありません。その根拠は「概要」タブのページと不合格となったチェック項目です。",
         "noSignalsShoppingLinks": "このアクションは各同期後のカタログチェックから生成されたため、検出シグナルはありません。その根拠は「概要」タブのページと商品です。",
         "noSignalsChat": "このアクションはチャットから送信されたため、検出シグナルはありません。その根拠は「概要」タブの調査結果、および後から「履歴」に追加された情報です。",
@@ -3644,7 +3644,7 @@
         },
         "trafficPages": {
           "source": "ソース",
-          "sourceValue": "AIトラフィック分析 › ページ · {list}",
+          "sourceValue": "AIトラフィックと収益 › ページ · {list}",
           "lists": {
             "cited_not_clicked": "引用あり・クリックなし",
             "no_ai_traffic": "AIトラフィックなし"
@@ -4499,9 +4499,9 @@
         "citedTitleMany": "{count, plural, other {#ページ}}を引用しているAIの回答を訪問に繋げる",
         "noAiTitle": "{page}のAIトラフィックを獲得",
         "noAiTitleMany": "{count, plural, other {#ページ}}のAIトラフィックを獲得",
-        "description": "AI Traffic Analyticsから送信: 「ページ」セクションのページです。",
-        "citedDescription": "AI Traffic Analyticsから送信: AIの回答が期間中に{count, plural, other {これらのページ}}を{citations, plural, other {#回}}引用しましたが、訪問には繋がっていません。",
-        "noAiDescription": "AI Traffic Analyticsから送信: 訪問者があるかサイトマップに含まれているものの、期間中にAIからの訪問がなかった{count, plural, other {#ページ}}です。",
+        "description": "AIトラフィックと収益から送信: 「ページ」セクションのページです。",
+        "citedDescription": "AIトラフィックと収益から送信: AIの回答が期間中に{count, plural, other {これらのページ}}を{citations, plural, other {#回}}引用しましたが、訪問には繋がっていません。",
+        "noAiDescription": "AIトラフィックと収益から送信: 訪問者があるかサイトマップに含まれているものの、期間中にAIからの訪問がなかった{count, plural, other {#ページ}}です。",
         "goal": "これらのページへのAI経由の訪問を獲得します。"
       },
       "chat_finding": {
@@ -5259,8 +5259,8 @@
       "step": "製品の可視性を読み取り中"
     },
     "aiReferralTraffic": {
-      "name": "AIリファラルトラフィックを読み取る",
-      "step": "AIリファラルトラフィックを読み取り中"
+      "name": "AIトラフィックと収益を読み取る",
+      "step": "AIトラフィックと収益を読み取る"
     },
     "siteAudits": {
       "name": "サイト監査を読み取る",
@@ -8366,7 +8366,7 @@
         "citations": "引用",
         "competitors": "競合他社",
         "product_visibility": "製品の可視性",
-        "ai_traffic": "AI経由トラフィック",
+        "ai_traffic": "AIトラフィックと収益",
         "site_audit": "サイト監査",
         "action_center": "アクションセンター",
         "content": "コンテンツ",
@@ -16390,7 +16390,7 @@
       "pagesTable": "上位のランディングページ"
     },
     "loadingRange": "選択した期間を読み込み中",
-    "title": "AIトラフィック分析",
+    "title": "AIトラフィックと収益",
     "description": "WebサイトをクロールしているAIボットを追跡します。",
     "totalCrawls": "合計クロール数",
     "uniqueBots": "ユニークボット数",
@@ -16407,7 +16407,7 @@
     "noTrafficInPeriodDescription": "{range}にはAI経由のアクセスがありませんでした。他の期間にはトラフィックデータが存在します。",
     "showAllData": "すべてのデータを表示",
     "noBrandTitle": "ブランドが選択されていません",
-    "noBrandDescription": "AIトラフィック分析を表示するにはブランドを選択してください。",
+    "noBrandDescription": "AIトラフィックと収益を表示するにはブランドを選択してください。",
     "noDataTitle": "トラフィックデータがまだありません",
     "noDataDescriptionNoSnippet": "AI経由のトラフィックデータの収集を開始するには、ウェブサイトにトラッキングスニペットを追加してください。",
     "snippetTitle": "このスニペットをウェブサイトに追加してください",
@@ -24311,7 +24311,7 @@
         "howTitle": "仕組み",
         "how1": "スクリプトは AI プラットフォーム（ChatGPT、Perplexity、Claude、Gemini、Copilot など）からの訪問者を検出します",
         "how2": "AI 経由の訪問のみが追跡され、通常のトラフィックは無視されます",
-        "how3": "データは AI トラフィック分析ダッシュボードに表示されます",
+        "how3": "データは 「AIトラフィックと収益」ページに表示されます",
         "how4": "スクリプトは軽量（約1KB）で、ページのパフォーマンスに影響しません",
         "none": "このブランドには利用できるトラッキングコードがありません。",
         "noneHint": "トラッキングコードは、ブランドの作成時に自動的に生成されます。"
@@ -24627,7 +24627,7 @@
           "label": "サンクスアンケート",
           "infoLabel": "サンクスアンケートについて",
           "help": "注文やフォーム送信の後、サイト上の小さなカードで「どこで私たちを知りましたか？」と尋ねます。クリックなしで人を送ってくるAIが分かります。",
-          "details": "サイトの言語で、すべての訪問者に、ブラウザごとに90日に1回表示されます。回答はAIトラフィック分析に表示されます。",
+          "details": "サイトの言語で、すべての訪問者に、ブラウザごとに90日に1回表示されます。回答はAIトラフィックと収益に表示されます。",
           "retag": "アンケートを使うには、下のタグをもう一度コピーしてください。data-s=\"1\" が追加されています。",
           "infoShopify": "Shopifyのチェックアウトでの注文にはカードは表示されません。Shopifyのピクセルはストアのページとは別に動作するためです。",
           "infoPrivacy": "カードにAnsvisorの名前は表示されません。保存するのは回答、ブラウザがAIアシスタント経由で来たかどうか、目標、金額、ページのみで、氏名、メールアドレス、IP、フォームの内容は一切保存しません。",

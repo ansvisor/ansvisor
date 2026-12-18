@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [web/messages/en.json, web/src/lib/ads/channels.ts, web/src/app/[locale]/(dashboard)/dashboard/ads/_ads-view.tsx, web/src/config/dashboard.ts, web/src/lib/menu-access.ts, server/src/routes/ads.js, skills/earn-or-pay/SKILL.md, skills/ad-drafts/SKILL.md, skills/paid-overlap/SKILL.md, web/src/lib/chat/registry/ads-tools.ts, web/src/lib/chat/agents/presets/paid-opportunity.json]
 ---
-**Ads** shows, for each buying-intent prompt, whether to earn the AI answer with content, pay for an ad beside it, or do both. It sends the content fix to the **Action Center** and writes ChatGPT ad drafts from your approved brand facts. Ads sits under **Analytics**, after **AI Referral Traffic**, with a **New** pill. It's still in preview, so it shows only where it's turned on.
+**Ads** shows, for each buying-intent prompt, whether to earn the AI answer with content, pay for an ad beside it, or do both. It sends the content fix to the **Action Center** and writes ChatGPT ad drafts from your approved brand facts. Ads sits under **Analytics & Data**, after **AI Traffic & Revenue**, with a **New** pill. It's still in preview, so it shows only where it's turned on.
 
 ## ChatGPT Ads first
 

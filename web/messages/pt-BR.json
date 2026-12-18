@@ -885,7 +885,7 @@
     "chatSetUp": "Configurar",
     "actionCenter": "Central de ações",
     "insights": "Visibilidade",
-    "traffic": "Tráfego de referência de IA",
+    "traffic": "Tráfego e receita de IA",
     "ads": "Anúncios",
     "adsEarlyAccess": "Acesso antecipado",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "Produtos",
     "reports": "Relatórios",
     "settings": "Configurações",
-    "analytics": "Análise",
+    "analytics": "Análise e dados",
     "execution": "Execução",
     "analyticsHint": "Monitorar · medir · descobrir",
     "executionHint": "Agir · melhorar · vencer",
@@ -3523,7 +3523,7 @@
         },
         "noSignalsTopicOpportunity": "Esta ação foi enviada a partir de Oportunidades em Visibilidade, portanto não possui sinais de detecção. Suas evidências são o tópico e os Prompts sugeridos na aba Visão geral.",
         "noSignalsMentionReview": "Esta ação foi enviada a partir de Menções, portanto não possui sinais de detecção. Suas evidências são as respostas citadas na aba Visão geral.",
-        "noSignalsTrafficPages": "Esta ação foi enviada a partir de Análise de tráfego de IA, portanto não possui sinais de detecção. Suas evidências são as páginas e os números na aba Visão geral.",
+        "noSignalsTrafficPages": "Esta ação foi enviada a partir de Tráfego e receita de IA, portanto não possui sinais de detecção. Suas evidências são as páginas e os números na aba Visão geral.",
         "noSignalsAuditPage": "Esta ação foi enviada a partir de um relatório de Auditoria do site, portanto não possui sinais de detecção. Suas evidências são a página e as verificações com falha na aba Visão geral.",
         "noSignalsShoppingLinks": "Esta ação é proveniente da verificação de catálogo após cada sincronização, portanto não possui sinais de detecção. Suas evidências são a página e os produtos na aba Visão geral.",
         "noSignalsChat": "Esta ação foi enviada pelo Chat, portanto não possui sinais de detecção. Sua evidência é a constatação na aba Visão geral e qualquer outra adicionada posteriormente no Histórico.",
@@ -3644,7 +3644,7 @@
         },
         "trafficPages": {
           "source": "Origem",
-          "sourceValue": "Análise de tráfego de IA › Páginas · {list}",
+          "sourceValue": "Tráfego e receita de IA › Páginas · {list}",
           "lists": {
             "cited_not_clicked": "Citado, não clicado",
             "no_ai_traffic": "Sem tráfego de IA"
@@ -4508,9 +4508,9 @@
         "citedTitleMany": "Transformar respostas de IA que citam {count, plural, one {# página} other {# páginas}} em visitas",
         "noAiTitle": "Capturar tráfego de IA para {page}",
         "noAiTitleMany": "Capturar tráfego de IA para {count, plural, one {# página} other {# páginas}}",
-        "description": "Enviado de Análise de tráfego de IA: páginas da seção Páginas.",
-        "citedDescription": "Enviado de Análise de tráfego de IA: respostas de IA citaram {count, plural, one {esta página} other {estas páginas}} {citations, plural, one {# vez} other {# vezes}} no período, e nenhuma gerou visita.",
-        "noAiDescription": "Enviado de Análise de tráfego de IA: {count, plural, one {uma página} other {# páginas}} com visitantes ou no seu sitemap que não {count, plural, one {recebeu} other {receberam}} visitas de IA no período.",
+        "description": "Enviado de Tráfego e receita de IA: páginas da seção Páginas.",
+        "citedDescription": "Enviado de Tráfego e receita de IA: respostas de IA citaram {count, plural, one {esta página} other {estas páginas}} {citations, plural, one {# vez} other {# vezes}} no período, e nenhuma gerou visita.",
+        "noAiDescription": "Enviado de Tráfego e receita de IA: {count, plural, one {uma página} other {# páginas}} com visitantes ou no seu sitemap que não {count, plural, one {recebeu} other {receberam}} visitas de IA no período.",
         "goal": "Conquistar visitas encaminhadas por IA para estas páginas."
       },
       "chat_finding": {
@@ -5268,8 +5268,8 @@
       "step": "Ler Visibilidade do produto"
     },
     "aiReferralTraffic": {
-      "name": "Ler tráfego de referência de IA",
-      "step": "Ler tráfego de referência de IA"
+      "name": "Ler Tráfego e receita de IA",
+      "step": "Ler Tráfego e receita de IA"
     },
     "siteAudits": {
       "name": "Ler Auditorias do site",
@@ -5481,15 +5481,15 @@
     },
     "aiConvertingPages": {
       "name": "Ler onde visitantes de IA convertem",
-      "step": "Ler Análise de tráfego de IA · Onde visitantes de IA convertem"
+      "step": "Ler Tráfego e receita de IA · Onde visitantes de IA convertem"
     },
     "aiPipeline": {
       "name": "Ler o pipeline originado de IA",
-      "step": "Ler Análise de tráfego de IA · Pipeline originado de IA"
+      "step": "Ler Tráfego e receita de IA · Pipeline originado de IA"
     },
     "aiVisits": {
       "name": "Ler visitas de IA",
-      "step": "Ler Análise de tráfego de IA · Visitas"
+      "step": "Ler Tráfego e receita de IA · Visitas"
     },
     "promptConversions": {
       "name": "Ler prompts citados em páginas que convertem",
@@ -8372,7 +8372,7 @@
         "citations": "Citações",
         "competitors": "Concorrentes",
         "product_visibility": "Visibilidade do produto",
-        "ai_traffic": "Tráfego de referência de IA",
+        "ai_traffic": "Tráfego e receita de IA",
         "site_audit": "Auditoria do site",
         "action_center": "Central de ações",
         "content": "Conteúdo",
@@ -13211,7 +13211,7 @@
           "days": "Primeira indexação de IA: {bot}, {count, plural, one {# dia} other {# dias}} após entrar no ar",
           "onDay": "Primeira indexação de IA: {bot}, em {date}",
           "none": "Nenhum rastreamento de IA ainda desde a publicação",
-          "noLogs": "Conecte os logs de bots de IA em Análise de tráfego de IA para ver quando os bots de IA visitam a página pela primeira vez"
+          "noLogs": "Conecte os logs de bots de IA em Tráfego e receita de IA para ver quando os bots de IA visitam a página pela primeira vez"
         },
         "webflow": {
           "queued": "Enviando para o Webflow desde {when}",
@@ -14145,7 +14145,7 @@
           "orders": "Pedidos",
           "revenue": "Receita",
           "needsAnalytics": "Eventos principais, pedidos e receita vêm do Google Analytics. Conecte-o para ver o que os visitantes de IA fazem após chegarem aqui.",
-          "openTraffic": "Abrir Análise de tráfego de IA",
+          "openTraffic": "Abrir Tráfego e receita de IA",
           "bySource": "Resultados por fonte de IA",
           "none": "Nenhuma visita de IA para esta página neste período.",
           "other": "Outro",
@@ -14160,7 +14160,7 @@
         },
         "conversions": {
           "title": "Conversões de jornadas de IA",
-          "subtitle": "por meio desta página, a partir do snippet de Análise de tráfego de IA",
+          "subtitle": "por meio desta página, a partir do snippet de Tráfego e receita de IA",
           "off": "As conversões não estão ativadas para esta marca, portanto o snippet não acompanha os visitantes de IA até elas.",
           "turnOn": "Ative-as nas configurações da marca",
           "none": "Nenhuma conversão de jornadas de IA por meio desta página neste período.",
@@ -16396,7 +16396,7 @@
       "pagesTable": "Principais páginas de destino"
     },
     "loadingRange": "Carregando o intervalo selecionado",
-    "title": "Análise de tráfego de IA",
+    "title": "Tráfego e receita de IA",
     "description": "Acompanhe quais bots de IA estão rastreando seu site.",
     "totalCrawls": "Total de rastreamentos",
     "uniqueBots": "Bots únicos",
@@ -16413,7 +16413,7 @@
     "noTrafficInPeriodDescription": "Nenhuma visita vinda de IA em {range}. Há dados de tráfego em outros períodos.",
     "showAllData": "Mostrar todos os dados",
     "noBrandTitle": "Nenhuma marca selecionada",
-    "noBrandDescription": "Selecione uma marca para ver a Análise de tráfego de IA.",
+    "noBrandDescription": "Selecione uma marca para ver Tráfego e receita de IA.",
     "noDataTitle": "Ainda não há dados de tráfego",
     "noDataDescriptionNoSnippet": "Adicione o snippet de rastreamento ao seu site para começar a coletar dados de tráfego vindo de IA.",
     "snippetTitle": "Adicione este snippet ao seu site",
@@ -23567,7 +23567,7 @@
       "synced": "Lido do HubSpot {when}: {contacts, plural, one {# contato originado por IA} other {# contatos originados por IA}}, {deals, plural, one {# negócio} other {# negócios}}.",
       "syncFailed": "A última leitura do HubSpot falhou. Tente Sincronizar agora ou conecte o HubSpot novamente.",
       "notSynced": "Ainda não lido do HubSpot. A primeira leitura ocorre dentro de um dia.",
-      "syncStarted": "Lendo o HubSpot. O pipeline originado por IA da Análise de tráfego de IA será atualizado em um ou dois minutos.",
+      "syncStarted": "Lendo o HubSpot. O pipeline originado por IA dTráfego e receita de IA será atualizado em um ou dois minutos.",
       "allowedBy": "Permitido por {name} em {date}: {what}.",
       "allowedOn": "Permitido em {date}: {what}.",
       "allowedWhat": {
@@ -24317,7 +24317,7 @@
         "howTitle": "Como funciona",
         "how1": "O script detecta visitantes vindos de plataformas de IA (ChatGPT, Perplexity, Claude, Gemini, Copilot etc.)",
         "how2": "Apenas visitas vindas de IA são rastreadas — o tráfego comum é ignorado",
-        "how3": "Os dados aparecem no seu painel de análise de tráfego de IA",
+        "how3": "Os dados aparecem no sua página Tráfego e receita de IA",
         "how4": "O script é leve (~1 KB) e não afeta o desempenho da página",
         "none": "Nenhum código de rastreamento disponível para esta marca.",
         "noneHint": "Um código de rastreamento é gerado automaticamente quando a marca é criada."
@@ -24633,7 +24633,7 @@
           "label": "Pesquisa de agradecimento",
           "infoLabel": "Sobre a pesquisa de agradecimento",
           "help": "Após um pedido ou formulário, um pequeno cartão no seu site pergunta “Como você nos conheceu?”. Ele mostra a IA que envia pessoas sem um clique.",
-          "details": "Feita no idioma do seu site, a todo visitante, uma vez a cada 90 dias por navegador. As respostas aparecem em Análise de tráfego de IA.",
+          "details": "Feita no idioma do seu site, a todo visitante, uma vez a cada 90 dias por navegador. As respostas aparecem em Tráfego e receita de IA.",
           "retag": "Para a pesquisa, copie de novo a tag abaixo: agora ela inclui data-s=\"1\".",
           "infoShopify": "Pedidos no checkout da Shopify não mostram o cartão: o pixel da Shopify roda separado das páginas da sua loja.",
           "infoPrivacy": "O cartão não menciona a Ansvisor. Só ficam salvos a resposta, se o navegador veio de um assistente de IA, a meta, o valor e a página: nunca um nome, um e-mail, um IP ou o que um formulário dizia.",

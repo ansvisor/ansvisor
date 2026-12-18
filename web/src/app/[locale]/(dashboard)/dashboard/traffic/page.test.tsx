@@ -169,7 +169,7 @@ describe('AI Traffic’s tabs', () => {
     ]);
     expect(panel().dataset.tabPanel).toBe('overview');
     // The header keeps the title and the site.
-    expect(container.querySelector('h1')?.textContent).toBe('AI Traffic Analytics');
+    expect(container.querySelector('h1')?.textContent).toBe('AI Traffic & Revenue');
     expect(container.textContent).toContain('acme.com · AI-referred visits to your website');
   });
 

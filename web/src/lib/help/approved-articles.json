@@ -236,7 +236,7 @@
         },
         {
           "heading": "Send work here from other pages",
-          "text": "Most actions come from signals each night, but you can also send work to the Action Center:\n\n- **Mentions**: select answers, or open one, and click **Send to Action Center**.\n- **Content**: **Send to Action Center** on a content opportunity, or **Assign to…** on a Content Plan row.\n- **New content**: send it to a teammate with **Send to Action Center**.\n- **Site Audit**: **Send to Action Center** on a page's audit report.\n- **AI Referral Traffic**: select pages and click **Send to Action Center**.\n- **Visibility**: **Send action** on a topic in Opportunities.\n- **Product Visibility**: pick the work in a product's plan and click **Send … actions to Action Center**.\n- **Prompts**: **Send Actions** on a prompt's Improve tab.\n- **Chat**: **Send to Action Center** under an answer. Its Overview links back to the chat.\n\nSending the same thing twice doesn't create a second action: the page says it is already in the Action Center."
+          "text": "Most actions come from signals each night, but you can also send work to the Action Center:\n\n- **Mentions**: select answers, or open one, and click **Send to Action Center**.\n- **Content**: **Send to Action Center** on a content opportunity, or **Assign to…** on a Content Plan row.\n- **New content**: send it to a teammate with **Send to Action Center**.\n- **Site Audit**: **Send to Action Center** on a page's audit report.\n- **AI Traffic & Revenue**: select pages and click **Send to Action Center**.\n- **Visibility**: **Send action** on a topic in Opportunities.\n- **Product Visibility**: pick the work in a product's plan and click **Send … actions to Action Center**.\n- **Prompts**: **Send Actions** on a prompt's Improve tab.\n- **Chat**: **Send to Action Center** under an answer. Its Overview links back to the chat.\n\nSending the same thing twice doesn't create a second action: the page says it is already in the Action Center."
         }
       ]
     },
@@ -320,7 +320,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "The **Action Center** is where Ansvisor turns what changed in AI search into a ranked list of work. Open it from **Action Center**, first under **Execution** in the main menu, after the **Analytics** group: it opens on its **Today** tab, and its tabs are listed under it too. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, on **Prompts › Tracked Prompts** before that, or on **Today** when neither is on your menu. Everything in it is per brand: switch brands to see another brand's work."
+          "text": "The **Action Center** is where Ansvisor turns what changed in AI search into a ranked list of work. Open it from **Action Center**, first under **Execution** in the main menu, after the **Analytics & Data** group: it opens on its **Today** tab, and its tabs are listed under it too. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, on **Prompts › Tracked Prompts** before that, or on **Today** when neither is on your menu. Everything in it is per brand: switch brands to see another brand's work."
         },
         {
           "heading": "The tabs",
@@ -382,7 +382,7 @@
         },
         {
           "heading": "AI traffic signals",
-          "text": "The nightly pass also watches AI Referral Traffic and raises these signals:\n\n- **AI visits fell from … to … week over week**: AI visits over the last 7 whole days fell 40% or more from the 7 before, which had at least 30. It feeds **Recover AI traffic**.\n- **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. It feeds **Fix broken citation targets**.\n- **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.\n- **… started sending visitors**: an AI platform sent visits for the first time."
+          "text": "The nightly pass also watches AI Traffic & Revenue and raises these signals:\n\n- **AI visits fell from … to … week over week**: AI visits over the last 7 whole days fell 40% or more from the 7 before, which had at least 30. It feeds **Recover AI traffic**.\n- **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. It feeds **Fix broken citation targets**.\n- **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.\n- **… started sending visitors**: an AI platform sent visits for the first time."
         },
         {
           "heading": "Source signals",
@@ -597,7 +597,7 @@
         },
         {
           "heading": "Tasks for an AI traffic action",
-          "text": "An action about AI visits names its pages by path, and what the night measured on them:\n\n- **AI visits**: how the first page's AI visits moved, such as \"fell from 40 to 12\", and the platforms that sent most of them.\n- **Google Analytics**: the share of AI visits that engaged and the key events per 100 visits, next to the whole site's. A page only the tracking snippet measures shows its visits only.\n- **Prompts**: the prompts whose **Target URLs** include the pages. For product pages, the prompts each product is asked in most.\n- **Bridge links**: each suggested link, the page it goes on, the page it points to, its link text and why.\n\nThese come from what **AI Referral Traffic** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal."
+          "text": "An action about AI visits names its pages by path, and what the night measured on them:\n\n- **AI visits**: how the first page's AI visits moved, such as \"fell from 40 to 12\", and the platforms that sent most of them.\n- **Google Analytics**: the share of AI visits that engaged and the key events per 100 visits, next to the whole site's. A page only the tracking snippet measures shows its visits only.\n- **Prompts**: the prompts whose **Target URLs** include the pages. For product pages, the prompts each product is asked in most.\n- **Bridge links**: each suggested link, the page it goes on, the page it points to, its link text and why.\n\nThese come from what **AI Traffic & Revenue** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal."
         },
         {
           "heading": "Tasks for a technical fix",
@@ -765,7 +765,7 @@
         },
         {
           "heading": "Steps are not actions",
-          "text": "The set-up steps are not actions: they have no Priority Score and never come from signals. Your first work on content comes from **Today's focus**, and opening Visibility, your AI answers, Mentions, Citations and AI Referral Traffic needs no step of its own."
+          "text": "The set-up steps are not actions: they have no Priority Score and never come from signals. Your first work on content comes from **Today's focus**, and opening Visibility, your AI answers, Mentions, Citations and AI Traffic & Revenue needs no step of its own."
         }
       ]
     },
@@ -1145,7 +1145,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffic Analytics**, shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic and Perplexity."
+          "text": "The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffic & Revenue**, shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic and Perplexity."
         },
         {
           "heading": "What the section shows",
@@ -1175,9 +1175,10 @@
     },
     {
       "id": "ai-traffic/ai-referral-traffic",
-      "title": "AI Referral Traffic page",
+      "title": "AI Traffic & Revenue page",
       "route": "/dashboard/traffic",
       "keywords": [
+        "ai traffic and revenue",
         "ai referral traffic",
         "ai traffic analytics",
         "ai visits",
@@ -1197,11 +1198,11 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-18",
       "sections": [
         {
           "heading": null,
-          "text": "**AI Referral Traffic** in the sidebar opens the **AI Traffic Analytics** page. It measures real visits to your site from AI assistants, what those visits are worth, and whether AI is changing your Google traffic. Most analytics tools count these visits as direct or referral traffic; Ansvisor tells each assistant apart."
+          "text": "**AI Traffic & Revenue** in the sidebar (called AI Referral Traffic until December 2026) opens the page that measures real visits to your site from AI assistants, what those visits are worth, and whether AI is changing your Google traffic. Most analytics tools count these visits as direct or referral traffic; Ansvisor tells each assistant apart."
         },
         {
           "heading": "The tabs",
@@ -1315,7 +1316,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "The **Pages** tab of **AI Traffic Analytics** answers which pages get AI visits, which don't, and why: **Top Landing Pages**, then the pages by status. The **Google Search** tab's Search Console tables show whether AI is changing your Google traffic."
+          "text": "The **Pages** tab of **AI Traffic & Revenue** answers which pages get AI visits, which don't, and why: **Top Landing Pages**, then the pages by status. The **Google Search** tab's Search Console tables show whether AI is changing your Google traffic."
         },
         {
           "heading": "The Pages tabs",
@@ -1500,7 +1501,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "The **Data sources** strip at the top of **AI Traffic Analytics**' **Overview** tab shows the four sources the page reads, each with its icon and a dot for its state: green when it sends data, amber while it syncs, an empty ring when it isn't connected. A section whose source isn't connected stays on its tab with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source."
+          "text": "The **Data sources** strip at the top of **AI Traffic & Revenue**' **Overview** tab shows the four sources the page reads, each with its icon and a dot for its state: green when it sends data, amber while it syncs, an empty ring when it isn't connected. A section whose source isn't connected stays on its tab with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source."
         },
         {
           "heading": "What each source adds",
@@ -1524,7 +1525,7 @@
         },
         {
           "heading": "Connect Fastly AI bot logs",
-          "text": "On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Fastly HTTPS log stream**. Create the connection and copy its endpoint, bearer header and custom log format. The secret is shown once.\n\nIn Fastly, add an **HTTPS logging endpoint**. Use the endpoint from Ansvisor, set the method to **POST**, and add an **Authorization** header with the bearer value. Choose newline-delimited entries and a custom log format, paste the format supplied by Ansvisor, and activate the service configuration. Ansvisor answers the domain-control challenge automatically, so no DNS record is needed.\n\nFastly sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
+          "text": "On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Fastly HTTPS log stream**. Create the connection and copy its endpoint, bearer header and custom log format. The secret is shown once.\n\nIn Fastly, add an **HTTPS logging endpoint**. Use the endpoint from Ansvisor, set the method to **POST**, and add an **Authorization** header with the bearer value. Choose newline-delimited entries and a custom log format, paste the format supplied by Ansvisor, and activate the service configuration. Ansvisor answers the domain-control challenge automatically, so no DNS record is needed.\n\nFastly sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
         },
         {
           "heading": "When the first numbers arrive",
@@ -1532,15 +1533,15 @@
         },
         {
           "heading": "Connect Netlify AI bot logs",
-          "text": "Netlify log drains are available on Enterprise plans. On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Netlify log drain**. Create the connection and copy its endpoint and bearer header. The secret is shown once.\n\nIn Netlify, open your site's **Log drains** and add a **General HTTP endpoint** drain. Use the endpoint from Ansvisor, keep the format Netlify suggests for HTTP endpoints, and add the **Authorization** header with the bearer value.\n\nNetlify sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
+          "text": "Netlify log drains are available on Enterprise plans. On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Netlify log drain**. Create the connection and copy its endpoint and bearer header. The secret is shown once.\n\nIn Netlify, open your site's **Log drains** and add a **General HTTP endpoint** drain. Use the endpoint from Ansvisor, keep the format Netlify suggests for HTTP endpoints, and add the **Authorization** header with the bearer value.\n\nNetlify sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
         },
         {
           "heading": "Connect Akamai AI bot logs",
-          "text": "On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.\n\nIn Akamai Control Center, create a DataStream 2 stream for your site's property. Tick the data set fields, and pick the log format and the **Custom HTTPS** destination, as the setup steps in Ansvisor show. Set the endpoint, and set **Authentication** to **Basic** with the username and password.\n\nDataStream sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
+          "text": "On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.\n\nIn Akamai Control Center, create a DataStream 2 stream for your site's property. Tick the data set fields, and pick the log format and the **Custom HTTPS** destination, as the setup steps in Ansvisor show. Set the endpoint, and set **Authentication** to **Basic** with the username and password.\n\nDataStream sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
         },
         {
           "heading": "Connect a WordPress site's AI bot requests",
-          "text": "On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Any server (webhook)**. Create the connection and copy its endpoint and secret. The secret is shown once.\n\nInstall the **Ansvisor AI Bots** plugin from Ansvisor's GitHub repository and activate it. In WordPress, open **Settings › Ansvisor AI bots** and paste the endpoint and the secret. If the site is behind a proxy or CDN, pick the header that carries the visitor's IP.\n\nThe plugin sends only AI bot requests, after each page is sent. Pages served from a cache or a CDN in front of WordPress never reach it."
+          "text": "On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Any server (webhook)**. Create the connection and copy its endpoint and secret. The secret is shown once.\n\nInstall the **Ansvisor AI Bots** plugin from Ansvisor's GitHub repository and activate it. In WordPress, open **Settings › Ansvisor AI bots** and paste the endpoint and the secret. If the site is behind a proxy or CDN, pick the header that carries the visitor's IP.\n\nThe plugin sends only AI bot requests, after each page is sent. Pages served from a cache or a CDN in front of WordPress never reach it."
         }
       ]
     },
@@ -2238,7 +2239,7 @@
         },
         {
           "heading": "What the panel looks at",
-          "text": "Above the box in the panel, chips show what you have on screen: the page, your brand, the date range and the filters you picked. Chat answers for the page's dates and filters unless you ask otherwise. They follow the page while the panel is open; click **×** on one to leave it out, until you start a new chat.\n\nAn empty panel offers a few questions about the page, some from what the page shows, such as the platform that moved most. Click one to put it in the box, then edit it or send it.\n\nThe speech bubble icon next to a table's or chart's title, on a tracked prompt and on an Action Center action opens the panel with it attached, so you can ask about it directly. You find it on Visibility's Overview, Mentions and Citations tabs, AI Referral Traffic, Prompts and Action Center."
+          "text": "Above the box in the panel, chips show what you have on screen: the page, your brand, the date range and the filters you picked. Chat answers for the page's dates and filters unless you ask otherwise. They follow the page while the panel is open; click **×** on one to leave it out, until you start a new chat.\n\nAn empty panel offers a few questions about the page, some from what the page shows, such as the platform that moved most. Click one to put it in the box, then edit it or send it.\n\nThe speech bubble icon next to a table's or chart's title, on a tracked prompt and on an Action Center action opens the panel with it attached, so you can ask about it directly. You find it on Visibility's Overview, Mentions and Citations tabs, AI Traffic & Revenue, Prompts and Action Center."
         },
         {
           "heading": "Numbers that match the page",
@@ -3660,7 +3661,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "Competitors are the brands Ansvisor compares with yours in AI answers to your tracked prompts. You add and remove them on the **Competitors** page, under **Analytics** in the sidebar, right after **Prompts**, and each one then appears in **Tracked Competitors** for a head-to-head comparison."
+          "text": "Competitors are the brands Ansvisor compares with yours in AI answers to your tracked prompts. You add and remove them on the **Competitors** page, under **Analytics & Data** in the sidebar, right after **Prompts**, and each one then appears in **Tracked Competitors** for a head-to-head comparison."
         },
         {
           "heading": "Open the Competitors page",
@@ -3734,7 +3735,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "The **Competitors** page, under **Analytics** in the sidebar, right after **Prompts**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand."
+          "text": "The **Competitors** page, under **Analytics & Data** in the sidebar, right after **Prompts**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand."
         },
         {
           "heading": "Your next goal",
@@ -4967,7 +4968,7 @@
         },
         {
           "heading": "The AI Traffic snippet comes later",
-          "text": "Setup never asks you to add code to your site. Once you've seen your first results and want to measure the visits AI assistants send you, add your brand's AI Traffic snippet: one line for your site's head. Without it, AI Traffic shows no AI visits, conversions or revenue; everything else works.\n\nYou'll find it among the **Setup** steps of your **Playbook** in the Action Center, on **AI Referral Traffic** in the sidebar, and in **Settings › Brands**, on your brand's **Tracking** tab. Someone else edits your site? **Email this to my developer** on **AI Referral Traffic** opens your email app with the snippet and the steps."
+          "text": "Setup never asks you to add code to your site. Once you've seen your first results and want to measure the visits AI assistants send you, add your brand's AI Traffic snippet: one line for your site's head. Without it, AI Traffic shows no AI visits, conversions or revenue; everything else works.\n\nYou'll find it among the **Setup** steps of your **Playbook** in the Action Center, on **AI Traffic & Revenue** in the sidebar, and in **Settings › Brands**, on your brand's **Tracking** tab. Someone else edits your site? **Email this to my developer** on **AI Traffic & Revenue** opens your email app with the snippet and the steps."
         },
         {
           "heading": "Set up your brand with a plan active",
@@ -5022,15 +5023,15 @@
         },
         {
           "heading": "Green: New results",
-          "text": "A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Visibility** and **Prompts** in the menu, and on the page's tabs that have them: **Overview**, **Mentions** and **Citations**, and **Tracked** in **Prompts**. On **AI Referral Traffic**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page."
+          "text": "A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Visibility** and **Prompts** in the menu, and on the page's tabs that have them: **Overview**, **Mentions** and **Citations**, and **Tracked** in **Prompts**. On **AI Traffic & Revenue**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page."
         },
         {
           "heading": "Yellow: Needs you",
-          "text": "A yellow dot means something waits for you. It shows on **Actions** in the **Action Center** when new actions arrive, on **Opportunities** in **Content** when new opportunities arrive, on **Prompt Suggestions** when there are new suggestions, and on **Tracked Prompts** while prompts wait because your plan is full. On **AI Referral Traffic**, it stays until the snippet or Google Analytics is connected. Only admins and managers see yellow dots."
+          "text": "A yellow dot means something waits for you. It shows on **Actions** in the **Action Center** when new actions arrive, on **Opportunities** in **Content** when new opportunities arrive, on **Prompt Suggestions** when there are new suggestions, and on **Tracked Prompts** while prompts wait because your plan is full. On **AI Traffic & Revenue**, it stays until the snippet or Google Analytics is connected. Only admins and managers see yellow dots."
         },
         {
           "heading": "Red: Needs attention",
-          "text": "A red dot with a **!** means something broke and needs fixing. It shows on **AI Referral Traffic** when Search Console or Google Analytics is disconnected, on **Audit** when the latest audit found your site blocking AI crawlers, on **Library** in **Content** when a page didn't reach your CMS, and on **Agents** when the latest run of one of your agents failed. Opening the page doesn't clear it: it goes once the problem is fixed. **Today** lists it first under **Waiting for you**, with a link to fix it. Only admins and managers see red dots, and the demo brand shows none."
+          "text": "A red dot with a **!** means something broke and needs fixing. It shows on **AI Traffic & Revenue** when Search Console or Google Analytics is disconnected, on **Audit** when the latest audit found your site blocking AI crawlers, on **Library** in **Content** when a page didn't reach your CMS, and on **Agents** when the latest run of one of your agents failed. Opening the page doesn't clear it: it goes once the problem is fixed. **Today** lists it first under **Waiting for you**, with a link to fix it. Only admins and managers see red dots, and the demo brand shows none."
         },
         {
           "heading": "Grey: Working on it",
@@ -5099,7 +5100,7 @@
         },
         {
           "heading": "Add the tracking snippet",
-          "text": "The optional tracking snippet fills **AI Referral Traffic**: real visits that arrive on your site from AI answer engines. Setup doesn't ask for it: add it whenever you're ready, once you've seen your first results. To add it:\n\n1. Pick **AI Referral Traffic** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.\n2. Copy the snippet.\n3. Paste it into the head section of your site's pages, just before the head closes. On WordPress, use a header injection plugin; on a static site, edit your template.\n\nOnce the snippet sends a visit, **Tracking snippet** in the **Data sources** strip shows it as active, with the time of the last visit."
+          "text": "The optional tracking snippet fills **AI Traffic & Revenue**: real visits that arrive on your site from AI answer engines. Setup doesn't ask for it: add it whenever you're ready, once you've seen your first results. To add it:\n\n1. Pick **AI Traffic & Revenue** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.\n2. Copy the snippet.\n3. Paste it into the head section of your site's pages, just before the head closes. On WordPress, use a header injection plugin; on a static site, edit your template.\n\nOnce the snippet sends a visit, **Tracking snippet** in the **Data sources** strip shows it as active, with the time of the last visit."
         },
         {
           "heading": "While the first tracking runs",
@@ -6476,7 +6477,7 @@
         },
         {
           "heading": "The value table and the revenue scenario",
-          "text": "The last page adds up the Google searches your questions' keywords get a month in your country, and prices 2%, 5% and 10% of them as AI visits at the median Google Ads cost per click of those keywords. It does so only when at least five keywords have a cost per click and the median looks plausible (up to $100 a click). When those clicks cost less than Starter, the card says so instead of claiming a saving. A revenue line appears only if you gave an average order or deal value, and its conversion rate is an assumption. Both are scenarios, not a forecast or a guarantee. **AI Referral Traffic** measures your real visits from AI answers once it's set up."
+          "text": "The last page adds up the Google searches your questions' keywords get a month in your country, and prices 2%, 5% and 10% of them as AI visits at the median Google Ads cost per click of those keywords. It does so only when at least five keywords have a cost per click and the median looks plausible (up to $100 a click). When those clicks cost less than Starter, the card says so instead of claiming a saving. A revenue line appears only if you gave an average order or deal value, and its conversion rate is an assumption. Both are scenarios, not a forecast or a guarantee. **AI Traffic & Revenue** measures your real visits from AI answers once it's set up."
         }
       ]
     },
@@ -7276,11 +7277,11 @@
         },
         {
           "heading": "Areas and their pages",
-          "text": "The left menu lists the areas under **Analytics** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
+          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",
-          "text": "The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Lost this week**, **Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. **Lost this week** got its own line in December 2026: a role that had **Overview** off sees it until you untick it too. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there.\n\nUntil an admin hides something, every role sees every section."
+          "text": "The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics & Data**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Lost this week**, **Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. **Lost this week** got its own line in December 2026: a role that had **Overview** off sees it until you untick it too. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there.\n\nUntil an admin hides something, every role sees every section."
         },
         {
           "heading": "Connect AI apps (MCP)",
@@ -7791,7 +7792,7 @@
         },
         {
           "heading": "The work areas",
-          "text": "- **Founders & leaders**: Action Center, Agents, Chat, Visibility, Mentions, AI Referral Traffic, Reports, Competitors.\n- **AEO/GEO & Audit**: Action Center, Agents, Content, Audit, Citations, AI Referral Traffic, Reports.\n- **Content**: Action Center, Agents, Chat, Content, Prompts, Citations, Reports.\n- **Brand & PR**: Action Center, Agents, Chat, Visibility, Mentions, Citations, Reports, Competitors.\n- **Growth**: Action Center, Agents, Chat, Visibility, Prompts, Citations, AI Referral Traffic, Reports, Competitors.\n- **Product Development**: Action Center, Agents, Chat, Visibility, Prompts, Mentions, Product Visibility, Reports.\n- **Business Development**: Action Center, Agents, Chat, Visibility, Prompts, Mentions, Citations, Reports, Competitors.\n- **Developers**: Action Center, Agents, Audit, Prompts, Citations, AI Referral Traffic, Reports.\n- **Analytics**: Action Center, Agents, Visibility, Prompts, Mentions, Citations, Product Visibility, AI Referral Traffic, Reports, Competitors."
+          "text": "- **Founders & leaders**: Action Center, Agents, Chat, Visibility, Mentions, AI Traffic & Revenue, Reports, Competitors.\n- **AEO/GEO & Audit**: Action Center, Agents, Content, Audit, Citations, AI Traffic & Revenue, Reports.\n- **Content**: Action Center, Agents, Chat, Content, Prompts, Citations, Reports.\n- **Brand & PR**: Action Center, Agents, Chat, Visibility, Mentions, Citations, Reports, Competitors.\n- **Growth**: Action Center, Agents, Chat, Visibility, Prompts, Citations, AI Traffic & Revenue, Reports, Competitors.\n- **Product Development**: Action Center, Agents, Chat, Visibility, Prompts, Mentions, Product Visibility, Reports.\n- **Business Development**: Action Center, Agents, Chat, Visibility, Prompts, Mentions, Citations, Reports, Competitors.\n- **Developers**: Action Center, Agents, Audit, Prompts, Citations, AI Traffic & Revenue, Reports.\n- **Analytics**: Action Center, Agents, Visibility, Prompts, Mentions, Citations, Product Visibility, AI Traffic & Revenue, Reports, Competitors."
         },
         {
           "heading": "Where you pick them",
@@ -8066,7 +8067,7 @@
         },
         {
           "heading": "Other ways to start an audit",
-          "text": "- **Audit selected** on the **Issues** tab, or **Audit all** under its **Not audited** filter;\n- **Re-audit** on the pages you select on the **Pages** tab;\n- **Audit page** on a landing page of the **AI Referral Traffic** page, or **Audit pages** for several;\n- the re-run icon at the top of a report, to audit the same page again;\n- auto-audit, which audits your top-priority pages on its own.\n\nAudits started in bulk run a few at a time."
+          "text": "- **Audit selected** on the **Issues** tab, or **Audit all** under its **Not audited** filter;\n- **Re-audit** on the pages you select on the **Pages** tab;\n- **Audit page** on a landing page of the **AI Traffic & Revenue** page, or **Audit pages** for several;\n- the re-run icon at the top of a report, to audit the same page again;\n- auto-audit, which audits your top-priority pages on its own.\n\nAudits started in bulk run a few at a time."
         },
         {
           "heading": "Before a bulk audit",
@@ -8284,11 +8285,11 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has four tabs, **Overview**, **Lost this week**, **Mentions** and **Citations**, and a fifth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it."
+          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has four tabs, **Overview**, **Lost this week**, **Mentions** and **Citations**, and a fifth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics & Data** group of the menu, with Prompts right after it."
         },
         {
           "heading": "The tabs and how to reach them",
-          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
+          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics & Data** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
         },
         {
           "heading": "Coming back to Visibility",

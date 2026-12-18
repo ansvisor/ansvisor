@@ -886,7 +886,7 @@
     "chatSetUp": "Set up",
     "actionCenter": "Action Center",
     "insights": "Visibility",
-    "traffic": "AI Referral Traffic",
+    "traffic": "AI Traffic & Revenue",
     "ads": "Ads",
     "adsEarlyAccess": "Early access",
     "prompts": "Prompts",
@@ -901,7 +901,7 @@
     "products": "Products",
     "reports": "Reports",
     "settings": "Settings",
-    "analytics": "Analytics",
+    "analytics": "Analytics & Data",
     "execution": "Execution",
     "analyticsHint": "Track · measure · discover",
     "executionHint": "Act · improve · win",
@@ -3525,7 +3525,7 @@
         },
         "noSignalsTopicOpportunity": "This action was sent from Visibility's Opportunities, so it has no detection signals. Its evidence is the topic and suggested prompts on the Overview tab.",
         "noSignalsMentionReview": "This action was sent from Mentions, so it has no detection signals. Its evidence is the answers quoted on the Overview tab.",
-        "noSignalsTrafficPages": "This action was sent from AI Traffic Analytics, so it has no detection signals. Its evidence is the pages and figures on the Overview tab.",
+        "noSignalsTrafficPages": "This action was sent from AI Traffic & Revenue, so it has no detection signals. Its evidence is the pages and figures on the Overview tab.",
         "noSignalsAuditPage": "This action was sent from a Site Audit report, so it has no detection signals. Its evidence is the page and the checks it fails on the Overview tab.",
         "noSignalsShoppingLinks": "This action comes from the catalog check after each sync, so it has no detection signals. Its evidence is the page and the products on the Overview tab.",
         "noSignalsChat": "This action was sent from Chat, so it has no detection signals. Its evidence is the finding on the Overview tab, and any added later in History.",
@@ -3646,7 +3646,7 @@
         },
         "trafficPages": {
           "source": "Source",
-          "sourceValue": "AI Traffic Analytics › Pages · {list}",
+          "sourceValue": "AI Traffic & Revenue › Pages · {list}",
           "lists": {
             "cited_not_clicked": "Cited, not clicked",
             "no_ai_traffic": "No AI traffic"
@@ -4487,9 +4487,9 @@
         "citedTitleMany": "Turn AI answers citing {count, plural, one {# page} other {# pages}} into visits",
         "noAiTitle": "Capture AI traffic for {page}",
         "noAiTitleMany": "Capture AI traffic for {count, plural, one {# page} other {# pages}}",
-        "description": "Sent from AI Traffic Analytics: pages from the Pages section.",
-        "citedDescription": "Sent from AI Traffic Analytics: AI answers cited {count, plural, one {this page} other {these pages}} {citations, plural, one {# time} other {# times}} in the range, and none sent a visit.",
-        "noAiDescription": "Sent from AI Traffic Analytics: {count, plural, one {a page} other {# pages}} with visitors or in your sitemap that got no AI visit in the range.",
+        "description": "Sent from AI Traffic & Revenue: pages from the Pages section.",
+        "citedDescription": "Sent from AI Traffic & Revenue: AI answers cited {count, plural, one {this page} other {these pages}} {citations, plural, one {# time} other {# times}} in the range, and none sent a visit.",
+        "noAiDescription": "Sent from AI Traffic & Revenue: {count, plural, one {a page} other {# pages}} with visitors or in your sitemap that got no AI visit in the range.",
         "goal": "Earn AI-referred visits to these pages."
       },
       "chat_finding": {
@@ -5199,8 +5199,8 @@
     },
     "productVisibility": { "name": "Read Product Visibility", "step": "Read Product Visibility" },
     "aiReferralTraffic": {
-      "name": "Read AI Referral Traffic",
-      "step": "Read AI Referral Traffic"
+      "name": "Read AI Traffic & Revenue",
+      "step": "Read AI Traffic & Revenue"
     },
     "siteAudits": { "name": "Read Site Audits", "step": "Read Site Audit" },
     "siteAuditIssues": { "name": "Read Site Audit issues", "step": "Read Site Audit" },
@@ -8008,7 +8008,7 @@
         "citations": "Citations",
         "competitors": "Competitors",
         "product_visibility": "Product Visibility",
-        "ai_traffic": "AI Referral Traffic",
+        "ai_traffic": "AI Traffic & Revenue",
         "site_audit": "Site Audit",
         "action_center": "Action Center",
         "content": "Content",
@@ -16011,7 +16011,7 @@
       "pagesTable": "Top Landing Pages"
     },
     "loadingRange": "Loading the selected range",
-    "title": "AI Traffic Analytics",
+    "title": "AI Traffic & Revenue",
     "description": "Track which AI bots are crawling your website.",
     "totalCrawls": "Total Crawls",
     "uniqueBots": "Unique Bots",
@@ -23946,7 +23946,7 @@
         "howTitle": "How it works",
         "how1": "The script detects visitors coming from AI platforms (ChatGPT, Perplexity, Claude, Gemini, Copilot, etc.)",
         "how2": "Only AI-referred visits are tracked — regular traffic is ignored",
-        "how3": "Data appears in your AI Traffic Analytics dashboard",
+        "how3": "Data appears on your AI Traffic & Revenue page",
         "how4": "The script is lightweight (~1KB) and does not affect page performance",
         "none": "No tracking code available for this brand.",
         "noneHint": "A tracking code is automatically generated when the brand is created."
@@ -24262,7 +24262,7 @@
           "label": "Thank-you survey",
           "infoLabel": "About the thank-you survey",
           "help": "After an order or a form, a small card on your site asks \"How did you hear about us?\" It shows the AI that sends people without a click.",
-          "details": "Asked in your site's language, of every visitor, once in 90 days per browser. The answers show in AI Traffic Analytics.",
+          "details": "Asked in your site's language, of every visitor, once in 90 days per browser. The answers show in AI Traffic & Revenue.",
           "retag": "For the survey, copy the tag below again: it now has data-s=\"1\".",
           "infoShopify": "Orders in a Shopify checkout don't get the card: Shopify's pixel runs apart from your store's pages.",
           "infoPrivacy": "The card doesn't say Ansvisor. Only the answer, whether the browser came from an AI assistant, the goal, the value and the page are kept: never a name, an email, an IP or what a form said.",

@@ -885,7 +885,7 @@
     "chatSetUp": "Kurulum",
     "actionCenter": "Aksiyon Merkezi",
     "insights": "Görünürlük",
-    "traffic": "AI Yönlendirme Trafiği",
+    "traffic": "AI Trafik ve Gelir",
     "ads": "Reklamlar",
     "adsEarlyAccess": "Erken erişim",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "Ürünler",
     "reports": "Raporlar",
     "settings": "Ayarlar",
-    "analytics": "Analitik",
+    "analytics": "Analitik ve Veri",
     "execution": "Aksiyonlar",
     "analyticsHint": "Takip et · ölç · keşfet",
     "executionHint": "Uygula · iyileştir · kazan",
@@ -3523,7 +3523,7 @@
         },
         "noSignalsTopicOpportunity": "Bu aksiyon Görünürlük altındaki Fırsatlar bölümünden gönderildi, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesindeki konu ve önerilen Prompt'lardır.",
         "noSignalsMentionReview": "Bu aksiyon Bahsedilmeler bölümünden gönderildi, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesinde alıntılanan yanıtlardır.",
-        "noSignalsTrafficPages": "Bu aksiyon AI Trafik Analitiği bölümünden gönderildi, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesindeki sayfalar ve rakamlardır.",
+        "noSignalsTrafficPages": "Bu aksiyon AI Trafik ve Gelir bölümünden gönderildi, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesindeki sayfalar ve rakamlardır.",
         "noSignalsAuditPage": "Bu aksiyon bir Site Denetim raporundan gönderildi, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesindeki sayfa ve geçemediği kontrollerdir.",
         "noSignalsShoppingLinks": "Bu aksiyon her senkronizasyondan sonraki katalog kontrolünden gelir, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesindeki sayfa ve ürünlerdir.",
         "noSignalsChat": "Bu aksiyon Chat'ten gönderildi, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesindeki bulgu ve daha sonra Geçmiş'e eklenenlerdir.",
@@ -3644,7 +3644,7 @@
         },
         "trafficPages": {
           "source": "Kaynak",
-          "sourceValue": "AI Trafik Analitiği › Sayfalar · {list}",
+          "sourceValue": "AI Trafik ve Gelir › Sayfalar · {list}",
           "lists": {
             "cited_not_clicked": "Atıfta bulunuldu, tıklanmadı",
             "no_ai_traffic": "AI trafiği yok"
@@ -3978,10 +3978,10 @@
         "traffic": {
           "title": "Yapay zekadan gelen ziyaretleri görün",
           "summary": "Hangi platformlar hangi sayfalara ziyaretçi gönderiyor.",
-          "open": "AI Trafik Analitiği'ni Aç",
+          "open": "AI Trafik ve Gelir'i Aç",
           "doneWhen": "Sayfa açıldı",
           "why": ["Hangi yapay zeka platformlarının hangi sayfalara ziyaretçi gönderdiği."],
-          "how": ["AI Trafik Analitiği'ni Aç", "En popüler sayfalarınızı kontrol edin"]
+          "how": ["AI Trafik ve Gelir'i Aç", "En popüler sayfalarınızı kontrol edin"]
         },
         "pick_content": {
           "title": "Önerilerden içerik seçin",
@@ -4498,9 +4498,9 @@
         "citedTitleMany": "{count, plural, one {# sayfaya} other {# sayfaya}} atıfta bulunan yapay zeka yanıtlarını ziyarete dönüştürün",
         "noAiTitle": "{page} için yapay zeka trafiği yakalayın",
         "noAiTitleMany": "{count, plural, one {# sayfa} other {# sayfa}} için yapay zeka trafiği yakalayın",
-        "description": "AI Trafik Analitiği üzerinden gönderildi: Sayfalar bölümündeki sayfalar.",
-        "citedDescription": "AI Trafik Analitiği üzerinden gönderildi: Yapay zeka yanıtları bu tarih aralığında {count, plural, one {bu sayfaya} other {bu sayfalara}} {citations, plural, one {# kez} other {# kez}} atıfta bulundu ancak hiçbiri ziyaret getirmedi.",
-        "noAiDescription": "AI Trafik Analitiği üzerinden gönderildi: Ziyaretçisi olan veya site haritanızda yer alan ancak bu aralıkta hiç yapay zeka ziyareti almayan {count, plural, one {bir sayfa} other {# sayfa}}.",
+        "description": "AI Trafik ve Gelir üzerinden gönderildi: Sayfalar bölümündeki sayfalar.",
+        "citedDescription": "AI Trafik ve Gelir üzerinden gönderildi: Yapay zeka yanıtları bu tarih aralığında {count, plural, one {bu sayfaya} other {bu sayfalara}} {citations, plural, one {# kez} other {# kez}} atıfta bulundu ancak hiçbiri ziyaret getirmedi.",
+        "noAiDescription": "AI Trafik ve Gelir üzerinden gönderildi: Ziyaretçisi olan veya site haritanızda yer alan ancak bu aralıkta hiç yapay zeka ziyareti almayan {count, plural, one {bir sayfa} other {# sayfa}}.",
         "goal": "Bu sayfalara yapay zeka yönlendirmeli ziyaretler kazanın."
       },
       "chat_finding": {
@@ -5258,8 +5258,8 @@
       "step": "Ürün Görünürlüğünü oku"
     },
     "aiReferralTraffic": {
-      "name": "AI Yönlendirme Trafiğini oku",
-      "step": "AI Yönlendirme Trafiğini oku"
+      "name": "AI Trafik ve Gelir'i oku",
+      "step": "AI Trafik ve Gelir'i oku"
     },
     "siteAudits": {
       "name": "Site Denetimlerini oku",
@@ -5471,15 +5471,15 @@
     },
     "aiConvertingPages": {
       "name": "AI ziyaretçilerinin nerede dönüştüğünü oku",
-      "step": "AI Trafik Analitiği · AI ziyaretçilerinin dönüştüğü yerler okundu"
+      "step": "AI Trafik ve Gelir · AI ziyaretçilerinin dönüştüğü yerler okundu"
     },
     "aiPipeline": {
       "name": "AI kaynaklı fırsat havuzunu oku",
-      "step": "AI Trafik Analitiği · AI kaynaklı fırsat havuzu okundu"
+      "step": "AI Trafik ve Gelir · AI kaynaklı fırsat havuzu okundu"
     },
     "aiVisits": {
       "name": "AI ziyaretlerini oku",
-      "step": "AI Trafik Analitiği · Ziyaretler okundu"
+      "step": "AI Trafik ve Gelir · Ziyaretler okundu"
     },
     "promptConversions": {
       "name": "Dönüşüm sağlayan sayfalarda atıf alan Prompt'ları oku",
@@ -8359,7 +8359,7 @@
         "citations": "Atıflar",
         "competitors": "Rakipler",
         "product_visibility": "Ürün Görünürlüğü",
-        "ai_traffic": "AI Yönlendirme Trafiği",
+        "ai_traffic": "AI Trafik ve Gelir",
         "site_audit": "Site Denetimi",
         "action_center": "Aksiyon Merkezi",
         "content": "İçerik",
@@ -13201,7 +13201,7 @@
           "days": "İlk AI taraması: {bot}, yayına girdikten {count, plural, one {# gün} other {# gün}} sonra",
           "onDay": "İlk AI taraması: {bot}, {date} tarihinde",
           "none": "Yayına girdiğinden beri henüz AI taraması yapılmadı",
-          "noLogs": "AI botlarının bunu ilk ne zaman ziyaret ettiğini görmek için AI Trafik Analitiği içinden AI botu günlüklerini bağlayın"
+          "noLogs": "AI botlarının bunu ilk ne zaman ziyaret ettiğini görmek için AI Trafik ve Gelir içinden AI botu günlüklerini bağlayın"
         },
         "webflow": {
           "queued": "{when} tarihinden beri Webflow'a gönderiliyor",
@@ -16386,7 +16386,7 @@
       "pagesTable": "En Çok Ziyaret Edilen Açılış Sayfaları"
     },
     "loadingRange": "Seçilen tarih aralığı yükleniyor",
-    "title": "AI Trafik Analitiği",
+    "title": "AI Trafik ve Gelir",
     "description": "Web sitenizi hangi AI botlarının taradığını takip edin.",
     "totalCrawls": "Toplam Tarama",
     "uniqueBots": "Tekil Botlar",
@@ -23557,7 +23557,7 @@
       "synced": "HubSpot'tan {when} okundu: {contacts, plural, one {# AI kaynaklı kişi} other {# AI kaynaklı kişi}}, {deals, plural, one {# anlaşma} other {# anlaşma}}.",
       "syncFailed": "HubSpot'un son okuma işlemi başarısız oldu. Şimdi eşitle'yi deneyin veya HubSpot'u yeniden bağlayın.",
       "notSynced": "Henüz HubSpot'tan okunmadı. İlk okuma bir gün içinde çalışır.",
-      "syncStarted": "HubSpot okunuyor. AI Trafik Analitiği'nin AI kaynaklı ardışık düzeni bir veya iki dakika içinde güncellenir.",
+      "syncStarted": "HubSpot okunuyor. AI Trafik ve Gelir'in AI kaynaklı ardışık düzeni bir veya iki dakika içinde güncellenir.",
       "allowedBy": "{date} tarihinde {name} tarafından izin verildi: {what}.",
       "allowedOn": "{date} tarihinde izin verildi: {what}.",
       "allowedWhat": {
@@ -24307,7 +24307,7 @@
         "howTitle": "Nasıl çalışır",
         "how1": "Script, yapay zeka platformlarından (ChatGPT, Perplexity, Claude, Gemini, Copilot vb.) gelen ziyaretçileri algılar",
         "how2": "Yalnızca yapay zekadan gelen ziyaretler takip edilir — normal trafik yok sayılır",
-        "how3": "Veriler Yapay Zeka Trafik Analizi panonuzda görünür",
+        "how3": "Veriler AI Trafik ve Gelir sayfanızda görünür",
         "how4": "Script hafiftir (~1 KB) ve sayfa performansını etkilemez",
         "none": "Bu marka için kullanılabilir takip kodu yok.",
         "noneHint": "Takip kodu, marka oluşturulduğunda otomatik olarak üretilir."
@@ -24623,7 +24623,7 @@
           "label": "Teşekkür anketi",
           "infoLabel": "Teşekkür anketi hakkında",
           "help": "Bir sipariş ya da formdan sonra sitenizdeki küçük bir kart \"Bizi nereden duydunuz?\" diye sorar. Tıklama olmadan insan gönderen AI’ı gösterir.",
-          "details": "Sitenizin dilinde, her ziyaretçiye, bir tarayıcıda 90 günde bir sorulur. Yanıtlar AI Trafik Analitiği sayfasında görünür.",
+          "details": "Sitenizin dilinde, her ziyaretçiye, bir tarayıcıda 90 günde bir sorulur. Yanıtlar AI Trafik ve Gelir sayfasında görünür.",
           "retag": "Anket için aşağıdaki etiketi bu hâliyle yeniden kopyalayın: artık data-s=\"1\" içeriyor.",
           "infoShopify": "Shopify ödeme sayfasındaki siparişlerde kart çıkmaz: Shopify pikseli mağazanızın sayfalarından ayrı çalışır.",
           "infoPrivacy": "Kartta Ansvisor adı geçmez. Yalnızca yanıt, tarayıcının bir AI asistanından gelip gelmediği, hedef, değer ve sayfa saklanır: ad, e-posta, IP ya da formda yazılanlar asla saklanmaz.",

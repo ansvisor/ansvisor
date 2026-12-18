@@ -191,7 +191,9 @@ describe('MobileNav', () => {
       expect(mode('chat')?.getAttribute('href')).toBe('/dashboard/chat');
       expect(mode('workspace')?.getAttribute('aria-current')).toBe('true');
       expect(document.querySelector('nav a[href="/dashboard/chat"]')).toBeNull();
-      expect(document.querySelector('[data-nav-group="Analytics"]')?.textContent).toBe('Analytics');
+      expect(document.querySelector('[data-nav-group="Analytics"]')?.textContent).toBe(
+        'Analytics & Data',
+      );
       expect(document.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
         'Track · measure · discover',
       );

@@ -40,7 +40,7 @@ An action about AI visits names its pages by path, and what the night measured o
 - **Prompts**: the prompts whose **Target URLs** include the pages. For product pages, the prompts each product is asked in most.
 - **Bridge links**: each suggested link, the page it goes on, the page it points to, its link text and why.
 
-These come from what **AI Referral Traffic** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal.
+These come from what **AI Traffic & Revenue** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal.
 
 ## Tasks for a technical fix
 

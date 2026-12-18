@@ -144,7 +144,7 @@ describe('the menu', () => {
     );
     // Visibility, the area shown, with its pages open under it (owner, 2026-12-16).
     expect(rows()).toEqual([
-      '# Analytics',
+      '# Analytics & Data',
       'Visibility',
       'Overview',
       'Lost prompts',
@@ -152,7 +152,7 @@ describe('the menu', () => {
       'Citations',
       'Prompts',
       'Competitors',
-      'AI Referral Traffic',
+      'AI Traffic & Revenue',
       '# Execution',
       'Action Center',
       'Content',
@@ -170,7 +170,7 @@ describe('the menu', () => {
   it('keeps Ads last in ANALYTICS, with its New pill, only with Ads on', async () => {
     await render({ ads: true });
     const all = rows();
-    expect(all.indexOf('Ads')).toBe(all.indexOf('AI Referral Traffic') + 1);
+    expect(all.indexOf('Ads')).toBe(all.indexOf('AI Traffic & Revenue') + 1);
     expect(all.indexOf('# Execution')).toBe(all.indexOf('Ads') + 1);
     expect(link('/dashboard/ads')?.querySelector('[data-slot="new-pill"]')?.textContent).toBe(
       'New',
@@ -227,7 +227,7 @@ describe('the menu', () => {
     expect(link('/dashboard/chat')).toBeNull();
     // Locked items show the plan they need, with the crown.
     expect(container.textContent).toContain('ChatGrowth');
-    expect(container.textContent).toContain('AI Referral TrafficGrowth');
+    expect(container.textContent).toContain('AI Traffic & RevenueGrowth');
     const locked = [...container.querySelectorAll('aside span.cursor-not-allowed')];
     expect(locked.map((el) => el.querySelector('[data-slot="badge"]')?.textContent)).toEqual([
       'Growth',
