@@ -32,7 +32,7 @@ afterEach(() => {
   container.remove();
 });
 
-function render(words: typeof messages, emailMatches = true) {
+function render(words: typeof messages, emailMatches = true, needsPassword = true) {
   act(() => {
     root.render(
       <NextIntlClientProvider locale="en" messages={words} timeZone="UTC">
@@ -43,6 +43,7 @@ function render(words: typeof messages, emailMatches = true) {
           role="agency_partner"
           currentUserEmail={emailMatches ? 'ada@acme.example' : 'bob@other.example'}
           emailMatches={emailMatches}
+          needsPassword={needsPassword}
         />
       </NextIntlClientProvider>,
     );
@@ -59,6 +60,20 @@ describe('AcceptInvitationCard', () => {
     expect(container.querySelector('span.font-medium.text-foreground')?.textContent).toBe(
       'Agency Partner',
     );
+  });
+
+  it('asks the account the invite e-mail created for a name and password', () => {
+    render(messages);
+    expect(container.querySelector('#invite-password')).not.toBeNull();
+    expect(container.querySelector('#invite-fullname')).not.toBeNull();
+  });
+
+  it('only asks someone with a way in already (Google, an account of their own) to accept', () => {
+    const text = render(messages, true, false);
+    expect(container.querySelector('#invite-password')).toBeNull();
+    expect(container.querySelector('#invite-fullname')).toBeNull();
+    expect(text).toContain('Accept and join Acme');
+    expect(text).not.toContain(messages.invite.card.passwordNote);
   });
 
   it('asks to switch accounts when another one is signed in', () => {

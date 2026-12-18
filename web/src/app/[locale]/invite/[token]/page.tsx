@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { redirect as nextRedirect } from 'next/navigation';
 import { splitInviteToken } from '@/lib/invite-token';
+import { inviteNeedsPassword } from '@/lib/invite-password';
 import { getInvitationByToken } from '@/lib/actions/team';
 import { createClient } from '@/lib/supabase/server';
 import { AcceptInvitationCard } from '@/components/team/accept-invitation-card';
@@ -65,6 +66,7 @@ export default async function InviteAcceptPage({
           role={invitation.role}
           currentUserEmail={user!.email ?? ''}
           emailMatches={emailMatches}
+          needsPassword={inviteNeedsPassword(user!, token)}
         />
       </div>
     </div>
