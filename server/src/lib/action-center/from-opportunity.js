@@ -16,6 +16,7 @@ import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
 import { brandLanguage } from './brand-language.js';
 import { priorityOnCreate } from './priority-data.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const OPPORTUNITY_ACTION_KIND = 'content_opportunity';
 
@@ -205,6 +206,7 @@ export async function sendToActionCenter(
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: opportunity.brand_id,
       category: 'growth',
       kind: OPPORTUNITY_ACTION_KIND,

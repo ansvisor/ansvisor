@@ -21,6 +21,7 @@ import {
 } from './improve-outcome.js';
 import { priorityOnCreate } from './priority-data.js';
 import { brandNoOf } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const IMPROVE_ACTION_KIND = 'prompt_improve';
 
@@ -321,6 +322,7 @@ export async function sendImproveToActionCenter({
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category: 'compete',
       kind: IMPROVE_ACTION_KIND,

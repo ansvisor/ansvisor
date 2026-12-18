@@ -26,6 +26,7 @@ import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
 import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const AUDIT_PAGE_ACTION_KIND = 'audit_page';
 
@@ -181,6 +182,7 @@ export async function sendAuditToActionCenter(brandId, { auditId, userId }) {
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category: 'fix',
       kind: AUDIT_PAGE_ACTION_KIND,
