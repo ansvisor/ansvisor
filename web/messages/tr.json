@@ -7119,6 +7119,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Tüm markalar",
+      "only": "Yalnızca {brand}",
+      "allHint": "Burada yalnızca {brand} değil, tüm markaların sohbetlerini göster",
+      "onlyHint": "Yalnızca {brand} sohbetlerini ve markaya bağlı olmayanları göster",
+      "about": "Bu sohbet {brand} hakkında.",
+      "newFor": "{brand} için yeni sohbet"
+    },
     "unavailable": {
       "title": "Bu sohbet kullanılamıyor.",
       "newChat": "Yeni sohbet"
@@ -25401,6 +25409,37 @@
       "see_differences": "Farklara bak",
       "open_sources": "Kaynakları aç"
     },
+    "actionsShort": {
+      "track_topics": "Ekle",
+      "set_kpis": "Belirle",
+      "assign": "Ata",
+      "connect_store": "Bağla",
+      "copy_snippet": "Al",
+      "set_up_conversions": "Kur",
+      "connect_google": "Bağla",
+      "connect_hubspot": "Bağla",
+      "see_integrations": "Gör",
+      "add_prompts": "Ekle",
+      "review_first": "İncele",
+      "add_competitors": "Ekle",
+      "choose": "Seç",
+      "open_shelf": "Aç",
+      "plan_report": "Planla",
+      "open_in_editor": "Aç",
+      "start_in_editor": "Başla",
+      "agent": "Devret",
+      "agent_upgrade": "Yükselt",
+      "list_products": "Listele",
+      "go_to_shelves": "Aç",
+      "see_links": "Gör",
+      "open_prompts": "Aç",
+      "see_sources": "Gör",
+      "run_audit": "Çalıştır",
+      "see_lists": "Gör",
+      "see_pages": "Gör",
+      "see_differences": "Gör",
+      "open_sources": "Aç"
+    },
     "doneWhen": {
       "topics": "{min} konuya ulaşınca kendiliğinden işaretlenir",
       "kpis": "Bir KPI kaydedilince kendiliğinden işaretlenir",
@@ -25443,6 +25482,7 @@
       "default": "Başlamak için seçimimiz. Prompt’larınızın arama verisi geldikten sonra öneriyi buna göre yaparız."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# prompt önerisi hazır} other {# prompt önerisi hazır}}",
       "seeAllGoals": "Tüm hedefleri gör",
       "backToPlaybook": "Playbook’uma dön",
       "inProgress": "Devam ediyor",

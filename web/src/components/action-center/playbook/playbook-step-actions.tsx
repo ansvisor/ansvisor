@@ -59,6 +59,86 @@ const TRACK_BATCH = 25;
 const chip = 'h-8 max-w-[220px]';
 
 /**
+ * A step button's label: the full one, or on a narrow board card only its
+ * verb (`actionsShort`), the full one kept as its tooltip. Counts never go in
+ * a button: the card says them.
+ */
+export function useActionLabel(short: boolean) {
+  const t = useTranslations('playbooks');
+  return (label: string) => ({
+    text:
+      short && t.has(`actionsShort.${label}`) ? t(`actionsShort.${label}`) : t(`actions.${label}`),
+    title: t(`actions.${label}`),
+  });
+}
+
+/**
+ * The brand's open prompt suggestions, read once per brand and shared by the
+ * step's Add button and the line that says how many there are; adding some
+ * updates both.
+ */
+const suggestionIds = new Map<string, string[] | null>();
+const suggestionReads = new Map<string, Promise<void>>();
+const suggestionListeners = new Map<string, Set<() => void>>();
+
+function setSuggestionIds(brandId: string, ids: string[]) {
+  suggestionIds.set(brandId, ids);
+  suggestionListeners.get(brandId)?.forEach((listen) => listen());
+}
+
+export function usePromptSuggestionIds(
+  brandId: string | null,
+): [string[] | null, (ids: string[]) => void] {
+  const [, rerender] = useState(0);
+  useEffect(() => {
+    if (!brandId) return;
+    const listen = () => rerender((n) => n + 1);
+    const listeners = suggestionListeners.get(brandId) ?? new Set();
+    listeners.add(listen);
+    suggestionListeners.set(brandId, listeners);
+    if (!suggestionReads.has(brandId)) {
+      suggestionReads.set(
+        brandId,
+        getPromptSuggestions(brandId)
+          .then((read) =>
+            setSuggestionIds(brandId, read.ok ? read.suggestions.map((s) => s.id) : []),
+          )
+          .catch(() => setSuggestionIds(brandId, [])),
+      );
+    }
+    return () => {
+      listeners.delete(listen);
+      // The page left: read them afresh next time, as the Suggestions tab may have changed them.
+      if (listeners.size === 0) {
+        suggestionReads.delete(brandId);
+        suggestionIds.delete(brandId);
+      }
+    };
+  }, [brandId]);
+  const ids = brandId ? (suggestionIds.get(brandId) ?? null) : null;
+  return [ids, (next) => brandId && setSuggestionIds(brandId, next)];
+}
+
+/** Forget the read suggestions (tests, and a brand's data read again). */
+export function resetPromptSuggestionIds() {
+  suggestionIds.clear();
+  suggestionReads.clear();
+}
+
+/** "98 prompt suggestions ready": the count the Add button no longer carries. */
+export function PromptSuggestionsNote({ className }: { className?: string }) {
+  const t = useTranslations('playbooks.page');
+  const ctx = useContext(PlaybookActionsContext);
+  const [ids] = usePromptSuggestionIds(ctx?.canManage ? ctx.brandId : null);
+  if (!ids || ids.length === 0) return null;
+  return (
+    <span className={className} data-suggestions={ids.length}>
+      {t('promptSuggestionsReady', { count: ids.length })}
+    </span>
+  );
+}
+
+/**
  * Who does the step, picked in place (the Action Center's assignee picker):
  * admins and managers give it to a person who can see the brand, or take it
  * back. The person sees it as theirs on the step.
@@ -149,9 +229,11 @@ export function useAssigneeName(step: PlaybookStep): string | null {
 export function AddPromptsButton({
   primary,
   fallback,
+  short = false,
 }: {
   primary: boolean;
   fallback: React.ReactNode;
+  short?: boolean;
 }) {
   const t = useTranslations('playbooks');
   const tActions = useTranslations('readOnly.actions');
@@ -159,24 +241,10 @@ export function AddPromptsButton({
   const { guard } = useUpgradeGate();
   const serverError = useServerErrorText();
   const waitingToast = useWaitingForSpotToast();
-  const [ids, setIds] = useState<string[] | null>(null);
   const [adding, setAdding] = useState(false);
   const brandId = ctx?.canManage ? ctx.brandId : null;
-
-  useEffect(() => {
-    if (!brandId) return;
-    let cancelled = false;
-    getPromptSuggestions(brandId)
-      .then((read) => {
-        if (!cancelled) setIds(read.ok ? read.suggestions.map((s) => s.id) : []);
-      })
-      .catch(() => {
-        if (!cancelled) setIds([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [brandId]);
+  const [ids, setIds] = usePromptSuggestionIds(brandId);
+  const label = useActionLabel(short)('add_prompts');
 
   if (!ctx || !brandId || !ids || ids.length === 0) return <>{fallback}</>;
 
@@ -199,7 +267,7 @@ export function AddPromptsButton({
       failure = { error: t('page.promptsAddFailed') };
     }
     const gone = new Set(handled);
-    setIds((prev) => (prev ?? []).filter((id) => !gone.has(id)));
+    setIds(ids.filter((id) => !gone.has(id)));
     if (!waitingToast('playbook', added - waiting, waiting) && added > 0) {
       toast.success(t('page.promptsAdded', { count: added }));
     }
@@ -212,14 +280,15 @@ export function AddPromptsButton({
   return (
     <Button
       variant={primary ? 'default' : 'outline'}
-      className="h-8"
+      className="h-8 max-w-full"
       disabled={adding}
       onClick={guard(() => void addAll(), { action: tActions('addPrompts') })}
       data-action="add_prompts"
       data-count={ids.length}
+      title={t('actions.add_prompts_count', { count: ids.length })}
     >
       {adding ? <Loader2 className="animate-spin" /> : <Plus />}
-      {t('actions.add_prompts_count', { count: ids.length })}
+      <span className="truncate">{label.text}</span>
     </Button>
   );
 }
@@ -232,17 +301,19 @@ export function AddPromptsButton({
 export function AddCompetitorsButton({
   primary,
   fallback,
+  short = false,
 }: {
   primary: boolean;
   fallback: React.ReactNode;
+  short?: boolean;
 }) {
-  const t = useTranslations('playbooks.actions');
   const tActions = useTranslations('readOnly.actions');
   const ctx = useContext(PlaybookActionsContext);
   const { guard } = useUpgradeGate();
   const brand = useBrandStore((s) => s.brands.find((b) => b.id === ctx?.brandId));
   const [open, setOpen] = useState(false);
   const [existing, setExisting] = useState<Competitor[]>([]);
+  const label = useActionLabel(short)('add_competitors');
 
   if (!ctx?.canManage || !brand) return <>{fallback}</>;
   const { brandId, onChanged } = ctx;
@@ -285,11 +356,12 @@ export function AddCompetitorsButton({
     <>
       <Button
         variant={primary ? 'default' : 'outline'}
-        className="h-8"
+        className="h-8 max-w-full"
         onClick={guard(() => void openDialog(), { action: tActions('addCompetitors') })}
         data-action="add_competitors"
+        title={label.title}
       >
-        {t('add_competitors')}
+        <span className="truncate">{label.text}</span>
       </Button>
       <SuggestCompetitorsDialog
         open={open}
@@ -312,11 +384,14 @@ export function AddCompetitorsButton({
 export function ConnectButton({
   action,
   fallback,
+  short = false,
 }: {
   action: Extract<StepAction, { kind: 'connect' }>;
   fallback: React.ReactNode;
+  short?: boolean;
 }) {
   const t = useTranslations('playbooks');
+  const label = useActionLabel(short)(action.label);
   const ctx = useContext(PlaybookActionsContext);
   const brand = useBrandStore((s) => s.brands.find((b) => b.id === ctx?.brandId));
   const [open, setOpen] = useState(false);
@@ -330,11 +405,12 @@ export function ConnectButton({
     <>
       <Button
         variant={action.primary ? 'default' : 'outline'}
-        className="h-8"
+        className="h-8 max-w-full"
         onClick={() => setOpen(true)}
         data-action={action.label}
+        title={label.title}
       >
-        {t(`actions.${action.label}`)}
+        <span className="truncate">{label.text}</span>
       </Button>
       <Dialog open={open} onOpenChange={change}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
@@ -358,12 +434,14 @@ export function EditorButton({
   action,
   fallback,
   onOpen,
+  short = false,
 }: {
   action: Extract<StepAction, { kind: 'editor' }>;
   fallback: React.ReactNode;
   onOpen: () => void;
+  short?: boolean;
 }) {
-  const t = useTranslations('playbooks.actions');
+  const label = useActionLabel(short)(action.label);
   const ctx = useContext(PlaybookActionsContext);
   const [open, setOpen] = useState(false);
   if (!ctx) return <>{fallback}</>;
@@ -371,14 +449,15 @@ export function EditorButton({
     <>
       <Button
         variant={action.primary ? 'default' : 'outline'}
-        className="h-8"
+        className="h-8 max-w-full"
         onClick={() => {
           onOpen();
           setOpen(true);
         }}
         data-action={action.label}
+        title={label.title}
       >
-        {t(action.label)}
+        <span className="truncate">{label.text}</span>
       </Button>
       <NewContentDialog
         open={open}

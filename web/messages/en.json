@@ -6796,6 +6796,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "All brands",
+      "only": "Only {brand}",
+      "allHint": "Show every brand's chats here, not only {brand}'s",
+      "onlyHint": "Show only {brand}'s chats and the ones about no brand",
+      "about": "This chat is about {brand}.",
+      "newFor": "New chat for {brand}"
+    },
     "unavailable": {
       "title": "This chat isn't available.",
       "newChat": "New chat"
@@ -25675,6 +25683,37 @@
       "open_sources": "Open the sources",
       "add_prompts_count": "{count, plural, one {Add # suggested prompt} other {Add # suggested prompts}}"
     },
+    "actionsShort": {
+      "track_topics": "Add",
+      "set_kpis": "Set",
+      "assign": "Assign",
+      "connect_store": "Connect",
+      "copy_snippet": "Get",
+      "set_up_conversions": "Set up",
+      "connect_google": "Connect",
+      "connect_hubspot": "Connect",
+      "see_integrations": "See",
+      "add_prompts": "Add",
+      "review_first": "Review",
+      "add_competitors": "Add",
+      "choose": "Choose",
+      "open_shelf": "Open",
+      "plan_report": "Plan",
+      "open_in_editor": "Open",
+      "start_in_editor": "Start",
+      "agent": "Delegate",
+      "agent_upgrade": "Upgrade",
+      "list_products": "List",
+      "go_to_shelves": "Open",
+      "see_links": "See",
+      "open_prompts": "Open",
+      "see_sources": "See",
+      "run_audit": "Run",
+      "see_lists": "See",
+      "see_pages": "See",
+      "see_differences": "See",
+      "open_sources": "Open"
+    },
     "doneWhen": {
       "topics": "Ticks itself at {min} topics",
       "kpis": "Ticks itself once a KPI is saved",
@@ -25717,6 +25756,7 @@
       "default": "Our pick to start with. Once your prompts' search data is in, we recommend from it."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# prompt suggestion ready} other {# prompt suggestions ready}}",
       "seeAllGoals": "See all goals",
       "backToPlaybook": "Back to my playbook",
       "inProgress": "In progress",

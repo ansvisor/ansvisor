@@ -7121,6 +7121,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Wszystkie marki",
+      "only": "Tylko {brand}",
+      "allHint": "Pokaż tu czaty wszystkich marek, nie tylko {brand}",
+      "onlyHint": "Pokaż tylko czaty {brand} i te bez marki",
+      "about": "Ten czat dotyczy {brand}.",
+      "newFor": "Nowy czat dla {brand}"
+    },
     "unavailable": {
       "title": "Ten czat jest niedostępny.",
       "newChat": "Nowy czat"
@@ -25400,6 +25408,37 @@
       "see_differences": "Zobacz różnice",
       "open_sources": "Otwórz źródła"
     },
+    "actionsShort": {
+      "track_topics": "Dodaj",
+      "set_kpis": "Ustaw",
+      "assign": "Przypisz",
+      "connect_store": "Połącz",
+      "copy_snippet": "Pobierz",
+      "set_up_conversions": "Skonfiguruj",
+      "connect_google": "Połącz",
+      "connect_hubspot": "Połącz",
+      "see_integrations": "Zobacz",
+      "add_prompts": "Dodaj",
+      "review_first": "Przejrzyj",
+      "add_competitors": "Dodaj",
+      "choose": "Wybierz",
+      "open_shelf": "Otwórz",
+      "plan_report": "Zaplanuj",
+      "open_in_editor": "Otwórz",
+      "start_in_editor": "Zacznij",
+      "agent": "Deleguj",
+      "agent_upgrade": "Ulepsz plan",
+      "list_products": "Wypisz",
+      "go_to_shelves": "Otwórz",
+      "see_links": "Zobacz",
+      "open_prompts": "Otwórz",
+      "see_sources": "Zobacz",
+      "run_audit": "Uruchom",
+      "see_lists": "Zobacz",
+      "see_pages": "Zobacz",
+      "see_differences": "Zobacz",
+      "open_sources": "Otwórz"
+    },
     "doneWhen": {
       "topics": "Odznacza się samo przy {min} tematach",
       "kpis": "Odznacza się samo po zapisaniu KPI",
@@ -25442,6 +25481,7 @@
       "default": "Nasz wybór na start. Gdy pojawią się dane wyszukiwań dla Twoich promptów, będziemy polecać na ich podstawie."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# sugestia promptu gotowa} few {# sugestie promptów gotowe} many {# sugestii promptów gotowych} other {# sugestii promptów gotowych}}",
       "seeAllGoals": "Zobacz wszystkie cele",
       "backToPlaybook": "Wróć do mojego playbooka",
       "inProgress": "W toku",

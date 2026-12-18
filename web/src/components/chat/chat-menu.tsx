@@ -19,6 +19,7 @@ import { ConnectionsMenu } from './connections/connections-menu';
 import { useChatList, type ChatListStatus } from './chat-list-provider';
 import { useChatActions } from './chat-actions';
 import { ChatRowMenu } from './chat-menus';
+import { ChatBrandScopeToggle } from './chat-brand-scope';
 import { ChatRow } from './chat-row';
 import { useChatSearch } from './chat-search';
 import { MenuToggleIcon, shortcutLabel, useIsMac } from './chat-shortcuts';
@@ -653,6 +654,7 @@ export function ChatMenuView({
         <SectionHead>
           {t('chats')}
           {status === 'ready' && <Count value={total} />}
+          <ChatBrandScopeToggle className="ms-auto" />
           <FoldButton
             folded={folded.chats}
             label={t('toggleChats')}

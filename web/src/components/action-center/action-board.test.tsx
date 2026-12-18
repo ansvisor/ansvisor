@@ -51,14 +51,18 @@ const onSelect = vi.fn();
 const onMove = vi.fn();
 const openUpgrade = vi.fn();
 
-function render(actions: ActionItem[], isLocked = false) {
+function render(
+  actions: ActionItem[],
+  isLocked = false,
+  extra: Partial<React.ComponentProps<typeof ActionBoard>> = {},
+) {
   act(() => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <ActionBoard actions={actions} onSelect={onSelect} onMove={onMove} />
+          <ActionBoard actions={actions} onSelect={onSelect} onMove={onMove} {...extra} />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -85,6 +89,14 @@ afterEach(() => {
 });
 
 describe('ActionBoard', () => {
+  it('gives each card the list’s ... menu when the page can delete, and none otherwise', () => {
+    render([base]);
+    expect(container.querySelector('[data-slot="board-card-menu"]')).toBeNull();
+    render([base], false, { onDelete: vi.fn(), canDelete: true });
+    const menu = container.querySelector('[data-slot="board-card-menu"] button');
+    expect(menu?.getAttribute('aria-label')).toContain('Win back');
+  });
+
   it('shows a column per status with its count, the cards by priority, and no Dismissed', () => {
     render([
       { ...base, id: 'low', priorityScore: 30, priorityLevel: 'low' },

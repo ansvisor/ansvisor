@@ -415,10 +415,10 @@ describe('the From Products chip (ECOM-013)', () => {
 describe('New action', () => {
   const newAction = () =>
     container.querySelector<HTMLButtonElement>(
-      '[data-testid="tabs-row"] [data-action="actions.newAction"]',
+      '[data-slot="actions-toolbar"] [data-action="actions.newAction"]',
     );
 
-  it('opens its panel from the tabs row for an admin or a manager, and reads the list again once one is made', async () => {
+  it('opens its panel from the list’s filter row for an admin or a manager, and reads the list again once one is made', async () => {
     await render();
     expect(newAction()?.textContent).toBe('newAction.button');
     expect(sheet.props?.open).toBe(false);
@@ -532,9 +532,14 @@ describe('the actions list', () => {
     expect(card).not.toBeNull();
     const toolbar = card.querySelector('[data-slot="actions-toolbar"]')!;
     expect(toolbar).not.toBeNull();
-    // The category chips and the List / Board switch.
-    expect(toolbar.querySelectorAll('button[aria-pressed]').length).toBeGreaterThanOrEqual(3);
-    expect(toolbar.querySelector('[data-action="actions.view.board"]')).not.toBeNull();
+    // The category chips, and ＋ New action where List / Board were.
+    expect(toolbar.querySelectorAll('button[aria-pressed]').length).toBeGreaterThanOrEqual(2);
+    expect(toolbar.querySelector('[data-action="actions.newAction"]')).not.toBeNull();
+    // List / Board at the tabs' right, as on Today and the Playbook.
+    expect(toolbar.querySelector('[data-action="actions.view.board"]')).toBeNull();
+    expect(
+      container.querySelector('[data-testid="tabs-row"] [data-action="actions.view.board"]'),
+    ).not.toBeNull();
     // The search, on the card too.
     expect(toolbar.querySelector('input')).not.toBeNull();
     // The toolbar comes first, the rows after it, in the same card.

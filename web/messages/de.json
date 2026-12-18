@@ -7137,6 +7137,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Alle Marken",
+      "only": "Nur {brand}",
+      "allHint": "Hier die Chats aller Marken zeigen, nicht nur von {brand}",
+      "onlyHint": "Nur die Chats von {brand} und die ohne Marke zeigen",
+      "about": "Dieser Chat betrifft {brand}.",
+      "newFor": "Neuer Chat für {brand}"
+    },
     "unavailable": {
       "title": "Dieser Chat ist nicht verfügbar.",
       "newChat": "Neuer Chat"
@@ -25416,6 +25424,37 @@
       "see_differences": "Unterschiede ansehen",
       "open_sources": "Quellen öffnen"
     },
+    "actionsShort": {
+      "track_topics": "Hinzufügen",
+      "set_kpis": "Festlegen",
+      "assign": "Zuweisen",
+      "connect_store": "Verbinden",
+      "copy_snippet": "Holen",
+      "set_up_conversions": "Einrichten",
+      "connect_google": "Verbinden",
+      "connect_hubspot": "Verbinden",
+      "see_integrations": "Ansehen",
+      "add_prompts": "Hinzufügen",
+      "review_first": "Prüfen",
+      "add_competitors": "Hinzufügen",
+      "choose": "Wählen",
+      "open_shelf": "Öffnen",
+      "plan_report": "Planen",
+      "open_in_editor": "Öffnen",
+      "start_in_editor": "Starten",
+      "agent": "Delegieren",
+      "agent_upgrade": "Upgraden",
+      "list_products": "Auflisten",
+      "go_to_shelves": "Öffnen",
+      "see_links": "Ansehen",
+      "open_prompts": "Öffnen",
+      "see_sources": "Ansehen",
+      "run_audit": "Ausführen",
+      "see_lists": "Ansehen",
+      "see_pages": "Ansehen",
+      "see_differences": "Ansehen",
+      "open_sources": "Öffnen"
+    },
     "doneWhen": {
       "topics": "Wird automatisch abgehakt bei {min} Themen",
       "kpis": "Wird automatisch abgehakt, sobald ein KPI gespeichert ist",
@@ -25458,6 +25497,7 @@
       "default": "Unsere Empfehlung für den Start. Sobald die Suchdaten Ihrer Prompts vorliegen, empfehlen wir auf deren Basis."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# Prompt-Vorschlag bereit} other {# Prompt-Vorschläge bereit}}",
       "seeAllGoals": "Alle Ziele ansehen",
       "backToPlaybook": "Zurück zu meinem Playbook",
       "inProgress": "Läuft",

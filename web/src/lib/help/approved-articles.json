@@ -144,7 +144,7 @@
         },
         {
           "heading": "Filters",
-          "text": "The list's white card holds its filters: the category chips, **List** / **Board** and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
+          "text": "The list's white card holds its filters: the category chips, **New action** and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
         },
         {
           "heading": "New and closed actions",
@@ -168,7 +168,7 @@
         },
         {
           "heading": "Board view",
-          "text": "**List** and **Board**, beside the category chips, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.\n\nThe Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
+          "text": "**List** and **Board**, at the right of the tabs, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.\n\nThe Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
         },
         {
           "heading": "Suggested and To do",
@@ -180,7 +180,7 @@
         },
         {
           "heading": "Status, dismiss and delete",
-          "text": "An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The row menu sets In Progress, Completed or Dismiss without opening the action.\n\nDismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.\n\n**Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day.\n\nAdmins and managers can also work on several at once: tick the box at the start of each row, or the box in the header to tick every action shown (filters and search count). A bar at the bottom says how many are ticked and offers **Dismiss**, which asks why once for all of them, **Delete**, which asks once and names them, and **Clear**."
+          "text": "An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The **...** menu on a List row or Board card sets In Progress, Completed or Dismiss, or deletes, without opening the action.\n\nDismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.\n\n**Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day.\n\nAdmins and managers can also work on several at once: tick the box at the start of each row, or the box in the header to tick every action shown (filters and search count). A bar at the bottom says how many are ticked and offers **Dismiss**, which asks why once for all of them, **Delete**, which asks once and names them, and **Clear**."
         },
         {
           "heading": "When its change went live",
@@ -196,7 +196,7 @@
         },
         {
           "heading": "Add an action yourself",
-          "text": "Admins and managers can add work of their own with **New action**, at the right of the tabs. Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.\n\nThe priority you pick sets its Priority Score: Low 30, Medium 60, High 80, Critical 92. The score stays the same every night, since a hand-made action has no signals to score.\n\nUnder **About**, add the prompts or pages it's about. Ansvisor then reads where they stand now and measures the result once the action is done. Without them, it is a to-do you track here.\n\nThe action shows **Added by hand** in the list, and History says who added it."
+          "text": "Admins and managers can add work of their own with **New action**, beside the category chips (at the right of the tabs while the list is empty). Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.\n\nThe priority you pick sets its Priority Score: Low 30, Medium 60, High 80, Critical 92. The score stays the same every night, since a hand-made action has no signals to score.\n\nUnder **About**, add the prompts or pages it's about. Ansvisor then reads where they stand now and measures the result once the action is done. Without them, it is a to-do you track here.\n\nThe action shows **Added by hand** in the list, and History says who added it."
         },
         {
           "heading": "Stale actions",
@@ -1975,6 +1975,9 @@
       "route": "/dashboard/chat",
       "keywords": [
         "chat",
+        "chats by brand",
+        "other brand chats",
+        "all brands",
         "ask chat",
         "date range",
         "time range",
@@ -2223,7 +2226,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-18",
       "sections": [
         {
           "heading": null,
@@ -2464,6 +2467,10 @@
         {
           "heading": "Agents at work and Chats",
           "text": "**Agents at work** lists the chats that need your OK and the ones still working or paused, with the step each one is on. A finished chat isn't listed there: it stays under its day with a green dot until you open it, and the **Inbox** lists it too. It shows three at a time: **See all** lists the rest. A dot shows each chat's state; click **?** to see what the dots mean.\n\n**Chats** lists every other chat, newest first, under **Pinned**, **Today**, **Yesterday**, **Previous 7 days**, **Previous 30 days**, then by month. A chat a teammate shared shows their initials. **Search chats** at the top finds a chat by its words, and **All chats** and **Archived** at the end list every chat."
+        },
+        {
+          "heading": "Chats by brand",
+          "text": "Chat's lists, in the chat menu and the panel's **Recent**, show the open brand's chats and the ones about no brand, such as a Help question. Switch brands and the lists switch with you. **All brands**, beside **Chats** or **Recent**, shows every brand's chats, each with its brand's name; **Only** and the brand's name go back. Chat remembers your choice in this browser.\n\nWhen a chat you open is about another brand, a note above it says which, with **New chat for** the open brand, so the two brands' answers don't mix."
         },
         {
           "heading": "Dots on chats",

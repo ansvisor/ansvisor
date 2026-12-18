@@ -7112,6 +7112,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "كل العلامات التجارية",
+      "only": "{brand} فقط",
+      "allHint": "عرض محادثات كل العلامات التجارية هنا، وليس {brand} فقط",
+      "onlyHint": "عرض محادثات {brand} والمحادثات غير المرتبطة بعلامة تجارية فقط",
+      "about": "هذه المحادثة عن {brand}.",
+      "newFor": "محادثة جديدة لـ {brand}"
+    },
     "unavailable": {
       "title": "هذه المحادثة غير متوفرة.",
       "newChat": "محادثة جديدة"
@@ -25391,6 +25399,37 @@
       "see_differences": "عرض الفروقات",
       "open_sources": "فتح المصادر"
     },
+    "actionsShort": {
+      "track_topics": "إضافة",
+      "set_kpis": "تحديد",
+      "assign": "إسناد",
+      "connect_store": "ربط",
+      "copy_snippet": "الحصول",
+      "set_up_conversions": "إعداد",
+      "connect_google": "ربط",
+      "connect_hubspot": "ربط",
+      "see_integrations": "عرض",
+      "add_prompts": "إضافة",
+      "review_first": "مراجعة",
+      "add_competitors": "إضافة",
+      "choose": "اختيار",
+      "open_shelf": "فتح",
+      "plan_report": "تخطيط",
+      "open_in_editor": "فتح",
+      "start_in_editor": "بدء",
+      "agent": "تفويض",
+      "agent_upgrade": "ترقية",
+      "list_products": "سرد",
+      "go_to_shelves": "فتح",
+      "see_links": "عرض",
+      "open_prompts": "فتح",
+      "see_sources": "عرض",
+      "run_audit": "تشغيل",
+      "see_lists": "عرض",
+      "see_pages": "عرض",
+      "see_differences": "عرض",
+      "open_sources": "فتح"
+    },
     "doneWhen": {
       "topics": "يُعلَّم تلقائيًا عند الوصول إلى {min} من المواضيع",
       "kpis": "يُعلَّم تلقائيًا عند حفظ مؤشر أداء رئيسي (KPI)",
@@ -25433,6 +25472,7 @@
       "default": "اختيارنا للبدء. عندما تصل بيانات بحث Prompts الخاصة بك، سنوصي بناءً عليها."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, zero {لا توجد اقتراحات} one {اقتراح واحد جاهز} two {اقتراحان جاهزان} few {# اقتراحات جاهزة} many {# اقتراحًا جاهزًا} other {# اقتراح جاهز}}",
       "seeAllGoals": "عرض كل الأهداف",
       "backToPlaybook": "العودة إلى الـ playbook الخاص بي",
       "inProgress": "قيد التنفيذ",
