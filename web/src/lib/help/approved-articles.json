@@ -221,6 +221,10 @@
           "text": "When the change's page had AI orders, forms or deals, **Proof** has one more line: what AI visits to that page brought in the 30 days after the change, or the days so far, against the 30 days before, such as \"17 orders (€3,370)\". Each kind and each currency is said on its own, never added together. **See in Revenue ledger** opens **AI revenue on changed pages** on **AI Traffic**.\n\nThe line says what the visits brought, not what the change earned: the proof is about visibility, and seasons, campaigns and prices move revenue too. Without AI orders, forms or deals on the page, the card is as before."
         },
         {
+          "heading": "Result of a closed action",
+          "text": "A completed or dismissed action has a **Result** section near the top of its **Overview**, the detail the History tab's panel showed:\n\n- its readings a week, two weeks and a month after it closed, such as \"day 7, Improved\", and when the final one comes;\n- each metric it moved, before → after, and how many days it took from start to close;\n- the whole brand over the same days, and the change net of the prompts it didn't touch;\n- whether the signals that raised it ended, and for a Site Audit fix, how many pages pass when audited again;\n- why it was dismissed, when someone said.\n\nAn action not measured yet says why."
+        },
+        {
           "heading": "Add an action yourself",
           "text": "Admins and managers can add work of their own with **New action**, beside the category chips (at the right of the tabs while the list is empty). Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.\n\nThe priority you pick sets its Priority Score: Low 30, Medium 60, High 80, Critical 92. The score stays the same every night, since a hand-made action has no signals to score.\n\nUnder **About**, add the prompts or pages it's about. Ansvisor then reads where they stand now and measures the result once the action is done. Without them, it is a to-do you track here.\n\nThe action shows **Added by hand** in the list, and History says who added it."
         },

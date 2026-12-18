@@ -390,3 +390,22 @@ export function daysBetween(fromIso: string, toIso: string): number {
   const ms = new Date(toIso).getTime() - new Date(fromIso).getTime();
   return Math.max(0, Math.floor(ms / 86_400_000));
 }
+
+/** A closed action's result alone: what the Actions drawer's Result section shows. */
+export type ActionResult = Pick<
+  ActionHistoryItem,
+  | 'status'
+  | 'outcome'
+  | 'results'
+  | 'readings'
+  | 'outcomeFinal'
+  | 'dismissReason'
+  | 'signalsAfter'
+  | 'measuredOn'
+  | 'dataGaps'
+  | 'primaryMetric'
+  | 'auditAfter'
+  | 'brandWideResults'
+  | 'controlNet'
+  | 'timeToCloseDays'
+>;

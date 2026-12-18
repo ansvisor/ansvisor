@@ -34,6 +34,7 @@ import {
   controlNetOf,
   daysBetween,
   type ActionHistoryItem,
+  type ActionResult,
   type ActionHistoryTask,
   type ActionResultMetric,
   type AffectedEntity,
@@ -254,6 +255,66 @@ function affectedFrom(
  * is actually looking at; search runs client-side, because an action's title
  * is composed from i18n templates and never stored as text.
  */
+/** What a closed action's validation says it did, as the drawers show it. */
+function resultOf(row: HistoryRow): Omit<ActionResult, 'status' | 'outcome'> {
+  const results = resultsFrom(row.validation);
+  return {
+    results,
+    // Only while it is dismissed: another status leaves an earlier reason in place.
+    dismissReason: row.status === 'dismissed' ? closedReasonOf(row.dismiss_reason) : null,
+    signalsAfter: signalsFrom(row.validation),
+    measuredOn: measuredOnFrom(row.validation),
+    auditAfter: auditFrom(row.validation),
+    dataGaps: gapsFrom(row.validation),
+    readings: readingsFrom(row.validation),
+    outcomeFinal: row.validation?.final === true,
+    // Shown only when it was measured: a main metric with no pair says nothing.
+    primaryMetric: results.some((m) => m.metric === row.validation?.primary)
+      ? (row.validation?.primary ?? null)
+      : null,
+    brandWideResults: resultsFrom(
+      row.validation?.brandWide ? { ...row.validation, metrics: row.validation.brandWide } : null,
+    ),
+    controlNet: controlNetOf(row.validation),
+    timeToCloseDays: row.completed_at ? daysBetween(row.created_at, row.completed_at) : null,
+  };
+}
+
+const RESULT_COLUMNS_BEFORE_00366 = 'id, status, outcome, validation, created_at, completed_at';
+const RESULT_COLUMNS = `${RESULT_COLUMNS_BEFORE_00366}, dismiss_reason`;
+
+/**
+ * One closed action's result, for the Actions drawer (the History drawer's
+ * readings, net of untouched prompts, and what its signals did): read as the
+ * person, within the brand. Null when it isn't completed or dismissed, or
+ * isn't found.
+ */
+export async function getActionResult(
+  brandId: string,
+  actionId: string,
+): Promise<ActionResult | null> {
+  const supabase = await dbClient();
+  const read = (columns: string) =>
+    supabase
+      .from('actions')
+      .select(columns)
+      .eq('brand_id', brandId)
+      .eq('id', actionId)
+      .in('status', ['completed', 'dismissed'])
+      .is('deleted_at', null)
+      .maybeSingle();
+  let { data, error } = await read(RESULT_COLUMNS);
+  if (missingDismissReason(error)) ({ data, error } = await read(RESULT_COLUMNS_BEFORE_00366));
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const row = data as unknown as HistoryRow;
+  return {
+    status: row.status as ActionStatus,
+    outcome: row.outcome as ActionOutcome,
+    ...resultOf(row),
+  };
+}
+
 export async function getActionHistory(
   brandId: string,
   opts?: { from?: string; to?: string },
@@ -356,7 +417,6 @@ export async function getActionHistory(
 
   return rows.map((row) => {
     const triggerSignals = signalsByAction.get(row.id) ?? [];
-    const results = resultsFrom(row.validation);
     const score = row.priority_score === null ? null : Number(row.priority_score);
     return {
       id: row.id,
@@ -374,29 +434,12 @@ export async function getActionHistory(
       sources: [...(sourcesByAction.get(row.id) ?? [])],
       triggerSignals,
       affected: affectedFrom(row.kind, row.payload ?? {}, triggerSignals.length),
-      results,
-      // Only while it is dismissed: another status leaves an earlier reason in place.
-      dismissReason: row.status === 'dismissed' ? closedReasonOf(row.dismiss_reason) : null,
-      signalsAfter: signalsFrom(row.validation),
-      measuredOn: measuredOnFrom(row.validation),
-      auditAfter: auditFrom(row.validation),
-      dataGaps: gapsFrom(row.validation),
-      readings: readingsFrom(row.validation),
-      outcomeFinal: row.validation?.final === true,
-      // Shown only when it was measured: a main metric with no pair says nothing.
-      primaryMetric: resultsFrom(row.validation).some((m) => m.metric === row.validation?.primary)
-        ? (row.validation?.primary ?? null)
-        : null,
-      brandWideResults: resultsFrom(
-        row.validation?.brandWide ? { ...row.validation, metrics: row.validation.brandWide } : null,
-      ),
-      controlNet: controlNetOf(row.validation),
+      ...resultOf(row),
       tasks: tasksByAction.get(row.id) ?? [],
       assignee: row.assignee_id ? (profiles.get(row.assignee_id) ?? null) : null,
       dueDate: row.due_date ?? null,
       createdAt: row.created_at,
       completedAt: row.completed_at,
-      timeToCloseDays: row.completed_at ? daysBetween(row.created_at, row.completed_at) : null,
     };
   });
 }
