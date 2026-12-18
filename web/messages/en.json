@@ -1481,6 +1481,11 @@
         "weekTitle": "This week's focus",
         "needsPlan": "Needs a plan"
       },
+      "rowStatus": {
+        "todo": "To do",
+        "in_progress": "In progress",
+        "done": "Done"
+      },
       "strip": {
         "label": "Today's focus at a glance",
         "title": "{count, plural, =0 {Today's focus} one {Today's focus · 1 task} other {Today's focus · # tasks}}",

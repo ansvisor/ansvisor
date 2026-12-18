@@ -1479,6 +1479,11 @@
         "weekTitle": "本周焦点",
         "needsPlan": "待规划"
       },
+      "rowStatus": {
+        "todo": "待办",
+        "in_progress": "进行中",
+        "done": "已完成"
+      },
       "strip": {
         "label": "今日重点概览",
         "title": "{count, plural, =0 {今日重点} other {今日重点 · # 项任务}}",

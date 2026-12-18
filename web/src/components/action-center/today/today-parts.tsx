@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Check } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { dayIn } from '@/lib/time-zone';
@@ -64,6 +65,36 @@ export function TodaySection({
       </div>
       {children}
     </section>
+  );
+}
+
+/** Where a row's work is: its status box's three states. */
+export type RowStatus = 'todo' | 'in_progress' | 'done';
+
+/**
+ * A row's status box (Plan v3, item 8): empty for to do, blue for in
+ * progress, green with a tick for done. Named for screen readers; it
+ * shows the status, it doesn't change it.
+ */
+export function StatusBox({ status }: { status: RowStatus }) {
+  const t = useTranslations('actionCenter.today.rowStatus');
+  return (
+    <span
+      role="img"
+      aria-label={t(status)}
+      title={t(status)}
+      data-row-status={status}
+      className={cn(
+        'flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px]',
+        status === 'todo' && 'border-muted-foreground/50',
+        status === 'in_progress' &&
+          'border-blue-500 bg-blue-500/15 dark:border-blue-400 dark:bg-blue-400/15',
+        status === 'done' &&
+          'border-green-600 bg-green-600 text-white dark:border-green-500 dark:bg-green-500',
+      )}
+    >
+      {status === 'done' && <Check aria-hidden="true" className="size-3" strokeWidth={3} />}
+    </span>
   );
 }
 

@@ -1479,6 +1479,11 @@
         "weekTitle": "Focus van deze week",
         "needsPlan": "Abonnement vereist"
       },
+      "rowStatus": {
+        "todo": "Te doen",
+        "in_progress": "Bezig",
+        "done": "Klaar"
+      },
       "strip": {
         "label": "Focus van vandaag in het kort",
         "title": "{count, plural, =0 {Focus van vandaag} one {Focus van vandaag · 1 taak} other {Focus van vandaag · # taken}}",

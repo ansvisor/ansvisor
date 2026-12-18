@@ -107,8 +107,9 @@ const SUMMARY_ROW = 'grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem
  * AI visitors brought yesterday, from the Revenue ledger (AiRevenueLine),
  * or, without it, for an admin or manager whose AI visits come in with
  * nothing measuring customers, one line to set that up (ConversionSetupLine); a
- * summary row with Waiting for you and Where you stand side by side; then
- * Since yesterday and Today's focus across the page, with New area to
+ * the dark Today's focus strip and Today's focus (the work first, Plan v3
+ * item 8); a summary row with Waiting for you and Where you stand side by
+ * side; then Since yesterday across the page, with New area to
  * track and Finish setting up under them when they show (once hidden with
  * steps left, the header's "Getting started · 3 steps left" brings it
  * back). Ask Chat is the
@@ -434,6 +435,15 @@ export function TodayPage() {
           <DataStatusSection read={day?.dataStatus ?? null} nowCount={focusCards?.length ?? null} />
           <AiRevenueLine read={day?.revenue ?? null} />
           <ConversionSetupLine read={day?.conversionSetup ?? null} revenue={day?.revenue ?? null} />
+          {/* The work first (Plan v3, item 8): the dark strip and the focus under the money line. */}
+          <FocusSection
+            brandId={brandId}
+            read={day?.focus ?? null}
+            visit={visit}
+            onCards={onFocusCards}
+            title={week ? tFocus('weekTitle') : undefined}
+            zone={zone}
+          />
           <div data-today-row="summary" className={SUMMARY_ROW}>
             <WaitingSection
               brandId={brandId}
@@ -454,13 +464,6 @@ export function TodayPage() {
             onSignals={setSinceRead}
           />
           <PlaybookTodayCard read={day?.playbook ?? null} />
-          <FocusSection
-            brandId={brandId}
-            read={day?.focus ?? null}
-            visit={visit}
-            onCards={onFocusCards}
-            title={week ? tFocus('weekTitle') : undefined}
-          />
           {topicCardTime(monday, focusCards) && <TopicCard brandId={brandId} />}
           {/* A brand's first days, before "New area to track" (from day 14). */}
           <NewAreasStep brandId={brandId} />
