@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -26,6 +26,10 @@ import type { Signal } from '@/lib/signals/map';
 import { signalCode } from '@/lib/signals/signal-code';
 import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
+import { BoardViewToggle } from '@/components/board/view-toggle';
+import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
+import { DEFAULT_TODAY_VIEW, TODAY_VIEWS, type TodayView } from '@/lib/action-center/today-board';
+import { TodayBoardView } from './today/today-board';
 import { FirstDayView } from './today/first-day';
 import { ConversionSetupLine } from './today/conversion-setup-line';
 import { AiRevenueLine } from './today/ai-revenue-line';
@@ -70,6 +74,9 @@ const VISIT_PARTS: Record<TodayMode, readonly TodayVisitPart[]> = {
   normal: ['since', 'focus', 'waiting'],
 };
 
+/** On the normal day's Board, only the focus reads before the visit counts. */
+const BOARD_VISIT_PARTS: readonly TodayVisitPart[] = ['focus'];
+
 /**
  * Today's reads when the call itself failed: every part failed, so each
  * part stays away, as when its own read fails.
@@ -101,8 +108,9 @@ const SUMMARY_ROW = 'grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem
  * AI visitors brought yesterday, from the Revenue ledger (AiRevenueLine),
  * or, without it, for an admin or manager whose AI visits come in with
  * nothing measuring customers, one line to set that up (ConversionSetupLine); a
- * summary row with Waiting for you and Where you stand side by side; then
- * Since yesterday and Today's focus across the page, with New area to
+ * the dark Today's focus strip and Today's focus (the work first, Plan v3
+ * item 8); a summary row with Waiting for you and Where you stand side by
+ * side; then Since yesterday across the page, with New area to
  * track and Finish setting up under them when they show (once hidden with
  * steps left, the header's "Getting started · 3 steps left" brings it
  * back). Ask Chat is the
@@ -163,10 +171,30 @@ export function TodayPage() {
   const onSetupReopen = useCallback((reopen: SetupReopen | null) => setSetupReopen(reopen), []);
   const tSetup = useTranslations('actionCenter.today.setup');
   const personState = useTodayRead(parts?.state ?? null, () => parts!.state);
-  const visit = useTodayVisit(brandId, personState, VISIT_PARTS[mode], () => ({
-    state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
-    ...(setupDone === null ? {} : { setup_done: setupDone }),
-  }));
+  // List, the default, or Board (Plan v3, item 8): ?view=board, as the Actions tab keeps it.
+  const [view, setView] = useState<TodayView>(DEFAULT_TODAY_VIEW);
+  const [viewRead, setViewRead] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
+    setView(readUrlChoice<TodayView>('view', TODAY_VIEWS, DEFAULT_TODAY_VIEW));
+    setViewRead(true);
+  }, []);
+  useEffect(() => {
+    if (viewRead) writeUrlParams({ view }, { view: DEFAULT_TODAY_VIEW });
+  }, [viewRead, view]);
+  const tBoard = useTranslations('actionCenter.actionsPage.board');
+  const hasViews = mode === 'normal' || mode === 'loading';
+  const board = hasViews && view === 'board';
+  const visit = useTodayVisit(
+    brandId,
+    personState,
+    board && mode === 'normal' ? BOARD_VISIT_PARTS : VISIT_PARTS[mode],
+    () => ({
+      state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
+      ...(board ? { view: 'board' } : {}),
+      ...(setupDone === null ? {} : { setup_done: setupDone }),
+    }),
+  );
   // The normal day's parts, once the overview says it is one.
   const day = mode === 'normal' ? parts : null;
   // The playbook's setup phase took Getting started's place (owner decision 1, 2026-12-04):
@@ -354,7 +382,19 @@ export function TodayPage() {
           ) : null
         }
       />
-      <ActionCenterTabs />
+      <ActionCenterTabs
+        actions={
+          hasViews ? (
+            <BoardViewToggle
+              view={view}
+              onChange={setView}
+              label={tBoard('viewLabel')}
+              labels={{ list: tBoard('view.list'), board: tBoard('view.board') }}
+              actionPrefix="today.view"
+            />
+          ) : undefined
+        }
+      />
       {week ? (
         <LastWeekSection week={week} />
       ) : (
@@ -389,11 +429,29 @@ export function TodayPage() {
       {brandId && day1 && (
         <FirstDayView brandId={brandId} visit={visit} load={firstDay} reload={reloadFirstDay} />
       )}
-      {brandId && (mode === 'normal' || mode === 'loading') && (
+      {brandId && board && (
+        <TodayBoardView
+          key={brandId}
+          brandId={brandId}
+          read={day?.focus ?? null}
+          visit={visit}
+          zone={zone}
+        />
+      )}
+      {brandId && hasViews && !board && (
         <div key={brandId} className="space-y-4">
           <DataStatusSection read={day?.dataStatus ?? null} nowCount={focusCards?.length ?? null} />
           <AiRevenueLine read={day?.revenue ?? null} />
           <ConversionSetupLine read={day?.conversionSetup ?? null} revenue={day?.revenue ?? null} />
+          {/* The work first (Plan v3, item 8): the dark strip and the focus under the money line. */}
+          <FocusSection
+            brandId={brandId}
+            read={day?.focus ?? null}
+            visit={visit}
+            onCards={onFocusCards}
+            title={week ? tFocus('weekTitle') : undefined}
+            zone={zone}
+          />
           <div data-today-row="summary" className={SUMMARY_ROW}>
             <WaitingSection
               brandId={brandId}
@@ -414,13 +472,6 @@ export function TodayPage() {
             onSignals={setSinceRead}
           />
           <PlaybookTodayCard read={day?.playbook ?? null} />
-          <FocusSection
-            brandId={brandId}
-            read={day?.focus ?? null}
-            visit={visit}
-            onCards={onFocusCards}
-            title={week ? tFocus('weekTitle') : undefined}
-          />
           {topicCardTime(monday, focusCards) && <TopicCard brandId={brandId} />}
           {/* A brand's first days, before "New area to track" (from day 14). */}
           <NewAreasStep brandId={brandId} />

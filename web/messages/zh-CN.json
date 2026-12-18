@@ -1479,6 +1479,67 @@
         "weekTitle": "本周焦点",
         "needsPlan": "待规划"
       },
+      "rowStatus": {
+        "todo": "待办",
+        "in_progress": "进行中",
+        "done": "已完成"
+      },
+      "strip": {
+        "title": "{count, plural, =0 {今日重点} other {今日重点 · # 项任务}}",
+        "time": {
+          "minutes": "约 {count} 分钟",
+          "hours": "约 {count} 小时"
+        },
+        "reason": "从影响最大的开始：{reason}",
+        "noReason": "从影响最大的开始。",
+        "allDone": "今天的任务都已完成。",
+        "empty": "目前没有需要关注的内容。新的行动会在夜间检查后出现。",
+        "progress": "已完成 {done}/{total}",
+        "start": "开始第一项任务"
+      },
+      "board": {
+        "label": "按状态查看今日任务",
+        "chipsLabel": "显示",
+        "chips": {
+          "all": "全部",
+          "agent": "智能体可完成",
+          "high": "高影响",
+          "mine": "分配给我"
+        },
+        "columns": {
+          "todo": "待办",
+          "in_progress": "进行中",
+          "done": "已完成"
+        },
+        "hint": {
+          "todo": "尚未开始",
+          "in_progress": "正在进行",
+          "done": "今日完成",
+          "review": "{count} 项等待你的批准",
+          "time": {
+            "minutes": "剩余约 {count} 分钟",
+            "hours": "剩余约 {count} 小时"
+          }
+        },
+        "empty": "这里没有内容",
+        "impact": "{level}影响",
+        "agentCan": "智能体可完成",
+        "cardTime": {
+          "minutes": "~{count} 分钟",
+          "hours": "~{count} 小时"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count} 个提示词",
+        "measured": "结果将在接下来的运行中衡量",
+        "primary": {
+          "agent": "让智能体来做",
+          "review": "审阅并批准",
+          "continue": "继续",
+          "start": "开始"
+        },
+        "doneStays": "已完成的任务在这里保持完成。可在 Actions 中重新打开。",
+        "yesterday": "昨天完成了 {count} 项任务"
+      },
       "stand": {
         "title": "当前现状",
         "change": "较昨日 {change}",
@@ -11989,6 +12050,32 @@
       "firstMeasurement": "首次测量",
       "trendFromDay3": "第 3 天起显示趋势",
       "firstDaysHint": "变化和趋势线从跟踪的第三天起显示。"
+    },
+    "thisMonth": {
+      "title": "Ansvisor 本月为您完成",
+      "infoLabel": "关于此卡片",
+      "info": "本月在 Action Center 完成的行动。由代理完成：代理自行上线了更改。经您批准：您批准了代理准备的内容，或亲自完成。除节省的时间是估算外，其他数字均为实测。",
+      "loading": "正在加载本月工作",
+      "readError": "无法加载本月工作",
+      "completed": "{count, plural, other {项任务已完成}}",
+      "byAgents": "{count} 项由代理完成",
+      "withYou": "{count} 项经您批准",
+      "saved": "{unit, select, hours {约 {value} 小时} other {约 {value} 分钟}}",
+      "savedLabel": "为您节省的时间 · 估算",
+      "savedInfoLabel": "节省时间如何估算",
+      "savedInfo": "这是估算值。我们把本月完成且由代理完成或准备的行动中，每项任务上写的时间估计（例如 \"~2h\"）相加。完全手动完成的行动和没有估计的任务不计入。一天按 8 小时计算。对于 \"1–2h\" 这样的范围，我们取较低值。",
+      "movedUp": "{count, plural, other {个提示词排名上升}}",
+      "movedUpInfoLabel": "排名上升的提示词如何计算",
+      "movedUpInfo": "平均排名（按 Tracked Prompts 的方式四舍五入）本月高于之前相同天数的提示词。每个柱代表一个 AI 平台。",
+      "movedUpBar": "{platform}: {count}",
+      "feedLabel": "最近完成的任务",
+      "measuring": "测量中",
+      "citations": "{count, plural, other {# 次引用}}",
+      "rankLabel": "排名 {before} → {after}",
+      "citationsLabel": "引用 {before} → {after}",
+      "empty": "本月尚无完成的任务。",
+      "open": "{count, plural, =0 {没有等待您处理的任务} other {# 项任务等待您处理}}",
+      "actionCenter": "Action Center"
     },
     "platforms": {
       "title": "按 AI 平台",
@@ -24805,6 +24892,24 @@
     "noChecks": "无需检查卡片：每张卡片都找到了与其网站相匹配的足够问题。"
   },
   "playbooks": {
+    "board": {
+      "label": "按状态查看 Playbook 步骤",
+      "columns": {
+        "todo": "待办",
+        "in_progress": "进行中",
+        "done": "已完成"
+      },
+      "hint": {
+        "todo": "没有待开始的步骤",
+        "in_progress": "没有进行中的步骤",
+        "done": "尚无完成的步骤"
+      },
+      "steps": "{single, select, yes {第 {range} 步} other {第 {range} 步}}",
+      "empty": "这里没有内容",
+      "more": "再显示 {count} 项",
+      "stepPhase": "第 {n} 步 · {phase}",
+      "next": "下一步"
+    },
     "results": {
       "title": "自开始以来",
       "about": "根据你的数据,自 Playbook 第 1 天起统计。",

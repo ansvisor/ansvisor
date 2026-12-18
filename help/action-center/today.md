@@ -1,7 +1,7 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, changes in the last 7 days, lasting change, seen in runs, 30 days, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
+keywords: [today, action center, status box, result will be measured, list or board, today board, to do, in progress, done today, let the agent do it, review and approve, start the first task, agent can do, assigned to me, done yesterday, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, changes in the last 7 days, lasting change, seen in runs, 30 days, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
 updated: 2026-12-18
@@ -44,6 +44,16 @@ Each card keeps its place and fills in once its own data is in. To ask about any
 
 For a paused brand, or one whose last run finished more than 36 hours ago, **Where you stand** shows the day of that run in place of the change, and **Results** in the loop shows the score without one: nothing new came in to move it. A paused brand's **Prompts** cell says **Paused**.
 
+## Today's focus on the List
+
+On the **List**, the work comes first: under the line about what AI brought yesterday sits the dark **Today's focus** strip (how many tasks, about how long those left take, how many are done today, and **Start the first task**), then **Today's focus** itself. Each row starts with a status box: empty for to do, blue for in progress, green with a tick for done. Each has one main button (**Let the agent do it**, **Review and approve**, **Continue** or **Start**) that keeps its place; a long label ends in "…". Tasks completed today follow the open ones, with the time they were done and "Result will be measured on the next runs". After a plan ends, the strip and done rows don't show.
+
+## Today's focus
+
+It runs across the page, at the top of the List.
+
+**Today's focus** shows your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**.
+
 ## Changes in the last 7 days
 
 Up to 5 rows of the biggest changes over the period you pick: **Yesterday**, **7 days** or **30 days**. A brand's first week opens on **Yesterday**, then on **7 days**; your pick is remembered.
@@ -55,15 +65,9 @@ Up to 5 rows of the biggest changes over the period you pick: **Yesterday**, **7
 
 Single-day swings are normal in AI answers, so **Yesterday** is for information only. Changes of one kind share a row; **Show all** lists each. Low-impact ones are in **All signals**.
 
-## Today's focus
-
-It runs across the page, under the changes.
-
-**Today's focus** shows your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**.
-
 ## Up next, Later and the source chips
 
-Under **Today's focus**, **Up next** lists the next 7 actions by the same ranking, each with its Priority Score, where it came from and the steps done. **Start** or **Continue** opens one. **Later** says how many more there are and opens the **Board**.
+Under **Today's focus**, **Up next** lists the next 7 actions by the same ranking, each with its status box, Priority Score, where it came from and the steps done. **Start** or **Continue** opens one. **Later** says how many more there are and opens the **Board**.
 
 Each action is tagged with where it came from, and the chips above the focus show only those:
 
@@ -74,6 +78,19 @@ Each action is tagged with where it came from, and the chips above the focus sho
 - **Daily suggestion**: today's suggestion for you in the Chat Inbox.
 
 A chip shows only when an action has that source. Actions the nightly check raised on its own are under **All**. The chips don't change the order.
+
+## List or Board
+
+At the right of the tabs, **List** and **Board** switch how Today shows your work, as on the Actions tab. **List** is the page described above and is where Today opens. The choice is kept in the page's address, so a refresh or a shared link keeps it.
+
+## Today's Board
+
+**Board** shows the dark **Today's focus** strip (how many tasks today has, about how long those left take, why to start with the first, how many are done, and **Start the first task**), then three columns:
+
+- **To do** and **In progress**: your focus, the same actions **Today's focus** lists.
+- **Done**: actions completed on the brand today, on your clock. A done card says its result will be measured on the next runs.
+
+Chips show only what an agent can do, high impact, a category or what is assigned to you. A card's main button (**Let the agent do it**, **Review and approve**, **Continue** or **Start**) opens it. Drag a card, or use its small button, to change its status; completing asks when the change went live. Under the board, how many tasks were done yesterday.
 
 ## Your playbook
 

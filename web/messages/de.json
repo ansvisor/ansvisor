@@ -1479,6 +1479,67 @@
         "weekTitle": "Fokus dieser Woche",
         "needsPlan": "Plan erforderlich"
       },
+      "rowStatus": {
+        "todo": "Zu erledigen",
+        "in_progress": "In Arbeit",
+        "done": "Erledigt"
+      },
+      "strip": {
+        "title": "{count, plural, =0 {Heutiger Fokus} one {Heutiger Fokus · 1 Aufgabe} other {Heutiger Fokus · # Aufgaben}}",
+        "time": {
+          "minutes": "etwa {count} Min.",
+          "hours": "etwa {count} Std."
+        },
+        "reason": "Beginnen Sie mit der wirkungsvollsten: {reason}",
+        "noReason": "Beginnen Sie mit der wirkungsvollsten.",
+        "allDone": "Alles für heute ist erledigt.",
+        "empty": "Gerade gibt es nichts, worauf Sie sich konzentrieren müssen. Neue Aktionen kommen nach der nächtlichen Prüfung.",
+        "progress": "{done} von {total} erledigt",
+        "start": "Erste Aufgabe starten"
+      },
+      "board": {
+        "label": "Heutige Aufgaben nach Status",
+        "chipsLabel": "Anzeigen",
+        "chips": {
+          "all": "Alle",
+          "agent": "Agent kann es",
+          "high": "Hohe Wirkung",
+          "mine": "Mir zugewiesen"
+        },
+        "columns": {
+          "todo": "Zu erledigen",
+          "in_progress": "In Arbeit",
+          "done": "Erledigt"
+        },
+        "hint": {
+          "todo": "Noch nicht begonnen",
+          "in_progress": "Läuft",
+          "done": "Heute erledigt",
+          "review": "{count, plural, one {1 wartet} other {# warten}} auf Ihre Freigabe",
+          "time": {
+            "minutes": "noch etwa {count} Min.",
+            "hours": "noch etwa {count} Std."
+          }
+        },
+        "empty": "Hier ist nichts",
+        "impact": "Wirkung: {level}",
+        "agentCan": "Agent kann es",
+        "cardTime": {
+          "minutes": "~{count} Min.",
+          "hours": "~{count} Std."
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 Prompt} other {# Prompts}}",
+        "measured": "Das Ergebnis wird in den nächsten Läufen gemessen",
+        "primary": {
+          "agent": "Vom Agenten erledigen lassen",
+          "review": "Prüfen und freigeben",
+          "continue": "Weiter",
+          "start": "Starten"
+        },
+        "doneStays": "Eine erledigte Aufgabe bleibt hier erledigt. Öffnen Sie sie unter Actions erneut.",
+        "yesterday": "Gestern {count, plural, one {1 Aufgabe} other {# Aufgaben}} erledigt"
+      },
       "stand": {
         "title": "Aktueller Stand",
         "change": "{change} seit gestern",
@@ -12051,6 +12112,32 @@
       "firstMeasurement": "Erste Messung",
       "trendFromDay3": "Trend ab Tag 3",
       "firstDaysHint": "Veränderungen und die Trendlinie erscheinen ab dem dritten Tracking-Tag."
+    },
+    "thisMonth": {
+      "title": "Ansvisor diesen Monat für Sie",
+      "infoLabel": "Über diese Karte",
+      "info": "Diesen Monat im Action Center abgeschlossene Aktionen. Von Agenten erledigt: Ein Agent hat die Änderung selbst live geschaltet. Mit Ihrer Freigabe: Sie haben freigegeben, was ein Agent vorbereitet hat, oder es selbst erledigt. Jede Zahl ist gemessen, außer der gesparten Zeit, die eine Schätzung ist.",
+      "loading": "Arbeit dieses Monats wird geladen",
+      "readError": "Die Arbeit dieses Monats konnte nicht geladen werden",
+      "completed": "{count, plural, one {Aufgabe erledigt} other {Aufgaben erledigt}}",
+      "byAgents": "{count} von Agenten erledigt",
+      "withYou": "{count} mit Ihrer Freigabe",
+      "saved": "{unit, select, hours {~{value} Std.} other {~{value} Min.}}",
+      "savedLabel": "Ihrer Zeit gespart · geschätzt",
+      "savedInfoLabel": "Wie die gesparte Zeit geschätzt wird",
+      "savedInfo": "Dies ist eine Schätzung. Wir addieren die Zeitschätzung jeder Aufgabe (z. B. \"~2 Std.\") der diesen Monat abgeschlossenen Aktionen, die ein Agent erledigt oder vorbereitet hat. Komplett von Hand erledigte Aktionen und Aufgaben ohne Schätzung zählen nicht. Ein Tag zählt als 8 Stunden. Bei einer Spanne wie \"1–2 Std.\" nehmen wir den unteren Wert.",
+      "movedUp": "{count, plural, one {Prompt aufgestiegen} other {Prompts aufgestiegen}}",
+      "movedUpInfoLabel": "Wie aufgestiegene Prompts gezählt werden",
+      "movedUpInfo": "Prompts, deren durchschnittliche Position (gerundet wie bei Tracked Prompts) diesen Monat höher ist als in der gleichen Anzahl Tage davor. Jeder Balken ist eine KI-Plattform.",
+      "movedUpBar": "{platform}: {count}",
+      "feedLabel": "Zuletzt abgeschlossene Aufgaben",
+      "measuring": "Wird gemessen",
+      "citations": "{count, plural, one {# Zitat} other {# Zitate}}",
+      "rankLabel": "Position {before} bis {after}",
+      "citationsLabel": "Zitate {before} bis {after}",
+      "empty": "Diesen Monat noch keine Aufgaben abgeschlossen.",
+      "open": "{count, plural, =0 {Keine offenen Aufgaben warten auf Sie} one {# offene Aufgabe wartet auf Sie} other {# offene Aufgaben warten auf Sie}}",
+      "actionCenter": "Action Center"
     },
     "platforms": {
       "title": "Nach KI-Plattform",
@@ -24867,6 +24954,24 @@
     "noChecks": "Keine Karte muss geprüft werden: Jede Karte hat genügend Fragen gefunden, die zu ihrer Website passen."
   },
   "playbooks": {
+    "board": {
+      "label": "Playbook-Schritte nach Status",
+      "columns": {
+        "todo": "Zu erledigen",
+        "in_progress": "In Arbeit",
+        "done": "Erledigt"
+      },
+      "hint": {
+        "todo": "Nichts mehr zu beginnen",
+        "in_progress": "Nichts in Arbeit",
+        "done": "Noch nichts erledigt"
+      },
+      "steps": "{single, select, yes {Schritt {range}} other {Schritte {range}}}",
+      "empty": "Hier ist nichts",
+      "more": "{count} weitere anzeigen",
+      "stepPhase": "Schritt {n} · {phase}",
+      "next": "Nächster Schritt"
+    },
     "results": {
       "title": "Seit deinem Start",
       "about": "Gemessen an deinen Daten seit Tag 1 deines Playbooks.",

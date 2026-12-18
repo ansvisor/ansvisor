@@ -1481,6 +1481,67 @@
         "weekTitle": "This week's focus",
         "needsPlan": "Needs a plan"
       },
+      "rowStatus": {
+        "todo": "To do",
+        "in_progress": "In progress",
+        "done": "Done"
+      },
+      "strip": {
+        "title": "{count, plural, =0 {Today's focus} one {Today's focus · 1 task} other {Today's focus · # tasks}}",
+        "time": {
+          "minutes": "about {count} min",
+          "hours": "about {count} h"
+        },
+        "reason": "Start with the one with most impact: {reason}",
+        "noReason": "Start with the one with most impact.",
+        "allDone": "Everything for today is done.",
+        "empty": "Nothing to focus on right now. New actions arrive after the nightly check.",
+        "progress": "{done} of {total} done",
+        "start": "Start the first task"
+      },
+      "board": {
+        "label": "Today's tasks by status",
+        "chipsLabel": "Show",
+        "chips": {
+          "all": "All",
+          "agent": "Agent can do",
+          "high": "High impact",
+          "mine": "Assigned to me"
+        },
+        "columns": {
+          "todo": "To do",
+          "in_progress": "In progress",
+          "done": "Done"
+        },
+        "hint": {
+          "todo": "Not started yet",
+          "in_progress": "Under way",
+          "done": "Done today",
+          "review": "{count, plural, one {1 waits} other {# wait}} for your approval",
+          "time": {
+            "minutes": "about {count} min left",
+            "hours": "about {count} h left"
+          }
+        },
+        "empty": "Nothing here",
+        "impact": "{level} impact",
+        "agentCan": "Agent can do",
+        "cardTime": {
+          "minutes": "~{count} min",
+          "hours": "~{count} h"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
+        "measured": "Result will be measured on the next runs",
+        "primary": {
+          "agent": "Let the agent do it",
+          "review": "Review and approve",
+          "continue": "Continue",
+          "start": "Start"
+        },
+        "doneStays": "A done task stays done here. Reopen it from Actions.",
+        "yesterday": "{count, plural, one {1 task} other {# tasks}} done yesterday"
+      },
       "stand": {
         "title": "Where you stand",
         "change": "{change} since yesterday",
@@ -11684,6 +11745,32 @@
       "firstMeasurement": "First measurement",
       "trendFromDay3": "trend from day 3",
       "firstDaysHint": "Changes and the trend line show from the third day of tracking."
+    },
+    "thisMonth": {
+      "title": "Ansvisor this month for you",
+      "infoLabel": "About this card",
+      "info": "Actions completed in Action Center this month. Done by agents: an agent took the change live on its own. With your approval: you approved what an agent prepared, or did it yourself. Every number is measured except time saved, which is an estimate.",
+      "loading": "Loading this month's work",
+      "readError": "Couldn't load this month's work",
+      "completed": "{count, plural, one {task done} other {tasks done}}",
+      "byAgents": "{count} done by agents",
+      "withYou": "{count} with your approval",
+      "saved": "{unit, select, hours {~{value} h} other {~{value} min}}",
+      "savedLabel": "of your time saved · estimated",
+      "savedInfoLabel": "How time saved is estimated",
+      "savedInfo": "This is an estimate. We add up the time estimate written on each task (for example \"~2h\") of this month's completed actions that an agent did or prepared. Actions you did fully by hand and tasks without an estimate are not counted. A day counts as 8 hours. For a range like \"1–2h\" we take the lower end.",
+      "movedUp": "{count, plural, one {prompt moved up} other {prompts moved up}}",
+      "movedUpInfoLabel": "How prompts moved up are counted",
+      "movedUpInfo": "Prompts whose average position, rounded as on Tracked Prompts, is higher this month than in the same number of days before. Each bar is one AI platform.",
+      "movedUpBar": "{platform}: {count}",
+      "feedLabel": "Last completed tasks",
+      "measuring": "Measuring",
+      "citations": "{count, plural, one {# citation} other {# citations}}",
+      "rankLabel": "Position {before} to {after}",
+      "citationsLabel": "Citations {before} to {after}",
+      "empty": "No tasks completed yet this month.",
+      "open": "{count, plural, =0 {No open tasks waiting for you} one {# open task waiting for you} other {# open tasks waiting for you}}",
+      "actionCenter": "Action Center"
     },
     "platforms": {
       "title": "By AI platform",
@@ -25126,6 +25213,24 @@
     "noChecks": "No card needs checking: every card found enough questions that match its site."
   },
   "playbooks": {
+    "board": {
+      "label": "Playbook steps by status",
+      "columns": {
+        "todo": "To do",
+        "in_progress": "In progress",
+        "done": "Done"
+      },
+      "hint": {
+        "todo": "Nothing left to start",
+        "in_progress": "Nothing under way",
+        "done": "Nothing done yet"
+      },
+      "steps": "{single, select, yes {Step {range}} other {Steps {range}}}",
+      "empty": "Nothing here",
+      "more": "Show {count} more",
+      "stepPhase": "Step {n} · {phase}",
+      "next": "Next step"
+    },
     "results": {
       "title": "Since you started",
       "about": "Measured from your data since day 1 of your playbook.",

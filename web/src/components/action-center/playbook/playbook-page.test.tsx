@@ -27,7 +27,9 @@ vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <header>{children}</header>,
 }));
 vi.mock('@/components/action-center/action-center-tabs', () => ({
-  ActionCenterTabs: () => <nav data-testid="tabs" />,
+  ActionCenterTabs: ({ actions }: { actions?: ReactNode }) => (
+    <nav data-testid="tabs">{actions}</nav>
+  ),
 }));
 let brandId: string | null = 'b1';
 vi.mock('@/stores/use-brand-store', () => ({
@@ -672,5 +674,56 @@ describe('PlaybookPage', () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
     expect(actions.recordPlaybookProgress).not.toHaveBeenCalled();
+  });
+
+  it('offers List and Board once started, List first, and keeps the choice in the URL', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook());
+    await render();
+    expect(q('[data-action="playbook.view.board"]')).toBeNull();
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    expect(q('[data-action="playbook.view.list"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(q('[data-playbook-view="board"]')).toBeNull();
+    await click(q('[data-action="playbook.view.board"]'));
+    expect(window.location.search).toContain('view=board');
+    expect(q('[data-playbook-view="board"]')).not.toBeNull();
+    // The List's parts give way to the Board; switching back brings them.
+    expect(q('[data-playbook-phases]')).toBeNull();
+    await click(q('[data-action="playbook.view.list"]'));
+    expect(q('[data-playbook-phases]')).not.toBeNull();
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('puts every step on the Board by what the data says, numbered, with one button each', async () => {
+    window.history.replaceState(null, '', '?view=board');
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    const board = q('[data-playbook-view="board"]')!;
+    const cards = [...board.querySelectorAll('[data-slot="playbook-board-card"]')];
+    const total = Number(/of (\d+) steps done/.exec(board.textContent ?? '')?.[1]);
+    expect(cards).toHaveLength(total);
+    expect(board.querySelectorAll('[data-step-bar]')).toHaveLength(total);
+    expect(cards[0].textContent).toMatch(/^Step \d+ · /);
+    for (const card of cards) {
+      expect(card.querySelectorAll('a, button').length).toBeLessThanOrEqual(1);
+    }
+    const done = board.querySelector('[data-column="done"]')!;
+    for (const card of done.querySelectorAll('[data-slot="playbook-board-card"]')) {
+      expect(card.querySelector('[data-step-done]')).not.toBeNull();
+    }
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('gives each List step one main button at most', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    for (const row of container.querySelectorAll('[data-step]')) {
+      const mains = [...row.querySelectorAll('a, button')].filter((el) =>
+        el.className.includes('bg-primary '),
+      );
+      expect(mains.length).toBeLessThanOrEqual(1);
+    }
   });
 });

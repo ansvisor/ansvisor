@@ -1479,6 +1479,67 @@
         "weekTitle": "Focus van deze week",
         "needsPlan": "Abonnement vereist"
       },
+      "rowStatus": {
+        "todo": "Te doen",
+        "in_progress": "Bezig",
+        "done": "Klaar"
+      },
+      "strip": {
+        "title": "{count, plural, =0 {Focus van vandaag} one {Focus van vandaag · 1 taak} other {Focus van vandaag · # taken}}",
+        "time": {
+          "minutes": "ongeveer {count} min",
+          "hours": "ongeveer {count} u"
+        },
+        "reason": "Begin met die met de meeste impact: {reason}",
+        "noReason": "Begin met die met de meeste impact.",
+        "allDone": "Alles voor vandaag is klaar.",
+        "empty": "Nu niets om op te focussen. Nieuwe acties komen na de nachtelijke controle.",
+        "progress": "{done} van {total} klaar",
+        "start": "Begin met de eerste taak"
+      },
+      "board": {
+        "label": "Taken van vandaag per status",
+        "chipsLabel": "Tonen",
+        "chips": {
+          "all": "Alle",
+          "agent": "Agent kan het",
+          "high": "Hoge impact",
+          "mine": "Aan mij toegewezen"
+        },
+        "columns": {
+          "todo": "Te doen",
+          "in_progress": "Bezig",
+          "done": "Klaar"
+        },
+        "hint": {
+          "todo": "Nog niet begonnen",
+          "in_progress": "Onderweg",
+          "done": "Vandaag klaar",
+          "review": "{count, plural, one {1 wacht} other {# wachten}} op je goedkeuring",
+          "time": {
+            "minutes": "nog ongeveer {count} min",
+            "hours": "nog ongeveer {count} u"
+          }
+        },
+        "empty": "Hier staat niets",
+        "impact": "Impact: {level}",
+        "agentCan": "Agent kan het",
+        "cardTime": {
+          "minutes": "~{count} min",
+          "hours": "~{count} u"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
+        "measured": "Het resultaat wordt bij de volgende runs gemeten",
+        "primary": {
+          "agent": "Laat de agent het doen",
+          "review": "Bekijken en goedkeuren",
+          "continue": "Doorgaan",
+          "start": "Starten"
+        },
+        "doneStays": "Een afgeronde taak blijft hier afgerond. Open hem opnieuw via Actions.",
+        "yesterday": "Gisteren {count, plural, one {1 taak} other {# taken}} afgerond"
+      },
       "stand": {
         "title": "Hoe u ervoor staat",
         "change": "{change} sinds gisteren",
@@ -12041,6 +12102,32 @@
       "firstMeasurement": "Eerste meting",
       "trendFromDay3": "trend vanaf dag 3",
       "firstDaysHint": "Veranderingen en de trendlijn verschijnen vanaf de derde dag van tracking."
+    },
+    "thisMonth": {
+      "title": "Ansvisor deze maand voor u",
+      "infoLabel": "Over deze kaart",
+      "info": "Acties die deze maand in Action Center zijn afgerond. Door agents gedaan: een agent zette de wijziging zelf live. Met uw goedkeuring: u keurde goed wat een agent voorbereidde, of deed het zelf. Elk getal is gemeten, behalve bespaarde tijd, dat is een schatting.",
+      "loading": "Werk van deze maand laden",
+      "readError": "Het werk van deze maand kon niet worden geladen",
+      "completed": "{count, plural, one {taak gedaan} other {taken gedaan}}",
+      "byAgents": "{count} door agents gedaan",
+      "withYou": "{count} met uw goedkeuring",
+      "saved": "{unit, select, hours {~{value} u} other {~{value} min}}",
+      "savedLabel": "van uw tijd bespaard · geschat",
+      "savedInfoLabel": "Hoe bespaarde tijd wordt geschat",
+      "savedInfo": "Dit is een schatting. We tellen de tijdschatting op die bij elke taak staat (bijvoorbeeld \"~2u\") van de deze maand afgeronde acties die een agent deed of voorbereidde. Acties die u volledig met de hand deed en taken zonder schatting tellen niet mee. Een dag telt als 8 uur. Bij een bereik als \"1–2u\" nemen we de laagste waarde.",
+      "movedUp": "{count, plural, one {prompt gestegen} other {prompts gestegen}}",
+      "movedUpInfoLabel": "Hoe gestegen prompts worden geteld",
+      "movedUpInfo": "Prompts waarvan de gemiddelde positie, afgerond zoals bij Tracked Prompts, deze maand hoger is dan in hetzelfde aantal dagen ervoor. Elke balk is één AI-platform.",
+      "movedUpBar": "{platform}: {count}",
+      "feedLabel": "Laatst afgeronde taken",
+      "measuring": "Wordt gemeten",
+      "citations": "{count, plural, one {# bronvermelding} other {# bronvermeldingen}}",
+      "rankLabel": "Positie {before} naar {after}",
+      "citationsLabel": "Bronvermeldingen {before} naar {after}",
+      "empty": "Deze maand nog geen taken afgerond.",
+      "open": "{count, plural, =0 {Geen open taken wachten op u} one {# open taak wacht op u} other {# open taken wachten op u}}",
+      "actionCenter": "Action Center"
     },
     "platforms": {
       "title": "Per AI-platform",
@@ -24857,6 +24944,24 @@
     "noChecks": "Geen kaarten te controleren: voor elke kaart zijn voldoende vragen gevonden die bij de site passen."
   },
   "playbooks": {
+    "board": {
+      "label": "Playbook-stappen per status",
+      "columns": {
+        "todo": "Te doen",
+        "in_progress": "Bezig",
+        "done": "Klaar"
+      },
+      "hint": {
+        "todo": "Niets meer om te starten",
+        "in_progress": "Niets onderweg",
+        "done": "Nog niets klaar"
+      },
+      "steps": "{single, select, yes {Stap {range}} other {Stappen {range}}}",
+      "empty": "Hier staat niets",
+      "more": "Nog {count} tonen",
+      "stepPhase": "Stap {n} · {phase}",
+      "next": "Volgende stap"
+    },
     "results": {
       "title": "Sinds je start",
       "about": "Gemeten op basis van je data vanaf dag 1 van je playbook.",

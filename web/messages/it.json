@@ -1479,6 +1479,67 @@
         "weekTitle": "In evidenza questa settimana",
         "needsPlan": "Richiede un piano"
       },
+      "rowStatus": {
+        "todo": "Da fare",
+        "in_progress": "In corso",
+        "done": "Fatto"
+      },
+      "strip": {
+        "title": "{count, plural, =0 {Focus di oggi} one {Focus di oggi · 1 attività} other {Focus di oggi · # attività}}",
+        "time": {
+          "minutes": "circa {count} min",
+          "hours": "circa {count} h"
+        },
+        "reason": "Inizia da quella con più impatto: {reason}",
+        "noReason": "Inizia da quella con più impatto.",
+        "allDone": "Tutto quello di oggi è fatto.",
+        "empty": "Niente su cui concentrarsi ora. Le nuove azioni arrivano dopo il controllo notturno.",
+        "progress": "{done} di {total} completate",
+        "start": "Inizia la prima attività"
+      },
+      "board": {
+        "label": "Attività di oggi per stato",
+        "chipsLabel": "Mostra",
+        "chips": {
+          "all": "Tutte",
+          "agent": "L'agente può farla",
+          "high": "Impatto alto",
+          "mine": "Assegnate a me"
+        },
+        "columns": {
+          "todo": "Da fare",
+          "in_progress": "In corso",
+          "done": "Fatto"
+        },
+        "hint": {
+          "todo": "Non ancora iniziate",
+          "in_progress": "In lavorazione",
+          "done": "Completate oggi",
+          "review": "{count, plural, one {1 attende} other {# attendono}} la tua approvazione",
+          "time": {
+            "minutes": "restano circa {count} min",
+            "hours": "restano circa {count} h"
+          }
+        },
+        "empty": "Niente qui",
+        "impact": "Impatto {level}",
+        "agentCan": "L'agente può farla",
+        "cardTime": {
+          "minutes": "~{count} min",
+          "hours": "~{count} h"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} other {# prompt}}",
+        "measured": "Il risultato sarà misurato nelle prossime esecuzioni",
+        "primary": {
+          "agent": "Falla fare all'agente",
+          "review": "Rivedi e approva",
+          "continue": "Continua",
+          "start": "Inizia"
+        },
+        "doneStays": "Un'attività completata resta completata qui. Riaprila da Actions.",
+        "yesterday": "{count, plural, one {1 attività completata} other {# attività completate}} ieri"
+      },
       "stand": {
         "title": "La tua situazione attuale",
         "change": "{change} rispetto a ieri",
@@ -12050,6 +12111,32 @@
       "firstMeasurement": "Prima misurazione",
       "trendFromDay3": "andamento dal 3° giorno",
       "firstDaysHint": "Le variazioni e la linea dell'andamento compaiono dal terzo giorno di monitoraggio."
+    },
+    "thisMonth": {
+      "title": "Ansvisor questo mese per te",
+      "infoLabel": "Informazioni su questa scheda",
+      "info": "Azioni completate in Action Center questo mese. Fatte dagli agenti: un agente ha pubblicato la modifica da solo. Con la tua approvazione: hai approvato ciò che un agente ha preparato o l'hai fatto tu. Ogni numero è misurato, tranne il tempo risparmiato, che è una stima.",
+      "loading": "Caricamento del lavoro di questo mese",
+      "readError": "Impossibile caricare il lavoro di questo mese",
+      "completed": "{count, plural, one {attività completata} other {attività completate}}",
+      "byAgents": "{count} fatte dagli agenti",
+      "withYou": "{count} con la tua approvazione",
+      "saved": "{unit, select, hours {~{value} h} other {~{value} min}}",
+      "savedLabel": "del tuo tempo risparmiato · stimato",
+      "savedInfoLabel": "Come viene stimato il tempo risparmiato",
+      "savedInfo": "È una stima. Sommiamo la stima di tempo di ogni attività (per esempio \"~2h\") delle azioni completate questo mese che un agente ha fatto o preparato. Non contano le azioni fatte interamente a mano né le attività senza stima. Un giorno conta come 8 ore. Per un intervallo come \"1–2h\" prendiamo il valore più basso.",
+      "movedUp": "{count, plural, one {prompt salito} other {prompt saliti}}",
+      "movedUpInfoLabel": "Come si contano i prompt saliti",
+      "movedUpInfo": "Prompt la cui posizione media, arrotondata come in Tracked Prompts, è più alta questo mese rispetto allo stesso numero di giorni precedenti. Ogni barra è una piattaforma IA.",
+      "movedUpBar": "{platform}: {count}",
+      "feedLabel": "Ultime attività completate",
+      "measuring": "In misurazione",
+      "citations": "{count, plural, one {# citazione} other {# citazioni}}",
+      "rankLabel": "Posizione da {before} a {after}",
+      "citationsLabel": "Citazioni da {before} a {after}",
+      "empty": "Nessuna attività completata questo mese.",
+      "open": "{count, plural, =0 {Nessuna attività aperta ti aspetta} one {# attività aperta ti aspetta} other {# attività aperte ti aspettano}}",
+      "actionCenter": "Action Center"
     },
     "platforms": {
       "title": "Per piattaforma IA",
@@ -24866,6 +24953,24 @@
     "noChecks": "Nessuna scheda richiede un controllo: ogni scheda ha trovato abbastanza domande corrispondenti al relativo sito."
   },
   "playbooks": {
+    "board": {
+      "label": "Passi del Playbook per stato",
+      "columns": {
+        "todo": "Da fare",
+        "in_progress": "In corso",
+        "done": "Fatto"
+      },
+      "hint": {
+        "todo": "Niente da iniziare",
+        "in_progress": "Niente in corso",
+        "done": "Ancora niente di fatto"
+      },
+      "steps": "{single, select, yes {Passo {range}} other {Passi {range}}}",
+      "empty": "Niente qui",
+      "more": "Mostra altri {count}",
+      "stepPhase": "Passo {n} · {phase}",
+      "next": "Passo successivo"
+    },
     "results": {
       "title": "Da quando hai iniziato",
       "about": "Misurato sui tuoi dati dal giorno 1 del tuo playbook.",
