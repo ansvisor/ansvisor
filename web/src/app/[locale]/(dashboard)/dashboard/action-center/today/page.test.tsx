@@ -138,8 +138,16 @@ const reads = vi.hoisted(() => ({
   // Yesterday in the Revenue ledger and the conversion set-up facts: none unless a test says.
   getTrafficLedger: vi.fn(async (): Promise<unknown> => null),
   readConversionSetup: vi.fn(async (): Promise<unknown> => null),
+  // The Actions list, for Today's Board and today's done rows: none unless a test says.
+  getActions: vi.fn(async (): Promise<unknown[]> => []),
+  updateActionStatus: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/actions/traffic', () => ({ getTrafficLedger: reads.getTrafficLedger }));
+vi.mock('@/lib/actions/action-center', () => ({
+  getActions: reads.getActions,
+  updateActionStatus: reads.updateActionStatus,
+  markActionLive: vi.fn(),
+}));
 vi.mock('@/lib/conversion-setup', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/conversion-setup')>()),
   readConversionSetup: reads.readConversionSetup,

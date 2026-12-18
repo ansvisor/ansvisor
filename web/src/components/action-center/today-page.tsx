@@ -182,7 +182,7 @@ export function TodayPage() {
     board && mode === 'normal' ? BOARD_VISIT_PARTS : VISIT_PARTS[mode],
     () => ({
       state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
-      view: board ? 'board' : 'list',
+      ...(board ? { view: 'board' } : {}),
       ...(setupDone === null ? {} : { setup_done: setupDone }),
     }),
   );
