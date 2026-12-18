@@ -237,13 +237,12 @@ describe('the menu', () => {
     expect(link('/dashboard/action-center')).not.toBeNull();
   });
 
-  it('opens the Action Center on each of its pages, the page shown its entry: Agents’ too, and KPIs History’s', async () => {
+  it('opens the Action Center on each of its pages, the page shown its entry: Agents’ too, and KPIs Actions’', async () => {
     for (const [path, entry] of [
       ['/dashboard/action-center/today', '/dashboard/action-center/today'],
       ['/dashboard/action-center/signals', '/dashboard/action-center/signals'],
       ['/dashboard/agents/new', '/dashboard/agents'],
-      ['/dashboard/action-center/history', '/dashboard/action-center/history'],
-      ['/dashboard/action-center/kpis', '/dashboard/action-center/history'],
+      ['/dashboard/action-center/kpis', '/dashboard/action-center/actions'],
     ]) {
       nav.pathname = path;
       await render();
@@ -365,14 +364,13 @@ describe('the mobile menu', () => {
     expect(positions.every((p) => p > -1)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     expect(
-      hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 7),
+      hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 6),
     ).toEqual([
       '/dashboard/action-center/playbook',
       '/dashboard/action-center/today',
       '/dashboard/action-center/actions',
       '/dashboard/action-center/signals',
       '/dashboard/agents',
-      '/dashboard/action-center/history',
     ]);
     expect(document.body.textContent).not.toContain('Agent Center');
   });

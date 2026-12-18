@@ -17,6 +17,7 @@ import {
   type ActionCategory,
   type ActionDismissReason,
   type ActionImpact,
+  type ActionOutcome,
   missingDismissReason,
   taskProgress,
   type ActionStatus,
@@ -128,6 +129,10 @@ export interface ActionItem {
    * (00432); null when it isn't stale. Shown only while the action is New.
    */
   staleAt?: string | null;
+  /** When it was completed (History moved into Actions, PR 6b). */
+  completedAt?: string | null;
+  /** What was measured once it closed: the List's Result column. */
+  outcome?: ActionOutcome | null;
   /** 0–100 (AC-006); null until the server has scored the action. */
   priorityScore: number | null;
   priorityLevel: PriorityLevel | null;

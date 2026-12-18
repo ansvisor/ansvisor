@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "すべてのKPIのアクションを表示",
       "filters": {
+        "closed": "完了日",
+        "closedRanges": {
+          "all": "すべて",
+          "7d": "過去7日間",
+          "30d": "過去30日間",
+          "90d": "過去90日間"
+        },
         "priority": "優先度",
         "status": "ステータス",
         "assignee": "担当者",
@@ -2693,6 +2700,7 @@
         "due_date": "期日"
       },
       "table": {
+        "result": "成果",
         "priority": "優先度スコア",
         "action": "アクション",
         "status": "ステータス",
@@ -2884,7 +2892,7 @@
           "new": "まだ開始していません",
           "in_progress": "チームの誰かまたはエージェントが対応中",
           "on_hold": "状況が変わるまで一時停止",
-          "completed": "過去{days}日間に完了したもの。それより前は履歴にあります"
+          "completed": "過去{days}日間に完了したもの。それより前はリスト（ステータス：完了）にあります"
         },
         "empty": "ここには何もありません",
         "more": "さらに{count}件表示",

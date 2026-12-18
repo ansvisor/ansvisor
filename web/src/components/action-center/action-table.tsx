@@ -496,8 +496,14 @@ export function ActionTable({
   checkedIds,
   onCheckedChange,
   proofs,
+  showResult = false,
 }: {
   actions: ActionItem[];
+  /**
+   * The Result column (History moved into Actions, PR 6b): what was measured
+   * once an action closed, for the lists that hold closed ones.
+   */
+  showResult?: boolean;
   /** Each action's proof tag, by id (Proof Engine PR 3); none until read. */
   proofs?: Record<string, ProofTag>;
   /** With onCheckedChange, each row gets a box and the header one ticks all rows shown. */
@@ -532,6 +538,7 @@ export function ActionTable({
   const shownAction = useActionAiText(actions);
   const tCategories = useTranslations('actionCenter.actionCategories');
   const tCommon = useTranslations('common');
+  const tOutcome = useTranslations('actionCenter.actionOutcome');
   const locale = intlLocaleOf(useLocale());
   const viewer = useDotViewer();
   const today = localDay(new Date());
@@ -563,6 +570,7 @@ export function ActionTable({
               onSortChange={onSortChange}
             />
             <TableHead className="text-xs">{t('table.status')}</TableHead>
+            {showResult && <TableHead className="text-xs">{t('table.result')}</TableHead>}
             <TableHead className="text-xs">{t('table.assignee')}</TableHead>
             <TableHead className="text-xs">{t('table.dueDate')}</TableHead>
             <SortHead
@@ -678,6 +686,25 @@ export function ActionTable({
                     </div>
                   )}
                 </TableCell>
+                {showResult && (
+                  <TableCell data-slot="action-result" className="text-xs">
+                    {action.status === 'completed' && action.outcome ? (
+                      <span
+                        className={cn(
+                          action.outcome === 'improved'
+                            ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                            : action.outcome === 'declined'
+                              ? 'font-medium text-red-700 dark:text-red-400'
+                              : 'text-muted-foreground',
+                        )}
+                      >
+                        {tOutcome(action.outcome)}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                )}
                 <TableCell>
                   <AssigneeAvatar assignee={action.assignee} />
                 </TableCell>

@@ -119,6 +119,20 @@ type StatusChoice = ActionStatus | 'open' | 'all' | 'stale';
 const STATUS_CHOICES: StatusChoice[] = ['open', 'all', ...ACTION_STATUSES, 'stale'];
 const DEFAULT_STATUS: StatusChoice = 'open';
 
+/**
+ * When a closed action closed (History moved into Actions, PR 6b): the
+ * Closed filter shows with a closed status, as History's range did.
+ */
+const CLOSED_DAYS = { all: null, '7d': 7, '30d': 30, '90d': 90 } as const;
+type ClosedRange = keyof typeof CLOSED_DAYS;
+const CLOSED_RANGES = Object.keys(CLOSED_DAYS) as ClosedRange[];
+const closedWithin = (action: ActionItem, range: ClosedRange, now: number) => {
+  const days = CLOSED_DAYS[range];
+  if (days === null) return true;
+  const at = Date.parse(action.completedAt ?? action.updatedAt);
+  return Number.isFinite(at) && now - at <= days * 86_400_000;
+};
+
 const matchesStatus = (action: ActionItem, status: StatusChoice) =>
   status === 'all'
     ? true
@@ -221,6 +235,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [kpi, setKpi] = useState<ActionKpiKey | null>(null);
   const [priority, setPriority] = useState<PriorityLevel | 'all'>('all');
   const [status, setStatus] = useState<StatusChoice>(DEFAULT_STATUS);
+  const [closed, setClosed] = useState<ClosedRange>('all');
+  const closedStatus = status === 'completed' || status === 'dismissed';
   const [assignee, setAssignee] = useState<string>('all');
   // Most recently updated first, by the date the list shows (Updated).
   const [sort, setSort] = useState<ActionSort>(DEFAULT_ACTION_SORT);
@@ -280,6 +296,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
       readUrlChoice<PriorityLevel | 'all'>('priority', ['all', ...PRIORITY_LEVELS], 'all'),
     );
     setStatus(readUrlChoice<StatusChoice>('status', STATUS_CHOICES, DEFAULT_STATUS));
+    setClosed(readUrlChoice<ClosedRange>('closed', CLOSED_RANGES, 'all'));
     setAssignee(readUrlParam('assignee') || 'all');
     // An old link's ?sort=newest lands on the one date sort.
     setSort(parseActionSort(readUrlParam('sort')));
@@ -301,6 +318,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             category,
             priority,
             status,
+            closed: closedStatus ? closed : 'all',
             assignee,
             sort,
             q: search.trim(),
@@ -312,6 +330,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             category: 'all',
             priority: 'all',
             status: DEFAULT_STATUS,
+            closed: 'all',
             assignee: 'all',
             sort: DEFAULT_ACTION_SORT,
             from: 'all',
@@ -322,7 +341,20 @@ function ActionsContent({ brand }: { brand: Brand }) {
       300,
     );
     return () => clearTimeout(timer);
-  }, [urlRead, category, priority, status, assignee, sort, search, fromProducts, view, kpi]);
+  }, [
+    urlRead,
+    category,
+    priority,
+    status,
+    closed,
+    closedStatus,
+    assignee,
+    sort,
+    search,
+    fromProducts,
+    view,
+    kpi,
+  ]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -547,10 +579,15 @@ function ActionsContent({ brand }: { brand: Brand }) {
     });
   }, [actions, topIds, focus, category, fromProducts, kpi, priority, assignee, search, tTexts, t]);
 
-  const visible = useMemo(
-    () => filtered.filter((action) => matchesStatus(action, status)).sort(compareActions(sort)),
-    [filtered, status, sort],
-  );
+  const visible = useMemo(() => {
+    const now = Date.now();
+    return filtered
+      .filter(
+        (action) =>
+          matchesStatus(action, status) && (!closedStatus || closedWithin(action, closed, now)),
+      )
+      .sort(compareActions(sort));
+  }, [filtered, status, closedStatus, closed, sort]);
   const board = view === 'board';
   const listView = view === 'list';
   // Summary (unified work, PR 5) reads the month on its own: the list's filters don't apply.
@@ -701,6 +738,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
     kpi !== null ||
     priority !== 'all' ||
     (listView && status !== DEFAULT_STATUS) ||
+    (listView && closedStatus && closed !== 'all') ||
     assignee !== 'all' ||
     search !== '';
 
@@ -710,6 +748,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setKpi(null);
     setPriority('all');
     setStatus(DEFAULT_STATUS);
+    setClosed('all');
     setAssignee('all');
     setSearch('');
   };
@@ -996,6 +1035,18 @@ function ActionsContent({ brand }: { brand: Brand }) {
                 allLabel={t('filters.all')}
               />
             )}
+            {listView && closedStatus && (
+              <FilterSelect
+                label={t('filters.closed')}
+                value={closed}
+                onChange={(v) => setClosed(v as ClosedRange)}
+                options={CLOSED_RANGES.filter((v) => v !== 'all').map((v) => ({
+                  value: v,
+                  label: t(`filters.closedRanges.${v}`),
+                }))}
+                allLabel={t('filters.closedRanges.all')}
+              />
+            )}
             <FilterSelect
               label={t('filters.assignee')}
               value={assignee}
@@ -1056,6 +1107,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             checkedIds={canManage ? checked : undefined}
             onCheckedChange={canManage ? toggleChecked : undefined}
             proofs={proofs?.ids === proofIds ? proofs.tags : undefined}
+            showResult={status === 'completed' || status === 'all'}
           />
         ) : (
           <div className="flex flex-col items-center justify-center py-16 text-center">

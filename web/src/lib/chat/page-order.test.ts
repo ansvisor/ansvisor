@@ -97,13 +97,12 @@ describe("the page's search", () => {
 });
 
 describe('the order of the pages that send their context since step 9', () => {
-  const HISTORY = '/dashboard/action-center/history';
   const SIGNALS = '/dashboard/action-center/signals';
   const AGENTS = '/dashboard/agents';
   const TOPICS = '/dashboard/prompts/topics';
 
   it('says nothing while each lists as its read does (newest, latest changed, highest first)', () => {
-    for (const route of [HISTORY, SIGNALS, AGENTS, TOPICS]) {
+    for (const route of [SIGNALS, AGENTS, TOPICS]) {
       expect(pageOrderLine(route, []), route).toBeNull();
     }
     // A page whose read lists as it shows has no line at all.
@@ -116,27 +115,6 @@ describe('the order of the pages that send their context since step 9', () => {
     ]) {
       expect(pageOrderLine(route, [], { sort: { key: 'newest', dir: 'desc' } }), route).toBeNull();
     }
-  });
-
-  it("maps History's Sort to get_action_history's sort, and its search to its search", () => {
-    // The app applies the page's search to it (the engine asks page-scope.ts).
-    const line = pageOrderLine(
-      HISTORY,
-      [],
-      { sort: { key: 'oldest', dir: 'asc' }, search: 'pricing' },
-      () => ['search'],
-    )!;
-    expect(line).toContain(
-      'The page lists its closed actions, oldest first, as the person sorted it.',
-    );
-    expect(line).toContain('read get_action_history with sort "oldest"');
-    expect(line).toContain(
-      "the app applies that search to get_action_history's search, within the list as the page filters it, unless you give your own",
-    );
-    expect(line).not.toContain('pricing');
-    expect(pageOrderLine(HISTORY, [], { sort: { key: 'priority', dir: 'desc' } })).toContain(
-      'read get_action_history with sort "priority"',
-    );
   });
 
   it("says Signals' search is the page's own: its rows are the ones on screen", () => {

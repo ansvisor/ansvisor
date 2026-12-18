@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Acties voor alle KPI's tonen",
       "filters": {
+        "closed": "Gesloten",
+        "closedRanges": {
+          "all": "Altijd",
+          "7d": "Afgelopen 7 dagen",
+          "30d": "Afgelopen 30 dagen",
+          "90d": "Afgelopen 90 dagen"
+        },
         "priority": "Prioriteit",
         "status": "Status",
         "assignee": "Toegewezen aan",
@@ -2693,6 +2700,7 @@
         "due_date": "Vervaldatum"
       },
       "table": {
+        "result": "Resultaat",
         "priority": "Prioriteitsscore",
         "action": "Actie",
         "status": "Status",
@@ -2884,7 +2892,7 @@
           "new": "Nog niet begonnen",
           "in_progress": "Iemand uit uw team of een agent werkt eraan",
           "on_hold": "Gepauzeerd tot er iets verandert",
-          "completed": "Voltooid in de afgelopen {days} dagen; oudere staan in Geschiedenis"
+          "completed": "Voltooid in de afgelopen {days} dagen; oudere staan in de Lijst, Status: Voltooid"
         },
         "empty": "Niets hier",
         "more": "Nog {count} tonen",

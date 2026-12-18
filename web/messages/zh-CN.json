@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI：{kpi}",
       "kpiFilterClear": "显示所有 KPI 的行动",
       "filters": {
+        "closed": "关闭时间",
+        "closedRanges": {
+          "all": "任何时间",
+          "7d": "过去 7 天",
+          "30d": "过去 30 天",
+          "90d": "过去 90 天"
+        },
         "priority": "优先级",
         "status": "状态",
         "assignee": "负责人",
@@ -2693,6 +2700,7 @@
         "due_date": "截止日期"
       },
       "table": {
+        "result": "结果",
         "priority": "优先级评分",
         "action": "行动",
         "status": "状态",
@@ -2884,7 +2892,7 @@
           "new": "尚未开始",
           "in_progress": "团队成员或代理正在处理",
           "on_hold": "暂停，等待情况变化",
-          "completed": "最近 {days} 天内完成；更早的在历史记录中"
+          "completed": "最近 {days} 天内完成；更早的在列表中（状态：已完成）"
         },
         "empty": "这里没有内容",
         "more": "再显示 {count} 项",

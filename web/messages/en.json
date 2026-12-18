@@ -2678,6 +2678,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Show actions for every KPI",
       "filters": {
+        "closed": "Closed",
+        "closedRanges": {
+          "all": "Any time",
+          "7d": "Past 7 days",
+          "30d": "Past 30 days",
+          "90d": "Past 90 days"
+        },
         "priority": "Priority",
         "status": "Status",
         "assignee": "Assignee",
@@ -2695,6 +2702,7 @@
         "due_date": "Due date"
       },
       "table": {
+        "result": "Result",
         "priority": "Priority Score",
         "action": "Action",
         "status": "Status",
@@ -2886,7 +2894,7 @@
           "new": "Not started yet",
           "in_progress": "Someone on your team or an agent is on it",
           "on_hold": "Paused until something changes",
-          "completed": "Done in the last {days} days; older ones are on History"
+          "completed": "Done in the last {days} days; older ones are on List, Status: Completed"
         },
         "empty": "Nothing here",
         "more": "Show {count} more",

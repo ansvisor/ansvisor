@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Tüm KPI'ların aksiyonlarını göster",
       "filters": {
+        "closed": "Kapanış",
+        "closedRanges": {
+          "all": "Her zaman",
+          "7d": "Son 7 gün",
+          "30d": "Son 30 gün",
+          "90d": "Son 90 gün"
+        },
         "priority": "Öncelik",
         "status": "Durum",
         "assignee": "Atanan",
@@ -2693,6 +2700,7 @@
         "due_date": "Bitiş tarihi"
       },
       "table": {
+        "result": "Sonuç",
         "priority": "Öncelik Skoru",
         "action": "Aksiyon",
         "status": "Durum",
@@ -2884,7 +2892,7 @@
           "new": "Henüz başlanmadı",
           "in_progress": "Ekibinizden biri ya da bir ajan üzerinde çalışıyor",
           "on_hold": "Bir şey değişene kadar durduruldu",
-          "completed": "Son {days} günde tamamlananlar; daha eskiler Geçmiş'te"
+          "completed": "Son {days} günde tamamlananlar; daha eskiler List'te, Durum: Tamamlanan"
         },
         "empty": "Burada bir şey yok",
         "more": "{count} tane daha göster",

@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Mostra le azioni di tutti i KPI",
       "filters": {
+        "closed": "Chiuse",
+        "closedRanges": {
+          "all": "Sempre",
+          "7d": "Ultimi 7 giorni",
+          "30d": "Ultimi 30 giorni",
+          "90d": "Ultimi 90 giorni"
+        },
         "priority": "Priorità",
         "status": "Stato",
         "assignee": "Assegnatario",
@@ -2693,6 +2700,7 @@
         "due_date": "Data di scadenza"
       },
       "table": {
+        "result": "Risultato",
         "priority": "Punteggio di priorità",
         "action": "Azione",
         "status": "Stato",
@@ -2884,7 +2892,7 @@
           "new": "Non ancora iniziate",
           "in_progress": "Qualcuno del tuo team o un agente ci sta lavorando",
           "on_hold": "In pausa finché qualcosa non cambia",
-          "completed": "Completate negli ultimi {days} giorni; le più vecchie sono in Cronologia"
+          "completed": "Completate negli ultimi {days} giorni; le più vecchie sono nell’Elenco, Stato: Completata"
         },
         "empty": "Niente qui",
         "more": "Mostra altre {count}",
