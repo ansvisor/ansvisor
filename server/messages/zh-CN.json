@@ -1,4 +1,12 @@
 {
+  "invite": {
+    "subject": "您受邀加入 Ansvisor 上的 {workspace}",
+    "title": "加入 Ansvisor 上的 {workspace}",
+    "bodyBy": "{inviter} 邀请您加入 Ansvisor 上的 {workspace}。请使用此邮箱地址登录以接受邀请。",
+    "body": "您受邀加入 Ansvisor 上的 {workspace}。请使用此邮箱地址登录以接受邀请。",
+    "button": "接受邀请",
+    "footer": "邀请在 7 天内有效。如果您没有预期收到此邀请，可以忽略这封邮件。"
+  },
   "firstResults": {
     "subject": "您的首批结果已就绪：{brand}",
     "title": "您的首批结果已就绪",

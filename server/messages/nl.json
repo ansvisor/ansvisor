@@ -1,4 +1,12 @@
 {
+  "invite": {
+    "subject": "Je bent uitgenodigd voor {workspace} op Ansvisor",
+    "title": "Word lid van {workspace} op Ansvisor",
+    "bodyBy": "{inviter} heeft je uitgenodigd voor {workspace} op Ansvisor. Meld je aan met dit e-mailadres om te accepteren.",
+    "body": "Je bent uitgenodigd voor {workspace} op Ansvisor. Meld je aan met dit e-mailadres om te accepteren.",
+    "button": "Uitnodiging accepteren",
+    "footer": "De uitnodiging is 7 dagen geldig. Verwachtte je deze niet, dan kun je deze e-mail negeren."
+  },
   "firstResults": {
     "subject": "Uw eerste resultaten zijn klaar: {brand}",
     "title": "Uw eerste resultaten zijn klaar",

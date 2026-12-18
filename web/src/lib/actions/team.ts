@@ -10,6 +10,7 @@ import { brandReaders, readMemberBrandAccess } from '@/lib/brand-access';
 import { enforceLimit, getOrgPlan } from '@/lib/guards/plan-guard';
 import { assertWritable } from '@/lib/subscription-guard';
 import { recordActivity } from '@/lib/activity-log/record';
+import { sendInviteEmail } from '@/lib/invite-email';
 
 export type TeamRole = 'admin' | 'manager' | 'analyst' | 'agency_partner';
 
@@ -378,6 +379,56 @@ export type InviteMemberResult =
  * already exists for this email") would otherwise reach users as the
  * meaningless digest string (#550).
  */
+/**
+ * Where Supabase's invite e-mail sends the invitee: /auth/confirm, which
+ * verifies the e-mail's OTP (signing a new invitee in) and then forwards to
+ * the invitation page. The live Invite User template appends
+ * `&token_hash=…&type=invite` to `{{ .RedirectTo }}`, so it must already
+ * carry a query string: the bare /invite/{token} link (#3320) arrived as
+ * /invite/{token}&token_hash=…, an invitation that doesn't exist. The
+ * invitation page still repairs such links (app/[locale]/invite/[token]).
+ */
+function inviteEmailRedirect(appUrl: string, token: string): string {
+  return `${appUrl}/auth/confirm?next=${encodeURIComponent(`/invite/${token}`)}`;
+}
+
+/**
+ * E-mail an invitation; true when one went out. Supabase's invite mail goes
+ * only to BRAND-NEW addresses: for one already registered it answers with an
+ * error (in `error`, it doesn't throw), so that person got nothing and
+ * couldn't join. Then the API sends our own invite e-mail, with the same
+ * link (sendInviteEmail). False when neither went out, so the UI tells the
+ * inviter to share the link. Logs the invitation and organization ids, never
+ * the address (PII in persistent logs).
+ */
+async function emailInvitation(
+  invitationId: string,
+  email: string,
+  redirectTo: string,
+  token: string,
+  organizationId: string,
+): Promise<boolean> {
+  let supabaseError: unknown = null;
+  try {
+    const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+      redirectTo,
+      data: { invitation_token: token },
+    });
+    supabaseError = error ?? null;
+  } catch (err) {
+    supabaseError = err;
+  }
+  if (!supabaseError) return true;
+  const sent = await sendInviteEmail(invitationId);
+  if (!sent) {
+    console.warn(
+      `[invite] invite email not sent (invitation=${invitationId}, org=${organizationId})`,
+      supabaseError,
+    );
+  }
+  return sent;
+}
+
 export async function inviteMember(
   email: string,
   role: TeamRole,
@@ -446,13 +497,7 @@ export async function inviteMember(
   // resendInvitation already returned this direct form; inviteMember now matches.
   const shareLink = `${appUrl}/invite/${token}`;
 
-  // The invite EMAIL gets the same link as `redirectTo`, as resendInvitation
-  // does. The Invite User template (see /auth/confirm) passes it on as
-  // `redirect_to={{ .RedirectTo }}`; /auth/confirm verifies the OTP and then
-  // forwards here. Pointing it at /auth/confirm itself made that second hop
-  // arrive without token_hash, bounce to sign-in, and drop the new, signed-in
-  // user into onboarding, which made them a workspace of their own.
-  const emailRedirectTo = shareLink;
+  const emailRedirectTo = inviteEmailRedirect(appUrl, token);
 
   const { data: invitation, error: insertError } = await supabaseAdmin
     .from('invitations')
@@ -478,27 +523,13 @@ export async function inviteMember(
     return { error: insertError.message };
   }
 
-  // inviteUserByEmail only emails BRAND-NEW addresses — it errors for an email
-  // that's already registered (Supabase can't "create" that user), so existing
-  // users never get the Supabase invite mail. Surface whether it actually sent
-  // so the UI can be honest ("share this link" vs. "email sent") instead of
-  // always claiming an email went out.
-  let emailSent = false;
-  try {
-    await supabaseAdmin.auth.admin.inviteUserByEmail(normalizedEmail, {
-      redirectTo: emailRedirectTo,
-      data: { invitation_token: token },
-    });
-    emailSent = true;
-  } catch (err) {
-    // Existing-user or SMTP failure — the invitation row is saved and the admin
-    // shares `shareLink` directly. Log the invitation/org id (not the invitee's
-    // email — that's PII in persistent logs) plus the error for diagnostics.
-    console.warn(
-      `[invite] Supabase invite email not sent (invitation=${invitation.id}, org=${profile.organization_id}) — existing user or SMTP`,
-      err,
-    );
-  }
+  const emailSent = await emailInvitation(
+    invitation.id as string,
+    normalizedEmail,
+    emailRedirectTo,
+    token,
+    profile.organization_id,
+  );
 
   // The activity log (00602): the role and brands it gives, never the address.
   await recordActivity({
@@ -559,17 +590,17 @@ export async function resendInvitation(invitationId: string) {
     .update({ expires_at: newExpiresAt })
     .eq('id', invitationId);
 
-  try {
-    await supabaseAdmin.auth.admin.inviteUserByEmail(invitation.email as string, {
-      redirectTo: inviteLink,
-      data: { invitation_token: invitation.token },
-    });
-  } catch {
-    // Ignore: link is still valid regardless of email delivery outcome.
-  }
+  // The link stays valid whether or not an e-mail goes out.
+  const emailSent = await emailInvitation(
+    invitation.id as string,
+    invitation.email as string,
+    inviteEmailRedirect(appUrl, invitation.token as string),
+    invitation.token as string,
+    profile.organization_id,
+  );
 
   revalidatePath('/dashboard/settings');
-  return { inviteLink };
+  return { inviteLink, emailSent };
 }
 
 export async function updateMemberRole(userId: string, role: TeamRole) {

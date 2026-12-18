@@ -33,6 +33,7 @@ import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import internalInviteEmailRoutes from './routes/internal-invite-email.js';
 import accountExportsRoutes from './routes/account-exports.js';
 import answerExportsRoutes from './routes/answer-exports.js';
 import internalChatBudgetRoutes from './routes/internal-chat-budget.js';
@@ -974,6 +975,11 @@ app.use('/api/internal/trigger-tracking', internalTriggerTrackingRoutes);
 // Prompts the web app saved: their keyword analysis (funnel stage, Demand)
 // within minutes, not at the nightly sweep.
 app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
+
+// --- Internal invite-email endpoint (routes/internal-invite-email.js) ---
+// An invited address that already has an account: Supabase sends it no
+// invite mail, so the web app asks for ours.
+app.use('/api/internal/invite-email', internalInviteEmailRoutes);
 
 // --- Answer exports' download (routes/answer-exports.js, 00633) ---
 // A ready export as one .gz file, for a link the app signed (CRON_SECRET)

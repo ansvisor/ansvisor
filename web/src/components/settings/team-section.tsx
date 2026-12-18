@@ -833,9 +833,9 @@ function InvitationRow({
   async function handleResend() {
     setBusy('resend');
     try {
-      const { inviteLink } = await resendInvitation(invitation.id);
+      const { inviteLink, emailSent } = await resendInvitation(invitation.id);
       await navigator.clipboard.writeText(inviteLink).catch(() => {});
-      toast.success(t('team_invitationResent'));
+      toast.success(emailSent ? t('team_invitationResent') : t('team_invitationResentNoEmail'));
       onChanged();
     } catch (error) {
       toast.error(caughtError(error, t('team_invitationResendFailed')));
