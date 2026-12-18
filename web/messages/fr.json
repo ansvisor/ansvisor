@@ -1431,7 +1431,7 @@
         "building": "Collecte des données · {have}/{need} exécutions",
         "watchingTitle": "Constats sous surveillance",
         "infoLabel": "Comment Ansvisor attend des preuves solides",
-        "info": "Ansvisor ouvre une action dès que ses preuves sont assez solides. Les corrections de l'Audit du site et les alertes urgentes arrivent tout de suite. Les actions issues des réponses de l'IA attendent 7 exécutions de suivi, pour que chaque prompt ait 7 réponses sur chaque plateforme. Les tendances Search Console, Analytics et trafic IA attendent 28 jours de données. Une baisse sur l'ensemble de votre marque s'ouvre une fois qu'elle a duré 3 nuits. D'ici là, un constat est surveillé ici, sans être ouvert comme action.",
+        "info": "Ansvisor ouvre une action dès que ses preuves sont assez solides. Les corrections de l'Audit du site et les alertes urgentes arrivent tout de suite. Les actions issues des réponses de l'IA attendent 7 exécutions de suivi, pour que chaque prompt ait 7 réponses sur chaque plateforme. Les tendances Search Console, Analytics et trafic IA attendent 28 jours de données. Une baisse sur l'ensemble de votre marque s'ouvre une fois qu'elle a duré 3 nuits. D'ici là, un constat est surveillé ici, sans être ouvert comme action. Un constat doit aussi durer 3 exécutions nocturnes : une variation d'un seul jour dans les réponses de l'IA n'ouvre jamais d'action.",
         "planIn": "{count, plural, one {Plan hebdomadaire dans # exécution} other {Plan hebdomadaire dans # exécutions}}",
         "now": {
           "title": "Prêt maintenant",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, one {# signal} other {# signaux}}",
           "runs": "{have}/{need} exécutions · {left, plural, one {confirmé après # exécution de plus} other {confirmé après # exécutions de plus}}",
           "days": "{have}/{need} jours de données {source} · {left, plural, one {encore # jour} other {encore # jours}}",
-          "nights": "Baisse maintenue {have}/{need} nuits · {left, plural, one {s'ouvre si elle dure encore # nuit} other {s'ouvre si elle dure encore # nuits}}"
+          "nights": "Baisse maintenue {have}/{need} nuits · {left, plural, one {s'ouvre si elle dure encore # nuit} other {s'ouvre si elle dure encore # nuits}}",
+          "lasting": "A duré {have}/{need} exécutions · {left, plural, one {s'ouvre s'il dure encore # exécution} other {s'ouvre s'il dure encore # exécutions}}"
         },
         "plan": {
           "title": "Plan hebdomadaire",

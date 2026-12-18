@@ -1431,7 +1431,7 @@
         "building": "Coletando dados · {have}/{need} execuções",
         "watchingTitle": "Descobertas em observação",
         "infoLabel": "Como o Ansvisor espera por evidências suficientes",
-        "info": "O Ansvisor abre uma ação quando as evidências são fortes o bastante. Correções da Auditoria do site e alertas urgentes chegam na hora. Ações vindas de respostas de IA esperam 7 execuções de monitoramento, para que cada prompt tenha 7 respostas em cada plataforma. Tendências de Search Console, Analytics e tráfego de IA esperam 28 dias de dados. Uma queda em toda a sua marca é aberta depois de se manter por 3 noites. Até lá, a descoberta fica em observação aqui, sem virar uma ação.",
+        "info": "O Ansvisor abre uma ação quando as evidências são fortes o bastante. Correções da Auditoria do site e alertas urgentes chegam na hora. Ações vindas de respostas de IA esperam 7 execuções de monitoramento, para que cada prompt tenha 7 respostas em cada plataforma. Tendências de Search Console, Analytics e tráfego de IA esperam 28 dias de dados. Uma queda em toda a sua marca é aberta depois de se manter por 3 noites. Até lá, a descoberta fica em observação aqui, sem virar uma ação. Uma descoberta também precisa durar 3 execuções noturnas: uma variação de um único dia nas respostas de IA nunca abre uma ação.",
         "planIn": "{count, plural, one {Plano semanal em # execução} other {Plano semanal em # execuções}}",
         "now": {
           "title": "Pronto agora",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, one {# sinal} other {# sinais}}",
           "runs": "{have}/{need} execuções · {left, plural, one {confirmado após mais # execução} other {confirmado após mais # execuções}}",
           "days": "{have}/{need} dias de dados de {source} · {left, plural, one {falta # dia} other {faltam # dias}}",
-          "nights": "Queda mantida por {have}/{need} noites · {left, plural, one {abre se durar mais # noite} other {abre se durar mais # noites}}"
+          "nights": "Queda mantida por {have}/{need} noites · {left, plural, one {abre se durar mais # noite} other {abre se durar mais # noites}}",
+          "lasting": "Durou {have}/{need} execuções · {left, plural, one {abre se durar mais # execução} other {abre se durar mais # execuções}}"
         },
         "plan": {
           "title": "Plano semanal",

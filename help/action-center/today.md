@@ -1,7 +1,7 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, status box, result will be measured, list or board, today board, to do, in progress, done today, let the agent do it, review and approve, start the first task, agent can do, assigned to me, done yesterday, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
+keywords: [today, action center, status box, result will be measured, list or board, today board, to do, in progress, done today, let the agent do it, review and approve, start the first task, agent can do, assigned to me, done yesterday, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, lasts 3 runs, one-night drop, why no action yet, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
 updated: 2026-12-18
@@ -109,6 +109,10 @@ For a new brand, a bar at the top of Today says how far its data has come, such 
 - **Weekly plan**: your first weekly plan opens on run 7.
 
 Search Console, Analytics and AI traffic trends wait for 28 days of data, and a drop across your brand opens once it has held 3 nights. Until then the bar lists them as watched. It goes away once nothing is waiting.
+
+## Changes must last before an action opens
+
+On any brand, new or not, a change seen in AI answers or trends opens an action only after it lasts about 3 runs: a single day's swing is normal, so a one-night drop is watched, never acted on. The bar shows it as "Lasted 1/3 runs". Site Audit fixes and urgent alerts still come right away.
 
 ## Mondays
 

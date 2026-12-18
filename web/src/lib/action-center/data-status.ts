@@ -6,7 +6,8 @@
  * this reads that record, trusting none of its shape.
  */
 
-export type MaturityUnit = 'runs' | 'days' | 'nights';
+/** `lasting`: nightly passes the finding has lasted (Plan v3, item 8). */
+export type MaturityUnit = 'runs' | 'days' | 'nights' | 'lasting';
 
 export interface MaturityWait {
   unit: MaturityUnit;
@@ -31,7 +32,7 @@ export interface TodayDataStatus {
   watching: WatchedFinding[];
 }
 
-const UNITS: readonly MaturityUnit[] = ['runs', 'days', 'nights'];
+const UNITS: readonly MaturityUnit[] = ['runs', 'days', 'nights', 'lasting'];
 
 const record = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value)

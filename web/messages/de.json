@@ -1431,7 +1431,7 @@
         "building": "Daten werden gesammelt · {have}/{need} Durchläufe",
         "watchingTitle": "Beobachtete Befunde",
         "infoLabel": "Wie Ansvisor auf ausreichende Belege wartet",
-        "info": "Ansvisor öffnet eine Aktion erst, wenn die Belege stark genug sind. Korrekturen aus dem Website-Audit und dringende Warnungen kommen sofort. Aktionen aus KI-Antworten warten auf 7 Tracking-Durchläufe, damit jeder Prompt auf jeder Plattform 7 Antworten hat. Trends aus Search Console, Analytics und KI-Traffic warten auf 28 Tage Daten. Ein Rückgang über Ihre ganze Marke wird geöffnet, sobald er 3 Nächte anhält. Bis dahin wird ein Befund hier beobachtet und nicht als Aktion geöffnet.",
+        "info": "Ansvisor öffnet eine Aktion erst, wenn die Belege stark genug sind. Korrekturen aus dem Website-Audit und dringende Warnungen kommen sofort. Aktionen aus KI-Antworten warten auf 7 Tracking-Durchläufe, damit jeder Prompt auf jeder Plattform 7 Antworten hat. Trends aus Search Console, Analytics und KI-Traffic warten auf 28 Tage Daten. Ein Rückgang über Ihre ganze Marke wird geöffnet, sobald er 3 Nächte anhält. Bis dahin wird ein Befund hier beobachtet und nicht als Aktion geöffnet. Ein Befund muss außerdem 3 nächtliche Läufe anhalten: Eine Schwankung an einem einzelnen Tag in KI-Antworten öffnet nie eine Aktion.",
         "planIn": "{count, plural, one {Wochenplan in # Durchlauf} other {Wochenplan in # Durchläufen}}",
         "now": {
           "title": "Jetzt bereit",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, one {# Signal} other {# Signale}}",
           "runs": "{have}/{need} Durchläufe · {left, plural, one {bestätigt nach # weiteren Durchlauf} other {bestätigt nach # weiteren Durchläufen}}",
           "days": "{have}/{need} Tage Daten aus {source} · {left, plural, one {noch # Tag} other {noch # Tage}}",
-          "nights": "Rückgang seit {have}/{need} Nächten · {left, plural, one {öffnet, wenn er noch # Nacht anhält} other {öffnet, wenn er noch # Nächte anhält}}"
+          "nights": "Rückgang seit {have}/{need} Nächten · {left, plural, one {öffnet, wenn er noch # Nacht anhält} other {öffnet, wenn er noch # Nächte anhält}}",
+          "lasting": "{have}/{need} Läufe angehalten · {left, plural, one {öffnet, wenn es noch # Lauf anhält} other {öffnet, wenn es noch # Läufe anhält}}"
         },
         "plan": {
           "title": "Wochenplan",

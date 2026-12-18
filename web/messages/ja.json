@@ -1431,7 +1431,7 @@
         "building": "データ収集中 · 実行{have}/{need}回",
         "watchingTitle": "監視中の発見",
         "infoLabel": "Ansvisorが根拠を待つ仕組み",
-        "info": "Ansvisorは、根拠が十分に揃った時点でアクションを作成します。サイト監査の修正と緊急アラートはすぐに届きます。AIの回答に基づくアクションは、各Promptが各プラットフォームで7件の回答を得られるよう、7回の追跡実行を待ちます。Search Console、Analytics、AIトラフィックの傾向は28日分のデータを待ちます。ブランド全体の低下は、3晩続いた時点でアクションになります。それまでは、発見はアクションとして作成されず、ここで監視されます。",
+        "info": "Ansvisorは、根拠が十分に揃った時点でアクションを作成します。サイト監査の修正と緊急アラートはすぐに届きます。AIの回答に基づくアクションは、各Promptが各プラットフォームで7件の回答を得られるよう、7回の追跡実行を待ちます。Search Console、Analytics、AIトラフィックの傾向は28日分のデータを待ちます。ブランド全体の低下は、3晩続いた時点でアクションになります。それまでは、発見はアクションとして作成されず、ここで監視されます。 さらに、発見は夜間の実行3回にわたって続く必要があります。AIの回答の1日だけの変動でアクションが開くことはありません。",
         "planIn": "{count, plural, other {週次プランまであと#回の実行}}",
         "now": {
           "title": "今すぐ対応可能",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, other {シグナル #件}}",
           "runs": "{have}/{need}回実行 · {left, plural, other {あと#回の実行で確定}}",
           "days": "{source}のデータ {have}/{need}日 · {left, plural, other {残り#日}}",
-          "nights": "低下が{have}/{need}晩継続 · {left, plural, other {あと#晩続けばアクションになります}}"
+          "nights": "低下が{have}/{need}晩継続 · {left, plural, other {あと#晩続けばアクションになります}}",
+          "lasting": "{have}/{need}回の実行で継続 · {left, plural, other {あと#回続けば開きます}}"
         },
         "plan": {
           "title": "週次プラン",

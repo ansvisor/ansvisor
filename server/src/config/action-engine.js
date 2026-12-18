@@ -289,6 +289,15 @@ export const ENGINE_THRESHOLDS = Object.freeze({
 
     /** Nights a brand-wide drop holds before its recovery action opens. */
     dropNights: 3,
+
+    /**
+     * Nightly passes a finding's signal must last, tonight's included, before
+     * a kind that reads AI answers or trends opens an action (Plan v3, item 8;
+     * owner decision 18 Dec 2026): a single day's swing in AI answers is
+     * normal, so one night's drop is watched, never acted on. Site Audit,
+     * setup and urgent kinds don't wait for it.
+     */
+    lastingRuns: 3,
   }),
 
   noise: Object.freeze({

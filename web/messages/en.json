@@ -1433,7 +1433,7 @@
         "building": "Collecting data · {have}/{need} runs",
         "watchingTitle": "Findings being watched",
         "infoLabel": "How Ansvisor waits for evidence",
-        "info": "Ansvisor opens an action once its evidence is strong enough. Site Audit fixes and urgent alerts come right away. Actions from AI answers wait for 7 tracking runs, so each prompt has 7 answers on every platform. Search Console, Analytics and AI traffic trends wait for 28 days of data. A drop across your brand opens once it has held 3 nights. Until then a finding is watched here, not opened as an action.",
+        "info": "Ansvisor opens an action once its evidence is strong enough. Site Audit fixes and urgent alerts come right away. Actions from AI answers wait for 7 tracking runs, so each prompt has 7 answers on every platform. Search Console, Analytics and AI traffic trends wait for 28 days of data. A drop across your brand opens once it has held 3 nights. Until then a finding is watched here, not opened as an action. A finding also has to last 3 nightly runs: a single day's swing in AI answers never opens an action.",
         "planIn": "{count, plural, one {Weekly plan in # run} other {Weekly plan in # runs}}",
         "now": {
           "title": "Ready now",
@@ -1449,7 +1449,8 @@
           "signals": "{count, plural, one {# signal} other {# signals}}",
           "runs": "{have}/{need} runs · {left, plural, one {confirmed after # more run} other {confirmed after # more runs}}",
           "days": "{have}/{need} days of {source} data · {left, plural, one {# day to go} other {# days to go}}",
-          "nights": "Drop held {have}/{need} nights · {left, plural, one {opens if it holds # more night} other {opens if it holds # more nights}}"
+          "nights": "Drop held {have}/{need} nights · {left, plural, one {opens if it holds # more night} other {opens if it holds # more nights}}",
+          "lasting": "Lasted {have}/{need} runs · {left, plural, one {opens if it lasts # more run} other {opens if it lasts # more runs}}"
         },
         "plan": {
           "title": "Weekly plan",

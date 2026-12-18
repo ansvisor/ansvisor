@@ -45,6 +45,18 @@ describe('parseDataStatus', () => {
     expect(parseDataStatus('nonsense')).toBeNull();
   });
 
+  it('reads a finding waiting to last', () => {
+    const status = parseDataStatus(
+      night({
+        runs: { have: 30, need: 7 },
+        watching: [{ kind: 'a', signals: 2, wait: { unit: 'lasting', have: 1, need: 3 } }],
+      }),
+    );
+    expect(status?.watching).toEqual([
+      { kind: 'a', signals: 2, wait: { unit: 'lasting', have: 1, need: 3 } },
+    ]);
+  });
+
   it('drops a watched finding it can’t read', () => {
     const status = parseDataStatus(
       night({

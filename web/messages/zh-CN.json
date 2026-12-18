@@ -1431,7 +1431,7 @@
         "building": "正在收集数据 · {have}/{need} 次运行",
         "watchingTitle": "观察中的发现",
         "infoLabel": "Ansvisor 如何等待充分证据",
-        "info": "证据足够充分时，Ansvisor 才会创建行动。网站审计的修复项和紧急提醒会立即出现。基于 AI 回答的行动需等待 7 次跟踪运行，以便每个 Prompt 在每个平台上都有 7 条回答。Search Console、Analytics 和 AI 流量趋势需等待 28 天的数据。品牌整体的下降持续 3 晚后才会创建行动。在此之前，发现只会在这里观察，不会作为行动创建。",
+        "info": "证据足够充分时，Ansvisor 才会创建行动。网站审计的修复项和紧急提醒会立即出现。基于 AI 回答的行动需等待 7 次跟踪运行，以便每个 Prompt 在每个平台上都有 7 条回答。Search Console、Analytics 和 AI 流量趋势需等待 28 天的数据。品牌整体的下降持续 3 晚后才会创建行动。在此之前，发现只会在这里观察，不会作为行动创建。 发现还必须持续 3 次夜间运行：AI 回答中的单日波动绝不会打开行动。",
         "planIn": "{count, plural, other {每周计划：还需 # 次运行}}",
         "now": {
           "title": "现在可做",
@@ -1447,7 +1447,8 @@
           "signals": "{count, plural, other {# 个信号}}",
           "runs": "{have}/{need} 次运行 · {left, plural, other {再运行 # 次后确认}}",
           "days": "{source} 数据 {have}/{need} 天 · {left, plural, other {还需 # 天}}",
-          "nights": "下降已持续 {have}/{need} 晚 · {left, plural, other {再持续 # 晚即创建行动}}"
+          "nights": "下降已持续 {have}/{need} 晚 · {left, plural, other {再持续 # 晚即创建行动}}",
+          "lasting": "已持续 {have}/{need} 次运行 · {left, plural, other {再持续 # 次运行即可打开}}"
         },
         "plan": {
           "title": "每周计划",
