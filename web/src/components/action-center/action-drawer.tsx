@@ -108,6 +108,7 @@ import { SupportingSignals } from './supporting-signals';
 import { AffectedTab } from './affected-tab';
 import { TopicTargetsSummary, useActionTargets } from './topic-targets';
 import { ProofCard } from './proof-card';
+import { ActionResultSection } from './action-result-section';
 import { affectedCounts, affectedTotal, type Affected } from '@/lib/action-center/affected';
 import { useActionStory, useAffectedDemand } from './use-action-story';
 import { goalDatePassed, type ActionStory } from '@/lib/action-center/story';
@@ -975,6 +976,13 @@ export function ActionDrawer({
                 {detail.proof && (
                   <>
                     <ProofCard proof={detail.proof} revenue={detail.proofRevenue ?? null} />
+                    <Separator />
+                  </>
+                )}
+                {/* A closed action's result, as History's drawer showed it (unified work). */}
+                {(action.status === 'completed' || action.status === 'dismissed') && (
+                  <>
+                    <ActionResultSection brandId={brandId} actionId={action.id} />
                     <Separator />
                   </>
                 )}

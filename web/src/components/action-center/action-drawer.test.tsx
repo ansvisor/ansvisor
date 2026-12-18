@@ -62,6 +62,9 @@ vi.mock('@/lib/actions/action-task-send', () => taskSend);
 // A topic action's prompts and pages (AC maturity PR 1); none for other actions.
 const targetsServer = vi.hoisted(() => ({ getActionTargets: vi.fn() }));
 vi.mock('@/lib/actions/action-targets', () => targetsServer);
+// A closed action's result (History's drawer detail, moved here); none by default.
+const historyServer = vi.hoisted(() => ({ getActionResult: vi.fn(async () => null) }));
+vi.mock('@/lib/actions/action-history', () => historyServer);
 
 const { ActionDrawer } = await import('./action-drawer');
 const { BUSINESS_HUB_URL } = await import('@/lib/business-hub/links');
@@ -1238,5 +1241,62 @@ describe('the Proof card (Proof Engine PR 3)', () => {
     await renderDrawer();
     expect(card()).not.toBeNull();
     expect(revenueLine()).toBeNull();
+  });
+});
+
+describe("a closed action's Result (History's drawer detail)", () => {
+  const section = () => document.querySelector<HTMLElement>('[data-slot="action-result"]');
+
+  it('shows the readings, the metrics and the net of untouched prompts', async () => {
+    server.getActionDetail.mockResolvedValue(emptyDetail);
+    historyServer.getActionResult.mockResolvedValueOnce({
+      status: 'completed',
+      outcome: 'improved',
+      results: [
+        {
+          id: 'm1',
+          label: 'Citations',
+          metric: 'citations',
+          before: 18,
+          after: 26,
+          delta: 8,
+          unit: 'points',
+        },
+      ],
+      readings: [
+        { day: 7, outcome: 'improved' },
+        { day: 14, outcome: 'improved' },
+      ],
+      outcomeFinal: false,
+      dismissReason: null,
+      signalsAfter: null,
+      measuredOn: null,
+      dataGaps: null,
+      primaryMetric: null,
+      auditAfter: null,
+      brandWideResults: [],
+      controlNet: {
+        basis: 'topics',
+        prompts: 12,
+        net: [{ metric: 'citations', net: 4, unit: 'percent' }],
+      },
+      timeToCloseDays: 5,
+    } as never);
+    await renderDrawer({ ...action, status: 'completed' });
+    expect(historyServer.getActionResult).toHaveBeenCalledWith('b1', 'a1');
+    const text = section()!.textContent ?? '';
+    expect(text).toContain('Result');
+    expect(text).toMatch(/7/);
+    expect(text).toContain('18 → 26');
+    expect(section()!.querySelector('[data-slot="action-result-readings"]')).not.toBeNull();
+    expect(section()!.querySelector('[data-slot="action-result-net"]')).not.toBeNull();
+  });
+
+  it('is not shown, nor read, on an open action', async () => {
+    server.getActionDetail.mockResolvedValue(emptyDetail);
+    historyServer.getActionResult.mockClear();
+    await renderDrawer(action);
+    expect(historyServer.getActionResult).not.toHaveBeenCalled();
+    expect(section()).toBeNull();
   });
 });

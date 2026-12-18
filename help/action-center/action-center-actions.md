@@ -9,7 +9,7 @@ last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js]
+sources: [docs/guides/action-center.mdx, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
@@ -153,6 +153,18 @@ On the list, a row says **Proven +6.2 pts** for an Improved verdict with Medium 
 When the change's page had AI orders, forms or deals, **Proof** has one more line: what AI visits to that page brought in the 30 days after the change, or the days so far, against the 30 days before, such as "17 orders (€3,370)". Each kind and each currency is said on its own, never added together. **See in Revenue ledger** opens **AI revenue on changed pages** on **AI Traffic**.
 
 The line says what the visits brought, not what the change earned: the proof is about visibility, and seasons, campaigns and prices move revenue too. Without AI orders, forms or deals on the page, the card is as before.
+
+## Result of a closed action
+
+A completed or dismissed action has a **Result** section near the top of its **Overview**, the detail the History tab's panel showed:
+
+- its readings a week, two weeks and a month after it closed, such as "day 7, Improved", and when the final one comes;
+- each metric it moved, before → after, and how many days it took from start to close;
+- the whole brand over the same days, and the change net of the prompts it didn't touch;
+- whether the signals that raised it ended, and for a Site Audit fix, how many pages pass when audited again;
+- why it was dismissed, when someone said.
+
+An action not measured yet says why.
 
 ## Add an action yourself
 
