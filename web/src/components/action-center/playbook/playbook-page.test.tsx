@@ -547,7 +547,12 @@ describe('PlaybookPage', () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
     const add = step('prompts')!.querySelector('[data-action="add_prompts"]')!;
-    expect(add.textContent).toBe('Add 30 suggested prompts');
+    // The button says what it does; the count is in the step's text.
+    expect(add.textContent).toBe('Add suggested prompts');
+    expect(add.getAttribute('title')).toBe('Add 30 suggested prompts');
+    expect(step('prompts')!.querySelector('[data-suggestions]')?.textContent).toBe(
+      '30 prompt suggestions ready',
+    );
     await click(add);
     expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(1, ids.slice(0, 25));
     expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(2, ids.slice(25));
@@ -712,6 +717,29 @@ describe('PlaybookPage', () => {
     const done = board.querySelector('[data-column="done"]')!;
     for (const card of done.querySelectorAll('[data-slot="playbook-board-card"]')) {
       expect(card.querySelector('[data-step-done]')).not.toBeNull();
+    }
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('says only the verb on a Board card, its full label as the tooltip and the count in the text', async () => {
+    window.history.replaceState(null, '', '?view=board');
+    suggestions.getPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: Array.from({ length: 98 }, (_, i) => ({ id: `s${i}` })),
+    });
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    const card = q('[data-slot="playbook-board-card"][data-step="prompts"]')!;
+    const add = card.querySelector('[data-action="add_prompts"]')!;
+    expect(add.textContent).toBe('Add');
+    expect(add.getAttribute('title')).toBe('Add 98 suggested prompts');
+    expect(card.querySelector('[data-suggestions]')?.textContent).toBe(
+      '98 prompt suggestions ready',
+    );
+    for (const button of q('[data-playbook-view="board"]')!.querySelectorAll(
+      '[data-slot="playbook-board-card"] [data-action]',
+    )) {
+      expect((button.textContent ?? '').trim().split(/\s+/).length).toBeLessThanOrEqual(2);
     }
     window.history.replaceState(null, '', window.location.pathname);
   });
