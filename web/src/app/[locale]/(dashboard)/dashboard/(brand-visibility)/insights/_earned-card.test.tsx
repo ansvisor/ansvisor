@@ -158,6 +158,16 @@ describe('EarnedCard', () => {
     expect(text).toContain('19.2');
     expect(text).toContain('▲ +5.1');
     expect(text).toContain('Visibility score');
+    expect(text).toContain('▲ +5.1 pts');
+    // The chart says what it draws, with its axis, its days and its ends.
+    const chart = container.querySelector('[data-testid="earned-chart"]')!;
+    expect(chart.textContent).toContain('Daily visibility score (0–100)');
+    expect(chart.querySelectorAll('[data-tick]').length).toBeGreaterThanOrEqual(2);
+    expect(chart.querySelector('[data-point="first"]')?.textContent).toBe('14.1');
+    expect(chart.querySelector('[data-point="last"]')?.textContent).toBe('19.2');
+    const days = container.querySelector('[data-testid="earned-chart-days"]')!.textContent;
+    expect(days).toContain('Nov 19');
+    expect(days).toContain('Today');
     // The completed action is marked on the line.
     expect(container.querySelector(`[data-marker="${day(12)}"]`)).not.toBeNull();
     // The ladder: first week, middle week, last 7 days.

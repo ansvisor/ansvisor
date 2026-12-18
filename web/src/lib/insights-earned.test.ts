@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DailyTrendPoint } from '@/lib/insights-trend-daily';
 import type { TrafficSources, TrafficTrendPoint } from '@/lib/actions/traffic';
 import {
+  axisTicks,
   chartPaths,
   earnedMarkers,
   earnedTraffic,
@@ -120,8 +121,11 @@ describe('earnedMarkers', () => {
 describe('chartPaths', () => {
   it('draws the line across the period and closes the area at the bottom', () => {
     const days = scoreDays([point('2026-12-01', 10), point('2026-12-11', 20)]);
-    const { line, area, x } = chartPaths(days, '2026-12-01', '2026-12-11', 100, 50, 0);
+    const { line, area, x, low, high } = chartPaths(days, '2026-12-01', '2026-12-11', 100, 50, 0);
     expect(line).toBe('M0,40 L100,0');
+    // The bottom leaves a quarter of the line's span below its lowest day.
+    expect(low).toBe(7.5);
+    expect(high).toBe(20);
     expect(area).toBe('M0,40 L100,0 L100,50 L0,50 Z');
     expect(x('2026-12-06')).toBe(50);
     expect(chartPaths([], '2026-12-01', '2026-12-11', 100, 50).line).toBe('');
@@ -241,5 +245,15 @@ describe('platformSplit', () => {
       { platform: null, visits: 10, share: 0.1 },
     ]);
     expect(platformSplit([])).toEqual([]);
+  });
+});
+
+describe('axisTicks', () => {
+  it('names the top, the middle and the bottom, in whole points', () => {
+    expect(axisTicks(7.5, 20)).toEqual([20, 14, 8]);
+  });
+
+  it('names a value once when rounding makes two meet', () => {
+    expect(axisTicks(9.8, 10.2)).toEqual([10]);
   });
 });
