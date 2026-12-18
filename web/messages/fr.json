@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI : {kpi}",
       "kpiFilterClear": "Afficher les actions de tous les KPI",
       "filters": {
+        "closed": "Clôturées",
+        "closedRanges": {
+          "all": "N’importe quand",
+          "7d": "7 derniers jours",
+          "30d": "30 derniers jours",
+          "90d": "90 derniers jours"
+        },
         "priority": "Priorité",
         "status": "Statut",
         "assignee": "Responsable",
@@ -2693,6 +2700,7 @@
         "due_date": "Date d'échéance"
       },
       "table": {
+        "result": "Résultat",
         "priority": "Score de priorité",
         "action": "Action",
         "status": "Statut",
@@ -2822,12 +2830,62 @@
         "description": "Sélectionnez une marque pour afficher ses actions."
       },
       "updateFailed": "Impossible de mettre à jour l'action.",
+      "monthSummary": {
+        "loading": "Chargement de la synthèse du mois",
+        "readError": "Impossible de charger la synthèse du mois",
+        "title": "Ce mois-ci jusqu’à présent",
+        "copy": "Copier la synthèse",
+        "copied": "Synthèse copiée",
+        "copyFailed": "Impossible de copier la synthèse",
+        "scorecard": {
+          "title": "Résultats par type · {days} derniers jours",
+          "infoLabel": "À propos des résultats par type",
+          "loading": "Chargement des résultats par type",
+          "kpis": "KPI"
+        },
+        "copyTitle": "Action Center ce mois-ci",
+        "copyWho": "Agents seuls : {agents} · agents avec l’équipe : {helped} · équipe : {team}",
+        "copyRank": "Position {before} → {after}",
+        "copyCitations": "Citations {before} → {after}",
+        "tileInfoLabel": "À propos de ce chiffre",
+        "tiles": {
+          "came": {
+            "label": "Arrivées",
+            "info": "Actions créées ce mois-ci : trouvées par l’analyse nocturne, créées par un agent ou envoyées par une personne."
+          },
+          "accepted": {
+            "label": "Prises en charge",
+            "info": "Actions prises en charge ce mois-ci : acceptées depuis Suggérées ou envoyées ici par une personne."
+          },
+          "completed": {
+            "label": "Terminées",
+            "info": "Actions terminées ce mois-ci."
+          },
+          "stuck": {
+            "label": "Bloquées",
+            "info": "Actions ouvertes en ce moment : obsolètes (New et intactes depuis 30 jours) ou en retard."
+          }
+        },
+        "who": {
+          "title": "Qui a fait le travail",
+          "empty": "Aucune action terminée ce mois-ci.",
+          "agents": "{count} par des agents seuls",
+          "helped": "{count} par des agents avec l’équipe",
+          "team": "{count} par l’équipe"
+        },
+        "measured": {
+          "title": "Résultats mesurés",
+          "info": "Actions terminées ce mois-ci dont le résultat mesuré est meilleur : une position plus haute sur une plateforme d’IA ou plus de citations. Celles encore en mesure ou mesurées sans gain ne sont pas listées.",
+          "empty": "Aucun gain mesuré ce mois-ci. Les résultats sont lus 7, 14 et 30 jours après la fin d’une action."
+        }
+      },
       "board": {
         "label": "Tableau des actions",
         "viewLabel": "Affichage",
         "view": {
           "list": "Liste",
-          "board": "Tableau"
+          "board": "Tableau",
+          "summary": "Synthèse"
         },
         "hint": "Chaque colonne est triée par score de priorité. Le bouton d’une carte la fait avancer.",
         "columns": {
@@ -2835,7 +2893,7 @@
           "new": "Pas encore commencées",
           "in_progress": "Un membre de votre équipe ou un agent s’en occupe",
           "on_hold": "En pause jusqu’à ce que quelque chose change",
-          "completed": "Terminées ces {days} derniers jours ; les plus anciennes sont dans l’Historique"
+          "completed": "Terminées ces {days} derniers jours ; les plus anciennes sont dans la Liste, statut : Terminée"
         },
         "empty": "Rien ici",
         "more": "Afficher {count} de plus",

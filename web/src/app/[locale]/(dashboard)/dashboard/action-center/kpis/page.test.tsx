@@ -299,20 +299,12 @@ describe('KPIs status filter', () => {
   });
 });
 
-describe('KPIs, one of History’s views', () => {
-  it('shows KPIs current, the others linking back to History', async () => {
+describe('KPIs, opened from Actions › Summary', () => {
+  it('leads back to the Summary', async () => {
     const { container, root } = await renderPage();
-    const group = container.querySelector('[role="group"][aria-label="view.label"]')!;
-    const views = [...group.children].map((v) => [
-      v.textContent,
-      v.getAttribute('href'),
-      v.getAttribute('aria-current'),
-    ]);
-    expect(views).toEqual([
-      ['view.kpis', null, 'page'],
-      ['view.actions', '/dashboard/action-center/history', null],
-      ['view.scorecard', '/dashboard/action-center/history?view=scorecard', null],
-    ]);
+    const back = container.querySelector('a[data-action="kpis.back.summary"]');
+    expect(back?.getAttribute('href')).toBe('/dashboard/action-center/actions?view=summary');
+    expect(container.querySelector('[role="group"][aria-label="view.label"]')).toBeNull();
     await act(async () => root.unmount());
   });
 });

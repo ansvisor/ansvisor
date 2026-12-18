@@ -11,7 +11,7 @@ import { comparePriority } from '@/lib/action-center/priority';
  */
 
 /** List, the default, or Board: `?view=board`. */
-export const ACTION_VIEWS = ['list', 'board'] as const;
+export const ACTION_VIEWS = ['list', 'board', 'summary'] as const;
 export type ActionView = (typeof ACTION_VIEWS)[number];
 export const DEFAULT_ACTION_VIEW: ActionView = 'list';
 

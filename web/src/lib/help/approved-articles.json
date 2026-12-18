@@ -6,14 +6,14 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
-        "waiting work",
-        "audit pages waiting",
-        "content opportunities waiting",
-        "suggested",
-        "suggested actions",
-        "accept action",
-        "to do",
-        "take on an action",
+        "results by kind",
+        "scorecard in summary",
+        "summary view",
+        "month summary",
+        "copy summary",
+        "who did the work",
+        "stuck actions",
+        "measured results",
         "affected demand",
         "demand column",
         "filters stay in view",
@@ -92,7 +92,15 @@
         "start here",
         "open actions",
         "at risk",
-        "opportunities"
+        "opportunities",
+        "waiting work",
+        "audit pages waiting",
+        "content opportunities waiting",
+        "suggested",
+        "suggested actions",
+        "accept action",
+        "to do",
+        "take on an action"
       ],
       "synonyms": [
         "did my change work",
@@ -168,7 +176,7 @@
         },
         {
           "heading": "Board view",
-          "text": "**List** and **Board**, at the right of the tabs, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.\n\nThe Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
+          "text": "**List** and **Board**, at the right of the tabs, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.\n\nThe Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **List** with **Status: Completed**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
         },
         {
           "heading": "Suggested and To do",
@@ -177,6 +185,14 @@
         {
           "heading": "Waiting in other areas",
           "text": "At the top of **Suggested**, three cards show work waiting in other areas that no one has sent here yet:\n\n- **Site Audit pages**: pages in the Audit's Opportunities list, highest priority first. Pages being audited, and pages with an open Audit action, are left out.\n- **Content opportunities**: opportunities still New or Reviewed, best score first.\n- **Prompts**: tracked prompts marked **To do** on the Prompts board, then new prompt ideas.\n\nEach card shows how many are waiting and the first three. A row opens the item in its own area, where you send it to the Action Center as before. The cards are read again each time you open the Board. A card with nothing waiting says so and stays in place."
+        },
+        {
+          "heading": "Summary view",
+          "text": "**Summary**, beside **List** and **Board**, shows this month so far for the brand on one screen. It's for an account manager or an executive and only reads; the list's filters don't apply to it.\n\n- **Came in**: actions created this month.\n- **Taken on**: actions accepted from Suggested or sent here by a person this month.\n- **Done**: actions completed this month.\n- **Stuck**: open actions that are stale or past their due date.\n\n**Who did the work** splits the month's done actions three ways: agents on their own, agents with the team (an agent prepared it and a person approved or finished it), and the team alone.\n\n**Measured results** lists the latest done actions whose result was measured as better: a higher position or more citations. Nothing is estimated.\n\n**Copy summary** copies these lines for a report or a chat."
+        },
+        {
+          "heading": "Results by kind in Summary",
+          "text": "**Results by kind**, at the bottom of **Summary**, is History's Scorecard for the past 90 days: how many of each kind of action were completed, their success rate and the median change. Switch it to **By play** to see the same by the play an action was opened with. **KPIs** opens your brand's goals."
         },
         {
           "heading": "Status, dismiss and delete",
@@ -280,11 +296,11 @@
         "performance targets"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-18",
       "sections": [
         {
           "heading": null,
-          "text": "**KPIs**, one of the views of the Action Center's **History** tab, tracks the goals you set for the brand. The page keeps History's line under the **Action Center** title; **KPIs** is picked in the views below the tabs. Pick the range (7d, 30d or 90d) at the right of the tabs. Each KPI shows its **Value**, **Change**, **Trend (7D)**, **Goal**, progress **vs Goal** and a **Status**. An action's Overview lists the KPIs it is linked to."
+          "text": "**KPIs** tracks the goals you set for the brand. It opens from **Actions › Summary**, and a link under the tabs leads back there. Pick the range (7d, 30d or 90d) at the right of the tabs. Each KPI shows its **Value**, **Change**, **Trend (7D)**, **Goal**, progress **vs Goal** and a **Status**. An action's Overview lists the KPIs it is linked to."
         },
         {
           "heading": "KPIs you can track",
@@ -332,7 +348,7 @@
         "home page"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-18",
       "sections": [
         {
           "heading": null,
@@ -340,7 +356,7 @@
         },
         {
           "heading": "The tabs",
-          "text": "Every tab is titled **Action Center**, with a line about the tab under it. At the right of the tabs sit the tab's date range and its actions, such as **Export CSV**; a less used action shows as an icon that names itself when you point at it.\n\n- **Today**: what changed since your last visit, today's focus and what waits for you.\n- **Actions**: every action, ranked by Priority Score.\n- **Signals**: what changed across your AI visibility data.\n- **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.\n- **History**: what was done, and what it moved. **KPIs**, the goals you track for the brand, is one of its views.\n\nAdmins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for you** on Today."
+          "text": "Every tab is titled **Action Center**, with a line about the tab under it. At the right of the tabs sit the tab's date range and its actions, such as **Export CSV**; a less used action shows as an icon that names itself when you point at it.\n\n- **Today**: what changed since your last visit, today's focus and what waits for you.\n- **Actions**: every action, ranked by Priority Score.\n- **Signals**: what changed across your AI visibility data.\n- **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.\n- Past actions are on **Actions › List** (**Status: Completed**); the month and **Results by kind** on **Summary**, where **KPIs** opens.\n\nAdmins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for you** on Today."
         },
         {
           "heading": "How the work flows",
@@ -411,61 +427,6 @@
       ]
     },
     {
-      "id": "action-center/action-history-results",
-      "title": "Action history and results",
-      "route": "/dashboard/action-center/history",
-      "keywords": [
-        "history",
-        "action results",
-        "scorecard",
-        "success rate",
-        "measured outcome",
-        "by play"
-      ],
-      "synonyms": [
-        "what worked",
-        "past actions",
-        "completed actions",
-        "did it work"
-      ],
-      "plan": "all",
-      "updated": "2026-11-30",
-      "sections": [
-        {
-          "heading": null,
-          "text": "The **History** tab lists actions once they are In Progress, On Hold, Completed or Dismissed (an action moves to In Progress when one of its tasks starts), with what they were meant to do and what has been measured since. A result is measured after the action, not proven to be caused by it."
-        },
-        {
-          "heading": "Find an action in History",
-          "text": "Pick the range (7d, 30d, 90d, All) at the right of the Action Center's tabs, then filter by **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.\n\nClick an action to see **What was the goal?**, **What happened?** (the signals it was built from), its affected items and tasks, and its **Result**."
-        },
-        {
-          "heading": "How a result is measured",
-          "text": "Only a completed action is measured. Its metrics are read three times, over the week ending 7, 14 and 30 days after it closed, each against the 7 days before it was raised. Until the final reading on day 30, the result reads *so far*, and the drawer lists each reading. Before the first reading, **Result** says when it comes (8 days after the close), or that it's late.\n\nAn action that names its prompts or pages is measured on them, with the brand-wide figures beside. An action about a topic is measured on that topic's prompts. Its prompts' change is also shown net of the brand's prompts it didn't touch, so a change that hit every prompt, such as an engine's update, is told apart from its own. A Site Audit fix is judged by its pages audited again since it closed."
-        },
-        {
-          "heading": "What a result means",
-          "text": "- **Improved**, **Mixed**, **No meaningful change** or **Declined**: judged by the action's main metric, the first one it names. **Mixed** means another metric it names moved the other way.\n- **Not measured**: the action was dismissed.\n- **Not measurable**: it has no metric to read, or its main metric is mentions or citations and tracking missed more than two nights in one of its weeks.\n\nThe drawer also says what became of the signals that raised it: how many ended, turned into another, were dismissed, or are still open."
-        },
-        {
-          "heading": "Actions sent from Improve",
-          "text": "An action sent from a prompt's Improve tab reports on how many platforms its position improved. It is read again daily while the action is open, and for 30 days after it is completed."
-        },
-        {
-          "heading": "Results by kind",
-          "text": "Switch History from **Past actions**, the actions one by one, to **Results by kind** to see what each kind of action did at this brand: the actions closed in the range, 90 days unless you pick another, by when they were completed or dismissed. It shows how many were completed, their results so far, the **Success rate** (the share of results that improved, shown once a kind has three), the median change in each action's main metric, and how many were dismissed, with the reason given most often. It counts this brand's own actions only, and its cards count the same closed actions: **Closed Actions**, completed, no improvement and dismissed."
-        },
-        {
-          "heading": "Results by kind, by play",
-          "text": "When an action asks for new content, the page its prompts pick is its play, such as a comparison page or a how-to guide. In **Results by kind**, switch from **By kind** to **By play** to see what each play did at this brand, whichever kind of action it was for. Only actions opened with a play count there. A play's results also weigh on the priority of new actions opened with it, once one of them has a result."
-        },
-        {
-          "heading": "When a problem comes back",
-          "text": "When an action is closed, its condition can open a new action after a two-week rest if it is still firing. The old one stays in History as the record of that round of work."
-        }
-      ]
-    },
-    {
       "id": "action-center/action-priority-score",
       "title": "Action Priority Score",
       "route": "/dashboard/action-center/actions",
@@ -486,7 +447,7 @@
         "urgency"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-12-18",
       "sections": [
         {
           "heading": null,
@@ -502,7 +463,7 @@
         },
         {
           "heading": "Past success",
-          "text": "On top of these, past success nudges the score: how this brand's own earlier actions of the same kind turned out over the last six months, as the History scorecard counts them. A kind that improved results here sits up to 10 points higher, one that rarely did up to 10 lower. A few results barely move it, and a kind with no results yet doesn't move at all. Other brands' results are never used.\n\nWith two results or more, the **Actions** list shows the track next to the score, for example **4 of 7 worked**; hover it for the full sentence. Today's focus cards say it too. It's a count of what happened, never a forecast."
+          "text": "On top of these, past success nudges the score: how this brand's own earlier actions of the same kind turned out over the last six months, as **Results by kind** on **Actions › Summary** counts them. A kind that improved results here sits up to 10 points higher, one that rarely did up to 10 lower. A few results barely move it, and a kind with no results yet doesn't move at all. Other brands' results are never used.\n\nWith two results or more, the **Actions** list shows the track next to the score, for example **4 of 7 worked**; hover it for the full sentence. Today's focus cards say it too. It's a count of what happened, never a forecast."
         },
         {
           "heading": "When the score changes",
@@ -1006,7 +967,7 @@
         },
         {
           "heading": "The tabs",
-          "text": "The Action Center has six tabs: **Playbook**, **Today**, **Actions**, **Signals**, **Agents** and **History**. **Playbook** is your brand's 14-day road map: the Action Center opens there until your first wins are done, then here. **Agents** (formerly Agent Center) is there when Chat's agents are on for your workspace and on your menu. **KPIs** opens from **History**, next to its Past actions and Results by kind views. Admins and managers open **Needs review** from **Waiting for you** on Today.\n\nBeside **Agents** is how many of your agent runs wait for you."
+          "text": "The Action Center has five tabs: **Playbook**, **Today**, **Actions**, **Signals** and **Agents**. **Playbook** is your brand's 14-day road map: the Action Center opens there until your first wins are done, then here. **Agents** (formerly Agent Center) is there when Chat's agents are on for your workspace and on your menu. **KPIs** opens from **Actions › Summary**; past actions are on **Actions › List**. Admins and managers open **Needs review** from **Waiting for you** on Today.\n\nBeside **Agents** is how many of your agent runs wait for you."
         },
         {
           "heading": "The top of the page",
@@ -2317,8 +2278,8 @@
           "text": "Ask \"What are the most important actions?\" or \"What should I do first?\" and Chat reads the brand's open actions (New, In progress and On hold) in Priority Score order, up to 50 at a time, with how many there are in all. When there are more than it read, it reads the next ones too, or says how many it judged, such as \"the top 50 of 53\".\n\nChat names each action by its title, with its number after it as a link: **Recover lost citations on 3 prompts** (AC-12). Actions that are alike are grouped by what they share, each with its own number.\n\nAsk about an action by its code, such as \"What is AC-12?\", and Chat reads that action, whatever its status. A code the brand doesn't have gets a plain \"not found\" (codes are per brand), never a guess."
         },
         {
-          "heading": "Ask about Today, your agents and their runs, and History over any range",
-          "text": "Chat reads what these pages show you:\n\n- **Today**: your focus cards in their order, **Since yesterday**, **Waiting for you**, where you stand and, on Mondays, **Last week**. Asked on Today, \"What should I do first?\" means your first focus card. Chat reads your own Today, so it answers in your chats, not in an agent's run.\n- **Agents**: your agents by tab (**Mine**, **Workspace**, **Paused**, **Archived**), each with its schedule, mode and last run, and one agent's runs on this brand: when each ran, how it ended, and which wait for your OK. Only agents you can see.\n- **History**: the actions of any period, with the page's filters (status, type, priority, source, search) and its summary cards, newest first.\n- **Signals**: the summary cards over a period."
+          "heading": "Ask about Today, your agents and their runs, and past actions over any range",
+          "text": "Chat reads what these pages show you:\n\n- **Today**: your focus cards in their order, **Since yesterday**, **Waiting for you**, where you stand and, on Mondays, **Last week**. Asked on Today, \"What should I do first?\" means your first focus card. Chat reads your own Today, so it answers in your chats, not in an agent's run.\n- **Agents**: your agents by tab (**Mine**, **Workspace**, **Paused**, **Archived**), each with its schedule, mode and last run, and one agent's runs on this brand: when each ran, how it ended, and which wait for your OK. Only agents you can see.\n- **Past actions**: the actions of any period, by status, type, priority, source or search, newest first, as **Actions › List** lists the closed ones.\n- **Signals**: the summary cards over a period."
         },
         {
           "heading": "Work through your Action Center tasks",
@@ -2338,7 +2299,7 @@
         },
         {
           "heading": "More of your data Chat reads",
-          "text": "Chat also reads, on any page: the **History** scorecard of what each kind of action did; tasks waiting for review (Admins and Managers); Product Visibility's products, shelves, readiness and what AI says about a product, and your catalog's sources; the **Content** plan, one opportunity in full, and a draft's live page results and sources; a saved report's content; prompts across locations and your prompt usage; topic suggestions; and how many Site Audits are left this month. Ask about them as the page shows them, such as \"Which kinds of actions worked?\" or \"What does the October report say?\""
+          "text": "Chat also reads, on any page: **Results by kind** (on **Actions › Summary**), what each kind of action did; tasks waiting for review (Admins and Managers); Product Visibility's products, shelves, readiness and what AI says about a product, and your catalog's sources; the **Content** plan, one opportunity in full, and a draft's live page results and sources; a saved report's content; prompts across locations and your prompt usage; topic suggestions; and how many Site Audits are left this month. Ask about them as the page shows them, such as \"Which kinds of actions worked?\" or \"What does the October report say?\""
         },
         {
           "heading": "Where a page opens",

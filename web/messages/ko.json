@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "모든 KPI의 작업 보기",
       "filters": {
+        "closed": "종료",
+        "closedRanges": {
+          "all": "전체 기간",
+          "7d": "최근 7일",
+          "30d": "최근 30일",
+          "90d": "최근 90일"
+        },
         "priority": "우선순위",
         "status": "상태",
         "assignee": "담당자",
@@ -2693,6 +2700,7 @@
         "due_date": "마감일순"
       },
       "table": {
+        "result": "결과",
         "priority": "우선순위 점수",
         "action": "액션",
         "status": "상태",
@@ -2822,12 +2830,62 @@
         "description": "액션을 보려면 브랜드를 선택하세요."
       },
       "updateFailed": "액션을 업데이트하지 못했습니다.",
+      "monthSummary": {
+        "loading": "이번 달 요약을 불러오는 중",
+        "readError": "이번 달 요약을 불러오지 못했습니다",
+        "title": "이번 달 현재까지",
+        "copy": "요약 복사",
+        "copied": "요약을 복사했습니다",
+        "copyFailed": "요약을 복사하지 못했습니다",
+        "scorecard": {
+          "title": "유형별 결과 · 최근 {days}일",
+          "infoLabel": "유형별 결과에 대해",
+          "loading": "유형별 결과를 불러오는 중",
+          "kpis": "KPI"
+        },
+        "copyTitle": "이번 달 Action Center",
+        "copyWho": "에이전트 단독: {agents} · 에이전트와 팀: {helped} · 팀: {team}",
+        "copyRank": "순위 {before} → {after}",
+        "copyCitations": "인용 {before} → {after}",
+        "tileInfoLabel": "이 숫자에 대해",
+        "tiles": {
+          "came": {
+            "label": "들어옴",
+            "info": "이번 달 생성된 액션: 야간 점검이 찾았거나, 에이전트가 만들었거나, 사람이 보낸 것."
+          },
+          "accepted": {
+            "label": "맡음",
+            "info": "이번 달 누군가 맡은 액션: 제안에서 수락했거나 사람이 여기로 보낸 것."
+          },
+          "completed": {
+            "label": "완료",
+            "info": "이번 달 완료된 액션."
+          },
+          "stuck": {
+            "label": "막힘",
+            "info": "현재 열린 액션 중 오래된 것(30일간 New이고 손대지 않음) 또는 기한이 지난 것."
+          }
+        },
+        "who": {
+          "title": "누가 작업했나",
+          "empty": "이번 달 완료된 액션이 아직 없습니다.",
+          "agents": "에이전트 단독 {count}",
+          "helped": "에이전트와 팀 {count}",
+          "team": "팀 {count}"
+        },
+        "measured": {
+          "title": "측정된 결과",
+          "info": "이번 달 완료되어 결과가 개선으로 측정된 액션: AI 플랫폼에서 더 높은 순위 또는 더 많은 인용. 아직 측정 중이거나 개선이 없는 액션은 표시되지 않습니다.",
+          "empty": "이번 달 아직 측정된 개선이 없습니다. 결과는 액션 완료 후 7일, 14일, 30일에 읽습니다."
+        }
+      },
       "board": {
         "label": "액션 보드",
         "viewLabel": "보기",
         "view": {
           "list": "목록",
-          "board": "보드"
+          "board": "보드",
+          "summary": "요약"
         },
         "hint": "각 열은 우선순위 점수순으로 정렬됩니다. 카드의 버튼을 누르면 다음 단계로 이동합니다.",
         "columns": {
@@ -2835,7 +2893,7 @@
           "new": "아직 시작하지 않음",
           "in_progress": "팀원이나 에이전트가 진행 중",
           "on_hold": "상황이 바뀔 때까지 일시 중지",
-          "completed": "최근 {days}일 동안 완료됨. 그 이전 항목은 기록에 있습니다"
+          "completed": "최근 {days}일 동안 완료됨. 그 이전 항목은 목록(상태: 완료)에 있습니다"
         },
         "empty": "항목이 없습니다",
         "more": "{count}개 더 보기",

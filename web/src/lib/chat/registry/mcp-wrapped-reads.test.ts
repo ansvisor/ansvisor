@@ -94,7 +94,7 @@ const labels = (messages as Record<string, unknown>).chatTools as Record<
 
 /** Each row, the MCP tool it is, and the page its description names, as the page calls it. */
 const ROWS: [name: string, mcpTool: string, page: string][] = [
-  ['get_action_scorecard', 'get_action_scorecard', 'History'],
+  ['get_action_scorecard', 'get_action_scorecard', 'Summary'],
   ['list_task_reviews', 'list_task_reviews', 'Review page'],
   ['get_prompt_locations', 'get_prompt_locations', 'Locations view'],
   ['get_prompt_usage', 'get_prompt_usage', 'usage cards'],
