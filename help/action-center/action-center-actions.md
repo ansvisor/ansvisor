@@ -124,7 +124,7 @@ Both hold **New** actions. **Suggested** has the ones the nightly run found that
 
 ## Status, dismiss and delete
 
-An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The row menu sets In Progress, Completed or Dismiss without opening the action.
+An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The **...** menu on a List row or Board card sets In Progress, Completed or Dismiss, or deletes, without opening the action.
 
 Dismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.
 

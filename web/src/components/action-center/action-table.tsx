@@ -325,7 +325,7 @@ const MENU_STATUSES = [
  * the drawer. The status it already has is off; Delete asks first, and is
  * off for members who can't delete.
  */
-function ActionMenu({
+export function ActionMenu({
   action,
   title,
   canDelete,
