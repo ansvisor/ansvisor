@@ -2831,6 +2831,7 @@
         },
         "hint": "Każda kolumna jest posortowana według wyniku priorytetu. Przycisk na karcie przesuwa ją dalej.",
         "columns": {
+          "suggested": "Zasugerowane przez Ansvisor lub agenta; nikt ich jeszcze nie wziął",
           "new": "Jeszcze nierozpoczęte",
           "in_progress": "Zajmuje się tym ktoś z zespołu lub agent",
           "on_hold": "Wstrzymane, dopóki coś się nie zmieni",
@@ -2848,7 +2849,14 @@
           "on_hold": "Wznów: przenieś do W toku"
         },
         "due": "Termin {date}",
-        "completedOn": "Ukończono {date}"
+        "completedOn": "Ukończono {date}",
+        "suggested": "Sugerowane",
+        "toDo": "Do zrobienia",
+        "accept": "Akceptuj",
+        "assign": "Przypisz",
+        "dismiss": "Odrzuć",
+        "acceptHint": "Weź to: trafia do Do zrobienia i jest twoje, jeśli nikt go nie ma",
+        "accepted": "Przeniesiono do Do zrobienia"
       },
       "priority": {
         "label": "Priorytet",
@@ -3282,6 +3290,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Agent}} samodzielnie wysłał(a) „{title}” do {to}",
           "agent_published": "{named, select, yes {{agent}} other {Agent}} samodzielnie opublikował(a) „{title}” w {to}",
           "still_relevant": "Zachowano jako wciąż aktualne: nie jest już przedawnione",
+          "accepted": "Zaakceptowano z Sugerowanych: przeniesiono do Do zrobienia",
           "went_live": "Oznaczono jako opublikowane: porównywane z podobnymi niezmienionymi promptami 7., 14., 30. i 90. dnia"
         },
         "eventParts": {

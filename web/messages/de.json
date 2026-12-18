@@ -2831,6 +2831,7 @@
         },
         "hint": "Jede Spalte ist nach Prioritätswert sortiert. Die Schaltfläche auf einer Karte schiebt sie weiter.",
         "columns": {
+          "suggested": "Von Ansvisor oder einem Agenten vorgeschlagen; noch hat sie niemand übernommen",
           "new": "Noch nicht begonnen",
           "in_progress": "Jemand aus Ihrem Team oder ein Agent arbeitet daran",
           "on_hold": "Pausiert, bis sich etwas ändert",
@@ -2848,7 +2849,14 @@
           "on_hold": "Fortsetzen: nach In Bearbeitung verschieben"
         },
         "due": "Fällig {date}",
-        "completedOn": "Abgeschlossen am {date}"
+        "completedOn": "Abgeschlossen am {date}",
+        "suggested": "Vorgeschlagen",
+        "toDo": "Zu erledigen",
+        "accept": "Annehmen",
+        "assign": "Zuweisen",
+        "dismiss": "Verwerfen",
+        "acceptHint": "Übernehmen: wandert zu „Zu erledigen“ und gehört dir, wenn niemand sie hat",
+        "accepted": "Zu „Zu erledigen“ verschoben"
       },
       "priority": {
         "label": "Priorität",
@@ -3282,6 +3290,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Ein Agent}} hat „{title}“ eigenständig an {to} gesendet",
           "agent_published": "{named, select, yes {{agent}} other {Ein Agent}} hat „{title}“ eigenständig auf {to} veröffentlicht",
           "still_relevant": "Als weiterhin relevant beibehalten: nicht mehr veraltet",
+          "accepted": "Aus „Vorgeschlagen“ angenommen: zu „Zu erledigen“ verschoben",
           "went_live": "Als live markiert: an Tag 7, 14, 30 und 90 mit ähnlichen, unveränderten Prompts verglichen"
         },
         "eventParts": {

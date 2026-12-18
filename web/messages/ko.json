@@ -2831,6 +2831,7 @@
         },
         "hint": "각 열은 우선순위 점수순으로 정렬됩니다. 카드의 버튼을 누르면 다음 단계로 이동합니다.",
         "columns": {
+          "suggested": "Ansvisor 또는 에이전트가 제안했고 아직 아무도 맡지 않았습니다",
           "new": "아직 시작하지 않음",
           "in_progress": "팀원이나 에이전트가 진행 중",
           "on_hold": "상황이 바뀔 때까지 일시 중지",
@@ -2848,7 +2849,14 @@
           "on_hold": "재개: 진행 중으로 이동"
         },
         "due": "기한 {date}",
-        "completedOn": "{date} 완료"
+        "completedOn": "{date} 완료",
+        "suggested": "제안됨",
+        "toDo": "할 일",
+        "accept": "수락",
+        "assign": "배정",
+        "dismiss": "무시",
+        "acceptHint": "맡기: 할 일로 옮겨지고 담당자가 없으면 내가 맡게 됩니다",
+        "accepted": "할 일로 옮겼습니다"
       },
       "priority": {
         "label": "우선순위",
@@ -3282,6 +3290,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {에이전트}}가 자체적으로 \"{title}\"(을)를 {to}(으)로 전송했습니다",
           "agent_published": "{named, select, yes {{agent}} other {에이전트}}가 자체적으로 \"{title}\"(을)를 {to}에 게시했습니다",
           "still_relevant": "여전히 유효한 것으로 유지됨: 더 이상 만료되지 않음",
+          "accepted": "제안에서 수락: 할 일로 이동",
           "went_live": "게시됨으로 표시: 7, 14, 30, 90일째에 변경하지 않은 비슷한 Prompt와 비교합니다"
         },
         "eventParts": {

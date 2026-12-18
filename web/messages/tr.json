@@ -2831,6 +2831,7 @@
         },
         "hint": "Her sütun Öncelik Skoru'na göre sıralı. Karttaki düğme kartı bir sonraki adıma taşır.",
         "columns": {
+          "suggested": "Ansvisor ya da bir ajan önerdi; henüz kimse üstlenmedi",
           "new": "Henüz başlanmadı",
           "in_progress": "Ekibinizden biri ya da bir ajan üzerinde çalışıyor",
           "on_hold": "Bir şey değişene kadar durduruldu",
@@ -2848,7 +2849,14 @@
           "on_hold": "Sürdür: Devam Ediyor'a taşı"
         },
         "due": "Termin {date}",
-        "completedOn": "{date} tarihinde tamamlandı"
+        "completedOn": "{date} tarihinde tamamlandı",
+        "suggested": "Önerilen",
+        "toDo": "Yapılacak",
+        "accept": "Kabul et",
+        "assign": "Ata",
+        "dismiss": "Reddet",
+        "acceptHint": "Üstlen: Yapılacak'a geçer, kimsenin değilse senin olur",
+        "accepted": "Yapılacak'a taşındı"
       },
       "priority": {
         "label": "Öncelik",
@@ -3282,6 +3290,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Bir ajan}}, “{title}” ögesini {to} hedefine kendi kendine gönderdi",
           "agent_published": "{named, select, yes {{agent}} other {Bir ajan}}, “{title}” ögesini {to} üzerinde kendi kendine yayımladı",
           "still_relevant": "Hâlâ geçerli olarak tutuldu: artık eski değil",
+          "accepted": "Önerilenlerden kabul edildi: Yapılacak'a taşındı",
           "went_live": "Yayında olarak işaretlendi: 7, 14, 30 ve 90. günlerde dokunulmamış benzer prompt'larla karşılaştırılır"
         },
         "eventParts": {

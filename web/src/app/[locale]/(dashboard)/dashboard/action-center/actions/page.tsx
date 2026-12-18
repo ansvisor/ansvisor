@@ -21,6 +21,7 @@ import {
   getActionsAffected,
   keepActionRelevant,
   getActionProofTags,
+  acceptAction,
   updateActionStatus,
   type ActionItem,
 } from '@/lib/actions/action-center';
@@ -1021,7 +1022,14 @@ function ActionsContent({ brand }: { brand: Brand }) {
               actions={filtered}
               newIds={newIds}
               onSelect={(action) => selectAction(action.id)}
-              onMove={(action, next) => changeStatus(action, next)}
+              onMove={(action, next, reason) => changeStatus(action, next, reason ?? null)}
+              onAccept={(action) =>
+                void runRowChange(
+                  action,
+                  () => acceptAction(brand.id, action.id),
+                  t('board.accepted'),
+                )
+              }
               busyIds={busyIds}
             />
           </div>

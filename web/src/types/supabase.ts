@@ -310,6 +310,8 @@ export type Database = {
       }
       actions: {
         Row: {
+          accepted_at: string | null
+          accepted_by: string | null
           action_no: number
           assignee_id: string | null
           baseline: Json
@@ -341,6 +343,8 @@ export type Database = {
           validation: Json | null
         }
         Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
           action_no?: never
           assignee_id?: string | null
           baseline?: Json
@@ -372,6 +376,8 @@ export type Database = {
           validation?: Json | null
         }
         Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
           action_no?: never
           assignee_id?: string | null
           baseline?: Json
@@ -403,6 +409,13 @@ export type Database = {
           validation?: Json | null
         }
         Relationships: [
+          {
+            foreignKeyName: "actions_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "actions_assignee_id_fkey"
             columns: ["assignee_id"]

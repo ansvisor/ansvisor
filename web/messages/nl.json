@@ -2831,6 +2831,7 @@
         },
         "hint": "Elke kolom is gesorteerd op prioriteitsscore. Met de knop op een kaart zet u die een stap verder.",
         "columns": {
+          "suggested": "Voorgesteld door Ansvisor of een agent; nog niemand heeft ze opgepakt",
           "new": "Nog niet begonnen",
           "in_progress": "Iemand uit uw team of een agent werkt eraan",
           "on_hold": "Gepauzeerd tot er iets verandert",
@@ -2848,7 +2849,14 @@
           "on_hold": "Hervatten: naar In behandeling"
         },
         "due": "Deadline {date}",
-        "completedOn": "Voltooid op {date}"
+        "completedOn": "Voltooid op {date}",
+        "suggested": "Voorgesteld",
+        "toDo": "Te doen",
+        "accept": "Accepteren",
+        "assign": "Toewijzen",
+        "dismiss": "Afwijzen",
+        "acceptHint": "Oppakken: gaat naar Te doen en wordt van jou als niemand hem heeft",
+        "accepted": "Verplaatst naar Te doen"
       },
       "priority": {
         "label": "Prioriteit",
@@ -3282,6 +3290,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Een agent}} heeft “{title}” zelfstandig naar {to} verzonden",
           "agent_published": "{named, select, yes {{agent}} other {Een agent}} heeft “{title}” zelfstandig gepubliceerd op {to}",
           "still_relevant": "Behouden als nog relevant: niet langer verouderd",
+          "accepted": "Geaccepteerd vanuit Voorgesteld: verplaatst naar Te doen",
           "went_live": "Gemarkeerd als live: vergeleken met vergelijkbare ongewijzigde prompts op dag 7, 14, 30 en 90"
         },
         "eventParts": {

@@ -6,6 +6,11 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "suggested",
+        "suggested actions",
+        "accept action",
+        "to do",
+        "take on an action",
         "affected demand",
         "demand column",
         "filters stay in view",
@@ -160,7 +165,11 @@
         },
         {
           "heading": "Board view",
-          "text": "**List** and **Board**, at the right of the tabs, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.\n\nThe Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
+          "text": "**List** and **Board**, at the right of the tabs, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.\n\nThe Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
+        },
+        {
+          "heading": "Suggested and To do",
+          "text": "Both hold **New** actions. **Suggested** has the ones the nightly run found that no one has taken on: no one accepted them and no one is assigned. Each card has three buttons:\n\n- **Accept**: moves it to **To do**. It becomes yours if no one has it, and its History says you accepted it.\n- **Assign**: opens the action, to pick someone in **Assignee**.\n- **Dismiss**: asks why, as the row menu does.\n\n**To do** has the New actions someone took on: accepted, assigned, or sent from another page, such as Site Audit, Content, Prompts or Chat. Those skip **Suggested**."
         },
         {
           "heading": "Status, dismiss and delete",

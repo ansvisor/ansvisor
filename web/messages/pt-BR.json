@@ -2831,6 +2831,7 @@
         },
         "hint": "Cada coluna é ordenada pela pontuação de prioridade. O botão de um cartão o leva adiante.",
         "columns": {
+          "suggested": "Sugeridas pelo Ansvisor ou por um agente; ninguém as assumiu ainda",
           "new": "Ainda não iniciadas",
           "in_progress": "Alguém da sua equipe ou um agente está cuidando disso",
           "on_hold": "Pausadas até que algo mude",
@@ -2848,7 +2849,14 @@
           "on_hold": "Retomar: mover para Em andamento"
         },
         "due": "Prazo {date}",
-        "completedOn": "Concluído em {date}"
+        "completedOn": "Concluído em {date}",
+        "suggested": "Sugeridas",
+        "toDo": "A fazer",
+        "accept": "Aceitar",
+        "assign": "Atribuir",
+        "dismiss": "Descartar",
+        "acceptHint": "Assumir: vai para A fazer e fica com você se ninguém a tiver",
+        "accepted": "Movida para A fazer"
       },
       "priority": {
         "label": "Prioridade",
@@ -3282,6 +3290,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Um agente}} enviou “{title}” para {to} por conta própria",
           "agent_published": "{named, select, yes {{agent}} other {Um agente}} publicou “{title}” em {to}, por conta própria",
           "still_relevant": "Mantido como ainda relevante: não está mais obsoleto",
+          "accepted": "Aceita de Sugeridas: movida para A fazer",
           "went_live": "Marcada como no ar: comparada com prompts semelhantes inalterados nos dias 7, 14, 30 e 90"
         },
         "eventParts": {
