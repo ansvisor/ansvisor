@@ -263,6 +263,14 @@ describe('listChats', () => {
       chats.listQuery.parse({ brandId: OTHER_BRAND }),
     );
     expect(other.chats.map((c) => c.id)).toEqual([CHAT(4), CHAT(2)]);
+    // As Chat's lists ask: the brand's chats and the ones about no brand, the others' left out.
+    const scoped = await chats.listChats(
+      reader,
+      ME,
+      chats.listQuery.parse({ brandId: BRAND, workspace: '1' }),
+    );
+    expect(scoped.chats.map((c) => c.id)).toEqual([CHAT(5), CHAT(3), CHAT(1)]);
+    expect(scoped).toMatchObject({ total: 3, archived: 1 });
     // Without one, every brand's, and the chats with none.
     const all = await chats.listChats(reader, ME, chats.listQuery.parse({}));
     expect(all.chats.map((c) => c.id)).toEqual([CHAT(5), CHAT(4), CHAT(3), CHAT(2), CHAT(1)]);

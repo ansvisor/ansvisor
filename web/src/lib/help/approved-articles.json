@@ -1968,6 +1968,9 @@
       "route": "/dashboard/chat",
       "keywords": [
         "chat",
+        "chats by brand",
+        "other brand chats",
+        "all brands",
         "ask chat",
         "date range",
         "time range",
@@ -2216,7 +2219,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-18",
       "sections": [
         {
           "heading": null,
@@ -2457,6 +2460,10 @@
         {
           "heading": "Agents at work and Chats",
           "text": "**Agents at work** lists the chats that need your OK and the ones still working or paused, with the step each one is on. A finished chat isn't listed there: it stays under its day with a green dot until you open it, and the **Inbox** lists it too. It shows three at a time: **See all** lists the rest. A dot shows each chat's state; click **?** to see what the dots mean.\n\n**Chats** lists every other chat, newest first, under **Pinned**, **Today**, **Yesterday**, **Previous 7 days**, **Previous 30 days**, then by month. A chat a teammate shared shows their initials. **Search chats** at the top finds a chat by its words, and **All chats** and **Archived** at the end list every chat."
+        },
+        {
+          "heading": "Chats by brand",
+          "text": "Chat's lists, in the chat menu and the panel's **Recent**, show the open brand's chats and the ones about no brand, such as a Help question. Switch brands and the lists switch with you. **All brands**, beside **Chats** or **Recent**, shows every brand's chats, each with its brand's name; **Only** and the brand's name go back. Chat remembers your choice in this browser.\n\nWhen a chat you open is about another brand, a note above it says which, with **New chat for** the open brand, so the two brands' answers don't mix."
         },
         {
           "heading": "Dots on chats",

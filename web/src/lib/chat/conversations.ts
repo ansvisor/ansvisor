@@ -108,6 +108,8 @@ export const listQuery = z.object({
   /** Only this brand's chats (Today's Waiting for you); every brand's when left out. */
   // guid, not uuid: ids made by hand (the demo brand's) aren't RFC 4122 ones.
   brandId: z.guid().optional(),
+  /** With brandId: the chats about the workspace as a whole (no brand) too, as Chat's lists show them. */
+  workspace: z.literal('1').optional(),
 });
 export type ListQuery = z.infer<typeof listQuery>;
 
@@ -281,6 +283,13 @@ export async function listChats(
   actor: ChatActor,
   query: ListQuery,
 ): Promise<ChatListResult> {
+  // One brand's chats (and, with `workspace`, the ones about no brand). brandId
+  // is a checked guid, so it is safe inside the or() filter.
+  const brandFilter = query.brandId
+    ? query.workspace
+      ? `brand_id.eq.${query.brandId},brand_id.is.null`
+      : `brand_id.eq.${query.brandId}`
+    : null;
   const own = () => {
     const q = reader
       .from('chat_conversations')
@@ -288,7 +297,7 @@ export async function listChats(
       .eq('user_id', actor.userId)
       .eq('organization_id', actor.organizationId)
       .is('deleted_at', null);
-    return query.brandId ? q.eq('brand_id', query.brandId) : q;
+    return brandFilter ? q.or(brandFilter) : q;
   };
   const team = () => {
     const q = reader
@@ -299,7 +308,7 @@ export async function listChats(
       .not('shared_at', 'is', null)
       .is('deleted_at', null)
       .is('archived_at', null);
-    return query.brandId ? q.eq('brand_id', query.brandId) : q;
+    return brandFilter ? q.or(brandFilter) : q;
   };
   const count = (shared: boolean, archived: boolean) => {
     let q = reader
@@ -307,7 +316,7 @@ export async function listChats(
       .select('id', { count: 'exact', head: true })
       .eq('organization_id', actor.organizationId)
       .is('deleted_at', null);
-    if (query.brandId) q = q.eq('brand_id', query.brandId);
+    if (brandFilter) q = q.or(brandFilter);
     q = shared
       ? q.neq('user_id', actor.userId).not('shared_at', 'is', null)
       : q.eq('user_id', actor.userId);

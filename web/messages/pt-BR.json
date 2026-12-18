@@ -7114,6 +7114,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Todas as marcas",
+      "only": "Só {brand}",
+      "allHint": "Mostrar aqui os chats de todas as marcas, não só de {brand}",
+      "onlyHint": "Mostrar só os chats de {brand} e os sem marca",
+      "about": "Este chat é sobre {brand}.",
+      "newFor": "Novo chat para {brand}"
+    },
     "unavailable": {
       "title": "Este chat não está disponível.",
       "newChat": "Novo chat"

@@ -7057,6 +7057,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "所有品牌",
+      "only": "仅 {brand}",
+      "allHint": "在此显示所有品牌的聊天，而不只是 {brand}",
+      "onlyHint": "仅显示 {brand} 的聊天和不属于任何品牌的聊天",
+      "about": "此聊天与 {brand} 有关。",
+      "newFor": "为 {brand} 新建聊天"
+    },
     "unavailable": {
       "title": "此聊天不可用。",
       "newChat": "新聊天"

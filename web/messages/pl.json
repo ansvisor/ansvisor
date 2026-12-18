@@ -7103,6 +7103,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Wszystkie marki",
+      "only": "Tylko {brand}",
+      "allHint": "Pokaż tu czaty wszystkich marek, nie tylko {brand}",
+      "onlyHint": "Pokaż tylko czaty {brand} i te bez marki",
+      "about": "Ten czat dotyczy {brand}.",
+      "newFor": "Nowy czat dla {brand}"
+    },
     "unavailable": {
       "title": "Ten czat jest niedostępny.",
       "newChat": "Nowy czat"

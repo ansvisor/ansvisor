@@ -7108,6 +7108,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "すべてのブランド",
+      "only": "{brand}のみ",
+      "allHint": "{brand}だけでなく、すべてのブランドのチャットを表示",
+      "onlyHint": "{brand}のチャットとブランドなしのチャットのみ表示",
+      "about": "このチャットは{brand}についてです。",
+      "newFor": "{brand}の新しいチャット"
+    },
     "unavailable": {
       "title": "このチャットは利用できません。",
       "newChat": "新しいチャット"

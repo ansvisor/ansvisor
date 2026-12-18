@@ -7122,6 +7122,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Toutes les marques",
+      "only": "Seulement {brand}",
+      "allHint": "Afficher ici les chats de toutes les marques, pas seulement de {brand}",
+      "onlyHint": "Afficher seulement les chats de {brand} et ceux sans marque",
+      "about": "Ce chat concerne {brand}.",
+      "newFor": "Nouveau chat pour {brand}"
+    },
     "unavailable": {
       "title": "Cette discussion n'est pas disponible.",
       "newChat": "Nouvelle discussion"

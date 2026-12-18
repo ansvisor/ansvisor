@@ -6778,6 +6778,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "All brands",
+      "only": "Only {brand}",
+      "allHint": "Show every brand's chats here, not only {brand}'s",
+      "onlyHint": "Show only {brand}'s chats and the ones about no brand",
+      "about": "This chat is about {brand}.",
+      "newFor": "New chat for {brand}"
+    },
     "unavailable": {
       "title": "This chat isn't available.",
       "newChat": "New chat"
