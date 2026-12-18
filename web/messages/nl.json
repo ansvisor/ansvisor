@@ -2682,7 +2682,9 @@
         "all": "Alle",
         "unassigned": "Iedereen",
         "search": "Acties zoeken…",
-        "clear": "Filters wissen"
+        "clear": "Filters wissen",
+        "source": "Bron",
+        "worker": "Uitgevoerd door"
       },
       "sort": {
         "label": "Sorteren",
@@ -3769,7 +3771,23 @@
         "created": "AC-{number} toegevoegd",
         "failed": "De actie kon niet worden toegevoegd. Probeer het opnieuw.",
         "manualNote": "Wordt getoond als ‘Handmatig toegevoegd’"
-      }
+      },
+      "workers": {
+        "agent": "Een agent",
+        "people": "Alleen mensen"
+      },
+      "sources": {
+        "signals": "Signalen",
+        "audit": "Audit",
+        "content": "Content",
+        "prompts": "Prompts",
+        "traffic": "AI-verkeer",
+        "mentions": "Vermeldingen",
+        "products": "Producten",
+        "chat": "Chat",
+        "manual": "Handmatig toegevoegd"
+      },
+      "sourceHint": "Waar deze actie vandaan komt"
     },
     "gettingStarted": {
       "category": "Aan de slag",

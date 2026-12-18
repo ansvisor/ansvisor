@@ -2684,7 +2684,9 @@
         "all": "All",
         "unassigned": "Everyone",
         "search": "Search actions…",
-        "clear": "Clear filters"
+        "clear": "Clear filters",
+        "source": "Source",
+        "worker": "Worked by"
       },
       "sort": {
         "label": "Sort",
@@ -3771,7 +3773,23 @@
         "created": "AC-{number} added",
         "failed": "Couldn't add the action. Try again.",
         "manualNote": "Shows as “Added by hand”"
-      }
+      },
+      "workers": {
+        "agent": "An agent",
+        "people": "People only"
+      },
+      "sources": {
+        "signals": "Signals",
+        "audit": "Site Audit",
+        "content": "Content",
+        "prompts": "Prompts",
+        "traffic": "AI Traffic",
+        "mentions": "Mentions",
+        "products": "Products",
+        "chat": "Chat",
+        "manual": "Added by hand"
+      },
+      "sourceHint": "Where this action came from"
     },
     "gettingStarted": {
       "category": "Getting started",

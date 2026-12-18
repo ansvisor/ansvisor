@@ -102,6 +102,14 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import {
+  ACTION_SOURCES,
+  ACTION_WORKERS,
+  actionSource,
+  matchesWorker,
+  type ActionSource,
+  type ActionWorker,
+} from '@/lib/action-center/source';
 import { BYTE_ORDER_MARK, actionListCsv } from '@/lib/action-center/export';
 import { saveBlob } from '@/lib/download';
 import { exportFileName } from '@/lib/white-label/export-name';
@@ -221,6 +229,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [priority, setPriority] = useState<PriorityLevel | 'all'>('all');
   const [status, setStatus] = useState<StatusChoice>(DEFAULT_STATUS);
   const [assignee, setAssignee] = useState<string>('all');
+  const [source, setSource] = useState<ActionSource | 'all'>('all');
+  const [worker, setWorker] = useState<ActionWorker | 'all'>('all');
   // Most recently updated first, by the date the list shows (Updated).
   const [sort, setSort] = useState<ActionSort>(DEFAULT_ACTION_SORT);
   const [search, setSearch] = useState('');
@@ -280,6 +290,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     );
     setStatus(readUrlChoice<StatusChoice>('status', STATUS_CHOICES, DEFAULT_STATUS));
     setAssignee(readUrlParam('assignee') || 'all');
+    setSource(readUrlChoice<ActionSource | 'all'>('source', ['all', ...ACTION_SOURCES], 'all'));
+    setWorker(readUrlChoice<ActionWorker | 'all'>('worker', ['all', ...ACTION_WORKERS], 'all'));
     // An old link's ?sort=newest lands on the one date sort.
     setSort(parseActionSort(readUrlParam('sort')));
     setSearch(readUrlParam('q'));
@@ -301,6 +313,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
             priority,
             status,
             assignee,
+            source,
+            worker,
             sort,
             q: search.trim(),
             from: fromProducts ? 'products' : 'all',
@@ -312,6 +326,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
             priority: 'all',
             status: DEFAULT_STATUS,
             assignee: 'all',
+            source: 'all',
+            worker: 'all',
             sort: DEFAULT_ACTION_SORT,
             from: 'all',
             view: DEFAULT_ACTION_VIEW,
@@ -321,7 +337,20 @@ function ActionsContent({ brand }: { brand: Brand }) {
       300,
     );
     return () => clearTimeout(timer);
-  }, [urlRead, category, priority, status, assignee, sort, search, fromProducts, view, kpi]);
+  }, [
+    urlRead,
+    category,
+    priority,
+    status,
+    assignee,
+    source,
+    worker,
+    sort,
+    search,
+    fromProducts,
+    view,
+    kpi,
+  ]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -521,6 +550,14 @@ function ActionsContent({ brand }: { brand: Brand }) {
   // The card and its filter read one set, so they cannot disagree.
   const topIds = useMemo(() => topActionIds(actions ?? []), [actions]);
 
+  // The Source filter offers the sources this brand's actions have, in a fixed order
+  // (and one picked from the URL, so it can be turned off).
+  const presentSources = useMemo(() => {
+    const have = new Set((actions ?? []).map((action) => actionSource(action)));
+    if (source !== 'all') have.add(source);
+    return ACTION_SOURCES.filter((key) => have.has(key));
+  }, [actions, source]);
+
   // Every filter but the status: the Board's columns are the statuses.
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -535,6 +572,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
         if (assignee === 'unassigned' ? action.assignee !== null : action.assignee?.id !== assignee)
           return false;
       }
+      if (source !== 'all' && actionSource(action) !== source) return false;
+      if (!matchesWorker(action, worker)) return false;
       // "AC-251", "ac-251" or "251" finds the action Chat names by its code.
       if (needle && !matchesActionCode(action, needle)) {
         const texts = actionTexts(action, tTexts);
@@ -544,7 +583,21 @@ function ActionsContent({ brand }: { brand: Brand }) {
       }
       return true;
     });
-  }, [actions, topIds, focus, category, fromProducts, kpi, priority, assignee, search, tTexts, t]);
+  }, [
+    actions,
+    topIds,
+    focus,
+    category,
+    fromProducts,
+    kpi,
+    priority,
+    assignee,
+    source,
+    worker,
+    search,
+    tTexts,
+    t,
+  ]);
 
   const visible = useMemo(
     () => filtered.filter((action) => matchesStatus(action, status)).sort(compareActions(sort)),
@@ -698,6 +751,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     priority !== 'all' ||
     (!board && status !== DEFAULT_STATUS) ||
     assignee !== 'all' ||
+    source !== 'all' ||
+    worker !== 'all' ||
     search !== '';
 
   const clearFilters = () => {
@@ -707,6 +762,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setPriority('all');
     setStatus(DEFAULT_STATUS);
     setAssignee('all');
+    setSource('all');
+    setWorker('all');
     setSearch('');
   };
 
@@ -998,6 +1055,20 @@ function ActionsContent({ brand }: { brand: Brand }) {
                   label: memberLabel(member),
                 })),
               ]}
+              allLabel={t('filters.all')}
+            />
+            <FilterSelect
+              label={t('filters.source')}
+              value={source}
+              onChange={(v) => setSource(v as ActionSource | 'all')}
+              options={presentSources.map((v) => ({ value: v, label: t(`sources.${v}`) }))}
+              allLabel={t('filters.all')}
+            />
+            <FilterSelect
+              label={t('filters.worker')}
+              value={worker}
+              onChange={(v) => setWorker(v as ActionWorker | 'all')}
+              options={ACTION_WORKERS.map((v) => ({ value: v, label: t(`workers.${v}`) }))}
               allLabel={t('filters.all')}
             />
             {hasActiveFilters && (

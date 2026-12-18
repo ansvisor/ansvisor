@@ -97,6 +97,7 @@ import { cn } from '@/lib/utils';
 import { intlLocaleOf } from '@/lib/format';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { SourceBadge } from './source-badge';
 
 type IconComponent = React.ComponentType<{ className?: string }>;
 
@@ -633,6 +634,7 @@ export function ActionTable({
                         <span className="whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
                           {actionCode(action)}
                         </span>
+                        <SourceBadge action={action} hideManual />
                         <Badge variant="outline" className="text-[10px]">
                           {tCategories(action.category)}
                         </Badge>

@@ -2682,7 +2682,9 @@
         "all": "Wszystkie",
         "unassigned": "Wszyscy",
         "search": "Szukaj działań…",
-        "clear": "Wyczyść filtry"
+        "clear": "Wyczyść filtry",
+        "source": "Źródło",
+        "worker": "Wykonuje"
       },
       "sort": {
         "label": "Sortuj",
@@ -3769,7 +3771,23 @@
         "created": "Dodano AC-{number}",
         "failed": "Nie udało się dodać działania. Spróbuj ponownie.",
         "manualNote": "Wyświetla się jako „Dodane ręcznie”"
-      }
+      },
+      "workers": {
+        "agent": "Agent",
+        "people": "Tylko ludzie"
+      },
+      "sources": {
+        "signals": "Sygnały",
+        "audit": "Audyt",
+        "content": "Treści",
+        "prompts": "Prompts",
+        "traffic": "Ruch z AI",
+        "mentions": "Wzmianki",
+        "products": "Produkty",
+        "chat": "Czat",
+        "manual": "Dodane ręcznie"
+      },
+      "sourceHint": "Skąd pochodzi to działanie"
     },
     "gettingStarted": {
       "category": "Pierwsze kroki",

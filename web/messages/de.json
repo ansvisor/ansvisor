@@ -2682,7 +2682,9 @@
         "all": "Alle",
         "unassigned": "Jeder",
         "search": "Aktionen suchen…",
-        "clear": "Filter zurücksetzen"
+        "clear": "Filter zurücksetzen",
+        "source": "Quelle",
+        "worker": "Bearbeitet von"
       },
       "sort": {
         "label": "Sortieren",
@@ -3769,7 +3771,23 @@
         "created": "AC-{number} hinzugefügt",
         "failed": "Die Aktion konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
         "manualNote": "Wird als „Manuell hinzugefügt“ angezeigt"
-      }
+      },
+      "workers": {
+        "agent": "Ein Agent",
+        "people": "Nur Personen"
+      },
+      "sources": {
+        "signals": "Signale",
+        "audit": "Audit",
+        "content": "Inhalte",
+        "prompts": "Prompts",
+        "traffic": "KI-Traffic",
+        "mentions": "Erwähnungen",
+        "products": "Produkte",
+        "chat": "Chat",
+        "manual": "Manuell hinzugefügt"
+      },
+      "sourceHint": "Woher diese Aktion kommt"
     },
     "gettingStarted": {
       "category": "Erste Schritte",

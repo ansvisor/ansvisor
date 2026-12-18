@@ -2682,7 +2682,9 @@
         "all": "Todos",
         "unassigned": "Todos",
         "search": "Buscar ações…",
-        "clear": "Limpar filtros"
+        "clear": "Limpar filtros",
+        "source": "Origem",
+        "worker": "Feita por"
       },
       "sort": {
         "label": "Ordenar",
@@ -3769,7 +3771,23 @@
         "created": "AC-{number} adicionada",
         "failed": "Não foi possível adicionar a ação. Tente novamente.",
         "manualNote": "Aparece como “Adicionada manualmente”"
-      }
+      },
+      "workers": {
+        "agent": "Um agente",
+        "people": "Só pessoas"
+      },
+      "sources": {
+        "signals": "Sinais",
+        "audit": "Auditoria",
+        "content": "Conteúdo",
+        "prompts": "Prompts",
+        "traffic": "Tráfego de IA",
+        "mentions": "Menções",
+        "products": "Produtos",
+        "chat": "Chat",
+        "manual": "Adicionada manualmente"
+      },
+      "sourceHint": "De onde veio esta ação"
     },
     "gettingStarted": {
       "category": "Primeiros passos",

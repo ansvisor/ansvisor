@@ -2682,7 +2682,9 @@
         "all": "すべて",
         "unassigned": "全員",
         "search": "アクションを検索…",
-        "clear": "フィルターをクリア"
+        "clear": "フィルターをクリア",
+        "source": "ソース",
+        "worker": "担当"
       },
       "sort": {
         "label": "並び替え",
@@ -3769,7 +3771,23 @@
         "created": "AC-{number} を追加しました",
         "failed": "アクションを追加できませんでした。もう一度お試しください。",
         "manualNote": "「手動で追加」と表示されます"
-      }
+      },
+      "workers": {
+        "agent": "エージェント",
+        "people": "人のみ"
+      },
+      "sources": {
+        "signals": "シグナル",
+        "audit": "監査",
+        "content": "コンテンツ",
+        "prompts": "Prompts",
+        "traffic": "AIトラフィック",
+        "mentions": "メンション",
+        "products": "製品",
+        "chat": "チャット",
+        "manual": "手動で追加"
+      },
+      "sourceHint": "このアクションの発生元"
     },
     "gettingStarted": {
       "category": "はじめに",

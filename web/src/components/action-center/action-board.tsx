@@ -27,6 +27,7 @@ import { actionDots, localDay, pickDot } from '@/lib/page-dots';
 import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
+import { SourceBadge } from './source-badge';
 
 /** Each column's dot, the colour its status badge has in the list. */
 const COLUMN_DOT: Record<BoardColumn, string> = {
@@ -157,6 +158,7 @@ function BoardCard({
             {action.priorityScore}
           </Badge>
         ) : null}
+        <SourceBadge action={action} />
         <Badge variant="outline" className="text-[10px]">
           {tCategories(action.category)}
         </Badge>

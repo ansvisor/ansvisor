@@ -2682,7 +2682,9 @@
         "all": "Tümü",
         "unassigned": "Herkes",
         "search": "Aksiyonları ara…",
-        "clear": "Filtreleri temizle"
+        "clear": "Filtreleri temizle",
+        "source": "Kaynak",
+        "worker": "Yapan"
       },
       "sort": {
         "label": "Sırala",
@@ -3769,7 +3771,23 @@
         "created": "AC-{number} eklendi",
         "failed": "Aksiyon eklenemedi. Tekrar deneyin.",
         "manualNote": "“Elle eklendi” olarak görünür"
-      }
+      },
+      "workers": {
+        "agent": "Bir ajan",
+        "people": "Yalnız kişiler"
+      },
+      "sources": {
+        "signals": "Sinyaller",
+        "audit": "Denetim",
+        "content": "İçerik",
+        "prompts": "Prompts",
+        "traffic": "AI Trafik",
+        "mentions": "Bahsedilmeler",
+        "products": "Ürünler",
+        "chat": "Sohbet",
+        "manual": "Elle eklendi"
+      },
+      "sourceHint": "Bu işin nereden geldiği"
     },
     "gettingStarted": {
       "category": "Başlarken",

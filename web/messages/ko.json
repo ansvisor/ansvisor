@@ -2682,7 +2682,9 @@
         "all": "전체",
         "unassigned": "모든 구성원",
         "search": "액션 검색…",
-        "clear": "필터 초기화"
+        "clear": "필터 초기화",
+        "source": "출처",
+        "worker": "작업자"
       },
       "sort": {
         "label": "정렬",
@@ -3769,7 +3771,23 @@
         "created": "AC-{number} 추가됨",
         "failed": "액션을 추가하지 못했습니다. 다시 시도하세요.",
         "manualNote": "'직접 추가'로 표시됩니다"
-      }
+      },
+      "workers": {
+        "agent": "에이전트",
+        "people": "사람만"
+      },
+      "sources": {
+        "signals": "신호",
+        "audit": "감사",
+        "content": "콘텐츠",
+        "prompts": "Prompts",
+        "traffic": "AI 트래픽",
+        "mentions": "멘션",
+        "products": "제품",
+        "chat": "채팅",
+        "manual": "직접 추가"
+      },
+      "sourceHint": "이 작업이 생긴 곳"
     },
     "gettingStarted": {
       "category": "시작하기",

@@ -2682,7 +2682,9 @@
         "all": "Tous",
         "unassigned": "Tout le monde",
         "search": "Rechercher des actions…",
-        "clear": "Effacer les filtres"
+        "clear": "Effacer les filtres",
+        "source": "Source",
+        "worker": "Réalisée par"
       },
       "sort": {
         "label": "Trier",
@@ -3769,7 +3771,23 @@
         "created": "AC-{number} ajoutée",
         "failed": "Impossible d'ajouter l'action. Réessayez.",
         "manualNote": "Affichée comme « Ajoutée à la main »"
-      }
+      },
+      "workers": {
+        "agent": "Un agent",
+        "people": "Personnes uniquement"
+      },
+      "sources": {
+        "signals": "Signaux",
+        "audit": "Audit",
+        "content": "Contenu",
+        "prompts": "Prompts",
+        "traffic": "Trafic IA",
+        "mentions": "Mentions",
+        "products": "Produits",
+        "chat": "Chat",
+        "manual": "Ajoutée à la main"
+      },
+      "sourceHint": "D’où vient cette action"
     },
     "gettingStarted": {
       "category": "Premiers pas",
