@@ -49,4 +49,4 @@ A brand added to an organization that already has one asks first, on Today, whet
 
 ## Steps are not actions
 
-The set-up steps are not actions: they have no Priority Score and never come from signals. Your first work on content comes from **Today's focus**, and opening Visibility, your AI answers, Mentions, Citations and AI Referral Traffic needs no step of its own.
+The set-up steps are not actions: they have no Priority Score and never come from signals. Your first work on content comes from **Today's focus**, and opening Visibility, your AI answers, Mentions, Citations and AI Traffic & Revenue needs no step of its own.

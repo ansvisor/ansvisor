@@ -12,11 +12,11 @@ approved: true
 sources: [docs/guides/answer-engine-insights.mdx, docs/guides/competitors.mdx, docs/guides/prompts.mdx]
 ---
 
-**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has four tabs, **Overview**, **Lost this week**, **Mentions** and **Citations**, and a fifth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it.
+**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has four tabs, **Overview**, **Lost this week**, **Mentions** and **Citations**, and a fifth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics & Data** group of the menu, with Prompts right after it.
 
 ## The tabs and how to reach them
 
-The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.
+The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics & Data** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.
 
 Each tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working.
 

@@ -885,7 +885,7 @@
     "chatSetUp": "设置",
     "actionCenter": "行动中心",
     "insights": "可见度",
-    "traffic": "AI 引荐流量",
+    "traffic": "AI 流量与收入",
     "ads": "广告",
     "adsEarlyAccess": "抢先体验",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "产品",
     "reports": "报告",
     "settings": "设置",
-    "analytics": "分析",
+    "analytics": "分析与数据",
     "execution": "执行",
     "analyticsHint": "追踪 · 衡量 · 发现",
     "executionHint": "行动 · 改进 · 制胜",
@@ -3506,7 +3506,7 @@
         },
         "noSignalsTopicOpportunity": "此行动发送自“可见度”下的“机会”，因此没有检测信号。其依据为“概览”标签页中的主题和建议 Prompt。",
         "noSignalsMentionReview": "此行动发送自“提及”，因此没有检测信号。其依据为“概览”标签页中引用的回答。",
-        "noSignalsTrafficPages": "此行动发送自“AI 流量分析”，因此没有检测信号。其依据为“概览”标签页中的页面和数据。",
+        "noSignalsTrafficPages": "此行动发送自“AI 流量与收入”，因此没有检测信号。其依据为“概览”标签页中的页面和数据。",
         "noSignalsAuditPage": "此行动发送自“网站审计”报告，因此没有检测信号。其依据为“概览”标签页中的页面及未通过的检查项。",
         "noSignalsShoppingLinks": "此行动来自每次同步后的目录检查，因此没有检测信号。其依据为“概览”标签页中的页面和产品。",
         "noSignalsChat": "此行动发送自“Chat”，因此没有检测信号。其依据为“概览”标签页中的发现，以及后续添加到“历史记录”中的内容。",
@@ -3627,7 +3627,7 @@
         },
         "trafficPages": {
           "source": "来源",
-          "sourceValue": "AI 流量分析 › 页面 · {list}",
+          "sourceValue": "AI 流量与收入 › 页面 · {list}",
           "lists": {
             "cited_not_clicked": "已引用，未点击",
             "no_ai_traffic": "无 AI 流量"
@@ -4437,9 +4437,9 @@
         "citedTitleMany": "将引用 {count, plural, other {# 个页面}}的 AI 回答转化为访问量",
         "noAiTitle": "为 {page} 获取 AI 流量",
         "noAiTitleMany": "为 {count, plural, other {# 个页面}}获取 AI 流量",
-        "description": "来自 AI 流量分析：来自“页面”板块的页面。",
-        "citedDescription": "来自 AI 流量分析：在所选范围内，AI 回答引用了{count, plural, other {这些页面}}共 {citations, plural, other {# 次}}，但均未带来访问。",
-        "noAiDescription": "来自 AI 流量分析：在所选范围内，有访客访问或存在于站点地图中的 {count, plural, other {# 个页面}}未获得任何 AI 访问。",
+        "description": "来自 AI 流量与收入：来自“页面”板块的页面。",
+        "citedDescription": "来自 AI 流量与收入：在所选范围内，AI 回答引用了{count, plural, other {这些页面}}共 {citations, plural, other {# 次}}，但均未带来访问。",
+        "noAiDescription": "来自 AI 流量与收入：在所选范围内，有访客访问或存在于站点地图中的 {count, plural, other {# 个页面}}未获得任何 AI 访问。",
         "goal": "为这些页面赢取来自 AI 引荐的访问量。"
       },
       "chat_finding": {
@@ -5197,8 +5197,8 @@
       "step": "读取产品可见度"
     },
     "aiReferralTraffic": {
-      "name": "读取 AI 引荐流量",
-      "step": "读取 AI 引荐流量"
+      "name": "读取 AI 流量与收入",
+      "step": "读取 AI 流量与收入"
     },
     "siteAudits": {
       "name": "读取网站审计",
@@ -8298,7 +8298,7 @@
         "citations": "引用",
         "competitors": "竞品",
         "product_visibility": "产品可见度",
-        "ai_traffic": "AI 引荐流量",
+        "ai_traffic": "AI 流量与收入",
         "site_audit": "网站审查",
         "action_center": "行动中心",
         "content": "内容",
@@ -16271,7 +16271,7 @@
       "pagesTable": "热门着陆页"
     },
     "loadingRange": "正在加载所选时间范围",
-    "title": "AI 流量分析",
+    "title": "AI 流量与收入",
     "description": "跟踪抓取您网站的 AI Bot。",
     "totalCrawls": "总抓取次数",
     "uniqueBots": "独立 Bot 数量",
@@ -16288,7 +16288,7 @@
     "noTrafficInPeriodDescription": "在{range}内没有 AI 推荐访问。其他时间段存在流量数据。",
     "showAllData": "显示全部数据",
     "noBrandTitle": "未选择品牌",
-    "noBrandDescription": "请选择一个品牌以查看 AI 流量分析。",
+    "noBrandDescription": "请选择一个品牌以查看 AI 流量与收入。",
     "noDataTitle": "暂无流量数据",
     "noDataDescriptionNoSnippet": "将跟踪代码段添加到您的网站，以开始收集 AI 推荐流量数据。",
     "snippetTitle": "将此代码段添加到您的网站",
@@ -24192,7 +24192,7 @@
         "howTitle": "工作原理",
         "how1": "该脚本会检测来自 AI 平台（ChatGPT、Perplexity、Claude、Gemini、Copilot 等）的访客",
         "how2": "仅追踪由 AI 带来的访问，普通流量会被忽略",
-        "how3": "数据会显示在您的 AI 流量分析仪表板中",
+        "how3": "数据会显示在您的“AI 流量与收入”页面中",
         "how4": "该脚本很轻量（约 1KB），不会影响页面性能",
         "none": "此品牌没有可用的追踪代码。",
         "noneHint": "追踪代码会在创建品牌时自动生成。"
@@ -24508,7 +24508,7 @@
           "label": "感谢调查",
           "infoLabel": "关于感谢调查",
           "help": "在订单或表单提交后，您网站上的一张小卡片会询问“您是如何了解到我们的？”。它能显示无需点击就为您带来客户的 AI。",
-          "details": "以您网站的语言询问每位访客，每个浏览器每 90 天一次。回答显示在 AI 流量分析中。",
+          "details": "以您网站的语言询问每位访客，每个浏览器每 90 天一次。回答显示在 AI 流量与收入中。",
           "retag": "要使用调查，请重新复制下方的代码标签：它现在包含 data-s=\"1\"。",
           "infoShopify": "Shopify 结账中的订单不会显示卡片：Shopify 像素独立于您商店的页面运行。",
           "infoPrivacy": "卡片不会提及 Ansvisor。只保存回答、浏览器是否来自 AI 助手、目标、金额和页面：绝不保存姓名、邮箱、IP 或表单内容。",

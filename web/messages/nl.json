@@ -885,7 +885,7 @@
     "chatSetUp": "Instellen",
     "actionCenter": "Actiecentrum",
     "insights": "Zichtbaarheid",
-    "traffic": "Verwijzend AI-verkeer",
+    "traffic": "AI-verkeer & omzet",
     "ads": "Advertenties",
     "adsEarlyAccess": "Vroege toegang",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "Producten",
     "reports": "Rapporten",
     "settings": "Instellingen",
-    "analytics": "Analyses",
+    "analytics": "Analyses & data",
     "execution": "Uitvoering",
     "analyticsHint": "Volgen · meten · ontdekken",
     "executionHint": "Handelen · verbeteren · winnen",
@@ -3506,7 +3506,7 @@
         },
         "noSignalsTopicOpportunity": "Deze actie is verzonden vanuit Kansen onder Zichtbaarheid en heeft daarom geen detectiesignalen. Het bewijs bestaat uit het onderwerp en de voorgestelde prompts op het tabblad Overzicht.",
         "noSignalsMentionReview": "Deze actie is verzonden vanuit Vermeldingen en heeft daarom geen detectiesignalen. Het bewijs bestaat uit de geciteerde antwoorden op het tabblad Overzicht.",
-        "noSignalsTrafficPages": "Deze actie is verzonden vanuit AI Traffic Analytics en heeft daarom geen detectiesignalen. Het bewijs bestaat uit de pagina's en cijfers op het tabblad Overzicht.",
+        "noSignalsTrafficPages": "Deze actie is verzonden vanuit AI-verkeer & omzet en heeft daarom geen detectiesignalen. Het bewijs bestaat uit de pagina's en cijfers op het tabblad Overzicht.",
         "noSignalsAuditPage": "Deze actie is verzonden vanuit een Site Audit-rapport en heeft daarom geen detectiesignalen. Het bewijs bestaat uit de pagina en de mislukte controles op het tabblad Overzicht.",
         "noSignalsShoppingLinks": "Deze actie is afkomstig van de cataloguscontrole na elke synchronisatie en heeft daarom geen detectiesignalen. Het bewijs bestaat uit de pagina en de producten op het tabblad Overzicht.",
         "noSignalsChat": "Deze actie is verzonden vanuit Chat en heeft daarom geen detectiesignalen. Het bewijs hiervan is de bevinding op het tabblad Overzicht en eventuele toevoegingen later in Geschiedenis.",
@@ -3627,7 +3627,7 @@
         },
         "trafficPages": {
           "source": "Bron",
-          "sourceValue": "AI-verkeersanalyse › Pagina's · {list}",
+          "sourceValue": "AI-verkeer & omzet › Pagina's · {list}",
           "lists": {
             "cited_not_clicked": "Geciteerd, niet geklikt",
             "no_ai_traffic": "Geen AI-verkeer"
@@ -4489,9 +4489,9 @@
         "citedTitleMany": "Zet AI-antwoorden die {count, plural, one {# pagina} other {# pagina's}} citeren om in bezoeken",
         "noAiTitle": "Trek AI-verkeer aan voor {page}",
         "noAiTitleMany": "Trek AI-verkeer aan voor {count, plural, one {# pagina} other {# pagina's}}",
-        "description": "Verzonden vanuit AI Traffic Analytics: pagina's uit de sectie Pagina's.",
-        "citedDescription": "Verzonden vanuit AI Traffic Analytics: AI-antwoorden hebben {count, plural, one {deze pagina} other {deze pagina's}} in deze periode {citations, plural, one {# keer} other {# keer}} geciteerd, en geen enkele heeft een bezoek opgeleverd.",
-        "noAiDescription": "Verzonden vanuit AI Traffic Analytics: {count, plural, one {een pagina} other {# pagina's}} met bezoekers of in uw sitemap die in deze periode geen AI-bezoek {count, plural, one {heeft} other {hebben}} ontvangen.",
+        "description": "Verzonden vanuit AI-verkeer & omzet: pagina's uit de sectie Pagina's.",
+        "citedDescription": "Verzonden vanuit AI-verkeer & omzet: AI-antwoorden hebben {count, plural, one {deze pagina} other {deze pagina's}} in deze periode {citations, plural, one {# keer} other {# keer}} geciteerd, en geen enkele heeft een bezoek opgeleverd.",
+        "noAiDescription": "Verzonden vanuit AI-verkeer & omzet: {count, plural, one {een pagina} other {# pagina's}} met bezoekers of in uw sitemap die in deze periode geen AI-bezoek {count, plural, one {heeft} other {hebben}} ontvangen.",
         "goal": "Verdien via AI doorverwezen bezoeken naar deze pagina's."
       },
       "chat_finding": {
@@ -5249,8 +5249,8 @@
       "step": "Productzichtbaarheid lezen"
     },
     "aiReferralTraffic": {
-      "name": "Verwijzingsverkeer vanuit AI lezen",
-      "step": "Verwijzingsverkeer vanuit AI lezen"
+      "name": "AI-verkeer & omzet lezen",
+      "step": "AI-verkeer & omzet lezen"
     },
     "siteAudits": {
       "name": "Site-audits lezen",
@@ -8350,7 +8350,7 @@
         "citations": "Citaten",
         "competitors": "Concurrenten",
         "product_visibility": "Productzichtbaarheid",
-        "ai_traffic": "AI-verwijzingsverkeer",
+        "ai_traffic": "AI-verkeer & omzet",
         "site_audit": "Site-audit",
         "action_center": "Actiecentrum",
         "content": "Content",
@@ -16323,7 +16323,7 @@
       "pagesTable": "Beste bestemmingspagina's"
     },
     "loadingRange": "Geselecteerd bereik laden",
-    "title": "AI-verkeersanalyse",
+    "title": "AI-verkeer & omzet",
     "description": "Volg welke AI-bots uw website crawlen.",
     "totalCrawls": "Totaal aantal crawls",
     "uniqueBots": "Unieke bots",
@@ -24244,7 +24244,7 @@
         "howTitle": "Hoe het werkt",
         "how1": "Het script detecteert bezoekers van AI-platforms (ChatGPT, Perplexity, Claude, Gemini, Copilot, enz.)",
         "how2": "Alleen bezoeken via AI worden gevolgd — gewoon verkeer wordt genegeerd",
-        "how3": "De data verschijnt in je dashboard voor AI-verkeersanalyse",
+        "how3": "De data verschijnt in je pagina AI-verkeer & omzet",
         "how4": "Het script is licht (~1 KB) en heeft geen invloed op de paginaprestaties",
         "none": "Er is geen trackingcode beschikbaar voor dit merk.",
         "noneHint": "Een trackingcode wordt automatisch aangemaakt wanneer het merk wordt gemaakt."
@@ -24560,7 +24560,7 @@
           "label": "Bedankenquête",
           "infoLabel": "Over de bedankenquête",
           "help": "Na een bestelling of formulier vraagt een kleine kaart op uw site: ‘Hoe heeft u over ons gehoord?’ Zo ziet u de AI die mensen zonder klik naar u stuurt.",
-          "details": "Gevraagd in de taal van uw site, aan elke bezoeker, eens per 90 dagen per browser. De antwoorden staan in AI-verkeersanalyse.",
+          "details": "Gevraagd in de taal van uw site, aan elke bezoeker, eens per 90 dagen per browser. De antwoorden staan in AI-verkeer & omzet.",
           "retag": "Kopieer voor de enquête de tag hieronder opnieuw: die bevat nu data-s=\"1\".",
           "infoShopify": "Bestellingen in de Shopify-checkout krijgen de kaart niet: de Shopify-pixel draait los van de pagina’s van uw winkel.",
           "infoPrivacy": "De kaart noemt Ansvisor niet. Alleen het antwoord, of de browser van een AI-assistent kwam, het doel, de waarde en de pagina worden bewaard: nooit een naam, e-mailadres, IP-adres of wat er in een formulier stond.",

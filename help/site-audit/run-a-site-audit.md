@@ -27,7 +27,7 @@ The report opens right away and follows the audit through its stages: **Fetching
 
 - **Audit selected** on the **Issues** tab, or **Audit all** under its **Not audited** filter;
 - **Re-audit** on the pages you select on the **Pages** tab;
-- **Audit page** on a landing page of the **AI Referral Traffic** page, or **Audit pages** for several;
+- **Audit page** on a landing page of the **AI Traffic & Revenue** page, or **Audit pages** for several;
 - the re-run icon at the top of a report, to audit the same page again;
 - auto-audit, which audits your top-priority pages on its own.
 

@@ -885,7 +885,7 @@
     "chatSetUp": "Einrichten",
     "actionCenter": "Aktionszentrum",
     "insights": "Sichtbarkeit",
-    "traffic": "KI-Referral-Traffic",
+    "traffic": "KI-Traffic & Umsatz",
     "ads": "Anzeigen",
     "adsEarlyAccess": "Früher Zugang",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "Produkte",
     "reports": "Berichte",
     "settings": "Einstellungen",
-    "analytics": "Analysen",
+    "analytics": "Analysen & Daten",
     "execution": "Ausführung",
     "analyticsHint": "Verfolgen · messen · entdecken",
     "executionHint": "Handeln · verbessern · gewinnen",
@@ -3506,7 +3506,7 @@
         },
         "noSignalsTopicOpportunity": "Diese Aktion wurde aus Sichtbarkeit › Chancen gesendet, daher enthält sie keine Erkennungssignale. Ihre Belege sind das Thema und die vorgeschlagenen Prompts auf dem Tab „Übersicht“.",
         "noSignalsMentionReview": "Diese Aktion wurde aus Erwähnungen gesendet, daher enthält sie keine Erkennungssignale. Ihre Belege sind die auf dem Tab „Übersicht“ zitierten Antworten.",
-        "noSignalsTrafficPages": "Diese Aktion wurde aus KI-Traffic-Analyse gesendet, daher enthält sie keine Erkennungssignale. Ihre Belege sind die Seiten und Zahlen auf dem Tab „Übersicht“.",
+        "noSignalsTrafficPages": "Diese Aktion wurde aus KI-Traffic & Umsatz gesendet, daher enthält sie keine Erkennungssignale. Ihre Belege sind die Seiten und Zahlen auf dem Tab „Übersicht“.",
         "noSignalsAuditPage": "Diese Aktion wurde aus einem Website-Audit-Bericht gesendet, daher enthält sie keine Erkennungssignale. Ihre Belege sind die Seite und die fehlgeschlagenen Prüfungen auf dem Tab „Übersicht“.",
         "noSignalsShoppingLinks": "Diese Aktion stammt aus der Katalogprüfung nach jeder Synchronisierung, daher enthält sie keine Erkennungssignale. Ihre Belege sind die Seite und die Produkte auf dem Tab „Übersicht“.",
         "noSignalsChat": "Diese Aktion wurde aus dem Chat gesendet und enthält daher keine Erkennungssignale. Als Beleg dient der Befund auf dem Tab „Übersicht“ sowie alle später im Verlauf hinzugefügten Nachweise.",
@@ -3627,7 +3627,7 @@
         },
         "trafficPages": {
           "source": "Quelle",
-          "sourceValue": "KI-Traffic-Analyse › Seiten · {list}",
+          "sourceValue": "KI-Traffic & Umsatz › Seiten · {list}",
           "lists": {
             "cited_not_clicked": "Zitiert, nicht geklickt",
             "no_ai_traffic": "Kein KI-Traffic"
@@ -4493,9 +4493,9 @@
         "citedTitleMany": "KI-Antworten mit Zitierung von {count, plural, one {# Seite} other {# Seiten}} in Besuche umwandeln",
         "noAiTitle": "KI-Traffic für {page} gewinnen",
         "noAiTitleMany": "KI-Traffic für {count, plural, one {# Seite} other {# Seiten}} gewinnen",
-        "description": "Gesendet aus der KI-Traffic-Analyse: Seiten aus dem Bereich „Seiten“.",
-        "citedDescription": "Gesendet aus der KI-Traffic-Analyse: KI-Antworten haben {count, plural, one {diese Seite} other {diese Seiten}} im Zeitraum {citations, plural, one {#-mal} other {#-mal}} zitiert, aber keine davon brachte einen Besuch.",
-        "noAiDescription": "Gesendet aus der KI-Traffic-Analyse: {count, plural, one {Eine Seite} other {# Seiten}} mit Besuchern oder in Ihrer Sitemap, die im Zeitraum keinen KI-Besuch verzeichneten.",
+        "description": "Gesendet aus KI-Traffic & Umsatz: Seiten aus dem Bereich „Seiten“.",
+        "citedDescription": "Gesendet aus KI-Traffic & Umsatz: KI-Antworten haben {count, plural, one {diese Seite} other {diese Seiten}} im Zeitraum {citations, plural, one {#-mal} other {#-mal}} zitiert, aber keine davon brachte einen Besuch.",
+        "noAiDescription": "Gesendet aus KI-Traffic & Umsatz: {count, plural, one {Eine Seite} other {# Seiten}} mit Besuchern oder in Ihrer Sitemap, die im Zeitraum keinen KI-Besuch verzeichneten.",
         "goal": "Über KI vermittelte Besuche für diese Seiten erzielen."
       },
       "chat_finding": {
@@ -5253,8 +5253,8 @@
       "step": "Produktsichtbarkeit lesen"
     },
     "aiReferralTraffic": {
-      "name": "KI-Referral-Traffic lesen",
-      "step": "KI-Referral-Traffic lesen"
+      "name": "KI-Traffic & Umsatz lesen",
+      "step": "KI-Traffic & Umsatz lesen"
     },
     "siteAudits": {
       "name": "Website-Audits lesen",
@@ -8360,7 +8360,7 @@
         "citations": "Zitierungen",
         "competitors": "Mitbewerber",
         "product_visibility": "Produktsichtbarkeit",
-        "ai_traffic": "KI-Referral-Traffic",
+        "ai_traffic": "KI-Traffic & Umsatz",
         "site_audit": "Website-Audit",
         "action_center": "Aktionszentrum",
         "content": "Inhalte",
@@ -13148,7 +13148,7 @@
           "days": "Erster KI-Crawl: {bot}, {count, plural, one {# Tag} other {# Tage}} nach der Live-Schaltung",
           "onDay": "Erster KI-Crawl: {bot}, am {date}",
           "none": "Seit dem Livegang noch kein KI-Crawl",
-          "noLogs": "Verbinden Sie KI-Bot-Logs in KI-Traffic-Analyse, um zu sehen, wann KI-Bots die Seite zum ersten Mal besuchen"
+          "noLogs": "Verbinden Sie KI-Bot-Logs in KI-Traffic & Umsatz, um zu sehen, wann KI-Bots die Seite zum ersten Mal besuchen"
         },
         "webflow": {
           "queued": "Wird seit {when} an Webflow gesendet",
@@ -16333,7 +16333,7 @@
       "pagesTable": "Top-Landingpages"
     },
     "loadingRange": "Ausgewählter Zeitraum wird geladen",
-    "title": "KI-Traffic-Analyse",
+    "title": "KI-Traffic & Umsatz",
     "description": "Verfolgen Sie, welche KI-Bots Ihre Website crawlen.",
     "totalCrawls": "Crawls insgesamt",
     "uniqueBots": "Eindeutige Bots",
@@ -16350,7 +16350,7 @@
     "noTrafficInPeriodDescription": "Keine über KI vermittelten Besuche im Zeitraum {range}. Für andere Zeiträume sind Traffic-Daten vorhanden.",
     "showAllData": "Alle Daten anzeigen",
     "noBrandTitle": "Keine Marke ausgewählt",
-    "noBrandDescription": "Wählen Sie eine Marke aus, um die KI-Traffic-Analyse anzuzeigen.",
+    "noBrandDescription": "Wählen Sie eine Marke aus, um KI-Traffic & Umsatz anzuzeigen.",
     "noDataTitle": "Noch keine Traffic-Daten vorhanden",
     "noDataDescriptionNoSnippet": "Fügen Sie das Tracking-Snippet zu Ihrer Website hinzu, um Daten zu über KI vermitteltem Traffic zu erfassen.",
     "snippetTitle": "Fügen Sie dieses Snippet zu Ihrer Website hinzu",
@@ -24254,7 +24254,7 @@
         "howTitle": "So funktioniert es",
         "how1": "Das Script erkennt Besucher von KI-Plattformen (ChatGPT, Perplexity, Claude, Gemini, Copilot usw.)",
         "how2": "Nur Besuche über KI werden erfasst – normaler Traffic wird ignoriert",
-        "how3": "Die Daten erscheinen in Ihrem Dashboard „KI-Traffic-Analyse“",
+        "how3": "Die Daten erscheinen in Ihrem Bereich „KI-Traffic & Umsatz“",
         "how4": "Das Script ist schlank (~1 KB) und beeinträchtigt die Seitenleistung nicht",
         "none": "Für diese Marke ist kein Tracking-Code verfügbar.",
         "noneHint": "Ein Tracking-Code wird beim Anlegen der Marke automatisch erzeugt."
@@ -24570,7 +24570,7 @@
           "label": "Dankeschön-Umfrage",
           "infoLabel": "Über die Dankeschön-Umfrage",
           "help": "Nach einer Bestellung oder einem Formular fragt eine kleine Karte auf Ihrer Website: „Wie haben Sie von uns erfahren?“ So sehen Sie die KI, die Ihnen Menschen ohne Klick schickt.",
-          "details": "Gefragt in der Sprache Ihrer Website, bei jedem Besucher, einmal in 90 Tagen pro Browser. Die Antworten sehen Sie in der KI-Traffic-Analyse.",
+          "details": "Gefragt in der Sprache Ihrer Website, bei jedem Besucher, einmal in 90 Tagen pro Browser. Die Antworten sehen Sie in KI-Traffic & Umsatz.",
           "retag": "Kopieren Sie für die Umfrage den Tag unten erneut: Er enthält jetzt data-s=\"1\".",
           "infoShopify": "Bestellungen im Shopify-Checkout bekommen die Karte nicht: Das Shopify-Pixel läuft getrennt von den Seiten Ihres Shops.",
           "infoPrivacy": "Die Karte nennt Ansvisor nicht. Gespeichert werden nur die Antwort, ob der Browser von einem KI-Assistenten kam, das Ziel, der Wert und die Seite: nie ein Name, eine E-Mail-Adresse, eine IP oder Formularinhalte.",

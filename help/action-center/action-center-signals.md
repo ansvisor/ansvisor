@@ -39,7 +39,7 @@ Copies of one finding, such as the same prompt text tracked as several prompts, 
 
 ## AI traffic signals
 
-The nightly pass also watches AI Referral Traffic and raises these signals:
+The nightly pass also watches AI Traffic & Revenue and raises these signals:
 
 - **AI visits fell from … to … week over week**: AI visits over the last 7 whole days fell 40% or more from the 7 before, which had at least 30. It feeds **Recover AI traffic**.
 - **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. It feeds **Fix broken citation targets**.

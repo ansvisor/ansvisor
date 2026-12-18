@@ -885,7 +885,7 @@
     "chatSetUp": "Configura",
     "actionCenter": "Centro azioni",
     "insights": "Visibilità",
-    "traffic": "Traffico di riferimento IA",
+    "traffic": "Traffico e ricavi IA",
     "ads": "Annunci",
     "adsEarlyAccess": "Accesso anticipato",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "Prodotti",
     "reports": "Report",
     "settings": "Impostazioni",
-    "analytics": "Dati analitici",
+    "analytics": "Analisi e dati",
     "execution": "Esecuzione",
     "analyticsHint": "Monitora · misura · scopri",
     "executionHint": "Agisci · migliora · vinci",
@@ -3506,7 +3506,7 @@
         },
         "noSignalsTopicOpportunity": "Questa azione è stata inviata da Opportunità di Visibilità, quindi non ha segnali di rilevamento. La sua prova consiste nell'argomento e nei Prompt suggeriti nella scheda Panoramica.",
         "noSignalsMentionReview": "Questa azione è stata inviata da Menzioni, quindi non ha segnali di rilevamento. La sua prova consiste nelle risposte citate nella scheda Panoramica.",
-        "noSignalsTrafficPages": "Questa azione è stata inviata da Analisi traffico IA, quindi non ha segnali di rilevamento. La sua prova consiste nelle pagine e nelle cifre nella scheda Panoramica.",
+        "noSignalsTrafficPages": "Questa azione è stata inviata da Traffico e ricavi IA, quindi non ha segnali di rilevamento. La sua prova consiste nelle pagine e nelle cifre nella scheda Panoramica.",
         "noSignalsAuditPage": "Questa azione è stata inviata da un report di Audit del sito, quindi non ha segnali di rilevamento. La sua prova consiste nella pagina e nei controlli non superati nella scheda Panoramica.",
         "noSignalsShoppingLinks": "Questa azione proviene dal controllo del catalogo dopo ogni sincronizzazione, quindi non ha segnali di rilevamento. La sua prova consiste nella pagina e nei prodotti nella scheda Panoramica.",
         "noSignalsChat": "Questa azione è stata inviata da Chat, quindi non presenta segnali di rilevamento. La relativa prova è il risultato nella scheda Panoramica ed eventuali aggiunte successive nella Cronologia.",
@@ -3627,12 +3627,12 @@
         },
         "trafficPages": {
           "source": "Sorgente",
-          "sourceValue": "Analisi traffico IA › Pagine · {list}",
+          "sourceValue": "Traffico e ricavi IA › Pagine · {list}",
           "lists": {
             "cited_not_clicked": "Citata, senza clic",
             "no_ai_traffic": "Nessun traffico IA"
           },
-          "openTraffic": "Apri Analisi traffico IA",
+          "openTraffic": "Apri Traffico e ricavi IA",
           "range": "Intervallo al momento dell'invio",
           "rangeAll": "Sempre",
           "pages": "Pagine al momento dell'invio",
@@ -3864,7 +3864,7 @@
           ]
         },
         "snippet": {
-          "title": "Aggiungi lo snippet di Analisi traffico IA",
+          "title": "Aggiungi lo snippet di Traffico e ricavi IA",
           "summary": "Una riga nell'head del tuo sito.",
           "open": "Ottieni il codice",
           "doneWhen": "Prima visita rilevata",
@@ -3969,10 +3969,10 @@
         "traffic": {
           "title": "Visualizza le visite dall'IA",
           "summary": "Quali piattaforme inviano visitatori e verso quali pagine.",
-          "open": "Apri Analisi traffico IA",
+          "open": "Apri Traffico e ricavi IA",
           "doneWhen": "Pagina aperta",
           "why": ["Quali piattaforme IA inviano visitatori e verso quali pagine."],
-          "how": ["Apri Analisi traffico IA", "Controlla le tue pagine principali"]
+          "how": ["Apri Traffico e ricavi IA", "Controlla le tue pagine principali"]
         },
         "pick_content": {
           "title": "Scegli contenuti dai suggerimenti",
@@ -4489,9 +4489,9 @@
         "citedTitleMany": "Trasforma le risposte dell'IA che citano {count, plural, one {# pagina} other {# pagine}} in visite",
         "noAiTitle": "Acquisisci traffico IA per {page}",
         "noAiTitleMany": "Acquisisci traffico IA per {count, plural, one {# pagina} other {# pagine}}",
-        "description": "Inviato da Analisi traffico IA: pagine dalla sezione Pagine.",
-        "citedDescription": "Inviato da Analisi traffico IA: le risposte dell'IA hanno citato {count, plural, one {questa pagina} other {queste pagine}} {citations, plural, one {# volta} other {# volte}} nell'intervallo, e nessuna ha generato una visita.",
-        "noAiDescription": "Inviato da Analisi traffico IA: {count, plural, one {una pagina} other {# pagine}} con visitatori o nella tua sitemap che non ha ricevuto alcuna visita dall'IA nell'intervallo.",
+        "description": "Inviato da Traffico e ricavi IA: pagine dalla sezione Pagine.",
+        "citedDescription": "Inviato da Traffico e ricavi IA: le risposte dell'IA hanno citato {count, plural, one {questa pagina} other {queste pagine}} {citations, plural, one {# volta} other {# volte}} nell'intervallo, e nessuna ha generato una visita.",
+        "noAiDescription": "Inviato da Traffico e ricavi IA: {count, plural, one {una pagina} other {# pagine}} con visitatori o nella tua sitemap che non ha ricevuto alcuna visita dall'IA nell'intervallo.",
         "goal": "Ottieni visite provenienti dall'IA verso queste pagine."
       },
       "chat_finding": {
@@ -5249,8 +5249,8 @@
       "step": "Leggi Visibilità del prodotto"
     },
     "aiReferralTraffic": {
-      "name": "Leggi Traffico referral IA",
-      "step": "Leggi Traffico referral IA"
+      "name": "Leggi Traffico e ricavi IA",
+      "step": "Leggi Traffico e ricavi IA"
     },
     "siteAudits": {
       "name": "Leggi Audit del sito",
@@ -5410,11 +5410,11 @@
     },
     "aiBots": {
       "name": "Leggi i bot IA",
-      "step": "Lettura Analisi traffico IA · Bot IA"
+      "step": "Lettura Traffico e ricavi IA · Bot IA"
     },
     "gscPages": {
       "name": "Leggi le pagine di Search Console",
-      "step": "Lettura Analisi traffico IA · Pagine di Search Console"
+      "step": "Lettura Traffico e ricavi IA · Pagine di Search Console"
     },
     "citationGaps": {
       "name": "Leggi i gap della concorrenza",
@@ -5462,15 +5462,15 @@
     },
     "aiConvertingPages": {
       "name": "Leggi dove convertono i visitatori IA",
-      "step": "Leggi Analisi traffico IA · Dove convertono i visitatori IA"
+      "step": "Leggi Traffico e ricavi IA · Dove convertono i visitatori IA"
     },
     "aiPipeline": {
       "name": "Leggi la pipeline generata da IA",
-      "step": "Leggi Analisi traffico IA · Pipeline generata da IA"
+      "step": "Leggi Traffico e ricavi IA · Pipeline generata da IA"
     },
     "aiVisits": {
       "name": "Leggi visite IA",
-      "step": "Lettura Analisi traffico IA · Visite"
+      "step": "Lettura Traffico e ricavi IA · Visite"
     },
     "promptConversions": {
       "name": "Leggi prompt citati nelle pagine che convertono",
@@ -8359,7 +8359,7 @@
         "citations": "Citazioni",
         "competitors": "Concorrenti",
         "product_visibility": "Visibilità del prodotto",
-        "ai_traffic": "Traffico di riferimento IA",
+        "ai_traffic": "Traffico e ricavi IA",
         "site_audit": "Audit del sito",
         "action_center": "Centro azioni",
         "content": "Contenuti",
@@ -13147,7 +13147,7 @@
           "days": "Prima scansione IA: {bot}, {count, plural, one {# giorno} other {# giorni}} dopo la pubblicazione online",
           "onDay": "Prima scansione IA: {bot}, il {date}",
           "none": "Nessun crawl da parte di bot IA dalla pubblicazione online",
-          "noLogs": "Collega i log dei bot IA in Analisi traffico IA per vedere quando i bot IA visitano per la prima volta la pagina"
+          "noLogs": "Collega i log dei bot IA in Traffico e ricavi IA per vedere quando i bot IA visitano per la prima volta la pagina"
         },
         "webflow": {
           "queued": "Invio a Webflow in corso da {when}",
@@ -14081,7 +14081,7 @@
           "orders": "Ordini",
           "revenue": "Entrate",
           "needsAnalytics": "Eventi chiave, ordini ed entrate provengono da Google Analytics. Collegalo per vedere cosa fanno i visitatori IA dopo essere atterrati qui.",
-          "openTraffic": "Apri Analisi traffico IA",
+          "openTraffic": "Apri Traffico e ricavi IA",
           "bySource": "Risultati per fonte IA",
           "none": "Nessuna visita IA a questa pagina in questo periodo.",
           "other": "Altro",
@@ -14096,7 +14096,7 @@
         },
         "conversions": {
           "title": "Conversioni dai percorsi IA",
-          "subtitle": "tramite questa pagina, dallo snippet Analisi traffico IA",
+          "subtitle": "tramite questa pagina, dallo snippet Traffico e ricavi IA",
           "off": "Le conversioni non sono attive per questo brand, quindi lo snippet non traccia i visitatori IA fino ad esse.",
           "turnOn": "Attivale nelle impostazioni del brand",
           "none": "Nessuna conversione dai percorsi IA tramite questa pagina in questo periodo.",
@@ -16332,7 +16332,7 @@
       "pagesTable": "Principali pagine di destinazione"
     },
     "loadingRange": "Caricamento dell'intervallo selezionato",
-    "title": "Analisi traffico IA",
+    "title": "Traffico e ricavi IA",
     "description": "Monitora quali bot IA stanno scansionando il tuo sito web.",
     "totalCrawls": "Scansioni totali",
     "uniqueBots": "Bot unici",
@@ -16349,7 +16349,7 @@
     "noTrafficInPeriodDescription": "Nessuna visita proveniente dall'IA nell'intervallo {range}. Sono presenti dati sul traffico in altri periodi.",
     "showAllData": "Mostra tutti i dati",
     "noBrandTitle": "Nessun brand selezionato",
-    "noBrandDescription": "Seleziona un brand per visualizzare l'Analisi traffico IA.",
+    "noBrandDescription": "Seleziona un brand per visualizzare Traffico e ricavi IA.",
     "noDataTitle": "Nessun dato sul traffico disponibile",
     "noDataDescriptionNoSnippet": "Aggiungi lo snippet di tracciamento al tuo sito web per iniziare a raccogliere dati sul traffico proveniente dall'IA.",
     "snippetTitle": "Aggiungi questo snippet al tuo sito web",
@@ -23503,7 +23503,7 @@
       "synced": "Dati letti da HubSpot {when}: {contacts, plural, one {# contatto generato da IA} other {# contatti generati da IA}}, {deals, plural, one {# trattativa} other {# trattative}}.",
       "syncFailed": "L'ultima lettura di HubSpot non è riuscita. Prova con \"Sincronizza ora\" o riconnetti HubSpot.",
       "notSynced": "Nessun dato ancora letto da HubSpot. La prima lettura verrà eseguita entro un giorno.",
-      "syncStarted": "Lettura di HubSpot in corso. La pipeline generata da IA di Analisi traffico IA si aggiornerà tra uno o due minuti.",
+      "syncStarted": "Lettura di HubSpot in corso. La pipeline generata da IA di Traffico e ricavi IA si aggiornerà tra uno o due minuti.",
       "allowedBy": "Autorizzato da {name} il {date}: {what}.",
       "allowedOn": "Autorizzato il {date}: {what}.",
       "allowedWhat": {
@@ -24253,7 +24253,7 @@
         "howTitle": "Come funziona",
         "how1": "Lo script rileva i visitatori provenienti da piattaforme di IA (ChatGPT, Perplexity, Claude, Gemini, Copilot, ecc.)",
         "how2": "Vengono tracciate solo le visite provenienti dall'IA; il traffico normale viene ignorato",
-        "how3": "I dati compaiono nella dashboard di analisi del traffico IA",
+        "how3": "I dati compaiono nella pagina Traffico e ricavi IA",
         "how4": "Lo script è leggero (~1 KB) e non influisce sulle prestazioni della pagina",
         "none": "Nessun codice di tracciamento disponibile per questo brand.",
         "noneHint": "Un codice di tracciamento viene generato automaticamente alla creazione del brand."
@@ -24569,7 +24569,7 @@
           "label": "Sondaggio di ringraziamento",
           "infoLabel": "Informazioni sul sondaggio di ringraziamento",
           "help": "Dopo un ordine o un modulo, una piccola scheda sul tuo sito chiede «Come ci hai conosciuto?». Mostra l’IA che ti porta persone senza un clic.",
-          "details": "Chiesto nella lingua del tuo sito, a ogni visitatore, una volta ogni 90 giorni per browser. Le risposte appaiono in Analisi traffico IA.",
+          "details": "Chiesto nella lingua del tuo sito, a ogni visitatore, una volta ogni 90 giorni per browser. Le risposte appaiono in Traffico e ricavi IA.",
           "retag": "Per il sondaggio, copia di nuovo il tag qui sotto: ora contiene data-s=\"1\".",
           "infoShopify": "Gli ordini nel checkout di Shopify non mostrano la scheda: il pixel di Shopify funziona separato dalle pagine del tuo negozio.",
           "infoPrivacy": "La scheda non nomina Ansvisor. Vengono salvati solo la risposta, se il browser arrivava da un assistente IA, l’obiettivo, il valore e la pagina: mai un nome, un’email, un IP o il contenuto di un modulo.",

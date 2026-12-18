@@ -33,9 +33,9 @@ To add another brand, admins and managers pick **Add Brand** in the brand switch
 
 ## Add the tracking snippet
 
-The optional tracking snippet fills **AI Referral Traffic**: real visits that arrive on your site from AI answer engines. Setup doesn't ask for it: add it whenever you're ready, once you've seen your first results. To add it:
+The optional tracking snippet fills **AI Traffic & Revenue**: real visits that arrive on your site from AI answer engines. Setup doesn't ask for it: add it whenever you're ready, once you've seen your first results. To add it:
 
-1. Pick **AI Referral Traffic** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.
+1. Pick **AI Traffic & Revenue** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.
 2. Copy the snippet.
 3. Paste it into the head section of your site's pages, just before the head closes. On WordPress, use a header injection plugin; on a static site, edit your template.
 

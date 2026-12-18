@@ -15,15 +15,15 @@ Small dots in the main menu show where something is new since you last opened a 
 
 ## Green: New results
 
-A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Visibility** and **Prompts** in the menu, and on the page's tabs that have them: **Overview**, **Mentions** and **Citations**, and **Tracked** in **Prompts**. On **AI Referral Traffic**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page.
+A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Visibility** and **Prompts** in the menu, and on the page's tabs that have them: **Overview**, **Mentions** and **Citations**, and **Tracked** in **Prompts**. On **AI Traffic & Revenue**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page.
 
 ## Yellow: Needs you
 
-A yellow dot means something waits for you. It shows on **Actions** in the **Action Center** when new actions arrive, on **Opportunities** in **Content** when new opportunities arrive, on **Prompt Suggestions** when there are new suggestions, and on **Tracked Prompts** while prompts wait because your plan is full. On **AI Referral Traffic**, it stays until the snippet or Google Analytics is connected. Only admins and managers see yellow dots.
+A yellow dot means something waits for you. It shows on **Actions** in the **Action Center** when new actions arrive, on **Opportunities** in **Content** when new opportunities arrive, on **Prompt Suggestions** when there are new suggestions, and on **Tracked Prompts** while prompts wait because your plan is full. On **AI Traffic & Revenue**, it stays until the snippet or Google Analytics is connected. Only admins and managers see yellow dots.
 
 ## Red: Needs attention
 
-A red dot with a **!** means something broke and needs fixing. It shows on **AI Referral Traffic** when Search Console or Google Analytics is disconnected, on **Audit** when the latest audit found your site blocking AI crawlers, on **Library** in **Content** when a page didn't reach your CMS, and on **Agents** when the latest run of one of your agents failed. Opening the page doesn't clear it: it goes once the problem is fixed. **Today** lists it first under **Waiting for you**, with a link to fix it. Only admins and managers see red dots, and the demo brand shows none.
+A red dot with a **!** means something broke and needs fixing. It shows on **AI Traffic & Revenue** when Search Console or Google Analytics is disconnected, on **Audit** when the latest audit found your site blocking AI crawlers, on **Library** in **Content** when a page didn't reach your CMS, and on **Agents** when the latest run of one of your agents failed. Opening the page doesn't clear it: it goes once the problem is fixed. **Today** lists it first under **Waiting for you**, with a link to fix it. Only admins and managers see red dots, and the demo brand shows none.
 
 ## Grey: Working on it
 

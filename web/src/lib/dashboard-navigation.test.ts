@@ -596,7 +596,7 @@ describe('the simplified menu', () => {
       expect(messages.nav[key as keyof typeof messages.nav]).toBe(title);
     }
     expect(getDashboardNavGroupLabel('Analytics', translateNav)).toBe('nav.analytics');
-    expect(messages.nav.analytics).toBe('Analytics');
+    expect(messages.nav.analytics).toBe('Analytics & Data');
     expect(getDashboardNavGroupLabel('Execution', translateNav)).toBe('nav.execution');
     expect(messages.nav.execution).toBe('Execution');
     // The line under each title, and none for a group without one.

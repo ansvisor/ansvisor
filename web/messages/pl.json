@@ -885,7 +885,7 @@
     "chatSetUp": "Skonfiguruj",
     "actionCenter": "Centrum działań",
     "insights": "Widoczność",
-    "traffic": "Ruch polecający z AI",
+    "traffic": "Ruch i przychody z AI",
     "ads": "Reklamy",
     "adsEarlyAccess": "Wczesny dostęp",
     "prompts": "Prompts",
@@ -900,7 +900,7 @@
     "products": "Produkty",
     "reports": "Raporty",
     "settings": "Ustawienia",
-    "analytics": "Analityka",
+    "analytics": "Analityka i dane",
     "execution": "Realizacja",
     "analyticsHint": "Śledź · mierz · odkrywaj",
     "executionHint": "Działaj · ulepszaj · wygrywaj",
@@ -3506,7 +3506,7 @@
         },
         "noSignalsTopicOpportunity": "To działanie zostało wysłane z widoku Widoczność › Szanse, dlatego nie ma sygnałów detekcji. Jego podstawą są temat i sugerowane Prompty na karcie Przegląd.",
         "noSignalsMentionReview": "To działanie zostało wysłane z Wzmianek, dlatego nie ma sygnałów detekcji. Jego podstawą są odpowiedzi zacytowane na karcie Przegląd.",
-        "noSignalsTrafficPages": "To działanie zostało wysłane z Analityki ruchu AI, dlatego nie ma sygnałów detekcji. Jego podstawą są strony i liczby na karcie Przegląd.",
+        "noSignalsTrafficPages": "To działanie zostało wysłane z sekcji Ruch i przychody z AI, dlatego nie ma sygnałów detekcji. Jego podstawą są strony i liczby na karcie Przegląd.",
         "noSignalsAuditPage": "To działanie zostało wysłane z raportu Audyt witryny, dlatego nie ma sygnałów detekcji. Jego podstawą są strona i niezaliczone testy na karcie Przegląd.",
         "noSignalsShoppingLinks": "To działanie pochodzi ze sprawdzania katalogu po każdej synchronizacji, dlatego nie ma sygnałów detekcji. Jego podstawą są strona i produkty na karcie Przegląd.",
         "noSignalsChat": "To działanie zostało wysłane z Czatu, więc nie ma sygnałów wykrywania. Jego dowodem jest ustalenie na karcie Przegląd oraz wszelkie elementy dodane później w Historii.",
@@ -3627,7 +3627,7 @@
         },
         "trafficPages": {
           "source": "Źródło",
-          "sourceValue": "Analityka ruchu AI › Strony · {list}",
+          "sourceValue": "Ruch i przychody z AI › Strony · {list}",
           "lists": {
             "cited_not_clicked": "Cytowane, bez kliknięć",
             "no_ai_traffic": "Brak ruchu z AI"
@@ -4483,9 +4483,9 @@
         "citedTitleMany": "Zamień odpowiedzi AI cytujące {count, plural, one {# stronę} few {# strony} many {# stron} other {# stron}} na wizyty",
         "noAiTitle": "Przechwyć ruch z AI dla {page}",
         "noAiTitleMany": "Przechwyć ruch z AI dla {count, plural, one {# strony} few {# stron} many {# stron} other {# stron}}",
-        "description": "Wysłano z AI Traffic Analytics: strony z sekcji Strony.",
-        "citedDescription": "Wysłano z AI Traffic Analytics: odpowiedzi AI zacytowały {count, plural, one {tę stronę} other {te strony}} {citations, plural, one {# raz} few {# razy} many {# razy} other {# razy}} w wybranym okresie, lecz żadna nie przyniosła wizyty.",
-        "noAiDescription": "Wysłano z AI Traffic Analytics: {count, plural, one {strona z ruchem} few {# strony z ruchem} many {# stron z ruchem} other {# stron z ruchem}} lub w mapie witryny, która nie uzyskała wizyt z AI w wybranym okresie.",
+        "description": "Wysłano z sekcji Ruch i przychody z AI: strony z sekcji Strony.",
+        "citedDescription": "Wysłano z sekcji Ruch i przychody z AI: odpowiedzi AI zacytowały {count, plural, one {tę stronę} other {te strony}} {citations, plural, one {# raz} few {# razy} many {# razy} other {# razy}} w wybranym okresie, lecz żadna nie przyniosła wizyty.",
+        "noAiDescription": "Wysłano z sekcji Ruch i przychody z AI: {count, plural, one {strona z ruchem} few {# strony z ruchem} many {# stron z ruchem} other {# stron z ruchem}} lub w mapie witryny, która nie uzyskała wizyt z AI w wybranym okresie.",
         "goal": "Pozyskaj wizyty z polecenia AI na te strony."
       },
       "chat_finding": {
@@ -5243,8 +5243,8 @@
       "step": "Odczytaj widoczność produktów"
     },
     "aiReferralTraffic": {
-      "name": "Odczytaj ruch z poleceń AI",
-      "step": "Odczytaj ruch z poleceń AI"
+      "name": "Odczytaj Ruch i przychody z AI",
+      "step": "Odczytaj Ruch i przychody z AI"
     },
     "siteAudits": {
       "name": "Odczytaj audyty witryny",
@@ -8344,7 +8344,7 @@
         "citations": "Cytowania",
         "competitors": "Konkurenci",
         "product_visibility": "Widoczność produktu",
-        "ai_traffic": "Ruch odsyłający z AI",
+        "ai_traffic": "Ruch i przychody z AI",
         "site_audit": "Audyt witryny",
         "action_center": "Centrum działań",
         "content": "Treść",
@@ -16317,7 +16317,7 @@
       "pagesTable": "Najpopularniejsze strony docelowe"
     },
     "loadingRange": "Ładowanie wybranego zakresu",
-    "title": "Analityka ruchu AI",
+    "title": "Ruch i przychody z AI",
     "description": "Śledź, które boty AI indeksują Twoją witrynę.",
     "totalCrawls": "Wszystkie indeksowania",
     "uniqueBots": "Unikalne boty",
@@ -24238,7 +24238,7 @@
         "howTitle": "Jak to działa",
         "how1": "Skrypt wykrywa odwiedzających z platform AI (ChatGPT, Perplexity, Claude, Gemini, Copilot itd.)",
         "how2": "Śledzone są tylko wizyty z AI — zwykły ruch jest ignorowany",
-        "how3": "Dane pojawiają się w Twoim panelu analityki ruchu z AI",
+        "how3": "Dane pojawiają się w sekcji Ruch i przychody z AI",
         "how4": "Skrypt jest lekki (~1 KB) i nie wpływa na wydajność strony",
         "none": "Brak kodu śledzenia dla tej marki.",
         "noneHint": "Kod śledzenia jest generowany automatycznie podczas tworzenia marki."

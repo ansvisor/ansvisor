@@ -247,7 +247,7 @@ Most actions come from signals each night, but you can also send work to the Act
 - **Content**: **Send to Action Center** on a content opportunity, or **Assign to…** on a Content Plan row.
 - **New content**: send it to a teammate with **Send to Action Center**.
 - **Site Audit**: **Send to Action Center** on a page's audit report.
-- **AI Referral Traffic**: select pages and click **Send to Action Center**.
+- **AI Traffic & Revenue**: select pages and click **Send to Action Center**.
 - **Visibility**: **Send action** on a topic in Opportunities.
 - **Product Visibility**: pick the work in a product's plan and click **Send … actions to Action Center**.
 - **Prompts**: **Send Actions** on a prompt's Improve tab.

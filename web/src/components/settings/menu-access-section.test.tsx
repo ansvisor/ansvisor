@@ -152,7 +152,7 @@ describe('MenuAccessSection', () => {
   it('lists Ads only while Ads is on, after AI Referral Traffic, for each role to hide', async () => {
     await render();
     expect(box('Analyst sees Ads')).toBeNull();
-    expect(box('Analyst sees AI Referral Traffic')).not.toBeNull();
+    expect(box('Analyst sees AI Traffic & Revenue')).not.toBeNull();
 
     adsOn = true;
     await render();
@@ -344,7 +344,7 @@ describe('MenuAccessSection and the menu’s groups', () => {
     expect(rows()).toEqual([
       '# Chat',
       'agent',
-      '# Analytics',
+      '# Analytics & Data',
       'insights',
       'insights-lost',
       'mentions',

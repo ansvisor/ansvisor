@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/ai-traffic-analytics.mdx]
 ---
-The **Data sources** strip at the top of **AI Traffic Analytics**' **Overview** tab shows the four sources the page reads, each with its icon and a dot for its state: green when it sends data, amber while it syncs, an empty ring when it isn't connected. A section whose source isn't connected stays on its tab with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source.
+The **Data sources** strip at the top of **AI Traffic & Revenue**' **Overview** tab shows the four sources the page reads, each with its icon and a dot for its state: green when it sends data, amber while it syncs, an empty ring when it isn't connected. A section whose source isn't connected stays on its tab with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source.
 
 ## What each source adds
 
@@ -54,7 +54,7 @@ On a self-hosted server, both cards read **Not set up on this server** until the
 
 ## Connect Fastly AI bot logs
 
-On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Fastly HTTPS log stream**. Create the connection and copy its endpoint, bearer header and custom log format. The secret is shown once.
+On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Fastly HTTPS log stream**. Create the connection and copy its endpoint, bearer header and custom log format. The secret is shown once.
 
 In Fastly, add an **HTTPS logging endpoint**. Use the endpoint from Ansvisor, set the method to **POST**, and add an **Authorization** header with the bearer value. Choose newline-delimited entries and a custom log format, paste the format supplied by Ansvisor, and activate the service configuration. Ansvisor answers the domain-control challenge automatically, so no DNS record is needed.
 
@@ -65,7 +65,7 @@ Google Analytics' first numbers arrive in about 15 minutes; up to 14 months of h
 
 ## Connect Netlify AI bot logs
 
-Netlify log drains are available on Enterprise plans. On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Netlify log drain**. Create the connection and copy its endpoint and bearer header. The secret is shown once.
+Netlify log drains are available on Enterprise plans. On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Netlify log drain**. Create the connection and copy its endpoint and bearer header. The secret is shown once.
 
 In Netlify, open your site's **Log drains** and add a **General HTTP endpoint** drain. Use the endpoint from Ansvisor, keep the format Netlify suggests for HTTP endpoints, and add the **Authorization** header with the bearer value.
 
@@ -73,7 +73,7 @@ Netlify sends every request log, including non-bot requests; all records count t
 
 ## Connect Akamai AI bot logs
 
-On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.
+On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.
 
 In Akamai Control Center, create a DataStream 2 stream for your site's property. Tick the data set fields, and pick the log format and the **Custom HTTPS** destination, as the setup steps in Ansvisor show. Set the endpoint, and set **Authentication** to **Basic** with the username and password.
 
@@ -81,7 +81,7 @@ DataStream sends every request log, including non-bot requests; all records coun
 
 ## Connect a WordPress site's AI bot requests
 
-On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Any server (webhook)**. Create the connection and copy its endpoint and secret. The secret is shown once.
+On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Any server (webhook)**. Create the connection and copy its endpoint and secret. The secret is shown once.
 
 Install the **Ansvisor AI Bots** plugin from Ansvisor's GitHub repository and activate it. In WordPress, open **Settings › Ansvisor AI bots** and paste the endpoint and the secret. If the site is behind a proxy or CDN, pick the header that carries the visitor's IP.
 
