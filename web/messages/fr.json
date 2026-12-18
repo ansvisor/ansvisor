@@ -24854,6 +24854,24 @@
     "noChecks": "Aucune carte n'a besoin d'être vérifiée : chaque carte a trouvé suffisamment de questions correspondant à son site."
   },
   "playbooks": {
+    "board": {
+      "label": "Étapes du Playbook par statut",
+      "columns": {
+        "todo": "À faire",
+        "in_progress": "En cours",
+        "done": "Terminé"
+      },
+      "hint": {
+        "todo": "Plus rien à commencer",
+        "in_progress": "Rien en cours",
+        "done": "Rien de terminé pour l'instant"
+      },
+      "steps": "{single, select, yes {Étape {range}} other {Étapes {range}}}",
+      "empty": "Rien ici",
+      "more": "Afficher {count} de plus",
+      "stepPhase": "Étape {n} · {phase}",
+      "next": "Étape suivante"
+    },
     "results": {
       "title": "Depuis votre début",
       "about": "Mesuré à partir de vos données depuis le jour 1 de votre playbook.",

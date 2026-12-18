@@ -24845,6 +24845,24 @@
     "noChecks": "Ninguna tarjeta necesita revisión: todas encontraron suficientes preguntas que coinciden con su sitio."
   },
   "playbooks": {
+    "board": {
+      "label": "Pasos del Playbook por estado",
+      "columns": {
+        "todo": "Por hacer",
+        "in_progress": "En curso",
+        "done": "Hecho"
+      },
+      "hint": {
+        "todo": "Nada por empezar",
+        "in_progress": "Nada en curso",
+        "done": "Aún nada hecho"
+      },
+      "steps": "{single, select, yes {Paso {range}} other {Pasos {range}}}",
+      "empty": "No hay nada aquí",
+      "more": "Mostrar {count} más",
+      "stepPhase": "Paso {n} · {phase}",
+      "next": "Siguiente paso"
+    },
     "results": {
       "title": "Desde que empezaste",
       "about": "Medido con tus datos desde el día 1 de tu playbook.",

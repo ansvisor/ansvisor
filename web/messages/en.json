@@ -25110,6 +25110,24 @@
     "noChecks": "No card needs checking: every card found enough questions that match its site."
   },
   "playbooks": {
+    "board": {
+      "label": "Playbook steps by status",
+      "columns": {
+        "todo": "To do",
+        "in_progress": "In progress",
+        "done": "Done"
+      },
+      "hint": {
+        "todo": "Nothing left to start",
+        "in_progress": "Nothing under way",
+        "done": "Nothing done yet"
+      },
+      "steps": "{single, select, yes {Step {range}} other {Steps {range}}}",
+      "empty": "Nothing here",
+      "more": "Show {count} more",
+      "stepPhase": "Step {n} · {phase}",
+      "next": "Next step"
+    },
     "results": {
       "title": "Since you started",
       "about": "Measured from your data since day 1 of your playbook.",

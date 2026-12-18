@@ -24835,6 +24835,24 @@
     "noChecks": "Żadna karta nie wymaga sprawdzenia: każda karta znalazła wystarczająco dużo pytań pasujących do jej witryny."
   },
   "playbooks": {
+    "board": {
+      "label": "Kroki Playbook według statusu",
+      "columns": {
+        "todo": "Do zrobienia",
+        "in_progress": "W toku",
+        "done": "Zrobione"
+      },
+      "hint": {
+        "todo": "Nic więcej do rozpoczęcia",
+        "in_progress": "Nic w toku",
+        "done": "Nic jeszcze nie zrobiono"
+      },
+      "steps": "{single, select, yes {Krok {range}} other {Kroki {range}}}",
+      "empty": "Nic tu nie ma",
+      "more": "Pokaż jeszcze {count}",
+      "stepPhase": "Krok {n} · {phase}",
+      "next": "Następny krok"
+    },
     "results": {
       "title": "Od startu",
       "about": "Mierzone na podstawie Twoich danych od 1. dnia playbooka.",
