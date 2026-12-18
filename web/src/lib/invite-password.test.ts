@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { inviteNeedsPassword } from './invite-password';
 
 const invited = {
+  email: 'ada@acme.example',
   app_metadata: { provider: 'email', providers: ['email'] },
   user_metadata: { invitation_token: 'tok' },
   invited_at: '2026-12-18T00:00:00Z',
@@ -22,6 +23,13 @@ describe('inviteNeedsPassword', () => {
         'tok',
       ),
     ).toBe(false);
+  });
+
+  it('never asks a Gmail address, which can always sign in with Google', () => {
+    expect(inviteNeedsPassword({ ...invited, email: 'ada@gmail.com' }, 'tok')).toBe(false);
+    expect(inviteNeedsPassword({ ...invited, email: 'Ada@GoogleMail.com' }, 'tok')).toBe(false);
+    // A company address may not be Google's: it sets a password.
+    expect(inviteNeedsPassword({ ...invited, email: 'ada@ansvisor.com' }, 'tok')).toBe(true);
   });
 
   it('never asks an account of their own from before', () => {
