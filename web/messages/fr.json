@@ -2829,6 +2829,12 @@
         "copy": "Copier la synthèse",
         "copied": "Synthèse copiée",
         "copyFailed": "Impossible de copier la synthèse",
+        "scorecard": {
+          "title": "Résultats par type · {days} derniers jours",
+          "infoLabel": "À propos des résultats par type",
+          "loading": "Chargement des résultats par type",
+          "kpis": "KPI"
+        },
         "copyTitle": "Action Center ce mois-ci",
         "copyWho": "Agents seuls : {agents} · agents avec l’équipe : {helped} · équipe : {team}",
         "copyRank": "Position {before} → {after}",

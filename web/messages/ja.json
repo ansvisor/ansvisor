@@ -2829,6 +2829,12 @@
         "copy": "サマリーをコピー",
         "copied": "サマリーをコピーしました",
         "copyFailed": "サマリーをコピーできませんでした",
+        "scorecard": {
+          "title": "種類別の成果・過去{days}日間",
+          "infoLabel": "種類別の成果について",
+          "loading": "種類別の成果を読み込み中",
+          "kpis": "KPI"
+        },
         "copyTitle": "今月のAction Center",
         "copyWho": "エージェント単独：{agents}・エージェントとチーム：{helped}・チーム：{team}",
         "copyRank": "順位 {before} → {after}",

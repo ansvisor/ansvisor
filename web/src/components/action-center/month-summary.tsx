@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { InfoTip } from '@/components/settings/info-tip';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { FeedRow } from '@/components/insights/this-month-feed';
+import { SummaryScorecard } from '@/components/action-center/summary-scorecard';
 import { getActionsSummary } from '@/lib/actions/actions-summary';
 import {
   splitPercents,
@@ -36,7 +37,8 @@ const tileValue = (summary: Summary, tile: Tile) =>
  * manager or an executive, read only. How many actions came in, were taken
  * on, were done and are stuck; who did the work (agents on their own, agents
  * with a person, the team); and the measured gains only. "Copy summary" puts
- * it in a few lines for a report or a chat.
+ * it in a few lines for a report or a chat. Below, History's Scorecard
+ * (results by kind over 90 days) and a link to the KPIs (PR 6a).
  */
 export function MonthSummary({
   brandId,
@@ -192,6 +194,8 @@ export function MonthSummary({
           </ul>
         )}
       </section>
+
+      <SummaryScorecard brandId={brandId} />
     </div>
   );
 }

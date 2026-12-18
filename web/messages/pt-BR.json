@@ -2829,6 +2829,12 @@
         "copy": "Copiar resumo",
         "copied": "Resumo copiado",
         "copyFailed": "Não foi possível copiar o resumo",
+        "scorecard": {
+          "title": "Resultados por tipo · últimos {days} dias",
+          "infoLabel": "Sobre resultados por tipo",
+          "loading": "Carregando resultados por tipo",
+          "kpis": "KPIs"
+        },
         "copyTitle": "Action Center este mês",
         "copyWho": "Agentes sozinhos: {agents} · agentes com a equipe: {helped} · equipe: {team}",
         "copyRank": "Posição {before} → {after}",

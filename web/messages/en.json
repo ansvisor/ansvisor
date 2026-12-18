@@ -2831,6 +2831,12 @@
         "copy": "Copy summary",
         "copied": "Summary copied",
         "copyFailed": "Couldn't copy the summary",
+        "scorecard": {
+          "title": "Results by kind · past {days} days",
+          "infoLabel": "About results by kind",
+          "loading": "Loading results by kind",
+          "kpis": "KPIs"
+        },
         "copyTitle": "Action Center this month",
         "copyWho": "Done by agents: {agents} · agents with the team: {helped} · team: {team}",
         "copyRank": "Position {before} → {after}",

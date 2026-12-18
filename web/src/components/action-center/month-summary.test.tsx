@@ -15,6 +15,7 @@ import type { ActionsSummary as Summary } from '@/lib/action-center/summary';
 
 vi.mock('@/lib/actions/actions-summary', () => ({ getActionsSummary: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/actions/action-scorecard', () => ({ getActionScorecard: vi.fn(async () => []) }));
 
 const { MonthSummary } = await import('./month-summary');
 

@@ -2829,6 +2829,12 @@
         "copy": "Özeti kopyala",
         "copied": "Özet kopyalandı",
         "copyFailed": "Özet kopyalanamadı",
+        "scorecard": {
+          "title": "Türe göre sonuçlar · son {days} gün",
+          "infoLabel": "Türe göre sonuçlar hakkında",
+          "loading": "Türe göre sonuçlar yükleniyor",
+          "kpis": "KPI'lar"
+        },
         "copyTitle": "Bu ay Action Center",
         "copyWho": "Ajanlar tek başına: {agents} · ajanlar ekiple: {helped} · ekip: {team}",
         "copyRank": "Sıra {before} → {after}",

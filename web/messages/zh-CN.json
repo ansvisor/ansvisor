@@ -2829,6 +2829,12 @@
         "copy": "复制摘要",
         "copied": "已复制摘要",
         "copyFailed": "无法复制摘要",
+        "scorecard": {
+          "title": "按类型的结果 · 过去 {days} 天",
+          "infoLabel": "关于按类型的结果",
+          "loading": "正在加载按类型的结果",
+          "kpis": "KPI"
+        },
         "copyTitle": "本月 Action Center",
         "copyWho": "代理独立完成：{agents} · 代理与团队：{helped} · 团队：{team}",
         "copyRank": "排名 {before} → {after}",

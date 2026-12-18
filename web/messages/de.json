@@ -2829,6 +2829,12 @@
         "copy": "Übersicht kopieren",
         "copied": "Übersicht kopiert",
         "copyFailed": "Übersicht konnte nicht kopiert werden",
+        "scorecard": {
+          "title": "Ergebnisse nach Art · letzte {days} Tage",
+          "infoLabel": "Über Ergebnisse nach Art",
+          "loading": "Ergebnisse nach Art werden geladen",
+          "kpis": "KPIs"
+        },
         "copyTitle": "Action Center diesen Monat",
         "copyWho": "Agenten allein: {agents} · Agenten mit dem Team: {helped} · Team: {team}",
         "copyRank": "Position {before} → {after}",

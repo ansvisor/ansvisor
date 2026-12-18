@@ -2829,6 +2829,12 @@
         "copy": "نسخ الملخص",
         "copied": "تم نسخ الملخص",
         "copyFailed": "تعذّر نسخ الملخص",
+        "scorecard": {
+          "title": "النتائج حسب النوع · آخر {days} يومًا",
+          "infoLabel": "حول النتائج حسب النوع",
+          "loading": "جارٍ تحميل النتائج حسب النوع",
+          "kpis": "مؤشرات الأداء"
+        },
         "copyTitle": "Action Center هذا الشهر",
         "copyWho": "الوكلاء وحدهم: {agents} · الوكلاء مع الفريق: {helped} · الفريق: {team}",
         "copyRank": "الترتيب {before} → {after}",

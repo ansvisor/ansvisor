@@ -2829,6 +2829,12 @@
         "copy": "Samenvatting kopiëren",
         "copied": "Samenvatting gekopieerd",
         "copyFailed": "Samenvatting kon niet worden gekopieerd",
+        "scorecard": {
+          "title": "Resultaten per soort · afgelopen {days} dagen",
+          "infoLabel": "Over resultaten per soort",
+          "loading": "Resultaten per soort laden",
+          "kpis": "KPI's"
+        },
         "copyTitle": "Action Center deze maand",
         "copyWho": "Agents alleen: {agents} · agents met het team: {helped} · team: {team}",
         "copyRank": "Positie {before} → {after}",

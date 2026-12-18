@@ -6,6 +6,8 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "results by kind",
+        "scorecard in summary",
         "summary view",
         "month summary",
         "copy summary",
@@ -171,6 +173,10 @@
         {
           "heading": "Summary view",
           "text": "**Summary**, beside **List** and **Board**, shows this month so far for the brand on one screen. It's for an account manager or an executive and only reads; the list's filters don't apply to it.\n\n- **Came in**: actions created this month.\n- **Taken on**: actions accepted from Suggested or sent here by a person this month.\n- **Done**: actions completed this month.\n- **Stuck**: open actions that are stale or past their due date.\n\n**Who did the work** splits the month's done actions three ways: agents on their own, agents with the team (an agent prepared it and a person approved or finished it), and the team alone.\n\n**Measured results** lists the latest done actions whose result was measured as better: a higher position or more citations. Nothing is estimated.\n\n**Copy summary** copies these lines for a report or a chat."
+        },
+        {
+          "heading": "Results by kind in Summary",
+          "text": "**Results by kind**, at the bottom of **Summary**, is History's Scorecard for the past 90 days: how many of each kind of action were completed, their success rate and the median change. Switch it to **By play** to see the same by the play an action was opened with. **KPIs** opens your brand's goals."
         },
         {
           "heading": "Status, dismiss and delete",

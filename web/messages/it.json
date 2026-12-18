@@ -2829,6 +2829,12 @@
         "copy": "Copia riepilogo",
         "copied": "Riepilogo copiato",
         "copyFailed": "Impossibile copiare il riepilogo",
+        "scorecard": {
+          "title": "Risultati per tipo · ultimi {days} giorni",
+          "infoLabel": "Informazioni sui risultati per tipo",
+          "loading": "Caricamento dei risultati per tipo",
+          "kpis": "KPI"
+        },
         "copyTitle": "Action Center questo mese",
         "copyWho": "Agenti da soli: {agents} · agenti con il team: {helped} · team: {team}",
         "copyRank": "Posizione {before} → {after}",

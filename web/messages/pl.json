@@ -2829,6 +2829,12 @@
         "copy": "Kopiuj podsumowanie",
         "copied": "Skopiowano podsumowanie",
         "copyFailed": "Nie udało się skopiować podsumowania",
+        "scorecard": {
+          "title": "Wyniki według rodzaju · ostatnie {days} dni",
+          "infoLabel": "O wynikach według rodzaju",
+          "loading": "Wczytywanie wyników według rodzaju",
+          "kpis": "KPI"
+        },
         "copyTitle": "Action Center w tym miesiącu",
         "copyWho": "Agenci sami: {agents} · agenci z zespołem: {helped} · zespół: {team}",
         "copyRank": "Pozycja {before} → {after}",

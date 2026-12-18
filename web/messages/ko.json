@@ -2829,6 +2829,12 @@
         "copy": "요약 복사",
         "copied": "요약을 복사했습니다",
         "copyFailed": "요약을 복사하지 못했습니다",
+        "scorecard": {
+          "title": "유형별 결과 · 최근 {days}일",
+          "infoLabel": "유형별 결과에 대해",
+          "loading": "유형별 결과를 불러오는 중",
+          "kpis": "KPI"
+        },
         "copyTitle": "이번 달 Action Center",
         "copyWho": "에이전트 단독: {agents} · 에이전트와 팀: {helped} · 팀: {team}",
         "copyRank": "순위 {before} → {after}",
