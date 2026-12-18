@@ -34,6 +34,7 @@ import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_EARNED_PERIOD,
+  axisTicks,
   EDGE_DAYS,
   chartPaths,
   earnedMarkers,
@@ -169,84 +170,165 @@ function ChangePill({ change, text }: { change: number; text: string }) {
   );
 }
 
-function Chart({ data }: { data: EarnedData }) {
+function Chart({ data, locale }: { data: EarnedData; locale: string }) {
+  const t = useTranslations('insights.earned');
   const tTexts = useTranslations('actionCenter.actionTexts');
-  const { line, area, x, y } = chartPaths(
+  const f = numberFormat(locale);
+  const plot = CHART_HEIGHT - 10;
+  const { line, area, x, y, low, high } = chartPaths(
     data.days,
     data.range.from,
     data.range.to,
     CHART_WIDTH,
-    CHART_HEIGHT - 10,
+    plot,
     10,
   );
+  const ticks = axisTicks(low, high);
   const first = data.days[0];
   const last = data.days[data.days.length - 1];
+  // Where a point sits in the plot, as a share of its width and height:
+  // the SVG stretches to the card, so text and dots are placed in HTML.
+  const left = (day: string) => `${(x(day) / CHART_WIDTH) * 100}%`;
+  const top = (value: number) => `${(y(value) / CHART_HEIGHT) * 100}%`;
+  const dayLabel = (day: string) =>
+    new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    });
+  const middle = dayLabel(
+    new Date((Date.parse(data.range.from) + Date.parse(data.range.to)) / 2)
+      .toISOString()
+      .slice(0, 10),
+  );
+
   return (
-    <svg
-      viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-      width="100%"
-      height={CHART_HEIGHT}
-      preserveAspectRatio="none"
-      className="my-2.5 overflow-visible"
-      aria-hidden
-    >
-      {[0.25, 0.6, 1].map((f) => (
-        <line
-          key={f}
-          x1={0}
-          x2={CHART_WIDTH}
-          y1={(CHART_HEIGHT - 10) * f}
-          y2={(CHART_HEIGHT - 10) * f}
-          className="stroke-border"
-          strokeWidth={1}
-        />
-      ))}
-      {area && <path d={area} className="fill-foreground/[0.07]" />}
-      {line && (
-        <path
-          d={line}
-          fill="none"
-          className="stroke-foreground"
-          strokeWidth={2.5}
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {data.markers.map((marker) => {
-        const mx = x(marker.day);
-        const title = actionTexts(
-          { kind: marker.actions[0].kind, payload: marker.actions[0].payload } as Parameters<
-            typeof actionTexts
-          >[0],
-          tTexts,
-        ).title;
-        return (
-          <g key={marker.day} data-marker={marker.day}>
-            <title>{title}</title>
-            <line
-              x1={mx}
-              x2={mx}
-              y1={6}
-              y2={CHART_HEIGHT - 10}
-              className="stroke-amber-500 dark:stroke-amber-400"
-              strokeDasharray="4 4"
-              vectorEffect="non-scaling-stroke"
-            />
-            <circle cx={mx} cy={6} r={4} className="fill-amber-500 dark:fill-amber-400" />
-          </g>
-        );
-      })}
-      {first && (
-        <circle cx={x(first.day)} cy={y(first.value)} r={4} className="fill-muted-foreground" />
-      )}
-      {last && (
-        <circle
-          cx={x(last.day)}
-          cy={y(last.value)}
-          r={5}
-          className="fill-emerald-600 dark:fill-emerald-400"
-        />
-      )}
-    </svg>
+    <figure className="my-2.5" data-testid="earned-chart">
+      <figcaption className="mb-1.5 flex items-center gap-1 text-xs text-muted-foreground">
+        {t('chartTitle')}
+        <InfoTip label={t('chartInfoLabel')} text={t('chartInfo')} />
+      </figcaption>
+      <div className="flex gap-2">
+        <div
+          className="relative w-9 shrink-0 text-end text-[11px] text-muted-foreground tabular-nums"
+          style={{ height: CHART_HEIGHT }}
+          aria-hidden
+        >
+          {ticks.map((v) => (
+            <span
+              key={v}
+              data-tick={v}
+              className="absolute end-0 -translate-y-1/2"
+              style={{ top: top(v) }}
+            >
+              {f.number(v)}
+            </span>
+          ))}
+        </div>
+        <div className="relative min-w-0 flex-1" style={{ height: CHART_HEIGHT }}>
+          <svg
+            viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+            width="100%"
+            height={CHART_HEIGHT}
+            preserveAspectRatio="none"
+            className="absolute inset-0 overflow-visible"
+            aria-hidden
+          >
+            {ticks.map((v) => (
+              <line
+                key={v}
+                x1={0}
+                x2={CHART_WIDTH}
+                y1={y(v)}
+                y2={y(v)}
+                className="stroke-border"
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+            {area && <path d={area} className="fill-foreground/[0.07]" />}
+            {line && (
+              <path
+                d={line}
+                fill="none"
+                className="stroke-foreground"
+                strokeWidth={2.5}
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            {data.markers.map((marker) => (
+              <line
+                key={marker.day}
+                x1={x(marker.day)}
+                x2={x(marker.day)}
+                y1={6}
+                y2={plot}
+                className="stroke-amber-500 dark:stroke-amber-400"
+                strokeDasharray="4 4"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </svg>
+          {data.markers.map((marker) => {
+            const title = actionTexts(
+              { kind: marker.actions[0].kind, payload: marker.actions[0].payload } as Parameters<
+                typeof actionTexts
+              >[0],
+              tTexts,
+            ).title;
+            return (
+              <span
+                key={marker.day}
+                data-marker={marker.day}
+                title={`${dayLabel(marker.day)} · ${title}`}
+                className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500 dark:bg-amber-400"
+                style={{ left: left(marker.day), top: top(high) }}
+              />
+            );
+          })}
+          {first && (
+            <>
+              <span
+                className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground"
+                style={{ left: left(first.day), top: top(first.value) }}
+                aria-hidden
+              />
+              <span
+                data-point="first"
+                className="absolute -translate-y-[calc(100%+6px)] rounded bg-card/90 px-1 text-[11px] font-medium text-muted-foreground tabular-nums"
+                style={{ left: left(first.day), top: top(first.value) }}
+              >
+                {f.number(first.value, 1)}
+              </span>
+            </>
+          )}
+          {last && last !== first && (
+            <>
+              <span
+                className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                style={{ left: left(last.day), top: top(last.value) }}
+                aria-hidden
+              />
+              <span
+                data-point="last"
+                className="absolute -translate-x-full -translate-y-[calc(100%+6px)] rounded bg-card/90 px-1 text-[11px] font-semibold text-emerald-700 tabular-nums dark:text-emerald-400"
+                style={{ left: left(last.day), top: top(last.value) }}
+              >
+                {f.number(last.value, 1)}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+      <div
+        className="mt-1 flex justify-between ps-11 text-[11px] text-muted-foreground"
+        data-testid="earned-chart-days"
+      >
+        <span>{dayLabel(data.range.from)}</span>
+        <span>{middle}</span>
+        <span>{t('today')}</span>
+      </div>
+    </figure>
   );
 }
 
@@ -443,7 +525,7 @@ export function EarnedCard({
         t('summary.visibility', {
           start: f.number(data!.change.start, 1),
           now: f.number(data!.change.now, 1),
-          change: signed(data!.change.change),
+          change: t('points', { change: signed(data!.change.change) }),
         }),
       );
     }
@@ -535,7 +617,10 @@ export function EarnedCard({
                   <span className="text-4xl font-semibold tabular-nums">
                     {f.number(data.change.now, 1)}
                   </span>
-                  <ChangePill change={data.change.change} text={signed(data.change.change)} />
+                  <ChangePill
+                    change={data.change.change}
+                    text={t('points', { change: signed(data.change.change) })}
+                  />
                 </div>
                 <p className="flex items-center gap-1 text-[13px] text-muted-foreground">
                   {t('scoreCaption')}
@@ -546,7 +631,7 @@ export function EarnedCard({
                     })}
                   />
                 </p>
-                <Chart data={data} />
+                <Chart data={data} locale={locale} />
                 {data.gains.length > 1 && (
                   <div
                     className="mb-2.5 flex flex-wrap gap-1.5 text-xs"

@@ -162,7 +162,15 @@ export function chartPaths(
   width: number,
   height: number,
   pad = 8,
-): { line: string; area: string; x: (day: string) => number; y: (value: number) => number } {
+): {
+  line: string;
+  area: string;
+  x: (day: string) => number;
+  y: (value: number) => number;
+  /** The values at the bottom and top of the drawing, for its axis. */
+  low: number;
+  high: number;
+} {
   const span = Math.max(1, dayMs(to) - dayMs(from));
   const max = Math.max(1, ...days.map((d) => d.value));
   const min = Math.min(max, ...days.map((d) => d.value));
@@ -175,7 +183,17 @@ export function chartPaths(
   const area = points.length
     ? `${line} L${x(days[days.length - 1].day)},${height} L${x(days[0].day)},${height} Z`
     : '';
-  return { line, area, x, y };
+  return { line, area, x, y, low, high: low + range };
+}
+
+/**
+ * The values the chart's axis names, top to bottom: the top and bottom of
+ * the drawing and the middle, each rounded to a whole point so the labels
+ * read cleanly. Rounding can make two meet on a flat line: they're named once.
+ */
+export function axisTicks(low: number, high: number): number[] {
+  const ticks = [high, (high + low) / 2, low].map((v) => Math.round(v));
+  return ticks.filter((v, i) => ticks.indexOf(v) === i);
 }
 
 /** The brand's rank among the competitors read for a window; null when it isn't on the board. */
