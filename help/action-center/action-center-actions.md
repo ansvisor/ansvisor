@@ -1,11 +1,11 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
+keywords: [actions, suggested, suggested actions, accept action, to do, take on an action, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
 synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-18
+last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -108,9 +108,19 @@ Filters and the sort are kept in the page's address, so a sorted, filtered view 
 
 **List** and **Board**, beside the category chips, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.
 
-The Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.
+The Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.
 
-A card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's.
+A card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's.
+
+## Suggested and To do
+
+Both hold **New** actions. **Suggested** has the ones the nightly run found that no one has taken on: no one accepted them and no one is assigned. Each card has three buttons:
+
+- **Accept**: moves it to **To do**. It becomes yours if no one has it, and its History says you accepted it.
+- **Assign**: opens the action, to pick someone in **Assignee**.
+- **Dismiss**: asks why, as the row menu does.
+
+**To do** has the New actions someone took on: accepted, assigned, or sent from another page, such as Site Audit, Content, Prompts or Chat. Those skip **Suggested**.
 
 ## Status, dismiss and delete
 

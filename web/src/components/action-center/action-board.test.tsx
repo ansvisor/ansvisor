@@ -94,7 +94,7 @@ describe('ActionBoard', () => {
       { ...base, id: 'gone', status: 'dismissed' },
     ]);
     const headings = [...container.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings).toEqual(['New2', 'In Progress1', 'On Hold0', 'Completed1']);
+    expect(headings).toEqual(['Suggested0', 'To do2', 'In Progress1', 'On Hold0', 'Completed1']);
     expect(cards('new')).toEqual(['high', 'low']);
     expect(cards('in_progress')).toEqual(['doing']);
     expect(column('on_hold').textContent).toContain('Nothing here');
@@ -192,5 +192,37 @@ describe('ActionBoard', () => {
     act(() => more()!.click());
     expect(cards('new')).toHaveLength(45);
     expect(more()).toBeNull();
+  });
+
+  it('puts a nightly action no one has taken on in Suggested, with Accept, Assign and Dismiss', () => {
+    const onAccept = vi.fn();
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <UpgradeDialogContext.Provider
+            value={{ isLocked: false, reason: 'ended', adminName: null, openUpgrade }}
+          >
+            <ActionBoard
+              actions={[{ ...base, id: 'nightly', kind: 'f14_fix_canonical_tags' }, base]}
+              onSelect={onSelect}
+              onMove={onMove}
+              onAccept={onAccept}
+            />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(cards('suggested')).toEqual(['nightly']);
+    expect(cards('new')).toEqual(['a1']);
+    const card = column('suggested').querySelector<HTMLElement>('[data-action-id="nightly"]')!;
+    expect(card.querySelector('[data-action^="actions.board.move"]')).toBeNull();
+    act(() =>
+      card.querySelector<HTMLButtonElement>('[data-action="actions.board.accept"]')!.click(),
+    );
+    expect(onAccept).toHaveBeenCalledWith(expect.objectContaining({ id: 'nightly' }));
+    act(() =>
+      card.querySelector<HTMLButtonElement>('[data-action="actions.board.assign"]')!.click(),
+    );
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'nightly' }));
   });
 });

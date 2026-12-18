@@ -40,6 +40,8 @@ export interface ActionRow {
   payload: Record<string, unknown>;
   kpi_keys: string[];
   assignee_id: string | null;
+  /** When a person took it on (00644); null when it waits in Suggested or wasn't recorded. */
+  accepted_at?: string | null;
   due_date: string | null;
   created_at: string;
   updated_at: string;
@@ -53,7 +55,7 @@ export interface ActionRow {
 }
 
 export const ACTION_COLUMNS =
-  'id, action_no, brand_no, category, kind, impact, status, payload, kpi_keys, assignee_id, due_date, created_at, updated_at, priority_score, priority_level, priority_reason, priority_updated_at, stale_at, dismiss_reason';
+  'id, action_no, brand_no, category, kind, impact, status, payload, kpi_keys, assignee_id, due_date, created_at, updated_at, priority_score, priority_level, priority_reason, priority_updated_at, stale_at, dismiss_reason, accepted_at';
 
 export const TASK_COLUMNS =
   'id, position, task_key, title, status, skip_reason, title_params, depends_on, details, output';
@@ -85,6 +87,7 @@ export function actionItemFromRow(
     payload,
     kpiKeys: row.kpi_keys ?? [],
     assignee: extra.assignee,
+    acceptedAt: row.accepted_at ?? null,
     dueDate: row.due_date,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

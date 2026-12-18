@@ -112,6 +112,11 @@ export interface ActionItem {
   payload: Record<string, unknown>;
   kpiKeys: string[];
   assignee: ActionAssignee | null;
+  /**
+   * When a person took it on (00644): accepted from Suggested, or sent by
+   * them from another page. Null on the nightly pass's actions until then.
+   */
+  acceptedAt?: string | null;
   dueDate: string | null;
   createdAt: string;
   updatedAt: string;
@@ -817,6 +822,43 @@ export async function assignAction(
     .eq('id', actionId);
   if (error) throw new Error(error.message);
   await logEvent(supabase, actionId, 'assigned', { assigneeId });
+}
+
+/**
+ * Take a suggested action on (unified work, PR 3): it moves from Suggested to
+ * To do on the Board. The person who accepts it becomes its assignee when it
+ * has none. Only a New action can be accepted; the write is scoped to the
+ * brand and goes through the user's own client, so RLS keeps it to their
+ * workspace.
+ */
+export async function acceptAction(brandId: string, actionId: string): Promise<void> {
+  await assertWritable({ brandId });
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) throw new Error('Not signed in');
+  const { data: action, error: readError } = await supabase
+    .from('actions')
+    .select('assignee_id, status')
+    .eq('brand_id', brandId)
+    .eq('id', actionId)
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!action || action.status !== 'new') throw new Error('Only a new action can be accepted');
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from('actions')
+    .update({
+      accepted_at: now,
+      accepted_by: userId,
+      ...(action.assignee_id ? {} : { assignee_id: userId }),
+      updated_at: now,
+    })
+    .eq('brand_id', brandId)
+    .eq('id', actionId)
+    .eq('status', 'new');
+  if (error) throw new Error(error.message);
+  await logEvent(supabase, actionId, 'accepted', { assigneeId: action.assignee_id ?? userId });
 }
 
 export async function setActionDueDate(

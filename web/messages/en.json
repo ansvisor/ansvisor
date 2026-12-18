@@ -2833,6 +2833,7 @@
         },
         "hint": "Each column is ordered by Priority Score. The button on a card moves it on.",
         "columns": {
+          "suggested": "Ansvisor or an agent suggested these; no one has taken them on yet",
           "new": "Not started yet",
           "in_progress": "Someone on your team or an agent is on it",
           "on_hold": "Paused until something changes",
@@ -2850,7 +2851,14 @@
           "on_hold": "Resume: move to In Progress"
         },
         "due": "Due {date}",
-        "completedOn": "Completed {date}"
+        "completedOn": "Completed {date}",
+        "suggested": "Suggested",
+        "toDo": "To do",
+        "accept": "Accept",
+        "assign": "Assign",
+        "dismiss": "Dismiss",
+        "acceptHint": "Take it on: it moves to To do and becomes yours if no one has it",
+        "accepted": "Moved to To do"
       },
       "priority": {
         "label": "Priority",
@@ -3284,6 +3292,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {An agent}} sent “{title}” to {to} on its own",
           "agent_published": "{named, select, yes {{agent}} other {An agent}} published “{title}” on {to}, on its own",
           "still_relevant": "Kept as still relevant: no longer stale",
+          "accepted": "Accepted from Suggested: moved to To do",
           "went_live": "Marked as live: measured against similar untouched prompts at day 7, 14, 30 and 90"
         },
         "eventParts": {

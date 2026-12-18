@@ -2831,6 +2831,7 @@
         },
         "hint": "各列は優先度スコア順に並んでいます。カードのボタンで次の段階に進めます。",
         "columns": {
+          "suggested": "Ansvisorまたはエージェントの提案で、まだ誰も引き受けていません",
           "new": "まだ開始していません",
           "in_progress": "チームの誰かまたはエージェントが対応中",
           "on_hold": "状況が変わるまで一時停止",
@@ -2848,7 +2849,14 @@
           "on_hold": "再開：進行中に移動"
         },
         "due": "期限 {date}",
-        "completedOn": "{date}に完了"
+        "completedOn": "{date}に完了",
+        "suggested": "提案",
+        "toDo": "未着手",
+        "accept": "受け入れる",
+        "assign": "割り当て",
+        "dismiss": "却下",
+        "acceptHint": "引き受ける：未着手に移り、担当者がいなければあなたの担当になります",
+        "accepted": "未着手に移動しました"
       },
       "priority": {
         "label": "優先度",
@@ -3282,6 +3290,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {エージェント}}が独自に「{title}」を{to}に送信しました",
           "agent_published": "{named, select, yes {{agent}} other {エージェント}}が独自に「{title}」を{to}に公開しました",
           "still_relevant": "依然として関連性ありとして保持（ステール状態を解除）",
+          "accepted": "提案から受け入れ：未着手に移動",
           "went_live": "公開済みにしました：7・14・30・90日目に、変更していない類似のPromptと比較します"
         },
         "eventParts": {

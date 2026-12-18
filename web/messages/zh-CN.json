@@ -2831,6 +2831,7 @@
         },
         "hint": "每一列按优先级评分排序。卡片上的按钮可将其推进到下一步。",
         "columns": {
+          "suggested": "由 Ansvisor 或代理建议，还没有人接手",
           "new": "尚未开始",
           "in_progress": "团队成员或代理正在处理",
           "on_hold": "暂停，等待情况变化",
@@ -2848,7 +2849,14 @@
           "on_hold": "继续：移至进行中"
         },
         "due": "截止 {date}",
-        "completedOn": "{date} 完成"
+        "completedOn": "{date} 完成",
+        "suggested": "建议",
+        "toDo": "待办",
+        "accept": "接受",
+        "assign": "指派",
+        "dismiss": "忽略",
+        "acceptHint": "接手：移到待办，若无人负责则由你负责",
+        "accepted": "已移到待办"
       },
       "priority": {
         "label": "优先级",
@@ -3282,6 +3290,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {智能体}}已自动将“{title}”发送至 {to}",
           "agent_published": "{named, select, yes {{agent}} other {智能体}}已自动在 {to} 上发布“{title}”",
           "still_relevant": "保留为仍然相关：不再过时",
+          "accepted": "从建议中接受：已移到待办",
           "went_live": "已标记为上线：在第 7、14、30 和 90 天与未改动的类似 Prompt 对比"
         },
         "eventParts": {
