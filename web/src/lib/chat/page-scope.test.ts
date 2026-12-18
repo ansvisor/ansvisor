@@ -459,7 +459,6 @@ describe("the page's search", () => {
 
 describe("the filters of the pages that send their context since step 9: each on its own list's read", () => {
   const SIGNALS = '/dashboard/action-center/signals';
-  const HISTORY = '/dashboard/action-center/history';
   const viewOf = (route: string, filters: [string, string, string][], view: object) =>
     pageScopeOf({
       route,
@@ -469,41 +468,6 @@ describe("the filters of the pages that send their context since step 9: each on
       ],
       view,
     });
-
-  it("maps History's status, type, priority, source and search to get_action_history", () => {
-    const history = viewOf(
-      HISTORY,
-      [
-        ['status', 'Completed', 'completed'],
-        ['category', 'Recover', 'recover'],
-        ['priority', 'High', 'high'],
-        ['source', 'Google Search Console', 'gsc'],
-      ],
-      { search: 'pricing page' },
-    );
-    expect(added('get_action_history', history)).toEqual({
-      input: {
-        status: 'completed',
-        category: 'recover',
-        priority: 'high',
-        source: 'gsc',
-        search: 'pricing page',
-      },
-      applied: ['status', 'category', 'priority', 'source', 'search'],
-    });
-    // Only on its own list: Signals' read takes a status and a source, but not History's.
-    expect(added('list_signals', history)).toEqual({ input: {}, applied: [] });
-    // The model's own input wins; "all statuses" drops the page's.
-    expect(added('get_action_history', history, { status: 'dismissed' }).input.status).toBe(
-      'dismissed',
-    );
-    expect(added('get_action_history', history, {}, 'Show all statuses').applied).not.toContain(
-      'status',
-    );
-    expect(added('get_action_history', history, {}, 'Tüm öncelikler').applied).not.toContain(
-      'priority',
-    );
-  });
 
   it("maps Signals' category, impact, status and source to list_signals; its platform stays words", () => {
     const signals = viewOf(

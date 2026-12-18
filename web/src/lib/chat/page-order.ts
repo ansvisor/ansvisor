@@ -113,18 +113,6 @@ function mentionSort(sort: ChatPageSort): PageSortRead | null {
   return words ? { input: { sort: sort.key }, words } : null;
 }
 
-/** History's Sort (action-center/history.ts HISTORY_SORTS), which get_action_history takes. */
-const HISTORY_SORT_WORDS: Readonly<Record<string, string>> = {
-  newest: 'newest first (by when each closed, else was raised)',
-  oldest: 'oldest first',
-  priority: 'highest priority first',
-};
-
-function historySort(sort: ChatPageSort): PageSortRead | null {
-  const words = Object.hasOwn(HISTORY_SORT_WORDS, sort.key) ? HISTORY_SORT_WORDS[sort.key] : null;
-  return words ? { input: { sort: sort.key }, words } : null;
-}
-
 /**
  * The Topics table's columns (prompts/_topics-tab.tsx): get_topics_overview
  * lists by AI Visibility Score, highest first, and takes no other order.
@@ -196,15 +184,6 @@ export const PAGE_ORDERS: Readonly<Record<string, PageOrder>> = {
     noun: 'its signals',
     input: {},
     words: 'newest first',
-    quiet: true,
-  },
-  '/dashboard/action-center/history': {
-    tool: 'get_action_history',
-    noun: 'its closed actions',
-    input: {},
-    words: HISTORY_SORT_WORDS.newest,
-    sort: historySort,
-    search: { tool: 'get_action_history', field: 'search' },
     quiet: true,
   },
   '/dashboard/agents': {

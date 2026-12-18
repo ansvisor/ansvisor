@@ -2676,13 +2676,22 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Aktionen für alle KPIs anzeigen",
       "filters": {
+        "closed": "Geschlossen",
+        "closedRanges": {
+          "all": "Jederzeit",
+          "7d": "Letzte 7 Tage",
+          "30d": "Letzte 30 Tage",
+          "90d": "Letzte 90 Tage"
+        },
         "priority": "Priorität",
         "status": "Status",
         "assignee": "Zugewiesen an",
         "all": "Alle",
         "unassigned": "Jeder",
         "search": "Aktionen suchen…",
-        "clear": "Filter zurücksetzen"
+        "clear": "Filter zurücksetzen",
+        "source": "Quelle",
+        "worker": "Bearbeitet von"
       },
       "sort": {
         "label": "Sortieren",
@@ -2693,6 +2702,7 @@
         "due_date": "Fälligkeitsdatum"
       },
       "table": {
+        "result": "Ergebnis",
         "priority": "Prioritätswert",
         "action": "Aktion",
         "status": "Status",
@@ -2822,12 +2832,62 @@
         "description": "Wählen Sie eine Marke aus, um deren Aktionen anzuzeigen."
       },
       "updateFailed": "Aktion konnte nicht aktualisiert werden.",
+      "monthSummary": {
+        "loading": "Monatsübersicht wird geladen",
+        "readError": "Monatsübersicht konnte nicht geladen werden",
+        "title": "Dieser Monat bisher",
+        "copy": "Übersicht kopieren",
+        "copied": "Übersicht kopiert",
+        "copyFailed": "Übersicht konnte nicht kopiert werden",
+        "scorecard": {
+          "title": "Ergebnisse nach Art · letzte {days} Tage",
+          "infoLabel": "Über Ergebnisse nach Art",
+          "loading": "Ergebnisse nach Art werden geladen",
+          "kpis": "KPIs"
+        },
+        "copyTitle": "Action Center diesen Monat",
+        "copyWho": "Agenten allein: {agents} · Agenten mit dem Team: {helped} · Team: {team}",
+        "copyRank": "Position {before} → {after}",
+        "copyCitations": "Zitierungen {before} → {after}",
+        "tileInfoLabel": "Über diese Zahl",
+        "tiles": {
+          "came": {
+            "label": "Eingegangen",
+            "info": "In diesem Monat erstellte Aktionen: vom nächtlichen Lauf gefunden, von einem Agenten erstellt oder von einer Person gesendet."
+          },
+          "accepted": {
+            "label": "Übernommen",
+            "info": "Aktionen, die diesen Monat jemand übernommen hat: aus „Vorgeschlagen“ angenommen oder von einer Person hierher gesendet."
+          },
+          "completed": {
+            "label": "Erledigt",
+            "info": "In diesem Monat abgeschlossene Aktionen."
+          },
+          "stuck": {
+            "label": "Hängt fest",
+            "info": "Jetzt offene Aktionen: veraltet (30 Tage New und unberührt) oder überfällig."
+          }
+        },
+        "who": {
+          "title": "Wer die Arbeit gemacht hat",
+          "empty": "Diesen Monat noch keine Aktion abgeschlossen.",
+          "agents": "{count} von Agenten allein",
+          "helped": "{count} von Agenten mit dem Team",
+          "team": "{count} vom Team"
+        },
+        "measured": {
+          "title": "Gemessene Ergebnisse",
+          "info": "Diesen Monat abgeschlossene Aktionen mit gemessener Verbesserung: eine höhere Position auf einer KI-Plattform oder mehr Zitierungen. Aktionen, die noch gemessen werden oder ohne Gewinn gemessen wurden, sind nicht aufgeführt.",
+          "empty": "Diesen Monat noch keine gemessenen Gewinne. Ergebnisse werden 7, 14 und 30 Tage nach Abschluss einer Aktion gelesen."
+        }
+      },
       "board": {
         "label": "Aktionsboard",
         "viewLabel": "Ansicht",
         "view": {
           "list": "Liste",
-          "board": "Board"
+          "board": "Board",
+          "summary": "Übersicht"
         },
         "hint": "Jede Spalte ist nach Prioritätswert sortiert. Die Schaltfläche auf einer Karte schiebt sie weiter.",
         "columns": {
@@ -2835,7 +2895,7 @@
           "new": "Noch nicht begonnen",
           "in_progress": "Jemand aus Ihrem Team oder ein Agent arbeitet daran",
           "on_hold": "Pausiert, bis sich etwas ändert",
-          "completed": "In den letzten {days} Tagen erledigt; ältere stehen im Verlauf"
+          "completed": "In den letzten {days} Tagen erledigt; ältere stehen in der Liste, Status: Erledigt"
         },
         "empty": "Hier ist nichts",
         "more": "{count} weitere anzeigen",
@@ -2849,6 +2909,24 @@
           "on_hold": "Fortsetzen: nach In Bearbeitung verschieben"
         },
         "due": "Fällig {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Nichts offen} other {# offen}}",
+          "nothing": "Hier wartet gerade nichts",
+          "audit": {
+            "title": "Site-Audit-Seiten",
+            "open": "Site Audit öffnen"
+          },
+          "content": {
+            "title": "Content-Chancen",
+            "open": "Content öffnen"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Prompts öffnen",
+            "todo": "Zu erledigen",
+            "suggestion": "Neue Idee"
+          }
+        },
         "completedOn": "Abgeschlossen am {date}",
         "suggested": "Vorgeschlagen",
         "toDo": "Zu erledigen",
@@ -3778,7 +3856,23 @@
         "created": "AC-{number} hinzugefügt",
         "failed": "Die Aktion konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
         "manualNote": "Wird als „Manuell hinzugefügt“ angezeigt"
-      }
+      },
+      "workers": {
+        "agent": "Ein Agent",
+        "people": "Nur Personen"
+      },
+      "sources": {
+        "signals": "Signale",
+        "audit": "Audit",
+        "content": "Inhalte",
+        "prompts": "Prompts",
+        "traffic": "KI-Traffic",
+        "mentions": "Erwähnungen",
+        "products": "Produkte",
+        "chat": "Chat",
+        "manual": "Manuell hinzugefügt"
+      },
+      "sourceHint": "Woher diese Aktion kommt"
     },
     "gettingStarted": {
       "category": "Erste Schritte",
@@ -12133,6 +12227,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor diesen Monat für Sie",
+      "hide": "Karte ausblenden",
       "infoLabel": "Über diese Karte",
       "info": "Diesen Monat im Action Center abgeschlossene Aktionen. Von Agenten erledigt: Ein Agent hat die Änderung selbst live geschaltet. Mit Ihrer Freigabe: Sie haben freigegeben, was ein Agent vorbereitet hat, oder es selbst erledigt. Jede Zahl ist gemessen, außer der gesparten Zeit, die eine Schätzung ist.",
       "loading": "Arbeit dieses Monats wird geladen",
@@ -12271,8 +12366,15 @@
       "actionCompleted": "Erledigt: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# Aktion} other {# Aktionen}} erledigt · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Ausgeblendet: {cards}",
+      "show": "Anzeigen",
+      "hideFailed": "Karte konnte nicht ausgeblendet werden",
+      "showFailed": "Karten konnten nicht angezeigt werden"
+    },
     "earned": {
       "title": "Was wir für Sie erreicht haben",
+      "hide": "Karte ausblenden",
       "infoLabel": "Über diese Karte",
       "info": "Ihre Sichtbarkeit seit Ihrem Start mit Ansvisor, Ihr Rang unter den Wettbewerbern und die Besuche, die KI-Assistenten auf Ihre Website gebracht haben. Nur gemessene Daten: Sichtbarkeit aus Ihren getrackten Antworten, Besuche aus Ihrer verbundenen KI-Traffic-Quelle.",
       "loading": "Wird geladen",
@@ -12304,7 +12406,17 @@
       "monthColumnPartial": "{month}: {visits} (Teil des Monats)",
       "other": "Sonstige",
       "empty": "Wie viele Besuche hat diese Sichtbarkeit gebracht? Verbinden Sie KI-Traffic und sehen Sie den Beweis.",
-      "connect": "KI-Traffic verbinden",
+      "connect": "Einrichten",
+      "setup": {
+        "title": "KI-Traffic-Tracking aktivieren",
+        "intro": "Ansvisor liest KI-Besuche auf Ihrer Website aus jeder dieser Quellen. Eine genügt für den Start; jede liefert mehr.",
+        "snippetPitch": "KI-Besuche Seite für Seite, sobald sie passieren. Fügen Sie es in den Head Ihrer Website ein oder senden Sie es an Ihre Entwicklung.",
+        "gaPitch": "KI-Besuche an Tagen ohne Snippet-Daten, dazu engagierte Besuche, Schlüsselereignisse und Umsatz.",
+        "gscPitch": "Google-Klicks und die Seiten, bei denen KI-Antworten Klicks abziehen könnten.",
+        "oneIsEnough": "Besuche erscheinen auf dieser Karte innerhalb eines Tages nach dem ersten.",
+        "askAdmin": "Nur Admins und Manager können eine Quelle verbinden. Fragen Sie eine dieser Personen oder senden Sie das Snippet an Ihre Entwicklung.",
+        "open": "KI-Traffic öffnen"
+      },
       "share": {
         "line": "Senden Sie diese Zusammenfassung an Ihre Führungskraft",
         "button": "Zusammenfassung teilen",
@@ -24177,6 +24289,46 @@
         "failed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
         "invalid": "Prüfen Sie den Kundennamen (bis zu 80 Zeichen) und den Verantwortlichen.",
         "notAllowed": "Nur Admins und Manager mit Zugriff auf diese Marke können das ändern."
+      },
+      "tabs": {
+        "label": "Portfolio-Ansichten",
+        "visibility": "Sichtbarkeit",
+        "work": "Arbeit"
+      },
+      "work": {
+        "cards": {
+          "done": "Erledigt im {month}",
+          "doneSub": "{agents} von Agenten · {team} vom Team",
+          "suggested": "Wartet auf Entscheidung",
+          "suggestedSub": "{count, plural, one {Vorgeschlagen in # Marke} other {Vorgeschlagen in # Marken}}",
+          "review": "Wartet auf Freigabe",
+          "reviewSub": "Arbeit mit einer Aufgabe in Prüfung",
+          "stuck": "Festgefahren",
+          "stuckSub": "Seit einem Monat unverändert oder überfällig"
+        },
+        "tableTitle": "Arbeit nach Marke",
+        "sortLabel": "Marken sortieren",
+        "sorts": {
+          "stuck": "Festgefahrene zuerst",
+          "suggested": "Vorgeschlagen",
+          "done": "Erledigt",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Vorgeschlagen",
+          "toDo": "Zu erledigen",
+          "inProgress": "In Arbeit",
+          "done": "Erledigt · {month}",
+          "split": "Agenten · Team",
+          "measured": "Gemessen",
+          "stuck": "Festgefahren"
+        },
+        "inReview": "{count} in Prüfung",
+        "splitLabel": "{agents} von Agenten, {team} vom Team",
+        "openBrand": "Actions-Übersicht für {name} öffnen",
+        "rowFailed": "Die Arbeit dieser Marke konnte nicht gelesen werden",
+        "footer": "Klicken Sie auf eine Zeile, um Actions › Summary der Marke zu öffnen. Erledigt, Agenten · Team und Gemessen zählen diesen Monat; Festgefahren ist offene Arbeit, die seit einem Monat unverändert oder überfällig ist.",
+        "loadFailed": "Die Arbeit der Marken konnte nicht geladen werden."
       },
       "openBrand": "Sichtbarkeit für {name} öffnen",
       "rowFailed": "Die Zahlen dieser Marke konnten nicht gelesen werden",

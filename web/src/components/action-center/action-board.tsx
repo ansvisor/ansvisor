@@ -29,6 +29,9 @@ import { actionDots, localDay, pickDot } from '@/lib/page-dots';
 import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ActionMenu, AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
+import { SourceBadge } from './source-badge';
+import { AreaCards } from './area-cards';
+import type { SuggestedAreaCards } from '@/lib/action-center/suggested-areas';
 import { DismissReasonDialog } from './dismiss-reason-dialog';
 
 /** Each column's dot, the colour its status badge has in the list. */
@@ -58,6 +61,7 @@ export function ActionBoard({
   onAccept,
   busyIds,
   canMove = true,
+  areaCards,
   onDelete,
   onKeep,
   onStartNow,
@@ -72,6 +76,8 @@ export function ActionBoard({
   onAccept?: (action: ActionItem) => void;
   busyIds?: Set<string>;
   canMove?: boolean;
+  /** Suggested's live Audit, Content and Prompts cards; undefined while read. */
+  areaCards?: SuggestedAreaCards | null;
   /** With it, each card has the list's ... menu: a status, keep, start, delete. */
   onDelete?: (action: ActionItem) => void;
   onKeep?: (action: ActionItem) => void;
@@ -104,6 +110,7 @@ export function ActionBoard({
             : t(`board.columns.${column}`),
         dot: COLUMN_DOT[column],
         items: columns[column],
+        lead: column === 'suggested' && areaCards ? <AreaCards cards={areaCards} /> : undefined,
       }))}
       cardKey={(action) => action.id}
       renderCard={(action) => (
@@ -200,6 +207,7 @@ function BoardCard({
             {action.priorityScore}
           </Badge>
         ) : null}
+        <SourceBadge action={action} />
         <Badge variant="outline" className="text-[10px]">
           {tCategories(action.category)}
         </Badge>

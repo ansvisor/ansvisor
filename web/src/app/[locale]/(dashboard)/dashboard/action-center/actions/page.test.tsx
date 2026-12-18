@@ -163,6 +163,7 @@ const table = vi.hoisted(() => ({
     sort?: string;
     onSortChange?: (sort: string) => void;
     proofs?: Record<string, unknown>;
+    showResult?: boolean;
   } | null,
 }));
 vi.mock('@/components/action-center/action-table', () => ({
@@ -272,6 +273,33 @@ describe('the Stale filter (00432)', () => {
     await render();
     await act(async () => exportButton().click());
     expect(getActionsAffected).toHaveBeenLastCalledWith('brand-id', ['a2']);
+  });
+});
+
+describe('closed actions (History moved into Actions, PR 6b)', () => {
+  it('lists the completed ones closed in the range picked, with the Result column', async () => {
+    const day = 86_400_000;
+    const recent = new Date(Date.now() - 3 * day).toISOString();
+    const old = new Date(Date.now() - 60 * day).toISOString();
+    window.history.replaceState(null, '', '/?status=completed&closed=7d');
+    getActions.mockResolvedValue([
+      action,
+      { ...action, id: 'c1', status: 'completed', completedAt: recent },
+      { ...action, id: 'c2', status: 'completed', completedAt: old },
+    ]);
+    getActionsAffected.mockResolvedValue({});
+    await render();
+    expect(table.props!.actions.map((a) => a.id)).toEqual(['c1']);
+    expect(table.props!.showResult).toBe(true);
+    expect(container.textContent).toContain('filters.closed');
+  });
+
+  it('shows no Closed filter and no Result column on the open ones', async () => {
+    window.history.replaceState(null, '', '/');
+    getActions.mockResolvedValue([action]);
+    await render();
+    expect(table.props!.showResult).toBe(false);
+    expect(container.textContent).not.toContain('filters.closed');
   });
 });
 

@@ -2676,13 +2676,22 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "すべてのKPIのアクションを表示",
       "filters": {
+        "closed": "完了日",
+        "closedRanges": {
+          "all": "すべて",
+          "7d": "過去7日間",
+          "30d": "過去30日間",
+          "90d": "過去90日間"
+        },
         "priority": "優先度",
         "status": "ステータス",
         "assignee": "担当者",
         "all": "すべて",
         "unassigned": "全員",
         "search": "アクションを検索…",
-        "clear": "フィルターをクリア"
+        "clear": "フィルターをクリア",
+        "source": "ソース",
+        "worker": "担当"
       },
       "sort": {
         "label": "並び替え",
@@ -2693,6 +2702,7 @@
         "due_date": "期日"
       },
       "table": {
+        "result": "成果",
         "priority": "優先度スコア",
         "action": "アクション",
         "status": "ステータス",
@@ -2822,12 +2832,62 @@
         "description": "アクションを表示するブランドを選択してください。"
       },
       "updateFailed": "アクションを更新できませんでした。",
+      "monthSummary": {
+        "loading": "今月のサマリーを読み込み中",
+        "readError": "今月のサマリーを読み込めませんでした",
+        "title": "今月これまで",
+        "copy": "サマリーをコピー",
+        "copied": "サマリーをコピーしました",
+        "copyFailed": "サマリーをコピーできませんでした",
+        "scorecard": {
+          "title": "種類別の成果・過去{days}日間",
+          "infoLabel": "種類別の成果について",
+          "loading": "種類別の成果を読み込み中",
+          "kpis": "KPI"
+        },
+        "copyTitle": "今月のAction Center",
+        "copyWho": "エージェント単独：{agents}・エージェントとチーム：{helped}・チーム：{team}",
+        "copyRank": "順位 {before} → {after}",
+        "copyCitations": "引用 {before} → {after}",
+        "tileInfoLabel": "この数値について",
+        "tiles": {
+          "came": {
+            "label": "新規",
+            "info": "今月作成されたアクション：夜間スキャンが検出、エージェントが作成、または担当者が送信したもの。"
+          },
+          "accepted": {
+            "label": "引き受け",
+            "info": "今月誰かが引き受けたアクション：提案から受け入れ、または担当者がここに送信したもの。"
+          },
+          "completed": {
+            "label": "完了",
+            "info": "今月完了したアクション。"
+          },
+          "stuck": {
+            "label": "停滞",
+            "info": "現在未完了のアクション：古くなったもの（30日間New・未操作）または期限切れ。"
+          }
+        },
+        "who": {
+          "title": "誰が作業したか",
+          "empty": "今月完了したアクションはまだありません。",
+          "agents": "エージェント単独 {count}",
+          "helped": "エージェントとチーム {count}",
+          "team": "チーム {count}"
+        },
+        "measured": {
+          "title": "測定された成果",
+          "info": "今月完了し、成果が向上と測定されたアクション：AIプラットフォームでの順位上昇または引用の増加。測定中のものや向上が測定されなかったものは表示されません。",
+          "empty": "今月はまだ測定された成果がありません。成果はアクション完了の7日、14日、30日後に測定されます。"
+        }
+      },
       "board": {
         "label": "アクションボード",
         "viewLabel": "表示",
         "view": {
           "list": "リスト",
-          "board": "ボード"
+          "board": "ボード",
+          "summary": "サマリー"
         },
         "hint": "各列は優先度スコア順に並んでいます。カードのボタンで次の段階に進めます。",
         "columns": {
@@ -2835,7 +2895,7 @@
           "new": "まだ開始していません",
           "in_progress": "チームの誰かまたはエージェントが対応中",
           "on_hold": "状況が変わるまで一時停止",
-          "completed": "過去{days}日間に完了したもの。それより前は履歴にあります"
+          "completed": "過去{days}日間に完了したもの。それより前はリスト（ステータス：完了）にあります"
         },
         "empty": "ここには何もありません",
         "more": "さらに{count}件表示",
@@ -2849,6 +2909,24 @@
           "on_hold": "再開：進行中に移動"
         },
         "due": "期限 {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {待機中なし} other {#件待機中}}",
+          "nothing": "現在ここで待機中のものはありません",
+          "audit": {
+            "title": "Site Auditのページ",
+            "open": "Site Auditを開く"
+          },
+          "content": {
+            "title": "コンテンツの機会",
+            "open": "Contentを開く"
+          },
+          "prompts": {
+            "title": "プロンプト",
+            "open": "Promptsを開く",
+            "todo": "未着手",
+            "suggestion": "新しいアイデア"
+          }
+        },
         "completedOn": "{date}に完了",
         "suggested": "提案",
         "toDo": "未着手",
@@ -3778,7 +3856,23 @@
         "created": "AC-{number} を追加しました",
         "failed": "アクションを追加できませんでした。もう一度お試しください。",
         "manualNote": "「手動で追加」と表示されます"
-      }
+      },
+      "workers": {
+        "agent": "エージェント",
+        "people": "人のみ"
+      },
+      "sources": {
+        "signals": "シグナル",
+        "audit": "監査",
+        "content": "コンテンツ",
+        "prompts": "Prompts",
+        "traffic": "AIトラフィック",
+        "mentions": "メンション",
+        "products": "製品",
+        "chat": "チャット",
+        "manual": "手動で追加"
+      },
+      "sourceHint": "このアクションの発生元"
     },
     "gettingStarted": {
       "category": "はじめに",
@@ -12122,6 +12216,7 @@
     },
     "thisMonth": {
       "title": "今月の Ansvisor の成果",
+      "hide": "カードを非表示",
       "infoLabel": "このカードについて",
       "info": "今月 Action Center で完了したアクションです。エージェントが実施：エージェントが自ら変更を公開しました。あなたの承認で：エージェントが用意したものをあなたが承認したか、ご自身で実施しました。節約時間は推定値で、それ以外の数値はすべて計測値です。",
       "loading": "今月の成果を読み込み中",
@@ -12260,8 +12355,15 @@
       "actionCompleted": "完了: {title} · {date}",
       "actionsCompleted": "{count, plural, other {# 件のアクションが完了}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "非表示: {cards}",
+      "show": "表示",
+      "hideFailed": "カードを非表示にできませんでした",
+      "showFailed": "カードを表示できませんでした"
+    },
     "earned": {
       "title": "Ansvisor がもたらした成果",
+      "hide": "カードを非表示",
       "infoLabel": "このカードについて",
       "info": "Ansvisor を始めてからの可視性、競合の中での順位、AI アシスタントからサイトへの訪問数です。計測データのみ：可視性は追跡中の回答から、訪問は接続済みの AI トラフィックソースから取得します。",
       "loading": "読み込み中",
@@ -12293,7 +12395,17 @@
       "monthColumnPartial": "{month}: {visits}（月の一部）",
       "other": "その他",
       "empty": "この可視性はサイトに何件の訪問をもたらしたでしょう？AI トラフィックを接続して、証拠を確認しましょう。",
-      "connect": "AI トラフィックを接続",
+      "connect": "設定",
+      "setup": {
+        "title": "AI トラフィックの追跡をオンにする",
+        "intro": "Ansvisor はこれらのいずれかからサイトへの AI 訪問を取得します。始めるには1つで十分で、追加するほど詳しくなります。",
+        "snippetPitch": "AI 訪問をページごとにリアルタイムで。サイトの head に追加するか、開発者に送ってください。",
+        "gaPitch": "スニペットにデータがない日の AI 訪問、エンゲージした訪問、キーイベント、収益。",
+        "gscPitch": "Google のクリックと、AI の回答がクリックを奪っている可能性のあるページ。",
+        "oneIsEnough": "最初の訪問から1日以内に、このカードに訪問が表示されます。",
+        "askAdmin": "ソースを接続できるのは管理者とマネージャーだけです。そのいずれかに依頼するか、スニペットを開発者に送ってください。",
+        "open": "AI トラフィックを開く"
+      },
       "share": {
         "line": "この概要を上司に送る",
         "button": "概要を共有",
@@ -24166,6 +24278,46 @@
         "failed": "保存できませんでした。もう一度お試しください。",
         "invalid": "クライアント名（80文字以内）と担当者を確認してください。",
         "notAllowed": "このブランドへのアクセス権を持つAdminとManagerだけが変更できます。"
+      },
+      "tabs": {
+        "label": "ポートフォリオの表示",
+        "visibility": "可視性",
+        "work": "作業"
+      },
+      "work": {
+        "cards": {
+          "done": "{month}に完了",
+          "doneSub": "エージェント {agents} · チーム {team}",
+          "suggested": "判断待ち",
+          "suggestedSub": "{count, plural, other {#ブランドで提案あり}}",
+          "review": "承認待ち",
+          "reviewSub": "レビュー中のタスクがある作業",
+          "stuck": "停滞",
+          "stuckSub": "1か月変化なし、または期限切れ"
+        },
+        "tableTitle": "ブランド別の作業",
+        "sortLabel": "ブランドを並べ替え",
+        "sorts": {
+          "stuck": "停滞を先に",
+          "suggested": "提案",
+          "done": "完了",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "提案",
+          "toDo": "未着手",
+          "inProgress": "進行中",
+          "done": "完了 · {month}",
+          "split": "エージェント · チーム",
+          "measured": "測定済み",
+          "stuck": "停滞"
+        },
+        "inReview": "レビュー中 {count}",
+        "splitLabel": "エージェント {agents}、チーム {team}",
+        "openBrand": "{name}のActionsサマリーを開く",
+        "rowFailed": "このブランドの作業を読み込めませんでした",
+        "footer": "行をクリックすると、そのブランドのActions › Summaryが開きます。完了、エージェント · チーム、測定済みは今月の数です。停滞は1か月変化がないか期限切れの未完了の作業です。",
+        "loadFailed": "ブランドの作業を読み込めませんでした。"
       },
       "openBrand": "{name}の視認性を開く",
       "rowFailed": "このブランドの数値を読み込めませんでした",

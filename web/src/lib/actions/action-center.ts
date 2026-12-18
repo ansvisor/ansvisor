@@ -17,6 +17,7 @@ import {
   type ActionCategory,
   type ActionDismissReason,
   type ActionImpact,
+  type ActionOutcome,
   missingDismissReason,
   taskProgress,
   type ActionStatus,
@@ -133,6 +134,10 @@ export interface ActionItem {
    * (00432); null when it isn't stale. Shown only while the action is New.
    */
   staleAt?: string | null;
+  /** When it was completed (History moved into Actions, PR 6b). */
+  completedAt?: string | null;
+  /** What was measured once it closed: the List's Result column. */
+  outcome?: ActionOutcome | null;
   /** 0–100 (AC-006); null until the server has scored the action. */
   priorityScore: number | null;
   priorityLevel: PriorityLevel | null;
@@ -145,6 +150,11 @@ export interface ActionItem {
   startNow?: DraftMethod | null;
   /** What lights its dot (lib/page-dots.ts); read with the list only. */
   dotFacts?: ActionDotFacts;
+  /**
+   * An agent works on it: one of its tasks is an agent's (`mode = 'agent'`).
+   * Read with the list only; the Actions filter "Worked by" reads it.
+   */
+  agentWork?: boolean;
 }
 
 export async function getActions(brandId: string): Promise<ActionItem[]> {
@@ -168,7 +178,7 @@ export async function getActions(brandId: string): Promise<ActionItem[]> {
   const [tasksRes, signalsRes, profiles, entityCounts, dotSources] = await Promise.all([
     supabase
       .from('action_tasks')
-      .select('id, action_id, status, task_key')
+      .select('id, action_id, status, task_key, mode')
       .in('action_id', actionIds),
     // The signals that support each action now (AC-007): its open ones.
     supabase
@@ -192,7 +202,9 @@ export async function getActions(brandId: string): Promise<ActionItem[]> {
 
   const taskStatuses = new Map<string, string[]>();
   const taskRows = new Map<string, { id: string; taskKey: string | null; status: string }[]>();
+  const agentWork = new Set<string>();
   for (const task of tasksRes.data ?? []) {
+    if (task.mode === 'agent') agentWork.add(task.action_id);
     const statuses = taskStatuses.get(task.action_id) ?? [];
     statuses.push(task.status);
     taskStatuses.set(task.action_id, statuses);
@@ -226,6 +238,7 @@ export async function getActions(brandId: string): Promise<ActionItem[]> {
       ...item,
       startNow: startNowWork(taskRows.get(row.id) ?? [], item.payload)?.method ?? null,
       dotFacts: dotFacts.get(row.id),
+      agentWork: agentWork.has(row.id),
     };
   });
 }

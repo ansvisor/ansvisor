@@ -1,7 +1,7 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, suggested, suggested actions, accept action, to do, take on an action, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
+keywords: [actions, source, action source, where did this action come from, source filter, worked by, agent filter, results by kind, scorecard in summary, summary view, month summary, copy summary, who did the work, stuck actions, measured results, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities, waiting work, audit pages waiting, content opportunities waiting, suggested, suggested actions, accept action, to do, take on an action]
 synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
 updated: 2026-12-18
@@ -9,7 +9,7 @@ last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
+sources: [docs/guides/action-center.mdx, web/src/lib/action-center/source.ts, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
@@ -57,7 +57,11 @@ Four cards sit at the top. Click **Start here**, **At risk** or **Opportunities*
 
 ## Filters
 
-The list's white card holds its filters: the category chips, **New action** and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off.
+The list's white card holds its filters: the category chips, **New action** and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee**, **Source**, **Worked by** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off.
+
+## Where an action came from
+
+Each row and Board card has a source chip: **Signals** for actions the nightly run found, or the page it was sent from, such as **Site Audit**, **Content**, **Prompts**, **AI Traffic**, **Mentions**, **Products** or **Chat**. **Added by hand** marks one added with **New action**. The **Source** filter lists one source's actions. **Worked by** lists the actions an agent works on (one of its tasks is an agent's), or those only people work on.
 
 ## New and closed actions
 
@@ -108,9 +112,9 @@ Filters and the sort are kept in the page's address, so a sorted, filtered view 
 
 **List** and **Board**, at the right of the tabs, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.
 
-The Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.
+The Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **List** with **Status: Completed**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.
 
-A card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's.
+A card shows the score, source, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's.
 
 ## Suggested and To do
 
@@ -121,6 +125,35 @@ Both hold **New** actions. **Suggested** has the ones the nightly run found that
 - **Dismiss**: asks why, as the row menu does.
 
 **To do** has the New actions someone took on: accepted, assigned, or sent from another page, such as Site Audit, Content, Prompts or Chat. Those skip **Suggested**.
+
+## Waiting in other areas
+
+At the top of **Suggested**, three cards show work waiting in other areas that no one has sent here yet:
+
+- **Site Audit pages**: pages in the Audit's Opportunities list, highest priority first. Pages being audited, and pages with an open Audit action, are left out.
+- **Content opportunities**: opportunities still New or Reviewed, best score first.
+- **Prompts**: tracked prompts marked **To do** on the Prompts board, then new prompt ideas.
+
+Each card shows how many are waiting and the first three. A row opens the item in its own area, where you send it to the Action Center as before. The cards are read again each time you open the Board. A card with nothing waiting says so and stays in place.
+
+## Summary view
+
+**Summary**, beside **List** and **Board**, shows this month so far for the brand on one screen. It's for an account manager or an executive and only reads; the list's filters don't apply to it.
+
+- **Came in**: actions created this month.
+- **Taken on**: actions accepted from Suggested or sent here by a person this month.
+- **Done**: actions completed this month.
+- **Stuck**: open actions that are stale or past their due date.
+
+**Who did the work** splits the month's done actions three ways: agents on their own, agents with the team (an agent prepared it and a person approved or finished it), and the team alone.
+
+**Measured results** lists the latest done actions whose result was measured as better: a higher position or more citations. Nothing is estimated.
+
+**Copy summary** copies these lines for a report or a chat.
+
+## Results by kind in Summary
+
+**Results by kind**, at the bottom of **Summary**, is History's Scorecard for the past 90 days: how many of each kind of action were completed, their success rate and the median change. Switch it to **By play** to see the same by the play an action was opened with. **KPIs** opens your brand's goals.
 
 ## Status, dismiss and delete
 

@@ -2676,13 +2676,22 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Acties voor alle KPI's tonen",
       "filters": {
+        "closed": "Gesloten",
+        "closedRanges": {
+          "all": "Altijd",
+          "7d": "Afgelopen 7 dagen",
+          "30d": "Afgelopen 30 dagen",
+          "90d": "Afgelopen 90 dagen"
+        },
         "priority": "Prioriteit",
         "status": "Status",
         "assignee": "Toegewezen aan",
         "all": "Alle",
         "unassigned": "Iedereen",
         "search": "Acties zoeken…",
-        "clear": "Filters wissen"
+        "clear": "Filters wissen",
+        "source": "Bron",
+        "worker": "Uitgevoerd door"
       },
       "sort": {
         "label": "Sorteren",
@@ -2693,6 +2702,7 @@
         "due_date": "Vervaldatum"
       },
       "table": {
+        "result": "Resultaat",
         "priority": "Prioriteitsscore",
         "action": "Actie",
         "status": "Status",
@@ -2822,12 +2832,62 @@
         "description": "Selecteer een merk om de bijbehorende acties te bekijken."
       },
       "updateFailed": "Kon de actie niet bijwerken.",
+      "monthSummary": {
+        "loading": "Samenvatting van de maand laden",
+        "readError": "Samenvatting van de maand kon niet worden geladen",
+        "title": "Deze maand tot nu toe",
+        "copy": "Samenvatting kopiëren",
+        "copied": "Samenvatting gekopieerd",
+        "copyFailed": "Samenvatting kon niet worden gekopieerd",
+        "scorecard": {
+          "title": "Resultaten per soort · afgelopen {days} dagen",
+          "infoLabel": "Over resultaten per soort",
+          "loading": "Resultaten per soort laden",
+          "kpis": "KPI's"
+        },
+        "copyTitle": "Action Center deze maand",
+        "copyWho": "Agents alleen: {agents} · agents met het team: {helped} · team: {team}",
+        "copyRank": "Positie {before} → {after}",
+        "copyCitations": "Citaties {before} → {after}",
+        "tileInfoLabel": "Over dit getal",
+        "tiles": {
+          "came": {
+            "label": "Binnengekomen",
+            "info": "Acties die deze maand zijn gemaakt: gevonden door de nachtelijke run, gemaakt door een agent of gestuurd door een persoon."
+          },
+          "accepted": {
+            "label": "Opgepakt",
+            "info": "Acties die iemand deze maand oppakte: geaccepteerd vanuit Voorgesteld of hierheen gestuurd door een persoon."
+          },
+          "completed": {
+            "label": "Klaar",
+            "info": "Acties die deze maand zijn afgerond."
+          },
+          "stuck": {
+            "label": "Vastgelopen",
+            "info": "Nu open acties: verouderd (30 dagen New en onaangeroerd) of over de einddatum."
+          }
+        },
+        "who": {
+          "title": "Wie het werk deed",
+          "empty": "Deze maand nog geen acties afgerond.",
+          "agents": "{count} door agents alleen",
+          "helped": "{count} door agents met het team",
+          "team": "{count} door het team"
+        },
+        "measured": {
+          "title": "Gemeten resultaten",
+          "info": "Deze maand afgeronde acties met een beter gemeten resultaat: een hogere positie op een AI-platform of meer citaties. Acties die nog gemeten worden of zonder winst zijn gemeten, staan er niet in.",
+          "empty": "Deze maand nog geen gemeten winst. Resultaten worden 7, 14 en 30 dagen na afronding van een actie gelezen."
+        }
+      },
       "board": {
         "label": "Actiebord",
         "viewLabel": "Weergave",
         "view": {
           "list": "Lijst",
-          "board": "Bord"
+          "board": "Bord",
+          "summary": "Samenvatting"
         },
         "hint": "Elke kolom is gesorteerd op prioriteitsscore. Met de knop op een kaart zet u die een stap verder.",
         "columns": {
@@ -2835,7 +2895,7 @@
           "new": "Nog niet begonnen",
           "in_progress": "Iemand uit uw team of een agent werkt eraan",
           "on_hold": "Gepauzeerd tot er iets verandert",
-          "completed": "Voltooid in de afgelopen {days} dagen; oudere staan in Geschiedenis"
+          "completed": "Voltooid in de afgelopen {days} dagen; oudere staan in de Lijst, Status: Voltooid"
         },
         "empty": "Niets hier",
         "more": "Nog {count} tonen",
@@ -2849,6 +2909,24 @@
           "on_hold": "Hervatten: naar In behandeling"
         },
         "due": "Deadline {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Niets wacht} other {# wachten}}",
+          "nothing": "Hier wacht nu niets",
+          "audit": {
+            "title": "Site Audit-pagina's",
+            "open": "Site Audit openen"
+          },
+          "content": {
+            "title": "Contentkansen",
+            "open": "Content openen"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Prompts openen",
+            "todo": "Te doen",
+            "suggestion": "Nieuw idee"
+          }
+        },
         "completedOn": "Voltooid op {date}",
         "suggested": "Voorgesteld",
         "toDo": "Te doen",
@@ -3778,7 +3856,23 @@
         "created": "AC-{number} toegevoegd",
         "failed": "De actie kon niet worden toegevoegd. Probeer het opnieuw.",
         "manualNote": "Wordt getoond als ‘Handmatig toegevoegd’"
-      }
+      },
+      "workers": {
+        "agent": "Een agent",
+        "people": "Alleen mensen"
+      },
+      "sources": {
+        "signals": "Signalen",
+        "audit": "Audit",
+        "content": "Content",
+        "prompts": "Prompts",
+        "traffic": "AI-verkeer",
+        "mentions": "Vermeldingen",
+        "products": "Producten",
+        "chat": "Chat",
+        "manual": "Handmatig toegevoegd"
+      },
+      "sourceHint": "Waar deze actie vandaan komt"
     },
     "gettingStarted": {
       "category": "Aan de slag",
@@ -12123,6 +12217,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor deze maand voor u",
+      "hide": "Kaart verbergen",
       "infoLabel": "Over deze kaart",
       "info": "Acties die deze maand in Action Center zijn afgerond. Door agents gedaan: een agent zette de wijziging zelf live. Met uw goedkeuring: u keurde goed wat een agent voorbereidde, of deed het zelf. Elk getal is gemeten, behalve bespaarde tijd, dat is een schatting.",
       "loading": "Werk van deze maand laden",
@@ -12261,8 +12356,15 @@
       "actionCompleted": "Afgerond: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# actie afgerond} other {# acties afgerond}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Verborgen: {cards}",
+      "show": "Tonen",
+      "hideFailed": "Kaart kon niet worden verborgen",
+      "showFailed": "Kaarten konden niet worden getoond"
+    },
     "earned": {
       "title": "Wat we voor u hebben opgeleverd",
+      "hide": "Kaart verbergen",
       "infoLabel": "Over deze kaart",
       "info": "Uw zichtbaarheid sinds uw start met Ansvisor, uw positie tussen concurrenten en de bezoeken die AI-assistenten naar uw site stuurden. Alleen gemeten data: zichtbaarheid uit uw gevolgde antwoorden, bezoeken uit uw gekoppelde AI-verkeersbron.",
       "loading": "Laden",
@@ -12294,7 +12396,17 @@
       "monthColumnPartial": "{month}: {visits} (deel van de maand)",
       "other": "Overig",
       "empty": "Hoeveel bezoeken bracht deze zichtbaarheid? Koppel AI-verkeer en zie het bewijs.",
-      "connect": "AI-verkeer koppelen",
+      "connect": "Instellen",
+      "setup": {
+        "title": "AI-verkeer bijhouden aanzetten",
+        "intro": "Ansvisor leest AI-bezoeken aan uw site uit elk van deze bronnen. Eén is genoeg om te beginnen; elke bron voegt meer toe.",
+        "snippetPitch": "AI-bezoeken per pagina, direct. Voeg het toe aan de head van uw site of stuur het naar uw developer.",
+        "gaPitch": "AI-bezoeken op dagen zonder snippetdata, plus betrokken bezoeken, belangrijke gebeurtenissen en omzet.",
+        "gscPitch": "Google-klikken en de pagina's waar AI-antwoorden ze mogelijk wegnemen.",
+        "oneIsEnough": "Bezoeken verschijnen binnen een dag na het eerste op deze kaart.",
+        "askAdmin": "Alleen admins en managers kunnen een bron koppelen. Vraag het een van hen of stuur de snippet naar uw developer.",
+        "open": "AI-verkeer openen"
+      },
       "share": {
         "line": "Stuur deze samenvatting naar uw manager",
         "button": "Samenvatting delen",
@@ -24167,6 +24279,46 @@
         "failed": "Opslaan mislukt. Probeer het opnieuw.",
         "invalid": "Controleer de klantnaam (maximaal 80 tekens) en de eigenaar.",
         "notAllowed": "Alleen Admins en Managers met toegang tot dit merk kunnen dit wijzigen."
+      },
+      "tabs": {
+        "label": "Portfolioweergaven",
+        "visibility": "Zichtbaarheid",
+        "work": "Werk"
+      },
+      "work": {
+        "cards": {
+          "done": "Klaar in {month}",
+          "doneSub": "{agents} door agents · {team} door het team",
+          "suggested": "Wacht op een besluit",
+          "suggestedSub": "{count, plural, one {Voorgesteld bij # merk} other {Voorgesteld bij # merken}}",
+          "review": "Wacht op goedkeuring",
+          "reviewSub": "Werk met een taak in beoordeling",
+          "stuck": "Vastgelopen",
+          "stuckSub": "Een maand ongewijzigd of over de vervaldatum"
+        },
+        "tableTitle": "Werk per merk",
+        "sortLabel": "Merken sorteren",
+        "sorts": {
+          "stuck": "Vastgelopen eerst",
+          "suggested": "Voorgesteld",
+          "done": "Klaar",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Voorgesteld",
+          "toDo": "Te doen",
+          "inProgress": "Bezig",
+          "done": "Klaar · {month}",
+          "split": "Agents · team",
+          "measured": "Gemeten",
+          "stuck": "Vastgelopen"
+        },
+        "inReview": "{count} in beoordeling",
+        "splitLabel": "{agents} door agents, {team} door het team",
+        "openBrand": "Actions-overzicht van {name} openen",
+        "rowFailed": "Het werk van dit merk kon niet worden gelezen",
+        "footer": "Klik op een rij om Actions › Summary van het merk te openen. Klaar, Agents · team en Gemeten tellen deze maand; Vastgelopen is open werk dat een maand ongewijzigd is of over de vervaldatum.",
+        "loadFailed": "Het werk van de merken kon niet worden geladen."
       },
       "openBrand": "Zichtbaarheid van {name} openen",
       "rowFailed": "De cijfers van dit merk konden niet worden gelezen",

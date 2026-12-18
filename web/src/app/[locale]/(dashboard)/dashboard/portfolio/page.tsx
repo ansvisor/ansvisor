@@ -27,21 +27,20 @@ import {
   type PortfolioSort,
 } from '@/lib/portfolio';
 import { formatAmount } from '@/lib/traffic-ai-value';
+import { PORTFOLIO_TABS, portfolioTabOf, type PortfolioTab } from '@/lib/portfolio-work';
+import { readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { BrandAvatar } from '@/components/brand-avatar';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { PortfolioDetailsDialog, type PortfolioPerson } from './_details-dialog';
 import { PortfolioBulkBar } from './_bulk-actions';
+import { FilterSelect } from './_filter-select';
+import { SummaryCard } from './_summary-card';
+import { PortfolioWorkTab } from './_work-tab';
 import { cn } from '@/lib/utils';
 
 /** Where a row opens: the brand's Visibility. */
@@ -71,13 +70,24 @@ export default function PortfolioPage() {
   // Brands ticked for a bulk action (Admins and Managers); a filter change clears them.
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const { canManage } = useUserRole();
+  // Visibility or Work (unified work, PR 7), kept in the address as ?tab=work;
+  // null until the address is read, so neither tab reads before it is known.
+  const [tab, setTab] = useState<PortfolioTab | null>(null);
 
   useEffect(() => {
     if (loaded && !shown) router.replace(BRAND_HOME);
   }, [loaded, shown, router]);
 
   useEffect(() => {
-    if (!shown) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
+    setTab(portfolioTabOf(readUrlParam('tab')));
+  }, []);
+
+  const visibilityTab = tab === 'visibility';
+  const visibilityRead = rows !== null;
+  useEffect(() => {
+    // Visibility's figures are read the first time its tab shows.
+    if (!shown || !visibilityTab || visibilityRead) return;
     let active = true;
     getPortfolio()
       .then((read) => {
@@ -90,7 +100,7 @@ export default function PortfolioPage() {
     return () => {
       active = false;
     };
-  }, [shown, attempt]);
+  }, [shown, attempt, visibilityTab, visibilityRead]);
 
   useEffect(() => {
     if (!shown) return;
@@ -136,6 +146,11 @@ export default function PortfolioPage() {
   );
 
   if (!shown) return null;
+
+  const changeTab = (next: PortfolioTab) => {
+    setTab(next);
+    writeUrlParams({ tab: next }, { tab: 'visibility' });
+  };
 
   const score = (value: number | null) =>
     value === null
@@ -194,7 +209,32 @@ export default function PortfolioPage() {
         <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      {failed ? (
+      <div
+        role="tablist"
+        aria-label={t('tabs.label')}
+        className="flex h-8 w-fit items-center gap-0.5 rounded-md border p-0.5 dark:bg-muted/40"
+      >
+        {PORTFOLIO_TABS.map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            data-action={`portfolio.tab.${key}`}
+            onClick={() => changeTab(key)}
+            className={cn(
+              'flex h-full items-center rounded-[5px] px-3 text-xs font-medium transition-colors',
+              tab === key ? SEGMENT_ON : SEGMENT_OFF,
+            )}
+          >
+            {t(`tabs.${key}`)}
+          </button>
+        ))}
+      </div>
+
+      {tab === null ? null : tab === 'work' ? (
+        <PortfolioWorkTab people={people} />
+      ) : failed ? (
         <Card>
           <CardContent className="flex flex-wrap items-center gap-3 py-6 text-sm text-muted-foreground">
             {t('loadFailed')}
@@ -509,59 +549,6 @@ export default function PortfolioPage() {
         />
       )}
     </div>
-  );
-}
-
-function FilterSelect({
-  label,
-  items,
-  value,
-  onChange,
-}: {
-  label: string;
-  items: { value: string; label: string }[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <Select
-      items={items}
-      value={value}
-      onValueChange={(next: string | null) => next && onChange(next)}
-    >
-      <SelectTrigger size="sm" className="w-48 max-w-full" aria-label={label}>
-        <SelectValue className="truncate" />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
-            {item.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
-
-function SummaryCard({
-  title,
-  value,
-  sub,
-}: {
-  title: string;
-  value: string;
-  sub: React.ReactNode;
-}) {
-  return (
-    <Card data-slot="portfolio-card">
-      <CardHeader className="pb-1">
-        <CardTitle className="text-xs font-medium text-muted-foreground">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="text-3xl font-bold tabular-nums">{value}</div>
-        <div className="mt-1 text-xs text-muted-foreground">{sub}</div>
-      </CardContent>
-    </Card>
   );
 }
 

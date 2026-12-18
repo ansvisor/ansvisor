@@ -2678,13 +2678,22 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Show actions for every KPI",
       "filters": {
+        "closed": "Closed",
+        "closedRanges": {
+          "all": "Any time",
+          "7d": "Past 7 days",
+          "30d": "Past 30 days",
+          "90d": "Past 90 days"
+        },
         "priority": "Priority",
         "status": "Status",
         "assignee": "Assignee",
         "all": "All",
         "unassigned": "Everyone",
         "search": "Search actions…",
-        "clear": "Clear filters"
+        "clear": "Clear filters",
+        "source": "Source",
+        "worker": "Worked by"
       },
       "sort": {
         "label": "Sort",
@@ -2695,6 +2704,7 @@
         "due_date": "Due date"
       },
       "table": {
+        "result": "Result",
         "priority": "Priority Score",
         "action": "Action",
         "status": "Status",
@@ -2824,12 +2834,62 @@
         "description": "Select a brand to view its actions."
       },
       "updateFailed": "Couldn't update the action.",
+      "monthSummary": {
+        "loading": "Loading the month's summary",
+        "readError": "Couldn't load the month's summary",
+        "title": "This month so far",
+        "copy": "Copy summary",
+        "copied": "Summary copied",
+        "copyFailed": "Couldn't copy the summary",
+        "scorecard": {
+          "title": "Results by kind · past {days} days",
+          "infoLabel": "About results by kind",
+          "loading": "Loading results by kind",
+          "kpis": "KPIs"
+        },
+        "copyTitle": "Action Center this month",
+        "copyWho": "Done by agents: {agents} · agents with the team: {helped} · team: {team}",
+        "copyRank": "Position {before} → {after}",
+        "copyCitations": "Citations {before} → {after}",
+        "tileInfoLabel": "About this number",
+        "tiles": {
+          "came": {
+            "label": "Came in",
+            "info": "Actions created this month: found by the nightly run, made by an agent or sent by a person."
+          },
+          "accepted": {
+            "label": "Taken on",
+            "info": "Actions someone took on this month: accepted from Suggested, or sent here by a person."
+          },
+          "completed": {
+            "label": "Done",
+            "info": "Actions completed this month."
+          },
+          "stuck": {
+            "label": "Stuck",
+            "info": "Open actions now: stale (New and untouched for 30 days) or past their due date."
+          }
+        },
+        "who": {
+          "title": "Who did the work",
+          "empty": "No actions completed yet this month.",
+          "agents": "{count} by agents on their own",
+          "helped": "{count} by agents with the team",
+          "team": "{count} by the team"
+        },
+        "measured": {
+          "title": "Measured results",
+          "info": "Completed actions this month whose result was measured as better: a higher position on an AI platform or more citations. Actions still being measured, or measured with no gain, are not listed.",
+          "empty": "No measured gains yet this month. Results are read 7, 14 and 30 days after an action is done."
+        }
+      },
       "board": {
         "label": "Actions board",
         "viewLabel": "View",
         "view": {
           "list": "List",
-          "board": "Board"
+          "board": "Board",
+          "summary": "Summary"
         },
         "hint": "Each column is ordered by Priority Score. The button on a card moves it on.",
         "columns": {
@@ -2837,7 +2897,7 @@
           "new": "Not started yet",
           "in_progress": "Someone on your team or an agent is on it",
           "on_hold": "Paused until something changes",
-          "completed": "Done in the last {days} days; older ones are on History"
+          "completed": "Done in the last {days} days; older ones are on List, Status: Completed"
         },
         "empty": "Nothing here",
         "more": "Show {count} more",
@@ -2851,6 +2911,24 @@
           "on_hold": "Resume: move to In Progress"
         },
         "due": "Due {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
+          "nothing": "Nothing waiting here now",
+          "audit": {
+            "title": "Site Audit pages",
+            "open": "Open Site Audit"
+          },
+          "content": {
+            "title": "Content opportunities",
+            "open": "Open Content"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Open Prompts",
+            "todo": "To do",
+            "suggestion": "New idea"
+          }
+        },
         "completedOn": "Completed {date}",
         "suggested": "Suggested",
         "toDo": "To do",
@@ -3780,7 +3858,23 @@
         "created": "AC-{number} added",
         "failed": "Couldn't add the action. Try again.",
         "manualNote": "Shows as “Added by hand”"
-      }
+      },
+      "workers": {
+        "agent": "An agent",
+        "people": "People only"
+      },
+      "sources": {
+        "signals": "Signals",
+        "audit": "Site Audit",
+        "content": "Content",
+        "prompts": "Prompts",
+        "traffic": "AI Traffic",
+        "mentions": "Mentions",
+        "products": "Products",
+        "chat": "Chat",
+        "manual": "Added by hand"
+      },
+      "sourceHint": "Where this action came from"
     },
     "gettingStarted": {
       "category": "Getting started",
@@ -11766,6 +11860,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor this month for you",
+      "hide": "Hide card",
       "infoLabel": "About this card",
       "info": "Actions completed in Action Center this month. Done by agents: an agent took the change live on its own. With your approval: you approved what an agent prepared, or did it yourself. Every number is measured except time saved, which is an estimate.",
       "loading": "Loading this month's work",
@@ -11904,8 +11999,15 @@
       "actionCompleted": "Completed: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action} other {# actions}} completed · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Hidden: {cards}",
+      "show": "Show",
+      "hideFailed": "Couldn't hide the card",
+      "showFailed": "Couldn't show the cards"
+    },
     "earned": {
       "title": "What we earned you",
+      "hide": "Hide card",
       "infoLabel": "About this card",
       "info": "Your visibility since you started with Ansvisor, your rank among competitors, and the visits AI assistants sent to your site. Measured data only: visibility from your tracked answers, visits from your connected AI traffic source.",
       "loading": "Loading what we earned you",
@@ -11937,7 +12039,17 @@
       "monthColumnPartial": "{month}: {visits} (part of the month)",
       "other": "Other",
       "empty": "How many visits did this visibility bring? Connect AI traffic, see the proof.",
-      "connect": "Connect AI traffic",
+      "connect": "Set up",
+      "setup": {
+        "title": "Turn on AI traffic tracking",
+        "intro": "Ansvisor reads AI visits to your site from any of these. One is enough to start; each adds more.",
+        "snippetPitch": "AI visits page by page, as they happen. Add it to your site's head, or send it to your developer.",
+        "gaPitch": "AI visits on days the snippet has none, plus engaged visits, key events and revenue.",
+        "gscPitch": "Google clicks and the pages where AI answers may be taking them.",
+        "oneIsEnough": "Visits show on this card within a day of the first one.",
+        "askAdmin": "Only admins and managers can connect a source. Ask one of them, or send the snippet to your developer.",
+        "open": "Open AI Traffic"
+      },
       "share": {
         "line": "Send this summary to your manager",
         "button": "Share summary",
@@ -23801,6 +23913,46 @@
         "failed": "Couldn't save. Try again.",
         "invalid": "Check the client name (up to 80 characters) and the owner.",
         "notAllowed": "Only Admins and Managers with access to this brand can change it."
+      },
+      "tabs": {
+        "label": "Portfolio views",
+        "visibility": "Visibility",
+        "work": "Work"
+      },
+      "work": {
+        "cards": {
+          "done": "Done in {month}",
+          "doneSub": "{agents} by agents · {team} by the team",
+          "suggested": "Waiting for a decision",
+          "suggestedSub": "{count, plural, one {Suggested in # brand} other {Suggested across # brands}}",
+          "review": "Waiting for approval",
+          "reviewSub": "Work with a task in review",
+          "stuck": "Stuck",
+          "stuckSub": "No change for a month or past its due date"
+        },
+        "tableTitle": "Work by brand",
+        "sortLabel": "Sort the brands",
+        "sorts": {
+          "stuck": "Stuck first",
+          "suggested": "Suggested",
+          "done": "Done",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Suggested",
+          "toDo": "To do",
+          "inProgress": "In progress",
+          "done": "Done · {month}",
+          "split": "Agents · team",
+          "measured": "Measured",
+          "stuck": "Stuck"
+        },
+        "inReview": "{count} in review",
+        "splitLabel": "{agents} by agents, {team} by the team",
+        "openBrand": "Open the Actions summary for {name}",
+        "rowFailed": "Couldn't read this brand's work",
+        "footer": "Click a row to open the brand's Actions › Summary. Done, agents · team and Measured count this month; Stuck is open work with no change for a month or past its due date.",
+        "loadFailed": "Couldn't load the brands' work."
       },
       "openBrand": "Open Visibility for {name}",
       "rowFailed": "Couldn't read this brand's figures",

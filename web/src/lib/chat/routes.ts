@@ -88,7 +88,6 @@ const SYNONYMS: Record<string, readonly string[]> = {
   'action-center/today': ["today's focus", 'my day'],
   'action-center/signals': ['signals'],
   'action-center/kpis': ['kpis', 'kpi', 'goals'],
-  'action-center/history': ['action history', 'history'],
   content: ['content opportunities', 'opportunities'],
   'content/plan': ['content plan'],
   'content/editor': ['content editor', 'editor'],
@@ -136,11 +135,6 @@ const EXTRA_PAGES: ExtraPage[] = [
   {
     href: '/dashboard/action-center/kpis',
     name: actionCenterT('tabs.kpis'),
-    section: navT('actionCenter'),
-  },
-  {
-    href: '/dashboard/action-center/history',
-    name: actionCenterT('tabs.history'),
     section: navT('actionCenter'),
   },
   {

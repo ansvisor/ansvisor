@@ -2676,13 +2676,22 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "모든 KPI의 작업 보기",
       "filters": {
+        "closed": "종료",
+        "closedRanges": {
+          "all": "전체 기간",
+          "7d": "최근 7일",
+          "30d": "최근 30일",
+          "90d": "최근 90일"
+        },
         "priority": "우선순위",
         "status": "상태",
         "assignee": "담당자",
         "all": "전체",
         "unassigned": "모든 구성원",
         "search": "액션 검색…",
-        "clear": "필터 초기화"
+        "clear": "필터 초기화",
+        "source": "출처",
+        "worker": "작업자"
       },
       "sort": {
         "label": "정렬",
@@ -2693,6 +2702,7 @@
         "due_date": "마감일순"
       },
       "table": {
+        "result": "결과",
         "priority": "우선순위 점수",
         "action": "액션",
         "status": "상태",
@@ -2822,12 +2832,62 @@
         "description": "액션을 보려면 브랜드를 선택하세요."
       },
       "updateFailed": "액션을 업데이트하지 못했습니다.",
+      "monthSummary": {
+        "loading": "이번 달 요약을 불러오는 중",
+        "readError": "이번 달 요약을 불러오지 못했습니다",
+        "title": "이번 달 현재까지",
+        "copy": "요약 복사",
+        "copied": "요약을 복사했습니다",
+        "copyFailed": "요약을 복사하지 못했습니다",
+        "scorecard": {
+          "title": "유형별 결과 · 최근 {days}일",
+          "infoLabel": "유형별 결과에 대해",
+          "loading": "유형별 결과를 불러오는 중",
+          "kpis": "KPI"
+        },
+        "copyTitle": "이번 달 Action Center",
+        "copyWho": "에이전트 단독: {agents} · 에이전트와 팀: {helped} · 팀: {team}",
+        "copyRank": "순위 {before} → {after}",
+        "copyCitations": "인용 {before} → {after}",
+        "tileInfoLabel": "이 숫자에 대해",
+        "tiles": {
+          "came": {
+            "label": "들어옴",
+            "info": "이번 달 생성된 액션: 야간 점검이 찾았거나, 에이전트가 만들었거나, 사람이 보낸 것."
+          },
+          "accepted": {
+            "label": "맡음",
+            "info": "이번 달 누군가 맡은 액션: 제안에서 수락했거나 사람이 여기로 보낸 것."
+          },
+          "completed": {
+            "label": "완료",
+            "info": "이번 달 완료된 액션."
+          },
+          "stuck": {
+            "label": "막힘",
+            "info": "현재 열린 액션 중 오래된 것(30일간 New이고 손대지 않음) 또는 기한이 지난 것."
+          }
+        },
+        "who": {
+          "title": "누가 작업했나",
+          "empty": "이번 달 완료된 액션이 아직 없습니다.",
+          "agents": "에이전트 단독 {count}",
+          "helped": "에이전트와 팀 {count}",
+          "team": "팀 {count}"
+        },
+        "measured": {
+          "title": "측정된 결과",
+          "info": "이번 달 완료되어 결과가 개선으로 측정된 액션: AI 플랫폼에서 더 높은 순위 또는 더 많은 인용. 아직 측정 중이거나 개선이 없는 액션은 표시되지 않습니다.",
+          "empty": "이번 달 아직 측정된 개선이 없습니다. 결과는 액션 완료 후 7일, 14일, 30일에 읽습니다."
+        }
+      },
       "board": {
         "label": "액션 보드",
         "viewLabel": "보기",
         "view": {
           "list": "목록",
-          "board": "보드"
+          "board": "보드",
+          "summary": "요약"
         },
         "hint": "각 열은 우선순위 점수순으로 정렬됩니다. 카드의 버튼을 누르면 다음 단계로 이동합니다.",
         "columns": {
@@ -2835,7 +2895,7 @@
           "new": "아직 시작하지 않음",
           "in_progress": "팀원이나 에이전트가 진행 중",
           "on_hold": "상황이 바뀔 때까지 일시 중지",
-          "completed": "최근 {days}일 동안 완료됨. 그 이전 항목은 기록에 있습니다"
+          "completed": "최근 {days}일 동안 완료됨. 그 이전 항목은 목록(상태: 완료)에 있습니다"
         },
         "empty": "항목이 없습니다",
         "more": "{count}개 더 보기",
@@ -2849,6 +2909,24 @@
           "on_hold": "재개: 진행 중으로 이동"
         },
         "due": "기한 {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {대기 없음} other {#개 대기 중}}",
+          "nothing": "지금 여기서 대기 중인 항목이 없습니다",
+          "audit": {
+            "title": "Site Audit 페이지",
+            "open": "Site Audit 열기"
+          },
+          "content": {
+            "title": "콘텐츠 기회",
+            "open": "Content 열기"
+          },
+          "prompts": {
+            "title": "프롬프트",
+            "open": "Prompts 열기",
+            "todo": "할 일",
+            "suggestion": "새 아이디어"
+          }
+        },
         "completedOn": "{date} 완료",
         "suggested": "제안됨",
         "toDo": "할 일",
@@ -3778,7 +3856,23 @@
         "created": "AC-{number} 추가됨",
         "failed": "액션을 추가하지 못했습니다. 다시 시도하세요.",
         "manualNote": "'직접 추가'로 표시됩니다"
-      }
+      },
+      "workers": {
+        "agent": "에이전트",
+        "people": "사람만"
+      },
+      "sources": {
+        "signals": "신호",
+        "audit": "감사",
+        "content": "콘텐츠",
+        "prompts": "Prompts",
+        "traffic": "AI 트래픽",
+        "mentions": "멘션",
+        "products": "제품",
+        "chat": "채팅",
+        "manual": "직접 추가"
+      },
+      "sourceHint": "이 작업이 생긴 곳"
     },
     "gettingStarted": {
       "category": "시작하기",
@@ -12098,6 +12192,7 @@
     },
     "thisMonth": {
       "title": "이번 달 Ansvisor가 한 일",
+      "hide": "카드 숨기기",
       "infoLabel": "이 카드 정보",
       "info": "이번 달 Action Center에서 완료된 액션입니다. 에이전트가 완료: 에이전트가 스스로 변경 사항을 게시했습니다. 승인 후 완료: 에이전트가 준비한 것을 승인했거나 직접 처리했습니다. 절약한 시간은 추정치이며 나머지 숫자는 모두 측정값입니다.",
       "loading": "이번 달 작업을 불러오는 중",
@@ -12236,8 +12331,15 @@
       "actionCompleted": "완료: {title} · {date}",
       "actionsCompleted": "{count, plural, other {액션 #개 완료}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "숨김: {cards}",
+      "show": "보기",
+      "hideFailed": "카드를 숨기지 못했습니다",
+      "showFailed": "카드를 표시하지 못했습니다"
+    },
     "earned": {
       "title": "Ansvisor가 만든 성과",
+      "hide": "카드 숨기기",
       "infoLabel": "이 카드 정보",
       "info": "Ansvisor를 시작한 이후의 가시성, 경쟁사 중 순위, AI 어시스턴트가 사이트로 보낸 방문입니다. 측정된 데이터만: 가시성은 추적 중인 답변에서, 방문은 연결된 AI 트래픽 소스에서 가져옵니다.",
       "loading": "불러오는 중",
@@ -12269,7 +12371,17 @@
       "monthColumnPartial": "{month}: {visits} (월의 일부)",
       "other": "기타",
       "empty": "이 가시성이 사이트에 몇 번의 방문을 가져왔을까요? AI 트래픽을 연결하고 증거를 확인하세요.",
-      "connect": "AI 트래픽 연결",
+      "connect": "설정",
+      "setup": {
+        "title": "AI 트래픽 추적 켜기",
+        "intro": "Ansvisor는 이 중 어느 것에서든 사이트로 온 AI 방문을 읽습니다. 시작하려면 하나면 충분하고, 추가할수록 더 많이 보입니다.",
+        "snippetPitch": "AI 방문을 페이지별로 실시간 확인. 사이트 head에 추가하거나 개발자에게 보내세요.",
+        "gaPitch": "스니펫 데이터가 없는 날의 AI 방문과 참여 방문, 주요 이벤트, 매출.",
+        "gscPitch": "Google 클릭과 AI 답변이 클릭을 가져가고 있을 수 있는 페이지.",
+        "oneIsEnough": "첫 방문 후 하루 안에 이 카드에 방문이 표시됩니다.",
+        "askAdmin": "소스는 관리자와 매니저만 연결할 수 있습니다. 그중 한 명에게 요청하거나 스니펫을 개발자에게 보내세요.",
+        "open": "AI 트래픽 열기"
+      },
       "share": {
         "line": "이 요약을 관리자에게 보내세요",
         "button": "요약 공유",
@@ -24142,6 +24254,46 @@
         "failed": "저장하지 못했습니다. 다시 시도하세요.",
         "invalid": "클라이언트 이름(최대 80자)과 담당자를 확인하세요.",
         "notAllowed": "이 브랜드에 접근 권한이 있는 Admin과 Manager만 변경할 수 있습니다."
+      },
+      "tabs": {
+        "label": "포트폴리오 보기",
+        "visibility": "가시성",
+        "work": "작업"
+      },
+      "work": {
+        "cards": {
+          "done": "{month} 완료",
+          "doneSub": "에이전트 {agents} · 팀 {team}",
+          "suggested": "결정 대기",
+          "suggestedSub": "{count, plural, other {#개 브랜드에서 제안됨}}",
+          "review": "승인 대기",
+          "reviewSub": "검토 중인 작업이 있는 일",
+          "stuck": "정체",
+          "stuckSub": "한 달간 변화 없음 또는 기한 지남"
+        },
+        "tableTitle": "브랜드별 작업",
+        "sortLabel": "브랜드 정렬",
+        "sorts": {
+          "stuck": "정체 먼저",
+          "suggested": "제안",
+          "done": "완료",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "제안",
+          "toDo": "할 일",
+          "inProgress": "진행 중",
+          "done": "완료 · {month}",
+          "split": "에이전트 · 팀",
+          "measured": "측정됨",
+          "stuck": "정체"
+        },
+        "inReview": "검토 중 {count}",
+        "splitLabel": "에이전트 {agents}, 팀 {team}",
+        "openBrand": "{name}의 Actions 요약 열기",
+        "rowFailed": "이 브랜드의 작업을 읽을 수 없습니다",
+        "footer": "행을 클릭하면 브랜드의 Actions › Summary가 열립니다. 완료, 에이전트 · 팀, 측정됨은 이번 달 기준이며, 정체는 한 달간 변화가 없거나 기한이 지난 진행 중인 작업입니다.",
+        "loadFailed": "브랜드 작업을 불러올 수 없습니다."
       },
       "openBrand": "{name}의 가시성 열기",
       "rowFailed": "이 브랜드의 수치를 읽지 못했습니다",

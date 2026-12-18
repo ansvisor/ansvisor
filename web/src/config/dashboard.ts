@@ -224,7 +224,12 @@ export const dashboardNav: NavGroup[] = [
         children: [
           { title: 'Playbook', href: '/dashboard/action-center/playbook' },
           { title: 'Today', href: '/dashboard/action-center/today' },
-          { title: 'Actions', href: '/dashboard/action-center/actions' },
+          {
+            title: 'Actions',
+            href: '/dashboard/action-center/actions',
+            // KPIs opens from Actions › Summary (History moved into Actions, PR 6b).
+            currentOn: ['/dashboard/action-center/kpis'],
+          },
           { title: 'Signals', href: '/dashboard/action-center/signals' },
           {
             title: 'Agents',
@@ -234,11 +239,6 @@ export const dashboardNav: NavGroup[] = [
             sectionTitle: 'Agents · in Action Center',
             requiredFeature: 'ai_agent',
             requiresChatAgentic: true,
-          },
-          {
-            title: 'History',
-            href: '/dashboard/action-center/history',
-            currentOn: ['/dashboard/action-center/kpis'],
           },
         ],
       },

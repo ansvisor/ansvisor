@@ -488,3 +488,26 @@ describe("on the list's card (owner, 11 Dec 2026)", () => {
     );
   });
 });
+
+describe('ActionTable Result column (History moved into Actions, PR 6b)', () => {
+  it('shows what was measured on a completed action, a dash on the rest, only when asked', () => {
+    render({
+      actions: [
+        { ...action, status: 'completed', outcome: 'improved' },
+        { ...action, id: 'a2', actionNo: 8, status: 'completed', outcome: 'pending_measurement' },
+        { ...action, id: 'a3', actionNo: 9, status: 'dismissed', outcome: 'pending_measurement' },
+      ],
+      showResult: true,
+    });
+    expect(container.textContent).toContain('Result');
+    const cells = [...container.querySelectorAll('[data-slot="action-result"]')].map(
+      (cell) => cell.textContent,
+    );
+    expect(cells).toEqual(['Improved', 'Not measured', '—']);
+  });
+
+  it('has no Result column otherwise', () => {
+    render();
+    expect(container.querySelector('[data-slot="action-result"]')).toBeNull();
+  });
+});

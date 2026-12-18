@@ -2676,13 +2676,22 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Mostrar las acciones de todos los KPI",
       "filters": {
+        "closed": "Cerradas",
+        "closedRanges": {
+          "all": "Cualquier fecha",
+          "7d": "Últimos 7 días",
+          "30d": "Últimos 30 días",
+          "90d": "Últimos 90 días"
+        },
         "priority": "Prioridad",
         "status": "Estado",
         "assignee": "Persona asignada",
         "all": "Todos",
         "unassigned": "Todos",
         "search": "Buscar acciones…",
-        "clear": "Borrar filtros"
+        "clear": "Borrar filtros",
+        "source": "Origen",
+        "worker": "Hecha por"
       },
       "sort": {
         "label": "Ordenar",
@@ -2693,6 +2702,7 @@
         "due_date": "Fecha de vencimiento"
       },
       "table": {
+        "result": "Resultado",
         "priority": "Puntuación de prioridad",
         "action": "Acción",
         "status": "Estado",
@@ -2822,12 +2832,62 @@
         "description": "Seleccione una marca para ver sus acciones."
       },
       "updateFailed": "No se pudo actualizar la acción.",
+      "monthSummary": {
+        "loading": "Cargando el resumen del mes",
+        "readError": "No se pudo cargar el resumen del mes",
+        "title": "Este mes hasta ahora",
+        "copy": "Copiar resumen",
+        "copied": "Resumen copiado",
+        "copyFailed": "No se pudo copiar el resumen",
+        "scorecard": {
+          "title": "Resultados por tipo · últimos {days} días",
+          "infoLabel": "Sobre los resultados por tipo",
+          "loading": "Cargando resultados por tipo",
+          "kpis": "KPIs"
+        },
+        "copyTitle": "Action Center este mes",
+        "copyWho": "Agentes solos: {agents} · agentes con el equipo: {helped} · equipo: {team}",
+        "copyRank": "Posición {before} → {after}",
+        "copyCitations": "Citas {before} → {after}",
+        "tileInfoLabel": "Sobre este número",
+        "tiles": {
+          "came": {
+            "label": "Entrantes",
+            "info": "Acciones creadas este mes: encontradas por la revisión nocturna, creadas por un agente o enviadas por una persona."
+          },
+          "accepted": {
+            "label": "Asumidas",
+            "info": "Acciones que alguien asumió este mes: aceptadas desde Sugeridas o enviadas aquí por una persona."
+          },
+          "completed": {
+            "label": "Hechas",
+            "info": "Acciones completadas este mes."
+          },
+          "stuck": {
+            "label": "Atascadas",
+            "info": "Acciones abiertas ahora: obsoletas (New y sin tocar 30 días) o vencidas."
+          }
+        },
+        "who": {
+          "title": "Quién hizo el trabajo",
+          "empty": "Aún no hay acciones completadas este mes.",
+          "agents": "{count} por agentes solos",
+          "helped": "{count} por agentes con el equipo",
+          "team": "{count} por el equipo"
+        },
+        "measured": {
+          "title": "Resultados medidos",
+          "info": "Acciones completadas este mes con un resultado medido como mejor: una posición más alta en una plataforma de IA o más citas. No se listan las que aún se miden ni las medidas sin mejora.",
+          "empty": "Aún no hay mejoras medidas este mes. Los resultados se leen 7, 14 y 30 días después de completar una acción."
+        }
+      },
       "board": {
         "label": "Tablero de acciones",
         "viewLabel": "Vista",
         "view": {
           "list": "Lista",
-          "board": "Tablero"
+          "board": "Tablero",
+          "summary": "Resumen"
         },
         "hint": "Cada columna está ordenada por puntuación de prioridad. El botón de una tarjeta la hace avanzar.",
         "columns": {
@@ -2835,7 +2895,7 @@
           "new": "Aún sin empezar",
           "in_progress": "Alguien de tu equipo o un agente se está encargando",
           "on_hold": "En pausa hasta que algo cambie",
-          "completed": "Completadas en los últimos {days} días; las anteriores están en el Historial"
+          "completed": "Completadas en los últimos {days} días; las anteriores están en la Lista, Estado: Completada"
         },
         "empty": "No hay nada aquí",
         "more": "Mostrar {count} más",
@@ -2849,6 +2909,24 @@
           "on_hold": "Reanudar: pasar a En curso"
         },
         "due": "Vence el {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Nada pendiente} other {# pendientes}}",
+          "nothing": "Ahora no hay nada pendiente aquí",
+          "audit": {
+            "title": "Páginas de Site Audit",
+            "open": "Abrir Site Audit"
+          },
+          "content": {
+            "title": "Oportunidades de contenido",
+            "open": "Abrir Content"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Abrir Prompts",
+            "todo": "Por hacer",
+            "suggestion": "Idea nueva"
+          }
+        },
         "completedOn": "Completada el {date}",
         "suggested": "Sugeridas",
         "toDo": "Por hacer",
@@ -3778,7 +3856,23 @@
         "created": "AC-{number} añadida",
         "failed": "No se pudo añadir la acción. Inténtalo de nuevo.",
         "manualNote": "Se muestra como «Añadida a mano»"
-      }
+      },
+      "workers": {
+        "agent": "Un agente",
+        "people": "Solo personas"
+      },
+      "sources": {
+        "signals": "Señales",
+        "audit": "Auditoría",
+        "content": "Contenido",
+        "prompts": "Prompts",
+        "traffic": "Tráfico de IA",
+        "mentions": "Menciones",
+        "products": "Productos",
+        "chat": "Chat",
+        "manual": "Añadida a mano"
+      },
+      "sourceHint": "De dónde viene esta acción"
     },
     "gettingStarted": {
       "category": "Primeros pasos",
@@ -12127,6 +12221,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor este mes para ti",
+      "hide": "Ocultar tarjeta",
       "infoLabel": "Sobre esta tarjeta",
       "info": "Acciones completadas en Action Center este mes. Hechas por agentes: un agente publicó el cambio por su cuenta. Con tu aprobación: aprobaste lo que preparó un agente o lo hiciste tú. Todas las cifras son medidas, salvo el tiempo ahorrado, que es una estimación.",
       "loading": "Cargando el trabajo de este mes",
@@ -12265,8 +12360,15 @@
       "actionCompleted": "Completada: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# acción completada} other {# acciones completadas}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Ocultas: {cards}",
+      "show": "Mostrar",
+      "hideFailed": "No se pudo ocultar la tarjeta",
+      "showFailed": "No se pudieron mostrar las tarjetas"
+    },
     "earned": {
       "title": "Lo que te hemos hecho ganar",
+      "hide": "Ocultar tarjeta",
       "infoLabel": "Sobre esta tarjeta",
       "info": "Tu visibilidad desde que empezaste con Ansvisor, tu posición entre competidores y las visitas que los asistentes de IA enviaron a tu sitio. Solo datos medidos: visibilidad de tus respuestas seguidas, visitas de tu fuente de tráfico de IA conectada.",
       "loading": "Cargando",
@@ -12298,7 +12400,17 @@
       "monthColumnPartial": "{month}: {visits} (parte del mes)",
       "other": "Otros",
       "empty": "¿Cuántas visitas trajo esta visibilidad? Conecta el tráfico de IA y ve la prueba.",
-      "connect": "Conectar tráfico de IA",
+      "connect": "Configurar",
+      "setup": {
+        "title": "Activa el seguimiento del tráfico de IA",
+        "intro": "Ansvisor lee las visitas de IA a tu sitio desde cualquiera de estas fuentes. Con una basta para empezar; cada una añade más.",
+        "snippetPitch": "Visitas de IA página a página, en el momento. Añádelo al head de tu sitio o envíaselo a tu desarrollador.",
+        "gaPitch": "Visitas de IA los días sin datos del snippet, además de visitas con interacción, eventos clave e ingresos.",
+        "gscPitch": "Clics de Google y las páginas donde las respuestas de IA podrían estar quitándolos.",
+        "oneIsEnough": "Las visitas aparecen en esta tarjeta en el día siguiente a la primera.",
+        "askAdmin": "Solo administradores y gestores pueden conectar una fuente. Pídeselo a uno de ellos o envía el snippet a tu desarrollador.",
+        "open": "Abrir Tráfico de IA"
+      },
       "share": {
         "line": "Envía este resumen a tu responsable",
         "button": "Compartir resumen",
@@ -24171,6 +24283,46 @@
         "failed": "No se pudo guardar. Inténtalo de nuevo.",
         "invalid": "Revisa el nombre del cliente (hasta 80 caracteres) y el responsable.",
         "notAllowed": "Solo los Admins y Managers con acceso a esta marca pueden cambiarlo."
+      },
+      "tabs": {
+        "label": "Vistas del portafolio",
+        "visibility": "Visibilidad",
+        "work": "Trabajo"
+      },
+      "work": {
+        "cards": {
+          "done": "Hecho en {month}",
+          "doneSub": "{agents} por agentes · {team} por el equipo",
+          "suggested": "Esperando una decisión",
+          "suggestedSub": "{count, plural, one {Sugerido en # marca} other {Sugerido en # marcas}}",
+          "review": "Esperando aprobación",
+          "reviewSub": "Trabajo con una tarea en revisión",
+          "stuck": "Atascado",
+          "stuckSub": "Sin cambios en un mes o con la fecha vencida"
+        },
+        "tableTitle": "Trabajo por marca",
+        "sortLabel": "Ordenar las marcas",
+        "sorts": {
+          "stuck": "Atascados primero",
+          "suggested": "Sugeridos",
+          "done": "Hechos",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Sugeridas",
+          "toDo": "Por hacer",
+          "inProgress": "En curso",
+          "done": "Hechas · {month}",
+          "split": "Agentes · equipo",
+          "measured": "Medidas",
+          "stuck": "Atascadas"
+        },
+        "inReview": "{count} en revisión",
+        "splitLabel": "{agents} por agentes, {team} por el equipo",
+        "openBrand": "Abrir el resumen de Actions de {name}",
+        "rowFailed": "No se pudo leer el trabajo de esta marca",
+        "footer": "Haz clic en una fila para abrir Actions › Summary de la marca. Hechas, Agentes · equipo y Medidas cuentan este mes; Atascadas es trabajo abierto sin cambios en un mes o con la fecha vencida.",
+        "loadFailed": "No se pudo cargar el trabajo de las marcas."
       },
       "openBrand": "Abrir la Visibilidad de {name}",
       "rowFailed": "No se pudieron leer las cifras de esta marca",

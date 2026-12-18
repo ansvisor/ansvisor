@@ -62,6 +62,8 @@ describe('the names the state accepts', () => {
 
   it('knows the cards a person can hide, by key', () => {
     for (const key of [
+      'this-month-card',
+      'earned-card',
       'setup',
       'prompts_check',
       FIRST_MOVES_OPEN,

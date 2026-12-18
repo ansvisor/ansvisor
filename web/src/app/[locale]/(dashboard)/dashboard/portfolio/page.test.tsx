@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { PortfolioBrand } from '@/lib/portfolio';
+import type { PortfolioWorkBrand } from '@/lib/portfolio-work';
 
 /**
  * Portfolio (development plan, item 06): every brand of the account on one
@@ -12,6 +13,7 @@ import type { PortfolioBrand } from '@/lib/portfolio';
 
 const {
   getPortfolio,
+  getPortfolioWork,
   setPortfolioDetails,
   pausePortfolioBrand,
   reportPortfolioBrand,
@@ -22,6 +24,7 @@ const {
   store,
 } = vi.hoisted(() => ({
   getPortfolio: vi.fn(),
+  getPortfolioWork: vi.fn(),
   setPortfolioDetails: vi.fn(),
   pausePortfolioBrand: vi.fn(),
   reportPortfolioBrand: vi.fn(),
@@ -41,6 +44,7 @@ vi.mock('@/lib/actions/portfolio', () => ({
   pausePortfolioBrand,
   reportPortfolioBrand,
 }));
+vi.mock('@/lib/actions/portfolio-work', () => ({ getPortfolioWork }));
 vi.mock('@/lib/actions/team', () => ({ listMembers }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -84,6 +88,31 @@ const BRANDS = [
   row('Kivilcim', { visibility: 38.8, change: -0.8, lostPrompts: 2, openActions: 4 }),
 ];
 
+const work = (name: string, over: Partial<PortfolioWorkBrand> = {}): PortfolioWorkBrand => ({
+  id: name.toLowerCase(),
+  name,
+  domain: `${name.toLowerCase()}.example`,
+  logoUrl: null,
+  clientGroup: null,
+  ownerId: null,
+  suggested: 2,
+  toDo: 1,
+  inProgress: 1,
+  inReview: 0,
+  done: 4,
+  byAgents: 1,
+  measured: 2,
+  stuck: 0,
+  failed: false,
+  ...over,
+});
+
+const WORK = [
+  work('Orkide', { suggested: 5, done: 10, byAgents: 6, stuck: 1, inReview: 2 }),
+  work('Sedir', { suggested: 0, stuck: 3, ownerId: 'u1' }),
+  work('Kivilcim'),
+];
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -113,7 +142,9 @@ beforeEach(() => {
   ];
   store.loaded = true;
   store.setActiveBrand.mockReset();
+  window.history.replaceState(null, '', '/');
   getPortfolio.mockReset().mockResolvedValue(BRANDS);
+  getPortfolioWork.mockReset().mockResolvedValue(WORK);
   setPortfolioDetails.mockReset();
   pausePortfolioBrand.mockReset().mockResolvedValue({ outcome: 'done' });
   reportPortfolioBrand.mockReset().mockResolvedValue({ outcome: 'done' });
@@ -458,5 +489,56 @@ describe('PortfolioPage', () => {
         '1 done · 0 skipped · 2 failed',
       );
     });
+  });
+});
+
+describe('Portfolio › Work (unified work, PR 7)', () => {
+  const tab = (key: string) =>
+    container.querySelector<HTMLButtonElement>(`[data-action="portfolio.tab.${key}"]`)!;
+  const workNames = () =>
+    [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('p')?.textContent);
+
+  it('opens on Visibility and reads no work until Work is picked', async () => {
+    await render();
+    expect(tab('visibility').getAttribute('aria-selected')).toBe('true');
+    expect(getPortfolioWork).not.toHaveBeenCalled();
+    await act(async () => tab('work').click());
+    expect(getPortfolioWork).toHaveBeenCalledTimes(1);
+    expect(window.location.search).toBe('?tab=work');
+  });
+
+  it('opens on Work from the address, stuck brands first, with the totals', async () => {
+    window.history.replaceState(null, '', '/?tab=work');
+    await render();
+    expect(getPortfolio).not.toHaveBeenCalled();
+    expect(workNames()).toEqual(['Sedir', 'Orkide', 'Kivilcim']);
+    const totals = cards();
+    expect(totals[0]).toContain('18');
+    expect(totals[0]).toContain('8 by agents · 10 by the team');
+    expect(totals[1]).toContain('7');
+    expect(totals[1]).toContain('Suggested across 2 brands');
+    expect(totals[2]).toContain('2');
+    expect(totals[3]).toContain('4');
+    expect(container.textContent).toContain('2 in review');
+  });
+
+  it("opens a brand's Actions summary from its row", async () => {
+    window.history.replaceState(null, '', '/?tab=work');
+    await render();
+    await act(async () => container.querySelector<HTMLElement>('tr[data-brand="orkide"]')!.click());
+    expect(store.setActiveBrand).toHaveBeenCalledWith('orkide');
+    expect(push).toHaveBeenCalledWith('/dashboard/action-center/actions?view=summary');
+  });
+
+  it('says so when the work cannot be read, and tries again', async () => {
+    window.history.replaceState(null, '', '/?tab=work');
+    getPortfolioWork.mockRejectedValueOnce(new Error('down'));
+    await render();
+    expect(container.textContent).toContain("Couldn't load the brands' work.");
+    const retry = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Try again',
+    )!;
+    await act(async () => retry.click());
+    expect(workNames()).toHaveLength(3);
   });
 });
