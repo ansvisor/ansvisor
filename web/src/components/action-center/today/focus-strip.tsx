@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -34,6 +35,7 @@ export function TodayFocusStrip({
   view: 'list' | 'board';
 }) {
   const t = useTranslations('actionCenter.today.strip');
+  const titleId = useId();
   if (open === null) {
     return (
       <GoalCard aria-hidden="true" data-today-strip="loading" className="space-y-3">
@@ -51,12 +53,12 @@ export function TodayFocusStrip({
 
   return (
     <GoalCard
-      aria-label={t('label')}
+      aria-labelledby={titleId}
       data-today-strip={view}
       className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"
     >
       <div className="min-w-0 space-y-1">
-        <p className="text-lg font-semibold">
+        <p id={titleId} className="text-lg font-semibold">
           {t('title', { count: total })}
           {time && <> · {t(`time.${time.unit}`, { count: time.count })}</>}
         </p>

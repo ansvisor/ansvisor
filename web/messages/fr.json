@@ -1485,7 +1485,6 @@
         "done": "Terminé"
       },
       "strip": {
-        "label": "Priorités du jour en bref",
         "title": "{count, plural, =0 {Priorités du jour} one {Priorités du jour · 1 tâche} other {Priorités du jour · # tâches}}",
         "time": {
           "minutes": "environ {count} min",

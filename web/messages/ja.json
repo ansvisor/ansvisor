@@ -1485,7 +1485,6 @@
         "done": "完了"
       },
       "strip": {
-        "label": "今日のフォーカスの概要",
         "title": "{count, plural, =0 {今日のフォーカス} other {今日のフォーカス · #件のタスク}}",
         "time": {
           "minutes": "約{count}分",

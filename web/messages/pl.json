@@ -1485,7 +1485,6 @@
         "done": "Zrobione"
       },
       "strip": {
-        "label": "Dzisiejszy fokus w skrócie",
         "title": "{count, plural, =0 {Dzisiejszy fokus} one {Dzisiejszy fokus · 1 zadanie} few {Dzisiejszy fokus · # zadania} many {Dzisiejszy fokus · # zadań} other {Dzisiejszy fokus · # zadania}}",
         "time": {
           "minutes": "około {count} min",

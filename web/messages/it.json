@@ -1485,7 +1485,6 @@
         "done": "Fatto"
       },
       "strip": {
-        "label": "Focus di oggi in breve",
         "title": "{count, plural, =0 {Focus di oggi} one {Focus di oggi · 1 attività} other {Focus di oggi · # attività}}",
         "time": {
           "minutes": "circa {count} min",
