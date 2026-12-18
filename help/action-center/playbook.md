@@ -48,7 +48,7 @@ On the **List**, each step's box is blue once its count has started, and a step 
 
 ## The Playbook Board
 
-**Board** shows your goal on the dark card (the day of 14, how many steps are done, a bar per step and **Next step**), then three columns: **To do**, **In progress** (a step waiting for its data, or whose count has started, such as 2 of 3 drafts) and **Done** (done or skipped). Each card says **Step 3 · Content**, who does it, about how long, its count, and has one main button. Steps tick themselves from your data, so cards don't move by hand. Changing the goal, **Skip** and giving a step to someone are on the **List**.
+**Board** shows your goal on the dark card (the day of 14, how many steps are done, a bar per step and **Next step**), then three columns: **To do**, **In progress** (a step waiting for its data, or whose count has started, such as 2 of 3 drafts) and **Done** (done or skipped). Each card says **Step 3 · Content**, who does it, about how long, its count, and has one main button that says only what it does, such as **Add**, **Open** or **See**; point at it for the full label. Steps tick themselves from your data, so cards don't move by hand. Changing the goal, **Skip** and giving a step to someone are on the **List**.
 
 ## Turn on conversions
 
@@ -59,7 +59,7 @@ Once the AI Traffic snippet has seen AI visits, admins and managers get a **Turn
 Most steps are done without leaving the playbook:
 
 - **Give to a teammate**: pick a person who can see the brand. Everyone then sees **Assigned to** with their name on the step.
-- **Add N suggested prompts**: tracks all your open prompt suggestions at once. If your plan's prompts are full, the rest wait for a spot, as on **Prompt Suggestions**. With no suggestions left, the button opens Prompt Suggestions.
+- **Add suggested prompts**: tracks all your open prompt suggestions at once; the step says how many are ready, such as **98 prompt suggestions ready**. If your plan's prompts are full, the rest wait for a spot, as on **Prompt Suggestions**. With no suggestions left, the button opens Prompt Suggestions.
 - **Add suggested competitors**: suggests competitors you don't track yet. Untick any you don't want, then add the rest.
 
 ## Connecting, writing and agents

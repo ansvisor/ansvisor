@@ -725,15 +725,17 @@ function ActionsContent({ brand }: { brand: Brand }) {
       {t('newAction.button')}
     </Button>
   ) : null;
-  const frame = (body: React.ReactNode, actions?: React.ReactNode) => (
+  // On the list itself ＋ New action sits in the filter row, where List and Board
+  // were: those are at the tabs' right, as on Today and the Playbook.
+  const frame = (body: React.ReactNode, actions?: React.ReactNode, newActionInTabs = true) => (
     <div className="space-y-6">
       <ActionsHeader />
       <ActionCenterTabs
         actions={
-          actions || newActionButton ? (
+          actions || (newActionInTabs && newActionButton) ? (
             <>
               {actions}
-              {newActionButton}
+              {newActionInTabs && newActionButton}
             </>
           ) : undefined
         }
@@ -934,13 +936,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <BoardViewToggle
-                view={view}
-                onChange={setView}
-                label={t('board.viewLabel')}
-                labels={{ list: t('board.view.list'), board: t('board.view.board') }}
-                actionPrefix="actions.view"
-              />
+              {newActionButton}
               {/* One choice per column; a header click turns it the other way round, and
                   the trigger names that too ("Least recently updated"). The Board orders
                   each column by the Priority Score. */}
@@ -1129,7 +1125,17 @@ function ActionsContent({ brand }: { brand: Brand }) {
         onPatched={patchAction}
       />
     </div>,
-    exportAction,
+    <>
+      {exportAction}
+      <BoardViewToggle
+        view={view}
+        onChange={setView}
+        label={t('board.viewLabel')}
+        labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+        actionPrefix="actions.view"
+      />
+    </>,
+    false,
   );
 }
 
