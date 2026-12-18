@@ -19,6 +19,9 @@ vi.mock('@/i18n/navigation', () => ({
 vi.mock('@/lib/visibility-reads', () => ({ getInsightsSections: vi.fn() }));
 vi.mock('@/lib/traffic-reads', () => ({ getTrafficSources: vi.fn(), getTrafficTrend: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('./_traffic-setup-dialog', () => ({
+  TrafficSetupDialog: ({ open }: { open: boolean }) => (open ? <div>SETUP DIALOG</div> : null),
+}));
 
 const NOW = new Date('2026-12-18T12:00:00Z');
 const CREATED = '2026-11-19T09:00:00Z';
@@ -117,11 +120,18 @@ afterEach(() => {
   container.remove();
 });
 
-async function render(r: EarnedReads) {
+async function render(r: EarnedReads, onHide?: () => void) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <EarnedCard brandId="b1" brandName="Acme" createdAt={CREATED} now={NOW} reads={r} />
+        <EarnedCard
+          brandId="b1"
+          brandName="Acme"
+          createdAt={CREATED}
+          now={NOW}
+          reads={r}
+          onHide={onHide}
+        />
       </NextIntlClientProvider>,
     );
   });
@@ -178,9 +188,12 @@ describe('EarnedCard', () => {
     expect(text).toContain(
       'How many visits did this visibility bring? Connect AI traffic, see the proof.',
     );
-    const link = container.querySelector('a[href="/dashboard/traffic"]');
-    expect(link?.textContent).toBe('Connect AI traffic');
     expect(r.trafficTrend).not.toHaveBeenCalled();
+    // Set up opens how to turn tracking on, in place.
+    expect(text).not.toContain('SETUP DIALOG');
+    const setUp = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Set up');
+    await act(async () => setUp!.click());
+    expect(container.textContent).toContain('SETUP DIALOG');
   });
 
   it('shows a retry in place when the visibility read fails', async () => {
@@ -188,5 +201,13 @@ describe('EarnedCard', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(
       "Couldn't load what we earned you",
     );
+  });
+
+  it('hides from the icon at its corner when the page lets it', async () => {
+    const onHide = vi.fn();
+    await render(reads(), onHide);
+    const hide = container.querySelector<HTMLButtonElement>('button[aria-label="Hide card"]');
+    await act(async () => hide!.click());
+    expect(onHide).toHaveBeenCalledTimes(1);
   });
 });

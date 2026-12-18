@@ -12209,6 +12209,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor diesen Monat für Sie",
+      "hide": "Karte ausblenden",
       "infoLabel": "Über diese Karte",
       "info": "Diesen Monat im Action Center abgeschlossene Aktionen. Von Agenten erledigt: Ein Agent hat die Änderung selbst live geschaltet. Mit Ihrer Freigabe: Sie haben freigegeben, was ein Agent vorbereitet hat, oder es selbst erledigt. Jede Zahl ist gemessen, außer der gesparten Zeit, die eine Schätzung ist.",
       "loading": "Arbeit dieses Monats wird geladen",
@@ -12347,8 +12348,15 @@
       "actionCompleted": "Erledigt: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# Aktion} other {# Aktionen}} erledigt · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Ausgeblendet: {cards}",
+      "show": "Anzeigen",
+      "hideFailed": "Karte konnte nicht ausgeblendet werden",
+      "showFailed": "Karten konnten nicht angezeigt werden"
+    },
     "earned": {
       "title": "Was wir für Sie erreicht haben",
+      "hide": "Karte ausblenden",
       "infoLabel": "Über diese Karte",
       "info": "Ihre Sichtbarkeit seit Ihrem Start mit Ansvisor, Ihr Rang unter den Wettbewerbern und die Besuche, die KI-Assistenten auf Ihre Website gebracht haben. Nur gemessene Daten: Sichtbarkeit aus Ihren getrackten Antworten, Besuche aus Ihrer verbundenen KI-Traffic-Quelle.",
       "loading": "Wird geladen",
@@ -12380,7 +12388,17 @@
       "monthColumnPartial": "{month}: {visits} (Teil des Monats)",
       "other": "Sonstige",
       "empty": "Wie viele Besuche hat diese Sichtbarkeit gebracht? Verbinden Sie KI-Traffic und sehen Sie den Beweis.",
-      "connect": "KI-Traffic verbinden",
+      "connect": "Einrichten",
+      "setup": {
+        "title": "KI-Traffic-Tracking aktivieren",
+        "intro": "Ansvisor liest KI-Besuche auf Ihrer Website aus jeder dieser Quellen. Eine genügt für den Start; jede liefert mehr.",
+        "snippetPitch": "KI-Besuche Seite für Seite, sobald sie passieren. Fügen Sie es in den Head Ihrer Website ein oder senden Sie es an Ihre Entwicklung.",
+        "gaPitch": "KI-Besuche an Tagen ohne Snippet-Daten, dazu engagierte Besuche, Schlüsselereignisse und Umsatz.",
+        "gscPitch": "Google-Klicks und die Seiten, bei denen KI-Antworten Klicks abziehen könnten.",
+        "oneIsEnough": "Besuche erscheinen auf dieser Karte innerhalb eines Tages nach dem ersten.",
+        "askAdmin": "Nur Admins und Manager können eine Quelle verbinden. Fragen Sie eine dieser Personen oder senden Sie das Snippet an Ihre Entwicklung.",
+        "open": "KI-Traffic öffnen"
+      },
       "share": {
         "line": "Senden Sie diese Zusammenfassung an Ihre Führungskraft",
         "button": "Zusammenfassung teilen",

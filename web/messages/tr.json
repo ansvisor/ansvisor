@@ -12194,6 +12194,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor bu ay sizin için",
+      "hide": "Kartı gizle",
       "infoLabel": "Bu kart hakkında",
       "info": "Bu ay Action Center'da tamamlanan işler. Ajanların yaptıkları: değişikliği bir ajan kendi başına yayına aldı. Sizin onayınızla: bir ajanın hazırladığını onayladınız ya da kendiniz yaptınız. Kazanılan zaman dışındaki her sayı ölçülmüştür; kazanılan zaman bir tahmindir.",
       "loading": "Bu ayın işleri yükleniyor",
@@ -12332,8 +12333,15 @@
       "actionCompleted": "Tamamlandı: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# aksiyon} other {# aksiyon}} tamamlandı · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Gizlendi: {cards}",
+      "show": "Göster",
+      "hideFailed": "Kart gizlenemedi",
+      "showFailed": "Kartlar gösterilemedi"
+    },
     "earned": {
       "title": "Kazandırdıklarımız",
+      "hide": "Kartı gizle",
       "infoLabel": "Bu kart hakkında",
       "info": "Ansvisor'a başladığınızdan bu yana görünürlüğünüz, rakipler arasındaki sıranız ve AI asistanlarından sitenize gelen ziyaretler. Yalnız ölçülen veri: görünürlük takip edilen yanıtlarınızdan, ziyaretler bağlı AI trafiği kaynağınızdan.",
       "loading": "Kazandırdıklarımız yükleniyor",
@@ -12365,7 +12373,17 @@
       "monthColumnPartial": "{month}: {visits} (ayın bir kısmı)",
       "other": "Diğer",
       "empty": "Bu görünürlük sitenize kaç ziyaret getirdi? AI trafiğini bağlayın, kanıtını görün.",
-      "connect": "AI trafiğini bağla",
+      "connect": "Kur",
+      "setup": {
+        "title": "AI trafiği takibini açın",
+        "intro": "Ansvisor, sitenize gelen AI ziyaretlerini bunlardan herhangi birinden okur. Başlamak için biri yeter; her biri daha fazlasını ekler.",
+        "snippetPitch": "AI ziyaretleri sayfa sayfa, anında. Sitenizin head bölümüne ekleyin ya da geliştiricinize gönderin.",
+        "gaPitch": "Takip kodunun veri getirmediği günlerdeki AI ziyaretleri; ayrıca etkileşimli ziyaretler, önemli etkinlikler ve gelir.",
+        "gscPitch": "Google tıklamaları ve AI yanıtlarının tıklama alıyor olabileceği sayfalar.",
+        "oneIsEnough": "İlk ziyaretten sonraki bir gün içinde ziyaretler bu kartta görünür.",
+        "askAdmin": "Kaynak bağlamayı yalnız admin ve yöneticiler yapabilir. Onlardan birine sorun ya da takip kodunu geliştiricinize gönderin.",
+        "open": "AI Trafiği'ni aç"
+      },
       "share": {
         "line": "Yöneticinize bu özeti gönderin",
         "button": "Özeti paylaş",

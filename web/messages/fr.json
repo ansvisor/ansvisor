@@ -12212,6 +12212,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor ce mois-ci pour vous",
+      "hide": "Masquer la carte",
       "infoLabel": "À propos de cette carte",
       "info": "Actions terminées dans Action Center ce mois-ci. Faites par des agents : un agent a mis la modification en ligne seul. Avec votre accord : vous avez validé ce qu'un agent a préparé, ou vous l'avez fait vous-même. Chaque chiffre est mesuré, sauf le temps gagné, qui est une estimation.",
       "loading": "Chargement du travail de ce mois",
@@ -12350,8 +12351,15 @@
       "actionCompleted": "Terminée : {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action terminée} other {# actions terminées}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Masquées : {cards}",
+      "show": "Afficher",
+      "hideFailed": "Impossible de masquer la carte",
+      "showFailed": "Impossible d'afficher les cartes"
+    },
     "earned": {
       "title": "Ce que nous vous avons fait gagner",
+      "hide": "Masquer la carte",
       "infoLabel": "À propos de cette carte",
       "info": "Votre visibilité depuis vos débuts avec Ansvisor, votre rang parmi vos concurrents et les visites que les assistants IA ont envoyées sur votre site. Uniquement des données mesurées : visibilité issue de vos réponses suivies, visites issues de votre source de trafic IA connectée.",
       "loading": "Chargement",
@@ -12383,7 +12391,17 @@
       "monthColumnPartial": "{month} : {visits} (partie du mois)",
       "other": "Autres",
       "empty": "Combien de visites cette visibilité a-t-elle apportées ? Connectez le trafic IA et voyez la preuve.",
-      "connect": "Connecter le trafic IA",
+      "connect": "Configurer",
+      "setup": {
+        "title": "Activer le suivi du trafic IA",
+        "intro": "Ansvisor lit les visites IA sur votre site depuis l'une de ces sources. Une seule suffit pour commencer ; chacune en apporte plus.",
+        "snippetPitch": "Les visites IA page par page, en temps réel. Ajoutez-le dans le head de votre site, ou envoyez-le à votre développeur.",
+        "gaPitch": "Les visites IA les jours sans données du snippet, plus les visites engagées, les événements clés et le chiffre d'affaires.",
+        "gscPitch": "Les clics Google et les pages où les réponses IA pourraient les capter.",
+        "oneIsEnough": "Les visites apparaissent sur cette carte dans la journée qui suit la première.",
+        "askAdmin": "Seuls les admins et managers peuvent connecter une source. Demandez à l'un d'eux, ou envoyez le snippet à votre développeur.",
+        "open": "Ouvrir Trafic IA"
+      },
       "share": {
         "line": "Envoyez ce résumé à votre responsable",
         "button": "Partager le résumé",

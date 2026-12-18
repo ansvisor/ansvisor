@@ -12174,6 +12174,7 @@
     },
     "thisMonth": {
       "title": "이번 달 Ansvisor가 한 일",
+      "hide": "카드 숨기기",
       "infoLabel": "이 카드 정보",
       "info": "이번 달 Action Center에서 완료된 액션입니다. 에이전트가 완료: 에이전트가 스스로 변경 사항을 게시했습니다. 승인 후 완료: 에이전트가 준비한 것을 승인했거나 직접 처리했습니다. 절약한 시간은 추정치이며 나머지 숫자는 모두 측정값입니다.",
       "loading": "이번 달 작업을 불러오는 중",
@@ -12312,8 +12313,15 @@
       "actionCompleted": "완료: {title} · {date}",
       "actionsCompleted": "{count, plural, other {액션 #개 완료}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "숨김: {cards}",
+      "show": "보기",
+      "hideFailed": "카드를 숨기지 못했습니다",
+      "showFailed": "카드를 표시하지 못했습니다"
+    },
     "earned": {
       "title": "Ansvisor가 만든 성과",
+      "hide": "카드 숨기기",
       "infoLabel": "이 카드 정보",
       "info": "Ansvisor를 시작한 이후의 가시성, 경쟁사 중 순위, AI 어시스턴트가 사이트로 보낸 방문입니다. 측정된 데이터만: 가시성은 추적 중인 답변에서, 방문은 연결된 AI 트래픽 소스에서 가져옵니다.",
       "loading": "불러오는 중",
@@ -12345,7 +12353,17 @@
       "monthColumnPartial": "{month}: {visits} (월의 일부)",
       "other": "기타",
       "empty": "이 가시성이 사이트에 몇 번의 방문을 가져왔을까요? AI 트래픽을 연결하고 증거를 확인하세요.",
-      "connect": "AI 트래픽 연결",
+      "connect": "설정",
+      "setup": {
+        "title": "AI 트래픽 추적 켜기",
+        "intro": "Ansvisor는 이 중 어느 것에서든 사이트로 온 AI 방문을 읽습니다. 시작하려면 하나면 충분하고, 추가할수록 더 많이 보입니다.",
+        "snippetPitch": "AI 방문을 페이지별로 실시간 확인. 사이트 head에 추가하거나 개발자에게 보내세요.",
+        "gaPitch": "스니펫 데이터가 없는 날의 AI 방문과 참여 방문, 주요 이벤트, 매출.",
+        "gscPitch": "Google 클릭과 AI 답변이 클릭을 가져가고 있을 수 있는 페이지.",
+        "oneIsEnough": "첫 방문 후 하루 안에 이 카드에 방문이 표시됩니다.",
+        "askAdmin": "소스는 관리자와 매니저만 연결할 수 있습니다. 그중 한 명에게 요청하거나 스니펫을 개발자에게 보내세요.",
+        "open": "AI 트래픽 열기"
+      },
       "share": {
         "line": "이 요약을 관리자에게 보내세요",
         "button": "요약 공유",

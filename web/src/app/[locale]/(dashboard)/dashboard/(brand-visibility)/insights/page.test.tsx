@@ -129,8 +129,13 @@ vi.mock('./_leaderboard', () => ({
 }));
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
-vi.mock('./_earned-card', () => ({ EarnedCard: () => <div>EARNED</div> }));
-vi.mock('./_this-month-card', () => ({ ThisMonthCard: () => <div>THIS MONTH</div> }));
+vi.mock('./_value-cards', () => ({
+  ValueCards: () => (
+    <div>
+      THIS MONTH<span>EARNED</span>
+    </div>
+  ),
+}));
 vi.mock('./_topic-heatmap', () => ({ TopicHeatmap: () => <div>TOPICS</div> }));
 // The Opportunities card, with what the page last gave it.
 const opportunitiesCard = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));

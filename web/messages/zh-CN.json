@@ -12147,6 +12147,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor 本月为您完成",
+      "hide": "隐藏卡片",
       "infoLabel": "关于此卡片",
       "info": "本月在 Action Center 完成的行动。由代理完成：代理自行上线了更改。经您批准：您批准了代理准备的内容，或亲自完成。除节省的时间是估算外，其他数字均为实测。",
       "loading": "正在加载本月工作",
@@ -12285,8 +12286,15 @@
       "actionCompleted": "已完成：{title} · {date}",
       "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "已隐藏：{cards}",
+      "show": "显示",
+      "hideFailed": "无法隐藏卡片",
+      "showFailed": "无法显示卡片"
+    },
     "earned": {
       "title": "我们为您带来的成果",
+      "hide": "隐藏卡片",
       "infoLabel": "关于此卡片",
       "info": "自您开始使用 Ansvisor 以来的可见度、在竞争对手中的排名，以及 AI 助手带到您网站的访问量。仅含实测数据：可见度来自您跟踪的回答，访问量来自已连接的 AI 流量来源。",
       "loading": "正在加载",
@@ -12318,7 +12326,17 @@
       "monthColumnPartial": "{month}：{visits}（部分月份）",
       "other": "其他",
       "empty": "这些可见度为您的网站带来了多少访问？连接 AI 流量，查看证据。",
-      "connect": "连接 AI 流量",
+      "connect": "设置",
+      "setup": {
+        "title": "开启 AI 流量跟踪",
+        "intro": "Ansvisor 可从以下任一来源读取 AI 带到您网站的访问。开始只需一个，每多一个就多一些数据。",
+        "snippetPitch": "按页面实时查看 AI 访问。将其添加到网站 head，或发送给您的开发人员。",
+        "gaPitch": "跟踪代码无数据日子的 AI 访问，以及互动访问、关键事件和收入。",
+        "gscPitch": "Google 点击，以及 AI 回答可能正在抢走点击的页面。",
+        "oneIsEnough": "首次访问后一天内，访问量会显示在此卡片上。",
+        "askAdmin": "只有管理员和经理可以连接来源。请联系其中一位，或把跟踪代码发给您的开发人员。",
+        "open": "打开 AI 流量"
+      },
       "share": {
         "line": "把这份摘要发给您的经理",
         "button": "分享摘要",

@@ -12204,6 +12204,7 @@
     },
     "thisMonth": {
       "title": "Ansvisor este mês por você",
+      "hide": "Ocultar cartão",
       "infoLabel": "Sobre este cartão",
       "info": "Ações concluídas no Action Center este mês. Feitas por agentes: um agente publicou a mudança sozinho. Com sua aprovação: você aprovou o que um agente preparou ou fez você mesmo. Todos os números são medidos, exceto o tempo economizado, que é uma estimativa.",
       "loading": "Carregando o trabalho deste mês",
@@ -12342,8 +12343,15 @@
       "actionCompleted": "Concluída: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# ação concluída} other {# ações concluídas}} · {date}"
     },
+    "valueCards": {
+      "hiddenLine": "Ocultos: {cards}",
+      "show": "Mostrar",
+      "hideFailed": "Não foi possível ocultar o cartão",
+      "showFailed": "Não foi possível mostrar os cartões"
+    },
     "earned": {
       "title": "O que fizemos você ganhar",
+      "hide": "Ocultar cartão",
       "infoLabel": "Sobre este cartão",
       "info": "Sua visibilidade desde que você começou com o Ansvisor, sua posição entre concorrentes e as visitas que assistentes de IA levaram ao seu site. Só dados medidos: visibilidade das respostas monitoradas, visitas da sua fonte de tráfego de IA conectada.",
       "loading": "Carregando",
@@ -12375,7 +12383,17 @@
       "monthColumnPartial": "{month}: {visits} (parte do mês)",
       "other": "Outros",
       "empty": "Quantas visitas essa visibilidade trouxe? Conecte o tráfego de IA e veja a prova.",
-      "connect": "Conectar tráfego de IA",
+      "connect": "Configurar",
+      "setup": {
+        "title": "Ative o rastreamento do tráfego de IA",
+        "intro": "O Ansvisor lê as visitas de IA ao seu site a partir de qualquer uma destas fontes. Uma basta para começar; cada uma acrescenta mais.",
+        "snippetPitch": "Visitas de IA página a página, na hora. Adicione-o ao head do site ou envie ao seu desenvolvedor.",
+        "gaPitch": "Visitas de IA nos dias sem dados do snippet, além de visitas engajadas, eventos principais e receita.",
+        "gscPitch": "Cliques do Google e as páginas onde respostas de IA podem estar tirando esses cliques.",
+        "oneIsEnough": "As visitas aparecem neste cartão em até um dia após a primeira.",
+        "askAdmin": "Só administradores e gestores podem conectar uma fonte. Peça a um deles ou envie o snippet ao seu desenvolvedor.",
+        "open": "Abrir Tráfego de IA"
+      },
       "share": {
         "line": "Envie este resumo para seu gestor",
         "button": "Compartilhar resumo",
