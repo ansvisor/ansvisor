@@ -101,6 +101,7 @@ import { useOpportunities } from './_use-opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
 import { BusinessHubCard } from './_business-hub-card';
+import { EarnedCard } from './_earned-card';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
 
 // ─── Filter Types ─────────────────────────────────────────────────────────────
@@ -1251,6 +1252,19 @@ export default function InsightsPage() {
                 stale={stale}
                 firstDays={firstDays}
               />
+
+              {/* What we earned you (Plan v3 item 5), below the summary strip and above the
+                  metric cards; two columns once the page is wide enough. */}
+              <div className="@container">
+                <div className="grid gap-4 @4xl:grid-cols-2">
+                  <EarnedCard
+                    key={brand.id}
+                    brandId={brand.id}
+                    brandName={brand.name}
+                    createdAt={brand.createdAt}
+                  />
+                </div>
+              </div>
 
               {/* In a brand's first days, the comparison comes first (item 8). */}
               {firstDays && comparisonRow}

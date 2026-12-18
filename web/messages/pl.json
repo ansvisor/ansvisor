@@ -12134,6 +12134,57 @@
       "actionCompleted": "Ukończono: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# działanie ukończone} few {# działania ukończone} many {# działań ukończonych} other {# działania ukończonego}} · {date}"
     },
+    "earned": {
+      "title": "Co dla Ciebie zyskaliśmy",
+      "infoLabel": "O tej karcie",
+      "info": "Twoja widoczność od startu z Ansvisor, Twoja pozycja wśród konkurentów i wizyty, które asystenci AI przyprowadzili na Twoją stronę. Tylko zmierzone dane: widoczność z śledzonych odpowiedzi, wizyty z podłączonego źródła ruchu AI.",
+      "loading": "Wczytywanie",
+      "readError": "Nie udało się wczytać",
+      "period": {
+        "label": "Okres",
+        "since": "Od startu",
+        "month": "Ten miesiąc",
+        "last12": "Ostatnie 12 miesięcy"
+      },
+      "lengthDays": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "lengthMonths": "{count} mies.",
+      "scoreCaption": "Wynik widoczności",
+      "scoreInfoLabel": "Jak mierzymy zmianę",
+      "scoreInfo": "Przekreślone: średnia z pierwszych dni z odpowiedziami w okresie (dni: {days}). Duża liczba: średnia z ostatnich dni (dni: {days}). Uśrednianie sprawia, że odpowiedzi z jednego dnia nie decydują o zmianie. Znaczniki na linii to ukończone zadania Action Center.",
+      "noScore": "W tym okresie nie ma jeszcze dość odpowiedzi do porównania.",
+      "gainsLabel": "Wzrost w miesiącach",
+      "ladder": "Wśród konkurentów",
+      "ladderCount": "marki: {count}",
+      "ladderInfoLabel": "Jak czytamy pozycję",
+      "ladderInfo": "Twoja pozycja pod względem widoczności wśród konkurentów w pierwszych 7 dniach okresu, w jego środkowym tygodniu i w ostatnich 7 dniach.",
+      "visitsTitle": "Wizyty z AI na Twojej stronie",
+      "visitsInfoLabel": "Jak porównujemy wizyty",
+      "visitsInfo": "Wizyty od asystentów AI w ostatnich dniach (dni: {days}) w porównaniu z pierwszymi dniami okresu (dni: {days}). Odczytane z podłączonego źródła ruchu AI.",
+      "lastDays": "ostatnie dni: {days}",
+      "firstDays": "pierwsze dni ({days}): {visits}",
+      "monthsLabel": "Wizyty w miesiącach",
+      "monthColumn": "{month}: {visits}",
+      "monthColumnPartial": "{month}: {visits} (część miesiąca)",
+      "other": "Inne",
+      "empty": "Ile wizyt przyniosła ta widoczność? Podłącz ruch AI i zobacz dowód.",
+      "connect": "Podłącz ruch AI",
+      "share": {
+        "line": "Wyślij to podsumowanie przełożonemu",
+        "button": "Udostępnij podsumowanie",
+        "copy": "Kopiuj podsumowanie",
+        "email": "Wyślij podsumowanie e-mailem",
+        "copied": "Skopiowano podsumowanie",
+        "copyFailed": "Nie udało się skopiować podsumowania"
+      },
+      "summary": {
+        "subject": "{brand}: co zyskaliśmy dzięki Ansvisor",
+        "period": "Okres: {period}",
+        "visibility": "Wynik widoczności: {start} → {now} ({change})",
+        "rank": "Pozycja wśród konkurentów: {ranks} (marki: {count})",
+        "visits": "Wizyty z AI na naszej stronie: {visits}",
+        "visitsCompare": "Wizyty z AI na naszej stronie: {current} w ostatnich dniach ({days}), wobec {baseline} w pierwszych dniach ({days})"
+      }
+    },
     "firstMeasurement": {
       "title": "Pierwszy pomiar · obok Twoich konkurentów",
       "subtitle": "Wynik widoczności z pierwszych śledzonych odpowiedzi",
