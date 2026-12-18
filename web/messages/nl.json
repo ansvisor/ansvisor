@@ -24244,6 +24244,46 @@
         "invalid": "Controleer de klantnaam (maximaal 80 tekens) en de eigenaar.",
         "notAllowed": "Alleen Admins en Managers met toegang tot dit merk kunnen dit wijzigen."
       },
+      "tabs": {
+        "label": "Portfolioweergaven",
+        "visibility": "Zichtbaarheid",
+        "work": "Werk"
+      },
+      "work": {
+        "cards": {
+          "done": "Klaar in {month}",
+          "doneSub": "{agents} door agents · {team} door het team",
+          "suggested": "Wacht op een besluit",
+          "suggestedSub": "{count, plural, one {Voorgesteld bij # merk} other {Voorgesteld bij # merken}}",
+          "review": "Wacht op goedkeuring",
+          "reviewSub": "Werk met een taak in beoordeling",
+          "stuck": "Vastgelopen",
+          "stuckSub": "Een maand ongewijzigd of over de vervaldatum"
+        },
+        "tableTitle": "Werk per merk",
+        "sortLabel": "Merken sorteren",
+        "sorts": {
+          "stuck": "Vastgelopen eerst",
+          "suggested": "Voorgesteld",
+          "done": "Klaar",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Voorgesteld",
+          "toDo": "Te doen",
+          "inProgress": "Bezig",
+          "done": "Klaar · {month}",
+          "split": "Agents · team",
+          "measured": "Gemeten",
+          "stuck": "Vastgelopen"
+        },
+        "inReview": "{count} in beoordeling",
+        "splitLabel": "{agents} door agents, {team} door het team",
+        "openBrand": "Actions-overzicht van {name} openen",
+        "rowFailed": "Het werk van dit merk kon niet worden gelezen",
+        "footer": "Klik op een rij om Actions › Summary van het merk te openen. Klaar, Agents · team en Gemeten tellen deze maand; Vastgelopen is open werk dat een maand ongewijzigd is of over de vervaldatum.",
+        "loadFailed": "Het werk van de merken kon niet worden geladen."
+      },
       "openBrand": "Zichtbaarheid van {name} openen",
       "rowFailed": "De cijfers van dit merk konden niet worden gelezen",
       "trendLabel": "Zichtbaarheid per week: {values}",

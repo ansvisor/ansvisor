@@ -24243,6 +24243,46 @@
         "invalid": "クライアント名（80文字以内）と担当者を確認してください。",
         "notAllowed": "このブランドへのアクセス権を持つAdminとManagerだけが変更できます。"
       },
+      "tabs": {
+        "label": "ポートフォリオの表示",
+        "visibility": "可視性",
+        "work": "作業"
+      },
+      "work": {
+        "cards": {
+          "done": "{month}に完了",
+          "doneSub": "エージェント {agents} · チーム {team}",
+          "suggested": "判断待ち",
+          "suggestedSub": "{count, plural, other {#ブランドで提案あり}}",
+          "review": "承認待ち",
+          "reviewSub": "レビュー中のタスクがある作業",
+          "stuck": "停滞",
+          "stuckSub": "1か月変化なし、または期限切れ"
+        },
+        "tableTitle": "ブランド別の作業",
+        "sortLabel": "ブランドを並べ替え",
+        "sorts": {
+          "stuck": "停滞を先に",
+          "suggested": "提案",
+          "done": "完了",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "提案",
+          "toDo": "未着手",
+          "inProgress": "進行中",
+          "done": "完了 · {month}",
+          "split": "エージェント · チーム",
+          "measured": "測定済み",
+          "stuck": "停滞"
+        },
+        "inReview": "レビュー中 {count}",
+        "splitLabel": "エージェント {agents}、チーム {team}",
+        "openBrand": "{name}のActionsサマリーを開く",
+        "rowFailed": "このブランドの作業を読み込めませんでした",
+        "footer": "行をクリックすると、そのブランドのActions › Summaryが開きます。完了、エージェント · チーム、測定済みは今月の数です。停滞は1か月変化がないか期限切れの未完了の作業です。",
+        "loadFailed": "ブランドの作業を読み込めませんでした。"
+      },
       "openBrand": "{name}の視認性を開く",
       "rowFailed": "このブランドの数値を読み込めませんでした",
       "trendLabel": "週ごとの視認性：{values}",

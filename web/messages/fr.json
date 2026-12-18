@@ -24257,6 +24257,46 @@
         "invalid": "Vérifiez le nom du client (80 caractères max.) et le responsable.",
         "notAllowed": "Seuls les Admins et Managers ayant accès à cette marque peuvent la modifier."
       },
+      "tabs": {
+        "label": "Vues du portefeuille",
+        "visibility": "Visibilité",
+        "work": "Travail"
+      },
+      "work": {
+        "cards": {
+          "done": "Terminé en {month}",
+          "doneSub": "{agents} par les agents · {team} par l’équipe",
+          "suggested": "En attente de décision",
+          "suggestedSub": "{count, plural, one {Suggéré dans # marque} other {Suggéré dans # marques}}",
+          "review": "En attente d’approbation",
+          "reviewSub": "Travail avec une tâche en revue",
+          "stuck": "Bloqué",
+          "stuckSub": "Sans changement depuis un mois ou en retard"
+        },
+        "tableTitle": "Travail par marque",
+        "sortLabel": "Trier les marques",
+        "sorts": {
+          "stuck": "Bloqués d’abord",
+          "suggested": "Suggérés",
+          "done": "Terminés",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Suggérées",
+          "toDo": "À faire",
+          "inProgress": "En cours",
+          "done": "Terminées · {month}",
+          "split": "Agents · équipe",
+          "measured": "Mesurées",
+          "stuck": "Bloquées"
+        },
+        "inReview": "{count} en revue",
+        "splitLabel": "{agents} par les agents, {team} par l’équipe",
+        "openBrand": "Ouvrir le résumé Actions de {name}",
+        "rowFailed": "Impossible de lire le travail de cette marque",
+        "footer": "Cliquez sur une ligne pour ouvrir Actions › Summary de la marque. Terminées, Agents · équipe et Mesurées comptent ce mois-ci ; Bloquées désigne le travail ouvert sans changement depuis un mois ou en retard.",
+        "loadFailed": "Impossible de charger le travail des marques."
+      },
       "openBrand": "Ouvrir la Visibilité de {name}",
       "rowFailed": "Impossible de lire les chiffres de cette marque",
       "trendLabel": "Visibilité par semaine : {values}",

@@ -24239,6 +24239,46 @@
         "invalid": "Müşteri adını (en çok 80 karakter) ve sorumluyu kontrol edin.",
         "notAllowed": "Bunu yalnız bu markaya erişimi olan Admin ve Manager'lar değiştirebilir."
       },
+      "tabs": {
+        "label": "Portföy görünümleri",
+        "visibility": "Görünürlük",
+        "work": "İş"
+      },
+      "work": {
+        "cards": {
+          "done": "{month} ayında biten",
+          "doneSub": "{agents} ajanlarla · {team} ekiple",
+          "suggested": "Karar bekleyen",
+          "suggestedSub": "{count, plural, one {# markada önerilen} other {# markada önerilen}}",
+          "review": "Onay bekleyen",
+          "reviewSub": "Görevi incelemede olan işler",
+          "stuck": "Takılan",
+          "stuckSub": "Bir aydır değişmeyen ya da süresi geçen"
+        },
+        "tableTitle": "Markaya göre iş",
+        "sortLabel": "Markaları sırala",
+        "sorts": {
+          "stuck": "Önce takılanlar",
+          "suggested": "Önerilen",
+          "done": "Biten",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Önerilen",
+          "toDo": "Yapılacak",
+          "inProgress": "Devam eden",
+          "done": "Biten · {month}",
+          "split": "Ajan · ekip",
+          "measured": "Ölçülen",
+          "stuck": "Takılan"
+        },
+        "inReview": "{count} incelemede",
+        "splitLabel": "{agents} ajanlarla, {team} ekiple",
+        "openBrand": "{name} için Actions özetini aç",
+        "rowFailed": "Bu markanın işleri okunamadı",
+        "footer": "Markanın Actions › Summary ekranını açmak için bir satıra tıklayın. Biten, Ajan · ekip ve Ölçülen bu ayı sayar; Takılan, bir aydır değişmeyen ya da süresi geçen açık işlerdir.",
+        "loadFailed": "Markaların işleri yüklenemedi."
+      },
       "openBrand": "{name} için Görünürlük'ü aç",
       "rowFailed": "Bu markanın rakamları okunamadı",
       "trendLabel": "Haftalara göre görünürlük: {values}",

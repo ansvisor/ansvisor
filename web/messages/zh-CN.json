@@ -24192,6 +24192,46 @@
         "invalid": "请检查客户名称（最多 80 个字符）和负责人。",
         "notAllowed": "只有可访问此品牌的 Admin 和 Manager 才能更改。"
       },
+      "tabs": {
+        "label": "组合视图",
+        "visibility": "可见度",
+        "work": "工作"
+      },
+      "work": {
+        "cards": {
+          "done": "{month}完成",
+          "doneSub": "代理 {agents} · 团队 {team}",
+          "suggested": "待决定",
+          "suggestedSub": "{count, plural, other {# 个品牌有建议}}",
+          "review": "待批准",
+          "reviewSub": "有任务在审核中的工作",
+          "stuck": "停滞",
+          "stuckSub": "一个月无变化或已逾期"
+        },
+        "tableTitle": "按品牌的工作",
+        "sortLabel": "排序品牌",
+        "sorts": {
+          "stuck": "停滞优先",
+          "suggested": "建议",
+          "done": "完成",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "建议",
+          "toDo": "待办",
+          "inProgress": "进行中",
+          "done": "完成 · {month}",
+          "split": "代理 · 团队",
+          "measured": "已衡量",
+          "stuck": "停滞"
+        },
+        "inReview": "{count} 个审核中",
+        "splitLabel": "代理 {agents}，团队 {team}",
+        "openBrand": "打开 {name} 的 Actions 摘要",
+        "rowFailed": "无法读取该品牌的工作",
+        "footer": "点击一行可打开该品牌的 Actions › Summary。完成、代理 · 团队和已衡量按本月统计；停滞是一个月无变化或已逾期的未完成工作。",
+        "loadFailed": "无法加载各品牌的工作。"
+      },
       "openBrand": "打开 {name} 的可见度",
       "rowFailed": "无法读取该品牌的数据",
       "trendLabel": "每周可见度：{values}",

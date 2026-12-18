@@ -24253,6 +24253,46 @@
         "invalid": "Controlla il nome del cliente (massimo 80 caratteri) e il responsabile.",
         "notAllowed": "Solo Admin e Manager con accesso a questo brand possono modificarlo."
       },
+      "tabs": {
+        "label": "Viste del portfolio",
+        "visibility": "Visibilità",
+        "work": "Lavoro"
+      },
+      "work": {
+        "cards": {
+          "done": "Completato a {month}",
+          "doneSub": "{agents} dagli agenti · {team} dal team",
+          "suggested": "In attesa di decisione",
+          "suggestedSub": "{count, plural, one {Suggerito in # brand} other {Suggerito in # brand}}",
+          "review": "In attesa di approvazione",
+          "reviewSub": "Lavoro con un’attività in revisione",
+          "stuck": "Bloccato",
+          "stuckSub": "Nessun cambiamento da un mese o scaduto"
+        },
+        "tableTitle": "Lavoro per brand",
+        "sortLabel": "Ordina i brand",
+        "sorts": {
+          "stuck": "Prima i bloccati",
+          "suggested": "Suggeriti",
+          "done": "Completati",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Suggerite",
+          "toDo": "Da fare",
+          "inProgress": "In corso",
+          "done": "Completate · {month}",
+          "split": "Agenti · team",
+          "measured": "Misurate",
+          "stuck": "Bloccate"
+        },
+        "inReview": "{count} in revisione",
+        "splitLabel": "{agents} dagli agenti, {team} dal team",
+        "openBrand": "Apri il riepilogo Actions di {name}",
+        "rowFailed": "Impossibile leggere il lavoro di questo brand",
+        "footer": "Fai clic su una riga per aprire Actions › Summary del brand. Completate, Agenti · team e Misurate contano questo mese; Bloccate è il lavoro aperto senza cambiamenti da un mese o scaduto.",
+        "loadFailed": "Impossibile caricare il lavoro dei brand."
+      },
       "openBrand": "Apri la Visibilità di {name}",
       "rowFailed": "Impossibile leggere i dati di questo brand",
       "trendLabel": "Visibilità per settimana: {values}",
