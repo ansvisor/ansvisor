@@ -1562,6 +1562,22 @@
       "since": {
         "title": "自昨日以来",
         "titleDay": "自 {day} 以来",
+        "titlePeriod": "最近 {days} 天的变化",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "时间段",
+          "yesterday": "昨天",
+          "7d": "7 天",
+          "30d": "30 天"
+        },
+        "infoLabel": "关于这些变化",
+        "info": "AI 回答中单日波动很常见。因此任务只来自持续多次运行的变化，绝不来自单日下跌。昨天视图仅供参考。品牌的第一周默认打开昨天，之后为 7 天。",
+        "seen": "在 {runs} 次运行中出现 {seen} 次",
+        "lasting": "持续变化",
+        "why": "原因",
+        "average": "{days} 天平均：{score}",
+        "rank": "排名",
+        "quietPeriod": "此期间没有大的变化。",
         "direction": {
           "up": "上升",
           "down": "下降",
@@ -12175,6 +12191,57 @@
       "goalLegend": "Action Center 目标",
       "actionCompleted": "已完成：{title} · {date}",
       "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
+    },
+    "earned": {
+      "title": "我们为您带来的成果",
+      "infoLabel": "关于此卡片",
+      "info": "自您开始使用 Ansvisor 以来的可见度、在竞争对手中的排名，以及 AI 助手带到您网站的访问量。仅含实测数据：可见度来自您跟踪的回答，访问量来自已连接的 AI 流量来源。",
+      "loading": "正在加载",
+      "readError": "无法加载",
+      "period": {
+        "label": "时间段",
+        "since": "自您开始以来",
+        "month": "本月",
+        "last12": "最近 12 个月"
+      },
+      "lengthDays": "{count, plural, other {# 天}}",
+      "lengthMonths": "{count} 个月",
+      "scoreCaption": "可见度得分",
+      "scoreInfoLabel": "变化如何衡量",
+      "scoreInfo": "划线数字：该时间段内有回答的前 {days} 天的平均值。大数字：最近 {days} 天的平均值。取平均可避免由某一天的回答决定变化。线上的标记是已完成的 Action Center 任务。",
+      "noScore": "此时间段内的回答还不足以进行比较。",
+      "gainsLabel": "按月增长",
+      "ladder": "在竞争对手中",
+      "ladderCount": "{count} 个品牌",
+      "ladderInfoLabel": "排名如何读取",
+      "ladderInfo": "您在该时间段前 7 天、中间一周和最近 7 天在竞争对手中的可见度排名。",
+      "visitsTitle": "AI 带到您网站的访问",
+      "visitsInfoLabel": "访问量如何比较",
+      "visitsInfo": "最近 {days} 天来自 AI 助手的访问量，与该时间段前 {days} 天相比。读取自已连接的 AI 流量来源。",
+      "lastDays": "最近 {days} 天",
+      "firstDays": "前 {days} 天：{visits}",
+      "monthsLabel": "按月访问量",
+      "monthColumn": "{month}：{visits}",
+      "monthColumnPartial": "{month}：{visits}（部分月份）",
+      "other": "其他",
+      "empty": "这些可见度为您的网站带来了多少访问？连接 AI 流量，查看证据。",
+      "connect": "连接 AI 流量",
+      "share": {
+        "line": "把这份摘要发给您的经理",
+        "button": "分享摘要",
+        "copy": "复制摘要",
+        "email": "通过邮件发送摘要",
+        "copied": "摘要已复制",
+        "copyFailed": "无法复制摘要"
+      },
+      "summary": {
+        "subject": "{brand}：Ansvisor 为我们带来的成果",
+        "period": "时间段：{period}",
+        "visibility": "可见度得分：{start} → {now}（{change}）",
+        "rank": "在竞争对手中的排名：{ranks}（共 {count} 个品牌）",
+        "visits": "AI 带到我们网站的访问：{visits}",
+        "visitsCompare": "AI 带到我们网站的访问：最近 {days} 天 {current}，前 {days} 天 {baseline}"
+      }
     },
     "firstMeasurement": {
       "title": "首次测量 · 与竞争对手并列",

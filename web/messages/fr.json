@@ -1562,6 +1562,22 @@
       "since": {
         "title": "Depuis hier",
         "titleDay": "Depuis {day}",
+        "titlePeriod": "Changements des {days} derniers jours",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Période",
+          "yesterday": "Hier",
+          "7d": "7 jours",
+          "30d": "30 jours"
+        },
+        "infoLabel": "À propos de ces changements",
+        "info": "Les variations d'un seul jour sont normales dans les réponses de l'IA. Les tâches ne viennent donc que de changements qui durent plusieurs exécutions, jamais de la baisse d'un jour. Hier est seulement informatif. La première semaine d'une marque s'ouvre sur Hier, puis sur 7 jours.",
+        "seen": "Vu dans {seen} {runs, plural, one {exécution sur #} other {exécutions sur #}}",
+        "lasting": "Changement durable",
+        "why": "Pourquoi ?",
+        "average": "Moyenne sur {days} jours : {score}",
+        "rank": "Rang",
+        "quietPeriod": "Aucun grand changement sur cette période.",
         "direction": {
           "up": "En hausse",
           "down": "En baisse",
@@ -12240,6 +12256,57 @@
       "goalLegend": "Objectif du Centre d'actions",
       "actionCompleted": "Terminée : {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action terminée} other {# actions terminées}} · {date}"
+    },
+    "earned": {
+      "title": "Ce que nous vous avons fait gagner",
+      "infoLabel": "À propos de cette carte",
+      "info": "Votre visibilité depuis vos débuts avec Ansvisor, votre rang parmi vos concurrents et les visites que les assistants IA ont envoyées sur votre site. Uniquement des données mesurées : visibilité issue de vos réponses suivies, visites issues de votre source de trafic IA connectée.",
+      "loading": "Chargement",
+      "readError": "Chargement impossible",
+      "period": {
+        "label": "Période",
+        "since": "Depuis vos débuts",
+        "month": "Ce mois-ci",
+        "last12": "12 derniers mois"
+      },
+      "lengthDays": "{count, plural, one {# jour} other {# jours}}",
+      "lengthMonths": "{count} mois",
+      "scoreCaption": "Score de visibilité",
+      "scoreInfoLabel": "Comment l'évolution est mesurée",
+      "scoreInfo": "Barré : la moyenne de vos {days, plural, one {premier jour} other {# premiers jours}} avec des réponses sur la période. Grand chiffre : la moyenne de vos {days, plural, one {dernier jour} other {# derniers jours}}. La moyenne évite que les réponses d'un seul jour décident de l'évolution. Les repères sur la courbe sont des tâches Action Center terminées.",
+      "noScore": "Pas encore assez de réponses sur cette période pour comparer.",
+      "gainsLabel": "Gain par mois",
+      "ladder": "Parmi les concurrents",
+      "ladderCount": "{count} marques",
+      "ladderInfoLabel": "Comment le rang est lu",
+      "ladderInfo": "Votre rang de visibilité parmi vos concurrents sur les 7 premiers jours de la période, sa semaine du milieu et les 7 derniers jours.",
+      "visitsTitle": "Visites IA sur votre site",
+      "visitsInfoLabel": "Comment les visites sont comparées",
+      "visitsInfo": "Visites des assistants IA sur vos {days} derniers jours, comparées à vos {days} premiers jours de la période. Lues depuis votre source de trafic IA connectée.",
+      "lastDays": "{days} derniers jours",
+      "firstDays": "{days} premiers jours : {visits}",
+      "monthsLabel": "Visites par mois",
+      "monthColumn": "{month} : {visits}",
+      "monthColumnPartial": "{month} : {visits} (partie du mois)",
+      "other": "Autres",
+      "empty": "Combien de visites cette visibilité a-t-elle apportées ? Connectez le trafic IA et voyez la preuve.",
+      "connect": "Connecter le trafic IA",
+      "share": {
+        "line": "Envoyez ce résumé à votre responsable",
+        "button": "Partager le résumé",
+        "copy": "Copier le résumé",
+        "email": "Envoyer le résumé par e-mail",
+        "copied": "Résumé copié",
+        "copyFailed": "Impossible de copier le résumé"
+      },
+      "summary": {
+        "subject": "{brand} : ce qu'Ansvisor nous a fait gagner",
+        "period": "Période : {period}",
+        "visibility": "Score de visibilité : {start} → {now} ({change})",
+        "rank": "Rang parmi les concurrents : {ranks} sur {count} marques",
+        "visits": "Visites IA sur notre site : {visits}",
+        "visitsCompare": "Visites IA sur notre site : {current} sur les {days} derniers jours, contre {baseline} sur les {days} premiers jours"
+      }
     },
     "firstMeasurement": {
       "title": "Première mesure · face à vos concurrents",

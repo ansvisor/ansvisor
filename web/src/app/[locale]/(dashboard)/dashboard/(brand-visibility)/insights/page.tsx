@@ -101,6 +101,7 @@ import { useOpportunities } from './_use-opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
 import { BusinessHubCard } from './_business-hub-card';
+import { EarnedCard } from './_earned-card';
 import { ThisMonthCard } from './_this-month-card';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
 
@@ -1253,11 +1254,18 @@ export default function InsightsPage() {
                 firstDays={firstDays}
               />
 
-              {/* What Ansvisor did this month (Plan v3 item 4), below the summary strip and
-                  above the metric cards; two columns once the page is wide enough. */}
+              {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
+                  (item 5), below the summary strip and above the metric cards; two
+                  columns once the page is wide enough. */}
               <div className="@container">
                 <div className="grid gap-4 @4xl:grid-cols-2">
                   <ThisMonthCard key={brand.id} brandId={brand.id} />
+                  <EarnedCard
+                    key={`earned-${brand.id}`}
+                    brandId={brand.id}
+                    brandName={brand.name}
+                    createdAt={brand.createdAt}
+                  />
                 </div>
               </div>
 

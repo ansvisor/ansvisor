@@ -1562,6 +1562,22 @@
       "since": {
         "title": "Da ieri",
         "titleDay": "Da {day}",
+        "titlePeriod": "Cambiamenti negli ultimi {days} giorni",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Periodo",
+          "yesterday": "Ieri",
+          "7d": "7 giorni",
+          "30d": "30 giorni"
+        },
+        "infoLabel": "Su questi cambiamenti",
+        "info": "Le oscillazioni di un solo giorno sono normali nelle risposte dell'IA. Per questo le attività nascono solo da cambiamenti che durano più esecuzioni, mai dal calo di un giorno. Ieri è solo informativo. Nella prima settimana di un brand si apre su Ieri, poi su 7 giorni.",
+        "seen": "Visto in {seen} su {runs, plural, one {# esecuzione} other {# esecuzioni}}",
+        "lasting": "Cambiamento duraturo",
+        "why": "Perché?",
+        "average": "Media di {days} giorni: {score}",
+        "rank": "Posizione",
+        "quietPeriod": "Nessun grande cambiamento in questo periodo.",
         "direction": {
           "up": "In salita",
           "down": "In discesa",
@@ -12236,6 +12252,57 @@
       "goalLegend": "Obiettivo Centro azioni",
       "actionCompleted": "Completata: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# azione completata} other {# azioni completate}} · {date}"
+    },
+    "earned": {
+      "title": "Cosa ti abbiamo fatto guadagnare",
+      "infoLabel": "Informazioni su questa scheda",
+      "info": "La tua visibilità da quando hai iniziato con Ansvisor, la tua posizione tra i concorrenti e le visite che gli assistenti IA hanno portato al tuo sito. Solo dati misurati: visibilità dalle risposte monitorate, visite dalla fonte di traffico IA collegata.",
+      "loading": "Caricamento",
+      "readError": "Impossibile caricare",
+      "period": {
+        "label": "Periodo",
+        "since": "Da quando hai iniziato",
+        "month": "Questo mese",
+        "last12": "Ultimi 12 mesi"
+      },
+      "lengthDays": "{count, plural, one {# giorno} other {# giorni}}",
+      "lengthMonths": "{count} mesi",
+      "scoreCaption": "Punteggio di visibilità",
+      "scoreInfoLabel": "Come si misura la variazione",
+      "scoreInfo": "Barrato: la media dei tuoi {days, plural, one {primo giorno} other {primi # giorni}} con risposte nel periodo. Numero grande: la media dei tuoi {days, plural, one {ultimo giorno} other {ultimi # giorni}}. La media evita che le risposte di un solo giorno decidano la variazione. I segni sulla linea sono attività di Action Center completate.",
+      "noScore": "Non ci sono ancora abbastanza risposte in questo periodo per confrontare.",
+      "gainsLabel": "Guadagno per mese",
+      "ladder": "Tra i concorrenti",
+      "ladderCount": "{count} marchi",
+      "ladderInfoLabel": "Come si legge la posizione",
+      "ladderInfo": "La tua posizione per visibilità tra i concorrenti nei primi 7 giorni del periodo, nella settimana centrale e negli ultimi 7 giorni.",
+      "visitsTitle": "Visite IA al tuo sito",
+      "visitsInfoLabel": "Come si confrontano le visite",
+      "visitsInfo": "Visite dagli assistenti IA negli ultimi {days} giorni, rispetto ai primi {days} giorni del periodo. Lette dalla fonte di traffico IA collegata.",
+      "lastDays": "ultimi {days} giorni",
+      "firstDays": "primi {days} giorni: {visits}",
+      "monthsLabel": "Visite per mese",
+      "monthColumn": "{month}: {visits}",
+      "monthColumnPartial": "{month}: {visits} (parte del mese)",
+      "other": "Altro",
+      "empty": "Quante visite ha portato questa visibilità? Collega il traffico IA e guarda la prova.",
+      "connect": "Collega il traffico IA",
+      "share": {
+        "line": "Invia questo riepilogo al tuo responsabile",
+        "button": "Condividi riepilogo",
+        "copy": "Copia riepilogo",
+        "email": "Invia riepilogo via e-mail",
+        "copied": "Riepilogo copiato",
+        "copyFailed": "Impossibile copiare il riepilogo"
+      },
+      "summary": {
+        "subject": "{brand}: cosa ci ha fatto guadagnare Ansvisor",
+        "period": "Periodo: {period}",
+        "visibility": "Punteggio di visibilità: {start} → {now} ({change})",
+        "rank": "Posizione tra i concorrenti: {ranks} su {count} marchi",
+        "visits": "Visite IA al nostro sito: {visits}",
+        "visitsCompare": "Visite IA al nostro sito: {current} negli ultimi {days} giorni, contro {baseline} nei primi {days} giorni"
+      }
     },
     "firstMeasurement": {
       "title": "Prima misurazione · accanto ai tuoi concorrenti",

@@ -1562,6 +1562,22 @@
       "since": {
         "title": "Dünden bu yana",
         "titleDay": "{day} gününden bu yana",
+        "titlePeriod": "Son {days} günde değişenler",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Dönem",
+          "yesterday": "Dün",
+          "7d": "7 gün",
+          "30d": "30 gün"
+        },
+        "infoLabel": "Bu değişimler hakkında",
+        "info": "Tek günlük iniş çıkışlar AI yanıtlarında olağandır. Bu yüzden işler yalnız birkaç çalıştırma boyunca süren değişimlerden çıkar, tek günlük düşüşten değil. Dün görünümü yalnız bilgi verir. Markanın ilk haftasında varsayılan Dün, sonra 7 gün.",
+        "seen": "{runs} çalıştırmanın {seen} tanesinde görüldü",
+        "lasting": "Kalıcı değişim",
+        "why": "Neden?",
+        "average": "{days} günün ortalaması: {score}",
+        "rank": "Sıra",
+        "quietPeriod": "Bu dönemde büyük bir değişim yok.",
         "direction": {
           "up": "Yukarı",
           "down": "Aşağı",
@@ -12222,6 +12238,57 @@
       "goalLegend": "Aksiyon Merkezi hedefi",
       "actionCompleted": "Tamamlandı: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# aksiyon} other {# aksiyon}} tamamlandı · {date}"
+    },
+    "earned": {
+      "title": "Kazandırdıklarımız",
+      "infoLabel": "Bu kart hakkında",
+      "info": "Ansvisor'a başladığınızdan bu yana görünürlüğünüz, rakipler arasındaki sıranız ve AI asistanlarından sitenize gelen ziyaretler. Yalnız ölçülen veri: görünürlük takip edilen yanıtlarınızdan, ziyaretler bağlı AI trafiği kaynağınızdan.",
+      "loading": "Kazandırdıklarımız yükleniyor",
+      "readError": "Kazandırdıklarımız yüklenemedi",
+      "period": {
+        "label": "Dönem",
+        "since": "Başladığınızdan beri",
+        "month": "Bu ay",
+        "last12": "Son 12 ay"
+      },
+      "lengthDays": "{count, plural, one {# gün} other {# gün}}",
+      "lengthMonths": "{count} ay",
+      "scoreCaption": "Görünürlük puanı",
+      "scoreInfoLabel": "Değişim nasıl ölçülür",
+      "scoreInfo": "Üstü çizili: dönemde yanıt olan ilk {days, plural, one {günün} other {# günün}} ortalaması. Büyük sayı: son {days, plural, one {günün} other {# günün}} ortalaması. Günlerin ortalamasını almak, tek bir günün yanıtlarının değişimi belirlemesini önler. Eğrideki işaretler tamamlanan Action Center işleridir.",
+      "noScore": "Bu dönemde karşılaştırmak için henüz yeterli yanıt yok.",
+      "gainsLabel": "Aylara göre kazanım",
+      "ladder": "Rakipler arasında",
+      "ladderCount": "{count} marka",
+      "ladderInfoLabel": "Sıra nasıl okunur",
+      "ladderInfo": "Dönemin ilk 7 gününde, orta haftasında ve son 7 günde rakipleriniz arasındaki görünürlük sıranız.",
+      "visitsTitle": "AI'dan sitenize gelen ziyaret",
+      "visitsInfoLabel": "Ziyaretler nasıl karşılaştırılır",
+      "visitsInfo": "Son {days} gününüzde AI asistanlarından gelen ziyaretler, dönemdeki ilk {days} gününüze göre. Bağlı AI trafiği kaynağınızdan okunur.",
+      "lastDays": "son {days} gün",
+      "firstDays": "ilk {days} gün: {visits}",
+      "monthsLabel": "Aylara göre ziyaret",
+      "monthColumn": "{month}: {visits}",
+      "monthColumnPartial": "{month}: {visits} (ayın bir kısmı)",
+      "other": "Diğer",
+      "empty": "Bu görünürlük sitenize kaç ziyaret getirdi? AI trafiğini bağlayın, kanıtını görün.",
+      "connect": "AI trafiğini bağla",
+      "share": {
+        "line": "Yöneticinize bu özeti gönderin",
+        "button": "Özeti paylaş",
+        "copy": "Özeti kopyala",
+        "email": "Özeti e-postayla gönder",
+        "copied": "Özet kopyalandı",
+        "copyFailed": "Özet kopyalanamadı"
+      },
+      "summary": {
+        "subject": "{brand}: Ansvisor'un bize kazandırdıkları",
+        "period": "Dönem: {period}",
+        "visibility": "Görünürlük puanı: {start} → {now} ({change})",
+        "rank": "Rakipler arasında sıra: {ranks} ({count} marka)",
+        "visits": "AI'dan sitemize gelen ziyaret: {visits}",
+        "visitsCompare": "AI'dan sitemize gelen ziyaret: son {days} günde {current}, ilk {days} günde {baseline}"
+      }
     },
     "firstMeasurement": {
       "title": "İlk ölçüm · rakiplerle yan yana",
