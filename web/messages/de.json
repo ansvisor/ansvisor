@@ -1500,6 +1500,22 @@
       "since": {
         "title": "Seit gestern",
         "titleDay": "Seit {day}",
+        "titlePeriod": "Änderungen der letzten {days} Tage",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Zeitraum",
+          "yesterday": "Gestern",
+          "7d": "7 Tage",
+          "30d": "30 Tage"
+        },
+        "infoLabel": "Zu diesen Änderungen",
+        "info": "Schwankungen an einem einzelnen Tag sind in KI-Antworten normal. Deshalb entstehen Aufgaben nur aus Änderungen, die über mehrere Läufe anhalten, nie aus dem Rückgang eines Tages. Gestern dient nur zur Information. In der ersten Woche einer Marke öffnet sich Gestern, danach 7 Tage.",
+        "seen": "In {seen} von {runs, plural, one {# Lauf} other {# Läufen}} gesehen",
+        "lasting": "Anhaltende Änderung",
+        "why": "Warum?",
+        "average": "{days}-Tage-Durchschnitt: {score}",
+        "rank": "Rang",
+        "quietPeriod": "Keine großen Änderungen in diesem Zeitraum.",
         "direction": {
           "up": "Aufwärts",
           "down": "Abwärts",

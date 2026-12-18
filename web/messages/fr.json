@@ -1500,6 +1500,22 @@
       "since": {
         "title": "Depuis hier",
         "titleDay": "Depuis {day}",
+        "titlePeriod": "Changements des {days} derniers jours",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Période",
+          "yesterday": "Hier",
+          "7d": "7 jours",
+          "30d": "30 jours"
+        },
+        "infoLabel": "À propos de ces changements",
+        "info": "Les variations d'un seul jour sont normales dans les réponses de l'IA. Les tâches ne viennent donc que de changements qui durent plusieurs exécutions, jamais de la baisse d'un jour. Hier est seulement informatif. La première semaine d'une marque s'ouvre sur Hier, puis sur 7 jours.",
+        "seen": "Vu dans {seen} {runs, plural, one {exécution sur #} other {exécutions sur #}}",
+        "lasting": "Changement durable",
+        "why": "Pourquoi ?",
+        "average": "Moyenne sur {days} jours : {score}",
+        "rank": "Rang",
+        "quietPeriod": "Aucun grand changement sur cette période.",
         "direction": {
           "up": "En hausse",
           "down": "En baisse",

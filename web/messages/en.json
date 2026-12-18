@@ -1502,6 +1502,22 @@
       "since": {
         "title": "Since yesterday",
         "titleDay": "Since {day}",
+        "titlePeriod": "Changes in the last {days} days",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Period",
+          "yesterday": "Yesterday",
+          "7d": "7 days",
+          "30d": "30 days"
+        },
+        "infoLabel": "About these changes",
+        "info": "Single-day swings are normal in AI answers. So tasks come only from changes that last several runs, never from one day's drop. Yesterday is for information only. A brand's first week opens on Yesterday, then on 7 days.",
+        "seen": "Seen in {seen} of {runs, plural, one {# run} other {# runs}}",
+        "lasting": "Lasting change",
+        "why": "Why?",
+        "average": "{days}-day average: {score}",
+        "rank": "Rank",
+        "quietPeriod": "No big changes in this period.",
         "direction": {
           "up": "Up",
           "down": "Down",

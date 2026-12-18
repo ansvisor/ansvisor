@@ -1500,6 +1500,22 @@
       "since": {
         "title": "Da ieri",
         "titleDay": "Da {day}",
+        "titlePeriod": "Cambiamenti negli ultimi {days} giorni",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Periodo",
+          "yesterday": "Ieri",
+          "7d": "7 giorni",
+          "30d": "30 giorni"
+        },
+        "infoLabel": "Su questi cambiamenti",
+        "info": "Le oscillazioni di un solo giorno sono normali nelle risposte dell'IA. Per questo le attività nascono solo da cambiamenti che durano più esecuzioni, mai dal calo di un giorno. Ieri è solo informativo. Nella prima settimana di un brand si apre su Ieri, poi su 7 giorni.",
+        "seen": "Visto in {seen} su {runs, plural, one {# esecuzione} other {# esecuzioni}}",
+        "lasting": "Cambiamento duraturo",
+        "why": "Perché?",
+        "average": "Media di {days} giorni: {score}",
+        "rank": "Posizione",
+        "quietPeriod": "Nessun grande cambiamento in questo periodo.",
         "direction": {
           "up": "In salita",
           "down": "In discesa",

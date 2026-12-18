@@ -9,6 +9,7 @@ import { getTodayStart, type TodayStart } from '@/lib/actions/today-start';
 import { getTodayFirstDay } from '@/lib/actions/today-first-day';
 import { getTodayEnded, getTodayLastWeek } from '@/lib/actions/today-week';
 import { isMondayIn } from '@/lib/action-center/last-week';
+import { readChangesPeriod } from '@/lib/action-center/changes-period';
 import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import { finishOne } from '@/lib/action-center/waiting';
 import { topicCardTime } from '@/lib/action-center/topic-card';
@@ -133,7 +134,14 @@ export function TodayPage() {
   const hidden = useHiddenMenuSections();
   const start = useTodayRead(
     brandId ? `${brandId}|${[...hidden].sort().join(',')}|${ended}` : null,
-    () => getTodayStart(brandId!, viewerTimeZone(), [...hidden], ended).catch(startFailed),
+    () =>
+      getTodayStart(
+        brandId!,
+        viewerTimeZone(),
+        [...hidden],
+        ended,
+        readChangesPeriod(brandId!),
+      ).catch(startFailed),
   );
   const parts = start.status === 'ready' ? start.data : null;
   const overview = useTodayRead(parts?.overview ?? null, () => parts!.overview);

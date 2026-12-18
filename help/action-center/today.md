@@ -1,15 +1,15 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
+keywords: [today, action center, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, changes in the last 7 days, lasting change, seen in runs, 30 days, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-13
-last_checked: 2026-12-13
+updated: 2026-12-18
+last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/maturity.js, web/src/lib/actions/today-new-areas.ts]
+sources: [docs/guides/action-center.mdx, web/src/lib/action-center/since.ts, server/src/lib/action-center/maturity.js, web/src/lib/actions/today-new-areas.ts]
 ---
 **Today** is the **Action Center**'s home tab: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, and on **Prompts › Tracked Prompts** before that, so a brand you just added opens on its prompts; Today is one click away. When neither is on your menu, Ansvisor opens here instead.
 
@@ -44,12 +44,22 @@ Each card keeps its place and fills in once its own data is in. To ask about any
 
 For a paused brand, or one whose last run finished more than 36 hours ago, **Where you stand** shows the day of that run in place of the change, and **Results** in the loop shows the score without one: nothing new came in to move it. A paused brand's **Prompts** cell says **Paused**.
 
-## Since yesterday and Today's focus
+## Changes in the last 7 days
 
-Both run across the page, under the two cards.
+Up to 5 rows of the biggest changes over the period you pick: **Yesterday**, **7 days** or **30 days**. A brand's first week opens on **Yesterday**, then on **7 days**; your pick is remembered.
 
-- **Since yesterday**: up to 5 rows of the biggest changes since your last visit, marked **Up**, **Down** or **Rival**; click a row to open its action. Changes of one kind share a row ("5 rivals are mentioned far more than you · 1 action"); **Show all** lists each. Low-impact ones are in **All signals**. On a Monday it reads "Since Friday". A quiet day says so.
-- **Today's focus**: your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**.
+- Each row is marked **Up**, **Down** or **Rival** and says how many of the period's runs it was seen in ("Seen in 5 of 5 runs").
+- **Lasting change**: seen in 3 or more runs in a row, up to the latest.
+- **Why?** opens the signal; click a row to open its action.
+- Over 7 or 30 days, a line shows your average score against the period before and your rank move (#6 → #3).
+
+Single-day swings are normal in AI answers, so **Yesterday** is for information only. Changes of one kind share a row; **Show all** lists each. Low-impact ones are in **All signals**.
+
+## Today's focus
+
+It runs across the page, under the changes.
+
+**Today's focus** shows your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**.
 
 ## Up next, Later and the source chips
 

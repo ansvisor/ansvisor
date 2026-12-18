@@ -283,6 +283,8 @@ function signal(id: string, overrides: Partial<Signal> = {}): Signal {
 }
 
 const changes = {
+  period: 'yesterday',
+  defaultPeriod: 'yesterday',
   since: new Date(Date.now() - 6 * 3600_000).toISOString(),
   items: [
     signal('s1'),
@@ -304,6 +306,13 @@ const changes = {
   ],
   total: 3,
   small: 2,
+  seen: {} as Record<string, { seen: number; runs: number; lasting: boolean }>,
+  standing: null as null | {
+    score: number;
+    change: number | null;
+    rank: number;
+    rankBefore: number | null;
+  },
 };
 
 const waiting = {
@@ -453,7 +462,13 @@ const summaryRow = () =>
   [...container.querySelectorAll('[data-today-row="summary"] > section')].map((section) =>
     section.getAttribute('data-today-part'),
   );
-const titles = () => [...container.querySelectorAll('section h2')].map((h) => h.textContent);
+// A title's own words: an (i)'s hidden explanation isn't part of it.
+const titles = () =>
+  [...container.querySelectorAll('section h2')].map((h) => {
+    const copy = h.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('[data-slot="info-tip-text"]').forEach((tip) => tip.remove());
+    return copy.textContent;
+  });
 const button = (label: string) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === label);
 
@@ -499,7 +514,7 @@ describe('Action Center › Today', () => {
     expect(titles()).toEqual([
       'Waiting for you',
       'Where you stand',
-      'Since yesterday',
+      'Since yesterday · 3',
       "Today's focus",
       'Finish setting up',
     ]);
@@ -531,7 +546,7 @@ describe('Action Center › Today', () => {
     expect(titles()).toEqual([
       'Waiting for you',
       'Where you stand',
-      'Since yesterday',
+      'Since yesterday · 3',
       'Your playbook',
       "Today's focus",
     ]);
@@ -727,7 +742,7 @@ describe('Action Center › Today', () => {
     await draw();
     expect(reads.getTodayFocus).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z');
     expect(reads.markSeen).toHaveBeenCalledWith('b1', 'today');
-    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z', []);
+    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z', [], null);
     // setup_done comes along when Finish setting up has read by then.
     expect(track).toHaveBeenCalledWith(
       'today_viewed',
@@ -826,7 +841,7 @@ describe('Action Center › Today', () => {
     reads.getTodayFocus.mockRejectedValue(new Error('down'));
     reads.getTodayStanding.mockRejectedValue(new Error('down'));
     await draw();
-    expect(titles()).toEqual(['Waiting for you', 'Since yesterday', 'Finish setting up']);
+    expect(titles()).toEqual(['Waiting for you', 'Since yesterday · 3', 'Finish setting up']);
     expect(text('[data-loop-step="results"]')).toBe('5 · Results—');
     expect(text('[data-loop-step="prompts"]')).toBe('1 · Prompts12 tracked');
   });
@@ -1239,10 +1254,10 @@ describe('Action Center › Today', () => {
     expect(rows[2].textContent).toContain('Morning Ritual Co.');
     // The change and its action read as two sentences, not one run-on line.
     expect(rows[1].textContent).toBe(
-      'UpFirst citation for beanbulletin.example. An action was added.',
+      'UpFirst citation for beanbulletin.example. An action was added.Why?',
     );
     expect(rows[0].textContent).toBe(
-      'UpVisibility gained for “best whole bean coffee for espresso”',
+      'UpVisibility gained for “best whole bean coffee for espresso”Why?',
     );
     const added = rows[1].querySelector('a');
     expect(added?.textContent).toBe('An action was added');
@@ -1254,9 +1269,12 @@ describe('Action Center › Today', () => {
       target: 'action',
     });
     expect(text('header')).toContain('Since yesterday: 3 changes');
-    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z', [
-      'traffic',
-    ]);
+    expect(reads.getTodayChanges).toHaveBeenCalledWith(
+      'b1',
+      '2026-11-10T08:00:00.000Z',
+      ['traffic'],
+      null,
+    );
   });
 
   it('reads near-identical changes as one row, with its one action and each change under Show all (AC-06)', async () => {
@@ -1289,7 +1307,7 @@ describe('Action Center › Today', () => {
     const each = [...row.querySelectorAll('ul li')];
     expect(each).toHaveLength(3);
     expect(each[1].textContent).toBe(
-      'Morning Ritual is mentioned far more than you. An action was added.',
+      'Morning Ritual is mentioned far more than you. An action was added. Why?',
     );
   });
 
@@ -1298,8 +1316,50 @@ describe('Action Center › Today', () => {
     reads.getTodayChanges.mockResolvedValue({ ...changes, since: friday.toISOString() });
     await draw();
     const day = friday.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-    expect(text('#today-since-title')).toBe(`Since ${day}`);
+    expect(text('#today-since-title')).toContain(`Since ${day} · 3`);
     expect(text('header')).toContain(`Since ${day}: 3 changes`);
+  });
+
+  it('lists the last 7 days with how often each change was seen, and reads again over a new period', async () => {
+    const kept = new Map<string, string>();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation((key, value) => {
+      kept.set(key, value);
+    });
+    reads.getTodayChanges.mockResolvedValue({
+      ...changes,
+      period: '7d',
+      defaultPeriod: '7d',
+      seen: {
+        s1: { seen: 5, runs: 5, lasting: true },
+        s2: { seen: 1, runs: 5, lasting: false },
+      },
+      standing: { score: 42.1, change: 3.2, rank: 3, rankBefore: 6 },
+    });
+    await draw();
+    const part = container.querySelector('[data-today-part="since"]')!;
+    expect(titles()).toContain('Changes in the last 7 days · 3');
+    const rows = [...part.querySelectorAll(':scope li')];
+    expect(rows[0].textContent).toContain('Seen in 5 of 5 runsLasting change');
+    expect(rows[1].textContent).toContain('Seen in 1 of 5 runs');
+    expect(rows[1].textContent).not.toContain('Lasting change');
+    expect(rows[2].textContent).not.toContain('Seen in');
+    const why = [...rows[0].querySelectorAll('a')].find((a) => a.textContent === 'Why?');
+    expect(why?.getAttribute('href')).toBe('/dashboard/action-center/signals?signal=s1');
+    expect(part.querySelector('[data-since-standing]')?.textContent).toBe(
+      '7-day average: 42.1 (+3.2)·Rank#6→#3',
+    );
+    const pressed = () =>
+      [...part.querySelectorAll('[aria-pressed="true"]')].map((b) => b.textContent);
+    expect(pressed()).toEqual(['7 days']);
+
+    reads.getTodayChanges.mockClear();
+    const month = part.querySelector<HTMLButtonElement>('[data-action="today.since.period.30d"]')!;
+    await act(async () => month.click());
+    expect(pressed()).toEqual(['30 days']);
+    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z', [], '30d');
+    expect(kept.get('aeo:today-changes-period:b1')).toBe('30d');
+    expect(track).toHaveBeenCalledWith('today_since_period', { period: '30d' });
+    vi.mocked(Storage.prototype.setItem).mockRestore();
   });
 
   it('says a quiet day is quiet, with the score held and small moves in all signals', async () => {
