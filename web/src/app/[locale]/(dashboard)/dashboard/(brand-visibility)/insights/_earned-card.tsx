@@ -185,7 +185,11 @@ function Chart({ data, locale }: { data: EarnedData; locale: string }) {
   const last = data.days[data.days.length - 1];
   // Where a point sits in the plot, as a share of its width and height:
   // the SVG stretches to the card, so text and dots are placed in HTML.
+  // Physical left, in Arabic too: the SVG draws time from
+  // left to right, so its dots and labels follow it, not the text direction.
   const left = (day: string) => `${(x(day) / CHART_WIDTH) * 100}%`;
+  const center = { transform: 'translate(-50%, -50%)' };
+  const above = (x: string) => ({ transform: `translate(${x}, calc(-100% - 6px))` });
   const top = (value: number) => `${(y(value) / CHART_HEIGHT) * 100}%`;
   const dayLabel = (day: string) =>
     new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
@@ -205,7 +209,7 @@ function Chart({ data, locale }: { data: EarnedData; locale: string }) {
         {t('chartTitle')}
         <InfoTip label={t('chartInfoLabel')} text={t('chartInfo')} />
       </figcaption>
-      <div className="flex gap-2">
+      <div className="flex gap-2" dir="ltr">
         <div
           className="relative w-9 shrink-0 text-end text-[11px] text-muted-foreground tabular-nums"
           style={{ height: CHART_HEIGHT }}
@@ -278,22 +282,22 @@ function Chart({ data, locale }: { data: EarnedData; locale: string }) {
                 key={marker.day}
                 data-marker={marker.day}
                 title={`${dayLabel(marker.day)} · ${title}`}
-                className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500 dark:bg-amber-400"
-                style={{ left: left(marker.day), top: top(high) }}
+                className="absolute size-2 rounded-full bg-amber-500 dark:bg-amber-400"
+                style={{ left: left(marker.day), top: top(high), ...center }}
               />
             );
           })}
           {first && (
             <>
               <span
-                className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground"
-                style={{ left: left(first.day), top: top(first.value) }}
+                className="absolute size-2 rounded-full bg-muted-foreground"
+                style={{ left: left(first.day), top: top(first.value), ...center }}
                 aria-hidden
               />
               <span
                 data-point="first"
-                className="absolute -translate-y-[calc(100%+6px)] rounded bg-card/90 px-1 text-[11px] font-medium text-muted-foreground tabular-nums"
-                style={{ left: left(first.day), top: top(first.value) }}
+                className="absolute rounded bg-card/90 px-1 text-[11px] font-medium text-muted-foreground tabular-nums"
+                style={{ left: left(first.day), top: top(first.value), ...above('0') }}
               >
                 {f.number(first.value, 1)}
               </span>
@@ -302,14 +306,14 @@ function Chart({ data, locale }: { data: EarnedData; locale: string }) {
           {last && last !== first && (
             <>
               <span
-                className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-600 dark:bg-emerald-400"
-                style={{ left: left(last.day), top: top(last.value) }}
+                className="absolute size-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                style={{ left: left(last.day), top: top(last.value), ...center }}
                 aria-hidden
               />
               <span
                 data-point="last"
-                className="absolute -translate-x-full -translate-y-[calc(100%+6px)] rounded bg-card/90 px-1 text-[11px] font-semibold text-emerald-700 tabular-nums dark:text-emerald-400"
-                style={{ left: left(last.day), top: top(last.value) }}
+                className="absolute rounded bg-card/90 px-1 text-[11px] font-semibold text-emerald-700 tabular-nums dark:text-emerald-400"
+                style={{ left: left(last.day), top: top(last.value), ...above('-100%') }}
               >
                 {f.number(last.value, 1)}
               </span>
@@ -318,6 +322,7 @@ function Chart({ data, locale }: { data: EarnedData; locale: string }) {
         </div>
       </div>
       <div
+        dir="ltr"
         className="mt-1 flex justify-between ps-11 text-[11px] text-muted-foreground"
         data-testid="earned-chart-days"
       >
