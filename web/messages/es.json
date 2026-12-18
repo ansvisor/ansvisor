@@ -1480,7 +1480,6 @@
         "needsPlan": "Necesita un plan"
       },
       "strip": {
-        "label": "Resumen del foco de hoy",
         "title": "{count, plural, =0 {Foco de hoy} one {Foco de hoy · 1 tarea} other {Foco de hoy · # tareas}}",
         "time": {
           "minutes": "unos {count} min",

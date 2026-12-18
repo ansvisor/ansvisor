@@ -1480,7 +1480,6 @@
         "needsPlan": "계획 필요"
       },
       "strip": {
-        "label": "오늘의 집중 한눈에 보기",
         "title": "{count, plural, =0 {오늘의 집중} other {오늘의 집중 · 작업 #개}}",
         "time": {
           "minutes": "약 {count}분",

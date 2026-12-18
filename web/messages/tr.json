@@ -1480,7 +1480,6 @@
         "needsPlan": "Plan gerekiyor"
       },
       "strip": {
-        "label": "Bugünün odağına kısa bakış",
         "title": "{count, plural, =0 {Bugünün odağı} one {Bugünün odağı · 1 iş} other {Bugünün odağı · # iş}}",
         "time": {
           "minutes": "yaklaşık {count} dk",

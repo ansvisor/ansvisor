@@ -1480,7 +1480,6 @@
         "needsPlan": "待规划"
       },
       "strip": {
-        "label": "今日重点概览",
         "title": "{count, plural, =0 {今日重点} other {今日重点 · # 项任务}}",
         "time": {
           "minutes": "约 {count} 分钟",

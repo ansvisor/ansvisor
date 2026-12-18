@@ -1482,7 +1482,6 @@
         "needsPlan": "Needs a plan"
       },
       "strip": {
-        "label": "Today's focus at a glance",
         "title": "{count, plural, =0 {Today's focus} one {Today's focus · 1 task} other {Today's focus · # tasks}}",
         "time": {
           "minutes": "about {count} min",
