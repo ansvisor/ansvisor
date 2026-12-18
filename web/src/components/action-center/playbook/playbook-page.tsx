@@ -99,7 +99,6 @@ export function PlaybookPage() {
   const [view, setView] = useState<PlaybookViewChoice>(DEFAULT_PLAYBOOK_VIEW);
   const [viewRead, setViewRead] = useState(false);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
     setView(readUrlChoice<PlaybookViewChoice>('view', PLAYBOOK_VIEWS, DEFAULT_PLAYBOOK_VIEW));
     setViewRead(true);
   }, []);
