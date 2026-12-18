@@ -2689,7 +2689,9 @@
         "all": "全部",
         "unassigned": "所有人",
         "search": "搜索行动…",
-        "clear": "清除筛选"
+        "clear": "清除筛选",
+        "source": "来源",
+        "worker": "执行者"
       },
       "sort": {
         "label": "排序",
@@ -3854,7 +3856,23 @@
         "created": "已添加 AC-{number}",
         "failed": "无法添加操作，请重试。",
         "manualNote": "显示为“手动添加”"
-      }
+      },
+      "workers": {
+        "agent": "代理",
+        "people": "仅人员"
+      },
+      "sources": {
+        "signals": "信号",
+        "audit": "审计",
+        "content": "内容",
+        "prompts": "Prompts",
+        "traffic": "AI 流量",
+        "mentions": "提及",
+        "products": "产品",
+        "chat": "聊天",
+        "manual": "手动添加"
+      },
+      "sourceHint": "此操作的来源"
     },
     "gettingStarted": {
       "category": "新手入门",

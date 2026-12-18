@@ -110,6 +110,14 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import {
+  ACTION_SOURCES,
+  ACTION_WORKERS,
+  actionSource,
+  matchesWorker,
+  type ActionSource,
+  type ActionWorker,
+} from '@/lib/action-center/source';
 import { BYTE_ORDER_MARK, actionListCsv } from '@/lib/action-center/export';
 import { saveBlob } from '@/lib/download';
 import { exportFileName } from '@/lib/white-label/export-name';
@@ -245,6 +253,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [closed, setClosed] = useState<ClosedRange>('all');
   const closedStatus = status === 'completed' || status === 'dismissed';
   const [assignee, setAssignee] = useState<string>('all');
+  const [source, setSource] = useState<ActionSource | 'all'>('all');
+  const [worker, setWorker] = useState<ActionWorker | 'all'>('all');
   // Most recently updated first, by the date the list shows (Updated).
   const [sort, setSort] = useState<ActionSort>(DEFAULT_ACTION_SORT);
   const [search, setSearch] = useState('');
@@ -305,6 +315,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setStatus(readUrlChoice<StatusChoice>('status', STATUS_CHOICES, DEFAULT_STATUS));
     setClosed(readUrlChoice<ClosedRange>('closed', CLOSED_RANGES, 'all'));
     setAssignee(readUrlParam('assignee') || 'all');
+    setSource(readUrlChoice<ActionSource | 'all'>('source', ['all', ...ACTION_SOURCES], 'all'));
+    setWorker(readUrlChoice<ActionWorker | 'all'>('worker', ['all', ...ACTION_WORKERS], 'all'));
     // An old link's ?sort=newest lands on the one date sort.
     setSort(parseActionSort(readUrlParam('sort')));
     setSearch(readUrlParam('q'));
@@ -327,6 +339,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
             status,
             closed: closedStatus ? closed : 'all',
             assignee,
+            source,
+            worker,
             sort,
             q: search.trim(),
             from: fromProducts ? 'products' : 'all',
@@ -339,6 +353,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
             status: DEFAULT_STATUS,
             closed: 'all',
             assignee: 'all',
+            source: 'all',
+            worker: 'all',
             sort: DEFAULT_ACTION_SORT,
             from: 'all',
             view: DEFAULT_ACTION_VIEW,
@@ -356,6 +372,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     closed,
     closedStatus,
     assignee,
+    source,
+    worker,
     sort,
     search,
     fromProducts,
@@ -561,6 +579,14 @@ function ActionsContent({ brand }: { brand: Brand }) {
   // The card and its filter read one set, so they cannot disagree.
   const topIds = useMemo(() => topActionIds(actions ?? []), [actions]);
 
+  // The Source filter offers the sources this brand's actions have, in a fixed order
+  // (and one picked from the URL, so it can be turned off).
+  const presentSources = useMemo(() => {
+    const have = new Set((actions ?? []).map((action) => actionSource(action)));
+    if (source !== 'all') have.add(source);
+    return ACTION_SOURCES.filter((key) => have.has(key));
+  }, [actions, source]);
+
   // Every filter but the status: the Board's columns are the statuses.
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -575,6 +601,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
         if (assignee === 'unassigned' ? action.assignee !== null : action.assignee?.id !== assignee)
           return false;
       }
+      if (source !== 'all' && actionSource(action) !== source) return false;
+      if (!matchesWorker(action, worker)) return false;
       // "AC-251", "ac-251" or "251" finds the action Chat names by its code.
       if (needle && !matchesActionCode(action, needle)) {
         const texts = actionTexts(action, tTexts);
@@ -584,7 +612,21 @@ function ActionsContent({ brand }: { brand: Brand }) {
       }
       return true;
     });
-  }, [actions, topIds, focus, category, fromProducts, kpi, priority, assignee, search, tTexts, t]);
+  }, [
+    actions,
+    topIds,
+    focus,
+    category,
+    fromProducts,
+    kpi,
+    priority,
+    assignee,
+    source,
+    worker,
+    search,
+    tTexts,
+    t,
+  ]);
 
   const visible = useMemo(() => {
     const now = Date.now();
@@ -771,6 +813,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     (listView && status !== DEFAULT_STATUS) ||
     (listView && closedStatus && closed !== 'all') ||
     assignee !== 'all' ||
+    source !== 'all' ||
+    worker !== 'all' ||
     search !== '';
 
   const clearFilters = () => {
@@ -781,6 +825,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setStatus(DEFAULT_STATUS);
     setClosed('all');
     setAssignee('all');
+    setSource('all');
+    setWorker('all');
     setSearch('');
   };
 
@@ -1080,6 +1126,20 @@ function ActionsContent({ brand }: { brand: Brand }) {
                   label: memberLabel(member),
                 })),
               ]}
+              allLabel={t('filters.all')}
+            />
+            <FilterSelect
+              label={t('filters.source')}
+              value={source}
+              onChange={(v) => setSource(v as ActionSource | 'all')}
+              options={presentSources.map((v) => ({ value: v, label: t(`sources.${v}`) }))}
+              allLabel={t('filters.all')}
+            />
+            <FilterSelect
+              label={t('filters.worker')}
+              value={worker}
+              onChange={(v) => setWorker(v as ActionWorker | 'all')}
+              options={ACTION_WORKERS.map((v) => ({ value: v, label: t(`workers.${v}`) }))}
               allLabel={t('filters.all')}
             />
             {hasActiveFilters && (

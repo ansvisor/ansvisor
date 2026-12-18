@@ -206,6 +206,24 @@ describe('ActionBoard', () => {
     expect(more()).toBeNull();
   });
 
+  it('says on each card where the action came from', () => {
+    render([
+      base,
+      { ...base, id: 'a2', kind: 'audit_page' },
+      { ...base, id: 'a3', kind: 'chat_finding', payload: { source: 'manual', title: 'Call Ana' } },
+    ]);
+    const sources = [...container.querySelectorAll<HTMLElement>('[data-slot="action-source"]')].map(
+      (chip) => [chip.dataset.source, chip.textContent],
+    );
+    expect(sources).toEqual(
+      expect.arrayContaining([
+        ['content', 'Content'],
+        ['audit', 'Site Audit'],
+        ['manual', 'Added by hand'],
+      ]),
+    );
+  });
+
   it('puts a nightly action no one has taken on in Suggested, with Accept, Assign and Dismiss', () => {
     const onAccept = vi.fn();
     act(() => {

@@ -2689,7 +2689,9 @@
         "all": "الكل",
         "unassigned": "الجميع",
         "search": "البحث في الإجراءات…",
-        "clear": "مسح عوامل التصفية"
+        "clear": "مسح عوامل التصفية",
+        "source": "المصدر",
+        "worker": "يعمل عليه"
       },
       "sort": {
         "label": "الترتيب",
@@ -3854,7 +3856,23 @@
         "created": "تمت إضافة AC-{number}",
         "failed": "تعذّرت إضافة الإجراء. حاول مرة أخرى.",
         "manualNote": "يظهر بعنوان «أُضيف يدويًا»"
-      }
+      },
+      "workers": {
+        "agent": "وكيل",
+        "people": "الأشخاص فقط"
+      },
+      "sources": {
+        "signals": "الإشارات المرصودة",
+        "audit": "التدقيق",
+        "content": "المحتوى",
+        "prompts": "Prompts",
+        "traffic": "زيارات AI",
+        "mentions": "الإشارات",
+        "products": "المنتجات",
+        "chat": "الدردشة",
+        "manual": "أُضيف يدويًا"
+      },
+      "sourceHint": "من أين جاء هذا الإجراء"
     },
     "gettingStarted": {
       "category": "البدء",

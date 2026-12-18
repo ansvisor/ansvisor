@@ -29,6 +29,7 @@ import { actionDots, localDay, pickDot } from '@/lib/page-dots';
 import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ActionMenu, AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
+import { SourceBadge } from './source-badge';
 import { AreaCards } from './area-cards';
 import type { SuggestedAreaCards } from '@/lib/action-center/suggested-areas';
 import { DismissReasonDialog } from './dismiss-reason-dialog';
@@ -206,6 +207,7 @@ function BoardCard({
             {action.priorityScore}
           </Badge>
         ) : null}
+        <SourceBadge action={action} />
         <Badge variant="outline" className="text-[10px]">
           {tCategories(action.category)}
         </Badge>

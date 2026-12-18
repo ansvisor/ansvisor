@@ -2689,7 +2689,9 @@
         "all": "Tutti",
         "unassigned": "Tutti",
         "search": "Cerca azioni…",
-        "clear": "Cancella filtri"
+        "clear": "Cancella filtri",
+        "source": "Origine",
+        "worker": "Svolta da"
       },
       "sort": {
         "label": "Ordina",
@@ -3854,7 +3856,23 @@
         "created": "AC-{number} aggiunta",
         "failed": "Impossibile aggiungere l'azione. Riprova.",
         "manualNote": "Appare come “Aggiunta a mano”"
-      }
+      },
+      "workers": {
+        "agent": "Un agente",
+        "people": "Solo persone"
+      },
+      "sources": {
+        "signals": "Segnali",
+        "audit": "Audit",
+        "content": "Contenuti",
+        "prompts": "Prompts",
+        "traffic": "Traffico IA",
+        "mentions": "Menzioni",
+        "products": "Prodotti",
+        "chat": "Chat",
+        "manual": "Aggiunta a mano"
+      },
+      "sourceHint": "Da dove viene questa azione"
     },
     "gettingStarted": {
       "category": "Per iniziare",
