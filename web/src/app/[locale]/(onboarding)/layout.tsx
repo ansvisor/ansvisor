@@ -11,6 +11,7 @@ import type { TeamRole } from '@/components/providers/role-provider';
 import { Ga4Events } from '@/components/analytics/ga4-events';
 import { ga4MeasurementId } from '@/lib/ga4/config';
 import { sendSignupEventOnce, signupAttributionFrom } from '@/lib/signup-event';
+import { pendingInvitationToken } from '@/lib/pending-invitation';
 
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -26,6 +27,20 @@ export default async function OnboardingLayout({ children }: { children: React.R
   // account whose first page is the wizard (lib/signup-event.ts: once per
   // account).
   sendSignupEventOnce(user, signupAttributionFrom(await cookies()));
+
+  // Someone invited to a workspace who signed in without the invite link:
+  // the invitation, not a brand of their own (owner, 2026-12-18). Only while
+  // their own onboarding isn't finished; accepting moves them into the
+  // inviting workspace.
+  const { data: own } = await supabase
+    .from('profiles')
+    .select('onboarding_completed')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (!own?.onboarding_completed) {
+    const token = await pendingInvitationToken(user.email);
+    if (token) redirect(`/invite/${token}`);
+  }
 
   // An already-onboarded member whose org subscription has lapsed must not
   // re-enter the wizard (they could re-create the brand / competitors on the

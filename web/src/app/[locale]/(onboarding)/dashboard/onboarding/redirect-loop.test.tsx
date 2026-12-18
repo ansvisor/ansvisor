@@ -144,6 +144,8 @@ vi.mock('@/lib/signup-event', () => ({
   signupAttributionFrom: () => ({ adClick: null, gaClientId: null }),
 }));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
+// No pending invitation to the person's address (its own tests).
+vi.mock('@/lib/pending-invitation', () => ({ pendingInvitationToken: async () => null }));
 
 // The dashboard's own parts: what the layout draws is not under test here.
 const none = () => null;
