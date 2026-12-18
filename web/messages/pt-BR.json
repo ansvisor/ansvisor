@@ -2889,6 +2889,7 @@
         },
         "hint": "Cada coluna é ordenada pela pontuação de prioridade. O botão de um cartão o leva adiante.",
         "columns": {
+          "suggested": "Sugeridas pelo Ansvisor ou por um agente; ninguém as assumiu ainda",
           "new": "Ainda não iniciadas",
           "in_progress": "Alguém da sua equipe ou um agente está cuidando disso",
           "on_hold": "Pausadas até que algo mude",
@@ -2906,7 +2907,32 @@
           "on_hold": "Retomar: mover para Em andamento"
         },
         "due": "Prazo {date}",
-        "completedOn": "Concluído em {date}"
+        "areas": {
+          "waiting": "{count, plural, =0 {Nada pendente} other {# pendentes}}",
+          "nothing": "Nada pendente aqui agora",
+          "audit": {
+            "title": "Páginas do Site Audit",
+            "open": "Abrir Site Audit"
+          },
+          "content": {
+            "title": "Oportunidades de conteúdo",
+            "open": "Abrir Content"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Abrir Prompts",
+            "todo": "A fazer",
+            "suggestion": "Nova ideia"
+          }
+        },
+        "completedOn": "Concluído em {date}",
+        "suggested": "Sugeridas",
+        "toDo": "A fazer",
+        "accept": "Aceitar",
+        "assign": "Atribuir",
+        "dismiss": "Descartar",
+        "acceptHint": "Assumir: vai para A fazer e fica com você se ninguém a tiver",
+        "accepted": "Movida para A fazer"
       },
       "priority": {
         "label": "Prioridade",
@@ -3340,6 +3366,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Um agente}} enviou “{title}” para {to} por conta própria",
           "agent_published": "{named, select, yes {{agent}} other {Um agente}} publicou “{title}” em {to}, por conta própria",
           "still_relevant": "Mantido como ainda relevante: não está mais obsoleto",
+          "accepted": "Aceita de Sugeridas: movida para A fazer",
           "went_live": "Marcada como no ar: comparada com prompts semelhantes inalterados nos dias 7, 14, 30 e 90"
         },
         "eventParts": {
@@ -7163,6 +7190,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Todas as marcas",
+      "only": "Só {brand}",
+      "allHint": "Mostrar aqui os chats de todas as marcas, não só de {brand}",
+      "onlyHint": "Mostrar só os chats de {brand} e os sem marca",
+      "about": "Este chat é sobre {brand}.",
+      "newFor": "Novo chat para {brand}"
+    },
     "unavailable": {
       "title": "Este chat não está disponível.",
       "newChat": "Novo chat"
@@ -25442,6 +25477,37 @@
       "see_differences": "Ver as diferenças",
       "open_sources": "Abrir as fontes"
     },
+    "actionsShort": {
+      "track_topics": "Adicionar",
+      "set_kpis": "Definir",
+      "assign": "Atribuir",
+      "connect_store": "Conectar",
+      "copy_snippet": "Obter",
+      "set_up_conversions": "Configurar",
+      "connect_google": "Conectar",
+      "connect_hubspot": "Conectar",
+      "see_integrations": "Ver",
+      "add_prompts": "Adicionar",
+      "review_first": "Revisar",
+      "add_competitors": "Adicionar",
+      "choose": "Escolher",
+      "open_shelf": "Abrir",
+      "plan_report": "Planejar",
+      "open_in_editor": "Abrir",
+      "start_in_editor": "Começar",
+      "agent": "Delegar",
+      "agent_upgrade": "Fazer upgrade",
+      "list_products": "Listar",
+      "go_to_shelves": "Abrir",
+      "see_links": "Ver",
+      "open_prompts": "Abrir",
+      "see_sources": "Ver",
+      "run_audit": "Executar",
+      "see_lists": "Ver",
+      "see_pages": "Ver",
+      "see_differences": "Ver",
+      "open_sources": "Abrir"
+    },
     "doneWhen": {
       "topics": "Marca sozinho com {min} tópicos",
       "kpis": "Marca sozinho quando um KPI é salvo",
@@ -25484,6 +25550,7 @@
       "default": "Nossa escolha para começar. Quando os dados de busca dos seus prompts chegarem, recomendaremos com base neles."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# sugestão de prompt pronta} other {# sugestões de prompts prontas}}",
       "seeAllGoals": "Ver todas as metas",
       "backToPlaybook": "Voltar ao meu playbook",
       "inProgress": "Em andamento",

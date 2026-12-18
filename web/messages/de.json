@@ -2889,6 +2889,7 @@
         },
         "hint": "Jede Spalte ist nach Prioritätswert sortiert. Die Schaltfläche auf einer Karte schiebt sie weiter.",
         "columns": {
+          "suggested": "Von Ansvisor oder einem Agenten vorgeschlagen; noch hat sie niemand übernommen",
           "new": "Noch nicht begonnen",
           "in_progress": "Jemand aus Ihrem Team oder ein Agent arbeitet daran",
           "on_hold": "Pausiert, bis sich etwas ändert",
@@ -2906,7 +2907,32 @@
           "on_hold": "Fortsetzen: nach In Bearbeitung verschieben"
         },
         "due": "Fällig {date}",
-        "completedOn": "Abgeschlossen am {date}"
+        "areas": {
+          "waiting": "{count, plural, =0 {Nichts offen} other {# offen}}",
+          "nothing": "Hier wartet gerade nichts",
+          "audit": {
+            "title": "Site-Audit-Seiten",
+            "open": "Site Audit öffnen"
+          },
+          "content": {
+            "title": "Content-Chancen",
+            "open": "Content öffnen"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Prompts öffnen",
+            "todo": "Zu erledigen",
+            "suggestion": "Neue Idee"
+          }
+        },
+        "completedOn": "Abgeschlossen am {date}",
+        "suggested": "Vorgeschlagen",
+        "toDo": "Zu erledigen",
+        "accept": "Annehmen",
+        "assign": "Zuweisen",
+        "dismiss": "Verwerfen",
+        "acceptHint": "Übernehmen: wandert zu „Zu erledigen“ und gehört dir, wenn niemand sie hat",
+        "accepted": "Zu „Zu erledigen“ verschoben"
       },
       "priority": {
         "label": "Priorität",
@@ -3340,6 +3366,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Ein Agent}} hat „{title}“ eigenständig an {to} gesendet",
           "agent_published": "{named, select, yes {{agent}} other {Ein Agent}} hat „{title}“ eigenständig auf {to} veröffentlicht",
           "still_relevant": "Als weiterhin relevant beibehalten: nicht mehr veraltet",
+          "accepted": "Aus „Vorgeschlagen“ angenommen: zu „Zu erledigen“ verschoben",
           "went_live": "Als live markiert: an Tag 7, 14, 30 und 90 mit ähnlichen, unveränderten Prompts verglichen"
         },
         "eventParts": {
@@ -7168,6 +7195,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Alle Marken",
+      "only": "Nur {brand}",
+      "allHint": "Hier die Chats aller Marken zeigen, nicht nur von {brand}",
+      "onlyHint": "Nur die Chats von {brand} und die ohne Marke zeigen",
+      "about": "Dieser Chat betrifft {brand}.",
+      "newFor": "Neuer Chat für {brand}"
+    },
     "unavailable": {
       "title": "Dieser Chat ist nicht verfügbar.",
       "newChat": "Neuer Chat"
@@ -25447,6 +25482,37 @@
       "see_differences": "Unterschiede ansehen",
       "open_sources": "Quellen öffnen"
     },
+    "actionsShort": {
+      "track_topics": "Hinzufügen",
+      "set_kpis": "Festlegen",
+      "assign": "Zuweisen",
+      "connect_store": "Verbinden",
+      "copy_snippet": "Holen",
+      "set_up_conversions": "Einrichten",
+      "connect_google": "Verbinden",
+      "connect_hubspot": "Verbinden",
+      "see_integrations": "Ansehen",
+      "add_prompts": "Hinzufügen",
+      "review_first": "Prüfen",
+      "add_competitors": "Hinzufügen",
+      "choose": "Wählen",
+      "open_shelf": "Öffnen",
+      "plan_report": "Planen",
+      "open_in_editor": "Öffnen",
+      "start_in_editor": "Starten",
+      "agent": "Delegieren",
+      "agent_upgrade": "Upgraden",
+      "list_products": "Auflisten",
+      "go_to_shelves": "Öffnen",
+      "see_links": "Ansehen",
+      "open_prompts": "Öffnen",
+      "see_sources": "Ansehen",
+      "run_audit": "Ausführen",
+      "see_lists": "Ansehen",
+      "see_pages": "Ansehen",
+      "see_differences": "Ansehen",
+      "open_sources": "Öffnen"
+    },
     "doneWhen": {
       "topics": "Wird automatisch abgehakt bei {min} Themen",
       "kpis": "Wird automatisch abgehakt, sobald ein KPI gespeichert ist",
@@ -25489,6 +25555,7 @@
       "default": "Unsere Empfehlung für den Start. Sobald die Suchdaten Ihrer Prompts vorliegen, empfehlen wir auf deren Basis."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# Prompt-Vorschlag bereit} other {# Prompt-Vorschläge bereit}}",
       "seeAllGoals": "Alle Ziele ansehen",
       "backToPlaybook": "Zurück zu meinem Playbook",
       "inProgress": "Läuft",

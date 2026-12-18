@@ -2889,6 +2889,7 @@
         },
         "hint": "Każda kolumna jest posortowana według wyniku priorytetu. Przycisk na karcie przesuwa ją dalej.",
         "columns": {
+          "suggested": "Zasugerowane przez Ansvisor lub agenta; nikt ich jeszcze nie wziął",
           "new": "Jeszcze nierozpoczęte",
           "in_progress": "Zajmuje się tym ktoś z zespołu lub agent",
           "on_hold": "Wstrzymane, dopóki coś się nie zmieni",
@@ -2906,7 +2907,32 @@
           "on_hold": "Wznów: przenieś do W toku"
         },
         "due": "Termin {date}",
-        "completedOn": "Ukończono {date}"
+        "areas": {
+          "waiting": "{count, plural, =0 {Nic nie czeka} other {Czeka: #}}",
+          "nothing": "Nic tu teraz nie czeka",
+          "audit": {
+            "title": "Strony Site Audit",
+            "open": "Otwórz Site Audit"
+          },
+          "content": {
+            "title": "Okazje na treści",
+            "open": "Otwórz Content"
+          },
+          "prompts": {
+            "title": "Prompty",
+            "open": "Otwórz Prompts",
+            "todo": "Do zrobienia",
+            "suggestion": "Nowy pomysł"
+          }
+        },
+        "completedOn": "Ukończono {date}",
+        "suggested": "Sugerowane",
+        "toDo": "Do zrobienia",
+        "accept": "Akceptuj",
+        "assign": "Przypisz",
+        "dismiss": "Odrzuć",
+        "acceptHint": "Weź to: trafia do Do zrobienia i jest twoje, jeśli nikt go nie ma",
+        "accepted": "Przeniesiono do Do zrobienia"
       },
       "priority": {
         "label": "Priorytet",
@@ -3340,6 +3366,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {Agent}} samodzielnie wysłał(a) „{title}” do {to}",
           "agent_published": "{named, select, yes {{agent}} other {Agent}} samodzielnie opublikował(a) „{title}” w {to}",
           "still_relevant": "Zachowano jako wciąż aktualne: nie jest już przedawnione",
+          "accepted": "Zaakceptowano z Sugerowanych: przeniesiono do Do zrobienia",
           "went_live": "Oznaczono jako opublikowane: porównywane z podobnymi niezmienionymi promptami 7., 14., 30. i 90. dnia"
         },
         "eventParts": {
@@ -7152,6 +7179,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "Wszystkie marki",
+      "only": "Tylko {brand}",
+      "allHint": "Pokaż tu czaty wszystkich marek, nie tylko {brand}",
+      "onlyHint": "Pokaż tylko czaty {brand} i te bez marki",
+      "about": "Ten czat dotyczy {brand}.",
+      "newFor": "Nowy czat dla {brand}"
+    },
     "unavailable": {
       "title": "Ten czat jest niedostępny.",
       "newChat": "Nowy czat"
@@ -25431,6 +25466,37 @@
       "see_differences": "Zobacz różnice",
       "open_sources": "Otwórz źródła"
     },
+    "actionsShort": {
+      "track_topics": "Dodaj",
+      "set_kpis": "Ustaw",
+      "assign": "Przypisz",
+      "connect_store": "Połącz",
+      "copy_snippet": "Pobierz",
+      "set_up_conversions": "Skonfiguruj",
+      "connect_google": "Połącz",
+      "connect_hubspot": "Połącz",
+      "see_integrations": "Zobacz",
+      "add_prompts": "Dodaj",
+      "review_first": "Przejrzyj",
+      "add_competitors": "Dodaj",
+      "choose": "Wybierz",
+      "open_shelf": "Otwórz",
+      "plan_report": "Zaplanuj",
+      "open_in_editor": "Otwórz",
+      "start_in_editor": "Zacznij",
+      "agent": "Deleguj",
+      "agent_upgrade": "Ulepsz plan",
+      "list_products": "Wypisz",
+      "go_to_shelves": "Otwórz",
+      "see_links": "Zobacz",
+      "open_prompts": "Otwórz",
+      "see_sources": "Zobacz",
+      "run_audit": "Uruchom",
+      "see_lists": "Zobacz",
+      "see_pages": "Zobacz",
+      "see_differences": "Zobacz",
+      "open_sources": "Otwórz"
+    },
     "doneWhen": {
       "topics": "Odznacza się samo przy {min} tematach",
       "kpis": "Odznacza się samo po zapisaniu KPI",
@@ -25473,6 +25539,7 @@
       "default": "Nasz wybór na start. Gdy pojawią się dane wyszukiwań dla Twoich promptów, będziemy polecać na ich podstawie."
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, one {# sugestia promptu gotowa} few {# sugestie promptów gotowe} many {# sugestii promptów gotowych} other {# sugestii promptów gotowych}}",
       "seeAllGoals": "Zobacz wszystkie cele",
       "backToPlaybook": "Wróć do mojego playbooka",
       "inProgress": "W toku",

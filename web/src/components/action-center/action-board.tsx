@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Check, CirclePlay, Hourglass, Loader2 } from 'lucide-react';
+import type { ActionDismissReason } from '@/lib/action-center/registry';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StatusBoard } from '@/components/board/status-board';
@@ -20,16 +21,21 @@ import {
   BOARD_COMPLETED_DAYS,
   boardColumns,
   isInReview,
+  isSuggested,
   nextBoardStatus,
   type BoardColumn,
 } from '@/lib/action-center/board';
 import { actionDots, localDay, pickDot } from '@/lib/page-dots';
 import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
+import { ActionMenu, AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
+import { AreaCards } from './area-cards';
+import type { SuggestedAreaCards } from '@/lib/action-center/suggested-areas';
+import { DismissReasonDialog } from './dismiss-reason-dialog';
 
 /** Each column's dot, the colour its status badge has in the list. */
 const COLUMN_DOT: Record<BoardColumn, string> = {
+  suggested: 'bg-amber-400',
   new: 'bg-blue-500',
   in_progress: 'bg-teal-500',
   on_hold: 'bg-amber-500',
@@ -51,16 +57,31 @@ export function ActionBoard({
   newIds,
   onSelect,
   onMove,
+  onAccept,
   busyIds,
   canMove = true,
+  areaCards,
+  onDelete,
+  onKeep,
+  onStartNow,
+  canDelete = false,
 }: {
   /** The actions the list's filters keep, whatever their status. */
   actions: ActionItem[];
   newIds?: Set<string>;
   onSelect: (action: ActionItem) => void;
-  onMove: (action: ActionItem, status: ActionStatus) => void;
+  onMove: (action: ActionItem, status: ActionStatus, reason?: ActionDismissReason | null) => void;
+  /** Accept a suggested action: it moves to To do (acceptAction). */
+  onAccept?: (action: ActionItem) => void;
   busyIds?: Set<string>;
   canMove?: boolean;
+  /** Suggested's live Audit, Content and Prompts cards; undefined while read. */
+  areaCards?: SuggestedAreaCards | null;
+  /** With it, each card has the list's ... menu: a status, keep, start, delete. */
+  onDelete?: (action: ActionItem) => void;
+  onKeep?: (action: ActionItem) => void;
+  onStartNow?: (action: ActionItem) => void;
+  canDelete?: boolean;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
   const tTexts = useTranslations('actionCenter.actionTexts');
@@ -76,13 +97,19 @@ export function ActionBoard({
       pageSize={BOARD_COLUMN_CARDS}
       columns={BOARD_COLUMNS.map((column) => ({
         key: column,
-        title: t(`status.${column}`),
+        title:
+          column === 'suggested'
+            ? t('board.suggested')
+            : column === 'new'
+              ? t('board.toDo')
+              : t(`status.${column}`),
         hint:
           column === 'completed'
             ? t('board.columns.completed', { days: BOARD_COMPLETED_DAYS })
             : t(`board.columns.${column}`),
         dot: COLUMN_DOT[column],
         items: columns[column],
+        lead: column === 'suggested' && areaCards ? <AreaCards cards={areaCards} /> : undefined,
       }))}
       cardKey={(action) => action.id}
       renderCard={(action) => (
@@ -94,6 +121,21 @@ export function ActionBoard({
           canMove={canMove}
           onSelect={onSelect}
           onMove={onMove}
+          onAccept={onAccept}
+          menu={
+            onDelete ? (
+              <ActionMenu
+                action={action}
+                title={actionTexts(shownAction(action), tTexts).title}
+                canDelete={canDelete}
+                disabled={busyIds?.has(action.id) ?? false}
+                onStatusChange={onMove}
+                onKeep={onKeep}
+                onDelete={onDelete}
+                onStartNow={onStartNow}
+              />
+            ) : null
+          }
         />
       )}
       emptyText={t('board.empty')}
@@ -111,6 +153,8 @@ function BoardCard({
   canMove,
   onSelect,
   onMove,
+  onAccept,
+  menu,
 }: {
   action: ActionItem;
   title: string;
@@ -118,7 +162,10 @@ function BoardCard({
   busy: boolean;
   canMove: boolean;
   onSelect: (action: ActionItem) => void;
-  onMove: (action: ActionItem, status: ActionStatus) => void;
+  onMove: (action: ActionItem, status: ActionStatus, reason?: ActionDismissReason | null) => void;
+  onAccept?: (action: ActionItem) => void;
+  /** The list's ... menu, at the card's top right. */
+  menu?: React.ReactNode;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
   const tCategories = useTranslations('actionCenter.actionCategories');
@@ -126,7 +173,9 @@ function BoardCard({
   const locale = intlLocaleOf(useLocale());
   const viewer = useDotViewer();
   const { guard } = useUpgradeGate();
-  const next = nextBoardStatus(action.status);
+  const [dismissing, setDismissing] = useState(false);
+  const suggested = isSuggested(action);
+  const next = suggested ? null : nextBoardStatus(action.status);
   const MoveIcon = next ? MOVE_ICON[action.status as keyof typeof MOVE_ICON] : null;
   const moveLabel = next ? t(`board.move.${action.status}`) : null;
   const who = action.assignee ? assigneeLabel(action.assignee) : t('everyone');
@@ -173,6 +222,11 @@ function BoardCard({
         )}
         {isNew && <NewMark />}
         <PageDot dot={pickDot(actionDots(action, action.dotFacts, localDay(new Date())), viewer)} />
+        {menu && (
+          <div className="-my-1 -me-1 ms-auto" data-slot="board-card-menu">
+            {menu}
+          </div>
+        )}
       </div>
 
       <button
@@ -237,6 +291,52 @@ function BoardCard({
           </Button>
         )}
       </div>
+
+      {suggested && canMove && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5" data-slot="board-suggested">
+          {onAccept && (
+            <Button
+              type="button"
+              size="sm"
+              className="h-7 rounded-full px-3 text-xs"
+              data-action="actions.board.accept"
+              disabled={busy}
+              title={t('board.acceptHint')}
+              onClick={guard(() => onAccept(action), { action: tActions('changeActionStatus') })}
+            >
+              {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {t('board.accept')}
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 rounded-full px-3 text-xs"
+            data-action="actions.board.assign"
+            disabled={busy}
+            onClick={() => onSelect(action)}
+          >
+            {t('board.assign')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 rounded-full px-2 text-xs text-muted-foreground"
+            data-action="actions.board.dismiss"
+            disabled={busy}
+            onClick={guard(() => setDismissing(true), { action: tActions('changeActionStatus') })}
+          >
+            {t('board.dismiss')}
+          </Button>
+          <DismissReasonDialog
+            open={dismissing}
+            onOpenChange={setDismissing}
+            onChoose={(reason) => onMove(action, 'dismissed', reason)}
+          />
+        </div>
+      )}
     </div>
   );
 }

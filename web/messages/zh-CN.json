@@ -2889,6 +2889,7 @@
         },
         "hint": "每一列按优先级评分排序。卡片上的按钮可将其推进到下一步。",
         "columns": {
+          "suggested": "由 Ansvisor 或代理建议，还没有人接手",
           "new": "尚未开始",
           "in_progress": "团队成员或代理正在处理",
           "on_hold": "暂停，等待情况变化",
@@ -2906,7 +2907,32 @@
           "on_hold": "继续：移至进行中"
         },
         "due": "截止 {date}",
-        "completedOn": "{date} 完成"
+        "areas": {
+          "waiting": "{count, plural, =0 {暂无待处理} other {# 项待处理}}",
+          "nothing": "目前这里没有待处理的内容",
+          "audit": {
+            "title": "Site Audit 页面",
+            "open": "打开 Site Audit"
+          },
+          "content": {
+            "title": "内容机会",
+            "open": "打开 Content"
+          },
+          "prompts": {
+            "title": "提示词",
+            "open": "打开 Prompts",
+            "todo": "待办",
+            "suggestion": "新想法"
+          }
+        },
+        "completedOn": "{date} 完成",
+        "suggested": "建议",
+        "toDo": "待办",
+        "accept": "接受",
+        "assign": "指派",
+        "dismiss": "忽略",
+        "acceptHint": "接手：移到待办，若无人负责则由你负责",
+        "accepted": "已移到待办"
       },
       "priority": {
         "label": "优先级",
@@ -3340,6 +3366,7 @@
           "agent_went_live": "{named, select, yes {{agent}} other {智能体}}已自动将“{title}”发送至 {to}",
           "agent_published": "{named, select, yes {{agent}} other {智能体}}已自动在 {to} 上发布“{title}”",
           "still_relevant": "保留为仍然相关：不再过时",
+          "accepted": "从建议中接受：已移到待办",
           "went_live": "已标记为上线：在第 7、14、30 和 90 天与未改动的类似 Prompt 对比"
         },
         "eventParts": {
@@ -7106,6 +7133,14 @@
     }
   },
   "chatShell": {
+    "brandScope": {
+      "all": "所有品牌",
+      "only": "仅 {brand}",
+      "allHint": "在此显示所有品牌的聊天，而不只是 {brand}",
+      "onlyHint": "仅显示 {brand} 的聊天和不属于任何品牌的聊天",
+      "about": "此聊天与 {brand} 有关。",
+      "newFor": "为 {brand} 新建聊天"
+    },
     "unavailable": {
       "title": "此聊天不可用。",
       "newChat": "新聊天"
@@ -25385,6 +25420,37 @@
       "see_differences": "查看差异",
       "open_sources": "打开来源"
     },
+    "actionsShort": {
+      "track_topics": "添加",
+      "set_kpis": "设置",
+      "assign": "分配",
+      "connect_store": "连接",
+      "copy_snippet": "获取",
+      "set_up_conversions": "设置",
+      "connect_google": "连接",
+      "connect_hubspot": "连接",
+      "see_integrations": "查看",
+      "add_prompts": "添加",
+      "review_first": "审核",
+      "add_competitors": "添加",
+      "choose": "选择",
+      "open_shelf": "打开",
+      "plan_report": "规划",
+      "open_in_editor": "打开",
+      "start_in_editor": "开始",
+      "agent": "委派",
+      "agent_upgrade": "升级",
+      "list_products": "列出",
+      "go_to_shelves": "打开",
+      "see_links": "查看",
+      "open_prompts": "打开",
+      "see_sources": "查看",
+      "run_audit": "运行",
+      "see_lists": "查看",
+      "see_pages": "查看",
+      "see_differences": "查看",
+      "open_sources": "打开"
+    },
     "doneWhen": {
       "topics": "达到 {min} 个主题时自动勾选",
       "kpis": "保存一个 KPI 后自动勾选",
@@ -25427,6 +25493,7 @@
       "default": "我们推荐的起点。等您的 Prompts 的搜索数据汇入后，我们会据此推荐。"
     },
     "page": {
+      "promptSuggestionsReady": "{count, plural, other {已备好 # 条提示词建议}}",
       "seeAllGoals": "查看所有目标",
       "backToPlaybook": "返回我的 Playbook",
       "inProgress": "进行中",

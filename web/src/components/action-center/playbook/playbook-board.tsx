@@ -17,6 +17,7 @@ import {
 } from '@/lib/playbooks/board';
 import { cn } from '@/lib/utils';
 import { StepButton } from './playbook-step';
+import { PromptSuggestionsNote } from './playbook-step-actions';
 
 /** Each column's dot: the colour its status has on the Actions board. */
 const COLUMN_DOT: Record<PlaybookBoardColumn, string> = {
@@ -205,6 +206,9 @@ function StepCard({
           </p>
         </div>
       )}
+      {!done && step.actions.some((action) => action.kind === 'add_prompts') && (
+        <PromptSuggestionsNote className="mt-1.5 block text-[11px] font-medium text-foreground/80" />
+      )}
       <div className="mt-2.5 flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
           {[t(`owners.${step.owner}`), time].filter(Boolean).join(' · ')}
@@ -229,6 +233,7 @@ function StepCard({
               step={step}
               agentsOn={agentsOn}
               onOpen={() => onOpen(step)}
+              short
             />
           </div>
         ) : null}

@@ -51,14 +51,18 @@ const onSelect = vi.fn();
 const onMove = vi.fn();
 const openUpgrade = vi.fn();
 
-function render(actions: ActionItem[], isLocked = false) {
+function render(
+  actions: ActionItem[],
+  isLocked = false,
+  extra: Partial<React.ComponentProps<typeof ActionBoard>> = {},
+) {
   act(() => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <ActionBoard actions={actions} onSelect={onSelect} onMove={onMove} />
+          <ActionBoard actions={actions} onSelect={onSelect} onMove={onMove} {...extra} />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -85,6 +89,14 @@ afterEach(() => {
 });
 
 describe('ActionBoard', () => {
+  it('gives each card the list’s ... menu when the page can delete, and none otherwise', () => {
+    render([base]);
+    expect(container.querySelector('[data-slot="board-card-menu"]')).toBeNull();
+    render([base], false, { onDelete: vi.fn(), canDelete: true });
+    const menu = container.querySelector('[data-slot="board-card-menu"] button');
+    expect(menu?.getAttribute('aria-label')).toContain('Win back');
+  });
+
   it('shows a column per status with its count, the cards by priority, and no Dismissed', () => {
     render([
       { ...base, id: 'low', priorityScore: 30, priorityLevel: 'low' },
@@ -94,7 +106,7 @@ describe('ActionBoard', () => {
       { ...base, id: 'gone', status: 'dismissed' },
     ]);
     const headings = [...container.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings).toEqual(['New2', 'In Progress1', 'On Hold0', 'Completed1']);
+    expect(headings).toEqual(['Suggested0', 'To do2', 'In Progress1', 'On Hold0', 'Completed1']);
     expect(cards('new')).toEqual(['high', 'low']);
     expect(cards('in_progress')).toEqual(['doing']);
     expect(column('on_hold').textContent).toContain('Nothing here');
@@ -192,5 +204,74 @@ describe('ActionBoard', () => {
     act(() => more()!.click());
     expect(cards('new')).toHaveLength(45);
     expect(more()).toBeNull();
+  });
+
+  it('puts a nightly action no one has taken on in Suggested, with Accept, Assign and Dismiss', () => {
+    const onAccept = vi.fn();
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <UpgradeDialogContext.Provider
+            value={{ isLocked: false, reason: 'ended', adminName: null, openUpgrade }}
+          >
+            <ActionBoard
+              actions={[{ ...base, id: 'nightly', kind: 'f14_fix_canonical_tags' }, base]}
+              onSelect={onSelect}
+              onMove={onMove}
+              onAccept={onAccept}
+            />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(cards('suggested')).toEqual(['nightly']);
+    expect(cards('new')).toEqual(['a1']);
+    const card = column('suggested').querySelector<HTMLElement>('[data-action-id="nightly"]')!;
+    expect(card.querySelector('[data-action^="actions.board.move"]')).toBeNull();
+    act(() =>
+      card.querySelector<HTMLButtonElement>('[data-action="actions.board.accept"]')!.click(),
+    );
+    expect(onAccept).toHaveBeenCalledWith(expect.objectContaining({ id: 'nightly' }));
+    act(() =>
+      card.querySelector<HTMLButtonElement>('[data-action="actions.board.assign"]')!.click(),
+    );
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'nightly' }));
+  });
+
+  it('shows the live area cards at the top of Suggested, a row linking to its area', () => {
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <UpgradeDialogContext.Provider
+            value={{ isLocked: false, reason: 'ended', adminName: null, openUpgrade }}
+          >
+            <ActionBoard
+              actions={[base]}
+              onSelect={onSelect}
+              onMove={onMove}
+              areaCards={{
+                audit: {
+                  count: 4,
+                  rows: [
+                    { id: 'p', label: '/pricing', priority: 82, href: '/dashboard/audit/au1' },
+                  ],
+                  href: '/dashboard/audit',
+                },
+                content: { count: 0, rows: [], href: '/dashboard/content' },
+                prompts: null,
+              }}
+            />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    const areas = column('suggested').querySelectorAll<HTMLElement>('[data-area]');
+    expect([...areas].map((a) => a.dataset.area)).toEqual(['audit', 'content']);
+    expect(areas[0].textContent).toContain('4 waiting');
+    expect(areas[0].querySelector('a[href$="/dashboard/audit/au1"]')?.textContent).toContain(
+      '/pricing',
+    );
+    expect(areas[1].textContent).toContain('Nothing waiting here now');
+    expect(column('suggested').textContent).not.toContain('Nothing here');
   });
 });
