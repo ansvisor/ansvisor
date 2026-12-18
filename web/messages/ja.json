@@ -1479,6 +1479,11 @@
         "weekTitle": "今週のフォーカス",
         "needsPlan": "プランが必要です"
       },
+      "rowStatus": {
+        "todo": "未着手",
+        "in_progress": "進行中",
+        "done": "完了"
+      },
       "strip": {
         "title": "{count, plural, =0 {今日のフォーカス} other {今日のフォーカス · #件のタスク}}",
         "time": {

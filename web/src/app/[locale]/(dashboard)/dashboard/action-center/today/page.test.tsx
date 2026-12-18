@@ -502,13 +502,13 @@ describe('Action Center › Today', () => {
     expect(text('[data-loop-step="answers"]')).toBe('2 · AI answers7 of 44 in');
   });
 
-  it('puts Waiting for you and Where you stand in a summary row, the rest across the page', async () => {
+  it("puts Today's focus first, then Waiting for you and Where you stand in a summary row, the rest across the page", async () => {
     await draw();
     expect(titles()).toEqual([
+      "Today's focus",
       'Waiting for you',
       'Where you stand',
       'Since yesterday',
-      "Today's focus",
       'Finish setting up',
     ]);
     expect(summaryRow()).toEqual(['waiting', 'stand']);
@@ -537,11 +537,11 @@ describe('Action Center › Today', () => {
     });
     await draw();
     expect(titles()).toEqual([
+      "Today's focus",
       'Waiting for you',
       'Where you stand',
       'Since yesterday',
       'Your playbook',
-      "Today's focus",
     ]);
     // The playbook's setup phase took Getting started's place: no Finish setting up beside it.
     expect(container.querySelector('[data-today-part="setup"]')).toBeNull();
@@ -1025,10 +1025,10 @@ describe('Action Center › Today', () => {
       reads.getTodayOverview.mockImplementation(pending);
       await draw();
       expect(titles()).toEqual([
+        "Today's focus",
         'Waiting for you',
         'Where you stand',
         'Since yesterday',
-        "Today's focus",
       ]);
       expect(summaryRow()).toEqual(['waiting', 'stand']);
       // Nothing of the normal day is read before the overview says it is one.
@@ -1879,11 +1879,11 @@ describe('Action Center › Today', () => {
       reads.trackTopicPrompts.mockResolvedValue({ ok: true, added: 3, waiting: 1 });
     });
 
-    it("offers a topic on the person's Monday, under Today's focus, with why and the spots", async () => {
+    it("offers a topic on the person's Monday, under Since yesterday, with why and the spots", async () => {
       await draw();
       expect(reads.getTodayTopic).toHaveBeenCalledWith('b1');
       const parts = titles();
-      expect(parts.indexOf('Cold brew')).toBe(parts.indexOf("Today's focus") + 1);
+      expect(parts.indexOf('Cold brew')).toBe(parts.indexOf('Since yesterday') + 1);
       expect(card()!.className).toContain('border-dashed');
       expect(card()!.textContent).toContain('New area to track');
       expect(card()!.textContent).toContain(

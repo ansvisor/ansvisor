@@ -1479,6 +1479,11 @@
         "weekTitle": "Priorités de la semaine",
         "needsPlan": "Nécessite un plan"
       },
+      "rowStatus": {
+        "todo": "À faire",
+        "in_progress": "En cours",
+        "done": "Terminé"
+      },
       "strip": {
         "title": "{count, plural, =0 {Priorités du jour} one {Priorités du jour · 1 tâche} other {Priorités du jour · # tâches}}",
         "time": {

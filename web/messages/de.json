@@ -1479,6 +1479,11 @@
         "weekTitle": "Fokus dieser Woche",
         "needsPlan": "Plan erforderlich"
       },
+      "rowStatus": {
+        "todo": "Zu erledigen",
+        "in_progress": "In Arbeit",
+        "done": "Erledigt"
+      },
       "strip": {
         "title": "{count, plural, =0 {Heutiger Fokus} one {Heutiger Fokus · 1 Aufgabe} other {Heutiger Fokus · # Aufgaben}}",
         "time": {

@@ -1479,6 +1479,11 @@
         "weekTitle": "Foco desta semana",
         "needsPlan": "Precisa de um plano"
       },
+      "rowStatus": {
+        "todo": "A fazer",
+        "in_progress": "Em andamento",
+        "done": "Feito"
+      },
       "strip": {
         "title": "{count, plural, =0 {Foco de hoje} one {Foco de hoje · 1 tarefa} other {Foco de hoje · # tarefas}}",
         "time": {

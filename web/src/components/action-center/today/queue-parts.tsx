@@ -10,6 +10,8 @@ import type { UpNextItem } from '@/lib/actions/today-queue';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { todayColumnOf } from '@/lib/action-center/today-board';
+import { StatusBox } from './today-parts';
 
 /**
  * Today's queue (development plan, item 02): the chips that show the
@@ -88,7 +90,8 @@ export function SourceTags({ sources }: { sources: readonly QueueSource[] }) {
 
 /**
  * Up next: the ranking's actions after the focus, in its order, each with
- * its score, sources and steps done; its button opens the action.
+ * its status box, score, sources and steps done; its button, the same width
+ * on every row, opens the action.
  */
 export function UpNextList({
   items,
@@ -115,6 +118,7 @@ export function UpNextList({
               data-up-next-id={item.id}
               className="flex items-center gap-3 border-t py-2.5"
             >
+              <StatusBox status={todayColumnOf(action.status) ?? 'todo'} />
               <span
                 title={t('score', { score: action.priorityScore ?? '—' })}
                 className="flex h-8 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-semibold tabular-nums"
@@ -134,12 +138,17 @@ export function UpNextList({
               </div>
               <Link
                 href={actionHref(item.id)}
-                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'sm' }),
+                  'w-40 shrink-0 justify-center',
+                )}
                 onClick={() =>
                   track('today_up_next_clicked', { position: index + 1, action_kind: action.kind })
                 }
               >
-                {action.taskCompleted > 0 ? tFocus('continue') : tFocus('start')}
+                <span className="truncate">
+                  {action.taskCompleted > 0 ? tFocus('continue') : tFocus('start')}
+                </span>
               </Link>
             </li>
           );

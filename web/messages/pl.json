@@ -1479,6 +1479,11 @@
         "weekTitle": "Priorytety na ten tydzień",
         "needsPlan": "Wymaga planu"
       },
+      "rowStatus": {
+        "todo": "Do zrobienia",
+        "in_progress": "W toku",
+        "done": "Zrobione"
+      },
       "strip": {
         "title": "{count, plural, =0 {Dzisiejszy fokus} one {Dzisiejszy fokus · 1 zadanie} few {Dzisiejszy fokus · # zadania} many {Dzisiejszy fokus · # zadań} other {Dzisiejszy fokus · # zadania}}",
         "time": {

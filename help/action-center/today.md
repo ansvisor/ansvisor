@@ -1,7 +1,7 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, list or board, today board, to do, in progress, done today, let the agent do it, review and approve, start the first task, agent can do, assigned to me, done yesterday, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
+keywords: [today, action center, status box, result will be measured, list or board, today board, to do, in progress, done today, let the agent do it, review and approve, start the first task, agent can do, assigned to me, done yesterday, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
 updated: 2026-12-18
@@ -44,16 +44,20 @@ Each card keeps its place and fills in once its own data is in. To ask about any
 
 For a paused brand, or one whose last run finished more than 36 hours ago, **Where you stand** shows the day of that run in place of the change, and **Results** in the loop shows the score without one: nothing new came in to move it. A paused brand's **Prompts** cell says **Paused**.
 
+## Today's focus on the List
+
+On the **List**, the work comes first: under the line about what AI brought yesterday sits the dark **Today's focus** strip (how many tasks, about how long those left take, how many are done today, and **Start the first task**), then **Today's focus** itself. Each row starts with a status box: empty for to do, blue for in progress, green with a tick for done. Each has one main button (**Let the agent do it**, **Review and approve**, **Continue** or **Start**) that keeps its place; a long label ends in "…". Tasks completed today follow the open ones, with the time they were done and "Result will be measured on the next runs". After a plan ends, the strip and done rows don't show.
+
 ## Since yesterday and Today's focus
 
-Both run across the page, under the two cards.
+Both run across the page.
 
 - **Since yesterday**: up to 5 rows of the biggest changes since your last visit, marked **Up**, **Down** or **Rival**; click a row to open its action. Changes of one kind share a row ("5 rivals are mentioned far more than you · 1 action"); **Show all** lists each. Low-impact ones are in **All signals**. On a Monday it reads "Since Friday". A quiet day says so.
 - **Today's focus**: your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**.
 
 ## Up next, Later and the source chips
 
-Under **Today's focus**, **Up next** lists the next 7 actions by the same ranking, each with its Priority Score, where it came from and the steps done. **Start** or **Continue** opens one. **Later** says how many more there are and opens the **Board**.
+Under **Today's focus**, **Up next** lists the next 7 actions by the same ranking, each with its status box, Priority Score, where it came from and the steps done. **Start** or **Continue** opens one. **Later** says how many more there are and opens the **Board**.
 
 Each action is tagged with where it came from, and the chips above the focus show only those:
 

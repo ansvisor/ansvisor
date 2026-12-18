@@ -1479,6 +1479,11 @@
         "weekTitle": "In evidenza questa settimana",
         "needsPlan": "Richiede un piano"
       },
+      "rowStatus": {
+        "todo": "Da fare",
+        "in_progress": "In corso",
+        "done": "Fatto"
+      },
       "strip": {
         "title": "{count, plural, =0 {Focus di oggi} one {Focus di oggi · 1 attività} other {Focus di oggi · # attività}}",
         "time": {
