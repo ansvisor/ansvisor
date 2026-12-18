@@ -130,6 +130,7 @@ vi.mock('./_leaderboard', () => ({
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
 vi.mock('./_earned-card', () => ({ EarnedCard: () => <div>EARNED</div> }));
+vi.mock('./_this-month-card', () => ({ ThisMonthCard: () => <div>THIS MONTH</div> }));
 vi.mock('./_topic-heatmap', () => ({ TopicHeatmap: () => <div>TOPICS</div> }));
 // The Opportunities card, with what the page last gave it.
 const opportunitiesCard = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));
@@ -342,9 +343,10 @@ describe('the Overview tab while it loads', () => {
     await act(async () => answer(insights()));
     expect(container.querySelector('[data-testid="overview-skeleton"]')).toBeNull();
     expect(container.textContent).toContain('KPI CARDS');
-    // Plan v3 item 5: what we earned you sits above the metric cards.
+    // Plan v3 items 4 and 5: the month's work, then what we earned you, above the metric cards.
     const text = container.textContent ?? '';
-    expect(text.indexOf('EARNED')).toBeGreaterThan(-1);
+    expect(text.indexOf('THIS MONTH')).toBeGreaterThan(-1);
+    expect(text.indexOf('THIS MONTH')).toBeLessThan(text.indexOf('EARNED'));
     expect(text.indexOf('EARNED')).toBeLessThan(text.indexOf('KPI CARDS'));
   });
 

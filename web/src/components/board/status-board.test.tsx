@@ -39,7 +39,10 @@ const column = (key: string, items: string[]): StatusBoardColumn<string> => ({
   items,
 });
 
-function render(columns: StatusBoardColumn<string>[]) {
+function render(
+  columns: StatusBoardColumn<string>[],
+  onDropCard?: (cardKey: string, columnKey: string) => void,
+) {
   act(() =>
     root.render(
       <StatusBoard
@@ -53,6 +56,7 @@ function render(columns: StatusBoardColumn<string>[]) {
         emptyText="Nothing here"
         moreText={(n) => `Show ${n} more`}
         moreAction="more"
+        onDropCard={onDropCard}
       />,
     ),
   );
@@ -107,6 +111,41 @@ describe('StatusBoard', () => {
     expect(full.textContent).toContain('first card');
     expect(full.querySelector('h3')?.textContent).toBe('new1');
     expect(empty.textContent).toContain('Nothing here');
+  });
+
+  it('lets cards be dragged to another column only when the page takes the drop', () => {
+    let board = render([column('new', ['first card']), column('done', [])]);
+    expect(board.querySelector('li')?.getAttribute('draggable')).toBeNull();
+
+    const drops: [string, string][] = [];
+    board = render([column('new', ['first card']), column('done', [])], (card, to) =>
+      drops.push([card, to]),
+    );
+    const card = board.querySelector('li')!;
+    expect(card.getAttribute('draggable')).toBe('true');
+    // jsdom has no DataTransfer: a stand-in that keeps what is set.
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (type: string, value: string) => data.set(type, value),
+      getData: (type: string) => data.get(type) ?? '',
+      get types() {
+        return [...data.keys()];
+      },
+      effectAllowed: '',
+      dropEffect: '',
+    };
+    const fire = (target: Element, type: string) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.assign(event, { dataTransfer });
+      act(() => {
+        target.dispatchEvent(event);
+      });
+    };
+    const done = board.querySelectorAll('section')[1];
+    fire(card, 'dragstart');
+    fire(done, 'dragover');
+    fire(done, 'drop');
+    expect(drops).toEqual([['first card', 'done']]);
   });
 });
 

@@ -1479,6 +1479,67 @@
         "weekTitle": "今週のフォーカス",
         "needsPlan": "プランが必要です"
       },
+      "rowStatus": {
+        "todo": "未着手",
+        "in_progress": "進行中",
+        "done": "完了"
+      },
+      "strip": {
+        "title": "{count, plural, =0 {今日のフォーカス} other {今日のフォーカス · #件のタスク}}",
+        "time": {
+          "minutes": "約{count}分",
+          "hours": "約{count}時間"
+        },
+        "reason": "最も効果の大きいものから始めましょう：{reason}",
+        "noReason": "最も効果の大きいものから始めましょう。",
+        "allDone": "今日のタスクはすべて完了しました。",
+        "empty": "今は取り組むものがありません。新しいアクションは夜間チェックの後に届きます。",
+        "progress": "{total}件中{done}件完了",
+        "start": "最初のタスクを始める"
+      },
+      "board": {
+        "label": "ステータス別の今日のタスク",
+        "chipsLabel": "表示",
+        "chips": {
+          "all": "すべて",
+          "agent": "エージェントが対応可能",
+          "high": "影響大",
+          "mine": "自分に割り当て"
+        },
+        "columns": {
+          "todo": "未着手",
+          "in_progress": "進行中",
+          "done": "完了"
+        },
+        "hint": {
+          "todo": "まだ始まっていません",
+          "in_progress": "作業中",
+          "done": "今日完了",
+          "review": "{count}件があなたの承認待ち",
+          "time": {
+            "minutes": "残り約{count}分",
+            "hours": "残り約{count}時間"
+          }
+        },
+        "empty": "ここには何もありません",
+        "impact": "影響度：{level}",
+        "agentCan": "エージェントが対応可能",
+        "cardTime": {
+          "minutes": "~{count}分",
+          "hours": "~{count}時間"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count}件のプロンプト",
+        "measured": "結果は次回以降の実行で測定されます",
+        "primary": {
+          "agent": "エージェントに任せる",
+          "review": "確認して承認",
+          "continue": "続ける",
+          "start": "開始"
+        },
+        "doneStays": "完了したタスクはここでは完了のままです。Actionsから再開できます。",
+        "yesterday": "昨日{count}件のタスクを完了"
+      },
       "stand": {
         "title": "現在の状況",
         "change": "昨日比 {change}",
@@ -12024,6 +12085,32 @@
       "firstMeasurement": "初回の計測",
       "trendFromDay3": "推移は3日目から",
       "firstDaysHint": "変化と推移の線は、トラッキング3日目から表示されます。"
+    },
+    "thisMonth": {
+      "title": "今月の Ansvisor の成果",
+      "infoLabel": "このカードについて",
+      "info": "今月 Action Center で完了したアクションです。エージェントが実施：エージェントが自ら変更を公開しました。あなたの承認で：エージェントが用意したものをあなたが承認したか、ご自身で実施しました。節約時間は推定値で、それ以外の数値はすべて計測値です。",
+      "loading": "今月の成果を読み込み中",
+      "readError": "今月の成果を読み込めませんでした",
+      "completed": "{count, plural, other {件のタスク完了}}",
+      "byAgents": "{count} 件をエージェントが実施",
+      "withYou": "{count} 件をあなたの承認で実施",
+      "saved": "{unit, select, hours {約{value}時間} other {約{value}分}}",
+      "savedLabel": "の時間を節約 · 推定",
+      "savedInfoLabel": "節約時間の推定方法",
+      "savedInfo": "これは推定値です。今月完了したアクションのうち、エージェントが実施または準備したものについて、各タスクに書かれた所要時間の見積もり（例：\"~2h\"）を合計しています。すべて手作業で行ったアクションと見積もりのないタスクは含みません。1日は8時間として数えます。\"1–2h\" のような範囲は小さい方の値を使います。",
+      "movedUp": "{count, plural, other {件のプロンプトで順位上昇}}",
+      "movedUpInfoLabel": "順位が上がったプロンプトの数え方",
+      "movedUpInfo": "平均順位（Tracked Prompts と同じく四捨五入）が、直前の同じ日数より今月の方が高いプロンプトです。各バーは1つの AI プラットフォームです。",
+      "movedUpBar": "{platform}: {count}",
+      "feedLabel": "最近完了したタスク",
+      "measuring": "計測中",
+      "citations": "{count, plural, other {# 件の引用}}",
+      "rankLabel": "順位 {before} → {after}",
+      "citationsLabel": "引用 {before} → {after}",
+      "empty": "今月はまだ完了したタスクはありません。",
+      "open": "{count, plural, =0 {対応待ちのタスクはありません} other {# 件のタスクが対応待ちです}}",
+      "actionCenter": "Action Center"
     },
     "platforms": {
       "title": "AIプラットフォーム別",
@@ -24891,6 +24978,24 @@
     "noChecks": "確認が必要なカードはありません。すべてのカードでサイトに一致する十分な質問が見つかりました。"
   },
   "playbooks": {
+    "board": {
+      "label": "ステータス別のPlaybookステップ",
+      "columns": {
+        "todo": "未着手",
+        "in_progress": "進行中",
+        "done": "完了"
+      },
+      "hint": {
+        "todo": "始めるステップはありません",
+        "in_progress": "進行中のステップはありません",
+        "done": "まだ完了したものはありません"
+      },
+      "steps": "{single, select, yes {ステップ{range}} other {ステップ{range}}}",
+      "empty": "ここには何もありません",
+      "more": "さらに{count}件表示",
+      "stepPhase": "ステップ{n} · {phase}",
+      "next": "次のステップ"
+    },
     "results": {
       "title": "開始してから",
       "about": "Playbookの1日目からのデータで測定しています。",

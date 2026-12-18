@@ -1479,6 +1479,67 @@
         "weekTitle": "이번 주의 집중 과제",
         "needsPlan": "계획 필요"
       },
+      "rowStatus": {
+        "todo": "할 일",
+        "in_progress": "진행 중",
+        "done": "완료"
+      },
+      "strip": {
+        "title": "{count, plural, =0 {오늘의 집중} other {오늘의 집중 · 작업 #개}}",
+        "time": {
+          "minutes": "약 {count}분",
+          "hours": "약 {count}시간"
+        },
+        "reason": "영향이 가장 큰 것부터 시작하세요: {reason}",
+        "noReason": "영향이 가장 큰 것부터 시작하세요.",
+        "allDone": "오늘 할 일을 모두 마쳤습니다.",
+        "empty": "지금은 집중할 항목이 없습니다. 새 액션은 야간 점검 후에 도착합니다.",
+        "progress": "{total}개 중 {done}개 완료",
+        "start": "첫 작업 시작"
+      },
+      "board": {
+        "label": "상태별 오늘의 작업",
+        "chipsLabel": "표시",
+        "chips": {
+          "all": "전체",
+          "agent": "에이전트 가능",
+          "high": "영향 큼",
+          "mine": "나에게 할당됨"
+        },
+        "columns": {
+          "todo": "할 일",
+          "in_progress": "진행 중",
+          "done": "완료"
+        },
+        "hint": {
+          "todo": "아직 시작 전",
+          "in_progress": "작업 중",
+          "done": "오늘 완료",
+          "review": "{count}개가 승인을 기다립니다",
+          "time": {
+            "minutes": "약 {count}분 남음",
+            "hours": "약 {count}시간 남음"
+          }
+        },
+        "empty": "항목이 없습니다",
+        "impact": "영향: {level}",
+        "agentCan": "에이전트 가능",
+        "cardTime": {
+          "minutes": "~{count}분",
+          "hours": "~{count}시간"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "프롬프트 {count}개",
+        "measured": "결과는 다음 실행에서 측정됩니다",
+        "primary": {
+          "agent": "에이전트에게 맡기기",
+          "review": "검토 후 승인",
+          "continue": "계속",
+          "start": "시작"
+        },
+        "doneStays": "완료된 작업은 여기서 완료 상태로 유지됩니다. Actions에서 다시 열 수 있습니다.",
+        "yesterday": "어제 작업 {count}개 완료"
+      },
       "stand": {
         "title": "현재 상태",
         "change": "어제 대비 {change}",
@@ -12000,6 +12061,32 @@
       "firstMeasurement": "첫 측정",
       "trendFromDay3": "추이는 3일차부터",
       "firstDaysHint": "변화와 추이 선은 추적 3일차부터 표시됩니다."
+    },
+    "thisMonth": {
+      "title": "이번 달 Ansvisor가 한 일",
+      "infoLabel": "이 카드 정보",
+      "info": "이번 달 Action Center에서 완료된 액션입니다. 에이전트가 완료: 에이전트가 스스로 변경 사항을 게시했습니다. 승인 후 완료: 에이전트가 준비한 것을 승인했거나 직접 처리했습니다. 절약한 시간은 추정치이며 나머지 숫자는 모두 측정값입니다.",
+      "loading": "이번 달 작업을 불러오는 중",
+      "readError": "이번 달 작업을 불러오지 못했습니다",
+      "completed": "{count, plural, other {개 작업 완료}}",
+      "byAgents": "{count}개 에이전트가 완료",
+      "withYou": "{count}개 승인 후 완료",
+      "saved": "{unit, select, hours {~{value}시간} other {~{value}분}}",
+      "savedLabel": "시간 절약 · 추정",
+      "savedInfoLabel": "절약 시간 추정 방법",
+      "savedInfo": "추정치입니다. 이번 달 완료된 액션 중 에이전트가 처리했거나 준비한 액션의 각 작업에 적힌 소요 시간 추정(예: \"~2h\")을 더합니다. 전부 직접 처리한 액션과 추정이 없는 작업은 포함하지 않습니다. 하루는 8시간으로 계산합니다. \"1–2h\" 같은 범위는 낮은 값을 사용합니다.",
+      "movedUp": "{count, plural, other {개 프롬프트 순위 상승}}",
+      "movedUpInfoLabel": "순위가 오른 프롬프트를 세는 방법",
+      "movedUpInfo": "Tracked Prompts와 같이 반올림한 평균 순위가 직전 같은 기간보다 이번 달에 더 높은 프롬프트입니다. 각 막대는 하나의 AI 플랫폼입니다.",
+      "movedUpBar": "{platform}: {count}",
+      "feedLabel": "최근 완료된 작업",
+      "measuring": "측정 중",
+      "citations": "{count, plural, other {인용 #건}}",
+      "rankLabel": "순위 {before} → {after}",
+      "citationsLabel": "인용 {before} → {after}",
+      "empty": "이번 달에 완료된 작업이 아직 없습니다.",
+      "open": "{count, plural, =0 {대기 중인 작업이 없습니다} other {작업 #개가 기다리고 있습니다}}",
+      "actionCenter": "Action Center"
     },
     "platforms": {
       "title": "AI 플랫폼별",
@@ -24867,6 +24954,24 @@
     "noChecks": "확인이 필요한 카드가 없습니다. 모든 카드가 사이트에 맞는 충분한 질문을 찾았습니다."
   },
   "playbooks": {
+    "board": {
+      "label": "상태별 Playbook 단계",
+      "columns": {
+        "todo": "할 일",
+        "in_progress": "진행 중",
+        "done": "완료"
+      },
+      "hint": {
+        "todo": "시작할 단계가 없습니다",
+        "in_progress": "진행 중인 단계가 없습니다",
+        "done": "아직 완료된 단계가 없습니다"
+      },
+      "steps": "{single, select, yes {{range}단계} other {{range}단계}}",
+      "empty": "항목이 없습니다",
+      "more": "{count}개 더 보기",
+      "stepPhase": "{n}단계 · {phase}",
+      "next": "다음 단계"
+    },
     "results": {
       "title": "시작 이후",
       "about": "Playbook 1일차부터의 데이터로 측정했습니다.",
