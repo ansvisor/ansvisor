@@ -24164,6 +24164,46 @@
         "invalid": "Revisa el nombre del cliente (hasta 80 caracteres) y el responsable.",
         "notAllowed": "Solo los Admins y Managers con acceso a esta marca pueden cambiarlo."
       },
+      "tabs": {
+        "label": "Vistas del portafolio",
+        "visibility": "Visibilidad",
+        "work": "Trabajo"
+      },
+      "work": {
+        "cards": {
+          "done": "Hecho en {month}",
+          "doneSub": "{agents} por agentes · {team} por el equipo",
+          "suggested": "Esperando una decisión",
+          "suggestedSub": "{count, plural, one {Sugerido en # marca} other {Sugerido en # marcas}}",
+          "review": "Esperando aprobación",
+          "reviewSub": "Trabajo con una tarea en revisión",
+          "stuck": "Atascado",
+          "stuckSub": "Sin cambios en un mes o con la fecha vencida"
+        },
+        "tableTitle": "Trabajo por marca",
+        "sortLabel": "Ordenar las marcas",
+        "sorts": {
+          "stuck": "Atascados primero",
+          "suggested": "Sugeridos",
+          "done": "Hechos",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Sugeridas",
+          "toDo": "Por hacer",
+          "inProgress": "En curso",
+          "done": "Hechas · {month}",
+          "split": "Agentes · equipo",
+          "measured": "Medidas",
+          "stuck": "Atascadas"
+        },
+        "inReview": "{count} en revisión",
+        "splitLabel": "{agents} por agentes, {team} por el equipo",
+        "openBrand": "Abrir el resumen de Actions de {name}",
+        "rowFailed": "No se pudo leer el trabajo de esta marca",
+        "footer": "Haz clic en una fila para abrir Actions › Summary de la marca. Hechas, Agentes · equipo y Medidas cuentan este mes; Atascadas es trabajo abierto sin cambios en un mes o con la fecha vencida.",
+        "loadFailed": "No se pudo cargar el trabajo de las marcas."
+      },
       "openBrand": "Abrir la Visibilidad de {name}",
       "rowFailed": "No se pudieron leer las cifras de esta marca",
       "trendLabel": "Visibilidad por semana: {values}",

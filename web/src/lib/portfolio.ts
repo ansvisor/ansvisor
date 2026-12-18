@@ -211,11 +211,11 @@ export interface PortfolioFilter {
 export const NO_FILTER: PortfolioFilter = { client: ALL, owner: ALL };
 
 /** The brands a filter keeps; a client group matches whatever its case. */
-export function filterPortfolio(
-  brands: PortfolioBrand[],
+export function filterPortfolio<B extends Pick<PortfolioBrand, 'clientGroup' | 'ownerId'>>(
+  brands: B[],
   filter: PortfolioFilter,
   locale: string,
-): PortfolioBrand[] {
+): B[] {
   const client = filter.client.toLocaleLowerCase(locale);
   return brands.filter((brand) => {
     const group = brand.clientGroup?.toLocaleLowerCase(locale) ?? null;

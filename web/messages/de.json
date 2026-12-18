@@ -24170,6 +24170,46 @@
         "invalid": "Prüfen Sie den Kundennamen (bis zu 80 Zeichen) und den Verantwortlichen.",
         "notAllowed": "Nur Admins und Manager mit Zugriff auf diese Marke können das ändern."
       },
+      "tabs": {
+        "label": "Portfolio-Ansichten",
+        "visibility": "Sichtbarkeit",
+        "work": "Arbeit"
+      },
+      "work": {
+        "cards": {
+          "done": "Erledigt im {month}",
+          "doneSub": "{agents} von Agenten · {team} vom Team",
+          "suggested": "Wartet auf Entscheidung",
+          "suggestedSub": "{count, plural, one {Vorgeschlagen in # Marke} other {Vorgeschlagen in # Marken}}",
+          "review": "Wartet auf Freigabe",
+          "reviewSub": "Arbeit mit einer Aufgabe in Prüfung",
+          "stuck": "Festgefahren",
+          "stuckSub": "Seit einem Monat unverändert oder überfällig"
+        },
+        "tableTitle": "Arbeit nach Marke",
+        "sortLabel": "Marken sortieren",
+        "sorts": {
+          "stuck": "Festgefahrene zuerst",
+          "suggested": "Vorgeschlagen",
+          "done": "Erledigt",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Vorgeschlagen",
+          "toDo": "Zu erledigen",
+          "inProgress": "In Arbeit",
+          "done": "Erledigt · {month}",
+          "split": "Agenten · Team",
+          "measured": "Gemessen",
+          "stuck": "Festgefahren"
+        },
+        "inReview": "{count} in Prüfung",
+        "splitLabel": "{agents} von Agenten, {team} vom Team",
+        "openBrand": "Actions-Übersicht für {name} öffnen",
+        "rowFailed": "Die Arbeit dieser Marke konnte nicht gelesen werden",
+        "footer": "Klicken Sie auf eine Zeile, um Actions › Summary der Marke zu öffnen. Erledigt, Agenten · Team und Gemessen zählen diesen Monat; Festgefahren ist offene Arbeit, die seit einem Monat unverändert oder überfällig ist.",
+        "loadFailed": "Die Arbeit der Marken konnte nicht geladen werden."
+      },
       "openBrand": "Sichtbarkeit für {name} öffnen",
       "rowFailed": "Die Zahlen dieser Marke konnten nicht gelesen werden",
       "trendLabel": "Sichtbarkeit nach Woche: {values}",

@@ -24165,6 +24165,46 @@
         "invalid": "Confira o nome do cliente (até 80 caracteres) e o responsável.",
         "notAllowed": "Somente Admins e Managers com acesso a esta marca podem alterar isso."
       },
+      "tabs": {
+        "label": "Visões do portfólio",
+        "visibility": "Visibilidade",
+        "work": "Trabalho"
+      },
+      "work": {
+        "cards": {
+          "done": "Concluído em {month}",
+          "doneSub": "{agents} por agentes · {team} pela equipe",
+          "suggested": "Aguardando decisão",
+          "suggestedSub": "{count, plural, one {Sugerido em # marca} other {Sugerido em # marcas}}",
+          "review": "Aguardando aprovação",
+          "reviewSub": "Trabalho com uma tarefa em revisão",
+          "stuck": "Parado",
+          "stuckSub": "Sem mudança há um mês ou com prazo vencido"
+        },
+        "tableTitle": "Trabalho por marca",
+        "sortLabel": "Ordenar as marcas",
+        "sorts": {
+          "stuck": "Parados primeiro",
+          "suggested": "Sugeridos",
+          "done": "Concluídos",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Sugeridas",
+          "toDo": "A fazer",
+          "inProgress": "Em andamento",
+          "done": "Concluídas · {month}",
+          "split": "Agentes · equipe",
+          "measured": "Medidas",
+          "stuck": "Paradas"
+        },
+        "inReview": "{count} em revisão",
+        "splitLabel": "{agents} por agentes, {team} pela equipe",
+        "openBrand": "Abrir o resumo de Actions de {name}",
+        "rowFailed": "Não foi possível ler o trabalho desta marca",
+        "footer": "Clique em uma linha para abrir Actions › Summary da marca. Concluídas, Agentes · equipe e Medidas contam este mês; Paradas é o trabalho aberto sem mudança há um mês ou com prazo vencido.",
+        "loadFailed": "Não foi possível carregar o trabalho das marcas."
+      },
       "openBrand": "Abrir a Visibilidade de {name}",
       "rowFailed": "Não foi possível ler os números desta marca",
       "trendLabel": "Visibilidade por semana: {values}",

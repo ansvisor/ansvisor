@@ -23794,6 +23794,46 @@
         "invalid": "Check the client name (up to 80 characters) and the owner.",
         "notAllowed": "Only Admins and Managers with access to this brand can change it."
       },
+      "tabs": {
+        "label": "Portfolio views",
+        "visibility": "Visibility",
+        "work": "Work"
+      },
+      "work": {
+        "cards": {
+          "done": "Done in {month}",
+          "doneSub": "{agents} by agents · {team} by the team",
+          "suggested": "Waiting for a decision",
+          "suggestedSub": "{count, plural, one {Suggested in # brand} other {Suggested across # brands}}",
+          "review": "Waiting for approval",
+          "reviewSub": "Work with a task in review",
+          "stuck": "Stuck",
+          "stuckSub": "No change for a month or past its due date"
+        },
+        "tableTitle": "Work by brand",
+        "sortLabel": "Sort the brands",
+        "sorts": {
+          "stuck": "Stuck first",
+          "suggested": "Suggested",
+          "done": "Done",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Suggested",
+          "toDo": "To do",
+          "inProgress": "In progress",
+          "done": "Done · {month}",
+          "split": "Agents · team",
+          "measured": "Measured",
+          "stuck": "Stuck"
+        },
+        "inReview": "{count} in review",
+        "splitLabel": "{agents} by agents, {team} by the team",
+        "openBrand": "Open the Actions summary for {name}",
+        "rowFailed": "Couldn't read this brand's work",
+        "footer": "Click a row to open the brand's Actions › Summary. Done, agents · team and Measured count this month; Stuck is open work with no change for a month or past its due date.",
+        "loadFailed": "Couldn't load the brands' work."
+      },
       "openBrand": "Open Visibility for {name}",
       "rowFailed": "Couldn't read this brand's figures",
       "trendLabel": "Visibility by week: {values}",

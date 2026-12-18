@@ -24154,6 +24154,46 @@
         "invalid": "Sprawdź nazwę klienta (do 80 znaków) i opiekuna.",
         "notAllowed": "Zmienić to mogą tylko Admini i Managerowie z dostępem do tej marki."
       },
+      "tabs": {
+        "label": "Widoki portfolio",
+        "visibility": "Widoczność",
+        "work": "Praca"
+      },
+      "work": {
+        "cards": {
+          "done": "Ukończone w {month}",
+          "doneSub": "{agents} przez agentów · {team} przez zespół",
+          "suggested": "Czeka na decyzję",
+          "suggestedSub": "{count, plural, one {Sugerowane w # marce} few {Sugerowane w # markach} many {Sugerowane w # markach} other {Sugerowane w # markach}}",
+          "review": "Czeka na zatwierdzenie",
+          "reviewSub": "Praca z zadaniem w przeglądzie",
+          "stuck": "Utknęło",
+          "stuckSub": "Bez zmian od miesiąca lub po terminie"
+        },
+        "tableTitle": "Praca według marki",
+        "sortLabel": "Sortuj marki",
+        "sorts": {
+          "stuck": "Najpierw utknięte",
+          "suggested": "Sugerowane",
+          "done": "Ukończone",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Sugerowane",
+          "toDo": "Do zrobienia",
+          "inProgress": "W toku",
+          "done": "Ukończone · {month}",
+          "split": "Agenci · zespół",
+          "measured": "Zmierzone",
+          "stuck": "Utknięte"
+        },
+        "inReview": "{count} w przeglądzie",
+        "splitLabel": "{agents} przez agentów, {team} przez zespół",
+        "openBrand": "Otwórz podsumowanie Actions dla {name}",
+        "rowFailed": "Nie udało się odczytać pracy tej marki",
+        "footer": "Kliknij wiersz, aby otworzyć Actions › Summary marki. Ukończone, Agenci · zespół i Zmierzone liczą ten miesiąc; Utknięte to otwarta praca bez zmian od miesiąca lub po terminie.",
+        "loadFailed": "Nie udało się wczytać pracy marek."
+      },
       "openBrand": "Otwórz Widoczność marki {name}",
       "rowFailed": "Nie udało się odczytać danych tej marki",
       "trendLabel": "Widoczność według tygodni: {values}",
