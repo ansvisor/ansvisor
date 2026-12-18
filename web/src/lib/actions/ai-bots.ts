@@ -21,6 +21,8 @@ export type BotConnectionKind =
   | 'fastly_log_stream'
   // Netlify log drain (#2167, 00567).
   | 'netlify_log_drain'
+  // Akamai DataStream 2 (#2165, 00643).
+  | 'akamai_datastream'
   // A generic sender of JSON lines (#2170, 00492).
   | 'log_webhook';
 
@@ -73,6 +75,14 @@ export interface NewBotConnection {
   vercelDrain: { endpoint: string; format: string; headers: string[]; sources: string[] } | null;
   fastlyLogFormat: string | null;
   netlifyDrain: { endpoint: string; format: string; headers: string[] } | null;
+  akamaiStream: {
+    endpoint: string;
+    format: string;
+    authentication: string;
+    username: string;
+    password: string;
+    fields: string[];
+  } | null;
 }
 
 /** The API's stable code (plan_limit, or another it sends) and status, for the browser to say it in the person's language (LOC-008). */
@@ -161,6 +171,7 @@ export async function createBotConnection(
     vercelDrain: (b.vercelDrain as NewBotConnection['vercelDrain']) ?? null,
     fastlyLogFormat: typeof b.fastlyLogFormat === 'string' ? b.fastlyLogFormat : null,
     netlifyDrain: (b.netlifyDrain as NewBotConnection['netlifyDrain']) ?? null,
+    akamaiStream: (b.akamaiStream as NewBotConnection['akamaiStream']) ?? null,
   };
 }
 

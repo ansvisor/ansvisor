@@ -77,6 +77,37 @@ export function netlifyLogDrain({ endpoint, secret }) {
   };
 }
 
+/**
+ * The DataStream 2 fields the Akamai reader uses (#2165). Each one is a data
+ * set field to tick in the stream's Data sets tab.
+ */
+export const AKAMAI_DATASTREAM_FIELDS = [
+  'reqTimeSec',
+  'cliIP',
+  'UA',
+  'reqHost',
+  'reqPath',
+  'queryStr',
+  'statusCode',
+  'country',
+];
+
+/**
+ * An Akamai DataStream 2 custom HTTPS destination's settings (#2165).
+ * DataStream won't send a custom Authorization header, so the secret goes as
+ * the Basic authentication password; the receiver reads it from there.
+ */
+export function akamaiDataStream({ endpoint, secret }) {
+  return {
+    endpoint,
+    format: 'json',
+    authentication: 'basic',
+    username: 'ansvisor',
+    password: secret,
+    fields: AKAMAI_DATASTREAM_FIELDS,
+  };
+}
+
 /** A Vercel drain's settings (Team Settings › Drains › Add Drain › Logs). */
 export function vercelDrain({ endpoint, secret }) {
   return {

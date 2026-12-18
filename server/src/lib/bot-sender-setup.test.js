@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { AI_BOTS } from './ai-bots.js';
-import { FASTLY_LOG_FORMAT, LOGPUSH_FIELDS, logpushJob, vercelDrain } from './bot-sender-setup.js';
+import {
+  AKAMAI_DATASTREAM_FIELDS,
+  FASTLY_LOG_FORMAT,
+  LOGPUSH_FIELDS,
+  akamaiDataStream,
+  logpushJob,
+  vercelDrain,
+} from './bot-sender-setup.js';
 import { readFastlyBody, readLogpushBody } from './bot-log-formats.js';
 
 /** What a person copies into Cloudflare or Vercel (AT-010, spec §6.1 options B and C). */
@@ -71,5 +78,21 @@ describe('Fastly HTTPS log format', () => {
       }),
     );
     expect(parsed.requests).toHaveLength(1);
+  });
+});
+
+describe('akamaiDataStream (#2165)', () => {
+  it('sends the secret as the Basic authentication password, with the fields the reader uses', () => {
+    expect(akamaiDataStream(sender)).toEqual({
+      endpoint: 'https://api.example/bots/ingest',
+      format: 'json',
+      authentication: 'basic',
+      username: 'ansvisor',
+      password: 'abot_s3cret',
+      fields: AKAMAI_DATASTREAM_FIELDS,
+    });
+    expect(AKAMAI_DATASTREAM_FIELDS).toEqual(
+      expect.arrayContaining(['reqTimeSec', 'cliIP', 'UA', 'reqHost', 'reqPath', 'statusCode']),
+    );
   });
 });

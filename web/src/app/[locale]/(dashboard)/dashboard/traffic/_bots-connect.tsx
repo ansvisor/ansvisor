@@ -51,6 +51,7 @@ const KINDS: BotConnectionKind[] = [
   'vercel_drain',
   'fastly_log_stream',
   'netlify_log_drain',
+  'akamai_datastream',
   'log_webhook',
 ];
 
@@ -173,6 +174,14 @@ function SetupSteps({ created }: { created: NewBotConnection }) {
         <>
           <CopyBlock label={t('copyEndpoint')} value={created.netlifyDrain.endpoint} />
           <CopyBlock label={t('copyHeader')} value={created.netlifyDrain.headers.join('\n')} />
+        </>
+      )}
+      {kind === 'akamai_datastream' && created.akamaiStream && (
+        <>
+          <CopyBlock label={t('copyEndpoint')} value={created.akamaiStream.endpoint} />
+          <CopyBlock label={t('copyUsername')} value={created.akamaiStream.username} />
+          <CopyBlock label={t('copyPassword')} value={created.akamaiStream.password} />
+          <CopyBlock label={t('copyAkamaiFields')} value={created.akamaiStream.fields.join(', ')} />
         </>
       )}
     </div>

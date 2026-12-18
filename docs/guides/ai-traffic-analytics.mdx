@@ -163,7 +163,7 @@ The suggested redirect is a working page: a **Similar page**, **The page above i
 
 ### AI bots reading your site
 
-From your own Cloudflare, Vercel, Fastly, Netlify or any server's logs. Only verified bots count: the user agent and the operator's published IP ranges must both match. Today that's OpenAI's GPTBot, OAI-SearchBot and ChatGPT-User, Anthropic's ClaudeBot, Claude-SearchBot and Claude-User, and Perplexity's PerplexityBot and Perplexity-User.
+From your own Cloudflare, Vercel, Fastly, Netlify, Akamai or any server's logs. Only verified bots count: the user agent and the operator's published IP ranges must both match. Today that's OpenAI's GPTBot, OAI-SearchBot and ChatGPT-User, Anthropic's ClaudeBot, Claude-SearchBot and Claude-User, and Perplexity's PerplexityBot and Perplexity-User.
 
 - **By bot type** — hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.
 - **Pages AI bots read** — hits per page, and when each type last read it.
@@ -228,6 +228,14 @@ Netlify log drains are available on Enterprise plans. Choose **Netlify log drain
 In your Netlify site, open **Log drains** and add a **General HTTP endpoint** drain. Set the endpoint URL, choose **JSON** as the format, and add the **Authorization** header with the bearer value. Netlify's [General HTTP endpoint supports Authorization headers](https://docs.netlify.com/manage/monitoring/log-drains/#general-http-endpoint).
 
 Netlify sends every request log; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
+
+#### Akamai DataStream 2
+
+Choose **Akamai DataStream 2** in the connection dialog. **Create connection** shows the endpoint, a username and a password to copy. The password is the connection's secret and is shown once; if it is lost, revoke the connection and create another.
+
+In Akamai Control Center, create a DataStream 2 stream for your site's property. In **Data sets**, tick `reqTimeSec`, `cliIP`, `UA`, `reqHost`, `reqPath`, `queryStr`, `statusCode` and `country`. Choose **JSON** as the log format, then **Custom HTTPS** as the destination, with the endpoint URL. Set **Authentication** to **Basic** with the username and password. DataStream 2 [does not accept a custom Authorization header](https://techdocs.akamai.com/datastream2/docs/stream-custom-https), so the secret travels as the Basic authentication password.
+
+DataStream sends every request log; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
 
 #### WordPress plugin
 

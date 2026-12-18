@@ -71,6 +71,14 @@ In Netlify, open your site's **Log drains** and add a **General HTTP endpoint** 
 
 Netlify sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
 
+## Connect Akamai AI bot logs
+
+On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.
+
+In Akamai Control Center, create a DataStream 2 stream for your site's property. Tick the data set fields, and pick the log format and the **Custom HTTPS** destination, as the setup steps in Ansvisor show. Set the endpoint, and set **Authentication** to **Basic** with the username and password.
+
+DataStream sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
+
 ## Connect a WordPress site's AI bot requests
 
 On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Any server (webhook)**. Create the connection and copy its endpoint and secret. The secret is shown once.
