@@ -29,6 +29,8 @@ import { actionDots, localDay, pickDot } from '@/lib/page-dots';
 import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
+import { AreaCards } from './area-cards';
+import type { SuggestedAreaCards } from '@/lib/action-center/suggested-areas';
 import { DismissReasonDialog } from './dismiss-reason-dialog';
 
 /** Each column's dot, the colour its status badge has in the list. */
@@ -58,6 +60,7 @@ export function ActionBoard({
   onAccept,
   busyIds,
   canMove = true,
+  areaCards,
 }: {
   /** The actions the list's filters keep, whatever their status. */
   actions: ActionItem[];
@@ -68,6 +71,8 @@ export function ActionBoard({
   onAccept?: (action: ActionItem) => void;
   busyIds?: Set<string>;
   canMove?: boolean;
+  /** Suggested's live Audit, Content and Prompts cards; undefined while read. */
+  areaCards?: SuggestedAreaCards | null;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
   const tTexts = useTranslations('actionCenter.actionTexts');
@@ -95,6 +100,7 @@ export function ActionBoard({
             : t(`board.columns.${column}`),
         dot: COLUMN_DOT[column],
         items: columns[column],
+        lead: column === 'suggested' && areaCards ? <AreaCards cards={areaCards} /> : undefined,
       }))}
       cardKey={(action) => action.id}
       renderCard={(action) => (

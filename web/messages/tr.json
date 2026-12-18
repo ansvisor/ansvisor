@@ -2849,6 +2849,24 @@
           "on_hold": "Sürdür: Devam Ediyor'a taşı"
         },
         "due": "Termin {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Bekleyen yok} other {# bekliyor}}",
+          "nothing": "Şu an burada bekleyen yok",
+          "audit": {
+            "title": "Site Audit sayfaları",
+            "open": "Site Audit'i aç"
+          },
+          "content": {
+            "title": "İçerik fırsatları",
+            "open": "Content'i aç"
+          },
+          "prompts": {
+            "title": "Prompt'lar",
+            "open": "Prompts'u aç",
+            "todo": "Yapılacak",
+            "suggestion": "Yeni fikir"
+          }
+        },
         "completedOn": "{date} tarihinde tamamlandı",
         "suggested": "Önerilen",
         "toDo": "Yapılacak",

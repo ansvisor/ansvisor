@@ -1,7 +1,7 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, suggested, suggested actions, accept action, to do, take on an action, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
+keywords: [actions, waiting work, audit pages waiting, content opportunities waiting, suggested, suggested actions, accept action, to do, take on an action, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
 synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
 updated: 2026-12-18
@@ -121,6 +121,16 @@ Both hold **New** actions. **Suggested** has the ones the nightly run found that
 - **Dismiss**: asks why, as the row menu does.
 
 **To do** has the New actions someone took on: accepted, assigned, or sent from another page, such as Site Audit, Content, Prompts or Chat. Those skip **Suggested**.
+
+## Waiting in other areas
+
+At the top of **Suggested**, three cards show work waiting in other areas that no one has sent here yet:
+
+- **Site Audit pages**: pages in the Audit's Opportunities list, highest priority first. Pages being audited, and pages with an open Audit action, are left out.
+- **Content opportunities**: opportunities still New or Reviewed, best score first.
+- **Prompts**: tracked prompts marked **To do** on the Prompts board, then new prompt ideas.
+
+Each card shows how many are waiting and the first three. A row opens the item in its own area, where you send it to the Action Center as before. The cards are read again each time you open the Board. A card with nothing waiting says so and stays in place.
 
 ## Status, dismiss and delete
 

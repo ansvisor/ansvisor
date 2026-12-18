@@ -2849,6 +2849,24 @@
           "on_hold": "Fortsetzen: nach In Bearbeitung verschieben"
         },
         "due": "Fällig {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Nichts offen} other {# offen}}",
+          "nothing": "Hier wartet gerade nichts",
+          "audit": {
+            "title": "Site-Audit-Seiten",
+            "open": "Site Audit öffnen"
+          },
+          "content": {
+            "title": "Content-Chancen",
+            "open": "Content öffnen"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Prompts öffnen",
+            "todo": "Zu erledigen",
+            "suggestion": "Neue Idee"
+          }
+        },
         "completedOn": "Abgeschlossen am {date}",
         "suggested": "Vorgeschlagen",
         "toDo": "Zu erledigen",

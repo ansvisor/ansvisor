@@ -2849,6 +2849,24 @@
           "on_hold": "再開：進行中に移動"
         },
         "due": "期限 {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {待機中なし} other {#件待機中}}",
+          "nothing": "現在ここで待機中のものはありません",
+          "audit": {
+            "title": "Site Auditのページ",
+            "open": "Site Auditを開く"
+          },
+          "content": {
+            "title": "コンテンツの機会",
+            "open": "Contentを開く"
+          },
+          "prompts": {
+            "title": "プロンプト",
+            "open": "Promptsを開く",
+            "todo": "未着手",
+            "suggestion": "新しいアイデア"
+          }
+        },
         "completedOn": "{date}に完了",
         "suggested": "提案",
         "toDo": "未着手",

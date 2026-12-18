@@ -2851,6 +2851,24 @@
           "on_hold": "Resume: move to In Progress"
         },
         "due": "Due {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
+          "nothing": "Nothing waiting here now",
+          "audit": {
+            "title": "Site Audit pages",
+            "open": "Open Site Audit"
+          },
+          "content": {
+            "title": "Content opportunities",
+            "open": "Open Content"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Open Prompts",
+            "todo": "To do",
+            "suggestion": "New idea"
+          }
+        },
         "completedOn": "Completed {date}",
         "suggested": "Suggested",
         "toDo": "To do",

@@ -2849,6 +2849,24 @@
           "on_hold": "Reanudar: pasar a En curso"
         },
         "due": "Vence el {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Nada pendiente} other {# pendientes}}",
+          "nothing": "Ahora no hay nada pendiente aquí",
+          "audit": {
+            "title": "Páginas de Site Audit",
+            "open": "Abrir Site Audit"
+          },
+          "content": {
+            "title": "Oportunidades de contenido",
+            "open": "Abrir Content"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Abrir Prompts",
+            "todo": "Por hacer",
+            "suggestion": "Idea nueva"
+          }
+        },
         "completedOn": "Completada el {date}",
         "suggested": "Sugeridas",
         "toDo": "Por hacer",

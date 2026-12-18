@@ -2849,6 +2849,24 @@
           "on_hold": "Wznów: przenieś do W toku"
         },
         "due": "Termin {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Nic nie czeka} other {Czeka: #}}",
+          "nothing": "Nic tu teraz nie czeka",
+          "audit": {
+            "title": "Strony Site Audit",
+            "open": "Otwórz Site Audit"
+          },
+          "content": {
+            "title": "Okazje na treści",
+            "open": "Otwórz Content"
+          },
+          "prompts": {
+            "title": "Prompty",
+            "open": "Otwórz Prompts",
+            "todo": "Do zrobienia",
+            "suggestion": "Nowy pomysł"
+          }
+        },
         "completedOn": "Ukończono {date}",
         "suggested": "Sugerowane",
         "toDo": "Do zrobienia",

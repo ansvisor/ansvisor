@@ -6,6 +6,9 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "waiting work",
+        "audit pages waiting",
+        "content opportunities waiting",
         "suggested",
         "suggested actions",
         "accept action",
@@ -170,6 +173,10 @@
         {
           "heading": "Suggested and To do",
           "text": "Both hold **New** actions. **Suggested** has the ones the nightly run found that no one has taken on: no one accepted them and no one is assigned. Each card has three buttons:\n\n- **Accept**: moves it to **To do**. It becomes yours if no one has it, and its History says you accepted it.\n- **Assign**: opens the action, to pick someone in **Assignee**.\n- **Dismiss**: asks why, as the row menu does.\n\n**To do** has the New actions someone took on: accepted, assigned, or sent from another page, such as Site Audit, Content, Prompts or Chat. Those skip **Suggested**."
+        },
+        {
+          "heading": "Waiting in other areas",
+          "text": "At the top of **Suggested**, three cards show work waiting in other areas that no one has sent here yet:\n\n- **Site Audit pages**: pages in the Audit's Opportunities list, highest priority first. Pages being audited, and pages with an open Audit action, are left out.\n- **Content opportunities**: opportunities still New or Reviewed, best score first.\n- **Prompts**: tracked prompts marked **To do** on the Prompts board, then new prompt ideas.\n\nEach card shows how many are waiting and the first three. A row opens the item in its own area, where you send it to the Action Center as before. The cards are read again each time you open the Board. A card with nothing waiting says so and stays in place."
         },
         {
           "heading": "Status, dismiss and delete",
