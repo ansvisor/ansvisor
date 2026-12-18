@@ -17,6 +17,8 @@ import type { ActionCategory } from '@/lib/action-center/registry';
 
 /** The last completed actions the card lists. */
 export const THIS_MONTH_FEED = 3;
+/** The measured results Actions › Summary lists. */
+export const THIS_MONTH_MEASURED = 5;
 
 /** A day's work in minutes, for an estimate given in days ("~1 day"). */
 const WORKDAY_MINUTES = 8 * 60;
@@ -167,11 +169,15 @@ export interface ThisMonthWork {
   completed: number;
   byAgents: number;
   withYou: number;
+  /** Of withYou, those an agent prepared or helped with and a person approved or finished. */
+  withAgentHelp: number;
   /** The estimate, in minutes; null when no task it counts has an estimate. */
   savedMinutes: number | null;
   /** Prompts whose rounded position rose against the period before; null when unread. */
   movedUp: { count: number; platforms: MovedUpPlatform[] } | null;
   recent: ThisMonthFeedItem[];
+  /** The latest completed actions with a measured gain (a rank or citations), at most THIS_MONTH_MEASURED. */
+  measured: ThisMonthFeedItem[];
   /** Open actions (new, in progress, on hold): Action Center's own count. */
   open: number;
   /** More completed actions than a read takes: the counts are its first ones. */
@@ -288,23 +294,36 @@ export function thisMonthWork(input: {
     (a, b) => Date.parse(b.completed_at) - Date.parse(a.completed_at),
   );
   const byAgents = rows.filter((row) => creditOf(input.work.get(row.id)) === 'agent').length;
+  const withAgentHelp = rows.filter((row) => {
+    const work = input.work.get(row.id);
+    return creditOf(work) === 'you' && agentHelped(work);
+  }).length;
+  const feedItem = (row: CompletedActionRow): ThisMonthFeedItem => ({
+    id: row.id,
+    actionNo: Number(row.action_no),
+    brandNo: row.brand_no ?? null,
+    kind: row.kind,
+    category: row.category as ActionCategory,
+    payload: row.payload ?? {},
+    completedAt: row.completed_at,
+    credit: creditOf(input.work.get(row.id)),
+    result: feedResultOf(row),
+  });
+  const measured: ThisMonthFeedItem[] = [];
+  for (const row of rows) {
+    if (measured.length >= THIS_MONTH_MEASURED) break;
+    const item = feedItem(row);
+    if (item.result && item.result.kind !== 'measuring') measured.push(item);
+  }
   return {
     completed: rows.length,
     byAgents,
     withYou: rows.length - byAgents,
+    withAgentHelp,
     savedMinutes: savedMinutesOf(rows, input.work),
     movedUp: input.movedUp,
-    recent: rows.slice(0, THIS_MONTH_FEED).map((row) => ({
-      id: row.id,
-      actionNo: Number(row.action_no),
-      brandNo: row.brand_no ?? null,
-      kind: row.kind,
-      category: row.category as ActionCategory,
-      payload: row.payload ?? {},
-      completedAt: row.completed_at,
-      credit: creditOf(input.work.get(row.id)),
-      result: feedResultOf(row),
-    })),
+    recent: rows.slice(0, THIS_MONTH_FEED).map(feedItem),
+    measured,
     open: Math.max(0, input.open),
     capped: input.capped,
   };

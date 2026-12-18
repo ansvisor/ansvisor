@@ -8,17 +8,16 @@ import {
   agentsWaitingOn,
 } from './tabs';
 
-/** The Action Center's tabs: Playbook, Today, Actions, Signals, Agents and History, KPIs a History view. */
+/** The Action Center's tabs: Playbook, Today, Actions, Signals and Agents; KPIs opens from Actions › Summary. */
 
 describe('the Action Center tabs', () => {
-  it('are Playbook, Today, Actions, Signals, Agents and History, Agents at Agent Center’s address', () => {
+  it('are Playbook, Today, Actions, Signals and Agents, Agents at Agent Center’s address', () => {
     expect(ACTION_CENTER_TABS.map((tab) => tab.key)).toEqual([
       'playbook',
       'today',
       'actions',
       'signals',
       'agents',
-      'history',
     ]);
     expect(ACTION_CENTER_TABS[0].href).toBe(ACTION_CENTER_PLAYBOOK);
     expect(ACTION_CENTER_TABS[1].href).toBe(ACTION_CENTER_TODAY);
@@ -37,11 +36,12 @@ describe('actionCenterTabOf', () => {
     expect(actionCenterTabOf('/dashboard/agents')).toBe('agents');
     expect(actionCenterTabOf('/dashboard/agents/new')).toBe('agents');
     expect(actionCenterTabOf('/dashboard/agents/abc/edit')).toBe('agents');
-    expect(actionCenterTabOf('/dashboard/action-center/history')).toBe('history');
+    // History is no tab any more (PR 6b): its old address redirects to the List.
+    expect(actionCenterTabOf('/dashboard/action-center/history')).toBeNull();
   });
 
-  it('shows History on KPIs, one of its views', () => {
-    expect(actionCenterTabOf('/dashboard/action-center/kpis')).toBe('history');
+  it('shows Actions on KPIs, which opens from its Summary', () => {
+    expect(actionCenterTabOf('/dashboard/action-center/kpis')).toBe('actions');
   });
 
   it('shows none on Needs review or off the Action Center', () => {

@@ -1,17 +1,19 @@
 ---
 title: See all your brands on one screen with Portfolio
 route: /dashboard/portfolio
-keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner, bulk actions, select brands, pause tracking, pause several brands, generate reports, bulk report]
-synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands, pause many brands at once, make a report for every brand, report for all clients]
+keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner, bulk actions, select brands, pause tracking, pause several brands, generate reports, bulk report, work, work tab, suggested, to do, in progress, done this month, agents, stuck, waiting for approval]
+synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands, pause many brands at once, make a report for every brand, report for all clients, what is each brand working on, work across brands, which brand is stuck, how much did agents do]
 plan: all
-updated: 2026-12-16
+updated: 2026-12-18
 last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.3.0
 approved: false
-sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src/components/layout/portfolio-nav-link.tsx, web/src/app/[locale]/(dashboard)/dashboard/portfolio/_bulk-actions.tsx, web/src/lib/actions/portfolio.ts]
+sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src/components/layout/portfolio-nav-link.tsx, web/src/app/[locale]/(dashboard)/dashboard/portfolio/_bulk-actions.tsx, web/src/lib/actions/portfolio.ts, web/src/app/[locale]/(dashboard)/dashboard/portfolio/_work-tab.tsx, web/src/lib/actions/portfolio-work.ts]
 ---
 **Portfolio** shows every brand of your account on one screen: its visibility, how it moved since last week, its AI revenue, its lost prompts, its open actions and its last report. It's there when you can see two brands or more; the sample brand doesn't count. Open it from **Portfolio**, with the briefcase icon, first in the left menu under the brand menu, or from **All brands** at the top of the brand menu. While you're on Portfolio, the brand menu shows **All brands**.
+
+Portfolio has two tabs: **Visibility**, described below, and **Work**.
 
 ## The summary cards
 
@@ -61,3 +63,16 @@ The table opens with **Drops first**: the biggest fall since last week at the to
 Click a row, or press Enter on it, to open that brand on **Visibility › Overview**. Picking a brand in the brand menu does the same.
 
 If a brand's figures can't be read, its row says so and the other brands still show. If the page can't load, click **Try again**.
+
+## The Work tab
+
+**Work** shows each brand's work as its **Action Center › Actions** counts it. The cards add up the brands shown:
+
+- **Done in** this month: how many actions were completed, by agents and by the team.
+- **Waiting for a decision**: **Suggested** actions no one has taken on yet.
+- **Waiting for approval**: open work with a task in review.
+- **Stuck**: open work with no change for a month, or past its due date.
+
+The table has the same numbers for each brand, plus **To do**, **In progress** and **Measured**, which counts this month's actions that have a measured result. **Agents · team** splits the month's done work between the two.
+
+The table opens with **Stuck first**. The **Client** and **Owner** filters work as they do on Visibility. Click a row to open that brand's **Actions › Summary**.

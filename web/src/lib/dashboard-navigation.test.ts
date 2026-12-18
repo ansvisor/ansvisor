@@ -491,7 +491,7 @@ describe('the simplified menu', () => {
     ]);
   });
 
-  it('opens the Action Center on Playbook, Today, Actions, Signals, Agents and History', () => {
+  it('opens the Action Center on Playbook, Today, Actions, Signals and Agents', () => {
     expect(actionCenter).toMatchObject({ title: 'Action Center', icon: Target });
     expect(actionCenter.requiredFeature).toBeUndefined();
     expect(tabs.map((tab) => [tab.title, tab.href])).toEqual([
@@ -500,7 +500,6 @@ describe('the simplified menu', () => {
       ['Actions', '/dashboard/action-center/actions'],
       ['Signals', '/dashboard/action-center/signals'],
       ['Agents', '/dashboard/agents'],
-      ['History', '/dashboard/action-center/history'],
     ]);
     // Agent Center, moved in at its own address, gated as it was.
     expect(tabs[4]).toEqual({
@@ -538,28 +537,19 @@ describe('the simplified menu', () => {
       'Actions',
       'Signals',
       'Agents',
-      'History',
     ]);
-    expect(shown({ chatAgentic: false })).toEqual([
-      'Playbook',
-      'Today',
-      'Actions',
-      'Signals',
-      'History',
-    ]);
+    expect(shown({ chatAgentic: false })).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
     expect(shown({ chatAgentic: true, agents: false })).toEqual([
       'Playbook',
       'Today',
       'Actions',
       'Signals',
-      'History',
     ]);
     expect(shown({ chatAgentic: true }, ['agents'])).toEqual([
       'Playbook',
       'Today',
       'Actions',
       'Signals',
-      'History',
     ]);
     // Without gates (no plan to go by), an entry for some plans only is left out.
     expect(visibleNavChildren(actionCenter).map((child) => child.title)).not.toContain('Agents');
@@ -581,9 +571,9 @@ describe('the simplified menu', () => {
     expect(isNavItemActive(actionCenter, '/dashboard/action-center/today')).toBe(true);
     expect(isNavItemActive(actionCenter, '/dashboard/agents/abc')).toBe(true);
     expect(activeChildHref(tabs, '/dashboard/agents/abc/edit')).toBe('/dashboard/agents');
-    // KPIs is one of History's views: History is its current entry.
+    // KPIs opens from Actions › Summary: Actions is its current entry.
     expect(activeChildHref(tabs, '/dashboard/action-center/kpis')).toBe(
-      '/dashboard/action-center/history',
+      '/dashboard/action-center/actions',
     );
     expect(isNavItemActive(actionCenter, '/dashboard/action-center/kpis')).toBe(true);
     expect(activeChildHref(tabs, '/dashboard/action-center/review')).toBeNull();
@@ -591,7 +581,7 @@ describe('the simplified menu', () => {
   });
 
   it('names its tabs, ANALYTICS and EXECUTION from the nav namespace', () => {
-    for (const title of ['Playbook', 'Today', 'Actions', 'Signals', 'Agents', 'History']) {
+    for (const title of ['Playbook', 'Today', 'Actions', 'Signals', 'Agents']) {
       const key = dashboardNavLabelKeys[title];
       expect(messages.nav[key as keyof typeof messages.nav]).toBe(title);
     }

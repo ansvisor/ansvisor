@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Acties voor alle KPI's tonen",
       "filters": {
+        "closed": "Gesloten",
+        "closedRanges": {
+          "all": "Altijd",
+          "7d": "Afgelopen 7 dagen",
+          "30d": "Afgelopen 30 dagen",
+          "90d": "Afgelopen 90 dagen"
+        },
         "priority": "Prioriteit",
         "status": "Status",
         "assignee": "Toegewezen aan",
@@ -2693,6 +2700,7 @@
         "due_date": "Vervaldatum"
       },
       "table": {
+        "result": "Resultaat",
         "priority": "Prioriteitsscore",
         "action": "Actie",
         "status": "Status",
@@ -2822,12 +2830,62 @@
         "description": "Selecteer een merk om de bijbehorende acties te bekijken."
       },
       "updateFailed": "Kon de actie niet bijwerken.",
+      "monthSummary": {
+        "loading": "Samenvatting van de maand laden",
+        "readError": "Samenvatting van de maand kon niet worden geladen",
+        "title": "Deze maand tot nu toe",
+        "copy": "Samenvatting kopiëren",
+        "copied": "Samenvatting gekopieerd",
+        "copyFailed": "Samenvatting kon niet worden gekopieerd",
+        "scorecard": {
+          "title": "Resultaten per soort · afgelopen {days} dagen",
+          "infoLabel": "Over resultaten per soort",
+          "loading": "Resultaten per soort laden",
+          "kpis": "KPI's"
+        },
+        "copyTitle": "Action Center deze maand",
+        "copyWho": "Agents alleen: {agents} · agents met het team: {helped} · team: {team}",
+        "copyRank": "Positie {before} → {after}",
+        "copyCitations": "Citaties {before} → {after}",
+        "tileInfoLabel": "Over dit getal",
+        "tiles": {
+          "came": {
+            "label": "Binnengekomen",
+            "info": "Acties die deze maand zijn gemaakt: gevonden door de nachtelijke run, gemaakt door een agent of gestuurd door een persoon."
+          },
+          "accepted": {
+            "label": "Opgepakt",
+            "info": "Acties die iemand deze maand oppakte: geaccepteerd vanuit Voorgesteld of hierheen gestuurd door een persoon."
+          },
+          "completed": {
+            "label": "Klaar",
+            "info": "Acties die deze maand zijn afgerond."
+          },
+          "stuck": {
+            "label": "Vastgelopen",
+            "info": "Nu open acties: verouderd (30 dagen New en onaangeroerd) of over de einddatum."
+          }
+        },
+        "who": {
+          "title": "Wie het werk deed",
+          "empty": "Deze maand nog geen acties afgerond.",
+          "agents": "{count} door agents alleen",
+          "helped": "{count} door agents met het team",
+          "team": "{count} door het team"
+        },
+        "measured": {
+          "title": "Gemeten resultaten",
+          "info": "Deze maand afgeronde acties met een beter gemeten resultaat: een hogere positie op een AI-platform of meer citaties. Acties die nog gemeten worden of zonder winst zijn gemeten, staan er niet in.",
+          "empty": "Deze maand nog geen gemeten winst. Resultaten worden 7, 14 en 30 dagen na afronding van een actie gelezen."
+        }
+      },
       "board": {
         "label": "Actiebord",
         "viewLabel": "Weergave",
         "view": {
           "list": "Lijst",
-          "board": "Bord"
+          "board": "Bord",
+          "summary": "Samenvatting"
         },
         "hint": "Elke kolom is gesorteerd op prioriteitsscore. Met de knop op een kaart zet u die een stap verder.",
         "columns": {
@@ -2835,7 +2893,7 @@
           "new": "Nog niet begonnen",
           "in_progress": "Iemand uit uw team of een agent werkt eraan",
           "on_hold": "Gepauzeerd tot er iets verandert",
-          "completed": "Voltooid in de afgelopen {days} dagen; oudere staan in Geschiedenis"
+          "completed": "Voltooid in de afgelopen {days} dagen; oudere staan in de Lijst, Status: Voltooid"
         },
         "empty": "Niets hier",
         "more": "Nog {count} tonen",
@@ -24198,6 +24256,46 @@
         "failed": "Opslaan mislukt. Probeer het opnieuw.",
         "invalid": "Controleer de klantnaam (maximaal 80 tekens) en de eigenaar.",
         "notAllowed": "Alleen Admins en Managers met toegang tot dit merk kunnen dit wijzigen."
+      },
+      "tabs": {
+        "label": "Portfolioweergaven",
+        "visibility": "Zichtbaarheid",
+        "work": "Werk"
+      },
+      "work": {
+        "cards": {
+          "done": "Klaar in {month}",
+          "doneSub": "{agents} door agents · {team} door het team",
+          "suggested": "Wacht op een besluit",
+          "suggestedSub": "{count, plural, one {Voorgesteld bij # merk} other {Voorgesteld bij # merken}}",
+          "review": "Wacht op goedkeuring",
+          "reviewSub": "Werk met een taak in beoordeling",
+          "stuck": "Vastgelopen",
+          "stuckSub": "Een maand ongewijzigd of over de vervaldatum"
+        },
+        "tableTitle": "Werk per merk",
+        "sortLabel": "Merken sorteren",
+        "sorts": {
+          "stuck": "Vastgelopen eerst",
+          "suggested": "Voorgesteld",
+          "done": "Klaar",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Voorgesteld",
+          "toDo": "Te doen",
+          "inProgress": "Bezig",
+          "done": "Klaar · {month}",
+          "split": "Agents · team",
+          "measured": "Gemeten",
+          "stuck": "Vastgelopen"
+        },
+        "inReview": "{count} in beoordeling",
+        "splitLabel": "{agents} door agents, {team} door het team",
+        "openBrand": "Actions-overzicht van {name} openen",
+        "rowFailed": "Het werk van dit merk kon niet worden gelezen",
+        "footer": "Klik op een rij om Actions › Summary van het merk te openen. Klaar, Agents · team en Gemeten tellen deze maand; Vastgelopen is open werk dat een maand ongewijzigd is of over de vervaldatum.",
+        "loadFailed": "Het werk van de merken kon niet worden geladen."
       },
       "openBrand": "Zichtbaarheid van {name} openen",
       "rowFailed": "De cijfers van dit merk konden niet worden gelezen",

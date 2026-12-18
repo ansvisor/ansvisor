@@ -2676,6 +2676,13 @@
       "kpiFilter": "KPI: {kpi}",
       "kpiFilterClear": "Aktionen für alle KPIs anzeigen",
       "filters": {
+        "closed": "Geschlossen",
+        "closedRanges": {
+          "all": "Jederzeit",
+          "7d": "Letzte 7 Tage",
+          "30d": "Letzte 30 Tage",
+          "90d": "Letzte 90 Tage"
+        },
         "priority": "Priorität",
         "status": "Status",
         "assignee": "Zugewiesen an",
@@ -2693,6 +2700,7 @@
         "due_date": "Fälligkeitsdatum"
       },
       "table": {
+        "result": "Ergebnis",
         "priority": "Prioritätswert",
         "action": "Aktion",
         "status": "Status",
@@ -2822,12 +2830,62 @@
         "description": "Wählen Sie eine Marke aus, um deren Aktionen anzuzeigen."
       },
       "updateFailed": "Aktion konnte nicht aktualisiert werden.",
+      "monthSummary": {
+        "loading": "Monatsübersicht wird geladen",
+        "readError": "Monatsübersicht konnte nicht geladen werden",
+        "title": "Dieser Monat bisher",
+        "copy": "Übersicht kopieren",
+        "copied": "Übersicht kopiert",
+        "copyFailed": "Übersicht konnte nicht kopiert werden",
+        "scorecard": {
+          "title": "Ergebnisse nach Art · letzte {days} Tage",
+          "infoLabel": "Über Ergebnisse nach Art",
+          "loading": "Ergebnisse nach Art werden geladen",
+          "kpis": "KPIs"
+        },
+        "copyTitle": "Action Center diesen Monat",
+        "copyWho": "Agenten allein: {agents} · Agenten mit dem Team: {helped} · Team: {team}",
+        "copyRank": "Position {before} → {after}",
+        "copyCitations": "Zitierungen {before} → {after}",
+        "tileInfoLabel": "Über diese Zahl",
+        "tiles": {
+          "came": {
+            "label": "Eingegangen",
+            "info": "In diesem Monat erstellte Aktionen: vom nächtlichen Lauf gefunden, von einem Agenten erstellt oder von einer Person gesendet."
+          },
+          "accepted": {
+            "label": "Übernommen",
+            "info": "Aktionen, die diesen Monat jemand übernommen hat: aus „Vorgeschlagen“ angenommen oder von einer Person hierher gesendet."
+          },
+          "completed": {
+            "label": "Erledigt",
+            "info": "In diesem Monat abgeschlossene Aktionen."
+          },
+          "stuck": {
+            "label": "Hängt fest",
+            "info": "Jetzt offene Aktionen: veraltet (30 Tage New und unberührt) oder überfällig."
+          }
+        },
+        "who": {
+          "title": "Wer die Arbeit gemacht hat",
+          "empty": "Diesen Monat noch keine Aktion abgeschlossen.",
+          "agents": "{count} von Agenten allein",
+          "helped": "{count} von Agenten mit dem Team",
+          "team": "{count} vom Team"
+        },
+        "measured": {
+          "title": "Gemessene Ergebnisse",
+          "info": "Diesen Monat abgeschlossene Aktionen mit gemessener Verbesserung: eine höhere Position auf einer KI-Plattform oder mehr Zitierungen. Aktionen, die noch gemessen werden oder ohne Gewinn gemessen wurden, sind nicht aufgeführt.",
+          "empty": "Diesen Monat noch keine gemessenen Gewinne. Ergebnisse werden 7, 14 und 30 Tage nach Abschluss einer Aktion gelesen."
+        }
+      },
       "board": {
         "label": "Aktionsboard",
         "viewLabel": "Ansicht",
         "view": {
           "list": "Liste",
-          "board": "Board"
+          "board": "Board",
+          "summary": "Übersicht"
         },
         "hint": "Jede Spalte ist nach Prioritätswert sortiert. Die Schaltfläche auf einer Karte schiebt sie weiter.",
         "columns": {
@@ -2835,7 +2893,7 @@
           "new": "Noch nicht begonnen",
           "in_progress": "Jemand aus Ihrem Team oder ein Agent arbeitet daran",
           "on_hold": "Pausiert, bis sich etwas ändert",
-          "completed": "In den letzten {days} Tagen erledigt; ältere stehen im Verlauf"
+          "completed": "In den letzten {days} Tagen erledigt; ältere stehen in der Liste, Status: Erledigt"
         },
         "empty": "Hier ist nichts",
         "more": "{count} weitere anzeigen",
@@ -24208,6 +24266,46 @@
         "failed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
         "invalid": "Prüfen Sie den Kundennamen (bis zu 80 Zeichen) und den Verantwortlichen.",
         "notAllowed": "Nur Admins und Manager mit Zugriff auf diese Marke können das ändern."
+      },
+      "tabs": {
+        "label": "Portfolio-Ansichten",
+        "visibility": "Sichtbarkeit",
+        "work": "Arbeit"
+      },
+      "work": {
+        "cards": {
+          "done": "Erledigt im {month}",
+          "doneSub": "{agents} von Agenten · {team} vom Team",
+          "suggested": "Wartet auf Entscheidung",
+          "suggestedSub": "{count, plural, one {Vorgeschlagen in # Marke} other {Vorgeschlagen in # Marken}}",
+          "review": "Wartet auf Freigabe",
+          "reviewSub": "Arbeit mit einer Aufgabe in Prüfung",
+          "stuck": "Festgefahren",
+          "stuckSub": "Seit einem Monat unverändert oder überfällig"
+        },
+        "tableTitle": "Arbeit nach Marke",
+        "sortLabel": "Marken sortieren",
+        "sorts": {
+          "stuck": "Festgefahrene zuerst",
+          "suggested": "Vorgeschlagen",
+          "done": "Erledigt",
+          "name": "A–Z"
+        },
+        "columns": {
+          "suggested": "Vorgeschlagen",
+          "toDo": "Zu erledigen",
+          "inProgress": "In Arbeit",
+          "done": "Erledigt · {month}",
+          "split": "Agenten · Team",
+          "measured": "Gemessen",
+          "stuck": "Festgefahren"
+        },
+        "inReview": "{count} in Prüfung",
+        "splitLabel": "{agents} von Agenten, {team} vom Team",
+        "openBrand": "Actions-Übersicht für {name} öffnen",
+        "rowFailed": "Die Arbeit dieser Marke konnte nicht gelesen werden",
+        "footer": "Klicken Sie auf eine Zeile, um Actions › Summary der Marke zu öffnen. Erledigt, Agenten · Team und Gemessen zählen diesen Monat; Festgefahren ist offene Arbeit, die seit einem Monat unverändert oder überfällig ist.",
+        "loadFailed": "Die Arbeit der Marken konnte nicht geladen werden."
       },
       "openBrand": "Sichtbarkeit für {name} öffnen",
       "rowFailed": "Die Zahlen dieser Marke konnten nicht gelesen werden",

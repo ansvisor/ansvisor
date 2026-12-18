@@ -42,7 +42,6 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   Actions: 'actions',
   Signals: 'signals',
   Agents: 'agents',
-  History: 'history',
   // Agents' section where menu access lists the sections.
   'Agents · in Action Center': 'agentsInActionCenter',
 };
