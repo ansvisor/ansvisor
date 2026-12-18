@@ -1381,6 +1381,8 @@ describe('Action Center › Today', () => {
       '/dashboard/action-center/signals',
     );
     expect(text('header')).toContain('Since yesterday: no big changes');
+    // No count after the title when nothing changed.
+    expect(titles()).toContain('Since yesterday');
   });
   it('lists the next 2 set-up steps, the snippet first, with how long each takes, and all 7 on request', async () => {
     await draw();

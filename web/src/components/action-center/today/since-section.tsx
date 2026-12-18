@@ -144,7 +144,7 @@ export function SinceSection({
       part="since"
       title={
         <span className="inline-flex items-center gap-1.5">
-          {count === null ? title : t('titleCount', { title, count })}
+          {count ? t('titleCount', { title, count }) : title}
           <InfoTip label={t('infoLabel')} text={t('info')} />
         </span>
       }
