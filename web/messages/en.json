@@ -1481,6 +1481,62 @@
         "weekTitle": "This week's focus",
         "needsPlan": "Needs a plan"
       },
+      "strip": {
+        "title": "{count, plural, =0 {Today's focus} one {Today's focus · 1 task} other {Today's focus · # tasks}}",
+        "time": {
+          "minutes": "about {count} min",
+          "hours": "about {count} h"
+        },
+        "reason": "Start with the one with most impact: {reason}",
+        "noReason": "Start with the one with most impact.",
+        "allDone": "Everything for today is done.",
+        "empty": "Nothing to focus on right now. New actions arrive after the nightly check.",
+        "progress": "{done} of {total} done",
+        "start": "Start the first task"
+      },
+      "board": {
+        "label": "Today's tasks by status",
+        "chipsLabel": "Show",
+        "chips": {
+          "all": "All",
+          "agent": "Agent can do",
+          "high": "High impact",
+          "mine": "Assigned to me"
+        },
+        "columns": {
+          "todo": "To do",
+          "in_progress": "In progress",
+          "done": "Done"
+        },
+        "hint": {
+          "todo": "Not started yet",
+          "in_progress": "Under way",
+          "done": "Done today",
+          "review": "{count, plural, one {1 waits} other {# wait}} for your approval",
+          "time": {
+            "minutes": "about {count} min left",
+            "hours": "about {count} h left"
+          }
+        },
+        "empty": "Nothing here",
+        "impact": "{level} impact",
+        "agentCan": "Agent can do",
+        "cardTime": {
+          "minutes": "~{count} min",
+          "hours": "~{count} h"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
+        "measured": "Result will be measured on the next runs",
+        "primary": {
+          "agent": "Let the agent do it",
+          "review": "Review and approve",
+          "continue": "Continue",
+          "start": "Start"
+        },
+        "doneStays": "A done task stays done here. Reopen it from Actions.",
+        "yesterday": "{count, plural, one {1 task} other {# tasks}} done yesterday"
+      },
       "stand": {
         "title": "Where you stand",
         "change": "{change} since yesterday",

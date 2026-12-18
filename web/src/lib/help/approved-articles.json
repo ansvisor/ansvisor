@@ -919,6 +919,17 @@
       "keywords": [
         "today",
         "action center",
+        "list or board",
+        "today board",
+        "to do",
+        "in progress",
+        "done today",
+        "let the agent do it",
+        "review and approve",
+        "start the first task",
+        "agent can do",
+        "assigned to me",
+        "done yesterday",
         "open a new area",
         "see topic ideas",
         "playbook tab",
@@ -962,7 +973,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-13",
+      "updated": "2026-12-18",
       "sections": [
         {
           "heading": null,
@@ -999,6 +1010,14 @@
         {
           "heading": "Up next, Later and the source chips",
           "text": "Under **Today's focus**, **Up next** lists the next 7 actions by the same ranking, each with its Priority Score, where it came from and the steps done. **Start** or **Continue** opens one. **Later** says how many more there are and opens the **Board**.\n\nEach action is tagged with where it came from, and the chips above the focus show only those:\n\n- **Lost**: a Recover action, about visibility, citations or traffic you lost.\n- **Content Plan**: sent from a draft in the Content Editor.\n- **Opportunities**: sent from **Content › Opportunities** or a Visibility opportunity.\n- **Site Audit**: sent from a Site Audit report.\n- **Daily suggestion**: today's suggestion for you in the Chat Inbox.\n\nA chip shows only when an action has that source. Actions the nightly check raised on its own are under **All**. The chips don't change the order."
+        },
+        {
+          "heading": "List or Board",
+          "text": "At the right of the tabs, **List** and **Board** switch how Today shows your work, as on the Actions tab. **List** is the page described above and is where Today opens. The choice is kept in the page's address, so a refresh or a shared link keeps it."
+        },
+        {
+          "heading": "Today's Board",
+          "text": "**Board** shows the dark **Today's focus** strip (how many tasks today has, about how long those left take, why to start with the first, how many are done, and **Start the first task**), then three columns:\n\n- **To do** and **In progress**: your focus, the same actions **Today's focus** lists.\n- **Done**: actions completed on the brand today, on your clock. A done card says its result will be measured on the next runs.\n\nChips show only what an agent can do, high impact, a category or what is assigned to you. A card's main button (**Let the agent do it**, **Review and approve**, **Continue** or **Start**) opens it. Drag a card, or use its small button, to change its status; completing asks when the change went live. Under the board, how many tasks were done yesterday."
         },
         {
           "heading": "Your playbook",

@@ -1,11 +1,11 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
+keywords: [today, action center, list or board, today board, to do, in progress, done today, let the agent do it, review and approve, start the first task, agent can do, assigned to me, done yesterday, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-13
-last_checked: 2026-12-13
+updated: 2026-12-18
+last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -64,6 +64,19 @@ Each action is tagged with where it came from, and the chips above the focus sho
 - **Daily suggestion**: today's suggestion for you in the Chat Inbox.
 
 A chip shows only when an action has that source. Actions the nightly check raised on its own are under **All**. The chips don't change the order.
+
+## List or Board
+
+At the right of the tabs, **List** and **Board** switch how Today shows your work, as on the Actions tab. **List** is the page described above and is where Today opens. The choice is kept in the page's address, so a refresh or a shared link keeps it.
+
+## Today's Board
+
+**Board** shows the dark **Today's focus** strip (how many tasks today has, about how long those left take, why to start with the first, how many are done, and **Start the first task**), then three columns:
+
+- **To do** and **In progress**: your focus, the same actions **Today's focus** lists.
+- **Done**: actions completed on the brand today, on your clock. A done card says its result will be measured on the next runs.
+
+Chips show only what an agent can do, high impact, a category or what is assigned to you. A card's main button (**Let the agent do it**, **Review and approve**, **Continue** or **Start**) opens it. Drag a card, or use its small button, to change its status; completing asks when the change went live. Under the board, how many tasks were done yesterday.
 
 ## Your playbook
 

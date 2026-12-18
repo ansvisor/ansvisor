@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -25,6 +25,10 @@ import type { Signal } from '@/lib/signals/map';
 import { signalCode } from '@/lib/signals/signal-code';
 import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
+import { BoardViewToggle } from '@/components/board/view-toggle';
+import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
+import { DEFAULT_TODAY_VIEW, TODAY_VIEWS, type TodayView } from '@/lib/action-center/today-board';
+import { TodayBoardView } from './today/today-board';
 import { FirstDayView } from './today/first-day';
 import { ConversionSetupLine } from './today/conversion-setup-line';
 import { AiRevenueLine } from './today/ai-revenue-line';
@@ -68,6 +72,9 @@ const VISIT_PARTS: Record<TodayMode, readonly TodayVisitPart[]> = {
   day1: ['prompts'],
   normal: ['since', 'focus', 'waiting'],
 };
+
+/** On the normal day's Board, only the focus reads before the visit counts. */
+const BOARD_VISIT_PARTS: readonly TodayVisitPart[] = ['focus'];
 
 /**
  * Today's reads when the call itself failed: every part failed, so each
@@ -155,10 +162,30 @@ export function TodayPage() {
   const onSetupReopen = useCallback((reopen: SetupReopen | null) => setSetupReopen(reopen), []);
   const tSetup = useTranslations('actionCenter.today.setup');
   const personState = useTodayRead(parts?.state ?? null, () => parts!.state);
-  const visit = useTodayVisit(brandId, personState, VISIT_PARTS[mode], () => ({
-    state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
-    ...(setupDone === null ? {} : { setup_done: setupDone }),
-  }));
+  // List, the default, or Board (Plan v3, item 8): ?view=board, as the Actions tab keeps it.
+  const [view, setView] = useState<TodayView>(DEFAULT_TODAY_VIEW);
+  const [viewRead, setViewRead] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
+    setView(readUrlChoice<TodayView>('view', TODAY_VIEWS, DEFAULT_TODAY_VIEW));
+    setViewRead(true);
+  }, []);
+  useEffect(() => {
+    if (viewRead) writeUrlParams({ view }, { view: DEFAULT_TODAY_VIEW });
+  }, [viewRead, view]);
+  const tBoard = useTranslations('actionCenter.actionsPage.board');
+  const hasViews = mode === 'normal' || mode === 'loading';
+  const board = hasViews && view === 'board';
+  const visit = useTodayVisit(
+    brandId,
+    personState,
+    board && mode === 'normal' ? BOARD_VISIT_PARTS : VISIT_PARTS[mode],
+    () => ({
+      state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
+      ...(board ? { view: 'board' } : {}),
+      ...(setupDone === null ? {} : { setup_done: setupDone }),
+    }),
+  );
   // The normal day's parts, once the overview says it is one.
   const day = mode === 'normal' ? parts : null;
   // The playbook's setup phase took Getting started's place (owner decision 1, 2026-12-04):
@@ -346,7 +373,19 @@ export function TodayPage() {
           ) : null
         }
       />
-      <ActionCenterTabs />
+      <ActionCenterTabs
+        actions={
+          hasViews ? (
+            <BoardViewToggle
+              view={view}
+              onChange={setView}
+              label={tBoard('viewLabel')}
+              labels={{ list: tBoard('view.list'), board: tBoard('view.board') }}
+              actionPrefix="today.view"
+            />
+          ) : undefined
+        }
+      />
       {week ? (
         <LastWeekSection week={week} />
       ) : (
@@ -381,7 +420,16 @@ export function TodayPage() {
       {brandId && day1 && (
         <FirstDayView brandId={brandId} visit={visit} load={firstDay} reload={reloadFirstDay} />
       )}
-      {brandId && (mode === 'normal' || mode === 'loading') && (
+      {brandId && board && (
+        <TodayBoardView
+          key={brandId}
+          brandId={brandId}
+          read={day?.focus ?? null}
+          visit={visit}
+          zone={zone}
+        />
+      )}
+      {brandId && hasViews && !board && (
         <div key={brandId} className="space-y-4">
           <DataStatusSection read={day?.dataStatus ?? null} nowCount={focusCards?.length ?? null} />
           <AiRevenueLine read={day?.revenue ?? null} />

@@ -1479,6 +1479,62 @@
         "weekTitle": "Focus van deze week",
         "needsPlan": "Abonnement vereist"
       },
+      "strip": {
+        "title": "{count, plural, =0 {Focus van vandaag} one {Focus van vandaag · 1 taak} other {Focus van vandaag · # taken}}",
+        "time": {
+          "minutes": "ongeveer {count} min",
+          "hours": "ongeveer {count} u"
+        },
+        "reason": "Begin met die met de meeste impact: {reason}",
+        "noReason": "Begin met die met de meeste impact.",
+        "allDone": "Alles voor vandaag is klaar.",
+        "empty": "Nu niets om op te focussen. Nieuwe acties komen na de nachtelijke controle.",
+        "progress": "{done} van {total} klaar",
+        "start": "Begin met de eerste taak"
+      },
+      "board": {
+        "label": "Taken van vandaag per status",
+        "chipsLabel": "Tonen",
+        "chips": {
+          "all": "Alle",
+          "agent": "Agent kan het",
+          "high": "Hoge impact",
+          "mine": "Aan mij toegewezen"
+        },
+        "columns": {
+          "todo": "Te doen",
+          "in_progress": "Bezig",
+          "done": "Klaar"
+        },
+        "hint": {
+          "todo": "Nog niet begonnen",
+          "in_progress": "Onderweg",
+          "done": "Vandaag klaar",
+          "review": "{count, plural, one {1 wacht} other {# wachten}} op je goedkeuring",
+          "time": {
+            "minutes": "nog ongeveer {count} min",
+            "hours": "nog ongeveer {count} u"
+          }
+        },
+        "empty": "Hier staat niets",
+        "impact": "Impact: {level}",
+        "agentCan": "Agent kan het",
+        "cardTime": {
+          "minutes": "~{count} min",
+          "hours": "~{count} u"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
+        "measured": "Het resultaat wordt bij de volgende runs gemeten",
+        "primary": {
+          "agent": "Laat de agent het doen",
+          "review": "Bekijken en goedkeuren",
+          "continue": "Doorgaan",
+          "start": "Starten"
+        },
+        "doneStays": "Een afgeronde taak blijft hier afgerond. Open hem opnieuw via Actions.",
+        "yesterday": "Gisteren {count, plural, one {1 taak} other {# taken}} afgerond"
+      },
       "stand": {
         "title": "Hoe u ervoor staat",
         "change": "{change} sinds gisteren",

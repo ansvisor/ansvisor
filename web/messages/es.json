@@ -1479,6 +1479,62 @@
         "weekTitle": "Foco de esta semana",
         "needsPlan": "Necesita un plan"
       },
+      "strip": {
+        "title": "{count, plural, =0 {Foco de hoy} one {Foco de hoy · 1 tarea} other {Foco de hoy · # tareas}}",
+        "time": {
+          "minutes": "unos {count} min",
+          "hours": "unas {count} h"
+        },
+        "reason": "Empieza por la de mayor impacto: {reason}",
+        "noReason": "Empieza por la de mayor impacto.",
+        "allDone": "Todo lo de hoy está hecho.",
+        "empty": "No hay nada en lo que centrarse ahora. Las nuevas acciones llegan tras la revisión nocturna.",
+        "progress": "{done} de {total} hechas",
+        "start": "Empezar la primera tarea"
+      },
+      "board": {
+        "label": "Tareas de hoy por estado",
+        "chipsLabel": "Mostrar",
+        "chips": {
+          "all": "Todas",
+          "agent": "El agente puede hacerla",
+          "high": "Alto impacto",
+          "mine": "Asignadas a mí"
+        },
+        "columns": {
+          "todo": "Por hacer",
+          "in_progress": "En curso",
+          "done": "Hecho"
+        },
+        "hint": {
+          "todo": "Aún sin empezar",
+          "in_progress": "En marcha",
+          "done": "Hechas hoy",
+          "review": "{count, plural, one {1 espera} other {# esperan}} tu aprobación",
+          "time": {
+            "minutes": "quedan unos {count} min",
+            "hours": "quedan unas {count} h"
+          }
+        },
+        "empty": "No hay nada aquí",
+        "impact": "Impacto {level}",
+        "agentCan": "El agente puede hacerla",
+        "cardTime": {
+          "minutes": "~{count} min",
+          "hours": "~{count} h"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
+        "measured": "El resultado se medirá en las próximas ejecuciones",
+        "primary": {
+          "agent": "Que lo haga el agente",
+          "review": "Revisar y aprobar",
+          "continue": "Continuar",
+          "start": "Empezar"
+        },
+        "doneStays": "Una tarea hecha sigue hecha aquí. Vuelve a abrirla desde Actions.",
+        "yesterday": "{count, plural, one {1 tarea hecha} other {# tareas hechas}} ayer"
+      },
       "stand": {
         "title": "Su situación actual",
         "change": "{change} desde ayer",

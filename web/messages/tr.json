@@ -1479,6 +1479,62 @@
         "weekTitle": "Bu haftanın odağı",
         "needsPlan": "Plan gerekiyor"
       },
+      "strip": {
+        "title": "{count, plural, =0 {Bugünün odağı} one {Bugünün odağı · 1 iş} other {Bugünün odağı · # iş}}",
+        "time": {
+          "minutes": "yaklaşık {count} dk",
+          "hours": "yaklaşık {count} sa"
+        },
+        "reason": "En etkili olanla başlayın: {reason}",
+        "noReason": "En etkili olanla başlayın.",
+        "allDone": "Bugünün işlerinin hepsi bitti.",
+        "empty": "Şu an odaklanacak bir şey yok. Yeni aksiyonlar gece kontrolünden sonra gelir.",
+        "progress": "{total} işin {done} tanesi tamamlandı",
+        "start": "İlk işe başla"
+      },
+      "board": {
+        "label": "Bugünün işleri duruma göre",
+        "chipsLabel": "Göster",
+        "chips": {
+          "all": "Tümü",
+          "agent": "Ajan yapabilir",
+          "high": "Yüksek etki",
+          "mine": "Bana atananlar"
+        },
+        "columns": {
+          "todo": "Yapılacak",
+          "in_progress": "Devam ediyor",
+          "done": "Tamamlandı"
+        },
+        "hint": {
+          "todo": "Henüz başlanmadı",
+          "in_progress": "Üzerinde çalışılıyor",
+          "done": "Bugün tamamlananlar",
+          "review": "{count, plural, one {1 iş} other {# iş}} onayınızı bekliyor",
+          "time": {
+            "minutes": "yaklaşık {count} dk kaldı",
+            "hours": "yaklaşık {count} sa kaldı"
+          }
+        },
+        "empty": "Burada bir şey yok",
+        "impact": "{level} etki",
+        "agentCan": "Ajan yapabilir",
+        "cardTime": {
+          "minutes": "~{count} dk",
+          "hours": "~{count} sa"
+        },
+        "morePlatforms": "{platform} +{count}",
+        "prompts": "{count, plural, one {1 prompt} other {# prompt}}",
+        "measured": "Sonuç sonraki çalıştırmalarda ölçülecek",
+        "primary": {
+          "agent": "Ajana yaptır",
+          "review": "İncele ve onayla",
+          "continue": "Devam et",
+          "start": "Başla"
+        },
+        "doneStays": "Tamamlanan iş burada tamamlanmış kalır. Actions'tan yeniden açabilirsiniz.",
+        "yesterday": "Dün {count, plural, one {1 iş} other {# iş}} tamamlandı"
+      },
       "stand": {
         "title": "Mevcut durumunuz",
         "change": "dünden bu yana {change}",
