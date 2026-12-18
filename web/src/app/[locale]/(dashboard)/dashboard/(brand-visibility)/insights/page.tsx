@@ -101,6 +101,7 @@ import { useOpportunities } from './_use-opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
 import { BusinessHubCard } from './_business-hub-card';
+import { ThisMonthCard } from './_this-month-card';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
 
 // ─── Filter Types ─────────────────────────────────────────────────────────────
@@ -1251,6 +1252,14 @@ export default function InsightsPage() {
                 stale={stale}
                 firstDays={firstDays}
               />
+
+              {/* What Ansvisor did this month (Plan v3 item 4), below the summary strip and
+                  above the metric cards; two columns once the page is wide enough. */}
+              <div className="@container">
+                <div className="grid gap-4 @4xl:grid-cols-2">
+                  <ThisMonthCard key={brand.id} brandId={brand.id} />
+                </div>
+              </div>
 
               {/* In a brand's first days, the comparison comes first (item 8). */}
               {firstDays && comparisonRow}
