@@ -2849,6 +2849,24 @@
           "on_hold": "Retomar: mover para Em andamento"
         },
         "due": "Prazo {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Nada pendente} other {# pendentes}}",
+          "nothing": "Nada pendente aqui agora",
+          "audit": {
+            "title": "Páginas do Site Audit",
+            "open": "Abrir Site Audit"
+          },
+          "content": {
+            "title": "Oportunidades de conteúdo",
+            "open": "Abrir Content"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Abrir Prompts",
+            "todo": "A fazer",
+            "suggestion": "Nova ideia"
+          }
+        },
         "completedOn": "Concluído em {date}",
         "suggested": "Sugeridas",
         "toDo": "A fazer",

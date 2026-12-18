@@ -76,6 +76,12 @@ import { ActionCenterTabs } from '@/components/action-center/action-center-tabs'
 import { ActionBulkBar } from '@/components/action-center/action-bulk-bar';
 import { ActionTable } from '@/components/action-center/action-table';
 import { ActionBoard } from '@/components/action-center/action-board';
+import {
+  getAuditInboxPages,
+  getContentAreaCard,
+  getPromptsAreaCard,
+} from '@/lib/actions/suggested-areas';
+import { buildAreaCards, type AreaReads } from '@/lib/action-center/suggested-areas';
 import { BoardViewToggle } from '@/components/board/view-toggle';
 import { Card } from '@/components/ui/card';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
@@ -553,6 +559,30 @@ function ActionsContent({ brand }: { brand: Brand }) {
   );
   const board = view === 'board';
 
+  // Suggested's live area cards (unified work, PR 4): read with the Board,
+  // again when the brand changes; a part that fails leaves its card out.
+  const [areaReads, setAreaReads] = useState<AreaReads | null>(null);
+  useEffect(() => {
+    if (!board) return;
+    let live = true;
+    const ok = <T,>(result: PromiseSettledResult<T>) =>
+      result.status === 'fulfilled' ? result.value : null;
+    Promise.allSettled([
+      getAuditInboxPages(brand.id),
+      getContentAreaCard(brand.id),
+      getPromptsAreaCard(brand.id),
+    ]).then(([audit, content, prompts]) => {
+      if (live) setAreaReads({ audit: ok(audit), content: ok(content), prompts: ok(prompts) });
+    });
+    return () => {
+      live = false;
+    };
+  }, [board, brand.id]);
+  const areaCards = useMemo(
+    () => (areaReads && actions ? buildAreaCards(areaReads, actions) : null),
+    [areaReads, actions],
+  );
+
   // Each listed action's proof tag (Proof Engine PR 3), read beside the list:
   // again only when the actions in view change, not their order.
   const proofIds = useMemo(
@@ -1016,10 +1046,11 @@ function ActionsContent({ brand }: { brand: Brand }) {
           </div>
         </div>
 
-        {board && filtered.length > 0 ? (
+        {board && (filtered.length > 0 || areaCards) ? (
           <div className="p-4">
             <ActionBoard
               actions={filtered}
+              areaCards={areaCards}
               newIds={newIds}
               onSelect={(action) => selectAction(action.id)}
               onMove={(action, next, reason) => changeStatus(action, next, reason ?? null)}

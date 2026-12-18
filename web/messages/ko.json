@@ -2849,6 +2849,24 @@
           "on_hold": "재개: 진행 중으로 이동"
         },
         "due": "기한 {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {대기 없음} other {#개 대기 중}}",
+          "nothing": "지금 여기서 대기 중인 항목이 없습니다",
+          "audit": {
+            "title": "Site Audit 페이지",
+            "open": "Site Audit 열기"
+          },
+          "content": {
+            "title": "콘텐츠 기회",
+            "open": "Content 열기"
+          },
+          "prompts": {
+            "title": "프롬프트",
+            "open": "Prompts 열기",
+            "todo": "할 일",
+            "suggestion": "새 아이디어"
+          }
+        },
         "completedOn": "{date} 완료",
         "suggested": "제안됨",
         "toDo": "할 일",

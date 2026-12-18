@@ -2849,6 +2849,24 @@
           "on_hold": "Riprendi: sposta in In corso"
         },
         "due": "Scadenza {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Niente in attesa} other {# in attesa}}",
+          "nothing": "Niente in attesa qui ora",
+          "audit": {
+            "title": "Pagine di Site Audit",
+            "open": "Apri Site Audit"
+          },
+          "content": {
+            "title": "Opportunità di contenuto",
+            "open": "Apri Content"
+          },
+          "prompts": {
+            "title": "Prompt",
+            "open": "Apri Prompts",
+            "todo": "Da fare",
+            "suggestion": "Nuova idea"
+          }
+        },
         "completedOn": "Completato il {date}",
         "suggested": "Suggerite",
         "toDo": "Da fare",

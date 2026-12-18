@@ -2849,6 +2849,24 @@
           "on_hold": "继续：移至进行中"
         },
         "due": "截止 {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {暂无待处理} other {# 项待处理}}",
+          "nothing": "目前这里没有待处理的内容",
+          "audit": {
+            "title": "Site Audit 页面",
+            "open": "打开 Site Audit"
+          },
+          "content": {
+            "title": "内容机会",
+            "open": "打开 Content"
+          },
+          "prompts": {
+            "title": "提示词",
+            "open": "打开 Prompts",
+            "todo": "待办",
+            "suggestion": "新想法"
+          }
+        },
         "completedOn": "{date} 完成",
         "suggested": "建议",
         "toDo": "待办",

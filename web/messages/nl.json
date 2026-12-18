@@ -2849,6 +2849,24 @@
           "on_hold": "Hervatten: naar In behandeling"
         },
         "due": "Deadline {date}",
+        "areas": {
+          "waiting": "{count, plural, =0 {Niets wacht} other {# wachten}}",
+          "nothing": "Hier wacht nu niets",
+          "audit": {
+            "title": "Site Audit-pagina's",
+            "open": "Site Audit openen"
+          },
+          "content": {
+            "title": "Contentkansen",
+            "open": "Content openen"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "open": "Prompts openen",
+            "todo": "Te doen",
+            "suggestion": "Nieuw idee"
+          }
+        },
         "completedOn": "Voltooid op {date}",
         "suggested": "Voorgesteld",
         "toDo": "Te doen",
