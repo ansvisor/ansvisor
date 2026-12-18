@@ -25,7 +25,10 @@ The chart under it, **Daily visibility score (0–100)**, draws every day of the
 The ladder shows your rank by visibility among your competitors in the period's first 7 days, its middle week and the last 7 days, and how many brands are on the board.
 
 ## AI visits to your site
-With AI traffic connected, the card shows the visits AI assistants sent to your site in the last days of the period against its first days of the same length, a column for each month, and a bar split by platform. Without it, a box asks you to connect AI traffic; **Connect AI traffic** opens the **AI Traffic** page, where you set it up.
+With AI traffic connected, the card shows the visits AI assistants sent to your site in the last days of the period against its first days of the same length, a column for each month, and a bar split by platform. Without it, a box asks you to connect AI traffic.
+
+## Turning AI traffic tracking on
+**Set up** in that box opens the three ways to turn it on, each with what it adds: the **Tracking snippet** (**Install** shows the code to add to your site's head, or to e-mail to your developer), **Google Analytics** and **Google Search Console** (**Connect**, in a popup). One is enough to start. Only admins and managers can connect a source. **Open AI Traffic** opens the full page.
 
 ## Sharing the summary
 **Share summary** lets you copy the card's figures as text, or open an e-mail with them to send to your manager. Nothing is sent by Ansvisor itself.

@@ -12388,7 +12388,17 @@
       "monthColumnPartial": "{month}: {visits} (parte do mês)",
       "other": "Outros",
       "empty": "Quantas visitas essa visibilidade trouxe? Conecte o tráfego de IA e veja a prova.",
-      "connect": "Conectar tráfego de IA",
+      "connect": "Configurar",
+      "setup": {
+        "title": "Ative o rastreamento do tráfego de IA",
+        "intro": "O Ansvisor lê as visitas de IA ao seu site a partir de qualquer uma destas fontes. Uma basta para começar; cada uma acrescenta mais.",
+        "snippetPitch": "Visitas de IA página a página, na hora. Adicione-o ao head do site ou envie ao seu desenvolvedor.",
+        "gaPitch": "Visitas de IA nos dias sem dados do snippet, além de visitas engajadas, eventos principais e receita.",
+        "gscPitch": "Cliques do Google e as páginas onde respostas de IA podem estar tirando esses cliques.",
+        "oneIsEnough": "As visitas aparecem neste cartão em até um dia após a primeira.",
+        "askAdmin": "Só administradores e gestores podem conectar uma fonte. Peça a um deles ou envie o snippet ao seu desenvolvedor.",
+        "open": "Abrir Tráfego de IA"
+      },
       "share": {
         "line": "Envie este resumo para seu gestor",
         "button": "Compartilhar resumo",
