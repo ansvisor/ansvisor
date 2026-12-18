@@ -1,4 +1,12 @@
 {
+  "invite": {
+    "subject": "Zaproszono Cię do {workspace} w Ansvisor",
+    "title": "Dołącz do {workspace} w Ansvisor",
+    "bodyBy": "{inviter} zaprasza Cię do {workspace} w Ansvisor. Zaloguj się tym adresem e-mail, aby przyjąć zaproszenie.",
+    "body": "Zaproszono Cię do {workspace} w Ansvisor. Zaloguj się tym adresem e-mail, aby przyjąć zaproszenie.",
+    "button": "Przyjmij zaproszenie",
+    "footer": "Zaproszenie jest ważne 7 dni. Jeśli się go nie spodziewasz, zignoruj tę wiadomość."
+  },
   "firstResults": {
     "subject": "Twoje pierwsze wyniki są gotowe: {brand}",
     "title": "Twoje pierwsze wyniki są gotowe",

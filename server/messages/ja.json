@@ -1,4 +1,12 @@
 {
+  "invite": {
+    "subject": "Ansvisor の {workspace} に招待されました",
+    "title": "Ansvisor の {workspace} に参加",
+    "bodyBy": "{inviter} さんから Ansvisor の {workspace} に招待されました。承諾するには、このメールアドレスでサインインしてください。",
+    "body": "Ansvisor の {workspace} に招待されました。承諾するには、このメールアドレスでサインインしてください。",
+    "button": "招待を承諾する",
+    "footer": "この招待は 7 日間有効です。心当たりがない場合は、このメールを無視してください。"
+  },
   "firstResults": {
     "subject": "最初の結果が出ました：{brand}",
     "title": "最初の結果が出ました",

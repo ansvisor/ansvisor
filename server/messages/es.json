@@ -1,4 +1,12 @@
 {
+  "invite": {
+    "subject": "Te han invitado a unirte a {workspace} en Ansvisor",
+    "title": "Únete a {workspace} en Ansvisor",
+    "bodyBy": "{inviter} te ha invitado a unirte a {workspace} en Ansvisor. Inicia sesión con esta dirección de correo para aceptar.",
+    "body": "Te han invitado a unirte a {workspace} en Ansvisor. Inicia sesión con esta dirección de correo para aceptar.",
+    "button": "Aceptar la invitación",
+    "footer": "La invitación es válida durante 7 días. Si no la esperabas, puedes ignorar este correo."
+  },
   "firstResults": {
     "subject": "Sus primeros resultados están listos: {brand}",
     "title": "Sus primeros resultados están listos",

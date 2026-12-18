@@ -1,4 +1,12 @@
 {
+  "invite": {
+    "subject": "Ansvisor'da {workspace} çalışma alanına davet edildiniz",
+    "title": "Ansvisor'da {workspace} çalışma alanına katılın",
+    "bodyBy": "{inviter}, sizi Ansvisor'da {workspace} çalışma alanına davet etti. Kabul etmek için bu e-posta adresiyle giriş yapın.",
+    "body": "Ansvisor'da {workspace} çalışma alanına davet edildiniz. Kabul etmek için bu e-posta adresiyle giriş yapın.",
+    "button": "Daveti kabul et",
+    "footer": "Davet 7 gün geçerlidir. Beklemediğiniz bir davetse bu e-postayı yok sayabilirsiniz."
+  },
   "firstResults": {
     "subject": "İlk sonuçlarınız hazır: {brand}",
     "title": "İlk sonuçlarınız hazır",

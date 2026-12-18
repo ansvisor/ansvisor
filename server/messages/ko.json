@@ -1,4 +1,12 @@
 {
+  "invite": {
+    "subject": "Ansvisor의 {workspace}에 초대되었습니다",
+    "title": "Ansvisor의 {workspace}에 참여하세요",
+    "bodyBy": "{inviter}님이 Ansvisor의 {workspace}에 초대했습니다. 수락하려면 이 이메일 주소로 로그인하세요.",
+    "body": "Ansvisor의 {workspace}에 초대되었습니다. 수락하려면 이 이메일 주소로 로그인하세요.",
+    "button": "초대 수락",
+    "footer": "초대는 7일 동안 유효합니다. 예상하지 못한 초대라면 이 이메일을 무시하셔도 됩니다."
+  },
   "firstResults": {
     "subject": "첫 결과가 준비되었습니다: {brand}",
     "title": "첫 결과가 준비되었습니다",
