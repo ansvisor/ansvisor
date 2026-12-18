@@ -1257,7 +1257,7 @@ export default function InsightsPage() {
                   (item 5), below the summary strip and above the metric cards; two
                   columns once the page is wide enough; each can be hidden. */}
               <ValueCards
-                key={brand.id}
+                key={`value-cards-${brand.id}`}
                 brandId={brand.id}
                 brandName={brand.name}
                 createdAt={brand.createdAt}
@@ -1317,18 +1317,23 @@ export default function InsightsPage() {
                     />
                   )}
                   <BusinessHubCard
-                    key={brand.id}
+                    key={`business-hub-${brand.id}`}
                     className="min-w-0 flex-[1_1_420px]"
                     brandId={brand.id}
                   />
                 </div>
               ) : (
-                <BusinessHubCard key={brand.id} brandId={brand.id} />
+                <BusinessHubCard key={`business-hub-${brand.id}`} brandId={brand.id} />
               )}
 
               {/* Data health, under By AI platform: expected vs received answers per platform,
                   over the page's window, region and topic. Its own read. */}
-              <DataHealthCard key={brand.id} brandId={brand.id} filters={filters} run={runWindow} />
+              <DataHealthCard
+                key={`data-health-${brand.id}`}
+                brandId={brand.id}
+                filters={filters}
+                run={runWindow}
+              />
 
               {/* Share of funnel (plan 03) beside Topics vs competitors (VIS-010). */}
               {(funnel || heatmapColumns) && (
