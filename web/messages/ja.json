@@ -1561,6 +1561,22 @@
       "since": {
         "title": "昨日以降",
         "titleDay": "{day}以降",
+        "titlePeriod": "過去{days}日間の変化",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "期間",
+          "yesterday": "昨日",
+          "7d": "7日",
+          "30d": "30日"
+        },
+        "infoLabel": "これらの変化について",
+        "info": "AIの回答では1日だけの変動はよくあります。そのため、タスクは複数回の実行にわたって続く変化からのみ作られ、1日の下落からは作られません。昨日の表示は参考情報です。ブランドの最初の1週間は昨日、その後は7日で開きます。",
+        "seen": "{runs}回の実行のうち{seen}回で確認",
+        "lasting": "継続的な変化",
+        "why": "理由",
+        "average": "{days}日間の平均: {score}",
+        "rank": "順位",
+        "quietPeriod": "この期間に大きな変化はありません。",
         "direction": {
           "up": "上昇",
           "down": "下降",

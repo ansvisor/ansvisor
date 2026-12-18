@@ -1561,6 +1561,22 @@
       "since": {
         "title": "Desde ontem",
         "titleDay": "Desde {day}",
+        "titlePeriod": "Mudanças nos últimos {days} dias",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Período",
+          "yesterday": "Ontem",
+          "7d": "7 dias",
+          "30d": "30 dias"
+        },
+        "infoLabel": "Sobre estas mudanças",
+        "info": "Variações de um único dia são normais nas respostas de IA. Por isso as tarefas vêm só de mudanças que duram várias execuções, nunca da queda de um dia. Ontem é apenas informativo. A primeira semana de uma marca abre em Ontem, depois em 7 dias.",
+        "seen": "Visto em {seen} de {runs, plural, one {# execução} other {# execuções}}",
+        "lasting": "Mudança duradoura",
+        "why": "Por quê?",
+        "average": "Média de {days} dias: {score}",
+        "rank": "Posição",
+        "quietPeriod": "Nenhuma grande mudança neste período.",
         "direction": {
           "up": "Em alta",
           "down": "Em baixa",

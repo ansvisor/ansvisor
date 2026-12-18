@@ -1561,6 +1561,22 @@
       "since": {
         "title": "自昨日以来",
         "titleDay": "自 {day} 以来",
+        "titlePeriod": "最近 {days} 天的变化",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "时间段",
+          "yesterday": "昨天",
+          "7d": "7 天",
+          "30d": "30 天"
+        },
+        "infoLabel": "关于这些变化",
+        "info": "AI 回答中单日波动很常见。因此任务只来自持续多次运行的变化，绝不来自单日下跌。昨天视图仅供参考。品牌的第一周默认打开昨天，之后为 7 天。",
+        "seen": "在 {runs} 次运行中出现 {seen} 次",
+        "lasting": "持续变化",
+        "why": "原因",
+        "average": "{days} 天平均：{score}",
+        "rank": "排名",
+        "quietPeriod": "此期间没有大的变化。",
         "direction": {
           "up": "上升",
           "down": "下降",

@@ -56,13 +56,20 @@ describe('getTodayStart', () => {
     await flush();
     expect(reads.getTodayOverview).toHaveBeenCalledWith('b1', 'Europe/Istanbul');
     expect(reads.getTodayStanding).toHaveBeenCalledWith('b1');
-    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', SEEN, ['ads']);
+    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', SEEN, ['ads'], null);
     expect(reads.getTodayFocus).toHaveBeenCalledWith('b1', SEEN);
     expect(reads.getTodayWaiting).toHaveBeenCalledWith('b1', 'Europe/Istanbul');
     expect(reads.getGettingStarted).toHaveBeenCalledWith('b1');
     expect(reads.getPlaybook).toHaveBeenCalledWith('b1');
     expect(reads.getTodayDataStatus).toHaveBeenCalledWith('b1');
     expect(ledger.getTrafficLedger).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the changes over the period the person last picked', async () => {
+    reads.getTodayOverview.mockResolvedValue({ zone: 'UTC', lastRunAt: '2026-11-14T05:00:00Z' });
+    await getTodayStart('b1', null, [], false, '30d');
+    await flush();
+    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', SEEN, [], '30d');
   });
 
   it("reads none of the normal day's parts on a brand's first day", async () => {

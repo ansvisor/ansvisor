@@ -1561,6 +1561,22 @@
       "since": {
         "title": "Sinds gisteren",
         "titleDay": "Sinds {day}",
+        "titlePeriod": "Wijzigingen in de afgelopen {days} dagen",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Periode",
+          "yesterday": "Gisteren",
+          "7d": "7 dagen",
+          "30d": "30 dagen"
+        },
+        "infoLabel": "Over deze wijzigingen",
+        "info": "Schommelingen op één dag zijn normaal in AI-antwoorden. Taken komen daarom alleen uit wijzigingen die meerdere runs aanhouden, nooit uit de daling van één dag. Gisteren is alleen ter informatie. De eerste week van een merk opent op Gisteren, daarna op 7 dagen.",
+        "seen": "Gezien in {seen} van {runs, plural, one {# run} other {# runs}}",
+        "lasting": "Blijvende wijziging",
+        "why": "Waarom?",
+        "average": "Gemiddelde over {days} dagen: {score}",
+        "rank": "Positie",
+        "quietPeriod": "Geen grote wijzigingen in deze periode.",
         "direction": {
           "up": "Omhoog",
           "down": "Omlaag",

@@ -14,6 +14,7 @@ import { dbClient } from '@/lib/supabase/scoped';
 import { effectiveTimeZone } from '@/lib/time-zone';
 import { dayWindow, todayRevenueOf, yesterdayIn, type TodayRevenue } from '@/lib/today-revenue';
 import type { TodayStanding } from '@/lib/action-center/focus';
+import type { ChangePeriod } from '@/lib/action-center/since';
 import type { TodayDataStatus } from '@/lib/action-center/data-status';
 import type { GettingStartedStatus } from '@/lib/getting-started/steps';
 import type { UserBrandState } from '@/lib/user-brand-state';
@@ -46,7 +47,8 @@ export interface TodayStart {
  * call. The browser runs Server Actions one at a time, so Today's parts,
  * each asked for on its own, read one after another; here they start
  * together on the server, and each part comes back as soon as it has
- * read. The focus and Since yesterday read from the person's last visit,
+ * read. The focus and the changes read from the person's last visit, the
+ * changes over `period`, the person's last pick (null: the brand's default),
  * and the normal day's parts start once the overview says the brand has
  * answers (a failed overview reads them, as the page then shows the normal
  * day). Each part fails on its own, and only its part stays away.
@@ -56,6 +58,7 @@ export async function getTodayStart(
   browserZone: string | null,
   hidden: string[],
   ended: boolean,
+  period: ChangePeriod | null = null,
 ): Promise<TodayStart> {
   const overview = getTodayOverview(brandId, browserZone);
   const state = readUserBrandState(brandId);
@@ -72,7 +75,7 @@ export async function getTodayStart(
     overview,
     state,
     focus: on(['normal', 'ended'], async () => getTodayFocus(brandId, await seenAt)),
-    changes: on(['normal'], async () => getTodayChanges(brandId, await seenAt, hidden)),
+    changes: on(['normal'], async () => getTodayChanges(brandId, await seenAt, hidden, period)),
     waiting: on(['normal'], () => getTodayWaiting(brandId, browserZone)),
     setup: on(['normal'], () => getGettingStarted(brandId)),
     standing: on(['normal'], () => getTodayStanding(brandId)),

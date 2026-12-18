@@ -1561,6 +1561,22 @@
       "since": {
         "title": "Dünden bu yana",
         "titleDay": "{day} gününden bu yana",
+        "titlePeriod": "Son {days} günde değişenler",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Dönem",
+          "yesterday": "Dün",
+          "7d": "7 gün",
+          "30d": "30 gün"
+        },
+        "infoLabel": "Bu değişimler hakkında",
+        "info": "Tek günlük iniş çıkışlar AI yanıtlarında olağandır. Bu yüzden işler yalnız birkaç çalıştırma boyunca süren değişimlerden çıkar, tek günlük düşüşten değil. Dün görünümü yalnız bilgi verir. Markanın ilk haftasında varsayılan Dün, sonra 7 gün.",
+        "seen": "{runs} çalıştırmanın {seen} tanesinde görüldü",
+        "lasting": "Kalıcı değişim",
+        "why": "Neden?",
+        "average": "{days} günün ortalaması: {score}",
+        "rank": "Sıra",
+        "quietPeriod": "Bu dönemde büyük bir değişim yok.",
         "direction": {
           "up": "Yukarı",
           "down": "Aşağı",

@@ -1561,6 +1561,22 @@
       "since": {
         "title": "Od wczoraj",
         "titleDay": "Od: {day}",
+        "titlePeriod": "Zmiany z ostatnich {days} dni",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "Okres",
+          "yesterday": "Wczoraj",
+          "7d": "7 dni",
+          "30d": "30 dni"
+        },
+        "infoLabel": "O tych zmianach",
+        "info": "Wahania z jednego dnia są w odpowiedziach AI normalne. Dlatego zadania powstają tylko ze zmian, które utrzymują się przez kilka przebiegów, nigdy ze spadku z jednego dnia. Widok Wczoraj jest tylko informacyjny. W pierwszym tygodniu marki otwiera się Wczoraj, potem 7 dni.",
+        "seen": "Widoczne w {seen} z {runs, plural, one {# przebiegu} few {# przebiegów} many {# przebiegów} other {# przebiegu}}",
+        "lasting": "Trwała zmiana",
+        "why": "Dlaczego?",
+        "average": "Średnia z {days} dni: {score}",
+        "rank": "Pozycja",
+        "quietPeriod": "Brak dużych zmian w tym okresie.",
         "direction": {
           "up": "W górę",
           "down": "W dół",

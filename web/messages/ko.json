@@ -1561,6 +1561,22 @@
       "since": {
         "title": "어제 이후",
         "titleDay": "{day} 이후",
+        "titlePeriod": "최근 {days}일간의 변화",
+        "titleCount": "{title} · {count}",
+        "periods": {
+          "label": "기간",
+          "yesterday": "어제",
+          "7d": "7일",
+          "30d": "30일"
+        },
+        "infoLabel": "이 변화에 대해",
+        "info": "AI 답변에서 하루 동안의 변동은 흔합니다. 그래서 작업은 여러 실행에 걸쳐 지속된 변화에서만 만들어지며, 하루의 하락에서는 만들어지지 않습니다. 어제 보기는 참고용입니다. 브랜드의 첫 주에는 어제로, 그 후에는 7일로 열립니다.",
+        "seen": "{runs}회 실행 중 {seen}회 확인",
+        "lasting": "지속적인 변화",
+        "why": "이유",
+        "average": "{days}일 평균: {score}",
+        "rank": "순위",
+        "quietPeriod": "이 기간에는 큰 변화가 없습니다.",
         "direction": {
           "up": "상승",
           "down": "하락",
