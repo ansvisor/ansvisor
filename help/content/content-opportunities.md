@@ -1,38 +1,8 @@
 ---
 title: Find content opportunities
 route: /dashboard/content
-keywords:
-  [
-    content opportunities,
-    filters stay in view,
-    scroll the list,
-    opportunity score,
-    impact,
-    visibility gap,
-    content ideas,
-    export csv,
-    filter opportunities,
-    bulk actions,
-    board view,
-    opportunity status,
-    no new opportunities,
-    allowance used up,
-    preview,
-    ranking firms up,
-    first week,
-    funnel stage,
-    tofu,
-    mofu,
-    bofu,
-  ]
-synonyms:
-  [
-    content optimization,
-    content gaps,
-    what to write,
-    content suggestions,
-    kanban,
-  ]
+keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week, funnel stage, tofu, mofu, bofu]
+synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
 updated: 2026-12-20
 last_checked: 2026-12-20
@@ -41,7 +11,6 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/content-optimization.mdx, docs/guides/content-editor.mdx]
 ---
-
 **Opportunities**, the first tab of **Content** in the sidebar, lists content opportunities: what to write or change so AI answers name you where they don't yet. Ansvisor suggests them on its own as tracking data comes in. An opportunity is built for a group of related prompts that one piece of content can answer, or for a single prompt. From each one you can start writing, plan it, brief it or send it on.
 
 ## The header and the tabs
