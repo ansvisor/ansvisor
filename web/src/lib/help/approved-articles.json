@@ -7328,6 +7328,8 @@
         "weekly e-mail",
         "weekly summary",
         "monday summary",
+        "who passed you",
+        "rivals in the weekly e-mail",
         "your week",
         "proven this week",
         "proven change",
@@ -7348,7 +7350,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-17",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -7368,7 +7370,7 @@
         },
         {
           "heading": "One weekly summary on Mondays",
-          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change and the spots lost in AI answers. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change, the spots lost in AI answers, and **Rivals**: who passed you and whom you passed. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
         },
         {
           "heading": "What AI visitors brought",
