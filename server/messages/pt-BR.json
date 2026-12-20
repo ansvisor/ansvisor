@@ -323,6 +323,17 @@
       "competitorCrossed": "{competitor} ultrapassou sua pontuação de visibilidade nos últimos 7 dias ({competitorRate} vs {brandRate})",
       "lostCitations": "O prompt de alto volume “{prompt}” deixou de citar você por 3 execuções seguidas"
     },
+    "rivals": {
+      "title": "⇄ Concorrentes nesta semana",
+      "rank": "Você está em #{rank} de {of} no ranking (#{prevRank} na semana anterior).",
+      "rankSame": "Você está em #{rank} de {of} no ranking, como na semana anterior.",
+      "passedYou": "Passou você: {competitor}, {theirs} vs. seus {yours}",
+      "youPassed": "Você passou: {competitor}, seus {yours} vs. {theirs} deles",
+      "next": "Próximo a passar: {competitor} (#{rank}), {gap} pts à frente",
+      "lead": "Você lidera o ranking. {competitor} está {gap} pts atrás.",
+      "recover": "Recupere o terreno perdido para {competitor}",
+      "see": "Ver a comparação"
+    },
     "lost": {
       "title": "↘ Perdidos nesta semana",
       "summary": "Você perdeu {losses, plural, one {# espaço} many {# espaços} other {# espaços}} nas respostas de IA, em {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}. Um espaço é um prompt em um mecanismo de IA que mencionava você nos 7 dias anteriores e que, nos últimos 7 dias, não menciona mais ou menciona você 2 ou mais posições abaixo.",

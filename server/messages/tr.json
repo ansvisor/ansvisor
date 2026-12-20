@@ -323,6 +323,17 @@
       "competitorCrossed": "{competitor}, son 7 günde görünürlük skorunuzun üzerine çıktı ({competitorRate} - {brandRate})",
       "lostCitations": "Yüksek hacimli Prompt “{prompt}” art arda 3 çalıştırmadır size atıf yapmıyor"
     },
+    "rivals": {
+      "title": "⇄ Bu hafta rakipler",
+      "rank": "Sıralamada {of} marka içinde #{rank} sıradasınız (önceki hafta #{prevRank}).",
+      "rankSame": "Sıralamada {of} marka içinde #{rank} sıradasınız, önceki haftayla aynı.",
+      "passedYou": "Sizi geçen: {competitor}, onlar {theirs}, siz {yours}",
+      "youPassed": "Geçtiğiniz: {competitor}, siz {yours}, onlar {theirs}",
+      "next": "Sıradaki hedef: {competitor} (#{rank}), {gap} puan önde",
+      "lead": "Sıralamada öndesiniz. {competitor} {gap} puan geride.",
+      "recover": "{competitor} karşısında kaybedileni geri kazanın",
+      "see": "Karşılaştırmayı görün"
+    },
     "lost": {
       "title": "↘ Bu hafta kaybedilenler",
       "summary": "AI yanıtlarında {prompts, plural, one {# Prompt'ta} other {# Prompt'ta}} {losses, plural, one {# yer} other {# yer}} kaybettiniz. Yer, önceki 7 günde sizi anan ve son 7 günde anmayan ya da sizi 2 veya daha fazla sıra aşağıda anan, tek bir AI motorundaki bir Prompt'tur.",

@@ -1,5 +1,6 @@
 import { platformLabel, signed } from '../../pulse/format.js';
 import { lostUrlOf } from '../../pulse/lost.js';
+import { RIVAL_ITEM_TYPES, rivalLink } from '../../pulse/rivals.js';
 import { clip, link, mrkdwn } from './format.js';
 
 /**
@@ -105,6 +106,57 @@ function listSection(title, lines) {
 }
 
 /**
+ * Rivals this week, as the e-mail words it (lib/pulse/email.js rivalsSection):
+ * the place on the leaderboard, the passes both ways, the competitor to pass
+ * next or the one behind, and one link. Null with nothing to say.
+ */
+function rivalsSection(metrics, insightsUrl) {
+  const board = metrics.leaderboard ?? null;
+  const rivals = metrics.rivals ?? { passedYou: [], youPassed: [] };
+  if (!board && !rivals.passedYou.length && !rivals.youPassed.length) return null;
+  const lines = [];
+  if (board) {
+    lines.push(
+      board.prevRank === null || board.prevRank === board.rank
+        ? `You're #${board.rank} of ${board.of} on the leaderboard, as the week before.`
+        : `You're #${board.rank} of ${board.of} on the leaderboard (#${board.prevRank} the week before).`,
+    );
+  }
+  for (const r of rivals.passedYou) {
+    lines.push(`• Passed you: *${mrkdwn(r.name)}*, ${mrkdwn(r.theirs)} vs your ${mrkdwn(r.yours)}`);
+  }
+  for (const r of rivals.youPassed) {
+    lines.push(
+      `• You passed: *${mrkdwn(r.name)}*, your ${mrkdwn(r.yours)} vs their ${mrkdwn(r.theirs)}`,
+    );
+  }
+  if (board?.next) {
+    lines.push(
+      `• Next to pass: *${mrkdwn(board.next.name)}* (#${board.next.rank}), ${mrkdwn(board.next.gap)} pts ahead`,
+    );
+  } else if (board?.behind) {
+    lines.push(
+      `• You lead the leaderboard. *${mrkdwn(board.behind.name)}* is ${mrkdwn(board.behind.gap)} pts behind.`,
+    );
+  }
+  const target = rivalLink(insightsUrl, rivals, board);
+  if (target) {
+    lines.push(
+      link(
+        target.url,
+        target.kind === 'recover'
+          ? `Recover ground lost to ${target.name}`
+          : 'See the head-to-head',
+      ),
+    );
+  }
+  return {
+    type: 'section',
+    text: { type: 'mrkdwn', text: clip(`*Rivals this week*\n${lines.join('\n')}`, MAX_SECTION) },
+  };
+}
+
+/**
  * The Pulse's message: Slack's `text` (what a notification shows) and its blocks.
  * @param {{ brandName: string, metrics: object, insightsUrl: string, settingsUrl: string }} input
  */
@@ -157,9 +209,19 @@ export function pulseMessage({ brandName, metrics, insightsUrl, settingsUrl }) {
       ],
     });
   }
-  const highlightLines = highlights.map(highlightLine).filter(Boolean);
+  // A weekly pulse words its passes once, under Rivals this week.
+  const rivals = weekly ? rivalsSection(metrics, insightsUrl) : null;
+  if (rivals) blocks.push(rivals);
+  const inRivals = (item) => rivals !== null && RIVAL_ITEM_TYPES.has(item.type);
+  const highlightLines = highlights
+    .filter((h) => !inRivals(h))
+    .map(highlightLine)
+    .filter(Boolean);
   if (highlightLines.length) blocks.push(listSection('Highlights', highlightLines));
-  const warningLines = warnings.map(warningLine).filter(Boolean);
+  const warningLines = warnings
+    .filter((w) => !inRivals(w))
+    .map(warningLine)
+    .filter(Boolean);
   if (warningLines.length) blocks.push(listSection('Needs attention', warningLines));
   const lost = weekly ? lostSection(metrics.lost, lostUrlOf(insightsUrl)) : null;
   if (lost) blocks.push(lost);

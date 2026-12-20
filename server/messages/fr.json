@@ -323,6 +323,17 @@
       "competitorCrossed": "{competitor} a dépassé votre score de visibilité sur les 7 derniers jours ({competitorRate} contre {brandRate})",
       "lostCitations": "Le prompt à fort volume « {prompt} » ne vous cite plus depuis 3 exécutions consécutives"
     },
+    "rivals": {
+      "title": "⇄ Concurrents cette semaine",
+      "rank": "Vous êtes #{rank} sur {of} au classement (#{prevRank} la semaine précédente).",
+      "rankSame": "Vous êtes #{rank} sur {of} au classement, comme la semaine précédente.",
+      "passedYou": "Vous a dépassé : {competitor}, {theirs} contre vos {yours}",
+      "youPassed": "Vous avez dépassé : {competitor}, vos {yours} contre leurs {theirs}",
+      "next": "Prochain à dépasser : {competitor} (#{rank}), {gap} pts d’avance",
+      "lead": "Vous menez le classement. {competitor} est à {gap} pts derrière.",
+      "recover": "Reprendre le terrain perdu face à {competitor}",
+      "see": "Voir le face-à-face"
+    },
     "lost": {
       "title": "↘ Perdu cette semaine",
       "summary": "Vous avez perdu {losses, plural, one {# place} many {# places} other {# places}} dans les réponses de l'IA, sur {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}. Une place est un prompt sur un moteur d'IA qui vous mentionnait au cours des 7 jours précédents et qui, sur les 7 derniers jours, ne vous mentionne plus ou vous mentionne au moins 2 rangs plus bas.",

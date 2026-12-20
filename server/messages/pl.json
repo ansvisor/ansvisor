@@ -323,6 +323,17 @@
       "competitorCrossed": "Wynik widoczności konkurenta {competitor} przewyższył Twój w ciągu ostatnich 7 dni ({competitorRate} vs {brandRate})",
       "lostCitations": "Prompt o dużym wolumenie „{prompt}” przestał Cię cytować w 3 kolejnych uruchomieniach"
     },
+    "rivals": {
+      "title": "⇄ Konkurenci w tym tygodniu",
+      "rank": "Jesteś #{rank} z {of} w rankingu (#{prevRank} tydzień wcześniej).",
+      "rankSame": "Jesteś #{rank} z {of} w rankingu, tak jak tydzień wcześniej.",
+      "passedYou": "Wyprzedził Cię: {competitor}, {theirs} wobec Twoich {yours}",
+      "youPassed": "Wyprzedzono: {competitor}, Twoje {yours} wobec {theirs}",
+      "next": "Następny do wyprzedzenia: {competitor} (#{rank}), {gap} pkt przewagi",
+      "lead": "Prowadzisz w rankingu. {competitor} jest {gap} pkt za Tobą.",
+      "recover": "Odzyskaj utracone pole wobec {competitor}",
+      "see": "Zobacz porównanie"
+    },
     "lost": {
       "title": "↘ Utracone w tym tygodniu",
       "summary": "Utracono {losses, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} w odpowiedziach AI, dla {prompts, plural, one {# promptu} few {# promptów} many {# promptów} other {# promptu}}. Miejsce to prompt w jednym silniku AI, który w poprzednich 7 dniach Cię wymieniał, a w ostatnich 7 dniach już Cię nie wymienia lub wymienia Cię co najmniej 2 pozycje niżej.",

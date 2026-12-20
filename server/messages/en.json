@@ -323,6 +323,17 @@
       "competitorCrossed": "{competitor} crossed above your visibility score in the last 7 days ({competitorRate} vs {brandRate})",
       "lostCitations": "High-volume prompt “{prompt}” has stopped citing you for 3 runs in a row"
     },
+    "rivals": {
+      "title": "⇄ Rivals this week",
+      "rank": "You're #{rank} of {of} on the leaderboard (#{prevRank} the week before).",
+      "rankSame": "You're #{rank} of {of} on the leaderboard, as the week before.",
+      "passedYou": "Passed you: {competitor}, {theirs} vs your {yours}",
+      "youPassed": "You passed: {competitor}, your {yours} vs their {theirs}",
+      "next": "Next to pass: {competitor} (#{rank}), {gap} pts ahead",
+      "lead": "You lead the leaderboard. {competitor} is {gap} pts behind.",
+      "recover": "Recover ground lost to {competitor}",
+      "see": "See the head-to-head"
+    },
     "lost": {
       "title": "↘ Lost this week",
       "summary": "You lost {losses, plural, one {# spot} other {# spots}} in AI answers, on {prompts, plural, one {# prompt} other {# prompts}}. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.",

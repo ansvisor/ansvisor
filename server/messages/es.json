@@ -323,6 +323,17 @@
       "competitorCrossed": "{competitor} superó su puntuación de visibilidad en los últimos 7 días ({competitorRate} frente a {brandRate})",
       "lostCitations": "El prompt de alto volumen «{prompt}» lleva 3 ejecuciones seguidas sin citarle"
     },
+    "rivals": {
+      "title": "⇄ Rivales esta semana",
+      "rank": "Estás en el puesto #{rank} de {of} en la clasificación (#{prevRank} la semana anterior).",
+      "rankSame": "Estás en el puesto #{rank} de {of} en la clasificación, igual que la semana anterior.",
+      "passedYou": "Te superó: {competitor}, {theirs} frente a tu {yours}",
+      "youPassed": "Superaste a: {competitor}, tu {yours} frente a su {theirs}",
+      "next": "Próximo a superar: {competitor} (#{rank}), {gap} pts por delante",
+      "lead": "Lideras la clasificación. {competitor} está {gap} pts por detrás.",
+      "recover": "Recupera el terreno perdido frente a {competitor}",
+      "see": "Ver la comparación"
+    },
     "lost": {
       "title": "↘ Perdido esta semana",
       "summary": "Perdió {losses, plural, one {# posición} many {# posiciones} other {# posiciones}} en las respuestas de IA, en {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}. Una posición es un prompt en un motor de IA que le mencionaba en los 7 días anteriores y que, en los últimos 7 días, ya no le menciona o le menciona 2 o más puestos más abajo.",

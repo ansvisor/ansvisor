@@ -323,6 +323,17 @@
       "competitorCrossed": "過去7日間で、{competitor}があなたの可視性スコアを上回りました（{competitorRate} 対 {brandRate}）",
       "lostCitations": "検索ボリュームの多いPrompt「{prompt}」で、3回連続して引用されていません"
     },
+    "rivals": {
+      "title": "⇄ 今週の競合",
+      "rank": "ランキングで{of}社中#{rank}位です（前週は#{prevRank}位）。",
+      "rankSame": "ランキングで{of}社中#{rank}位です（前週と同じ）。",
+      "passedYou": "あなたを上回った競合：{competitor}、{theirs}対あなたの{yours}",
+      "youPassed": "あなたが上回った競合：{competitor}、あなたの{yours}対{theirs}",
+      "next": "次に上回る相手：{competitor}（#{rank}）、{gap}ポイント上",
+      "lead": "ランキング1位です。{competitor}は{gap}ポイント下です。",
+      "recover": "{competitor}に奪われた分を取り戻す",
+      "see": "比較を見る"
+    },
     "lost": {
       "title": "↘ 今週失ったポジション",
       "summary": "{prompts, plural, other {#件のPrompt}}で、AIの回答における{losses, plural, other {#件のポジション}}を失いました。ポジションとは、1つのAIエンジン上の1件のPromptのうち、前の7日間はあなたに言及していたものの、過去7日間は言及していない、または2つ以上低い順位で言及しているものです。",

@@ -323,6 +323,17 @@
       "competitorCrossed": "تخطى {competitor} درجة ظهورك خلال آخر 7 أيام ({competitorRate} مقابل {brandRate})",
       "lostCitations": "توقف الـ Prompt عالي الحجم «{prompt}» عن الاستشهاد بك في 3 عمليات تشغيل متتالية"
     },
+    "rivals": {
+      "title": "⇄ المنافسون هذا الأسبوع",
+      "rank": "أنت في المرتبة #{rank} من {of} في الترتيب (#{prevRank} في الأسبوع السابق).",
+      "rankSame": "أنت في المرتبة #{rank} من {of} في الترتيب، كما في الأسبوع السابق.",
+      "passedYou": "تجاوزك: {competitor}، {theirs} مقابل {yours} لك",
+      "youPassed": "تجاوزتَ: {competitor}، {yours} لك مقابل {theirs}",
+      "next": "التالي لتجاوزه: {competitor} (#{rank})، متقدم بـ {gap} نقطة",
+      "lead": "أنت في صدارة الترتيب. {competitor} متأخر بـ {gap} نقطة.",
+      "recover": "استعد ما خسرته أمام {competitor}",
+      "see": "عرض المقارنة"
+    },
     "lost": {
       "title": "↘ ما فقدته هذا الأسبوع",
       "summary": "فقدت {losses, plural, zero {# موضع} one {موضعًا واحدًا} two {موضعين} few {# مواضع} many {# موضعًا} other {# موضع}} في إجابات الذكاء الاصطناعي، على {prompts, plural, zero {# Prompt} one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompt} other {# Prompt}}. الموضع هو Prompt على محرك ذكاء اصطناعي واحد ذكرك في الأيام السبعة السابقة، ثم لم يعد يذكرك في آخر 7 أيام أو صار يذكرك أدنى بمركزين أو أكثر.",

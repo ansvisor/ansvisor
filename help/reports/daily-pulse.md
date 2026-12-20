@@ -1,11 +1,11 @@
 ---
 title: Daily Pulse email digest
 route: /dashboard/settings/notifications
-keywords: [daily pulse, digest, notifications, email summary, highlights, warnings, lost this week, lost spots, weekly pulse]
+keywords: [rivals this week, who passed you, leaderboard rank in the pulse, daily pulse, digest, notifications, email summary, highlights, warnings, lost this week, lost spots, weekly pulse]
 synonyms: [daily email, weekly email, brand digest, visibility alerts, stop the emails]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-20
+last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -53,6 +53,12 @@ The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-da
 - **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.
 
 A smaller fall shows as **Visibility slipping**, in the email and the webhook alike.
+
+## Rivals this week, on Weekly
+
+A **Weekly** pulse, by email or in Slack, opens with **Rivals this week**: your place on the leaderboard by 7-day visibility score against the week before (#3 of 6, #4 the week before), who passed you and whom you passed, and the competitor to pass next with its lead in points. At #1, it names the one behind you.
+
+**Recover ground lost to …** opens the action to win the place back, or the competitor when there's no action yet. Without a pass against you, **See the head-to-head** opens the competitor. In a weekly pulse, **Competitor overtaken** and **Competitor crossed** are listed here instead of under Highlights and Warnings.
 
 ## Lost this week, on Weekly
 
