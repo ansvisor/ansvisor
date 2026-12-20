@@ -135,6 +135,21 @@ export const GROUP_TITLE_KINDS: readonly string[] = [
   'competitor_overtaken',
 ];
 
+/**
+ * The competitors a rival group is about, by name, each once, in the group's
+ * order (Plan v3 item 6: "Acme, Bravo and 1 more passed your visibility").
+ * Null when any of its signals has no name, so the title keeps its count.
+ */
+export function rivalNames(signals: readonly Pick<Signal, 'payload'>[]): string[] | null {
+  const names: string[] = [];
+  for (const signal of signals) {
+    const name = signal.payload?.competitorName;
+    if (typeof name !== 'string' || name.trim() === '') return null;
+    if (!names.includes(name)) names.push(name);
+  }
+  return names.length > 0 ? names : null;
+}
+
 /** The largest move of a competitor since the run before, in points; 0 with none. */
 export function largestRivalMove(competitors: readonly { change: number | null }[]): number {
   return competitors.reduce((max, c) => Math.max(max, Math.abs(c.change ?? 0)), 0);

@@ -16,6 +16,7 @@ import {
   asSentence,
   changeDirection,
   groupChanges,
+  rivalNames,
   largestRivalMove,
   type ChangeDirection,
   type ChangeGroup,
@@ -288,9 +289,18 @@ function ChangeRow({
   }
 
   const count = group.signals.length;
-  const title = GROUP_TITLE_KINDS.includes(group.kind)
-    ? t(`group.${group.kind}`, { count })
-    : t('group.other', { title: signalTexts(lead, tTexts).title, more: count - 1 });
+  // Two or more rivals by name ("Acme, Bravo and 1 more"); else the count, as before.
+  const names = GROUP_TITLE_KINDS.includes(group.kind) ? rivalNames(group.signals) : null;
+  const title = !GROUP_TITLE_KINDS.includes(group.kind)
+    ? t('group.other', { title: signalTexts(lead, tTexts).title, more: count - 1 })
+    : names && names.length >= 2
+      ? t(`groupNamed.${group.kind}`, {
+          names:
+            names.length === 2
+              ? t('names.two', { first: names[0], second: names[1] })
+              : t('names.more', { first: names[0], second: names[1], more: names.length - 2 }),
+        })
+      : t(`group.${group.kind}`, { count });
   const single = group.actionIds.length === 1 ? group.signals.find((s) => s.actionId) : undefined;
   const listId = `since-group-${group.kind}`;
   const lasting = group.signals.some((signal) => seen[signal.id]?.lasting);

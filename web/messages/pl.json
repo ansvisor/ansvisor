@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "Wyprzedzasz rywali ({count})",
           "other": "{title} i {more, plural, one {# podobna zmiana} few {# podobne zmiany} many {# podobnych zmian} other {# podobnej zmiany}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names} są wymieniani znacznie częściej niż Ty",
+          "competitor_momentum": "{names} szybko rosną",
+          "competitor_surge": "{names}: gwałtowny wzrost widoczności",
+          "competitor_crossed": "{names} wyprzedzili Twoją widoczność",
+          "competitor_overtaken": "Wyprzedzono: {names}"
+        },
+        "names": {
+          "two": "{first} i {second}",
+          "more": "{first}, {second} i {more} więcej"
+        },
         "groupActions": "{count, plural, one {# działanie} few {# działania} many {# działań} other {# działania}}",
         "showGroup": "Pokaż wszystkie ({count})",
         "hideGroup": "Ukryj",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "Konkurent prowadzi w {name}",
+        "titleNamed": "{competitor} prowadzi w temacie {name}",
         "description": "Konkurenci pojawiają się w większości promptów z tego tematu, w których Ciebie brakuje."
       },
       "competitor_high_value_lead": {
         "title": "Konkurenci prowadzą w {targets}",
+        "titleNamed": "{competitor} prowadzi w {targets}",
         "description": "Konkurenci pojawiają się w tych promptach o wysokim popycie, a Ciebie w nich nie ma."
       },
       "competitor_uncovered_topic": {
         "title": "Konkurent prowadzi w {name}, gdzie nie masz żadnych treści",
+        "titleNamed": "{competitor} prowadzi w temacie {name}, w którym nie masz treści",
         "description": "Konkurenci dominują w tym temacie, a żadna z Twoich stron go nie pokrywa."
       },
       "authority_citation_gap": {

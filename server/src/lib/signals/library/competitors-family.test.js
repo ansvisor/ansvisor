@@ -78,4 +78,35 @@ describe('the competitorPrompts family', () => {
     );
     expect(await run(['live'])).toEqual([]);
   });
+  it('names the competitor that leads most of the prompts, and no one on a split', async () => {
+    rpc.mockResolvedValue({
+      data: [{ prompt_id: 'p1', competitor_id: 'live', cur_days: 7, cur_answers: 20 }],
+      error: null,
+    });
+    const [lead] = await run(['live']);
+    expect(lead.payload.competitorName).toBe('Sky Air');
+
+    const prompt = (id) => ({
+      prompt_id: id,
+      volume: 100000,
+      cur_mention_days: 0,
+      cur_answers: 20,
+      cur_days: 7,
+      cur_runs: 20,
+      cur_results: 20,
+    });
+    rpc.mockResolvedValue({
+      data: [
+        { prompt_id: 'p1', competitor_id: 'live', cur_days: 7, cur_answers: 20 },
+        { prompt_id: 'p2', competitor_id: 'other', cur_days: 7, cur_answers: 20 },
+      ],
+      error: null,
+    });
+    const [split] = await family('competitorPrompts').run({
+      ...ctx(['live', 'other']),
+      sources: new Set(['tracking', 'competitors', 'volumes']),
+      prompts: async () => [prompt('p1'), prompt('p2')],
+    });
+    expect(split.payload.competitorName).toBe('');
+  });
 });

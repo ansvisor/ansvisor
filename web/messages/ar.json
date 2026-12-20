@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "لقد تفوقت على {count} من المنافسين",
           "other": "{title} و{more, plural, zero {لا تغييرات مماثلة أخرى} one {تغيير مماثل واحد} two {تغييران مماثلان} few {# تغييرات مماثلة} many {# تغييرًا مماثلًا} other {# تغيير مماثل}}"
         },
+        "groupNamed": {
+          "competitor_leads": "يُذكر {names} أكثر منك بكثير",
+          "competitor_momentum": "{names} ينمون بسرعة",
+          "competitor_surge": "{names}: قفزة في الظهور",
+          "competitor_crossed": "تجاوز {names} ظهورك",
+          "competitor_overtaken": "تجاوزتَ {names}"
+        },
+        "names": {
+          "two": "{first} و{second}",
+          "more": "{first} و{second} و{more} آخرون"
+        },
         "groupActions": "{count, plural, zero {لا توجد إجراءات} one {إجراء واحد} two {إجراءان} few {# إجراءات} many {# إجراءً} other {# إجراء}}",
         "showGroup": "عرض الكل ({count})",
         "hideGroup": "إخفاء",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "منافس يتصدر في {name}",
+        "titleNamed": "{competitor} متصدر في {name}",
         "description": "يظهر المنافسون في معظم طلبات Prompts الخاصة بهذا الموضوع حيث لا تظهر أنت."
       },
       "competitor_high_value_lead": {
         "title": "المنافسون يتصدرون في {targets}",
+        "titleNamed": "{competitor} متصدر في {targets}",
         "description": "يظهر المنافسون في طلبات Prompts عالية الطلب هذه، بينما لا تظهر أنت."
       },
       "competitor_uncovered_topic": {
         "title": "منافس يتصدر في {name}، حيث ليس لديك أي محتوى",
+        "titleNamed": "{competitor} متصدر في {name} حيث لا يوجد لديك محتوى",
         "description": "يستحوذ المنافسون على هذا الموضوع، ولا تغطيه أي صفحة من صفحاتك."
       },
       "authority_citation_gap": {

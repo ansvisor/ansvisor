@@ -11,6 +11,7 @@ import {
   periodStart,
   pickChanges,
   pickPeriodChanges,
+  rivalNames,
   sinceStart,
 } from './since';
 
@@ -249,5 +250,18 @@ describe('Changes in the last 7 days: the order', () => {
   it('keeps the biggest first on Yesterday', () => {
     const picked = pickPeriodChanges([held, big], new Set(), 'yesterday', runs, week);
     expect(picked.items.map((s) => s.id)).toEqual(['big', 'held']);
+  });
+});
+
+describe('Changes in the last 7 days: rivals by name', () => {
+  it('names each rival once, in order, and nothing when one has no name', () => {
+    const rival = (id: string, name: unknown) =>
+      signal(id, { kind: 'competitor_crossed', payload: { competitorName: name } });
+    expect(rivalNames([rival('a', 'Acme'), rival('b', 'Bravo'), rival('c', 'Acme')])).toEqual([
+      'Acme',
+      'Bravo',
+    ]);
+    expect(rivalNames([rival('a', 'Acme'), rival('b', '')])).toBeNull();
+    expect(rivalNames([rival('a', 'Acme'), signal('b')])).toBeNull();
   });
 });

@@ -1594,6 +1594,17 @@
           "competitor_overtaken": "You overtook {count} rivals",
           "other": "{title} and {more, plural, one {# similar change} other {# similar changes}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names} are mentioned far more than you",
+          "competitor_momentum": "{names} are gaining fast",
+          "competitor_surge": "{names}: visibility surged",
+          "competitor_crossed": "{names} passed your visibility",
+          "competitor_overtaken": "You overtook {names}"
+        },
+        "names": {
+          "two": "{first} and {second}",
+          "more": "{first}, {second} and {more} more"
+        },
         "groupActions": "{count, plural, one {# action} other {# actions}}",
         "showGroup": "Show all {count}",
         "hideGroup": "Hide",
@@ -2453,14 +2464,17 @@
       },
       "competitor_topic_lead": {
         "title": "A competitor leads {name}",
+        "titleNamed": "{competitor} leads {name}",
         "description": "Competitors appear on most of this topic’s prompts where you do not."
       },
       "competitor_high_value_lead": {
         "title": "Competitors lead on {targets}",
+        "titleNamed": "{competitor} leads on {targets}",
         "description": "Competitors appear on these high-demand prompts, and you do not."
       },
       "competitor_uncovered_topic": {
         "title": "A competitor leads {name}, where you have no content",
+        "titleNamed": "{competitor} leads {name}, where you have no content",
         "description": "Competitors hold this topic, and no page of yours covers it."
       },
       "authority_citation_gap": {

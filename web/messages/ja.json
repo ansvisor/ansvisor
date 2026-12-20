@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "{count}社のライバルを追い抜きました",
           "other": "{title}および{more, plural, other {他#件の同様の変更}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names}はあなたよりはるかに多く言及されています",
+          "competitor_momentum": "{names}が急成長しています",
+          "competitor_surge": "{names}：可視性が急上昇",
+          "competitor_crossed": "{names}があなたの可視性を上回りました",
+          "competitor_overtaken": "{names}を上回りました"
+        },
+        "names": {
+          "two": "{first}と{second}",
+          "more": "{first}、{second}ほか{more}社"
+        },
         "groupActions": "{count, plural, other {#件のアクション}}",
         "showGroup": "{count}件すべて表示",
         "hideGroup": "非表示",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "{name}で競合他社がリードしています",
+        "titleNamed": "{name}では{competitor}がリード",
         "description": "あなたが表示されないこのトピックのPromptsの大半で、競合他社が表示されています。"
       },
       "competitor_high_value_lead": {
         "title": "{targets}で競合他社がリードしています",
+        "titleNamed": "{targets}で{competitor}がリード",
         "description": "これらの需要の高いPromptsで競合他社が表示されていますが、あなたは表示されていません。"
       },
       "competitor_uncovered_topic": {
         "title": "コンテンツのない{name}で競合他社がリードしています",
+        "titleNamed": "コンテンツのない{name}で{competitor}がリード",
         "description": "このトピックは競合他社に抑えられており、あなたのページでは扱われていません。"
       },
       "authority_citation_gap": {

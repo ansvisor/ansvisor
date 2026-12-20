@@ -566,6 +566,19 @@ const FAMILIES = [
         if (ahead) leader.set(row.prompt_id, row);
       }
       const present = new Set(leader.keys());
+      // The competitor that leads more than half of these prompts, by name, so
+      // the signal can say who; '' when no one does (an even split names no one).
+      const leadingCompetitor = (promptIds) => {
+        const counts = new Map();
+        for (const id of promptIds) {
+          const competitorId = leader.get(id)?.competitor_id;
+          if (competitorId) counts.set(competitorId, (counts.get(competitorId) ?? 0) + 1);
+        }
+        for (const [competitorId, count] of counts) {
+          if (count * 2 > promptIds.length) return names.get(competitorId) ?? '';
+        }
+        return '';
+      };
       const found = [];
 
       if (ctx.sources.has('volumes')) {
@@ -588,6 +601,7 @@ const FAMILIES = [
                 competitor: names.get(leader.get(p.prompt_id)?.competitor_id) ?? '',
               }),
               AI,
+              { competitorName: leadingCompetitor(contested.map((p) => p.prompt_id)) },
             ),
           );
         }
@@ -598,6 +612,10 @@ const FAMILIES = [
         for (const topic of c.topicCoverage(prompts, t)) {
           const kind = c.classifyCompetitorTopic(topic, present, t);
           if (!kind) continue;
+          // The prompts it lost: tracked, not naming the brand, a competitor present.
+          const lost = topic.prompts.filter(
+            (p) => c.isTracked(p, t) && p.cur_mention_days === 0 && present.has(p.prompt_id),
+          );
           found.push(
             single(
               kind,
@@ -609,7 +627,10 @@ const FAMILIES = [
               },
               AI,
               { current: topic.tracked },
-              { topicName: topicNames.get(topic.topicId) ?? '' },
+              {
+                topicName: topicNames.get(topic.topicId) ?? '',
+                competitorName: leadingCompetitor(lost.map((p) => p.prompt_id)),
+              },
             ),
           );
         }
