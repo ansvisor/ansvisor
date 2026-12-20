@@ -12362,6 +12362,19 @@
       "hideFailed": "Kaart kon niet worden verborgen",
       "showFailed": "Kaarten konden niet worden getoond"
     },
+    "rivalAlerts": {
+      "label": "Concurrentiemeldingen",
+      "passed": "{name} heeft u ingehaald",
+      "overtook": "U heeft {name} ingehaald",
+      "passedRates": "hun 7-daagse zichtbaarheid {them}% tegen uw {you}%",
+      "overtookRates": "uw 7-daagse zichtbaarheid {you}% tegen hun {them}%",
+      "seen": "gezien in {seen} van {runs, plural, one {# run} other {# runs}}",
+      "recover": "Terugwinnen",
+      "why": "Waarom?",
+      "more": "+{count} meer",
+      "see": "Bekijken",
+      "close": "Melding over {name} een week sluiten"
+    },
     "earned": {
       "title": "Wat we voor u hebben opgeleverd",
       "hide": "Kaart verbergen",

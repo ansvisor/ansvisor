@@ -12375,6 +12375,19 @@
       "hideFailed": "Impossible de masquer la carte",
       "showFailed": "Impossible d'afficher les cartes"
     },
+    "rivalAlerts": {
+      "label": "Alertes concurrents",
+      "passed": "{name} vous a dépassé",
+      "overtook": "Vous avez dépassé {name}",
+      "passedRates": "sa visibilité sur 7 jours {them} % contre votre {you} %",
+      "overtookRates": "votre visibilité sur 7 jours {you} % contre sa {them} %",
+      "seen": "vu dans {seen} {runs, plural, one {exécution sur #} other {exécutions sur #}}",
+      "recover": "Reprendre",
+      "why": "Pourquoi ?",
+      "more": "+{count} de plus",
+      "see": "Voir",
+      "close": "Fermer l’alerte sur {name} pendant une semaine"
+    },
     "earned": {
       "title": "Ce que nous vous avons fait gagner",
       "hide": "Masquer la carte",

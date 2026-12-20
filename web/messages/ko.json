@@ -12337,6 +12337,19 @@
       "hideFailed": "카드를 숨기지 못했습니다",
       "showFailed": "카드를 표시하지 못했습니다"
     },
+    "rivalAlerts": {
+      "label": "경쟁사 알림",
+      "passed": "{name}이(가) 나를 앞질렀습니다",
+      "overtook": "{name}을(를) 앞질렀습니다",
+      "passedRates": "7일 가시성 상대 {them}% · 나 {you}%",
+      "overtookRates": "7일 가시성 나 {you}% · 상대 {them}%",
+      "seen": "{runs, plural, other {#회}} 실행 중 {seen}회 확인",
+      "recover": "되찾기",
+      "why": "이유",
+      "more": "+{count}개 더",
+      "see": "보기",
+      "close": "{name} 알림을 1주일 동안 닫기"
+    },
     "earned": {
       "title": "Ansvisor가 만든 성과",
       "hide": "카드 숨기기",

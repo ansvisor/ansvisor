@@ -12371,6 +12371,19 @@
       "hideFailed": "Impossibile nascondere la scheda",
       "showFailed": "Impossibile mostrare le schede"
     },
+    "rivalAlerts": {
+      "label": "Avvisi sui concorrenti",
+      "passed": "{name} ti ha superato",
+      "overtook": "Hai superato {name}",
+      "passedRates": "la sua visibilità a 7 giorni {them}% contro la tua {you}%",
+      "overtookRates": "la tua visibilità a 7 giorni {you}% contro la sua {them}%",
+      "seen": "visto in {seen} {runs, plural, one {esecuzione su #} other {esecuzioni su #}}",
+      "recover": "Recupera",
+      "why": "Perché?",
+      "more": "+{count} altri",
+      "see": "Vedi",
+      "close": "Chiudi l’avviso su {name} per una settimana"
+    },
     "earned": {
       "title": "Cosa ti abbiamo fatto guadagnare",
       "hide": "Nascondi scheda",
