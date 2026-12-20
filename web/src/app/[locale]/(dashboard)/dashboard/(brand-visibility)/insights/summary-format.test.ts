@@ -17,8 +17,8 @@ const messages: Record<string, string> = {
   behind: 'behind {name}',
   ahead: 'ahead of {name}',
   tied: 'tied with {name}',
-  upMost: 'Up most:',
-  downMost: 'Down most:',
+  upMost: 'You gained most on:',
+  downMost: 'You lost most on:',
   vs: 'vs {from} – {to}',
   lowSample: '(low sample · {count} answers)',
   newExcluded: '{count} new prompts excluded',
@@ -65,8 +65,8 @@ describe('summary line', () => {
     const context = summaryContext(input(), t, t);
 
     expect(summaryText(facts, context)).toBe(
-      '17.4 visibility +1.5 · #3 of 3 · 0.9 pts behind Peec AI · Up most: Google AI Mode +16.1 · ' +
-        'Down most: ChatGPT −3.2 · vs Aug 14, 2026 – Sep 12, 2026 · 509 new prompts excluded',
+      '17.4 visibility +1.5 · #3 of 3 · 0.9 pts behind Peec AI · You gained most on: Google AI Mode +16.1 · ' +
+        'You lost most on: ChatGPT −3.2 · vs Aug 14, 2026 – Sep 12, 2026 · 509 new prompts excluded',
     );
     // The change and the movers carry their tone for the screen.
     expect(facts[0].parts[2]).toEqual({ text: '+1.5', tone: 'good' });

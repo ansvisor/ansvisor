@@ -1,11 +1,11 @@
 ---
 title: Compare your AI visibility with competitors
 route: /dashboard/competitors
-keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank]
+keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank]
 synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-12-12
-last_checked: 2026-12-06
+updated: 2026-12-20
+last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -67,20 +67,20 @@ They only change which cards show and in what order: scores, the date range and 
 
 Click a competitor's card, or press Enter on it, and the page scrolls to **Your brand vs competitor**, with both names filled in, to compare it with yours. The selected card has a dark border. Click it again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.
 
-The comparison reads the same **Date Range** as the cards: its scores, **Gaps**, **Strengths**, **Prompt-by-Prompt** and the runs you open cover those days, and change with it. Its scores are the same AI Visibility Score as the cards, from 0 to 100 and not a percentage, for your brand and for the competitor alike over your answers: for the whole comparison, each platform, each prompt and each answer.
+The comparison reads the same **Date Range** as the cards: its scores, both win lists, **Prompt-by-Prompt** and the runs you open cover those days, and change with it. Its scores are the same AI Visibility Score as the cards, from 0 to 100 and not a percentage, for your brand and for the competitor alike over your answers: for the whole comparison, each platform, each prompt and each answer.
 
 When there's nothing to compare yet, it says **No comparison data**: run tracking for your prompts first.
 
 ## Scores and Platform Breakdown
 
-At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **Difference** shows the gap between them in points.
+At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives the points between them.
 
 **Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them.
 
-## Gaps and Strengths
+## Where they win and where you win
 
-- **Gaps** lists up to 10 prompt and platform combinations where the competitor scores higher, grouped by prompt, the widest gap first.
-- **Strengths** lists up to 10 where you score higher, your biggest lead first.
+- **Where Acme wins**, named after the competitor, lists up to 10 prompt and platform combinations where the competitor scores higher, grouped by prompt, the widest gap first.
+- **Where you win** lists up to 10 where you score higher, your biggest lead first.
 
 A prompt with several platforms opens to show each one.
 
@@ -113,7 +113,7 @@ Only what Site Audit's checks found and a summary of the page's words are kept, 
 
 ## Close a visibility gap
 
-1. On **Gaps**, find the prompts where the competitor leads most.
+1. On **Where Acme wins**, find the prompts where the competitor leads most.
 2. Open the AI answer with the eye icon: what is the competitor named or cited for? The pages-over-time card shows whether its pages changed, and **Competitor Gaps** on Visibility's **Citations** tab lists the sources AI cites with the competitor and not with you.
 3. Create content for that prompt in **Content**.
 4. Publish it, earn placements on those sources, and watch the prompt in the comparison as new answers are tracked.

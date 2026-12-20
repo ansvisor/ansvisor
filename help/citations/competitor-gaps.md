@@ -4,8 +4,8 @@ route: /dashboard/citations
 keywords: [competitor gaps, gap list, by competitor, outreach targets, strength, third-party sources]
 synonyms: [sources citing competitors, citation gaps, where competitors get cited, outreach list, sites that skip us]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-20
+last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -46,7 +46,7 @@ Competitor Gaps follows the page's date, topic, prompt, platform and region filt
 
 ## Close a gap with these sources
 
-1. On the **Competitors** page, find the prompts where a competitor leads you, under **Gaps**.
+1. On the **Competitors** page, find the prompts where a competitor leads you, under **Where Acme wins** (named after the competitor).
 2. Here, in **By competitor**, see the sources AI cites with that competitor and not with you.
 3. Create content for the prompt in **Content**.
 4. Publish it, earn placements on those sources, and watch the prompt in the head-to-head comparison as new answers are tracked.
