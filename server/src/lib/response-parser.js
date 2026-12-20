@@ -6,13 +6,23 @@
 import { stripEntityMarkup } from './entity-markup.js';
 import { ownBrandNames } from './brand-aliases.js';
 
+const WORD_CHAR = /[\p{L}\p{N}_]/u;
+const WORD_END = /[\p{L}\p{N}_]$/u;
+const WORD_START = /^[\p{L}\p{N}_]/u;
+
 /**
  * Strip markdown link URLs so only display text remains.
  * "[label](https://example.com/path)" → "label"
+ * A link glued to a word keeps a space between them, so the word stays a
+ * whole word: "Acme[acme.com](https://acme.com)" → "Acme acme.com".
  * Also removes bare URLs (https://...) that aren't inside markdown links.
  */
 function stripUrls(text) {
-  let cleaned = text.replace(/\[([^\]]*)\]\([^)]+\)/g, '$1');
+  let cleaned = text.replace(/\[([^\]]*)\]\([^)]+\)/g, (link, label, at, whole) => {
+    const before = WORD_END.test(whole.slice(Math.max(0, at - 2), at)) ? ' ' : '';
+    const after = WORD_START.test(whole.slice(at + link.length, at + link.length + 2)) ? ' ' : '';
+    return `${before}${label}${after}`;
+  });
   cleaned = cleaned.replace(/https?:\/\/[^\s)>\]]+/g, '');
   return cleaned;
 }
@@ -26,7 +36,6 @@ function matchableText(text) {
   return stripUrls(stripEntityMarkup(text));
 }
 
-const WORD_CHAR = /[\p{L}\p{N}_]/u;
 // Scripts written without spaces between words (Chinese, Japanese, Thai…) and
 // Korean, whose particles attach to the noun: a name there is always flanked
 // by other letters, so a boundary check would never let it match.
