@@ -63,7 +63,8 @@ async function readBrands(supabase: Client, organizationId: string) {
  * defaults for the rest. Reading writes nothing.
  */
 export async function getNotificationPreferences(): Promise<NotificationPreferencesState> {
-  const { supabase, user, organizationId } = await signedIn();
+  const { supabase, user, role, organizationId } = await signedIn();
+  const isAdmin = role === 'admin';
   const [brands, saved] = await Promise.all([
     readBrands(supabase, organizationId),
     supabase
@@ -77,7 +78,7 @@ export async function getNotificationPreferences(): Promise<NotificationPreferen
   if (saved.data?.length) {
     const reachable = new Set(brands.map((b) => b.id));
     const rows = saved.data.filter((row) => row.brand_id === null || reachable.has(row.brand_id));
-    return { choices: choicesFromRows(rows), saved: true, brands };
+    return { choices: choicesFromRows(rows, isAdmin), saved: true, brands };
   }
 
   const brandIds = brands.map((b) => b.id);
@@ -92,7 +93,7 @@ export async function getNotificationPreferences(): Promise<NotificationPreferen
     (settings ?? []).map((row) => [row.brand_id, row]),
   );
   return {
-    choices: carryOverChoices(brandIds, byBrand, user.email),
+    choices: carryOverChoices(brandIds, byBrand, user.email, isAdmin),
     saved: false,
     brands,
   };

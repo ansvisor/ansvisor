@@ -114,6 +114,7 @@ import {
 import { sendDraftsReview } from './lib/notifications/drafts-review.js';
 import { sendDueActions } from './lib/notifications/actions-digest.js';
 import { sendWeeklySummaries } from './lib/notifications/weekly-summary.js';
+import { sendMonthlySummaries } from './lib/notifications/monthly-summary-send.js';
 import { sendAuditAlerts, sendAuditSummaries } from './lib/notifications/audits.js';
 import { sendVisibilityThresholdAlerts } from './lib/notifications/visibility-threshold.js';
 import {
@@ -1151,6 +1152,10 @@ server.listen(PORT, async () => {
     // The free trial's e-mails (Trial tips), each person in their own
     // daytime: hourly, cloud only (lifecycle-emails).
     sendLifecycleEmails().catch((err) => logger.error({ err }, '[lifecycle] sweep crashed'));
+    // The monthly summary: on the 1st, each brand's last month, from 09:00 in its time zone.
+    sendMonthlySummaries().catch((err) =>
+      logger.error({ err }, '[notifications] monthly summaries crashed'),
+    );
   });
 
   cron.schedule(REBUILD_QUEUE_SCHEDULE, () => {

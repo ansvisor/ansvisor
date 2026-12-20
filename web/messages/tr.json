@@ -22545,6 +22545,10 @@
           "name": "Görünürlük skoru uyarısı",
           "description": "Markanın Görünürlük skoru, Yöneticilerinin ve Müdürlerinin belirlediği sınırın altına düştü. Her düşüşte bir kez."
         },
+        "monthly_summary": {
+          "name": "Aylık özet",
+          "description": "Geçen ay tek ekranda: görünürlük, rakipler arasındaki sıra, yapay zekâ ziyaretleri ve geliri, kanıtlanan değişiklikler ve sıradaki hedef. Her ayın 1'inde."
+        },
         "traffic_digest": {
           "name": "Haftalık özet",
           "description": "Geçen haftanın AI ziyaretleri tek satırda, en önemli üç değişiklikle birlikte. Pazartesi günleri."

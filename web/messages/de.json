@@ -22560,6 +22560,10 @@
           "name": "Warnung zum Sichtbarkeitswert",
           "description": "Der Sichtbarkeitswert der Marke ist unter die von ihren Admins und Managern gesetzte Grenze gefallen. Einmal pro Rückgang."
         },
+        "monthly_summary": {
+          "name": "Monatsübersicht",
+          "description": "Der letzte Monat auf einen Blick: Sichtbarkeit, Platz unter Wettbewerbern, KI-Besuche und -Umsatz, nachgewiesene Änderungen und das nächste Ziel. Am 1. jedes Monats."
+        },
         "traffic_digest": {
           "name": "Wöchentliche Zusammenfassung",
           "description": "Die KI-Besuche der letzten Woche in einer Zeile, mit den drei wichtigsten Änderungen. Montags."

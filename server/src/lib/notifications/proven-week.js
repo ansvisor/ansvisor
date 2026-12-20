@@ -35,13 +35,13 @@ export function firstProof(entries) {
 }
 
 /**
- * The brand's change first proven in [since, until), with the largest
- * effect, and how many were; null for none.
+ * The brand's changes first proven in [since, until), the largest effect
+ * first; empty for none. The monthly summary reads a month of them.
  *
- * @returns {Promise<null | { count: number, title: string, actionId: string | null,
- *   metric: 'visibility' | 'citations', effect: number, low: number | null, high: number | null }>}
+ * @returns {Promise<Array<{ title: string, actionId: string | null,
+ *   metric: 'visibility' | 'citations', effect: number, low: number | null, high: number | null }>>}
  */
-export async function readProvenWeek(brandId, since, until, db = supabaseAdmin) {
+export async function readProven(brandId, since, until, db = supabaseAdmin) {
   const { data, error } = await db
     .from('ship_events')
     .select(
@@ -62,7 +62,7 @@ export async function readProvenWeek(brandId, since, until, db = supabaseAdmin) 
       : row.impact_measurements;
     const proof = firstProof(measurement?.checkpoints_json);
     const at = Date.parse(proof?.measured_at ?? '');
-    // Proven before the week, and only measured again in it, isn't this week's news.
+    // Proven before the window, and only measured again in it, isn't its news.
     if (!proof || !(at >= start && at < end)) continue;
     proven.push({
       title: row.title,
@@ -73,7 +73,18 @@ export async function readProvenWeek(brandId, since, until, db = supabaseAdmin) 
       high: numberOr(proof.interval_high),
     });
   }
+  return proven.sort((a, b) => b.effect - a.effect);
+}
+
+/**
+ * The brand's change first proven in [since, until), with the largest
+ * effect, and how many were; null for none.
+ *
+ * @returns {Promise<null | { count: number, title: string, actionId: string | null,
+ *   metric: 'visibility' | 'citations', effect: number, low: number | null, high: number | null }>}
+ */
+export async function readProvenWeek(brandId, since, until, db = supabaseAdmin) {
+  const proven = await readProven(brandId, since, until, db);
   if (proven.length === 0) return null;
-  const best = proven.reduce((a, b) => (b.effect > a.effect ? b : a));
-  return { count: proven.length, ...best };
+  return { count: proven.length, ...proven[0] };
 }

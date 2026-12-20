@@ -28,6 +28,16 @@ export const KIND_DEFAULTS = Object.freeze({
   drafts_review: 'weekly',
   ai_usage: 'on',
   trial_tips: 'on',
+  monthly_summary: 'off',
+});
+
+/**
+ * A kind whose default depends on the person's role, as the web page's
+ * `adminFallback` gives it: the monthly summary is on for Admins (and so
+ * Owners), off for the rest, until they choose.
+ */
+export const ADMIN_DEFAULTS = Object.freeze({
+  monthly_summary: 'on',
 });
 
 /** A database without 00554 yet: nobody has saved, everyone has the default. */
@@ -43,6 +53,11 @@ export async function brandAudience(organizationId, brandId, kind) {
   const readers = await brandReaders(organizationId, [brandId]);
   const choices = new Map([...readers.keys()].map((id) => [id, KIND_DEFAULTS[kind]]));
   if (choices.size === 0) return choices;
+  if (kind in ADMIN_DEFAULTS) {
+    for (const id of await adminsOf(organizationId, [...choices.keys()])) {
+      choices.set(id, ADMIN_DEFAULTS[kind]);
+    }
+  }
   const { data, error } = await supabaseAdmin
     .from('notification_preferences')
     .select('user_id, brand_id, frequency')
@@ -66,6 +81,18 @@ export async function brandAudience(organizationId, brandId, kind) {
     if (choice) choices.set(id, choice);
   }
   return choices;
+}
+
+/** Of `ids`, the workspace's Admins (Owners are Admins too). */
+async function adminsOf(organizationId, ids) {
+  const { data, error } = await supabaseAdmin
+    .from('profiles')
+    .select('id')
+    .eq('organization_id', organizationId)
+    .eq('role', 'admin')
+    .in('id', ids);
+  if (error) throw new Error(`profiles: ${error.message}`);
+  return (data ?? []).map((row) => row.id);
 }
 
 /**

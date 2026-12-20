@@ -31,15 +31,47 @@ const caps = (text) => String(text).toUpperCase();
 
 /**
  * One tile: a big number, its label, and a line under it (a change in green or
- * red, or a plain note).
- * @param {{ label: string, value: string, note?: string, tone?: 'up'|'down'|'same' }} tile
+ * red, a plain note, or a link).
+ * @param {{ label: string, value: string, note?: string, tone?: 'up'|'down'|'same', link?: { label: string, url: string } | null }} tile
  * @param {number} width the tile's share of the row, in %
  */
-function tile({ label, value, note = '', tone = 'same' }, width) {
-  const noteHtml = note
-    ? `<div style="font-size:12px;color:${MUTED};margin-top:2px;"><span style="color:${TONE_COLOURS[tone] ?? MUTED};">${escapeHtml(note)}</span></div>`
-    : '';
+function tile({ label, value, note = '', tone = 'same', link = null }, width) {
+  const noteHtml = link
+    ? `<div style="font-size:12px;margin-top:2px;"><a href="${escapeHtml(link.url)}" style="color:${INK};font-weight:600;">${escapeHtml(link.label)}</a></div>`
+    : note
+      ? `<div style="font-size:12px;color:${MUTED};margin-top:2px;"><span style="color:${TONE_COLOURS[tone] ?? MUTED};">${escapeHtml(note)}</span></div>`
+      : '';
   return `<td align="center" width="${width}%" valign="top" style="padding:10px 4px;border:1px solid ${LINE};border-radius:10px;"><div style="font-size:20px;font-weight:700;color:${INK};">${escapeHtml(value)}</div><div style="font-size:12px;color:${MUTED};margin-top:2px;">${escapeHtml(label)}</div>${noteHtml}</td>`;
+}
+
+/**
+ * A row of tiles, each an equal share of it; empty with none.
+ * @param {Array<{ label: string, value: string, note?: string, tone?: 'up'|'down'|'same', link?: { label: string, url: string } }>} tiles
+ */
+export function tilesRow(tiles) {
+  return tiles.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="6" style="border-collapse:separate;margin:0 -6px;"><tr>${tiles
+        .map((t) => tile(t, Math.floor(100 / tiles.length)))
+        .join('')}</tr></table>`
+    : '';
+}
+
+/**
+ * A titled part (the monthly summary's "What moved it", "Rivals", "Next
+ * goal"): a small heading, then lines, plain or with a link after them.
+ * @param {string} heading
+ * @param {Array<string | { text: string, link: { label: string, url: string } }>} lines
+ */
+export function sectionHtml(heading, lines) {
+  if (!lines.length) return '';
+  const linesHtml = lines
+    .map((line) =>
+      typeof line === 'string'
+        ? `<p style="margin:0 0 6px;font-size:14px;line-height:1.55;color:${BODY};">${escapeHtml(line)}</p>`
+        : `<p style="margin:0 0 6px;font-size:14px;line-height:1.55;color:${BODY};">${escapeHtml(line.text)} · <a href="${escapeHtml(line.link.url)}" style="color:${INK};font-weight:600;">${escapeHtml(line.link.label)}</a></p>`,
+    )
+    .join('');
+  return `<div style="font-size:12px;font-weight:700;letter-spacing:.04em;color:${MUTED};margin:18px 0 6px;">${escapeHtml(caps(heading))}</div>${linesHtml}`;
 }
 
 /**
@@ -48,11 +80,7 @@ function tile({ label, value, note = '', tone = 'same' }, width) {
  * @param {{ brand: string, tiles: Array<{ label: string, value: string, note?: string, tone?: 'up'|'down'|'same' }>, next?: { text: string, link: { label: string, url: string } } | null, lines?: Array<string | { text: string, link: { label: string, url: string } }> }} block
  */
 export function brandBlock({ brand, tiles, next = null, lines = [] }) {
-  const row = tiles.length
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="6" style="border-collapse:separate;margin:0 -6px;"><tr>${tiles
-        .map((t) => tile(t, Math.floor(100 / tiles.length)))
-        .join('')}</tr></table>`
-    : '';
+  const row = tilesRow(tiles);
   const nextHtml = next
     ? `<div style="margin-top:10px;font-size:14px;color:${BODY};">${escapeHtml(next.text)} · <a href="${escapeHtml(next.link.url)}" style="color:${INK};font-weight:600;">${escapeHtml(next.link.label)}</a></div>`
     : '';
