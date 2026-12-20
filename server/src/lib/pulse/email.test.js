@@ -406,3 +406,80 @@ describe('the Pulse in the reader’s language (LOC-008)', () => {
     }
   });
 });
+
+describe('Rivals this week', () => {
+  const rivals = {
+    passedYou: [{ id: 'c1', name: 'Acme & Co', theirs: 58, yours: 56 }],
+    youPassed: [{ id: 'c3', name: 'Bravo', theirs: 51, yours: 56 }],
+    recoverActionId: 'a1',
+  };
+  const leaderboard = {
+    rank: 3,
+    of: 6,
+    prevRank: 4,
+    next: { id: 'c2', name: 'Cedar', rank: 2, gap: 2.1 },
+    behind: null,
+  };
+  const passes = {
+    highlights: [
+      { type: 'competitor_overtaken', competitorName: 'Bravo', brandRate: 56, competitorRate: 51 },
+      { type: 'prompt_gain', promptText: 'cold brew', gain: 12 },
+    ],
+    warnings: [
+      {
+        type: 'competitor_crossed',
+        competitorName: 'Acme & Co',
+        competitorRate: 58,
+        brandRate: 56,
+      },
+      { type: 'competitor_surge', competitorName: 'Cedar', from: 41, to: 58 },
+    ],
+  };
+  const render = (over) =>
+    renderPulseEmail({
+      brandName: 'Brewline',
+      metrics: { ...metrics, ...passes, ...over },
+      insightsUrl: 'https://app.test/dashboard/insights',
+      settingsUrl: 'https://app.test/dashboard/settings',
+    }).html;
+
+  it('says the place, who passed whom, whom to pass next and Recover, once', () => {
+    const html = render({ rivals, leaderboard });
+    expect(html).toContain('⇄ Rivals this week');
+    expect(html).toContain("You're #3 of 6 on the leaderboard (#4 the week before).");
+    expect(html).toContain('Passed you: <strong>Acme &amp; Co</strong>, 58 vs your 56');
+    expect(html).toContain('You passed: <strong>Bravo</strong>, your 56 vs their 51');
+    expect(html).toContain('Next to pass: <strong>Cedar</strong> (#2), 2.1 pts ahead');
+    expect(html).toContain('/dashboard/action-center/actions?action=a1');
+    expect(html).toContain('Recover ground lost to Acme &amp; Co →');
+    // Worded once: not again under Highlights or Needs attention; the surge stays.
+    expect(html).not.toContain('crossed above your visibility score');
+    expect(html).not.toContain('You overtook');
+    expect(html).toContain('surged');
+  });
+
+  it('says the lead at #1 with See, and keeps the old lines without a Rivals part', () => {
+    const lead = render({
+      rivals: { passedYou: [], youPassed: [], recoverActionId: null },
+      leaderboard: {
+        rank: 1,
+        of: 2,
+        prevRank: 1,
+        next: null,
+        behind: { id: 'c3', name: 'Bravo', gap: 3.4 },
+      },
+      highlights: [],
+      warnings: [],
+    });
+    expect(lead).toContain("You're #1 of 2 on the leaderboard, as the week before.");
+    expect(lead).toContain('You lead the leaderboard. <strong>Bravo</strong> is 3.4 pts behind.');
+    expect(lead).toContain('See the head-to-head →');
+
+    const daily = render({ windowDays: 1, rivals, leaderboard });
+    expect(daily).not.toContain('Rivals this week');
+    expect(daily).toContain('crossed above your visibility score');
+    const none = render({});
+    expect(none).not.toContain('Rivals this week');
+    expect(none).toContain('You overtook');
+  });
+});

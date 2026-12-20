@@ -5,6 +5,7 @@ import { unavailablePlatforms } from '../answer-providers/index.js';
 import { logger } from '../logger.js';
 import { readAllRpcRows } from '../rpc-pages.js';
 import { resolve } from '../../config/action-engine.js';
+import { standing } from './rivals.js';
 
 /**
  * Daily Pulse metric computation (#540).
@@ -797,5 +798,7 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
     highlights,
     warnings,
     degradedPlatforms: degraded,
+    // A weekly pulse's place on the leaderboard, for its Rivals part (rivals.js).
+    ...(windowDays === 7 ? { leaderboard: standing(weekComp, prevWeekComp) } : {}),
   };
 }

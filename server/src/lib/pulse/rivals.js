@@ -1,5 +1,3 @@
-import supabaseAdmin from '../../config/supabase.js';
-
 /**
  * Who passed you and whom you passed last week (value-prop plan item 9).
  *
@@ -39,23 +37,68 @@ export function weekRivals(metrics) {
   return { passedYou, youPassed };
 }
 
+/** The two pulse items the Rivals part words, left out of Highlights and Needs attention. */
+export const RIVAL_ITEM_TYPES = new Set(['competitor_crossed', 'competitor_overtaken']);
+
+const round1 = (n) => Math.round(n * 10) / 10;
+
+/** The brand's place among its named competitors by 7-day score, ties to the brand. */
+function placeIn(comp) {
+  const rows = [...(comp?.competitors?.values() ?? [])].filter((c) => c.name);
+  const above = rows.filter((c) => c.rate > comp.brandRate);
+  return { rows, above, rank: above.length + 1, of: rows.length + 1 };
+}
+
 /**
- * The open "Recover ground lost to …" action for a competitor that passed the
- * brand (rule R07, from its competitor_crossed signal); null when there is none
- * yet. Both ids come from our own rows, never from a model.
+ * The brand's place on the leaderboard over the last 7 days and the 7 before
+ * (metrics.js competitorRates: the brand and every competitor by 7-day
+ * visibility score), with the competitor just above it and how far ahead,
+ * or, at #1, the one just below and how far behind. Null with no named
+ * competitor.
  */
-export async function recoverActionId(brandId, competitorId) {
-  if (!competitorId) return null;
-  const { data, error } = await supabaseAdmin
-    .from('signals')
-    .select('action_id')
-    .eq('brand_id', brandId)
-    .eq('dedup_key', `competitor_crossed:${competitorId}`)
-    .in('status', ['new', 'acknowledged'])
-    .not('action_id', 'is', null)
-    .order('last_detected_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  return data?.action_id ?? null;
+export function standing(week, weekBefore) {
+  const now = placeIn(week);
+  if (now.rows.length === 0) return null;
+  const before = placeIn(weekBefore);
+  const next = now.above.sort((a, b) => a.rate - b.rate)[0] ?? null;
+  const behind = next === null ? [...now.rows].sort((a, b) => b.rate - a.rate)[0] : null;
+  return {
+    rank: now.rank,
+    of: now.of,
+    prevRank: before.rows.length ? before.rank : null,
+    next: next && {
+      id: next.id,
+      name: next.name,
+      rank: now.rank - 1,
+      gap: round1(next.rate - week.brandRate),
+    },
+    behind: behind && {
+      id: behind.id,
+      name: behind.name,
+      gap: round1(week.brandRate - behind.rate),
+    },
+  };
+}
+
+/**
+ * The Rivals part's one link: Recover for the widest pass (its action, else
+ * the competitor), else See for the competitor the brand passed, or the one
+ * it chases (or leads). `insightsUrl` gives the app's origin.
+ */
+export function rivalLink(insightsUrl, rivals, board) {
+  const origin = new URL(insightsUrl).origin;
+  const competitorUrl = (id) =>
+    `${origin}/dashboard/competitors?competitor=${encodeURIComponent(id)}`;
+  const [lost] = rivals?.passedYou ?? [];
+  if (lost) {
+    return {
+      kind: 'recover',
+      name: lost.name,
+      url: rivals.recoverActionId
+        ? `${origin}/dashboard/action-center/actions?action=${encodeURIComponent(rivals.recoverActionId)}`
+        : competitorUrl(lost.id),
+    };
+  }
+  const target = rivals?.youPassed?.[0] ?? board?.next ?? board?.behind ?? null;
+  return target ? { kind: 'see', name: target.name, url: competitorUrl(target.id) } : null;
 }

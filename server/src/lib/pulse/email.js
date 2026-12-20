@@ -2,6 +2,7 @@ import { sendEmail } from '../email.js';
 import { DEFAULT_LOCALE, formatNumberIn, formatPercentIn, translator } from '../i18n.js';
 import { platformLabel } from './format.js';
 import { lostUrlOf } from './lost.js';
+import { RIVAL_ITEM_TYPES, rivalLink } from './rivals.js';
 
 /**
  * Daily Pulse email rendering + delivery via the Resend HTTP API (#540).
@@ -189,6 +190,63 @@ function lostSection(lost, t, numbers, url) {
   <p style="margin:4px 0 0 0;font-size:14px;"><a href="${escapeHtml(tagAppLink(url))}" style="color:#1C1A17;font-weight:600;">${t('pulse.lost.open')} →</a></p>`;
 }
 
+/**
+ * Rivals this week, in a weekly pulse (rivals.js): the brand's place on the
+ * leaderboard against the week before, who passed it and whom it passed, the
+ * competitor to pass next (or, at #1, the one behind), and one link. Empty
+ * with no named competitor and no pass.
+ */
+export function rivalsSection(metrics, t, { format }, insightsUrl) {
+  const board = metrics.leaderboard ?? null;
+  const rivals = metrics.rivals ?? { passedYou: [], youPassed: [] };
+  if (!board && !rivals.passedYou.length && !rivals.youPassed.length) return '';
+  const rank = board
+    ? t(
+        board.prevRank === null || board.prevRank === board.rank
+          ? 'pulse.rivals.rankSame'
+          : 'pulse.rivals.rank',
+        { rank: board.rank, of: board.of, prevRank: board.prevRank ?? board.rank },
+      )
+    : '';
+  const figures = (r) => ({
+    competitor: strong(r.name),
+    theirs: escapeHtml(format(r.theirs)),
+    yours: escapeHtml(format(r.yours)),
+  });
+  const items = [
+    ...rivals.passedYou.map((r) => listItem(t('pulse.rivals.passedYou', figures(r)))),
+    ...rivals.youPassed.map((r) => listItem(t('pulse.rivals.youPassed', figures(r)))),
+  ];
+  if (board?.next) {
+    items.push(
+      listItem(
+        t('pulse.rivals.next', {
+          competitor: strong(board.next.name),
+          rank: board.next.rank,
+          gap: escapeHtml(format(board.next.gap)),
+        }),
+      ),
+    );
+  } else if (board?.behind) {
+    items.push(
+      listItem(
+        t('pulse.rivals.lead', {
+          competitor: strong(board.behind.name),
+          gap: escapeHtml(format(board.behind.gap)),
+        }),
+      ),
+    );
+  }
+  const link = rivalLink(insightsUrl, rivals, board);
+  const linkHtml = link
+    ? `<p style="margin:4px 0 0 0;font-size:14px;"><a href="${escapeHtml(tagAppLink(link.url))}" style="color:#1C1A17;font-weight:600;">${t(link.kind === 'recover' ? 'pulse.rivals.recover' : 'pulse.rivals.see', { competitor: escapeHtml(link.name) })} →</a></p>`
+    : '';
+  return `<h2 style="font-size:14px;color:#1C1A17;margin:20px 0 8px 0;">${t('pulse.rivals.title')}</h2>
+  ${rank ? `<p style="margin:0 0 8px 0;color:#464442;font-size:14px;line-height:1.5;">${rank}</p>` : ''}
+  ${items.length ? `<ul style="margin:0;padding-left:20px;">${items.join('')}</ul>` : ''}
+  ${linkHtml}`;
+}
+
 const highlightLine = (h, t, numbers) => {
   const text = highlightText(h, t, numbers);
   return text ? listItem(text) : '';
@@ -229,11 +287,16 @@ export function renderPulseEmail({
     trend: signedIn(trend),
   });
 
+  // A weekly pulse words its passes once, under Rivals this week.
+  const rivalsHtml = windowDays === 7 ? rivalsSection(metrics, t, numbers, insightsUrl) : '';
+  const inRivals = (item) => rivalsHtml !== '' && RIVAL_ITEM_TYPES.has(item.type);
   const highlightItems = highlights
+    .filter((h) => !inRivals(h))
     .map((h) => highlightLine(h, t, numbers))
     .filter(Boolean)
     .join('');
   const warningItems = warnings
+    .filter((w) => !inRivals(w))
     .map((w) => warningLine(w, t, numbers))
     .filter(Boolean)
     .join('');
@@ -270,6 +333,8 @@ export function renderPulseEmail({
   </table>
 
   ${degradedNote}
+
+  ${rivalsHtml}
 
   ${
     highlightItems

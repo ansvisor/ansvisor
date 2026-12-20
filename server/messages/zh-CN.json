@@ -323,6 +323,17 @@
       "competitorCrossed": "过去 7 天内，{competitor} 的可见度得分超过了您（{competitorRate} 对比 {brandRate}）",
       "lostCitations": "高搜索量 Prompt“{prompt}”已连续 3 次运行未引用您"
     },
+    "rivals": {
+      "title": "⇄ 本周竞争对手",
+      "rank": "您在排行榜 {of} 个品牌中位列第 #{rank}（上周第 #{prevRank}）。",
+      "rankSame": "您在排行榜 {of} 个品牌中位列第 #{rank}，与上周相同。",
+      "passedYou": "超过您的：{competitor}，{theirs} 对您的 {yours}",
+      "youPassed": "您超过的：{competitor}，您的 {yours} 对 {theirs}",
+      "next": "下一个目标：{competitor}（#{rank}），领先 {gap} 分",
+      "lead": "您在排行榜领先。{competitor} 落后 {gap} 分。",
+      "recover": "夺回被 {competitor} 抢走的位置",
+      "see": "查看对比"
+    },
     "lost": {
       "title": "↘ 本周失去的位置",
       "summary": "您在 AI 回答中失去了 {losses, plural, other {# 个位置}}，涉及 {prompts, plural, other {# 个 Prompt}}。一个位置是指某个 Prompt 在某个 AI 引擎上，前 7 天提及了您，而在过去 7 天未提及您，或提及您的排名下降了 2 位或更多。",

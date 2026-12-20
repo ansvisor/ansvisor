@@ -7,6 +7,7 @@ import { dispatchBrandWebhook } from '../webhook-dispatch.js';
 import { computePulseMetrics, withoutSentiment } from './metrics.js';
 import { renderPulseEmail, sendPulseEmail } from './email.js';
 import { readLostWeek } from './lost.js';
+import { readRivals } from './rivals-read.js';
 import { skipsAsNotNotable } from './send-rules.js';
 import {
   brandChoices,
@@ -286,6 +287,8 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
     // A weekly pulse also lists the week's lost spots (lost.js): null when
     // nothing was lost or the read fails, and the pulse goes all the same.
     if (due.has('weekly')) weekMetrics.lost = await readLostWeek(brandId);
+    // And who passed the brand and whom it passed, with the action to win back (rivals.js).
+    if (due.has('weekly')) weekMetrics.rivals = await readRivals(brandId, weekMetrics);
 
     // Never mail the same window twice, whichever path fired (#701). The
     // pulse_date slot claimed above cannot see this: a recovery pulse dated to

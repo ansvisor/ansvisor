@@ -323,6 +323,17 @@
       "competitorCrossed": "{competitor} liegt in den letzten 7 Tagen über Ihrem Sichtbarkeitswert ({competitorRate} vs. {brandRate})",
       "lostCitations": "Der Prompt mit hohem Volumen „{prompt}“ zitiert Sie seit 3 Läufen in Folge nicht mehr"
     },
+    "rivals": {
+      "title": "⇄ Wettbewerber diese Woche",
+      "rank": "Sie sind #{rank} von {of} im Ranking (#{prevRank} in der Vorwoche).",
+      "rankSame": "Sie sind #{rank} von {of} im Ranking, wie in der Vorwoche.",
+      "passedYou": "Hat Sie überholt: {competitor}, {theirs} zu Ihren {yours}",
+      "youPassed": "Sie haben überholt: {competitor}, Ihre {yours} zu deren {theirs}",
+      "next": "Als Nächstes überholen: {competitor} (#{rank}), {gap} Pkt. voraus",
+      "lead": "Sie führen das Ranking an. {competitor} liegt {gap} Pkt. zurück.",
+      "recover": "Verlorenen Boden gegenüber {competitor} zurückholen",
+      "see": "Direktvergleich ansehen"
+    },
     "lost": {
       "title": "↘ Diese Woche verloren",
       "summary": "Sie haben {losses, plural, one {# Platz} other {# Plätze}} in KI-Antworten verloren, bei {prompts, plural, one {# Prompt} other {# Prompts}}. Ein Platz ist ein Prompt auf einer KI-Engine, der Sie in den 7 Tagen davor genannt hat und Sie in den letzten 7 Tagen nicht mehr oder 2 oder mehr Positionen tiefer nennt.",

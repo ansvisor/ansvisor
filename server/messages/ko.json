@@ -323,6 +323,17 @@
       "competitorCrossed": "최근 7일 동안 {competitor}의 가시성 점수가 회원님을 넘어섰습니다({competitorRate} 대 {brandRate})",
       "lostCitations": "검색량이 많은 Prompt “{prompt}”에서 3회 연속 인용되지 않았습니다"
     },
+    "rivals": {
+      "title": "⇄ 이번 주 경쟁사",
+      "rank": "순위표에서 {of}곳 중 #{rank}위입니다(전주 #{prevRank}위).",
+      "rankSame": "순위표에서 {of}곳 중 #{rank}위로 전주와 같습니다.",
+      "passedYou": "나를 앞지른 경쟁사: {competitor}, {theirs} 대 내 {yours}",
+      "youPassed": "내가 앞지른 경쟁사: {competitor}, 내 {yours} 대 {theirs}",
+      "next": "다음 목표: {competitor}(#{rank}), {gap}점 앞섬",
+      "lead": "순위표 1위입니다. {competitor}이(가) {gap}점 뒤에 있습니다.",
+      "recover": "{competitor}에게 잃은 자리 되찾기",
+      "see": "비교 보기"
+    },
     "lost": {
       "title": "↘ 이번 주 잃은 자리",
       "summary": "AI 답변의 {prompts, plural, other {Prompt #개}}에서 {losses, plural, other {자리 #개}}를 잃었습니다. 자리란 한 AI 엔진의 Prompt 중 이전 7일 동안 회원님을 언급했지만 최근 7일 동안 언급하지 않거나 2단계 이상 낮은 순위로 언급한 경우를 말합니다.",

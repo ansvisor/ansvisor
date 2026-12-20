@@ -323,6 +323,17 @@
       "competitorCrossed": "{competitor} ha superato il tuo punteggio di visibilità negli ultimi 7 giorni ({competitorRate} contro {brandRate})",
       "lostCitations": "Il prompt ad alto volume “{prompt}” non ti cita più da 3 esecuzioni consecutive"
     },
+    "rivals": {
+      "title": "⇄ Concorrenti questa settimana",
+      "rank": "Sei #{rank} su {of} in classifica (#{prevRank} la settimana prima).",
+      "rankSame": "Sei #{rank} su {of} in classifica, come la settimana prima.",
+      "passedYou": "Ti ha superato: {competitor}, {theirs} contro il tuo {yours}",
+      "youPassed": "Hai superato: {competitor}, il tuo {yours} contro il loro {theirs}",
+      "next": "Prossimo da superare: {competitor} (#{rank}), {gap} pt avanti",
+      "lead": "Sei in testa alla classifica. {competitor} è {gap} pt indietro.",
+      "recover": "Recupera il terreno perso su {competitor}",
+      "see": "Vedi il confronto"
+    },
     "lost": {
       "title": "↘ Persi questa settimana",
       "summary": "Hai perso {losses, plural, one {# piazzamento} many {# piazzamenti} other {# piazzamenti}} nelle risposte IA, su {prompts, plural, one {# prompt} many {# prompt} other {# prompt}}. Un piazzamento è un prompt su un motore IA che ti nominava nei 7 giorni precedenti e che, negli ultimi 7 giorni, non ti nomina più o ti nomina 2 o più posizioni più in basso.",

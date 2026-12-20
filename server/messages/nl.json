@@ -323,6 +323,17 @@
       "competitorCrossed": "{competitor} is in de afgelopen 7 dagen boven uw zichtbaarheidsscore uitgekomen ({competitorRate} vs {brandRate})",
       "lostCitations": "Prompt met hoog volume “{prompt}” citeert u al 3 runs op rij niet meer"
     },
+    "rivals": {
+      "title": "⇄ Concurrenten deze week",
+      "rank": "U staat #{rank} van {of} in de ranglijst (#{prevRank} de week ervoor).",
+      "rankSame": "U staat #{rank} van {of} in de ranglijst, net als de week ervoor.",
+      "passedYou": "Heeft u ingehaald: {competitor}, {theirs} tegen uw {yours}",
+      "youPassed": "U heeft ingehaald: {competitor}, uw {yours} tegen hun {theirs}",
+      "next": "Volgende om in te halen: {competitor} (#{rank}), {gap} ptn voor",
+      "lead": "U leidt de ranglijst. {competitor} staat {gap} ptn achter.",
+      "recover": "Terrein terugwinnen op {competitor}",
+      "see": "Bekijk de vergelijking"
+    },
     "lost": {
       "title": "↘ Deze week verloren",
       "summary": "U verloor {losses, plural, one {# plek} other {# plekken}} in AI-antwoorden, op {prompts, plural, one {# prompt} other {# prompts}}. Een plek is een prompt op één AI-engine die u in de 7 dagen ervoor noemde en u in de afgelopen 7 dagen niet meer noemt, of 2 of meer plaatsen lager.",
