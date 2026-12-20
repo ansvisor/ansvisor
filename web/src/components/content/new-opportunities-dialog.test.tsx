@@ -118,7 +118,10 @@ describe('New content opportunities', () => {
       topicId: null,
       promptId: 'p1',
       idea: null,
+      stage: null,
     });
+    // A prompt is one need: there's no stage to pick.
+    expect(text()).not.toContain('Funnel stage (optional)');
   });
 
   it('brings the chosen count back when the focus leaves the prompt', async () => {
@@ -195,5 +198,41 @@ describe('New content opportunities', () => {
     await click(button('Open existing'));
     expect(onOpenExisting).toHaveBeenCalledWith('o1');
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("asks for one funnel stage's needs, counting and capping by that stage", async () => {
+    getOpportunityAvailability.mockResolvedValue(
+      availability(5, {
+        stages: {
+          compare: { open: 2, covered: 4, noAnswers: 0, angles: 0 },
+          learn: { open: 3, covered: 2, noAnswers: 0, angles: 0 },
+        },
+      }),
+    );
+    await render();
+    expect(text()).toContain('Funnel stage (optional)');
+    expect(button('All')!.getAttribute('aria-pressed')).toBe('true');
+    expect(text()).toContain('5 of 11 needs have no opportunity yet.');
+
+    await click(button('Compare · MOFU'));
+    expect(text()).toContain('Writes for needs from comparisons and X vs Y questions.');
+    expect(text()).toContain('At this stage: 2 of 6 needs have no opportunity yet.');
+    expect(text()).toContain('max 2');
+    await click(button('Generate 2'));
+    expect(onSubmit).toHaveBeenCalledWith({
+      count: 2,
+      topicId: null,
+      promptId: null,
+      idea: null,
+      stage: 'compare',
+    });
+  });
+
+  it('writes nothing at a stage with no needs', async () => {
+    getOpportunityAvailability.mockResolvedValue(availability(5, { stages: {} }));
+    await render();
+    await click(button('Choose · BOFU'));
+    expect(text()).toContain('At this stage: Every need already has an opportunity.');
+    expect(button('Generate 1')!.disabled).toBe(true);
   });
 });

@@ -16234,6 +16234,14 @@
         "topic": "Temat",
         "prompt": "Prompt"
       },
+      "stage": "Etap lejka (opcjonalnie)",
+      "stageAll": "Wszystkie",
+      "stageHints": {
+        "learn": "Pisze dla potrzeb z pytań typu jak to zrobić, czym jest i rozwiązywania problemów.",
+        "compare": "Pisze dla potrzeb z porównań i pytań X vs Y.",
+        "choose": "Pisze dla potrzeb z pytań o najlepsze opcje i rekomendacje."
+      },
+      "stageScope": "Na tym etapie:",
       "pickTopic": "Wybierz temat",
       "pickPrompt": "Wybierz prompt",
       "topicOpen": "{count} nowych",

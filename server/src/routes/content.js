@@ -40,6 +40,7 @@ import {
   opportunityStageOf,
   withOpportunityStage,
 } from '../lib/opportunity-stage.js';
+import { FUNNEL_STAGES } from '../lib/suggestion-funnel-stage.js';
 import {
   openOpportunityForPrompt,
   promptClusterId,
@@ -174,6 +175,8 @@ const onDemandSchema = z.object({
   idea: z.string().trim().max(IDEA_MAX_LENGTH).nullish(),
   // One page of the AI Traffic page's Pages section (AT-006 part B3), as a path.
   pagePath: z.string().min(1).max(2048).startsWith('/').nullish(),
+  // One funnel stage's needs (owner, 2026-12-13); none for every stage.
+  stage: z.enum(FUNNEL_STAGES).nullish(),
   idempotencyKey: z.string().min(8).max(100),
 });
 
@@ -186,7 +189,9 @@ const IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000;
  * the nightly run, optionally around a topic, a prompt or a free-text idea,
  * or for one page ("Suggest content" on AI Traffic's Pages, AT-006 part B3:
  * one opportunity, from the clusters about the page).
- * Body: { brandId, count, topicId?, promptId?, idea?, pagePath?, idempotencyKey }.
+ * Body: { brandId, count, topicId?, promptId?, idea?, pagePath?, stage?, idempotencyKey }.
+ * A stage keeps the request to that stage's needs; a prompt or a page is
+ * one need, asked for by name, so it ignores one.
  *
  * The count is capped by the plan (Starter 3, Growth 5 per request) and by
  * what is left of the month; the generation claims its quota slots
@@ -200,7 +205,7 @@ router.post('/opportunities/generate', requireFeature('content_optimization'), a
   if (!parsed.success) {
     return res.status(400).json({ error: 'Invalid request', details: parsed.error.issues });
   }
-  const { brandId, count, topicId, promptId, idea, pagePath, idempotencyKey } = parsed.data;
+  const { brandId, count, topicId, promptId, idea, pagePath, stage, idempotencyKey } = parsed.data;
 
   try {
     const { orgId } = await assertBrandAccess(brandId, req.user.id);
@@ -225,6 +230,7 @@ router.post('/opportunities/generate', requireFeature('content_optimization'), a
       explicit: !!promptId,
       idea: idea || null,
       pagePath: pagePath ?? null,
+      stage: promptId || pagePath ? null : (stage ?? null),
       idempotencyKey,
     };
     const job = await createJob({

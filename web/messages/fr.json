@@ -16253,6 +16253,14 @@
         "topic": "Sujet",
         "prompt": "Prompt"
       },
+      "stage": "Étape du funnel (facultatif)",
+      "stageAll": "Toutes",
+      "stageHints": {
+        "learn": "Rédige pour les besoins issus des questions pratiques, de définition et de résolution de problèmes.",
+        "compare": "Rédige pour les besoins issus des comparaisons et des questions X vs Y.",
+        "choose": "Rédige pour les besoins issus des questions sur le meilleur choix et des recommandations."
+      },
+      "stageScope": "À cette étape :",
       "pickTopic": "Choisir un sujet",
       "pickPrompt": "Choisir un prompt",
       "topicOpen": "{count} nouveau",

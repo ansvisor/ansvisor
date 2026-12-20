@@ -10,6 +10,7 @@ import type { NoPlanMark } from '@/lib/billing/no-plan';
 import { workflowDestination, type WorkflowDestination } from '@/lib/content/workflow-destination';
 import type { OpportunityMaturity } from '@/lib/content/maturity';
 import type { OpportunityStageCounts } from '@/lib/content/opportunity-stage';
+import type { FunnelStage } from '@/lib/funnel-stages';
 
 const AEO_SERVER_URL = API_BASE_URL;
 
@@ -43,6 +44,8 @@ export interface OnDemandRequest {
   idea?: string | null;
   /** One page of AI Traffic's Pages section (AT-006 part B3), as a path: one opportunity. */
   pagePath?: string | null;
+  /** One funnel stage's needs (owner, 2026-12-13); none for every stage. */
+  stage?: FunnelStage | null;
   /** One per submit, so a double click or a retried request starts one job. */
   idempotencyKey: string;
 }
@@ -393,11 +396,17 @@ export interface NeedCounts {
   angles: number;
 }
 
+/** A scope's needs, and the same split by the funnel stage of their question. */
+export interface StagedNeedCounts extends NeedCounts {
+  /** A stage with no needs is left out; a need at no stage counts in none. */
+  stages?: Partial<Record<FunnelStage, NeedCounts>>;
+}
+
 /** What "+ New" can still write for, read when its dialog opens. */
-export interface OpportunityAvailability extends NeedCounts {
+export interface OpportunityAvailability extends StagedNeedCounts {
   needs: number;
   /** Per topic id, and `none` for prompts without a topic. */
-  topics: Record<string, NeedCounts>;
+  topics: Record<string, StagedNeedCounts>;
   /** Prompt id → the open opportunity its need already has. */
   promptOpportunity: Record<string, string>;
 }

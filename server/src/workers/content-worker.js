@@ -28,7 +28,7 @@ export async function processContentJob({ brandId, model, job, request = null })
     }
   }
 
-  // A "+ New" request (CONTENT-003) carries its count, focus and idea, and
+  // A "+ New" request (CONTENT-003) carries its count, focus, stage and idea, and
   // marks what it creates as manual; the nightly path passes none of it.
   const result = await generateContentOpportunities(brandId, {
     model,
@@ -42,6 +42,7 @@ export async function processContentJob({ brandId, model, job, request = null })
           alternativeOf: request.alternativeOf ?? null,
           explicit: !!request.explicit,
           pagePath: request.pagePath ?? null,
+          stage: request.stage ?? null,
           // "+ New" and "Another angle" are manual; "Suggest content" from
           // the prompts table is tagged prompt.
           source: request.source === 'prompt' ? 'prompt' : 'manual',

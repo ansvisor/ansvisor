@@ -15860,6 +15860,14 @@
         "topic": "Topic",
         "prompt": "Prompt"
       },
+      "stage": "Funnel stage (optional)",
+      "stageAll": "All",
+      "stageHints": {
+        "learn": "Writes for needs from how-to, what-is and problem-solving questions.",
+        "compare": "Writes for needs from comparisons and X vs Y questions.",
+        "choose": "Writes for needs from best-of and recommendation questions."
+      },
+      "stageScope": "At this stage:",
       "pickTopic": "Choose a topic",
       "pickPrompt": "Choose a prompt",
       "topicOpen": "{count} new",

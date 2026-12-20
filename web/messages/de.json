@@ -16250,6 +16250,14 @@
         "topic": "Thema",
         "prompt": "Prompt"
       },
+      "stage": "Funnel-Phase (optional)",
+      "stageAll": "Alle",
+      "stageHints": {
+        "learn": "Verfasst für Bedarfe aus Anleitungs-, Was-ist- und Problemlösungsfragen.",
+        "compare": "Verfasst für Bedarfe aus Vergleichen und X-vs.-Y-Fragen.",
+        "choose": "Verfasst für Bedarfe aus Bestenlisten- und Empfehlungsfragen."
+      },
+      "stageScope": "In dieser Phase:",
       "pickTopic": "Thema auswählen",
       "pickPrompt": "Prompt auswählen",
       "topicOpen": "{count} neu",

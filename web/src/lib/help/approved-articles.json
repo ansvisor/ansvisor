@@ -4275,7 +4275,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -4324,6 +4324,10 @@
         {
           "heading": "What each focus picks",
           "text": "- **Let Ansvisor choose** takes the highest-scoring groups that have no opportunity yet, one from each topic first.\n- **Topic** takes only that topic's groups. Each topic in the list shows how many new groups it has, or **All covered**.\n- **Prompt** takes only that prompt's group, so it writes at most one opportunity, and **How many** stays at 1. If the group already has an open opportunity, the dialog says so and offers **Open existing** instead; prompts like that show **Has one** in the list. A prompt whose opportunity was dismissed or done can be asked for again."
+        },
+        {
+          "heading": "Ask for one funnel stage",
+          "text": "Under **Focus**, **Funnel stage** is optional. **All**, the default, writes for every stage, as before. Pick **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU** to write only for groups whose question is at that stage. The line under the stages says which questions it means. The counts and **How many** then count that stage's groups only, starting with **At this stage:**. The new opportunities show that stage in the list, so its stage filter finds them. **Prompt** has no stage to pick: a prompt's group has one already. Automatic suggestions don't change."
         },
         {
           "heading": "How many are left",

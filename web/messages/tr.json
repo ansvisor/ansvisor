@@ -16235,6 +16235,14 @@
         "topic": "Konu",
         "prompt": "Prompt"
       },
+      "stage": "Huni aşaması (isteğe bağlı)",
+      "stageAll": "Tümü",
+      "stageHints": {
+        "learn": "Nasıl yapılır, nedir ve sorun çözme sorularındaki ihtiyaçlar için yazar.",
+        "compare": "Karşılaştırmalar ve X mi Y mi sorularındaki ihtiyaçlar için yazar.",
+        "choose": "En iyisi hangisi ve öneri sorularındaki ihtiyaçlar için yazar."
+      },
+      "stageScope": "Bu aşamada:",
       "pickTopic": "Bir konu seçin",
       "pickPrompt": "Bir prompt seçin",
       "topicOpen": "{count} yeni",

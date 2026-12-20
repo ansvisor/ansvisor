@@ -26,9 +26,9 @@ describe('needAvailability', () => {
   it('counts the needs with answers and no opportunity, per topic and in all', () => {
     expect(result).toMatchObject({ needs: 6, open: 2, covered: 3, noAnswers: 1, angles: 0 });
     expect(result.topics).toEqual({
-      t1: { open: 1, covered: 2, noAnswers: 0, angles: 0 },
-      t2: { open: 0, covered: 1, noAnswers: 1, angles: 0 },
-      [NO_TOPIC]: { open: 1, covered: 0, noAnswers: 0, angles: 0 },
+      t1: { open: 1, covered: 2, noAnswers: 0, angles: 0, stages: {} },
+      t2: { open: 0, covered: 1, noAnswers: 1, angles: 0, stages: {} },
+      [NO_TOPIC]: { open: 1, covered: 0, noAnswers: 0, angles: 0, stages: {} },
     });
   });
 
@@ -76,9 +76,32 @@ describe('needAvailability', () => {
         covered: 0,
         noAnswers: 0,
         angles: 0,
+        stages: {},
         topics: {},
         promptOpportunity: {},
       },
     );
+  });
+
+  it("splits the counts by the stage of each need's question, in all and per topic", () => {
+    const intents = new Map([
+      // c1: two comparisons; c2 and c3: how-tos; c4: a best-of; c5: none.
+      ['p1', 'comparison'],
+      ['p2', 'vs-review'],
+      ['p3', 'how-to'],
+      ['p4', 'what-is'],
+      ['p5', 'best-top'],
+      ['p7', 'recommendation'],
+    ]);
+    const staged = needAvailability({ clusters, opportunities, promptMetrics, intents });
+    expect(staged.stages).toEqual({
+      compare: { open: 0, covered: 1, noAnswers: 0, angles: 0 },
+      learn: { open: 1, covered: 1, noAnswers: 0, angles: 0 },
+      choose: { open: 0, covered: 1, noAnswers: 1, angles: 0 },
+    });
+    expect(staged.topics.t1.stages.learn).toEqual({ open: 1, covered: 1, noAnswers: 0, angles: 0 });
+    // A need at no stage counts in all, never in a stage.
+    expect(staged.topics[NO_TOPIC]).toMatchObject({ open: 1, stages: {} });
+    expect(staged.open).toBe(2);
   });
 });
