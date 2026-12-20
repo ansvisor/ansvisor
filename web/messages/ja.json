@@ -12361,6 +12361,19 @@
       "hideFailed": "カードを非表示にできませんでした",
       "showFailed": "カードを表示できませんでした"
     },
+    "rivalAlerts": {
+      "label": "競合アラート",
+      "passed": "{name}に抜かれました",
+      "overtook": "{name}を抜きました",
+      "passedRates": "7日間の可視性 相手{them}%・あなた{you}%",
+      "overtookRates": "7日間の可視性 あなた{you}%・相手{them}%",
+      "seen": "{runs, plural, other {#回}}の実行中{seen}回で確認",
+      "recover": "取り戻す",
+      "why": "理由",
+      "more": "ほか{count}件",
+      "see": "見る",
+      "close": "{name}のアラートを1週間閉じる"
+    },
     "earned": {
       "title": "Ansvisor がもたらした成果",
       "hide": "カードを非表示",

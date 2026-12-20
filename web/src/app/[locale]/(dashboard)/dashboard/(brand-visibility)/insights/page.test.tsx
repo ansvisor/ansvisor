@@ -129,6 +129,7 @@ vi.mock('./_leaderboard', () => ({
 }));
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
+vi.mock('./_rival-alerts', () => ({ RivalAlerts: () => null }));
 vi.mock('./_value-cards', () => ({
   ValueCards: () => (
     <div>

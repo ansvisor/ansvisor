@@ -1,7 +1,7 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-20
@@ -57,6 +57,10 @@ Your next goal names the period it's set over, such as **Your next goal · last 
 ## The summary line
 
 Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank.
+
+## Rival alerts
+
+Under the summary line, a line names a competitor that passed your 7-day visibility, such as **Acme passed you**, with both scores and the nightly runs it was seen in. It shows only once the pass has lasted at least three runs in a row, never for one day's swing. **Recover** opens the Action Center action the pass started; until there is one, **Why?** opens the signal instead. When more competitors passed you, **+2 more** lists them in **Signals**. A green line, **You overtook Bravo**, names a competitor you passed this week; **See** opens your comparison with it. The **×** closes a line for a week in this browser.
 
 ## A brand's first days
 

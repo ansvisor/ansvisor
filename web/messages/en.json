@@ -12005,6 +12005,19 @@
       "hideFailed": "Couldn't hide the card",
       "showFailed": "Couldn't show the cards"
     },
+    "rivalAlerts": {
+      "label": "Rival alerts",
+      "passed": "{name} passed you",
+      "overtook": "You overtook {name}",
+      "passedRates": "their 7-day visibility {them}% vs your {you}%",
+      "overtookRates": "your 7-day visibility {you}% vs their {them}%",
+      "seen": "seen in {seen} of {runs, plural, one {# run} other {# runs}}",
+      "recover": "Recover",
+      "why": "Why?",
+      "more": "+{count} more",
+      "see": "See",
+      "close": "Close the alert about {name} for a week"
+    },
     "earned": {
       "title": "What we earned you",
       "hide": "Hide card",

@@ -12372,6 +12372,19 @@
       "hideFailed": "Karte konnte nicht ausgeblendet werden",
       "showFailed": "Karten konnten nicht angezeigt werden"
     },
+    "rivalAlerts": {
+      "label": "Mitbewerber-Hinweise",
+      "passed": "{name} hat Sie überholt",
+      "overtook": "Sie haben {name} überholt",
+      "passedRates": "deren 7-Tage-Sichtbarkeit {them} % vs. Ihre {you} %",
+      "overtookRates": "Ihre 7-Tage-Sichtbarkeit {you} % vs. deren {them} %",
+      "seen": "in {seen} von {runs, plural, one {# Lauf} other {# Läufen}} gesehen",
+      "recover": "Aufholen",
+      "why": "Warum?",
+      "more": "+{count} weitere",
+      "see": "Ansehen",
+      "close": "Hinweis zu {name} für eine Woche schließen"
+    },
     "earned": {
       "title": "Was wir für Sie erreicht haben",
       "hide": "Karte ausblenden",

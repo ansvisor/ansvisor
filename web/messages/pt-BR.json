@@ -12367,6 +12367,19 @@
       "hideFailed": "Não foi possível ocultar o cartão",
       "showFailed": "Não foi possível mostrar os cartões"
     },
+    "rivalAlerts": {
+      "label": "Alertas de concorrentes",
+      "passed": "{name} passou você",
+      "overtook": "Você passou {name}",
+      "passedRates": "visibilidade de 7 dias deles {them}% vs a sua {you}%",
+      "overtookRates": "sua visibilidade de 7 dias {you}% vs a deles {them}%",
+      "seen": "visto em {seen} de {runs, plural, one {# execução} other {# execuções}}",
+      "recover": "Recuperar",
+      "why": "Por quê?",
+      "more": "+{count} mais",
+      "see": "Ver",
+      "close": "Fechar o alerta sobre {name} por uma semana"
+    },
     "earned": {
       "title": "O que fizemos você ganhar",
       "hide": "Ocultar cartão",

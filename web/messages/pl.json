@@ -12356,6 +12356,19 @@
       "hideFailed": "Nie udało się ukryć karty",
       "showFailed": "Nie udało się pokazać kart"
     },
+    "rivalAlerts": {
+      "label": "Alerty o konkurencji",
+      "passed": "{name} wyprzedził Cię",
+      "overtook": "Wyprzedzono {name}",
+      "passedRates": "ich 7-dniowa widoczność {them}% wobec Twojej {you}%",
+      "overtookRates": "Twoja 7-dniowa widoczność {you}% wobec ich {them}%",
+      "seen": "widoczne w {seen} z {runs, plural, one {# przebiegu} few {# przebiegów} many {# przebiegów} other {# przebiegów}}",
+      "recover": "Odzyskaj",
+      "why": "Dlaczego?",
+      "more": "+{count} więcej",
+      "see": "Zobacz",
+      "close": "Zamknij alert o {name} na tydzień"
+    },
     "earned": {
       "title": "Co dla Ciebie zyskaliśmy",
       "hide": "Ukryj kartę",

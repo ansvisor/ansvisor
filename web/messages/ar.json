@@ -12347,6 +12347,19 @@
       "hideFailed": "تعذّر إخفاء البطاقة",
       "showFailed": "تعذّر إظهار البطاقات"
     },
+    "rivalAlerts": {
+      "label": "تنبيهات المنافسين",
+      "passed": "تجاوزك {name}",
+      "overtook": "تجاوزتَ {name}",
+      "passedRates": "ظهورهم خلال 7 أيام {them}% مقابل ظهورك {you}%",
+      "overtookRates": "ظهورك خلال 7 أيام {you}% مقابل ظهورهم {them}%",
+      "seen": "ظهر في {seen} من {runs, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}}",
+      "recover": "استعِد",
+      "why": "لماذا؟",
+      "more": "+{count} أخرى",
+      "see": "عرض",
+      "close": "أغلق تنبيه {name} لمدة أسبوع"
+    },
     "earned": {
       "title": "ما حققناه لك",
       "hide": "إخفاء البطاقة",

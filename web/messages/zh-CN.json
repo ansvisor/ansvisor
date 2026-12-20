@@ -12310,6 +12310,19 @@
       "hideFailed": "无法隐藏卡片",
       "showFailed": "无法显示卡片"
     },
+    "rivalAlerts": {
+      "label": "竞争对手提醒",
+      "passed": "{name} 超过了您",
+      "overtook": "您超过了 {name}",
+      "passedRates": "对方 7 天可见度 {them}%，您 {you}%",
+      "overtookRates": "您的 7 天可见度 {you}%，对方 {them}%",
+      "seen": "{runs, plural, other {# 次}}运行中 {seen} 次出现",
+      "recover": "夺回",
+      "why": "原因",
+      "more": "另外 {count} 个",
+      "see": "查看",
+      "close": "将 {name} 的提醒关闭一周"
+    },
     "earned": {
       "title": "我们为您带来的成果",
       "hide": "隐藏卡片",
