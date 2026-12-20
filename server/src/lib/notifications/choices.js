@@ -1,7 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
 import { brandReaders } from '../access.js';
-import { isSubscriptionActive } from '../../config/plans.js';
+import { isSubscriptionActive, isSubscriptionPaid } from '../../config/plans.js';
 
 /**
  * Who gets a notification e-mail of a brand, and how often (Settings ›
@@ -74,7 +74,7 @@ export async function brandAudience(organizationId, brandId, kind) {
  * @param {Iterable<string>} orgIds
  * @returns {Promise<Set<string>>}
  */
-export async function activeOrgIds(orgIds) {
+export async function activeOrgIds(orgIds, { paidOnly = false } = {}) {
   const ids = [...new Set(orgIds)];
   if (ids.length === 0) return new Set();
   const { data, error } = await supabaseAdmin
@@ -84,7 +84,9 @@ export async function activeOrgIds(orgIds) {
   if (error) throw new Error(`organizations: ${error.message}`);
   return new Set(
     (data ?? [])
-      .filter((org) => isSubscriptionActive(org.subscription_status))
+      .filter((org) =>
+        (paidOnly ? isSubscriptionPaid : isSubscriptionActive)(org.subscription_status),
+      )
       .map((org) => org.id),
   );
 }
@@ -93,6 +95,15 @@ export async function activeOrgIds(orgIds) {
 export async function ofActiveWorkspaces(groups) {
   const active = await activeOrgIds(groups.map((group) => group.organizationId));
   return groups.filter((group) => active.has(group.organizationId));
+}
+
+/** The groups of paying workspaces: the weekly reports skip free trials (owner 2026-12-20). */
+export async function ofPayingWorkspaces(groups) {
+  const paying = await activeOrgIds(
+    groups.map((group) => group.organizationId),
+    { paidOnly: true },
+  );
+  return groups.filter((group) => paying.has(group.organizationId));
 }
 
 /** The ids of the people whose choice is `frequency`. */

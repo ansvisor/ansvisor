@@ -46,6 +46,10 @@ On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in
 
 A part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
 
+## Reports for paying workspaces
+
+On Ansvisor Cloud, the weekly summary, the Daily Pulse and the AI Traffic e-mails go to paying workspaces only. They don't come during a free trial; **Trial tips** do.
+
 ## What AI visitors brought
 
 With **AI visits** in your summary, a brand's block also says what AI visitors brought last week, from **AI Traffic › Revenue ledger**: the orders and their revenue against the week before, such as **This week AI brought 11 orders, ₺24,900 (last week ₺19,300)**, then forms and HubSpot deals on their own. Revenue is in the currency most orders came in; currencies are never added together, and orders never to deals. **See the ledger** opens the tab. A week with nothing in the ledger has no line. When a change was proven that week, its line comes first.
