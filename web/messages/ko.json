@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "경쟁사 {count}곳을 추월했습니다",
           "other": "{title} 및 {more, plural, other {유사한 변경 사항 #개}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names}이(가) 나보다 훨씬 더 많이 언급됩니다",
+          "competitor_momentum": "{names}이(가) 빠르게 성장하고 있습니다",
+          "competitor_surge": "{names}: 가시성 급상승",
+          "competitor_crossed": "{names}이(가) 내 가시성을 앞질렀습니다",
+          "competitor_overtaken": "{names}을(를) 앞질렀습니다"
+        },
+        "names": {
+          "two": "{first}, {second}",
+          "more": "{first}, {second} 외 {more}곳"
+        },
         "groupActions": "{count, plural, other {작업 #개}}",
         "showGroup": "전체 {count}개 표시",
         "hideGroup": "숨기기",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "경쟁사가 {name}을(를) 선도하고 있습니다",
+        "titleNamed": "{name}에서 {competitor}이(가) 앞서고 있습니다",
         "description": "회원님이 노출되지 않는 이 주제의 Prompt 대부분에 경쟁사가 노출되고 있습니다."
       },
       "competitor_high_value_lead": {
         "title": "경쟁사가 {targets}에서 앞서고 있습니다",
+        "titleNamed": "{targets}에서 {competitor}이(가) 앞서고 있습니다",
         "description": "수요가 높은 이 Prompt들에 경쟁사는 노출되고 있으나 회원님은 노출되지 않고 있습니다."
       },
       "competitor_uncovered_topic": {
         "title": "콘텐츠가 없는 {name}에서 경쟁사가 앞서고 있습니다",
+        "titleNamed": "콘텐츠가 없는 {name}에서 {competitor}이(가) 앞서고 있습니다",
         "description": "경쟁사가 이 주제를 점유하고 있으나 이를 다루는 회원님의 페이지가 없습니다."
       },
       "authority_citation_gap": {

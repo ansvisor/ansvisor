@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "Sie haben {count} Konkurrenten überholt",
           "other": "{title} und {more, plural, one {# ähnliche Änderung} other {# ähnliche Änderungen}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names} werden deutlich häufiger genannt als Sie",
+          "competitor_momentum": "{names} legen schnell zu",
+          "competitor_surge": "{names}: Sichtbarkeit stark gestiegen",
+          "competitor_crossed": "{names} haben Ihre Sichtbarkeit überholt",
+          "competitor_overtaken": "Sie haben {names} überholt"
+        },
+        "names": {
+          "two": "{first} und {second}",
+          "more": "{first}, {second} und {more} weitere"
+        },
         "groupActions": "{count, plural, one {# Aktion} other {# Aktionen}}",
         "showGroup": "Alle {count} anzeigen",
         "hideGroup": "Ausblenden",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "Ein Mitbewerber führt bei {name}",
+        "titleNamed": "{competitor} führt bei {name}",
         "description": "Mitbewerber erscheinen bei den meisten Prompts dieses Themas, Sie jedoch nicht."
       },
       "competitor_high_value_lead": {
         "title": "Mitbewerber führen bei {targets}",
+        "titleNamed": "{competitor} führt bei {targets}",
         "description": "Mitbewerber erscheinen bei diesen stark nachgefragten Prompts, Sie jedoch nicht."
       },
       "competitor_uncovered_topic": {
         "title": "Ein Mitbewerber führt bei {name}, wo Sie keine Inhalte haben",
+        "titleNamed": "{competitor} führt bei {name}, wo Sie keinen Inhalt haben",
         "description": "Mitbewerber belegen dieses Thema, und keine Ihrer Seiten deckt es ab."
       },
       "authority_citation_gap": {

@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "您超越了 {count} 个竞争对手",
           "other": "{title} 以及其他 {more, plural, other {# 项类似变化}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names} 被提及的次数远多于您",
+          "competitor_momentum": "{names} 增长迅速",
+          "competitor_surge": "{names}：可见度激增",
+          "competitor_crossed": "{names} 超过了您的可见度",
+          "competitor_overtaken": "您超过了 {names}"
+        },
+        "names": {
+          "two": "{first} 和 {second}",
+          "more": "{first}、{second} 等另外 {more} 个"
+        },
         "groupActions": "{count, plural, other {# 项行动}}",
         "showGroup": "显示全部 {count} 项",
         "hideGroup": "隐藏",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "竞争对手在 {name} 处于领先地位",
+        "titleNamed": "{competitor} 在 {name} 上领先",
         "description": "竞争对手出现在该主题的大多数 Prompt 中，而您并未出现。"
       },
       "competitor_high_value_lead": {
         "title": "竞争对手在 {targets} 处于领先地位",
+        "titleNamed": "{competitor} 在 {targets} 上领先",
         "description": "竞争对手出现在这些高需求 Prompt 中，而您并未出现。"
       },
       "competitor_uncovered_topic": {
         "title": "竞争对手在您未覆盖内容的 {name} 处于领先地位",
+        "titleNamed": "{competitor} 在您没有内容的 {name} 上领先",
         "description": "竞争对手占据了该主题，而您的任何页面均未覆盖此内容。"
       },
       "authority_citation_gap": {

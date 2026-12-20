@@ -973,7 +973,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -1013,7 +1013,7 @@
         },
         {
           "heading": "Changes in the last 7 days",
-          "text": "Up to 5 rows of the biggest changes over the period you pick: **Yesterday**, **7 days** or **30 days**. A brand's first week opens on **Yesterday**, then on **7 days**; your pick is remembered.\n\n- Each row is marked **Up**, **Down** or **Rival** and says how many of the period's runs it was seen in (\"Seen in 5 of 5 runs\").\n- **Lasting change**: seen in 3 or more runs in a row, up to the latest.\n- **Why?** opens the signal; click a row to open its action.\n- Over 7 or 30 days, a line shows your average score against the period before and your rank move (#6 → #3).\n\nSingle-day swings are normal in AI answers, so **Yesterday** is for information only. Changes of one kind share a row; **Show all** lists each. Low-impact ones are in **All signals**."
+          "text": "Up to 5 rows of the biggest changes over the period you pick: **Yesterday**, **7 days** or **30 days**. A brand's first week opens on **Yesterday**, then on **7 days**; your pick is remembered.\n\n- Each row is marked **Up**, **Down** or **Rival** and says how many of the period's runs it was seen in (\"Seen in 5 of 5 runs\").\n- **Lasting change**: seen in 3 or more runs in a row, up to the latest.\n- **Why?** opens the signal; click a row to open its action.\n- Over 7 or 30 days, a line shows your average score against the period before and your rank move (#6 → #3).\n\nSingle-day swings are normal in AI answers, so **Yesterday** is for information only. Changes of one kind share a row; **Show all** lists each. Rival rows name them: **Acme, Bravo and 1 more**. Low-impact ones are in **All signals**."
         },
         {
           "heading": "Up next, Later and the source chips",

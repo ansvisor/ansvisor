@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "{count} rakibi geride bıraktınız",
           "other": "{title} ve {more, plural, one {# benzer değişiklik} other {# benzer değişiklik}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names} sizden çok daha fazla anılıyor",
+          "competitor_momentum": "{names} hızla yükseliyor",
+          "competitor_surge": "{names}: görünürlük fırladı",
+          "competitor_crossed": "{names} görünürlüğünüzü geçti",
+          "competitor_overtaken": "{names} rakiplerini geride bıraktınız"
+        },
+        "names": {
+          "two": "{first} ve {second}",
+          "more": "{first}, {second} ve {more} rakip daha"
+        },
         "groupActions": "{count, plural, one {# aksiyon} other {# aksiyon}}",
         "showGroup": "Tümünü göster ({count})",
         "hideGroup": "Gizle",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "Bir rakip {name} konusunda lider",
+        "titleNamed": "{name} konusunda {competitor} lider",
         "description": "Sizin yer almadığınız bu konunun Prompt'larının çoğunda rakipler görünüyor."
       },
       "competitor_high_value_lead": {
         "title": "Rakipler {targets} üzerinde lider",
+        "titleNamed": "{targets} üzerinde {competitor} lider",
         "description": "Rakipler bu yüksek talepli Prompt'larda görünüyor, siz ise görünmüyorsunuz."
       },
       "competitor_uncovered_topic": {
         "title": "Bir rakip, hiç İçerik sahibi olmadığınız {name} konusunda lider",
+        "titleNamed": "Hiç İçerik sahibi olmadığınız {name} konusunda {competitor} lider",
         "description": "Rakipler bu konuyu elinde tutuyor ve sizin hiçbir sayfanız bunu kapsamıyor."
       },
       "authority_citation_gap": {

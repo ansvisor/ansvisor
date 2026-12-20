@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "U heeft {count} rivalen ingehaald",
           "other": "{title} en {more, plural, one {# vergelijkbare verandering} other {# vergelijkbare veranderingen}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names} worden veel vaker genoemd dan u",
+          "competitor_momentum": "{names} groeien snel",
+          "competitor_surge": "{names}: zichtbaarheid sterk gestegen",
+          "competitor_crossed": "{names} hebben uw zichtbaarheid ingehaald",
+          "competitor_overtaken": "U heeft {names} ingehaald"
+        },
+        "names": {
+          "two": "{first} en {second}",
+          "more": "{first}, {second} en {more} meer"
+        },
         "groupActions": "{count, plural, one {# actie} other {# acties}}",
         "showGroup": "Toon alle {count}",
         "hideGroup": "Verbergen",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "Een concurrent leidt in {name}",
+        "titleNamed": "{competitor} leidt bij {name}",
         "description": "Concurrenten verschijnen in de meeste prompts van dit onderwerp waar u niet verschijnt."
       },
       "competitor_high_value_lead": {
         "title": "Concurrenten leiden op {targets}",
+        "titleNamed": "{competitor} leidt bij {targets}",
         "description": "Concurrenten verschijnen in deze veelgevraagde prompts, en u niet."
       },
       "competitor_uncovered_topic": {
         "title": "Een concurrent leidt in {name}, waar u geen content over hebt",
+        "titleNamed": "{competitor} leidt bij {name}, waar u geen content heeft",
         "description": "Concurrenten domineren dit onderwerp, en geen enkele pagina van u behandelt het."
       },
       "authority_citation_gap": {

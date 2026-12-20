@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "Hai superato {count} rivali",
           "other": "{title} e {more, plural, one {# modifica simile} other {# modifiche simili}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names} sono citati molto più di te",
+          "competitor_momentum": "{names} crescono in fretta",
+          "competitor_surge": "{names}: visibilità in forte aumento",
+          "competitor_crossed": "{names} hanno superato la tua visibilità",
+          "competitor_overtaken": "Hai superato {names}"
+        },
+        "names": {
+          "two": "{first} e {second}",
+          "more": "{first}, {second} e altri {more}"
+        },
         "groupActions": "{count, plural, one {# azione} other {# azioni}}",
         "showGroup": "Mostra tutti i {count}",
         "hideGroup": "Nascondi",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "Un concorrente è in testa in {name}",
+        "titleNamed": "{competitor} è in testa su {name}",
         "description": "I concorrenti appaiono nella maggior parte dei prompt di questo argomento in cui tu non compari."
       },
       "competitor_high_value_lead": {
         "title": "I concorrenti sono in testa su {targets}",
+        "titleNamed": "{competitor} è in testa su {targets}",
         "description": "I concorrenti appaiono in questi prompt ad alta richiesta, mentre tu no."
       },
       "competitor_uncovered_topic": {
         "title": "Un concorrente è in testa in {name}, dove non hai Contenuti",
+        "titleNamed": "{competitor} è in testa su {name}, dove non hai contenuti",
         "description": "I concorrenti dominano questo argomento e nessuna tua pagina lo tratta."
       },
       "authority_citation_gap": {

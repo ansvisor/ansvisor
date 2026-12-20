@@ -1592,6 +1592,17 @@
           "competitor_overtaken": "Ha superado a {count} rivales",
           "other": "{title} y {more, plural, one {# cambio similar} other {# cambios similares}}"
         },
+        "groupNamed": {
+          "competitor_leads": "{names} se mencionan mucho más que tú",
+          "competitor_momentum": "{names} crecen rápido",
+          "competitor_surge": "{names}: la visibilidad se disparó",
+          "competitor_crossed": "{names} superaron tu visibilidad",
+          "competitor_overtaken": "Superaste a {names}"
+        },
+        "names": {
+          "two": "{first} y {second}",
+          "more": "{first}, {second} y {more} más"
+        },
         "groupActions": "{count, plural, one {# acción} other {# acciones}}",
         "showGroup": "Mostrar las {count}",
         "hideGroup": "Ocultar",
@@ -2451,14 +2462,17 @@
       },
       "competitor_topic_lead": {
         "title": "Un competidor lidera en {name}",
+        "titleNamed": "{competitor} lidera {name}",
         "description": "Los competidores aparecen en la mayoría de los prompts de este tema donde usted no aparece."
       },
       "competitor_high_value_lead": {
         "title": "Los competidores lideran en {targets}",
+        "titleNamed": "{competitor} lidera en {targets}",
         "description": "Los competidores aparecen en estos prompts de alta demanda y usted no."
       },
       "competitor_uncovered_topic": {
         "title": "Un competidor lidera en {name}, donde usted no tiene Contenido",
+        "titleNamed": "{competitor} lidera {name}, donde no tienes contenido",
         "description": "Los competidores dominan este tema y ninguna página suya lo cubre."
       },
       "authority_citation_gap": {
