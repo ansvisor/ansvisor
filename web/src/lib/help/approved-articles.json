@@ -3602,7 +3602,7 @@
         "sites that skip us"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -3626,7 +3626,7 @@
         },
         {
           "heading": "Close a gap with these sources",
-          "text": "1. On the **Competitors** page, find the prompts where a competitor leads you, under **Gaps**.\n2. Here, in **By competitor**, see the sources AI cites with that competitor and not with you.\n3. Create content for the prompt in **Content**.\n4. Publish it, earn placements on those sources, and watch the prompt in the head-to-head comparison as new answers are tracked."
+          "text": "1. On the **Competitors** page, find the prompts where a competitor leads you, under **Where Acme wins** (named after the competitor).\n2. Here, in **By competitor**, see the sources AI cites with that competitor and not with you.\n3. Create content for the prompt in **Content**.\n4. Publish it, earn placements on those sources, and watch the prompt in the head-to-head comparison as new answers are tracked."
         }
       ]
     },
