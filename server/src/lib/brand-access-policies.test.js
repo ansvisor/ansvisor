@@ -95,6 +95,9 @@ const SERVER_ONLY = [
   // through visibility_lost_prompts and visibility_lost_period.
   'visibility_lost_month_snapshots',
   'visibility_lost_snapshots',
+  // Each brand's day written to the workspace's bucket (00645): the app reads it
+  // with the service role after checking the person is the workspace's Admin.
+  'warehouse_export_files',
 ];
 
 /**
