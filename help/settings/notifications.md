@@ -107,7 +107,7 @@ With more than one brand, **For** picks what your choices apply to. **All my bra
 
 ## Send to people outside the workspace
 
-Admins can send a brand's Daily Pulse and AI Traffic weekly digest to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and a tick box for the weekly digest. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace keep the Daily Pulse and the digest as e-mails of their own, and never get approvals or account e-mails.
+Admins can send a brand's Daily Pulse, AI Traffic weekly digest and Monthly summary to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and tick boxes for the weekly digest and the monthly summary, which they get without its button. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace keep these as e-mails of their own, and never get approvals or account e-mails.
 
 ## Teammates who haven't chosen yet
 

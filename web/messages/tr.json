@@ -22663,13 +22663,14 @@
     "outsideEmails": {
       "title": "Çalışma alanı dışındaki kişilere gönder",
       "description": "Ansvisor koltuğu olmayan bir müşteri veya yönetici de bir markanın özetlerini alabilir. Onaylar ya da hesap e-postaları asla gönderilmez.",
-      "sends": "Daily Pulse · AI Trafik haftalık özeti",
+      "sends": "Daily Pulse · AI Trafik haftalık özeti · Aylık özet",
       "recipients": "Alıcılar",
       "placeholder": "musteri@example.com, patron@example.com",
       "hint": "Virgülle ayırın. Kendi e-posta tercihlerini kaydetmemiş ekip arkadaşları bu markanın e-postalarını eskisi gibi almaya devam eder: bu liste boşken hepsi, doluyken yalnızca listedekiler.",
       "frequency": "Daily Pulse",
       "frequencyNote": "Bu ayar ayrıca markanın Slack kanalını, webhook'larını ve kendi tercihlerini kaydetmemiş ekip arkadaşlarını da belirler.",
       "digest": "AI Trafik haftalık özetini de gönder",
+      "monthly": "Aylık özeti de gönder (düğmesiz)",
       "digestPulseOff": "Bu Daily Pulse kapalıyken haftalık özet gönderilmez."
     },
     "pulseFrequency_daily": "Günlük",

@@ -22662,13 +22662,14 @@
     "outsideEmails": {
       "title": "Wysyłaj do osób spoza przestrzeni roboczej",
       "description": "Klient lub menedżer bez miejsca w Ansvisor może również otrzymywać podsumowania marki. Nigdy nie otrzyma e-maili z zatwierdzeniami ani dotyczących konta.",
-      "sends": "Daily Pulse · Tygodniowe podsumowanie AI Traffic",
+      "sends": "Daily Pulse · Tygodniowe podsumowanie AI Traffic · Podsumowanie miesiąca",
       "recipients": "Odbiorcy",
       "placeholder": "klient@example.com, szef@example.com",
       "hint": "Oddzielone przecinkami. Członkowie zespołu, którzy nie zapisali własnych ustawień e-maili, nadal otrzymują e-maile tej marki jak dotąd: wszyscy, gdy ta lista jest pusta, w przeciwnym razie tylko osoby z listy.",
       "frequency": "Daily Pulse",
       "frequencyNote": "Określa to także kanał Slack marki, webhooki oraz członków zespołu, którzy nie zapisali własnych ustawień.",
       "digest": "Wysyłaj także tygodniowe podsumowanie AI Traffic",
+      "monthly": "Wysyłaj też podsumowanie miesiąca, bez przycisku",
       "digestPulseOff": "Tygodniowe podsumowanie nie jest wysyłane, gdy Daily Pulse jest wyłączony."
     },
     "pulseFrequency_daily": "Codziennie",

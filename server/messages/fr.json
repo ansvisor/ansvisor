@@ -172,7 +172,8 @@
       "keepLead": "Vous êtes #1. {name} est le plus proche, à {gap} pts.",
       "keepLeadOpen": "Les voir",
       "button": "Ouvrir les rapports",
-      "why": "Le 1er de chaque mois, le mois dernier pour {brand}."
+      "why": "Le 1er de chaque mois, le mois dernier pour {brand}.",
+      "whyOutside": "L'équipe de {brand} vous l'envoie le 1er de chaque mois."
     },
     "summary": {
       "subject": "Votre semaine dans Ansvisor",

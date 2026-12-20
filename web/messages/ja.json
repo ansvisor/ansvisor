@@ -22667,13 +22667,14 @@
     "outsideEmails": {
       "title": "ワークスペース外の人に送信",
       "description": "Ansvisorのシートを持たないクライアントやマネージャーにも、ブランドのサマリーを送信できます。承認メールやアカウント関連のメールは送信されません。",
-      "sends": "Daily Pulse · AI Trafficの週次ダイジェスト",
+      "sends": "Daily Pulse · AI Trafficの週次ダイジェスト · 月次サマリー",
       "recipients": "受信者",
       "placeholder": "client@example.com, boss@example.com",
       "hint": "カンマ区切り。自分のメール設定を保存していないチームメイトには、これまでどおりこのブランドのメールが送信されます。このリストが空の間は全員に、空でない場合はリスト内の人のみに送信されます。",
       "frequency": "Daily Pulse",
       "frequencyNote": "これは、ブランドのSlackチャンネルとWebhook、および自分の設定を保存していないチームメイトにも適用されます。",
       "digest": "AI Trafficの週次ダイジェストも送信する",
+      "monthly": "月次サマリーも送信（ボタンなし）",
       "digestPulseOff": "このDaily Pulseがオフの間は、週次ダイジェストは送信されません。"
     },
     "pulseFrequency_daily": "毎日",

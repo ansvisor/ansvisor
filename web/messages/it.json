@@ -22677,13 +22677,14 @@
     "outsideEmails": {
       "title": "Invia a persone esterne al workspace",
       "description": "Un cliente o un responsabile senza un posto Ansvisor può ricevere anche i riepiloghi di un brand. Non riceverà mai approvazioni né e-mail dell'account.",
-      "sends": "Daily Pulse · Digest settimanale AI Traffic",
+      "sends": "Daily Pulse · Digest settimanale AI Traffic · Riepilogo mensile",
       "recipients": "Destinatari",
       "placeholder": "cliente@example.com, capo@example.com",
       "hint": "Separati da virgola. I colleghi che non hanno salvato le proprie preferenze e-mail continuano a ricevere le e-mail di questo brand come prima: tutti finché questo elenco è vuoto, altrimenti solo quelli presenti nell'elenco.",
       "frequency": "Daily Pulse",
       "frequencyNote": "Questa impostazione vale anche per il canale Slack e i webhook del brand, e per i colleghi che non hanno salvato le proprie preferenze.",
       "digest": "Invia anche il digest settimanale AI Traffic",
+      "monthly": "Invia anche il riepilogo mensile, senza il pulsante",
       "digestPulseOff": "Il digest settimanale non viene inviato finché questo Daily Pulse è disattivato."
     },
     "pulseFrequency_daily": "Giornaliera",

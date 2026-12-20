@@ -102,8 +102,9 @@ export function noteLine(text) {
 
 /**
  * The whole e-mail.
- * @param {{ product: string, preheader: string, eyebrow: string, title: string, lead: string, body: string, button: { label: string, url: string }, why: string, change: string }} parts
- *   `body` is the brand blocks' HTML
+ * @param {{ product: string, preheader: string, eyebrow: string, title: string, lead: string, body: string, button: { label: string, url: string } | null, why: string, change: string | null }} parts
+ *   `body` is the brand blocks' HTML; without a button or a `change` link
+ *   (someone outside the workspace, who can't sign in), neither shows
  */
 export function summaryHtml({
   product,
@@ -128,10 +129,10 @@ export function summaryHtml({
   <span style="font-size:16px;font-weight:700;color:${INK};vertical-align:middle;margin-left:4px;">${escapeHtml(product)}</span>
 </td></tr>
 <tr><td style="background:#FFFFFF;border:1px solid ${LINE};border-radius:16px;padding:30px 30px 26px;">
-<div style="display:inline-block;background:${GOLD_SOFT};color:${GOLD};font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 10px;border-radius:999px;margin-bottom:14px;">${escapeHtml(caps(eyebrow))}</div><h1 style="margin:0 0 10px;font-size:25px;line-height:1.2;color:${INK};letter-spacing:-.3px;">${escapeHtml(title)}</h1><p style="margin:0 0 4px;font-size:15px;line-height:1.55;color:${BODY};">${escapeHtml(lead)}</p>${body}<div style="margin:8px 0 0;"><a href="${escapeHtml(button.url)}" style="display:inline-block;background:${INK};color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:600;">${escapeHtml(button.label)}</a></div>
+<div style="display:inline-block;background:${GOLD_SOFT};color:${GOLD};font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 10px;border-radius:999px;margin-bottom:14px;">${escapeHtml(caps(eyebrow))}</div><h1 style="margin:0 0 10px;font-size:25px;line-height:1.2;color:${INK};letter-spacing:-.3px;">${escapeHtml(title)}</h1><p style="margin:0 0 4px;font-size:15px;line-height:1.55;color:${BODY};">${escapeHtml(lead)}</p>${body}${button ? `<div style="margin:8px 0 0;"><a href="${escapeHtml(button.url)}" style="display:inline-block;background:${INK};color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:600;">${escapeHtml(button.label)}</a></div>` : ''}
 </td></tr>
 <tr><td style="padding:16px 6px 0;font-size:12px;line-height:1.6;color:${MUTED};">
-${escapeHtml(why)} <a href="${escapeHtml(settingsUrl())}" style="color:${MUTED};">${escapeHtml(change)}</a>
+${escapeHtml(why)}${change ? ` <a href="${escapeHtml(settingsUrl())}" style="color:${MUTED};">${escapeHtml(change)}</a>` : ''}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }

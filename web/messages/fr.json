@@ -22681,13 +22681,14 @@
     "outsideEmails": {
       "title": "Envoyer aux personnes extérieures à l'espace de travail",
       "description": "Un client ou un gestionnaire sans siège Ansvisor peut aussi recevoir les résumés d'une marque. Ces personnes ne reçoivent jamais les approbations ni les e-mails du compte.",
-      "sends": "Daily Pulse · Résumé hebdomadaire du trafic IA",
+      "sends": "Daily Pulse · Résumé hebdomadaire du trafic IA · Résumé mensuel",
       "recipients": "Destinataires",
       "placeholder": "client@example.com, boss@example.com",
       "hint": "Séparés par des virgules. Les collègues qui n'ont pas enregistré leurs propres choix d'e-mails continuent de recevoir les e-mails de cette marque comme avant : tous tant que cette liste est vide, sinon uniquement ceux qui y figurent.",
       "frequency": "Daily Pulse",
       "frequencyNote": "Cela définit aussi le canal Slack et les webhooks de la marque, ainsi que les collègues qui n'ont pas enregistré leurs propres choix.",
       "digest": "Envoyer aussi le résumé hebdomadaire du trafic IA",
+      "monthly": "Envoyer aussi le résumé mensuel, sans son bouton",
       "digestPulseOff": "Le résumé hebdomadaire n'est pas envoyé tant que ce Daily Pulse est désactivé."
     },
     "pulseFrequency_daily": "Quotidien",

@@ -172,7 +172,8 @@
       "keepLead": "Jesteś #1. Najbliżej jest {name}, {gap} pkt za Tobą.",
       "keepLeadOpen": "Zobacz",
       "button": "Otwórz raporty",
-      "why": "1. dnia każdego miesiąca: poprzedni miesiąc dla {brand}."
+      "why": "1. dnia każdego miesiąca: poprzedni miesiąc dla {brand}.",
+      "whyOutside": "Zespół {brand} wysyła to 1. dnia każdego miesiąca."
     },
     "summary": {
       "subject": "Twój tydzień w Ansvisor",

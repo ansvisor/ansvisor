@@ -22301,13 +22301,14 @@
     "outsideEmails": {
       "title": "Send to people outside the workspace",
       "description": "A client or a manager without an Ansvisor seat can get a brand's summaries too. They never get approvals or account e-mails.",
-      "sends": "Daily Pulse · AI Traffic weekly digest",
+      "sends": "Daily Pulse · AI Traffic weekly digest · Monthly summary",
       "recipients": "Recipients",
       "placeholder": "client@example.com, boss@example.com",
       "hint": "Comma-separated. Teammates who haven't saved their own e-mail choices still get this brand's e-mails as before: all of them while this list is empty, else only those on it.",
       "frequency": "Daily Pulse",
       "frequencyNote": "This also sets the brand's Slack channel and webhooks, and teammates who haven't saved their own choices.",
       "digest": "Also send the AI Traffic weekly digest",
+      "monthly": "Also send the monthly summary, without its button",
       "digestPulseOff": "The weekly digest isn't sent while this Daily Pulse is off."
     },
     "pulseFrequency_daily": "Daily",

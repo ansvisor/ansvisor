@@ -8679,6 +8679,8 @@ export type Database = {
           frequency: string
           recipients: string[] | null
           traffic_digest: boolean
+          monthly_summary: boolean
+          monthly_summary_sent: string | null
           updated_at: string
         }
         Insert: {
@@ -8687,6 +8689,8 @@ export type Database = {
           frequency?: string
           recipients?: string[] | null
           traffic_digest?: boolean
+          monthly_summary?: boolean
+          monthly_summary_sent?: string | null
           updated_at?: string
         }
         Update: {
@@ -8695,6 +8699,8 @@ export type Database = {
           frequency?: string
           recipients?: string[] | null
           traffic_digest?: boolean
+          monthly_summary?: boolean
+          monthly_summary_sent?: string | null
           updated_at?: string
         }
         Relationships: [

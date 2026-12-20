@@ -68,7 +68,7 @@ export async function GET() {
   const { data: settings } = brandIds.length
     ? await supabaseAdmin
         .from('pulse_settings')
-        .select('brand_id, frequency, recipients, traffic_digest')
+        .select('brand_id, frequency, recipients, traffic_digest, monthly_summary')
         .in('brand_id', brandIds)
     : { data: [] };
 
@@ -84,6 +84,8 @@ export async function GET() {
         recipients: s?.recipients ?? [],
         // On unless turned off (00187).
         trafficDigest: s?.traffic_digest ?? true,
+        // Off until ticked (00648).
+        monthlySummary: s?.monthly_summary ?? false,
       };
     }),
   });
@@ -108,6 +110,7 @@ export async function PUT(request: Request) {
     frequency?: string;
     recipients?: unknown;
     trafficDigest?: unknown;
+    monthlySummary?: unknown;
   };
   try {
     body = await request.json();
@@ -131,6 +134,9 @@ export async function PUT(request: Request) {
   if (body.trafficDigest !== undefined && typeof body.trafficDigest !== 'boolean') {
     return NextResponse.json({ error: 'trafficDigest must be true or false' }, { status: 400 });
   }
+  if (body.monthlySummary !== undefined && typeof body.monthlySummary !== 'boolean') {
+    return NextResponse.json({ error: 'monthlySummary must be true or false' }, { status: 400 });
+  }
 
   // The brand must belong to the caller's org, and be one they may use.
   const [{ data: brand }, access] = await Promise.all([
@@ -152,6 +158,7 @@ export async function PUT(request: Request) {
       recipients: recipients.length ? recipients : null,
       // Left as it is when the caller doesn't say.
       ...(typeof body.trafficDigest === 'boolean' ? { traffic_digest: body.trafficDigest } : {}),
+      ...(typeof body.monthlySummary === 'boolean' ? { monthly_summary: body.monthlySummary } : {}),
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'brand_id' },

@@ -172,7 +172,8 @@
       "keepLead": "你排第 1。最接近的是 {name}，落后 {gap} 分。",
       "keepLeadOpen": "查看",
       "button": "打开报告",
-      "why": "每月 1 日，{brand} 的上月总结。"
+      "why": "每月 1 日，{brand} 的上月总结。",
+      "whyOutside": "{brand} 的团队会在每月 1 日向你发送此邮件。"
     },
     "summary": {
       "subject": "您在 Ansvisor 的一周",

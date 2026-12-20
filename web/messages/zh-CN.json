@@ -22616,13 +22616,14 @@
     "outsideEmails": {
       "title": "发送给工作区以外的人员",
       "description": "没有 Ansvisor 席位的客户或经理也可以收到品牌摘要。他们不会收到审批或账户邮件。",
-      "sends": "每日 Pulse · AI Traffic 每周摘要",
+      "sends": "每日 Pulse · AI Traffic 每周摘要 · 月度总结",
       "recipients": "收件人",
       "placeholder": "client@example.com, boss@example.com",
       "hint": "以逗号分隔。尚未保存自己邮件设置的团队成员仍会像以前一样收到该品牌的邮件：此列表为空时所有人都会收到，否则仅列表中的人会收到。",
       "frequency": "每日 Pulse",
       "frequencyNote": "这也会决定该品牌的 Slack 频道和 webhook，以及尚未保存自己设置的团队成员的接收方式。",
       "digest": "同时发送 AI Traffic 每周摘要",
+      "monthly": "同时发送月度总结（不含按钮）",
       "digestPulseOff": "此每日 Pulse 关闭时，不会发送每周摘要。"
     },
     "pulseFrequency_daily": "每天",
