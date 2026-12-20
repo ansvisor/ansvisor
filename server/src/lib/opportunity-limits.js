@@ -45,6 +45,16 @@ function mostFrequent(values, limit) {
     .map(([v]) => v);
 }
 
+/** A cluster's intent: its member prompts' most frequent one, `other` when they have none. */
+export function mainIntent(intents) {
+  return (
+    mostFrequent(
+      intents.map((intent) => intent || 'other'),
+      1,
+    )[0] || 'other'
+  );
+}
+
 /**
  * A cluster's figures from its member prompts.
  *
@@ -77,11 +87,7 @@ export function clusterMetrics(promptIds, prompts) {
     visibility,
     topCompetitorVisibility,
     competitorGap: round1(topCompetitorVisibility - visibility),
-    intent:
-      mostFrequent(
-        members.map((m) => m.volume?.intent || 'other'),
-        1,
-      )[0] || 'other',
+    intent: mainIntent(members.map((m) => m.volume?.intent)),
     keywords: mostFrequent(
       members.flatMap((m) => m.volume?.keywords || []),
       8,

@@ -1,0 +1,68 @@
+---
+title: "Data warehouse export"
+description: "Each brand's AI visibility data, every morning, as files in your own Amazon S3 or Google Cloud Storage bucket."
+---
+
+On the Enterprise plan, Ansvisor writes each brand's day to your own bucket after its daily tracking: every AI answer, and a small summary per platform. Snowflake, BigQuery, Databricks, Redshift, Looker or Power BI read the files from there.
+
+Set it up in **Settings → Integrations → Data warehouse export**. No key or password is shared: on Amazon S3 you create a role our AWS account can take with your workspace's External ID; on Google Cloud Storage you give our service account **Storage Object Creator** on the bucket. Both only let us add files, never read or delete them.
+
+## Files
+
+Two gzip files per brand and day (days are UTC days, as in the dashboard):
+
+```
+{folder}/answers/date=2026-12-17/brand=acme-outdoor.ndjson.gz
+{folder}/summary/date=2026-12-17/brand=acme-outdoor.ndjson.gz
+```
+
+The folders by date and brand let a warehouse read one day or one brand at a time. NDJSON (one JSON object a line) is the default; with CSV, lists are joined with `|` in one column. A day without tracking gets no file. Columns stay the same; new ones are only ever added at the end.
+
+Samples: [answers.ndjson](https://app.ansvisor.com/samples/warehouse-export-answers.ndjson), [answers.csv](https://app.ansvisor.com/samples/warehouse-export-answers.csv).
+
+## Answers
+
+One row per AI answer of the day, the same shape as [`GET /api/v1/answers`](/api-reference/metrics), plus the day and the brand.
+
+| Column | What it holds |
+| --- | --- |
+| `id` | The answer's id. |
+| `day` | Its UTC day (`YYYY-MM-DD`). |
+| `created_at` | When it was tracked (ISO time, UTC). |
+| `brand_id`, `brand` | The brand's id and name. |
+| `prompt_id`, `prompt`, `topic` | The prompt asked, and its topic. |
+| `platform`, `model`, `region` | Where it was asked: the AI platform, its model and the location. |
+| `run` | Which of the day's answers to the same prompt, platform, model and region it is (1 for the first). |
+| `mentioned` | Whether the answer names the brand. |
+| `mention_count` | How often it names the brand. |
+| `position` | Where it first names the brand among the brands it names (1 is first); empty when it doesn't. |
+| `brands_named` | How many brands it names, the brand and its competitors included. |
+| `citation_count` | How many of its sources are the brand's. |
+| `visibility_score` | The answer's visibility score, 0–100. |
+| `sentiment` | `positive`, `neutral` or `negative`; empty when sentiment analysis is off for the brand. |
+| `competitors` | The competitors it names (NDJSON: objects with `competitor_id`, `name`, `mention_count`, `citation_count`, `position`; CSV: names joined with `\|`, and their positions in `competitor_positions`). |
+| `citations` | The sources it cites, in order (NDJSON: `position`, `url`, `title`; CSV: `citation_urls` joined with `\|`). |
+| `response` | The full answer text. |
+
+## Summary
+
+One row per platform, and one for all of them (`platform` = `all`).
+
+| Column | What it holds |
+| --- | --- |
+| `day`, `brand_id`, `brand`, `platform` | Which day, brand and platform. |
+| `answers`, `prompts` | Answers that day, and the prompts they answer. |
+| `mention_rate` | Share of answers naming the brand, %. |
+| `citation_rate` | Share of answers citing the brand's own pages, %. |
+| `share_of_voice` | The brand's mentions among its own and its competitors', %. |
+| `avg_position` | Average position where the brand is named. |
+| `avg_visibility_score` | Average visibility score. |
+| `positive`, `neutral`, `negative` | Answers by sentiment. |
+
+## When files are written
+
+- After each brand's daily tracking for the day is done (around 03:00 in the brand's time zone), so files are usually there by 07:00. A prompt tracked several times a day waits for the day's last run.
+- On connect, the last 30 days once, when you tick the box.
+- A day that fails (access taken away, a renamed bucket) is written again once it works, up to 7 days back. **Write a past day…** writes any day of the last 30 again.
+
+On Google Cloud Storage a file already in the bucket can't be replaced (Storage Object Creator adds only): delete it first to write that day again.

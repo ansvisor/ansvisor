@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week, funnel stage, tofu, mofu, bofu]
 synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-20
+last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -94,6 +94,10 @@ Titles leave years out unless the need is about one. A year that has passed in a
 - **Let Ansvisor choose** takes the highest-scoring groups that have no opportunity yet, one from each topic first.
 - **Topic** takes only that topic's groups. Each topic in the list shows how many new groups it has, or **All covered**.
 - **Prompt** takes only that prompt's group, so it writes at most one opportunity, and **How many** stays at 1. If the group already has an open opportunity, the dialog says so and offers **Open existing** instead; prompts like that show **Has one** in the list. A prompt whose opportunity was dismissed or done can be asked for again.
+
+## Ask for one funnel stage
+
+Under **Focus**, **Funnel stage** is optional. **All**, the default, writes for every stage, as before. Pick **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU** to write only for groups whose question is at that stage. The line under the stages says which questions it means. The counts and **How many** then count that stage's groups only, starting with **At this stage:**. The new opportunities show that stage in the list, so its stage filter finds them. **Prompt** has no stage to pick: a prompt's group has one already. Automatic suggestions don't change.
 
 ## How many are left
 

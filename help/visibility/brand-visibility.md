@@ -1,11 +1,11 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-17
-last_checked: 2026-12-17
+updated: 2026-12-20
+last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -32,7 +32,7 @@ A self-hosted instance also has **Test Single Prompt** and **Run All**, for admi
 
 ## A paused brand, or no new run
 
-When the brand is paused, or its last run finished more than 36 hours ago, its figures stay on screen, dated. The header says **Last data** and the day, then **tracking paused** or when the next run is due. The date range's **24h** reads **Last data:** and that day. The key metric cards, the **Leaderboard** and **By AI platform** show no change against the period before, **Why it changed** is left out, the summary line says the day it is as of, and **Your next goal** and the first moves wait for new answers. The **Mentions** tab's overview shows no changes either. Once a run brings new answers, everything shows as before.
+When the brand is paused, or its last run finished more than 36 hours ago, its figures stay on screen, dated. The header says **Last data** and the day, then **tracking paused** or when the next run is due. The date range's **24h** reads **Last data:** and that day. The key metric cards, the **Leaderboard** and **By AI platform** show no change against the period before, **What won and lost you points** is left out, the summary line says the day it is as of, and **Your next goal** and the first moves wait for new answers. The **Mentions** tab's overview shows no changes either. Once a run brings new answers, everything shows as before.
 
 ## What to do first
 
@@ -57,6 +57,10 @@ Your next goal names the period it's set over, such as **Your next goal · last 
 ## The summary line
 
 Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank.
+
+## Rival alerts
+
+Under the summary line, a line names a competitor that passed your 7-day visibility, such as **Acme passed you**, with both scores and the nightly runs it was seen in. It shows only once the pass has lasted at least three runs in a row, never for one day's swing. **Recover** opens the Action Center action the pass started; until there is one, **Why?** opens the signal instead. When more competitors passed you, **+2 more** lists them in **Signals**. A green line, **You overtook Bravo**, names a competitor you passed this week; **See** opens your comparison with it. The **×** closes a line for a week in this browser.
 
 ## A brand's first days
 
@@ -116,7 +120,7 @@ The trend also marks the latest three days on which actions were completed, each
 
 ## Leaderboard
 
-The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.
+The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the points you need to pass the brand ahead, such as **4.1 pts to pass #2**, and the platform where that brand leads you most.
 
 **Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page.
 
@@ -136,9 +140,9 @@ Expected is today's tracked prompts × their locations × the days since each wa
 
 **Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick.
 
-## Why it changed
+## What won and lost you points
 
-**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.
+**What won and lost you points** lists the platforms, topics and prompts that moved your Visibility most, under **Won you points** and **Lost you points**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.
 
 Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 
@@ -154,9 +158,9 @@ Each stage shows your share of the brand mentions (the Share of voice card's), t
 
 Prompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown.
 
-## Topics vs competitors
+## Topics you win and lose
 
-**Topics vs competitors** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column shows the gap to the topic's leader, or **Lead** when you lead. Click a topic to open its page.
+**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page.
 
 ## Opportunities
 
@@ -201,7 +205,7 @@ The stage is kept in the page's address, so a link you share opens on it. It sta
 
 ## A weekly review
 
-1. Set the range to **7d**. Is your Visibility up or down? If it's down, **Why it changed** shows which platforms, topics and prompts moved it.
+1. Set the range to **7d**. Is your Visibility up or down? If it's down, **What won and lost you points** shows which platforms, topics and prompts moved it.
 2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.
 3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.
 4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**.

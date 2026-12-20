@@ -60,11 +60,30 @@ function librarySignalTexts(signal: Signal, t: Translator): { title: string; des
     values.withBrand = signal.previousValue ?? 0;
     values.competitorOnly = signal.changeValue ?? 0;
   }
+  // A lead the nightly pass could pin on one competitor names it; older rows keep the generic copy.
+  const competitor = str(p, 'competitorName');
+  if (competitor && NAMED_LEAD_KINDS.has(signal.kind)) {
+    values.competitor = competitor;
+    return {
+      title: t(`${signal.kind}.titleNamed`, values),
+      description: t(`${signal.kind}.description`, values),
+    };
+  }
   return {
     title: t(`${signal.kind}.title`, values),
     description: t(`${signal.kind}.description`, values),
   };
 }
+
+/**
+ * The competitor leads whose payload names the competitor ahead on most of
+ * their prompts (server library/detect.js, Plan v3 item 6).
+ */
+const NAMED_LEAD_KINDS: ReadonlySet<string> = new Set([
+  'competitor_topic_lead',
+  'competitor_uncovered_topic',
+  'competitor_high_value_lead',
+]);
 
 /** A URL as a row names it: without its protocol or trailing slash. */
 function shortUrl(url: string): string {

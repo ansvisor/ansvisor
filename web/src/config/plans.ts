@@ -50,6 +50,11 @@ export const FEATURES = [
   // e-mailed when ready. Growth and above (owner, 2026-12-15); self-host too.
   // Every plan keeps the quick CSV of the page.
   'answer_export',
+  // Settings › Integrations › Data warehouse export (00645, scale plan PR 18):
+  // each brand's day as files in the customer's own S3 or GCS bucket every
+  // morning. Enterprise (owner, 2026-12-17), and self-host too; other plans
+  // see the card locked, with Contact sales.
+  'warehouse_export',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -308,6 +313,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'answer_export',
         // Settings › Activity log (00602): the operator's own workspace.
         'audit_log',
+        // Warehouse exports (00645): the operator's own bucket.
+        'warehouse_export',
       ],
       // Self-host runs against the operator's own infrastructure / API
       // keys — no platform quota to enforce.
@@ -502,6 +509,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'answer_export',
         // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
         'audit_log',
+        // Warehouse exports (00645): Enterprise only (owner, 2026-12-17).
+        'warehouse_export',
       ],
       // Enterprise — no platform quota; usage governed by contract.
     },

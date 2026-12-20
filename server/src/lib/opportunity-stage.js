@@ -1,4 +1,4 @@
-import { FUNNEL_STAGES } from './suggestion-funnel-stage.js';
+import { FUNNEL_STAGES, stageDefinition } from './suggestion-funnel-stage.js';
 
 /**
  * Content › Opportunities by funnel stage (owner, 2026-12-12): an
@@ -19,6 +19,22 @@ export const STAGE_INTENTS = {
 export const OPPORTUNITY_STAGES = [...FUNNEL_STAGES, 'none'];
 
 const STAGED_INTENTS = Object.values(STAGE_INTENTS).flat();
+
+/** The stage an intent falls into; null for one no stage holds. */
+export function stageOfIntent(intent) {
+  return FUNNEL_STAGES.find((stage) => STAGE_INTENTS[stage].includes(intent)) ?? null;
+}
+
+/**
+ * "+ New" at one stage (owner, 2026-12-13): the model is told the stage of
+ * the needs it writes for, so the page fits where its reader is. Only needs
+ * of that stage are picked (the generator's focus), so this shapes the
+ * angle, never the need; '' without a stage.
+ */
+export function opportunityStageInstruction(stage) {
+  if (!stage) return '';
+  return `The user asked for opportunities at one stage of the buyer's funnel: ${stageDefinition(stage)}. Every cluster below is at that stage; write each opportunity for a reader at it.`;
+}
 
 /** A list stage from untrusted text; null for anything else. */
 export function opportunityStageOf(value) {

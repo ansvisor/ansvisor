@@ -1480,7 +1480,7 @@ function GapStrengthList({
   if (groups.length === 0) {
     return (
       <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
-        {isGap ? t('h2h.noGaps') : t('h2h.noStrengths')}
+        {isGap ? t('h2h.noGaps') : t('h2h.noStrengths', { competitor: competitorName })}
       </div>
     );
   }
@@ -1694,7 +1694,11 @@ function HeadToHeadSection({
               ) : (
                 <TrendingDown className="h-3.5 w-3.5" />
               )}
-              {t('h2h.overallDiff')}
+              {overallDiff > 0
+                ? t('h2h.leadBy')
+                : overallDiff < 0
+                  ? t('h2h.trailBy')
+                  : t('h2h.level')}
             </div>
             <div
               className={cn(
@@ -1703,8 +1707,7 @@ function HeadToHeadSection({
                 overallDiff < 0 && 'text-red-600 dark:text-red-400',
               )}
             >
-              {overallDiff > 0 ? '+' : ''}
-              {t('h2h.points', { value: overallDiff })}
+              {t('h2h.points', { value: Math.abs(overallDiff) })}
             </div>
           </CardContent>
         </Card>
@@ -1721,7 +1724,7 @@ function HeadToHeadSection({
               <TabsList className="mb-3">
                 <TabsTrigger value="gaps" className="gap-1.5 text-xs">
                   <ShieldAlert className="h-3.5 w-3.5" />
-                  {t('h2h.gaps')} ({data.gaps.length})
+                  {t('h2h.gaps', { competitor: competitorName })} ({data.gaps.length})
                 </TabsTrigger>
                 <TabsTrigger value="strengths" className="gap-1.5 text-xs">
                   <TrendingUp className="h-3.5 w-3.5" />

@@ -9736,6 +9736,147 @@ export type Database = {
           },
         ]
       }
+      warehouse_export_files: {
+        Row: {
+          attempts: number
+          brand_id: string
+          byte_size: number
+          claimed_at: string | null
+          day: string
+          error: string | null
+          export_id: string
+          id: string
+          row_count: number
+          status: string
+          updated_at: string
+          written_at: string | null
+          written_keys: string[]
+        }
+        Insert: {
+          attempts?: number
+          brand_id: string
+          byte_size?: number
+          claimed_at?: string | null
+          day: string
+          error?: string | null
+          export_id: string
+          id?: string
+          row_count?: number
+          status: string
+          updated_at?: string
+          written_at?: string | null
+          written_keys?: string[]
+        }
+        Update: {
+          attempts?: number
+          brand_id?: string
+          byte_size?: number
+          claimed_at?: string | null
+          day?: string
+          error?: string | null
+          export_id?: string
+          id?: string
+          row_count?: number
+          status?: string
+          updated_at?: string
+          written_at?: string | null
+          written_keys?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warehouse_export_files_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warehouse_export_files_export_id_fkey"
+            columns: ["export_id"]
+            isOneToOne: false
+            referencedRelation: "warehouse_exports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      warehouse_exports: {
+        Row: {
+          brand_ids: string[] | null
+          bucket: string
+          created_at: string
+          created_by: string | null
+          failing_since: string | null
+          format: string
+          id: string
+          last_error: string | null
+          last_written_at: string | null
+          organization_id: string
+          prefix: string
+          provider: string
+          region: string | null
+          retry_at: string | null
+          role_arn: string | null
+          start_day: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          brand_ids?: string[] | null
+          bucket: string
+          created_at?: string
+          created_by?: string | null
+          failing_since?: string | null
+          format?: string
+          id?: string
+          last_error?: string | null
+          last_written_at?: string | null
+          organization_id: string
+          prefix?: string
+          provider: string
+          region?: string | null
+          retry_at?: string | null
+          role_arn?: string | null
+          start_day: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_ids?: string[] | null
+          bucket?: string
+          created_at?: string
+          created_by?: string | null
+          failing_since?: string | null
+          format?: string
+          id?: string
+          last_error?: string | null
+          last_written_at?: string | null
+          organization_id?: string
+          prefix?: string
+          provider?: string
+          region?: string | null
+          retry_at?: string | null
+          role_arn?: string | null
+          start_day?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warehouse_exports_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warehouse_exports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webhook_configs: {
         Row: {
           brand_id: string

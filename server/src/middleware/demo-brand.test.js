@@ -589,6 +589,9 @@ describe('coverage of the write routes', () => {
       'internal-tracking-health.js',
       // The first run after a payment (CRON_SECRET): refuses a demo brand itself.
       'internal-trigger-tracking.js',
+      // Data warehouse export (CRON_SECRET, after the web checked the Admin and the plan): a
+      // test file in the customer's bucket and a pass; the sweep skips demo brands.
+      'internal-warehouse-exports.js',
       // The free report card's form on www.ansvisor.com: no sign-in and no brand (00472).
       'public-report-card.js',
       // The Slack app's clicks (SLACK_SIGNING_SECRET): its post's demo brand is refused before

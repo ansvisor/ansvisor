@@ -973,7 +973,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -1013,7 +1013,7 @@
         },
         {
           "heading": "Changes in the last 7 days",
-          "text": "Up to 5 rows of the biggest changes over the period you pick: **Yesterday**, **7 days** or **30 days**. A brand's first week opens on **Yesterday**, then on **7 days**; your pick is remembered.\n\n- Each row is marked **Up**, **Down** or **Rival** and says how many of the period's runs it was seen in (\"Seen in 5 of 5 runs\").\n- **Lasting change**: seen in 3 or more runs in a row, up to the latest.\n- **Why?** opens the signal; click a row to open its action.\n- Over 7 or 30 days, a line shows your average score against the period before and your rank move (#6 → #3).\n\nSingle-day swings are normal in AI answers, so **Yesterday** is for information only. Changes of one kind share a row; **Show all** lists each. Low-impact ones are in **All signals**."
+          "text": "Up to 5 rows of the biggest changes over the period you pick: **Yesterday**, **7 days** or **30 days**. A brand's first week opens on **Yesterday**, then on **7 days**; your pick is remembered.\n\n- Each row is marked **Up**, **Down** or **Rival** and says how many of the period's runs it was seen in (\"Seen in 5 of 5 runs\").\n- **Lasting change**: seen in 3 or more runs in a row, up to the latest.\n- **Why?** opens the signal; click a row to open its action.\n- Over 7 or 30 days, a line shows your average score against the period before and your rank move (#6 → #3).\n\nSingle-day swings are normal in AI answers, so **Yesterday** is for information only. Changes of one kind share a row; **Show all** lists each. Rival rows name them: **Acme, Bravo and 1 more**. Low-impact ones are in **All signals**."
         },
         {
           "heading": "Up next, Later and the source chips",
@@ -3602,7 +3602,7 @@
         "sites that skip us"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -3626,7 +3626,7 @@
         },
         {
           "heading": "Close a gap with these sources",
-          "text": "1. On the **Competitors** page, find the prompts where a competitor leads you, under **Gaps**.\n2. Here, in **By competitor**, see the sources AI cites with that competitor and not with you.\n3. Create content for the prompt in **Content**.\n4. Publish it, earn placements on those sources, and watch the prompt in the head-to-head comparison as new answers are tracked."
+          "text": "1. On the **Competitors** page, find the prompts where a competitor leads you, under **Where Acme wins** (named after the competitor).\n2. Here, in **By competitor**, see the sources AI cites with that competitor and not with you.\n3. Create content for the prompt in **Content**.\n4. Publish it, earn placements on those sources, and watch the prompt in the head-to-head comparison as new answers are tracked."
         }
       ]
     },
@@ -3709,6 +3709,10 @@
         "competitor comparison",
         "gaps",
         "strengths",
+        "where they win",
+        "where you win",
+        "you trail by",
+        "you lead by",
         "platform breakdown",
         "prompt-by-prompt",
         "competitor types",
@@ -3729,7 +3733,7 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -3765,15 +3769,15 @@
         },
         {
           "heading": "Open a head-to-head comparison",
-          "text": "Click a competitor's card, or press Enter on it, and the page scrolls to **Your brand vs competitor**, with both names filled in, to compare it with yours. The selected card has a dark border. Click it again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.\n\nThe comparison reads the same **Date Range** as the cards: its scores, **Gaps**, **Strengths**, **Prompt-by-Prompt** and the runs you open cover those days, and change with it. Its scores are the same AI Visibility Score as the cards, from 0 to 100 and not a percentage, for your brand and for the competitor alike over your answers: for the whole comparison, each platform, each prompt and each answer.\n\nWhen there's nothing to compare yet, it says **No comparison data**: run tracking for your prompts first."
+          "text": "Click a competitor's card, or press Enter on it, and the page scrolls to **Your brand vs competitor**, with both names filled in, to compare it with yours. The selected card has a dark border. Click it again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.\n\nThe comparison reads the same **Date Range** as the cards: its scores, both win lists, **Prompt-by-Prompt** and the runs you open cover those days, and change with it. Its scores are the same AI Visibility Score as the cards, from 0 to 100 and not a percentage, for your brand and for the competitor alike over your answers: for the whole comparison, each platform, each prompt and each answer.\n\nWhen there's nothing to compare yet, it says **No comparison data**: run tracking for your prompts first."
         },
         {
           "heading": "Scores and Platform Breakdown",
-          "text": "At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **Difference** shows the gap between them in points.\n\n**Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them."
+          "text": "At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives the points between them.\n\n**Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them."
         },
         {
-          "heading": "Gaps and Strengths",
-          "text": "- **Gaps** lists up to 10 prompt and platform combinations where the competitor scores higher, grouped by prompt, the widest gap first.\n- **Strengths** lists up to 10 where you score higher, your biggest lead first.\n\nA prompt with several platforms opens to show each one.\n\nEach gap has two next steps. **Create action** opens Chat beside the page with a request to send the gap to the Action Center; Chat writes its tasks, checks for an action that already covers it and asks before creating it. **Ask Chat** asks why the competitor is ahead there and what to change first. Both wait in Chat's box for you to send."
+          "heading": "Where they win and where you win",
+          "text": "- **Where Acme wins**, named after the competitor, lists up to 10 prompt and platform combinations where the competitor scores higher, grouped by prompt, the widest gap first.\n- **Where you win** lists up to 10 where you score higher, your biggest lead first.\n\nA prompt with several platforms opens to show each one.\n\nEach gap has two next steps. **Create action** opens Chat beside the page with a request to send the gap to the Action Center; Chat writes its tasks, checks for an action that already covers it and asks before creating it. **Ask Chat** asks why the competitor is ahead there and what to change first. Both wait in Chat's box for you to send."
         },
         {
           "heading": "Prompt-by-Prompt Comparison",
@@ -3793,7 +3797,7 @@
         },
         {
           "heading": "Close a visibility gap",
-          "text": "1. On **Gaps**, find the prompts where the competitor leads most.\n2. Open the AI answer with the eye icon: what is the competitor named or cited for? The pages-over-time card shows whether its pages changed, and **Competitor Gaps** on Visibility's **Citations** tab lists the sources AI cites with the competitor and not with you.\n3. Create content for that prompt in **Content**.\n4. Publish it, earn placements on those sources, and watch the prompt in the comparison as new answers are tracked."
+          "text": "1. On **Where Acme wins**, find the prompts where the competitor leads most.\n2. Open the AI answer with the eye icon: what is the competitor named or cited for? The pages-over-time card shows whether its pages changed, and **Competitor Gaps** on Visibility's **Citations** tab lists the sources AI cites with the competitor and not with you.\n3. Create content for that prompt in **Content**.\n4. Publish it, earn placements on those sources, and watch the prompt in the comparison as new answers are tracked."
         },
         {
           "heading": "Which prompts a count is out of",
@@ -4275,7 +4279,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -4324,6 +4328,10 @@
         {
           "heading": "What each focus picks",
           "text": "- **Let Ansvisor choose** takes the highest-scoring groups that have no opportunity yet, one from each topic first.\n- **Topic** takes only that topic's groups. Each topic in the list shows how many new groups it has, or **All covered**.\n- **Prompt** takes only that prompt's group, so it writes at most one opportunity, and **How many** stays at 1. If the group already has an open opportunity, the dialog says so and offers **Open existing** instead; prompts like that show **Has one** in the list. A prompt whose opportunity was dismissed or done can be asked for again."
+        },
+        {
+          "heading": "Ask for one funnel stage",
+          "text": "Under **Focus**, **Funnel stage** is optional. **All**, the default, writes for every stage, as before. Pick **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU** to write only for groups whose question is at that stage. The line under the stages says which questions it means. The counts and **How many** then count that stage's groups only, starting with **At this stage:**. The new opportunities show that stage in the list, so its stage filter finds them. **Prompt** has no stage to pick: a prompt's group has one already. Automatic suggestions don't change."
         },
         {
           "heading": "How many are left",
@@ -5264,7 +5272,7 @@
         "words AI uses for us"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -5276,7 +5284,7 @@
         },
         {
           "heading": "Brand shape and Brand × attribute",
-          "text": "**Brand shape: you vs top competitors** is a radar chart of your brand and your three most-mentioned competitors, on the attributes that tell them apart. It needs at least three attributes and at least one competitor named in the period. **Brand × attribute** shows the same attributes as a heat map: each attribute's share of the responses naming each brand, for you and up to four competitors, in warm sand tones from light (low) to deeper (high), as on **Topics vs competitors**."
+          "text": "**Brand shape: you vs top competitors** is a radar chart of your brand and your three most-mentioned competitors, on the attributes that tell them apart. It needs at least three attributes and at least one competitor named in the period. **Brand × attribute** shows the same attributes as a heat map: each attribute's share of the responses naming each brand, for you and up to four competitors, in warm sand tones from light (low) to deeper (high), as on **Topics you win and lose**."
         },
         {
           "heading": "Biggest gap",
@@ -8212,6 +8220,10 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "rival alerts",
+        "competitor passed you",
+        "you overtook",
+        "recover",
         "first measurement",
         "first days",
         "trend from day 3",
@@ -8279,7 +8291,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-17",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -8299,7 +8311,7 @@
         },
         {
           "heading": "A paused brand, or no new run",
-          "text": "When the brand is paused, or its last run finished more than 36 hours ago, its figures stay on screen, dated. The header says **Last data** and the day, then **tracking paused** or when the next run is due. The date range's **24h** reads **Last data:** and that day. The key metric cards, the **Leaderboard** and **By AI platform** show no change against the period before, **Why it changed** is left out, the summary line says the day it is as of, and **Your next goal** and the first moves wait for new answers. The **Mentions** tab's overview shows no changes either. Once a run brings new answers, everything shows as before."
+          "text": "When the brand is paused, or its last run finished more than 36 hours ago, its figures stay on screen, dated. The header says **Last data** and the day, then **tracking paused** or when the next run is due. The date range's **24h** reads **Last data:** and that day. The key metric cards, the **Leaderboard** and **By AI platform** show no change against the period before, **What won and lost you points** is left out, the summary line says the day it is as of, and **Your next goal** and the first moves wait for new answers. The **Mentions** tab's overview shows no changes either. Once a run brings new answers, everything shows as before."
         },
         {
           "heading": "What to do first",
@@ -8316,6 +8328,10 @@
         {
           "heading": "The summary line",
           "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank."
+        },
+        {
+          "heading": "Rival alerts",
+          "text": "Under the summary line, a line names a competitor that passed your 7-day visibility, such as **Acme passed you**, with both scores and the nightly runs it was seen in. It shows only once the pass has lasted at least three runs in a row, never for one day's swing. **Recover** opens the Action Center action the pass started; until there is one, **Why?** opens the signal instead. When more competitors passed you, **+2 more** lists them in **Signals**. A green line, **You overtook Bravo**, names a competitor you passed this week; **See** opens your comparison with it. The **×** closes a line for a week in this browser."
         },
         {
           "heading": "A brand's first days",
@@ -8355,7 +8371,7 @@
         },
         {
           "heading": "Leaderboard",
-          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
+          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the points you need to pass the brand ahead, such as **4.1 pts to pass #2**, and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
         },
         {
           "heading": "By AI platform",
@@ -8366,16 +8382,16 @@
           "text": "Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, how many are **Missing** and the **Last answer**. Its header sums it up, for example \"Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received\". A prompt tracked in two countries is two prompt locations.\n\nExpected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.\n\n**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick."
         },
         {
-          "heading": "Why it changed",
-          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "heading": "What won and lost you points",
+          "text": "**What won and lost you points** lists the platforms, topics and prompts that moved your Visibility most, under **Won you points** and **Lost you points**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "Share of funnel",
           "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**, the middle: comparisons and X vs Y questions.\n- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.\n\nEach stage shows your share of the brand mentions (the Share of voice card's), the competitor named most there, and your gap in points. Beside your share is its change in points against the previous period: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.\n\nPrompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown."
         },
         {
-          "heading": "Topics vs competitors",
-          "text": "**Topics vs competitors** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column shows the gap to the topic's leader, or **Lead** when you lead. Click a topic to open its page."
+          "heading": "Topics you win and lose",
+          "text": "**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page."
         },
         {
           "heading": "Opportunities",
@@ -8403,7 +8419,7 @@
         },
         {
           "heading": "A weekly review",
-          "text": "1. Set the range to **7d**. Is your Visibility up or down? If it's down, **Why it changed** shows which platforms, topics and prompts moved it.\n2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.\n3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.\n4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**."
+          "text": "1. Set the range to **7d**. Is your Visibility up or down? If it's down, **What won and lost you points** shows which platforms, topics and prompts moved it.\n2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.\n3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.\n4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**."
         },
         {
           "heading": "While answers arrive",
@@ -8558,7 +8574,7 @@
         "how the score works"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
@@ -8582,7 +8598,7 @@
         },
         {
           "heading": "Where you see the score",
-          "text": "- The **Visibility** page: the brand's score, its trend and the change vs the previous period.\n- **Tracked Prompts** under **Prompts**: each prompt's score.\n- **Topics** under **Prompts**: each topic's score, and **Topics vs competitors** on the Visibility page.\n- **Competitors**: each tracked competitor's score beside yours."
+          "text": "- The **Visibility** page: the brand's score, its trend and the change vs the previous period.\n- **Tracked Prompts** under **Prompts**: each prompt's score.\n- **Topics** under **Prompts**: each topic's score, and **Topics you win and lose** on the Visibility page.\n- **Competitors**: each tracked competitor's score beside yours."
         },
         {
           "heading": "What moves your score",
@@ -8600,6 +8616,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "why it changed",
+        "what won and lost you points",
+        "won you points",
+        "lost you points",
         "visibility breakdown",
         "see answers",
         "answers tab",
@@ -8617,23 +8636,23 @@
         "score change explained"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-20",
       "sections": [
         {
           "heading": null,
-          "text": "When your Visibility goes up or down on the **Visibility** page, two parts of the page explain it: the **Why it changed** card and the **Visibility Breakdown** panel. Both compare the date range you picked with the period of the same length just before it."
+          "text": "When your Visibility goes up or down on the **Visibility** page, two parts of the page explain it: the **What won and lost you points** card and the **Visibility Breakdown** panel. Both compare the date range you picked with the period of the same length just before it."
         },
         {
           "heading": "How a change is measured",
           "text": "Every change compares the selected range with the period of the same length just before it, **vs previous period**, over only the prompts answered in both periods. Adding prompts doesn't inflate it.\n\nVisibility changes are in points; Mentions and Citations change in percent. With **All** selected there is no earlier period, so no change is shown. A rate based on fewer than 20 answers says **Low sample** and shows no change."
         },
         {
-          "heading": "The Why it changed card",
-          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "heading": "The What won and lost you points card",
+          "text": "**What won and lost you points** lists the platforms, topics and prompts that moved your Visibility most, under **Won you points** and **Lost you points**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "The Visibility Breakdown panel",
-          "text": "The **Visibility** card, a row of **Why it changed** and **Full breakdown** all open the **Visibility Breakdown** panel. It compares the selected range with the period of the same length just before it, and names the prompt and platform behind the biggest gain or drop.\n\nIt lists every slice under three tabs: **Prompts**, **Platforms** and **Topics**. Click a prompt to open its page, where **Platform Results** shows each AI answer and the sources it cited."
+          "text": "The **Visibility** card, a row of **What won and lost you points** and **Full breakdown** all open the **Visibility Breakdown** panel. It compares the selected range with the period of the same length just before it, and names the prompt and platform behind the biggest gain or drop.\n\nIt lists every slice under three tabs: **Prompts**, **Platforms** and **Topics**. Click a prompt to open its page, where **Platform Results** shows each AI answer and the sources it cited."
         },
         {
           "heading": "The Answers tab",
@@ -8641,7 +8660,7 @@
         },
         {
           "heading": "Investigate a sharp drop",
-          "text": "1. Click the **Visibility** card, or the dropped row in **Why it changed**. The panel names the prompt and platform behind the biggest drop.\n2. Click the prompt to open its page and read the answers under **Platform Results**. Is your brand still mentioned but named later, or completely absent?\n3. Check the competition: the **Leaderboard** and **Topics vs competitors** show who leads where. A competitor surge is often the cause; **Head-to-Head** opens the Competitors page for a closer look.\n4. Check the sources each answer cited; the **Citations** card opens the **Citations** tab. A retracted article or a new competitor post is often the trigger."
+          "text": "1. Click the **Visibility** card, or the dropped row in **What won and lost you points**. The panel names the prompt and platform behind the biggest drop.\n2. Click the prompt to open its page and read the answers under **Platform Results**. Is your brand still mentioned but named later, or completely absent?\n3. Check the competition: the **Leaderboard** and **Topics you win and lose** show who leads where. A competitor surge is often the cause; **Head-to-Head** opens the Competitors page for a closer look.\n4. Check the sources each answer cited; the **Citations** card opens the **Citations** tab. A retracted article or a new competitor post is often the trigger."
         },
         {
           "heading": "Decide what to do",
