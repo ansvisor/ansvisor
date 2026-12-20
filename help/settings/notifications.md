@@ -46,16 +46,20 @@ On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in
 
 A part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
 
+## Reports for paying workspaces
+
+On Ansvisor Cloud, the weekly summary, the monthly summary, the Daily Pulse and the AI Traffic e-mails go to paying workspaces only. They don't come during a free trial; **Trial tips** do.
+
 ## The monthly summary
 
-On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly, up or down. Then:
+On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly. Then:
 
 - **Tiles**: the Visibility score, the place among rivals, AI visits (**Connect** when none is set up) and AI revenue from the Revenue ledger.
 - **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.
 - **Rivals**: whom you passed and who passed you that month.
 - **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.
 
-Every figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. A month without tracking results sends nothing.
+Every figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. It goes to paying workspaces only, not during a free trial. A month without tracking results sends nothing.
 
 ## What AI visitors brought
 
