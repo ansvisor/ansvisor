@@ -11,7 +11,7 @@ import { weekRivals } from '../pulse/rivals.js';
 import { recoverActionId } from '../pulse/rivals-read.js';
 import { digestContent, readDigestData } from '../traffic-digest/engine.js';
 import { digestWeek } from '../traffic-digest/summary.js';
-import { brandAudience, ofActiveWorkspaces } from './choices.js';
+import { brandAudience, ofPayingWorkspaces } from './choices.js';
 import { claimSend, dayKey, markSent, weekKey } from './sends.js';
 import { appOrigin, tagLinks } from './email-shell.js';
 import { brandBlock, noteLine, summaryHtml } from './summary-html.js';
@@ -537,7 +537,7 @@ export async function sendWeeklySummaries(now = new Date()) {
 
   // Person id → their brands' sections.
   const people = new Map();
-  for (const group of await ofActiveWorkspaces(groups)) {
+  for (const group of await ofPayingWorkspaces(groups)) {
     try {
       const { data: settings } = await supabaseAdmin
         .from('pulse_settings')

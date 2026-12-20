@@ -1,7 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
 import { readAllRpcRows } from '../rpc-pages.js';
-import { isCloud, isSubscriptionActive } from '../../config/plans.js';
+import { isCloud, isSubscriptionPaid } from '../../config/plans.js';
 import { addressesByLanguage } from '../i18n.js';
 import { appUrl, resolveRecipients } from '../pulse/engine.js';
 import {
@@ -267,7 +267,8 @@ export async function sendTrafficDigestForBrand(
     .select('subscription_status')
     .eq('id', brand.organization_id)
     .single();
-  if (!isSubscriptionActive(org?.subscription_status)) return { skipped: 'subscription_inactive' };
+  // Paying workspaces only, not free trials (owner 2026-12-20).
+  if (!isSubscriptionPaid(org?.subscription_status)) return { skipped: 'subscription_inactive' };
 
   const { data: settings } = await supabaseAdmin
     .from('pulse_settings')

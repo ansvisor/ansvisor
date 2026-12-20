@@ -93,6 +93,7 @@ vi.mock('../access.js', () => ({
 vi.mock('../../config/plans.js', () => ({
   isCloud: () => true,
   isSubscriptionActive: () => true,
+  isSubscriptionPaid: () => true,
 }));
 const logger = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
 vi.mock('../logger.js', () => ({ logger, default: logger }));

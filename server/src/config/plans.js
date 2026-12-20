@@ -350,6 +350,17 @@ export function isSubscriptionActive(status) {
   return status === 'active' || status === 'trialing';
 }
 
+/**
+ * Whether an organization pays: an `active` subscription, not a free trial.
+ * The weekly report e-mails (Weekly Pulse, AI traffic summary, Monday
+ * summary) go to paying customers only (owner 2026-12-20). Self-hosted
+ * instances always return true.
+ */
+export function isSubscriptionPaid(status) {
+  if (!isCloud()) return true;
+  return status === 'active';
+}
+
 export function getPlan(planId) {
   if (!isCloud()) return PLANS.self_hosted;
   return PLANS[planId] || PLANS.starter;
