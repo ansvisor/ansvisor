@@ -185,7 +185,7 @@ describe('Headline', () => {
       <Headline overview={{ ...overview, current: totals({ answers: 12 }) }} brand="Ansvisor" />,
     );
     expect(container.querySelector('p')?.textContent).toBe(
-      "Ansvisor is missing: no tracked AI answer named it this period.",
+      'Ansvisor is missing: no tracked AI answer named it this period.',
     );
   });
 
