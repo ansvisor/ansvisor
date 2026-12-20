@@ -57,6 +57,8 @@ export const PLANS = {
         'answer_export',
         // Settings › Activity log (00602): the operator's own workspace.
         'audit_log',
+        // Warehouse exports (00645): each brand's day in the operator's own bucket.
+        'warehouse_export',
       ],
     },
   },
@@ -243,6 +245,9 @@ export const PLANS = {
         'answer_export',
         // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
         'audit_log',
+        // Warehouse exports (00645): each brand's day in the customer's own
+        // S3 or GCS bucket every morning. Enterprise only (owner, 2026-12-17).
+        'warehouse_export',
       ],
     },
   },

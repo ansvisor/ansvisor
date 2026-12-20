@@ -46,6 +46,7 @@ import internalChatQualityRoutes from './routes/internal-chat-quality.js';
 import internalActionCenterRoutes from './routes/internal-action-center.js';
 import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js';
 import internalTrackingHealthRoutes from './routes/internal-tracking-health.js';
+import internalWarehouseExportsRoutes from './routes/internal-warehouse-exports.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
 import { pruneLlmVerdicts } from './lib/audit/llm-verdicts.js';
@@ -71,6 +72,7 @@ import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
 import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
 import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
+import { runWarehouseExports } from './lib/warehouse-export-worker.js';
 import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
@@ -820,6 +822,9 @@ app.use('/api/internal/sentiment-repair', internalSentimentRepairRoutes);
 // Staff's Tracking health page: runs, provider credits, database size
 // (routes/internal-tracking-health.js).
 app.use('/api/internal/tracking-health', internalTrackingHealthRoutes);
+// Settings › Integrations › Data warehouse export: who customers give write
+// access to, the test file and a pass now (routes/internal-warehouse-exports.js).
+app.use('/api/internal/warehouse-exports', internalWarehouseExportsRoutes);
 
 // --- Internal Improve send endpoint (CRON_SECRET auth, called by web MCP layer) ---
 // The web MCP layer verifies the caller's `ans_` API key org owns the prompt
@@ -1124,6 +1129,11 @@ server.listen(PORT, async () => {
   });
   cron.schedule('25 * * * *', () => {
     expireAccountExports().catch((err) => logger.error({ err }, '[account-export] sweep crashed'));
+  });
+  // Warehouse exports (00645, scale plan PR 18, Enterprise): every five
+  // minutes, each brand's days that are due go to the workspace's own bucket.
+  cron.schedule('*/5 * * * *', () => {
+    runWarehouseExports().catch((err) => logger.error({ err }, '[warehouse-export] pass crashed'));
   });
   // What the scraping provider used and refused, written once a minute; a
   // refusal for credits e-mails staff at once, and every hour the runs,
