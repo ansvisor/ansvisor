@@ -61,7 +61,7 @@ export function SummaryLine({
 
   const text = summaryText(facts, context);
   // What the line shows: the score and its label, and the rank, are left
-  // out (the change and a low sample stay); a mover's "Up most:" is read out
+  // out (the change and a low sample stay); a mover's "You gained most on:" is read out
   // to a screen reader, its sign and colour say it on screen.
   const shown = facts.flatMap((fact) => {
     if (full) return [{ ...fact, labelled: false }];

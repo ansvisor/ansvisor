@@ -737,13 +737,13 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
     parts: { brand: noParts, competitor: noParts },
   });
 
-  async function openGaps() {
+  async function openGaps(brandAvg = 0, competitorAvg = 0) {
     const tracking = await import('@/lib/actions/tracking');
     vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue({
       groups: [gap('ChatGPT'), gap('Gemini')],
       platformRows: [],
-      brandAvg: 0,
-      competitorAvg: 0,
+      brandAvg,
+      competitorAvg,
       gaps: [gap('ChatGPT'), gap('Gemini')],
       strengths: [],
     } as never);
@@ -785,6 +785,23 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
     );
     expect(fill).toHaveBeenCalledTimes(1);
     expect(toggle).not.toHaveBeenCalled();
+  });
+
+  it('says who leads by how much, and names the tabs by who wins', async () => {
+    await openGaps(40, 45.3);
+    expect(container.textContent).toContain('You trail by5.3 pts');
+    expect(container.textContent).toContain('Where Rival wins (2)');
+    expect(container.textContent).toContain('Where you win (0)');
+  });
+
+  it('says You lead by from the other side', async () => {
+    await openGaps(45.3, 40);
+    expect(container.textContent).toContain('You lead by5.3 pts');
+  });
+
+  it('says Level on the same score', async () => {
+    await openGaps();
+    expect(container.textContent).toContain('Level0 pts');
   });
 
   it('shows neither where Chat’s panel isn’t', async () => {

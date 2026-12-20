@@ -148,7 +148,7 @@ describe('Headline', () => {
     render(<Headline overview={overview} brand="Ansvisor" />);
     const [summary, basis] = container.querySelectorAll('p');
     expect(summary.textContent).toBe(
-      'Net sentiment is +34 (↓ 6 vs the previous 30 days). Most of the drop is on ' +
+      'Net sentiment is +34 (↓ 6 vs the previous 30 days). You lost most on ' +
         'Gemini (−18). AI usually names Ansvisor next to Profound and Peec AI.',
     );
     expect(basis.textContent).toBe(
@@ -185,7 +185,7 @@ describe('Headline', () => {
       <Headline overview={{ ...overview, current: totals({ answers: 12 }) }} brand="Ansvisor" />,
     );
     expect(container.querySelector('p')?.textContent).toBe(
-      "AI didn't name Ansvisor in the tracked responses of this period.",
+      "Ansvisor is missing: no tracked AI answer named it this period.",
     );
   });
 
@@ -203,7 +203,7 @@ describe('Headline', () => {
     act(() => button.click());
     expect(panel.current.fill).toHaveBeenCalledWith(
       'Why did our mentions change? Net sentiment is +34 (↓ 6 vs the previous 30 days). ' +
-        'Most of the drop is on Gemini (−18). AI usually names Ansvisor next to Profound and ' +
+        'You lost most on Gemini (−18). AI usually names Ansvisor next to Profound and ' +
         'Peec AI.',
     );
     expect(panel.current.toggle).toHaveBeenCalledTimes(1);
