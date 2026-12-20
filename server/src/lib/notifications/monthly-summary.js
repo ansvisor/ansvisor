@@ -105,7 +105,9 @@ const competitorUrl = (id) =>
   `${appOrigin()}/dashboard/competitors?competitor=${encodeURIComponent(id)}`;
 const impactUrl = () => `${appOrigin()}/dashboard/reports/impact`;
 const trafficUrl = () => `${appOrigin()}/dashboard/traffic`;
-const reportsUrl = () => `${appOrigin()}/dashboard/reports`;
+/** The button: the month's one-page Board Report, made on Reports if it isn't yet (web lib/reports/month-report.ts). */
+const boardReportUrl = (month, brandId) =>
+  `${appOrigin()}/dashboard/reports?make=board&month=${month.key}&brand=${encodeURIComponent(brandId)}`;
 
 /** "Acme and Cedar", "Acme, Cedar and 2 more", as the weekly Rivals line says them. */
 function namesOf(rivals, t) {
@@ -126,6 +128,7 @@ const pctChange = (now, before) => (before > 0 ? ((now - before) / before) * 100
 /**
  * @typedef {{
  *   brand: string,
+ *   brandId: string,
  *   month: ReturnType<typeof lastMonth>,
  *   score: { now: number, before: number | null },
  *   board: ReturnType<typeof import('../pulse/rivals.js').standing>,
@@ -350,7 +353,9 @@ export function renderMonthlySummary(figures, locale, { outside = false } = {}) 
       title,
       lead,
       body,
-      button: outside ? null : { label: k('button'), url: reportsUrl() },
+      button: outside
+        ? null
+        : { label: k('button'), url: boardReportUrl(figures.month, figures.brandId) },
       why: k(outside ? 'whyOutside' : 'why', { brand: figures.brand }),
       change: outside ? null : t('notifications.change'),
     }),

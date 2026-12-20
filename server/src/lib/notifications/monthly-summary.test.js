@@ -16,6 +16,7 @@ const NOV = lastMonth('2026-12-01');
 /** A month that went well: the mockup's example. */
 const figures = (over = {}) => ({
   brand: 'Brewline',
+  brandId: 'b1',
   month: NOV,
   score: { now: 56, before: 49.8 },
   board: {
@@ -130,7 +131,8 @@ describe('the monthly summary e-mail', () => {
     expect(body).toContain('RIVALS You passed Bravo and Delta.');
     expect(body).toContain('NEXT GOAL Pass Acme (#2): 2.1 pts to go. · See where they win');
     expect(mail.html).toContain('/dashboard/competitors?competitor=c-acme');
-    expect(body).toContain('Open Reports');
+    expect(body).toContain('Open the one-page report');
+    expect(mail.html).toContain('/dashboard/reports?make=board&amp;month=2026-11&amp;brand=b1');
     expect(body).toContain('On the 1st of every month, last month for Brewline.');
   });
 

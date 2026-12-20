@@ -151,7 +151,7 @@ describe('sending it outside the workspace', () => {
     };
     expect(await sendMonthlySummaries(DEC_1)).toBe(1);
     expect(sent.mails.map((m) => m.to)).toEqual([['ceo@client.test']]);
-    expect(sent.mails[0].html).not.toContain('Open Reports');
+    expect(sent.mails[0].html).not.toContain('Open the one-page report');
     expect(sent.mails[0].html).toContain(
       "Brewline's team sends you this on the 1st of every month.",
     );

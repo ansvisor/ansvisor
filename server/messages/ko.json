@@ -171,7 +171,7 @@
       "nextOpen": "경쟁사가 앞서는 곳 보기",
       "keepLead": "1위입니다. 가장 가까운 {name}은(는) {gap}점 뒤에 있습니다.",
       "keepLeadOpen": "보기",
-      "button": "보고서 열기",
+      "button": "한 페이지 보고서 열기",
       "why": "매월 1일, {brand}의 지난달 요약입니다.",
       "whyOutside": "{brand} 팀이 매월 1일에 보내 드립니다."
     },

@@ -171,7 +171,7 @@
       "nextOpen": "Voir où ils gagnent",
       "keepLead": "Vous êtes #1. {name} est le plus proche, à {gap} pts.",
       "keepLeadOpen": "Les voir",
-      "button": "Ouvrir les rapports",
+      "button": "Ouvrir le rapport d'une page",
       "why": "Le 1er de chaque mois, le mois dernier pour {brand}.",
       "whyOutside": "L'équipe de {brand} vous l'envoie le 1er de chaque mois."
     },
