@@ -22668,13 +22668,14 @@
     "outsideEmails": {
       "title": "Verzenden naar mensen buiten de workspace",
       "description": "Een klant of een manager zonder Ansvisor-seat kan ook de samenvattingen van een merk ontvangen. Zij ontvangen nooit goedkeuringen of accountmails.",
-      "sends": "Daily Pulse · wekelijkse AI Traffic-samenvatting",
+      "sends": "Daily Pulse · wekelijkse AI Traffic-samenvatting · Maandoverzicht",
       "recipients": "Ontvangers",
       "placeholder": "klant@example.com, baas@example.com",
       "hint": "Gescheiden door komma's. Teamleden die hun eigen e-mailvoorkeuren niet hebben opgeslagen, ontvangen de e-mails van dit merk nog steeds zoals voorheen: allemaal zolang deze lijst leeg is, anders alleen degenen die erop staan.",
       "frequency": "Daily Pulse",
       "frequencyNote": "Dit bepaalt ook het Slack-kanaal en de webhooks van het merk, en teamleden die hun eigen keuzes niet hebben opgeslagen.",
       "digest": "Verstuur ook de wekelijkse AI Traffic-samenvatting",
+      "monthly": "Stuur ook het maandoverzicht, zonder knop",
       "digestPulseOff": "De wekelijkse samenvatting wordt niet verzonden zolang deze Daily Pulse uit staat."
     },
     "pulseFrequency_daily": "Dagelijks",

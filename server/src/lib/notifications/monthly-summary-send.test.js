@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({ brands: [], sends: [], ships: [], rpc: {} }));
+const db = vi.hoisted(() => ({
+  brands: [],
+  sends: [],
+  ships: [],
+  rpc: {},
+  settings: null,
+  claims: [],
+}));
 vi.mock('../../config/supabase.js', () => ({
   default: {
     from: (table) => {
@@ -14,11 +21,20 @@ vi.mock('../../config/supabase.js', () => ({
         limit: () => chain,
         order: () => chain,
         range: () => chain,
+        or: () => chain,
+        update: (row) => {
+          db.claims.push(row);
+          return chain;
+        },
+        maybeSingle: async () => ({ data: db.settings, error: null }),
         then: (resolve) =>
-          resolve({
-            data: table === 'brands' ? db.brands : table === 'ship_events' ? db.ships : db.sends,
-            error: null,
-          }),
+          table === 'pulse_settings'
+            ? resolve({ data: db.claimed ? [{ brand_id: 'b1' }] : [], error: null })
+            : resolve({
+                data:
+                  table === 'brands' ? db.brands : table === 'ship_events' ? db.ships : db.sends,
+                error: null,
+              }),
       };
       return chain;
     },
@@ -52,7 +68,12 @@ vi.mock('../email.js', () => ({
     return true;
   },
 }));
-vi.mock('../pulse/audience.js', () => ({ emailsOf: async ([id]) => [`${id}@example.com`] }));
+vi.mock('../pulse/audience.js', () => ({
+  emailsOf: async ([id]) => [`${id}@example.com`],
+  sameAddress: (a) => String(a).trim().toLowerCase(),
+  // Addresses of the team are left out, as the Pulse does.
+  outsideAddresses: async (_org, _brand, list) => list.filter((a) => !a.endsWith('@example.com')),
+}));
 vi.mock('./proven-week.js', () => ({ readProven: async () => [] }));
 vi.mock('./ai-revenue-week.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -78,6 +99,9 @@ beforeEach(() => {
   db.sends = [];
   db.ships = [];
   db.rpc = {};
+  db.settings = null;
+  db.claims = [];
+  db.claimed = true;
   rates.byDay = new Map([
     ['2026-11-01', comp(56, 300, [['a', 'Acme', 58]])],
     ['2026-10-01', comp(50, 280, [['a', 'Acme', 57]])],
@@ -112,6 +136,40 @@ describe('sending the monthly summary', () => {
     expect(await sendMonthlySummaries(new Date('2026-12-01T08:00:00Z'))).toBe(0);
     expect(await sendMonthlySummaries(new Date('2026-12-02T09:00:00Z'))).toBe(0);
     rates.byDay.set('2026-11-01', comp(0, 0));
+    expect(await sendMonthlySummaries(DEC_1)).toBe(0);
+    expect(sent.mails).toEqual([]);
+  });
+});
+
+describe('sending it outside the workspace', () => {
+  it('mails ticked outside addresses once a month, without the button', async () => {
+    people.audience = new Map();
+    db.settings = {
+      recipients: ['ceo@client.test', 'ana@example.com'],
+      monthly_summary: true,
+      monthly_summary_sent: '2026-10',
+    };
+    expect(await sendMonthlySummaries(DEC_1)).toBe(1);
+    expect(sent.mails.map((m) => m.to)).toEqual([['ceo@client.test']]);
+    expect(sent.mails[0].html).not.toContain('Open Reports');
+    expect(sent.mails[0].html).toContain(
+      "Brewline's team sends you this on the 1st of every month.",
+    );
+    expect(db.claims).toEqual([{ monthly_summary_sent: '2026-11' }]);
+  });
+
+  it('sends nothing outside when not ticked, already sent this month, or claimed by another run', async () => {
+    people.audience = new Map();
+    db.settings = { recipients: ['ceo@client.test'], monthly_summary: false };
+    expect(await sendMonthlySummaries(DEC_1)).toBe(0);
+    db.settings = {
+      recipients: ['ceo@client.test'],
+      monthly_summary: true,
+      monthly_summary_sent: '2026-11',
+    };
+    expect(await sendMonthlySummaries(DEC_1)).toBe(0);
+    db.settings.monthly_summary_sent = null;
+    db.claimed = false;
     expect(await sendMonthlySummaries(DEC_1)).toBe(0);
     expect(sent.mails).toEqual([]);
   });

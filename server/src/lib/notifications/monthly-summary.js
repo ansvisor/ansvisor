@@ -315,12 +315,15 @@ function titleOf(f, t, locale) {
 }
 
 /**
- * The e-mail for one brand's month, in `locale`.
+ * The e-mail for one brand's month, in `locale`. Someone outside the
+ * workspace (`outside`) gets it without the button and the settings link:
+ * they can't sign in, and the e-mail is the summary.
  * @param {MonthFigures} figures
  * @param {string} locale
+ * @param {{ outside?: boolean }} [options]
  * @returns {{ subject: string, html: string }}
  */
-export function renderMonthlySummary(figures, locale) {
+export function renderMonthlySummary(figures, locale, { outside = false } = {}) {
   const t = translator(locale);
   const k = (key, values) => t(`notifications.monthly.${key}`, values);
   const title = titleOf(figures, t, locale);
@@ -347,9 +350,9 @@ export function renderMonthlySummary(figures, locale) {
       title,
       lead,
       body,
-      button: { label: k('button'), url: reportsUrl() },
-      why: k('why', { brand: figures.brand }),
-      change: t('notifications.change'),
+      button: outside ? null : { label: k('button'), url: reportsUrl() },
+      why: k(outside ? 'whyOutside' : 'why', { brand: figures.brand }),
+      change: outside ? null : t('notifications.change'),
     }),
   };
 }

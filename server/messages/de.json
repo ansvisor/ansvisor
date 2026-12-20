@@ -172,7 +172,8 @@
       "keepLead": "Sie sind #1. Am nächsten ist {name}, {gap} Pkt. dahinter.",
       "keepLeadOpen": "Ansehen",
       "button": "Berichte öffnen",
-      "why": "Am 1. jedes Monats: der letzte Monat für {brand}."
+      "why": "Am 1. jedes Monats: der letzte Monat für {brand}.",
+      "whyOutside": "Das Team von {brand} schickt Ihnen dies am 1. jedes Monats."
     },
     "summary": {
       "subject": "Ihre Woche in Ansvisor",

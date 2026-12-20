@@ -1,9 +1,9 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
 import { sendEmail } from '../email.js';
-import { uiLanguagesOf } from '../i18n.js';
+import { uiLanguagesOf, uiLanguagesOfAddresses } from '../i18n.js';
 import { readAllRpcRows } from '../rpc-pages.js';
-import { emailsOf } from '../pulse/audience.js';
+import { emailsOf, outsideAddresses, sameAddress } from '../pulse/audience.js';
 import { competitorRates } from '../pulse/metrics.js';
 import { standing } from '../pulse/rivals.js';
 import { trackingZoneOf } from '../tracking-schedule.js';
@@ -28,6 +28,11 @@ import {
  * and has it on (on for Admins, off for others, until they choose; Settings ›
  * Notifications). Once per person, brand and month (notification_sends).
  * A brand with no tracking results in the month sends nothing.
+ *
+ * A brand's outside recipients (Settings › Notifications, "Send to people
+ * outside the workspace"; pulse_settings) get it too when an Admin or a
+ * Manager ticked it (00648), without the button: their addresses that belong
+ * to no one in the workspace, once a month, claimed on the brand's row.
  *
  * Every figure is read as the app reads it: the visibility score and the
  * leaderboard from the daily rollups (as the Competitors page), AI visits
@@ -158,6 +163,94 @@ export async function readMonthFigures(brand, month) {
 }
 
 /**
+ * The brand's outside addresses that are due this month's summary: ticked,
+ * not sent this month, and no one's in the workspace. Empty on a database
+ * without 00648.
+ */
+async function outsidersDue(brand, month) {
+  const { data, error } = await supabaseAdmin
+    .from('pulse_settings')
+    .select('recipients, monthly_summary, monthly_summary_sent')
+    .eq('brand_id', brand.id)
+    .maybeSingle();
+  if (error) {
+    logger.warn(
+      { err: error, brandId: brand.id },
+      '[notifications] monthly summary: no outside list',
+    );
+    return [];
+  }
+  if (!data?.monthly_summary || !data.recipients?.length) return [];
+  if (data.monthly_summary_sent === month.key) return [];
+  return outsideAddresses(brand.organization_id, brand.id, data.recipients);
+}
+
+/**
+ * Claims the month's summary for the brand's outside recipients: true when
+ * this call may send it (the row moved to this month), false when another
+ * run did first.
+ */
+async function claimOutside(brand, month) {
+  const { data, error } = await supabaseAdmin
+    .from('pulse_settings')
+    .update({ monthly_summary_sent: month.key })
+    .eq('brand_id', brand.id)
+    .or(`monthly_summary_sent.is.null,monthly_summary_sent.neq.${month.key}`)
+    .select('brand_id');
+  if (error) throw new Error(`pulse_settings: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
+/** Mails the summary to the brand's people who have it on and haven't had it. */
+async function sendToTeam(brand, month, waiting, figures) {
+  const subject = sendSubject(month, brand.id);
+  const languages = await uiLanguagesOf(waiting);
+  let sent = 0;
+  for (const id of waiting) {
+    try {
+      const [address] = await emailsOf([id]);
+      if (!address) continue;
+      if (!(await claimSend({ kind: KIND, userId: id, brandId: brand.id, subject }))) continue;
+      const mail = renderMonthlySummary(figures, languages.get(id));
+      if (
+        await sendEmail({ to: [address], subject: mail.subject, html: tagLinks(mail.html, KIND) })
+      ) {
+        await markSent({ kind: KIND, userId: id, subject });
+        sent += 1;
+      }
+    } catch (err) {
+      logger.error({ err, userId: id }, '[notifications] monthly summary failed for a person');
+    }
+  }
+  return sent;
+}
+
+/** Mails the summary, without its button, to the brand's outside recipients, once a month. */
+async function sendToOutsiders(brand, month, addresses, figures) {
+  if (!(await claimOutside(brand, month))) return 0;
+  const languages = await uiLanguagesOfAddresses(brand.organization_id, addresses);
+  let sent = 0;
+  for (const address of addresses) {
+    try {
+      const mail = renderMonthlySummary(figures, languages.get(sameAddress(address)), {
+        outside: true,
+      });
+      if (
+        await sendEmail({ to: [address], subject: mail.subject, html: tagLinks(mail.html, KIND) })
+      ) {
+        sent += 1;
+      }
+    } catch (err) {
+      logger.error(
+        { err, brandId: brand.id },
+        '[notifications] monthly summary failed for an outside address',
+      );
+    }
+  }
+  return sent;
+}
+
+/**
  * Hourly: each brand whose summary is due gets it, once per person and month.
  * @returns {Promise<number>} e-mails sent
  */
@@ -173,43 +266,26 @@ export async function sendMonthlySummaries(now = new Date()) {
   for (const { brand, month } of await ofActiveWorkspaces(due)) {
     try {
       const people = choosing(await brandAudience(brand.organization_id, brand.id, KIND), 'on');
-      if (people.length === 0) continue;
-      const subject = sendSubject(month, brand.id);
-      // Already sent to everyone this month: the hours after the first send read nothing.
-      const { data: done, error } = await supabaseAdmin
-        .from('notification_sends')
-        .select('user_id')
-        .eq('kind', KIND)
-        .eq('subject', subject)
-        .in('user_id', people);
-      if (error) throw new Error(`notification_sends: ${error.message}`);
-      const doneIds = new Set((done ?? []).map((row) => row.user_id));
-      const waiting = people.filter((id) => !doneIds.has(id));
-      if (waiting.length === 0) continue;
+      // Already sent to them this month: the hours after the first send read nothing.
+      let waiting = [];
+      if (people.length) {
+        const { data: done, error } = await supabaseAdmin
+          .from('notification_sends')
+          .select('user_id')
+          .eq('kind', KIND)
+          .eq('subject', sendSubject(month, brand.id))
+          .in('user_id', people);
+        if (error) throw new Error(`notification_sends: ${error.message}`);
+        const doneIds = new Set((done ?? []).map((row) => row.user_id));
+        waiting = people.filter((id) => !doneIds.has(id));
+      }
+      const outsiders = await outsidersDue(brand, month);
+      if (waiting.length === 0 && outsiders.length === 0) continue;
 
       const figures = await readMonthFigures(brand, month);
       if (!figures) continue;
-      const languages = await uiLanguagesOf(waiting);
-      for (const id of waiting) {
-        try {
-          const [address] = await emailsOf([id]);
-          if (!address) continue;
-          if (!(await claimSend({ kind: KIND, userId: id, brandId: brand.id, subject }))) continue;
-          const mail = renderMonthlySummary(figures, languages.get(id));
-          if (
-            await sendEmail({
-              to: [address],
-              subject: mail.subject,
-              html: tagLinks(mail.html, KIND),
-            })
-          ) {
-            await markSent({ kind: KIND, userId: id, subject });
-            sent += 1;
-          }
-        } catch (err) {
-          logger.error({ err, userId: id }, '[notifications] monthly summary failed for a person');
-        }
-      }
+      if (waiting.length) sent += await sendToTeam(brand, month, waiting, figures);
+      if (outsiders.length) sent += await sendToOutsiders(brand, month, outsiders, figures);
     } catch (err) {
       logger.error(
         { err, brandId: brand.id },

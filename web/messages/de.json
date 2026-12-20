@@ -22678,13 +22678,14 @@
     "outsideEmails": {
       "title": "An Personen außerhalb des Workspace senden",
       "description": "Kunden oder Manager ohne Ansvisor-Platz können die Zusammenfassungen einer Marke ebenfalls erhalten. Freigaben oder Konto-E-Mails erhalten sie nie.",
-      "sends": "Daily Pulse · Wöchentliche Zusammenfassung zu KI-Traffic",
+      "sends": "Daily Pulse · Wöchentliche Zusammenfassung zu KI-Traffic · Monatsübersicht",
       "recipients": "Empfänger",
       "placeholder": "kunde@example.com, chef@example.com",
       "hint": "Durch Kommas getrennt. Teammitglieder, die ihre eigenen E-Mail-Einstellungen nicht gespeichert haben, erhalten die E-Mails dieser Marke weiterhin wie bisher: alle, solange diese Liste leer ist, sonst nur die aufgeführten.",
       "frequency": "Daily Pulse",
       "frequencyNote": "Dies legt auch den Slack-Kanal und die Webhooks der Marke fest sowie die Teammitglieder, die ihre eigenen Einstellungen nicht gespeichert haben.",
       "digest": "Auch die wöchentliche Zusammenfassung zu KI-Traffic senden",
+      "monthly": "Auch die Monatsübersicht senden, ohne Schaltfläche",
       "digestPulseOff": "Die wöchentliche Zusammenfassung wird nicht gesendet, solange dieser Daily Pulse deaktiviert ist."
     },
     "pulseFrequency_daily": "Täglich",

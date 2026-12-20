@@ -22643,13 +22643,14 @@
     "outsideEmails": {
       "title": "워크스페이스 외부 사용자에게 보내기",
       "description": "Ansvisor 시트가 없는 클라이언트나 매니저도 브랜드 요약을 받을 수 있습니다. 승인 이메일이나 계정 이메일은 받지 않습니다.",
-      "sends": "Daily Pulse · AI Traffic 주간 요약",
+      "sends": "Daily Pulse · AI Traffic 주간 요약 · 월간 요약",
       "recipients": "수신자",
       "placeholder": "client@example.com, boss@example.com",
       "hint": "쉼표로 구분합니다. 자신의 이메일 설정을 저장하지 않은 팀원은 이전처럼 이 브랜드의 이메일을 계속 받습니다. 이 목록이 비어 있으면 모든 팀원이, 아니면 목록에 있는 팀원만 받습니다.",
       "frequency": "Daily Pulse",
       "frequencyNote": "브랜드의 Slack 채널과 웹훅, 그리고 자신의 설정을 저장하지 않은 팀원에게도 적용됩니다.",
       "digest": "AI Traffic 주간 요약도 보내기",
+      "monthly": "월간 요약도 보내기(버튼 없이)",
       "digestPulseOff": "이 Daily Pulse가 꺼져 있으면 주간 요약은 발송되지 않습니다."
     },
     "pulseFrequency_daily": "매일",
