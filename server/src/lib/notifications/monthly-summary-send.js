@@ -9,7 +9,7 @@ import { standing } from '../pulse/rivals.js';
 import { trackingZoneOf } from '../tracking-schedule.js';
 import { hasAnyTraffic } from '../traffic-digest/engine.js';
 import { readRevenueWeek } from './ai-revenue-week.js';
-import { brandAudience, choosing, ofActiveWorkspaces } from './choices.js';
+import { brandAudience, choosing, ofPayingWorkspaces } from './choices.js';
 import { tagLinks } from './email-shell.js';
 import { readProven } from './proven-week.js';
 import { claimSend, markSent } from './sends.js';
@@ -27,7 +27,8 @@ import {
  * month's figures read once, then one e-mail to each person who may see it
  * and has it on (on for Admins, off for others, until they choose; Settings ›
  * Notifications). Once per person, brand and month (notification_sends).
- * A brand with no tracking results in the month sends nothing.
+ * A brand with no tracking results in the month sends nothing. Paying
+ * workspaces only (ofPayingWorkspaces): not during a free trial.
  *
  * A brand's outside recipients (Settings › Notifications, "Send to people
  * outside the workspace"; pulse_settings) get it too when an Admin or a
@@ -264,7 +265,7 @@ export async function sendMonthlySummaries(now = new Date()) {
   if (due.length === 0) return 0;
 
   let sent = 0;
-  for (const { brand, month } of await ofActiveWorkspaces(due)) {
+  for (const { brand, month } of await ofPayingWorkspaces(due)) {
     try {
       const people = choosing(await brandAudience(brand.organization_id, brand.id, KIND), 'on');
       // Already sent to them this month: the hours after the first send read nothing.

@@ -136,6 +136,7 @@ let cloud = true;
 vi.mock('../../config/plans.js', () => ({
   isCloud: () => cloud,
   isSubscriptionActive: () => true,
+  isSubscriptionPaid: () => true,
 }));
 
 const { sendTrafficDigestForBrand, sendTrafficDigests } = await import('./engine.js');

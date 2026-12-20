@@ -1,6 +1,6 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
-import { isCloud, isSubscriptionActive } from '../../config/plans.js';
+import { isCloud, isSubscriptionPaid } from '../../config/plans.js';
 import { brandOutsiders, brandReaders } from '../access.js';
 import { addressesByLanguage } from '../i18n.js';
 import { dispatchBrandWebhook } from '../webhook-dispatch.js';
@@ -216,15 +216,15 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
     // A demo brand (00380) is sample data: nobody is mailed about it.
     if (brand.is_demo) return { skipped: 'demo_brand' };
 
-    // Hard requirement: never generate for orgs without an active or
-    // trialing subscription (self-host always passes — isSubscriptionActive
+    // Hard requirement: only paying workspaces get the Pulse, not free
+    // trials (owner 2026-12-20; self-host always passes — isSubscriptionPaid
     // short-circuits when not cloud).
     const { data: org } = await supabaseAdmin
       .from('organizations')
       .select('subscription_status')
       .eq('id', brand.organization_id)
       .single();
-    if (!isSubscriptionActive(org?.subscription_status)) {
+    if (!isSubscriptionPaid(org?.subscription_status)) {
       return { skipped: 'subscription_inactive' };
     }
 

@@ -46,6 +46,7 @@ vi.mock('./choices.js', async (importOriginal) => ({
   ...(await importOriginal()),
   brandAudience: async (_org, brand, kind) => audience.byBrand[brand]?.[kind] ?? new Map(),
   ofActiveWorkspaces: async (groups) => groups,
+  ofPayingWorkspaces: async (groups) => groups,
 }));
 const claims = vi.hoisted(() => ({ taken: new Set(), asked: [] }));
 vi.mock('./sends.js', async (importOriginal) => ({

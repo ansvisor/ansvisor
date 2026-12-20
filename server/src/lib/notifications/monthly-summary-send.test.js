@@ -48,11 +48,11 @@ vi.mock('../pulse/metrics.js', () => ({
   competitorRates: async (_brandId, _from, _to, days) =>
     rates.byDay.get(days.from) ?? { brandRate: 0, answers: 0, competitors: new Map() },
 }));
-const people = vi.hoisted(() => ({ audience: new Map() }));
+const people = vi.hoisted(() => ({ audience: new Map(), trial: new Set() }));
 vi.mock('./choices.js', () => ({
   brandAudience: async () => people.audience,
   choosing: (audience, value) => [...audience].filter(([, c]) => c === value).map(([id]) => id),
-  ofActiveWorkspaces: async (groups) => groups,
+  ofPayingWorkspaces: async (groups) => groups.filter((g) => !people.trial.has(g.organizationId)),
 }));
 const sent = vi.hoisted(() => ({ mails: [], claims: [] }));
 vi.mock('./sends.js', () => ({
@@ -111,6 +111,7 @@ beforeEach(() => {
     ['bo', 'off'],
     ['cy', 'on'],
   ]);
+  people.trial = new Set();
   sent.mails = [];
   sent.claims = [];
 });
@@ -130,6 +131,12 @@ describe('sending the monthly summary', () => {
       brandId: 'b1',
       subject: 'monthly:2026-11:b1',
     });
+  });
+
+  it('sends nothing to a workspace in its free trial', async () => {
+    people.trial = new Set(['o1']);
+    expect(await sendMonthlySummaries(DEC_1)).toBe(0);
+    expect(sent.mails).toEqual([]);
   });
 
   it('sends nothing before 09:00 on the 1st, on other days, or for a month without results', async () => {

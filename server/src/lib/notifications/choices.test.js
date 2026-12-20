@@ -25,7 +25,7 @@ vi.mock('../../config/supabase.js', () => ({
 const readers = vi.hoisted(() => ({ map: new Map() }));
 vi.mock('../access.js', () => ({ brandReaders: async () => readers.map }));
 
-const { ADMIN_DEFAULTS, KIND_DEFAULTS, activeOrgIds, brandAudience, choosing } =
+const { ADMIN_DEFAULTS, KIND_DEFAULTS, activeOrgIds, brandAudience, choosing, ofPayingWorkspaces } =
   await import('./choices.js');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -93,7 +93,7 @@ describe('who gets a notification e-mail of a brand (Settings › Notifications)
   });
 });
 
-describe('active workspaces only (as the Pulse)', () => {
+describe('active workspaces only', () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it('keeps workspaces active or trialing on Ansvisor Cloud, and every one self-hosted', async () => {
@@ -107,5 +107,31 @@ describe('active workspaces only (as the Pulse)', () => {
     expect([...(await activeOrgIds(['o1', 'o2', 'o3', 'o4']))]).toEqual(['o1', 'o2']);
     vi.stubEnv('IS_CLOUD', 'false');
     expect((await activeOrgIds(['o1', 'o3'])).has('o3')).toBe(true);
+  });
+});
+
+describe('the weekly reports go to paying workspaces only, not free trials', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('drops trialing, cancelled and unknown workspaces on Ansvisor Cloud', async () => {
+    db.orgs = [
+      { id: 'o1', subscription_status: 'active' },
+      { id: 'o2', subscription_status: 'trialing' },
+      { id: 'o3', subscription_status: 'canceled' },
+      { id: 'o4', subscription_status: null },
+    ];
+    vi.stubEnv('IS_CLOUD', 'true');
+    expect([...(await activeOrgIds(['o1', 'o2', 'o3', 'o4'], { paidOnly: true }))]).toEqual(['o1']);
+    const groups = ['o1', 'o2', 'o3'].map((organizationId) => ({
+      organizationId,
+      brandId: `b-${organizationId}`,
+    }));
+    expect((await ofPayingWorkspaces(groups)).map((g) => g.organizationId)).toEqual(['o1']);
+  });
+
+  it('keeps every workspace on a self-hosted instance', async () => {
+    db.orgs = [{ id: 'o2', subscription_status: 'trialing' }];
+    vi.stubEnv('IS_CLOUD', 'false');
+    expect((await activeOrgIds(['o2'], { paidOnly: true })).has('o2')).toBe(true);
   });
 });
