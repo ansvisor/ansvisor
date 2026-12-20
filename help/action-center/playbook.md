@@ -1,11 +1,11 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, list or board, playbook board, to do, in progress, done, status box, one main button, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand]
+keywords: [playbook, goal target, target, set a target, next brand above, stay first, list or board, playbook board, to do, in progress, done, status box, one main button, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-18
-last_checked: 2026-12-18
+updated: 2026-12-20
+last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -22,6 +22,12 @@ Before the playbook starts, a dark card with a gold dot shows the 14-day road ma
 Once started, the goal shows on a short dark card with a gold dot, as **Your next goal** does on Visibility and Competitors: the goal, what it measures, the day of the 14, how many steps are done and the next step to do, with **Go to the next step**.
 
 Under the goal, admins and managers see your site type's goals as small buttons with one or two words each, such as **Comparisons**. A star marks the one Ansvisor recommends. Point at a button to see the goal's full name, what it is about and, on the recommended one, why. Press one to **Change goal** any time; the steps you've done are kept, and the 14 days don't restart.
+
+## The goal's target
+
+Under the goal, the card shows where you are and a target to aim for. **Now** is your share of the brands AI names in the goal's questions, such as comparison questions, over the last 7 days. **Target** is the share of the next brand above you, with the points to go; point at the (i) to see how it's set. Once you pass that brand, the target moves to the next one up. With no brand above you, the target is **Stay first**. It's a target, not a forecast.
+
+The target appears after 7 days of answers. Goals with no rival to measure, such as **Demos & sign-ups**, have no target from your data. Admins and managers can **Edit** or **Set** their own; it shows who set it, and **Reset** goes back to the one from your data. Changing the goal shows its own target.
 
 ## Looking at the goals again
 

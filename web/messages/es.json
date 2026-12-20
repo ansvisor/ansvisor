@@ -25429,6 +25429,36 @@
     "noChecks": "Ninguna tarjeta necesita revisión: todas encontraron suficientes preguntas que coinciden con su sitio."
   },
   "playbooks": {
+    "target": {
+      "now": "Ahora · últimos 7 días",
+      "target": "Objetivo",
+      "yourTarget": "Tu objetivo",
+      "infoLabel": "Cómo se fija el objetivo",
+      "tipPass": "El nivel de {competitor}, la siguiente marca por encima de ti. Es su cuota de las marcas que la IA nombra en las preguntas de este objetivo en los últimos 7 días: {share} (la tuya: {you}). Cuando la superes, el objetivo pasa a la siguiente marca.",
+      "tipFirst": "Ninguna marca está por encima de ti en las preguntas de este objetivo en los últimos 7 días, así que el objetivo es seguir primero.",
+      "tipNotForecast": "Un objetivo al que apuntar, no una previsión. Puedes cambiarlo.",
+      "rivalLevel": "Nivel de {competitor}",
+      "toGo": "faltan {points} pts",
+      "reached": "Objetivo alcanzado",
+      "levelIs": "El nivel de {competitor} es {share}",
+      "stayFirst": "Seguir primero",
+      "ahead": "<gain>{points} pts por delante</gain> de {competitor}",
+      "level": "Empatado con {competitor}",
+      "setBy": "Fijado por {name}",
+      "setByTeam": "Fijado por tu equipo",
+      "waiting": "Tu objetivo aparece tras 7 días de respuestas ({days} de 7 por ahora).",
+      "lowSample": "Aún hay muy pocas respuestas en las preguntas de este objetivo para fijarlo con tus datos.",
+      "manualOnly": "Este objetivo no tiene un nivel de competidor al que apuntar. Puedes fijar tu propio objetivo.",
+      "edit": "Editar",
+      "set": "Fijar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "reset": "Restablecer",
+      "saved": "Objetivo guardado",
+      "resetDone": "De nuevo el objetivo de tus datos",
+      "failed": "No se pudo guardar el objetivo. Inténtalo de nuevo.",
+      "invalid": "Introduce un número mayor que 0 y de 100 como máximo."
+    },
     "board": {
       "label": "Pasos del Playbook por estado",
       "columns": {

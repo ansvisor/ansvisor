@@ -25419,6 +25419,36 @@
     "noChecks": "Żadna karta nie wymaga sprawdzenia: każda karta znalazła wystarczająco dużo pytań pasujących do jej witryny."
   },
   "playbooks": {
+    "target": {
+      "now": "Teraz · ostatnie 7 dni",
+      "target": "Cel",
+      "yourTarget": "Twój cel",
+      "infoLabel": "Jak ustalany jest cel",
+      "tipPass": "Poziom {competitor}, następnej marki nad Tobą. To jej udział w markach, które AI wymienia w pytaniach tego celu w ostatnich 7 dniach: {share} (Twój: {you}). Gdy ją wyprzedzisz, cel przejdzie na kolejną markę wyżej.",
+      "tipFirst": "W ostatnich 7 dniach żadna marka nie jest nad Tobą w pytaniach tego celu, więc cel to utrzymać pierwsze miejsce.",
+      "tipNotForecast": "Cel do osiągnięcia, nie prognoza. Możesz go zmienić.",
+      "rivalLevel": "Poziom {competitor}",
+      "toGo": "brakuje {points} pkt",
+      "reached": "Cel osiągnięty",
+      "levelIs": "Poziom {competitor} to {share}",
+      "stayFirst": "Utrzymaj 1. miejsce",
+      "ahead": "<gain>{points} pkt przed</gain> {competitor}",
+      "level": "Na równi z {competitor}",
+      "setBy": "Ustalił(a) {name}",
+      "setByTeam": "Ustalony przez Twój zespół",
+      "waiting": "Twój cel pojawi się po 7 dniach odpowiedzi (na razie {days} z 7).",
+      "lowSample": "Za mało odpowiedzi w pytaniach tego celu, by wyznaczyć cel z Twoich danych.",
+      "manualOnly": "Ten cel nie ma poziomu konkurenta, do którego można dążyć. Możesz ustalić własny cel.",
+      "edit": "Edytuj",
+      "set": "Ustal",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "reset": "Resetuj",
+      "saved": "Cel zapisany",
+      "resetDone": "Znów cel z Twoich danych",
+      "failed": "Nie udało się zapisać celu. Spróbuj ponownie.",
+      "invalid": "Wpisz liczbę większą od 0 i nie większą niż 100."
+    },
     "board": {
       "label": "Kroki Playbook według statusu",
       "columns": {

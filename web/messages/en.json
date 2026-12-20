@@ -25694,6 +25694,36 @@
     "noChecks": "No card needs checking: every card found enough questions that match its site."
   },
   "playbooks": {
+    "target": {
+      "now": "Now · last 7 days",
+      "target": "Target",
+      "yourTarget": "Your target",
+      "infoLabel": "How the target is set",
+      "tipPass": "{competitor}'s level, the next brand above you. It's their share of the brands AI names in this goal's questions over the last 7 days: {share} (yours: {you}). Once you pass them, the target moves to the next brand up.",
+      "tipFirst": "No brand is above you in this goal's questions over the last 7 days, so the target is to stay first.",
+      "tipNotForecast": "A target to aim for, not a forecast. You can change it.",
+      "rivalLevel": "{competitor}'s level",
+      "toGo": "{points} pts to go",
+      "reached": "Target reached",
+      "levelIs": "{competitor}'s level is {share}",
+      "stayFirst": "Stay first",
+      "ahead": "<gain>{points} pts ahead</gain> of {competitor}",
+      "level": "Level with {competitor}",
+      "setBy": "Set by {name}",
+      "setByTeam": "Set by your team",
+      "waiting": "Your target appears after 7 days of answers ({days} of 7 so far).",
+      "lowSample": "Too few answers in this goal's questions yet for a target from your data.",
+      "manualOnly": "This goal has no rival level to aim at. You can set your own target.",
+      "edit": "Edit",
+      "set": "Set",
+      "save": "Save",
+      "cancel": "Cancel",
+      "reset": "Reset",
+      "saved": "Target saved",
+      "resetDone": "Back to the target from your data",
+      "failed": "The target couldn't be saved. Try again.",
+      "invalid": "Enter a number above 0 and up to 100."
+    },
     "board": {
       "label": "Playbook steps by status",
       "columns": {

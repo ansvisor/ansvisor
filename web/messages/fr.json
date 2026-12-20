@@ -25438,6 +25438,36 @@
     "noChecks": "Aucune carte n'a besoin d'être vérifiée : chaque carte a trouvé suffisamment de questions correspondant à son site."
   },
   "playbooks": {
+    "target": {
+      "now": "Maintenant · 7 derniers jours",
+      "target": "Objectif",
+      "yourTarget": "Votre objectif",
+      "infoLabel": "Comment l'objectif est fixé",
+      "tipPass": "Le niveau de {competitor}, la marque juste au-dessus de vous. C'est sa part des marques citées par l'IA dans les questions de cet objectif sur les 7 derniers jours : {share} (la vôtre : {you}). Une fois dépassée, l'objectif passe à la marque suivante.",
+      "tipFirst": "Aucune marque n'est au-dessus de vous dans les questions de cet objectif sur les 7 derniers jours : l'objectif est de rester premier.",
+      "tipNotForecast": "Un objectif à viser, pas une prévision. Vous pouvez le modifier.",
+      "rivalLevel": "Niveau de {competitor}",
+      "toGo": "encore {points} pts",
+      "reached": "Objectif atteint",
+      "levelIs": "Le niveau de {competitor} est de {share}",
+      "stayFirst": "Rester premier",
+      "ahead": "<gain>{points} pts d'avance</gain> sur {competitor}",
+      "level": "À égalité avec {competitor}",
+      "setBy": "Fixé par {name}",
+      "setByTeam": "Fixé par votre équipe",
+      "waiting": "Votre objectif apparaît après 7 jours de réponses ({days} sur 7 pour l'instant).",
+      "lowSample": "Encore trop peu de réponses dans les questions de cet objectif pour un objectif tiré de vos données.",
+      "manualOnly": "Cet objectif n'a pas de niveau de concurrent à viser. Vous pouvez fixer votre propre objectif.",
+      "edit": "Modifier",
+      "set": "Fixer",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "reset": "Réinitialiser",
+      "saved": "Objectif enregistré",
+      "resetDone": "Retour à l'objectif tiré de vos données",
+      "failed": "L'objectif n'a pas pu être enregistré. Réessayez.",
+      "invalid": "Saisissez un nombre supérieur à 0 et au plus égal à 100."
+    },
     "board": {
       "label": "Étapes du Playbook par statut",
       "columns": {

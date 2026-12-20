@@ -25425,6 +25425,36 @@
     "noChecks": "Geen kaarten te controleren: voor elke kaart zijn voldoende vragen gevonden die bij de site passen."
   },
   "playbooks": {
+    "target": {
+      "now": "Nu · laatste 7 dagen",
+      "target": "Doel",
+      "yourTarget": "Je doel",
+      "infoLabel": "Hoe het doel wordt bepaald",
+      "tipPass": "Het niveau van {competitor}, het volgende merk boven je. Hun aandeel in de merken die AI noemt in de vragen van dit doel over de laatste 7 dagen: {share} (het jouwe: {you}). Zodra je ze inhaalt, schuift het doel door naar het volgende merk.",
+      "tipFirst": "Geen merk staat boven je in de vragen van dit doel over de laatste 7 dagen, dus het doel is eerste blijven.",
+      "tipNotForecast": "Een doel om naar te streven, geen voorspelling. Je kunt het aanpassen.",
+      "rivalLevel": "Niveau van {competitor}",
+      "toGo": "nog {points} pnt",
+      "reached": "Doel bereikt",
+      "levelIs": "Niveau van {competitor} is {share}",
+      "stayFirst": "Eerste blijven",
+      "ahead": "<gain>{points} pnt voor</gain> op {competitor}",
+      "level": "Gelijk met {competitor}",
+      "setBy": "Ingesteld door {name}",
+      "setByTeam": "Ingesteld door je team",
+      "waiting": "Je doel verschijnt na 7 dagen met antwoorden ({days} van 7 tot nu toe).",
+      "lowSample": "Nog te weinig antwoorden in de vragen van dit doel voor een doel uit je data.",
+      "manualOnly": "Dit doel heeft geen niveau van een concurrent om naar te streven. Je kunt je eigen doel instellen.",
+      "edit": "Bewerken",
+      "set": "Instellen",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "reset": "Herstellen",
+      "saved": "Doel opgeslagen",
+      "resetDone": "Weer het doel uit je data",
+      "failed": "Het doel kon niet worden opgeslagen. Probeer het opnieuw.",
+      "invalid": "Voer een getal in boven 0 en hoogstens 100."
+    },
     "board": {
       "label": "Playbook-stappen per status",
       "columns": {

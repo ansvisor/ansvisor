@@ -25424,6 +25424,36 @@
     "noChecks": "確認が必要なカードはありません。すべてのカードでサイトに一致する十分な質問が見つかりました。"
   },
   "playbooks": {
+    "target": {
+      "now": "現在 · 過去7日間",
+      "target": "目標",
+      "yourTarget": "あなたの目標",
+      "infoLabel": "目標の決め方",
+      "tipPass": "{competitor}の水準です。あなたのすぐ上のブランドです。過去7日間、この目標の質問でAIが挙げたブランドに占める割合は{share}(あなたは{you})。追い抜くと、目標はさらに上のブランドに移ります。",
+      "tipFirst": "過去7日間、この目標の質問であなたより上のブランドはありません。目標は1位を守ることです。",
+      "tipNotForecast": "目指すための目標であり、予測ではありません。変更できます。",
+      "rivalLevel": "{competitor}の水準",
+      "toGo": "あと{points}ポイント",
+      "reached": "目標達成",
+      "levelIs": "{competitor}の水準は{share}",
+      "stayFirst": "1位を守る",
+      "ahead": "{competitor}より<gain>{points}ポイントリード</gain>",
+      "level": "{competitor}と同水準",
+      "setBy": "{name}が設定",
+      "setByTeam": "チームが設定",
+      "waiting": "回答が7日分そろうと目標が表示されます(現在{days}/7日)。",
+      "lowSample": "この目標の質問の回答がまだ少なく、データから目標を出せません。",
+      "manualOnly": "この目標には目指す競合の水準がありません。独自の目標を設定できます。",
+      "edit": "編集",
+      "set": "設定",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "reset": "リセット",
+      "saved": "目標を保存しました",
+      "resetDone": "データからの目標に戻しました",
+      "failed": "目標を保存できませんでした。もう一度お試しください。",
+      "invalid": "0より大きく100以下の数値を入力してください。"
+    },
     "board": {
       "label": "ステータス別のPlaybookステップ",
       "columns": {

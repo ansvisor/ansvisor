@@ -1288,6 +1288,10 @@ export type Database = {
           option: string
           started_at: string
           started_by: string | null
+          target_option: string | null
+          target_set_at: string | null
+          target_set_by: string | null
+          target_value: number | null
           updated_at: string
         }
         Insert: {
@@ -1296,6 +1300,10 @@ export type Database = {
           option: string
           started_at?: string
           started_by?: string | null
+          target_option?: string | null
+          target_set_at?: string | null
+          target_set_by?: string | null
+          target_value?: number | null
           updated_at?: string
         }
         Update: {
@@ -1304,6 +1312,10 @@ export type Database = {
           option?: string
           started_at?: string
           started_by?: string | null
+          target_option?: string | null
+          target_set_at?: string | null
+          target_set_by?: string | null
+          target_value?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -1317,6 +1329,13 @@ export type Database = {
           {
             foreignKeyName: "brand_playbooks_started_by_fkey"
             columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_playbooks_target_set_by_fkey"
+            columns: ["target_set_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

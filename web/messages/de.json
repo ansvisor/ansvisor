@@ -25435,6 +25435,36 @@
     "noChecks": "Keine Karte muss geprüft werden: Jede Karte hat genügend Fragen gefunden, die zu ihrer Website passen."
   },
   "playbooks": {
+    "target": {
+      "now": "Jetzt · letzte 7 Tage",
+      "target": "Ziel",
+      "yourTarget": "Ihr Ziel",
+      "infoLabel": "So wird das Ziel festgelegt",
+      "tipPass": "Das Niveau von {competitor}, der nächsten Marke über Ihnen. Ihr Anteil an den Marken, die KI in den Fragen dieses Ziels in den letzten 7 Tagen nennt: {share} (Ihrer: {you}). Sobald Sie sie überholen, rückt das Ziel zur nächsten Marke auf.",
+      "tipFirst": "In den letzten 7 Tagen liegt in den Fragen dieses Ziels keine Marke vor Ihnen, also lautet das Ziel: vorne bleiben.",
+      "tipNotForecast": "Ein Ziel, keine Prognose. Sie können es ändern.",
+      "rivalLevel": "Niveau von {competitor}",
+      "toGo": "noch {points} Pkt.",
+      "reached": "Ziel erreicht",
+      "levelIs": "Niveau von {competitor}: {share}",
+      "stayFirst": "Vorne bleiben",
+      "ahead": "<gain>{points} Pkt. vor</gain> {competitor}",
+      "level": "Gleichauf mit {competitor}",
+      "setBy": "Festgelegt von {name}",
+      "setByTeam": "Von Ihrem Team festgelegt",
+      "waiting": "Ihr Ziel erscheint nach 7 Tagen mit Antworten (bisher {days} von 7).",
+      "lowSample": "Noch zu wenige Antworten in den Fragen dieses Ziels für ein Ziel aus Ihren Daten.",
+      "manualOnly": "Für dieses Ziel gibt es kein Wettbewerberniveau. Sie können Ihr eigenes Ziel festlegen.",
+      "edit": "Bearbeiten",
+      "set": "Festlegen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "reset": "Zurücksetzen",
+      "saved": "Ziel gespeichert",
+      "resetDone": "Wieder das Ziel aus Ihren Daten",
+      "failed": "Das Ziel konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "invalid": "Geben Sie eine Zahl über 0 und höchstens 100 ein."
+    },
     "board": {
       "label": "Playbook-Schritte nach Status",
       "columns": {
