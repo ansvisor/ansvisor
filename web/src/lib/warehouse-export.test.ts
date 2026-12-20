@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import {
+  checkWarehouseConnection,
+  failedDays,
+  groupFilesByDay,
+  lastWrittenDay,
+  warehouseBucketUrl,
+  warehouseErrorOf,
+  warehouseExternalId,
+  warehouseFileKey,
+  warehouseS3Policy,
+  type WarehouseFile,
+} from './warehouse-export';
+
+const file = (over: Partial<WarehouseFile>): WarehouseFile => ({
+  brandId: 'b1',
+  day: '2026-12-17',
+  status: 'written',
+  rowCount: 100,
+  byteSize: 1000,
+  error: null,
+  writtenAt: '2026-12-17T06:12:00Z',
+  ...over,
+});
+
+describe('connection', () => {
+  it('checks the fields as the server does', () => {
+    expect(
+      checkWarehouseConnection({
+        provider: 's3',
+        bucket: 'acme-analytics',
+        prefix: '/ansvisor/',
+        region: 'eu-west-1',
+        roleArn: 'arn:aws:iam::555000111222:role/ansvisor-export',
+      }),
+    ).toMatchObject({ ok: true, value: { prefix: 'ansvisor' } });
+    expect(checkWarehouseConnection({ provider: 'gcs', bucket: 'A', prefix: '' })).toEqual({
+      ok: false,
+      error: 'bucket',
+    });
+    expect(
+      checkWarehouseConnection({ provider: 's3', bucket: 'acme', prefix: '', region: 'eu-west-1' }),
+    ).toEqual({ ok: false, error: 'role_arn' });
+  });
+
+  it('builds the addresses the panel shows', () => {
+    expect(warehouseExternalId('org1')).toBe('ansvisor-org1');
+    expect(warehouseBucketUrl({ provider: 'gcs', bucket: 'acme', prefix: 'x' })).toBe(
+      'gs://acme/x/',
+    );
+    expect(
+      warehouseFileKey({
+        prefix: '',
+        day: '2026-12-17',
+        brandSlug: 'Acme Outdoor',
+        format: 'ndjson',
+      }),
+    ).toBe('answers/date=2026-12-17/brand=acme-outdoor.ndjson.gz');
+    expect(JSON.parse(warehouseS3Policy('acme', 'ansvisor'))).toEqual({
+      Effect: 'Allow',
+      Action: 's3:PutObject',
+      Resource: 'arn:aws:s3:::acme/ansvisor/*',
+    });
+  });
+
+  it('reads an unknown code as a failed write', () => {
+    expect(warehouseErrorOf('role_denied')).toBe('role_denied');
+    expect(warehouseErrorOf('weird')).toBe('write_failed');
+  });
+});
+
+describe('files', () => {
+  const files = [
+    file({ brandId: 'b2', day: '2026-12-17', writtenAt: '2026-12-17T06:20:00Z' }),
+    file({ brandId: 'b1', day: '2026-12-17' }),
+    file({ brandId: 'b1', day: '2026-12-16', status: 'failed', writtenAt: null }),
+    file({ brandId: 'b2', day: '2026-12-16', status: 'failed', writtenAt: null }),
+  ];
+
+  it('groups by day, newest first, brands in order', () => {
+    const groups = groupFilesByDay(files, ['b1', 'b2']);
+    expect(groups.map((g) => g.day)).toEqual(['2026-12-17', '2026-12-16']);
+    expect(groups[0].files.map((f) => f.brandId)).toEqual(['b1', 'b2']);
+    expect(groups[0].writtenAt).toBe('2026-12-17T06:20:00Z');
+    expect(groups[1].failed).toBe(true);
+  });
+
+  it('sums the last day written', () => {
+    expect(lastWrittenDay(files)).toEqual({
+      day: '2026-12-17',
+      writtenAt: '2026-12-17T06:20:00Z',
+      brands: 2,
+      answers: 200,
+      bytes: 2000,
+    });
+    expect(lastWrittenDay([])).toBeNull();
+  });
+
+  it('lists the failed days of the last week', () => {
+    expect(failedDays(files, '2026-12-17')).toEqual(['2026-12-16']);
+    expect(failedDays(files, '2027-01-30')).toEqual([]);
+  });
+});

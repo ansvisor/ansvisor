@@ -135,6 +135,20 @@ for (const [file, name, key] of [
     };
   });
 }
+// Data warehouse export (00645): its own panel, which reads with server actions.
+vi.doMock('./warehouse-export-card', async () => {
+  const { useReportIntegration } = await import('./integration-status');
+  return {
+    WAREHOUSE_EXPORT_KEY: 'warehouse-export',
+    WarehouseExportCard: () => {
+      useReportIntegration(
+        'warehouse-export',
+        (panelStates['warehouse-export'] as IntegrationReport | undefined) ?? null,
+      );
+      return <div data-card="warehouse-export" />;
+    },
+  };
+});
 // ChatGPT Business Hub (BUSINESS_HUB_ENABLED, read on the server): off unless a test turns it on.
 const businessHub = vi.hoisted(() => ({ readBusinessHubSetup: vi.fn() }));
 vi.mock('@/lib/actions/business-hub-setup', () => businessHub);
@@ -257,6 +271,7 @@ describe('IntegrationsSection cards', () => {
   it('shows a card per live integration, in its group, with the filter tabs and their counts', async () => {
     await render();
     expect(tileKeys()).toEqual([
+      'warehouse-export',
       'google-search-console',
       'google-analytics',
       'merchant-center',
@@ -273,7 +288,7 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      'All11',
+      'All12',
       'Connected0',
       'Built in4',
       'Data',
