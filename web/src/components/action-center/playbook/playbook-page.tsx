@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -32,6 +32,7 @@ import { ActionCenterHeader } from '../action-center-header';
 import { ActionCenterTabs } from '../action-center-tabs';
 import { PlaybookChooser, RecommendationReason } from './playbook-chooser';
 import { PlaybookStepRow } from './playbook-step';
+import { PlaybookTarget } from './playbook-target';
 import { PlaybookBoardView } from './playbook-board';
 import { BoardViewToggle } from '@/components/board/view-toggle';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
@@ -324,8 +325,9 @@ export function PlaybookPage() {
 /**
  * The chosen goal, on the shared dark goal card (as on Competitors and
  * Visibility), kept short (owner, 11 Dec 2026): the goal, one line on it,
- * what it measures and the day, then the goals as one-or-two-word buttons
- * whose details open on hover, so the next step stands out.
+ * what it measures and the day, its target (PlaybookTarget: the next brand
+ * above's share, or the team's own), then the goals as one-or-two-word
+ * buttons whose details open on hover, so the next step stands out.
  */
 function PlaybookGoalCard({
   playbook,
@@ -344,6 +346,7 @@ function PlaybookGoalCard({
   onSeeAll: () => void;
 }) {
   const t = useTranslations('playbooks');
+  const actions = useContext(PlaybookActionsContext);
   const { option, next, complete, total } = playbook;
   const type = t(`types.${playbook.type}`);
   return (
@@ -370,6 +373,16 @@ function PlaybookGoalCard({
             </>
           )}
         </p>
+        {playbook.target && actions && (
+          <PlaybookTarget
+            brandId={actions.brandId}
+            fromData={playbook.target.fromData}
+            team={playbook.target.team}
+            members={actions.members}
+            canEdit={canChange}
+            onChanged={actions.onChanged}
+          />
+        )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1.5">
           {canChange && (
             <div

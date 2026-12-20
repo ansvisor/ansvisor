@@ -15,8 +15,11 @@ import { getGettingStartedFacts } from '@/lib/actions/getting-started';
 import { capturePostHog } from '@/lib/posthog-server';
 import { kpisSet } from '@/lib/getting-started/steps';
 import type { PlaybookPage } from '@/lib/playbooks/definitions';
+import { parseFunnelShare } from '@/lib/insights-funnel';
+import { goalTarget, targetWindow, type GoalTarget } from '@/lib/playbooks/target';
 import {
   assignPlaybookStepWith,
+  setPlaybookTargetWith,
   eventUuid,
   readBrand,
   readPrompts,
@@ -189,6 +192,55 @@ async function readDemand(supabase: Client, brandId: string): Promise<PromptDema
   }));
 }
 
+/** The team's target for the goal, as kept (00646). */
+export interface TeamTarget {
+  /** A share in %, one decimal. */
+  value: number;
+  /** Who set it (a profile id); null once they're gone. */
+  setBy: string | null;
+}
+
+/**
+ * The goal card's target: the one from the data (lib/playbooks/target.ts)
+ * and the team's own for the current goal. Read apart from the playbook, so
+ * a failed read (or the columns before 00646 is applied) only leaves the
+ * row out.
+ */
+async function readTarget(
+  supabase: Client,
+  brandId: string,
+  option: string,
+  firstAnswerAt: string | null,
+): Promise<{ fromData: GoalTarget | null; team: TeamTarget | null }> {
+  const now = new Date();
+  const window = targetWindow(now);
+  const [kept, share, competitors] = await Promise.all([
+    supabase
+      .from('brand_playbooks')
+      .select('target_value, target_option, target_set_by')
+      .eq('brand_id', brandId)
+      .maybeSingle(),
+    supabase.rpc('insights_funnel_share_daily', {
+      p_brand_id: brandId,
+      p_day_from: window.dayFrom,
+      p_day_to: window.dayTo,
+    }),
+    supabase.from('competitors').select('id, name').eq('brand_id', brandId),
+  ]);
+  const row = ok('the target', kept);
+  const team =
+    row && row.target_value !== null && row.target_option === option
+      ? { value: Number(row.target_value), setBy: row.target_set_by }
+      : null;
+  const intents = share.error ? null : parseFunnelShare(share.data);
+  if (share.error) console.error('[playbooks] could not read the share:', share.error.message);
+  const names = new Map((ok('the competitors', competitors) ?? []).map((c) => [c.id, c.name]));
+  return {
+    fromData: goalTarget({ option, intents, names, firstAnswerAt, now }),
+    team,
+  };
+}
+
 /**
  * What the brand did since the playbook started, as its data shows it: the
  * prompts it tracks then and now, and the pages made ready, agent runs and
@@ -208,6 +260,8 @@ export type PlaybookView = PlaybookStatus & {
   recommendation: PlaybookRecommendation;
   /** Null before the playbook starts. */
   results: PlaybookResults | null;
+  /** The goal card's target; null before the playbook starts. */
+  target: { fromData: GoalTarget | null; team: TeamTarget | null } | null;
 };
 
 /**
@@ -226,6 +280,9 @@ export async function getPlaybook(brandId: string): Promise<PlaybookView | null>
   const facts = await readFacts(supabase, brandId, brand, record);
   if (!facts) return null;
   const recommendation = recommendOption(brand.type, demand);
+  const target = record
+    ? await readTarget(supabase, brandId, record.option, facts.firstAnswerAt)
+    : null;
   return {
     ...buildPlaybook({
       type: brand.type,
@@ -244,7 +301,23 @@ export async function getPlaybook(brandId: string): Promise<PlaybookView | null>
           audits: facts.audits,
         }
       : null,
+    target,
   };
+}
+
+/**
+ * Set the team's target for the playbook's goal (a share in %), or take it
+ * back (null) for the one from the data. Admins and managers (00584's
+ * update policy); kept with the goal it was set for (00646).
+ */
+export async function setPlaybookTarget(
+  brandId: string,
+  value: number | null,
+): Promise<PlaybookWriteResult> {
+  await assertWritable({ brandId });
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  return setPlaybookTargetWith(supabase, brandId, value, auth.user?.id ?? null);
 }
 
 /**

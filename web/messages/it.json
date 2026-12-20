@@ -25179,6 +25179,36 @@
     "noChecks": "Nessuna scheda richiede un controllo: ogni scheda ha trovato abbastanza domande corrispondenti al relativo sito."
   },
   "playbooks": {
+    "target": {
+      "now": "Ora · ultimi 7 giorni",
+      "target": "Obiettivo",
+      "yourTarget": "Il tuo obiettivo",
+      "infoLabel": "Come viene fissato l'obiettivo",
+      "tipPass": "Il livello di {competitor}, il brand subito sopra di te. È la sua quota dei brand che l'AI nomina nelle domande di questo obiettivo negli ultimi 7 giorni: {share} (la tua: {you}). Quando lo superi, l'obiettivo passa al brand successivo.",
+      "tipFirst": "Nessun brand è sopra di te nelle domande di questo obiettivo negli ultimi 7 giorni, quindi l'obiettivo è restare primo.",
+      "tipNotForecast": "Un obiettivo da raggiungere, non una previsione. Puoi cambiarlo.",
+      "rivalLevel": "Livello di {competitor}",
+      "toGo": "mancano {points} pt",
+      "reached": "Obiettivo raggiunto",
+      "levelIs": "Il livello di {competitor} è {share}",
+      "stayFirst": "Resta primo",
+      "ahead": "<gain>{points} pt avanti</gain> a {competitor}",
+      "level": "Alla pari con {competitor}",
+      "setBy": "Fissato da {name}",
+      "setByTeam": "Fissato dal tuo team",
+      "waiting": "Il tuo obiettivo appare dopo 7 giorni di risposte ({days} su 7 finora).",
+      "lowSample": "Ancora troppe poche risposte nelle domande di questo obiettivo per un obiettivo dai tuoi dati.",
+      "manualOnly": "Questo obiettivo non ha un livello di concorrente da raggiungere. Puoi fissare il tuo obiettivo.",
+      "edit": "Modifica",
+      "set": "Fissa",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "reset": "Ripristina",
+      "saved": "Obiettivo salvato",
+      "resetDone": "Di nuovo l'obiettivo dai tuoi dati",
+      "failed": "Impossibile salvare l'obiettivo. Riprova.",
+      "invalid": "Inserisci un numero maggiore di 0 e al massimo 100."
+    },
     "board": {
       "label": "Passi del Playbook per stato",
       "columns": {

@@ -25145,6 +25145,36 @@
     "noChecks": "확인이 필요한 카드가 없습니다. 모든 카드가 사이트에 맞는 충분한 질문을 찾았습니다."
   },
   "playbooks": {
+    "target": {
+      "now": "현재 · 최근 7일",
+      "target": "목표",
+      "yourTarget": "내 목표",
+      "infoLabel": "목표 설정 방식",
+      "tipPass": "바로 위 브랜드인 {competitor}의 수준입니다. 최근 7일간 이 목표의 질문에서 AI가 언급한 브랜드 중 차지하는 비율: {share} (내 비율: {you}). 추월하면 목표가 다음 상위 브랜드로 바뀝니다.",
+      "tipFirst": "최근 7일간 이 목표의 질문에서 나보다 위인 브랜드가 없으므로 목표는 1위 유지입니다.",
+      "tipNotForecast": "예측이 아니라 지향할 목표입니다. 변경할 수 있습니다.",
+      "rivalLevel": "{competitor} 수준",
+      "toGo": "{points}p 남음",
+      "reached": "목표 달성",
+      "levelIs": "{competitor} 수준은 {share}",
+      "stayFirst": "1위 유지",
+      "ahead": "{competitor}보다 <gain>{points}p 앞섬</gain>",
+      "level": "{competitor}와 같은 수준",
+      "setBy": "{name} 설정",
+      "setByTeam": "팀에서 설정",
+      "waiting": "응답이 7일 쌓이면 목표가 표시됩니다(현재 {days}/7일).",
+      "lowSample": "이 목표의 질문에 대한 응답이 아직 적어 데이터로 목표를 정할 수 없습니다.",
+      "manualOnly": "이 목표에는 기준이 될 경쟁사 수준이 없습니다. 직접 목표를 설정할 수 있습니다.",
+      "edit": "편집",
+      "set": "설정",
+      "save": "저장",
+      "cancel": "취소",
+      "reset": "초기화",
+      "saved": "목표를 저장했습니다",
+      "resetDone": "데이터 기반 목표로 되돌렸습니다",
+      "failed": "목표를 저장하지 못했습니다. 다시 시도하세요.",
+      "invalid": "0보다 크고 100 이하인 숫자를 입력하세요."
+    },
     "board": {
       "label": "상태별 Playbook 단계",
       "columns": {

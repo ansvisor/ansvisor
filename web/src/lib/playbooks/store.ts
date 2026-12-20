@@ -6,6 +6,7 @@ import { fetchPromptUsageRow } from '@/lib/prompt-usage-summary';
 import { capturePostHog } from '@/lib/posthog-server';
 import { siteTypeOf, type SiteType } from '@/lib/content/page-types';
 import { allPlaybookKeys, optionFor } from '@/lib/playbooks/definitions';
+import { parseTeamTarget } from '@/lib/playbooks/target';
 
 /**
  * What a playbook keeps that only a person says (00584): the goal picked, a
@@ -20,7 +21,7 @@ export type Client = Awaited<ReturnType<typeof dbClient>>;
 
 export type PlaybookWriteResult =
   | { ok: true }
-  | { ok: false; failure: 'option' | 'step' | 'person' | 'failed' };
+  | { ok: false; failure: 'option' | 'step' | 'person' | 'value' | 'failed' };
 
 export interface BrandRow {
   organizationId: string;
@@ -175,4 +176,49 @@ export async function assignPlaybookStepWith(
     }
   }
   return writePlaybookStep(supabase, brandId, step, { assignee_id: assigneeId });
+}
+
+/**
+ * Keeps the team's target for the playbook's current goal (00646), or takes
+ * it back (null) so the card shows the one from the data. A value that isn't
+ * a share over 0 and at most 100 is refused; a brand with no playbook, or a
+ * person row-level security stops (only admins and managers), writes nothing.
+ */
+export async function setPlaybookTargetWith(
+  supabase: Client,
+  brandId: string,
+  value: number | null,
+  userId: string | null,
+): Promise<PlaybookWriteResult> {
+  const target = value === null ? null : parseTeamTarget(value);
+  if (value !== null && target === null) return { ok: false, failure: 'value' };
+  const { data: row, error: readError } = await supabase
+    .from('brand_playbooks')
+    .select('option')
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  if (readError) {
+    console.error('[playbooks] could not read the playbook:', readError.message);
+    return { ok: false, failure: 'failed' };
+  }
+  if (!row) return { ok: false, failure: 'option' };
+  const { data, error } = await supabase
+    .from('brand_playbooks')
+    .update(
+      target === null
+        ? { target_value: null, target_option: null, target_set_by: null, target_set_at: null }
+        : {
+            target_value: target,
+            target_option: row.option,
+            target_set_by: userId,
+            target_set_at: new Date().toISOString(),
+          },
+    )
+    .eq('brand_id', brandId)
+    .select('brand_id');
+  if (error) {
+    console.error('[playbooks] could not keep the target:', error.message);
+    return { ok: false, failure: 'failed' };
+  }
+  return data && data.length > 0 ? { ok: true } : { ok: false, failure: 'failed' };
 }

@@ -63,6 +63,7 @@ const actions = vi.hoisted(() => ({
   markPlaybookStepOpened: vi.fn(async () => ({ ok: true })),
   assignPlaybookStep: vi.fn(async () => ({ ok: true })),
   recordPlaybookProgress: vi.fn(async () => 0),
+  setPlaybookTarget: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/playbooks', () => actions);
 const MEMBERS = [
@@ -753,5 +754,106 @@ describe('PlaybookPage', () => {
       );
       expect(mains.length).toBeLessThanOrEqual(1);
     }
+  });
+
+  describe('the goal target', () => {
+    const withTarget = (target: unknown) => ({ ...playbook(record('rival')), target });
+    const PASS = {
+      kind: 'pass',
+      you: 18,
+      rival: { name: 'Northwind', share: 26 },
+      gap: 8,
+    };
+    const row = () => q('[data-playbook-target]');
+    const typeInto = async (input: HTMLInputElement, value: string) => {
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+          input,
+          value,
+        );
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    };
+
+    it('aims at the next brand above, says how it is set, and saves an edit', async () => {
+      actions.getPlaybook.mockResolvedValue(withTarget({ fromData: PASS, team: null }));
+      await render();
+      expect(row()?.getAttribute('data-playbook-target')).toBe('pass');
+      expect(row()?.textContent).toContain('Now · last 7 days18%');
+      expect(row()?.textContent).toMatch(/Target.*26%/);
+      expect(row()?.textContent).toContain("Northwind's level · 8 pts to go");
+      const tip = row()!.querySelector('[data-slot="info-tip-text"]')!.textContent!;
+      expect(tip).toContain("Northwind's level, the next brand above you");
+      expect(tip).toContain('A target to aim for, not a forecast.');
+
+      await click(row()!.querySelector('[data-action="playbook.targetEdit"]'));
+      const input = q('#playbook-target-input') as HTMLInputElement;
+      expect(input.value).toBe('26');
+      await typeInto(input, '30');
+      await click(q('[data-playbook-target="edit"] button[type="submit"]'));
+      expect(actions.setPlaybookTarget).toHaveBeenCalledWith('b1', 30);
+      expect(toast.success).toHaveBeenCalledWith('Target saved');
+      expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
+    });
+
+    it('refuses a value out of range without saving', async () => {
+      actions.getPlaybook.mockResolvedValue(withTarget({ fromData: PASS, team: null }));
+      await render();
+      await click(row()!.querySelector('[data-action="playbook.targetEdit"]'));
+      await typeInto(q('#playbook-target-input') as HTMLInputElement, '140');
+      await click(q('[data-playbook-target="edit"] button[type="submit"]'));
+      expect(actions.setPlaybookTarget).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalledWith('Enter a number above 0 and up to 100.');
+    });
+
+    it("shows the team's target, who set it, and resets it to the data's", async () => {
+      actions.getPlaybook.mockResolvedValue(
+        withTarget({ fromData: PASS, team: { value: 30, setBy: 'u2' } }),
+      );
+      await render();
+      expect(row()?.getAttribute('data-playbook-target')).toBe('team');
+      expect(row()?.textContent).toContain('Set by Ada Park');
+      expect(row()?.textContent).toContain('30%');
+      expect(row()?.textContent).toContain("12 pts to go · Northwind's level is 26%");
+      await click(row()!.querySelector('[data-action="playbook.targetReset"]'));
+      expect(actions.setPlaybookTarget).toHaveBeenCalledWith('b1', null);
+    });
+
+    it('says to stay first, and leaves editing to admins and managers', async () => {
+      canManage = false;
+      actions.getPlaybook.mockResolvedValue(
+        withTarget({
+          fromData: {
+            kind: 'first',
+            you: 31,
+            follower: { name: 'Northwind', share: 26 },
+            lead: 5,
+          },
+          team: null,
+        }),
+      );
+      await render();
+      expect(row()?.textContent).toContain('Stay first');
+      expect(row()?.textContent).toContain('5 pts ahead of Northwind');
+      expect(row()!.querySelector('[data-action^="playbook.target"]')).toBeNull();
+    });
+
+    it('waits for a week of answers, with Set for the team', async () => {
+      actions.getPlaybook.mockResolvedValue(
+        withTarget({ fromData: { kind: 'waiting', days: 2 }, team: null }),
+      );
+      await render();
+      expect(row()?.getAttribute('data-playbook-target')).toBe('none');
+      expect(row()?.textContent).toContain(
+        'Your target appears after 7 days of answers (2 of 7 so far).',
+      );
+      expect(row()!.querySelector('[data-action="playbook.targetEdit"]')?.textContent).toBe('Set');
+    });
+
+    it('shows nothing when neither target can be read', async () => {
+      actions.getPlaybook.mockResolvedValue(withTarget({ fromData: null, team: null }));
+      await render();
+      expect(row()).toBeNull();
+    });
   });
 });

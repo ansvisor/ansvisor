@@ -25165,6 +25165,36 @@
     "noChecks": "Kontrol edilmesi gereken kart yok: her kart, sitesiyle eşleşen yeterli soru buldu."
   },
   "playbooks": {
+    "target": {
+      "now": "Şimdi · son 7 gün",
+      "target": "Hedef",
+      "yourTarget": "Hedefiniz",
+      "infoLabel": "Hedef nasıl belirlenir",
+      "tipPass": "{competitor} seviyesi: hemen üstünüzdeki marka. Son 7 günde bu hedefin sorularında AI'ın andığı markalar içindeki payı: {share} (sizinki: {you}). Onu geçtiğinizde hedef bir üstteki markaya geçer.",
+      "tipFirst": "Son 7 günde bu hedefin sorularında üstünüzde marka yok; hedef birinci kalmak.",
+      "tipNotForecast": "Ulaşmak için bir hedef, tahmin değil. Değiştirebilirsiniz.",
+      "rivalLevel": "{competitor} seviyesi",
+      "toGo": "{points} puan kaldı",
+      "reached": "Hedefe ulaşıldı",
+      "levelIs": "{competitor} seviyesi {share}",
+      "stayFirst": "Birinci kal",
+      "ahead": "{competitor} markasının <gain>{points} puan önündesiniz</gain>",
+      "level": "{competitor} ile aynı seviyede",
+      "setBy": "{name} belirledi",
+      "setByTeam": "Ekibiniz belirledi",
+      "waiting": "Hedefiniz 7 günlük yanıttan sonra görünür (şu ana kadar {days}/7).",
+      "lowSample": "Bu hedefin sorularında verinizden hedef çıkarmak için henüz yeterli yanıt yok.",
+      "manualOnly": "Bu hedefte kıyaslanacak bir rakip seviyesi yok. Kendi hedefinizi belirleyebilirsiniz.",
+      "edit": "Düzenle",
+      "set": "Belirle",
+      "save": "Kaydet",
+      "cancel": "İptal",
+      "reset": "Sıfırla",
+      "saved": "Hedef kaydedildi",
+      "resetDone": "Verinizden gelen hedefe dönüldü",
+      "failed": "Hedef kaydedilemedi. Tekrar deneyin.",
+      "invalid": "0'dan büyük ve en fazla 100 olan bir sayı girin."
+    },
     "board": {
       "label": "Duruma göre Playbook adımları",
       "columns": {

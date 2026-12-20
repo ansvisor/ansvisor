@@ -25175,6 +25175,36 @@
     "noChecks": "Nenhum card precisa de verificação: todos os cards encontraram perguntas suficientes correspondentes aos seus sites."
   },
   "playbooks": {
+    "target": {
+      "now": "Agora · últimos 7 dias",
+      "target": "Meta",
+      "yourTarget": "Sua meta",
+      "infoLabel": "Como a meta é definida",
+      "tipPass": "O nível de {competitor}, a próxima marca acima de você. É a participação dela nas marcas que a IA cita nas perguntas desta meta nos últimos 7 dias: {share} (a sua: {you}). Quando você passar dela, a meta vai para a próxima marca acima.",
+      "tipFirst": "Nenhuma marca está acima de você nas perguntas desta meta nos últimos 7 dias, então a meta é continuar em primeiro.",
+      "tipNotForecast": "Uma meta a perseguir, não uma previsão. Você pode alterá-la.",
+      "rivalLevel": "Nível de {competitor}",
+      "toGo": "faltam {points} pts",
+      "reached": "Meta atingida",
+      "levelIs": "O nível de {competitor} é {share}",
+      "stayFirst": "Continuar em 1º",
+      "ahead": "<gain>{points} pts à frente</gain> de {competitor}",
+      "level": "Empatado com {competitor}",
+      "setBy": "Definida por {name}",
+      "setByTeam": "Definida pela sua equipe",
+      "waiting": "Sua meta aparece após 7 dias de respostas ({days} de 7 até agora).",
+      "lowSample": "Ainda há poucas respostas nas perguntas desta meta para uma meta a partir dos seus dados.",
+      "manualOnly": "Esta meta não tem um nível de concorrente para mirar. Você pode definir sua própria meta.",
+      "edit": "Editar",
+      "set": "Definir",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "reset": "Redefinir",
+      "saved": "Meta salva",
+      "resetDone": "De volta à meta dos seus dados",
+      "failed": "Não foi possível salvar a meta. Tente novamente.",
+      "invalid": "Digite um número maior que 0 e no máximo 100."
+    },
     "board": {
       "label": "Etapas do Playbook por status",
       "columns": {
