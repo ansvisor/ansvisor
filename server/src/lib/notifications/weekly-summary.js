@@ -7,6 +7,7 @@ import { emailsOf, teamChoices } from '../pulse/audience.js';
 import { computePulseMetrics } from '../pulse/metrics.js';
 import { numbersIn } from '../pulse/email.js';
 import { readLostWeek } from '../pulse/lost.js';
+import { recoverActionId, weekRivals } from '../pulse/rivals.js';
 import { digestContent, readDigestData } from '../traffic-digest/engine.js';
 import { digestWeek } from '../traffic-digest/summary.js';
 import { brandAudience, ofActiveWorkspaces } from './choices.js';
@@ -75,6 +76,8 @@ const emailReady = () => !!process.env.RESEND_API_KEY && !!process.env.RESEND_FR
 
 const homeUrl = () => `${appOrigin()}/dashboard`;
 const lostUrl = () => `${appOrigin()}/dashboard/insights/lost`;
+const competitorUrl = (id) =>
+  `${appOrigin()}/dashboard/competitors?competitor=${encodeURIComponent(id)}`;
 const draftsUrl = () => `${appOrigin()}/dashboard/content/library?tab=in_review`;
 const impactUrl = () => `${appOrigin()}/dashboard/reports/impact`;
 const setupUrl = () => `${appOrigin()}${SETUP_PATH}`;
@@ -183,6 +186,9 @@ function blockOf(entry, t, locale) {
     : null;
 
   const lines = [];
+  // Who passed the brand and whom it passed, week over week (pulse/rivals.js).
+  const rivals = rivalsLine(entry.visibility?.rivals, t, format);
+  if (rivals) lines.push(rivals);
   // The week's lost spots, with the visibility it belongs to (pulse/lost.js).
   const lost = entry.visibility?.lost;
   if (lost?.losses) {
@@ -254,6 +260,62 @@ function blockOf(entry, t, locale) {
     );
   }
   return brandBlock({ brand: entry.brand, tiles, next, lines });
+}
+
+/** "Acme and Cedar", "Acme, Cedar and 2 more": the rivals of one side, by name. */
+function namesOf(rivals, t) {
+  if (rivals.length === 1) return rivals[0].name;
+  if (rivals.length === 2) {
+    return t('notifications.summary.rivalsTwo', { first: rivals[0].name, second: rivals[1].name });
+  }
+  return t('notifications.summary.rivalsMore', {
+    first: rivals[0].name,
+    second: rivals[1].name,
+    more: rivals.length - 2,
+  });
+}
+
+/**
+ * The Rivals line: who passed the brand last week, then whom it passed, with
+ * the widest gap's figures; Recover opens the action to win it back (else the
+ * competitor), See the competitor it passed. Null when neither happened.
+ */
+export function rivalsLine(rivals, t, format) {
+  if (!rivals || (!rivals.passedYou.length && !rivals.youPassed.length)) return null;
+  const parts = [t('notifications.summary.rivals')];
+  const [lost] = rivals.passedYou;
+  if (lost) {
+    const figures = { name: lost.name, theirs: format(lost.theirs), yours: format(lost.yours) };
+    parts.push(
+      rivals.passedYou.length === 1
+        ? t('notifications.summary.rivalsPassedOne', figures)
+        : t('notifications.summary.rivalsPassedMany', {
+            ...figures,
+            names: namesOf(rivals.passedYou, t),
+          }),
+    );
+  }
+  const [won] = rivals.youPassed;
+  if (won) {
+    const figures = { name: won.name, theirs: format(won.theirs), yours: format(won.yours) };
+    parts.push(
+      rivals.youPassed.length === 1
+        ? t('notifications.summary.rivalsYouPassedOne', figures)
+        : t('notifications.summary.rivalsYouPassedMany', {
+            ...figures,
+            names: namesOf(rivals.youPassed, t),
+          }),
+    );
+  }
+  return {
+    text: parts.join(' '),
+    link: lost
+      ? {
+          label: t('notifications.summary.rivalsRecover'),
+          url: rivals.recoverActionId ? actionUrl(rivals.recoverActionId) : competitorUrl(lost.id),
+        }
+      : { label: t('notifications.summary.rivalsSee'), url: competitorUrl(won.id) },
+  };
 }
 
 /** The title: the week's best news, else what waits, else the week. */
@@ -400,7 +462,20 @@ function brandsOf({ brands, due, drafts, week }) {
 async function readVisibility(brandId, weekEnd, lastDay) {
   const metrics = await computePulseMetrics(brandId, { windowDays: 7, now: weekEnd });
   if (!metrics.kpis.totalResults) return null;
-  return { ...metrics, lost: await readLostWeek(brandId, { to: lastDay }) };
+  const rivals = weekRivals(metrics);
+  // The action to win back from the widest pass; without it, Recover opens the competitor.
+  const recover = rivals.passedYou.length
+    ? await orNull(
+        () => recoverActionId(brandId, rivals.passedYou[0].id),
+        'recover action',
+        brandId,
+      )
+    : null;
+  return {
+    ...metrics,
+    lost: await readLostWeek(brandId, { to: lastDay }),
+    rivals: { ...rivals, recoverActionId: recover },
+  };
 }
 
 /** The brand's AI visits for the week; null for a week with none in it or the one before. */

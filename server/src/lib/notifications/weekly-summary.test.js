@@ -123,7 +123,7 @@ vi.mock('./ai-revenue-week.js', async (importOriginal) => ({
 const sendEmail = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('../email.js', () => ({ sendEmail }));
 
-const { BRANDS_LISTED, isoWeek, renderWeeklySummary, sendWeeklySummaries } =
+const { BRANDS_LISTED, isoWeek, renderWeeklySummary, rivalsLine, sendWeeklySummaries } =
   await import('./weekly-summary.js');
 const { sendDueActions } = await import('./actions-digest.js');
 const { sendDraftsReview } = await import('./drafts-review.js');
@@ -340,6 +340,69 @@ describe('the summary', () => {
     );
     expect(html).toContain('1 spot lost in AI answers, on 1 prompt, against the week before. · <a');
     expect(html.match(/>See them<\/a>/g)).toHaveLength(2);
+  });
+
+  it('says who passed the brand and whom it passed, with Recover or See (plan item 9)', () => {
+    const rival = (id, name, theirs, yours) => ({ id, name, theirs, yours });
+    const html = renderWeeklySummary(
+      {
+        range,
+        brands: [
+          {
+            brand: 'Acme',
+            visibility: {
+              ...pulse(),
+              rivals: {
+                passedYou: [rival('c1', 'Kettle & Co', 58, 56), rival('c2', 'Cedar', 57, 56)],
+                youPassed: [rival('c3', 'Bravo', 51, 56)],
+                recoverActionId: 'a1',
+              },
+            },
+          },
+          {
+            brand: 'Beta',
+            visibility: {
+              ...pulse(),
+              rivals: {
+                passedYou: [],
+                youPassed: [rival('c3', 'Bravo', 51, 56)],
+                recoverActionId: null,
+              },
+            },
+          },
+          {
+            brand: 'Gamma',
+            visibility: {
+              ...pulse(),
+              rivals: { passedYou: [], youPassed: [], recoverActionId: null },
+            },
+          },
+        ],
+      },
+      'en',
+    ).html;
+    expect(html).toContain(
+      'Rivals: Kettle &amp; Co and Cedar passed you (Kettle &amp; Co 58 vs your 56). You passed Bravo (56 vs 51). · <a href="https://app.ansvisor.test/dashboard/action-center/actions?action=a1',
+    );
+    expect(html).toContain(
+      'Rivals: You passed Bravo (56 vs 51). · <a href="https://app.ansvisor.test/dashboard/competitors?competitor=c3',
+    );
+    expect(html.match(/Rivals:/g)).toHaveLength(2);
+  });
+
+  it('opens the competitor that passed the brand when it has no Recover action yet', () => {
+    const t = (key, values) => `${key}${values ? JSON.stringify(values) : ''}`;
+    const line = rivalsLine(
+      {
+        passedYou: [{ id: 'c1', name: 'Acme', theirs: 58, yours: 56 }],
+        youPassed: [],
+        recoverActionId: null,
+      },
+      t,
+      String,
+    );
+    expect(line.link.url).toBe('https://app.ansvisor.test/dashboard/competitors?competitor=c1');
+    expect(rivalsLine(null, t, String)).toBeNull();
   });
 
   it('is nothing when no brand has anything to say', () => {
