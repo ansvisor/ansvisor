@@ -40,6 +40,7 @@ import {
   type NeedCounts,
   type OpportunityAvailability,
 } from '@/lib/actions/content';
+import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
 
 export type NewOpportunitiesFocus = 'auto' | 'topic' | 'prompt';
 
@@ -48,12 +49,17 @@ export interface NewOpportunitiesInput {
   topicId: string | null;
   promptId: string | null;
   idea: string | null;
+  /** One funnel stage's needs (owner, 2026-12-13); null for every stage. */
+  stage: FunnelStage | null;
 }
 
 /** Longest idea the server accepts (IDEA_MAX_LENGTH in opportunity-generator.js). */
 const IDEA_MAX_LENGTH = 500;
 
 const DEFAULT_COUNT = 3;
+
+/** A focus or stage with no needs in the counts. */
+const NO_NEEDS: NeedCounts = { open: 0, covered: 0, noAnswers: 0, angles: 0 };
 
 interface Option {
   value: string;
@@ -73,6 +79,11 @@ interface Option {
  * needs without one plus those that may get another angle, says when there
  * are none, and offers a prompt's open opportunity instead of a request that
  * would write nothing.
+ *
+ * A funnel stage (owner, 2026-12-13) keeps the request to the needs whose
+ * question is at that stage, and the counts and the cap to that stage's
+ * needs; All, the default, is as before. A prompt is one need, so its focus
+ * has no stage to pick.
  */
 export function NewOpportunitiesDialog({
   open,
@@ -117,7 +128,9 @@ function NewOpportunitiesForm({
 }) {
   const t = useTranslations('content.newDialog');
   const tCommon = useTranslations('common');
+  const tStage = useTranslations('insights.funnel.stage');
   const [focus, setFocus] = useState<NewOpportunitiesFocus>('auto');
+  const [chosenStage, setStage] = useState<FunnelStage | 'all'>('all');
   const [topicId, setTopicId] = useState('');
   const [prompt, setPrompt] = useState<Option | null>(null);
   const [idea, setIdea] = useState('');
@@ -151,14 +164,18 @@ function NewOpportunitiesForm({
     };
   }, [brandId]);
 
-  // The focus's needs by what New can still do for them.
-  const needs: NeedCounts | null = !availability
+  // Kept as chosen, so leaving the prompt focus brings the stage back.
+  const stage = focus === 'prompt' ? 'all' : chosenStage;
+  // The focus's needs, at the stage picked, by what New can still do for them.
+  const focusNeeds = !availability
     ? null
     : focus === 'auto'
       ? availability
       : focus === 'topic' && topicId
-        ? (availability.topics[topicId] ?? { open: 0, covered: 0, noAnswers: 0, angles: 0 })
+        ? (availability.topics[topicId] ?? NO_NEEDS)
         : null;
+  const needs: NeedCounts | null =
+    !focusNeeds || stage === 'all' ? focusNeeds : (focusNeeds.stages?.[stage] ?? NO_NEEDS);
   // The prompt's need already has an open opportunity: offer that one.
   const existingId =
     focus === 'prompt' && prompt ? availability?.promptOpportunity[prompt.value] : undefined;
@@ -183,6 +200,7 @@ function NewOpportunitiesForm({
       topicId: focus === 'topic' ? topicId : null,
       promptId: focus === 'prompt' ? (prompt?.value ?? null) : null,
       idea: idea.trim() || null,
+      stage: stage === 'all' ? null : stage,
     });
     setSubmitting(false);
     if (ok) onClose();
@@ -273,6 +291,7 @@ function NewOpportunitiesForm({
           {needs &&
             (needs.open > 0 ? (
               <p className="text-xs text-muted-foreground">
+                {stage !== 'all' && `${t('stageScope')} `}
                 {t('needsOpen', {
                   open: needs.open,
                   needs: needs.open + needs.covered + needs.noAnswers,
@@ -282,10 +301,12 @@ function NewOpportunitiesForm({
               </p>
             ) : needs.angles > 0 ? (
               <p className="text-xs text-muted-foreground">
+                {stage !== 'all' && `${t('stageScope')} `}
                 {t('needsAngles', { focus, angles: needs.angles })}
               </p>
             ) : (
               <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                {stage !== 'all' && `${t('stageScope')} `}
                 {t('needsNone', { focus, noAnswers: needs.noAnswers })}
               </p>
             ))}
@@ -309,6 +330,43 @@ function NewOpportunitiesForm({
             </div>
           )}
         </div>
+
+        {focus !== 'prompt' && (
+          <div className="space-y-1.5">
+            <p id="new-opportunities-stage" className="text-xs font-medium text-muted-foreground">
+              {t('stage')}
+            </p>
+            <div
+              role="group"
+              aria-labelledby="new-opportunities-stage"
+              className="flex flex-wrap gap-1.5"
+            >
+              {(['all', ...FUNNEL_STAGES] as const).map((s) => (
+                <Button
+                  key={s}
+                  type="button"
+                  size="sm"
+                  variant={stage === s ? 'default' : 'outline'}
+                  className="h-7 text-xs"
+                  aria-pressed={stage === s}
+                  onClick={() => setStage(s)}
+                >
+                  {s === 'all' ? (
+                    t('stageAll')
+                  ) : (
+                    <>
+                      {tStage(`${s}.name`)}{' '}
+                      <span className="font-normal opacity-60">· {tStage(`${s}.code`)}</span>
+                    </>
+                  )}
+                </Button>
+              ))}
+            </div>
+            {stage !== 'all' && (
+              <p className="text-xs text-muted-foreground">{t(`stageHints.${stage}`)}</p>
+            )}
+          </div>
+        )}
 
         <div className="space-y-1.5">
           <label

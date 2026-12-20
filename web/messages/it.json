@@ -16249,6 +16249,14 @@
         "topic": "Argomento",
         "prompt": "Prompt"
       },
+      "stage": "Fase del funnel (facoltativa)",
+      "stageAll": "Tutte",
+      "stageHints": {
+        "learn": "Scrive per le esigenze da domande su come fare, cos'è e risoluzione dei problemi.",
+        "compare": "Scrive per le esigenze da confronti e domande X vs Y.",
+        "choose": "Scrive per le esigenze da domande sul migliore e di raccomandazione."
+      },
+      "stageScope": "In questa fase:",
       "pickTopic": "Scegli un argomento",
       "pickPrompt": "Scegli un prompt",
       "topicOpen": "{count} nuovi",

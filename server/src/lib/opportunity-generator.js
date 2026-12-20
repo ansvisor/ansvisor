@@ -85,6 +85,7 @@ import { SITE_TYPE_NAMES, sitePageTypeLines, siteTypeOf } from './content-page-t
 import { brandRulesSection } from './brand-rules.js';
 import { readBrandRules } from './brand-rules-read.js';
 import { loadBrandAnswerDays } from './brand-answer-days.js';
+import { opportunityStageInstruction, stageOfIntent } from './opportunity-stage.js';
 import {
   firmUpPreviews,
   isPreview,
@@ -462,6 +463,7 @@ export const IDEA_MAX_LENGTH = 500;
  *   explicit?: boolean,
  *   pagePath?: string | null,
  *   nightly?: boolean,
+ *   stage?: 'learn' | 'compare' | 'choose' | null,
  * }} [opts] - `count`, the focus (`topicId` / `promptId`) and `idea` come from
  *   an on-demand request (CONTENT-003); the nightly run passes none of them.
  *   `alternativeOf` asks for one more opportunity on that opportunity's
@@ -483,6 +485,10 @@ export const IDEA_MAX_LENGTH = 500;
  *   A New request (`count`, no prompt or page) that runs out of needs with
  *   no opportunity writes the rest as another angle on needs the brand is
  *   still barely seen for (opportunity-angles.js); `angles` names them.
+ *   `stage` keeps a New request to the needs at one funnel stage (owner,
+ *   2026-12-13): a need's stage is its question's intent's (opportunity-
+ *   stage.js), which the new opportunity keeps as source_data.intent, so
+ *   the list's stage label and filter show it. Without one, as before.
  *   `nightly` marks the nightly cron run (tracking-worker.js): only it may
  *   write an angle with no count, at most NIGHTLY_ANGLES a night.
  * @returns {Promise<{ generated: number, merged: number, reopened?: number, duplicates?: number, sameQuestion?: number, limited?: boolean, noMatch?: boolean, opportunityIds?: string[], existingId?: string, angles?: { need: string, of: string }[], scope?: { focus: string, requested: number, needs: number, covered: number, noAnswers: number } }>}
@@ -501,6 +507,7 @@ export async function generateContentOpportunities(
     explicit = false,
     pagePath = null,
     nightly = false,
+    stage = null,
   } = {},
 ) {
   // The user asked for this cluster, or this page, by name: the duplicate
@@ -670,7 +677,8 @@ export async function generateContentOpportunities(
   const inFocus = (c) =>
     (!topicId || c.topicId === topicId) &&
     (!promptId || clusterById.get(c.id).prompt_ids.includes(promptId)) &&
-    (!focusIds || focusIds.includes(c.id));
+    (!focusIds || focusIds.includes(c.id)) &&
+    (!stage || stageOfIntent(c.metrics.intent) === stage);
   const open = openCandidates(candidates, { covered, inFocus, alternativeOf, preview });
   // Coverage before this run's own checks merge anything: another angle is
   // only for needs whose opportunity has had its chance.
@@ -902,8 +910,8 @@ ${shown.map((o, i) => `[E${i}] ${o.title} (topic: ${topicName(clusterById.get(o.
 ${alternativeOf ? `${alternativeInstruction(alternativeOf)}\n\n` : ''}${
     focusTopic ? `${topicFocusInstruction({ name: focusTopic, unseen: unseenTopic })}\n\n` : ''
   }${focus ? `${pageFocusInstruction(focus.page)}\n\n` : ''}${
-    preview ? `${PREVIEW_INSTRUCTION}\n\n` : ''
-  }${
+    stage ? `${opportunityStageInstruction(stage)}\n\n` : ''
+  }${preview ? `${PREVIEW_INSTRUCTION}\n\n` : ''}${
     idea
       ? `The user asked for ideas around: "${idea.slice(0, IDEA_MAX_LENGTH)}". Shape the opportunities toward it wherever the clusters' prompts allow; never invent a need the data doesn't show.\n\n`
       : ''

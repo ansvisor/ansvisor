@@ -16245,6 +16245,14 @@
         "topic": "Tópico",
         "prompt": "Prompt"
       },
+      "stage": "Etapa do funil (opcional)",
+      "stageAll": "Todas",
+      "stageHints": {
+        "learn": "Escreve para necessidades de perguntas de como fazer, o que é e resolução de problemas.",
+        "compare": "Escreve para necessidades de comparações e perguntas X vs Y.",
+        "choose": "Escreve para necessidades de perguntas sobre o melhor e de recomendação."
+      },
+      "stageScope": "Nesta etapa:",
       "pickTopic": "Escolha um tópico",
       "pickPrompt": "Escolha um prompt",
       "topicOpen": "{count} novos",

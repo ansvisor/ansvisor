@@ -16240,6 +16240,14 @@
         "topic": "Onderwerp",
         "prompt": "Prompt"
       },
+      "stage": "Funnelfase (optioneel)",
+      "stageAll": "Alle",
+      "stageHints": {
+        "learn": "Schrijft voor behoeften uit hoe-doe-je-, wat-is- en probleemoplossende vragen.",
+        "compare": "Schrijft voor behoeften uit vergelijkingen en X-vs-Y-vragen.",
+        "choose": "Schrijft voor behoeften uit beste-keuze- en aanbevelingsvragen."
+      },
+      "stageScope": "In deze fase:",
       "pickTopic": "Kies een onderwerp",
       "pickPrompt": "Kies een prompt",
       "topicOpen": "{count} nieuw",

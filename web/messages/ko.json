@@ -16215,6 +16215,14 @@
         "topic": "토픽",
         "prompt": "Prompt"
       },
+      "stage": "퍼널 단계(선택)",
+      "stageAll": "전체",
+      "stageHints": {
+        "learn": "방법, 정의, 문제 해결 질문에서 나온 니즈를 위해 작성합니다.",
+        "compare": "비교 및 X vs Y 질문에서 나온 니즈를 위해 작성합니다.",
+        "choose": "최고 추천 및 추천 질문에서 나온 니즈를 위해 작성합니다."
+      },
+      "stageScope": "이 단계에서:",
       "pickTopic": "토픽 선택",
       "pickPrompt": "Prompt 선택",
       "topicOpen": "신규 {count}개",

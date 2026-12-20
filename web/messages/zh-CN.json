@@ -16188,6 +16188,14 @@
         "topic": "主题",
         "prompt": "Prompt"
       },
+      "stage": "漏斗阶段（可选）",
+      "stageAll": "全部",
+      "stageHints": {
+        "learn": "为来自操作方法、概念解释和问题解决类问题的需求撰写。",
+        "compare": "为来自比较和 X 与 Y 对比类问题的需求撰写。",
+        "choose": "为来自最佳推荐和推荐类问题的需求撰写。"
+      },
+      "stageScope": "在此阶段：",
       "pickTopic": "选择主题",
       "pickPrompt": "选择 Prompt",
       "topicOpen": "{count} 项待处理",

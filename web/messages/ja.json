@@ -16239,6 +16239,14 @@
         "topic": "トピック",
         "prompt": "Prompt"
       },
+      "stage": "ファネル段階（任意）",
+      "stageAll": "すべて",
+      "stageHints": {
+        "learn": "ハウツー、「〜とは」、問題解決の質問から生まれたニーズ向けに作成します。",
+        "compare": "比較や「X vs Y」の質問から生まれたニーズ向けに作成します。",
+        "choose": "おすすめやランキングの質問から生まれたニーズ向けに作成します。"
+      },
+      "stageScope": "この段階では：",
       "pickTopic": "トピックを選択",
       "pickPrompt": "Promptを選択",
       "topicOpen": "{count}件の新規",

@@ -16244,6 +16244,14 @@
         "topic": "Tema",
         "prompt": "Prompt"
       },
+      "stage": "Etapa del embudo (opcional)",
+      "stageAll": "Todas",
+      "stageHints": {
+        "learn": "Redacta para necesidades de preguntas de cómo hacer, qué es y resolución de problemas.",
+        "compare": "Redacta para necesidades de comparaciones y preguntas de X vs Y.",
+        "choose": "Redacta para necesidades de preguntas sobre lo mejor y de recomendación."
+      },
+      "stageScope": "En esta etapa:",
       "pickTopic": "Elegir un tema",
       "pickPrompt": "Elegir un prompt",
       "topicOpen": "{count} nuevo",

@@ -56,6 +56,11 @@ const STAGE_FOCUS = {
   ],
 };
 
+/** How the model is told a stage (STAGE_DEFINITIONS). */
+export function stageDefinition(stage) {
+  return STAGE_DEFINITIONS[stage];
+}
+
 /** A stage from untrusted text; null for anything else. */
 export function funnelStageOf(value) {
   return FUNNEL_STAGES.includes(value) ? value : null;
