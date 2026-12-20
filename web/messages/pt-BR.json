@@ -22555,6 +22555,10 @@
           "name": "Alerta de pontuação de Visibilidade",
           "description": "A pontuação de Visibilidade da marca caiu abaixo do limite definido pelos Admins e Managers. Uma vez por queda."
         },
+        "monthly_summary": {
+          "name": "Resumo mensal",
+          "description": "O mês passado em uma tela: visibilidade, posição entre concorrentes, visitas e receita da IA, mudanças comprovadas e a próxima meta. No dia 1º de cada mês."
+        },
         "traffic_digest": {
           "name": "Resumo semanal",
           "description": "As visitas de IA da semana passada em uma linha, com as três principais mudanças. Às segundas-feiras."

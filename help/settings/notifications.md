@@ -1,7 +1,7 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary]
+keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
 updated: 2026-12-20
@@ -15,7 +15,7 @@ sources: [docs/guides/daily-pulse.mdx, docs/guides/ai-traffic-analytics.mdx]
 
 ## Pick your e-mails
 
-The e-mails are grouped: **Brand Visibility** (the Daily Pulse and the Visibility score alert), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.
+The e-mails are grouped: **Brand Visibility** (the Daily Pulse, the Monthly summary and the Visibility score alert), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.
 
 Until you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.
 
@@ -48,7 +48,18 @@ A part with nothing to say is left out, and so is a brand with nothing to say; w
 
 ## Reports for paying workspaces
 
-On Ansvisor Cloud, the weekly summary, the Daily Pulse and the AI Traffic e-mails go to paying workspaces only. They don't come during a free trial; **Trial tips** do.
+On Ansvisor Cloud, the weekly summary, the monthly summary, the Daily Pulse and the AI Traffic e-mails go to paying workspaces only. They don't come during a free trial; **Trial tips** do.
+
+## The monthly summary
+
+On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly. Then:
+
+- **Tiles**: the Visibility score, the place among rivals, AI visits (**Connect** when none is set up) and AI revenue from the Revenue ledger.
+- **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.
+- **Rivals**: whom you passed and who passed you that month.
+- **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.
+
+Every figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. It goes to paying workspaces only, not during a free trial. A month without tracking results sends nothing.
 
 ## What AI visitors brought
 

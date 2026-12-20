@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({ rows: [], error: null, orgs: [] }));
+const db = vi.hoisted(() => ({ rows: [], error: null, orgs: [], admins: [] }));
 vi.mock('../../config/supabase.js', () => ({
   default: {
     from: (table) => {
@@ -14,7 +14,9 @@ vi.mock('../../config/supabase.js', () => ({
         then: (resolve) =>
           table === 'organizations'
             ? resolve({ data: db.orgs, error: null })
-            : resolve({ data: db.error ? null : db.rows, error: db.error }),
+            : table === 'profiles'
+              ? resolve({ data: db.admins.map((id) => ({ id })), error: null })
+              : resolve({ data: db.error ? null : db.rows, error: db.error }),
       };
       return chain;
     },
@@ -23,7 +25,7 @@ vi.mock('../../config/supabase.js', () => ({
 const readers = vi.hoisted(() => ({ map: new Map() }));
 vi.mock('../access.js', () => ({ brandReaders: async () => readers.map }));
 
-const { KIND_DEFAULTS, activeOrgIds, brandAudience, choosing, ofPayingWorkspaces } =
+const { ADMIN_DEFAULTS, KIND_DEFAULTS, activeOrgIds, brandAudience, choosing, ofPayingWorkspaces } =
   await import('./choices.js');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -31,6 +33,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 beforeEach(() => {
   db.rows = [];
   db.error = null;
+  db.admins = [];
   readers.map = new Map([
     ['ana', new Set(['b1'])],
     ['bo', new Set(['b1'])],
@@ -49,6 +52,12 @@ describe('who gets a notification e-mail of a brand (Settings › Notifications)
       specs.map(([, kind, fallback]) => [kind, fallback]).filter(([kind]) => kind in KIND_DEFAULTS),
     );
     expect(fromWeb).toEqual({ ...KIND_DEFAULTS });
+    const admins = [
+      ...web.matchAll(/kind: '([a-z_]+)',(?:(?!kind: ')[\s\S])*?adminFallback: '([a-z]+)'/g),
+    ];
+    expect(Object.fromEntries(admins.map(([, kind, fallback]) => [kind, fallback]))).toEqual({
+      ...ADMIN_DEFAULTS,
+    });
   });
 
   it('gives each reader of the brand their brand row, else All my brands, else the default', async () => {
@@ -63,6 +72,13 @@ describe('who gets a notification e-mail of a brand (Settings › Notifications)
     const audience = await brandAudience('o1', 'b1', 'critical_action');
     expect(Object.fromEntries(audience)).toEqual({ ana: 'instant', bo: 'daily', cy: 'off' });
     expect(choosing(audience, 'daily')).toEqual(['bo']);
+  });
+
+  it('starts the monthly summary on for Admins only, and keeps what anyone saved', async () => {
+    db.admins = ['ana', 'cy'];
+    db.rows = [{ user_id: 'cy', brand_id: null, frequency: 'off' }];
+    const audience = await brandAudience('o1', 'b1', 'monthly_summary');
+    expect(Object.fromEntries(audience)).toEqual({ ana: 'on', bo: 'off', cy: 'off' });
   });
 
   it('gives everyone the default on a database without 00554, and throws any other error', async () => {

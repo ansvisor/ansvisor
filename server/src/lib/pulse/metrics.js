@@ -245,7 +245,13 @@ async function insightsWindow(brandId, from, to, days = null) {
   };
 }
 
-async function competitorRates(brandId, from, to, days = null) {
+/**
+ * The brand's visibility score and each competitor's over a window, on the
+ * same base as the web leaderboard, with the brand's answers in it. Exported
+ * for the monthly summary (notifications/monthly-summary-send.js), which
+ * reads a calendar month the same way.
+ */
+export async function competitorRates(brandId, from, to, days = null) {
   const agg = await rpc(
     daily('ai_visibility_aggregates', days),
     windowParams(brandId, from, to, days),
@@ -273,7 +279,7 @@ async function competitorRates(brandId, from, to, days = null) {
         }) ?? 0,
     });
   }
-  return { brandRate, competitors };
+  return { brandRate, competitors, answers };
 }
 
 /**

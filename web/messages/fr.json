@@ -22563,6 +22563,10 @@
           "name": "Alerte de score de Visibilité",
           "description": "Le score de Visibilité de la marque est passé sous le seuil fixé par ses Admins et Managers. Une fois par baisse."
         },
+        "monthly_summary": {
+          "name": "Résumé mensuel",
+          "description": "Le mois dernier en un écran : visibilité, rang parmi les concurrents, visites et revenus de l'IA, changements prouvés et prochain objectif. Le 1er de chaque mois."
+        },
         "traffic_digest": {
           "name": "Résumé hebdomadaire",
           "description": "Les visites IA de la semaine dernière en une ligne, avec les trois principaux changements. Le lundi."

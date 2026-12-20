@@ -85,7 +85,7 @@ describe('rows and choices', () => {
     expect(rows.filter((row) => row.brand_id !== null)).toEqual([
       { kind: 'daily_pulse', brand_id: 'b1', frequency: 'off', delivery: 'per_brand' },
     ]);
-    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(12);
+    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(13);
     expect(choicesFromRows(rows)).toEqual({
       ...choices,
       brands: { b1: { daily_pulse: 'off' } },
@@ -111,6 +111,17 @@ describe('rows and choices', () => {
     expect(rows.filter((row) => row.kind === 'trial_tips')).toEqual([
       { kind: 'trial_tips', brand_id: null, frequency: 'off', delivery: 'per_brand' },
     ]);
+  });
+
+  it('starts the Monthly summary on for Admins only, also beside choices saved before it', () => {
+    expect(defaultChoices().all.monthly_summary).toBe('off');
+    expect(defaultChoices(true).all.monthly_summary).toBe('on');
+    expect(carryOverChoices(['b1'], new Map(), 'a@b.test', true).all.monthly_summary).toBe('on');
+    const saved = [{ kind: 'daily_pulse', brand_id: null, frequency: 'weekly' }];
+    expect(choicesFromRows(saved, true).all.monthly_summary).toBe('on');
+    expect(choicesFromRows(saved).all.monthly_summary).toBe('off');
+    const rows = rowsFromChoices(choicesFromRows(saved, true), { brandIds: [], isAdmin: true });
+    expect(rows.find((row) => row.kind === 'monthly_summary')?.frequency).toBe('on');
   });
 
   it('reads saved rows, leaving out what no longer fits', () => {

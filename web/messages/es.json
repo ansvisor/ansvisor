@@ -22554,6 +22554,10 @@
           "name": "Alerta de puntuación de Visibilidad",
           "description": "La puntuación de Visibilidad de la marca bajó del límite que fijaron sus Admins y Managers. Una vez por caída."
         },
+        "monthly_summary": {
+          "name": "Resumen mensual",
+          "description": "El mes pasado en una pantalla: visibilidad, puesto entre rivales, visitas e ingresos de la IA, cambios probados y el próximo objetivo. El día 1 de cada mes."
+        },
         "traffic_digest": {
           "name": "Resumen semanal",
           "description": "Las visitas de IA de la semana pasada en una línea, con los tres cambios principales. Los lunes."

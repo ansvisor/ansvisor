@@ -22179,6 +22179,10 @@
           "name": "Visibility score alert",
           "description": "The brand's Visibility score fell below the line its Admins and Managers set. Once per fall."
         },
+        "monthly_summary": {
+          "name": "Monthly summary",
+          "description": "Last month on one screen: visibility, rank among rivals, AI visits and revenue, proven changes and the next goal. On the 1st of each month."
+        },
         "traffic_digest": {
           "name": "Weekly digest",
           "description": "Last week's AI visits in one line, with the top three changes. Mondays."

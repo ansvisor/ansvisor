@@ -22559,6 +22559,10 @@
           "name": "Avviso sul punteggio di Visibilità",
           "description": "Il punteggio di Visibilità del brand è sceso sotto la soglia impostata dai suoi Admin e Manager. Una volta per ogni calo."
         },
+        "monthly_summary": {
+          "name": "Riepilogo mensile",
+          "description": "Il mese scorso in una schermata: visibilità, posizione tra i concorrenti, visite e ricavi dall'IA, modifiche dimostrate e prossimo obiettivo. Il 1° di ogni mese."
+        },
         "traffic_digest": {
           "name": "Riepilogo settimanale",
           "description": "Le visite IA della settimana scorsa in una riga, con le tre principali variazioni. Il lunedì."

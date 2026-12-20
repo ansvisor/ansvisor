@@ -22550,6 +22550,10 @@
           "name": "Visibility score-waarschuwing",
           "description": "De Visibility score van het brand is onder de grens gezakt die de Admins en Managers hebben ingesteld. Eén keer per daling."
         },
+        "monthly_summary": {
+          "name": "Maandoverzicht",
+          "description": "Vorige maand op één scherm: zichtbaarheid, plaats onder concurrenten, AI-bezoeken en -omzet, bewezen wijzigingen en het volgende doel. Op de 1e van elke maand."
+        },
         "traffic_digest": {
           "name": "Wekelijks overzicht",
           "description": "De AI-bezoeken van vorige week in één regel, met de top drie wijzigingen. Op maandag."

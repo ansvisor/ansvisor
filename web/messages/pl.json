@@ -22544,6 +22544,10 @@
           "name": "Alert wyniku widoczności",
           "description": "Wynik widoczności marki spadł poniżej progu ustawionego przez jej Administratorów i Menedżerów. Raz na każdy spadek."
         },
+        "monthly_summary": {
+          "name": "Podsumowanie miesiąca",
+          "description": "Poprzedni miesiąc na jednym ekranie: widoczność, miejsce wśród konkurentów, wizyty i przychód z AI, potwierdzone zmiany i następny cel. 1. dnia każdego miesiąca."
+        },
         "traffic_digest": {
           "name": "Tygodniowe podsumowanie",
           "description": "Wizyty z AI z zeszłego tygodnia w jednej linii, z trzema największymi zmianami. W poniedziałki."
