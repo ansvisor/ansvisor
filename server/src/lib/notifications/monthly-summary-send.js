@@ -152,6 +152,7 @@ export async function readMonthFigures(brand, month) {
   ]);
   return {
     brand: brand.name,
+    brandId: brand.id,
     month,
     score: { now: cur.brandRate, before: before ? before.brandRate : null },
     board: standing(cur, before),

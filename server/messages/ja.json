@@ -171,7 +171,7 @@
       "nextOpen": "競合が勝っている箇所を見る",
       "keepLead": "1位です。最も近いのは{name}で、{gap} pt差です。",
       "keepLeadOpen": "見る",
-      "button": "レポートを開く",
+      "button": "1ページのレポートを開く",
       "why": "毎月1日に、{brand}の前月分をお届けします。",
       "whyOutside": "{brand}のチームから毎月1日にお送りしています。"
     },

@@ -1,11 +1,11 @@
 ---
 title: Generate visibility reports
 route: /dashboard/reports
-keywords: [reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue]
+keywords: [reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
 synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board, investor report, one-page report, report for the board, revenue from AI]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-20
+last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -77,6 +77,8 @@ In the **Competitor Leaderboard**, the **Visibility score** column shows each br
 ## Board report
 
 **Board Report** is one page for a board or investors. Its summary is at most three short sentences: the outcome, what drove it and the next goal. To keep it to one page, it lists only the five platforms with the largest share of voice and the three that sent the most AI visits, without top pages. Every total stays. Its page and its PDF show the same short version. Share it with a read-only link, or download the PDF.
+
+**Open the one-page report** in the monthly summary e-mail makes that month's Board Report for the brand, from its first day to its last, and opens it. If it was made before, it opens that one.
 
 ## AI revenue
 
