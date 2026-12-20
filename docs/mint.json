@@ -116,7 +116,8 @@
         "guides/menu-access",
         "guides/mcp-server",
         "guides/looker-studio",
-        "guides/n8n"
+        "guides/n8n",
+        "guides/warehouse-export"
       ]
     },
     {
