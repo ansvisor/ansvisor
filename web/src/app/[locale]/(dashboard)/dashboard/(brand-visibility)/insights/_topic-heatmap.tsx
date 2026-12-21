@@ -6,7 +6,8 @@ import { Link } from '@/i18n/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
-import { HEAT_SHADES, heatShade, topicHeatmap, type TopicCompetitors } from '@/lib/insights-topics';
+import { HEAT_PILL, amberHeat } from '@/lib/heat-pill';
+import { topicHeatmap, type TopicCompetitors } from '@/lib/insights-topics';
 import { TONE_TEXT } from './kpi-format';
 
 /** Rows shown before "Show all". */
@@ -15,8 +16,9 @@ const VISIBLE_ROWS = 6;
 /**
  * "Topics vs competitors" (VIS-010), as in the v2 mockup: a row per topic,
  * a column for you and each competitor on the trend (pinned, or the
- * strongest four), each cell the topic's Visibility score shaded light to
- * dark, and the gap to the topic's leader. A cell opens the topic.
+ * strongest four), each cell the topic's Visibility score as an amber pill,
+ * stronger the higher it is (the same pills as You vs. rivals, owner 21 Dec
+ * 2026), and the gap to the topic's leader. A cell opens the topic.
  */
 export function TopicHeatmap({
   topics,
@@ -41,9 +43,8 @@ export function TopicHeatmap({
     columns.map((c) => c.key),
   );
   const shown = expanded ? rows : rows.slice(0, VISIBLE_ROWS);
-  // The tones spread over the scores of every row, so folding doesn't shift them.
-  const named = rows.flatMap((r) => r.scores).filter((v) => v > 0);
-  const [low, high] = [Math.min(...named), Math.max(...named)];
+  // Against the best score of every row, so folding doesn't shift the pills.
+  const max = Math.max(0, ...rows.flatMap((r) => r.scores));
   return (
     <Card className={className}>
       <CardHeader className="pb-2">
@@ -77,15 +78,17 @@ export function TopicHeatmap({
                   </Link>
                 </td>
                 {row.scores.map((value, i) => (
-                  <td key={columns[i].key} className="px-1 py-1.5">
+                  <td key={columns[i].key} className="px-1 py-1.5 text-center">
                     {/* The topic name is the keyboard stop; cells are a mouse shortcut to it. */}
                     <Link
                       href={`/dashboard/prompts/topics/${row.topicId}`}
                       tabIndex={-1}
                       title={t('openTopic', { topic: row.name })}
+                      data-slot="topic-cell"
+                      style={amberHeat(value, max)}
                       className={cn(
-                        'block rounded-md px-1 py-1.5 text-center font-semibold tabular-nums transition-opacity hover:opacity-80',
-                        HEAT_SHADES[heatShade(value, low, high)],
+                        HEAT_PILL,
+                        'transition-opacity hover:opacity-80',
                         // Too few answers to read much into: shown, but faded.
                         row.status === 'lowSample' && 'opacity-50',
                       )}
