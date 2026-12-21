@@ -12127,12 +12127,14 @@
       "notNamedSub": "AI yanıtları sizi andığında görünür",
       "showAll": "{count} metriğin tümünü göster",
       "showLess": "Daha az göster",
+      "railNext": "Diğer metrikleri göster",
+      "railPrev": "Önceki metrikleri göster",
       "pinHint": "En fazla {max} metriği sabitleyerek üst satırda, sabitlediğiniz sırayla tutun. Bir tane daha sabitlemek en eskisini aşağı indirir.",
-      "pinLabel": "{metric} metriğini üst satıra sabitle",
+      "pinLabel": "{metric} metriğini sıranın başına sabitle",
       "unpinLabel": "{metric} sabitlemesini kaldır",
       "pinned": "{metric} sabitlendi",
       "unpinned": "{metric} sabitlemesi kaldırıldı",
-      "pinnedReplaced": "{metric} sabitlendi · {replaced} aşağı indi",
+      "pinnedReplaced": "{metric} sabitlendi · {replaced} geriye kaydı",
       "pinKeepOne": "Üst satırda en az bir metrik kalmalı",
       "sectionLabel": "Temel metrikler",
       "noData": "Veri yok",
@@ -19034,6 +19036,7 @@
         "new": "Yeni prompt'lar ({count})",
         "paused": "Duraklatılan prompt'lar ({count})",
         "all": "Tüm prompt'lar ({count})",
+        "shownOf": "{count} içinden {shown}",
         "filtered": "Duruma göre filtrelendi",
         "showAll": "Tümünü göster ({count})",
         "none": {
@@ -19054,6 +19057,51 @@
       "newHint": "Son 24 saatte eklendi"
     },
     "fanout": {
+      "words": {
+        "title": "AI'nin promptlarınıza eklediği kelimeler",
+        "description": "AI'nin promptlarınız için yaptığı web aramalarına koyduğu kelimeler. Bu kelimeleri taşıyan sayfalar bulunur; taşımayanlar atlanır.",
+        "about": "Bu kelimeler hakkında",
+        "aboutLong": "Eklenen kelimeler AI'nin aramasında olup promptunuzda olmayanlardır; korunanlar ikisinde de vardır; çıkarılanlar promptunuzda olup aramada yoktur. Her biri bu dönemde onunla yapılan aramalarla sayılır.",
+        "siteNote": "Sitenizde sütunu, Site Denetimi'nin kontrol ettiği sayfaları okur; sitenizin daha fazlasını kontrol etmek için daha çok sayfa denetleyin.",
+        "kpi": {
+          "answersSearched": "Arama yapan yanıtlar",
+          "ofAnswers": "{answers, number} takip edilen yanıttan",
+          "searchesPerAnswer": "Yanıt başına arama",
+          "searchesPerAnswerSub": "AI arama yaptığında",
+          "wordsAdded": "AI'nin eklediği kelimeler",
+          "wordsAddedSub": "aramaların {pct} veya fazlasında",
+          "onYourPages": "Sayfalarınızda",
+          "ofWords": "{words, number} kelimeden {found, number}",
+          "toAdd": "{count, plural, =0 {hepsi var} other {# eklenecek}}",
+          "noAudits": "Kontrol için sayfalarınızı denetleyin"
+        },
+        "listTitle": "AI'nin aramalarda ne sıklıkla kullandığına göre kelimeler",
+        "kindsLabel": "Kelime türü",
+        "kind": {
+          "added": "Eklenen",
+          "kept": "Korunan",
+          "dropped": "Çıkarılan"
+        },
+        "empty": {
+          "added": "Bu dönemde AI'nin aramaları promptlarınıza kelime eklemiyor.",
+          "kept": "Bu dönemde AI'nin aramaları promptlarınızın kelimelerinden hiçbirini korumuyor.",
+          "dropped": "Bu dönemde AI'nin aramaları promptlarınızın kelimelerinden hiçbirini çıkarmıyor."
+        },
+        "col": {
+          "word": "Kelime",
+          "searchesWith": "Geçtiği aramalar",
+          "searchesWithout": "Geçmediği aramalar",
+          "onSite": "Sitenizde",
+          "action": "Aksiyon"
+        },
+        "none": "Yok",
+        "pages": "{count, plural, one {# sayfa} other {# sayfa}}",
+        "create": "Oluştur",
+        "createLabel": "\"{prompt}\" için \"{word}\" içeren bir sayfa oluştur",
+        "hoverSearches": "Aramalar: {queries}",
+        "hoverPrompts": "Promptlar: {prompts}",
+        "hoverNote": "Bir kelimenin geldiği aramaları ve arkasındaki promptları görmek için üzerine gelin."
+      },
       "engines": "Arama Motorları",
       "allEngines": "Tüm arama motorları",
       "share": "Yanıtların {percent}'i",

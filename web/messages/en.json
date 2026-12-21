@@ -11774,12 +11774,14 @@
       "notNamedSub": "Shows once AI answers name you",
       "showAll": "Show all {count} metrics",
       "showLess": "Show less",
+      "railNext": "Show more metrics",
+      "railPrev": "Show the previous metrics",
       "pinHint": "Pin up to {max} metrics to keep them in the top row, in the order you pin them. Pinning one more moves the oldest down.",
-      "pinLabel": "Pin {metric} to the top row",
+      "pinLabel": "Pin {metric} to the front of the row",
       "unpinLabel": "Unpin {metric}",
       "pinned": "{metric} pinned",
       "unpinned": "{metric} unpinned",
-      "pinnedReplaced": "{metric} pinned · {replaced} moved down",
+      "pinnedReplaced": "{metric} pinned · {replaced} moved back",
       "pinKeepOne": "Keep at least one metric in the top row",
       "sectionLabel": "Key metrics",
       "noData": "No data",
@@ -18666,6 +18668,7 @@
         "new": "New prompts ({count})",
         "paused": "Paused prompts ({count})",
         "all": "All prompts ({count})",
+        "shownOf": "{shown} of {count}",
         "filtered": "Filtered by status",
         "showAll": "Show all {count}",
         "none": {
@@ -18686,6 +18689,51 @@
       "newHint": "Added in the last 24 hours"
     },
     "fanout": {
+      "words": {
+        "title": "Words AI adds to your prompts",
+        "description": "The words AI puts in its web searches for your prompts. Pages that carry them get found; pages without them get skipped.",
+        "about": "About these words",
+        "aboutLong": "Added words are in AI's searches and not in your prompt, kept words are in both, and dropped words are in your prompt and not the search. Each is counted by the searches that ran it in this period.",
+        "siteNote": "On your site reads the pages your Site Audit has checked; audit more pages to check more of your site.",
+        "kpi": {
+          "answersSearched": "Answers that searched",
+          "ofAnswers": "of {answers, number} tracked answers",
+          "searchesPerAnswer": "Searches per answer",
+          "searchesPerAnswerSub": "when AI searched",
+          "wordsAdded": "Words AI added",
+          "wordsAddedSub": "in {pct} of searches or more",
+          "onYourPages": "On your pages",
+          "ofWords": "{found, number} of {words, number}",
+          "toAdd": "{count, plural, =0 {all covered} other {# to add}}",
+          "noAudits": "Audit your pages to check"
+        },
+        "listTitle": "Words, by how often AI searches with them",
+        "kindsLabel": "Word kind",
+        "kind": {
+          "added": "Added",
+          "kept": "Kept",
+          "dropped": "Dropped"
+        },
+        "empty": {
+          "added": "AI's searches add no words to your prompts in this period.",
+          "kept": "AI's searches keep none of your prompts' words in this period.",
+          "dropped": "AI's searches drop none of your prompts' words in this period."
+        },
+        "col": {
+          "word": "Word",
+          "searchesWith": "Searches with it",
+          "searchesWithout": "Searches without it",
+          "onSite": "On your site",
+          "action": "Action"
+        },
+        "none": "None",
+        "pages": "{count, plural, one {# page} other {# pages}}",
+        "create": "Create",
+        "createLabel": "Create a page with \"{word}\" for \"{prompt}\"",
+        "hoverSearches": "Searches: {queries}",
+        "hoverPrompts": "Prompts: {prompts}",
+        "hoverNote": "Point at a word for the searches it came from and the prompts behind them."
+      },
       "engines": "Engines",
       "allEngines": "All engines",
       "share": "{percent} of answers",
