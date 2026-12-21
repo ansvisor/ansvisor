@@ -70,6 +70,15 @@ const KEENABLE_RESULTS = {
   ],
 };
 
+const SPECSTREAM_RESULTS = {
+  data: {
+    sources: [
+      { url: 'https://a', title: 'A', snippet: 'a', published: '2026-11-01', highlights: [] },
+      { url: 'https://b', title: 'B', snippet: '', published: null, highlights: ['b1', 'b2'] },
+    ],
+  },
+};
+
 describe('webResearch', () => {
   it('carries the search with Tavily when a key is set', async () => {
     vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
@@ -327,6 +336,156 @@ describe('webResearch', () => {
     vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tavily, Keenable, cloro');
 
     expect(serpProviderOrder().map((p) => p.name)).toEqual(['tavily', 'keenable']);
+  });
+
+  it('carries the search with SpecStream when it is named and keyed', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'specstream');
+    vi.stubEnv('SPECSTREAM_API_KEY', 'ss_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'aeo tools & brands' })
+      .mockResolvedValueOnce({ text: 'the synthesis' });
+    state.fetch.mockResolvedValue({ ok: true, json: async () => SPECSTREAM_RESULTS });
+
+    const out = await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
+    expect(state.fetch).toHaveBeenCalledTimes(1);
+    expect(state.fetch.mock.calls[0][0]).toBe(
+      'https://api.specstream.ai/v1/web-search?q=aeo+tools+%26+brands&num=8&speed=fast',
+    );
+    const init = state.fetch.mock.calls[0][1];
+    expect(init.method).toBeUndefined();
+    expect(init.headers).toEqual({ Authorization: 'Bearer ss_test' });
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.redirect).toBe('error');
+    const synthesis = state.generateText.mock.calls[1][0].prompt;
+    expect(synthesis).toContain('[A](https://a)\na');
+    expect(synthesis).toContain('[B](https://b)\nb1 b2');
+  });
+
+  it('reads SpecStream sources under data, not at the top level', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'specstream');
+    vi.stubEnv('SPECSTREAM_API_KEY', 'ss_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'grounded answer', sources: [{}] });
+    state.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ sources: SPECSTREAM_RESULTS.data.sources }),
+    });
+
+    const out = await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(out).toEqual({ text: 'grounded answer', searched: true, sources: 1 });
+    expect(logger.warn).toHaveBeenCalledWith(
+      { err: 'SpecStream returned no results' },
+      'specstream research failed; falling back',
+    );
+  });
+
+  it('drops SpecStream rows without a usable url', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'specstream');
+    vi.stubEnv('SPECSTREAM_API_KEY', 'ss_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'the synthesis' });
+    state.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        data: {
+          sources: [
+            { title: 'x', url: 42, snippet: 'x' },
+            'row',
+            { title: 'y', snippet: 'y' },
+            { title: 'Z', url: 'https://z', snippet: 'z', published: null },
+          ],
+        },
+      }),
+    });
+
+    const out = await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 1 });
+    const synthesis = state.generateText.mock.calls[1][0].prompt;
+    expect(synthesis).toContain('[Z](https://z)\nz');
+    expect(synthesis).not.toContain('[y]');
+  });
+
+  it.each([
+    [401, 'invalid_api_key', 'Invalid API key'],
+    [402, 'insufficient_credit', 'Out of credit'],
+    [429, 'rate_limited', 'Too many requests, retry later'],
+  ])(
+    'logs SpecStream error.message on HTTP %i and falls through',
+    async (status, code, message) => {
+      vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'specstream,tavily');
+      vi.stubEnv('SPECSTREAM_API_KEY', 'ss_test');
+      vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+      state.generateText
+        .mockResolvedValueOnce({ text: 'a query' })
+        .mockResolvedValueOnce({ text: 'the synthesis' });
+      state.fetch
+        .mockResolvedValueOnce({
+          ok: false,
+          status,
+          json: async () => ({ error: { code, message, details: {} } }),
+        })
+        .mockResolvedValueOnce({ ok: true, json: async () => TAVILY_RESULTS });
+
+      const out = await webResearch('google/gemini-3-flash', 'research this');
+
+      expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
+      expect(state.fetch.mock.calls[1][0]).toBe('https://api.tavily.com/search');
+      expect(logger.warn).toHaveBeenCalledWith(
+        { err: `SpecStream search HTTP ${status}: ${message}` },
+        'specstream research failed; falling back',
+      );
+    },
+  );
+
+  it('keeps the status when a SpecStream error body is not JSON', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'specstream');
+    vi.stubEnv('SPECSTREAM_API_KEY', 'ss_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'grounded answer', sources: [] });
+    state.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 502,
+      json: async () => {
+        throw new SyntaxError('Unexpected token <');
+      },
+    });
+
+    await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(logger.warn).toHaveBeenCalledWith(
+      { err: 'SpecStream search HTTP 502' },
+      'specstream research failed; falling back',
+    );
+  });
+
+  it('keeps SpecStream out of the default chain', () => {
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    vi.stubEnv('SPECSTREAM_API_KEY', 'ss_test');
+
+    expect(serpProviderOrder().map((p) => p.name)).toEqual(['tavily']);
+  });
+
+  it('drops SpecStream from the chain when its key is unset', () => {
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    vi.stubEnv('SPECSTREAM_API_KEY', '');
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'SpecStream, tavily');
+
+    expect(serpProviderOrder().map((p) => p.name)).toEqual(['tavily']);
+  });
+
+  it('places SpecStream where WEB_RESEARCH_PROVIDERS names it', () => {
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    vi.stubEnv('SPECSTREAM_API_KEY', 'ss_test');
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'SpecStream, tavily');
+
+    expect(serpProviderOrder().map((p) => p.name)).toEqual(['specstream', 'tavily']);
   });
 
   it('distills the query once for the whole chain', async () => {
