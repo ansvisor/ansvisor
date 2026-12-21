@@ -18,6 +18,8 @@ const actions = vi.hoisted(() => ({
   classifyFanoutIntents: vi.fn(async () => ({})),
 }));
 vi.mock('@/lib/actions/fanout', () => actions);
+// Words AI adds to your prompts reads the site on its own; _fanout-words.test.tsx covers it.
+vi.mock('./_fanout-words', () => ({ FanoutWords: () => null }));
 // The plan's prompt locations left, read once for the tab (UX-01).
 const quota = vi.hoisted(() => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => quota);
