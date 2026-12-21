@@ -1,0 +1,266 @@
+{
+  "website": {
+    "id": "5863f6faf7e0abc3cf95ce3a",
+    "siteId": "atelier-north",
+    "title": "Atelier North",
+    "url": "https://shop.ateliernorth.example",
+    "currency": "USD",
+    "measurementStandard": "IMPERIAL",
+    "language": "en-US",
+    "timeZone": "America/New_York"
+  },
+  "storePages": [
+    {
+      "storePages": [
+        {
+          "id": "sp_ceramics",
+          "title": "Ceramics",
+          "isEnabled": true,
+          "urlSlug": "ceramics"
+        }
+      ],
+      "pagination": {
+        "hasNextPage": true,
+        "nextPageCursor": "sp-cursor-2",
+        "nextPageUrl": "https://api.squarespace.com/1.0/commerce/store_pages?cursor=sp-cursor-2"
+      }
+    },
+    {
+      "storePages": [
+        {
+          "id": "sp_home",
+          "title": "Home Goods",
+          "isEnabled": true,
+          "urlSlug": "home-goods"
+        },
+        {
+          "id": "sp_archive",
+          "title": "Archive",
+          "isEnabled": false,
+          "urlSlug": "archive"
+        }
+      ],
+      "pagination": {
+        "hasNextPage": false,
+        "nextPageCursor": null,
+        "nextPageUrl": null
+      }
+    }
+  ],
+  "products": [
+    {
+      "products": [
+        {
+          "id": "prod_mug_01",
+          "type": "PHYSICAL",
+          "storePageId": "sp_ceramics",
+          "name": "Stoneware Pour-Over Mug",
+          "description": "<p>Hand-thrown <strong>stoneware</strong> mug for daily coffee.</p>",
+          "url": "https://shop.ateliernorth.example/ceramics/p/stoneware-mug",
+          "urlSlug": "stoneware-mug",
+          "tags": ["coffee", "handmade"],
+          "isVisible": true,
+          "variantAttributes": ["Color", "Size", "Material"],
+          "variants": [
+            {
+              "id": "var_mug_cobalt_s",
+              "sku": "MUG-COB-S",
+              "gtin": "01234567890128",
+              "mpn": "AN-MUG-01",
+              "pricing": {
+                "basePrice": {
+                  "currency": "USD",
+                  "value": "38.00"
+                },
+                "salePrice": {
+                  "currency": "USD",
+                  "value": "0.00"
+                },
+                "onSale": false
+              },
+              "stock": {
+                "quantity": 12,
+                "unlimited": false
+              },
+              "attributes": {
+                "Color": "Cobalt",
+                "Size": "Small",
+                "Material": "Stoneware"
+              },
+              "image": null
+            },
+            {
+              "id": "var_mug_clay_l",
+              "sku": "MUG-CLY-L",
+              "pricing": {
+                "basePrice": {
+                  "currency": "USD",
+                  "value": "44.00"
+                },
+                "salePrice": {
+                  "currency": "USD",
+                  "value": "35.50"
+                },
+                "onSale": true
+              },
+              "stock": {
+                "quantity": 0,
+                "unlimited": false
+              },
+              "attributes": {
+                "Colour": "Clay",
+                "Size": "Large"
+              },
+              "image": {
+                "id": "img_mug_clay",
+                "url": "https://images.squarespace-cdn.example/mug-clay.jpg",
+                "altText": "Clay stoneware mug"
+              }
+            }
+          ],
+          "images": [
+            {
+              "id": "img_mug_detail",
+              "url": "https://images.squarespace-cdn.example/mug-detail.jpg",
+              "orderIndex": 2
+            },
+            {
+              "id": "img_mug_cobalt",
+              "url": "https://images.squarespace-cdn.example/mug-cobalt.jpg",
+              "orderIndex": 0
+            },
+            {
+              "id": "img_mug_clay",
+              "url": "https://images.squarespace-cdn.example/mug-clay.jpg",
+              "orderIndex": 1
+            }
+          ]
+        },
+        {
+          "id": "prod_hidden_01",
+          "type": "PHYSICAL",
+          "storePageId": "sp_ceramics",
+          "name": "Draft Teapot",
+          "description": "<p>Not yet published.</p>",
+          "url": "https://shop.ateliernorth.example/ceramics/p/draft-teapot",
+          "urlSlug": "draft-teapot",
+          "isVisible": false,
+          "variants": [
+            {
+              "id": "var_hidden_01",
+              "sku": "TEA-DRAFT",
+              "pricing": {
+                "basePrice": { "currency": "USD", "value": "80.00" },
+                "salePrice": { "currency": "USD", "value": "0.00" },
+                "onSale": false
+              },
+              "stock": { "quantity": 5, "unlimited": false }
+            }
+          ],
+          "images": []
+        },
+        {
+          "id": "prod_disabled_page_01",
+          "type": "PHYSICAL",
+          "storePageId": "sp_archive",
+          "name": "Archived Bowl",
+          "description": "<p>Stored on a disabled store page.</p>",
+          "url": "https://shop.ateliernorth.example/archive/p/archived-bowl",
+          "urlSlug": "archived-bowl",
+          "isVisible": true,
+          "variants": [
+            {
+              "id": "var_disabled_01",
+              "sku": "BOWL-OLD",
+              "pricing": {
+                "basePrice": { "currency": "USD", "value": "29.00" },
+                "salePrice": { "currency": "USD", "value": "0.00" },
+                "onSale": false
+              },
+              "stock": { "quantity": 3, "unlimited": false }
+            }
+          ],
+          "images": []
+        }
+      ],
+      "pagination": {
+        "hasNextPage": true,
+        "nextPageCursor": "prod-cursor-2",
+        "nextPageUrl": "https://api.squarespace.com/1.0/commerce/products?cursor=prod-cursor-2"
+      }
+    },
+    {
+      "products": [
+        {
+          "id": "prod_throw_02",
+          "type": "PHYSICAL",
+          "storePageId": "sp_home",
+          "name": "Woven Linen Throw",
+          "description": "<p>Breathable Belgian linen blanket.</p>",
+          "url": "/home-goods/p/woven-linen-throw",
+          "urlSlug": "woven-linen-throw",
+          "isVisible": true,
+          "variants": [
+            {
+              "id": "var_throw_oat",
+              "sku": "THW-OAT",
+              "pricing": {
+                "basePrice": {
+                  "currency": "USD",
+                  "value": 120
+                },
+                "salePrice": {
+                  "currency": "USD",
+                  "value": 0
+                },
+                "onSale": false
+              },
+              "stock": {
+                "quantity": 0,
+                "unlimited": true
+              },
+              "attributes": {
+                "Color": "Oatmeal",
+                "Fabric": "Linen"
+              }
+            }
+          ],
+          "images": []
+        },
+        {
+          "id": "prod_guide_03",
+          "type": "DIGITAL",
+          "storePageId": "sp_home",
+          "name": "Care & Styling Guide",
+          "description": "<p>Digital care guide PDF.</p>",
+          "url": "https://shop.ateliernorth.example/home-goods/p/care-guide",
+          "urlSlug": "care-guide",
+          "isVisible": true,
+          "pricing": {
+            "basePrice": {
+              "currency": "USD",
+              "value": "15.00"
+            },
+            "salePrice": {
+              "currency": "USD",
+              "value": "9.00"
+            },
+            "onSale": true
+          },
+          "images": [
+            {
+              "id": "img_guide_cover",
+              "url": "https://images.squarespace-cdn.example/care-guide.jpg",
+              "orderIndex": 0
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "hasNextPage": false,
+        "nextPageCursor": null,
+        "nextPageUrl": null
+      }
+    }
+  ]
+}

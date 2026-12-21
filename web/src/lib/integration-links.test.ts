@@ -27,6 +27,7 @@ const LIVE = new Set([
   'product-catalog',
   'woocommerce',
   'bigcommerce',
+  'squarespace',
   'webflow',
   'wordpress',
   'framer',
@@ -56,7 +57,7 @@ describe('resolveIntegrationRequest', () => {
 
   it('waits for a card still to come, and opens the catalog for a store with no card', () => {
     const noStores = new Set(
-      [...LIVE].filter((key) => !['woocommerce', 'bigcommerce'].includes(key)),
+      [...LIVE].filter((key) => !['woocommerce', 'bigcommerce', 'squarespace'].includes(key)),
     );
     expect(resolveIntegrationRequest('woocommerce', noStores, false)).toBeNull();
     expect(resolveIntegrationRequest('woocommerce', noStores, true)).toBe('product-catalog');

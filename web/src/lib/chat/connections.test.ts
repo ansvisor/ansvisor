@@ -73,6 +73,7 @@ describe('connectionRecords', () => {
     // Merchant Center only where this deployment offers it.
     expect(byKey(records, 'merchant_center')).toBeUndefined();
     expect(byKey(records, 'bigcommerce')).toMatchObject({ status: 'not_connected' });
+    expect(byKey(records, 'squarespace')).toMatchObject({ status: 'not_connected' });
     expect(
       byKey(
         connectionRecords({ rows: NO_CONNECTION_ROWS, merchantCenterOffered: true }),
@@ -185,6 +186,7 @@ describe('connectionRecords', () => {
           { kind: 'feed_url', last_status: 'ok', label: 'Spring', url: 'https://x.example/s.xml' },
           { kind: 'woocommerce', last_status: 'auth_failed', account: 'shop.acme.com' },
           { kind: 'bigcommerce', last_status: 'ok', account: 'catalog.acme.com' },
+          { kind: 'squarespace', last_status: 'ok', account: 'studio.acme.com' },
         ],
       },
       names: new Map([['u1', 'Sam Lee']]),
@@ -221,7 +223,15 @@ describe('connectionRecords', () => {
       settingsHref: '/dashboard/settings/integrations#product-catalog',
       uses: ['/shopping', '/feed-advisor'],
     });
+    expect(byKey(records, 'squarespace')).toMatchObject({
+      status: 'connected',
+      account: 'studio.acme.com',
+      access: 'read_only',
+      settingsHref: '/dashboard/settings/integrations#product-catalog',
+      uses: ['/shopping', '/feed-advisor'],
+    });
     expect(connectionToolName('bigcommerce')).toBe('BigCommerce');
+    expect(connectionToolName('squarespace')).toBe('Squarespace');
     // A failed sign-in counts as connected nowhere: Merchant Center shows once the brand has it.
     expect(byKey(records, 'merchant_center')).toBeUndefined();
   });
