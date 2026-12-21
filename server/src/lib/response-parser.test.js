@@ -40,6 +40,16 @@ describe('response-parser', () => {
       expect(countBrandMentions(text, brand)).toBe(1);
     });
 
+    it('counts a name glued to a markdown link before or after it', () => {
+      const brand = { brandName: 'Acme University', aliases: [], domains: [] };
+      expect(
+        countBrandMentions('Acme University[example.com](https://example.com/x) is good', brand),
+      ).toBe(1);
+      expect(
+        countBrandMentions('See [example.com](https://example.com/x)Acme University today', brand),
+      ).toBe(1);
+    });
+
     it('should return 0 if there are no brand mentions or domains in the text', () => {
       const brand = {
         brandName: 'Acme',
