@@ -101,7 +101,8 @@ import { useOpportunities } from './_use-opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
 import { BusinessHubCard } from './_business-hub-card';
-import { ValueCards } from './_value-cards';
+import { NewBrandStrip } from './_new-brand-strip';
+import { ValueCards, useValueCardsEarly } from './_value-cards';
 import { RivalAlerts } from './_rival-alerts';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
 
@@ -445,6 +446,9 @@ export default function InsightsPage() {
   const [failedSections, setFailedSections] = useState<InsightsSection[]>([]);
   // The last finished run, for Data health's 24-hour view; undefined until read.
   const [runWindow, setRunWindow] = useState<DataHealthRun | null | undefined>(undefined);
+  // A new brand's value cards wait lower on the page, a progress strip in
+  // their place, until day 15 or its first completed action (lib/insights-value-cards.ts).
+  const earlyDay = useValueCardsEarly(brand?.id ?? '', brand?.createdAt, brand?.isDemo);
   // The failed sections are being read again (by themselves a moment after
   // they failed, or on Retry): they show as loading, and say they failed only
   // if that read fails too.
@@ -1260,12 +1264,16 @@ export default function InsightsPage() {
               {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
                   (item 5), below the summary strip and above the metric cards; two
                   columns once the page is wide enough; each can be hidden. */}
-              <ValueCards
-                key={`value-cards-${brand.id}`}
-                brandId={brand.id}
-                brandName={brand.name}
-                createdAt={brand.createdAt}
-              />
+              {earlyDay === null ? (
+                <ValueCards
+                  key={`value-cards-${brand.id}`}
+                  brandId={brand.id}
+                  brandName={brand.name}
+                  createdAt={brand.createdAt}
+                />
+              ) : (
+                <NewBrandStrip day={earlyDay} />
+              )}
 
               {/* In a brand's first days, the comparison comes first (item 8). */}
               {firstDays && comparisonRow}
@@ -1338,6 +1346,16 @@ export default function InsightsPage() {
                 filters={filters}
                 run={runWindow}
               />
+
+              {/* A new brand's value cards, lower on the page until they fill (see earlyDay). */}
+              {earlyDay !== null && (
+                <ValueCards
+                  key={`value-cards-${brand.id}`}
+                  brandId={brand.id}
+                  brandName={brand.name}
+                  createdAt={brand.createdAt}
+                />
+              )}
 
               {/* Share of funnel (plan 03) beside Topics vs competitors (VIS-010). */}
               {(funnel || heatmapColumns) && (

@@ -136,6 +136,8 @@ vi.mock('./_value-cards', () => ({
       THIS MONTH<span>EARNED</span>
     </div>
   ),
+  // The cards stand at the top here; their placement for a new brand has its own tests.
+  useValueCardsEarly: () => null,
 }));
 vi.mock('./_topic-heatmap', () => ({ TopicHeatmap: () => <div>TOPICS</div> }));
 // The Opportunities card, with what the page last gave it.
