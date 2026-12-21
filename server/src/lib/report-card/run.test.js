@@ -321,7 +321,7 @@ describe('keywordFigures and medianCpc', () => {
   it('makes no call for a country it can’t place, or without DataForSEO', async () => {
     const volumes = vi.fn();
     for (const [where, configured] of [
-      [{ country: 'IS', language: 'is' }, () => true],
+      [{ country: 'XK', language: 'sq' }, () => true],
       [{ country: 'US', language: 'en' }, () => false],
     ]) {
       const result = await keywordFigures(['a'], where, { volumes, configured });

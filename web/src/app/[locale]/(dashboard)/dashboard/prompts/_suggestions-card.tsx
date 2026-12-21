@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useMemo, useTransition, useRef } from 'react';
 import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { createPortal } from 'react-dom';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { Link } from '@/i18n/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -77,7 +77,8 @@ import {
   type PromptSuggestion,
 } from '@/lib/actions/prompt-suggestions';
 import { priceText } from '@/lib/shopping/price';
-import { LANGUAGE_ITEMS } from '@/config/prompt-options';
+import { languageOptions } from '@/lib/market-options';
+import { SearchSelect } from '@/components/dashboard/search-select';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
   businessHubSourceData,
@@ -443,6 +444,8 @@ export function SuggestionsCard({
   onCountChange,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
+  const tMarket = useTranslations('marketPicker');
+  const locale = useLocale();
   const tStage = useTranslations('prompts.suggestions.stage');
   const tFunnel = useTranslations('insights.funnel');
   const tEvidence = useTranslations('prompts.suggestions.evidence');
@@ -500,30 +503,19 @@ export function SuggestionsCard({
     useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.language) || 'en';
   const [language, setLanguage] = useState(brandLanguage);
   useEffect(() => setLanguage(brandLanguage), [brandLanguage]);
-  const languageItems = LANGUAGE_ITEMS.some((l) => l.value === brandLanguage)
-    ? LANGUAGE_ITEMS
-    : [...LANGUAGE_ITEMS, { value: brandLanguage, label: brandLanguage }];
   const languagePicker = canManage && (
-    <Select value={language} onValueChange={(v) => v && setLanguage(v)}>
-      <SelectTrigger
-        className="h-8 w-36 text-xs"
-        aria-label={t('language.label')}
-        title={t('language.title')}
-        data-slot="suggestions-language"
-      >
-        <Languages className="h-3.5 w-3.5 text-muted-foreground" />
-        <SelectValue>
-          {(value) => languageItems.find((l) => l.value === value)?.label ?? String(value)}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {languageItems.map((l) => (
-          <SelectItem key={l.value} value={l.value}>
-            {l.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <SearchSelect
+      options={languageOptions(locale, language)}
+      value={language}
+      onChange={setLanguage}
+      searchPlaceholder={tMarket('searchLanguages')}
+      emptyText={tMarket('empty')}
+      className="h-8 w-44 text-xs"
+      aria-label={t('language.label')}
+      title={t('language.title')}
+      slot="suggestions-language"
+      icon={<Languages className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+    />
   );
   const [clearing, setClearing] = useState(false);
   // Clear All asks first: how many it dismisses, and how many of them come

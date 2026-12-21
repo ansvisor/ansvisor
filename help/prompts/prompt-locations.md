@@ -4,8 +4,8 @@ route: /dashboard/prompts/tracked
 keywords: [locations, add location, remove location, locations view, countries, us states, cities, scroll sideways]
 synonyms: [track in another country, regional tracking, geo tracking, stop tracking a location]
 plan: all
-updated: 2026-12-09
-last_checked: 2026-12-09
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -27,7 +27,7 @@ To see one location in the normal table, open **Columns** and use **Add a locati
 
 Open **Track in more locations** from **+ Add location** in the Locations view, **+ Track** in a cell, or **Locations › Add locations** in the bar that shows when you select prompts. Then:
 
-1. Pick one or more countries, US states or cities. A country one engine doesn't answer from says so, and that engine is skipped there while the others run.
+1. Pick one or more countries, US states or cities. On Ansvisor Cloud you can pick from over 200 countries; use the search box to find one. A country one engine doesn't answer from says so, and that engine is skipped there while the others run.
 2. Choose the prompts: the one you clicked, the selected ones, a topic, or every prompt shown.
 3. Check **Plan usage**. Every prompt in every location counts once on your plan's prompt locations. Paused prompts don't count.
 

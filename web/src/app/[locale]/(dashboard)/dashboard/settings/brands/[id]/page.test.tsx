@@ -39,7 +39,7 @@ vi.mock('next-intl', () => {
   const t = Object.assign((key: string) => translations[key] ?? key, {
     rich: (key: string) => translations[key] ?? key,
   });
-  return { useTranslations: () => t };
+  return { useTranslations: () => t, useLocale: () => 'en' };
 });
 
 vi.mock('@/i18n/navigation', () => ({
@@ -159,10 +159,15 @@ describe('brand settings location selects', () => {
     expect(values.map((value) => value.textContent)).toEqual([
       'Technology',
       'siteTypes.b2b',
-      'United States',
       'California',
-      'English (en)',
     ]);
+    // The market and the language are searchable pickers, every country and language.
+    expect(container.querySelector('[aria-label="Translated Region"]')?.textContent).toContain(
+      'United States',
+    );
+    expect(container.querySelector('[data-slot="brand-language"]')?.textContent).toContain(
+      'English (en)',
+    );
     expect(container.textContent).toContain('Translated Region');
     expect(container.textContent).toContain('Translated State');
     expect(container.textContent).toContain('Translated state hint');
@@ -187,7 +192,7 @@ describe('brand settings location selects', () => {
 
     const values = Array.from(container.querySelectorAll('[data-slot="select-value"]'));
 
-    expect(values[3]?.textContent).toBe('Translated Nationwide');
+    expect(values[2]?.textContent).toBe('Translated Nationwide');
 
     await act(async () => root.unmount());
   });
@@ -207,10 +212,9 @@ describe('brand settings content language', () => {
         </Suspense>,
       );
     });
-    expect(
-      container.querySelector('[data-slot="brand-language"] [data-slot="select-value"]')
-        ?.textContent,
-    ).toBe('Turkish (tr)');
+    expect(container.querySelector('[data-slot="brand-language"]')?.textContent).toContain(
+      'Turkish (tr)',
+    );
     expect(container.textContent).toContain('settings.contentLanguageHint');
 
     const save = [...container.querySelectorAll('button')].find(

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { createBrand, markBrandAsEcommerce, updateBrand } from '@/lib/actions/brand';
@@ -38,14 +38,9 @@ import { getFaviconUrl } from '@/lib/favicon';
 import { DEFAULT_MARKET, marketFromDomain } from '@/lib/market-from-domain';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
-import {
-  REGIONS,
-  US_STATES,
-  LANGUAGES,
-  REGION_ITEMS,
-  US_STATE_ITEMS,
-  LANGUAGE_ITEMS,
-} from '@/config/prompt-options';
+import { US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
+import { countryOptions, languageOptions } from '@/lib/market-options';
+import { SearchSelect } from '@/components/dashboard/search-select';
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import { withJobId } from '@/config/home';
 import { getPlan, toPlanId, type PlanId } from '@/config/plans';
@@ -150,6 +145,8 @@ export default function NewBrandPage() {
   // Prompts past the plan's limit are saved waiting for a spot, not held back.
   const tWaiting = useTranslations('prompts.waiting');
   const t = useTranslations('brands.new');
+  const tMarket = useTranslations('marketPicker');
+  const locale = useLocale();
   const serverError = useServerErrorText();
   const caughtError = useCaughtErrorText();
   const tPrompts = useTranslations('onboarding.prompts');
@@ -908,27 +905,18 @@ export default function NewBrandPage() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>{t('step2.region')}</Label>
-              <Select
-                items={REGION_ITEMS}
+              <SearchSelect
+                options={countryOptions(locale, region)}
                 value={region}
-                onValueChange={(v) => {
-                  if (!v) return;
+                onChange={(v) => {
                   marketChosen.current = true;
                   setRegion(v);
                   if (v !== 'US') setUsState('');
                 }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {REGIONS.map((r) => (
-                    <SelectItem key={r.code} value={r.code}>
-                      {r.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                searchPlaceholder={tMarket('searchCountries')}
+                emptyText={tMarket('empty')}
+                aria-label={t('step2.region')}
+              />
             </div>
 
             {region === 'US' && (
@@ -957,26 +945,17 @@ export default function NewBrandPage() {
 
             <div className="space-y-2">
               <Label>{t('step2.language')}</Label>
-              <Select
-                items={LANGUAGE_ITEMS}
+              <SearchSelect
+                options={languageOptions(locale, language)}
                 value={language}
-                onValueChange={(v) => {
-                  if (!v) return;
+                onChange={(v) => {
                   marketChosen.current = true;
                   setLanguage(v);
                 }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {LANGUAGES.map((l) => (
-                    <SelectItem key={l.code} value={l.code}>
-                      {l.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                searchPlaceholder={tMarket('searchLanguages')}
+                emptyText={tMarket('empty')}
+                aria-label={t('step2.language')}
+              />
               {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
               <p className="text-xs text-muted-foreground">{t('step2.languageHint')}</p>
             </div>

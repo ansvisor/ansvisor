@@ -69,6 +69,32 @@ export function countryName(code: string): string {
   }
 }
 
+/**
+ * The engines' countries when the second answer provider answers
+ * (PLATFORM_PROVIDER): it asks every engine from each of `providerCountries`
+ * except Gemini, which answers only where the read lists say. Countries only
+ * the read lists name stay as they are.
+ */
+export function withProviderCountries(
+  read: readonly TrackingCountry[],
+  providerCountries: readonly string[],
+  engines: readonly string[],
+): TrackingCountry[] {
+  const gemini = new Set(read.filter((c) => c.models.includes('gemini')).map((c) => c.code));
+  const byCode = new Map(read.map((c) => [c.code, [...c.models]]));
+  const others = engines.filter((m) => m !== 'gemini');
+  for (const code of providerCountries) {
+    const models = new Set([...(byCode.get(code) ?? []), ...others]);
+    if (gemini.has(code)) models.add('gemini');
+    else models.delete('gemini');
+    byCode.set(
+      code,
+      engines.filter((m) => models.has(m)),
+    );
+  }
+  return [...byCode].map(([code, models]) => ({ code, models }));
+}
+
 /** The engines a country isn't answered by, among those any country is. */
 export function missingEngines(
   country: TrackingCountry,

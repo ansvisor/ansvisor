@@ -1,7 +1,7 @@
 'use client';
 
 import { use, useState, useEffect, useCallback } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, Link } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
@@ -16,13 +16,9 @@ import { getCompetitors, addCompetitor, deleteCompetitor } from '@/lib/actions/c
 import { getFaviconUrl } from '@/lib/favicon';
 import type { Competitor } from '@/types';
 import { INDUSTRIES, type Brand, type BrandDomain } from '@/types';
-import {
-  LANGUAGE_ITEMS,
-  REGIONS,
-  REGION_ITEMS,
-  US_STATES,
-  US_STATE_ITEMS,
-} from '@/config/prompt-options';
+import { US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
+import { countryOptions, languageOptions } from '@/lib/market-options';
+import { SearchSelect } from '@/components/dashboard/search-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -237,6 +233,8 @@ function GeneralTab({
   // the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tMarket = useTranslations('marketPicker');
+  const locale = useLocale();
   const [name, setName] = useState(brand.name);
   // Other names (00575), one comma-separated field.
   const [otherNames, setOtherNames] = useState((brand.aliases ?? []).join(', '));
@@ -247,9 +245,6 @@ function GeneralTab({
   // The language suggestions and content are written in (brands.language).
   // Set at setup only before: a brand saved in the wrong one had no way back.
   const [language, setLanguage] = useState(brand.language || 'en');
-  const languageItems = LANGUAGE_ITEMS.some((l) => l.value === language)
-    ? LANGUAGE_ITEMS
-    : [...LANGUAGE_ITEMS, { value: language, label: language }];
   // Null until someone picks one: the guess follows the industry meanwhile.
   const [siteType, setSiteType] = useState<SiteType | null>(
     isSiteType(brand.siteType) ? brand.siteType : null,
@@ -401,26 +396,17 @@ function GeneralTab({
 
           <div className="space-y-2">
             <Label>{t('settings.region')}</Label>
-            <Select
-              items={REGION_ITEMS}
+            <SearchSelect
+              options={countryOptions(locale, region)}
               value={region}
-              onValueChange={(v) => {
-                if (!v) return;
+              onChange={(v) => {
                 setRegion(v);
                 if (v !== 'US') setUsState('');
               }}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {REGIONS.map((r) => (
-                  <SelectItem key={r.code} value={r.code}>
-                    {r.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              searchPlaceholder={tMarket('searchCountries')}
+              emptyText={tMarket('empty')}
+              aria-label={t('settings.region')}
+            />
           </div>
 
           {region === 'US' && (
@@ -449,24 +435,15 @@ function GeneralTab({
 
           <div className="space-y-2">
             <Label>{t('settings.contentLanguage')}</Label>
-            <Select
-              items={languageItems}
+            <SearchSelect
+              options={languageOptions(locale, language)}
               value={language}
-              onValueChange={(v) => {
-                if (v) setLanguage(v);
-              }}
-            >
-              <SelectTrigger data-slot="brand-language">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {languageItems.map((l) => (
-                  <SelectItem key={l.value} value={l.value}>
-                    {l.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={setLanguage}
+              searchPlaceholder={tMarket('searchLanguages')}
+              emptyText={tMarket('empty')}
+              slot="brand-language"
+              aria-label={t('settings.contentLanguage')}
+            />
             <p className="text-xs text-muted-foreground">{t('settings.contentLanguageHint')}</p>
           </div>
 

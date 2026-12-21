@@ -4,8 +4,8 @@ route: /dashboard/settings/brands
 keywords: [brands, brand settings, content language, suggestions in the wrong language, all brands, add brand, switch brand, brand list, edit brand, stopped by ansvisor, brand stopped, daily tracking time, tracking time zone]
 synonyms: [my brands, where are brand settings, show my all brands, brand page, brand gear, can't resume tracking, resume button missing, when does tracking run, what time is my brand tracked, change tracking hour, data not fresh in the morning]
 plan: all
-updated: 2026-12-15
-last_checked: 2026-12-15
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -41,7 +41,7 @@ A brand that isn't paused but whose last run finished more than 36 hours ago sho
 
 ## The brand's content language
 
-On a brand's **General** tab, **Content language** is the language Ansvisor writes the brand's prompt suggestions, topics and content in. It's set when you add the brand. Change it there if suggestions come in the wrong language, then click **Save changes**. Your tracked prompts stay as they are.
+On a brand's **General** tab, **Content language** is the language Ansvisor writes the brand's prompt suggestions, topics and content in. It's set when you add the brand. Change it there if suggestions come in the wrong language, then click **Save changes**. The list holds every common language; type in its search box to find one. The brand's **Region** works the same way, with every country Ansvisor tracks from (over 200). Your tracked prompts stay as they are.
 
 ## The brand's logo
 

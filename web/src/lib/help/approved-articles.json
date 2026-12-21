@@ -4902,7 +4902,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -4934,7 +4934,7 @@
         },
         {
           "heading": "Step 2: Region and language",
-          "text": "On **Select your target market**, pick the region and language your audience uses. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWhen you add a brand with **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish, a .de site on Germany and German. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.\n\nYour choice decides:\n\n- the language your topics and prompts are written and asked in: pick the one your customers use with AI;\n- the location your prompts are asked from;\n- the competitors suggested in step 5.\n\nChanged after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later."
+          "text": "On **Select your target market**, pick the region and language your audience uses. Type in either list's search box to find any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWith **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.\n\nYour choice decides:\n\n- the language your topics and prompts are written and asked in: pick the one your customers use with AI;\n- the location your prompts are asked from;\n- the competitors suggested in step 5.\n\nChanged after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later."
         },
         {
           "heading": "The bar under each step",
@@ -5747,7 +5747,7 @@
         "stop tracking a location"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -5763,7 +5763,7 @@
         },
         {
           "heading": "Add locations",
-          "text": "Open **Track in more locations** from **+ Add location** in the Locations view, **+ Track** in a cell, or **Locations › Add locations** in the bar that shows when you select prompts. Then:\n\n1. Pick one or more countries, US states or cities. A country one engine doesn't answer from says so, and that engine is skipped there while the others run.\n2. Choose the prompts: the one you clicked, the selected ones, a topic, or every prompt shown.\n3. Check **Plan usage**. Every prompt in every location counts once on your plan's prompt locations. Paused prompts don't count."
+          "text": "Open **Track in more locations** from **+ Add location** in the Locations view, **+ Track** in a cell, or **Locations › Add locations** in the bar that shows when you select prompts. Then:\n\n1. Pick one or more countries, US states or cities. On Ansvisor Cloud you can pick from over 200 countries; use the search box to find one. A country one engine doesn't answer from says so, and that engine is skipped there while the others run.\n2. Choose the prompts: the one you clicked, the selected ones, a topic, or every prompt shown.\n3. Check **Plan usage**. Every prompt in every location counts once on your plan's prompt locations. Paused prompts don't count."
         },
         {
           "heading": "When locations would pass your plan's limit",
@@ -5847,7 +5847,7 @@
         "suggestions ran out"
       ],
       "plan": "all",
-      "updated": "2026-12-17",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -5895,7 +5895,7 @@
         },
         {
           "heading": "The language suggestions are written in",
-          "text": "Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **Find New Prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
+          "text": "Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **Find New Prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. Any common language can be picked: type its name in the picker's search box. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
         },
         {
           "heading": "New suggestions on their own",

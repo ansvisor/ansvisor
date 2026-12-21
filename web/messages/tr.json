@@ -22,6 +22,11 @@
       "custom": "seçilen aralık"
     }
   },
+  "marketPicker": {
+    "searchCountries": "Ülke ara",
+    "searchLanguages": "Dil ara",
+    "empty": "Sonuç yok"
+  },
   "locationPicker": {
     "label": "Konumlar",
     "tracked": "takip ediliyor",
