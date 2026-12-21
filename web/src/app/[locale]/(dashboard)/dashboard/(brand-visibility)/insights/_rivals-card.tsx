@@ -1,6 +1,5 @@
 'use client';
 
-import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
@@ -11,15 +10,14 @@ import { numberFormat } from '@/lib/number-format';
 import { RIVAL_METRICS, rivalTable, type RivalMetric } from '@/lib/rivals-table';
 import { cn } from '@/lib/utils';
 import { InfoTip } from './_kpi-cards';
-import { signedValue } from './kpi-format';
 
 /**
- * A cell's gold, stronger the higher it is against the table's best: the
+ * A cell's gold, stronger the better it is against the table's best: the
  * owner's warm ring colour, mixed into the card so it reads on both themes.
  */
 function heat(value: number | null, max: number): React.CSSProperties | undefined {
   if (value === null || max <= 0) return undefined;
-  const strength = Math.round(12 + (Math.max(0, value) / max) * 48);
+  const strength = Math.round(12 + (Math.min(Math.max(0, value), max) / max) * 48);
   return {
     backgroundColor: `color-mix(in oklab, var(--color-amber-500) ${strength}%, transparent)`,
   };
@@ -27,45 +25,38 @@ function heat(value: number | null, max: number): React.CSSProperties | undefine
 
 /**
  * "You vs. rivals" (owner's mockup, 21 Dec 2026): every tracked brand on one
- * metric, Visibility, Share of voice, Position or Sentiment, your row marked,
- * each with its logo. Visibility splits by AI platform, ChatGPT, Gemini and
- * Google AI Overviews first; the brand and its overall value stay in place
- * while the platforms scroll sideways. Rivals' sentiment isn't measured, so
- * the Sentiment tab says so beside your own.
+ * metric, Visibility, Share of voice or Position, your row marked, each
+ * with its logo. Visibility splits by AI platform, ChatGPT, Gemini and Google
+ * AI Overviews first; the brand and its overall value stay in place while the
+ * platforms scroll sideways. Position reads as a place, "#1.4", best first,
+ * with each brand's gap to the leader (owner, 21 Dec 2026); no Sentiment tab,
+ * as rivals' tone isn't measured.
  */
 export function RivalsCard({
   data,
   entities,
-  netSentiment,
   className,
 }: {
   data: CompetitorComparisonData;
   /** The trend's brands, for each one's logo or domain. */
   entities: VisibilityRateTrendEntity[];
-  netSentiment: number | null;
   className?: string;
 }) {
   const t = useTranslations('insights.rivals');
   const locale = useLocale();
   const f = numberFormat(locale);
   const [metric, setMetric] = useState<RivalMetric>('visibility');
-  // No Sentiment tab when staff turned the brand's sentiment off (00622).
-  const sentimentShown = useSentimentShown();
-  const metrics = RIVAL_METRICS.filter((m) => sentimentShown || m !== 'sentiment');
-  const table = rivalTable(data, metric, netSentiment);
+  const table = rivalTable(data, metric);
   const values = table.rows.flatMap((r) => [r.all, ...r.cells]).filter((v) => v !== null);
   const max = Math.max(0, ...values);
+  const position = metric === 'position';
+  // The leader's place: the first row's, as position sorts best first.
+  const leader = position ? (table.rows[0]?.all ?? null) : null;
 
   const logo = (row: { isOwnBrand: boolean; competitorId?: string }) =>
     entities.find((e) => (row.isOwnBrand ? e.isOwnBrand : e.key === row.competitorId));
   const show = (v: number | null) =>
-    v === null
-      ? '—'
-      : metric === 'position'
-        ? f.number(v, 2)
-        : metric === 'sentiment'
-          ? signedValue(v, locale)
-          : f.percent(v, 0);
+    v === null ? '—' : position ? t('place', { place: f.number(v, 1) }) : f.percent(v, 0);
 
   return (
     <Card data-slot="rivals-card" className={className}>
@@ -77,7 +68,7 @@ export function RivalsCard({
           aria-label={t('metricLabel')}
           className="ms-auto inline-flex rounded-full bg-muted p-0.5"
         >
-          {metrics.map((m) => (
+          {RIVAL_METRICS.map((m) => (
             <button
               key={m}
               type="button"
@@ -109,6 +100,7 @@ export function RivalsCard({
                 <th className="sticky start-[11rem] z-10 bg-card px-3 py-2 text-end font-medium shadow-[6px_0_6px_-6px_rgba(0,0,0,0.15)] rtl:shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.15)]">
                   {t('all')}
                 </th>
+                {position && <th className="px-3 py-2 text-start font-medium">{t('vsLeader')}</th>}
                 {table.platforms.map((p) => (
                   <th key={p} data-platform={p} className="min-w-[4.5rem] px-1.5 py-2 font-medium">
                     <span className="flex flex-col items-center gap-1 text-center leading-tight">
@@ -158,6 +150,33 @@ export function RivalsCard({
                     >
                       {show(row.all)}
                     </td>
+                    {position && (
+                      <td className="px-3 py-2" data-slot="rivals-gap">
+                        {row.all !== null && leader !== null && (
+                          <span className="flex items-center gap-2 text-xs tabular-nums">
+                            {/* Full for the leader, shorter the further down the answers. */}
+                            <span
+                              className="h-1.5 w-20 overflow-hidden rounded-full bg-muted"
+                              aria-hidden
+                            >
+                              <span
+                                className="block h-full rounded-full bg-amber-500 dark:bg-amber-400"
+                                style={{ width: `${Math.round((leader / row.all) * 100)}%` }}
+                              />
+                            </span>
+                            <span
+                              className={
+                                row.all === leader ? 'font-medium' : 'text-muted-foreground'
+                              }
+                            >
+                              {row.all === leader
+                                ? t('leader')
+                                : t('behind', { places: f.number(row.all - leader, 1) })}
+                            </span>
+                          </span>
+                        )}
+                      </td>
+                    )}
                     {row.cells.map((v, i) => (
                       <td key={table.platforms[i]} className="px-1.5 py-1.5 text-center">
                         <span

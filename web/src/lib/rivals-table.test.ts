@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CompetitorComparisonData, CompetitorComparisonEntry } from '@/lib/actions/tracking';
-import { orderPlatforms, rivalTable } from './rivals-table';
+import { RIVAL_METRICS, orderPlatforms, rivalTable, typicalPosition } from './rivals-table';
 
 const brand = (over: Partial<CompetitorComparisonEntry>): CompetitorComparisonEntry => ({
   name: 'X',
@@ -84,19 +84,21 @@ describe('rivalTable', () => {
     ]);
   });
 
-  it('puts a brand never named last on position', () => {
+  it('ranks position by the typical place, lowest first, a brand never named last', () => {
     expect(rivalTable(data, 'position').rows.map((r) => [r.name, r.all])).toEqual([
-      ['Hoka', 0.5],
-      ['Nike', 0.4],
+      ['Hoka', 2],
+      ['Nike', 2.5],
       ['Asics', null],
     ]);
   });
 
-  it('gives sentiment for your brand only', () => {
-    expect(rivalTable(data, 'sentiment', 34).rows.map((r) => [r.name, r.all])).toEqual([
-      ['Hoka', 34],
-      ['Nike', null],
-      ['Asics', null],
-    ]);
+  it('has no Sentiment tab: rivals have no tone to show', () => {
+    expect(RIVAL_METRICS).toEqual(['visibility', 'shareOfVoice', 'position']);
+  });
+
+  it('reads the typical place from the position factor', () => {
+    expect(typicalPosition(0.8)).toBe(1.25);
+    expect(typicalPosition(null)).toBeNull();
+    expect(typicalPosition(0)).toBeNull();
   });
 });

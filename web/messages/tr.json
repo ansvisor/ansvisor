@@ -12322,17 +12322,19 @@
       "metric": {
         "visibility": "Görünürlük",
         "shareOfVoice": "Ses payı",
-        "position": "Pozisyon",
-        "sentiment": "Duygu"
+        "position": "Pozisyon"
       },
       "about": {
         "visibility": "Her markanın göründüğü, yanıt alan promptların payı; genelde ve her AI platformunda.",
         "shareOfVoice": "Her markanın bahsedilmelerinin, takip edilen tüm markaların bahsedilmelerine oranı.",
-        "position": "Pozisyon faktörü: yanıtların her markayı ne kadar erken andığı, 0 ile 1 arası. Yüksek olan daha erken.",
-        "sentiment": "Sizi anan yanıtların net duygusu. Rakiplerin tonu ölçülmüyor."
+        "position": "AI'nin yanıtlarında her markayı genellikle kaçıncı sırada andığı: #1 ilk anılan demek, yani küçük olan daha iyi. En iyisi en üstte."
       },
       "brand": "Marka",
       "all": "Tümü",
+      "place": "#{place}",
+      "vsLeader": "Lidere göre",
+      "leader": "Lider",
+      "behind": "{places} sıra geride",
       "you": "Siz",
       "platformsNote": "{count, plural, one {# AI platformu} other {# AI platformu}} · hepsi sığmadığında yana kaydırın"
     },
