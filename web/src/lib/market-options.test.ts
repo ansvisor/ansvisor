@@ -19,6 +19,15 @@ describe('countryOptions', () => {
     expect(turkiye?.search.toLowerCase()).toContain('turkey');
   });
 
+  it('offers only countries tracking can ask answers from', () => {
+    const values = countryOptions('en').map((o) => o.value);
+    expect(values).toHaveLength(206);
+    expect(values).toContain('XK');
+    // Not tracked from: Antarctica, Sudan.
+    expect(values).not.toContain('AQ');
+    expect(values).not.toContain('SD');
+  });
+
   it('keeps a saved code the list lacks, so it still shows', () => {
     expect(countryOptions('en', 'UK').some((o) => o.value === 'UK')).toBe(true);
   });

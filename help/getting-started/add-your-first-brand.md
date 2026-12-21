@@ -61,7 +61,7 @@ There's no separate industry field: put your industry in the description.
 
 ## Step 2: Region and language
 
-On **Select your target market**, pick the region and language your audience uses. Type in either list's search box to find any country or language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
+On **Select your target market**, pick the region and language your audience uses. Type in either list's search box to find any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
 
 With **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.
 

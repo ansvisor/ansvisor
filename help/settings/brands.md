@@ -41,7 +41,7 @@ A brand that isn't paused but whose last run finished more than 36 hours ago sho
 
 ## The brand's content language
 
-On a brand's **General** tab, **Content language** is the language Ansvisor writes the brand's prompt suggestions, topics and content in. It's set when you add the brand. Change it there if suggestions come in the wrong language, then click **Save changes**. The list holds every common language; type in its search box to find one. The brand's **Region** works the same way, with every country. Your tracked prompts stay as they are.
+On a brand's **General** tab, **Content language** is the language Ansvisor writes the brand's prompt suggestions, topics and content in. It's set when you add the brand. Change it there if suggestions come in the wrong language, then click **Save changes**. The list holds every common language; type in its search box to find one. The brand's **Region** works the same way, with every country Ansvisor tracks from (over 200). Your tracked prompts stay as they are.
 
 ## The brand's logo
 
