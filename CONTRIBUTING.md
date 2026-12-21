@@ -190,6 +190,8 @@ We follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/gith
 
 8. Wait for review, address feedback, and your PR will be merged.
 
+Dependabot opens one grouped pull request a month for GitHub Actions updates (see `.github/dependabot.yml`); review it like any other PR and check CI before merging.
+
 ### Checking for schema drift
 
 A migration that was committed but never applied leaves the database missing
