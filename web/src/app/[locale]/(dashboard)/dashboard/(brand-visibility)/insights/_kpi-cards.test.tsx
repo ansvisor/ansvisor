@@ -9,7 +9,8 @@ import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
-import { InfoTip, KpiRows } from './_kpi-cards';
+import { KPI_KEYS } from '@/lib/insights-kpi-pins';
+import { InfoTip, KPI_TONE_OF, KPI_TONES, KpiRows } from './_kpi-cards';
 
 // The person's pinned cards (00586): none saved, so the defaults; what's saved is kept here.
 const pinStore = vi.hoisted(() => ({ saved: null as string[] | null, kept: [] as string[][] }));
@@ -151,20 +152,27 @@ describe('the rail (owner, 21 Dec 2026)', () => {
     expect(cards().at(-1)!.querySelector('[data-slot="kpi-pin"]')).toBeNull();
   });
 
-  it('keeps every card in the brand neutrals: ink numbers, a neutral line, colour only on the change', () => {
+  it('gives cards that measure the same kind of thing one tone, numbers in the ink, colour on the change only', () => {
     render(
       plan(47, 50),
       {},
       { series: [{ mentions: 1 }, { mentions: 3 }] as unknown as KpiSeriesDay[] },
     );
-    for (const card of cards()) {
-      // No coloured washes left (owner, 21 Dec 2026): a red or green card reads as a fall or a rise.
-      expect(card.className).not.toMatch(/(rose|teal|sky|lime|orange|amber)-/);
+    const card = (name: string) => cards().find((c) => label(c) === name)!;
+    // Presence teal, mentions and citations slate, volume terracotta (owner's Option A).
+    expect(card('Visibility').className).toContain('#3f6f68_11%');
+    expect(card('Visibility').className).toContain('dark:bg-[color-mix(in_srgb,#3f6f68_16%');
+    expect(card('Mentions').className).toContain('#5f7f9a_11%');
+    expect(card('Citations').className).toContain('#5f7f9a_11%');
+    expect(card('Tracked prompts').className).toContain('#c2603f_11%');
+    for (const c of cards()) {
+      // Never a red or green card: it reads as a fall or a rise.
+      expect(c.className).not.toMatch(/(red|emerald|green)-/);
+      expect(c.querySelector('[data-slot="kpi-tone-dot"]')).not.toBeNull();
     }
-    const mentions = cards().find((c) => label(c) === 'Mentions')!;
-    const spark = mentions.querySelector('[data-slot="kpi-spark-fill"]')!;
+    const spark = card('Mentions').querySelector('[data-slot="kpi-spark-fill"]')!;
     expect(spark.querySelector('polygon')).not.toBeNull();
-    expect(spark.getAttribute('class')).toContain('text-foreground/40');
+    expect(spark.getAttribute('class')).toContain('text-[#5f7f9a]');
     expect(spark.getAttribute('class')).not.toContain('red');
     for (const delta of container.querySelectorAll('[data-slot="kpi-delta"]')) {
       expect(delta.className).toContain('rounded-full');
@@ -172,6 +180,13 @@ describe('the rail (owner, 21 Dec 2026)', () => {
       expect(delta.className).toContain(
         tone === 'good' ? 'bg-emerald-50' : tone === 'bad' ? 'bg-red-50' : 'bg-muted',
       );
+    }
+  });
+
+  it('never gives a card red or green, and every card a tone', () => {
+    expect(Object.keys(KPI_TONE_OF).sort()).toEqual([...KPI_KEYS].sort());
+    for (const tone of Object.values(KPI_TONES)) {
+      expect(Object.values(tone).join(' ')).not.toMatch(/(red|emerald|green)-/);
     }
   });
 
