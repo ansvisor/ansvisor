@@ -91,7 +91,7 @@ Every answer that names you or a rival, with the sources behind it. **Visibility
 - [**Query fan-out**](https://www.ansvisor.com/features/query-fan-out?utm_source=github&utm_medium=readme): the searches AI runs before it answers, and which ones your pages win
 - **Lost prompts**: the spots you lost this week, and who took them
 - [**Product visibility**](https://www.ansvisor.com/features/ai-shopping-analytics?utm_source=github&utm_medium=readme): your products in ChatGPT Shopping and AI answers
-- [**Countries and languages**](https://www.ansvisor.com/features/prompt-monitoring-volumes?utm_source=github&utm_medium=readme): track each prompt from any of 195 countries, and use every screen in 13 languages
+- [**Countries and languages**](https://www.ansvisor.com/features/prompt-monitoring-volumes?utm_source=github&utm_medium=readme): track each prompt from 200+ countries and territories, and use every screen in 13 languages
 
 <table>
   <tr>
