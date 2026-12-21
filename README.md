@@ -169,22 +169,26 @@ Side by side, in detail: [vs Profound](https://www.ansvisor.com/compare/ansvisor
 
 ## 13 AI platforms, every day
 
-Every prompt runs in each platform's own interface, so you see the answers real users get. Ansvisor tracks your brand's visibility, every day, across:
+Ansvisor reads every answer from the platform's own interface, the way your buyers see it, not a raw API reply. Platforms that only answer signed-in users, such as Claude, Perplexity and Copilot, run logged in, so you get the answer a real account gets. Model APIs are there too, for self-hosting with your own keys.
 
-- [**ChatGPT AI Visibility Tracker**](https://www.ansvisor.com/features/chatgpt-visibility-tracker)
-- [**ChatGPT AI Shopping Tracker**](https://www.ansvisor.com/features/ai-shopping-analytics)
-- [**Google AI Overviews Rank Tracker**](https://www.ansvisor.com/features/google-ai-overviews-rank-tracker)
-- [**Google AI Mode Rank Tracker**](https://www.ansvisor.com/features/google-ai-mode-visibility-tracker)
-- [**Gemini AI Visibility Tracker**](https://www.ansvisor.com/features/gemini-visibility-tracker)
-- [**Claude AI Visibility Tracker**](https://www.ansvisor.com/features/claude-ai-visibility-tracker)
-- [**Grok AI Visibility Tracker**](https://www.ansvisor.com/features/grok-visibility-tracker)
-- [**Perplexity AI Visibility Tracker**](https://www.ansvisor.com/features/perplexity-visibility-tracker)
-- [**Microsoft Copilot AI Visibility Tracker**](https://www.ansvisor.com/features/microsoft-copilot-visibility-tracker)
-- [**Bing AI Mode Visibility Tracker**](https://www.ansvisor.com/features/bing-ai-mode-visibility-tracker)
-- [**Meta AI Visibility Tracker**](https://www.ansvisor.com/features/meta-ai-visibility-tracker)
-- [**Naver AI Visibility Tracker**](https://www.ansvisor.com/features/naver-ai-visibility-tracker)
-- [**ERNIE AI Visibility Tracker**](https://www.ansvisor.com/features/ernie-visibility-tracker)
-- [**DeepSeek AI Visibility Tracker**](https://www.ansvisor.com/features/deepseek-visibility-tracker) (Soon)
+| AI platform                                                                                                                     | Front-end scraping | Logged-in scraping | API |
+| ------------------------------------------------------------------------------------------------------------------------------- | :----------------: | :----------------: | :-: |
+| [ChatGPT](https://www.ansvisor.com/features/chatgpt-visibility-tracker?utm_source=github&utm_medium=readme)                     |         ✅         |         –          | ✅  |
+| [ChatGPT Shopping](https://www.ansvisor.com/features/ai-shopping-analytics?utm_source=github&utm_medium=readme)                 |         ✅         |         –          |  –  |
+| [Google AI Overviews](https://www.ansvisor.com/features/google-ai-overviews-rank-tracker?utm_source=github&utm_medium=readme)   |         ✅         |         –          |  –  |
+| [Google AI Mode](https://www.ansvisor.com/features/google-ai-mode-visibility-tracker?utm_source=github&utm_medium=readme)       |         ✅         |         –          |  –  |
+| [Gemini](https://www.ansvisor.com/features/gemini-visibility-tracker?utm_source=github&utm_medium=readme)                       |         ✅         |         –          | ✅  |
+| [Bing AI Mode](https://www.ansvisor.com/features/bing-ai-mode-visibility-tracker?utm_source=github&utm_medium=readme)           |         ✅         |         –          |  –  |
+| [Meta AI](https://www.ansvisor.com/features/meta-ai-visibility-tracker?utm_source=github&utm_medium=readme)                     |         ✅         |         –          |  –  |
+| [Naver](https://www.ansvisor.com/features/naver-ai-visibility-tracker?utm_source=github&utm_medium=readme)                      |         ✅         |         –          |  –  |
+| [ERNIE](https://www.ansvisor.com/features/ernie-visibility-tracker?utm_source=github&utm_medium=readme)                         |         ✅         |         –          |  –  |
+| [Claude](https://www.ansvisor.com/features/claude-ai-visibility-tracker?utm_source=github&utm_medium=readme)                    |         –          |         ✅         | ✅  |
+| [Perplexity](https://www.ansvisor.com/features/perplexity-visibility-tracker?utm_source=github&utm_medium=readme)               |         –          |         ✅         |  –  |
+| [Grok](https://www.ansvisor.com/features/grok-visibility-tracker?utm_source=github&utm_medium=readme)                           |         –          |         ✅         |  –  |
+| [Microsoft Copilot](https://www.ansvisor.com/features/microsoft-copilot-visibility-tracker?utm_source=github&utm_medium=readme) |         –          |         ✅         |  –  |
+| [DeepSeek](https://www.ansvisor.com/features/deepseek-visibility-tracker?utm_source=github&utm_medium=readme) (soon)            |         –          |         ✅         |  –  |
+
+<sub>Front-end scraping: the platform's public interface. Logged-in scraping: the interface, signed in to an account. API: the model's API.</sub>
 
 ## How Ansvisor measures
 
