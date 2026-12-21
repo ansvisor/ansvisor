@@ -3293,6 +3293,8 @@
             "technicalIssue": "L'Audit del sito ha segnalato {subject}{issues}{when}.",
             "technicalIssueAll": "L'Audit del sito ha segnalato problemi per il tuo sito{issues}{when}.",
             "brokenLinks": "I visitatori IA sono arrivati su {subject}{when}, ma non {count, plural, one {esiste} other {esistono}}.",
+            "brokenLinksRead": "Le risposte dell’IA citano {subject}, ma la nostra ultima lettura non {count, plural, one {l’ha più trovata} other {le ha più trovate}}{when}.",
+            "brokenLinksReadAll": "Le risposte dell’IA citano pagine che la nostra ultima lettura non ha più trovato{when}.",
             "brokenLinksAll": "I visitatori IA sono atterrati su pagine inesistenti{when}.",
             "uncrawledPages": "Le risposte dell'IA citano {subject} e nessun bot di ricerca IA {count, plural, one {l'ha letta} other {le ha lette}} negli ultimi 30 giorni.",
             "uncrawledPagesAll": "Le risposte dell'IA citano pagine che nessun bot di ricerca IA ha letto negli ultimi 30 giorni."
@@ -3331,6 +3333,8 @@
             "technicalIssue": "Problemi risolti su {scope} entro il {date}.",
             "technicalIssueAll": "Problemi risolti entro il {date}.",
             "brokenLinks": "Reindirizzamenti funzionanti per {scope} entro il {date}.",
+            "brokenLinksRead": "Reindirizzamenti funzionanti per {scope} entro il {date}.",
+            "brokenLinksReadAll": "Reindirizzamenti funzionanti per ogni link da IA non funzionante entro il {date}.",
             "brokenLinksAll": "Reindirizzamenti funzionanti per ogni link da IA non funzionante entro il {date}.",
             "uncrawledPages": "Bot di ricerca IA che leggono nuovamente {scope} entro il {date}.",
             "uncrawledPagesAll": "Bot di ricerca IA che leggono le tue pagine citate entro il {date}."

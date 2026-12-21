@@ -3293,6 +3293,8 @@
             "technicalIssue": "サイト監査で{subject}にフラグが付けられました{issues}{when}。",
             "technicalIssueAll": "サイト監査で貴社サイトにフラグが付けられました{issues}{when}。",
             "brokenLinks": "AIの訪問者が{subject}にランディングしましたが{when}、該当のページが{count, plural, other {存在しません}}。",
+            "brokenLinksRead": "AI の回答は {subject} を引用していますが、前回の読み取りではページが見つかりませんでした{when}。",
+            "brokenLinksReadAll": "AI の回答は、前回の読み取りで見つからなかったページを引用しています{when}。",
             "brokenLinksAll": "AIからの訪問者が、存在しないページにアクセスしました{when}。",
             "uncrawledPages": "AIの回答で{subject}が引用されていますが、過去30日間にAI検索ボットによってクロールされた{count, plural, other {ページはありません}}。",
             "uncrawledPagesAll": "AIの回答で引用されているページは、過去30日間にAI検索ボットによるクロールがありません。"
@@ -3331,6 +3333,8 @@
             "technicalIssue": "{date}までに{scope}の問題を修正する。",
             "technicalIssueAll": "{date}までに問題を修正する。",
             "brokenLinks": "{date}までに{scope}のリダイレクトを機能させる。",
+            "brokenLinksRead": "{date}までに{scope}のリダイレクトを機能させる。",
+            "brokenLinksReadAll": "{date}までに切れているすべてのAIリンクのリダイレクトを機能させる。",
             "brokenLinksAll": "{date}までに切れているすべてのAIリンクのリダイレクトを機能させる。",
             "uncrawledPages": "{date}までにAI検索ボットが{scope}を再び読み取るようにする。",
             "uncrawledPagesAll": "{date}までにAI検索ボットが引用されたページを読み取るようにする。"

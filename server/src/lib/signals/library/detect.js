@@ -38,6 +38,7 @@ import { mergedCompetitorDomains } from '../../competitor-aliases.js';
 import { readSourceRules, sourceAllowed } from '../../content-rules.js';
 import { readPaidWatch } from '../../ads/paid-watch.js';
 import { EARNABLE_ROLES, readSiteRoles } from '../source-roles.js';
+import { GONE_STATUSES, brokenFromSiteReads, pagePath } from '../broken-cited-pages.js';
 
 const { library: t } = resolve();
 const DAY_MS = 86_400_000;
@@ -334,6 +335,45 @@ function context(brandId, now, sources) {
           p_offset: 0,
         }),
       ),
+    // The brand's cited pages whose last read found them gone (#3523), with
+    // the working pages a redirect may point to: site_pages read 2xx, and
+    // the sitemap's addresses. Stored statuses only; nothing is fetched.
+    citedPageReads: () =>
+      once('citedPageReads', async () => {
+        const pages = await selectAll(() =>
+          supabaseAdmin
+            .from('site_pages')
+            .select('url, fetch_status, ai_citations')
+            .eq('brand_id', brandId)
+            .gt('ai_citations', 0)
+            .in('fetch_status', GONE_STATUSES)
+            .order('url'),
+        );
+        if (pages.length === 0) return { pages, live: [] };
+        const [read, listed] = await Promise.all([
+          selectAll(() =>
+            supabaseAdmin
+              .from('site_pages')
+              .select('url, ga_sessions')
+              .eq('brand_id', brandId)
+              .gte('fetch_status', 200)
+              .lte('fetch_status', 299)
+              .order('url'),
+          ),
+          selectAll(() =>
+            supabaseAdmin
+              .from('site_sitemap_urls')
+              .select('url')
+              .eq('brand_id', brandId)
+              .order('url'),
+          ),
+        ]);
+        const live = [
+          ...read.map((r) => ({ url: r.url, weight: Number(r.ga_sessions) || 0 })),
+          ...listed.map((r) => ({ url: r.url, weight: 0 })),
+        ];
+        return { pages, live };
+      }),
     // The AI bot report's alert: cited pages no search bot read in the last
     // 30 days (AT-011, 00185). Its window is its own, whatever days are asked.
     botReport: () =>
@@ -1014,7 +1054,7 @@ const FAMILIES = [
   {
     name: 'aiTrafficAlerts',
     requires: ['ai_traffic'],
-    kinds: ['ai_visits_weekly_drop', 'broken_citation_target'],
+    kinds: ['ai_visits_weekly_drop'],
     async run(ctx) {
       const found = [];
       const { cur, prev } = await ctx.weeklyVisits();
@@ -1043,39 +1083,68 @@ const FAMILIES = [
         });
       }
 
-      // Each missing page with what AI visitors got and the working page to
-      // redirect it to; the snippet is the only source (§3.8b). A page AI
-      // answers cite counts from its first visit; any other needs
+      return found;
+    },
+  },
+
+  // Cited pages on the brand's site that are gone (F07). Two sources, one
+  // signal (its dedup key is its kind): the pages AI visitors landed on that
+  // answered 404 or 410, from the tracking snippet (AT-012, §3.8b), and the
+  // cited pages whose last site read answered 404 or 410 (#3523), so a brand
+  // without the snippet hears too. A page both found is told as the snippet
+  // saw it.
+  {
+    name: 'brokenCitationTargets',
+    requires: ['tracking'],
+    kinds: ['broken_citation_target'],
+    async run(ctx) {
+      // A page AI answers cite counts from its first visit; any other needs
       // brokenLinkMinVisits, so a single 404 visit from the public beacon,
       // stray or made up, raises no high-impact signal.
-      const broken = await ctx.brokenLinks();
+      const broken = ctx.sources?.has('ai_traffic') ? await ctx.brokenLinks() : null;
       const listed = Array.isArray(broken?.rows) ? broken.rows : [];
-      const rows = listed.filter(
+      const seen = listed.filter(
         (r) => (Number(r.citations) || 0) > 0 || (Number(r.visits) || 0) >= t.brokenLinkMinVisits,
       );
-      if (rows.length > 0) {
-        found.push({
-          ...group(
-            'broken_citation_target',
-            'pages',
-            rows,
-            (r) => ({
-              id: r.page,
-              label: r.page,
-              visits: Number(r.visits) || 0,
-              status: r.status,
-              citations: Number(r.citations) || 0,
-              redirectTo: r.target ?? null,
-            }),
-            AI,
-          ),
-          // The function's count covers every page past its row limit; once
+      const seenKeys = new Set(seen.map((r) => pagePath(r.page).toLowerCase()));
+
+      const { pages, live } = await ctx.citedPageReads();
+      const read = brokenFromSiteReads(pages, live).filter(
+        (r) => !seenKeys.has(r.page.toLowerCase()),
+      );
+
+      const rows = [
+        ...seen.map((r) => ({
+          id: r.page,
+          label: r.page,
+          visits: Number(r.visits) || 0,
+          status: r.status,
+          citations: Number(r.citations) || 0,
+          redirectTo: r.target ?? null,
+        })),
+        ...read.map((r) => ({
+          id: r.page,
+          label: r.page,
+          visits: 0,
+          status: String(r.status),
+          citations: r.citations,
+          redirectTo: r.target,
+          // Not seen by AI visitors: the last read of the page found it gone.
+          foundBy: 'site_read',
+        })),
+      ];
+      if (rows.length === 0) return [];
+      return [
+        {
+          ...group('broken_citation_target', 'pages', rows, (r) => r, AI),
+          // The snippet's count covers every page past its row limit; once
           // the filter drops some, the pages kept are the count.
           currentValue:
-            rows.length === listed.length ? Number(broken.count) || rows.length : rows.length,
-        });
-      }
-      return found;
+            (seen.length === listed.length && broken
+              ? Number(broken.count) || seen.length
+              : seen.length) + read.length,
+        },
+      ];
     },
   },
 
