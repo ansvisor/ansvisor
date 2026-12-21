@@ -9,6 +9,14 @@ import { Server as SocketIOServer } from 'socket.io';
 import cron from 'node-cron';
 
 import logger from './lib/logger.js';
+import {
+  createHttpMetricsMiddleware,
+  createMetricsHandler,
+  isMetricsEnabled,
+  metricsHost,
+  metricsPort,
+  startInternalMetricsServer,
+} from './lib/metrics.js';
 import { webhookSecretsMatch } from './lib/webhook-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
@@ -56,7 +64,7 @@ import {
   cleanupOldJobs,
   cleanupStalePendingTasks,
 } from './lib/job-manager.js';
-import { runTrackingJob, recoverWaitingJobs } from './lib/job-runner.js';
+import { runTrackingJob, recoverWaitingJobs, trackingSlotCounts } from './lib/job-runner.js';
 import { joinPersonRoom } from './lib/socket-rooms.js';
 import { dailyRunEligible, listDailyTrackingBrands } from './lib/tracking-brands.js';
 import { runLocalTracking, startLocalTracking } from './lib/local-tracking.js';
@@ -184,6 +192,9 @@ app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 
 // --- Request logger (before everything to catch all requests) ---
 app.use(requestIdMiddleware);
+if (isMetricsEnabled()) {
+  app.use(createHttpMetricsMiddleware());
+}
 app.use((req, res, next) => {
   req.log.debug(
     { method: req.method, path: req.path, origin: req.headers.origin, ip: req.ip },
@@ -1029,6 +1040,9 @@ app.use(
   routes,
 );
 
+// Opt-in Prometheus metrics endpoint (disabled by default; see docs/self-host/observability.mdx)
+app.get('/metrics', createMetricsHandler({ slotCounts: trackingSlotCounts }));
+
 // Health check
 app.get('/', (req, res) => {
   res.json({
@@ -1058,6 +1072,19 @@ const PORT = process.env.PORT || 80;
 
 server.listen(PORT, async () => {
   logger.info({ port: PORT, env: process.env.NODE_ENV }, 'server running');
+
+  const internalMetricsPort = isMetricsEnabled() ? metricsPort() : null;
+  if (internalMetricsPort) {
+    startInternalMetricsServer({
+      port: internalMetricsPort,
+      host: metricsHost(),
+      handler: createMetricsHandler({
+        slotCounts: trackingSlotCounts,
+        requireTokenWhenUnbound: false,
+      }),
+      log: logger,
+    });
+  }
 
   // Startup job maintenance acts on every job in the database: it fails all
   // 'active' jobs as interrupted, deletes old Cloro tasks and takes over
