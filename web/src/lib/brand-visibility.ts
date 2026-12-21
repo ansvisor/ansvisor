@@ -19,7 +19,10 @@ import type { Brand } from '@/types';
  * under it changes.
  *
  * Lost this week (development plan, item 5) sits beside the Overview, under
- * its address, so a menu that hides the Overview hides it too.
+ * its address, so a menu that hides the Overview hides it too. It is no
+ * longer in the tab bar (owner, 2026-12-21: it read negative as the second
+ * tab): the Overview's Lost and won card and Tracked Prompts' Lost filter
+ * lead there, and its address keeps working (inTabBar).
  */
 export const BRAND_VISIBILITY_TABS = [
   { id: 'overview', href: '/dashboard/insights' },
@@ -30,6 +33,13 @@ export const BRAND_VISIBILITY_TABS = [
 ] as const;
 
 export type BrandVisibilityTab = (typeof BRAND_VISIBILITY_TABS)[number]['id'];
+
+/** The tabs the tab bar shows: all but Lost, which is reached from the Overview. */
+export const inTabBar = (tab: BrandVisibilityTab): boolean => tab !== 'lost';
+
+/** The tab shown selected: the Overview while Lost, under its address, is open. */
+export const tabBarTabOf = (tab: BrandVisibilityTab | null): BrandVisibilityTab | null =>
+  tab === 'lost' ? 'overview' : tab;
 
 /**
  * The tabs that share the date range, engine, country and topic: all but

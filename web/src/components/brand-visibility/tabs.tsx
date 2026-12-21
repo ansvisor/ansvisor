@@ -7,6 +7,8 @@ import { useHiddenMenuSections } from '@/components/providers/menu-access-provid
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import {
   BRAND_VISIBILITY_TABS,
+  inTabBar,
+  tabBarTabOf,
   brandVisibilityTabHref,
   brandVisibilityTabOf,
   hasProductVisibilityTab,
@@ -131,6 +133,7 @@ export function BrandVisibilityTabs({
   // An active extension's link tabs, after Visibility's own (none in the public build).
   const extensionTabs = useExtensionLinkTabs(undefined, extensionPath ?? pathname);
   const tabs = BRAND_VISIBILITY_TABS.filter(({ id, href }) => {
+    if (!inTabBar(id)) return false;
     if (id === 'products' && !products) return false;
     const section = menuSectionOf(href);
     return !section || !hiddenSections.has(section);
@@ -138,7 +141,7 @@ export function BrandVisibilityTabs({
   return (
     <nav aria-label={t('label')} className={cn(AREA_TABS, 'flex-nowrap overflow-x-auto')}>
       {tabs.map(({ id, href }) => {
-        const active = id === current;
+        const active = id === tabBarTabOf(current);
         return (
           <BrandVisibilityTabLink
             key={id}

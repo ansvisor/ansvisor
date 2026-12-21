@@ -25,7 +25,7 @@ import {
   showsModeSwitch,
   visibleNavGroups,
 } from '@/lib/dashboard-navigation';
-import { BRAND_VISIBILITY_TABS } from '@/lib/brand-visibility';
+import { BRAND_VISIBILITY_TABS, inTabBar } from '@/lib/brand-visibility';
 import { getFaviconUrl } from '@/lib/favicon';
 import { cn } from '@/lib/utils';
 import { useBrandShine } from '@/hooks/use-brand-shine';
@@ -294,11 +294,13 @@ export function DashboardPreview({
         </div>
 
         <div className={cn(AREA_TABS, 'flex-nowrap')}>
-          {BRAND_VISIBILITY_TABS.filter(({ id }) => id !== 'products').map(({ id }) => (
-            <span key={id} className={areaTabClass(id === 'overview')}>
-              {tVisibility(`tabs.${id}`)}
-            </span>
-          ))}
+          {BRAND_VISIBILITY_TABS.filter(({ id }) => id !== 'products' && inTabBar(id)).map(
+            ({ id }) => (
+              <span key={id} className={areaTabClass(id === 'overview')}>
+                {tVisibility(`tabs.${id}`)}
+              </span>
+            ),
+          )}
         </div>
 
         <div className="grid grid-cols-4 gap-4">

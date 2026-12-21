@@ -7294,7 +7294,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-16",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -7306,7 +7306,7 @@
         },
         {
           "heading": "Choose what each role sees",
-          "text": "The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics & Data**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Lost this week**, **Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. **Lost this week** got its own line in December 2026: a role that had **Overview** off sees it until you untick it too. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there.\n\nUntil an admin hides something, every role sees every section."
+          "text": "The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics & Data**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**, as does **Lost this week**, the Overview's Lost prompts page. **Lost this week** got its own line in December 2026: a role that had **Overview** off sees it until you untick it too. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there.\n\nUntil an admin hides something, every role sees every section."
         },
         {
           "heading": "Connect AI apps (MCP)",
@@ -8305,7 +8305,10 @@
         "mofu",
         "bofu",
         "top of the funnel",
-        "lost this week tab",
+        "lost and won prompts",
+        "lost prompts card",
+        "won prompts",
+        "where is the lost tab",
         "opportunities",
         "how opportunities are ordered",
         "opportunity volume",
@@ -8324,15 +8327,15 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-20",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
-          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has four tabs, **Overview**, **Lost this week**, **Mentions** and **Citations**, and a fifth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics & Data** group of the menu, with Prompts right after it."
+          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics & Data** group of the menu, with Prompts right after it."
         },
         {
           "heading": "The tabs and how to reach them",
-          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics & Data** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
+          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics & Data** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
         },
         {
           "heading": "Coming back to Visibility",
@@ -8425,6 +8428,10 @@
         {
           "heading": "Topics you win and lose",
           "text": "**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page."
+        },
+        {
+          "heading": "Lost and won prompts",
+          "text": "Above **Opportunities**, **Lost and won prompts** counts, over the period closest to your date range, the prompts where you lost ground and those where you gained:\n\n- **Lost prompts**: an AI platform stopped naming you, or names you 2 or more places lower.\n- **Won prompts**: a platform names you for the first time, or 2 or more places higher.\n\n24h compares your latest tracked day with the day before, 7d the last 7 days with the 7 before, and longer ranges the last 30 days with the 30 before. Click a half to open **Tracked Prompts** with its **Lost** or **Won** filter on. **Lost prompts in detail** opens the Lost prompts page, with who took each place. The card counts your country, not your topic. It's hidden when both are 0 or there's too little data to compare."
         },
         {
           "heading": "Opportunities",

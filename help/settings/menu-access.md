@@ -4,7 +4,7 @@ route: /dashboard/settings/menu-access
 keywords: [menu access, hide menu sections, role menu, customize menu, sidebar sections, page tabs, open an area, close an area, menu arrow, menu preview, connect ai apps, mcp button]
 synonyms: [hide pages from users, left menu per role, restrict menu, simplify sidebar, hide the mcp button]
 plan: all
-updated: 2026-12-16
+updated: 2026-12-21
 last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.3.0
@@ -23,7 +23,7 @@ The left menu lists the areas under **Analytics & Data** (track, measure and dis
 
 ## Choose what each role sees
 
-The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics & Data**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Lost this week**, **Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. **Lost this week** got its own line in December 2026: a role that had **Overview** off sees it until you untick it too. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.
+The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics & Data**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**, as does **Lost this week**, the Overview's Lost prompts page. **Lost this week** got its own line in December 2026: a role that had **Overview** off sees it until you untick it too. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.
 
 - **Admin** always sees **Everything**.
 - **Action Center** is on everyone's menu and can't be turned off.

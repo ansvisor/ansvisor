@@ -1,17 +1,17 @@
 ---
-title: Visibility’s Lost prompts tab
+title: Visibility’s Lost prompts page
 route: /dashboard/insights/lost
 keywords: [lost prompts, lost this week, lost spots, dropped out, moved down, took your place, today vs yesterday, last 7 days, last 30 days, compare periods, win back, compare answers, cited pages, daily losses, weekly losses, monthly losses]
 synonyms: [which prompts did we lose, where did we drop, who replaced us, prompts we stopped appearing in, lost rankings, what changed this week, what changed today, what changed this month]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: false
 sources: [docs/guides/answer-engine-insights.mdx]
 ---
-**Lost prompts** is a tab of **Visibility**, next to **Overview**. It lists the prompts where AI answers named you in an earlier period and no longer do, or name you much lower, and who took your place. Open it from the tabs under Visibility's header. It has its own line in **Settings › Menu access**, so an admin can hide it from a role's menu without hiding the **Overview**, or the other way round.
+**Lost prompts** is a page of **Visibility**, under **Overview**. It lists the prompts where AI answers named you in an earlier period and no longer do, or name you much lower, and who took your place. Open it with **Lost prompts in detail** on the Overview's **Lost and won prompts** card. It's no longer a tab: **Tracked Prompts** also lists these prompts with its **Lost** filter. It has its own line in **Settings › Menu access**, so an admin can hide it from a role's menu without hiding the **Overview**, or the other way round.
 
 ## Pick the periods to compare
 

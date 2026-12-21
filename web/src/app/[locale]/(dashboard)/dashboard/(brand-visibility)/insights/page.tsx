@@ -87,6 +87,7 @@ import { FirstMovesBand, useFirstMovesHidden } from './_first-moves';
 import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
 import { DataHealthCard } from './_data-health';
+import { MovesCard } from './_moves-card';
 import type { DataHealthRun } from '@/lib/data-health';
 import { Leaderboard } from './_leaderboard';
 import { TrendCard } from './_trend-card';
@@ -1376,6 +1377,10 @@ export default function InsightsPage() {
                   )}
                 </div>
               )}
+
+              {/* Lost and won prompts (owner, 2026-12-21): a summary in place of the Lost
+                  tab; each half opens Tracked Prompts on that filter. Its own read. */}
+              <MovesCard key={`moves-${brand.id}`} brandId={brand.id} filters={filters} />
 
               {/* Opportunities (VIS-011), under the map: stored suggestions, not period-scoped. */}
               {opportunities && (
