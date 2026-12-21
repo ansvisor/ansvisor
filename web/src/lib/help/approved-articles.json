@@ -8096,7 +8096,7 @@
         },
         {
           "heading": "Product pages",
-          "text": "On a product page, one with Product structured data, **Product description opening** checks that the description's first 40 words, or 250 characters, name the product type and at least two key attributes, such as a measure, a material, a fit or a use. ChatGPT appears to read only about that much of a description when it matches products to a shopping question. The finding shows where the opening ends. Other pages show this signal as n/a."
+          "text": "On product pages, **Product structured data** checks that `Product` or `ProductGroup` JSON-LD (including `@graph`, `AggregateOffer`, and variants) includes `name`, `image`, `description`, `brand`, an identifier (`sku`, `mpn`, or `gtin*`), offer `price`, `priceCurrency`, and `availability`, plus valid `aggregateRating` and `review` values when present. Non-product pages show n/a.\n\nOn a product page, one with Product structured data, **Product description opening** checks that the description's first 40 words, or 250 characters, name the product type and at least two key attributes, such as a measure, a material, a fit or a use. ChatGPT appears to read only about that much of a description when it matches products to a shopping question. The finding shows where the opening ends. Other pages show this signal as n/a."
         }
       ]
     },
