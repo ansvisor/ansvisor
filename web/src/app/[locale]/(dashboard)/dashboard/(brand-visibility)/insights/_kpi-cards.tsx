@@ -216,7 +216,7 @@ export function Sparkline({
   );
 }
 
-/** A card's look on the rail: its ground and border, its title, its dot, its line. */
+/** A card's look on the rail: its top stripe, its title, its dot, its line. */
 export interface KpiTint {
   card: string;
   ink: string;
@@ -225,70 +225,50 @@ export interface KpiTint {
 }
 
 /**
- * The rail's tones (owner's Option A, 21 Dec 2026): the share of voice
- * chart's five (RIVAL_COLORS), one per kind of measure, so cards that measure
- * the same kind of thing share one. Each is mixed into the card, 11% on the
- * light theme and 16% on the dark, its border 22% and 30%; the title and its
- * dot take the tone, lightened on the dark theme. Never red or green: the
- * number stays in the ink and only the change pill says up or down.
+ * The rail's cards (owner's Option C, 21 Dec 2026): a plain card (white, the
+ * dark card on the dark theme) with a thin stripe along its top, the title and
+ * its dot in the same colour, lightened on the dark theme. The colour follows
+ * the card's change (the owner, same day): green when it got better, orange
+ * when it got worse, yellow when it held; a card that shows no change (Tracked
+ * prompts, or no earlier period) has a colour of its own. The number stays in
+ * the ink; the change pill still says up or down.
  */
-export const KPI_TONES = {
-  teal: {
-    card: 'border-[color-mix(in_srgb,#3f6f68_22%,var(--card))] bg-[color-mix(in_srgb,#3f6f68_11%,var(--card))] dark:border-[color-mix(in_srgb,#3f6f68_30%,var(--card))] dark:bg-[color-mix(in_srgb,#3f6f68_16%,var(--card))]',
-    ink: 'text-[#3f6f68] dark:text-[color-mix(in_srgb,#3f6f68_45%,white)]',
-    dot: 'bg-[#3f6f68]',
-    line: 'text-[#3f6f68] dark:text-[color-mix(in_srgb,#3f6f68_45%,white)]',
+export const KPI_TREND_TINTS = {
+  good: {
+    card: 'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[#2f9e6a]',
+    ink: 'text-[#2f9e6a] dark:text-[color-mix(in_srgb,#2f9e6a_45%,white)]',
+    dot: 'bg-[#2f9e6a]',
+    line: 'text-[#2f9e6a] dark:text-[color-mix(in_srgb,#2f9e6a_45%,white)]',
   },
-  terracotta: {
-    card: 'border-[color-mix(in_srgb,#c2603f_22%,var(--card))] bg-[color-mix(in_srgb,#c2603f_11%,var(--card))] dark:border-[color-mix(in_srgb,#c2603f_30%,var(--card))] dark:bg-[color-mix(in_srgb,#c2603f_16%,var(--card))]',
-    ink: 'text-[#c2603f] dark:text-[color-mix(in_srgb,#c2603f_45%,white)]',
-    dot: 'bg-[#c2603f]',
-    line: 'text-[#c2603f] dark:text-[color-mix(in_srgb,#c2603f_45%,white)]',
+  bad: {
+    card: 'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[#e07a2f]',
+    ink: 'text-[#e07a2f] dark:text-[color-mix(in_srgb,#e07a2f_45%,white)]',
+    dot: 'bg-[#e07a2f]',
+    line: 'text-[#e07a2f] dark:text-[color-mix(in_srgb,#e07a2f_45%,white)]',
   },
-  slate: {
-    card: 'border-[color-mix(in_srgb,#5f7f9a_22%,var(--card))] bg-[color-mix(in_srgb,#5f7f9a_11%,var(--card))] dark:border-[color-mix(in_srgb,#5f7f9a_30%,var(--card))] dark:bg-[color-mix(in_srgb,#5f7f9a_16%,var(--card))]',
+  neutral: {
+    card: 'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[#d4a72c]',
+    // Yellow text is hard to read on white: a darker yellow for the title and line.
+    ink: 'text-[#9a7612] dark:text-[color-mix(in_srgb,#d4a72c_45%,white)]',
+    dot: 'bg-[#d4a72c]',
+    line: 'text-[#9a7612] dark:text-[color-mix(in_srgb,#d4a72c_45%,white)]',
+  },
+  none: {
+    card: 'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[#5f7f9a]',
     ink: 'text-[#5f7f9a] dark:text-[color-mix(in_srgb,#5f7f9a_45%,white)]',
     dot: 'bg-[#5f7f9a]',
     line: 'text-[#5f7f9a] dark:text-[color-mix(in_srgb,#5f7f9a_45%,white)]',
   },
-  mauve: {
-    card: 'border-[color-mix(in_srgb,#8c5e73_22%,var(--card))] bg-[color-mix(in_srgb,#8c5e73_11%,var(--card))] dark:border-[color-mix(in_srgb,#8c5e73_30%,var(--card))] dark:bg-[color-mix(in_srgb,#8c5e73_16%,var(--card))]',
-    ink: 'text-[#8c5e73] dark:text-[color-mix(in_srgb,#8c5e73_45%,white)]',
-    dot: 'bg-[#8c5e73]',
-    line: 'text-[#8c5e73] dark:text-[color-mix(in_srgb,#8c5e73_45%,white)]',
-  },
-  olive: {
-    card: 'border-[color-mix(in_srgb,#7a8450_22%,var(--card))] bg-[color-mix(in_srgb,#7a8450_11%,var(--card))] dark:border-[color-mix(in_srgb,#7a8450_30%,var(--card))] dark:bg-[color-mix(in_srgb,#7a8450_16%,var(--card))]',
-    ink: 'text-[#7a8450] dark:text-[color-mix(in_srgb,#7a8450_45%,white)]',
-    dot: 'bg-[#7a8450]',
-    line: 'text-[#7a8450] dark:text-[color-mix(in_srgb,#7a8450_45%,white)]',
-  },
-} as const satisfies Record<string, KpiTint>;
+} as const satisfies Record<Tone | 'none', KpiTint>;
 
-export type KpiTone = keyof typeof KPI_TONES;
+/** On the rail: the card's colour follows its change (KPI_TREND_TINTS). */
+export const TREND_TINT = 'trend';
 
-/** Each card's tone by what it measures: presence, mentions and citations, volume, rank, tone. */
-export const KPI_TONE_OF: Record<KpiKey, KpiTone> = {
-  // Presence: how much of the answers you're in.
-  visibility: 'teal',
-  shareOfVoice: 'teal',
-  coverage: 'teal',
-  // Being named and cited.
-  mentions: 'slate',
-  citations: 'slate',
-  citationRate: 'slate',
-  citationShare: 'slate',
-  // Volume: what's tracked.
-  trackedPrompts: 'terracotta',
-  trackedAnswers: 'terracotta',
-  // Rank: where answers name you.
-  avgPosition: 'mauve',
-  firstPlace: 'mauve',
-  // Tone of the answers.
-  netSentiment: 'olive',
-};
+/** A card that never shows a change: always the colour of its own. */
+const NO_CHANGE_CARDS: ReadonlySet<KpiKey> = new Set(['trackedPrompts']);
 
-const tintOf = (key: KpiKey): KpiTint => KPI_TONES[KPI_TONE_OF[key]];
+const tintOf = (key: KpiKey): KpiTint | typeof TREND_TINT =>
+  NO_CHANGE_CARDS.has(key) ? KPI_TREND_TINTS.none : TREND_TINT;
 
 /** The change as a pill: green up, red down, neutral at ±0, with dark-theme pairs. */
 const DELTA_PILL: Record<Tone, string> = {
@@ -344,8 +324,8 @@ interface MetricCardProps {
   openActions?: { text: string; action: string; label: string; onOpen: () => void } | null;
   /** Compact: a smaller card under the main ones, with less padding and a smaller value. */
   size?: 'default' | 'compact';
-  /** On the rail: the card's soft colour and a filled line (KpiTint). */
-  tint?: KpiTint;
+  /** On the rail: the card's stripe and a filled line (KpiTint), or TREND_TINT for its change's. */
+  tint?: KpiTint | typeof TREND_TINT;
   /**
    * The page's main number (the owner's mockup, idea 6): its card takes the
    * warm light in its corner; the number keeps its colour. One a page.
@@ -385,10 +365,12 @@ export function MetricCard({
   size = 'default',
   main = false,
   pin,
-  tint,
+  tint: tintProp,
 }: MetricCardProps) {
   const clickable = typeof onClick === 'function';
   const compact = size === 'compact';
+  // On the rail the colour follows the change: none shown, the card's own.
+  const tint = tintProp === TREND_TINT ? KPI_TREND_TINTS[delta ? delta.tone : 'none'] : tintProp;
   return (
     <Card
       data-kpi-size={compact ? 'compact' : undefined}
