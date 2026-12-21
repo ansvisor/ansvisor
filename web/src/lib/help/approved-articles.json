@@ -3434,6 +3434,8 @@
       "keywords": [
         "citations",
         "source classes",
+        "who ai cites over time",
+        "source class trend",
         "earned media",
         "gap sites",
         "outreach list",
@@ -3461,7 +3463,7 @@
         "citations page"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -3482,6 +3484,10 @@
         {
           "heading": "Source classes",
           "text": "Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: Editorial, Review, Institutional and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
+        },
+        {
+          "heading": "Who AI cites over time",
+          "text": "Under the five class cards, **Who AI cites over time** shows the same classes day by day for the last 30 days of the selected range: one column a day, split by each class's share of that day's citations. Point at a column to read its day and shares; a grey column is a day with no citations. Above it, a line says how many points **Yours** moved from the first week to the last, so you can see your own pages gain or lose ground. It follows the platform, country and topic filters, and is left out when there's nothing to draw."
         },
         {
           "heading": "User content in your markets",
@@ -5386,6 +5392,11 @@
       "keywords": [
         "mentions",
         "sentiment",
+        "what ai says about you",
+        "praise",
+        "criticism",
+        "fix criticism",
+        "answers that skip you",
         "brand mentions",
         "mention rate",
         "net sentiment",
@@ -5406,7 +5417,7 @@
         "answers view"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -5423,6 +5434,14 @@
         {
           "heading": "Summary view",
           "text": "The **Summary** opens with a summary line on a dark card, as on Visibility: net sentiment and its change, the platform behind most of that change, and the competitors AI usually names next to you. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. Four cards follow: **Total mentions**, **Mention rate**, **Prompts with mentions**, and **Net sentiment** with its positive, neutral and negative split. **Mentions & sentiment over time** draws one point per day; the 24h view has no trend. **By AI platform** compares the platforms and notes when two platforms' net sentiment is 40 or more points apart. **Competitor framing** shows how often AI names each competitor and, under **Also names you**, how many of those answers name you too; your own row shows a dash there."
+        },
+        {
+          "heading": "Answers that skip you",
+          "text": "Under the four cards on **Summary**, one bar holds every AI answer to your tracked prompts in the period. It opens with the share that name you, such as **25% of AI answers name you**. The bar shows the answers that name you, split into positive, neutral and negative, then the ones that skip you, the room left to win. Beside **Skip you**, the competitor AI names most often in those answers says in how many of them it is named, such as **Profound named in 219 of them**. When sentiment is off for the brand, the answers that name you are one part."
+        },
+        {
+          "heading": "What AI says about you",
+          "text": "Under the four cards on **Summary**, **What AI says about you** quotes the passages around your brand in the newest answers that name it, grouped **Praise**, **Neutral** and **Criticism** by the answer's tone; each group shows how many answers it holds. It opens on Criticism when there is any. Each quote shows its platform, prompt and day, five at a time; **See all** opens them on **Answers**, filtered by that tone. On a criticism, **Fix** sends the answer to the Action Center as one action, quoting the passage, with tasks on the sources the answer cites. The card isn't shown when sentiment is off for the brand."
         },
         {
           "heading": "Changes from the previous period",
@@ -6390,7 +6409,7 @@
         "stop the emails"
       ],
       "plan": "all",
-      "updated": "2026-12-20",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -6430,7 +6449,7 @@
         },
         {
           "heading": "Lost this week, on Weekly",
-          "text": "A **Weekly** pulse, by email or in Slack, also has **Lost this week**, when you lost any spots. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.\n\nIt says how many spots you lost and on how many prompts, which competitor took the most, and how many of the week before's lost spots are back. The first three are listed, each with its prompt, engine, your place before and now and who took your place. **See what you lost** opens the **Lost this week** tab of **Visibility**.\n\nThe same count comes in your Monday summary, under the brand's visibility. Daily and Only when notable pulses don't have it, and the webhook doesn't carry it."
+          "text": "A **Weekly** pulse, by email or in Slack, also has **Lost this week**, when you lost any spots. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.\n\nIt says how many spots you lost and on how many prompts, which competitor took the most, and how many of the week before's lost spots are back. The first three are listed, each with its prompt, engine, your place before and now and who took your place. **See what you lost** opens the Lost prompts page of **Visibility**.\n\nThe same count comes in your Monday summary, under the brand's visibility. Daily and Only when notable pulses don't have it, and the webhook doesn't carry it."
         },
         {
           "heading": "Repeats and collection problems",
@@ -7306,7 +7325,7 @@
         },
         {
           "heading": "Choose what each role sees",
-          "text": "The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics & Data**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**, as does **Lost this week**, the Overview's Lost prompts page. **Lost this week** got its own line in December 2026: a role that had **Overview** off sees it until you untick it too. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there.\n\nUntil an admin hides something, every role sees every section."
+          "text": "The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics & Data**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. The Lost prompts page goes with **Overview**: it has no line of its own. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there.\n\nUntil an admin hides something, every role sees every section."
         },
         {
           "heading": "Connect AI apps (MCP)",
@@ -8253,6 +8272,8 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "you vs rivals",
+        "rivals by platform",
         "rival alerts",
         "competitor passed you",
         "you overtook",
@@ -8412,6 +8433,10 @@
           "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the points you need to pass the brand ahead, such as **4.1 pts to pass #2**, and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
         },
         {
+          "heading": "You vs. rivals",
+          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform. ChatGPT, Gemini and Google AI Overviews come first, then the rest by name. With many platforms the table scrolls sideways while the brand and **All** stay in place. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: how early answers name each brand, from 0 to 1; higher is earlier.\n- **Sentiment**: your net sentiment. Rivals' tone isn't measured, so their rows show a dash."
+        },
+        {
           "heading": "By AI platform",
           "text": "**By AI platform** is a table with each platform's **Visibility**, **Change**, **Coverage**, **Share of voice** and **Avg. pos**. The row with the biggest drop is highlighted.\n\nA platform with too few answers shows **Low sample** or **No runs this period** instead of numbers. Use the table to send your content work toward your weakest platform.\n\nEach platform has one name everywhere in Ansvisor, in reports and e-mails too: Google's Gemini app is **Gemini**. Answers from an AI model asked directly, not through its app, have **API** after the name: **ChatGPT API**, **Gemini API** and **Claude API**."
         },
@@ -8535,6 +8560,7 @@
       "route": "/dashboard/insights",
       "keywords": [
         "visibility score",
+        "platform filter",
         "position",
         "mentions",
         "citations",
@@ -8558,7 +8584,7 @@
         "share of cited links"
       ],
       "plan": "all",
-      "updated": "2026-12-06",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -8579,6 +8605,10 @@
         {
           "heading": "Coverage, share of voice and the other rates",
           "text": "The key metric cards on the **Visibility** page also show:\n\n- **Coverage**: the share of answered prompts where you appear at least once.\n- **Share of voice**: your mentions out of all mentions of tracked brands.\n- **Avg. position**: where you're named in the answers that name you. Lower is better.\n- **Citation rate**: the share of answers that cite your domain.\n- **Named first**: of the answers that name you, the share that name you before any other brand.\n- **Citation share**: of every link the answers cite, the share that points to your site. Citation rate counts answers; this counts links.\n- **Net sentiment**: the positive minus the negative share of the answers that name you.\n\nA rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change."
+        },
+        {
+          "heading": "One platform at a time",
+          "text": "The **AI model** filter on the **Visibility** page narrows every key metric card to one platform's answers. While it is set, a line above the cards says so, such as **ChatGPT only**, and the **Tracked AI answers** card says it too, so a smaller answer count isn't read as every platform's. **Show all platforms** clears the filter."
         },
         {
           "heading": "Position and Performance",

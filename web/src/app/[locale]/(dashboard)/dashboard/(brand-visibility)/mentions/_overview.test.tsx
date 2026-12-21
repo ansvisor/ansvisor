@@ -10,6 +10,7 @@ import {
 } from '@/components/brand-visibility/shell-context';
 import { DEFAULT_MENTIONS_FILTERS } from '@/lib/mentions-filters';
 import type { MentionPlatformRow, MentionsOverview, MentionTotals } from '@/lib/mentions-overview';
+import { AnswerReach } from './_answer-reach';
 import { CompetitorTable } from './_competitor-table';
 import { Headline } from './_headline';
 import { MentionsOverviewTab } from './_overview';
@@ -24,6 +25,8 @@ vi.mock('@/lib/visibility-reads', () => ({
 }));
 // The chart is loaded on demand and measured; its card is not what these tests read.
 vi.mock('./_trend-card', () => ({ TrendCard: () => null }));
+// What AI says about you reads its own quotes; _what-ai-says.test.tsx covers it.
+vi.mock('./_what-ai-says', () => ({ WhatAiSays: () => <div data-slot="what-ai-says" /> }));
 // Chat's side panel, for the summary line's Ask why; none unless a test gives one.
 const panel = vi.hoisted(() => ({
   current: null as null | {
@@ -401,6 +404,64 @@ describe('a brand whose sentiment staff turned off (00622)', () => {
     expect(rows[1].className).not.toContain('bg-red-50');
     expect(rows[1].textContent).not.toContain('negative net sentiment');
     expect(container.textContent).not.toContain('Platforms disagree');
+  });
+
+  it('shows the answers naming you as one part in Answers that skip you', () => {
+    render(<AnswerReach overview={overview} brand="Ansvisor" />);
+    const parts = [...container.querySelectorAll('[data-part]')].map((el) =>
+      el.getAttribute('data-part'),
+    );
+    expect(parts).toEqual(['named', 'skipped']);
+    expect(container.textContent).not.toMatch(/Positive|Negative/);
+  });
+});
+
+describe('AnswerReach', () => {
+  it('puts every answer in one bar: naming you by tone, then those that skip you', () => {
+    render(<AnswerReach overview={overview} brand="Ansvisor" />);
+    // 100 of 400 answers name you: 48 positive, 38 neutral, 14 negative; 300 skip you.
+    expect(container.querySelector('h3')?.textContent).toBe('25% of AI answers name you');
+    expect(container.textContent).toContain('100 of 400 answers');
+    const widths = [...container.querySelectorAll<HTMLElement>('[data-part]')].map((el) => [
+      el.getAttribute('data-part'),
+      el.style.width,
+    ]);
+    expect(widths).toEqual([
+      ['positive', '12%'],
+      ['neutral', '9.5%'],
+      ['negative', '3.5%'],
+      ['skipped', '75%'],
+    ]);
+    expect(container.querySelector('[data-legend="skipped"]')?.textContent).toBe(
+      // Profound: 260 answers, 41 name you too → 219 without you, the most.
+      'Skip you300 · Profound named in 219 of them',
+    );
+  });
+
+  it('names no rival when every rival answer names you too', () => {
+    render(
+      <AnswerReach
+        overview={{
+          ...overview,
+          competitors: [
+            {
+              competitorId: 'p',
+              name: 'Profound',
+              mentions: 9,
+              coMentions: 9,
+              previousMentions: 0,
+            },
+          ],
+        }}
+        brand="Ansvisor"
+      />,
+    );
+    expect(container.querySelector('[data-slot="reach-rival"]')).toBeNull();
+  });
+
+  it('shows nothing without answers', () => {
+    render(<AnswerReach overview={{ ...overview, current: totals({}) }} brand="Ansvisor" />);
+    expect(container.querySelector('[data-slot="answer-reach"]')).toBeNull();
   });
 });
 

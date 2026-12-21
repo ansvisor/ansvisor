@@ -233,6 +233,43 @@ export function sentimentSplit(
   };
 }
 
+/**
+ * "Answers that skip you": every answer in the window split into those that
+ * name the brand, by tone, and those that don't, with the rival named most
+ * often in the ones that don't (its answers less those naming you too).
+ * Null with no answers.
+ */
+export function answerReach(o: Pick<MentionsOverview, 'current' | 'competitors'>): {
+  answers: number;
+  named: number;
+  positive: number;
+  neutral: number;
+  negative: number;
+  skipped: number;
+  rival: { name: string; answers: number } | null;
+} | null {
+  const { answers, mentions, positive, negative } = o.current;
+  if (answers <= 0) return null;
+  const named = Math.min(mentions, answers);
+  let rival: { name: string; answers: number } | null = null;
+  for (const c of o.competitors) {
+    const without = Math.max(0, c.mentions - c.coMentions);
+    if (without > 0 && (!rival || without > rival.answers)) {
+      rival = { name: c.name, answers: without };
+    }
+  }
+  const skipped = answers - named;
+  return {
+    answers,
+    named,
+    positive,
+    neutral: Math.max(0, named - positive - negative),
+    negative,
+    skipped,
+    rival: rival && skipped > 0 ? { ...rival, answers: Math.min(rival.answers, skipped) } : null,
+  };
+}
+
 /** %positive − %negative of the mentions, −100…+100; null with no mentions. */
 export function netSentiment(t: Omit<Counts, 'answers'>): number | null {
   const split = sentimentSplit(t);

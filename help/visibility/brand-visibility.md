@@ -1,7 +1,7 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, you vs rivals, rivals by platform, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-21
@@ -123,6 +123,15 @@ The trend also marks the latest three days on which actions were completed, each
 The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the points you need to pass the brand ahead, such as **4.1 pts to pass #2**, and the platform where that brand leads you most.
 
 **Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page.
+
+## You vs. rivals
+
+Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:
+
+- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform. ChatGPT, Gemini and Google AI Overviews come first, then the rest by name. With many platforms the table scrolls sideways while the brand and **All** stay in place. Stronger gold marks higher values.
+- **Share of voice**: each brand's mentions out of every tracked brand's mentions.
+- **Position**: how early answers name each brand, from 0 to 1; higher is earlier.
+- **Sentiment**: your net sentiment. Rivals' tone isn't measured, so their rows show a dash.
 
 ## By AI platform
 

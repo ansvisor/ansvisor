@@ -4,8 +4,8 @@ route: /dashboard/settings/notifications
 keywords: [rivals this week, who passed you, leaderboard rank in the pulse, daily pulse, digest, notifications, email summary, highlights, warnings, lost this week, lost spots, weekly pulse]
 synonyms: [daily email, weekly email, brand digest, visibility alerts, stop the emails]
 plan: all
-updated: 2026-12-20
-last_checked: 2026-12-20
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -64,7 +64,7 @@ A **Weekly** pulse, by email or in Slack, opens with **Rivals this week**: your 
 
 A **Weekly** pulse, by email or in Slack, also has **Lost this week**, when you lost any spots. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.
 
-It says how many spots you lost and on how many prompts, which competitor took the most, and how many of the week before's lost spots are back. The first three are listed, each with its prompt, engine, your place before and now and who took your place. **See what you lost** opens the **Lost this week** tab of **Visibility**.
+It says how many spots you lost and on how many prompts, which competitor took the most, and how many of the week before's lost spots are back. The first three are listed, each with its prompt, engine, your place before and now and who took your place. **See what you lost** opens the Lost prompts page of **Visibility**.
 
 The same count comes in your Monday summary, under the brand's visibility. Daily and Only when notable pulses don't have it, and the webhook doesn't carry it.
 

@@ -71,6 +71,8 @@ function render(
     stale?: { day: string | null; paused: boolean } | null;
     firstDays?: boolean;
     series?: KpiSeriesDay[] | null;
+    platform?: string | null;
+    onAllPlatforms?: () => void;
   } = {},
 ) {
   act(() => {
@@ -681,6 +683,34 @@ describe('the Tracked AI answers card', () => {
     expect(card().getAttribute('aria-label')).toBe('Tracked AI answers: open the answers');
     act(() => card().click());
     expect(onBreakdown).toHaveBeenLastCalledWith('visibility', 'answers');
+  });
+});
+
+describe('a platform filter', () => {
+  const card = () =>
+    [...container.querySelectorAll<HTMLElement>('[data-slot="card"]')].find(
+      (el) => el.querySelector('span[title]')?.getAttribute('title') === 'Tracked AI answers',
+    )!;
+  const note = () => container.querySelector<HTMLElement>('[data-slot="kpi-platform-note"]');
+
+  /** "240+ answers" on ChatGPT alone was read as every platform's (owner, 21 Dec 2026). */
+  it('says the cards count that platform only, on the row and on Tracked AI answers', () => {
+    const onAllPlatforms = vi.fn();
+    render(plan(47, 50), { totalResults: 240 }, { platform: 'ChatGPT', onAllPlatforms });
+    expect(note()?.textContent).toContain('ChatGPT only');
+    expect(note()?.textContent).toContain('every card counts ChatGPT answers, not all platforms');
+    expect(card().textContent).toContain('ChatGPT only');
+    act(() =>
+      container.querySelector<HTMLButtonElement>('[data-slot="kpi-all-platforms"]')!.click(),
+    );
+    expect(onAllPlatforms).toHaveBeenCalledOnce();
+    expect(onBreakdown).not.toHaveBeenCalled();
+  });
+
+  it('says nothing on all platforms', () => {
+    render(plan(47, 50), { totalResults: 240 });
+    expect(note()).toBeNull();
+    expect(card().textContent).not.toContain(' only');
   });
 });
 

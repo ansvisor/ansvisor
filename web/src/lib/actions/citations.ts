@@ -173,6 +173,63 @@ function dailyArgs(brandId: string, filters: CitationsFilters, window: DayWindow
   };
 }
 
+// ─── Source classes over time ─────────────────────────────────────────────────
+
+/** Days the Source classes trend covers (owner's mockup, 21 Dec 2026). */
+const CLASS_TREND_DAYS = 30;
+
+export interface CitationClassDay {
+  /** 'YYYY-MM-DD', UTC. */
+  day: string;
+  yours: number;
+  earned: number;
+  social: number;
+  competitor: number;
+  gap: number;
+}
+
+/**
+ * Citations › Source classes over time (00651): each day's citations by
+ * class over the 30 days ending with the selected range, under its platform,
+ * country and topic filters. The page sends the domains of Yours,
+ * Competitor, Gap and Social as it classified them for the card; every
+ * other domain is Earned, with the window's last day. Days without citations
+ * are left out. Null before 00651 is applied (PGRST202).
+ */
+export async function getCitationClassTrend(
+  brandId: string,
+  filters: CitationsFilters,
+  classes: { yours: string[]; competitor: string[]; gap: string[]; social: string[] },
+): Promise<{ dayTo: string; days: CitationClassDay[] } | null> {
+  const supabase = await dbClient();
+  const window = await rollupWindow(supabase, brandId, filters);
+  const dayTo = window?.dayTo ?? new Date().toISOString().slice(0, 10);
+  const from = new Date(`${dayTo}T00:00:00Z`);
+  from.setUTCDate(from.getUTCDate() - (CLASS_TREND_DAYS - 1));
+  const dayFrom = from.toISOString().slice(0, 10);
+  const { data, error } = await supabase.rpc('citation_classes_by_day_daily', {
+    ...dailyArgs(brandId, filters, { dayFrom, dayTo }),
+    p_day_from: dayFrom,
+    p_day_to: dayTo,
+    p_yours: classes.yours,
+    p_competitor: classes.competitor,
+    p_gap: classes.gap,
+    p_social: classes.social,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  const num = (v: unknown) => Number(v) || 0;
+  const days = (Array.isArray(data) ? (data as Record<string, unknown>[]) : []).map((d) => ({
+    day: String(d.day ?? ''),
+    yours: num(d.yours),
+    earned: num(d.earned),
+    social: num(d.social),
+    competitor: num(d.competitor),
+    gap: num(d.gap),
+  }));
+  return { dayTo, days };
+}
+
 // ─── Main action ──────────────────────────────────────────────────────────────
 
 /** URL rows the overview asks for. The table paginates a hundred at a time. */

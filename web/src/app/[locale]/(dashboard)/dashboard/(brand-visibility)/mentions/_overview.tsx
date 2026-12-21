@@ -9,15 +9,19 @@ import { useBrandVisibilityShell } from '@/components/brand-visibility/shell-con
 import { useBrandFreshness } from '@/components/providers/brand-freshness-provider';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { mentionsQuery, type MentionsFilters } from '@/lib/mentions-filters';
+import type { MentionSentiment } from '@/lib/mentions-list';
 import type { MentionsOverview } from '@/lib/mentions-overview';
 import { cn } from '@/lib/utils';
 import { getMentionsOverview } from '@/lib/visibility-reads';
+import { AnswerReach } from './_answer-reach';
 import { CompetitorTable } from './_competitor-table';
 import { Headline } from './_headline';
 import { OverviewKpis } from './_overview-kpis';
 import { PlatformTable } from './_platform-table';
 import { scheduleRead } from './_read-delay';
+import { WhatAiSays } from './_what-ai-says';
 import { TrendCard } from './_trend-card';
 
 type Loaded =
@@ -45,12 +49,17 @@ export function MentionsOverviewTab({
   brandId,
   brand,
   filters,
+  onSeeTone,
 }: {
   brandId: string;
   brand: string;
   filters: MentionsFilters;
+  /** Opens the Mentions tab on one tone, from What AI says about you. */
+  onSeeTone?: (tone: MentionSentiment) => void;
 }) {
   const t = useTranslations('mentions.overview');
+  // No quotes by tone when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
   const { cache, shown, arriving } = useBrandVisibilityShell();
   // The brand's figures are old (paused, or no run for 36 hours): no change shows.
   const datedOnly = useBrandFreshness().stale;
@@ -130,6 +139,16 @@ export function MentionsOverviewTab({
         <>
           <Headline overview={overview} brand={brand} stale={datedOnly} />
           <OverviewKpis overview={overview} brand={brand} stale={datedOnly} />
+          {sentimentShown && overview.current.mentions > 0 && (
+            <WhatAiSays
+              brandId={brandId}
+              brand={brand}
+              query={query}
+              overview={overview}
+              onSeeAll={onSeeTone}
+            />
+          )}
+          <AnswerReach overview={overview} brand={brand} />
           {/* Each card keeps its own height: the table grows with the platforms. */}
           <div className="grid items-start gap-3 xl:grid-cols-2">
             <TrendCard overview={overview} />
