@@ -4,22 +4,36 @@
  * (site-pages.js) and Site Audit's sitemap read (audit/site-files.js).
  */
 
-/** An XML text's entities and CDATA as text, its runs of space as one. */
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/** A numeric reference's character; one past the last Unicode code point stays as written. */
+const char = (ref, code) => (code <= 0x10ffff ? String.fromCodePoint(code) : ref);
+
+/**
+ * An XML text's entities and CDATA as text, its runs of space as one. One pass, so
+ * `&amp;lt;` reads as `&lt;` and CDATA keeps its content as written.
+ */
 export const decode = (s) =>
   s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(
+      /<!\[CDATA\[([\s\S]*?)\]\]>|&(?:#[xX]([\da-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos|nbsp));/g,
+      (ref, cdata, hex, dec, name) => {
+        if (cdata !== undefined) return cdata;
+        if (hex) return char(ref, parseInt(hex, 16));
+        if (dec) return char(ref, Number(dec));
+        return ENTITIES[name];
+      },
+    )
     .replace(/\s+/g, ' ')
     .trim();
 
+/** An optional namespace prefix, such as `sm:` or the `ns0:` Python's ElementTree writes. */
+const PREFIX = '(?:[\\w.-]+:)?';
+
 const tag = (block, name) => {
-  const m = block.match(new RegExp(`<(?:[a-z]+:)?${name}>([\\s\\S]*?)</(?:[a-z]+:)?${name}>`, 'i'));
+  const m = block.match(
+    new RegExp(`<${PREFIX}${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${PREFIX}${name}>`, 'i'),
+  );
   return m ? decode(m[1]) : null;
 };
 
@@ -28,7 +42,7 @@ export function parseSitemap(xml) {
   const blocks = (name) =>
     [
       ...String(xml).matchAll(
-        new RegExp(`<(?:[a-z]+:)?${name}\\b[^>]*>([\\s\\S]*?)</(?:[a-z]+:)?${name}>`, 'gi'),
+        new RegExp(`<${PREFIX}${name}\\b[^>]*>([\\s\\S]*?)</${PREFIX}${name}>`, 'gi'),
       ),
     ].map((m) => m[1]);
   return {
