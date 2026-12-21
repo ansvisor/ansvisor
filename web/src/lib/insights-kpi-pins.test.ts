@@ -7,6 +7,7 @@ import {
   placeTrackedAnswers,
   toggleKpiPin,
   unpinnedKpis,
+  kpiRail,
 } from './insights-kpi-pins';
 
 describe('the pinned metric cards', () => {
@@ -96,5 +97,33 @@ describe('the pinned metric cards', () => {
     // Nothing to place: no Tracked prompts in the row, or the card already in it.
     expect(placeTrackedAnswers(['visibility', 'mentions'])).toBeNull();
     expect(placeTrackedAnswers(['trackedAnswers', 'trackedPrompts'])).toBeNull();
+  });
+});
+
+describe('the rail (owner, 21 Dec 2026)', () => {
+  it('shows every card: the five defaults, the rates, and Net sentiment last', () => {
+    expect(
+      kpiRail(['trackedPrompts', 'trackedAnswers', 'visibility', 'mentions', 'citations']),
+    ).toEqual([
+      'trackedPrompts',
+      'trackedAnswers',
+      'visibility',
+      'mentions',
+      'citations',
+      'shareOfVoice',
+      'avgPosition',
+      'coverage',
+      'citationRate',
+      'citationShare',
+      'firstPlace',
+      'netSentiment',
+    ]);
+  });
+
+  it('puts the pinned cards first, but never Net sentiment', () => {
+    const rail = kpiRail(['netSentiment', 'coverage', 'visibility']);
+    expect(rail.slice(0, 2)).toEqual(['coverage', 'visibility']);
+    expect(rail.at(-1)).toBe('netSentiment');
+    expect([...rail].sort()).toEqual([...KPI_KEYS].sort());
   });
 });

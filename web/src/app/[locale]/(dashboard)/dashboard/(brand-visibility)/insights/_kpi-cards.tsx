@@ -1,14 +1,15 @@
 'use client';
 
 import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
-import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   HelpCircle,
   Layers,
@@ -43,14 +44,13 @@ import type { PromptComparison } from '@/lib/insights-same-prompts';
 import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import {
   DEFAULT_KPI_PINS,
-  KPI_KEYS,
   KPI_PINS_STORAGE_KEY,
-  MAX_KPI_PINS,
+  KPI_RAIL_REST,
+  kpiRail,
   normalizeKpiPins,
   placeTrackedAnswers,
   toggleKpiPin,
   TRACKED_ANSWERS_PLACED_KEY,
-  unpinnedKpis,
   type KpiKey,
 } from '@/lib/insights-kpi-pins';
 import { readKpiPins, saveKpiPins } from '@/lib/actions/kpi-pins';
@@ -140,11 +140,20 @@ export function InfoTip({ content }: { content: string }) {
  * A daily sparkline. Days without a value are skipped; fewer than two
  * points draw nothing. Grey normally, red when the card's change is bad.
  */
-export function Sparkline({ values, bad }: { values: (number | null)[]; bad: boolean }) {
+export function Sparkline({
+  values,
+  bad,
+  tint,
+}: {
+  values: (number | null)[];
+  bad: boolean;
+  /** The card's colour: the line in it over a soft fill down to the card's foot. */
+  tint?: KpiTint;
+}) {
   const points = values
     .map((v, i) => (v === null ? null : { i, v }))
     .filter((p): p is { i: number; v: number } => p !== null);
-  if (points.length < 2) return <div className="h-6" aria-hidden />;
+  if (points.length < 2) return <div className={tint ? 'h-10' : 'h-6'} aria-hidden />;
   const min = Math.min(...points.map((p) => p.v));
   const max = Math.max(...points.map((p) => p.v));
   const last = values.length - 1 || 1;
@@ -155,6 +164,35 @@ export function Sparkline({ values, bad }: { values: (number | null)[]; bad: boo
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(' ');
+  if (tint) {
+    const first = coords.split(' ')[0].split(',')[0];
+    const last = coords.split(' ').at(-1)!.split(',')[0];
+    return (
+      <svg
+        viewBox="0 0 100 24"
+        preserveAspectRatio="none"
+        data-slot="kpi-spark-fill"
+        className={cn(
+          '-mx-4 h-10 w-[calc(100%+2rem)]',
+          bad ? 'text-red-500 dark:text-red-400' : tint.line,
+        )}
+        aria-hidden
+      >
+        <polygon
+          points={`${first},24 ${coords} ${last},24`}
+          fill="currentColor"
+          fillOpacity={0.16}
+        />
+        <polyline
+          points={coords}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    );
+  }
   return (
     <svg
       viewBox="0 0 100 24"
@@ -175,6 +213,54 @@ export function Sparkline({ values, bad }: { values: (number | null)[]; bad: boo
     </svg>
   );
 }
+
+/** A card's colour on the rail: its fill and border, its label and value, its line. */
+export interface KpiTint {
+  card: string;
+  ink: string;
+  line: string;
+}
+
+/**
+ * The rail's soft colours (owner's mockup, 21 Dec 2026), in Ansvisor's warm
+ * tones, each with its dark-theme pair; a card keeps its colour wherever it
+ * sits on the rail.
+ */
+const TINTS: readonly KpiTint[] = [
+  {
+    card: 'border-amber-200/80 bg-amber-50/70 dark:border-amber-900/50 dark:bg-amber-950/25',
+    ink: 'text-amber-800 dark:text-amber-300',
+    line: 'text-amber-600 dark:text-amber-400',
+  },
+  {
+    card: 'border-teal-200/80 bg-teal-50/70 dark:border-teal-900/50 dark:bg-teal-950/25',
+    ink: 'text-teal-800 dark:text-teal-300',
+    line: 'text-teal-600 dark:text-teal-400',
+  },
+  {
+    card: 'border-sky-200/80 bg-sky-50/70 dark:border-sky-900/50 dark:bg-sky-950/25',
+    ink: 'text-sky-800 dark:text-sky-300',
+    line: 'text-sky-600 dark:text-sky-400',
+  },
+  {
+    card: 'border-rose-200/80 bg-rose-50/70 dark:border-rose-900/50 dark:bg-rose-950/25',
+    ink: 'text-rose-800 dark:text-rose-300',
+    line: 'text-rose-600 dark:text-rose-400',
+  },
+  {
+    card: 'border-lime-200/80 bg-lime-50/70 dark:border-lime-900/50 dark:bg-lime-950/25',
+    ink: 'text-lime-800 dark:text-lime-300',
+    line: 'text-lime-700 dark:text-lime-400',
+  },
+  {
+    card: 'border-orange-200/80 bg-orange-50/70 dark:border-orange-900/50 dark:bg-orange-950/25',
+    ink: 'text-orange-800 dark:text-orange-300',
+    line: 'text-orange-600 dark:text-orange-400',
+  },
+];
+
+const tintOf = (key: KpiKey): KpiTint =>
+  TINTS[Math.max(0, KPI_RAIL_REST.indexOf(key)) % TINTS.length];
 
 /** The plan's prompt locations as a fill bar: amber from 80%, red when full. */
 function QuotaBar({ used, limit, label }: { used: number; limit: number; label: string }) {
@@ -223,6 +309,8 @@ interface MetricCardProps {
   openActions?: { text: string; action: string; label: string; onOpen: () => void } | null;
   /** Compact: a smaller card under the main ones, with less padding and a smaller value. */
   size?: 'default' | 'compact';
+  /** On the rail: the card's soft colour and a filled line (KpiTint). */
+  tint?: KpiTint;
   /**
    * The page's main number (the owner's mockup, idea 6): its card takes the
    * warm light in its corner; the number keeps its colour. One a page.
@@ -262,6 +350,7 @@ export function MetricCard({
   size = 'default',
   main = false,
   pin,
+  tint,
 }: MetricCardProps) {
   const clickable = typeof onClick === 'function';
   const compact = size === 'compact';
@@ -287,11 +376,17 @@ export function MetricCard({
       className={cn(
         'group relative flex min-w-0 flex-col rounded-xl px-4',
         compact ? 'gap-1 pt-2.5 pb-2' : 'gap-1.5 pt-3.5 pb-2.5',
+        tint && ['overflow-hidden', tint.card],
         clickable &&
           'cursor-pointer transition-colors hover:border-foreground/30 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       )}
     >
-      <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div
+        className={cn(
+          'flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider',
+          tint ? tint.ink : 'text-muted-foreground',
+        )}
+      >
         {/* One line, cut with an ellipsis on narrow cards; the full text on hover. */}
         <span className="truncate" title={label}>
           {label}
@@ -359,6 +454,7 @@ export function MetricCard({
           className={cn(
             'font-semibold leading-tight tracking-tight tabular-nums',
             compact ? 'text-xl' : 'text-[28px]',
+            tint?.ink,
           )}
         >
           {value}
@@ -381,7 +477,7 @@ export function MetricCard({
       ) : quota ? (
         <QuotaBar used={quota.used} limit={quota.limit} label={quota.label} />
       ) : (
-        <Sparkline values={spark ?? []} bad={delta?.tone === 'bad'} />
+        <Sparkline values={spark ?? []} bad={delta?.tone === 'bad'} tint={tint} />
       )}
       {answers && (
         <div className="-mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
@@ -432,7 +528,84 @@ export function MetricCard({
   );
 }
 
-// ─── The two rows ─────────────────────────────────────────────────────────────
+// ─── The rail ─────────────────────────────────────────────────────────────────
+
+/**
+ * The cards on one row that slides sideways (owner's mockup, 21 Dec 2026):
+ * as many as fit, by the row's own width, and round arrow buttons at its
+ * ends to slide to the rest. An arrow is dimmed at its end of the row, and
+ * neither shows when every card fits.
+ */
+function KpiRail({ children }: { children: React.ReactNode }) {
+  const t = useTranslations('insights.kpi');
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const railId = useId();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      // Right to left, scrollLeft runs from 0 down to −max.
+      const at = Math.abs(el.scrollLeft);
+      setEdges({ start: at <= 1, end: at >= max - 1 });
+    };
+    measure();
+    el.addEventListener('scroll', measure, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', measure);
+      observer?.disconnect();
+    };
+  }, []);
+
+  const slide = (dir: 1 | -1) => {
+    const el = ref.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    // Most of a view at a time, so the card at the edge stays in sight.
+    el.scrollBy?.({ left: dir * (rtl ? -1 : 1) * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+  const fits = edges.start && edges.end;
+  const arrow = (dir: 1 | -1) => {
+    const atEnd = dir === -1 ? edges.start : edges.end;
+    const Icon = dir === -1 ? ChevronLeft : ChevronRight;
+    return (
+      <button
+        type="button"
+        data-slot={dir === -1 ? 'kpi-rail-prev' : 'kpi-rail-next'}
+        aria-label={t(dir === -1 ? 'railPrev' : 'railNext')}
+        aria-controls={railId}
+        disabled={atEnd}
+        onClick={() => slide(dir)}
+        className={cn(
+          'absolute top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-md transition-opacity hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-0',
+          dir === -1 ? '-start-3' : '-end-3',
+        )}
+      >
+        <Icon className="h-4 w-4 rtl:rotate-180" aria-hidden />
+      </button>
+    );
+  };
+  return (
+    <div data-slot="kpi-rail" className="@container relative">
+      {!fits && arrow(-1)}
+      <div
+        ref={ref}
+        id={railId}
+        data-slot="kpi-row-main"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </div>
+      {!fits && arrow(1)}
+    </div>
+  );
+}
+
+// ─── The cards ────────────────────────────────────────────────────────────────
 
 interface KpiRowsProps {
   summary: InsightsSummary;
@@ -469,9 +642,10 @@ interface KpiRowsProps {
 }
 
 /**
- * The Insights KPI cards (VIS-003), as in the approved Visibility mockup: four
- * larger cards first (Visibility, Mentions, Citations, Net sentiment), then
- * five smaller ones (Tracked prompts and the rates). Changes are against the
+ * The Insights KPI cards (VIS-003) on one rail (owner's mockup, 21 Dec
+ * 2026): the person's pinned cards first (Tracked prompts, Tracked AI
+ * answers, Visibility, Mentions and Citations until they pin), then share of
+ * voice and the rates, and Net sentiment last. Changes are against the
  * previous period; the values themselves cover every prompt in the window.
  */
 export function KpiRows({
@@ -633,7 +807,6 @@ export function KpiRows({
       return [...DEFAULT_KPI_PINS];
     }
   });
-  const [showAll, setShowAll] = useState(false);
   useEffect(() => {
     let live = true;
     void readKpiPins().then((saved) => {
@@ -655,8 +828,8 @@ export function KpiRows({
   // sentiment off (00622): every answer is saved neutral then.
   const sentimentShown = useSentimentShown();
   const hidden = (key: KpiKey) => !sentimentShown && key === 'netSentiment';
-  const shownPins = pins.filter((key) => !hidden(key));
-  const rest = unpinnedKpis(pins).filter((key) => !hidden(key));
+  // Every card on one rail: the pinned first, Net sentiment last (owner, 21 Dec 2026).
+  const rail = kpiRail(pins).filter((key) => !hidden(key));
   const togglePin = (key: KpiKey) => {
     const change = toggleKpiPin(pins, key);
     const name = t(key);
@@ -677,10 +850,9 @@ export function KpiRows({
           : t('pinned', { metric: name }),
     );
   };
-  const pinFor = (key: KpiKey, pinned: boolean, order?: number) => ({
+  const pinFor = (key: KpiKey, pinned: boolean) => ({
     pinned,
-    order,
-    alwaysShown: !pinned || order !== undefined,
+    alwaysShown: false,
     label: t(pinned ? 'unpinLabel' : 'pinLabel', { metric: t(key) }),
     onToggle: () => togglePin(key),
   });
@@ -688,7 +860,7 @@ export function KpiRows({
   // The twelve cards, by key; the row and "Show all" place them.
   const CARDS: Record<
     KpiKey,
-    (extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions'>) => React.ReactElement
+    (extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions' | 'tint'>) => React.ReactElement
   > = {
     visibility: (extra) => (
       <MetricCard
@@ -956,58 +1128,23 @@ export function KpiRows({
 
   return (
     <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
-      {/* The pinned cards: one row on wide screens, three and two below. */}
-      <div
-        data-slot="kpi-row-main"
-        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
-      >
-        {shownPins.map((key, index) => (
-          <Fragment key={key}>
-            {CARDS[key]({
-              pin: pinFor(key, true, showAll ? index + 1 : undefined),
-              openActions: actionsFor(key),
-            })}
-          </Fragment>
-        ))}
-      </div>
-      <div className="-mt-1.5 flex justify-end">
-        <button
-          type="button"
-          data-slot="kpi-show-all"
-          aria-expanded={showAll}
-          onClick={() => setShowAll((open) => !open)}
-          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {showAll
-            ? t('showLess')
-            : t('showAll', { count: KPI_KEYS.filter((key) => !hidden(key)).length })}
-          <ChevronDown
-            className={cn('h-3 w-3 transition-transform', showAll && 'rotate-180')}
-            aria-hidden
-          />
-        </button>
-      </div>
-
-      {showAll && rest.length > 0 && (
-        <div className="-mt-1.5 flex flex-col gap-2">
-          <p className="text-xs text-muted-foreground">{t('pinHint', { max: MAX_KPI_PINS })}</p>
-          {/* The rest, smaller, each with its Pin. */}
+      <KpiRail>
+        {rail.map((key) => (
+          // As many cards as fit by the row's own width: two, three, four, then five.
           <div
-            data-slot="kpi-row-more"
-            className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+            key={key}
+            data-slot="kpi-rail-item"
+            className="flex shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start @xl:basis-[calc((100%-1.5rem)/3)] @2xl:basis-[calc((100%-2.25rem)/4)] @4xl:basis-[calc((100%-3rem)/5)] [&>*]:flex-1"
           >
-            {rest.map((key) => (
-              <Fragment key={key}>
-                {CARDS[key]({
-                  size: 'compact',
-                  pin: pinFor(key, false),
-                  openActions: actionsFor(key),
-                })}
-              </Fragment>
-            ))}
+            {CARDS[key]({
+              // Net sentiment stays last, so it has no pin to move it forward.
+              pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
+              openActions: actionsFor(key),
+              tint: tintOf(key),
+            })}
           </div>
-        </div>
-      )}
+        ))}
+      </KpiRail>
 
       <FormulaDialog
         open={formula !== null}

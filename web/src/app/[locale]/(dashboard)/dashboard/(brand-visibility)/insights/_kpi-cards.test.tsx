@@ -72,8 +72,6 @@ function render(
     firstDays?: boolean;
     series?: KpiSeriesDay[] | null;
   } = {},
-  /** Open "Show all", so every card is on the page (the default here). */
-  showAll = true,
 ) {
   act(() => {
     root.render(
@@ -94,9 +92,6 @@ function render(
       </NextIntlClientProvider>,
     );
   });
-  if (showAll) {
-    act(() => container.querySelector<HTMLButtonElement>('[data-slot="kpi-show-all"]')!.click());
-  }
 }
 
 const plan = (quotaUsed: number, quotaLimit: number): TrackedPromptsKpi => ({
@@ -120,25 +115,57 @@ afterEach(() => {
   container.remove();
 });
 
-describe('the two rows', () => {
-  const cards = (row: string) => [
-    ...container.querySelectorAll<HTMLElement>(`[data-slot="${row}"] > [data-slot="card"]`),
-  ];
-  const label = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
+const RAIL_ORDER = [
+  'Tracked prompts',
+  'Tracked AI answers',
+  'Visibility',
+  'Mentions',
+  'Citations',
+  'Share of voice',
+  'Avg. position',
+  'Coverage',
+  'Citation rate',
+  'Citation share',
+  'Named first',
+  'Net sentiment',
+];
+const railCards = () => [
+  ...container.querySelectorAll<HTMLElement>(
+    '[data-slot="kpi-row-main"] > [data-slot="kpi-rail-item"] > [data-slot="card"]',
+  ),
+];
+const cardLabel = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
 
-  it('show five pinned cards in one row and the rest only under Show all (owner, 14 Dec 2026)', () => {
-    render(plan(47, 50), {}, {}, false);
-    expect(cards('kpi-row-main').map(label)).toEqual([
-      'Tracked prompts',
-      'Tracked AI answers',
-      'Visibility',
-      'Mentions',
-      'Citations',
-    ]);
-    expect(cards('kpi-row-more')).toEqual([]);
-    expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe(
-      'Show all 12 metrics',
+describe('the rail (owner, 21 Dec 2026)', () => {
+  const cards = () => railCards();
+  const label = cardLabel;
+
+  it('shows every card on one row: the five pinned first, the rates, Net sentiment last', () => {
+    render(plan(47, 50));
+    expect(cards().map(label)).toEqual(RAIL_ORDER);
+    expect(container.querySelector('[data-slot="kpi-show-all"]')).toBeNull();
+    expect(container.querySelector('[data-slot="kpi-row-more"]')).toBeNull();
+    // Net sentiment stays last: it has no pin to move it forward.
+    expect(cards().at(-1)!.querySelector('[data-slot="kpi-pin"]')).toBeNull();
+  });
+
+  it('gives each card its soft colour and a filled line, the same wherever it sits', () => {
+    render(
+      plan(47, 50),
+      {},
+      { series: [{ mentions: 1 }, { mentions: 3 }] as unknown as KpiSeriesDay[] },
     );
+    const mentions = cards().find((c) => label(c) === 'Mentions')!;
+    expect(mentions.className).toContain('bg-rose-50/70');
+    expect(mentions.className).toContain('dark:bg-rose-950/25');
+    expect(mentions.querySelector('[data-slot="kpi-spark-fill"] polygon')).not.toBeNull();
+  });
+
+  it('shows no arrows while every card fits', () => {
+    render(plan(47, 50));
+    // jsdom lays nothing out: the row is as wide as its cards.
+    expect(container.querySelector('[data-slot="kpi-rail-next"]')).toBeNull();
+    expect(container.querySelector('[data-slot="kpi-rail-prev"]')).toBeNull();
   });
 
   it('show no Net sentiment card when staff turned the brand’s sentiment off (00622)', () => {
@@ -148,31 +175,12 @@ describe('the two rows', () => {
     });
     try {
       render(plan(47, 50));
-      const shown = [...cards('kpi-row-main'), ...cards('kpi-row-more')].map(label);
+      const shown = cards().map(label);
       expect(shown).not.toContain('Net sentiment');
       expect(shown).toHaveLength(11);
-      expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe('Show less');
     } finally {
       useBrandStore.setState({ brands: [], activeBrandId: null });
     }
-  });
-
-  it('list the other seven, smaller, under Show all', () => {
-    render(plan(47, 50));
-    const main = cards('kpi-row-main');
-    const more = cards('kpi-row-more');
-    expect(more.map(label)).toEqual([
-      'Net sentiment',
-      'Coverage',
-      'Share of voice',
-      'Avg. position',
-      'Citation rate',
-      'Named first',
-      'Citation share',
-    ]);
-    expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe('Show less');
-    expect(main.every((card) => !card.hasAttribute('data-kpi-size'))).toBe(true);
-    expect(more.every((card) => card.getAttribute('data-kpi-size') === 'compact')).toBe(true);
   });
 
   it('mark the page’s main number, Visibility, with no corner light on any card', () => {
@@ -184,7 +192,7 @@ describe('the two rows', () => {
 
   it('keep the plan bar and the Prompts link on the Tracked prompts card', () => {
     render(plan(47, 50));
-    const tracked = cards('kpi-row-main')[0];
+    const tracked = cards()[0];
     expect(tracked.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
       '47 of 50 active prompt locations used',
     );
@@ -316,10 +324,10 @@ describe("a brand's first days", () => {
 
   it('show no change and no daily line, and say first measurement', () => {
     // The five pinned cards (Mentions, Citations and Tracked AI answers among them).
-    render(plan(47, 50), {}, { comparison: compared, series: twoDays }, false);
+    render(plan(47, 50), {}, { comparison: compared, series: twoDays });
     expect(container.querySelectorAll('polyline').length).toBeGreaterThan(0);
 
-    render(plan(47, 50), {}, { comparison: compared, series: twoDays, firstDays: true }, false);
+    render(plan(47, 50), {}, { comparison: compared, series: twoDays, firstDays: true });
     expect(container.textContent).not.toContain('vs previous period');
     expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
     // Mentions, Citations and Tracked AI answers.
@@ -376,13 +384,13 @@ describe('"How is this calculated?" on the cards', () => {
       'Visibility: how is this calculated?',
       'Mentions: how is this calculated?',
       'Citations: how is this calculated?',
-      'Net sentiment: how is this calculated?',
-      'Coverage: how is this calculated?',
       'Share of voice: how is this calculated?',
       'Avg. position: how is this calculated?',
+      'Coverage: how is this calculated?',
       'Citation rate: how is this calculated?',
-      'Named first: how is this calculated?',
       'Citation share: how is this calculated?',
+      'Named first: how is this calculated?',
+      'Net sentiment: how is this calculated?',
     ]);
   });
 
@@ -536,26 +544,21 @@ describe('the Coverage card', () => {
 });
 
 describe('pinning the cards', () => {
-  const rowLabels = () =>
-    [
-      ...container.querySelectorAll<HTMLElement>(
-        '[data-slot="kpi-row-main"] > [data-slot="card"] span[title]',
-      ),
-    ]
-      .filter((el) => el.parentElement?.parentElement?.getAttribute('data-slot') === 'card')
-      .map((el) => el.getAttribute('title'));
+  const rowLabels = () => railCards().map(cardLabel);
   const pin = (label: string) =>
     act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click());
 
   it('puts a pinned card at the row’s end and moves the oldest down, kept on the person', () => {
     render(plan(47, 50));
-    pin('Pin Citation rate to the top row');
-    expect(rowLabels()).toEqual([
+    pin('Pin Citation rate to the front of the row');
+    expect(rowLabels().slice(0, 6)).toEqual([
       'Tracked AI answers',
       'Visibility',
       'Mentions',
       'Citations',
       'Citation rate',
+      // The oldest pin goes back to its place in the rest.
+      'Tracked prompts',
     ]);
     expect(pinStore.kept).toEqual([
       ['trackedAnswers', 'visibility', 'mentions', 'citations', 'citationRate'],
@@ -568,15 +571,21 @@ describe('pinning the cards', () => {
   it('moves an unpinned card down without opening its page', () => {
     render(plan(47, 50));
     pin('Unpin Visibility');
-    expect(rowLabels()).toEqual(['Tracked prompts', 'Tracked AI answers', 'Mentions', 'Citations']);
+    expect(rowLabels().slice(0, 5)).toEqual([
+      'Tracked prompts',
+      'Tracked AI answers',
+      'Mentions',
+      'Citations',
+      'Visibility',
+    ]);
     expect(onBreakdown).not.toHaveBeenCalled();
   });
 
   it('shows the row the person saved', async () => {
     pinStore.saved = ['coverage', 'avgPosition'];
-    render(plan(47, 50), {}, {}, false);
+    render(plan(47, 50));
     await act(async () => {});
-    expect(rowLabels()).toEqual(['Coverage', 'Avg. position']);
+    expect(rowLabels().slice(0, 3)).toEqual(['Coverage', 'Avg. position', 'Tracked prompts']);
     expect(pinStore.kept).toEqual([]);
   });
 
@@ -587,15 +596,9 @@ describe('pinning the cards', () => {
    */
   it('places Tracked AI answers after Tracked prompts in a row saved before it, once', async () => {
     pinStore.saved = ['trackedPrompts', 'visibility', 'mentions', 'citations', 'netSentiment'];
-    render(plan(47, 50), {}, {}, false);
+    render(plan(47, 50));
     await act(async () => {});
-    expect(rowLabels()).toEqual([
-      'Tracked prompts',
-      'Tracked AI answers',
-      'Visibility',
-      'Mentions',
-      'Citations',
-    ]);
+    expect(rowLabels()).toEqual(RAIL_ORDER);
     expect(pinStore.kept).toEqual([
       ['trackedPrompts', 'trackedAnswers', 'visibility', 'mentions', 'citations'],
     ]);
@@ -605,9 +608,15 @@ describe('pinning the cards', () => {
     pinStore.saved = pinStore.kept.at(-1)!;
     act(() => root.unmount());
     root = createRoot(container);
-    render(plan(47, 50), {}, {}, false);
+    render(plan(47, 50));
     await act(async () => {});
-    expect(rowLabels()).toEqual(['Tracked prompts', 'Visibility', 'Mentions', 'Citations']);
+    expect(rowLabels().slice(0, 5)).toEqual([
+      'Tracked prompts',
+      'Visibility',
+      'Mentions',
+      'Citations',
+      'Tracked AI answers',
+    ]);
   });
 });
 
@@ -676,9 +685,7 @@ describe('the Tracked AI answers card', () => {
 });
 
 describe('the Named first and Citation share cards', () => {
-  const more = () => [
-    ...container.querySelectorAll<HTMLElement>('[data-slot="kpi-row-more"] > [data-slot="card"]'),
-  ];
+  const more = railCards;
   const label = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
 
   it('shows Named first and Citation share with their own samples (00587)', () => {

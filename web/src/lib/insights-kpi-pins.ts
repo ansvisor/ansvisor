@@ -107,3 +107,36 @@ export function toggleKpiPin(pins: readonly KpiKey[], key: KpiKey): KpiPinChange
 export function unpinnedKpis(pins: readonly KpiKey[]): KpiKey[] {
   return KPI_KEYS.filter((key) => !pins.includes(key));
 }
+
+/**
+ * The rail's order after the pinned cards (owner, 21 Dec 2026): share of
+ * voice and the rates, Named first, and Net sentiment last, never among the
+ * first five.
+ */
+export const KPI_RAIL_REST: readonly KpiKey[] = [
+  'trackedPrompts',
+  'trackedAnswers',
+  'visibility',
+  'mentions',
+  'citations',
+  'shareOfVoice',
+  'avgPosition',
+  'coverage',
+  'citationRate',
+  'citationShare',
+  'firstPlace',
+  'netSentiment',
+];
+
+/**
+ * Every card on one rail: the pinned ones first, in their order, then the
+ * rest in KPI_RAIL_REST's; Net sentiment always last, pinned or not.
+ */
+export function kpiRail(pins: readonly KpiKey[]): KpiKey[] {
+  const first: KpiKey[] = pins.filter((key) => key !== 'netSentiment');
+  return [
+    ...first,
+    ...KPI_RAIL_REST.filter((key) => !first.includes(key) && key !== 'netSentiment'),
+    'netSentiment',
+  ];
+}
