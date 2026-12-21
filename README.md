@@ -46,7 +46,7 @@ Track your brand on 13 AI platforms, discover growth opportunities, know what to
 
 Ansvisor is an open-source, growth-focused AI search visibility platform for Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO). It shows how ChatGPT, Google AI Overviews, Gemini, Claude and Perplexity talk about your brand, finds the answers you can win, and helps your team and agents win them.
 
-Teams pick it over [Profound](https://www.ansvisor.com/compare/ansvisor-vs-profound?utm_source=github&utm_medium=readme), [Peec AI](https://www.ansvisor.com/compare/ansvisor-vs-peec-ai?utm_source=github&utm_medium=readme), [Otterly](https://www.ansvisor.com/compare/ansvisor-vs-otterly-ai?utm_source=github&utm_medium=readme), [Scrunch](https://www.ansvisor.com/compare/ansvisor-vs-scrunch?utm_source=github&utm_medium=readme), [Searchable](https://www.ansvisor.com/compare/ansvisor-vs-searchable?utm_source=github&utm_medium=readme) and [Conductor](https://www.ansvisor.com/compare/ansvisor-vs-conductor?utm_source=github&utm_medium=readme) for three reasons: more AI answers for the same budget, actions that go past the dashboard, and formulas anyone can read in this repo. Use our cloud, or run it on your servers so your data never leaves them.
+Teams pick Ansvisor over [Profound](https://www.ansvisor.com/compare/ansvisor-vs-profound?utm_source=github&utm_medium=readme), [Peec AI](https://www.ansvisor.com/compare/ansvisor-vs-peec-ai?utm_source=github&utm_medium=readme), [Otterly](https://www.ansvisor.com/compare/ansvisor-vs-otterly-ai?utm_source=github&utm_medium=readme), [Scrunch](https://www.ansvisor.com/compare/ansvisor-vs-scrunch?utm_source=github&utm_medium=readme), [Searchable](https://www.ansvisor.com/compare/ansvisor-vs-searchable?utm_source=github&utm_medium=readme) and [Conductor](https://www.ansvisor.com/compare/ansvisor-vs-conductor?utm_source=github&utm_medium=readme) for three reasons: more AI answers for the same budget, actions that go past the dashboard, and formulas anyone can read in this repo. Use our cloud, or run it on your servers so your data never leaves them.
 
 > ⭐ **Star the repo** to follow new releases. It also helps other teams find Ansvisor.
 
@@ -89,7 +89,6 @@ Every answer that names you or a rival, with the sources behind it. **Visibility
 - [**Citations**](https://www.ansvisor.com/features/citations-monitoring?utm_source=github&utm_medium=readme): every page AI cites, so you know which sources it trusts
 - [**Mentions and sentiment**](https://www.ansvisor.com/features/ai-brand-mentions-sentiment?utm_source=github&utm_medium=readme): every answer that names you, and how it talks about you
 - [**Query fan-out**](https://www.ansvisor.com/features/query-fan-out?utm_source=github&utm_medium=readme): the searches AI runs before it answers, and which ones your pages win
-- **Lost prompts**: the spots you lost this week, and who took them
 - [**Product visibility**](https://www.ansvisor.com/features/ai-shopping-analytics?utm_source=github&utm_medium=readme): your products in ChatGPT Shopping and AI answers
 - [**Countries and languages**](https://www.ansvisor.com/features/prompt-monitoring-volumes?utm_source=github&utm_medium=readme): track each prompt from 200 countries, written in any language
 
