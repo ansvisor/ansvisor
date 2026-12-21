@@ -86,6 +86,7 @@ import { KpiRows } from './_kpi-cards';
 import { FirstMovesBand, useFirstMovesHidden } from './_first-moves';
 import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
+import { ShareOfVoiceCard } from './_share-of-voice-card';
 import { DataHealthCard } from './_data-health';
 import { MovesCard } from './_moves-card';
 import type { DataHealthRun } from '@/lib/data-health';
@@ -1312,6 +1313,15 @@ export default function InsightsPage() {
               </div>
 
               {!firstDays && comparisonRow}
+
+              {/* AI share of voice: donut, trend and leaderboard (owner's mockup, 21 Dec 2026). */}
+              {!firstDays && competitorData && competitorData.brands.length > 1 && (
+                <ShareOfVoiceCard
+                  brands={competitorData.brands}
+                  sov={sovData}
+                  entities={rateTrend?.entities ?? []}
+                />
+              )}
 
               {/* By AI platform (VIS-008) and Why it changed (VIS-009), side by side as in the mockup.
                   Beside them, the ChatGPT Business Hub card: its own read, shown only once

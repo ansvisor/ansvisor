@@ -11416,6 +11416,18 @@ export type Database = {
         Args: { p_action_id: string; p_size: number }
         Returns: Json
       }
+      share_of_voice_leads_daily: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_intents?: string[]
+          p_models?: string[]
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: Json
+      }
       share_of_voice_aggregates: {
         Args: {
           p_brand_id: string

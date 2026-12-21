@@ -11961,6 +11961,25 @@
         "custom": "{from} – {to}"
       }
     },
+    "sovCard": {
+      "title": "AI share of voice",
+      "tip": "Of every tracked brand AI names in your prompts' answers, how often it names each one, over the selected range. The change compares the period of the same length just before it.",
+      "donutLabel": "Your share of voice: {share}",
+      "others": "Others",
+      "trendLabel": "Your share of voice against all rivals together, day by day",
+      "you": "You",
+      "allRivals": "All rivals",
+      "tableLabel": "Share of voice by brand",
+      "brand": "Brand",
+      "mentions": "Mentions",
+      "share": "Share",
+      "vsPrevious": "vs previous",
+      "leadsOn": "Leads on",
+      "leadsOnTip": "Prompts whose answers name this brand more often than any other tracked brand in the range. A tie leads for nobody.",
+      "points": "{value} pts",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "nextStep": "{rival} leads on {count, plural, one {# prompt} other {# prompts}}, more than any brand: its answers are where your share can grow."
+    },
     "leaderboard": {
       "title": "Leaderboard",
       "headToHead": "Head-to-Head",
