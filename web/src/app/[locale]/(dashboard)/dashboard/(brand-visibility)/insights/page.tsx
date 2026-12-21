@@ -1306,6 +1306,8 @@ export default function InsightsPage() {
                   openActions={openActions?.brandId === brand.id ? openActions.counts : null}
                   stale={stale}
                   firstDays={firstDays}
+                  platform={filters.model ? modelName(filters.model) : null}
+                  onAllPlatforms={() => handleFilterChange({ ...filters, model: '' })}
                 />
               </div>
 
