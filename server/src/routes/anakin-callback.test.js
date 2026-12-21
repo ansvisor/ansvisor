@@ -151,6 +151,7 @@ describe('POST /anakin/callback', () => {
         model: 'chatgpt-web',
         shopping_cards: [],
         search_queries: [{ query: 'best crm', source_platform: 'chatgpt-web' }],
+        follow_up_questions: [],
       },
       scraperId: 'chatgpt-web',
       promptId: 'prompt-1',

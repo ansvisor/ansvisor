@@ -18524,6 +18524,11 @@
           "done": "완료"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT 후속 질문",
+        "filter": "ChatGPT 후속 질문",
+        "tooltip": "ChatGPT가 지난 30일 동안 추적 중인 답변 {count}개 뒤에 “{question}”을(를) 제안했습니다. Ansvisor가 이를 추적할 수 있는 프롬프트로 작성했습니다."
+      },
       "edit": {
         "label": "Prompt 텍스트",
         "save": "이 텍스트 유지",
