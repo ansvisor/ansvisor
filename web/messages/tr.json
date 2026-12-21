@@ -20091,6 +20091,15 @@
         "negativeNet": "negatif net duygu",
         "disagree": "Platformlar uyuşmuyor: {high} platformu {highNet} iken {low} platformu {lowNet}."
       },
+      "reach": {
+        "title": "AI yanıtlarının {share} kadarı sizi anıyor",
+        "of": "{answers} yanıttan {named}",
+        "tip": "Bu dönemde takip ettiğiniz promptlara gelen tüm AI yanıtları: {brand} markasını anan yanıtlar tonlarına göre, anmayanlar ayrı. Rakip, sizi atlayan yanıtlarda en sık anılan rakiptir.",
+        "barLabel": "{answers} yanıttan {named} sizi anıyor, {skipped} sizi atlıyor",
+        "namesYou": "Sizi anıyor",
+        "skipYou": "Sizi atlıyor",
+        "rivalIn": "Bunların {shown} tanesinde {rival} anılıyor"
+      },
       "competitors": {
         "title": "Rakip konumlandırması",
         "description": "Yapay zekanın her bir markadan ne sıklıkla ve sizinle aynı yanıtlarda ne sıklıkla bahsettiği.",

@@ -13,6 +13,7 @@ import { mentionsQuery, type MentionsFilters } from '@/lib/mentions-filters';
 import type { MentionsOverview } from '@/lib/mentions-overview';
 import { cn } from '@/lib/utils';
 import { getMentionsOverview } from '@/lib/visibility-reads';
+import { AnswerReach } from './_answer-reach';
 import { CompetitorTable } from './_competitor-table';
 import { Headline } from './_headline';
 import { OverviewKpis } from './_overview-kpis';
@@ -130,6 +131,7 @@ export function MentionsOverviewTab({
         <>
           <Headline overview={overview} brand={brand} stale={datedOnly} />
           <OverviewKpis overview={overview} brand={brand} stale={datedOnly} />
+          <AnswerReach overview={overview} brand={brand} />
           {/* Each card keeps its own height: the table grows with the platforms. */}
           <div className="grid items-start gap-3 xl:grid-cols-2">
             <TrendCard overview={overview} />

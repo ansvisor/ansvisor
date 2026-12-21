@@ -19724,6 +19724,15 @@
         "negativeNet": "negative net sentiment",
         "disagree": "Platforms disagree: {high} is {highNet} but {low} is {lowNet}."
       },
+      "reach": {
+        "title": "{share} of AI answers name you",
+        "of": "{named} of {answers} answers",
+        "tip": "Every AI answer to your tracked prompts in this period, split into those that name {brand}, by tone, and those that don't. The rival is the one named most often in answers that skip you.",
+        "barLabel": "{named} of {answers} answers name you, {skipped} skip you",
+        "namesYou": "Name you",
+        "skipYou": "Skip you",
+        "rivalIn": "{rival} named in {shown} of them"
+      },
       "competitors": {
         "title": "Competitor framing",
         "description": "How often AI names each brand, and how often in the same AI answers as you.",
