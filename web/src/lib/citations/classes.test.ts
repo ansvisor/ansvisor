@@ -1,7 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { classifyDomain, type SourceCategory } from './classify';
-import { MARKET_UGC, SOURCE_CLASSES, classShares, marketUgc, sourceClass } from './classes';
+import {
+  MARKET_UGC,
+  SOURCE_CLASSES,
+  classDomains,
+  classShares,
+  classTrend,
+  classTrendChange,
+  marketUgc,
+  sourceClass,
+} from './classes';
 
 const row = (domain: string, category: SourceCategory, totalCitations: number) => ({
   domain,
@@ -110,5 +119,56 @@ describe('User content in your markets', () => {
       { domain: 'kizlarsoruyor.com', kind: 'forum', citations: 0 },
       { domain: 'sikayetvar.com', kind: 'review', citations: 3 },
     ]);
+  });
+});
+
+describe('Source classes over time (00651)', () => {
+  it('sends the domains of four classes; the rest are Earned', () => {
+    expect(
+      classDomains(
+        [
+          { domain: 'hoka.com', category: 'you' },
+          { domain: 'nike.com', category: 'competitor' },
+          { domain: 'reddit.com', category: 'forum' },
+          { domain: 'x.com', category: 'social' },
+          { domain: 'gap.example', category: 'publication' as SourceCategory },
+          { domain: 'news.example', category: 'publication' as SourceCategory },
+        ],
+        new Set(['gap.example']),
+      ),
+    ).toEqual({
+      yours: ['hoka.com'],
+      competitor: ['nike.com'],
+      gap: ['gap.example'],
+      social: ['reddit.com', 'x.com'],
+    });
+  });
+
+  it('fills the 30 days, with shares that add up to 100 on a cited day', () => {
+    const trend = classTrend(
+      [{ day: '2026-12-20', yours: 1, earned: 1, social: 1, competitor: 0, gap: 0 }],
+      '2026-12-21',
+    );
+    expect(trend).toHaveLength(30);
+    expect(trend[0].day).toBe('2026-11-22');
+    expect(trend[29]).toMatchObject({ day: '2026-12-21', total: 0 });
+    expect(trend[28].pct).toEqual({ yours: 34, earned: 33, social: 33, competitor: 0, gap: 0 });
+  });
+
+  it('measures a class from the first week to the last', () => {
+    const day = (d: string, yours: number) => ({
+      day: d,
+      yours,
+      earned: 100 - yours,
+      social: 0,
+      competitor: 0,
+      gap: 0,
+    });
+    const trend = classTrend(
+      [day('2026-11-22', 10), day('2026-11-23', 20), day('2026-12-21', 40)],
+      '2026-12-21',
+    );
+    expect(classTrendChange(trend, 'yours')).toBe(25);
+    expect(classTrendChange(classTrend([], '2026-12-21'), 'yours')).toBeNull();
   });
 });

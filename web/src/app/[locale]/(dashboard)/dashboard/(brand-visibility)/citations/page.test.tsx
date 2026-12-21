@@ -21,9 +21,11 @@ const {
   getBrandFilterOptions,
   getCitationGaps,
   getCitationOutreach,
+  getCitationClassTrend,
   getTopics,
   getBrandPrompts,
 } = vi.hoisted(() => ({
+  getCitationClassTrend: vi.fn(async (): Promise<unknown> => null),
   getCitationsOverview: vi.fn(),
   getBrandFilterOptions: vi.fn(),
   getCitationGaps: vi.fn(),
@@ -35,6 +37,7 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationsOverview,
   getCitationGaps,
   getCitationOutreach,
+  getCitationClassTrend,
   brandHasCitations: vi.fn(async () => true),
   getTopics,
   getBrandPrompts,
@@ -618,6 +621,44 @@ describe('CitationsPage: Source classes', () => {
     expect(classCard('yours').textContent).toContain('2 domains · 16 citations');
     // A class with no site has nothing to list.
     expect(classCard('earned').disabled).toBe(true);
+  });
+
+  it('draws the last 30 days by class, with the domains it classified, and how Yours moved', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    const day = (d: string, yours: number) => ({
+      day: d,
+      yours,
+      earned: 10 - yours,
+      social: 0,
+      competitor: 0,
+      gap: 0,
+    });
+    getCitationClassTrend.mockResolvedValueOnce({
+      dayTo: '2026-12-21',
+      days: [day('2026-11-22', 2), day('2026-12-21', 5)],
+    });
+    await render('all');
+    const [, , classes] = getCitationClassTrend.mock.calls.at(-1) as unknown as [
+      string,
+      unknown,
+      Record<string, string[]>,
+    ];
+    expect(classes.gap).toEqual(['techcrunch.com']);
+    const trend = container.querySelector('[data-slot="source-classes-trend"]')!;
+    expect(trend.textContent).toContain('Who AI cites over time');
+    expect(trend.querySelectorAll('[data-slot="source-classes-trend-day"]')).toHaveLength(30);
+    expect(trend.querySelector('[data-slot="source-classes-trend-yours"]')?.textContent).toBe(
+      'Yours +30 pts from the first week',
+    );
+  });
+
+  it('leaves the trend out when it cannot be read', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    await render('all');
+    expect(container.querySelector('[data-slot="source-classes"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="source-classes-trend"]')).toBeNull();
   });
 
   it('lists a class on Domains, in a scope that holds it, until it is cleared', async () => {

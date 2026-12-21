@@ -56,13 +56,13 @@ describe('menuSectionOf', () => {
     expect(menuSectionOf('/dashboard/audit?tab=pages')).toBe('audit');
   });
 
-  // Lost this week, though under Overview's address, is a section of its own
-  // (owner, 2026-12-09).
-  it('names Lost this week insights-lost, apart from Overview', () => {
-    expect(menuSectionOf('/dashboard/insights/lost')).toBe('insights-lost');
+  // Lost prompts left the menu (owner, 2026-12-21): its page, under Overview's
+  // address, goes with Overview's section again.
+  it('names Lost prompts insights, with Overview', () => {
+    expect(menuSectionOf('/dashboard/insights/lost')).toBe('insights');
     expect(menuSectionOf('/dashboard/insights')).toBe('insights');
     expect(menuSectionOf('/dashboard/insights/r1')).toBe('insights');
-    expect(menuSectionOf('/dashboard/insights/lostx')).toBe('insights');
+    expect(MENU_SECTIONS).not.toContain('insights-lost');
   });
 });
 
@@ -90,11 +90,10 @@ describe('MENU_SECTIONS', () => {
   // Brand Visibility gathered Mentions, Citations and Product Visibility as
   // its tabs; each keeps its section, so menus set before (and the work areas
   // naming them) stand.
-  it('keeps Lost this week, Mentions, Citations and Product Visibility as sections of their own, right after Brand Visibility', () => {
+  it('keeps Mentions, Citations and Product Visibility as sections of their own, right after Brand Visibility', () => {
     const at = MENU_SECTIONS.indexOf('insights');
-    expect(MENU_SECTIONS.slice(at, at + 6)).toEqual([
+    expect(MENU_SECTIONS.slice(at, at + 5)).toEqual([
       'insights',
-      'insights-lost',
       'mentions',
       'citations',
       'shopping',
@@ -115,31 +114,6 @@ describe('MENU_SECTIONS', () => {
       tab: { of: 'Visibility', title: 'Products' },
     });
     expect(hidden({ roleHidden: ['mentions'] })).toEqual(['mentions']);
-  });
-
-  it('lists Lost this week as a tab of Visibility that a role or a person hides apart from Overview', () => {
-    expect(MENU_SECTION_ENTRIES.find((entry) => entry.section === 'insights-lost')).toMatchObject({
-      title: 'Lost this week',
-      tab: { of: 'Visibility', title: 'Lost this week' },
-    });
-    expect(cleanMenuSections(['insights-lost', 'insights'])).toEqual(['insights', 'insights-lost']);
-    // A role that had Overview off keeps Lost this week until it is ticked off too.
-    expect(hidden({ roleHidden: ['insights'] })).toEqual(['insights']);
-    expect(hidden({ roleHidden: ['insights-lost'] })).toEqual(['insights-lost']);
-    expect(hidden({ roleHidden: ['insights', 'insights-lost'], shown: ['insights-lost'] })).toEqual(
-      ['insights'],
-    );
-  });
-
-  it('puts Lost this week in every work area that has Overview, right after it', () => {
-    for (const area of WORK_AREAS) {
-      const sections = area.sections as readonly string[];
-      const at = sections.indexOf('insights');
-      if (at === -1) expect(sections).not.toContain('insights-lost');
-      else expect(sections[at + 1]).toBe('insights-lost');
-    }
-    expect(hidden({ workAreas: ['brand'] })).not.toContain('insights-lost');
-    expect(hidden({ workAreas: ['aeo'] })).toContain('insights-lost');
   });
 
   it('lists Competitors right after Prompts, so roles and people can hide it', () => {

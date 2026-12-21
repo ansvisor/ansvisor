@@ -25,12 +25,15 @@ import { signedChange } from './kpi-format';
 function Donut({ slices, label, center }: { slices: SovSlice[]; label: string; center: string }) {
   const r = 70;
   const c = 2 * Math.PI * r;
-  let offset = 0;
+  // Where each slice starts: the shares before it, summed.
+  const starts = slices.map((_, i) =>
+    slices.slice(0, i).reduce((sum, s) => sum + (c * s.share) / 100, 0),
+  );
   return (
     <svg viewBox="0 0 200 200" className="h-40 w-40 shrink-0" role="img" aria-label={label}>
       {slices.map((s, i) => {
         const length = Math.max(0, (c * s.share) / 100 - (slices.length > 1 ? 3 : 0));
-        const el = (
+        return (
           <circle
             key={s.name ?? `others-${i}`}
             data-slice={s.isOwnBrand ? 'you' : (s.name ?? 'others')}
@@ -41,13 +44,11 @@ function Donut({ slices, label, center }: { slices: SovSlice[]; label: string; c
             stroke={s.color}
             strokeWidth={26}
             strokeDasharray={`${length.toFixed(1)} ${(c - length).toFixed(1)}`}
-            strokeDashoffset={(-offset).toFixed(1)}
+            strokeDashoffset={(-starts[i]).toFixed(1)}
             transform="rotate(-90 100 100)"
             opacity={s.name === null ? 0.35 : 1}
           />
         );
-        offset += (c * s.share) / 100;
-        return el;
       })}
       <text
         x={100}

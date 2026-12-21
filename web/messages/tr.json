@@ -12313,6 +12313,27 @@
         "custom": "{from} – {to}"
       }
     },
+    "rivals": {
+      "title": "Siz ve rakipler",
+      "tip": "Takip edilen tüm markalar, seçili aralıkta tek bir metrikte; sizin satırınız işaretli. Görünürlük ayrıca AI platformlarına göre ayrılır.",
+      "metricLabel": "Metrik",
+      "metric": {
+        "visibility": "Görünürlük",
+        "shareOfVoice": "Ses payı",
+        "position": "Pozisyon",
+        "sentiment": "Duygu"
+      },
+      "about": {
+        "visibility": "Her markanın göründüğü, yanıt alan promptların payı; genelde ve her AI platformunda.",
+        "shareOfVoice": "Her markanın bahsedilmelerinin, takip edilen tüm markaların bahsedilmelerine oranı.",
+        "position": "Pozisyon faktörü: yanıtların her markayı ne kadar erken andığı, 0 ile 1 arası. Yüksek olan daha erken.",
+        "sentiment": "Sizi anan yanıtların net duygusu. Rakiplerin tonu ölçülmüyor."
+      },
+      "brand": "Marka",
+      "all": "Tümü",
+      "you": "Siz",
+      "platformsNote": "{count, plural, one {# AI platformu} other {# AI platformu}} · hepsi sığmadığında yana kaydırın"
+    },
     "sovCard": {
       "title": "AI ses payı",
       "tip": "Promptlarınızın yanıtlarında AI'ın andığı takip edilen markalar içinde her birinin ne sıklıkla anıldığı, seçili aralıkta. Değişim, hemen önceki aynı uzunluktaki dönemle karşılaştırır.",
@@ -20119,6 +20140,26 @@
         "skipYou": "Sizi atlıyor",
         "rivalIn": "Bunların {shown} tanesinde {rival} anılıyor"
       },
+      "says": {
+        "title": "AI sizin hakkınızda ne diyor",
+        "tip": "{brand} markasını anan en yeni AI yanıtlarında markanın geçtiği bölümler, yanıtın tonuna göre gruplu. Düzelt, bir eleştiriyi Action Center'a gönderir.",
+        "groupsLabel": "Ton",
+        "group": {
+          "positive": "Övgü",
+          "neutral": "Nötr",
+          "negative": "Eleştiri"
+        },
+        "empty": {
+          "positive": "Bu dönemde sizi öven yanıt yok.",
+          "neutral": "Bu dönemde nötr yanıt yok.",
+          "negative": "Bu dönemde sizi eleştiren yanıt yok."
+        },
+        "loadError": "Bu yanıtlar okunamadı. Biraz sonra yeniden deneyin.",
+        "fix": "Düzelt",
+        "fixLabel": "Düzelt: \"{prompt}\" promptundaki eleştiriyi Action Center'a gönder",
+        "fixNote": "Düzelt, yanıtı tek bir aksiyon olarak Action Center'a gönderir; alıntılanan bölüm ve yanıtın atıf yaptığı kaynaklar üzerinde çalışılır.",
+        "seeAll": "Tümünü gör ({count, number})"
+      },
       "competitors": {
         "title": "Rakip konumlandırması",
         "description": "Yapay zekanın her bir markadan ne sıklıkla ve sizinle aynı yanıtlarda ne sıklıkla bahsettiği.",
@@ -20628,6 +20669,14 @@
       "clear": "Sınıf süzgecini kaldır: {name}",
       "gapsFailed": "Sınıfların ihtiyaç duyduğu rakip boşlukları okunamadı.",
       "retry": "Tekrar dene",
+      "trend": {
+        "title": "AI zaman içinde kimi kaynak gösteriyor",
+        "label": "{from} – {to} arası her gün kaynak sınıflarına göre atıf payı",
+        "yoursChange": "Sizin payınız ilk haftaya göre {points} puan",
+        "yoursFlat": "Sizin payınız ilk haftadan beri değişmedi",
+        "noCitations": "{day}: atıf yok",
+        "note": "Aralığın son 30 günü, her gün bir sütun; sınıflar yukarıdaki kartlarla aynı."
+      },
       "ugc": {
         "title": "Pazarlarınızdaki kullanıcı içeriği",
         "description": "Takip ettiğiniz pazarların büyük forum ve inceleme siteleri ile AI'ın bu dönemde onlara kaç kez atıf yaptığı.",

@@ -10461,6 +10461,21 @@ export type Database = {
           total_citations: number
         }[]
       }
+      citation_classes_by_day_daily: {
+        Args: {
+          p_brand_id: string
+          p_competitor?: string[]
+          p_day_from: string
+          p_day_to: string
+          p_gap?: string[]
+          p_models?: string[]
+          p_regions?: string[]
+          p_social?: string[]
+          p_topic_ids?: string[]
+          p_yours?: string[]
+        }
+        Returns: Json
+      }
       citations_domains_daily: {
         Args: {
           p_brand_id: string

@@ -167,3 +167,83 @@ export function marketUgc(
     ].map((site) => ({ ...site, citations: citationsOf(site.domain, rows) })),
   }));
 }
+
+/**
+ * The domains the Source classes trend (00651) sends for four classes, as
+ * `sourceClass` puts them; every other domain is Earned there too.
+ */
+export function classDomains(
+  rows: { domain: string; category: SourceCategory }[],
+  gapDomains: ReadonlySet<string>,
+): Record<Exclude<SourceClass, 'earned'>, string[]> {
+  const out = {
+    yours: [] as string[],
+    competitor: [] as string[],
+    gap: [] as string[],
+    social: [] as string[],
+  };
+  for (const row of rows) {
+    const c = sourceClass(row.category, gapDomains.has(row.domain));
+    if (c !== 'earned') out[c].push(row.domain);
+  }
+  for (const list of Object.values(out)) list.sort();
+  return out;
+}
+
+export interface ClassTrendDay {
+  day: string;
+  /** The day's citations over every class. */
+  total: number;
+  /** Each class's share of the day's citations, 0–100, rounded to add up to 100 (all 0 on a day without). */
+  pct: Record<SourceClass, number>;
+}
+
+/**
+ * Every day of the trend, oldest first, with the days without citations
+ * kept as empty columns so the 30 days stay evenly spaced.
+ */
+export function classTrend(
+  days: ({ day: string } & Record<SourceClass, number>)[],
+  dayTo: string,
+  length = 30,
+): ClassTrendDay[] {
+  const byDay = new Map(days.map((d) => [d.day, d]));
+  const end = new Date(`${dayTo}T00:00:00Z`);
+  return Array.from({ length }, (_, i) => {
+    const date = new Date(end);
+    date.setUTCDate(end.getUTCDate() - (length - 1 - i));
+    const day = date.toISOString().slice(0, 10);
+    const d = byDay.get(day);
+    const counts = SOURCE_CLASSES.map((c) => d?.[c] ?? 0);
+    const total = counts.reduce((a, b) => a + b, 0);
+    const exact = counts.map((n) => (total ? (n / total) * 100 : 0));
+    const pct = exact.map(Math.floor);
+    const left = total ? 100 - pct.reduce((a, b) => a + b, 0) : 0;
+    exact
+      .map((value, j) => ({ j, rest: value - Math.floor(value) }))
+      .sort((a, b) => b.rest - a.rest || a.j - b.j)
+      .slice(0, left)
+      .forEach(({ j }) => (pct[j] += 1));
+    return {
+      day,
+      total,
+      pct: Object.fromEntries(SOURCE_CLASSES.map((c, j) => [c, pct[j]])) as Record<
+        SourceClass,
+        number
+      >,
+    };
+  });
+}
+
+/** How many points a class's share moved from the trend's first week to its last, over days with citations; null without both. */
+export function classTrendChange(trend: ClassTrendDay[], sourceClass: SourceClass): number | null {
+  const avg = (days: ClassTrendDay[]) => {
+    const cited = days.filter((d) => d.total > 0);
+    return cited.length
+      ? cited.reduce((sum, d) => sum + d.pct[sourceClass], 0) / cited.length
+      : null;
+  };
+  const first = avg(trend.slice(0, 7));
+  const last = avg(trend.slice(-7));
+  return first === null || last === null ? null : Math.round(last - first);
+}

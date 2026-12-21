@@ -346,7 +346,6 @@ describe('MenuAccessSection and the menu’s groups', () => {
       'agent',
       '# Analytics & Data',
       'insights',
-      'insights-lost',
       'mentions',
       'citations',
       'shopping',
@@ -370,7 +369,6 @@ describe('MenuAccessSection and the menu’s groups', () => {
     const row = (section: string) =>
       container.querySelector<HTMLElement>(`[data-section="${section}"] td`)!;
     for (const [section, name] of [
-      ['insights-lost', 'Lost prompts'],
       ['mentions', 'Mentions'],
       ['citations', 'Citations'],
       ['shopping', 'Products'],
@@ -469,7 +467,7 @@ describe('MenuAccessSection: the preview', () => {
         canUse,
         chatAgentic: true,
       })
-        // Each tab by its name in the menu (Lost's is Lost prompts).
+        // Each tab by its name in the menu.
         .map(
           (child) =>
             (messages.nav as Record<string, string>)[dashboardNavLabelKeys[child.title]] ??
@@ -477,7 +475,7 @@ describe('MenuAccessSection: the preview', () => {
         )
         .join(' · '),
     );
-    expect(tabsOf('/dashboard/insights')).toBe('Overview · Lost prompts · Mentions · Citations');
+    expect(tabsOf('/dashboard/insights')).toBe('Overview · Mentions · Citations');
     expect(preview().textContent).toContain('Analytics');
     expect(preview().textContent).toContain('MCP');
   });
@@ -485,11 +483,9 @@ describe('MenuAccessSection: the preview', () => {
   it('changes as a box is ticked, and as another role is picked', async () => {
     await render();
     await click(box('Analyst sees Visibility › Mentions'));
-    expect(tabsOf('/dashboard/insights')).toBe('Overview · Lost prompts · Citations');
+    expect(tabsOf('/dashboard/insights')).toBe('Overview · Citations');
     await click(box('Analyst sees Visibility'));
-    // Visibility stays while one of its tabs does; Lost this week has its own box.
-    expect(tabsOf('/dashboard/insights')).toBe('Lost prompts · Citations');
-    await click(box('Analyst sees Visibility › Lost prompts'));
+    // Visibility stays while one of its tabs does.
     expect(tabsOf('/dashboard/insights')).toBe('Citations');
     await click(box('Analyst sees Connect AI apps (MCP)'));
     expect(items()).not.toContain('connect-ai-apps');
@@ -499,7 +495,7 @@ describe('MenuAccessSection: the preview', () => {
     await click(as('Manager'));
     expect(as('Manager').getAttribute('aria-pressed')).toBe('true');
     expect(items()).toContain('connect-ai-apps');
-    expect(tabsOf('/dashboard/insights')).toBe('Overview · Lost prompts · Mentions · Citations');
+    expect(tabsOf('/dashboard/insights')).toBe('Overview · Mentions · Citations');
     await click(box('Manager sees Chat'));
     expect(items()).not.toContain('/dashboard/agent');
   });
@@ -511,7 +507,6 @@ describe('MenuAccessSection: the preview', () => {
         analyst: [
           'prompts',
           'insights',
-          'insights-lost',
           'mentions',
           'citations',
           'shopping',

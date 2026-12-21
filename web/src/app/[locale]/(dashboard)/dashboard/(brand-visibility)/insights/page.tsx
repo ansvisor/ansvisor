@@ -86,6 +86,7 @@ import { KpiRows } from './_kpi-cards';
 import { FirstMovesBand, useFirstMovesHidden } from './_first-moves';
 import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
+import { RivalsCard } from './_rivals-card';
 import { ShareOfVoiceCard } from './_share-of-voice-card';
 import { DataHealthCard } from './_data-health';
 import { MovesCard } from './_moves-card';
@@ -1313,6 +1314,15 @@ export default function InsightsPage() {
               </div>
 
               {!firstDays && comparisonRow}
+
+              {/* You vs. rivals, per metric and AI platform (owner's mockup, 21 Dec 2026). */}
+              {!firstDays && competitorData && competitorData.brands.length > 1 && (
+                <RivalsCard
+                  data={competitorData}
+                  entities={rateTrend?.entities ?? []}
+                  netSentiment={summary?.netSentiment ?? null}
+                />
+              )}
 
               {/* AI share of voice: donut, trend and leaderboard (owner's mockup, 21 Dec 2026). */}
               {!firstDays && competitorData && competitorData.brands.length > 1 && (

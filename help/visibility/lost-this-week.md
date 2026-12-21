@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [docs/guides/answer-engine-insights.mdx]
 ---
-**Lost prompts** is a page of **Visibility**, under **Overview**. It lists the prompts where AI answers named you in an earlier period and no longer do, or name you much lower, and who took your place. Open it with **Lost prompts in detail** on the Overview's **Lost and won prompts** card. It's no longer a tab: **Tracked Prompts** also lists these prompts with its **Lost** filter. It has its own line in **Settings › Menu access**, so an admin can hide it from a role's menu without hiding the **Overview**, or the other way round.
+**Lost prompts** is a page of **Visibility**, under **Overview**. It lists the prompts where AI answers named you in an earlier period and no longer do, or name you much lower, and who took your place. Open it with **Lost prompts in detail** on the Overview's **Lost and won prompts** card. It's no longer a tab or a left-menu entry: **Tracked Prompts** also lists these prompts with its **Lost** filter. In **Settings › Menu access** it goes with **Overview**: hiding the Overview hides it too.
 
 ## Pick the periods to compare
 

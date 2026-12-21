@@ -17,18 +17,16 @@ import type { UserRole } from '@/types';
 export const ALWAYS_ON_SECTION = 'action-center';
 
 /**
- * Pages under an area's route that are sections of their own: Visibility's
- * Lost this week (/dashboard/insights/lost), so a role or a person can have
- * it off their menu apart from Overview (owner, 2026-12-09). Before, it went
- * with Overview's section, insights.
+ * Pages under an area's route that are sections of their own. None now:
+ * Visibility's Lost prompts (/dashboard/insights/lost) was one from
+ * 2026-12-09 until it left the menu and the tabs (owner, 2026-12-21); it goes
+ * with Overview's section, insights, again, as Overview's Lost/Won card opens it.
  */
-const OWN_SECTION_ROUTES: Record<string, string> = {
-  '/dashboard/insights/lost': 'insights-lost',
-};
+const OWN_SECTION_ROUTES: Record<string, string> = {};
 
 /**
  * The section a route belongs to: '/dashboard/content/plan' → 'content', and
- * '/dashboard/insights/lost' → 'insights-lost' (OWN_SECTION_ROUTES).
+ * '/dashboard/insights/lost' → 'insights' (Overview's).
  */
 export function menuSectionOf(fullHref: string): string | null {
   // A tab at its own query (Site Audit's ?tab=pages) is its page's section.
@@ -47,8 +45,8 @@ export interface MenuSectionEntry {
   title: string;
   icon: NavItem['icon'];
   /**
-   * For a tab of an area with a section of its own (Visibility's Lost this
-   * week, Mentions, Citations and Products, the Action Center's Agents): the area's title
+   * For a tab of an area with a section of its own (Visibility's Mentions,
+   * Citations and Products, the Action Center's Agents): the area's title
    * and the tab's own, as its page names it.
    */
   tab?: { of: string; title: string };
@@ -168,8 +166,7 @@ export function menuSectionsFor(chatAgentic: boolean, ads = false): string[] {
  * area Chat is in, right after it; AEO/GEO & Audit, Developers and Analytics
  * have it without Chat, right after Action Center. Ads, paid and earned
  * answers side by side, is for Founders & leaders, Growth and Analytics,
- * right after AI Referral Traffic where they have it. Lost this week goes
- * wherever Overview (insights) does, right after it.
+ * right after AI Referral Traffic where they have it.
  */
 export const WORK_AREAS = [
   {
@@ -179,7 +176,6 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
-      'insights-lost',
       'competitors',
       'mentions',
       'traffic',
@@ -202,7 +198,6 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
-      'insights-lost',
       'competitors',
       'mentions',
       'citations',
@@ -216,7 +211,6 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
-      'insights-lost',
       'competitors',
       'prompts',
       'citations',
@@ -232,7 +226,6 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
-      'insights-lost',
       'prompts',
       'mentions',
       'shopping',
@@ -246,7 +239,6 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
-      'insights-lost',
       'competitors',
       'prompts',
       'mentions',
@@ -264,7 +256,6 @@ export const WORK_AREAS = [
       'action-center',
       'agents',
       'insights',
-      'insights-lost',
       'competitors',
       'prompts',
       'mentions',

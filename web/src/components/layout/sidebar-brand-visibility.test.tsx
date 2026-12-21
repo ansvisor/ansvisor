@@ -151,7 +151,6 @@ describe('the Visibility item', () => {
     await render('/dashboard/mentions');
     expect(entries()).toEqual([
       '/dashboard/insights',
-      '/dashboard/insights/lost',
       '/dashboard/mentions',
       '/dashboard/citations',
     ]);
@@ -172,21 +171,16 @@ describe('the Visibility item', () => {
     }
   });
 
-  it('links to the first of its pages the viewer’s menu keeps (menu access), and goes with all four off', async () => {
-    await render('/dashboard/citations', ['insights', 'insights-lost', 'mentions']);
+  it('links to the first of its pages the viewer’s menu keeps (menu access), and goes with all three off', async () => {
+    await render('/dashboard/citations', ['insights', 'mentions']);
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/citations');
     expect(entries()).toEqual(['/dashboard/citations']);
     expect(current()).toEqual(['/dashboard/citations']);
-    // With the Overview off, Lost this week is its first page.
+    // With the Overview off, Mentions is its first page (Lost prompts left the menu).
     await render('/dashboard/citations', ['insights']);
-    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights/lost');
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/mentions');
 
-    await render('/dashboard/action-center', [
-      'insights',
-      'insights-lost',
-      'mentions',
-      'citations',
-    ]);
+    await render('/dashboard/action-center', ['insights', 'mentions', 'citations']);
     expect(visibility()).toBeNull();
     expect(container.textContent).not.toContain('Visibility');
   });
