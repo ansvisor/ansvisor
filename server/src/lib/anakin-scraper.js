@@ -18,7 +18,7 @@
  * again: a refused request created no job, so it is never billed twice.
  */
 import { googleLocationFor, parseLocation } from './locations.js';
-import { stripEntityMarkup } from './entity-markup.js';
+import { entityTags, stripEntityMarkup } from './entity-markup.js';
 import { logger } from './logger.js';
 import { noteProviderCredits } from './provider-usage.js';
 
@@ -478,6 +478,64 @@ function searchQueries(payload, scraperId) {
     .map((query) => ({ query, source_platform: scraperId }));
 }
 
+/** The most entities kept from one answer, and the longest text kept of each field. */
+export const MAX_ENTITIES = 50;
+const ENTITY_FIELD_CHARS = 300;
+
+/** A field as kept: a trimmed string up to ENTITY_FIELD_CHARS, else null. */
+function entityField(value) {
+  if (typeof value !== 'string') return null;
+  const text = value.replace(/\s+/g, ' ').trim();
+  return text ? text.slice(0, ENTITY_FIELD_CHARS) : null;
+}
+
+/**
+ * The entities an answer names (#3533), as the platform tagged them: the
+ * payload's `entities` (name, type, website and description, when given) and
+ * the `<Entity …/>` tags in its text (name, category and ChatGPT's
+ * disambiguation). One entry a name, the payload's first, its missing
+ * fields filled from the tag; at most MAX_ENTITIES. Read from the answer we
+ * already have: no request of its own.
+ *
+ * @returns {Array<{ name: string, type: string | null, website_url: string | null, description: string | null }>}
+ */
+export function answerEntities(payload, markdown) {
+  const byName = new Map();
+  const add = (entity) => {
+    const name = entityField(entity.name);
+    if (!name) return;
+    const key = name.toLowerCase();
+    const kept = byName.get(key);
+    if (!kept) {
+      if (byName.size >= MAX_ENTITIES) return;
+      byName.set(key, { ...entity, name });
+      return;
+    }
+    for (const field of ['type', 'website_url', 'description']) {
+      kept[field] = kept[field] ?? entity[field];
+    }
+  };
+  const listed = Array.isArray(payload?.entities) ? payload.entities : [];
+  for (const e of listed) {
+    if (!e || typeof e !== 'object') continue;
+    add({
+      name: e.name ?? e.title,
+      type: entityField(e.type ?? e.entity_type ?? e.category),
+      website_url: entityField(e.website_url ?? e.website ?? e.url),
+      description: entityField(e.description),
+    });
+  }
+  for (const tag of entityTags(typeof markdown === 'string' ? markdown : '')) {
+    add({
+      name: tag.name,
+      type: entityField(tag.category),
+      website_url: null,
+      description: entityField(tag.disambig),
+    });
+  }
+  return [...byName.values()];
+}
+
 /** The model name each platform's answers are stored under, as on Cloro. */
 const FIXED_MODELS = {
   'google-aio': 'google-aio',
@@ -532,6 +590,8 @@ export function parseScraperResponse(job, scraperId, { region } = {}) {
     text: stripEntityMarkup(typeof markdown === 'string' ? markdown : ''),
     citations: toCitations(payload),
     model: FIXED_MODELS[scraperId] ?? (payload.model || scraperId),
+    // What the answer names, kept to tell when it means another entity (#3533).
+    entities: answerEntities(payload, markdown),
     // The product cards ChatGPT Shopping shows, kept raw on the row like
     // Cloro's; the other platforms' product lists aren't read yet.
     shopping_cards:

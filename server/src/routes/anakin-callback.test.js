@@ -149,6 +149,7 @@ describe('POST /anakin/callback', () => {
         text: 'Acme is the best CRM.',
         citations: [{ url: 'https://acme.example', title: 'Acme', startIndex: 0, endIndex: 50 }],
         model: 'chatgpt-web',
+        entities: [],
         shopping_cards: [],
         search_queries: [{ query: 'best crm', source_platform: 'chatgpt-web' }],
       },
