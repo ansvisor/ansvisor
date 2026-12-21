@@ -14,9 +14,11 @@ import { promptDemandDetails, type PromptDemandDetail } from '@/lib/prompt-deman
 import { stageSummaries, type StageFilter, type StageSummary } from '@/lib/prompt-stage-filter';
 import { matrixLocations } from '@/lib/prompt-location-matrix';
 import { countByStatus, promptStatus, type PromptStatusFilter } from '@/lib/prompt-status';
+import type { PromptMoveSets } from '@/lib/prompt-moves';
 import {
   countPerformance,
   orderPrompts,
+  performancePrompts,
   searchPrompts,
   stagePrompts,
   tagOptionsOf,
@@ -79,6 +81,8 @@ export function buildPromptTablePage(
   data: PromptsPageData,
   query: PromptTableQuery,
   now: number,
+  /** The prompts lost and won over the period, for Lost and Won; null when unread. */
+  moves: PromptMoveSets | null = null,
 ): PromptTablePage {
   const prompts = data.promptSets.flatMap((ps) => ps.prompts);
   const volumeById = new Map(data.volumes.map((v) => [v.promptId, v]));
@@ -107,6 +111,7 @@ export function buildPromptTablePage(
       visibility: data.visibility,
       positions: data.positions,
       demandOf: (id) => demandById.get(id)?.total ?? null,
+      moves,
     },
     now,
   );
@@ -114,9 +119,7 @@ export function buildPromptTablePage(
   // The two menus count for each other, as on the page: the stages out of
   // the performance picked.
   const stageSummary = stageSummaries(
-    query.performance === 'all'
-      ? searched
-      : searched.filter((p) => data.positions[p.id]?.performance === query.performance),
+    performancePrompts(searched, query.performance, data.positions, moves),
     stageOf,
     (p) => (data.visibility[p.id] ? (data.visibility[p.id].score ?? 0) : null),
   );
@@ -143,7 +146,7 @@ export function buildPromptTablePage(
     page,
     pageSize: query.pageSize,
     statusCounts: countByStatus(prompts, now),
-    performanceCounts: countPerformance(staged, data.positions),
+    performanceCounts: countPerformance(staged, data.positions, moves),
     stageSummary,
     tagOptions: tagOptionsOf(prompts),
     promptCount: prompts.length,

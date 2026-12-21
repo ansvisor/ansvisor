@@ -1,11 +1,11 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, answers per platform, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows]
+keywords: [tracked prompts, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, answers per platform, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, lost prompts, won prompts, prompts i lost, prompts i won, moved up, dropped out, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
-updated: 2026-12-17
-last_checked: 2026-12-17
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -154,6 +154,15 @@ The **Performance** filter groups prompts by where your brand is named in their 
 - **Missing**: named in fewer than half the answers.
 
 Late and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. Clicking a free part of a row opens it too; the prompt text, checkbox and menus keep their own clicks. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu.
+
+## Lost and Won
+
+The **Performance** filter also has **Lost** and **Won**, after **Missing**, each with its count, such as **Lost · 12**:
+
+- **Lost**: the prompts the **Lost prompts** page lists, where your brand dropped out of an AI platform's answers or is named 2 or more places lower.
+- **Won**: the opposite, where your brand is newly named on a platform or 2 or more places higher.
+
+They compare the period closest to your date range with the one before it: **24h** your latest tracked day with the day before, **7d** the last 7 days with the 7 before, **30d** and **90d** the last 30 days with the 30 before. Hover the filter to see which. A prompt can be in both, lost on one platform and won on another. For a brand with more than 1,000 prompts, **Won** isn't counted over 30 days: pick **7d**.
 
 ## Filter by funnel stage
 

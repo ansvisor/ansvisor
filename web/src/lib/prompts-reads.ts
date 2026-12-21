@@ -1,4 +1,5 @@
 import type * as prompt from '@/lib/actions/prompt';
+import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as volumes from '@/lib/actions/volumes';
 import type { VolumeAnalysisStatus } from '@/lib/actions/volumes';
 import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page';
@@ -18,7 +19,7 @@ import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page'
  */
 
 /** The reads, by name: /api/prompts/read takes these. */
-type PromptsRead = 'pageData' | 'volumes' | 'tablePage';
+type PromptsRead = 'pageData' | 'volumes' | 'tablePage' | 'moves';
 
 async function read<T>(name: PromptsRead, args: unknown[]): Promise<T> {
   const res = await fetch('/api/prompts/read', {
@@ -73,6 +74,11 @@ export type PromptVolumesRead = Awaited<ReturnType<typeof volumes.getPromptVolum
 export const readPromptVolumes = (
   ...args: Parameters<typeof volumes.getPromptVolumes>
 ): Promise<PromptVolumesRead> => read('volumes', args);
+
+/** Performance › Lost and Won: the prompts lost and won over the period. */
+export const readPromptMoves = (
+  ...args: Parameters<typeof lostPrompts.getPromptMoves>
+): ReturnType<typeof lostPrompts.getPromptMoves> => read('moves', args);
 
 /**
  * How many times a failed volumes read is tried again, at once, before the

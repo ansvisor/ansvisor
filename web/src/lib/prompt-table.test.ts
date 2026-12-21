@@ -6,7 +6,10 @@ import {
   activeSortOf,
   countPerformance,
   isLatenessOrder,
+  isMoveFilter,
   orderPrompts,
+  performanceFilterOf,
+  performancePrompts,
   searchPrompts,
   stagePrompts,
   tagOptionsOf,
@@ -114,7 +117,48 @@ describe('countPerformance', () => {
       good: 0,
       late: 2,
       missing: 0,
+      lost: 0,
+      won: 0,
     });
+  });
+
+  it('counts Lost and Won from the moves, a prompt in both counted in each', () => {
+    const rows = [prompt('a'), prompt('b'), prompt('c')];
+    const moves = { lost: new Set(['a', 'b', 'gone']), won: new Set(['b']) };
+    const counts = countPerformance(rows, { a: cell('late') }, moves);
+    expect(counts.lost).toBe(2);
+    expect(counts.won).toBe(1);
+    expect(counts.late).toBe(1);
+  });
+});
+
+describe('performanceFilterOf', () => {
+  it('opens on the option a link names, else All', () => {
+    expect(performanceFilterOf('lost')).toBe('lost');
+    expect(performanceFilterOf('won')).toBe('won');
+    expect(performanceFilterOf('late')).toBe('late');
+    expect(performanceFilterOf('nope')).toBe('all');
+    expect(performanceFilterOf(null)).toBe('all');
+  });
+});
+
+describe('performancePrompts', () => {
+  const rows = [prompt('a'), prompt('b'), prompt('c')];
+  const positions = { a: cell('best'), b: cell('missing') };
+
+  it('keeps every row for All and the place for the four places', () => {
+    expect(performancePrompts(rows, 'all', positions).map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(performancePrompts(rows, 'missing', positions).map((p) => p.id)).toEqual(['b']);
+  });
+
+  it('keeps the moved prompts for Lost and Won, and none until the moves are read', () => {
+    const moves = { lost: new Set(['c']), won: new Set(['a', 'b']) };
+    expect(performancePrompts(rows, 'lost', positions, moves).map((p) => p.id)).toEqual(['c']);
+    expect(performancePrompts(rows, 'won', positions, moves).map((p) => p.id)).toEqual(['a', 'b']);
+    expect(performancePrompts(rows, 'won', positions, null)).toEqual([]);
+    expect(isMoveFilter('lost')).toBe(true);
+    expect(isMoveFilter('late')).toBe(false);
+    expect(isLatenessOrder('lost', null)).toBe(false);
   });
 });
 
@@ -181,5 +225,15 @@ describe('orderPrompts', () => {
     expect(ids[0]).toBe('none');
     expect(ids.indexOf('low')).toBeLessThan(ids.indexOf('high'));
     expect(ids.at(-1)).toBe('high');
+  });
+
+  it('keeps the lost prompts for Lost, in the table order', () => {
+    const ids = orderPrompts(
+      rows,
+      { performance: 'lost', rawSort: null, dir: 'desc' },
+      { ...figures, moves: { lost: new Set(['low', 'high']), won: new Set<string>() } },
+      NOW,
+    ).map((p) => p.id);
+    expect(ids).toEqual(['high', 'low']);
   });
 });

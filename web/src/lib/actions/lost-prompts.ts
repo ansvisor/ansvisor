@@ -12,6 +12,7 @@ import {
   type LostPeriod,
   type LostPrompts,
 } from '@/lib/lost-prompts';
+import { buildPromptMoves, parseWonPromptIds, type PromptMoves } from '@/lib/prompt-moves';
 import type { Citation } from '@/types';
 
 /**
@@ -51,6 +52,34 @@ export async function getLostPrompts(
   if (error?.code === 'PGRST202') return null;
   if (error) throw new Error(error.message);
   return parseLostPrompts(data);
+}
+
+/**
+ * Tracked Prompts › Performance › Lost and Won: the prompts lost over the
+ * period (the ones Visibility › Lost lists) and those won
+ * (visibility_won_period, 00649). Either list is empty when it can't be read
+ * (a database before 00649, or a failed read), so the menu still opens.
+ */
+export async function getPromptMoves(
+  brandId: string,
+  filters: { period: LostPeriod; region?: string | null },
+): Promise<PromptMoves> {
+  const period: LostPeriod = LOST_PERIODS.includes(filters.period) ? filters.period : 'week';
+  const supabase = await dbClient();
+  const [lost, won] = await Promise.all([
+    getLostPrompts(brandId, { period, region: filters.region }).catch(() => null),
+    supabase
+      .rpc('visibility_won_period', {
+        p_brand_id: brandId,
+        p_period: period,
+        p_region: filters.region || undefined,
+      })
+      .then(
+        ({ data, error }) => (error ? null : parseWonPromptIds(data)),
+        () => null,
+      ),
+  ]);
+  return buildPromptMoves(period, lost, won);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

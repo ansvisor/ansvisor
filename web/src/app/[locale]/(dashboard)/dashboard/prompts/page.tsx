@@ -165,6 +165,7 @@ import {
   type LocationQuota,
 } from '@/lib/actions/prompt';
 import {
+  readPromptMoves,
   readPromptsPageData,
   readPromptVolumes,
   SERVER_PAGING_OVER,
@@ -258,13 +259,18 @@ import {
   type PromptColumnId,
 } from '@/lib/prompt-table-columns';
 import { stageOfIntent } from '@/lib/funnel-stages';
+import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
+import type { LostPeriod } from '@/lib/lost-prompts';
 import {
   PERFORMANCE_FILTERS,
   activeSortOf,
   countPerformance,
   isBehind,
   isLatenessOrder,
+  isMoveFilter,
   orderPrompts,
+  performanceFilterOf,
+  performancePrompts,
   searchPrompts,
   stagePrompts,
   tagOptionsOf,
@@ -1848,6 +1854,33 @@ export default function PromptsPage() {
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
   const server = serverRead?.brandId === activeBrandId ? serverRead : null;
+
+  // Performance › Lost and Won: the prompts lost and won over the period
+  // closest to the range (a day, 7 days or 30 days against the ones before),
+  // read beside the rows. A large brand's table reads them on the server
+  // with its page. A failed read leaves both empty.
+  const movesPeriod = movesPeriodForDays(range?.days);
+  const movesKey = activeBrandId ? `${activeBrandId}:${movesPeriod}:${regionFilter}` : null;
+  const [movesRead, setMovesRead] = useState<{ key: string; moves: PromptMoves | null } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!promptDataWanted || !activeBrandId || !movesKey || server) return undefined;
+    let cancelled = false;
+    readPromptMoves(activeBrandId, { period: movesPeriod, region: regionFilter || null }).then(
+      (moves) => {
+        if (!cancelled) setMovesRead({ key: movesKey, moves });
+      },
+      (err) => {
+        console.error('Failed to load lost and won prompts:', err);
+        if (!cancelled) setMovesRead({ key: movesKey, moves: null });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [promptDataWanted, activeBrandId, movesKey, movesPeriod, regionFilter, server]);
+  const promptMoves = movesRead?.key === movesKey ? movesRead.moves : null;
   // What the banners and cards see of every prompt: the roster, or a large
   // brand's New and Waiting prompts from the summary.
   const notablePrompts = server ? server.summary.notable : allPrompts;
@@ -2466,6 +2499,8 @@ export default function PromptsPage() {
                 firstDays={firstDays}
                 firstResults={shownFirstResults}
                 onlyPromptIds={onlyPromptIds}
+                moves={promptMoves}
+                movesPeriod={movesPeriod}
                 justIn={justIn}
                 trackNow={
                   canManage
@@ -3027,6 +3062,8 @@ function AllPromptsTab({
   firstDays = false,
   firstResults = null,
   onlyPromptIds = null,
+  moves = null,
+  movesPeriod = 'day',
   justIn,
   statusFilter,
   onStatusFilterChange,
@@ -3097,6 +3134,10 @@ function AllPromptsTab({
   firstResults?: FirstResults | null;
   /** Only these prompts, from the first results' line; null for all. */
   onlyPromptIds?: ReadonlySet<string> | null;
+  /** Performance › Lost and Won's prompts; null until read (a large brand's come with its page). */
+  moves?: PromptMoves | null;
+  /** The period Lost and Won compare, the closest to the range. */
+  movesPeriod?: LostPeriod;
   /** Prompts whose first answers just landed (useJustIn): lit for a moment. */
   justIn?: ReadonlySet<string>;
   trackNow?: {
@@ -3688,7 +3729,13 @@ function AllPromptsTab({
   const [search, setSearch] = useState('');
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
-  const [performanceFilter, setPerformanceFilter] = useState<PerformanceFilter>('all');
+  // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
+  const performanceParam = useSearchParams().get('performance');
+  const [performanceFilter, setPerformanceFilter] = useState<PerformanceFilter>(() =>
+    performanceFilterOf(performanceParam),
+  );
+  // Lost and Won's prompts as sets, for the filter and the counts.
+  const movedPrompts = useMemo(() => moveSets(moves), [moves]);
   // The funnel stage by each prompt's intent: Learn (TOFU), Compare (MOFU), Choose (BOFU).
   const [stageFilter, setStageFilter] = useState<StageFilter>('all');
   // Custom tags (#2151): all prompts, or only those carrying one.
@@ -3852,6 +3899,12 @@ function AllPromptsTab({
     const wasBehind = isBehind(performanceNow.current);
     performanceNow.current = next;
     setPerformanceFilter(next);
+    // The link's pick is done with once another is made.
+    const linked = new URLSearchParams(window.location.search);
+    if (linked.has('performance')) {
+      linked.delete('performance');
+      window.history.replaceState(null, '', `?${linked.toString()}`);
+    }
     if (wasBehind === isBehind(next)) return;
     const turningOn = isBehind(next);
     const params = new URLSearchParams(window.location.search);
@@ -3920,14 +3973,12 @@ function AllPromptsTab({
       server && serverPage
         ? serverPage.stageSummary
         : stageSummaries(
-            performanceFilter === 'all'
-              ? searched
-              : searched.filter((p) => positions[p.id]?.performance === performanceFilter),
+            performancePrompts(searched, performanceFilter, positions, movedPrompts),
             stageOf,
             // A prompt with no answers in the range shows a dash, so it isn't averaged in.
             (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
           ),
-    [server, serverPage, searched, performanceFilter, positions, stageOf, visibility],
+    [server, serverPage, searched, performanceFilter, positions, movedPrompts, stageOf, visibility],
   );
   const stageName = (stage: StageFilter) =>
     stage === 'all' || stage === 'none'
@@ -3952,9 +4003,16 @@ function AllPromptsTab({
 
   const performanceCounts = useMemo(
     () =>
-      server && serverPage ? serverPage.performanceCounts : countPerformance(staged, positions),
-    [server, serverPage, staged, positions],
+      server && serverPage
+        ? serverPage.performanceCounts
+        : countPerformance(staged, positions, movedPrompts),
+    [server, serverPage, staged, positions, movedPrompts],
   );
+  // Lost and Won wait for their read (a large brand's come with its page);
+  // Won has none for 30 days of a brand too large to read them.
+  const moveCountShown = (value: PerformanceFilter) =>
+    !isMoveFilter(value) ||
+    (server ? serverPage !== null : moves !== null && !(value === 'won' && moves.wonUnavailable));
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -3963,9 +4021,18 @@ function AllPromptsTab({
         ? tPerformance('all')
         : tPerformance('option', {
             label: tPerformance(value),
-            count: format.number(performanceCounts[value]),
+            count: moveCountShown(value)
+              ? format.number(performanceCounts[value] ?? 0)
+              : tPerformance('noCount'),
           }),
   }));
+  // The menu's hint: the four places, then the period Lost and Won compare.
+  const performanceTitle = [
+    tPerformance('title'),
+    tPerformance(`movesTitle.${movesPeriod}`),
+    tPerformance('movesRule'),
+    ...(!server && moves?.wonUnavailable ? [tPerformance('wonTooLarge')] : []),
+  ].join(' ');
 
   const filtered = useMemo(
     () =>
@@ -3978,6 +4045,7 @@ function AllPromptsTab({
               visibility,
               positions,
               demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
+              moves: movedPrompts,
             },
             now,
           ),
@@ -3992,6 +4060,7 @@ function AllPromptsTab({
       visibility,
       positions,
       demandByPromptId,
+      movedPrompts,
       now,
     ],
   );
@@ -4408,7 +4477,7 @@ function AllPromptsTab({
             <SelectTrigger
               className="h-8 text-xs"
               aria-label={tPerformance('label')}
-              title={tPerformance('title')}
+              title={performanceTitle}
             >
               <SelectValue />
             </SelectTrigger>

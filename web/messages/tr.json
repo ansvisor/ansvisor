@@ -19259,6 +19259,16 @@
       "late": "Geç",
       "missing": "Eksik",
       "option": "{label} · {count}",
+      "lost": "Kaybedilen",
+      "won": "Kazanılan",
+      "noCount": "–",
+      "movesTitle": {
+        "day": "Kaybedilen ve Kazanılan, takip edilen son günü bir önceki günle karşılaştırır.",
+        "week": "Kaybedilen ve Kazanılan, son 7 günü önceki 7 günle karşılaştırır.",
+        "month": "Kaybedilen ve Kazanılan, son 30 günü önceki 30 günle karşılaştırır."
+      },
+      "movesRule": "Kaybedilen: Kaybedilen prompt'lar sayfasındaki prompt'lar; markanız bir AI platformunun yanıtlarından çıkmış ya da 2 veya daha fazla sıra geriye düşmüş. Kazanılan: bir AI platformunda yeni geçen ya da 2 veya daha fazla sıra yükselen prompt'lar.",
+      "wonTooLarge": "1.000'den fazla prompt'u olan markalarda Kazanılan 30 gün için sayılmaz: 7 günü seçin.",
       "none": "Bu aralıkta {label} durumunda olan prompt yok.",
       "showAll": "Tüm performansı göster",
       "order": "En geride olanlar önce: en çok AI platformunda geç veya eksik olanlar, ardından ortalama konumu daha kötü olanlar."
