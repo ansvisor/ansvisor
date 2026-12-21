@@ -175,7 +175,7 @@ export function Sparkline({
         data-slot="kpi-spark-fill"
         className={cn(
           '-mx-4 h-10 w-[calc(100%+2rem)]',
-          // On the rail the line stays neutral: the change pill says up or down.
+          // On the rail the line takes the card's tone, never red: the change pill says up or down.
           tint.line,
         )}
         aria-hidden
@@ -216,24 +216,79 @@ export function Sparkline({
   );
 }
 
-/** A card's look on the rail: its fill and border, its label, its line. */
+/** A card's look on the rail: its ground and border, its title, its dot, its line. */
 export interface KpiTint {
   card: string;
   ink: string;
+  dot: string;
   line: string;
 }
 
 /**
- * The rail's one look (owner, 21 Dec 2026), in Ansvisor's warm neutrals: the
- * plain card on the page's light grey, the title muted, the number in the
- * ink, the line in a soft ink. Colour is kept for meaning only, the change
- * pill's up or down: a card tinted red or green read as a fall or a rise.
+ * The rail's tones (owner's Option A, 21 Dec 2026): the share of voice
+ * chart's five (RIVAL_COLORS), one per kind of measure, so cards that measure
+ * the same kind of thing share one. Each is mixed into the card, 11% on the
+ * light theme and 16% on the dark, its border 22% and 30%; the title and its
+ * dot take the tone, lightened on the dark theme. Never red or green: the
+ * number stays in the ink and only the change pill says up or down.
  */
-const RAIL_TINT: KpiTint = {
-  card: 'bg-card',
-  ink: 'text-muted-foreground',
-  line: 'text-foreground/40 dark:text-foreground/45',
+export const KPI_TONES = {
+  teal: {
+    card: 'border-[color-mix(in_srgb,#3f6f68_22%,var(--card))] bg-[color-mix(in_srgb,#3f6f68_11%,var(--card))] dark:border-[color-mix(in_srgb,#3f6f68_30%,var(--card))] dark:bg-[color-mix(in_srgb,#3f6f68_16%,var(--card))]',
+    ink: 'text-[#3f6f68] dark:text-[color-mix(in_srgb,#3f6f68_45%,white)]',
+    dot: 'bg-[#3f6f68]',
+    line: 'text-[#3f6f68] dark:text-[color-mix(in_srgb,#3f6f68_45%,white)]',
+  },
+  terracotta: {
+    card: 'border-[color-mix(in_srgb,#c2603f_22%,var(--card))] bg-[color-mix(in_srgb,#c2603f_11%,var(--card))] dark:border-[color-mix(in_srgb,#c2603f_30%,var(--card))] dark:bg-[color-mix(in_srgb,#c2603f_16%,var(--card))]',
+    ink: 'text-[#c2603f] dark:text-[color-mix(in_srgb,#c2603f_45%,white)]',
+    dot: 'bg-[#c2603f]',
+    line: 'text-[#c2603f] dark:text-[color-mix(in_srgb,#c2603f_45%,white)]',
+  },
+  slate: {
+    card: 'border-[color-mix(in_srgb,#5f7f9a_22%,var(--card))] bg-[color-mix(in_srgb,#5f7f9a_11%,var(--card))] dark:border-[color-mix(in_srgb,#5f7f9a_30%,var(--card))] dark:bg-[color-mix(in_srgb,#5f7f9a_16%,var(--card))]',
+    ink: 'text-[#5f7f9a] dark:text-[color-mix(in_srgb,#5f7f9a_45%,white)]',
+    dot: 'bg-[#5f7f9a]',
+    line: 'text-[#5f7f9a] dark:text-[color-mix(in_srgb,#5f7f9a_45%,white)]',
+  },
+  mauve: {
+    card: 'border-[color-mix(in_srgb,#8c5e73_22%,var(--card))] bg-[color-mix(in_srgb,#8c5e73_11%,var(--card))] dark:border-[color-mix(in_srgb,#8c5e73_30%,var(--card))] dark:bg-[color-mix(in_srgb,#8c5e73_16%,var(--card))]',
+    ink: 'text-[#8c5e73] dark:text-[color-mix(in_srgb,#8c5e73_45%,white)]',
+    dot: 'bg-[#8c5e73]',
+    line: 'text-[#8c5e73] dark:text-[color-mix(in_srgb,#8c5e73_45%,white)]',
+  },
+  olive: {
+    card: 'border-[color-mix(in_srgb,#7a8450_22%,var(--card))] bg-[color-mix(in_srgb,#7a8450_11%,var(--card))] dark:border-[color-mix(in_srgb,#7a8450_30%,var(--card))] dark:bg-[color-mix(in_srgb,#7a8450_16%,var(--card))]',
+    ink: 'text-[#7a8450] dark:text-[color-mix(in_srgb,#7a8450_45%,white)]',
+    dot: 'bg-[#7a8450]',
+    line: 'text-[#7a8450] dark:text-[color-mix(in_srgb,#7a8450_45%,white)]',
+  },
+} as const satisfies Record<string, KpiTint>;
+
+export type KpiTone = keyof typeof KPI_TONES;
+
+/** Each card's tone by what it measures: presence, mentions and citations, volume, rank, tone. */
+export const KPI_TONE_OF: Record<KpiKey, KpiTone> = {
+  // Presence: how much of the answers you're in.
+  visibility: 'teal',
+  shareOfVoice: 'teal',
+  coverage: 'teal',
+  // Being named and cited.
+  mentions: 'slate',
+  citations: 'slate',
+  citationRate: 'slate',
+  citationShare: 'slate',
+  // Volume: what's tracked.
+  trackedPrompts: 'terracotta',
+  trackedAnswers: 'terracotta',
+  // Rank: where answers name you.
+  avgPosition: 'mauve',
+  firstPlace: 'mauve',
+  // Tone of the answers.
+  netSentiment: 'olive',
 };
+
+const tintOf = (key: KpiKey): KpiTint => KPI_TONES[KPI_TONE_OF[key]];
 
 /** The change as a pill: green up, red down, neutral at ±0, with dark-theme pairs. */
 const DELTA_PILL: Record<Tone, string> = {
@@ -367,6 +422,13 @@ export function MetricCard({
           tint ? tint.ink : 'text-muted-foreground',
         )}
       >
+        {tint && (
+          <span
+            data-slot="kpi-tone-dot"
+            className={cn('h-1.5 w-1.5 shrink-0 rounded-full', tint.dot)}
+            aria-hidden
+          />
+        )}
         {/* One line, cut with an ellipsis on narrow cards; the full text on hover. */}
         <span className="truncate" title={label}>
           {label}
@@ -1165,8 +1227,8 @@ export function KpiRows({
               // Net sentiment stays last, so it has no pin to move it forward.
               pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
               openActions: actionsFor(key),
-              // Every card on the rail looks alike; only its change pill carries colour.
-              tint: RAIL_TINT,
+              // Its group's tone; only the change pill is green or red.
+              tint: tintOf(key),
             })}
           </div>
         ))}
