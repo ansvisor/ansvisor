@@ -23,7 +23,7 @@ The tabs on top filter the cards: **All**, **Connected**, **Built in**, **Data**
 
 Click a card: its panel opens on the side, with everything it always had, such as **Connect**, **Disconnect**, the property for each brand or the fields a CMS fills. Close it with **X** or **Esc**. A link from elsewhere in Ansvisor, such as **Connect** in Chat's Connections, opens the right panel by itself.
 
-Each store, such as **WooCommerce** or **BigCommerce**, opens the product catalog, where it connects. **Google Merchant Center** opens above the catalog.
+Each store, such as **WooCommerce**, **BigCommerce** or **Squarespace**, opens the product catalog, where it connects. **Google Merchant Center** opens above the catalog.
 
 ## Built in
 
