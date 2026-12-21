@@ -1,8 +1,11 @@
 <div align="center">
 
-<a href="https://www.ansvisor.com"><img src="web/public/logo_dark.svg" alt="Ansvisor" width="72" /></a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/public/logo_dark_gold.svg" />
+  <img src="web/public/logo_light_gold.svg" alt="Ansvisor" width="72" />
+  </picture>
 
-# Ansvisor
+# [Ansvisor](https://www.ansvisor.com?utm_source=github&utm_medium=readme)
 
 ### Open-source, growth-focused AI search visibility platform.
 
@@ -10,10 +13,12 @@ Track your brand on 13 AI platforms, discover growth opportunities, know what to
 
 <table>
   <tr>
-    <td align="center"><h3>37,500</h3>AI answers a month<br />on Growth ($249)</td>
-    <td align="center"><h3>2.7×</h3>more AI answers<br />for the same budget</td>
-    <td align="center"><h3>$6.64</h3>per 1,000<br />AI answers</td>
-    <td align="center"><h3>13</h3>AI platforms, each in<br />its own interface</td>
+    <td align="center" width="50%"><b>37,500</b><br />AI answers a month on Growth ($249)</td>
+    <td align="center" width="50%"><b>2.7×</b><br />more AI answers for the same budget</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><b>$6.64</b><br />per 1,000 AI answers</td>
+    <td align="center" width="50%"><b>13</b><br />AI platforms, each in its own interface</td>
   </tr>
 </table>
 
