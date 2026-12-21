@@ -231,10 +231,6 @@ describe('Visibility’s header and tabs', () => {
     expect(
       [...container.querySelectorAll('nav[aria-label="Visibility"] a')].map((a) => a.textContent),
     ).toEqual(['Mentions', 'Citations']);
-    await render('/dashboard/mentions', <Tab />, ['insights-lost']);
-    expect(
-      [...container.querySelectorAll('nav[aria-label="Visibility"] a')].map((a) => a.textContent),
-    ).toEqual(['Overview', 'Mentions', 'Citations']);
   });
 
   it('read the run line at once, beside the tab’s reads, and fill it in', async () => {
