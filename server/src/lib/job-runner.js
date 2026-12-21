@@ -26,6 +26,7 @@ import { sendFirstResultsEmail } from './first-results-email.js';
 import { captureWorkspaceEvent } from './core-loop-events.js';
 import { emitToBrand } from './socket-rooms.js';
 import logger from './logger.js';
+import { metricsRegistry } from './metrics.js';
 
 // Concurrency counters (the default of 2 per queue is inherited from the Bull
 // setup this replaced). Tracking jobs spend almost all of their time waiting on
@@ -244,10 +245,16 @@ async function attemptTrackingJob(jobId, io, priority = false) {
   const abortController = new AbortController();
   registerActiveJob(jobId, abortController);
   let retrying = false;
+  const startedAtNs = process.hrtime.bigint();
+  let trackingSource = 'cron';
 
   try {
     const { brandId, promptId, promptIds, immediate } = jobRow.data;
-    if (await skipStopped(jobId, brandId, { paused: true })) return;
+    trackingSource = immediate ? 'manual' : 'cron';
+    if (await skipStopped(jobId, brandId, { paused: true })) {
+      metricsRegistry.recordJobOutcome('tracking', 'cancelled');
+      return;
+    }
     // The run gives its slot back itself, once only answers are left to wait
     // for (tracking-worker.js); the job stays active until they are in.
     const proxy = createJobProxy(jobId, abortController.signal, { releaseSlot: slot.release });
@@ -267,6 +274,12 @@ async function attemptTrackingJob(jobId, io, priority = false) {
     // The late-stamp promise is not job state; only the counts are stored.
     const { lateStamp, ...stored } = result;
     await completeJob(jobId, stored);
+    metricsRegistry.recordJobOutcome('tracking', 'completed');
+    metricsRegistry.observeTrackingRunDuration(
+      trackingSource,
+      'completed',
+      Number(process.hrtime.bigint() - startedAtNs) / 1e9,
+    );
 
     notifyBrand(io, brandId, 'tracking:complete', {
       brandId,
@@ -357,10 +370,16 @@ async function attemptTrackingJob(jobId, io, priority = false) {
   } catch (err) {
     if (abortController.signal.aborted) {
       logger.info({ jobId }, 'tracking job was cancelled');
+      metricsRegistry.recordJobOutcome('tracking', 'cancelled');
       return;
     }
 
     logger.error({ err, jobId }, 'tracking job failed');
+    metricsRegistry.observeTrackingRunDuration(
+      trackingSource,
+      'failed',
+      Number(process.hrtime.bigint() - startedAtNs) / 1e9,
+    );
 
     // Re-fetch to get latest attempts count
     const latest = await getJob(jobId);
@@ -372,6 +391,7 @@ async function attemptTrackingJob(jobId, io, priority = false) {
       );
 
       await failJob(jobId, err.message);
+      metricsRegistry.recordJobOutcome('tracking', 'retried');
       // Reset to waiting for retry
       const supabaseAdmin = (await import('../config/supabase.js')).default;
       await supabaseAdmin
@@ -383,6 +403,7 @@ async function attemptTrackingJob(jobId, io, priority = false) {
       setTimeout(() => attemptTrackingJob(jobId, io, priority), delay);
     } else {
       await failJob(jobId, err.message);
+      metricsRegistry.recordJobOutcome('tracking', 'failed');
     }
   } finally {
     unregisterActiveJob(jobId);
@@ -409,9 +430,11 @@ async function attemptContentJob(jobId, io) {
 
   // Slot before the first await — see attemptTrackingJob.
   activeContentCount++;
+  metricsRegistry.setActiveJobs('content', activeContentCount);
   const jobRow = await claimWaitingJob(jobId);
   if (!jobRow) {
     activeContentCount--;
+    metricsRegistry.setActiveJobs('content', activeContentCount);
     queuedJobs.delete(jobId);
     return;
   }
@@ -422,12 +445,16 @@ async function attemptContentJob(jobId, io) {
 
   try {
     const { brandId, model, request } = jobRow.data;
-    if (await skipStopped(jobId, brandId)) return;
+    if (await skipStopped(jobId, brandId)) {
+      metricsRegistry.recordJobOutcome('content', 'cancelled');
+      return;
+    }
     const proxy = createJobProxy(jobId, abortController.signal);
 
     const result = await processContentJob({ brandId, model, job: proxy, request });
 
     await completeJob(jobId, result);
+    metricsRegistry.recordJobOutcome('content', 'completed');
 
     notifyBrand(io, brandId, 'content:generated', {
       brandId,
@@ -436,6 +463,7 @@ async function attemptContentJob(jobId, io) {
   } catch (err) {
     if (abortController.signal.aborted) {
       logger.info({ jobId }, 'content job was cancelled');
+      metricsRegistry.recordJobOutcome('content', 'cancelled');
       return;
     }
 
@@ -450,6 +478,7 @@ async function attemptContentJob(jobId, io) {
       );
 
       await failJob(jobId, err.message);
+      metricsRegistry.recordJobOutcome('content', 'retried');
       const supabaseAdmin = (await import('../config/supabase.js')).default;
       await supabaseAdmin
         .from('jobs')
@@ -460,10 +489,12 @@ async function attemptContentJob(jobId, io) {
       setTimeout(() => attemptContentJob(jobId, io), delay);
     } else {
       await failJob(jobId, err.message);
+      metricsRegistry.recordJobOutcome('content', 'failed');
     }
   } finally {
     unregisterActiveJob(jobId);
     activeContentCount--;
+    metricsRegistry.setActiveJobs('content', activeContentCount);
     if (!retrying) queuedJobs.delete(jobId);
   }
 }
