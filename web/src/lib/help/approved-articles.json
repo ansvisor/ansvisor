@@ -8304,6 +8304,8 @@
         "kpi actions",
         "prompts with a mention or citation",
         "pin metrics",
+        "metric row arrows",
+        "slide metrics",
         "named first",
         "citation share",
         "win rate",
@@ -8412,8 +8414,8 @@
           "text": "Twelve cards, most with their change **vs previous period** and a small daily line:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. It opens the **Visibility Breakdown** panel.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open their tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens **Mentions**.\n- **Tracked prompts**: the prompts answered in the period; on plans with a limit, a bar shows the prompt locations in use. It opens Prompts.\n- **Tracked AI answers**: the AI answers your prompts got, rounded down, such as **19K+**.\n- **Coverage**, **Share of voice**, **Avg. position**, **Citation rate**, **Named first** and **Citation share**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
         },
         {
-          "heading": "Pin the cards you watch",
-          "text": "One row shows five cards: at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations. **Show all 12 metrics** opens the other seven below it. A row you pinned before Tracked AI answers existed gets it once, right after Tracked prompts; if the row was full, its last card moves down. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand."
+          "heading": "The cards' row and pins",
+          "text": "All twelve cards sit on one row in soft colours, each with a filled daily line. As many as fit show at once; the round arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand."
         },
         {
           "heading": "Coverage and the rates",
