@@ -8,20 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { CompetitorComparisonData, VisibilityRateTrendEntity } from '@/lib/actions/tracking';
 import { numberFormat } from '@/lib/number-format';
 import { RIVAL_METRICS, rivalTable, type RivalMetric } from '@/lib/rivals-table';
+import { HEAT_PILL, amberHeat } from '@/lib/heat-pill';
 import { cn } from '@/lib/utils';
 import { InfoTip } from './_kpi-cards';
-
-/**
- * A cell's gold, stronger the better it is against the table's best: the
- * owner's warm ring colour, mixed into the card so it reads on both themes.
- */
-function heat(value: number | null, max: number): React.CSSProperties | undefined {
-  if (value === null || max <= 0) return undefined;
-  const strength = Math.round(12 + (Math.min(Math.max(0, value), max) / max) * 48);
-  return {
-    backgroundColor: `color-mix(in oklab, var(--color-amber-500) ${strength}%, transparent)`,
-  };
-}
 
 /**
  * "You vs. rivals" (owner's mockup, 21 Dec 2026): every tracked brand on one
@@ -179,10 +168,7 @@ export function RivalsCard({
                     )}
                     {row.cells.map((v, i) => (
                       <td key={table.platforms[i]} className="px-1.5 py-1.5 text-center">
-                        <span
-                          className="inline-block min-w-[3rem] rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums"
-                          style={heat(v, max)}
-                        >
+                        <span className={HEAT_PILL} style={amberHeat(v, max)}>
                           {show(v)}
                         </span>
                       </td>

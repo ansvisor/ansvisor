@@ -176,7 +176,7 @@ Prompts whose intent hasn't been read yet have no stage; the card counts them. W
 
 ## Topics you win and lose
 
-**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page.
+**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, each a gold pill that grows stronger the higher the score, as in **You vs. rivals**. The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page.
 
 ## Lost and won prompts
 
