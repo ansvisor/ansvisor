@@ -148,15 +148,15 @@ See the [MCP server guide](https://docs.ansvisor.com/guides/mcp-server) for Chat
 
 ## Ansvisor vs. closed-source tools
 
-|                                  |       **Ansvisor**        |   Profound   |      Peec AI       |      Otterly      |
-| -------------------------------- | :-----------------------: | :----------: | :----------------: | :---------------: |
-| **AI answers a month, mid plan** | **37,500** (Growth, $249) | Custom only  | 13,500 (Pro, $245) | 14,400 (Standard) |
-| **Cost per 1,000 AI answers**    |         **$6.64**         |    Custom    |       $18.15       |      $12.60       |
-| AI platforms                     |            13             |   Up to 11   |     3 per plan     |    4 per plan     |
-| Open source, self-host free      |          ✅ MIT           |      ❌      |         ❌         |        ❌         |
-| Cloud price                      |        From $49/mo        | Custom quote |    From $95/mo     |    From €29/mo    |
+|                                  |       **Ansvisor**        |               Profound               |      Peec AI       |      Otterly      |
+| -------------------------------- | :-----------------------: | :----------------------------------: | :----------------: | :---------------: |
+| **AI answers a month, mid plan** | **37,500** (Growth, $249) |    Not published, Enterprise-only    | 13,500 (Pro, $245) | 14,400 (Standard) |
+| **Cost per 1,000 AI answers**    |         **$6.64**         |            Not published             |       $18.15       |      $12.60       |
+| AI platforms                     |            13             |               Up to 11               |     3 per plan     |    4 per plan     |
+| Open source, self-host free      |          ✅ MIT           |                  ❌                  |         ❌         |        ❌         |
+| **Start without a sales call**   |      ✅ From $49/mo       | ❌ Enterprise-only, price on request |   ✅ From $95/mo   |  ✅ From €29/mo   |
 
-<sub>AI answers = prompts × AI platforms × days tracked, from each tool's public plans (December 2026).</sub>
+<sub>AI answers = prompts × AI platforms × days tracked, from each tool's public plans (December 2026). Profound retired its self-serve plans ($399 and $499 a month) in September 2026 and no longer publishes prompt counts or prices.</sub>
 
 Side by side, in detail: [vs Profound](https://www.ansvisor.com/compare/ansvisor-vs-profound?utm_source=github&utm_medium=readme) · [vs Peec AI](https://www.ansvisor.com/compare/ansvisor-vs-peec-ai?utm_source=github&utm_medium=readme) · [vs Otterly](https://www.ansvisor.com/compare/ansvisor-vs-otterly-ai?utm_source=github&utm_medium=readme) · [vs Scrunch](https://www.ansvisor.com/compare/ansvisor-vs-scrunch?utm_source=github&utm_medium=readme) · [vs Searchable](https://www.ansvisor.com/compare/ansvisor-vs-searchable?utm_source=github&utm_medium=readme) · [vs Conductor](https://www.ansvisor.com/compare/ansvisor-vs-conductor?utm_source=github&utm_medium=readme) · [All comparisons](https://www.ansvisor.com/compare?utm_source=github&utm_medium=readme)
 
