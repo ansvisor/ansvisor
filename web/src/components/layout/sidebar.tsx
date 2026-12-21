@@ -191,7 +191,16 @@ export function Sidebar() {
     setWasInEditor(inEditor);
     setEditorOpen(false);
   }
-  const isCollapsed = onChat ? !railOpen : inEditor ? !editorOpen : pinnedClosed;
+  // Settings' sections are words, not areas known by their icons: on Settings'
+  // addresses the sidebar stays open, whatever the person pinned (the owner,
+  // 21 Dec 2026), and their pinned choice is back on leaving Settings.
+  const isCollapsed = onChat
+    ? !railOpen
+    : inEditor
+      ? !editorOpen
+      : onSettings
+        ? false
+        : pinnedClosed;
   // A collapsed sidebar opens over the page while the pointer rests on it
   // ("peeking") and while a menu opened from it is open (the brand menu, the
   // account menu), and closes again after, once the pointer has left, on
@@ -812,7 +821,8 @@ export function Sidebar() {
               alone). Named for screen readers only: the owner asked for no
               hover labels on these. */}
           <div className={cn('flex items-center gap-1', compact ? 'flex-col' : 'justify-between')}>
-            {compact ? (
+            {/* Always open on Settings: nothing to collapse or pin there. */}
+            {onSettings ? null : compact ? (
               <Button
                 variant="ghost"
                 size="icon"
@@ -837,7 +847,7 @@ export function Sidebar() {
             <div className={cn('flex items-center gap-1', compact && 'flex-col')}>
               <ThemeToggle className={BOTTOM_BUTTON} tooltip={false} />
               {/* No pin on Chat: it never opens over the page there. */}
-              {!compact && !onChat && (
+              {!compact && !onChat && !onSettings && (
                 <Button
                   variant="ghost"
                   size="icon"

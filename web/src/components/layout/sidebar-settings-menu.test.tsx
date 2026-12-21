@@ -262,24 +262,24 @@ describe('the sidebar on Settings', () => {
     ).toBe('red');
   });
 
-  it('keeps the bottom row and the account, and shows neither mode as current', async () => {
+  it('keeps the account, with nothing to collapse, and shows neither mode as current', async () => {
     await render();
     expect(container.querySelector('[data-slot="user-profile"]')).not.toBeNull();
-    expect(container.querySelector('button[aria-label="Collapse sidebar"]')).not.toBeNull();
+    // Always open on Settings: no collapse button there.
+    expect(container.querySelector('button[aria-label="Collapse sidebar"]')).toBeNull();
     expect(container.querySelector('[data-mode="chat"]')?.getAttribute('aria-current')).toBeNull();
     expect(
       container.querySelector('[data-mode="workspace"]')?.getAttribute('aria-current'),
     ).toBeNull();
   });
 
-  it('shows icons alone when collapsed, each named, the back chevron first', async () => {
+  it('stays open with its sections named even when the sidebar is pinned closed', async () => {
     useSidebarStore.setState({ isCollapsed: true });
     await render();
     const back = container.querySelector('[data-slot="settings-back"]')!;
-    expect(back.textContent).toBe('');
-    expect(link('menu-access')?.getAttribute('aria-label')).toBe('Menu access · New');
-    expect(link('billing')?.getAttribute('aria-label')).toBe('Plans & billing');
-    expect(menu()!.textContent).toBe('');
+    expect(back.textContent).not.toBe('');
+    expect(link('billing')?.textContent).toContain('Plans & billing');
+    expect(menu()!.textContent).not.toBe('');
   });
 
   it('lists the areas again off Settings', async () => {
