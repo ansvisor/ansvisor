@@ -128,7 +128,7 @@ describe('SectionTabs', () => {
   it('leaves out the pages the person’s menu hides (menu access), and all with the area off', async () => {
     // Visibility's pages are sections of their own; Content's are all Content's.
     await render('/dashboard/insights', { section: '/dashboard/insights', hidden: ['mentions'] });
-    expect(names()).toEqual(['Overview', 'Lost prompts', 'Citations']);
+    expect(names()).toEqual(['Overview', 'Citations']);
 
     await render('/dashboard/content', { hidden: ['content'] });
     expect(container.querySelector('nav')).toBeNull();
@@ -141,10 +141,10 @@ describe('SectionTabs', () => {
       activeBrandId: 'b1',
     });
     await render('/dashboard/insights', { section: '/dashboard/insights' });
-    expect(names()).toEqual(['Overview', 'Lost prompts', 'Mentions', 'Citations', 'Products']);
+    expect(names()).toEqual(['Overview', 'Mentions', 'Citations', 'Products']);
     gate.features = ['basic_insights'];
     await render('/dashboard/insights', { section: '/dashboard/insights' });
-    expect(names()).toEqual(['Overview', 'Lost prompts', 'Mentions', 'Citations']);
+    expect(names()).toEqual(['Overview', 'Mentions', 'Citations']);
     gate.features = null;
     useBrandStore.setState({ activeBrandId: null });
     await render('/dashboard/insights', { section: '/dashboard/insights' });
@@ -164,7 +164,7 @@ describe('SectionTabs', () => {
   it('shows nothing with one page left, for an item without pages, or off the menu', async () => {
     await render('/dashboard/insights', {
       section: '/dashboard/insights',
-      hidden: ['insights-lost', 'mentions', 'citations'],
+      hidden: ['mentions', 'citations'],
     });
     expect(container.querySelector('nav')).toBeNull();
     await render('/dashboard/reports', { section: '/dashboard/reports' });
