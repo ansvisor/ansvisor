@@ -404,6 +404,202 @@ export const noJsContent = {
   },
 };
 
+const PRODUCT_CORE_FIELDS = [
+  'name',
+  'image',
+  'description',
+  'brand',
+  'identifier',
+  'offers.price',
+  'offers.priceCurrency',
+  'offers.availability',
+];
+
+function nonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function toFiniteNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const n = Number(value.trim());
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+function hasImage(value) {
+  if (nonEmptyString(value)) return true;
+  if (Array.isArray(value)) return value.some(hasImage);
+  if (value && typeof value === 'object') {
+    return nonEmptyString(value.url) || nonEmptyString(value.contentUrl);
+  }
+  return false;
+}
+
+function hasBrand(value) {
+  if (nonEmptyString(value)) return true;
+  if (Array.isArray(value)) return value.some(hasBrand);
+  if (value && typeof value === 'object') return nonEmptyString(value.name);
+  return false;
+}
+
+function hasIdentifier(node) {
+  if (!node || typeof node !== 'object') return false;
+  if (nonEmptyString(node.sku) || nonEmptyString(node.mpn)) return true;
+  return Object.entries(node).some(
+    ([key, val]) => /^gtin\d*$/i.test(key) && (nonEmptyString(val) || typeof val === 'number'),
+  );
+}
+
+function collectOffers(node) {
+  if (!node || typeof node !== 'object' || node.offers == null) return [];
+  return Array.isArray(node.offers) ? node.offers.filter(Boolean) : [node.offers];
+}
+
+function checkOffer(offer) {
+  if (!offer || typeof offer !== 'object') {
+    return { price: false, priceCurrency: false, availability: false };
+  }
+  const offerTypes = typesOf(offer);
+  const isAggregate = offerTypes.includes('aggregateoffer');
+  const priceSpec = offer.priceSpecification;
+  const priceSpecs = Array.isArray(priceSpec) ? priceSpec : priceSpec ? [priceSpec] : [];
+  const price = isAggregate
+    ? toFiniteNumber(offer.lowPrice) !== null || toFiniteNumber(offer.highPrice) !== null
+    : toFiniteNumber(offer.price) !== null ||
+      priceSpecs.some((spec) => spec && toFiniteNumber(spec.price) !== null);
+  const priceCurrency =
+    nonEmptyString(offer.priceCurrency) ||
+    priceSpecs.some((spec) => spec && nonEmptyString(spec.priceCurrency));
+  const availability = nonEmptyString(offer.availability);
+  return { price, priceCurrency, availability };
+}
+
+function isValidAggregateRating(value) {
+  if (!value || typeof value !== 'object') return false;
+  const rating = toFiniteNumber(value.ratingValue);
+  if (rating === null) return false;
+  const reviewCount = toFiniteNumber(value.reviewCount);
+  const ratingCount = toFiniteNumber(value.ratingCount);
+  return (reviewCount !== null && reviewCount > 0) || (ratingCount !== null && ratingCount > 0);
+}
+
+function isValidReview(value) {
+  const list = Array.isArray(value) ? value : [value];
+  if (list.length === 0) return false;
+  return list.every((item) => {
+    if (!item || typeof item !== 'object') return false;
+    const hasBody = nonEmptyString(item.reviewBody);
+    const hasRating =
+      item.reviewRating &&
+      typeof item.reviewRating === 'object' &&
+      toFiniteNumber(item.reviewRating.ratingValue) !== null;
+    return hasBody || hasRating;
+  });
+}
+
+function evaluateProductNode(node) {
+  const isGroup = typesOf(node).includes('productgroup');
+  const variants =
+    isGroup && Array.isArray(node.hasVariant)
+      ? node.hasVariant.filter((v) => v && typeof v === 'object')
+      : [];
+  const allTargets = variants.length > 0 ? [node, ...variants] : [node];
+  const offers = allTargets.flatMap(collectOffers);
+  const offerResults = offers.map(checkOffer);
+
+  const checks = {
+    name: nonEmptyString(node.name) || variants.some((v) => nonEmptyString(v.name)),
+    image: hasImage(node.image) || variants.some((v) => hasImage(v.image)),
+    description:
+      nonEmptyString(node.description) || variants.some((v) => nonEmptyString(v.description)),
+    brand: hasBrand(node.brand) || variants.some((v) => hasBrand(v.brand)),
+    identifier: hasIdentifier(node) || variants.some(hasIdentifier),
+    'offers.price': offerResults.some((o) => o.price),
+    'offers.priceCurrency': offerResults.some((o) => o.priceCurrency),
+    'offers.availability': offerResults.some((o) => o.availability),
+  };
+
+  const invalidFields = [];
+  if (node.aggregateRating !== undefined && !isValidAggregateRating(node.aggregateRating)) {
+    invalidFields.push('aggregateRating');
+  }
+  if (node.review !== undefined && !isValidReview(node.review)) {
+    invalidFields.push('review');
+  }
+
+  const present = PRODUCT_CORE_FIELDS.filter((k) => checks[k]);
+  const missing = PRODUCT_CORE_FIELDS.filter((k) => !checks[k]);
+  return { present, missing, invalidFields };
+}
+
+export const productStructuredData = {
+  key: 'product-structured-data',
+  evaluate(ctx) {
+    const nodes = allNodes(jsonLd(ctx).nodes);
+    const productNodes = nodes.filter((n) => {
+      const types = typesOf(n);
+      return types.includes('product') || types.includes('productgroup');
+    });
+
+    if (productNodes.length === 0) {
+      return { status: 'na', score: null, evidence: { productCount: 0 } };
+    }
+
+    // Prefer top-level ProductGroup nodes over nested variants already checked under them.
+    const nestedVariants = new Set();
+    for (const node of productNodes) {
+      if (typesOf(node).includes('productgroup') && Array.isArray(node.hasVariant)) {
+        for (const variant of node.hasVariant) {
+          nestedVariants.add(variant);
+        }
+      }
+    }
+    const primaryNodes = productNodes.filter((n) => !nestedVariants.has(n));
+
+    let best = evaluateProductNode(primaryNodes[0]);
+    for (let i = 1; i < primaryNodes.length; i += 1) {
+      const candidate = evaluateProductNode(primaryNodes[i]);
+      if (candidate.present.length > best.present.length) {
+        best = candidate;
+      }
+    }
+
+    const ratio = Number((best.present.length / PRODUCT_CORE_FIELDS.length).toFixed(2));
+    let status = 'fail';
+    if (best.missing.length === 0 && best.invalidFields.length === 0) {
+      status = 'pass';
+    } else if (best.present.length >= 4) {
+      status = 'warn';
+    }
+
+    const parts = [];
+    if (best.missing.length > 0) {
+      parts.push(`missing ${best.missing.join(', ')}`);
+    }
+    if (best.invalidFields.length > 0) {
+      parts.push(`invalid ${best.invalidFields.join(', ')}`);
+    }
+    const recommendation =
+      parts.length > 0
+        ? `Complete Product structured data: ${parts.join('; ')}.`
+        : null;
+
+    return {
+      status,
+      score: status === 'pass' ? 1 : ratio,
+      evidence: {
+        productCount: primaryNodes.length,
+        present: best.present,
+        missing: best.missing,
+        invalidFields: best.invalidFields,
+        ...(recommendation ? { recommendation } : {}),
+      },
+    };
+  },
+};
+
 export const structureSignals = [
   structuralDepth,
   internalLinking,
@@ -413,6 +609,7 @@ export const structureSignals = [
   jsonLdValidity,
   jsonLdRelevance,
   faqSchema,
+  productStructuredData,
   h1Quality,
   h2Coverage,
   lists,
