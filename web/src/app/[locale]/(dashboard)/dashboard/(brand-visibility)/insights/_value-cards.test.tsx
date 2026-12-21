@@ -68,11 +68,11 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function render() {
+async function render(startHidden = false) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <ValueCards brandId={BRAND} brandName="Acme" createdAt={null} />
+        <ValueCards brandId={BRAND} brandName="Acme" createdAt={null} startHidden={startHidden} />
       </NextIntlClientProvider>,
     );
   });
@@ -123,5 +123,46 @@ describe('ValueCards', () => {
     await act(async () => button('HIDE THIS MONTH').click());
     expect(container.textContent).toContain('HIDE THIS MONTH');
     expect(container.textContent).not.toContain('Hidden:');
+  });
+});
+
+describe("ValueCards at the top, past a brand's first days", () => {
+  it('starts as one hidden line, and Show keeps both open', async () => {
+    await render(true);
+    expect(container.textContent).not.toContain('HIDE THIS MONTH');
+    expect(container.textContent).toContain(
+      'Hidden: Ansvisor this month for you · What we earned you',
+    );
+
+    await act(async () => button('Show').click());
+    expect(state.hideCard).toHaveBeenCalledWith(BRAND, 'this-month-card-open', null);
+    expect(state.hideCard).toHaveBeenCalledWith(BRAND, 'earned-card-open', null);
+    expect(container.textContent).toContain('HIDE THIS MONTH');
+    expect(container.textContent).toContain('HIDE EARNED');
+  });
+
+  it('shows a card kept open, and Hide drops the open key', async () => {
+    state.readUserBrandState.mockResolvedValue({
+      navSeen: {},
+      focus: [],
+      hidden: { 'earned-card-open': null },
+    });
+    await render(true);
+    expect(container.textContent).toContain('HIDE EARNED');
+    expect(container.textContent).not.toContain('HIDE THIS MONTH');
+
+    await act(async () => button('HIDE EARNED').click());
+    expect(state.showCard).toHaveBeenCalledWith(BRAND, 'earned-card-open');
+    expect(container.textContent).not.toContain('HIDE EARNED');
+  });
+
+  it('keeps a card hidden for good hidden, even when kept open', async () => {
+    state.readUserBrandState.mockResolvedValue({
+      navSeen: {},
+      focus: [],
+      hidden: { 'earned-card': null, 'earned-card-open': null },
+    });
+    await render(true);
+    expect(container.textContent).not.toContain('HIDE EARNED');
   });
 });

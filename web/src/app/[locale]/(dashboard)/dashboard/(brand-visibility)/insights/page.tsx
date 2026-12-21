@@ -1266,13 +1266,15 @@ export default function InsightsPage() {
 
               {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
                   (item 5), below the summary strip and above the metric cards; two
-                  columns once the page is wide enough; each can be hidden. */}
+                  columns once the page is wide enough; each can be hidden. Past a brand's first
+                  days they start as one hidden line, with Show (the owner, 21 Dec 2026). */}
               {earlyDay === null ? (
                 <ValueCards
                   key={`value-cards-${brand.id}`}
                   brandId={brand.id}
                   brandName={brand.name}
                   createdAt={brand.createdAt}
+                  startHidden
                 />
               ) : (
                 <NewBrandStrip day={earlyDay} />

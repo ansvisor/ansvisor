@@ -82,7 +82,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  *   earned-card    Brand Visibility › Overview's "What we earned you"
  */
 const HIDDEN_KEY =
-  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
+  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|this-month-card-open|earned-card-open|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
 
 export function isNavArea(value: unknown): value is NavArea {
   return typeof value === 'string' && (NAV_AREAS as readonly string[]).includes(value);
@@ -116,6 +116,17 @@ export const NEW_AREAS_CARD = 'new-areas';
 
 /** The keys the Overview's value cards hide under, for good until shown again. */
 export const VALUE_CARD_KEYS = { thisMonth: 'this-month-card', earned: 'earned-card' } as const;
+
+/**
+ * The keys the Overview's value cards are kept open under, past a brand's
+ * first days, where they start as one hidden line (the owner, 21 Dec 2026):
+ * Show keeps the key (hideCard) and Hide drops it, as FIRST_MOVES_OPEN does.
+ * A card hidden under VALUE_CARD_KEYS stays hidden either way.
+ */
+export const VALUE_CARD_OPEN_KEYS = {
+  thisMonth: 'this-month-card-open',
+  earned: 'earned-card-open',
+} as const;
 
 /** The key "New area to track"'s Not now snoozes. */
 export const topicKey = (key: string) => `topic:${key.trim()}`;
