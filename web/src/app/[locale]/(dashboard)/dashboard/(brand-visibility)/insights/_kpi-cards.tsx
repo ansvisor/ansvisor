@@ -46,7 +46,6 @@ import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import {
   DEFAULT_KPI_PINS,
   KPI_PINS_STORAGE_KEY,
-  KPI_RAIL_REST,
   kpiRail,
   normalizeKpiPins,
   placeTrackedAnswers,
@@ -68,6 +67,7 @@ import {
   TONE_TEXT,
   upIsGood,
   type Change,
+  type Tone,
   rateSamples,
   type RateSample,
 } from './kpi-format';
@@ -175,7 +175,8 @@ export function Sparkline({
         data-slot="kpi-spark-fill"
         className={cn(
           '-mx-4 h-10 w-[calc(100%+2rem)]',
-          bad ? 'text-red-500 dark:text-red-400' : tint.line,
+          // On the rail the line stays neutral: the change pill says up or down.
+          tint.line,
         )}
         aria-hidden
       >
@@ -215,7 +216,7 @@ export function Sparkline({
   );
 }
 
-/** A card's colour on the rail: its fill and border, its label and value, its line. */
+/** A card's look on the rail: its fill and border, its label, its line. */
 export interface KpiTint {
   card: string;
   ink: string;
@@ -223,45 +224,23 @@ export interface KpiTint {
 }
 
 /**
- * The rail's soft colours (owner's mockup, 21 Dec 2026), in Ansvisor's warm
- * tones, each with its dark-theme pair; a card keeps its colour wherever it
- * sits on the rail.
+ * The rail's one look (owner, 21 Dec 2026), in Ansvisor's warm neutrals: the
+ * plain card on the page's light grey, the title muted, the number in the
+ * ink, the line in a soft ink. Colour is kept for meaning only, the change
+ * pill's up or down: a card tinted red or green read as a fall or a rise.
  */
-const TINTS: readonly KpiTint[] = [
-  {
-    card: 'border-amber-200/80 bg-amber-50/70 dark:border-amber-900/50 dark:bg-amber-950/25',
-    ink: 'text-amber-800 dark:text-amber-300',
-    line: 'text-amber-600 dark:text-amber-400',
-  },
-  {
-    card: 'border-teal-200/80 bg-teal-50/70 dark:border-teal-900/50 dark:bg-teal-950/25',
-    ink: 'text-teal-800 dark:text-teal-300',
-    line: 'text-teal-600 dark:text-teal-400',
-  },
-  {
-    card: 'border-sky-200/80 bg-sky-50/70 dark:border-sky-900/50 dark:bg-sky-950/25',
-    ink: 'text-sky-800 dark:text-sky-300',
-    line: 'text-sky-600 dark:text-sky-400',
-  },
-  {
-    card: 'border-rose-200/80 bg-rose-50/70 dark:border-rose-900/50 dark:bg-rose-950/25',
-    ink: 'text-rose-800 dark:text-rose-300',
-    line: 'text-rose-600 dark:text-rose-400',
-  },
-  {
-    card: 'border-lime-200/80 bg-lime-50/70 dark:border-lime-900/50 dark:bg-lime-950/25',
-    ink: 'text-lime-800 dark:text-lime-300',
-    line: 'text-lime-700 dark:text-lime-400',
-  },
-  {
-    card: 'border-orange-200/80 bg-orange-50/70 dark:border-orange-900/50 dark:bg-orange-950/25',
-    ink: 'text-orange-800 dark:text-orange-300',
-    line: 'text-orange-600 dark:text-orange-400',
-  },
-];
+const RAIL_TINT: KpiTint = {
+  card: 'bg-card',
+  ink: 'text-muted-foreground',
+  line: 'text-foreground/40 dark:text-foreground/45',
+};
 
-const tintOf = (key: KpiKey): KpiTint =>
-  TINTS[Math.max(0, KPI_RAIL_REST.indexOf(key)) % TINTS.length];
+/** The change as a pill: green up, red down, neutral at ±0, with dark-theme pairs. */
+const DELTA_PILL: Record<Tone, string> = {
+  good: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
+  bad: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+  neutral: 'bg-muted text-muted-foreground',
+};
 
 /** The plan's prompt locations as a fill bar: amber from 80%, red when full. */
 function QuotaBar({ used, limit, label }: { used: number; limit: number; label: string }) {
@@ -455,14 +434,22 @@ export function MetricCard({
           className={cn(
             'font-semibold leading-tight tracking-tight tabular-nums',
             compact ? 'text-xl' : 'text-[28px]',
-            tint?.ink,
+            // Never red or green: a coloured number reads as a fall or a rise.
+            tint && 'text-foreground',
           )}
         >
           {value}
         </span>
         {unit && <span className="text-sm text-muted-foreground tabular-nums">{unit}</span>}
         {delta && (
-          <span className={cn('text-xs font-medium tabular-nums', TONE_TEXT[delta.tone])}>
+          <span
+            data-slot="kpi-delta"
+            data-tone={delta.tone}
+            className={cn(
+              'text-xs font-medium tabular-nums',
+              tint ? ['rounded-full px-1.5 py-0.5', DELTA_PILL[delta.tone]] : TONE_TEXT[delta.tone],
+            )}
+          >
             {delta.text}
           </span>
         )}
@@ -1178,7 +1165,8 @@ export function KpiRows({
               // Net sentiment stays last, so it has no pin to move it forward.
               pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
               openActions: actionsFor(key),
-              tint: tintOf(key),
+              // Every card on the rail looks alike; only its change pill carries colour.
+              tint: RAIL_TINT,
             })}
           </div>
         ))}
