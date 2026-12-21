@@ -1,11 +1,11 @@
 ---
 title: What visibility, position, mentions and citations mean
 route: /dashboard/insights
-keywords: [visibility score, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, citation share, win rate]
+keywords: [visibility score, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, citation share, win rate]
 synonyms: [metrics explained, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, share of cited links]
 plan: all
-updated: 2026-12-06
-last_checked: 2026-12-06
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -47,6 +47,10 @@ The key metric cards on the **Visibility** page also show:
 - **Net sentiment**: the positive minus the negative share of the answers that name you.
 
 A rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change.
+
+## One platform at a time
+
+The **AI model** filter on the **Visibility** page narrows every key metric card to one platform's answers. While it is set, a line above the cards says so, such as **ChatGPT only**, and the **Tracked AI answers** card says it too, so a smaller answer count isn't read as every platform's. **Show all platforms** clears the filter.
 
 ## Position and Performance
 

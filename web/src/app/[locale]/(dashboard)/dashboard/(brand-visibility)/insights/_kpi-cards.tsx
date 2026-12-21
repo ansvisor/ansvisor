@@ -10,6 +10,7 @@ import {
   ArrowUpRight,
   ChevronDown,
   Eye,
+  Filter,
   HelpCircle,
   Layers,
   Link2,
@@ -466,6 +467,13 @@ interface KpiRowsProps {
    * or a sparkline, and "vs previous period" reads "first measurement".
    */
   firstDays?: boolean;
+  /**
+   * The AI model filter's platform name when it isn't "All": every card then
+   * counts that platform's answers only, and says so, so "240+ answers" isn't
+   * read as every platform's. With onAllPlatforms, a button clears the filter.
+   */
+  platform?: string | null;
+  onAllPlatforms?: () => void;
 }
 
 /**
@@ -490,6 +498,8 @@ export function KpiRows({
   openActions = null,
   stale = null,
   firstDays = false,
+  platform = null,
+  onAllPlatforms,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
   const locale = useLocale();
@@ -841,7 +851,12 @@ export function KpiRows({
         delta={changeOf(
           neutral(upIsGood(summary.answersChange ?? null, { percent: true, locale })),
         )}
-        sub={vsPrevious(summary.answersChange ?? null) ?? t('trackedAnswersSub')}
+        // A platform filter: whose answers these are comes before what they're against.
+        sub={
+          platform
+            ? t('platformOnly', { platform })
+            : (vsPrevious(summary.answersChange ?? null) ?? t('trackedAnswersSub'))
+        }
         onClick={() => onBreakdown('visibility', 'answers')}
         clickLabel={t('openAnswers')}
         {...extra}
@@ -956,6 +971,29 @@ export function KpiRows({
 
   return (
     <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
+      {platform && (
+        <div
+          data-slot="kpi-platform-note"
+          className="-mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+        >
+          <Filter className="h-3 w-3 shrink-0" aria-hidden />
+          <span>
+            <span className="font-medium text-foreground">{t('platformOnly', { platform })}</span>
+            {' · '}
+            {t('platformNote', { platform })}
+          </span>
+          {onAllPlatforms && (
+            <button
+              type="button"
+              data-slot="kpi-all-platforms"
+              onClick={onAllPlatforms}
+              className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t('showAllPlatforms')}
+            </button>
+          )}
+        </div>
+      )}
       {/* The pinned cards: one row on wide screens, three and two below. */}
       <div
         data-slot="kpi-row-main"
