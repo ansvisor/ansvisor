@@ -3073,6 +3073,17 @@ export interface CompetitorComparisonEntry {
   isOwnBrand: boolean;
   /** The competitor's id; absent on the brand's own entry. */
   competitorId?: string;
+  /**
+   * Its share of every tracked brand's mentions now less in the previous
+   * window, in points, over the same windows as `change`; null without one.
+   */
+  shareChange?: number | null;
+  /**
+   * The prompts it leads on: whose answers name it more often than any
+   * other tracked brand (share_of_voice_leads_daily, 00650). Null when not read:
+   * the 24-hour view, or the read failed.
+   */
+  leadPrompts?: number | null;
 }
 
 export interface ProviderComparisonRow {
@@ -3130,6 +3141,45 @@ function resolveProvider(modelUsed: string | null | undefined, platform?: string
  * (supabase/migrations/00006). This function only does the resolveProvider
  * fold + final divide/round — the heavy `select(*) + reduce` loop is gone.
  */
+/** share_of_voice_leads_daily's jsonb (00650): the brand's count, and each competitor's by id. */
+function parseLeads(raw: unknown): { brand: number; competitors: Record<string, number> } | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as { brand?: unknown; competitors?: unknown };
+  const competitors: Record<string, number> = {};
+  if (r.competitors && typeof r.competitors === 'object') {
+    for (const [id, n] of Object.entries(r.competitors as Record<string, unknown>)) {
+      competitors[id] = Number(n) || 0;
+    }
+  }
+  return { brand: Number(r.brand) || 0, competitors };
+}
+
+/**
+ * Each brand's share of every tracked brand's mentions in the current window
+ * less in the previous one, in points (one decimal), by competitor id (null
+ * for the brand). Null without both windows, or with no mentions in either.
+ */
+function mentionShareChange(
+  cur: Pick<CompetitorAggregatesRow, 'brand_total_mentions' | 'by_competitor'> | null,
+  prev: Pick<CompetitorAggregatesRow, 'brand_total_mentions' | 'by_competitor'> | null,
+): (competitorId: string | null) => number | null {
+  const shares = (win: typeof cur) => {
+    if (!win) return null;
+    const total =
+      win.brand_total_mentions + win.by_competitor.reduce((sum, c) => sum + c.total_mentions, 0);
+    if (total <= 0) return null;
+    const map = new Map<string | null, number>([[null, (win.brand_total_mentions * 100) / total]]);
+    for (const c of win.by_competitor) map.set(c.competitor_id, (c.total_mentions * 100) / total);
+    return map;
+  };
+  const now = shares(cur);
+  const before = shares(prev);
+  return (id) => {
+    if (!now || !before) return null;
+    return Math.round(((now.get(id) ?? 0) - (before.get(id) ?? 0)) * 10) / 10;
+  };
+}
+
 export async function getCompetitorComparison(
   brandId: string,
   opts?: {
@@ -3198,6 +3248,24 @@ export async function getCompetitorComparison(
     deltaDays.cur.dayFrom === daily?.dayFrom &&
     deltaDays.cur.dayTo === daily?.dayTo;
   const prevDaily = deltaDays ? Promise.resolve(compRpc(deltaDays.prev)) : null;
+  // The prompts each brand leads on, beside the rest; on whole days only.
+  // A failed read costs the column, not the page.
+  const leadsRead = daily
+    ? Promise.resolve(
+        supabase.rpc('share_of_voice_leads_daily', {
+          p_brand_id: brandId,
+          p_models,
+          p_region: opts?.region ?? undefined,
+          p_day_from: daily.dayFrom,
+          p_day_to: daily.dayTo,
+          p_topic_id: opts?.topicId ?? undefined,
+          p_intents: stageIntents(opts?.stage),
+        }),
+      ).then(
+        (res) => (res.error ? null : parseLeads(res.data)),
+        () => null,
+      )
+    : Promise.resolve(null);
 
   // Brand name + the displayed-period aggregates fire in parallel — all
   // are needed before we can shape the response.
@@ -3255,6 +3323,10 @@ export async function getCompetitorComparison(
   // before it (none for All time); a previous-window failure only costs the
   // delta, not the page.
   const visPrev = visPrevRes.error ? null : foldAiVisibility(visPrevRes.data);
+  const leads = await leadsRead;
+  const curWinForShare = curRes.data as unknown as CompetitorAggregatesRow | null;
+  const prevWinForShare = prevRes.data as unknown as CompetitorAggregatesRow | null;
+  const shareChangeOf = mentionShareChange(curWinForShare, prevWinForShare);
   const scoreDiff = (cur: number | null, prev: number | null | undefined): number | null => {
     if (cur === null || prev === null || prev === undefined) return null;
     return Math.round((cur - prev) * 10) / 10;
@@ -3327,6 +3399,8 @@ export async function getCompetitorComparison(
       totalCitations: agg.brand_total_citations,
       resultCount: agg.brand_row_count,
       isOwnBrand: true,
+      shareChange: shareChangeOf(null),
+      leadPrompts: leads ? leads.brand : null,
     },
   ];
 
@@ -3358,6 +3432,8 @@ export async function getCompetitorComparison(
       resultCount: c.row_count,
       isOwnBrand: false,
       competitorId: c.competitor_id,
+      shareChange: shareChangeOf(c.competitor_id),
+      leadPrompts: leads ? (leads.competitors[c.competitor_id] ?? 0) : null,
     });
   }
 

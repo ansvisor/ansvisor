@@ -1,7 +1,7 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, you vs rivals, rivals by platform, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-21
@@ -132,6 +132,12 @@ Under the trend and the leaderboard, **You vs. rivals** lists every tracked bran
 - **Share of voice**: each brand's mentions out of every tracked brand's mentions.
 - **Position**: how early answers name each brand, from 0 to 1; higher is earlier.
 - **Sentiment**: your net sentiment. Rivals' tone isn't measured, so their rows show a dash.
+
+## AI share of voice
+
+The **AI share of voice** card shows, of every tracked brand AI names in your prompts' answers, how often it names each one. The donut puts your share in the middle, beside the top five brands and **Others**. The line next to it follows your share against all rivals together over the range.
+
+Its leaderboard lists every brand with its logo, **Mentions**, **Share**, the change in points against the period just before, and **Leads on**: the prompts whose answers name that brand more often than any other tracked brand. A tie leads for nobody, and the 24-hour view has no **Leads on**. When a rival leads on more prompts than anyone, a note under the board names it: those answers are where your share can grow.
 
 ## By AI platform
 

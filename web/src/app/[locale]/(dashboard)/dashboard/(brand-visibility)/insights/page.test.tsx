@@ -118,6 +118,7 @@ vi.mock('./_summary-line', () => ({
 }));
 vi.mock('./_trend-card', () => ({ TrendCard: () => <div>TREND</div> }));
 vi.mock('./_rivals-card', () => ({ RivalsCard: () => <div>RIVALS</div> }));
+vi.mock('./_share-of-voice-card', () => ({ ShareOfVoiceCard: () => <div>SOV</div> }));
 // The leaderboard's props, as the page last gave them.
 const leaderboard = vi.hoisted(() => ({
   props: null as null | { competitorsHref?: (competitorId?: string) => string },

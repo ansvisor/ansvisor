@@ -87,6 +87,7 @@ import { FirstMovesBand, useFirstMovesHidden } from './_first-moves';
 import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
 import { RivalsCard } from './_rivals-card';
+import { ShareOfVoiceCard } from './_share-of-voice-card';
 import { DataHealthCard } from './_data-health';
 import { MovesCard } from './_moves-card';
 import type { DataHealthRun } from '@/lib/data-health';
@@ -1320,6 +1321,15 @@ export default function InsightsPage() {
                   data={competitorData}
                   entities={rateTrend?.entities ?? []}
                   netSentiment={summary?.netSentiment ?? null}
+                />
+              )}
+
+              {/* AI share of voice: donut, trend and leaderboard (owner's mockup, 21 Dec 2026). */}
+              {!firstDays && competitorData && competitorData.brands.length > 1 && (
+                <ShareOfVoiceCard
+                  brands={competitorData.brands}
+                  sov={sovData}
+                  entities={rateTrend?.entities ?? []}
                 />
               )}
 

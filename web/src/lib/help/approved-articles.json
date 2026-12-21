@@ -8285,6 +8285,8 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "ai share of voice",
+        "leads on prompts",
         "you vs rivals",
         "rivals by platform",
         "rival alerts",
@@ -8448,6 +8450,10 @@
         {
           "heading": "You vs. rivals",
           "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform. ChatGPT, Gemini and Google AI Overviews come first, then the rest by name. With many platforms the table scrolls sideways while the brand and **All** stay in place. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: how early answers name each brand, from 0 to 1; higher is earlier.\n- **Sentiment**: your net sentiment. Rivals' tone isn't measured, so their rows show a dash."
+        },
+        {
+          "heading": "AI share of voice",
+          "text": "The **AI share of voice** card shows, of every tracked brand AI names in your prompts' answers, how often it names each one. The donut puts your share in the middle, beside the top five brands and **Others**. The line next to it follows your share against all rivals together over the range.\n\nIts leaderboard lists every brand with its logo, **Mentions**, **Share**, the change in points against the period just before, and **Leads on**: the prompts whose answers name that brand more often than any other tracked brand. A tie leads for nobody, and the 24-hour view has no **Leads on**. When a rival leads on more prompts than anyone, a note under the board names it: those answers are where your share can grow."
         },
         {
           "heading": "By AI platform",

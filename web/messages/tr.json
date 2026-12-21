@@ -12336,6 +12336,25 @@
       "you": "Siz",
       "platformsNote": "{count, plural, one {# AI platformu} other {# AI platformu}} · hepsi sığmadığında yana kaydırın"
     },
+    "sovCard": {
+      "title": "AI ses payı",
+      "tip": "Promptlarınızın yanıtlarında AI'ın andığı takip edilen markalar içinde her birinin ne sıklıkla anıldığı, seçili aralıkta. Değişim, hemen önceki aynı uzunluktaki dönemle karşılaştırır.",
+      "donutLabel": "Ses payınız: {share}",
+      "others": "Diğerleri",
+      "trendLabel": "Ses payınız ile tüm rakiplerin toplamı, gün gün",
+      "you": "Siz",
+      "allRivals": "Tüm rakipler",
+      "tableLabel": "Markalara göre ses payı",
+      "brand": "Marka",
+      "mentions": "Bahsedilme",
+      "share": "Pay",
+      "vsPrevious": "önceki döneme göre",
+      "leadsOn": "Önde olduğu",
+      "leadsOnTip": "Yanıtların bu markayı aralıkta diğer tüm takip edilen markalardan daha sık andığı promptlar. Beraberlikte kimse önde sayılmaz.",
+      "points": "{value} puan",
+      "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "nextStep": "{rival} en çok promptta önde: {count, plural, one {# prompt} other {# prompt}}. Payınızın büyüyebileceği yanıtlar bunlar."
+    },
     "leaderboard": {
       "title": "Liderlik Tablosu",
       "headToHead": "Bire Bir",
