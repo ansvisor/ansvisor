@@ -239,7 +239,7 @@ cd ansvisor
 bash scripts/quickstart.sh
 ```
 
-It starts a local database with a sample brand, runs the app and prints the login (`demo@ansvisor.local` / `demo123`). No API keys needed. See [Try it locally](https://docs.ansvisor.com/self-host/quickstart).
+It starts a local database with a sample brand, runs the app and prints the login (`demo@ansvisor.local` / `demo123`). No API keys needed. See [Try it locally](https://docs.ansvisor.com/self-host/quickstart). If a check fails, [Troubleshooting](https://docs.ansvisor.com/self-host/quickstart#troubleshooting) quotes each error message and its fix.
 
 ### Full setup
 
