@@ -8449,7 +8449,7 @@
         },
         {
           "heading": "You vs. rivals",
-          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform. ChatGPT, Gemini and Google AI Overviews come first, then the rest by name. With many platforms the table scrolls sideways while the brand and **All** stay in place. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: how early answers name each brand, from 0 to 1; higher is earlier.\n- **Sentiment**: your net sentiment. Rivals' tone isn't measured, so their rows show a dash."
+          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform, ChatGPT, Gemini and Google AI Overviews first. Many platforms scroll sideways. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.\n\nThere's no Sentiment tab: AI's tone is measured only for your brand."
         },
         {
           "heading": "AI share of voice",

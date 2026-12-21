@@ -9,14 +9,21 @@ import { mentionShares } from '@/lib/insights-summary';
 /** The platforms the table opens with (owner, 21 Dec 2026); the rest follow by name. */
 export const FIRST_PLATFORMS = ['ChatGPT', 'Gemini', 'Google AI Overviews'] as const;
 
-export type RivalMetric = 'visibility' | 'shareOfVoice' | 'position' | 'sentiment';
+// No Sentiment: rivals' tone isn't measured, so the tab could only show yours (owner, 21 Dec 2026).
+export type RivalMetric = 'visibility' | 'shareOfVoice' | 'position';
 
-export const RIVAL_METRICS: readonly RivalMetric[] = [
-  'visibility',
-  'shareOfVoice',
-  'position',
-  'sentiment',
-];
+export const RIVAL_METRICS: readonly RivalMetric[] = ['visibility', 'shareOfVoice', 'position'];
+
+/**
+ * A brand's typical place in the answers that name it, as "#1.4" reads: 1 is
+ * named first. From the position factor (the mean of 1/position) that every
+ * tracked brand has, so rivals and you are measured alike; it is the harmonic
+ * mean of the positions, which an odd late mention moves less than the Avg.
+ * position card's plain mean (rivals have no plain mean stored).
+ */
+export function typicalPosition(positionFactor: number | null): number | null {
+  return positionFactor === null || positionFactor <= 0 ? null : 1 / positionFactor;
+}
 
 /** ChatGPT, Gemini and Google AI Overviews first, in that order; then the rest by name. */
 export function orderPlatforms(platforms: readonly string[]): string[] {
@@ -40,7 +47,7 @@ export interface RivalRow {
 export interface RivalTable {
   /** The platform columns; none for a metric read only overall. */
   platforms: string[];
-  /** Highest first, a brand without a value last. */
+  /** Best first (highest; for position, the lowest place), a brand without a value last. */
   rows: RivalRow[];
 }
 
@@ -49,14 +56,9 @@ export interface RivalTable {
  * - visibility: the share of prompts each brand shows up in, overall and per
  *   platform (the leaderboard's and By AI platform's same-denominator rate);
  * - shareOfVoice: each brand's mentions out of every tracked brand's;
- * - position: the position factor (mean of 1/position) of the answers naming it;
- * - sentiment: yours only: rivals' tone isn't measured.
+ * - position: the typical place in the answers naming it (typicalPosition).
  */
-export function rivalTable(
-  data: CompetitorComparisonData,
-  metric: RivalMetric,
-  netSentiment: number | null = null,
-): RivalTable {
+export function rivalTable(data: CompetitorComparisonData, metric: RivalMetric): RivalTable {
   const shares = mentionShares(data.brands);
   const platforms =
     metric === 'visibility' ? orderPlatforms(data.providerRows.map((r) => r.provider)) : [];
@@ -70,11 +72,7 @@ export function rivalTable(
         ? b.visibilityRate
         : metric === 'shareOfVoice'
           ? shares[i]
-          : metric === 'position'
-            ? b.positionFactor
-            : b.isOwnBrand
-              ? netSentiment
-              : null,
+          : typicalPosition(b.positionFactor),
     cells: platforms.map((p) => {
       const v = byProvider.get(p)?.[b.name];
       return typeof v === 'number' ? v : null;
@@ -84,7 +82,7 @@ export function rivalTable(
     if (a.all === null || b.all === null) {
       if (a.all !== b.all) return a.all === null ? 1 : -1;
     } else if (a.all !== b.all) {
-      return b.all - a.all;
+      return metric === 'position' ? a.all - b.all : b.all - a.all;
     }
     // A tie puts your brand first.
     return Number(b.isOwnBrand) - Number(a.isOwnBrand);
