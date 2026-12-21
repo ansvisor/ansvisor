@@ -140,6 +140,17 @@
       "evidenceLevel": "hygiene"
     },
     {
+      "key": "breadcrumb-structured-data",
+      "category": "structure",
+      "label": "Breadcrumb structured data",
+      "what": "BreadcrumbList JSON-LD has at least two ListItems, each with a position (1, 2, 3… in order), a name and an item: an absolute URL on the page's own host. The last item may leave out its item.",
+      "why": "A valid breadcrumb trail tells engines where the page sits in the site, which helps them pick the right page for a question.",
+      "howToFix": "List every level from the home page down as a ListItem, numbered from 1 with no gaps, each with its name and full https:// URL on your own site.",
+      "source": "Google Breadcrumb structured data documentation",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
       "key": "h1-quality",
       "category": "structure",
       "label": "H1 quality",

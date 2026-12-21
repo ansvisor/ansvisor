@@ -1,5 +1,5 @@
 /**
- * Structure-category signal evaluators (14 signals).
+ * Structure-category signal evaluators (16 signals).
  *
  * Each evaluator is `{ key, evaluate(ctx) => { status, score, evidence } }`:
  *   - status: 'pass' | 'warn' | 'fail' | 'na'
@@ -13,6 +13,7 @@
 import { allNodes, jsonLd, typesOf, classifyLinks, metaContent } from './helpers.js';
 import { pageProse } from './readability.js';
 import { NO_JS, botProtectionPage, compareNoJs } from '../no-js.js';
+import { normHost } from '../host.js';
 
 // schema.org types that signal a specific, AI-citable content intent.
 const HIGH_VALUE_TYPES = new Set([
@@ -598,6 +599,90 @@ export const productStructuredData = {
   },
 };
 
+/** A crumb's target: its `item`, a URL or an object whose `@id` is one. */
+function crumbTarget(crumb) {
+  const target = crumb.item && typeof crumb.item === 'object' ? crumb.item['@id'] : crumb.item;
+  return nonEmptyString(target) ? target.trim() : null;
+}
+
+/**
+ * One BreadcrumbList read as a trail. `missing` makes it unusable: fewer
+ * than two ListItems, or one without its position, name or item (the last
+ * may leave out its item). `issues` are what a usable trail gets wrong.
+ */
+function evaluateBreadcrumb(node, pageHost) {
+  const list = node.itemListElement ?? [];
+  const crumbs = (Array.isArray(list) ? list : [list]).filter((c) =>
+    typesOf(c).includes('listitem'),
+  );
+  const missing = [];
+  const issues = [];
+  if (crumbs.length < 2) missing.push('fewer than two ListItems');
+
+  crumbs.forEach((crumb, i) => {
+    const n = i + 1;
+    const position = toFiniteNumber(crumb.position);
+    if (position === null) missing.push(`item ${n} has no position`);
+    else if (position !== n) issues.push(`item ${n} has position ${position}`);
+
+    // The name may sit on the page the crumb points at, as Google reads it.
+    if (!nonEmptyString(crumb.name) && !nonEmptyString(crumb.item?.name)) {
+      missing.push(`item ${n} has no name`);
+    }
+
+    const target = crumbTarget(crumb);
+    if (!target) {
+      if (n < crumbs.length) missing.push(`item ${n} has no item URL`);
+    } else if (!/^https?:\/\//i.test(target) || !URL.canParse(target)) {
+      issues.push(`item ${n} is not an absolute URL`);
+    } else if (normHost(target) !== pageHost) {
+      issues.push(`item ${n} links to another host`);
+    }
+  });
+
+  let status = 'pass';
+  let score = 1;
+  if (missing.length > 0) {
+    status = 'fail';
+    score = 0;
+  } else if (issues.length > 0) {
+    status = 'warn';
+    score = 0.5;
+  }
+  return { status, score, items: crumbs.length, problems: [...missing, ...issues] };
+}
+
+/**
+ * The breadcrumb trail's structure. The home page has no trail, and a page
+ * without the markup isn't failed for it (n/a). A page may carry several
+ * trails: the best one counts. Its URLs are read, never fetched.
+ */
+export const breadcrumbStructuredData = {
+  key: 'breadcrumb-structured-data',
+  evaluate(ctx) {
+    const lists = allNodes(jsonLd(ctx).nodes).filter((n) => typesOf(n).includes('breadcrumblist'));
+    if (lists.length === 0 || new URL(ctx.url).pathname === '/') {
+      return { status: 'na', score: null, evidence: { breadcrumbLists: lists.length } };
+    }
+
+    const pageHost = normHost(ctx.url);
+    const { status, score, items, problems } = lists
+      .map((node) => evaluateBreadcrumb(node, pageHost))
+      .reduce((best, trail) => (trail.score > best.score ? trail : best));
+    return {
+      status,
+      score,
+      evidence: {
+        breadcrumbLists: lists.length,
+        items,
+        ...(problems.length > 0
+          ? { reason: `Breadcrumb trail: ${problems.slice(0, 5).join('; ')}.` }
+          : {}),
+      },
+    };
+  },
+};
+
 export const structureSignals = [
   structuralDepth,
   internalLinking,
@@ -608,6 +693,7 @@ export const structureSignals = [
   jsonLdRelevance,
   faqSchema,
   productStructuredData,
+  breadcrumbStructuredData,
   h1Quality,
   h2Coverage,
   lists,
