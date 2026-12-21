@@ -603,6 +603,19 @@ describe('Sidebar', () => {
       });
       expect(aside().className).toContain('w-60');
     });
+
+    it("stays open on Settings' pages, with nothing to collapse or pin, and folds again after", async () => {
+      useSidebarStore.setState({ isCollapsed: true });
+      nav.pathname = '/dashboard/settings/account';
+      await render();
+      expect(aside().className).toContain('w-60');
+      expect(container.querySelector('button[aria-label="Collapse sidebar"]')).toBeNull();
+      expect(useSidebarStore.getState().isCollapsed).toBe(true);
+
+      nav.pathname = '/dashboard/action-center';
+      await render();
+      expect(aside().className).toContain('w-16');
+    });
   });
   describe('Agent Center', () => {
     const render = (chatOn: boolean, hidden: string[] = []) =>

@@ -1,7 +1,7 @@
 ---
 title: Open the menu over the page
 route: /dashboard
-keywords: [left menu, sidebar, icons only, collapsed menu, keep menu open, pin the menu, account menu, brand menu]
+keywords: [left menu, sidebar, icons only, collapsed menu, keep menu open, pin the menu, account menu, brand menu, settings menu]
 synonyms: [menu shrinks, sidebar closes, menu folds to icons, menu too narrow, sidebar keeps collapsing]
 plan: all
 updated: 2026-12-21
@@ -21,3 +21,7 @@ Rest the pointer on the icons for a moment and the menu opens over the page with
 ## It stays open while you use its menus
 
 The brand menu at the top and the account menu under your name at the bottom open beside the left menu. While one of them is open, the left menu stays open with its labels, even when the pointer moves into that menu or its **Language** list. After the menu closes, the left menu folds back to icons only once the pointer is off it.
+
+## Always open in Settings
+
+In **Settings**, the left menu lists Settings' sections, such as **Account** and **Plans & billing**. There it always stays open with their names, even if you keep the menu as icons elsewhere. It has no collapse button or pin there. When you leave Settings, the menu goes back to how you keep it.
