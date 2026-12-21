@@ -42,6 +42,7 @@ import {
   PromptEnginesCell,
   platformLabel,
 } from './_fanout-engines';
+import { FanoutWords } from './_fanout-words';
 
 type View = 'frequency' | 'by-prompt';
 
@@ -377,109 +378,112 @@ export function QueryFanoutTab({
   const isEmpty = !data || (data.subQueries.length === 0 && data.promptCoverage.length === 0);
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1">
-            <CardTitle className="text-sm font-medium">{tHeader('tabs.fanout')}</CardTitle>
-            {/* The view's full explanation and where the searches come from, on
+    <div className="space-y-4">
+      {!loading && data && !isEmpty && <FanoutWords brandId={brandId} data={data} />}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1">
+              <CardTitle className="text-sm font-medium">{tHeader('tabs.fanout')}</CardTitle>
+              {/* The view's full explanation and where the searches come from, on
                 hover or focus; the line under the title says it in short. */}
-            <FanoutInfo
-              label={t('about')}
-              paragraphs={[
-                view === 'by-prompt'
-                  ? t('byPromptLong')
-                  : t('frequencyLong', { range: rangeLabel }),
-                t('sourceNote'),
-              ]}
-            />
-          </div>
-          {!loading && !isEmpty && (
-            <div className="flex rounded-md border p-0.5">
-              <button
-                className={cn(
-                  'rounded px-3 py-1 text-xs font-medium transition-colors',
+              <FanoutInfo
+                label={t('about')}
+                paragraphs={[
                   view === 'by-prompt'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-                onClick={() => setView('by-prompt')}
-              >
-                {t('byPrompt')}
-              </button>
-              <button
-                className={cn(
-                  'rounded px-3 py-1 text-xs font-medium transition-colors',
-                  view === 'frequency'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-                onClick={() => setView('frequency')}
-              >
-                {t('highFrequency')}
-              </button>
+                    ? t('byPromptLong')
+                    : t('frequencyLong', { range: rangeLabel }),
+                  t('sourceNote'),
+                ]}
+              />
+            </div>
+            {!loading && !isEmpty && (
+              <div className="flex rounded-md border p-0.5">
+                <button
+                  className={cn(
+                    'rounded px-3 py-1 text-xs font-medium transition-colors',
+                    view === 'by-prompt'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                  onClick={() => setView('by-prompt')}
+                >
+                  {t('byPrompt')}
+                </button>
+                <button
+                  className={cn(
+                    'rounded px-3 py-1 text-xs font-medium transition-colors',
+                    view === 'frequency'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                  onClick={() => setView('frequency')}
+                >
+                  {t('highFrequency')}
+                </button>
+              </div>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground" data-fanout-intro>
+            {view === 'by-prompt' ? t('byPromptShort') : t('frequencyShort', { range: rangeLabel })}
+          </p>
+          {!loading && !isEmpty && <PromptRoomLeft left={room.left} className="block" />}
+        </CardHeader>
+        <CardContent>
+          {!loading && data && data.engines.length > 0 && (
+            <div className="mb-4 space-y-2.5">
+              <FanoutEngineStrip
+                engines={data.engines}
+                totalSubQueries={data.totalObserved}
+                selected={engine}
+                onSelect={setEngine}
+              />
+              <FanoutEngineNotices engines={data.engines} />
             </div>
           )}
-        </div>
-        <p className="text-xs text-muted-foreground" data-fanout-intro>
-          {view === 'by-prompt' ? t('byPromptShort') : t('frequencyShort', { range: rangeLabel })}
-        </p>
-        {!loading && !isEmpty && <PromptRoomLeft left={room.left} className="block" />}
-      </CardHeader>
-      <CardContent>
-        {!loading && data && data.engines.length > 0 && (
-          <div className="mb-4 space-y-2.5">
-            <FanoutEngineStrip
-              engines={data.engines}
-              totalSubQueries={data.totalObserved}
-              selected={engine}
-              onSelect={setEngine}
+          {loading ? (
+            <div className="space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-11 w-full" />
+              ))}
+            </div>
+          ) : isEmpty ? (
+            <EmptyState />
+          ) : view === 'frequency' ? (
+            <HighFrequencyView
+              subQueries={filteredSubQueries}
+              intents={intents}
+              addingKey={addingKey}
+              full={room.left === 0}
+              pager={pager}
+              rangeLabel={rangeLabel}
+              engine={engine}
+              onTrack={guard(handleTrack, { action: tActions('trackPrompts') })}
+              searchText={searchText}
+              onSearchChange={setSearchText}
             />
-            <FanoutEngineNotices engines={data.engines} />
-          </div>
-        )}
-        {loading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-11 w-full" />
-            ))}
-          </div>
-        ) : isEmpty ? (
-          <EmptyState />
-        ) : view === 'frequency' ? (
-          <HighFrequencyView
-            subQueries={filteredSubQueries}
-            intents={intents}
-            addingKey={addingKey}
-            full={room.left === 0}
-            pager={pager}
-            rangeLabel={rangeLabel}
-            engine={engine}
-            onTrack={guard(handleTrack, { action: tActions('trackPrompts') })}
-            searchText={searchText}
-            onSearchChange={setSearchText}
-          />
-        ) : (
-          <ByPromptView
-            groups={filteredByPrompt}
-            intents={intents}
-            onOpen={isLocked ? undefined : (queries) => void classifyOpened(queries)}
-            addingKey={addingKey}
-            full={room.left === 0}
-            pager={byPromptPager}
-            rangeLabel={rangeLabel}
-            engine={engine}
-            onTrack={guard(handleTrack, { action: tActions('trackPrompts') })}
-            searchText={searchText}
-            onSearchChange={setSearchText}
-          />
-        )}
-        {!loading && data?.truncated && (
-          <p className="pt-3 text-[11px] text-muted-foreground">{t('truncated')}</p>
-        )}
-        {topicFirst.dialog}
-      </CardContent>
-    </Card>
+          ) : (
+            <ByPromptView
+              groups={filteredByPrompt}
+              intents={intents}
+              onOpen={isLocked ? undefined : (queries) => void classifyOpened(queries)}
+              addingKey={addingKey}
+              full={room.left === 0}
+              pager={byPromptPager}
+              rangeLabel={rangeLabel}
+              engine={engine}
+              onTrack={guard(handleTrack, { action: tActions('trackPrompts') })}
+              searchText={searchText}
+              onSearchChange={setSearchText}
+            />
+          )}
+          {!loading && data?.truncated && (
+            <p className="pt-3 text-[11px] text-muted-foreground">{t('truncated')}</p>
+          )}
+          {topicFirst.dialog}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
