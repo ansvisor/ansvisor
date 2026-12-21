@@ -193,7 +193,8 @@ export function Sidebar() {
   }
   const isCollapsed = onChat ? !railOpen : inEditor ? !editorOpen : pinnedClosed;
   // A collapsed sidebar opens over the page while the pointer rests on it
-  // ("peeking") and while its brand menu is open, and closes again after, on
+  // ("peeking") and while a menu opened from it is open (the brand menu, the
+  // account menu), and closes again after, once the pointer has left, on
   // Escape or on a click outside it. Never on Chat's screens: there the rail
   // sits beside Chat's own menu, and opening over it hid that menu and took
   // its clicks (UX audit CH-01). The logo expands the rail there.
@@ -202,7 +203,7 @@ export function Sidebar() {
   const peekTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const asideRef = useRef<HTMLElement>(null);
   const canPeek = isCollapsed && !onChat;
-  // The brand menu opens a narrow sidebar over the page, except on Chat: its
+  // A menu of its own opens a narrow sidebar over the page, except on Chat: its
   // place there holds Chat's menu, shown or not by Chat's own switch.
   const compact = isCollapsed && !(peeking && canPeek) && !(menuOpen && !onChat);
   const t = useTranslations('nav');
@@ -322,9 +323,11 @@ export function Sidebar() {
     };
   }, []);
 
-  // An open peek closes on Escape and on a click outside the sidebar.
+  // An open peek closes on Escape and on a click outside the sidebar, but not
+  // while one of its menus is open: that menu is drawn outside the sidebar, and
+  // Escape closes the menu alone.
   useEffect(() => {
-    if (!peeking) return;
+    if (!peeking || menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setPeeking(false);
     };
@@ -337,7 +340,7 @@ export function Sidebar() {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [peeking]);
+  }, [peeking, menuOpen]);
 
   // When the menu is longer than the window, the current page's item is
   // scrolled into view, so it is never hidden below the fold: on every page
@@ -367,6 +370,9 @@ export function Sidebar() {
 
   function handleMouseLeave() {
     clearTimeout(peekTimer.current);
+    // Moving into an open menu leaves the sidebar too: where the pointer is
+    // once the menu closes decides.
+    if (menuOpen) return;
     setPeeking(false);
   }
 
@@ -374,7 +380,8 @@ export function Sidebar() {
     setMenuOpen(open);
     if (open) return;
     // While the menu is open it covers the page, so the pointer can move off
-    // the sidebar without a mouseleave. Check where it is on its next move.
+    // the sidebar without a mouseleave. Check where it is on its next move:
+    // still on the sidebar, it stays open; off it, it closes.
     document.addEventListener(
       'pointermove',
       (e) => {
@@ -385,7 +392,7 @@ export function Sidebar() {
           e.clientX <= rect.right &&
           e.clientY >= rect.top &&
           e.clientY <= rect.bottom;
-        if (!inside) setPeeking(false);
+        setPeeking(inside);
       },
       { once: true },
     );
@@ -847,7 +854,7 @@ export function Sidebar() {
         </div>
 
         <div className="border-t p-2">
-          <UserProfileNavItem collapsed={compact} shortcut />
+          <UserProfileNavItem collapsed={compact} shortcut onOpenChange={handleMenuOpenChange} />
         </div>
       </aside>
     </>
