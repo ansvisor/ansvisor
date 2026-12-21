@@ -15,12 +15,15 @@ const reads = vi.hoisted(() => ({
   getPromptsPageData: vi.fn(),
   getPromptVolumes: vi.fn(),
   getVolumeAnalysisStatus: vi.fn(),
+  getPromptMoves: vi.fn(),
 }));
 vi.mock('@/lib/actions/prompt', () => ({ getPromptsPageData: reads.getPromptsPageData }));
 vi.mock('@/lib/actions/volumes', () => ({
   getPromptVolumes: reads.getPromptVolumes,
   getVolumeAnalysisStatus: reads.getVolumeAnalysisStatus,
 }));
+
+vi.mock('@/lib/actions/lost-prompts', () => ({ getPromptMoves: reads.getPromptMoves }));
 
 const { POST } = await import('./route');
 
@@ -37,6 +40,12 @@ beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   user = { id: 'u1' };
+  reads.getPromptMoves.mockResolvedValue({
+    period: 'day',
+    lost: [],
+    won: [],
+    wonUnavailable: false,
+  });
 });
 
 describe('POST /api/prompts/read', () => {
@@ -100,6 +109,13 @@ describe('POST /api/prompts/read', () => {
     const res = await post({ read: 'pageData', args: [BRAND] });
     expect(res.status).toBe(401);
     expect(reads.getPromptsPageData).not.toHaveBeenCalled();
+  });
+
+  it('reads the lost and won prompts for a period, and refuses an unknown one', async () => {
+    const res = await post({ read: 'moves', args: [BRAND, { period: 'week', region: null }] });
+    expect(res.status).toBe(200);
+    expect(reads.getPromptMoves).toHaveBeenCalledWith(BRAND, { period: 'week', region: null });
+    expect((await post({ read: 'moves', args: [BRAND, { period: 'year' }] })).status).toBe(400);
   });
 
   it('refuses an unknown read, a bad brand id or an unknown option', async () => {
@@ -183,6 +199,25 @@ describe('POST /api/prompts/read', () => {
       await post({ read: 'tablePage', args: [BRAND, { days: 30 }, query] });
       await post({ read: 'tablePage', args: [BRAND, { days: 30 }, { ...query, search: '' }] });
       expect(reads.getPromptsPageData).toHaveBeenCalledTimes(1);
+    });
+
+    it('filters Lost by the moves of the period closest to the range', async () => {
+      user = { id: 'tp3' };
+      reads.getPromptsPageData.mockResolvedValue(roster);
+      reads.getPromptMoves.mockResolvedValue({
+        period: 'month',
+        lost: ['b'],
+        won: [],
+        wonUnavailable: false,
+      });
+      const res = await post({
+        read: 'tablePage',
+        args: [BRAND, { days: 90, region: 'de' }, { ...query, search: '', performance: 'lost' }],
+      });
+      const { data } = await res.json();
+      expect(data.rows.map((p: { id: string }) => p.id)).toEqual(['b']);
+      expect(data.performanceCounts).toMatchObject({ lost: 1, won: 0 });
+      expect(reads.getPromptMoves).toHaveBeenCalledWith(BRAND, { period: 'month', region: 'de' });
     });
 
     it('refuses a page size it does not offer', async () => {

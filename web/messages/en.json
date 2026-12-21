@@ -18880,6 +18880,16 @@
       "late": "Late",
       "missing": "Missing",
       "option": "{label} · {count}",
+      "lost": "Lost",
+      "won": "Won",
+      "noCount": "–",
+      "movesTitle": {
+        "day": "Lost and Won compare your latest tracked day with the day before.",
+        "week": "Lost and Won compare the last 7 days with the 7 days before.",
+        "month": "Lost and Won compare the last 30 days with the 30 days before."
+      },
+      "movesRule": "Lost: the prompts the Lost prompts page lists, where your brand dropped out of an AI platform's answers or is named 2 or more places lower. Won: newly named on an AI platform, or 2 or more places higher.",
+      "wonTooLarge": "Won isn't counted over 30 days for a brand with more than 1,000 prompts: pick 7 days.",
       "none": "No prompts are {label} in this range.",
       "showAll": "Show all performance",
       "order": "Furthest behind first: late or missing on the most AI platforms, then the worse average position."

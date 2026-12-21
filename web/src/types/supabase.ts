@@ -11690,6 +11690,10 @@ export type Database = {
         }
         Returns: Json
       }
+      visibility_won_period: {
+        Args: { p_brand_id: string; p_period?: string; p_region?: string; p_topic_id?: string }
+        Returns: Json
+      }
       visible_prompt_stats: {
         Args: {
           p_brand_id: string

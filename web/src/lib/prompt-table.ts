@@ -17,6 +17,7 @@ import {
   type PromptPerformance,
   type PromptPositionCell,
 } from '@/lib/prompt-position-summary';
+import type { PromptMove, PromptMoveSets } from '@/lib/prompt-moves';
 import { matchesStage, type StageFilter } from '@/lib/prompt-stage-filter';
 import { matchesStatusFilter, newFirst, type PromptStatusFilter } from '@/lib/prompt-status';
 import {
@@ -28,9 +29,47 @@ import {
 } from '@/app/[locale]/(dashboard)/dashboard/prompts/prompt-sort';
 import type { Prompt } from '@/types';
 
-export type PerformanceFilter = 'all' | PromptPerformance;
+export type PerformanceFilter = 'all' | PromptPerformance | PromptMove;
 
-export const PERFORMANCE_FILTERS: PerformanceFilter[] = ['all', 'best', 'good', 'late', 'missing'];
+/** Lost and Won follow the four places: they compare the range with the one before. */
+export const PERFORMANCE_FILTERS: PerformanceFilter[] = [
+  'all',
+  'best',
+  'good',
+  'late',
+  'missing',
+  'lost',
+  'won',
+];
+
+/** A Performance option from a link (`?performance=lost`); All for none or an unknown one. */
+export function performanceFilterOf(value: string | null | undefined): PerformanceFilter {
+  return PERFORMANCE_FILTERS.includes(value as PerformanceFilter)
+    ? (value as PerformanceFilter)
+    : 'all';
+}
+
+/** Lost or Won: a move over the period, not a place in the range. */
+export const isMoveFilter = (filter: PerformanceFilter): filter is PromptMove =>
+  filter === 'lost' || filter === 'won';
+
+/**
+ * The rows at the Performance picked. Lost and Won keep none until the
+ * moves are read (`moves` null).
+ */
+export function performancePrompts<T extends Pick<Prompt, 'id'>>(
+  rows: readonly T[],
+  filter: PerformanceFilter,
+  positions: Record<string, PromptPositionCell>,
+  moves: PromptMoveSets | null = null,
+): T[] {
+  if (filter === 'all') return [...rows];
+  if (isMoveFilter(filter)) {
+    const ids = moves?.[filter];
+    return ids ? rows.filter((p) => ids.has(p.id)) : [];
+  }
+  return rows.filter((p) => positions[p.id]?.performance === filter);
+}
 
 /** Late and Missing order the table furthest behind first (see compareLateness). */
 export const isBehind = (filter: PerformanceFilter) => filter === 'late' || filter === 'missing';
@@ -111,6 +150,7 @@ export function stagePrompts(
 export function countPerformance(
   staged: readonly Prompt[],
   positions: Record<string, PromptPositionCell>,
+  moves: PromptMoveSets | null = null,
 ): Record<PerformanceFilter, number> {
   const counts: Record<PerformanceFilter, number> = {
     all: staged.length,
@@ -118,10 +158,14 @@ export function countPerformance(
     good: 0,
     late: 0,
     missing: 0,
+    lost: 0,
+    won: 0,
   };
   for (const p of staged) {
     const performance = positions[p.id]?.performance;
     if (performance) counts[performance] += 1;
+    if (moves?.lost.has(p.id)) counts.lost += 1;
+    if (moves?.won.has(p.id)) counts.won += 1;
   }
   return counts;
 }
@@ -140,19 +184,18 @@ export interface PromptFigures {
   positions: Record<string, PromptPositionCell>;
   /** A prompt's Demand total; null when it has none. */
   demandOf: (id: string) => number | null;
+  /** The prompts lost and won over the period, for Lost and Won; null until read. */
+  moves?: PromptMoveSets | null;
 }
 
 /** The staged rows at the Performance picked, in the table's order. */
 export function orderPrompts(
   staged: readonly Prompt[],
   { performance, rawSort, dir, firstDays = false }: PromptOrder,
-  { visibility, positions, demandOf }: PromptFigures,
+  { visibility, positions, demandOf, moves = null }: PromptFigures,
   now: number,
 ): Prompt[] {
-  const list =
-    performance === 'all'
-      ? [...staged]
-      : staged.filter((p) => positions[p.id]?.performance === performance);
+  const list = performancePrompts(staged, performance, positions, moves);
   if (isLatenessOrder(performance, rawSort, firstDays)) {
     // Equally far behind: the more visible prompt first, as the table opens.
     const score = (p: Prompt) => visibility[p.id]?.score ?? 0;

@@ -44,7 +44,7 @@ vi.mock('@/lib/supabase/server', () => ({
   })),
 }));
 
-const { getLostAnswers, getLostPrompts } = await import('./lost-prompts');
+const { getLostAnswers, getLostPrompts, getPromptMoves } = await import('./lost-prompts');
 
 const PROMPT = '11111111-1111-4111-8111-111111111111';
 
@@ -117,6 +117,57 @@ describe('getLostPrompts', () => {
     expect(await getLostPrompts('b1')).toBeNull();
     rpc = { data: null, error: { code: '57014', message: 'timeout' } };
     await expect(getLostPrompts('b1')).rejects.toThrow('timeout');
+  });
+});
+
+describe('getPromptMoves', () => {
+  it('reads the lost and the won prompts for the period and country', async () => {
+    rpcBy = {
+      visibility_lost_period: {
+        data: {
+          as_of: '2026-12-08',
+          cells: [
+            { prompt_id: 'p1', platform: 'chatgpt', kind: 'gone', before: {}, now: {} },
+            { prompt_id: 'p1', platform: 'gemini', kind: 'dropped', before: {}, now: {} },
+          ],
+        },
+        error: null,
+      },
+      visibility_won_period: {
+        data: { cells: [{ prompt_id: 'p2', platform: 'chatgpt', kind: 'new' }] },
+        error: null,
+      },
+    };
+    expect(await getPromptMoves('b1', { period: 'day', region: 'de' })).toEqual({
+      period: 'day',
+      lost: ['p1'],
+      won: ['p2'],
+      wonUnavailable: false,
+    });
+    expect(rpcCalls).toContainEqual([
+      'visibility_won_period',
+      { p_brand_id: 'b1', p_period: 'day', p_region: 'de' },
+    ]);
+    expect(rpcCalls).toContainEqual([
+      'visibility_lost_period',
+      { p_brand_id: 'b1', p_period: 'day', p_region: 'de', p_topic_id: undefined },
+    ]);
+  });
+
+  it('keeps a list empty when its read fails', async () => {
+    rpc = { data: null, error: { code: 'PGRST202', message: 'missing' } };
+    rpcBy = {
+      visibility_lost_period: {
+        data: { as_of: null, cells: [{ prompt_id: 'p1', platform: 'chatgpt', kind: 'gone' }] },
+        error: null,
+      },
+    };
+    expect(await getPromptMoves('b1', { period: 'week' })).toEqual({
+      period: 'week',
+      lost: ['p1'],
+      won: [],
+      wonUnavailable: false,
+    });
   });
 });
 

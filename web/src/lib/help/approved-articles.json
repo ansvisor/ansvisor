@@ -6169,6 +6169,12 @@
         "prompt status",
         "columns",
         "performance filter",
+        "lost prompts",
+        "won prompts",
+        "prompts i lost",
+        "prompts i won",
+        "moved up",
+        "dropped out",
         "paused prompts",
         "waiting because the plan is full",
         "make room",
@@ -6234,7 +6240,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-17",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -6323,6 +6329,10 @@
         {
           "heading": "Filter by performance",
           "text": "The **Performance** filter groups prompts by where your brand is named in their AI answers over the selected range, across every platform the prompt tracks:\n\n- **Best**: named in the first third of the brands an answer lists.\n- **Good**: named in the middle third.\n- **Late**: named in the last third.\n- **Missing**: named in fewer than half the answers.\n\nLate and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. Clicking a free part of a row opens it too; the prompt text, checkbox and menus keep their own clicks. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu."
+        },
+        {
+          "heading": "Lost and Won",
+          "text": "The **Performance** filter also has **Lost** and **Won**, after **Missing**, each with its count, such as **Lost · 12**:\n\n- **Lost**: the prompts the **Lost prompts** page lists, where your brand dropped out of an AI platform's answers or is named 2 or more places lower.\n- **Won**: the opposite, where your brand is newly named on a platform or 2 or more places higher.\n\nThey compare the period closest to your date range with the one before it: **24h** your latest tracked day with the day before, **7d** the last 7 days with the 7 before, **30d** and **90d** the last 30 days with the 30 before. Hover the filter to see which. A prompt can be in both, lost on one platform and won on another. For a brand with more than 1,000 prompts, **Won** isn't counted over 30 days: pick **7d**."
         },
         {
           "heading": "Filter by funnel stage",

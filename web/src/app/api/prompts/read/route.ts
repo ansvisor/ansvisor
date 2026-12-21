@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getPromptsPageData, type PromptsPageData } from '@/lib/actions/prompt';
 import { getPromptVolumes, getVolumeAnalysisStatus } from '@/lib/actions/volumes';
+import { getPromptMoves } from '@/lib/actions/lost-prompts';
+import { LOST_PERIODS } from '@/lib/lost-prompts';
+import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
 import { PAGE_SIZE_OPTIONS } from '@/lib/page-size';
 import { cachedRead, forgetBrandReads, readCacheKey } from '@/lib/prompts-read-cache';
 import { buildPromptRosterSummary, buildPromptTablePage } from '@/lib/prompt-table-page';
@@ -77,12 +80,21 @@ const pageDataOptions = z
   .nullish();
 
 // The names are lib/prompts-reads.ts's; each takes the brand first.
+// Performance › Lost and Won's read: the period and the location.
+const movesOptions = z
+  .object({
+    period: z.enum(LOST_PERIODS),
+    region: z.string().max(32).nullish(),
+  })
+  .strict();
+
 const body = z.discriminatedUnion('read', [
   z.object({
     read: z.literal('pageData'),
     args: z.union([z.tuple([z.guid()]), z.tuple([z.guid(), pageDataOptions])]),
   }),
   z.object({ read: z.literal('volumes'), args: z.tuple([z.guid()]) }),
+  z.object({ read: z.literal('moves'), args: z.tuple([z.guid(), movesOptions]) }),
   z.object({
     read: z.literal('tablePage'),
     args: z.tuple([z.guid(), pageDataOptions, tableQuery]),
@@ -158,9 +170,22 @@ export async function POST(req: Request) {
       (r) => ({ volumes: r.volumes, quota: r.quota ?? null, degraded: false }),
       () => ({ volumes: [], quota: null, degraded: true }),
     );
+  // The prompts lost and won over the period closest to the range, through
+  // the minute's cache, for Lost and Won; null when they can't be read.
+  const movesFor = (options: PageDataOptions): Promise<PromptMoves | null> => {
+    const key = { period: movesPeriodForDays(options?.days), region: options?.region ?? null };
+    return cachedRead(readCacheKey(user.id, brandId, 'moves', key), () =>
+      getPromptMoves(brandId, key),
+    ).catch(() => null);
+  };
   type TableQuery = z.infer<typeof tableQuery>;
   type Volumes = Awaited<ReturnType<typeof volumesFor>>;
-  const tablePageOf = (data: PromptsPageData, volumes: Volumes | null, query: TableQuery) =>
+  const tablePageOf = (
+    data: PromptsPageData,
+    volumes: Volumes | null,
+    query: TableQuery,
+    moves: PromptMoves | null,
+  ) =>
     buildPromptTablePage(
       volumes
         ? {
@@ -172,6 +197,7 @@ export async function POST(req: Request) {
         : data,
       query as Parameters<typeof buildPromptTablePage>[1],
       Date.now(),
+      moveSets(moves),
     );
   let run: () => Promise<unknown>;
   if (parsed.data.read === 'pageData') {
@@ -186,9 +212,10 @@ export async function POST(req: Request) {
         const table = options?.table ?? null;
         // The volumes are read beside the roster only when the page expects
         // a large brand (it sends its table's query), and only kept for one.
-        const [data, volumes] = await Promise.all([
+        const [data, volumes, moves] = await Promise.all([
           roster(options),
           table?.volumes ? volumesFor() : null,
+          table ? movesFor(options) : null,
         ]);
         const now = Date.now();
         const count = data.promptSets.reduce((n, ps) => n + ps.prompts.length, 0);
@@ -196,7 +223,7 @@ export async function POST(req: Request) {
           count > serverOver
             ? {
                 ...serverPageData(data, now),
-                serverPage: table ? tablePageOf(data, volumes, table) : undefined,
+                serverPage: table ? tablePageOf(data, volumes, table, moves) : undefined,
               }
             : data;
         // The column views come with the page's first read only, as before.
@@ -208,12 +235,16 @@ export async function POST(req: Request) {
     // The roster and its figures, and the volumes apart: each is read once a
     // minute however often the person pages, searches or sorts.
     run = async () => {
-      const [data, volumes] = await Promise.all([
+      const [data, volumes, moves] = await Promise.all([
         roster(options),
         query.volumes ? volumesFor() : null,
+        movesFor(options),
       ]);
-      return tablePageOf(data, volumes, query);
+      return tablePageOf(data, volumes, query, moves);
     };
+  } else if (parsed.data.read === 'moves') {
+    const [, options] = parsed.data.args;
+    run = () => getPromptMoves(brandId, options);
   } else {
     // The volumes and whether an analysis is running for the brand (null
     // when that can't be read: the page's "Analyzing…" on arrival), side by side.

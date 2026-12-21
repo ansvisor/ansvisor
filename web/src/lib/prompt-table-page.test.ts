@@ -100,9 +100,26 @@ describe('buildPromptTablePage', () => {
     );
     expect(page.total).toBe(5);
     expect(page.rows.every((p) => p.tags.includes('even'))).toBe(true);
-    expect(page.performanceCounts).toEqual({ all: 125, best: 0, good: 120, late: 5, missing: 0 });
+    expect(page.performanceCounts).toEqual({
+      all: 125,
+      best: 0,
+      good: 120,
+      late: 5,
+      missing: 0,
+      lost: 0,
+      won: 0,
+    });
     expect(page.statusCounts.all).toBe(250);
     expect(page.tagOptions).toEqual(['even']);
+  });
+
+  it('keeps the lost or won prompts for Lost and Won, and counts them', () => {
+    const moves = { lost: new Set(['p1', 'p2', 'p3']), won: new Set(['p4']) };
+    const page = buildPromptTablePage(data, { ...query, performance: 'lost' }, NOW, moves);
+    expect(page.total).toBe(3);
+    expect(page.rows.map((p) => p.id).sort()).toEqual(['p1', 'p2', 'p3']);
+    expect(page.performanceCounts).toMatchObject({ lost: 3, won: 1 });
+    expect(buildPromptTablePage(data, { ...query, performance: 'won' }, NOW).total).toBe(0);
   });
 
   it('sorts by the column asked for', () => {
