@@ -582,9 +582,7 @@ export const productStructuredData = {
       parts.push(`invalid ${best.invalidFields.join(', ')}`);
     }
     const recommendation =
-      parts.length > 0
-        ? `Complete Product structured data: ${parts.join('; ')}.`
-        : null;
+      parts.length > 0 ? `Complete Product structured data: ${parts.join('; ')}.` : null;
 
     return {
       status,
