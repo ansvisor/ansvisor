@@ -29,4 +29,4 @@ The card lists the last three completed tasks with their type, when they were co
 A new brand has little to show here yet. For its first 14 days, and only until a task is completed in **Action Center**, a slim progress strip takes this card's place at the top. It shows the brand's day out of 14 and the steps so far. **Ansvisor this month for you** and **What we earned you** then sit lower on the page, under **Data health**. They move back to the top on day 15, or as soon as the first task is completed, whichever comes first.
 
 ## Hiding the card
-The eye icon at the card's top right hides **Ansvisor this month for you** for you on this brand, on every device. A line in its place names the hidden cards; **Show** brings them back. Hiding it changes nothing for your teammates.
+After a brand's first 14 days, the card starts hidden at the top of Overview: a line names the hidden cards, and **Show** opens them for you on this brand, on every device. The eye icon at the card's top right hides **Ansvisor this month for you** again. Hiding or showing it changes nothing for your teammates.
