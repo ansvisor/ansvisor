@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import {
   brandHasCitations,
+  getCitationClassTrend,
   getCitationGaps,
   getCitationOutreach,
   getCitationsOverview,
@@ -73,6 +74,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   mentionsPerception: getMentionsPerception,
   citationsOverview: getCitationsOverview,
   citationGaps: getCitationGaps,
+  citationClassTrend: getCitationClassTrend,
   citationOutreach: getCitationOutreach,
   hasCitations: brandHasCitations,
   shoppingMarket: getBrandMarketCountries,

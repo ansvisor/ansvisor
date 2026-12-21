@@ -55,6 +55,7 @@ import {
   brandHasCitations,
   getBrandFilterOptions,
   getBrandPrompts,
+  getCitationClassTrend,
   getCitationGaps,
   getCitationOutreach,
   getCitationsOverview,
@@ -64,7 +65,15 @@ import { isSingleModel, modelFamilies, modelFamilyValue } from '@/lib/model-fami
 import { toCsv } from '@/lib/csv';
 import type { Topic } from '@/types';
 import { inSourceScope } from '@/lib/citations/scope';
-import { classShares, marketUgc, sourceClass, type SourceClass } from '@/lib/citations/classes';
+import {
+  classDomains,
+  classShares,
+  classTrend,
+  marketUgc,
+  sourceClass,
+  type ClassTrendDay,
+  type SourceClass,
+} from '@/lib/citations/classes';
 import {
   CategoryBadge,
   DomainFavicon,
@@ -1200,6 +1209,37 @@ export default function CitationsPage() {
     () => (data && gaps && !gapsLoading ? classShares(data.rows, gapSet) : null),
     [data, gaps, gapsLoading, gapSet],
   );
+  // Who AI cites over time (00651): the classes' split day by day over the
+  // 30 days ending with the range, with the domains classified as above.
+  const trendDomains = useMemo(
+    () => (data && gaps && !gapsLoading ? classDomains(data.rows, gapSet) : null),
+    [data, gaps, gapsLoading, gapSet],
+  );
+  const [classTrendRead, setClassTrendRead] = useState<{
+    key: string;
+    trend: ClassTrendDay[] | null;
+  } | null>(null);
+  const classTrendKey = trendDomains
+    ? JSON.stringify([activeBrandId, overviewFilters, trendDomains])
+    : null;
+  useEffect(() => {
+    if (!activeBrandId || !trendDomains || !classTrendKey) return;
+    let cancelled = false;
+    getCitationClassTrend(activeBrandId, overviewFilters, trendDomains)
+      .then((read) => {
+        if (!cancelled)
+          setClassTrendRead({
+            key: classTrendKey,
+            trend: read ? classTrend(read.days, read.dayTo) : null,
+          });
+      })
+      // A trend that can't be read leaves the card as it was.
+      .catch(() => !cancelled && setClassTrendRead({ key: classTrendKey, trend: null }));
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBrandId, overviewFilters, trendDomains, classTrendKey]);
+  const classTrendDays = classTrendRead?.key === classTrendKey ? classTrendRead.trend : null;
   // The forums and review sites of the markets answered from, or the brand's own.
   const markets = useMemo(
     () =>
@@ -1561,6 +1601,7 @@ export default function CitationsPage() {
                 onRetry={() => setGapsAttempt((n) => n + 1)}
                 selected={classFilter}
                 onSelect={pickClass}
+                trend={classTrendDays}
               />
             )}
 

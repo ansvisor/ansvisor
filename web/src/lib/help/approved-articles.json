@@ -3434,6 +3434,8 @@
       "keywords": [
         "citations",
         "source classes",
+        "who ai cites over time",
+        "source class trend",
         "earned media",
         "gap sites",
         "outreach list",
@@ -3461,7 +3463,7 @@
         "citations page"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -3482,6 +3484,10 @@
         {
           "heading": "Source classes",
           "text": "Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: Editorial, Review, Institutional and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
+        },
+        {
+          "heading": "Who AI cites over time",
+          "text": "Under the five class cards, **Who AI cites over time** shows the same classes day by day for the last 30 days of the selected range: one column a day, split by each class's share of that day's citations. Point at a column to read its day and shares; a grey column is a day with no citations. Above it, a line says how many points **Yours** moved from the first week to the last, so you can see your own pages gain or lose ground. It follows the platform, country and topic filters, and is left out when there's nothing to draw."
         },
         {
           "heading": "User content in your markets",

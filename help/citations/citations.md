@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, source classes, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
+keywords: [citations, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
 plan: all
-updated: 2026-12-12
-last_checked: 2026-12-12
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -47,6 +47,10 @@ Under the summary cards, **Source classes** sorts every citation in the window i
 - **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.
 
 A bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**.
+
+## Who AI cites over time
+
+Under the five class cards, **Who AI cites over time** shows the same classes day by day for the last 30 days of the selected range: one column a day, split by each class's share of that day's citations. Point at a column to read its day and shares; a grey column is a day with no citations. Above it, a line says how many points **Yours** moved from the first week to the last, so you can see your own pages gain or lose ground. It follows the platform, country and topic filters, and is left out when there's nothing to draw.
 
 ## User content in your markets
 

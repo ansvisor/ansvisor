@@ -20650,6 +20650,14 @@
       "clear": "Sınıf süzgecini kaldır: {name}",
       "gapsFailed": "Sınıfların ihtiyaç duyduğu rakip boşlukları okunamadı.",
       "retry": "Tekrar dene",
+      "trend": {
+        "title": "AI zaman içinde kimi kaynak gösteriyor",
+        "label": "{from} – {to} arası her gün kaynak sınıflarına göre atıf payı",
+        "yoursChange": "Sizin payınız ilk haftaya göre {points} puan",
+        "yoursFlat": "Sizin payınız ilk haftadan beri değişmedi",
+        "noCitations": "{day}: atıf yok",
+        "note": "Aralığın son 30 günü, her gün bir sütun; sınıflar yukarıdaki kartlarla aynı."
+      },
       "ugc": {
         "title": "Pazarlarınızdaki kullanıcı içeriği",
         "description": "Takip ettiğiniz pazarların büyük forum ve inceleme siteleri ile AI'ın bu dönemde onlara kaç kez atıf yaptığı.",
