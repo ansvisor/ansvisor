@@ -86,6 +86,8 @@ interface UserProfileNavItemProps {
   className?: string;
   /** Listen for ⌘, (the desktop sidebar's; the mobile menu's doesn't). */
   shortcut?: boolean;
+  /** The account menu opened or closed: the sidebar stays wide while it is open. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -100,6 +102,7 @@ export function UserProfileNavItem({
   onClick,
   className,
   shortcut = false,
+  onOpenChange: onMenuOpenChange,
 }: UserProfileNavItemProps) {
   useSettingsShortcut(shortcut);
   const t = useTranslations('nav');
@@ -163,6 +166,7 @@ export function UserProfileNavItem({
   // "Suggest a better translation" (LOC-009): its form stays outside the menu, which closes on a click.
   const [suggestOpen, setSuggestOpen] = useState(false);
   const onOpenChange = (open: boolean) => {
+    onMenuOpenChange?.(open);
     if (open) setMenuOpened(true);
     if (!open || !chatAgentic) return;
     void fetch('/api/chat/whats-new?unread=true&limit=1&days=14')

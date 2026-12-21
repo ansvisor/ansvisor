@@ -1,11 +1,11 @@
 ---
 title: See what Ansvisor did for you this month
 route: /dashboard/insights
-keywords: [this month, tasks done, time saved, prompts moved up, done by agents, work completed, monthly work]
+keywords: [new brand, first 14 days, progress strip, this month, tasks done, time saved, prompts moved up, done by agents, work completed, monthly work]
 synonyms: [what did ansvisor do, how much time did I save, what did the agents do, monthly summary, value of ansvisor]
 plan: all
-updated: 2026-12-18
-last_checked: 2026-12-18
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.4.0
 approved: false
@@ -24,6 +24,9 @@ This counts the prompts whose average position, rounded as on **Tracked Prompts*
 
 ## Last tasks and their results
 The card lists the last three completed tasks with their type, when they were completed, and their measured result: a position change on one platform, such as #6 → #3, or new citations. **Measuring** means the result is not read yet. When a result was read and nothing rose, the card shows none. At the bottom, the card counts the open tasks waiting for you, and **Action Center** opens them.
+
+## In a new brand's first 14 days
+A new brand has little to show here yet. For its first 14 days, and only until a task is completed in **Action Center**, a slim progress strip takes this card's place at the top. It shows the brand's day out of 14 and the steps so far. **Ansvisor this month for you** and **What we earned you** then sit lower on the page, under **Data health**. They move back to the top on day 15, or as soon as the first task is completed, whichever comes first.
 
 ## Hiding the card
 The eye icon at the card's top right hides **Ansvisor this month for you** for you on this brand, on every device. A line in its place names the hidden cards; **Show** brings them back. Hiding it changes nothing for your teammates.

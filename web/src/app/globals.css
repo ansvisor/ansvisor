@@ -222,6 +222,39 @@
   }
 }
 
+/* The dashboard's main scroll (every page): a scrollbar that stays in view,
+   so a long page shows it goes on (the owner, 21 Dec 2026) — macOS hides its
+   own until you scroll. 8px, a quiet rounded thumb on a clear track, darker
+   on hover. Chrome, Edge and Safari draw a styled ::-webkit-scrollbar always,
+   but only while the standard properties are auto; other browsers get their
+   thin one. The gutter is kept on short pages too, so nothing shifts. */
+@utility page-scroll {
+  scrollbar-gutter: stable;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
+  }
+}
+
 /* The left menu's surface: inside it the cream of a hover, an open menu
    and initials is --sidebar-hover, a step deeper than elsewhere, so it shows
    on the off-white menu. Dark mode's is its usual accent. */

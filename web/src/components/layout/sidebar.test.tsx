@@ -49,7 +49,14 @@ vi.mock('@/components/layout/brand-switcher', () => ({
     return null;
   },
 }));
-vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
+// The account menu's open/close, as the name at the bottom reports it.
+const account = vi.hoisted(() => ({ onOpenChange: null as null | ((open: boolean) => void) }));
+vi.mock('@/components/layout/user-profile-nav-item', () => ({
+  UserProfileNavItem: (props: { onOpenChange?: (open: boolean) => void }) => {
+    account.onOpenChange = props.onOpenChange ?? null;
+    return null;
+  },
+}));
 // The theme button is the real one: the bottom row draws it with no hover label.
 // A menu of its own, so the test pins how the sidebar shows a badge, not
 // which items the product marks new today.
@@ -532,6 +539,49 @@ describe('Sidebar', () => {
         // jsdom has no PointerEvent; the listener reads only the target.
         document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
       });
+      expect(aside().className).toContain('w-16');
+    });
+
+    // The account menu (and the brand menu) is drawn outside the sidebar, so
+    // moving into it left the sidebar and folded it back to icons under the
+    // open menu (owner, 2026-12-21).
+    it('stays open while the account menu is open, and closes after once the pointer is off it', async () => {
+      useSidebarStore.setState({ isCollapsed: true });
+      await render();
+      const leave = () =>
+        act(async () => {
+          aside().dispatchEvent(
+            new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }),
+          );
+        });
+      // jsdom has no PointerEvent, and its sidebar has no size: (0, 0) is on it.
+      const move = (x: number) =>
+        act(async () => {
+          document.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: x }));
+        });
+
+      await hover(400);
+      expect(aside().className).toContain('w-60');
+      await act(async () => account.onOpenChange!(true));
+      // Into the menu, a click on its items, Escape for the menu: still open.
+      await leave();
+      await act(async () => {
+        document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      });
+      expect(aside().className).toContain('w-60');
+
+      // Closed with the pointer back on the sidebar: it stays open.
+      await act(async () => account.onOpenChange!(false));
+      await move(0);
+      expect(aside().className).toContain('w-60');
+
+      // Closed with the pointer off it: it folds back to icons.
+      await act(async () => account.onOpenChange!(true));
+      await leave();
+      await act(async () => account.onOpenChange!(false));
+      expect(aside().className).toContain('w-60');
+      await move(500);
       expect(aside().className).toContain('w-16');
     });
 

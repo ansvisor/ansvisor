@@ -476,7 +476,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                   the shell, and the window scrolled past it (2026-11-14). */}
                                 <main
                                   data-slot="dashboard-main"
-                                  className="relative flex-1 overflow-y-auto bg-background p-6"
+                                  className="page-scroll relative flex-1 overflow-y-auto bg-background p-6"
                                 >
                                   <ExtensionsProvider
                                     ids={extensionIds}

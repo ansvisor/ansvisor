@@ -12383,6 +12383,17 @@
       "actionCompleted": "Tamamlandı: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# aksiyon} other {# aksiyon}} tamamlandı · {date}"
     },
+    "newBrand": {
+      "ring": "{day}/{days}",
+      "title": "{days} günün {day}. günü: ilk sonuçlarınız geliyor",
+      "body": "{days}. günden itibaren Ansvisor'ın sizin için neler yaptığını ve size ne kazandırdığını burada görürsünüz. Action Center'da bir görevi bitirmek bunu öne çeker.",
+      "steps": {
+        "answers": "İlk AI yanıtları geldi",
+        "task": "Action Center'da bir görevi bitirin",
+        "report": "{days}. günde sonuçlarınız"
+      },
+      "cta": "Action Center'ı aç"
+    },
     "valueCards": {
       "hiddenLine": "Gizlendi: {cards}",
       "show": "Göster",

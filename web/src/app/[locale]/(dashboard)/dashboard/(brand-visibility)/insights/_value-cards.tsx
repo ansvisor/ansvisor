@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { getThisMonthWork } from '@/lib/actions/insights-this-month';
 import { hideCard, readUserBrandState, showCard } from '@/lib/actions/user-brand-state';
+import { brandDayNumber, inValueCardsEarlyDays, sinceCreated } from '@/lib/insights-value-cards';
 import { VALUE_CARD_KEYS, isCardHidden } from '@/lib/user-brand-state';
 import { EarnedCard } from './_earned-card';
 import { ThisMonthCard } from './_this-month-card';
@@ -14,6 +16,41 @@ type Hidden = Record<ValueCard, boolean>;
 
 const CARDS: ValueCard[] = ['thisMonth', 'earned'];
 const NONE: Hidden = { thisMonth: false, earned: false };
+
+/**
+ * Whether the brand's value cards wait lower on the page (lib/insights-value-cards.ts)
+ * and, when they do, the brand's day for the progress strip; null when they
+ * stand at the top. Only a brand in its first days reads anything: its
+ * completed actions since it was created, the first of which brings the
+ * cards up. Until that read answers, an early brand counts as early (most
+ * have completed nothing yet), and a failed read leaves it so.
+ */
+export function useValueCardsEarly(
+  brandId: string,
+  createdAt: string | null | undefined,
+  isDemo: boolean | undefined,
+  read: typeof getThisMonthWork = getThisMonthWork,
+): number | null {
+  // Read once, when the Overview opens: the day doesn't move under the page.
+  const [now] = useState(() => Date.now());
+  const early = inValueCardsEarlyDays({ createdAt, isDemo, now });
+  const [done, setDone] = useState<{ brandId: string; completed: boolean } | null>(null);
+  useEffect(() => {
+    if (!early || !createdAt) return;
+    let live = true;
+    read(brandId, sinceCreated(createdAt, now))
+      .then((result) => {
+        if (live && result.ok) setDone({ brandId, completed: result.work.completed > 0 });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [brandId, createdAt, early, now, read]);
+  if (!early) return null;
+  if (done?.brandId === brandId && done.completed) return null;
+  return brandDayNumber(createdAt, now);
+}
 
 const rememberKey = (brandId: string) => `ansvisor:value-cards-hidden:${brandId}`;
 

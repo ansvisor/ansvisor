@@ -12031,6 +12031,17 @@
       "actionCompleted": "Completed: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action} other {# actions}} completed · {date}"
     },
+    "newBrand": {
+      "ring": "{day}/{days}",
+      "title": "Day {day} of {days}: your first results are coming in",
+      "body": "By day {days}, this is where you see what Ansvisor did for you and what it earned you. Finishing a task in Action Center brings it here sooner.",
+      "steps": {
+        "answers": "First AI answers in",
+        "task": "Finish a task in Action Center",
+        "report": "Your results on day {days}"
+      },
+      "cta": "Open Action Center"
+    },
     "valueCards": {
       "hiddenLine": "Hidden: {cards}",
       "show": "Show",
