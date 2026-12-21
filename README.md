@@ -1,8 +1,11 @@
 <div align="center">
 
-<a href="https://www.ansvisor.com"><img src="web/public/logo_dark.svg" alt="Ansvisor" width="72" /></a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/public/logo_dark_gold.svg" />
+  <img src="web/public/logo_light_gold.svg" alt="Ansvisor" width="72" />
+  </picture>
 
-# Ansvisor
+# [Ansvisor](https://www.ansvisor.com?utm_source=github&utm_medium=readme)
 
 ### Open-source, growth-focused AI search visibility platform.
 
@@ -10,10 +13,12 @@ Track your brand on 13 AI platforms, discover growth opportunities, know what to
 
 <table>
   <tr>
-    <td align="center"><h3>37,500</h3>AI answers a month<br />on Growth ($249)</td>
-    <td align="center"><h3>2.7×</h3>more AI answers<br />for the same budget</td>
-    <td align="center"><h3>$6.64</h3>per 1,000<br />AI answers</td>
-    <td align="center"><h3>13</h3>AI platforms, each in<br />its own interface</td>
+    <td align="center" width="50%"><b>37,500</b><br />AI answers a month on Growth ($249)</td>
+    <td align="center" width="50%"><b>2.7×</b><br />more AI answers for the same budget</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><b>$6.64</b><br />per 1,000 AI answers</td>
+    <td align="center" width="50%"><b>13</b><br />AI platforms, each in its own interface</td>
   </tr>
 </table>
 
@@ -28,7 +33,7 @@ Track your brand on 13 AI platforms, discover growth opportunities, know what to
 
 <table>
   <tr>
-    <td width="50%" valign="top"><b>ANSVISOR CLOUD</b><br /><b>Start growing today, nothing to set up.</b><br />Up to 37,500 AI answers a month on 13 AI platforms, with content, site audits and agents included. From $49/mo, 7-day free trial, no card needed.<br /><a href="https://app.ansvisor.com/sign-up">Start free →</a></td>
+    <td width="50%" valign="top"><b>ANSVISOR CLOUD</b><br /><b>Start growing today, nothing to set up.</b><br />Up to 37,500 AI answers a month on 13 AI platforms, with content, site audits and agents included. From $49/mo, 7-day free trial, no card needed.<br /><a href="https://app.ansvisor.com/sign-up">Start free →</a><br /><sub>Pricing for <a href="https://www.ansvisor.com/pricing?utm_source=github&utm_medium=readme">Brands</a> · <a href="https://www.ansvisor.com/agency-pricing?utm_source=github&utm_medium=readme">Agencies</a> · <a href="https://www.ansvisor.com/enterprise?utm_source=github&utm_medium=readme">Enterprise</a></sub></td>
     <td width="50%" valign="top"><b>SELF-HOST</b><br /><b>Free under MIT, on your own servers.</b><br />Try it locally in one command with a sample brand and no API keys, then bring your own data and providers.<br /><a href="#try-it-locally-in-one-command">Run it locally →</a></td>
   </tr>
 </table>
@@ -77,13 +82,16 @@ Start from what your buyers really ask AI, not from guesses.
 
 Every answer that names you or a rival, with the sources behind it. **Visibility** shows where you're named on 13 AI platforms, every day, and why it changed:
 
-- **Overview and landscape**: your score, rank and gap to the next rival
-- **12 metrics**: visibility, mentions, citations, position, sentiment, AI share of voice and more
-- **By topic**: where you lead and where rivals lead, topic by topic
-- **Funnel**: Learn (TOFU), Compare (MOFU) and Choose (BOFU) prompts
-- **Citations and mentions**: the pages AI trusts, and every answer that names you
+- [**Overview and landscape**](https://www.ansvisor.com/features/answer-engine-insights?utm_source=github&utm_medium=readme): your score, rank and gap to the next rival
+- [**12 metrics**](https://www.ansvisor.com/features/ai-search-actions-kpis-action-center?utm_source=github&utm_medium=readme): visibility, mentions, citations, position, sentiment, AI share of voice and more
+- [**Competitors by topic**](https://www.ansvisor.com/features/competitor-tracking-benchmarking?utm_source=github&utm_medium=readme): where you lead and where rivals lead, topic by topic
+- [**Funnel and demand**](https://www.ansvisor.com/features/prompt-monitoring-volumes?utm_source=github&utm_medium=readme): Learn (TOFU), Compare (MOFU) and Choose (BOFU) prompts, with demand for each
+- [**Citations**](https://www.ansvisor.com/features/citations-monitoring?utm_source=github&utm_medium=readme): every page AI cites, so you know which sources it trusts
+- [**Mentions and sentiment**](https://www.ansvisor.com/features/ai-brand-mentions-sentiment?utm_source=github&utm_medium=readme): every answer that names you, and how it talks about you
+- [**Query fan-out**](https://www.ansvisor.com/features/query-fan-out?utm_source=github&utm_medium=readme): the searches AI runs before it answers, and which ones your pages win
 - **Lost prompts**: the spots you lost this week, and who took them
-- **Product visibility**: your products in ChatGPT Shopping and AI answers
+- [**Product visibility**](https://www.ansvisor.com/features/ai-shopping-analytics?utm_source=github&utm_medium=readme): your products in ChatGPT Shopping and AI answers
+- [**Countries and languages**](https://www.ansvisor.com/features/prompt-monitoring-volumes?utm_source=github&utm_medium=readme): track each prompt from any of 195 countries, and use every screen in 13 languages
 
 <table>
   <tr>
