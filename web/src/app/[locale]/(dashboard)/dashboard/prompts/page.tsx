@@ -4078,6 +4078,17 @@ function AllPromptsTab({
   );
   // The rows matching the search and filters: a large brand's, on every page.
   const matchCount = server ? (serverPage?.total ?? 0) : filtered.length;
+  // A filter past the status one (performance, stage, work, tags, search, a
+  // card's prompts) narrows the list: the heading counts what it shows, out of
+  // the status' count ("Tracked prompts (51 of 243)"), not the status' count alone.
+  const narrowed =
+    performanceFilter !== 'all' ||
+    stageFilter !== 'all' ||
+    workFilter !== 'all' ||
+    tagFilter.length > 0 ||
+    search.trim() !== '' ||
+    onlyPromptIds !== null;
+  const listLoaded = !server || serverPage != null;
 
   // Pagination for the main prompt list.  resetKey encodes every variable that
   // changes the visible row set (search text, sort column, sort direction, work
@@ -4580,7 +4591,13 @@ function AllPromptsTab({
               {statusFilter === 'waiting'
                 ? tWaiting('table', { count: format.number(statusCounts.waiting) })
                 : tUsage(`table.${statusFilter}`, {
-                    count: format.number(statusCounts[statusFilter]),
+                    count:
+                      narrowed && listLoaded
+                        ? tUsage('table.shownOf', {
+                            shown: format.number(matchCount),
+                            count: format.number(statusCounts[statusFilter]),
+                          })
+                        : format.number(statusCounts[statusFilter]),
                   })}
             </CardTitle>
             {statusFilter !== 'all' && (

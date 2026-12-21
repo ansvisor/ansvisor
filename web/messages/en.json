@@ -18626,6 +18626,7 @@
         "new": "New prompts ({count})",
         "paused": "Paused prompts ({count})",
         "all": "All prompts ({count})",
+        "shownOf": "{shown} of {count}",
         "filtered": "Filtered by status",
         "showAll": "Show all {count}",
         "none": {

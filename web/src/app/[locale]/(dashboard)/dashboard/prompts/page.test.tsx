@@ -461,8 +461,11 @@ describe("Tracked Prompts in a brand's first days", () => {
     await render(false);
     await act(async () => button('Show this prompt')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(false);
+    // The heading counts what the narrowed list shows, out of the status' count.
+    expect(container.textContent).toContain('Tracked prompts (1 of 2)');
     await act(async () => button('Show all')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(true);
+    expect(container.textContent).toContain('Tracked prompts (2)');
   });
 
   it('opens the panel from See answer, and the Improve tab from Fix this first', async () => {
