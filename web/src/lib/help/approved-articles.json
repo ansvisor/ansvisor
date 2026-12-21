@@ -8417,7 +8417,7 @@
         },
         {
           "heading": "The cards' row and pins",
-          "text": "All twelve cards sit on one row in soft colours, each with a filled daily line. As many as fit show at once; the round arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand."
+          "text": "All twelve cards sit on one row, each with a filled daily line. Only the change beside each number is coloured: green for good, red for bad, grey when it held. As many as fit show at once; the round arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand."
         },
         {
           "heading": "Coverage and the rates",

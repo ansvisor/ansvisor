@@ -151,16 +151,28 @@ describe('the rail (owner, 21 Dec 2026)', () => {
     expect(cards().at(-1)!.querySelector('[data-slot="kpi-pin"]')).toBeNull();
   });
 
-  it('gives each card its soft colour and a filled line, the same wherever it sits', () => {
+  it('keeps every card in the brand neutrals: ink numbers, a neutral line, colour only on the change', () => {
     render(
       plan(47, 50),
       {},
       { series: [{ mentions: 1 }, { mentions: 3 }] as unknown as KpiSeriesDay[] },
     );
+    for (const card of cards()) {
+      // No coloured washes left (owner, 21 Dec 2026): a red or green card reads as a fall or a rise.
+      expect(card.className).not.toMatch(/(rose|teal|sky|lime|orange|amber)-/);
+    }
     const mentions = cards().find((c) => label(c) === 'Mentions')!;
-    expect(mentions.className).toContain('bg-rose-50/70');
-    expect(mentions.className).toContain('dark:bg-rose-950/25');
-    expect(mentions.querySelector('[data-slot="kpi-spark-fill"] polygon')).not.toBeNull();
+    const spark = mentions.querySelector('[data-slot="kpi-spark-fill"]')!;
+    expect(spark.querySelector('polygon')).not.toBeNull();
+    expect(spark.getAttribute('class')).toContain('text-foreground/40');
+    expect(spark.getAttribute('class')).not.toContain('red');
+    for (const delta of container.querySelectorAll('[data-slot="kpi-delta"]')) {
+      expect(delta.className).toContain('rounded-full');
+      const tone = delta.getAttribute('data-tone');
+      expect(delta.className).toContain(
+        tone === 'good' ? 'bg-emerald-50' : tone === 'bad' ? 'bg-red-50' : 'bg-muted',
+      );
+    }
   });
 
   it('shows no arrows while every card fits', () => {
