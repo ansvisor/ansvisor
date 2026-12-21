@@ -11136,6 +11136,12 @@
         "why": "FAQPage is the highest single-type lift for AI Overview citations per Google's own SGE guidance.",
         "howToFix": "Add FAQPage schema with 3–5 question/answer pairs that mirror real buyer queries."
       },
+      "product-structured-data": {
+        "label": "Product structured data",
+        "what": "Product or ProductGroup JSON-LD includes name, image, description, brand, identifier (gtin, mpn, or sku), and complete offers (price, priceCurrency, availability), plus valid aggregateRating/review when present.",
+        "why": "AI shopping answers and product rich results rely on complete, valid Product schema to quote price, availability, and ratings accurately.",
+        "howToFix": "Fill in the missing or invalid Product JSON-LD fields (including Offer, AggregateOffer, or ProductGroup variant fields)."
+      },
       "h1-quality": {
         "label": "H1 quality",
         "what": "Exactly one H1, length 20–70 chars, contains a primary query token.",

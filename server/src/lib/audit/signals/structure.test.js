@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as cheerio from 'cheerio';
-import { altText, faqSchema, jsonLdRelevance, jsonLdValidity } from './structure.js';
+import {
+  altText,
+  faqSchema,
+  jsonLdRelevance,
+  jsonLdValidity,
+  productStructuredData,
+} from './structure.js';
 
 /** Structured data as the audit reads it: a @graph's nodes in its wrapper's context. */
 
@@ -118,5 +124,152 @@ describe('alt-text', () => {
   it('has nothing to judge when every image is decorative, or there are none', () => {
     expect(altText.evaluate(imgs(many(4, 'alt=""'))).status).toBe('na');
     expect(altText.evaluate(imgs('<p>No images</p>')).status).toBe('na');
+  });
+});
+
+describe('product-structured-data', () => {
+  it('returns na when a page has no Product or ProductGroup markup', () => {
+    expect(productStructuredData.evaluate(page(GRAPH))).toMatchObject({
+      status: 'na',
+      score: null,
+      evidence: { productCount: 0 },
+    });
+  });
+
+  it('passes a complete Product with valid AggregateRating and review', () => {
+    const result = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: 'Trail Boot',
+        image: ['https://acme.example/boot.jpg'],
+        description: 'Waterproof hiking boot.',
+        brand: { '@type': 'Brand', name: 'Acme' },
+        sku: 'TB-001',
+        offers: {
+          '@type': 'Offer',
+          price: '129.00',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+        },
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: 4.7,
+          reviewCount: 42,
+        },
+        review: [
+          {
+            '@type': 'Review',
+            reviewRating: { '@type': 'Rating', ratingValue: 5 },
+            reviewBody: 'Great traction.',
+          },
+        ],
+      }),
+    );
+    expect(result).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { productCount: 1, missing: [], invalidFields: [] },
+    });
+  });
+
+  it('handles @graph Product with missing fields and reports them in recommendation', () => {
+    const result = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Product',
+            name: 'Trail Boot',
+            image: 'https://acme.example/boot.jpg',
+            description: 'Waterproof hiking boot.',
+            brand: 'Acme',
+            offers: { '@type': 'Offer', price: 129 },
+          },
+        ],
+      }),
+    );
+    expect(result.status).toBe('warn');
+    expect(result.evidence.missing).toEqual([
+      'identifier',
+      'offers.priceCurrency',
+      'offers.availability',
+    ]);
+    expect(result.evidence.recommendation).toContain('identifier');
+  });
+
+  it('handles AggregateOffer and multiple offers', () => {
+    const agg = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: 'Jacket',
+        image: 'https://acme.example/jacket.jpg',
+        description: 'Warm shell.',
+        brand: { '@type': 'Brand', name: 'Acme' },
+        gtin13: '0012345678905',
+        offers: {
+          '@type': 'AggregateOffer',
+          lowPrice: '99.00',
+          highPrice: '149.00',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+        },
+      }),
+    );
+    expect(agg.status).toBe('pass');
+
+    const multi = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: 'Jacket',
+        image: 'https://acme.example/jacket.jpg',
+        description: 'Warm shell.',
+        brand: 'Acme',
+        mpn: 'JK-99',
+        offers: [
+          { '@type': 'Offer', price: 99, priceCurrency: 'USD' },
+          {
+            '@type': 'Offer',
+            price: 109,
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+          },
+        ],
+      }),
+    );
+    expect(multi.status).toBe('pass');
+  });
+
+  it('handles ProductGroup with variants and flags invalid rating/review', () => {
+    const group = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@type': 'ProductGroup',
+        name: 'Merino Tee',
+        description: 'Soft tee.',
+        brand: { '@type': 'Brand', name: 'Acme' },
+        hasVariant: [
+          {
+            '@type': 'Product',
+            sku: 'TEE-S',
+            image: 'https://acme.example/tee-s.jpg',
+            offers: {
+              '@type': 'Offer',
+              price: '45.00',
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+            },
+          },
+        ],
+        aggregateRating: { '@type': 'AggregateRating', ratingValue: 'bad', reviewCount: 0 },
+        review: [{ '@type': 'Review' }],
+      }),
+    );
+    expect(group.status).toBe('warn');
+    expect(group.evidence.productCount).toBe(1);
+    expect(group.evidence.missing).toEqual([]);
+    expect(group.evidence.invalidFields).toEqual(['aggregateRating', 'review']);
   });
 });
