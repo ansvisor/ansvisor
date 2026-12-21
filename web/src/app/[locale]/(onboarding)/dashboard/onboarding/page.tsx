@@ -40,14 +40,9 @@ import { getFaviconUrl } from '@/lib/favicon';
 import { addCompetitorChoice, mergeCompetitorSuggestions } from '@/lib/competitor-list';
 import { regionLabel } from '@/lib/region';
 import { useBrandStore } from '@/stores/use-brand-store';
-import {
-  REGIONS,
-  US_STATES,
-  LANGUAGES,
-  REGION_ITEMS,
-  US_STATE_ITEMS,
-  LANGUAGE_ITEMS,
-} from '@/config/prompt-options';
+import { US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
+import { countryOptions, languageOptions } from '@/lib/market-options';
+import { SearchSelect } from '@/components/dashboard/search-select';
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import {
   firstMonthOfferOn,
@@ -219,6 +214,7 @@ export default function OnboardingPage() {
   const tSetup = useTranslations('onboarding');
   const tBar = useTranslations('onboarding.setupBar');
   const locale = useLocale();
+  const tMarket = useTranslations('marketPicker');
   const tStart = useTranslations('onboarding.start');
   const tExplore = useTranslations('demo.explore');
   const caughtError = useCaughtErrorText();
@@ -1842,26 +1838,18 @@ export default function OnboardingPage() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label>{tNewBrand('step2.region')}</Label>
-                <Select
-                  items={REGION_ITEMS}
+                <SearchSelect
+                  options={countryOptions(locale, region)}
                   value={region}
-                  onValueChange={(v) => {
-                    if (!v) return;
+                  onChange={(v) => {
                     setRegion(v);
                     if (v !== 'US') setUsState('');
                   }}
-                >
-                  <SelectTrigger className={SETUP_FIELD_CLASS}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {REGIONS.map((r) => (
-                      <SelectItem key={r.code} value={r.code}>
-                        {r.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  searchPlaceholder={tMarket('searchCountries')}
+                  emptyText={tMarket('empty')}
+                  className={SETUP_FIELD_CLASS}
+                  aria-label={tNewBrand('step2.region')}
+                />
               </div>
 
               {region === 'US' && (
@@ -1890,22 +1878,15 @@ export default function OnboardingPage() {
 
               <div className="space-y-2">
                 <Label>{tNewBrand('step2.language')}</Label>
-                <Select
-                  items={LANGUAGE_ITEMS}
+                <SearchSelect
+                  options={languageOptions(locale, language)}
                   value={language}
-                  onValueChange={(v) => v && setLanguage(v)}
-                >
-                  <SelectTrigger className={SETUP_FIELD_CLASS}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {LANGUAGES.map((l) => (
-                      <SelectItem key={l.code} value={l.code}>
-                        {l.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={setLanguage}
+                  searchPlaceholder={tMarket('searchLanguages')}
+                  emptyText={tMarket('empty')}
+                  className={SETUP_FIELD_CLASS}
+                  aria-label={tNewBrand('step2.language')}
+                />
                 {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
                 <p className="text-xs text-muted-foreground">{tSetup('setup.languageHelp')}</p>
               </div>

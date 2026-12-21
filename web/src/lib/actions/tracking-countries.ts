@@ -1,13 +1,21 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { PLATFORM_MODELS, type TrackingCountry } from '@/lib/tracking-countries';
+import { ANSWER_PROVIDER_COUNTRIES } from '@/config/answer-provider-countries';
+import {
+  PLATFORM_MODELS,
+  withProviderCountries,
+  type TrackingCountry,
+} from '@/lib/tracking-countries';
 
 /** Rows read per page: PostgREST stops a read at 1000. */
 const PAGE = 1000;
 
 /** The provider's engines that tracking asks. */
 const ENGINES = new Set(Object.values(PLATFORM_MODELS));
+
+/** server answer-providers' id for the second provider. */
+const SECOND_PROVIDER = 'anakin';
 
 /**
  * The countries the tracking engines answer from (PROMPT-015e), as the API
@@ -37,5 +45,15 @@ export async function getTrackingCountries(): Promise<TrackingCountry[]> {
     if (!byCountry.has(country)) byCountry.set(country, []);
     byCountry.get(country)!.push(model);
   }
-  return [...byCountry].map(([code, models]) => ({ code, models }));
+  const countries = [...byCountry].map(([code, models]) => ({ code, models }));
+  // The second answer provider asks from its own, longer list (00364 holds
+  // the first one's lists only).
+  return answerProvider() === SECOND_PROVIDER
+    ? withProviderCountries(countries, ANSWER_PROVIDER_COUNTRIES, [...ENGINES])
+    : countries;
+}
+
+/** The provider the API's PLATFORM_PROVIDER names, as the server reads it. */
+function answerProvider(): string {
+  return (process.env.PLATFORM_PROVIDER ?? '').trim().toLowerCase();
 }

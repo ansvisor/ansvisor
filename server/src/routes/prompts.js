@@ -6,7 +6,7 @@ import { MANAGER_ROLES, allowRole, assertBrandAccess, assertRole } from '../lib/
 import { resolveModel } from '../lib/ai-provider.js';
 import { normalizeIntentQuery } from '../lib/intent-extraction.js';
 import { classifyAndCache } from '../lib/fanout-intent-cache.js';
-import { LANGUAGE_NAMES, getLanguageName } from '../lib/languages.js';
+import { getLanguageName, isLanguageCode } from '../lib/languages.js';
 import {
   PlanLimitError,
   enforceFeature,
@@ -120,7 +120,7 @@ function refuseNoTopics(res) {
 const refreshBodySchema = z.object({
   language: z
     .string()
-    .refine((code) => Object.hasOwn(LANGUAGE_NAMES, code))
+    .refine((code) => isLanguageCode(code))
     .optional(),
   stage: suggestionStageSchema.optional(),
 });

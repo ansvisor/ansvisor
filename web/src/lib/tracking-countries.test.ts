@@ -6,6 +6,7 @@ import {
   countryName,
   isCountryCode,
   missingEngines,
+  withProviderCountries,
 } from './tracking-countries';
 
 /** The countries the tracking engines answer from (PROMPT-015e). */
@@ -93,5 +94,25 @@ describe('answersFrom', () => {
     // No country lists Gemini: the run asks it anywhere.
     expect(answersFrom({ platforms: ['gemini-web'] }, country('KE'), countries)).toBe(true);
     expect(answersFrom({ platforms: ['gemini-web'] }, country('BO'), countries)).toBe(true);
+  });
+});
+
+describe('withProviderCountries', () => {
+  const engines = ['chatgpt', 'gemini', 'aimode'];
+
+  it('adds every engine but Gemini in the provider countries', () => {
+    const out = withProviderCountries(
+      [
+        { code: 'US', models: ['chatgpt', 'gemini'] },
+        { code: 'KE', models: ['aimode'] },
+      ],
+      ['US', 'PL'],
+      engines,
+    );
+    expect(out).toEqual([
+      { code: 'US', models: ['chatgpt', 'gemini', 'aimode'] },
+      { code: 'KE', models: ['aimode'] },
+      { code: 'PL', models: ['chatgpt', 'aimode'] },
+    ]);
   });
 });

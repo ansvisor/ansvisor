@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getLanguageName, languageCodeOf, LANGUAGE_NAMES } from './languages.js';
+import { getLanguageName, isLanguageCode, languageCodeOf, LANGUAGE_NAMES } from './languages.js';
 
 describe('languages', () => {
   it('should return correct language names', () => {
@@ -9,6 +9,20 @@ describe('languages', () => {
 
   it('should default to English for unknown codes', () => {
     expect(getLanguageName('xyz')).toBe('English');
+  });
+
+  it('names any ISO 639 language, not only the listed ones', () => {
+    expect(getLanguageName('pl')).toBe('Polish');
+    expect(getLanguageName('vi')).toBe('Vietnamese');
+    expect(getLanguageName('pt-BR')).toBe('Brazilian Portuguese');
+  });
+
+  it('knows a language code from a made-up one', () => {
+    expect(isLanguageCode('tr')).toBe(true);
+    expect(isLanguageCode('pl')).toBe(true);
+    expect(isLanguageCode('zz')).toBe(false);
+    expect(isLanguageCode('Polish')).toBe(false);
+    expect(isLanguageCode(undefined)).toBe(false);
   });
 
   it('should have language names configuration object', () => {

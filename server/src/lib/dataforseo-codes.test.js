@@ -15,6 +15,13 @@ describe('dataforseo-codes', () => {
       expect(regionToLocationCode('De')).toBe(2276);
     });
 
+    it('maps any country, as 2000 plus its ISO numeric code', () => {
+      expect(regionToLocationCode('PL')).toBe(2616);
+      expect(regionToLocationCode('VN')).toBe(2704);
+      expect(regionToLocationCode('NG')).toBe(2566);
+      expect(regionToLocationCode('TR')).toBe(2792);
+    });
+
     it('should return undefined for unknown regions', () => {
       expect(regionToLocationCode('XX')).toBeUndefined();
       expect(regionToLocationCode('Mars')).toBeUndefined();

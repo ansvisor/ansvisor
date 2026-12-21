@@ -22,6 +22,11 @@
       "custom": "the selected range"
     }
   },
+  "marketPicker": {
+    "searchCountries": "Search countries",
+    "searchLanguages": "Search languages",
+    "empty": "No match"
+  },
   "locationPicker": {
     "label": "Locations",
     "tracked": "tracked",
