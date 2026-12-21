@@ -6286,6 +6286,10 @@
           "text": "Each row has a status:\n\n- **New** (amber): added in the last 24 hours. New prompts lead the table until you sort by a column; after a day they read as Active.\n- **Active**: tracked on its schedule.\n- **Paused**: kept, but not tracked.\n- **Waiting · plan full**: saved past your plan's limit, not tracked and not counted. If your plan shrinks, the newest prompts past it wait. It never starts by itself.\n\nWhile prompts wait, a yellow banner says how many, and why; admins and managers get **Make room**, which lists prompts you could pause, least useful first, and **Pause it and track this one**. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**. The table opens on **Active + New**. The **Status** filter, or the usage cards (**…** › **Show usage**), show one status or all of them."
         },
         {
+          "heading": "The count above the table",
+          "text": "The title above the table counts the prompts of the status shown, such as **Tracked prompts (243)**. When another filter narrows the list (**Performance**, such as **Lost**, a funnel stage, work, tags or a search), it counts what the table shows out of that number: **Tracked prompts (51 of 243)**."
+        },
+        {
           "heading": "Track new prompts now",
           "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears. During a new brand's first run, the line is hidden; the rows fill in as answers come in.\n\nThe line then says **Tracking N prompts now**. Their rows say **Arriving now** and fill in as answers come in, also after you refresh the page. **See answers** opens **Visibility**, which counts the answers as they arrive. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either."
         },

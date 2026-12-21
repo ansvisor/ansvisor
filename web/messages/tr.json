@@ -19015,6 +19015,7 @@
         "new": "Yeni prompt'lar ({count})",
         "paused": "Duraklatılan prompt'lar ({count})",
         "all": "Tüm prompt'lar ({count})",
+        "shownOf": "{count} içinden {shown}",
         "filtered": "Duruma göre filtrelendi",
         "showAll": "Tümünü göster ({count})",
         "none": {
