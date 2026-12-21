@@ -197,7 +197,16 @@ export default function MentionsPage() {
         <TabsContent value="overview" className="mt-4">
           {/* Read once the URL's filters are in, so the first read is the right one. */}
           {urlRead && (
-            <MentionsOverviewTab brandId={activeBrandId} brand={brandName} filters={filters} />
+            <MentionsOverviewTab
+              brandId={activeBrandId}
+              brand={brandName}
+              filters={filters}
+              // "See all" on What AI says about you: the Mentions tab on that tone.
+              onSeeTone={(sentiment) => {
+                writeUrlParams({ sentiment });
+                setTab('mentions');
+              }}
+            />
           )}
         </TabsContent>
         <TabsContent value="mentions" className="mt-4">

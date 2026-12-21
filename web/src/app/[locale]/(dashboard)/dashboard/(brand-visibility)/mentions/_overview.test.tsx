@@ -25,6 +25,8 @@ vi.mock('@/lib/visibility-reads', () => ({
 }));
 // The chart is loaded on demand and measured; its card is not what these tests read.
 vi.mock('./_trend-card', () => ({ TrendCard: () => null }));
+// What AI says about you reads its own quotes; _what-ai-says.test.tsx covers it.
+vi.mock('./_what-ai-says', () => ({ WhatAiSays: () => <div data-slot="what-ai-says" /> }));
 // Chat's side panel, for the summary line's Ask why; none unless a test gives one.
 const panel = vi.hoisted(() => ({
   current: null as null | {
