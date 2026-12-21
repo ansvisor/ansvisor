@@ -17,7 +17,7 @@ jobs:
     name: schema — consolidated schema.sql is up to date
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Regenerate schema.sql from migrations
         run: bash supabase/build-schema.sh
       - name: Fail if schema.sql is out of date
@@ -35,8 +35,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: yarn
@@ -46,7 +46,7 @@ jobs:
         run: yarn format:check
       # ESLint keeps a cache of the files it already passed; a run restores the
       # newest one and re-lints only what changed since.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: web/.eslintcache
           key: eslint-${{ hashFiles('web/yarn.lock', 'web/eslint.config.mjs') }}-${{ github.sha }}
@@ -73,8 +73,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: yarn
@@ -90,8 +90,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: yarn
@@ -99,7 +99,7 @@ jobs:
       - run: yarn install --frozen-lockfile
       # Next keeps its compiled output between builds in .next/cache; a run
       # restores the newest one, so unchanged modules aren't compiled again.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: web/.next/cache
           key: nextjs-${{ hashFiles('web/yarn.lock') }}-${{ github.sha }}
@@ -130,7 +130,7 @@ jobs:
       changed: ${{ steps.paths.outputs.changed }}
     steps:
       - id: paths
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const PREFIX = 'skills/';
@@ -176,8 +176,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: yarn
@@ -196,8 +196,8 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
