@@ -11961,6 +11961,27 @@
         "custom": "{from} – {to}"
       }
     },
+    "rivals": {
+      "title": "You vs. rivals",
+      "tip": "Every tracked brand on one metric over the selected range, yours marked. Visibility also splits by AI platform.",
+      "metricLabel": "Metric",
+      "metric": {
+        "visibility": "Visibility",
+        "shareOfVoice": "Share of voice",
+        "position": "Position",
+        "sentiment": "Sentiment"
+      },
+      "about": {
+        "visibility": "The share of answered prompts each brand shows up in, overall and on each AI platform.",
+        "shareOfVoice": "Each brand's mentions out of every tracked brand's mentions.",
+        "position": "Position factor: how early answers name each brand, from 0 to 1. Higher is earlier.",
+        "sentiment": "Net sentiment of the answers that name you. Rivals' tone isn't measured."
+      },
+      "brand": "Brand",
+      "all": "All",
+      "you": "You",
+      "platformsNote": "{count, plural, one {# AI platform} other {# AI platforms}} · scroll sideways when they don't all fit"
+    },
     "leaderboard": {
       "title": "Leaderboard",
       "headToHead": "Head-to-Head",

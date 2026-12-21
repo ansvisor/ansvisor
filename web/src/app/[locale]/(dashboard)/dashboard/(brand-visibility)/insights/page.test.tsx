@@ -117,6 +117,7 @@ vi.mock('./_summary-line', () => ({
   SummaryLine: ({ trailing }: { trailing?: ReactNode }) => <p>SUMMARY{trailing}</p>,
 }));
 vi.mock('./_trend-card', () => ({ TrendCard: () => <div>TREND</div> }));
+vi.mock('./_rivals-card', () => ({ RivalsCard: () => <div>RIVALS</div> }));
 // The leaderboard's props, as the page last gave them.
 const leaderboard = vi.hoisted(() => ({
   props: null as null | { competitorsHref?: (competitorId?: string) => string },
