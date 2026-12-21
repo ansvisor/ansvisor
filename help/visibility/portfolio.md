@@ -27,7 +27,7 @@ Portfolio has two tabs: **Visibility**, described below, and **Work**.
 - **Client** and **Owner**: the client the brand is grouped under and the person who looks after it, or **—**.
 - **Visibility · 4 weeks**: the brand's AI visibility score over the last 7 days, the same score **Visibility › Overview** shows for that range. The small line beside it is the score of each of the last four weeks. Each brand's line has its own scale, so compare its shape, not its height against another brand's.
 - **Change**: points since last week, red when it fell and green when it rose.
-- **Lost prompts**: the prompts on the brand's **Lost this week** tab.
+- **Lost prompts**: the prompts on the brand's **Lost prompts** page, under **Visibility › Overview**.
 - **Open actions**: the brand's actions that are new, in progress or on hold.
 - **Last report**: the date of the brand's last report, or **No report yet**.
 

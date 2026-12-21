@@ -9,10 +9,12 @@ import {
   brandVisibilityTabHref,
   brandVisibilityTabOf,
   hasProductVisibilityTab,
+  inTabBar,
   isEcommerceBrand,
   mentionsPlatformOf,
   OVERVIEW_DEFAULT_RANGE,
   readSharedFilters,
+  tabBarTabOf,
   sharedFilterQuery,
 } from './brand-visibility';
 
@@ -294,3 +296,18 @@ const TAB_DEFAULTS = Object.fromEntries(
     readSharedFilters(id, new URLSearchParams()).range,
   ]),
 );
+
+describe('the tab bar', () => {
+  it('leaves Lost out, and shows the Overview selected while Lost is open', () => {
+    expect(BRAND_VISIBILITY_TABS.filter(({ id }) => inTabBar(id)).map(({ id }) => id)).toEqual([
+      'overview',
+      'mentions',
+      'citations',
+      'products',
+    ]);
+    expect(brandVisibilityTabOf('/dashboard/insights/lost')).toBe('lost');
+    expect(tabBarTabOf('lost')).toBe('overview');
+    expect(tabBarTabOf('mentions')).toBe('mentions');
+    expect(tabBarTabOf(null)).toBeNull();
+  });
+});

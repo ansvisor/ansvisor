@@ -12269,6 +12269,19 @@
       "noRuns": "Bu dönemde çalıştırma yok",
       "biggestDrop": "en büyük düşüş"
     },
+    "moves": {
+      "title": "Kaybedilen ve kazanılan prompt'lar",
+      "period": {
+        "day": "Takip edilen son gün, bir önceki güne karşı",
+        "week": "Son 7 gün, önceki 7 güne karşı",
+        "month": "Son 30 gün, önceki 30 güne karşı"
+      },
+      "lost": "Kaybedilen prompt'lar",
+      "won": "Kazanılan prompt'lar",
+      "noCount": "–",
+      "open": "Prompt'ları gör",
+      "details": "Kaybedilenlerin ayrıntısı"
+    },
     "dataHealth": {
       "title": "Veri sağlığı",
       "summary": "{range} · beklenen yanıtların {percent} kadarı alındı",

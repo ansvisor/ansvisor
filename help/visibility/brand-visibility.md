@@ -1,24 +1,24 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-20
-last_checked: 2026-12-20
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/answer-engine-insights.mdx, docs/guides/competitors.mdx, docs/guides/prompts.mdx]
 ---
 
-**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has four tabs, **Overview**, **Lost this week**, **Mentions** and **Citations**, and a fifth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics & Data** group of the menu, with Prompts right after it.
+**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics & Data** group of the menu, with Prompts right after it.
 
 ## The tabs and how to reach them
 
 The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics & Data** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.
 
-Each tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working.
+Each tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working.
 
 ## Coming back to Visibility
 
@@ -161,6 +161,15 @@ Prompts whose intent hasn't been read yet have no stage; the card counts them. W
 ## Topics you win and lose
 
 **Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page.
+
+## Lost and won prompts
+
+Above **Opportunities**, **Lost and won prompts** counts, over the period closest to your date range, the prompts where you lost ground and those where you gained:
+
+- **Lost prompts**: an AI platform stopped naming you, or names you 2 or more places lower.
+- **Won prompts**: a platform names you for the first time, or 2 or more places higher.
+
+24h compares your latest tracked day with the day before, 7d the last 7 days with the 7 before, and longer ranges the last 30 days with the 30 before. Click a half to open **Tracked Prompts** with its **Lost** or **Won** filter on. **Lost prompts in detail** opens the Lost prompts page, with who took each place. The card counts your country, not your topic. It's hidden when both are 0 or there's too little data to compare.
 
 ## Opportunities
 

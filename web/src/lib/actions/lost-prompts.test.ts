@@ -143,6 +143,7 @@ describe('getPromptMoves', () => {
       lost: ['p1'],
       won: ['p2'],
       wonUnavailable: false,
+      comparable: true,
     });
     expect(rpcCalls).toContainEqual([
       'visibility_won_period',
@@ -167,6 +168,7 @@ describe('getPromptMoves', () => {
       lost: ['p1'],
       won: [],
       wonUnavailable: false,
+      comparable: false,
     });
   });
 });

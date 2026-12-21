@@ -11917,6 +11917,19 @@
       "noRuns": "No runs this period",
       "biggestDrop": "biggest drop"
     },
+    "moves": {
+      "title": "Lost and won prompts",
+      "period": {
+        "day": "Your latest tracked day against the day before",
+        "week": "The last 7 days against the 7 days before",
+        "month": "The last 30 days against the 30 days before"
+      },
+      "lost": "Lost prompts",
+      "won": "Won prompts",
+      "noCount": "–",
+      "open": "See prompts",
+      "details": "Lost prompts in detail"
+    },
     "dataHealth": {
       "title": "Data health",
       "summary": "{range} · {percent} of expected answers received",
