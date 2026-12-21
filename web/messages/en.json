@@ -19733,6 +19733,26 @@
         "skipYou": "Skip you",
         "rivalIn": "{rival} named in {shown} of them"
       },
+      "says": {
+        "title": "What AI says about you",
+        "tip": "The passages around {brand} in the newest AI answers that name it, grouped by the answer's tone. Fix sends a criticism to the Action Center.",
+        "groupsLabel": "Tone",
+        "group": {
+          "positive": "Praise",
+          "neutral": "Neutral",
+          "negative": "Criticism"
+        },
+        "empty": {
+          "positive": "No answer praises you in this period.",
+          "neutral": "No neutral answer in this period.",
+          "negative": "No answer criticises you in this period."
+        },
+        "loadError": "These answers couldn't be read. Try again in a moment.",
+        "fix": "Fix",
+        "fixLabel": "Fix: send the criticism on \"{prompt}\" to the Action Center",
+        "fixNote": "Fix sends the answer to the Action Center as one action, with the passage quoted and the sources the answer cites to work on.",
+        "seeAll": "See all {count, number}"
+      },
       "competitors": {
         "title": "Competitor framing",
         "description": "How often AI names each brand, and how often in the same AI answers as you.",

@@ -20100,6 +20100,26 @@
         "skipYou": "Sizi atlıyor",
         "rivalIn": "Bunların {shown} tanesinde {rival} anılıyor"
       },
+      "says": {
+        "title": "AI sizin hakkınızda ne diyor",
+        "tip": "{brand} markasını anan en yeni AI yanıtlarında markanın geçtiği bölümler, yanıtın tonuna göre gruplu. Düzelt, bir eleştiriyi Action Center'a gönderir.",
+        "groupsLabel": "Ton",
+        "group": {
+          "positive": "Övgü",
+          "neutral": "Nötr",
+          "negative": "Eleştiri"
+        },
+        "empty": {
+          "positive": "Bu dönemde sizi öven yanıt yok.",
+          "neutral": "Bu dönemde nötr yanıt yok.",
+          "negative": "Bu dönemde sizi eleştiren yanıt yok."
+        },
+        "loadError": "Bu yanıtlar okunamadı. Biraz sonra yeniden deneyin.",
+        "fix": "Düzelt",
+        "fixLabel": "Düzelt: \"{prompt}\" promptundaki eleştiriyi Action Center'a gönder",
+        "fixNote": "Düzelt, yanıtı tek bir aksiyon olarak Action Center'a gönderir; alıntılanan bölüm ve yanıtın atıf yaptığı kaynaklar üzerinde çalışılır.",
+        "seeAll": "Tümünü gör ({count, number})"
+      },
       "competitors": {
         "title": "Rakip konumlandırması",
         "description": "Yapay zekanın her bir markadan ne sıklıkla ve sizinle aynı yanıtlarda ne sıklıkla bahsettiği.",
