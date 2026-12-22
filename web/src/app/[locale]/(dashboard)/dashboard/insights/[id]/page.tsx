@@ -4,7 +4,12 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
-import { getPromptResultById, type PromptResultWithText } from '@/lib/actions/tracking';
+import {
+  getPreviousPromptResult,
+  getPromptResultById,
+  type PreviousPromptResult,
+  type PromptResultWithText,
+} from '@/lib/actions/tracking';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,6 +27,7 @@ import {
 import { cn } from '@/lib/utils';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { ResponseDetail } from '@/components/results/response-detail';
+import { AnswerChanges, NoPreviousAnswer } from '@/components/results/answer-changes';
 import { formatRegionDisplay } from '@/lib/region';
 import { formatDateTime } from '@/lib/format';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
@@ -57,6 +63,9 @@ export default function ResultDetailPage() {
   const locale = useLocale();
 
   const [result, setResult] = useState<PromptResultWithText | null>(null);
+  // The answer before this one, for "What changed" (#3462); null when the
+  // read failed, so the page shows the answer without the comparison.
+  const [earlier, setEarlier] = useState<PreviousPromptResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -68,8 +77,13 @@ export default function ResultDetailPage() {
       setLoading(true);
       setLoadFailed(false);
       try {
-        const data = await getPromptResultById(resultId);
+        // Read together, so the comparison is there when the page first shows.
+        const [data, before] = await Promise.all([
+          getPromptResultById(resultId),
+          getPreviousPromptResult(resultId).catch(() => null),
+        ]);
         if (cancelled) return;
+        setEarlier(before);
         if (!data) {
           setNotFound(true);
         } else {
@@ -223,6 +237,15 @@ export default function ResultDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {earlier?.previous ? (
+        <AnswerChanges result={result} previous={earlier.previous} brandName={earlier.brandName} />
+      ) : earlier ? (
+        <NoPreviousAnswer
+          platform={PLATFORM_LABELS[result.platform] ?? result.platform}
+          location={result.region ? formatRegionDisplay(result.region, locale) : undefined}
+        />
+      ) : null}
 
       <ResponseDetail result={result} variant="page" />
 

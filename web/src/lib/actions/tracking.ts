@@ -148,6 +148,7 @@ function mapResultRow(row: Record<string, unknown>): PromptResult {
     searchQueries: Array.isArray(row.search_queries)
       ? (row.search_queries as ObservedSearchQuery[])
       : [],
+    ...(typeof row.mention_position === 'number' ? { mentionPosition: row.mention_position } : {}),
     createdAt: row.created_at as string,
   };
 }
@@ -2052,6 +2053,64 @@ export async function getPromptResultById(resultId: string): Promise<PromptResul
     promptCategory: (prompt?.category as string | null) ?? undefined,
     topicId: (prompt?.topic_id as string | null) ?? undefined,
     topicName,
+  };
+}
+
+/** The answer before one answer, for its "What changed" card (#3462). */
+export interface PreviousPromptResult {
+  /** The latest earlier answer to the same prompt, platform and location; null for the first one. */
+  previous: PromptResult | null;
+  /** The answer's brand, named in the brands that entered or left. */
+  brandName: string;
+}
+
+/**
+ * The stored answer before `resultId`: the same prompt, brand, platform and
+ * location, asked earlier. Read with the caller's own client like
+ * getPromptResultById, so row-level security keeps it to the caller's
+ * organization and brands; an answer they can't see is "not found" (null).
+ */
+export async function getPreviousPromptResult(
+  resultId: string,
+): Promise<PreviousPromptResult | null> {
+  const supabase = await dbClient();
+
+  const { data, error } = await supabase
+    .from('prompt_results')
+    .select('prompt_id, brand_id, platform, region, created_at')
+    .eq('id', resultId)
+    .neq('platform', 'chatgpt-shopping')
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const current = data as Record<string, unknown>;
+
+  let earlier = supabase
+    .from('prompt_results')
+    .select('*')
+    .eq('prompt_id', current.prompt_id as string)
+    .eq('brand_id', current.brand_id as string)
+    .eq('platform', current.platform as string)
+    .lt('created_at', current.created_at as string);
+  earlier =
+    current.region == null
+      ? earlier.is('region', null)
+      : earlier.eq('region', current.region as string);
+
+  const [{ data: rows, error: earlierError }, { data: brand }] = await Promise.all([
+    earlier.order('created_at', { ascending: false }).limit(1),
+    supabase
+      .from('brands')
+      .select('name')
+      .eq('id', current.brand_id as string)
+      .maybeSingle(),
+  ]);
+  if (earlierError) throw new Error(earlierError.message);
+
+  const row = (rows as Record<string, unknown>[] | null)?.[0];
+  return {
+    previous: row ? mapResultRow(row) : null,
+    brandName: ((brand as Record<string, unknown> | null)?.name as string | undefined) ?? '',
   };
 }
 
