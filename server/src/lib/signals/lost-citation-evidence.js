@@ -15,6 +15,9 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { chunkIds } from '../chunked-in.js';
 import { extractHostname, ownDomainMatcher } from '../response-parser.js';
+import { pageCitationDrops } from '../audit/citation-drop.js';
+import { pageKey as auditPageKey } from '../audit/history.js';
+import { logger } from '../logger.js';
 
 const DAY_MS = 86_400_000;
 
@@ -187,7 +190,33 @@ export async function lostCitationEvidence(brandId, promptIds, { now, windowDays
     }));
     evidence.set(promptId, summarizeLostCitation(withCitations, isOwn, quietDays));
   }
+  await addContentChanges(brandId, evidence, now);
   return evidence;
+}
+
+/**
+ * Marks each lost page whose text changed before its citations dropped
+ * (#3534), from the audits and daily citations already stored. Best-effort:
+ * the evidence stands without it.
+ */
+async function addContentChanges(brandId, evidence, now) {
+  const lost = [...evidence.values()].flatMap((e) => e.lostUrls);
+  if (lost.length === 0) return;
+  let drops;
+  try {
+    drops = await pageCitationDrops(
+      brandId,
+      lost.map((page) => page.url),
+      { now },
+    );
+  } catch (err) {
+    logger.warn({ err, brandId }, 'lost-citation content change read failed');
+    return;
+  }
+  for (const page of lost) {
+    const drop = drops.get(auditPageKey(page.url)?.key);
+    if (drop) page.contentChange = drop;
+  }
 }
 
 function groupBy(rows, keyOf) {

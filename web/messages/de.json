@@ -2221,7 +2221,9 @@
           "position": "#{position}",
           "lastCited": "zuletzt zitiert am {date}",
           "answers": "{count, plural, one {in # Antwort} other {in # Antworten}}",
-          "answersOf": "in {count} von {of, plural, one {# neuesten Antwort} other {# neuesten Antworten}}"
+          "answersOf": "in {count} von {of, plural, one {# neuesten Antwort} other {# neuesten Antworten}}",
+          "contentChange": "Text geändert {from}–{to} · Zitate {before} → {after}",
+          "seeAudits": "Audits ansehen"
         },
         "loading": "Wird geladen…",
         "more": "+{count} weitere",
@@ -11084,6 +11086,8 @@
     "takingLongerThanExpected": "Dieses Audit dauert länger als erwartet.",
     "checkAgain": "Erneut prüfen",
     "scoreChange": "{change} seit {date}",
+    "citationDrop": "KI-Antworten zitierten diese Seite seltener, nachdem sich ihr Text zwischen {from} und {to} geändert hat: {before, plural, one {# Zitat} other {# Zitate}} in den {days} Tagen davor, {after} in den {days} Tagen danach.",
+    "citationDropCompare": "Mit dem Audit vom {date} vergleichen",
     "grade": {
       "good": "Gut",
       "needsWork": "Verbesserungsbedürftig",

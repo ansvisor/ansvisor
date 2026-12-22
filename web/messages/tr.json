@@ -2226,7 +2226,9 @@
           "position": "#{position}",
           "lastCited": "son atıf: {date}",
           "answers": "{count, plural, one {# yanıtta} other {# yanıtta}}",
-          "answersOf": "{of, plural, one {en son # yanıtın} other {en son # yanıtın}} {count} tanesinde"
+          "answersOf": "{of, plural, one {en son # yanıtın} other {en son # yanıtın}} {count} tanesinde",
+          "contentChange": "Metin {from}–{to} arasında değişti · atıf {before} → {after}",
+          "seeAudits": "Denetimlere bak"
         },
         "loading": "Yükleniyor…",
         "more": "+{count} daha",
@@ -11071,6 +11073,8 @@
     "takingLongerThanExpected": "Bu Denetim beklenenden uzun sürüyor.",
     "checkAgain": "Tekrar kontrol et",
     "scoreChange": "{date} tarihinden beri {change}",
+    "citationDrop": "Bu sayfanın metni {from} ile {to} arasında değiştikten sonra yapay zeka cevapları onu daha az kaynak gösterdi: önceki {days} günde {before} atıf, sonraki {days} günde {after}.",
+    "citationDropCompare": "{date} denetimiyle karşılaştır",
     "grade": {
       "good": "İyi",
       "needsWork": "Geliştirilmeli",

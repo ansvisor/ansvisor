@@ -437,6 +437,30 @@ describe('a lost citation with its evidence recorded', () => {
     });
   });
 
+  it('carries the content change a lost page dropped after', () => {
+    const change = {
+      previousAuditId: 'a1',
+      changedAfter: '2026-10-01T10:00:00Z',
+      auditId: 'a2',
+      changedBy: '2026-10-06T10:00:00Z',
+      days: 14,
+      before: 18,
+      after: 6,
+    };
+    const changed = signal({
+      ...recorded,
+      payload: {
+        ...recorded.payload,
+        lostUrls: [{ url: 'https://coffee.example/guide', position: 2, contentChange: change }],
+      },
+    });
+    const byKey = Object.fromEntries(signalWhereFields(changed).map((f) => [f.key, f.value]));
+    expect(byKey.lostUrl).toEqual({
+      type: 'citations',
+      items: [{ url: 'https://coffee.example/guide', position: 2, contentChange: change }],
+    });
+  });
+
   it('counts its cited days before and since', () => {
     expect(signalChange(recorded)).toEqual({
       period: 'last_14_days',

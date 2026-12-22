@@ -2221,7 +2221,9 @@
           "position": "#{position}",
           "lastCited": "최근 인용 일시: {date}",
           "answers": "{count, plural, other {답변 #개에서}}",
-          "answersOf": "{of, plural, other {최신 답변 #개}} 중 {count}개에서"
+          "answersOf": "{of, plural, other {최신 답변 #개}} 중 {count}개에서",
+          "contentChange": "본문 변경 {from}–{to} · 인용 {before} → {after}",
+          "seeAudits": "감사 보기"
         },
         "loading": "로딩 중…",
         "more": "+{count}개 더보기",
@@ -11049,6 +11051,8 @@
     "takingLongerThanExpected": "감사가 예상보다 오래 걸리고 있습니다.",
     "checkAgain": "다시 확인",
     "scoreChange": "{date} 이후 {change}",
+    "citationDrop": "이 페이지의 본문이 {from}~{to} 사이에 바뀐 뒤 AI 답변의 인용이 줄었습니다: 변경 전 {days}일 동안 {before}회, 변경 후 {days}일 동안 {after}회.",
+    "citationDropCompare": "{date} 감사와 비교",
     "grade": {
       "good": "양호",
       "needsWork": "개선 필요",

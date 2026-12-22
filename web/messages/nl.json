@@ -2221,7 +2221,9 @@
           "position": "#{position}",
           "lastCited": "laatst geciteerd op {date}",
           "answers": "{count, plural, one {in # antwoord} other {in # antwoorden}}",
-          "answersOf": "in {count} van {of, plural, one {# recentste antwoord} other {# recentste antwoorden}}"
+          "answersOf": "in {count} van {of, plural, one {# recentste antwoord} other {# recentste antwoorden}}",
+          "contentChange": "Tekst gewijzigd {from}–{to} · citaties {before} → {after}",
+          "seeAudits": "Audits bekijken"
         },
         "loading": "Laden…",
         "more": "+{count} meer",
@@ -11074,6 +11076,8 @@
     "takingLongerThanExpected": "Deze audit duurt langer dan verwacht.",
     "checkAgain": "Opnieuw controleren",
     "scoreChange": "{change} sinds {date}",
+    "citationDrop": "AI-antwoorden citeerden deze pagina minder nadat de tekst tussen {from} en {to} veranderde: {before, plural, one {# citatie} other {# citaties}} in de {days} dagen ervoor, {after} in de {days} dagen erna.",
+    "citationDropCompare": "Vergelijken met de audit van {date}",
     "grade": {
       "good": "Goed",
       "needsWork": "Werk aan de winkel",

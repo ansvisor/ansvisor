@@ -2221,7 +2221,9 @@
           "position": "#{position}",
           "lastCited": "前回の引用: {date}",
           "answers": "{count, plural, other {#件の回答}}",
-          "answersOf": "最新{of, plural, other {#件の回答}}中{count}件"
+          "answersOf": "最新{of, plural, other {#件の回答}}中{count}件",
+          "contentChange": "本文変更 {from}–{to} · 引用 {before} → {after}",
+          "seeAudits": "監査を見る"
         },
         "loading": "読み込み中…",
         "more": "他{count}件",
@@ -11073,6 +11075,8 @@
     "takingLongerThanExpected": "この監査には通常より時間がかかっています。",
     "checkAgain": "再確認",
     "scoreChange": "{date}以降 {change}",
+    "citationDrop": "このページの本文が{from}から{to}の間に変わった後、AIの回答で引用される回数が減りました：変更前の{days}日間で{before}回、変更後の{days}日間で{after}回。",
+    "citationDropCompare": "{date}の監査と比較",
     "grade": {
       "good": "良好",
       "needsWork": "要改善",
