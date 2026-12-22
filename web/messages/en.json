@@ -19578,6 +19578,10 @@
     "workFilter": {
       "all": "All work"
     },
+    "visibilityChange": {
+      "up": "Up {points} points on the period before",
+      "down": "Down {points} points on the period before"
+    },
     "moreFilters": {
       "label": "More",
       "title": "More filters",

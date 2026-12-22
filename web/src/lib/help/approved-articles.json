@@ -6173,6 +6173,11 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "visibility change",
+        "visibility arrow",
+        "score went up",
+        "score went down",
+        "previous period",
         "more filters",
         "more menu",
         "filter toolbar",
@@ -6369,6 +6374,10 @@
         {
           "heading": "What each column means",
           "text": "Each column header has a **(?)** that explains the column. On a computer it shows when you point at the header, or reach it with the Tab key, so the header row stays calm (column help). Point at the **(?)** to read the hint. On a phone or tablet, the **(?)** always shows."
+        },
+        {
+          "heading": "How Visibility changed",
+          "text": "Next to each prompt's **Visibility** score, a small arrow shows how it moved against the period before, as long as the range you picked. For the last 30 days, that is the 30 days before. A green arrow with a number means the score went up by that many points; a red one means it went down. Point at it to read the change.\n\nThere's no arrow when the score didn't change, or when the prompt had no answers in the period before, such as a new prompt. On a brand with 1,000 or more prompts, the arrows show from the next daily update."
         },
         {
           "heading": "Add a column in one click",

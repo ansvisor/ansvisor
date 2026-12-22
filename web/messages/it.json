@@ -19810,6 +19810,10 @@
     "workFilter": {
       "all": "Tutto il lavoro"
     },
+    "visibilityChange": {
+      "up": "{points} punti in più rispetto al periodo precedente",
+      "down": "{points} punti in meno rispetto al periodo precedente"
+    },
     "moreFilters": {
       "label": "Altro",
       "title": "Altri filtri",
