@@ -8073,7 +8073,9 @@
         "promotional tone",
         "sameAs",
         "organization profiles",
-        "article markup"
+        "article markup",
+        "podcast transcript",
+        "episode chapters"
       ],
       "synonyms": [
         "audit results",
@@ -8159,7 +8161,11 @@
         "article headline",
         "article image",
         "publisher logo",
-        "Article schema"
+        "Article schema",
+        "video transcript",
+        "timestamps",
+        "PodcastEpisode",
+        "show notes"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8235,6 +8241,10 @@
         {
           "heading": "Promotional tone",
           "text": "**Promotional tone** counts hype words such as \"best-in-class\", \"revolutionary\" or \"eşsiz\", and exclamation marks, per 1,000 words of the page's own text. AI engines cite pages that inform more often than pages that sell. Quotes, customer reviews and the site's menus and footer don't count. Six or more per 1,000 words raises a warning; this check never fails. Pages under 300 words, or not in English or Turkish, show n/a. The finding names the phrases used most, so you can swap them for facts."
+        },
+        {
+          "heading": "Episode transcript and chapters",
+          "text": "**Episode transcript and chapters** checks podcast and video episode pages. AI engines can't listen to audio or watch video, so they quote what the page says in text. It looks for a transcript on the page, chapters or timestamps (starting at 00:00), the speakers named at the start of their turns, and on a podcast the episode's markup with its name, date and audio file. A transcript and all but one of the rest pass. A transcript, or chapters alone, raise a warning; neither fails. Pages that only embed a video, or play an article aloud, show n/a. Ansvisor never opens the audio or video."
         },
         {
           "heading": "Readability",

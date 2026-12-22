@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as cheerio from 'cheerio';
 import {
+  episodePage,
   productDescriptionOpening,
   promotionalTone,
   sectionAnswers,
   sectionLength,
 } from './content.js';
+import { auditContextOf } from '../context.js';
 
 /**
  * #1279: on a product page, the description's first 40 words or 250
@@ -321,5 +323,119 @@ describe('promotionalTone', () => {
     ).toMatchObject({
       status: 'na',
     });
+  });
+});
+
+describe('episode-page', () => {
+  const ld = (node) =>
+    `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...node })}</script>`;
+  const audit = (head, body) =>
+    episodePage.evaluate(
+      auditContextOf({
+        url: 'https://acme.example/podcast/12',
+        html: `<html><head>${head}</head><body>${body}</body></html>`,
+      }),
+    );
+  const EPISODE_LD = ld({
+    '@type': 'PodcastEpisode',
+    name: 'Episode 12',
+    datePublished: '2026-12-01',
+    associatedMedia: { '@type': 'MediaObject', contentUrl: 'https://cdn.acme.example/12.mp3' },
+  });
+  const turns = (n) =>
+    Array.from(
+      { length: n },
+      (_, i) =>
+        `<p>${i % 2 ? 'Ali Veli' : 'Jane Doe'}: We talked about roasting coffee beans at home and how long they keep their flavour after the roast date.</p>`,
+    ).join('');
+  const TRANSCRIPT = `<h2>Transcript</h2>${turns(12)}<h2>Related</h2><p>More shows.</p>`;
+  const CHAPTERS = '<ul><li>00:00 Intro</li><li>04:12 Roasting</li><li>18:40 Storage</li></ul>';
+  const PLAYER = '<audio controls src="https://cdn.acme.example/12.mp3"></audio>';
+
+  it('passes a podcast page with a transcript, speakers, chapters and markup', () => {
+    expect(audit(EPISODE_LD, PLAYER + CHAPTERS + TRANSCRIPT)).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: {
+        kind: 'podcast',
+        found: ['transcript', 'chapters', 'speakers', 'markup'],
+        chapters: 3,
+        speakers: ['Jane Doe', 'Ali Veli'],
+      },
+    });
+  });
+
+  it('passes with one part missing, at a lower score, and names it', () => {
+    const result = audit('', PLAYER + CHAPTERS + TRANSCRIPT);
+    expect(result).toMatchObject({ status: 'pass', score: 0.75 });
+    expect(result.evidence.reason).toBe('Episode page: no PodcastEpisode markup.');
+  });
+
+  it('reads a transcript in <details> or a transcript-named element, and chapters from Clip markup', () => {
+    const details = `<details><summary>Show transcript</summary>${turns(12)}</details>`;
+    const clips = ld({
+      '@type': 'PodcastEpisode',
+      name: 'Episode 12',
+      hasPart: [
+        { '@type': 'Clip', name: 'Intro', startOffset: 0 },
+        { '@type': 'Clip', name: 'Roasting', startOffset: 252 },
+      ],
+    });
+    const result = audit(clips, PLAYER + details);
+    expect(result).toMatchObject({
+      status: 'pass',
+      evidence: { found: ['transcript', 'chapters', 'speakers'], chapters: 2 },
+    });
+    expect(result.evidence.reason).toBe(
+      'Episode page: PodcastEpisode markup is missing datePublished, associatedMedia.',
+    );
+    expect(
+      audit(
+        '',
+        `<iframe src="https://open.spotify.com/embed/episode/abc"></iframe><div class="episode-transcript">${turns(12)}</div>`,
+      ),
+    ).toMatchObject({ evidence: { kind: 'podcast', found: ['transcript', 'speakers'] } });
+  });
+
+  it('warns with chapters but no transcript, and fails with neither', () => {
+    const warn = audit(EPISODE_LD, PLAYER + CHAPTERS + '<p>Show notes.</p>');
+    expect(warn).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { found: ['chapters', 'markup'] },
+    });
+    expect(warn.evidence.reason).toBe(
+      'Episode page: no transcript on the page; no speaker names in the transcript.',
+    );
+    expect(audit(EPISODE_LD, PLAYER + '<p>Show notes at 10:30.</p>')).toMatchObject({
+      status: 'fail',
+      score: 0,
+    });
+  });
+
+  it('reads a long VideoObject as a video episode, without podcast markup', () => {
+    const video = ld({ '@type': 'VideoObject', name: 'Talk', duration: 'PT42M' });
+    expect(audit(video, CHAPTERS + TRANSCRIPT)).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { kind: 'video', found: ['transcript', 'chapters', 'speakers'] },
+    });
+  });
+
+  it('is n/a on other pages: an embedded video, a short clip or a read-aloud player', () => {
+    const na = { status: 'na', score: null };
+    expect(
+      audit('', '<iframe src="https://www.youtube.com/embed/x"></iframe><p>Post.</p>'),
+    ).toMatchObject(na);
+    expect(audit(ld({ '@type': 'VideoObject', duration: 'PT2M' }), '<p>Clip.</p>')).toMatchObject(
+      na,
+    );
+    expect(
+      audit(
+        '',
+        '<div class="beyondwords-player"><audio src="https://audio.example/a.mp3"></audio></div>',
+      ),
+    ).toMatchObject(na);
+    expect(audit('', '<p>Just an article.</p>')).toMatchObject(na);
   });
 });

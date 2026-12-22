@@ -177,6 +177,17 @@ The signal passes when at least 70% of sections open with an answer, warns at 40
 
 **Promotional tone** counts hype words and phrases ("best-in-class", "revolutionary", "world-class", "#1"; in Turkish "eşsiz", "rakipsiz", "en iyi", "devrim niteliğinde"…) and exclamation marks in the main area's own text, per 1,000 words. Matching is case-insensitive and whole-word. Quotations (`<blockquote>`, `<q>`), customer reviews and testimonials, the site's header, menus and footer, forms and buttons are left out. Six or more per 1,000 words warns; the check never fails, since a word list is a crude measure. Pages under 300 words, or in a language without a list (English and Turkish so far), show n/a. The finding names the five most frequent phrases.
 
+### Episode transcript and chapters
+
+**Episode transcript and chapters** applies only to episode pages: `PodcastEpisode` markup, an `<audio>` element (not a read-aloud widget) or a podcast player's embed (Spotify, Apple Podcasts…) make a podcast page, and `VideoObject` markup with a `duration` over five minutes a video page. Other pages, an embedded video alone included, are n/a. It checks for:
+
+- a transcript of 150+ words: an element whose id or class names it, a `<details>` or heading saying "Transcript", or the markup's `transcript`;
+- chapters: two or more `Clip` nodes, or three timestamps in the text, one of them `0:00`;
+- two or more speakers, each opening at least two transcript lines ("Jane Doe: …");
+- on a podcast, `PodcastEpisode` markup with `name`, `datePublished` and `associatedMedia`.
+
+A transcript and all but one of the rest pass; a transcript or chapters warn; neither fails. Media files aren't fetched.
+
 ### AI Recommendations
 
 **AI Recommendations** collects the page-specific fixes at the top of the report, ordered by priority (**high**, **medium**, **low**). Each names the signal, says what to change in one sentence and, where it helps, gives a ready-to-paste **draft** (a meta description, an H1, an opening paragraph, FAQ questions and answers, sources to cite) and **code** (such as an FAQPage JSON-LD block).

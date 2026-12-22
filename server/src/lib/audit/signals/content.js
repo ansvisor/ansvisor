@@ -1,7 +1,7 @@
 /**
  * Content-category signal evaluators — Faz 1 ships the deterministic ones
  * (readability, section length and answers, length, youtube-embed,
- * promotional tone) and, on product pages, the
+ * promotional tone, episode pages) and, on product pages, the
  * description's opening (#1279). The query-dependent / LLM-judged
  * signals (direct-answer, BLUF, query / sub-query / entity coverage,
  * info-density, mega-page, definitions) land in a later phase that feeds the
@@ -22,6 +22,15 @@ import {
   sentencesOf,
 } from './readability.js';
 import { OPENING, checkDescriptionOpening } from '../product-description.js';
+import {
+  EPISODE,
+  chapterCount,
+  episodeKind,
+  episodeNodes,
+  podcastMarkupMissing,
+  transcriptLines,
+  transcriptSpeakers,
+} from './episode.js';
 
 /**
  * The reading level of the page's main content in its language, as the
@@ -427,6 +436,66 @@ export const productDescriptionOpening = {
   },
 };
 
+/**
+ * A podcast or video episode page gives engines text to quote: a transcript
+ * on the page, chapters or timestamps, the speakers named in the transcript,
+ * and on a podcast PodcastEpisode markup with its name, date and media.
+ * Every other page is n/a: an embedded video alone doesn't make one.
+ * Pass with a transcript and all but one of the rest; warn with a
+ * transcript or chapters; fail with neither.
+ */
+export const episodePage = {
+  key: 'episode-page',
+  evaluate(ctx) {
+    const nodes = episodeNodes(ctx);
+    const kind = episodeKind(ctx, nodes);
+    if (!kind) return { status: 'na', score: null, evidence: { reason: 'not an episode page' } };
+
+    const transcript = transcriptLines(ctx, nodes);
+    const speakers = transcript.lines.length ? transcriptSpeakers(transcript.lines) : [];
+    const chapters = chapterCount(ctx, nodes);
+    const markupMissing = kind === 'podcast' ? podcastMarkupMissing(nodes) : [];
+    const checks = {
+      transcript: transcript.lines.length > 0,
+      chapters: chapters.count > 0,
+      speakers: speakers.length >= EPISODE.speakers,
+      ...(kind === 'podcast' ? { markup: markupMissing.length === 0 } : {}),
+    };
+    const keys = Object.keys(checks);
+    const found = keys.filter((k) => checks[k]);
+    const missing = keys.filter((k) => !checks[k]);
+    const status =
+      checks.transcript && missing.length <= 1
+        ? 'pass'
+        : checks.transcript || checks.chapters
+          ? 'warn'
+          : 'fail';
+    const notes = {
+      transcript: 'no transcript on the page',
+      chapters: 'no chapters or timestamps',
+      speakers: 'no speaker names in the transcript',
+      markup:
+        markupMissing[0] === 'PodcastEpisode markup'
+          ? 'no PodcastEpisode markup'
+          : `PodcastEpisode markup is missing ${markupMissing.join(', ')}`,
+    };
+    return {
+      status,
+      score: status === 'fail' ? 0 : Number((found.length / keys.length).toFixed(2)),
+      evidence: {
+        kind,
+        found,
+        transcriptWords: transcript.words,
+        chapters: chapters.count,
+        speakers: speakers.slice(0, 5),
+        ...(missing.length > 0
+          ? { reason: `Episode page: ${missing.map((k) => notes[k]).join('; ')}.` }
+          : {}),
+      },
+    };
+  },
+};
+
 export const contentSignals = [
   readability,
   sectionLength,
@@ -434,5 +503,6 @@ export const contentSignals = [
   promotionalTone,
   length,
   youtubeEmbed,
+  episodePage,
   productDescriptionOpening,
 ];

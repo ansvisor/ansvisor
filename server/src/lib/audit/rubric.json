@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 65,
+  "totalSignals": 66,
   "categories": [
     {
       "key": "structure",
@@ -22,7 +22,7 @@
       "label": "Content",
       "weight": 0.25,
       "description": "Whether the page actually answers the buyer query — directly, completely, in the right register. BLUF, query coverage, sub-question coverage, readability, and on product pages the description's opening.",
-      "signalCount": 15
+      "signalCount": 16
     },
     {
       "key": "trust",
@@ -521,6 +521,17 @@
       "why": "Multi-modal engines weight pages with on-topic video. 0.737 correlation with citation rate.",
       "howToFix": "Create or embed a 2–4 minute video on the page topic. Mark up with VideoObject schema.",
       "source": "Ahrefs 2025 study",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "episode-page",
+      "category": "content",
+      "label": "Episode transcript and chapters",
+      "what": "On a podcast or video episode page, a transcript is on the page, with chapters or timestamps and the speakers named, and a podcast has PodcastEpisode markup with name, datePublished and associatedMedia. Other pages, including ones that only embed a video, are n/a.",
+      "why": "AI engines can't listen to audio or watch video. A transcript and chapters give them text from the episode they can quote and link to.",
+      "howToFix": "Publish the episode's transcript on the page under a Transcript heading, with each speaker's name at the start of their turns, list chapters with timestamps from 00:00, and add PodcastEpisode markup.",
+      "source": "Google podcast and video structured data documentation",
       "impactTier": "standard",
       "evidenceLevel": "hygiene"
     },
