@@ -1262,6 +1262,7 @@
       "trend": "无法加载可见度趋势",
       "gaps": "无法加载竞品差距",
       "outreach": "无法加载外联列表",
+      "youtube": "无法加载 YouTube 引用",
       "sections": "部分内容无法加载，已暂时略过。"
     },
     "askWhy": "向 Chat 咨询原因",
@@ -20851,6 +20852,7 @@
       "exportFailed": "无法导出 CSV。请重试。",
       "tabGaps": "竞品差距",
       "tabOutreach": "外联列表",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "AI 在您的竞争对手旁引用、却从未在您旁边引用的网站。",
         "method": "与竞品差距中的网站相同:在至少 2 条提及竞争对手但未提及您的回答中被引用,且从未出现在包含您的回答中。每一行显示被引用的页面、引用它们的 Prompt 以及被提及的竞争对手。Ansvisor 只读取 AI 回答所引用的内容,从不读取联系方式。",
@@ -20869,6 +20871,39 @@
           "competitors": "被提及的竞争对手",
           "answers": "回答 · 最近引用"
         }
+      },
+      "youtube": {
+        "videos": "视频",
+        "pages": "频道和页面",
+        "summary": "被引用的 {videos, plural, other {# 个视频}}和 {pages, plural, other {# 个其他页面}}",
+        "method": "从 Ansvisor 已存储的引用中读取，不调用 YouTube。一个视频的所有地址（watch、youtu.be、Shorts、embed、live）计为同一个视频。回答数为引用各地址的回答之和。在某一行点击“显示”，即可查看引用该视频最多的 Prompt。频道、播放列表和搜索页面位于“频道和页面”下。",
+        "columns": {
+          "rank": "#",
+          "video": "视频",
+          "platforms": "平台",
+          "citations": "引用",
+          "answers": "回答",
+          "prompts": "Prompt",
+          "page": "页面",
+          "channel": "频道"
+        },
+        "show": "显示",
+        "hide": "隐藏",
+        "showPrompts": "显示引用此视频的 Prompt",
+        "hidePrompts": "隐藏引用此视频的 Prompt",
+        "topPrompts": "引用最多的 Prompt",
+        "answers": "{count, plural, other {# 条回答}}",
+        "promptsLoading": "正在加载 Prompt…",
+        "promptsFailed": "无法加载 Prompt。",
+        "promptsEmpty": "在这些筛选条件下，没有 Prompt 引用它。",
+        "retry": "重试",
+        "untitled": "视频 {id}",
+        "openVideo": "在 YouTube 上打开",
+        "short": "短视频",
+        "addresses": "{count} 个地址",
+        "empty": "在这些筛选条件下没有被引用的 YouTube 视频",
+        "emptyBody": "在此期间，AI 回答没有引用任何 YouTube 视频。请尝试更长的时间段或其他平台。",
+        "pagesEmpty": "在这些筛选条件下没有被引用的 YouTube 频道或页面"
       }
     }
   },

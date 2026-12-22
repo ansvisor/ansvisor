@@ -1262,6 +1262,7 @@
       "trend": "可視性トレンドを読み込めませんでした",
       "gaps": "競合ギャップを読み込めませんでした",
       "outreach": "アウトリーチリストを読み込めませんでした",
+      "youtube": "YouTube の引用を読み込めませんでした",
       "sections": "一部のセクションを読み込めなかったため、除外されています。"
     },
     "askWhy": "理由をチャットで質問",
@@ -20902,6 +20903,7 @@
       "exportFailed": "CSVをエクスポートできませんでした。もう一度お試しください。",
       "tabGaps": "競合ギャップ",
       "tabOutreach": "アウトリーチリスト",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "AIが競合と並べて引用し、自社とは一度も並べて引用していないサイトです。",
         "method": "競合ギャップと同じサイトです。競合に言及し自社に言及していない回答の2件以上で引用され、自社が登場する回答では一度も引用されていません。各行には、引用されたページ、引用されたPrompt、言及された競合が表示されます。Ansvisor が読み取るのはAIの回答が引用した内容のみで、連絡先情報は読み取りません。",
@@ -20920,6 +20922,39 @@
           "competitors": "言及された競合",
           "answers": "回答 · 最終引用"
         }
+      },
+      "youtube": {
+        "videos": "動画",
+        "pages": "チャンネルとページ",
+        "summary": "{videos, plural, other {# 本の動画}}と{pages, plural, other {# 件のその他のページ}}が引用されました",
+        "method": "Ansvisor が既に保存している引用から読み取り、YouTube への呼び出しは行いません。動画のすべてのアドレス（watch、youtu.be、Shorts、embed、live）は 1 本の動画として数えます。回答数は各アドレスを引用した回答の合計です。行の「表示」を押すと、その動画を最も多く引用している Prompt が表示されます。チャンネル、再生リスト、検索ページは「チャンネルとページ」にあります。",
+        "columns": {
+          "rank": "#",
+          "video": "動画",
+          "platforms": "プラットフォーム",
+          "citations": "引用",
+          "answers": "回答",
+          "prompts": "Prompt",
+          "page": "ページ",
+          "channel": "チャンネル"
+        },
+        "show": "表示",
+        "hide": "非表示",
+        "showPrompts": "この動画を引用している Prompt を表示",
+        "hidePrompts": "この動画を引用している Prompt を非表示",
+        "topPrompts": "最も多く引用している Prompt",
+        "answers": "{count, plural, other {# 件の回答}}",
+        "promptsLoading": "Prompt を読み込み中…",
+        "promptsFailed": "Prompt を読み込めませんでした。",
+        "promptsEmpty": "このフィルターでは、この動画を引用している Prompt はありません。",
+        "retry": "再試行",
+        "untitled": "動画 {id}",
+        "openVideo": "YouTube で開く",
+        "short": "ショート",
+        "addresses": "{count} 件のアドレス",
+        "empty": "このフィルターで引用された YouTube 動画はありません",
+        "emptyBody": "この期間、AI の回答は YouTube 動画を引用していません。より長い期間か別のプラットフォームをお試しください。",
+        "pagesEmpty": "このフィルターで引用された YouTube のチャンネルやページはありません"
       }
     }
   },

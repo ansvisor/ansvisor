@@ -1262,6 +1262,7 @@
       "trend": "가시성 트렌드를 불러올 수 없습니다",
       "gaps": "경쟁사 갭을 불러올 수 없습니다",
       "outreach": "아웃리치 목록을 불러올 수 없습니다",
+      "youtube": "YouTube 인용을 불러올 수 없습니다",
       "sections": "일부 섹션을 불러오지 못해 제외되었습니다."
     },
     "askWhy": "Chat에 이유 문의",
@@ -20878,6 +20879,7 @@
       "exportFailed": "CSV를 내보낼 수 없습니다. 다시 시도해 주세요.",
       "tabGaps": "경쟁사 격차",
       "tabOutreach": "아웃리치 목록",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "AI가 경쟁사와 함께 인용하지만 회원님과는 한 번도 함께 인용하지 않은 사이트입니다.",
         "method": "경쟁사 격차와 같은 사이트입니다. 경쟁사는 언급하고 회원님은 언급하지 않은 답변 2개 이상에서 인용되었고, 회원님이 포함된 답변에서는 인용되지 않았습니다. 각 행에는 인용된 페이지, 인용된 Prompt, 언급된 경쟁사가 표시됩니다. Ansvisor는 AI 답변이 인용한 내용만 읽으며 연락처 정보는 절대 읽지 않습니다.",
@@ -20896,6 +20898,39 @@
           "competitors": "언급된 경쟁사",
           "answers": "답변 · 마지막 인용"
         }
+      },
+      "youtube": {
+        "videos": "동영상",
+        "pages": "채널 및 페이지",
+        "summary": "동영상 {videos, plural, other {#개}}와 기타 페이지 {pages, plural, other {#개}}가 인용됨",
+        "method": "Ansvisor가 이미 저장한 인용에서 읽으며, YouTube를 호출하지 않습니다. 한 동영상의 모든 주소(watch, youtu.be, Shorts, embed, live)는 하나의 동영상으로 셉니다. 답변 수는 각 주소를 인용한 답변을 합한 값입니다. 행에서 보기를 누르면 이 동영상을 가장 많이 인용한 Prompt가 표시됩니다. 채널, 재생목록, 검색 페이지는 채널 및 페이지에 있습니다.",
+        "columns": {
+          "rank": "#",
+          "video": "동영상",
+          "platforms": "플랫폼",
+          "citations": "인용",
+          "answers": "답변",
+          "prompts": "Prompt",
+          "page": "페이지",
+          "channel": "채널"
+        },
+        "show": "보기",
+        "hide": "숨기기",
+        "showPrompts": "이 동영상을 인용한 Prompt 보기",
+        "hidePrompts": "이 동영상을 인용한 Prompt 숨기기",
+        "topPrompts": "가장 많이 인용한 Prompt",
+        "answers": "{count, plural, other {답변 #개}}",
+        "promptsLoading": "Prompt를 불러오는 중…",
+        "promptsFailed": "Prompt를 불러올 수 없습니다.",
+        "promptsEmpty": "이 필터에서는 이 동영상을 인용한 Prompt가 없습니다.",
+        "retry": "다시 시도",
+        "untitled": "동영상 {id}",
+        "openVideo": "YouTube에서 열기",
+        "short": "Shorts",
+        "addresses": "주소 {count}개",
+        "empty": "이 필터로 인용된 YouTube 동영상이 없습니다",
+        "emptyBody": "이 기간에 AI 답변이 YouTube 동영상을 인용하지 않았습니다. 더 긴 기간이나 다른 플랫폼을 사용해 보세요.",
+        "pagesEmpty": "이 필터로 인용된 YouTube 채널이나 페이지가 없습니다"
       }
     }
   },

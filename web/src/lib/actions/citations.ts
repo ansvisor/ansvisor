@@ -18,6 +18,14 @@ import { scopeDomainArgs, type CitationsSourceScope } from '@/lib/citations/scop
 import { citationUrlMatchKey, normalizeCitationUrl } from '@/lib/citations/normalize';
 import { rollupDayWindow, runDayWindow, type DayWindow } from '@/lib/citations/rollup-window';
 import { competitorDomainRows, mergedCompetitorDomains } from '@/lib/competitor-merge';
+import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
+import {
+  groupYoutubeUrls,
+  youtubeVideoId,
+  YOUTUBE_DOMAINS,
+  type YoutubePage,
+  type YoutubeVideo,
+} from '@/lib/citations/youtube';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -889,6 +897,163 @@ export async function getCitationOutreach(
   const total = Math.max(rows.length, Number(dbRows[0]?.total_domains ?? 0) - stores);
 
   return { rows, total, stores };
+}
+
+// ─── YouTube (#3535) ──────────────────────────────────────────────────────────
+
+/** The YouTube addresses read for the view: past them the long tail is a cited-once video. */
+const YOUTUBE_URL_LIMIT = 2000;
+
+export interface CitationYoutube {
+  /** Cited videos, folded across their addresses, most cited first. */
+  videos: YoutubeVideo[];
+  /** Cited YouTube pages that show no video: channels, playlists, searches. */
+  pages: YoutubePage[];
+  totals: {
+    /** Citations of every YouTube address read. */
+    citations: number;
+    /** Answers in the window, for each video's share. */
+    results: number;
+  };
+}
+
+/**
+ * Citations › YouTube (#3535): the YouTube videos AI answers cite under the
+ * tab's filters, each folded from its `watch?v=`, `youtu.be/`, `shorts/` and
+ * `embed/` addresses to its video id. Read from the stored citations only,
+ * through the same URL list the URLs tab reads (citations_urls(_daily),
+ * narrowed to YouTube's hosts), as the member: the function checks the brand
+ * is theirs. No call to YouTube and no model.
+ */
+export async function getCitationYoutube(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationYoutube> {
+  const supabase = await dbClient();
+  const window = await rollupWindow(supabase, brandId, filters);
+  const rawArgs = window
+    ? null
+    : overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters));
+  const daily = window ? dailyArgs(brandId, filters, window) : null;
+  const args = {
+    ...(daily ?? rawArgs!),
+    p_limit: YOUTUBE_URL_LIMIT,
+    p_domains: [...YOUTUBE_DOMAINS],
+  };
+
+  const [urlRows, statsRes] = await Promise.all([
+    readCitationList<UrlAggRow>({
+      jsonFunction: daily ? 'citations_urls_daily_json' : 'citations_urls_json',
+      // Literal names in each branch: the subscription guard's scan reads the
+      // function name to tell a read from a write.
+      json: () =>
+        daily
+          ? supabase.rpc('citations_urls_daily_json', args)
+          : supabase.rpc('citations_urls_json', args),
+      page: (from, to) =>
+        (daily ? supabase.rpc('citations_urls_daily', args) : supabase.rpc('citations_urls', args))
+          .order('total_citations', { ascending: false })
+          .order('url', { ascending: true })
+          .range(from, to),
+      maxRows: YOUTUBE_URL_LIMIT,
+    }),
+    daily
+      ? supabase.rpc('citations_window_stats_daily', daily)
+      : supabase.rpc('citations_window_stats', rawArgs!),
+  ]);
+  if (statsRes.error) throw new Error(statsRes.error.message);
+  const stats = (statsRes.data as { results: number }[] | null)?.[0];
+
+  const { videos, pages } = groupYoutubeUrls(
+    urlRows.map((row) => ({
+      url: row.url,
+      title: row.title,
+      totalCitations: Number(row.total_citations),
+      resultsCiting: Number(row.results_citing),
+      models: row.models ?? [],
+    })),
+  );
+  const citations =
+    videos.reduce((sum, v) => sum + v.citations, 0) +
+    pages.reduce((sum, p) => sum + p.citations, 0);
+  return { videos, pages, totals: { citations, results: Number(stats?.results ?? 0) } };
+}
+
+/** The prompts a video is cited on, under the tab's filters. */
+export interface CitationYoutubePrompt {
+  promptId: string;
+  promptText: string;
+  /** Answers to it citing the video. */
+  answers: number;
+}
+
+/** The prompts listed under a video. */
+const YOUTUBE_PROMPT_LIMIT = 10;
+
+/**
+ * Citations › YouTube: the prompts one video is cited on most (#3535), read
+ * when its row is opened. The brand's stored YouTube addresses
+ * (citation_url_candidates) are folded to their video id here, with the same
+ * function the list uses, and the ones that show this video go to
+ * citation_url_occurrences under the tab's filters. Both functions check the
+ * brand is the member's; an id that matches nothing reads as no prompts.
+ */
+export async function getCitationYoutubePrompts(
+  brandId: string,
+  videoId: string,
+  filters: CitationsFilters,
+): Promise<CitationYoutubePrompt[]> {
+  const supabase = await dbClient();
+
+  interface CandidateRow {
+    id: number;
+    url: string;
+  }
+  const candidates = await Promise.all(
+    YOUTUBE_DOMAINS.map((domain) =>
+      readAllRpcRows<CandidateRow>((from, to) =>
+        supabase
+          .rpc('citation_url_candidates', { p_brand_id: brandId, p_domain: domain })
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+    ),
+  );
+  const urlIds = candidates
+    .flat()
+    .filter((row) => youtubeVideoId(row.url) === videoId)
+    .map((row) => row.id);
+  if (urlIds.length === 0) return [];
+
+  const args = {
+    ...overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters)),
+    p_url_ids: urlIds,
+  };
+  const occurrences = await readAllRpcRows<{
+    result_id: string;
+    prompt_id: string;
+    prompt_text: string | null;
+  }>((from, to) =>
+    supabase
+      .rpc('citation_url_occurrences', args)
+      .order('result_id', { ascending: true })
+      .range(from, to),
+  );
+
+  const prompts = new Map<string, CitationYoutubePrompt>();
+  for (const row of occurrences) {
+    if (!row.prompt_id) continue;
+    const entry = prompts.get(row.prompt_id) ?? {
+      promptId: row.prompt_id,
+      promptText: row.prompt_text ?? '',
+      answers: 0,
+    };
+    entry.answers += 1;
+    prompts.set(row.prompt_id, entry);
+  }
+  return [...prompts.values()]
+    .sort((a, b) => b.answers - a.answers || a.promptText.localeCompare(b.promptText))
+    .slice(0, YOUTUBE_PROMPT_LIMIT);
 }
 
 // ─── Existence check (#485) ───────────────────────────────────────────────────

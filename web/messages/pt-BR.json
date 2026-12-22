@@ -1262,6 +1262,7 @@
       "trend": "Não foi possível carregar a tendência de Visibilidade",
       "gaps": "Não foi possível carregar as lacunas da concorrência",
       "outreach": "Não foi possível carregar a lista de outreach",
+      "youtube": "Não foi possível carregar as citações do YouTube",
       "sections": "Algumas seções não puderam ser carregadas e foram omitidas."
     },
     "askWhy": "Perguntar o porquê ao Chat",
@@ -20908,6 +20909,7 @@
       "exportFailed": "Não foi possível exportar o CSV. Tente novamente.",
       "tabGaps": "Lacunas de concorrentes",
       "tabOutreach": "Lista de outreach",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "Sites que a IA cita ao lado dos seus concorrentes, nunca ao seu lado.",
         "method": "Os mesmos sites de Lacunas de concorrentes: citados em pelo menos 2 respostas que mencionam um concorrente e não você, e em nenhuma resposta em que você aparece. Cada linha mostra as páginas citadas, os Prompts em que foram citadas e os concorrentes mencionados. O Ansvisor lê apenas o que as respostas da IA citam, nunca dados de contato.",
@@ -20926,6 +20928,39 @@
           "competitors": "Concorrentes mencionados",
           "answers": "Respostas · última citação"
         }
+      },
+      "youtube": {
+        "videos": "Vídeos",
+        "pages": "Canais e páginas",
+        "summary": "{videos, plural, one {# vídeo} other {# vídeos}} e {pages, plural, one {# outra página} other {# outras páginas}} citados",
+        "method": "Lido das citações que o Ansvisor já armazena, sem nenhuma chamada ao YouTube. Todos os endereços de um vídeo (watch, youtu.be, Shorts, embed, live) contam como um só vídeo. Respostas soma as respostas que citam cada endereço. Clique em Mostrar em uma linha para ver os Prompts que mais citam o vídeo. Páginas de canal, playlist e busca ficam em Canais e páginas.",
+        "columns": {
+          "rank": "#",
+          "video": "Vídeo",
+          "platforms": "Plataformas",
+          "citations": "Citações",
+          "answers": "Respostas",
+          "prompts": "Prompts",
+          "page": "Página",
+          "channel": "Canal"
+        },
+        "show": "Mostrar",
+        "hide": "Ocultar",
+        "showPrompts": "Mostrar os Prompts que citam este vídeo",
+        "hidePrompts": "Ocultar os Prompts que citam este vídeo",
+        "topPrompts": "Prompts que mais o citam",
+        "answers": "{count, plural, one {# resposta} other {# respostas}}",
+        "promptsLoading": "Carregando Prompts…",
+        "promptsFailed": "Não foi possível carregar os Prompts.",
+        "promptsEmpty": "Nenhum Prompt o cita com estes filtros.",
+        "retry": "Tentar novamente",
+        "untitled": "Vídeo {id}",
+        "openVideo": "Abrir no YouTube",
+        "short": "Short",
+        "addresses": "{count} endereços",
+        "empty": "Nenhum vídeo do YouTube citado com estes filtros",
+        "emptyBody": "As respostas de IA não citaram nenhum vídeo do YouTube neste período. Tente um período maior ou outra plataforma.",
+        "pagesEmpty": "Nenhum canal ou página do YouTube citado com estes filtros"
       }
     }
   },

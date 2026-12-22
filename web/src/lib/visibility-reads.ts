@@ -46,6 +46,9 @@ export const VISIBILITY_READS = [
   'citationClassTrend',
   // Citations › Outreach list.
   'citationOutreach',
+  // Citations › YouTube (#3535): the videos, and one video's prompts.
+  'citationYoutube',
+  'citationYoutubePrompts',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -106,6 +109,9 @@ export const getCitationGaps = via<typeof citations.getCitationGaps>('citationGa
 export const getCitationClassTrend =
   via<typeof citations.getCitationClassTrend>('citationClassTrend');
 export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
+export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
+export const getCitationYoutubePrompts =
+  via<typeof citations.getCitationYoutubePrompts>('citationYoutubePrompts');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

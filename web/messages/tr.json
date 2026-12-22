@@ -1267,6 +1267,7 @@
       "trend": "Görünürlük trendi yüklenemedi",
       "gaps": "Rakip açıkları yüklenemedi",
       "outreach": "Ulaşılacak siteler yüklenemedi",
+      "youtube": "YouTube atıfları yüklenemedi",
       "sections": "Bazı bölümler yüklenemediği için hariç tutuldu."
     },
     "askWhy": "Nedenini Chat'e sor",
@@ -21067,6 +21068,7 @@
       "exportFailed": "CSV dışa aktarılamadı. Tekrar deneyin.",
       "tabGaps": "Rakip Boşlukları",
       "tabOutreach": "Ulaşılacak siteler",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "Yapay zekânın rakiplerinizin yanında atıf yaptığı, sizin yanınızda hiç atıf yapmadığı siteler.",
         "method": "Rakip Boşlukları ile aynı siteler: bir rakibi anan ve sizi anmayan en az 2 yanıtta atıf alan, sizin yer aldığınız hiçbir yanıtta geçmeyen siteler. Her satırda atıf alan sayfalar, atıf aldıkları Prompt'lar ve anılan rakipler yer alır. Ansvisor yalnızca yapay zekâ yanıtlarının atıf yaptığı şeyleri okur, iletişim bilgilerini asla okumaz.",
@@ -21085,6 +21087,39 @@
           "competitors": "Anılan rakipler",
           "answers": "Yanıtlar · son atıf"
         }
+      },
+      "youtube": {
+        "videos": "Videolar",
+        "pages": "Kanallar ve sayfalar",
+        "summary": "{videos, plural, one {# video} other {# video}} ve {pages, plural, one {# başka sayfa} other {# başka sayfa}} atıf aldı",
+        "method": "Ansvisor'ın zaten sakladığı atıflardan okunur, YouTube'a hiçbir çağrı yapılmaz. Bir videonun tüm adresleri (watch, youtu.be, Shorts, embed, live) tek video sayılır. Yanıtlar, her adrese atıf yapan yanıtların toplamıdır. Videoya en çok atıf yapan Prompt'ları görmek için satırda Göster'e basın. Kanal, oynatma listesi ve arama sayfaları Kanallar ve sayfalar altındadır.",
+        "columns": {
+          "rank": "#",
+          "video": "Video",
+          "platforms": "Platformlar",
+          "citations": "Atıflar",
+          "answers": "Yanıtlar",
+          "prompts": "Prompt'lar",
+          "page": "Sayfa",
+          "channel": "Kanal"
+        },
+        "show": "Göster",
+        "hide": "Gizle",
+        "showPrompts": "Bu videoya atıf yapan Prompt'ları göster",
+        "hidePrompts": "Bu videoya atıf yapan Prompt'ları gizle",
+        "topPrompts": "En çok atıf yapan Prompt'lar",
+        "answers": "{count, plural, one {# yanıt} other {# yanıt}}",
+        "promptsLoading": "Prompt'lar yükleniyor…",
+        "promptsFailed": "Prompt'lar yüklenemedi.",
+        "promptsEmpty": "Bu filtrelerde hiçbir Prompt bu videoya atıf yapmıyor.",
+        "retry": "Tekrar dene",
+        "untitled": "Video {id}",
+        "openVideo": "YouTube'da aç",
+        "short": "Shorts",
+        "addresses": "{count} adres",
+        "empty": "Bu filtrelerde atıf alan YouTube videosu yok",
+        "emptyBody": "Bu dönemde yapay zekâ yanıtları hiçbir YouTube videosuna atıf yapmadı. Daha uzun bir dönem ya da başka bir platform deneyin.",
+        "pagesEmpty": "Bu filtrelerde atıf alan YouTube kanalı veya sayfası yok"
       }
     }
   },

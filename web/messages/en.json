@@ -1269,6 +1269,7 @@
       "trend": "Couldn't load the visibility trend",
       "gaps": "Couldn't load the competitor gaps",
       "outreach": "Couldn't load the outreach list",
+      "youtube": "Couldn't load the YouTube citations",
       "sections": "Some sections couldn't load, so they're left out."
     },
     "askWhy": "Ask why in Chat",
@@ -20802,6 +20803,7 @@
       "exportFailed": "Couldn't export the CSV. Try again.",
       "tabGaps": "Competitor Gaps",
       "tabOutreach": "Outreach list",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "Sites AI cites next to your competitors, never next to you.",
         "method": "The same sites as Competitor Gaps: cited in at least 2 answers that name a competitor and not you, and in no answer you're in. Each row shows the pages cited, the prompts they were cited on and the competitors named. Ansvisor reads only what AI answers cite, never contact details.",
@@ -20820,6 +20822,39 @@
           "competitors": "Competitors named",
           "answers": "Answers · last cited"
         }
+      },
+      "youtube": {
+        "videos": "Videos",
+        "pages": "Channels & pages",
+        "summary": "{videos, plural, one {# video} other {# videos}} and {pages, plural, one {# other page} other {# other pages}} cited",
+        "method": "Read from the citations Ansvisor already stores, with no call to YouTube. Every address of a video (watch, youtu.be, Shorts, embed, live) counts as one video. Answers adds up the answers citing each address. Press Show on a row to see the prompts citing the video most. Channel, playlist and search pages are under Channels & pages.",
+        "columns": {
+          "rank": "#",
+          "video": "Video",
+          "platforms": "Platforms",
+          "citations": "Citations",
+          "answers": "Answers",
+          "prompts": "Prompts",
+          "page": "Page",
+          "channel": "Channel"
+        },
+        "show": "Show",
+        "hide": "Hide",
+        "showPrompts": "Show the prompts citing this video",
+        "hidePrompts": "Hide the prompts citing this video",
+        "topPrompts": "Prompts citing it most",
+        "answers": "{count, plural, one {# answer} other {# answers}}",
+        "promptsLoading": "Loading prompts…",
+        "promptsFailed": "Couldn't load the prompts.",
+        "promptsEmpty": "No prompt cites it under these filters.",
+        "retry": "Retry",
+        "untitled": "Video {id}",
+        "openVideo": "Open on YouTube",
+        "short": "Short",
+        "addresses": "{count} addresses",
+        "empty": "No YouTube videos cited for these filters",
+        "emptyBody": "AI answers cited no YouTube video in this period. Try a longer period or another platform.",
+        "pagesEmpty": "No YouTube channel or page cited for these filters"
       }
     }
   },

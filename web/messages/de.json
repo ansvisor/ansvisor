@@ -1262,6 +1262,7 @@
       "trend": "Der Sichtbarkeitstrend konnte nicht geladen werden",
       "gaps": "Die Mitbewerberlücken konnten nicht geladen werden",
       "outreach": "Die Outreach-Liste konnte nicht geladen werden",
+      "youtube": "Die YouTube-Zitate konnten nicht geladen werden",
       "sections": "Einige Abschnitte konnten nicht geladen werden und werden daher ausgelassen."
     },
     "askWhy": "Im Chat nach dem Grund fragen",
@@ -20913,6 +20914,7 @@
       "exportFailed": "Die CSV-Datei konnte nicht exportiert werden. Bitte versuchen Sie es erneut.",
       "tabGaps": "Wettbewerber-Lücken",
       "tabOutreach": "Outreach-Liste",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "Websites, die KI neben Ihren Wettbewerbern zitiert, aber nie neben Ihnen.",
         "method": "Dieselben Websites wie bei Wettbewerber-Lücken: in mindestens 2 Antworten zitiert, die einen Wettbewerber nennen und Sie nicht, und in keiner Antwort, in der Sie vorkommen. Jede Zeile zeigt die zitierten Seiten, die Prompts, bei denen sie zitiert wurden, und die genannten Wettbewerber. Ansvisor liest nur, was KI-Antworten zitieren, niemals Kontaktdaten.",
@@ -20931,6 +20933,39 @@
           "competitors": "Genannte Wettbewerber",
           "answers": "Antworten · zuletzt zitiert"
         }
+      },
+      "youtube": {
+        "videos": "Videos",
+        "pages": "Kanäle & Seiten",
+        "summary": "{videos, plural, one {# Video} other {# Videos}} und {pages, plural, one {# weitere Seite} other {# weitere Seiten}} zitiert",
+        "method": "Gelesen aus den Zitaten, die Ansvisor bereits speichert, ohne Aufruf bei YouTube. Alle Adressen eines Videos (watch, youtu.be, Shorts, embed, live) zählen als ein Video. Antworten addiert die Antworten, die jede Adresse zitieren. Klicken Sie in einer Zeile auf Anzeigen, um die Prompts zu sehen, die das Video am häufigsten zitieren. Kanal-, Playlist- und Suchseiten stehen unter Kanäle & Seiten.",
+        "columns": {
+          "rank": "#",
+          "video": "Video",
+          "platforms": "Plattformen",
+          "citations": "Zitate",
+          "answers": "Antworten",
+          "prompts": "Prompts",
+          "page": "Seite",
+          "channel": "Kanal"
+        },
+        "show": "Anzeigen",
+        "hide": "Ausblenden",
+        "showPrompts": "Prompts anzeigen, die dieses Video zitieren",
+        "hidePrompts": "Prompts ausblenden, die dieses Video zitieren",
+        "topPrompts": "Prompts, die es am häufigsten zitieren",
+        "answers": "{count, plural, one {# Antwort} other {# Antworten}}",
+        "promptsLoading": "Prompts werden geladen…",
+        "promptsFailed": "Die Prompts konnten nicht geladen werden.",
+        "promptsEmpty": "Unter diesen Filtern zitiert kein Prompt dieses Video.",
+        "retry": "Erneut versuchen",
+        "untitled": "Video {id}",
+        "openVideo": "Auf YouTube öffnen",
+        "short": "Short",
+        "addresses": "{count} Adressen",
+        "empty": "Keine zitierten YouTube-Videos für diese Filter",
+        "emptyBody": "KI-Antworten haben in diesem Zeitraum kein YouTube-Video zitiert. Versuchen Sie einen längeren Zeitraum oder eine andere Plattform.",
+        "pagesEmpty": "Kein zitierter YouTube-Kanal und keine Seite für diese Filter"
       }
     }
   },

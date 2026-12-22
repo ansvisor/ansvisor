@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
-synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
+keywords: [citations, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers]
 plan: all
-updated: 2026-12-21
-last_checked: 2026-12-21
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -58,7 +58,7 @@ This card lists the main forums and review sites of each market your answers wer
 
 ## Top Sources and the source choice
 
-The **Top Sources** card has four tabs: **Domains**, **URLs**, **Competitor Gaps** and **Outreach list**. It opens on **URLs**.
+The **Top Sources** card has five tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list** and **YouTube**. It opens on **URLs**.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 
@@ -67,7 +67,7 @@ Above the Domains and URLs tables, four buttons choose which sources they list:
 - **Third-Party**: every other site.
 - **All** (the default): every source.
 
-The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps** or **Outreach list**.
+The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list** or **YouTube**.
 
 ## The Domains tab
 
@@ -104,6 +104,19 @@ The Outreach list leaves out stores, marketplaces and companies' own sites. They
 
 **Stores and company sites left out**, above the table, counts them, and its (i) says why. To track one that competes with you, add it on the **Competitors** page.
 
+## The YouTube tab
+
+The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. A video reached by several addresses, such as a watch link, a youtu.be link, a Short or an embed, counts once. Each row shows:
+
+- **Video**: its title as the answers gave it, its video id, **Short** when it was cited as a Short, and a link that opens it on YouTube.
+- **Platforms**: the AI platforms whose answers cited it.
+- **Citations** and **Answers**: how often it was cited, and in how many answers.
+- **Prompts**: **Show** lists the prompts citing it most.
+
+**Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.
+
+It follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube.
+
 ## Search domains and URLs
 
 Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains and URLs tabs count what matches, while the summary cards and line above keep counting every source in your choice. **Export CSV** downloads only what matches. **Clear search** shows every row again.
@@ -116,6 +129,7 @@ Beside the source buttons, the search box narrows the Domains and URLs tables to
 - **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.
 - **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.
 - **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.
+- **YouTube**: each video with its id, address, title, citations, answers, platforms and every cited address of it; or, on **Channels & pages**, each page with its channel.
 
 ## Source types
 
