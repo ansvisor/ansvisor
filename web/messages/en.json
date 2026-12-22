@@ -1472,11 +1472,11 @@
       "playbook": {
         "title": "Your playbook",
         "progress": "{goal} · Day {day} of 14 · {complete} of {total} steps done",
-        "choose": "Recommended goal: {goal}",
-        "chooseAbout": "Pick a 14-day goal and get a road map whose steps tick themselves from your data.",
+        "choose": "Recommended route: {goal}",
+        "chooseAbout": "Pick a route to your goal and get a 14-day road map whose steps tick themselves from your data.",
         "who": "Usually done by: {owner}",
         "goToStep": "Go to the step",
-        "chooseGoal": "Choose a goal"
+        "chooseGoal": "Choose a route"
       },
       "dataStatus": {
         "building": "Collecting data · {have}/{need} runs",
@@ -26082,11 +26082,6 @@
         "short": "Best lists",
         "about": "AI builds its \"best tools\" answers from lists and guides. Be on them."
       },
-      "demand": {
-        "name": "Turn AI visits into demos and sign-ups",
-        "short": "Demos & sign-ups",
-        "about": "Send the people AI brings to your site on to your demo and sign-up pages."
-      },
       "recommend": {
         "name": "Be first in recommendation questions",
         "short": "Recommendations",
@@ -26119,16 +26114,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Goal: your share of AI shopping shelves",
-      "category_visibility": "Goal: your visibility in category questions",
-      "prompts_won": "Goal: prompts you win against your rival",
-      "comparison_visibility": "Goal: your visibility in comparison questions",
-      "lists_present": "Goal: the lists you're on",
-      "ai_lead_rate": "Goal: demo requests from AI visits",
-      "recommend_rank": "Goal: your position in recommendation questions",
-      "positive_share": "Goal: how positively AI mentions you",
-      "feature_visibility": "Goal: your visibility in feature questions",
-      "alternative_visibility": "Goal: your visibility in alternative questions"
+      "shelf_share": "Measured by: your share of AI shopping shelves",
+      "category_visibility": "Measured by: your visibility in category questions",
+      "prompts_won": "Measured by: prompts you win against your rival",
+      "comparison_visibility": "Measured by: your visibility in comparison questions",
+      "lists_present": "Measured by: the lists you're on",
+      "recommend_rank": "Measured by: your position in recommendation questions",
+      "positive_share": "Measured by: how positively AI mentions you",
+      "feature_visibility": "Measured by: your visibility in feature questions",
+      "alternative_visibility": "Measured by: your visibility in alternative questions"
     },
     "steps": {
       "topics": {
@@ -26454,30 +26448,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# prompt suggestion ready} other {# prompt suggestions ready}}",
-      "seeAllGoals": "See all goals",
       "backToPlaybook": "Back to my playbook",
       "inProgress": "In progress",
-      "seeSteps": "See this goal’s steps",
+      "seeSteps": "See this route’s steps",
       "hideSteps": "Hide the steps",
-      "continueGoal": "Continue this goal",
-      "switchToGoal": "Switch to this goal",
-      "managersChange": "An admin or manager can switch the goal. The steps done are kept.",
+      "continueGoal": "Continue this route",
+      "switchToGoal": "Switch to this route",
+      "managersChange": "An admin or manager can switch the route. The steps done are kept.",
       "subtitle": "Your 14-day road map. Each step ticks itself from your data.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Day {day} of 14",
       "chooseTitle": "A 14-day road map for {brand}",
       "chooseTitleNoBrand": "Your 14-day road map",
-      "chooseAbout": "The first two phases are the same for every goal: setup, then a week of data. After that, the steps follow your goal. We recommend one from your data. You can change it any time, and the steps you've done are kept.",
+      "chooseAbout": "Every route leads to the same goal. The first two phases are the same for every route: setup, then a week of data. After that, the steps follow your route. We recommend one from your data. You can change it any time, and the steps you've done are kept.",
       "recommended": "Recommended",
       "alternative": "Alternative",
-      "startWith": "Start with this goal",
-      "managersStart": "An admin or manager starts the playbook. Below: the steps of the recommended goal, as your data has them.",
-      "previewBelow": "Below: the steps of the recommended goal, as your data has them. Setup steps you finish now count once you start.",
-      "changeGoal": "Change goal",
+      "startWith": "Start with this route",
+      "managersStart": "An admin or manager starts the playbook. Below: the steps of the recommended route, as your data has them.",
+      "previewBelow": "Below: the steps of the recommended route, as your data has them. Setup steps you finish now count once you start.",
       "keptHint": "The steps you've done are kept.",
-      "goalChanged": "Goal changed. The steps you've done are kept.",
-      "changeFailed": "The goal couldn't be changed. Try again.",
+      "goalChanged": "Route changed. The steps you've done are kept.",
+      "changeFailed": "The route couldn't be changed. Try again.",
       "recommendedBecause": "We recommend \"{goal}\":",
       "started": "Playbook started",
       "startFailed": "The playbook couldn't be started. Try again.",
@@ -26515,7 +26507,35 @@
       "promptsNoneLeft": "These suggestions were already added or dismissed.",
       "connectAbout": "Connect here. The step ticks itself once the connection is in.",
       "firstVisit": "· first AI visit {date}",
-      "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes."
+      "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes.",
+      "route": "Your route:",
+      "routeInfo": "Every route leads to the same goal. The route picks which AI answers you win first.",
+      "seeAllRoutes": "See all routes",
+      "goalLine": "Goal: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "More sales from AI",
+        "about": "Get your products named in more AI answers, then turn the visits AI sends into orders.",
+        "measure": "Measured by: orders from AI visits"
+      },
+      "ai_leads": {
+        "name": "More demos and sign-ups from AI",
+        "about": "Get named in more AI answers, then send the people AI brings on to your demo and sign-up pages.",
+        "measure": "Measured by: demo requests from AI visits",
+        "grow": "Turn visits into demos",
+        "growAbout": "Send the new AI visits on to your demo and sign-up pages, then measure the result on day 14."
+      },
+      "ai_customers": {
+        "name": "More customers from AI",
+        "about": "Be the one AI names when people choose, then turn the visits AI sends into customers.",
+        "measure": "Measured by: customers from AI visits"
+      },
+      "ai_signups": {
+        "name": "More sign-ups from AI",
+        "about": "Get named in more AI answers about apps like yours, then turn the visits into sign-ups.",
+        "measure": "Measured by: sign-ups from AI visits"
+      }
     }
   }
 }

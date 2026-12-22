@@ -1465,11 +1465,11 @@
       "playbook": {
         "title": "나의 Playbook",
         "progress": "{goal} · {day}일째 / 14일 · {total}단계 중 {complete}단계 완료",
-        "choose": "추천 목표: {goal}",
-        "chooseAbout": "14일 목표를 고르면 데이터를 바탕으로 단계가 자동으로 체크되는 로드맵을 받을 수 있어요.",
+        "choose": "추천 경로: {goal}",
+        "chooseAbout": "목표로 가는 경로를 고르면 데이터로 단계가 자동 체크되는 14일 로드맵을 받습니다.",
         "who": "보통 담당: {owner}",
         "goToStep": "단계로 이동",
-        "chooseGoal": "목표 선택"
+        "chooseGoal": "경로 선택"
       },
       "dataStatus": {
         "building": "데이터 수집 중 · {have}/{need}회 실행",
@@ -25598,11 +25598,6 @@
         "short": "베스트 목록",
         "about": "AI는 \"추천 도구\" 답변을 목록과 가이드에서 만듭니다. 그 안에 이름을 올리세요."
       },
-      "demand": {
-        "name": "AI 방문을 데모 신청과 가입으로 연결하기",
-        "short": "데모와 가입",
-        "about": "AI가 사이트로 데려온 사람들을 데모 및 가입 페이지로 안내하세요."
-      },
       "recommend": {
         "name": "추천 질문에서 1순위 되기",
         "short": "추천",
@@ -25635,16 +25630,15 @@
       }
     },
     "goals": {
-      "shelf_share": "목표: AI 쇼핑 선반에서의 점유율",
-      "category_visibility": "목표: 카테고리 질문에서의 가시성",
-      "prompts_won": "목표: 라이벌을 이기는 Prompts",
-      "comparison_visibility": "목표: 비교 질문에서의 가시성",
-      "lists_present": "목표: 이름이 오른 목록",
-      "ai_lead_rate": "목표: AI 방문에서 나온 데모 신청",
-      "recommend_rank": "목표: 추천 질문에서의 순위",
-      "positive_share": "목표: AI가 나를 긍정적으로 언급하는 정도",
-      "feature_visibility": "목표: 기능 질문에서의 가시성",
-      "alternative_visibility": "목표: 대안 질문에서의 가시성"
+      "shelf_share": "측정: AI 쇼핑 선반에서의 점유율",
+      "category_visibility": "측정: 카테고리 질문에서의 가시성",
+      "prompts_won": "측정: 라이벌을 이기는 Prompts",
+      "comparison_visibility": "측정: 비교 질문에서의 가시성",
+      "lists_present": "측정: 이름이 오른 목록",
+      "recommend_rank": "측정: 추천 질문에서의 순위",
+      "positive_share": "측정: AI가 나를 긍정적으로 언급하는 정도",
+      "feature_visibility": "측정: 기능 질문에서의 가시성",
+      "alternative_visibility": "측정: 대안 질문에서의 가시성"
     },
     "steps": {
       "topics": {
@@ -25970,30 +25964,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, other {프롬프트 제안 #개 준비됨}}",
-      "seeAllGoals": "모든 목표 보기",
       "backToPlaybook": "내 플레이북으로 돌아가기",
       "inProgress": "진행 중",
-      "seeSteps": "이 목표의 단계 보기",
+      "seeSteps": "이 경로의 단계 보기",
       "hideSteps": "단계 숨기기",
-      "continueGoal": "이 목표 계속하기",
-      "switchToGoal": "이 목표로 전환",
-      "managersChange": "관리자나 매니저가 목표를 바꿀 수 있습니다. 완료한 단계는 유지됩니다.",
+      "continueGoal": "이 경로 계속하기",
+      "switchToGoal": "이 경로로 바꾸기",
+      "managersChange": "경로는 관리자나 매니저가 바꿀 수 있습니다. 완료한 단계는 유지됩니다.",
       "subtitle": "14일 로드맵입니다. 각 단계는 데이터를 바탕으로 자동으로 체크됩니다.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "{day}일째 / 14일",
       "chooseTitle": "{brand}의 14일 로드맵",
       "chooseTitleNoBrand": "나의 14일 로드맵",
-      "chooseAbout": "처음 두 단계는 어떤 목표든 같습니다. 설정을 하고, 일주일간 데이터를 모읍니다. 그 뒤의 단계는 목표를 따릅니다. 데이터를 바탕으로 하나를 추천해 드려요. 언제든 바꿀 수 있고, 완료한 단계는 유지됩니다.",
+      "chooseAbout": "모든 경로는 같은 목표로 이어집니다. 처음 두 단계는 모든 경로에서 같습니다. 설정 후 일주일 동안 데이터를 모읍니다. 그다음 단계는 경로를 따릅니다. 데이터를 바탕으로 하나를 추천합니다. 언제든 바꿀 수 있고 완료한 단계는 유지됩니다.",
       "recommended": "추천",
       "alternative": "대안",
-      "startWith": "이 목표로 시작",
-      "managersStart": "Playbook은 관리자 또는 매니저가 시작합니다. 아래는 데이터에 따른 추천 목표의 단계입니다.",
-      "previewBelow": "아래는 데이터에 따른 추천 목표의 단계입니다. 지금 끝낸 설정 단계는 시작하면 집계됩니다.",
-      "changeGoal": "목표 변경",
+      "startWith": "이 경로로 시작하기",
+      "managersStart": "Playbook은 관리자나 매니저가 시작합니다. 아래: 데이터에 따른 추천 경로의 단계입니다.",
+      "previewBelow": "아래: 데이터에 따른 추천 경로의 단계입니다. 지금 끝낸 설정 단계는 시작하면 반영됩니다.",
       "keptHint": "완료한 단계는 유지됩니다.",
-      "goalChanged": "목표를 변경했어요. 완료한 단계는 유지됩니다.",
-      "changeFailed": "목표를 변경하지 못했어요. 다시 시도해 주세요.",
+      "goalChanged": "경로를 바꿨습니다. 완료한 단계는 유지됩니다.",
+      "changeFailed": "경로를 바꾸지 못했습니다. 다시 시도하세요.",
       "recommendedBecause": "“{goal}” 목표를 추천합니다:",
       "unassigned": "담당자 없음",
       "assigneeLabel": "이 단계를 맡을 사람",
@@ -26031,7 +26023,35 @@
       "retry": "다시 시도",
       "noBrand": "브랜드를 선택하면 해당 Playbook이 표시됩니다.",
       "firstVisit": "· 첫 AI 방문 {date}",
-      "recentVisits": "AI 방문이 들어오고 있습니다: 최근 7일 동안 {count}회. 몇 명이 고객이 되었을까요? 코드 없는 방법 두 가지, 3분이면 됩니다."
+      "recentVisits": "AI 방문이 들어오고 있습니다: 최근 7일 동안 {count}회. 몇 명이 고객이 되었을까요? 코드 없는 방법 두 가지, 3분이면 됩니다.",
+      "route": "경로:",
+      "routeInfo": "모든 경로는 같은 목표로 이어집니다. 경로는 어떤 AI 답변을 먼저 얻을지 정합니다.",
+      "seeAllRoutes": "모든 경로 보기",
+      "goalLine": "목표: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "AI로부터 더 많은 매출",
+        "about": "더 많은 AI 답변에 제품이 언급되게 하고, AI가 보낸 방문을 주문으로 바꾸세요.",
+        "measure": "측정: AI 방문에서 나온 주문"
+      },
+      "ai_leads": {
+        "name": "AI로부터 더 많은 데모와 가입",
+        "about": "더 많은 AI 답변에 언급되고, AI에서 온 사람을 데모와 가입 페이지로 안내하세요.",
+        "measure": "측정: AI 방문에서 나온 데모 요청",
+        "grow": "방문을 데모로 바꾸기",
+        "growAbout": "새 AI 방문을 데모와 가입 페이지로 안내하고 14일째에 결과를 측정하세요."
+      },
+      "ai_customers": {
+        "name": "AI로부터 더 많은 고객",
+        "about": "사람들이 고를 때 AI가 언급하는 브랜드가 되고, 방문을 고객으로 바꾸세요.",
+        "measure": "측정: AI 방문에서 나온 고객"
+      },
+      "ai_signups": {
+        "name": "AI로부터 더 많은 가입",
+        "about": "당신과 같은 앱에 대한 더 많은 AI 답변에 언급되고, 방문을 가입으로 바꾸세요.",
+        "measure": "측정: AI 방문에서 나온 가입"
+      }
     }
   }
 }

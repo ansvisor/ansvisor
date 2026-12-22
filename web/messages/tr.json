@@ -1470,11 +1470,11 @@
       "playbook": {
         "title": "Playbook’unuz",
         "progress": "{goal} · Gün {day} / 14 · {total} adımdan {complete} tamamlandı",
-        "choose": "Önerilen hedef: {goal}",
-        "chooseAbout": "14 günlük bir hedef seçin; adımları verilerinizden kendiliğinden işaretlenen bir yol haritası edinin.",
+        "choose": "Önerilen yol: {goal}",
+        "chooseAbout": "Hedefinize giden bir yol seçin; adımları verilerinizle kendiliğinden işaretlenen 14 günlük bir yol haritası alın.",
         "who": "Genellikle yapan: {owner}",
         "goToStep": "Adıma git",
-        "chooseGoal": "Hedef seç"
+        "chooseGoal": "Bir yol seçin"
       },
       "dataStatus": {
         "building": "Veri birikiyor · {have}/{need} çalıştırma",
@@ -25787,11 +25787,6 @@
         "short": "En iyi listeler",
         "about": "Yapay zekâ \"en iyi araçlar\" yanıtlarını listelerden ve rehberlerden oluşturur. Onlarda yer alın."
       },
-      "demand": {
-        "name": "Yapay zekâ ziyaretlerini demo ve kayıtlara çevirin",
-        "short": "Demo ve kayıt",
-        "about": "Yapay zekânın sitenize getirdiği kişileri demo ve kayıt sayfalarınıza yönlendirin."
-      },
       "recommend": {
         "name": "Öneri sorularında ilk sırada olun",
         "short": "Öneriler",
@@ -25824,16 +25819,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Hedef: yapay zekâ alışveriş raflarındaki payınız",
-      "category_visibility": "Hedef: kategori sorularındaki görünürlüğünüz",
-      "prompts_won": "Hedef: rakibinize karşı kazandığınız prompt'lar",
-      "comparison_visibility": "Hedef: karşılaştırma sorularındaki görünürlüğünüz",
-      "lists_present": "Hedef: yer aldığınız listeler",
-      "ai_lead_rate": "Hedef: yapay zekâ ziyaretlerinden gelen demo talepleri",
-      "recommend_rank": "Hedef: öneri sorularındaki sıranız",
-      "positive_share": "Hedef: yapay zekânın sizden ne kadar olumlu söz ettiği",
-      "feature_visibility": "Hedef: özellik sorularındaki görünürlüğünüz",
-      "alternative_visibility": "Hedef: alternatif sorularındaki görünürlüğünüz"
+      "shelf_share": "Ölçü: yapay zekâ alışveriş raflarındaki payınız",
+      "category_visibility": "Ölçü: kategori sorularındaki görünürlüğünüz",
+      "prompts_won": "Ölçü: rakibinize karşı kazandığınız prompt'lar",
+      "comparison_visibility": "Ölçü: karşılaştırma sorularındaki görünürlüğünüz",
+      "lists_present": "Ölçü: yer aldığınız listeler",
+      "recommend_rank": "Ölçü: öneri sorularındaki sıranız",
+      "positive_share": "Ölçü: yapay zekânın sizden ne kadar olumlu söz ettiği",
+      "feature_visibility": "Ölçü: özellik sorularındaki görünürlüğünüz",
+      "alternative_visibility": "Ölçü: alternatif sorularındaki görünürlüğünüz"
     },
     "steps": {
       "topics": {
@@ -26159,30 +26153,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# prompt önerisi hazır} other {# prompt önerisi hazır}}",
-      "seeAllGoals": "Tüm hedefleri gör",
       "backToPlaybook": "Playbook’uma dön",
       "inProgress": "Devam ediyor",
-      "seeSteps": "Bu hedefin adımlarını gör",
+      "seeSteps": "Bu yolun adımlarını gör",
       "hideSteps": "Adımları gizle",
-      "continueGoal": "Bu hedefle devam et",
-      "switchToGoal": "Bu hedefe geç",
-      "managersChange": "Hedefi bir Admin veya Yönetici değiştirebilir. Tamamlanan adımlar korunur.",
+      "continueGoal": "Bu yolla devam et",
+      "switchToGoal": "Bu yola geç",
+      "managersChange": "Yolu bir yönetici veya müdür değiştirebilir. Tamamlanan adımlar korunur.",
       "subtitle": "14 günlük yol haritanız. Her adım verilerinizden kendiliğinden işaretlenir.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Gün {day} / 14",
       "chooseTitle": "{brand} için 14 günlük yol haritası",
       "chooseTitleNoBrand": "14 günlük yol haritanız",
-      "chooseAbout": "İlk iki aşama her hedef için aynıdır: kurulum, sonra bir haftalık veri. Sonrasında adımlar hedefinizi izler. Verilerinizden birini öneriyoruz. İstediğiniz zaman değiştirebilirsiniz; tamamladığınız adımlar korunur.",
+      "chooseAbout": "Her yol aynı hedefe gider. İlk iki aşama her yol için aynıdır: kurulum, sonra bir haftalık veri. Sonrasında adımlar yolunuzu izler. Verilerinizden birini öneriyoruz. İstediğiniz zaman değiştirebilirsiniz; tamamladığınız adımlar korunur.",
       "recommended": "Önerilen",
       "alternative": "Alternatif",
-      "startWith": "Bu hedefle başla",
-      "managersStart": "Playbook’u bir Admin veya Yönetici başlatır. Aşağıda: önerilen hedefin adımları, verilerinizin gösterdiği haliyle.",
-      "previewBelow": "Aşağıda: önerilen hedefin adımları, verilerinizin gösterdiği haliyle. Şimdi tamamladığınız kurulum adımları, başladığınızda sayılır.",
-      "changeGoal": "Hedefi değiştir",
+      "startWith": "Bu yolla başla",
+      "managersStart": "Playbook'u bir yönetici veya müdür başlatır. Aşağıda: önerilen yolun adımları, verilerinize göre.",
+      "previewBelow": "Aşağıda: önerilen yolun adımları, verilerinize göre. Şimdi bitirdiğiniz kurulum adımları başladığınızda sayılır.",
       "keptHint": "Tamamladığınız adımlar korunur.",
-      "goalChanged": "Hedef değiştirildi. Tamamladığınız adımlar korunur.",
-      "changeFailed": "Hedef değiştirilemedi. Tekrar deneyin.",
+      "goalChanged": "Yol değişti. Tamamladığınız adımlar korunur.",
+      "changeFailed": "Yol değiştirilemedi. Tekrar deneyin.",
       "recommendedBecause": "“{goal}” hedefini öneriyoruz:",
       "unassigned": "Kimse",
       "assigneeLabel": "Bu adımı kim yapıyor",
@@ -26220,7 +26212,35 @@
       "retry": "Tekrar dene",
       "noBrand": "Playbook'unu görmek için bir marka seçin.",
       "firstVisit": "· ilk AI ziyareti {date}",
-      "recentVisits": "Yapay zekâ ziyaretleri geliyor: son 7 günde {count}. Kaçı müşteri oldu? Kodsuz iki yol var, 3 dakika sürer."
+      "recentVisits": "Yapay zekâ ziyaretleri geliyor: son 7 günde {count}. Kaçı müşteri oldu? Kodsuz iki yol var, 3 dakika sürer.",
+      "route": "Yolunuz:",
+      "routeInfo": "Her yol aynı hedefe gider. Yol, önce hangi yapay zeka cevaplarını kazanacağınızı seçer.",
+      "seeAllRoutes": "Tüm yolları gör",
+      "goalLine": "Hedef: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "Yapay zekadan daha çok satış",
+        "about": "Ürünlerinizi daha çok yapay zeka cevabında andırın, sonra yapay zekanın getirdiği ziyaretleri siparişe çevirin.",
+        "measure": "Ölçü: yapay zeka ziyaretlerinden gelen siparişler"
+      },
+      "ai_leads": {
+        "name": "Yapay zekadan daha çok demo ve kayıt",
+        "about": "Daha çok yapay zeka cevabında anılın, sonra yapay zekanın getirdiği kişileri demo ve kayıt sayfalarınıza yönlendirin.",
+        "measure": "Ölçü: yapay zeka ziyaretlerinden gelen demo talepleri",
+        "grow": "Ziyaretleri demoya çevirin",
+        "growAbout": "Yeni yapay zeka ziyaretlerini demo ve kayıt sayfalarınıza yönlendirin, sonra sonucu 14. günde ölçün."
+      },
+      "ai_customers": {
+        "name": "Yapay zekadan daha çok müşteri",
+        "about": "İnsanlar seçim yaparken yapay zekanın andığı marka olun, sonra gelen ziyaretleri müşteriye çevirin.",
+        "measure": "Ölçü: yapay zeka ziyaretlerinden gelen müşteriler"
+      },
+      "ai_signups": {
+        "name": "Yapay zekadan daha çok kayıt",
+        "about": "Sizinki gibi uygulamalar hakkındaki daha çok yapay zeka cevabında anılın, sonra ziyaretleri kayda çevirin.",
+        "measure": "Ölçü: yapay zeka ziyaretlerinden gelen kayıtlar"
+      }
     }
   }
 }

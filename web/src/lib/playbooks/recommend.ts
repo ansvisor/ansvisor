@@ -25,7 +25,6 @@ export const OPTION_INTENTS: Record<string, readonly PromptIntent[]> = {
   rival: COMPARE,
   compare: COMPARE,
   lists: CHOOSE,
-  demand: LEARN,
   recommend: CHOOSE,
   trust: ['vs-review'],
   consumer_rival: ['comparison'],
