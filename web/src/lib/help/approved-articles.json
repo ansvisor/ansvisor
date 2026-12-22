@@ -1170,6 +1170,8 @@
       "route": "/dashboard/traffic",
       "keywords": [
         "ai traffic and revenue",
+        "traffic metric row arrows",
+        "card stripe colour",
         "ai referral traffic",
         "ai traffic analytics",
         "ai visits",
@@ -1189,7 +1191,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -1209,7 +1211,7 @@
         },
         {
           "heading": "Summary line and cards",
-          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days."
+          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
         },
         {
           "heading": "AI revenue or Demand from AI",

@@ -563,12 +563,22 @@ export function MetricCard({
 // ─── The rail ─────────────────────────────────────────────────────────────────
 
 /**
+ * A card's place on the rail: as many cards as fit by the row's own width,
+ * two, three, four, then five. Its card stretches to the row's height. Never
+ * wider than its share, so a long title (the AI Traffic page's, in Turkish)
+ * is cut, not a wider card.
+ */
+export const KPI_RAIL_ITEM =
+  'flex min-w-0 shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start @xl:basis-[calc((100%-1.5rem)/3)] @2xl:basis-[calc((100%-2.25rem)/4)] @4xl:basis-[calc((100%-3rem)/5)] [&>*]:flex-1';
+
+/**
  * The cards on one row that slides sideways (owner's mockup, 21 Dec 2026):
  * as many as fit, by the row's own width, and round arrow buttons at its
  * ends to slide to the rest. An arrow is dimmed at its end of the row, and
- * neither shows when every card fits.
+ * neither shows when every card fits. Each card goes in a KPI_RAIL_ITEM;
+ * the AI Traffic page's cards use it too.
  */
-function KpiRail({ children }: { children: React.ReactNode }) {
+export function KpiRail({ children }: { children: React.ReactNode }) {
   const t = useTranslations('insights.kpi');
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -1199,12 +1209,7 @@ export function KpiRows({
       )}
       <KpiRail>
         {rail.map((key) => (
-          // As many cards as fit by the row's own width: two, three, four, then five.
-          <div
-            key={key}
-            data-slot="kpi-rail-item"
-            className="flex shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start @xl:basis-[calc((100%-1.5rem)/3)] @2xl:basis-[calc((100%-2.25rem)/4)] @4xl:basis-[calc((100%-3rem)/5)] [&>*]:flex-1"
-          >
+          <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
             {CARDS[key]({
               // Net sentiment stays last, so it has no pin to move it forward.
               pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
