@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Il tuo account Google, per inviare report filtrati al tuo Drive. Solo tu puoi usarlo.",
+    "disconnectDescription": "Il tuo account Google viene rimosso solo dalle tue esportazioni. I colleghi mantengono i loro. Puoi ricollegarlo in qualsiasi momento.",
+    "export": "Esporta in Google Sheets",
+    "destination": "URL del foglio di calcolo (facoltativo)",
+    "hint": "Lascia vuoto per un nuovo foglio o incolla quello creato da un’esportazione precedente. Ogni esportazione aggiunge una nuova scheda; le altre restano intatte.",
+    "failed": "Esportazione non riuscita. Controlla la connessione a Google Sheets e che questo foglio sia stato creato da un’esportazione precedente.",
+    "invalid": "Inserisci l’URL di un foglio di calcolo Google Sheets.",
+    "open": "Apri il foglio esportato",
+    "busy": "Esportazione…",
+    "connect": "Collega il tuo account Google in Impostazioni › Integrazioni",
+    "send": "Esporta",
+    "titles": {
+      "prompts": "Ansvisor – Prompt monitorati",
+      "citations": "Ansvisor – Citazioni",
+      "opportunities": "Ansvisor – Opportunità di contenuto"
+    }
+  },
   "apiFailure": {
     "session": "La sessione è scaduta. Accedi di nuovo.",
     "workspace": "Questo brand non è nel tuo spazio di lavoro. Passa a uno dei tuoi brand.",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "ultima citazione il {date}",
           "answers": "{count, plural, one {in # risposta} other {in # risposte}}",
-          "answersOf": "in {count} delle {of, plural, one {ultime # risposte} other {ultime # risposte}}"
+          "answersOf": "in {count} delle {of, plural, one {ultime # risposte} other {ultime # risposte}}",
+          "contentChange": "Testo cambiato {from}–{to} · citazioni {before} → {after}",
+          "seeAudits": "Vedi gli audit"
         },
         "loading": "Caricamento…",
         "more": "+{count} altri",
@@ -11087,6 +11108,8 @@
     "takingLongerThanExpected": "Questo Audit sta richiedendo più tempo del previsto.",
     "checkAgain": "Verifica di nuovo",
     "scoreChange": "{change} dal {date}",
+    "citationDrop": "Le risposte dell’IA hanno citato meno questa pagina dopo che il suo testo è cambiato tra il {from} e il {to}: {before, plural, one {# citazione} other {# citazioni}} nei {days} giorni prima, {after} nei {days} giorni dopo.",
+    "citationDropCompare": "Confronta con l’audit del {date}",
     "grade": {
       "good": "Buono",
       "needsWork": "Da migliorare",

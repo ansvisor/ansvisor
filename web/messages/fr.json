@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Votre propre compte Google, pour envoyer des rapports filtrés vers votre Drive. Vous seul pouvez l’utiliser.",
+    "disconnectDescription": "Votre compte Google est retiré de vos exports uniquement. Vos coéquipiers gardent le leur. Vous pouvez le reconnecter à tout moment.",
+    "export": "Exporter vers Google Sheets",
+    "destination": "URL de la feuille de calcul (facultatif)",
+    "hint": "Laissez vide pour une nouvelle feuille, ou collez celle créée par un export précédent. Chaque export ajoute un nouvel onglet ; les autres onglets restent intacts.",
+    "failed": "L’export a échoué. Vérifiez votre connexion Google Sheets et que cette feuille a été créée par un export précédent.",
+    "invalid": "Saisissez l’URL d’une feuille de calcul Google Sheets.",
+    "open": "Ouvrir la feuille exportée",
+    "busy": "Export en cours…",
+    "connect": "Connectez votre compte Google dans Paramètres › Intégrations",
+    "send": "Exporter",
+    "titles": {
+      "prompts": "Ansvisor – Prompts suivis",
+      "citations": "Ansvisor – Citations",
+      "opportunities": "Ansvisor – Opportunités de contenu"
+    }
+  },
   "apiFailure": {
     "session": "Votre session a expiré. Reconnectez-vous.",
     "workspace": "Cette marque ne fait pas partie de votre espace de travail. Basculez vers l'une de vos marques.",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "dernière citation le {date}",
           "answers": "{count, plural, one {dans # réponse} other {dans # réponses}}",
-          "answersOf": "dans {count} sur {of, plural, one {# dernière réponse} other {# dernières réponses}}"
+          "answersOf": "dans {count} sur {of, plural, one {# dernière réponse} other {# dernières réponses}}",
+          "contentChange": "Texte modifié {from}–{to} · citations {before} → {after}",
+          "seeAudits": "Voir les audits"
         },
         "loading": "Chargement…",
         "more": "+{count} autres",
@@ -11091,6 +11112,8 @@
     "takingLongerThanExpected": "Cet audit prend plus de temps que prévu.",
     "checkAgain": "Vérifier à nouveau",
     "scoreChange": "{change} depuis le {date}",
+    "citationDrop": "Les réponses d’IA ont moins cité cette page après la modification de son texte entre le {from} et le {to} : {before, plural, one {# citation} other {# citations}} dans les {days} jours d’avant, {after} dans les {days} jours d’après.",
+    "citationDropCompare": "Comparer avec l’audit du {date}",
     "grade": {
       "good": "Bon",
       "needsWork": "À améliorer",

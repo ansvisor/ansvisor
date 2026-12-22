@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Your own Google account, for sending filtered reports to your Drive. Only you can use it.",
+    "disconnectDescription": "Your Google account is removed from your exports only. Teammates keep theirs. You can reconnect at any time.",
+    "export": "Export to Google Sheets",
+    "destination": "Spreadsheet URL (optional)",
+    "hint": "Leave it empty for a new spreadsheet, or paste one an earlier export made. Each export adds a new tab; other tabs stay intact.",
+    "failed": "Export failed. Check your Google Sheets connection, and that an earlier export made this spreadsheet.",
+    "invalid": "Enter a Google Sheets spreadsheet URL.",
+    "open": "Open exported sheet",
+    "busy": "Exporting…",
+    "connect": "Connect your Google account in Settings › Integrations",
+    "send": "Export",
+    "titles": {
+      "prompts": "Ansvisor – Tracked prompts",
+      "citations": "Ansvisor – Citations",
+      "opportunities": "Ansvisor – Content opportunities"
+    }
+  },
   "apiFailure": {
     "session": "Your session expired. Sign in again.",
     "workspace": "This brand isn't in your workspace. Switch to one of your brands.",
@@ -2228,7 +2247,9 @@
           "position": "#{position}",
           "lastCited": "last cited {date}",
           "answers": "{count, plural, one {in # answer} other {in # answers}}",
-          "answersOf": "in {count} of {of, plural, one {# latest answer} other {# latest answers}}"
+          "answersOf": "in {count} of {of, plural, one {# latest answer} other {# latest answers}}",
+          "contentChange": "Text changed {from}–{to} · citations {before} → {after}",
+          "seeAudits": "See the audits"
         },
         "loading": "Loading…",
         "more": "+{count} more",
@@ -10722,6 +10743,8 @@
     "takingLongerThanExpected": "This audit is taking longer than expected.",
     "checkAgain": "Check again",
     "scoreChange": "{change} since {date}",
+    "citationDrop": "AI answers cited this page less after its text changed between {from} and {to}: {before, plural, one {# citation} other {# citations}} in the {days} days before, {after} in the {days} days after.",
+    "citationDropCompare": "Compare with the {date} audit",
     "grade": {
       "good": "Good",
       "needsWork": "Needs work",
@@ -24055,7 +24078,6 @@
           "aws-cloudfront": "AI bot visits from your CDN logs.",
           "google-cloud-cdn": "AI bot visits from your CDN logs.",
           "wordpress-plugin": "AI bot visits logged by your site.",
-          "google-sheets": "Export prompts, citations and opportunities.",
           "google-docs": "Send a brief or draft to Google Docs.",
           "notion": "Send a brief or draft to Notion.",
           "zapier": "Connect Ansvisor to thousands of apps."
@@ -24643,7 +24665,7 @@
       "integrations": {
         "tab": "Integrations",
         "title": "Google",
-        "description": "Which Google account this brand reads Search Console and Analytics from. A brand can use the workspace's account, the same account as another brand, or its own.",
+        "description": "Choose which Google account this brand uses for each service. A brand can use the workspace's account, the same account as another brand, or its own.",
         "workspaceAccount": "the workspace's Google account",
         "ownAccount": "its own Google account",
         "sameAs": "the same account as {brands}",

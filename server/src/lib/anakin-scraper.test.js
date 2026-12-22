@@ -8,6 +8,7 @@ const {
   answerPayload,
   buildTaskBody,
   parseScraperResponse,
+  MAX_ENTITIES,
   MAX_FOLLOW_UPS,
   pollScraperResult,
   pollsPerMinute,
@@ -306,6 +307,7 @@ describe('parseScraperResponse', () => {
         { url: 'https://b.example', title: 'B', startIndex: 100, endIndex: 150 },
       ],
       model: 'gpt-5',
+      entities: [],
       shopping_cards: [],
       search_queries: [
         { query: 'best crm 2026', source_platform: 'chatgpt-web' },
@@ -314,6 +316,46 @@ describe('parseScraperResponse', () => {
       ],
       follow_up_questions: [],
     });
+  });
+
+  it('keeps the entities an answer names, from its list and its text tags, each once', () => {
+    const answer = parseScraperResponse(
+      job({
+        answer_text_markdown:
+          'Use <Entity category="software" value="Tesseract" disambig="Open-source OCR engine"/> ' +
+          'or <Entity category="company" value="Acme" disambig="CRM vendor"/>.',
+        entities: [
+          { name: 'Acme', type: 'company', website_url: 'https://acme.example', description: null },
+          { name: '  ', type: 'company' },
+          'not an entity',
+        ],
+      }),
+      'chatgpt-web',
+    );
+    expect(answer.text).toBe('Use Tesseract or Acme.');
+    expect(answer.entities).toEqual([
+      // The list's entry first, its missing description filled from the tag.
+      {
+        name: 'Acme',
+        type: 'company',
+        website_url: 'https://acme.example',
+        description: 'CRM vendor',
+      },
+      {
+        name: 'Tesseract',
+        type: 'software',
+        website_url: null,
+        description: 'Open-source OCR engine',
+      },
+    ]);
+  });
+
+  it('keeps at most MAX_ENTITIES entities, and none from an answer without any', () => {
+    const entities = Array.from({ length: 60 }, (_, i) => ({ name: `Entity ${i}` }));
+    expect(
+      parseScraperResponse(job({ answer_text: 'x', entities }), 'gemini-web').entities,
+    ).toHaveLength(MAX_ENTITIES);
+    expect(parseScraperResponse(job({ answer_text: 'x' }), 'gemini-web').entities).toEqual([]);
   });
 
   it("keeps ChatGPT's suggested follow-up questions: their text, each once, not other platforms'", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stripEntityMarkup } from './entity-markup.js';
+import { entityTags, stripEntityMarkup } from './entity-markup.js';
 
 describe('stripEntityMarkup', () => {
   it('replaces each entity tag with its value', () => {
@@ -44,5 +44,22 @@ describe('stripEntityMarkup', () => {
     expect(stripEntityMarkup('')).toBe('');
     expect(stripEntityMarkup(null)).toBe(null);
     expect(stripEntityMarkup('No tags here.')).toBe('No tags here.');
+  });
+});
+
+describe('entityTags', () => {
+  it('reads each tag’s name, category and disambiguation, in order', () => {
+    const text =
+      'Try <Entity category="software" value="Tesseract" disambig="Open-source OCR engine"/> or ' +
+      '<Entity value=\'AT&amp;T\'/>, not <Entity category="place"/>.';
+    expect(entityTags(text)).toEqual([
+      { name: 'Tesseract', category: 'software', disambig: 'Open-source OCR engine' },
+      { name: 'AT&T', category: null, disambig: null },
+    ]);
+  });
+
+  it('finds nothing in text without tags', () => {
+    expect(entityTags('Acme leads.')).toEqual([]);
+    expect(entityTags('')).toEqual([]);
   });
 });

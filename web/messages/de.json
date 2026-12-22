@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Ihr eigenes Google-Konto, um gefilterte Berichte in Ihr Drive zu senden. Nur Sie können es verwenden.",
+    "disconnectDescription": "Ihr Google-Konto wird nur aus Ihren Exporten entfernt. Ihr Team behält seine Konten. Sie können es jederzeit erneut verbinden.",
+    "export": "Nach Google Sheets exportieren",
+    "destination": "Tabellen-URL (optional)",
+    "hint": "Leer lassen für eine neue Tabelle oder eine Tabelle aus einem früheren Export einfügen. Jeder Export fügt ein neues Tabellenblatt hinzu; andere Blätter bleiben unverändert.",
+    "failed": "Export fehlgeschlagen. Prüfen Sie Ihre Google-Sheets-Verbindung und ob diese Tabelle aus einem früheren Export stammt.",
+    "invalid": "Geben Sie die URL einer Google-Sheets-Tabelle ein.",
+    "open": "Exportierte Tabelle öffnen",
+    "busy": "Wird exportiert…",
+    "connect": "Verbinden Sie Ihr Google-Konto unter Einstellungen › Integrationen",
+    "send": "Exportieren",
+    "titles": {
+      "prompts": "Ansvisor – Verfolgte Prompts",
+      "citations": "Ansvisor – Zitierungen",
+      "opportunities": "Ansvisor – Content-Chancen"
+    }
+  },
   "apiFailure": {
     "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "workspace": "Diese Marke befindet sich nicht in Ihrem Arbeitsbereich. Wechseln Sie zu einer Ihrer Marken.",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "zuletzt zitiert am {date}",
           "answers": "{count, plural, one {in # Antwort} other {in # Antworten}}",
-          "answersOf": "in {count} von {of, plural, one {# neuesten Antwort} other {# neuesten Antworten}}"
+          "answersOf": "in {count} von {of, plural, one {# neuesten Antwort} other {# neuesten Antworten}}",
+          "contentChange": "Text geändert {from}–{to} · Zitate {before} → {after}",
+          "seeAudits": "Audits ansehen"
         },
         "loading": "Wird geladen…",
         "more": "+{count} weitere",
@@ -11088,6 +11109,8 @@
     "takingLongerThanExpected": "Dieses Audit dauert länger als erwartet.",
     "checkAgain": "Erneut prüfen",
     "scoreChange": "{change} seit {date}",
+    "citationDrop": "KI-Antworten zitierten diese Seite seltener, nachdem sich ihr Text zwischen {from} und {to} geändert hat: {before, plural, one {# Zitat} other {# Zitate}} in den {days} Tagen davor, {after} in den {days} Tagen danach.",
+    "citationDropCompare": "Mit dem Audit vom {date} vergleichen",
     "grade": {
       "good": "Gut",
       "needsWork": "Verbesserungsbedürftig",

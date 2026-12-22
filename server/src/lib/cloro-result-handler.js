@@ -151,6 +151,11 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     sentiment: metrics.sentiment,
     visibility_score: metrics.visibilityScore,
     model_used: aiResponse.model,
+    // The entities the answer names (#3533); null when it named none.
+    answer_entities:
+      Array.isArray(aiResponse.entities) && aiResponse.entities.length > 0
+        ? aiResponse.entities
+        : null,
     region: region ?? null,
     competitor_mentions: metrics.competitorMentions,
     mention_position: metrics.mentionPosition,

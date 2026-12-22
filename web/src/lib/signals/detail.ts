@@ -4,6 +4,7 @@ import { getPlatformName } from '@/lib/traffic-platforms';
 import { isLibrarySignalKind, type SignalCategory, type SignalKind } from './registry';
 import { libraryTargetCount } from './display';
 import { parseTimelineEvents, type CompetitorPageEvent } from '@/lib/competitor-timeline';
+import { citationDropOf, type AuditCitationDrop } from '@/lib/audit/citation-drop';
 
 /**
  * What a signal's detail says, as data (AC-001): where it happened, what
@@ -502,6 +503,8 @@ export interface CitedPage {
   answers?: number;
   /** Of how many answers read back: a sample of the quiet days' answers. */
   answersRead?: number;
+  /** The page's text changed before its citations dropped (#3534). */
+  contentChange?: AuditCitationDrop;
 }
 
 function citedPages(value: unknown): CitedPage[] {
@@ -514,6 +517,9 @@ function citedPages(value: unknown): CitedPage[] {
       ...(typeof v.lastCitedAt === 'string' ? { lastCitedAt: v.lastCitedAt } : {}),
       ...(typeof v.answers === 'number' ? { answers: v.answers } : {}),
       ...(typeof v.answersRead === 'number' ? { answersRead: v.answersRead } : {}),
+      ...(citationDropOf(v.contentChange)
+        ? { contentChange: citationDropOf(v.contentChange)! }
+        : {}),
     }));
 }
 
