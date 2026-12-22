@@ -17385,22 +17385,13 @@
       "synced": "Z HubSpot, zsynchronizowano {when}.",
       "native": "HubSpot zlicza również {contacts, plural, one {# kontakt} few {# kontakty} many {# kontaktów} other {# kontaktu}} z własnego źródła AI Referrals w Twoich domenach, z {deals, plural, one {# szansą sprzedaży} few {# szansami sprzedaży} many {# szansami sprzedaży} other {# szansy sprzedaży}} i wygraną kwotą {revenue}. Ansvisor ich nie oznaczył, więc nie uwzględniono ich w powyższych danych.",
       "states": {
-        "lockedTitle": "Dostępne w planie {plan}",
-        "lockedBody": "Sprawdź kontakty, transakcje i przychody generowane przez widoczność w AI, z podziałem na silniki i strony.",
-        "upgrade": "Uaktualnij",
-        "askAdmin": "Poproś Administratora o uaktualnienie.",
-        "notConnectedTitle": "HubSpot nie jest połączony",
-        "notConnectedBody": "Połącz HubSpot, aby zobaczyć, jakie kontakty, transakcje i przychody odpowiedzi AI przynoszą marce {brand}.",
-        "connect": "Połącz w Ustawieniach",
-        "notConnectedMember": "Administratorzy i Menedżerowie mogą go połączyć w Ustawienia › Integracje.",
         "noConsentTitle": "Oznaczanie kontaktów jest wyłączone",
         "noConsentBody": "Włącz oznaczanie kontaktów na karcie HubSpot w Ustawienia › Integracje, aby zobaczyć ten raport.",
         "openSettings": "Otwórz Ustawienia",
         "firstSyncTitle": "Odczytywanie danych z HubSpot",
         "firstSyncBody": "Pierwszy odczyt danych z HubSpot następuje w ciągu doby. Administratorzy i Menedżerowie mogą uruchomić go teraz przyciskiem Synchronizuj teraz na karcie HubSpot.",
         "syncFailed": "Ostatni odczyt danych z HubSpot nie powiódł się. Zobacz kartę HubSpot w Ustawienia › Integracje.",
-        "empty": "Brak kontaktów lub transakcji pochodzących z AI w tym zakresie.",
-        "failed": "Nie udało się załadować lejka pochodzącego z AI."
+        "empty": "Brak kontaktów lub transakcji pochodzących z AI w tym zakresie."
       }
     },
     "ledger": {
@@ -17526,7 +17517,17 @@
       },
       "empty": {
         "title": "Brak zamówień, formularzy i szans sprzedaży z wizyt z AI w okresie: {range}",
-        "setupTitle": "Wypełnij księgę przychodów: 5 sposobów, 2 bez kodu",
+        "setupTitleNoCode": "Wypełnij rejestr przychodów: 2 sposoby bez kodu",
+        "slimTitle": "Rejestr przychodów skonfigurowany:",
+        "otherWays": "Inne sposoby ({count})",
+        "whyEmpty": "Dlaczego rejestr jest pusty",
+        "hide": "Ukryj. Menu … powyżej przywraca kartę.",
+        "collapse": "Zwiń",
+        "progressInfo": "Dlaczego wystarczy jeden sposób",
+        "menu": "Więcej",
+        "menuShow": "Pokaż sposoby śledzenia przychodów",
+        "menuHide": "Ukryj sposoby śledzenia przychodów",
+        "hideFailed": "Nie udało się zapisać. Spróbuj ponownie.",
         "visits": "{count, plural, one {# wizyta przyszła} few {# wizyty przyszły} many {# wizyt przyszło} other {# wizyty przyszło}} od asystentów AI w okresie: {range}. Skonfiguruj jeden sposób, aby zobaczyć, które z nich zmieniły się w klientów.",
         "noVisits": "Skonfiguruj jeden sposób, aby zobaczyć, które wizyty z AI zmieniają się w klientów.",
         "readyBody": "To, co skonfigurowano, jest poniżej: wpisy pojawiają się tu, gdy odwiedzający z AI dokonują konwersji. Kolejny sposób może przynieść więcej.",

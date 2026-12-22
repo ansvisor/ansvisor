@@ -40,6 +40,8 @@ import { PagesCard } from './_pages-card';
 import { ConversionsSection } from './_conversions';
 import { AiPipelineSection } from './_ai-pipeline';
 import { RevenueLedgerSection } from './_revenue-ledger';
+import { LedgerSetupMenu } from './_ledger-setup';
+import { useLedgerSetupHidden } from './_use-ledger-setup-hidden';
 import { ChangeRevenueCard } from './_change-revenue';
 import { SurveyCard } from './_survey-card';
 import { TrafficKpis } from './_kpis';
@@ -540,6 +542,8 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
   const [filters, setFilters] = useState<TrafficFilters>({ platform: '', search: '' });
   const [searchInput, setSearchInput] = useState(filters.search);
   const [page, setPage] = useState(0);
+  // The Revenue ledger's ways to track revenue, hidden or not for the person on the brand.
+  const ledgerSetup = useLedgerSetupHidden(brand.id);
   // The page as files (AT-015): the same range, and the visit list's filters.
   const exporter = useTrafficExport({
     brandId: brand.id,
@@ -726,18 +730,15 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       canConnect={canManage}
       onConnected={refreshSources}
       conversionsEnabled={conversions !== null}
+      setupHidden={ledgerSetup.hidden}
+      onHideSetup={ledgerSetup.hide}
       exportActions={<TableExport exporter={exporter} section="ledger" />}
     />
   );
 
   // HubSpot's AI-sourced contacts, deals and revenue (#2140), after the conversions.
   const pipelineSection = (
-    <AiPipelineSection
-      brandId={brand.id}
-      brandName={brand.name}
-      dateWindow={dateWindow}
-      rangeLabel={rangeSubLabel}
-    />
+    <AiPipelineSection brandId={brand.id} dateWindow={dateWindow} rangeLabel={rangeSubLabel} />
   );
 
   // Pages: which answers send visitors (AT-006), in the page's range. It
@@ -894,6 +895,14 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
               labelHidden
             />
             <ExportMenu exporter={exporter} />
+            {/* The Revenue ledger's … menu: shows its ways to track revenue again. */}
+            {tab === 'conversions' && (
+              <LedgerSetupMenu
+                hidden={ledgerSetup.hidden}
+                onShow={ledgerSetup.show}
+                onHide={ledgerSetup.hide}
+              />
+            )}
           </div>
         </div>
       </Tabs>

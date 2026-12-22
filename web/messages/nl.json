@@ -17391,22 +17391,13 @@
       "synced": "Uit HubSpot, gesynchroniseerd om {when}.",
       "native": "HubSpot telt ook {contacts, plural, one {# contactpersoon} other {# contactpersonen}} via zijn eigen AI-verwijzingenbron op uw domeinen, met {deals, plural, one {# deal} other {# deals}} en {revenue} gewonnen. Ansvisor heeft deze niet gemarkeerd, dus ze zijn niet opgenomen in de bovenstaande cijfers.",
       "states": {
-        "lockedTitle": "Inbegrepen bij {plan}",
-        "lockedBody": "Bekijk de contacten, deals en omzet die uw AI-zichtbaarheid oplevert, per engine en pagina.",
-        "upgrade": "Upgraden",
-        "askAdmin": "Vraag een Beheerder om te upgraden.",
-        "notConnectedTitle": "HubSpot is niet gekoppeld",
-        "notConnectedBody": "Koppel HubSpot om te zien welke contacten, deals en omzet AI-antwoorden opleveren voor {brand}.",
-        "connect": "Koppelen in Instellingen",
-        "notConnectedMember": "Beheerders en managers koppelen dit via Instellingen › Integraties.",
         "noConsentTitle": "Contacten markeren is uitgeschakeld",
         "noConsentBody": "Schakel het markeren van contacten in op de HubSpot-kaart in Instellingen › Integraties om dit rapport te bekijken.",
         "openSettings": "Instellingen openen",
         "firstSyncTitle": "HubSpot uitlezen",
         "firstSyncBody": "De eerste uitlezing van HubSpot vindt binnen een dag plaats. Beheerders en managers kunnen dit nu starten via Nu synchroniseren op de HubSpot-kaart.",
         "syncFailed": "De laatste uitlezing van HubSpot is mislukt. Bekijk de HubSpot-kaart in Instellingen › Integraties.",
-        "empty": "Nog geen contacten of deals via AI in dit bereik.",
-        "failed": "Kon de pipeline via AI niet laden."
+        "empty": "Nog geen contacten of deals via AI in dit bereik."
       }
     },
     "ledger": {
@@ -17532,7 +17523,17 @@
       },
       "empty": {
         "title": "Geen bestellingen, formulieren of deals uit AI-bezoeken in {range}",
-        "setupTitle": "Vul uw omzetboek: 5 manieren, 2 zonder code",
+        "setupTitleNoCode": "Vul je omzetregister: 2 manieren zonder code",
+        "slimTitle": "Omzetregister ingesteld:",
+        "otherWays": "Andere manieren ({count})",
+        "whyEmpty": "Waarom het register leeg is",
+        "hide": "Verbergen. Het menu … hierboven brengt het terug.",
+        "collapse": "Inklappen",
+        "progressInfo": "Waarom één manier genoeg is",
+        "menu": "Meer",
+        "menuShow": "Manieren om omzet te volgen tonen",
+        "menuHide": "Manieren om omzet te volgen verbergen",
+        "hideFailed": "Opslaan mislukt. Probeer het opnieuw.",
         "visits": "{count, plural, one {# bezoek kwam} other {# bezoeken kwamen}} van AI-assistenten in {range}. Stel één manier in om te zien welke ervan klant werden.",
         "noVisits": "Stel één manier in om te zien welke AI-bezoeken klant worden.",
         "readyBody": "Wat u hebt ingesteld staat hieronder: records verschijnen hier zodra AI-bezoekers converteren. Een andere manier kan meer opleveren.",

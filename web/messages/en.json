@@ -17112,22 +17112,13 @@
       "synced": "From HubSpot, synced {when}.",
       "native": "HubSpot also counts {contacts, plural, one {# contact} other {# contacts}} from its own AI Referrals source on your domains, with {deals, plural, one {# deal} other {# deals}} and {revenue} won. Ansvisor didn't mark them, so they aren't in the figures above.",
       "states": {
-        "lockedTitle": "Comes with {plan}",
-        "lockedBody": "See the contacts, deals and revenue your AI visibility brings, by engine and page.",
-        "upgrade": "Upgrade",
-        "askAdmin": "Ask an admin to upgrade.",
-        "notConnectedTitle": "HubSpot isn't connected",
-        "notConnectedBody": "Connect HubSpot to see which contacts, deals and revenue AI answers bring {brand}.",
-        "connect": "Connect in Settings",
-        "notConnectedMember": "Admins and managers connect it in Settings › Integrations.",
         "noConsentTitle": "Marking contacts is off",
         "noConsentBody": "Turn on marking contacts on the HubSpot card in Settings › Integrations to see this report.",
         "openSettings": "Open Settings",
         "firstSyncTitle": "Reading HubSpot",
         "firstSyncBody": "The first read of HubSpot runs within a day. Admins and managers can start it now with Sync now on the HubSpot card.",
         "syncFailed": "The last read of HubSpot failed. See the HubSpot card in Settings › Integrations.",
-        "empty": "No AI-sourced contacts or deals in this range yet.",
-        "failed": "Couldn't load the AI-sourced pipeline."
+        "empty": "No AI-sourced contacts or deals in this range yet."
       }
     },
     "ledger": {
@@ -17253,7 +17244,17 @@
       },
       "empty": {
         "title": "No orders, forms or deals from AI visits in {range}",
-        "setupTitle": "Fill your revenue ledger: 5 ways, 2 with no code",
+        "setupTitleNoCode": "Fill your revenue ledger: 2 ways need no code",
+        "slimTitle": "Revenue ledger set up:",
+        "otherWays": "Other ways ({count})",
+        "whyEmpty": "Why the ledger is empty",
+        "hide": "Hide. The … menu above brings it back.",
+        "collapse": "Collapse",
+        "progressInfo": "Why one way is enough",
+        "menu": "More",
+        "menuShow": "Show ways to track revenue",
+        "menuHide": "Hide ways to track revenue",
+        "hideFailed": "Couldn't save that. Try again.",
         "visits": "{count, plural, one {# visit} other {# visits}} came from AI assistants in {range}. Set up one way to see which of them became customers.",
         "noVisits": "Set up one way to see which AI visits become customers.",
         "readyBody": "What you've set up is below: records appear here as AI visitors convert. Another way can bring in more.",

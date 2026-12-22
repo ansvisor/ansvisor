@@ -80,9 +80,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  *   this-month-card
  *                  Brand Visibility › Overview's "Ansvisor this month for you"
  *   earned-card    Brand Visibility › Overview's "What we earned you"
+ *   ledger-setup-card
+ *                  AI Traffic › Revenue ledger's ways to track revenue,
+ *                  hidden with × (LEDGER_SETUP_CARD)
  */
 const HIDDEN_KEY =
-  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|this-month-card-open|earned-card-open|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
+  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|this-month-card-open|earned-card-open|ledger-setup-card|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
 
 export function isNavArea(value: unknown): value is NavArea {
   return typeof value === 'string' && (NAV_AREAS as readonly string[]).includes(value);
@@ -113,6 +116,12 @@ export const FIRST_MOVES_OPEN = 'first-moves-open';
 
 /** The key Today's "Open a new area" (a brand's first days) hides under when Not now is clicked. */
 export const NEW_AREAS_CARD = 'new-areas';
+
+/**
+ * The key AI Traffic › Revenue ledger's ways to track revenue hide under,
+ * for good until the tab's … menu shows them again.
+ */
+export const LEDGER_SETUP_CARD = 'ledger-setup-card';
 
 /** The keys the Overview's value cards hide under, for good until shown again. */
 export const VALUE_CARD_KEYS = { thisMonth: 'this-month-card', earned: 'earned-card' } as const;
