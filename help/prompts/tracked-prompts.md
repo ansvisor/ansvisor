@@ -121,6 +121,10 @@ The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 5
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
 
+## What each column means
+
+Each column header has a **(?)** that explains the column. On a computer it shows when you point at the header, or reach it with the Tab key, so the header row stays calm (column help). Point at the **(?)** to read the hint. On a phone or tablet, the **(?)** always shows.
+
 ## Add a column in one click
 
 The **+** at the end of the table's header lists the columns that are hidden: click one to show it. It's saved for you, as **Columns** saves it. In a brand's first three days the table starts with four columns, **Prompt**, **Platforms**, **Visibility** and **Positions**, unless you or the brand saved a view; add the others with **+** or **Columns**.
