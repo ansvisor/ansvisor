@@ -18735,6 +18735,12 @@
         "waiting": "{names} ist verbunden, die erste Synchronisierung läuft. Vorschläge daraus sind nach Abschluss verfügbar, meist innerhalb weniger Minuten."
       },
       "refreshed": "Vorschläge aktualisiert",
+      "catalogLine": {
+        "some": "{count, plural, one {# Vorschlag in dieser Liste stammt} other {# Vorschläge in dieser Liste stammen}} aus Ihrem Produktkatalog.",
+        "next": "Die Fragen aus Ihrem Produktkatalog kommen mit Ihrer nächsten Liste.",
+        "show": "Zeigen",
+        "find": "Finden"
+      },
       "count": {
         "label": "Wie viele",
         "aboutLabel": "Über die Anzahl",

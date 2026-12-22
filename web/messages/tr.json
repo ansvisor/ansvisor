@@ -18796,6 +18796,12 @@
         "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
       },
       "refreshed": "Öneriler yenilendi",
+      "catalogLine": {
+        "some": "Bu listedeki {count, plural, one {# öneri} other {# öneri}} ürün kataloğunuzdan geliyor.",
+        "next": "Ürün kataloğunuzun soruları bir sonraki listenizle gelecek.",
+        "show": "Göster",
+        "find": "Bul"
+      },
       "count": {
         "label": "Kaç tane",
         "aboutLabel": "Kaç tane hakkında",

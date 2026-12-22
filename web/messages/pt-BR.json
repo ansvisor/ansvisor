@@ -18730,6 +18730,12 @@
         "waiting": "{names} está conectado e a primeira sincronização está em andamento. As sugestões dele ficam disponíveis ao terminar, em geral em poucos minutos."
       },
       "refreshed": "Sugestões atualizadas",
+      "catalogLine": {
+        "some": "{count, plural, one {# sugestão desta lista vem} other {# sugestões desta lista vêm}} do seu catálogo de produtos.",
+        "next": "As perguntas do seu catálogo de produtos chegam com a sua próxima lista.",
+        "show": "Mostrar",
+        "find": "Buscar"
+      },
       "count": {
         "label": "Quantas",
         "aboutLabel": "Sobre quantas",

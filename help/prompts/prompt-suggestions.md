@@ -15,7 +15,7 @@ sources: [docs/guides/prompts.mdx, server/src/lib/catalog-suggestions.js, web/sr
 
 ## Where suggestions come from
 
-Suggestions come from five sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:
+Suggestions come from five sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:
 
 - **Ansvisor Agents**: written by AI from your brand and tracking data. They show no estimated AI searches: the AI's guess isn't a measurement. Track one to see its **Demand** level on **Tracked Prompts**.
 - **Google Search Console**: queries people already search, with their impressions over the last 28 days.
@@ -62,6 +62,10 @@ For an online shop with a product catalog, each refresh adds three kinds of sugg
 Every refresh for an online shop also suggests a few questions where AI picks a store, such as where to buy an original product with warranty, or the most reliable online store for a category. Those answers are where your store can be named.
 
 Each row names what it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again.
+
+## How much of a list comes from your catalog
+
+About one in five of each new list comes from your catalog, up to four questions a category. A line above the list says how many this list has, with **Show** to list them, or that your next list brings them, with **Find**.
 
 ## Model comparisons from your catalog
 

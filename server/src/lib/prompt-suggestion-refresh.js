@@ -264,6 +264,24 @@ const MIN_FROM_ANALYTICS = 6;
 /** ChatGPT's own follow-up questions (#3530): asked of the model like Search Console's queries. */
 const MIN_FROM_FOLLOW_UPS = 3;
 const MIN_FROM_CATALOG = 5;
+/**
+ * A store's catalog share of a whole list (owner, 2026-12-22): about one in
+ * five, up to four questions a category. Before, each part got its own
+ * slice of the categories and asked for at most one per category, so three
+ * categories over four parts gave about three catalog questions in 100.
+ */
+const CATALOG_SHARE = 0.2;
+const CATALOG_PER_CATEGORY = 4;
+
+/**
+ * How many catalog questions one part asks for: the list's share of
+ * `categories` categories, split over `parts`, at least one each.
+ */
+export function catalogFloor(categories, target, parts) {
+  if (categories <= 0) return 0;
+  const list = Math.min(Math.round(target * CATALOG_SHARE), categories * CATALOG_PER_CATEGORY);
+  return Math.max(1, Math.ceil(list / Math.max(1, parts)));
+}
 // And a few buyer questions about its top products (AC plan P-8).
 const MIN_FROM_PRODUCTS = 3;
 
@@ -529,7 +547,10 @@ async function generateSuggestions(
         gscCandidates: partOf(gscCandidates, part, parts),
         gaCandidates: partOf(gaCandidates, part, parts),
         followUpCandidates: partOf(followUpCandidates, part, parts),
-        catalogCandidates: partOf(catalogCandidates, part, parts),
+        // Every part sees every category, each leaning its own way (PART_FOCUS),
+        // and asks its share of the list's catalog questions.
+        catalogCandidates,
+        catalogAtLeast: catalogFloor(catalogCandidates.length, target, parts),
         productCandidates: partOf(productCandidates, part, parts),
         pairCandidates: partOf(pairCandidates, part, parts),
       }),
@@ -577,6 +598,7 @@ async function generatePart({
   gaCandidates,
   followUpCandidates = [],
   catalogCandidates,
+  catalogAtLeast = Math.min(MIN_FROM_CATALOG, catalogCandidates.length),
   productCandidates,
   pairCandidates = [],
 }) {
@@ -632,7 +654,7 @@ ${
   }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogCandidates.length
       ? `
-- WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${Math.min(MIN_FROM_CATALOG, catalogCandidates.length)} shopping suggestions from those categories: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it; when a category lists several shoppers' budgets, ask a separate budget question at each of them, e.g. "best phones under 50,000 TL" and "which phone should I buy for 100,000 TL"), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.${
+- WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${catalogAtLeast} shopping suggestions from those categories, spread over all of them; a category may give several, each a different question: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it; when a category lists several shoppers' budgets, ask a separate budget question at each of them, e.g. "best phones under 50,000 TL" and "which phone should I buy for 100,000 TL"), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.${
           catalogCandidates.some((c) => c.slot === 'focus')
             ? ' Categories marked [focus] are the ones the brand put first: derive at least one suggestion from each of them before the others.'
             : ''

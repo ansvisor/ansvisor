@@ -88,6 +88,7 @@ const {
   SUGGESTIONS_ON_SMALL_PLANS,
   SUGGESTIONS_PER_REFRESH,
   mergeParts,
+  catalogFloor,
   partOf,
   refreshBrandSuggestions,
   suggestionTarget,
@@ -153,6 +154,17 @@ describe('partOf', () => {
       [4, 8],
     ]);
     expect(partOf(list, 0, 1)).toBe(list);
+  });
+});
+
+describe('catalogFloor', () => {
+  it('asks about one in five of a list from the catalog, up to four a category, split over the parts', () => {
+    // The call that found it: three categories over four parts gave one a part.
+    expect(catalogFloor(3, 100, 4)).toBe(3);
+    expect(catalogFloor(8, 100, 4)).toBe(5);
+    expect(catalogFloor(8, 25, 1)).toBe(5);
+    expect(catalogFloor(1, 100, 4)).toBe(1);
+    expect(catalogFloor(0, 100, 4)).toBe(0);
   });
 });
 
@@ -225,6 +237,25 @@ describe('refreshBrandSuggestions', () => {
     expect(firstPrompt).toContain('"q5"');
     expect(firstPrompt).not.toContain('"q2"');
     expect(inserted).toHaveLength(100);
+  });
+
+  it('shows every part every category, each asking its share of the catalog questions', async () => {
+    getCatalogSuggestionCandidates.mockResolvedValueOnce(
+      ['Tents', 'Backpacks', 'Sleeping bags'].map((category, i) => ({
+        category,
+        categoryId: `c${i}`,
+        products: 20,
+        priceLow: 1000,
+        priceHigh: 9000,
+        currency: 'USD',
+      })),
+    );
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    for (const [{ system, prompt }] of generateObject.mock.calls) {
+      expect(system).toContain('Derive at least 3 shopping suggestions');
+      expect(prompt).toContain('Tents');
+      expect(prompt).toContain('Sleeping bags');
+    }
   });
 
   it("asks a budget question at each of a wide category's budgets", async () => {
