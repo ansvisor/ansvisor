@@ -19390,6 +19390,16 @@
       "showAll": "显示全部表现",
       "order": "差距最大优先：在最多 AI 平台上处于偏后或缺失状态，其次按平均排名较差者排序。"
     },
+    "platformFilter": {
+      "label": "平台",
+      "title": "只显示某个 AI 平台追踪的提示词，并只用该平台的数据。",
+      "all": "所有平台",
+      "count": "· {count}",
+      "clear": "显示所有平台",
+      "hint": "Visibility、Mentions、Citations、Positions、Runs 和 Performance 计数仅来自 {platform} 的回答。选择“所有平台”即可重新合并所有平台。",
+      "noVisibilityForLocation": "选择了地点时，Visibility、Mentions 和 Citations 未按平台保存，因此显示 —。",
+      "failed": "无法读取该平台的数据，请稍后再试。"
+    },
     "stage": {
       "title": "按意图划分的漏斗阶段 Prompt：了解（TOFU）、比较（MOFU）和选择（BOFU），每个阶段显示其 Prompt 数量及所选范围内的平均可见度。",
       "all": "全部阶段",
@@ -19890,7 +19900,8 @@
       "tags": "标签",
       "work": "工作",
       "search": "搜索",
-      "searchValue": "“{text}”"
+      "searchValue": "“{text}”",
+      "platform": "平台"
     },
     "rowMenu": {
       "label": "{prompt}的操作",

@@ -19417,6 +19417,16 @@
       "showAll": "전체 실적 보기",
       "order": "가장 뒤처진 순: 대다수 AI 플랫폼에서 늦게 언급되거나 누락된 순, 그다음 평균 순위가 낮은 순입니다."
     },
+    "platformFilter": {
+      "label": "플랫폼",
+      "title": "하나의 AI 플랫폼이 추적하는 프롬프트를 그 플랫폼의 수치로만 보여 줍니다.",
+      "all": "모든 플랫폼",
+      "count": "· {count}",
+      "clear": "모든 플랫폼 보기",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs 및 Performance 개수는 {platform} 답변만 기준입니다. 모든 플랫폼을 선택하면 다시 합산됩니다.",
+      "noVisibilityForLocation": "위치를 선택하면 Visibility, Mentions, Citations가 플랫폼별로 저장되지 않아 —로 표시됩니다.",
+      "failed": "이 플랫폼의 수치를 읽지 못했습니다. 잠시 후 다시 시도하세요."
+    },
     "stage": {
       "title": "의도에 따른 퍼널 단계별 프롬프트: 알아보기(TOFU), 비교하기(MOFU), 선택하기(BOFU). 단계마다 프롬프트 수와 기간 내 평균 가시성을 보여 줍니다.",
       "all": "모든 단계",
@@ -19917,7 +19927,8 @@
       "tags": "태그",
       "work": "작업",
       "search": "검색",
-      "searchValue": "“{text}”"
+      "searchValue": "“{text}”",
+      "platform": "플랫폼"
     },
     "rowMenu": {
       "label": "{prompt} 작업",

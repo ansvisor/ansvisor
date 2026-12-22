@@ -65,6 +65,7 @@ const pageReads = vi.hoisted(() => ({
   readPromptsPageData: vi.fn(),
   readPromptVolumes: vi.fn(),
   readPromptTablePage: vi.fn(),
+  readPromptPlatformFigures: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
 vi.mock('@/lib/prompts-reads', async (importOriginal) => ({
@@ -304,6 +305,7 @@ beforeEach(() => {
     .mockImplementation((...args: unknown[]) => actions.getPromptsPageData(...args));
   pageReads.readPromptVolumes.mockReset().mockImplementation(volumesFromPageData);
   pageReads.readPromptTablePage.mockReset();
+  pageReads.readPromptPlatformFigures.mockReset();
   visibilityReads.getBrandFilterOptions
     .mockReset()
     .mockImplementation(async () => ({ regions: filterOptions.regions }));
@@ -3342,5 +3344,172 @@ describe('the filters on, as chips beside the count', () => {
     );
     expect(container.querySelector('[data-filter-chip="status"]')).toBeNull();
     expect(container.querySelector('[aria-label="Status"]')?.textContent).toContain('All');
+  });
+});
+
+describe('the platform filter (owner, 22 Dec 2026)', () => {
+  const both: Prompt = {
+    ...prompt,
+    id: 'p1',
+    text: 'Best coffee subscription?',
+    platforms: ['chatgpt-web', 'gemini-web'],
+  };
+  const geminiOnly: Prompt = {
+    ...prompt,
+    id: 'p2',
+    text: 'Espresso at home?',
+    platforms: ['gemini-web'],
+  };
+  const figures = (mentions: number) => ({
+    avgVisibility: 50,
+    avgVisibilityVisible: 50,
+    totalMentions: mentions,
+    totalCitations: 0,
+    runs: 10,
+    visibleRuns: 5,
+    visibilityRate: 50,
+    score: 40,
+    mentionAnswers: 5,
+    citationAnswers: 0,
+    positionFactor: null,
+    lastRunAt: '2026-12-20T09:00:00.000Z',
+  });
+  const dot = (id: string, label: string) => ({
+    id,
+    label,
+    state: 'early',
+    avg: 1,
+    runs: 10,
+    mentionedRuns: 5,
+  });
+  // Each prompt and platform's sums, as prompt_summaries_live gives them.
+  const sums = (promptId: string, platform: string, mentions: number) => ({
+    prompt_id: promptId,
+    platform,
+    runs: 10,
+    visible_runs: 5,
+    mention_answers: 5,
+    citation_answers: 0,
+    sum_visibility: 500,
+    sum_visibility_visible: 250,
+    total_mentions: mentions,
+    total_citations: 0,
+    sum_inv_position: 5,
+    inv_position_count: 5,
+    last_run_at: '2026-12-20T09:00:00.000Z',
+    position_sum: 5,
+    position_count: 5,
+    entity_sum: 20,
+    entity_count: 5,
+    prev_runs: 0,
+    prev_position_sum: 0,
+    prev_position_count: 0,
+    prev_visibility_stored: true,
+  });
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [both, geminiOnly] }],
+      visibility: { p1: figures(9), p2: figures(4) },
+      positions: {
+        p1: {
+          avg: 1,
+          delta: null,
+          dots: [dot('chatgpt-web', 'ChatGPT'), dot('gemini-web', 'Gemini')],
+          performance: 'best',
+        },
+        p2: { avg: 1, delta: null, dots: [dot('gemini-web', 'Gemini')], performance: 'best' },
+      },
+    });
+    pageReads.readPromptPlatformFigures.mockResolvedValue({
+      included: [
+        { id: 'chatgpt-web', label: 'ChatGPT' },
+        { id: 'gemini-web', label: 'Gemini' },
+      ],
+      visibility: [
+        sums('p1', 'chatgpt-web', 3),
+        sums('p1', 'gemini-web', 6),
+        sums('p2', 'gemini-web', 4),
+      ],
+      current: {},
+      previous: {},
+    });
+    window.history.replaceState(null, '', '/');
+  });
+
+  const shown = () =>
+    [both, geminiOnly].filter((p) => container.textContent?.includes(p.text)).map((p) => p.id);
+  const chips = () =>
+    [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
+
+  it('opens on the platform in the link, with its figures only, and its chip', async () => {
+    query.search = 'platform=chatgpt-web';
+    await render(false);
+    expect(pageReads.readPromptPlatformFigures).toHaveBeenCalledWith('b1', {
+      from: expect.any(String),
+      to: undefined,
+      region: undefined,
+    });
+    expect(shown()).toEqual(['p1']);
+    // ChatGPT's mentions only, not every platform's 9.
+    expect(cellOf(both, 'Mentions').textContent).toBe('3');
+    expect(chips()).toContain('Platform: ChatGPT');
+    expect(
+      container.querySelector('[data-platform-hint] [role="img"]')?.getAttribute('aria-label'),
+    ).toContain("for ChatGPT's answers only");
+    // The other logos fade.
+    const marks = [...cellOf(both, 'Platforms').querySelectorAll('[data-platforms] > [title]')];
+    expect(marks.map((m) => [m.getAttribute('title'), m.classList.contains('opacity-25')])).toEqual(
+      [
+        ['ChatGPT', false],
+        ['Gemini', true],
+      ],
+    );
+  });
+
+  it('goes back to every platform with the chip’s ×, and leaves the link', async () => {
+    query.search = 'platform=chatgpt-web';
+    window.history.replaceState(null, '', '/?platform=chatgpt-web');
+    await render(false);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-filter-chip="platform"] button')!.click(),
+    );
+    expect(shown()).toEqual(['p1', 'p2']);
+    expect(cellOf(both, 'Mentions').textContent).toBe('9');
+    expect(window.location.search).not.toContain('platform');
+  });
+
+  it('lists the platforms the prompts track, with their counts, and keeps the pick in the link', async () => {
+    await render(false);
+    expect(pageReads.readPromptPlatformFigures).not.toHaveBeenCalled();
+    const trigger = container.querySelector<HTMLButtonElement>('[aria-label="Platform"]')!;
+    expect(trigger.textContent).toContain('All platforms');
+    await act(async () => trigger.click());
+    const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')].map(
+      (el) => el.textContent,
+    );
+    expect(options).toEqual(['All platforms', 'ChatGPT· 1', 'Gemini· 2']);
+    const gemini = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) =>
+      el.textContent?.startsWith('Gemini'),
+    )!;
+    await act(async () => {
+      gemini.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => gemini.click());
+    await act(async () => {});
+    expect(window.location.search).toContain('platform=gemini-web');
+    expect(shown()).toEqual(['p1', 'p2']);
+    expect(cellOf(both, 'Mentions').textContent).toBe('6');
+    expect(container.querySelector('[data-platform-clear]')).not.toBeNull();
+  });
+
+  it('reads an unknown platform in the link as every platform', async () => {
+    query.search = 'platform=nope';
+    await render(false);
+    expect(pageReads.readPromptPlatformFigures).not.toHaveBeenCalled();
+    expect(shown()).toEqual(['p1', 'p2']);
+    expect(chips().some((c) => c?.startsWith('Platform'))).toBe(false);
   });
 });

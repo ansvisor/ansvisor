@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import { getPromptsPageData, type PromptsPageData } from '@/lib/actions/prompt';
+import {
+  getPromptPlatformFigures,
+  getPromptsPageData,
+  type PromptsPageData,
+} from '@/lib/actions/prompt';
 import { getPromptVolumes, getVolumeAnalysisStatus } from '@/lib/actions/volumes';
 import { getPromptMoves } from '@/lib/actions/lost-prompts';
 import { LOST_PERIODS } from '@/lib/lost-prompts';
@@ -9,6 +13,11 @@ import { PAGE_SIZE_OPTIONS } from '@/lib/page-size';
 import { cachedRead, forgetBrandReads, readCacheKey } from '@/lib/prompts-read-cache';
 import { buildPromptRosterSummary, buildPromptTablePage } from '@/lib/prompt-table-page';
 import { PERFORMANCE_FILTERS } from '@/lib/prompt-table';
+import {
+  PLATFORM_FILTER_IDS,
+  includedPlatformsOf,
+  platformFigures,
+} from '@/lib/prompt-platform-filter';
 import { STAGE_FILTERS } from '@/lib/prompt-stage-filter';
 
 /**
@@ -45,6 +54,8 @@ const tableQuery = z
     sort: z.string().max(20).nullable(),
     dir: z.enum(['asc', 'desc']),
     board: z.boolean(),
+    /** The platform filter: one platform's prompts and figures; null for every platform. */
+    platform: z.enum(PLATFORM_FILTER_IDS as [string, ...string[]]).nullish(),
     /** With the volumes: Demand, the stage menu and the Volume sort. */
     volumes: z.boolean(),
   })
@@ -88,6 +99,17 @@ const movesOptions = z
   })
   .strict();
 
+// The platform filter's read: the table's window and location.
+const platformFigureOptions = z
+  .object({
+    days: z.number().int().min(1).max(3650).nullish(),
+    from: z.string().max(40).nullish(),
+    to: z.string().max(40).nullish(),
+    region: z.string().max(32).nullish(),
+  })
+  .strict()
+  .nullish();
+
 const body = z.discriminatedUnion('read', [
   z.object({
     read: z.literal('pageData'),
@@ -95,6 +117,10 @@ const body = z.discriminatedUnion('read', [
   }),
   z.object({ read: z.literal('volumes'), args: z.tuple([z.guid()]) }),
   z.object({ read: z.literal('moves'), args: z.tuple([z.guid(), movesOptions]) }),
+  z.object({
+    read: z.literal('platformFigures'),
+    args: z.tuple([z.guid(), platformFigureOptions]),
+  }),
   z.object({
     read: z.literal('tablePage'),
     args: z.tuple([z.guid(), pageDataOptions, tableQuery]),
@@ -178,27 +204,52 @@ export async function POST(req: Request) {
       getPromptMoves(brandId, key),
     ).catch(() => null);
   };
+  // Each prompt and platform's sums over the window, through the minute's
+  // cache, for the platform filter.
+  const platformRowsFor = (options: z.infer<typeof platformFigureOptions>) => {
+    const key = {
+      days: orUndefined(options?.days),
+      from: orUndefined(options?.from),
+      to: orUndefined(options?.to),
+      region: orUndefined(options?.region),
+    };
+    return cachedRead(readCacheKey(user.id, brandId, 'platformFigures', key), () =>
+      getPromptPlatformFigures(brandId, key),
+    );
+  };
   type TableQuery = z.infer<typeof tableQuery>;
   type Volumes = Awaited<ReturnType<typeof volumesFor>>;
-  const tablePageOf = (
+  const tablePageOf = async (
     data: PromptsPageData,
     volumes: Volumes | null,
     query: TableQuery,
     moves: PromptMoves | null,
-  ) =>
-    buildPromptTablePage(
-      volumes
-        ? {
-            ...data,
-            volumes: volumes.volumes,
-            quota: volumes.quota,
-            volumesDegraded: volumes.degraded,
-          }
-        : data,
+    options: PageDataOptions,
+  ) => {
+    const platform = query.platform ?? null;
+    // A platform picked: its own figures stand in for every platform's.
+    const figures = platform
+      ? platformFigures(
+          await platformRowsFor(options),
+          platform,
+          data.promptSets.flatMap((ps) => ps.prompts),
+        )
+      : null;
+    return buildPromptTablePage(
+      {
+        ...data,
+        ...(volumes
+          ? { volumes: volumes.volumes, quota: volumes.quota, volumesDegraded: volumes.degraded }
+          : {}),
+        ...(figures ? { visibility: figures.visibility, positions: figures.positions } : {}),
+      },
       query as Parameters<typeof buildPromptTablePage>[1],
       Date.now(),
-      moveSets(moves),
+      moveSets(moves, platform),
+      // From every platform's Positions dots, before a platform's stand in.
+      includedPlatformsOf(data.positions),
     );
+  };
   let run: () => Promise<unknown>;
   if (parsed.data.read === 'pageData') {
     const options = parsed.data.args[1];
@@ -223,7 +274,9 @@ export async function POST(req: Request) {
           count > serverOver
             ? {
                 ...serverPageData(data, now),
-                serverPage: table ? tablePageOf(data, volumes, table, moves) : undefined,
+                serverPage: table
+                  ? await tablePageOf(data, volumes, table, moves, options)
+                  : undefined,
               }
             : data;
         // The column views come with the page's first read only, as before.
@@ -240,11 +293,14 @@ export async function POST(req: Request) {
         query.volumes ? volumesFor() : null,
         movesFor(options),
       ]);
-      return tablePageOf(data, volumes, query, moves);
+      return tablePageOf(data, volumes, query, moves, options);
     };
   } else if (parsed.data.read === 'moves') {
     const [, options] = parsed.data.args;
     run = () => getPromptMoves(brandId, options);
+  } else if (parsed.data.read === 'platformFigures') {
+    const [, options] = parsed.data.args;
+    run = () => platformRowsFor(options);
   } else {
     // The volumes and whether an analysis is running for the brand (null
     // when that can't be read: the page's "Analyzing…" on arrival), side by side.

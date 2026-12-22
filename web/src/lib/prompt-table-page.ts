@@ -15,6 +15,7 @@ import { stageSummaries, type StageFilter, type StageSummary } from '@/lib/promp
 import { matrixLocations } from '@/lib/prompt-location-matrix';
 import { countByStatus, promptStatus, type PromptStatusFilter } from '@/lib/prompt-status';
 import type { PromptMoveSets } from '@/lib/prompt-moves';
+import { countPlatforms, platformPrompts } from '@/lib/prompt-platform-filter';
 import {
   countPerformance,
   orderPrompts,
@@ -43,6 +44,12 @@ export interface PromptTableQuery {
   sort: string | null;
   dir: SortDir;
   board: boolean;
+  /**
+   * The platform filter: only the prompts tracking it. The caller gives
+   * that platform's figures in `data` (platformFigures). Absent or null:
+   * every platform.
+   */
+  platform?: string | null;
 }
 
 export interface PromptTablePage {
@@ -60,6 +67,8 @@ export interface PromptTablePage {
   /** For the title and the Status menu, out of every prompt. */
   statusCounts: Record<PromptStatusFilter, number>;
   performanceCounts: Record<PerformanceFilter, number>;
+  /** The platform filter's counts: the prompts tracking each, out of the search and Status. */
+  platformCounts?: Record<string, number>;
   stageSummary: Record<StageFilter, StageSummary>;
   tagOptions: string[];
   /** Every prompt's count, as the page's usage line reads `allPrompts.length`. */
@@ -83,6 +92,11 @@ export function buildPromptTablePage(
   now: number,
   /** The prompts lost and won over the period, for Lost and Won; null when unread. */
   moves: PromptMoveSets | null = null,
+  /**
+   * The platforms the plan includes, for the platform filter's counts;
+   * null counts every platform the prompts track.
+   */
+  includedPlatforms: readonly string[] | null = null,
 ): PromptTablePage {
   const prompts = data.promptSets.flatMap((ps) => ps.prompts);
   const volumeById = new Map(data.volumes.map((v) => [v.promptId, v]));
@@ -103,7 +117,8 @@ export function buildPromptTablePage(
     (p) => p.workStatus,
     now,
   );
-  const staged = stagePrompts(searched, query.stage, stageOf);
+  const platformed = platformPrompts(searched, query.platform ?? null);
+  const staged = stagePrompts(platformed, query.stage, stageOf);
   const filtered = orderPrompts(
     staged,
     { performance: query.performance, rawSort: query.sort, dir: query.dir },
@@ -119,7 +134,7 @@ export function buildPromptTablePage(
   // The two menus count for each other, as on the page: the stages out of
   // the performance picked.
   const stageSummary = stageSummaries(
-    performancePrompts(searched, query.performance, data.positions, moves),
+    performancePrompts(platformed, query.performance, data.positions, moves),
     stageOf,
     (p) => (data.visibility[p.id] ? (data.visibility[p.id].score ?? 0) : null),
   );
@@ -147,6 +162,11 @@ export function buildPromptTablePage(
     pageSize: query.pageSize,
     statusCounts: countByStatus(prompts, now),
     performanceCounts: countPerformance(staged, data.positions, moves),
+    platformCounts: Object.fromEntries(
+      Object.entries(countPlatforms(searched)).filter(
+        ([id]) => !includedPlatforms?.length || includedPlatforms.includes(id),
+      ),
+    ),
     stageSummary,
     tagOptions: tagOptionsOf(prompts),
     promptCount: prompts.length,

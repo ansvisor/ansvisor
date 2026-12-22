@@ -122,6 +122,28 @@ describe('buildPromptTablePage', () => {
     expect(buildPromptTablePage(data, { ...query, performance: 'won' }, NOW).total).toBe(0);
   });
 
+  it("keeps the platform's prompts, and counts each platform out of the search and Status", () => {
+    const tracked = prompts.map((p, i) =>
+      i < 3
+        ? { ...p, platforms: ['chatgpt-web', 'gemini-web'] }
+        : { ...p, platforms: ['grok-web'] },
+    );
+    const onPlatforms = {
+      ...data,
+      promptSets: [{ ...data.promptSets[0], prompts: tracked }],
+    } as PromptsPageData;
+    const page = buildPromptTablePage(onPlatforms, { ...query, platform: 'gemini-web' }, NOW);
+    expect(page.total).toBe(3);
+    expect(page.rows.map((p) => p.id).sort()).toEqual(['p0', 'p1', 'p2']);
+    // The Performance counts are the platform's rows'.
+    expect(page.performanceCounts.all).toBe(3);
+    expect(page.platformCounts).toEqual({ 'chatgpt-web': 3, 'gemini-web': 3, 'grok-web': 247 });
+    // Only the platforms the plan includes are counted, when they're known.
+    expect(
+      buildPromptTablePage(onPlatforms, query, NOW, null, ['gemini-web']).platformCounts,
+    ).toEqual({ 'gemini-web': 3 });
+  });
+
   it('sorts by the column asked for', () => {
     const page = buildPromptTablePage(data, { ...query, sort: 'visibility', dir: 'asc' }, NOW);
     expect(page.rows[0].id).toBe('p0');

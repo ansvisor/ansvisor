@@ -40,11 +40,19 @@ describe('parseWonPromptIds', () => {
           null,
         ],
       }),
-    ).toEqual({ ids: ['a', 'b'], tooLarge: false });
+    ).toEqual({
+      ids: ['a', 'b'],
+      tooLarge: false,
+      on: { a: ['chatgpt', 'gemini'], b: ['chatgpt'] },
+    });
   });
 
   it('says when 30 days were too large to read, and null for no answer', () => {
-    expect(parseWonPromptIds({ cells: [], too_large: true })).toEqual({ ids: [], tooLarge: true });
+    expect(parseWonPromptIds({ cells: [], too_large: true })).toEqual({
+      ids: [],
+      tooLarge: true,
+      on: {},
+    });
     expect(parseWonPromptIds(null)).toBeNull();
     expect(parseWonPromptIds([])).toBeNull();
   });
@@ -63,6 +71,8 @@ describe('buildPromptMoves', () => {
       won: ['c'],
       wonUnavailable: false,
       comparable: true,
+      lostOn: { a: ['chatgpt', 'gemini'], b: ['chatgpt'] },
+      wonOn: {},
     });
     const sets = moveSets(moves);
     expect(sets?.lost.has('a')).toBe(true);
@@ -76,8 +86,36 @@ describe('buildPromptMoves', () => {
       won: [],
       wonUnavailable: true,
       comparable: false,
+      lostOn: {},
+      wonOn: {},
     });
     expect(moveSets(null)).toBeNull();
+  });
+});
+
+describe('moveSets with a platform', () => {
+  const moves = buildPromptMoves(
+    'week',
+    { cells: [lostCell('a', 'chatgpt-web'), lostCell('b', 'gemini-web')] },
+    parseWonPromptIds({
+      cells: [
+        { prompt_id: 'c', platform: 'chatgpt-web', kind: 'new' },
+        { prompt_id: 'd', platform: 'perplexity-web', kind: 'up' },
+      ],
+    }),
+  );
+
+  it('keeps only the prompts lost or won on that engine', () => {
+    const sets = moveSets(moves, 'chatgpt-web');
+    expect([...(sets?.lost ?? [])]).toEqual(['a']);
+    expect([...(sets?.won ?? [])]).toEqual(['c']);
+    expect([...(moveSets(moves, 'grok-web')?.lost ?? [])]).toEqual([]);
+  });
+
+  it('keeps every prompt with no platform, or a read without the engines', () => {
+    expect([...(moveSets(moves)?.lost ?? [])]).toEqual(['a', 'b']);
+    const older = { ...moves, lostOn: undefined, wonOn: undefined };
+    expect([...(moveSets(older, 'chatgpt-web')?.won ?? [])]).toEqual(['c', 'd']);
   });
 });
 

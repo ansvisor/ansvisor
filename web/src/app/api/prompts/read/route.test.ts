@@ -16,8 +16,12 @@ const reads = vi.hoisted(() => ({
   getPromptVolumes: vi.fn(),
   getVolumeAnalysisStatus: vi.fn(),
   getPromptMoves: vi.fn(),
+  getPromptPlatformFigures: vi.fn(),
 }));
-vi.mock('@/lib/actions/prompt', () => ({ getPromptsPageData: reads.getPromptsPageData }));
+vi.mock('@/lib/actions/prompt', () => ({
+  getPromptsPageData: reads.getPromptsPageData,
+  getPromptPlatformFigures: reads.getPromptPlatformFigures,
+}));
 vi.mock('@/lib/actions/volumes', () => ({
   getPromptVolumes: reads.getPromptVolumes,
   getVolumeAnalysisStatus: reads.getVolumeAnalysisStatus,
@@ -118,6 +122,30 @@ describe('POST /api/prompts/read', () => {
     expect((await post({ read: 'moves', args: [BRAND, { period: 'year' }] })).status).toBe(400);
   });
 
+  it("reads each prompt and platform's figures for the platform filter, with the window", async () => {
+    user = { id: 'pf1' };
+    reads.getPromptPlatformFigures.mockResolvedValue({
+      included: [],
+      visibility: [],
+      current: {},
+      previous: {},
+    });
+    const res = await post({
+      read: 'platformFigures',
+      args: [BRAND, { from: '2026-12-01T00:00:00.000Z', region: null }],
+    });
+    expect(res.status).toBe(200);
+    expect(reads.getPromptPlatformFigures).toHaveBeenCalledWith(BRAND, {
+      days: undefined,
+      from: '2026-12-01T00:00:00.000Z',
+      to: undefined,
+      region: undefined,
+    });
+    expect(
+      (await post({ read: 'platformFigures', args: [BRAND, { platform: 'chatgpt-web' }] })).status,
+    ).toBe(400);
+  });
+
   it('refuses an unknown read, a bad brand id or an unknown option', async () => {
     for (const body of [
       { read: 'prompts', args: [BRAND] },
@@ -191,6 +219,41 @@ describe('POST /api/prompts/read', () => {
         expect.objectContaining({ days: 30, volumes: false }),
       );
       expect(reads.getPromptVolumes).not.toHaveBeenCalled();
+    });
+
+    it("keeps a platform's prompts, with that platform's figures", async () => {
+      user = { id: 'tp-platform' };
+      reads.getPromptsPageData.mockResolvedValue({
+        ...roster,
+        promptSets: [
+          {
+            prompts: roster.promptSets[0].prompts.map((p) => ({
+              ...p,
+              platforms: p.id === 'a' ? ['chatgpt-web'] : ['gemini-web'],
+            })),
+          },
+        ],
+      });
+      reads.getPromptPlatformFigures.mockResolvedValue({
+        included: [{ id: 'chatgpt-web', label: 'ChatGPT' }],
+        visibility: [],
+        current: {},
+        previous: {},
+      });
+      const res = await post({
+        read: 'tablePage',
+        args: [BRAND, { days: 30 }, { ...query, search: '', platform: 'chatgpt-web' }],
+      });
+      const { data } = await res.json();
+      expect(data.rows.map((p: { id: string }) => p.id)).toEqual(['a']);
+      expect(data.platformCounts).toEqual({ 'chatgpt-web': 1, 'gemini-web': 1 });
+      expect(data.positions.a.dots.map((d: { id: string }) => d.id)).toEqual(['chatgpt-web']);
+      expect(reads.getPromptPlatformFigures).toHaveBeenCalledTimes(1);
+      const unknown = await post({
+        read: 'tablePage',
+        args: [BRAND, { days: 30 }, { ...query, platform: 'nope' }],
+      });
+      expect(unknown.status).toBe(400);
     });
 
     it('reads the roster once a minute however often the page changes', async () => {

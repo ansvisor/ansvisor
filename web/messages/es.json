@@ -19446,6 +19446,16 @@
       "showAll": "Mostrar todo el rendimiento",
       "order": "Los más rezagados primero: ausentes o en últimas posiciones en la mayoría de plataformas de IA, seguidos de la peor posición media."
     },
+    "platformFilter": {
+      "label": "Plataforma",
+      "title": "Muestra los prompts que sigue una plataforma de IA, solo con las cifras de esa plataforma.",
+      "all": "Todas las plataformas",
+      "count": "· {count}",
+      "clear": "Mostrar todas las plataformas",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs y los recuentos de Performance son solo de las respuestas de {platform}. Elige Todas las plataformas para volver a juntarlas.",
+      "noVisibilityForLocation": "Con una ubicación elegida, Visibility, Mentions y Citations no se guardan por plataforma, así que muestran —.",
+      "failed": "No se pudieron leer las cifras de esta plataforma. Inténtalo de nuevo en un momento."
+    },
     "stage": {
       "title": "Prompts por etapa del embudo, según su intención: Aprender (TOFU), Comparar (MOFU) y Elegir (BOFU), cada una con sus prompts y su visibilidad media en el intervalo.",
       "all": "Todas las etapas",
@@ -19946,7 +19956,8 @@
       "tags": "Etiquetas",
       "work": "Trabajo",
       "search": "Búsqueda",
-      "searchValue": "«{text}»"
+      "searchValue": "«{text}»",
+      "platform": "Plataforma"
     },
     "rowMenu": {
       "label": "Acciones para {prompt}",

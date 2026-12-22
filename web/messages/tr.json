@@ -19569,6 +19569,16 @@
       "showAll": "Tüm performansı göster",
       "order": "En geride olanlar önce: en çok AI platformunda geç veya eksik olanlar, ardından ortalama konumu daha kötü olanlar."
     },
+    "platformFilter": {
+      "label": "Platform",
+      "title": "Bir yapay zeka platformunun izlediği prompt'ları, yalnız o platformun rakamlarıyla gösterir.",
+      "all": "Tüm platformlar",
+      "count": "· {count}",
+      "clear": "Tüm platformları göster",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs ve Performance sayıları yalnız {platform} cevaplarından. Bütün platformları birlikte görmek için Tüm platformlar'ı seçin.",
+      "noVisibilityForLocation": "Bir konum seçiliyken Visibility, Mentions ve Citations platform başına tutulmuyor, bu yüzden — görünür.",
+      "failed": "Bu platformun rakamları okunamadı. Birazdan tekrar deneyin."
+    },
     "stage": {
       "title": "Prompt'lar niyetlerine göre huni aşamalarında: Öğren (TOFU), Karşılaştır (MOFU) ve Seç (BOFU); her biri prompt sayısı ve seçili aralıktaki ortalama görünürlüğüyle.",
       "all": "Tüm aşamalar",
@@ -20069,7 +20079,8 @@
       "tags": "Etiketler",
       "work": "İş",
       "search": "Arama",
-      "searchValue": "“{text}”"
+      "searchValue": "“{text}”",
+      "platform": "Platform"
     },
     "rowMenu": {
       "label": "{prompt} için işlemler",
