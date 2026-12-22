@@ -19730,6 +19730,13 @@
         "tooLong": "Longer than {max} characters",
         "duplicate": "Already tracked or repeated in the file"
       },
+      "similar": {
+        "notice": "{count, plural, one {# valid prompt looks similar} other {# valid prompts look similar}} to prompts you already track or listed above. They will still be imported unless you skip them.",
+        "label": "Looks like: \"{match}\"",
+        "skip": "Skip",
+        "addAnyway": "Add anyway",
+        "skipped": "Skipped"
+      },
       "downloadNotImported": "Download not-imported prompts (.csv)",
       "downloadErrors": "Download errors (.csv)",
       "importButton": "Import {count, plural, one {# prompt} other {# prompts}}",
@@ -19935,6 +19942,11 @@
       "saveAndClose": "Save & close",
       "saveCountAndClose": "Save {count} & close",
       "duplicate": "This prompt is already tracked or in the list.",
+      "similar": {
+        "label": "Looks like: \"{match}\"",
+        "skip": "Skip",
+        "addAnyway": "Add anyway"
+      },
       "noneAdded": "Nothing was added: your plan limit is reached, or these prompts are already tracked.",
       "addFailed": "Failed to add prompts. Please try again.",
       "added": "{count, plural, one {{count} prompt} other {{count} prompts}} added",

@@ -38,6 +38,7 @@ import { cn } from '@/lib/utils';
 import { toCsv } from '@/lib/csv';
 import { formatNumber } from '@/lib/format';
 import { importPrompts } from '@/lib/actions/prompt';
+import { createPromptSimilarityIndex, type NearDuplicateMatch } from '@/lib/prompt-similarity';
 import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
   FILE_HEADERS,
@@ -158,6 +159,7 @@ export function BulkImportPrompts({
   const [importing, setImporting] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [summary, setSummary] = useState<ImportSummary | null>(null);
+  const [skippedRows, setSkippedRows] = useState<Set<number>>(() => new Set());
   const inputRef = useRef<HTMLInputElement>(null);
 
   const planSlots =
@@ -172,14 +174,41 @@ export function BulkImportPrompts({
     () => (sheet ? buildPreview(sheet, { existingTexts, freeSlots: -1 }) : null),
     [sheet, existingTexts],
   );
+  const nearMatches = useMemo(() => {
+    const map = new Map<number, NearDuplicateMatch>();
+    if (!preview) return map;
+    const index = createPromptSimilarityIndex(existingTexts);
+    for (const row of preview.rows) {
+      if (row.status !== 'valid') continue;
+      const match = index.findMatch(row.text);
+      if (match) map.set(row.row, match);
+      index.add(row.text);
+    }
+    return map;
+  }, [preview, existingTexts]);
+  const activeImportable = useMemo(
+    () => (preview ? preview.importable.filter((r) => !skippedRows.has(r.row)) : []),
+    [preview, skippedRows],
+  );
+  const skippedSimilarCount = preview ? preview.importable.length - activeImportable.length : 0;
   // Rows that will wait for a spot: one location each, past the free slots.
   const waitingRows =
-    planSlots !== -1 && preview ? Math.max(0, preview.counts.valid - planSlots) : 0;
+    planSlots !== -1 && preview ? Math.max(0, activeImportable.length - planSlots) : 0;
+
+  const toggleSkipRow = (rowNum: number) => {
+    setSkippedRows((prev) => {
+      const next = new Set(prev);
+      if (next.has(rowNum)) next.delete(rowNum);
+      else next.add(rowNum);
+      return next;
+    });
+  };
 
   const readFile = useCallback(
     async (file: File) => {
       setReadError(null);
       setSheet(null);
+      setSkippedRows(new Set());
       setSource('file');
       setPasted('');
       setFileName(file.name);
@@ -207,6 +236,7 @@ export function BulkImportPrompts({
     setReadError(null);
     setFileName(null);
     const rows = parsePasted(text);
+    setSkippedRows(new Set());
     setSheet(rows.length > 0 ? rows : null);
     setSource(rows.length > 0 ? 'paste' : null);
   };
@@ -222,9 +252,9 @@ export function BulkImportPrompts({
   const totalCandidates = (preview?.counts.valid ?? 0) + overRows.length;
 
   const handleImport = async () => {
-    if (!preview || preview.importable.length === 0 || importing) return;
+    if (!preview || activeImportable.length === 0 || importing) return;
     setImporting(true);
-    const rows = preview.importable.map((r, idx) => ({
+    const rows = activeImportable.map((r, idx) => ({
       idx,
       text: r.text,
       // A row's own topic wins; else the one picked for the batch, by its id.
@@ -238,7 +268,7 @@ export function BulkImportPrompts({
     const done: ImportSummary = {
       added: 0,
       waiting: 0,
-      duplicates: preview.counts.duplicates,
+      duplicates: preview.counts.duplicates + skippedSimilarCount,
       errors: preview.counts.errors,
       notRead: preview.truncated,
       analysisStarted: false,
@@ -488,6 +518,12 @@ export function BulkImportPrompts({
           {preview.extraColumns && (
             <p className="text-xs text-muted-foreground">{t('extraColumns')}</p>
           )}
+          {nearMatches.size > 0 && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-500" />
+              <p>{t('similar.notice', { count: nearMatches.size })}</p>
+            </div>
+          )}
 
           {waitingRows > 0 && (
             <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-900/50 dark:bg-amber-950/30">
@@ -538,32 +574,54 @@ export function BulkImportPrompts({
                 </tr>
               </thead>
               <tbody>
-                {preview.rows.slice(0, PREVIEW_ROWS).map((r) => (
-                  <tr key={r.row} className="border-t align-top">
-                    <td className="px-2 py-1.5 tabular-nums text-muted-foreground">{r.row}</td>
-                    <td className="px-2 py-1.5 break-words">
-                      {r.text || '—'}
-                      {(r.topic || r.tags.length > 0) && (
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                          {[r.topic, r.tags.join(', ')].filter(Boolean).join(' · ')}
-                        </p>
-                      )}
-                    </td>
-                    <td className="px-2 py-1.5">
-                      <Badge
-                        variant="outline"
-                        className={cn('text-[10px]', STATUS_BADGE[r.status].className)}
-                      >
-                        {t(`status.${r.status}`)}
-                      </Badge>
-                      {reasonKey(r) && (
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                          {t(`reason.${reasonKey(r)}`, { max: MAX_PROMPT_LENGTH })}
-                        </p>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {preview.rows.slice(0, PREVIEW_ROWS).map((r) => {
+                  const near = nearMatches.get(r.row);
+                  const isSkippedSimilar = near !== undefined && skippedRows.has(r.row);
+                  return (
+                    <tr key={r.row} className="border-t align-top">
+                      <td className="px-2 py-1.5 tabular-nums text-muted-foreground">{r.row}</td>
+                      <td className="px-2 py-1.5 break-words">
+                        {r.text || '—'}
+                        {(r.topic || r.tags.length > 0) && (
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            {[r.topic, r.tags.join(', ')].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
+                        {near && (
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-amber-700 dark:text-amber-400">
+                            <span>{t('similar.label', { match: near.text })}</span>
+                            <button
+                              type="button"
+                              onClick={() => toggleSkipRow(r.row)}
+                              disabled={importing}
+                              className="font-medium underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-200"
+                            >
+                              {t(isSkippedSimilar ? 'similar.addAnyway' : 'similar.skip')}
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-2 py-1.5">
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            'text-[10px]',
+                            isSkippedSimilar
+                              ? STATUS_BADGE.duplicate.className
+                              : STATUS_BADGE[r.status].className,
+                          )}
+                        >
+                          {isSkippedSimilar ? t('similar.skipped') : t(`status.${r.status}`)}
+                        </Badge>
+                        {reasonKey(r) && (
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            {t(`reason.${reasonKey(r)}`, { max: MAX_PROMPT_LENGTH })}
+                          </p>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -612,7 +670,7 @@ export function BulkImportPrompts({
             <Button
               type="button"
               onClick={handleImport}
-              disabled={importing || preview.counts.valid === 0}
+              disabled={importing || activeImportable.length === 0}
             >
               {importing ? (
                 <Loader2 className="me-2 h-4 w-4 animate-spin" />
@@ -624,7 +682,7 @@ export function BulkImportPrompts({
                     done: formatNumber(Math.min(progress.done, progress.total)),
                     total: formatNumber(progress.total),
                   })
-                : t('importButton', { count: preview.counts.valid })}
+                : t('importButton', { count: activeImportable.length })}
             </Button>
           </div>
         </>

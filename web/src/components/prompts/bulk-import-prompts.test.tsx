@@ -262,4 +262,43 @@ describe('BulkImportPrompts', () => {
       expect.stringContaining('Best matcha?'),
     ]);
   });
+
+  it('warns on near-duplicates non-blockingly and lets the user skip or add anyway', async () => {
+    await act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <BulkImportPrompts
+            brandId="b1"
+            existingTexts={['best running shoes for women']}
+            topics={TOPICS}
+            defaults={{ platforms: ['chatgpt-web'], models: [] }}
+            defaultRegion="US"
+            quota={null}
+            limitActions={null}
+            onImported={onImported}
+            onDone={onDone}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    await paste("Best women's running shoes?\nTop yoga mat brands\nTop yoga mat brand?");
+
+    expect(container.textContent).toContain('Looks like: "best running shoes for women"');
+    expect(container.textContent).toContain('Looks like: "Top yoga mat brands"');
+    expect(button('Import 3 prompts')).toBeDefined();
+
+    // Skip the first near-duplicate, then undo via Add anyway.
+    await act(async () => button('Skip')!.click());
+    expect(button('Import 2 prompts')).toBeDefined();
+    expect(container.textContent).toContain('Skipped');
+
+    await act(async () => button('Add anyway')!.click());
+    expect(button('Import 3 prompts')).toBeDefined();
+
+    // Skip again and import only the remaining two prompts.
+    await act(async () => button('Skip')!.click());
+    await act(async () => button('Import 2 prompts')!.click());
+    const sent = importPrompts.mock.calls[0][1] as { text: string }[];
+    expect(sent.map((r) => r.text)).toEqual(['Top yoga mat brands', 'Top yoga mat brand?']);
+  });
 });

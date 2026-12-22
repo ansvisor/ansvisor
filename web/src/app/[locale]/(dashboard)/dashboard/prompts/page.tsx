@@ -94,6 +94,7 @@ const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
   board: SquareKanban,
 };
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
+import { createPromptSimilarityIndex } from '@/lib/prompt-similarity';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
 import { promptKey } from '@/lib/prompt-import';
@@ -796,6 +797,7 @@ function AddPromptDialog({
   // The brand has no topic yet: the dialog asks for one instead of the form.
   const [noTopics, setNoTopics] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dismissedNearKey, setDismissedNearKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [mode, setMode] = useState<'single' | 'bulk'>('single');
   // Prompts queued with "Add to list", not saved yet: each keeps the topic and
@@ -822,6 +824,7 @@ function AddPromptDialog({
     PROMPT_ADD.started();
     setText('');
     setError(null);
+    setDismissedNearKey(null);
     setNoTopics(false);
     setMode('single');
     setStaged([]);
@@ -849,7 +852,14 @@ function AddPromptDialog({
   };
 
   const enginesChosen = scrapers.length > 0 || models.length > 0;
-  const takenKeys = new Set([...existingTexts, ...staged.map((s) => s.text)].map(promptKey));
+  const takenKeys = useMemo(
+    () => new Set([...existingTexts, ...staged.map((s) => s.text)].map(promptKey)),
+    [existingTexts, staged],
+  );
+  const similarityIndex = useMemo(
+    () => createPromptSimilarityIndex([...existingTexts, ...staged.map((s) => s.text)]),
+    [existingTexts, staged],
+  );
 
   /** Queue the typed prompt below the form and clear the field for the next one. */
   const addToList = () => {
@@ -865,12 +875,18 @@ function AddPromptDialog({
     ]);
     setText('');
     setError(null);
+    setDismissedNearKey(null);
     setRefocusText((n) => n + 1);
   };
 
   // What a save writes: the list, plus a typed prompt not queued yet.
   const typed = text.trim().replace(/\s+/g, ' ');
-  const typedCounts = !!typed && enginesChosen && !takenKeys.has(promptKey(typed));
+  const typedKey = typed ? promptKey(typed) : '';
+  const typedCounts = !!typed && enginesChosen && !takenKeys.has(typedKey);
+  const typedNearMatch = useMemo(
+    () => (typed && !takenKeys.has(typedKey) ? similarityIndex.findMatch(typed) : null),
+    [typed, typedKey, takenKeys, similarityIndex],
+  );
   const toSave = [
     ...staged,
     ...(typedCounts ? [{ key: 'typed', text: typed, category, platforms: scrapers, models }] : []),
@@ -923,6 +939,7 @@ function AddPromptDialog({
       PROMPT_ADD.completed();
       setStaged([]);
       setText('');
+      setDismissedNearKey(null);
       if (closeAfter) onClose();
       else setRefocusText((n) => n + 1);
       onAdded();
@@ -1005,6 +1022,34 @@ function AddPromptDialog({
                 </Button>
 
                 {error && <p className="text-xs text-red-500">{error}</p>}
+
+                {typedNearMatch && dismissedNearKey !== typedKey && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                    <span className="min-w-0 flex-1 break-words">
+                      {t('similar.label', { match: typedNearMatch.text })}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setText('');
+                          setDismissedNearKey(null);
+                          setRefocusText((n) => n + 1);
+                        }}
+                        className="font-medium underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-100"
+                      >
+                        {t('similar.skip')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDismissedNearKey(typedKey)}
+                        className="font-medium underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-100"
+                      >
+                        {t('similar.addAnyway')}
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {staged.length > 0 && (
                   <div className="space-y-1.5">
