@@ -7990,6 +7990,7 @@
         "citations dropped",
         "text changed",
         "content change",
+        "out-of-date year",
         "breadcrumb",
         "audit score",
         "target prompts",
@@ -8017,6 +8018,8 @@
       ],
       "synonyms": [
         "audit results",
+        "old year in the title",
+        "wrong year in the heading",
         "lost citations after an edit",
         "why did citations drop",
         "page rewrite lost citations",
@@ -8080,7 +8083,7 @@
         },
         {
           "heading": "Categories",
-          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations and meta description. **llms.txt presence** is listed here for information only."
+          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations and meta description. **llms.txt presence** is listed here for information only."
         },
         {
           "heading": "Your next goal",
@@ -8149,6 +8152,10 @@
         {
           "heading": "Authority links",
           "text": "**Outbound authority links** passes with links to 2 authority sites and warns at 1. Open it to see which sites counted, other sites the page links to that don't, and **What counts**: government and academic sites (.gov, .edu and their country forms, such as .gov.tr or .ac.uk), international bodies (any .int site, un.org, europa.eu…), reference and research sites, standards and the platforms' own docs (Wikipedia, doi.org, arXiv, rfc-editor.org, schema.org, developers.google.com…), major news, and the sites your brand trusts. Add those in **Settings › Content**; **Edit in Settings** takes you there."
+        },
+        {
+          "heading": "Out-of-date year",
+          "text": "**Out-of-date year** looks for years in the page's title, its main heading (H1) and its social title (og:title), and compares the newest one with the year of the audit. A title such as \"Best CRMs of 2024\" tells readers and AI engines the page is old, even when its text was updated since. No year, this year or next year passes. Last year raises a warning, and an older year fails. A range counts as its end, so \"2019–2026\" is read as 2026. The year a business began, such as \"since 1998\" or \"founded in 2005\", doesn't count, in English and Turkish. The finding names the year and where it is. Review the page before you change the year."
         },
         {
           "heading": "Hreflang annotations",

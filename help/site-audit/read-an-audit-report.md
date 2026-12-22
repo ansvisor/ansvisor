@@ -1,8 +1,8 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, citations dropped, text changed, content change, breadcrumb, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot]
-synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
+keywords: [audit report, citations dropped, text changed, content change, out-of-date year, breadcrumb, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot]
+synonyms: [audit results, old year in the title, wrong year in the heading, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
 plan: all
 updated: 2026-12-22
 last_checked: 2026-12-22
@@ -29,7 +29,7 @@ The note needs a drop of at least 40% and at least 5 citations, and a week of an
 
 - **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.
 - **Content** (25%): whether the page answers its question directly and completely.
-- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.
+- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness and out-of-date years.
 - **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.
 - **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations and meta description. **llms.txt presence** is listed here for information only.
 
@@ -122,6 +122,10 @@ Ansvisor's own request in **AI bot access**, like its other reads of your site, 
 ## Authority links
 
 **Outbound authority links** passes with links to 2 authority sites and warns at 1. Open it to see which sites counted, other sites the page links to that don't, and **What counts**: government and academic sites (.gov, .edu and their country forms, such as .gov.tr or .ac.uk), international bodies (any .int site, un.org, europa.eu…), reference and research sites, standards and the platforms' own docs (Wikipedia, doi.org, arXiv, rfc-editor.org, schema.org, developers.google.com…), major news, and the sites your brand trusts. Add those in **Settings › Content**; **Edit in Settings** takes you there.
+
+## Out-of-date year
+
+**Out-of-date year** looks for years in the page's title, its main heading (H1) and its social title (og:title), and compares the newest one with the year of the audit. A title such as "Best CRMs of 2024" tells readers and AI engines the page is old, even when its text was updated since. No year, this year or next year passes. Last year raises a warning, and an older year fails. A range counts as its end, so "2019–2026" is read as 2026. The year a business began, such as "since 1998" or "founded in 2005", doesn't count, in English and Turkish. The finding names the year and where it is. Review the page before you change the year.
 
 ## Hreflang annotations
 

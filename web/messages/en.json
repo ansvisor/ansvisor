@@ -11253,6 +11253,12 @@
         "why": "Stale content gets downranked for time-sensitive queries. Re-publishing dates resets the clock.",
         "howToFix": "Refresh top pages at least annually. Bump dateModified when you do."
       },
+      "stale-year": {
+        "label": "Out-of-date year",
+        "what": "The newest year named in the title, the H1 and og:title is the current or next year, or none is named. A range counts as its end; the year a business began (since 1998) is left out.",
+        "why": "A title such as Best CRMs of 2024 tells readers and AI engines the page is out of date, even when its text was updated since.",
+        "howToFix": "Review the page, then update the year in its title, H1 and og:title, or leave the year out when the page isn't tied to one."
+      },
       "technical-terms": {
         "label": "Technical term density",
         "what": "Domain-specific terminology indicating real expertise vs surface-level writing.",

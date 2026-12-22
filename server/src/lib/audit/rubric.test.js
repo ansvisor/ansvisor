@@ -64,6 +64,7 @@ describe('rubric evidence levels', () => {
         'byline-depth',
         'first-person',
         'case-study-evidence',
+        'stale-year',
       ].sort(),
     );
   });

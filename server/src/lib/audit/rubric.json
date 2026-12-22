@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 52,
+  "totalSignals": 53,
   "categories": [
     {
       "key": "structure",
@@ -292,6 +292,17 @@
       "source": "Google freshness algorithm docs",
       "impactTier": "standard",
       "evidenceLevel": "strong"
+    },
+    {
+      "key": "stale-year",
+      "category": "authority",
+      "label": "Out-of-date year",
+      "what": "The newest year named in the title, the H1 and og:title is the current or next year, or none is named. A range counts as its end; the year a business began (since 1998) is left out.",
+      "why": "A title such as Best CRMs of 2024 tells readers and AI engines the page is out of date, even when its text was updated since.",
+      "howToFix": "Review the page, then update the year in its title, H1 and og:title, or leave the year out when the page isn't tied to one.",
+      "source": "Ahrefs AI citation freshness study (Jul 2025)",
+      "impactTier": "standard",
+      "evidenceLevel": "likely"
     },
     {
       "key": "technical-terms",

@@ -109,7 +109,7 @@ Once a page has three audits, the gauge shows its score with a range, such as **
 |---|---|---|---|
 | **Structure** | 25% | Whether an AI engine can parse the page | Heading hierarchy, JSON-LD, FAQ schema, lists and tables, alt text, Open Graph |
 | **Content** | 25% | Whether the page answers its question directly and completely | Direct answer, BLUF, sub-query coverage, in-line definitions, readability |
-| **Authority** | 20% | Whether the page reads as expert and sourced | Author byline, citations, statistics, quotations, freshness |
+| **Authority** | 20% | Whether the page reads as expert and sourced | Author byline, citations, statistics, quotations, freshness, out-of-date years |
 | **E-E-A-T** | 20% | Experience, expertise and trust signals | First-person evidence, case studies, author credentials, your brand in Wikidata, privacy and contact pages |
 | **Trust** | 10% | Crawl-time and share-time basics | AI bot access (robots.txt and a live test), HTTPS, canonical URL, hreflang annotations, meta description (llms.txt is shown for information only) |
 
@@ -120,6 +120,8 @@ A category's score is the average of its signals, each counting the same; the to
 **Main text without JavaScript** compares the page's main text, as a browser renders it, with the HTML the first AI bot let in got during the live test, before any JavaScript ran. AI crawlers don't run JavaScript, so text only a script writes is text they never see. Menus and footers don't count; 10% or less missing passes, up to 30% warns, and more fails. With no AI bot let in, it shows n/a, and so it does when the bot got bot protection's own page with a 200 (a challenge or block page, much shorter than the page and marked as one) instead of the page, rather than counting the page's text as JavaScript's.
 
 **llms.txt presence** doesn't count toward the score: there's little evidence it helps (most llms.txt files are never requested by AI crawlers, and Google says it has no effect). The report still shows whether the site has one.
+
+**Out-of-date year** reads the years named in the page's `<title>`, first H1 and `og:title`, from 1990 up to next year, and compares the newest with the year the audit ran. No year, the current year or the next one passes; last year warns; an older one fails. A range counts as its end ("2019–2026" is 2026). The year a business began, such as "since 1998", "founded in 2005" or "1998'den beri", is left out (English and Turkish). The finding names the year and the fields it is in.
 
 On multi-language or multi-country pages, **Hreflang annotations** checks `<link rel="alternate" hreflang="…" href="…">` tags for valid BCP 47 language-region codes (rejecting mistakes such as `en-UK` or `english`), a self-referencing link, and an `x-default` fallback. Return links on other pages aren't fetched during a single-page audit. Single-language pages with no hreflang tags show this signal as n/a.
 
