@@ -8054,7 +8054,8 @@
         "Mark fixed",
         "AnsvisorBot",
         "section length",
-        "out-of-date year"
+        "out-of-date year",
+        "visible date"
       ],
       "synonyms": [
         "audit results",
@@ -8108,7 +8109,11 @@
         "dateModified",
         "lastmod",
         "old year in the title",
-        "wrong year in the heading"
+        "wrong year in the heading",
+        "published date",
+        "updated date",
+        "no date on the article",
+        "byline date"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8127,7 +8132,7 @@
         },
         {
           "heading": "Categories",
-          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only."
+          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only."
         },
         {
           "heading": "Your next goal",
@@ -8204,6 +8209,10 @@
         {
           "heading": "Out-of-date year",
           "text": "**Out-of-date year** looks for years in the page's title, its main heading (H1) and its social title (og:title), and compares the newest one with the year of the audit. A title such as \"Best CRMs of 2024\" tells readers and AI engines the page is old, even when its text was updated since. No year, this year or next year passes. Last year raises a warning, and an older year fails. A range counts as its end, so \"2019–2026\" is read as 2026. The year a business began, such as \"since 1998\" or \"founded in 2005\", doesn't count, in English and Turkish. The finding names the year and where it is. Review the page before you change the year."
+        },
+        {
+          "heading": "Visible date",
+          "text": "**Visible date** checks that an article shows when it was published or last updated, where a reader can see it: in the byline, in a date element, or after a word such as \"Updated\" or \"Güncellendi\". AI engines read dates as text and favour recent pages, and a date kept only in the page's code is one most of them never see. A date in the first quarter of the page, at most two years old, passes. A date only further down, such as in the footer, or an older one, raises a warning; no visible date fails. Dates in English and Turkish are read, written out or as numbers. Pages that aren't articles, such as the home page or a product page, show n/a."
         },
         {
           "heading": "Hreflang annotations",

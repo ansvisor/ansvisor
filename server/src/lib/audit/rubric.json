@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 56,
+  "totalSignals": 57,
   "categories": [
     {
       "key": "structure",
@@ -15,7 +15,7 @@
       "label": "Authority",
       "weight": 0.2,
       "description": "Whether your page reads as authored by an expert, citing real sources. Bylines, citations, statistics, quotations, freshness, technical terms.",
-      "signalCount": 8
+      "signalCount": 10
     },
     {
       "key": "content",
@@ -314,6 +314,17 @@
       "source": "Ahrefs AI citation freshness study (Jul 2025)",
       "impactTier": "standard",
       "evidenceLevel": "likely"
+    },
+    {
+      "key": "visible-date",
+      "category": "authority",
+      "label": "Visible date",
+      "what": "An article shows a published or updated date a reader can see, in its byline, a time element or a line such as Updated 3 Dec 2026, in the first quarter of its text, and at most two years old. Pages that aren't articles are n/a.",
+      "why": "AI engines read dates as text and favour recent pages. A date only in the markup is one most of them never see.",
+      "howToFix": "Show the published or last updated date in the byline under the title, and update it when you revise the page.",
+      "source": "Ahrefs AI citation freshness study (Jul 2025); Fang et al., date cues in LLM reranking (2025)",
+      "impactTier": "medium",
+      "evidenceLevel": "strong"
     },
     {
       "key": "technical-terms",
