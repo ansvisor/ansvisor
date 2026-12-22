@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 61,
+  "totalSignals": 62,
   "categories": [
     {
       "key": "structure",
@@ -29,7 +29,7 @@
       "label": "Trust",
       "weight": 0.1,
       "description": "Crawl-time + share-time trust signals: HTTPS, canonical, hreflang, Bing content controls, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only.",
-      "signalCount": 8
+      "signalCount": 10
     },
     {
       "key": "eeat",
@@ -590,6 +590,17 @@
       "source": "Microsoft Bing webmaster documentation (noarchive / nocache)",
       "impactTier": "medium",
       "evidenceLevel": "strong"
+    },
+    {
+      "key": "gated-content",
+      "category": "trust",
+      "label": "Main text not behind a wall",
+      "what": "The page's main text can be read without signing in or subscribing. Gated pages warn when they keep a readable lead of 150 words or more and fail without one.",
+      "why": "AI engines can only quote and cite text they can read. A paywall or login wall leaves them nothing past the wall, however the page looks to a signed-in owner.",
+      "howToFix": "Keep a readable lead of at least 150 words above the wall, and mark the gated part with isAccessibleForFree and hasPart in the page's structured data. Take the wall off pages meant to be cited.",
+      "source": "Google Search Central, structured data for subscription and paywalled content",
+      "impactTier": "medium",
+      "evidenceLevel": "likely"
     },
     {
       "key": "viewport",

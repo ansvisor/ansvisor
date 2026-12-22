@@ -60,6 +60,7 @@ describe('rubric evidence levels', () => {
         'h2-coverage',
         'question-headings',
         'embedded-main-content',
+        'gated-content',
         'section-length',
         'section-answers',
         'sub-query-coverage',

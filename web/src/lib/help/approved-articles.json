@@ -8059,7 +8059,8 @@
         "question headings",
         "answer-first sections",
         "facts visible",
-        "content locked in embeds"
+        "content locked in embeds",
+        "paywall"
       ],
       "synonyms": [
         "audit results",
@@ -8130,7 +8131,11 @@
         "canvas",
         "PDF as content",
         "calculator widget",
-        "chart image"
+        "chart image",
+        "login wall",
+        "subscribe to continue",
+        "members only",
+        "gated content"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8149,7 +8154,7 @@
         },
         {
           "heading": "Categories",
-          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, question headings, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely, such as answer-first sections.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only."
+          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, question headings, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely, such as answer-first sections.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls, main text behind a wall and meta description. **llms.txt presence** is listed here for information only."
         },
         {
           "heading": "Your next goal",
@@ -8246,6 +8251,10 @@
         {
           "heading": "Bing content controls",
           "text": "**Bing content controls** checks the page's robots and bingbot tags, plus its X-Robots-Tag response header, for settings that keep Microsoft Copilot from quoting the page. Rules meant only for googlebot don't count here.\n\nIt passes when none of noarchive, nocache or nosnippet is set, and max-snippet isn't below 50. It warns when nocache is set (on its own or alongside noarchive), or when max-snippet is below 50. It fails when noarchive is set without nocache, or when nosnippet is set. Open the finding to see which setting was found and where it came from."
+        },
+        {
+          "heading": "Main text not behind a wall",
+          "text": "**Main text not behind a wall** checks that AI engines can read the page's main text without signing in or subscribing. It looks for the page's paywall markup, wall phrases such as \"subscribe to continue\" or \"devamını okumak için abone olun\", and a password field in the main area beside little text. A login form in the header or a newsletter box doesn't count. No wall passes. A gated page that keeps at least 150 readable words above the wall raises a warning, as AI engines can quote only that part; gated main text with less fails."
         },
         {
           "heading": "Breadcrumbs",
