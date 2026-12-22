@@ -19774,6 +19774,17 @@
       "other": "その他"
     },
     "noSearchMatch": "検索に一致するPromptはありません。",
+    "filterChips": {
+      "label": "有効なフィルター",
+      "chip": "{name}: {value}",
+      "remove": "{name}フィルターを解除",
+      "clear": "フィルターをクリア",
+      "stage": "ステージ",
+      "tags": "タグ",
+      "work": "作業",
+      "search": "検索",
+      "searchValue": "「{text}」"
+    },
     "rowMenu": {
       "label": "{prompt}の操作",
       "pause": "追跡を一時停止",
@@ -19787,17 +19798,6 @@
     },
     "workFilter": {
       "all": "すべての作業"
-    },
-    "filterChips": {
-      "label": "有効なフィルター",
-      "chip": "{name}: {value}",
-      "remove": "{name}フィルターを解除",
-      "clear": "フィルターをクリア",
-      "stage": "ステージ",
-      "tags": "タグ",
-      "work": "作業",
-      "search": "検索",
-      "searchValue": "「{text}」"
     },
     "suggestButton": {
       "label": "プロンプトを提案",

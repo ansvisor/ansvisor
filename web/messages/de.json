@@ -19785,6 +19785,17 @@
       "other": "Sonstiges"
     },
     "noSearchMatch": "Keine Prompts passen zu Ihrer Suche.",
+    "filterChips": {
+      "label": "Aktive Filter",
+      "chip": "{name}: {value}",
+      "remove": "Filter {name} entfernen",
+      "clear": "Filter zurücksetzen",
+      "stage": "Phase",
+      "tags": "Tags",
+      "work": "Arbeit",
+      "search": "Suche",
+      "searchValue": "„{text}“"
+    },
     "rowMenu": {
       "label": "Aktionen für {prompt}",
       "pause": "Tracking pausieren",
@@ -19798,17 +19809,6 @@
     },
     "workFilter": {
       "all": "Alle Arbeit"
-    },
-    "filterChips": {
-      "label": "Aktive Filter",
-      "chip": "{name}: {value}",
-      "remove": "Filter {name} entfernen",
-      "clear": "Filter zurücksetzen",
-      "stage": "Phase",
-      "tags": "Tags",
-      "work": "Arbeit",
-      "search": "Suche",
-      "searchValue": "„{text}“"
     },
     "suggestButton": {
       "label": "Prompts vorschlagen",

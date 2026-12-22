@@ -19546,6 +19546,17 @@
       "other": "Other"
     },
     "noSearchMatch": "No prompts match your search.",
+    "filterChips": {
+      "label": "Filters on",
+      "chip": "{name}: {value}",
+      "remove": "Remove the {name} filter",
+      "clear": "Clear filters",
+      "stage": "Stage",
+      "tags": "Tags",
+      "work": "Work",
+      "search": "Search",
+      "searchValue": "“{text}”"
+    },
     "rowMenu": {
       "label": "Actions for {prompt}",
       "pause": "Pause tracking",
@@ -19559,17 +19570,6 @@
     },
     "workFilter": {
       "all": "All work"
-    },
-    "filterChips": {
-      "label": "Filters on",
-      "chip": "{name}: {value}",
-      "remove": "Remove the {name} filter",
-      "clear": "Clear filters",
-      "stage": "Stage",
-      "tags": "Tags",
-      "work": "Work",
-      "search": "Search",
-      "searchValue": "“{text}”"
     },
     "suggestButton": {
       "label": "Suggest prompts",

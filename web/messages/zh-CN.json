@@ -19723,6 +19723,17 @@
       "other": "其他"
     },
     "noSearchMatch": "没有符合搜索的 Prompt。",
+    "filterChips": {
+      "label": "已启用的筛选",
+      "chip": "{name}：{value}",
+      "remove": "移除{name}筛选",
+      "clear": "清除筛选",
+      "stage": "阶段",
+      "tags": "标签",
+      "work": "工作",
+      "search": "搜索",
+      "searchValue": "“{text}”"
+    },
     "rowMenu": {
       "label": "{prompt}的操作",
       "pause": "暂停追踪",
@@ -19736,17 +19747,6 @@
     },
     "workFilter": {
       "all": "全部工作"
-    },
-    "filterChips": {
-      "label": "已启用的筛选",
-      "chip": "{name}：{value}",
-      "remove": "移除{name}筛选",
-      "clear": "清除筛选",
-      "stage": "阶段",
-      "tags": "标签",
-      "work": "工作",
-      "search": "搜索",
-      "searchValue": "“{text}”"
     },
     "suggestButton": {
       "label": "推荐提示词",

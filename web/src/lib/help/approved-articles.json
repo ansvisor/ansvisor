@@ -303,7 +303,12 @@
         "ai revenue",
         "key events"
       ],
-      "synonyms": ["key metrics", "objectives", "set goals", "performance targets"],
+      "synonyms": [
+        "key metrics",
+        "objectives",
+        "set goals",
+        "performance targets"
+      ],
       "plan": "all",
       "updated": "2026-12-18",
       "sections": [
@@ -341,8 +346,21 @@
       "id": "action-center/action-center-overview",
       "title": "Action Center overview",
       "route": "/dashboard/action-center",
-      "keywords": ["action center", "actions", "signals", "kpis", "history", "prioritized work"],
-      "synonyms": ["to-do list", "work list", "what to do next", "recommendations", "home page"],
+      "keywords": [
+        "action center",
+        "actions",
+        "signals",
+        "kpis",
+        "history",
+        "prioritized work"
+      ],
+      "synonyms": [
+        "to-do list",
+        "work list",
+        "what to do next",
+        "recommendations",
+        "home page"
+      ],
       "plan": "all",
       "updated": "2026-12-18",
       "sections": [
@@ -383,7 +401,12 @@
         "signal code",
         "find signal by number"
       ],
-      "synonyms": ["alerts", "changes", "detections", "findings"],
+      "synonyms": [
+        "alerts",
+        "changes",
+        "detections",
+        "findings"
+      ],
       "plan": "all",
       "updated": "2026-12-22",
       "sections": [
@@ -431,7 +454,12 @@
         "single source",
         "confirmed"
       ],
-      "synonyms": ["action priority", "ranking", "how actions are sorted", "urgency"],
+      "synonyms": [
+        "action priority",
+        "ranking",
+        "how actions are sorted",
+        "urgency"
+      ],
       "plan": "all",
       "updated": "2026-12-18",
       "sections": [
@@ -537,7 +565,12 @@
         "ad spend",
         "paid overlap"
       ],
-      "synonyms": ["steps", "subtasks", "to-do items", "task checks"],
+      "synonyms": [
+        "steps",
+        "subtasks",
+        "to-do items",
+        "task checks"
+      ],
       "plan": "all",
       "updated": "2026-12-10",
       "sections": [
@@ -836,8 +869,19 @@
       "id": "action-center/task-review-queue",
       "title": "Review tasks waiting in Needs review",
       "route": "/dashboard/action-center/review",
-      "keywords": ["needs review", "approve task", "dismiss task", "task review", "missing fields"],
-      "synonyms": ["review queue", "pending tasks", "tasks to approve", "incomplete tasks"],
+      "keywords": [
+        "needs review",
+        "approve task",
+        "dismiss task",
+        "task review",
+        "missing fields"
+      ],
+      "synonyms": [
+        "review queue",
+        "pending tasks",
+        "tasks to approve",
+        "incomplete tasks"
+      ],
       "plan": "all",
       "updated": "2026-11-11",
       "sections": [
@@ -921,7 +965,13 @@
         "orders from ai yesterday",
         "revenue ledger line"
       ],
-      "synonyms": ["start page", "home page", "daily summary", "what to do today", "my day"],
+      "synonyms": [
+        "start page",
+        "home page",
+        "daily summary",
+        "what to do today",
+        "my day"
+      ],
       "plan": "all",
       "updated": "2026-12-20",
       "sections": [
@@ -1032,7 +1082,12 @@
         "request ads",
         "ads waitlist"
       ],
-      "synonyms": ["ads beta", "ads preview", "sign up for ads", "chatgpt advertising"],
+      "synonyms": [
+        "ads beta",
+        "ads preview",
+        "sign up for ads",
+        "chatgpt advertising"
+      ],
       "plan": "all",
       "updated": "2026-12-16",
       "sections": [
@@ -2141,7 +2196,12 @@
         "open page with chat",
         "keep chatting here"
       ],
-      "synonyms": ["assistant", "ai agent", "agent chat", "ask ansvisor"],
+      "synonyms": [
+        "assistant",
+        "ai agent",
+        "agent chat",
+        "ask ansvisor"
+      ],
       "plan": "all",
       "updated": "2026-12-18",
       "sections": [
@@ -2473,7 +2533,11 @@
         "ask chat on every page",
         "full auto"
       ],
-      "synonyms": ["chat preferences", "chat options", "run mode default"],
+      "synonyms": [
+        "chat preferences",
+        "chat options",
+        "run mode default"
+      ],
       "plan": "all",
       "updated": "2026-11-16",
       "sections": [
@@ -2539,7 +2603,13 @@
         "slack",
         "hubspot"
       ],
-      "synonyms": ["connected apps", "linked tools", "data sources", "plug in a tool", "hook up"],
+      "synonyms": [
+        "connected apps",
+        "linked tools",
+        "data sources",
+        "plug in a tool",
+        "hook up"
+      ],
       "plan": "all",
       "updated": "2026-11-30",
       "sections": [
@@ -2734,7 +2804,12 @@
         "after a change",
         "impact"
       ],
-      "synonyms": ["check back", "remind me to check", "measure a change", "follow up on a fix"],
+      "synonyms": [
+        "check back",
+        "remind me to check",
+        "measure a change",
+        "follow up on a fix"
+      ],
       "plan": "all",
       "updated": "2026-11-02",
       "sections": [
@@ -2912,7 +2987,13 @@
         "images key",
         "use ansvisor's limit"
       ],
-      "synonyms": ["ai model", "llm", "which model", "switch model", "thinking effort"],
+      "synonyms": [
+        "ai model",
+        "llm",
+        "which model",
+        "switch model",
+        "thinking effort"
+      ],
       "plan": "starter",
       "updated": "2026-11-14",
       "sections": [
@@ -3844,7 +3925,12 @@
         "integrations",
         "application password"
       ],
-      "synonyms": ["cms integration", "link my blog", "set up send to cms", "connect my website"],
+      "synonyms": [
+        "cms integration",
+        "link my blog",
+        "set up send to cms",
+        "connect my website"
+      ],
       "plan": "all",
       "updated": "2026-11-30",
       "sections": [
@@ -3974,7 +4060,12 @@
         "rejected suggestions",
         "read your choices in the editor"
       ],
-      "synonyms": ["write an article", "edit a draft", "page editor", "finish a page"],
+      "synonyms": [
+        "write an article",
+        "edit a draft",
+        "page editor",
+        "finish a page"
+      ],
       "plan": "all",
       "updated": "2026-12-10",
       "sections": [
@@ -4106,7 +4197,12 @@
         "scroll sideways",
         "hidden columns"
       ],
-      "synonyms": ["content list", "my articles", "saved pages", "draft list"],
+      "synonyms": [
+        "content list",
+        "my articles",
+        "saved pages",
+        "draft list"
+      ],
       "plan": "all",
       "updated": "2026-12-10",
       "sections": [
@@ -4706,7 +4802,12 @@
         "page couldn't be read",
         "bot protection"
       ],
-      "synonyms": ["write a new article", "start a draft", "new page", "improve an existing page"],
+      "synonyms": [
+        "write a new article",
+        "start a draft",
+        "new page",
+        "improve an existing page"
+      ],
       "plan": "all",
       "updated": "2026-12-08",
       "sections": [
@@ -5207,7 +5308,12 @@
       "id": "mentions/correct-mention-sentiment",
       "title": "Correct a wrong mention sentiment",
       "route": "/dashboard/mentions",
-      "keywords": ["sentiment is wrong", "correct sentiment", "sentiment correction", "wrong tone"],
+      "keywords": [
+        "sentiment is wrong",
+        "correct sentiment",
+        "sentiment correction",
+        "wrong tone"
+      ],
       "synonyms": [
         "fix sentiment",
         "change sentiment",
@@ -5409,7 +5515,11 @@
         "generate by topic",
         "track now"
       ],
-      "synonyms": ["add a question", "add queries", "track a search"],
+      "synonyms": [
+        "add a question",
+        "add queries",
+        "track a search"
+      ],
       "plan": "all",
       "updated": "2026-12-16",
       "sections": [
@@ -5459,7 +5569,12 @@
         "head terms",
         "ai adoption rate"
       ],
-      "synonyms": ["how many people ask", "monthly AI searches", "AI volume", "est. ai volume"],
+      "synonyms": [
+        "how many people ask",
+        "monthly AI searches",
+        "AI volume",
+        "est. ai volume"
+      ],
       "plan": "all",
       "updated": "2026-12-14",
       "sections": [
@@ -5500,7 +5615,11 @@
         "open draft",
         "content for a prompt"
       ],
-      "synonyms": ["write a page for a prompt", "improve ranking", "start a draft from a prompt"],
+      "synonyms": [
+        "write a page for a prompt",
+        "improve ranking",
+        "start a draft from a prompt"
+      ],
       "plan": "all",
       "updated": "2026-12-04",
       "sections": [
@@ -5548,7 +5667,12 @@
         "ai searches a month",
         "where is the volume"
       ],
-      "synonyms": ["single prompt view", "is this asked for real", "real demand", "prompt results"],
+      "synonyms": [
+        "single prompt view",
+        "is this asked for real",
+        "real demand",
+        "prompt results"
+      ],
       "plan": "all",
       "updated": "2026-12-14",
       "sections": [
@@ -5970,7 +6094,12 @@
         "search console topics",
         "google analytics topics"
       ],
-      "synonyms": ["themes", "prompt groups", "clusters", "categories"],
+      "synonyms": [
+        "themes",
+        "prompt groups",
+        "clusters",
+        "categories"
+      ],
       "plan": "all",
       "updated": "2026-12-11",
       "sections": [
@@ -6034,10 +6163,6 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
-        "filter chips",
-        "clear filters",
-        "remove a filter",
-        "243 of 750",
         "add column",
         "plus button",
         "four columns",
@@ -6146,9 +6271,14 @@
         "show more rows",
         "1000 rows"
       ],
-      "synonyms": ["prompt list", "my prompts", "prompt table", "tracked queries"],
+      "synonyms": [
+        "prompt list",
+        "my prompts",
+        "prompt table",
+        "tracked queries"
+      ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-21",
       "sections": [
         {
           "heading": null,
@@ -6176,7 +6306,7 @@
         },
         {
           "heading": "The count above the table",
-          "text": "The title above the table counts what it shows out of all your brand's prompts, such as **243 of 750 prompts**. With every status shown, it reads **All prompts (750)**, or **All prompts (51 of 750)** while another filter narrows the list.\n\nBeside it, each filter that's on shows as a chip, such as **Status: Active + New** or **Performance: Lost**. Its **×** takes that filter off. **Clear filters** takes them all off at once, the search included, and shows every status."
+          "text": "The title above the table counts what it shows out of all your brand's prompts, such as **243 of 750 prompts**. With every status shown, it reads **All prompts (750)**, or **All prompts (51 of 750)** while another filter narrows the list.\n\nBeside it, each filter that's on (filter chips) shows as a chip, such as **Status: Active + New** or **Performance: Lost**. Its **×** takes that filter off. **Clear filters** takes them all off at once, the search included, and shows every status."
         },
         {
           "heading": "Track new prompts now",
@@ -6420,7 +6550,13 @@
       "id": "reports/looker-studio",
       "title": "Connect Looker Studio",
       "route": "/dashboard/settings/api-keys",
-      "keywords": ["Looker Studio", "connector", "GA4", "blend data", "metric sets"],
+      "keywords": [
+        "Looker Studio",
+        "connector",
+        "GA4",
+        "blend data",
+        "metric sets"
+      ],
       "synonyms": [
         "Google Data Studio",
         "visibility in my own dashboard",
@@ -6758,7 +6894,12 @@
         "agents on your key",
         "key limit"
       ],
-      "synonyms": ["bring your own key", "byok", "my own openai key", "connect my ai account"],
+      "synonyms": [
+        "bring your own key",
+        "byok",
+        "my own openai key",
+        "connect my ai account"
+      ],
       "plan": "enterprise",
       "updated": "2026-11-30",
       "sections": [
@@ -6903,8 +7044,16 @@
       "id": "settings/connect-bigcommerce",
       "title": "Connect a BigCommerce catalog",
       "route": "/dashboard/settings/integrations",
-      "keywords": ["BigCommerce", "product catalog", "store hash", "access token"],
-      "synonyms": ["import store products", "sync product variants"],
+      "keywords": [
+        "BigCommerce",
+        "product catalog",
+        "store hash",
+        "access token"
+      ],
+      "synonyms": [
+        "import store products",
+        "sync product variants"
+      ],
       "plan": "all",
       "updated": "2026-11-30",
       "sections": [
@@ -7523,7 +7672,12 @@
         "wrong time",
         "schedule time zone"
       ],
-      "synonyms": ["change my clock", "times are off", "local time", "set my region time"],
+      "synonyms": [
+        "change my clock",
+        "times are off",
+        "local time",
+        "set my region time"
+      ],
       "plan": "all",
       "updated": "2026-11-30",
       "sections": [
@@ -7704,7 +7858,12 @@
         "sections off your menu",
         "agents for you"
       ],
-      "synonyms": ["missing menu item", "where is a page", "simplify my menu", "my role focus"],
+      "synonyms": [
+        "missing menu item",
+        "where is a page",
+        "simplify my menu",
+        "my role focus"
+      ],
       "plan": "all",
       "updated": "2026-11-30",
       "sections": [
@@ -7740,7 +7899,12 @@
         "translated",
         "your language"
       ],
-      "synonyms": ["audit fixes", "improve audit score", "fix failed signals", "raise page score"],
+      "synonyms": [
+        "audit fixes",
+        "improve audit score",
+        "fix failed signals",
+        "raise page score"
+      ],
       "plan": "all",
       "updated": "2026-12-01",
       "sections": [
@@ -7976,7 +8140,12 @@
         "audit all",
         "your language"
       ],
-      "synonyms": ["page audit", "check my page", "scan a page", "AI readiness check"],
+      "synonyms": [
+        "page audit",
+        "check my page",
+        "scan a page",
+        "AI readiness check"
+      ],
       "plan": "all",
       "updated": "2026-12-22",
       "sections": [

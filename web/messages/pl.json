@@ -19769,6 +19769,17 @@
       "other": "Inne"
     },
     "noSearchMatch": "Brak Promptów pasujących do wyszukiwania.",
+    "filterChips": {
+      "label": "Włączone filtry",
+      "chip": "{name}: {value}",
+      "remove": "Usuń filtr {name}",
+      "clear": "Wyczyść filtry",
+      "stage": "Etap",
+      "tags": "Tagi",
+      "work": "Praca",
+      "search": "Szukaj",
+      "searchValue": "„{text}”"
+    },
     "rowMenu": {
       "label": "Akcje dla: {prompt}",
       "pause": "Wstrzymaj śledzenie",
@@ -19782,17 +19793,6 @@
     },
     "workFilter": {
       "all": "Wszystkie prace"
-    },
-    "filterChips": {
-      "label": "Włączone filtry",
-      "chip": "{name}: {value}",
-      "remove": "Usuń filtr {name}",
-      "clear": "Wyczyść filtry",
-      "stage": "Etap",
-      "tags": "Tagi",
-      "work": "Praca",
-      "search": "Szukaj",
-      "searchValue": "„{text}”"
     },
     "suggestButton": {
       "label": "Zaproponuj prompty",

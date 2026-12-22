@@ -2802,46 +2802,6 @@ describe('the Prompt column: always readable, in full', () => {
     expect(text.getAttribute('href')).toBe('/dashboard/prompts/p1');
   });
 
-  it('counts what the table shows out of every prompt, with the filters on as chips (owner, 22 Dec 2026)', async () => {
-    await render(false);
-    const chips = () =>
-      [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
-    // The table opens on Active + New: its chip, and no "Filtered by status" line.
-    expect(chips()).toEqual(['Status: Active + New']);
-    expect(container.textContent).not.toContain('Filtered by status');
-    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
-      /^\d+ of \d+ prompts$/,
-    );
-
-    // A search adds its chip; Clear filters takes every filter off.
-    const input = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    )!;
-    await act(async () => {
-      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-      set.call(input, 'espresso');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    expect(chips()).toEqual(['Status: Active + New', 'Search: “espresso”']);
-    await act(async () =>
-      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
-    );
-    expect(chips()).toEqual([]);
-    expect(input.value).toBe('');
-    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
-      /^All prompts \(\d+\)$/,
-    );
-  });
-
-  it('takes one filter off with its ×', async () => {
-    await render(false);
-    await act(async () =>
-      container.querySelector<HTMLButtonElement>('[data-filter-chip="status"] button')!.click(),
-    );
-    expect(container.querySelector('[data-filter-chip="status"]')).toBeNull();
-    expect(container.querySelector('[aria-label="Status"]')?.textContent).toContain('All');
-  });
-
   it('has no Full text | Compact switch: the prompt always shows in full', async () => {
     await render(false);
     const row = container.querySelector('[data-filter-row]')!;
@@ -3270,5 +3230,47 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
       expect.objectContaining({ search: 'beans', page: 0 }),
     );
     expect(container.textContent).not.toContain('Best coffee subscription?');
+  });
+});
+
+describe('the filters on, as chips beside the count', () => {
+  it('counts what the table shows out of every prompt, with the filters on as chips (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const chips = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
+    // The table opens on Active + New: its chip, and no "Filtered by status" line.
+    expect(chips()).toEqual(['Status: Active + New']);
+    expect(container.textContent).not.toContain('Filtered by status');
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
+      /^\d+ of \d+ prompts$/,
+    );
+
+    // A search adds its chip; Clear filters takes every filter off.
+    const input = container.querySelector<HTMLInputElement>(
+      'input[placeholder="Search prompts…"]',
+    )!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, 'espresso');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(chips()).toEqual(['Status: Active + New', 'Search: “espresso”']);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
+    );
+    expect(chips()).toEqual([]);
+    expect(input.value).toBe('');
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
+      /^All prompts \(\d+\)$/,
+    );
+  });
+
+  it('takes one filter off with its ×', async () => {
+    await render(false);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-filter-chip="status"] button')!.click(),
+    );
+    expect(container.querySelector('[data-filter-chip="status"]')).toBeNull();
+    expect(container.querySelector('[aria-label="Status"]')?.textContent).toContain('All');
   });
 });

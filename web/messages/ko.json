@@ -19750,6 +19750,17 @@
       "other": "기타"
     },
     "noSearchMatch": "검색과 일치하는 Prompt가 없습니다.",
+    "filterChips": {
+      "label": "적용된 필터",
+      "chip": "{name}: {value}",
+      "remove": "{name} 필터 해제",
+      "clear": "필터 지우기",
+      "stage": "단계",
+      "tags": "태그",
+      "work": "작업",
+      "search": "검색",
+      "searchValue": "“{text}”"
+    },
     "rowMenu": {
       "label": "{prompt} 작업",
       "pause": "추적 일시 중지",
@@ -19763,17 +19774,6 @@
     },
     "workFilter": {
       "all": "모든 작업"
-    },
-    "filterChips": {
-      "label": "적용된 필터",
-      "chip": "{name}: {value}",
-      "remove": "{name} 필터 해제",
-      "clear": "필터 지우기",
-      "stage": "단계",
-      "tags": "태그",
-      "work": "작업",
-      "search": "검색",
-      "searchValue": "“{text}”"
     },
     "suggestButton": {
       "label": "프롬프트 제안",

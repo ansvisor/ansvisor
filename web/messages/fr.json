@@ -19788,6 +19788,17 @@
       "other": "Autre"
     },
     "noSearchMatch": "Aucun Prompt ne correspond à votre recherche.",
+    "filterChips": {
+      "label": "Filtres actifs",
+      "chip": "{name} : {value}",
+      "remove": "Retirer le filtre {name}",
+      "clear": "Effacer les filtres",
+      "stage": "Étape",
+      "tags": "Tags",
+      "work": "Travail",
+      "search": "Recherche",
+      "searchValue": "« {text} »"
+    },
     "rowMenu": {
       "label": "Actions pour {prompt}",
       "pause": "Mettre le suivi en pause",
@@ -19801,17 +19812,6 @@
     },
     "workFilter": {
       "all": "Tout le travail"
-    },
-    "filterChips": {
-      "label": "Filtres actifs",
-      "chip": "{name} : {value}",
-      "remove": "Retirer le filtre {name}",
-      "clear": "Effacer les filtres",
-      "stage": "Étape",
-      "tags": "Tags",
-      "work": "Travail",
-      "search": "Recherche",
-      "searchValue": "« {text} »"
     },
     "suggestButton": {
       "label": "Suggérer des prompts",

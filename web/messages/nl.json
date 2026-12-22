@@ -19775,6 +19775,17 @@
       "other": "Overig"
     },
     "noSearchMatch": "Geen Prompts komen overeen met uw zoekopdracht.",
+    "filterChips": {
+      "label": "Actieve filters",
+      "chip": "{name}: {value}",
+      "remove": "Filter {name} verwijderen",
+      "clear": "Filters wissen",
+      "stage": "Fase",
+      "tags": "Tags",
+      "work": "Werk",
+      "search": "Zoeken",
+      "searchValue": "‘{text}’"
+    },
     "rowMenu": {
       "label": "Acties voor {prompt}",
       "pause": "Tracking pauzeren",
@@ -19788,17 +19799,6 @@
     },
     "workFilter": {
       "all": "Al het werk"
-    },
-    "filterChips": {
-      "label": "Actieve filters",
-      "chip": "{name}: {value}",
-      "remove": "Filter {name} verwijderen",
-      "clear": "Filters wissen",
-      "stage": "Fase",
-      "tags": "Tags",
-      "work": "Werk",
-      "search": "Zoeken",
-      "searchValue": "‘{text}’"
     },
     "suggestButton": {
       "label": "Prompts voorstellen",
