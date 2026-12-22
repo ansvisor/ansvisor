@@ -2802,6 +2802,24 @@ describe('the Prompt column: always readable, in full', () => {
     expect(text.getAttribute('href')).toBe('/dashboard/prompts/p1');
   });
 
+  it('keeps the toolbar and the count at the top while the page scrolls, from md up (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const header = container
+      .querySelector('[data-filter-row]')!
+      .closest<HTMLElement>('[data-slot="card-header"]')!;
+    const card = header.closest<HTMLElement>('[data-slot="card"]')!;
+    // The card pins its header: sticky at the top from md up, on the card's colour.
+    expect(card.className).toContain('md:[&>[data-slot=card-header]]:sticky');
+    expect(card.className).toContain('md:[&>[data-slot=card-header]]:top-0');
+    expect(card.className).toContain('[&>[data-slot=card-header]]:bg-card');
+    // It clips instead of hiding its overflow, so the header can pin to the page.
+    expect(card.className).toContain('overflow-clip');
+    expect(card.className).not.toMatch(/(^|\s)overflow-hidden(\s|$)/);
+    // Not stuck until the page has scrolled past it.
+    expect(card.hasAttribute('data-toolbar-stuck')).toBe(false);
+    expect(card.querySelector('[data-toolbar-marker]')?.nextElementSibling).toBe(header);
+  });
+
   it('has no Full text | Compact switch: the prompt always shows in full', async () => {
     await render(false);
     const row = container.querySelector('[data-filter-row]')!;
