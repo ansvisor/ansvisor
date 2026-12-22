@@ -429,6 +429,13 @@ instead.
 
 ## Core workflows
 
+The server also ships three MCP prompts the user can pick in their client:
+`weekly-visibility-review` (`brand`), `competitor-check` (`brand`,
+`competitor`, optional `days`) and `content-gaps` (`brand`, optional
+`days`). Each one spells out the read tools to call and the date ranges; when
+the user starts one, follow its steps, and use the workflows below for
+everything else.
+
 ### 1. Brand snapshot ("how am I doing?")
 
 When the user asks for a general status check:

@@ -7301,7 +7301,13 @@
         "action code",
         "signal code",
         "ai revenue",
-        "conversions"
+        "conversions",
+        "mcp prompts",
+        "ready-made prompts",
+        "slash command",
+        "weekly review",
+        "competitor check",
+        "content gaps"
       ],
       "synonyms": [
         "model context protocol",
@@ -7314,7 +7320,7 @@
         "disconnect app"
       ],
       "plan": "all",
-      "updated": "2026-12-15",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -7347,6 +7353,10 @@
         {
           "heading": "What you can ask",
           "text": "Ask in plain words, for example:\n\n- \"What's my visibility score on ChatGPT for the last 7 days?\"\n- \"Which topic has the most prompts?\"\n- \"Who are my top 5 competitors by mention count this month?\"\n- \"Why did our sentiment drop on Gemini?\"\n- \"What is action AC-12?\" Codes are per brand: a code the brand doesn't have gets a plain \"not found\", never a guess.\n- \"What is signal S-07?\" or \"Is example.com cited?\" The assistant reads what you name directly, not from a page of a list.\n- \"Which pages and AI assistants bring us customers and revenue?\"\n\nThe assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data: adding topics, competitors or prompts, pausing prompts, or writing a content draft. Added prompts start at the next scheduled run. Assistants change data only when you ask."
+        },
+        {
+          "heading": "Ready-made prompts",
+          "text": "Ansvisor also gives your assistant three ready-made prompts. Claude, Cursor, VS Code and other assistants show them as slash commands or in a prompt menu:\n\n- **Weekly visibility review**: your visibility and share of voice this week against last week, the biggest moves and three next steps.\n- **Competitor check**: where a competitor you track is mentioned or cited instead of your brand.\n- **Content gaps**: the prompts where AI leaves your brand out, and the sources it cites instead.\n\nPick one and type your brand's name. For the competitor check, add the competitor too. The last two read the last 30 days unless you give a number of days, up to 90. The assistant then reads your Ansvisor data as usual, with your role, brands and plan, and uses only the numbers it finds. A prompt never changes anything."
         },
         {
           "heading": "A brand with sentiment off",
