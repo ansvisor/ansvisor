@@ -16,6 +16,8 @@ import {
   type PlaybookBoardStep,
 } from '@/lib/playbooks/board';
 import { cn } from '@/lib/utils';
+import { phaseMessages, playbookFor } from '@/lib/playbooks/definitions';
+import type { SiteType } from '@/lib/content/page-types';
 import { StepButton } from './playbook-step';
 import { PromptSuggestionsNote } from './playbook-step-actions';
 
@@ -68,12 +70,13 @@ export function PlaybookBoardView({
         className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"
       >
         <div className="min-w-0 space-y-1.5">
-          <GoalEyebrow>{t(`goals.${option.goal}`)}</GoalEyebrow>
+          <GoalEyebrow>{t(`outcomes.${playbookFor(playbook.type).outcome}.measure`)}</GoalEyebrow>
           <h2 id="playbook-board-goal" className="text-lg font-bold tracking-tight">
-            {t(`options.${option.key}.name`)}
+            {t(`outcomes.${playbookFor(playbook.type).outcome}.name`)}
           </h2>
           <p className="text-sm text-muted-foreground">
             {[
+              `${t('page.route')} ${t(`options.${option.key}.short`)}`,
               playbook.day !== null ? t('page.day', { day: Math.min(playbook.day, 14) }) : null,
               t('page.doneCount', { complete, total }),
             ]
@@ -131,7 +134,9 @@ export function PlaybookBoardView({
           };
         })}
         cardKey={(card) => card.step.key}
-        renderCard={(card) => <StepCard card={card} agentsOn={agentsOn} onOpen={onOpen} />}
+        renderCard={(card) => (
+          <StepCard card={card} type={playbook.type} agentsOn={agentsOn} onOpen={onOpen} />
+        )}
         emptyText={tBoard('empty')}
         moreText={(count) => tBoard('more', { count })}
         moreAction="playbook.board.more"
@@ -143,10 +148,12 @@ export function PlaybookBoardView({
 /** One step on the Board. */
 function StepCard({
   card,
+  type,
   agentsOn,
   onOpen,
 }: {
   card: PlaybookBoardStep;
+  type: SiteType;
   agentsOn: boolean;
   onOpen: (step: PlaybookBoardStep['step']) => void;
 }) {
@@ -174,7 +181,7 @@ function StepCard({
       className="rounded-lg border bg-card p-3 shadow-xs"
     >
       <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-        {tBoard('stepPhase', { n, phase: t(`phases.${phase}.name`) })}
+        {tBoard('stepPhase', { n, phase: t(phaseMessages(type, phase).name) })}
       </p>
       <p
         className={cn(

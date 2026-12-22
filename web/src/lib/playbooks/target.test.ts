@@ -63,7 +63,6 @@ describe('goalTarget', () => {
   });
 
   it('leaves goals with no competitor level to the team', () => {
-    expect(read('demand', null)).toEqual({ kind: 'manualOnly' });
     expect(read('trust', null)).toEqual({ kind: 'manualOnly' });
   });
 

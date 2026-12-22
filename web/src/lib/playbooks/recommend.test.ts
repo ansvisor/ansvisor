@@ -36,7 +36,8 @@ describe('recommendOption', () => {
       ['best-top', 10],
       ['comparison', 10],
     );
-    expect(recommendOption('b2b', demand).option).toBe('demand');
+    // B2B's routes don't answer how-to questions: comparing and choosing tie, so its first route.
+    expect(recommendOption('b2b', demand).option).toBe('compare');
     expect(recommendOption('app', demand).option).toBe('features');
   });
 

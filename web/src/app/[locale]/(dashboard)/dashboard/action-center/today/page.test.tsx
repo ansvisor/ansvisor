@@ -583,8 +583,8 @@ describe('Action Center › Today', () => {
     });
     await draw();
     const card = container.querySelector('[data-today-part="playbook"]')!;
-    expect(card.textContent).toContain('Recommended goal: Beat your rival');
-    expect(card.querySelector('a')?.textContent).toBe('Choose a goal');
+    expect(card.textContent).toContain('Recommended route: Beat your rival');
+    expect(card.querySelector('a')?.textContent).toBe('Choose a route');
   });
 
   it('shows how far a new brand’s data has come, above the summary', async () => {

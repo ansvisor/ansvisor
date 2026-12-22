@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYBOOKS, allPlaybookKeys, optionFor } from './definitions';
+import { PLAYBOOKS, allPlaybookKeys, optionFor, phaseMessages } from './definitions';
 import { SITE_TYPES } from '@/lib/content/page-types';
 import {
   buildPlaybook,
@@ -60,6 +60,7 @@ describe('the playbooks', () => {
     const seen = new Map<string, { phase: string; owner: string; kind: string }>();
     for (const pb of Object.values(PLAYBOOKS)) {
       const own = [...pb.shared, ...pb.options.flatMap((o) => o.steps)];
+      expect(new Set(pb.options.map((o) => o.key)).size).toBe(pb.options.length);
       for (const o of pb.options) {
         const keys = [...pb.shared, ...o.steps].map((x) => x.key);
         expect(new Set(keys).size).toBe(keys.length);
@@ -70,6 +71,31 @@ describe('the playbooks', () => {
         seen.set(s.key, shape);
       }
     }
+  });
+
+  it('lead every type to one goal, and every B2B route to its demo steps (owner, 22 Dec 2026)', () => {
+    expect(Object.values(PLAYBOOKS).map((pb) => pb.outcome)).toEqual([
+      'ai_sales',
+      'ai_leads',
+      'ai_customers',
+      'ai_signups',
+    ]);
+    const b2b = PLAYBOOKS.b2b.options;
+    expect(b2b.map((o) => o.key)).toEqual(['compare', 'lists', 'recommend']);
+    for (const o of b2b) {
+      // The demo steps close the route, just before its day-14 report.
+      expect(o.steps.slice(-3).map((s) => s.key)).toEqual([
+        'demand_bridges',
+        'demand_landing',
+        `${o.key}_measure`,
+      ]);
+      expect(o.steps.slice(-3).every((s) => s.phase === 'grow')).toBe(true);
+    }
+    // B2C's recommendation route has no demo steps.
+    expect(PLAYBOOKS.b2c.options[0].steps.map((s) => s.key)).not.toContain('demand_bridges');
+    expect(phaseMessages('b2b', 'grow').name).toBe('outcomes.ai_leads.grow');
+    expect(phaseMessages('ecommerce', 'grow').name).toBe('phases.grow.name');
+    expect(phaseMessages('b2b', 'win').name).toBe('phases.win.name');
   });
 
   it('give every step a way to do it but the wait, with one main button', () => {

@@ -1440,11 +1440,11 @@
       "playbook": {
         "title": "あなたのPlaybook",
         "progress": "{goal} · {day}日目 / 14日 · {total}ステップ中{complete}ステップ完了",
-        "choose": "おすすめの目標: {goal}",
-        "chooseAbout": "14日間の目標を選ぶと、データをもとにステップが自動でチェックされるロードマップが手に入ります。",
+        "choose": "おすすめのルート: {goal}",
+        "chooseAbout": "目標へのルートを選ぶと、データから自動でチェックされる14日間のロードマップが手に入ります。",
         "who": "通常の担当: {owner}",
         "goToStep": "ステップへ移動",
-        "chooseGoal": "目標を選ぶ"
+        "chooseGoal": "ルートを選ぶ"
       },
       "dataStatus": {
         "building": "データ収集中 · 実行{have}/{need}回",
@@ -25597,11 +25597,6 @@
         "short": "ベストリスト",
         "about": "AIは「おすすめツール」の回答をリストやガイドから作ります。そこに載りましょう。"
       },
-      "demand": {
-        "name": "AI経由の訪問をデモ申込や登録につなげる",
-        "short": "デモと登録",
-        "about": "AIがサイトに連れてきた人を、デモや登録のページへ案内します。"
-      },
       "recommend": {
         "name": "おすすめの質問で1番目に挙がる",
         "short": "おすすめ",
@@ -25634,16 +25629,15 @@
       }
     },
     "goals": {
-      "shelf_share": "目標：AIショッピング棚でのシェア",
-      "category_visibility": "目標：カテゴリの質問での可視性",
-      "prompts_won": "目標：ライバルに勝つPrompts",
-      "comparison_visibility": "目標：比較の質問での可視性",
-      "lists_present": "目標：掲載されているリスト",
-      "ai_lead_rate": "目標：AI経由の訪問からのデモ申込",
-      "recommend_rank": "目標：おすすめの質問での順位",
-      "positive_share": "目標：AIによる好意的な言及の度合い",
-      "feature_visibility": "目標：機能の質問での可視性",
-      "alternative_visibility": "目標：代替案の質問での可視性"
+      "shelf_share": "指標：AIショッピング棚でのシェア",
+      "category_visibility": "指標：カテゴリの質問での可視性",
+      "prompts_won": "指標：ライバルに勝つPrompts",
+      "comparison_visibility": "指標：比較の質問での可視性",
+      "lists_present": "指標：掲載されているリスト",
+      "recommend_rank": "指標：おすすめの質問での順位",
+      "positive_share": "指標：AIによる好意的な言及の度合い",
+      "feature_visibility": "指標：機能の質問での可視性",
+      "alternative_visibility": "指標：代替案の質問での可視性"
     },
     "steps": {
       "topics": {
@@ -25969,30 +25963,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, other {#件のプロンプト候補を用意済み}}",
-      "seeAllGoals": "すべての目標を見る",
       "backToPlaybook": "自分のプレイブックに戻る",
       "inProgress": "進行中",
-      "seeSteps": "この目標のステップを見る",
+      "seeSteps": "このルートのステップを見る",
       "hideSteps": "ステップを隠す",
-      "continueGoal": "この目標を続ける",
-      "switchToGoal": "この目標に切り替える",
-      "managersChange": "目標は管理者またはマネージャーが切り替えられます。完了したステップは保持されます。",
+      "continueGoal": "このルートを続ける",
+      "switchToGoal": "このルートに切り替える",
+      "managersChange": "ルートは管理者またはマネージャーが切り替えられます。完了したステップは保持されます。",
       "subtitle": "14日間のロードマップです。各ステップはデータをもとに自動でチェックされます。",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "{day}日目 / 14日",
       "chooseTitle": "{brand}の14日間ロードマップ",
       "chooseTitleNoBrand": "14日間のロードマップ",
-      "chooseAbout": "最初の2つのフェーズは、どの目標でも共通です。セットアップのあと、1週間データを集めます。その後のステップは目標に沿って進みます。データをもとに1つおすすめします。いつでも変更でき、完了したステップは保持されます。",
+      "chooseAbout": "どのルートも同じ目標につながります。最初の2つのフェーズはどのルートでも共通です。セットアップのあと、1週間データを集めます。その後のステップはルートに沿って進みます。データをもとに1つおすすめします。いつでも変更でき、完了したステップは保持されます。",
       "recommended": "おすすめ",
       "alternative": "代替案",
-      "startWith": "この目標で始める",
-      "managersStart": "Playbookは管理者またはマネージャーが開始します。以下は、データに基づくおすすめ目標のステップです。",
-      "previewBelow": "以下は、データに基づくおすすめ目標のステップです。今完了したセットアップのステップは、開始後にカウントされます。",
-      "changeGoal": "目標を変更",
+      "startWith": "このルートで始める",
+      "managersStart": "Playbookは管理者またはマネージャーが開始します。下は、データに基づくおすすめルートのステップです。",
+      "previewBelow": "下は、データに基づくおすすめルートのステップです。今完了したセットアップのステップは、開始時にカウントされます。",
       "keptHint": "完了したステップは保持されます。",
-      "goalChanged": "目標を変更しました。完了したステップは保持されます。",
-      "changeFailed": "目標を変更できませんでした。もう一度お試しください。",
+      "goalChanged": "ルートを変更しました。完了したステップは保持されます。",
+      "changeFailed": "ルートを変更できませんでした。もう一度お試しください。",
       "recommendedBecause": "「{goal}」をおすすめします：",
       "unassigned": "担当なし",
       "assigneeLabel": "このステップの担当者",
@@ -26030,7 +26022,35 @@
       "retry": "もう一度試す",
       "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。",
       "firstVisit": "· 最初のAI訪問 {date}",
-      "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。"
+      "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。",
+      "route": "ルート:",
+      "routeInfo": "どのルートも同じ目標につながります。ルートは、どのAIの回答から先に獲得するかを決めます。",
+      "seeAllRoutes": "すべてのルートを見る",
+      "goalLine": "目標: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "AIからの売上を増やす",
+        "about": "より多くのAIの回答で商品が挙げられるようにし、AIからの訪問を注文につなげます。",
+        "measure": "指標: AI経由の訪問からの注文"
+      },
+      "ai_leads": {
+        "name": "AIからのデモと登録を増やす",
+        "about": "より多くのAIの回答で名前が挙がるようにし、AIから来た人をデモと登録のページへ導きます。",
+        "measure": "指標: AI経由の訪問からのデモ依頼",
+        "grow": "訪問をデモにつなげる",
+        "growAbout": "新しいAI経由の訪問をデモと登録のページへ導き、14日目に結果を計測します。"
+      },
+      "ai_customers": {
+        "name": "AIからの顧客を増やす",
+        "about": "選ぶときにAIが名前を挙げるブランドになり、訪問を顧客につなげます。",
+        "measure": "指標: AI経由の訪問からの顧客"
+      },
+      "ai_signups": {
+        "name": "AIからの登録を増やす",
+        "about": "あなたのようなアプリについてのAIの回答で名前が挙がるようにし、訪問を登録につなげます。",
+        "measure": "指標: AI経由の訪問からの登録"
+      }
     }
   }
 }

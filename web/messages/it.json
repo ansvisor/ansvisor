@@ -1440,11 +1440,11 @@
       "playbook": {
         "title": "Il tuo playbook",
         "progress": "{goal} · Giorno {day} di 14 · {complete} passi su {total} completati",
-        "choose": "Obiettivo consigliato: {goal}",
-        "chooseAbout": "Scegli un obiettivo di 14 giorni e ottieni una tabella di marcia i cui passi si spuntano da soli in base ai tuoi dati.",
+        "choose": "Percorso consigliato: {goal}",
+        "chooseAbout": "Scegli un percorso verso il tuo obiettivo e ottieni una tabella di marcia di 14 giorni i cui passi si spuntano da soli dai tuoi dati.",
         "who": "Di solito lo fa: {owner}",
         "goToStep": "Vai al passo",
-        "chooseGoal": "Scegli un obiettivo"
+        "chooseGoal": "Scegli un percorso"
       },
       "dataStatus": {
         "building": "Raccolta dati · {have}/{need} esecuzioni",
@@ -25607,11 +25607,6 @@
         "short": "Migliori liste",
         "about": "L'IA costruisce le risposte sui «migliori strumenti» a partire da liste e guide. Falle includerti."
       },
-      "demand": {
-        "name": "Trasformare le visite dell'IA in demo e iscrizioni",
-        "short": "Demo e iscrizioni",
-        "about": "Porta le persone che l'IA manda sul tuo sito verso le pagine di demo e iscrizione."
-      },
       "recommend": {
         "name": "Essere il primo nelle domande di raccomandazione",
         "short": "Raccomandazioni",
@@ -25644,16 +25639,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Obiettivo: la tua quota degli scaffali shopping dell'IA",
-      "category_visibility": "Obiettivo: la tua visibilità nelle domande sulle categorie",
-      "prompts_won": "Obiettivo: prompt che vinci contro il tuo rivale",
-      "comparison_visibility": "Obiettivo: la tua visibilità nelle domande di confronto",
-      "lists_present": "Obiettivo: le liste in cui compari",
-      "ai_lead_rate": "Obiettivo: richieste di demo dalle visite dell'IA",
-      "recommend_rank": "Obiettivo: la tua posizione nelle domande di raccomandazione",
-      "positive_share": "Obiettivo: quanto positivamente l'IA ti menziona",
-      "feature_visibility": "Obiettivo: la tua visibilità nelle domande sulle funzioni",
-      "alternative_visibility": "Obiettivo: la tua visibilità nelle domande sulle alternative"
+      "shelf_share": "Misurato da: la tua quota degli scaffali shopping dell'IA",
+      "category_visibility": "Misurato da: la tua visibilità nelle domande sulle categorie",
+      "prompts_won": "Misurato da: prompt che vinci contro il tuo rivale",
+      "comparison_visibility": "Misurato da: la tua visibilità nelle domande di confronto",
+      "lists_present": "Misurato da: le liste in cui compari",
+      "recommend_rank": "Misurato da: la tua posizione nelle domande di raccomandazione",
+      "positive_share": "Misurato da: quanto positivamente l'IA ti menziona",
+      "feature_visibility": "Misurato da: la tua visibilità nelle domande sulle funzioni",
+      "alternative_visibility": "Misurato da: la tua visibilità nelle domande sulle alternative"
     },
     "steps": {
       "topics": {
@@ -25979,30 +25973,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# suggerimento di prompt pronto} other {# suggerimenti di prompt pronti}}",
-      "seeAllGoals": "Vedi tutti gli obiettivi",
       "backToPlaybook": "Torna al mio playbook",
       "inProgress": "In corso",
-      "seeSteps": "Vedi i passaggi di questo obiettivo",
+      "seeSteps": "Vedi i passi di questo percorso",
       "hideSteps": "Nascondi i passaggi",
-      "continueGoal": "Continua con questo obiettivo",
-      "switchToGoal": "Passa a questo obiettivo",
-      "managersChange": "Un admin o un manager può cambiare obiettivo. I passaggi fatti restano.",
+      "continueGoal": "Continua questo percorso",
+      "switchToGoal": "Passa a questo percorso",
+      "managersChange": "Un admin o un manager può cambiare percorso. I passi fatti restano.",
       "subtitle": "La tua tabella di marcia di 14 giorni. Ogni passo si spunta da solo in base ai tuoi dati.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Giorno {day} di 14",
       "chooseTitle": "Una tabella di marcia di 14 giorni per {brand}",
       "chooseTitleNoBrand": "La tua tabella di marcia di 14 giorni",
-      "chooseAbout": "Le prime due fasi sono uguali per ogni obiettivo: la configurazione, poi una settimana di dati. Dopo, i passi seguono il tuo obiettivo. Ne consigliamo uno in base ai tuoi dati. Puoi cambiarlo quando vuoi e i passi già fatti vengono conservati.",
+      "chooseAbout": "Ogni percorso porta allo stesso obiettivo. Le prime due fasi sono uguali per tutti: configurazione, poi una settimana di dati. Dopo, i passi seguono il tuo percorso. Te ne consigliamo uno in base ai tuoi dati. Puoi cambiarlo quando vuoi e i passi fatti restano.",
       "recommended": "Consigliato",
       "alternative": "Alternativa",
-      "startWith": "Inizia con questo obiettivo",
-      "managersStart": "Un amministratore o gestore avvia il playbook. Sotto: i passi dell’obiettivo consigliato, secondo i tuoi dati.",
-      "previewBelow": "Sotto: i passi dell’obiettivo consigliato, secondo i tuoi dati. I passi di configurazione che completi ora contano una volta avviato.",
-      "changeGoal": "Cambia obiettivo",
+      "startWith": "Inizia con questo percorso",
+      "managersStart": "Un admin o un manager avvia il playbook. Sotto: i passi del percorso consigliato, secondo i tuoi dati.",
+      "previewBelow": "Sotto: i passi del percorso consigliato, secondo i tuoi dati. I passi di configurazione che completi ora contano all'avvio.",
       "keptHint": "I passi già fatti vengono conservati.",
-      "goalChanged": "Obiettivo cambiato. I passi già fatti vengono conservati.",
-      "changeFailed": "Non è stato possibile cambiare l’obiettivo. Riprova.",
+      "goalChanged": "Percorso cambiato. I passi fatti restano.",
+      "changeFailed": "Impossibile cambiare il percorso. Riprova.",
       "recommendedBecause": "Consigliamo «{goal}»:",
       "unassigned": "Nessuno",
       "assigneeLabel": "Chi si occupa di questo passo",
@@ -26040,7 +26032,35 @@
       "retry": "Riprova",
       "noBrand": "Scegli un brand per vedere il suo playbook.",
       "firstVisit": "· prima visita IA il {date}",
-      "recentVisits": "Le visite IA stanno arrivando: {count} negli ultimi 7 giorni. Quante sono diventate clienti? Due modi senza codice, 3 minuti."
+      "recentVisits": "Le visite IA stanno arrivando: {count} negli ultimi 7 giorni. Quante sono diventate clienti? Due modi senza codice, 3 minuti.",
+      "route": "Il tuo percorso:",
+      "routeInfo": "Ogni percorso porta allo stesso obiettivo. Il percorso sceglie quali risposte dell'IA vinci prima.",
+      "seeAllRoutes": "Vedi tutti i percorsi",
+      "goalLine": "Obiettivo: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "Più vendite dall'IA",
+        "about": "Fai citare i tuoi prodotti in più risposte dell'IA, poi trasforma le visite che porta in ordini.",
+        "measure": "Misurato da: ordini dalle visite IA"
+      },
+      "ai_leads": {
+        "name": "Più demo e iscrizioni dall'IA",
+        "about": "Fatti citare in più risposte dell'IA, poi porta chi arriva dall'IA alle tue pagine di demo e iscrizione.",
+        "measure": "Misurato da: richieste di demo dalle visite IA",
+        "grow": "Trasforma le visite in demo",
+        "growAbout": "Porta le nuove visite IA alle tue pagine di demo e iscrizione, poi misura il risultato al giorno 14."
+      },
+      "ai_customers": {
+        "name": "Più clienti dall'IA",
+        "about": "Sii il marchio che l'IA nomina quando si sceglie, poi trasforma le visite in clienti.",
+        "measure": "Misurato da: clienti dalle visite IA"
+      },
+      "ai_signups": {
+        "name": "Più iscrizioni dall'IA",
+        "about": "Fatti citare in più risposte dell'IA sulle app come la tua, poi trasforma le visite in iscrizioni.",
+        "measure": "Misurato da: iscrizioni dalle visite IA"
+      }
     }
   }
 }
