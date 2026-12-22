@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions]
+keywords: [how many suggestions, suggestion count, 25 50 100, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions]
 plan: all
 updated: 2026-12-22
@@ -47,7 +47,7 @@ Above the list, admins and managers see **Discover new growth areas**: topics yo
 
 ## Add a topic with its prompts
 
-**Get prompt ideas** writes five prompts for a topic, all ticked. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.
+**Get prompt ideas** writes five prompts for a topic, all ticked. Pick **10** or **25** beside **How many** to write that many instead. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.
 
 You never need a new topic to add prompts: the suggestions below go to the topics you have.
 
@@ -80,6 +80,10 @@ Use the search button (**Search prompts**), at the right of the card's title, to
 A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
 A prompt added from suggestions gets its first results with the next daily run.
+
+## How many to find
+
+**How many**, at the top of the **Find New Prompts** menu, picks 25, 50 or 100 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). Hover the **i** beside it for your plan's most.
 
 ## New lists add up
 

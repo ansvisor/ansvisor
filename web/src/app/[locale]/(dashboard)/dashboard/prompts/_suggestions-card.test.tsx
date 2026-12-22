@@ -1411,7 +1411,7 @@ describe('SuggestionsCard — the list filled up as it runs low', () => {
     await act(async () =>
       document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="choose"]')!.click(),
     );
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'choose');
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'choose', 100);
     expect(lastStage.writeLastSuggestionStage).toHaveBeenCalledExactlyOnceWith('b1', 'choose');
 
     await addFirst();
@@ -1462,7 +1462,7 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await render(0);
     expect(picker().textContent).toContain('English (en)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'balanced');
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'balanced', 100);
   });
 
   it('writes the next list in the language picked', async () => {
@@ -1477,7 +1477,7 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await pick(turkish);
     expect(picker().textContent).toContain('Turkish (tr)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr', 'balanced');
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr', 'balanced', 100);
   });
 
   it('is not offered to those who cannot generate suggestions', async () => {
@@ -1542,7 +1542,12 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
         .find((item) => item.dataset.stage === 'learn')!
         .click(),
     );
-    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, 'learn');
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      'learn',
+      100,
+    );
     expect(toast.success).toHaveBeenLastCalledWith('New suggestions for Learn · TOFU');
 
     await act(async () => findPrompts().click());
@@ -1551,7 +1556,12 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
         .find((item) => item.dataset.stage === 'balanced')!
         .click(),
     );
-    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, 'balanced');
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      'balanced',
+      100,
+    );
     expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed');
   });
 
@@ -1576,6 +1586,36 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
       ...container.querySelectorAll<HTMLElement>('[data-slot="suggestion-batch"]'),
     ].map((h) => h.textContent);
     expect(headings).toEqual(['New · Oct 22, 2026, 3:40 PM1', 'Earlier · Oct 21, 2026, 8:00 AM2']);
+  });
+
+  it("writes the count picked in the menu, the plan's list unless one is picked", async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [suggestion(9)] });
+    await render(2);
+    await act(async () => findPrompts().click());
+    const counts = () => [
+      ...document.body.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="find-prompts-count"] button',
+      ),
+    ];
+    expect(counts().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['25', 'false'],
+      ['50', 'false'],
+      ['100', 'true'],
+    ]);
+    await act(async () => counts()[0].click());
+    // Picking a count leaves the menu open, for the stage.
+    expect(counts()[0].getAttribute('aria-pressed')).toBe('true');
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'choose')!
+        .click(),
+    );
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      'choose',
+      25,
+    );
   });
 
   it('says the list is full instead of writing more', async () => {

@@ -18724,6 +18724,11 @@
         "waiting": "{names}は連携済みで、初回同期が進行中です。完了すると、そこからの提案が利用できます（通常は数分以内）。"
       },
       "refreshed": "提案を更新しました",
+      "count": {
+        "label": "件数",
+        "aboutLabel": "件数について",
+        "about": "ご利用のプランでは一度に最大{max}件です。"
+      },
       "addedOnTop": "新しい提案{added, number}件が一番上にあります。以前の{earlier, number}件はその下に残っています。",
       "listFull": "リストには{max, number}件の提案があります。いくつかを追跡するか却下するか、「すべてクリア」を使ってから、新しい提案を探してください。",
       "batch": {
@@ -18766,6 +18771,7 @@
       "whyCatalog": "「{category}」カテゴリに在庫{inStock, plural, other {#点}}。どのトピックにも含まれていません。",
       "whyResearch": "ブランドと業界に関するAIリサーチで見つかりました。どのトピックにも含まれていません。",
       "getPrompts": "Promptのアイデアを取得",
+      "howMany": "件数",
       "more": "さらに{count}件表示",
       "less": "表示を減らす",
       "newTopic": "新しいトピック",

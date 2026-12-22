@@ -18673,6 +18673,11 @@
         "waiting": "{names} 已关联，首次同步正在进行。同步完成后即可获得其建议，通常在几分钟内。"
       },
       "refreshed": "建议已刷新",
+      "count": {
+        "label": "数量",
+        "aboutLabel": "关于数量",
+        "about": "您的套餐每次最多生成 {max} 条。"
+      },
       "addedOnTop": "{added, number} 条新建议在顶部。之前的 {earlier, number} 条保留在下方。",
       "listFull": "您的列表已有 {max, number} 条建议。请跟踪或忽略一些，或使用“全部清除”，然后再查找新建议。",
       "batch": {
@@ -18715,6 +18720,7 @@
       "whyCatalog": "你的“{category}”类别中有 {inStock, plural, other {# 件}}商品在库；没有主题覆盖它。",
       "whyResearch": "对你的品牌和行业的 AI 研究发现了它；没有主题覆盖它。",
       "getPrompts": "获取 Prompt 想法",
+      "howMany": "数量",
       "more": "再显示 {count} 个",
       "less": "收起",
       "newTopic": "新主题",

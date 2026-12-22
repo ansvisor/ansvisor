@@ -5829,6 +5829,9 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "how many suggestions",
+        "suggestion count",
+        "25 50 100",
         "keep suggestions",
         "earlier suggestions",
         "200 suggestions",
@@ -5920,7 +5923,7 @@
         },
         {
           "heading": "Add a topic with its prompts",
-          "text": "**Get prompt ideas** writes five prompts for a topic, all ticked. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.\n\nYou never need a new topic to add prompts: the suggestions below go to the topics you have."
+          "text": "**Get prompt ideas** writes five prompts for a topic, all ticked. Pick **10** or **25** beside **How many** to write that many instead. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.\n\nYou never need a new topic to add prompts: the suggestions below go to the topics you have."
         },
         {
           "heading": "Shopping suggestions from your catalog",
@@ -5937,6 +5940,10 @@
         {
           "heading": "Add, dismiss or refresh suggestions",
           "text": "Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to add a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nA prompt added from suggestions gets its first results with the next daily run."
+        },
+        {
+          "heading": "How many to find",
+          "text": "**How many**, at the top of the **Find New Prompts** menu, picks 25, 50 or 100 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). Hover the **i** beside it for your plan's most."
         },
         {
           "heading": "New lists add up",

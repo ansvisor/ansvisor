@@ -18735,6 +18735,11 @@
         "waiting": "{names} ist verbunden, die erste Synchronisierung läuft. Vorschläge daraus sind nach Abschluss verfügbar, meist innerhalb weniger Minuten."
       },
       "refreshed": "Vorschläge aktualisiert",
+      "count": {
+        "label": "Wie viele",
+        "aboutLabel": "Über die Anzahl",
+        "about": "Ihr Plan schreibt bis zu {max} auf einmal."
+      },
       "addedOnTop": "{added, plural, one {# neuer Vorschlag steht} other {# neue Vorschläge stehen}} oben. {earlier, plural, one {Der frühere bleibt} other {Die # früheren bleiben}} darunter.",
       "listFull": "Ihre Liste enthält {max, number} Vorschläge. Verfolgen oder verwerfen Sie einige oder nutzen Sie „Alle löschen“, dann finden Sie neue.",
       "batch": {
@@ -18777,6 +18782,7 @@
       "whyCatalog": "{inStock, plural, one {# Produkt} other {# Produkte}} auf Lager in Ihrer Kategorie „{category}“; keines Ihrer Themen deckt sie ab.",
       "whyResearch": "KI-Recherche zu Ihrer Marke und Branche hat es gefunden; keines Ihrer Themen deckt es ab.",
       "getPrompts": "Prompt-Ideen holen",
+      "howMany": "Wie viele",
       "more": "{count} weitere anzeigen",
       "less": "Weniger anzeigen",
       "newTopic": "Neues Thema",

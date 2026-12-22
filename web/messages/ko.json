@@ -18700,6 +18700,11 @@
         "waiting": "{names}이(가) 연결되었고 첫 동기화가 진행 중입니다. 완료되면 해당 추천을 사용할 수 있으며, 보통 몇 분 안에 끝납니다."
       },
       "refreshed": "추천을 새로 고쳤습니다",
+      "count": {
+        "label": "개수",
+        "aboutLabel": "개수 안내",
+        "about": "요금제는 한 번에 최대 {max}개를 작성합니다."
+      },
       "addedOnTop": "새 제안 {added, number}개가 맨 위에 있습니다. 이전 제안 {earlier, number}개는 아래에 남아 있습니다.",
       "listFull": "목록에 제안이 {max, number}개 있습니다. 일부를 추적하거나 닫거나 모두 지우기를 사용한 뒤 새 제안을 찾으세요.",
       "batch": {
@@ -18742,6 +18747,7 @@
       "whyCatalog": "‘{category}’ 카테고리에 재고 {inStock, plural, other {#개}}; 어떤 토픽에도 포함되지 않았습니다.",
       "whyResearch": "브랜드와 업계에 대한 AI 리서치로 찾았습니다. 어떤 토픽에도 포함되지 않았습니다.",
       "getPrompts": "Prompt 아이디어 받기",
+      "howMany": "개수",
       "more": "{count}개 더 보기",
       "less": "간략히 보기",
       "newTopic": "새 토픽",
