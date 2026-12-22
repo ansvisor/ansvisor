@@ -19,6 +19,13 @@ The Public Metrics API is a read-only, versioned REST surface under `/api/v1/*` 
   Set `api_key`, call `/api/v1/brands`, paste a `brand_id`, and go.
 </Tip>
 
+<Tip>
+  **OpenAPI 3.1 spec:** every endpoint, parameter and response is described in
+  [`docs/api-reference/openapi.yaml`](https://github.com/ansvisor/ansvisor/blob/main/docs/api-reference/openapi.yaml).
+  Generate a client from it, import it into Postman, Insomnia or Bruno, or try
+  each endpoint from the **Metrics API endpoints** pages in these docs.
+</Tip>
+
 ## Authentication
 
 Every request needs an Ansvisor API key in the `Authorization` header. Create one under **Settings → MCP & API Keys** in the dashboard — the plaintext key (prefix `ans_`) is shown exactly once at creation time.
@@ -50,7 +57,7 @@ Keys are scoped to the user who created them and resolve to that user's organiza
 - `brand_id` is required on every metrics endpoint; list your brands via `GET /api/v1/brands` first.
 - `date_from` / `date_to` accept `YYYY-MM-DD` (the `date_to` day is included through 23:59:59 UTC). `/api/v1/answers` also takes a full ISO timestamp.
 - Optional filters shared by most endpoints: `model` (comma-separated model slugs), `region`, `topic_id`.
-- Errors return `{ "error": "…" }` with `400` (bad params), `401` (missing/invalid key), `404` (brand not in your organization) or `500`.
+- Errors return `{ "error": "…" }` with `400` (bad params), `401` (missing/invalid key), `404` (brand not in your organization), `429` (over 120 requests a minute, with `Retry-After`), `500` or `503` (access couldn't be read, try again).
 
 ## Endpoints
 
@@ -60,7 +67,7 @@ Keys are scoped to the user who created them and resolve to that user's organiza
 GET /api/v1/brands
 ```
 
-Returns `{ "brands": [{ "id", "name", "slug", "industry", "region", "created_at" }] }` for the caller's organization.
+Returns `{ "brands": [{ "id", "name", "slug", "industry", "region", "created_at", "is_demo" }] }`: the brands in the caller's organization that the key's user may use, newest first. `is_demo` marks the demo brand with sample data.
 
 ### Visibility summary
 
@@ -103,7 +110,7 @@ Time-bucketed visibility for charting — the endpoint to join against GA4 date 
 GET /api/v1/competitor-comparison?brand_id=<uuid>&date_from=2026-06-01&date_to=2026-06-30
 ```
 
-The brand's benchmark row, one row per competitor (visibility, mentions, citations, appearances) and a `share_of_voice` block with the overall SoV percentage and a per-platform split. Supports `model`, `region`, `topic_id`.
+The brand's benchmark row, one row per competitor (visibility, mentions, citations, appearances) and a `share_of_voice` block with the overall SoV percentage and a per-platform split. Supports `model`, `region`, `topic_id`, and `type` (a competitor type's name, or `none`) to compare against one type of competitor only; the response then adds `share_of_voice.of_type`.
 
 ### Citations
 
@@ -135,7 +142,7 @@ Per-prompt aggregates for the window: average visibility, mentions, citations, a
 GET /api/v1/shopping-cards?brand_id=<uuid>&role=own&limit=50
 ```
 
-Normalized shopping-card rows (product title, brand, price, merchant, rating, position) captured from AI shopping surfaces. `role` filters to `own`, `competitor` or `other` matches; cursor-paginated via `limit` (default 50, max 200) and the returned `next_cursor`.
+Normalized shopping-card rows (product title, brand, price, merchant, rating, position) captured from AI shopping surfaces. `role` filters to `own`, `competitor` or `other` matches, `platform` and `region` filter further; cursor-paginated via `limit` (default 50, max 200) and the returned `next_cursor`.
 
 Shopping analytics comes with the Growth plan and above. On Starter the endpoint answers `403` with `{ "error": "plan_limit", "message": "…" }`.
 
