@@ -226,6 +226,7 @@ import {
   runInTurn,
   toggleAll,
 } from '@/lib/prompt-bulk-actions';
+import { GoogleSheetsExport, type ExportTable } from '@/components/google-sheets-export';
 import { toCsv } from '@/lib/csv';
 import { formatRelative } from '@/lib/format-relative';
 import { frictionFlow } from '@/lib/friction-events';
@@ -1617,6 +1618,10 @@ export default function PromptsPage() {
     if (columnViews)
       rememberRead(readKey(columnViews.brandId, 'promptTableViews'), columnViews.views);
   }, [columnViews]);
+  // The brand, location and range the rows on screen were read for: an
+  // export waits for the read of the ones picked now.
+  const exportKey = JSON.stringify([activeBrandId, regionFilter, range]);
+  const [loadedExportKey, setLoadedExportKey] = useState('');
   // The brand whose first read (with its column views) came back.
   const firstReadFor = useRef<string | null>(null);
   // The latest table read: one sent earlier that lands after it is dropped,
@@ -1724,6 +1729,7 @@ export default function PromptsPage() {
         if (serverPagingOver !== undefined) rememberServerPaging(brandId, Boolean(page.server));
         // A degraded read isn't kept: the next visit reads it whole.
         if (!page.visibilityDegraded) rememberRead(key, page);
+        setLoadedExportKey(exportKey);
         apply(page, first, table);
         if (page.visibilityDegraded && !silent) toast.warning(tPrompts('visibilityDegraded'));
       } catch (err) {
@@ -1736,7 +1742,7 @@ export default function PromptsPage() {
         if (!stale()) setLoading(false);
       }
     },
-    [activeBrandId, range, regionFilter, tPrompts, canManage, serverPagingOver],
+    [activeBrandId, range, regionFilter, tPrompts, canManage, serverPagingOver, exportKey],
   );
 
   useEffect(() => {
@@ -2125,7 +2131,12 @@ export default function PromptsPage() {
   } | null>(null);
   const onlyPromptIds =
     shownFirstResults && onlyPrompts?.brandId === activeBrandId ? onlyPrompts.ids : null;
-  const canExport = !loading && volumesState !== 'loading' && promptCount > 0;
+  const canExport =
+    loadedExportKey === exportKey &&
+    !loadFailed &&
+    !loading &&
+    volumesState !== 'loading' &&
+    promptCount > 0;
 
   // Tracked's count beside its tab and under the title: the table's own
   // (Active + New), once the prompts are read.
@@ -2140,31 +2151,26 @@ export default function PromptsPage() {
   const usageWarning = locationsWarning(usageState);
   const planHref = planUsageHref(usageState);
 
-  const handleExportCsv = useCallback(async () => {
-    if (!canExport) return;
-
+  // The rows the Tracked table shows after its filters, set by the table.
+  const currentPromptRows = useRef<Prompt[] | null>(null);
+  // The rows and columns both exports carry: CSV and Google Sheets.
+  const exportTable = useCallback(async (): Promise<ExportTable> => {
     const rangeSuffix = rangePreset;
     // A large brand's table holds one page: the export reads every prompt.
-    let prompts = allPrompts;
+    let prompts = view === 'tracked' ? (currentPromptRows.current ?? allPrompts) : allPrompts;
     let figures = visibility;
     let demand = demandByPromptId;
     if (server && activeBrandId) {
-      try {
-        const page = await readPromptsPageData(activeBrandId, {
-          days: range?.days,
-          from: range?.from,
-          to: range?.to,
-          region: regionFilter || undefined,
-          volumes: false,
-        });
-        prompts = page.promptSets.flatMap((ps) => ps.prompts);
-        figures = page.visibility;
-        demand = promptDemandDetails(prompts, volumeByPromptId);
-      } catch (err) {
-        console.error('Failed to read the prompts for the export:', err);
-        toast.error(tPrompts('page.loadFailed'));
-        return;
-      }
+      const page = await readPromptsPageData(activeBrandId, {
+        days: range?.days,
+        from: range?.from,
+        to: range?.to,
+        region: regionFilter || undefined,
+        volumes: false,
+      });
+      prompts = page.promptSets.flatMap((ps) => ps.prompts);
+      figures = page.visibility;
+      demand = promptDemandDetails(prompts, volumeByPromptId);
     }
     const rows = prompts.map((p) => ({
       text: p.text,
@@ -2186,8 +2192,32 @@ export default function PromptsPage() {
       [`runs_${rangeSuffix}`]: figures[p.id]?.runs ?? '',
       last_run_at: figures[p.id]?.lastRunAt ?? '',
     }));
+    return { rows, headers: promptExportHeaders(rangeSuffix) };
+  }, [
+    activeBrandId,
+    allPrompts,
+    visibility,
+    volumeByPromptId,
+    demandByPromptId,
+    rangePreset,
+    server,
+    range,
+    regionFilter,
+    view,
+  ]);
 
-    const csv = toCsv(rows, promptExportHeaders(rangeSuffix));
+  const handleExportCsv = useCallback(async () => {
+    if (!canExport) return;
+
+    let table: ExportTable;
+    try {
+      table = await exportTable();
+    } catch (err) {
+      console.error('Failed to read the prompts for the export:', err);
+      toast.error(tPrompts('page.loadFailed'));
+      return;
+    }
+    const csv = toCsv(table.rows, table.headers);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -2199,20 +2229,7 @@ export default function PromptsPage() {
     link.click();
 
     URL.revokeObjectURL(url);
-  }, [
-    activeBrand?.slug,
-    activeBrandId,
-    canExport,
-    allPrompts,
-    visibility,
-    volumeByPromptId,
-    demandByPromptId,
-    rangePreset,
-    server,
-    range,
-    regionFilter,
-    tPrompts,
-  ]);
+  }, [activeBrand?.slug, canExport, exportTable, tPrompts]);
 
   // Chat's side panel sees the page (W1-08): its range, its location where
   // the tab reads one, and a tracked prompt the brand doesn't show up for
@@ -2331,6 +2348,15 @@ export default function PromptsPage() {
             {/* Tracked's and Suggestions': Export CSV, "…" (Plan & usage and
                 the usage cards), then Add prompt. Topics has its own buttons
                 in their place; Query Fan-out and Volumes have none here. */}
+            {tab === 'all' && view === 'tracked' && activeBrandId && (
+              <GoogleSheetsExport
+                key={activeBrandId}
+                brandId={activeBrandId}
+                view="prompts"
+                disabled={!canExport}
+                table={exportTable}
+              />
+            )}
             {tab === 'all' && (
               <PromptsExportButton onExport={handleExportCsv} disabled={!canExport} />
             )}
@@ -2417,6 +2443,7 @@ export default function PromptsPage() {
                 />
               )}
               <AllPromptsTab
+                exportRows={currentPromptRows}
                 suggestionCount={listCounts.suggestions}
                 onSuggestPrompts={() => showSection('all', 'suggestions')}
                 slots={usage?.slots}
@@ -3038,6 +3065,7 @@ function PromptCellText({
 }
 
 function AllPromptsTab({
+  exportRows,
   loading,
   failed,
   onRetry,
@@ -3079,6 +3107,8 @@ function AllPromptsTab({
   server = null,
   tableQueryRef,
 }: {
+  /** Set to the rows the table shows after its filters, for the exports. */
+  exportRows: React.RefObject<Prompt[] | null>;
   /** Suggestions waiting on the Suggestions tab, for the Suggest prompts button; null until read. */
   suggestionCount?: number | null;
   /** Opens the Suggestions tab: the Suggest prompts button by Columns, always in sight. */
@@ -4089,6 +4119,13 @@ function AllPromptsTab({
     search.trim() !== '' ||
     onlyPromptIds !== null;
   const listLoaded = !server || serverPage != null;
+
+  useEffect(() => {
+    exportRows.current = server ? null : filtered;
+    return () => {
+      exportRows.current = null;
+    };
+  }, [exportRows, filtered, server]);
 
   // Pagination for the main prompt list.  resetKey encodes every variable that
   // changes the visible row set (search text, sort column, sort direction, work

@@ -62,6 +62,7 @@ import {
   getTopics,
 } from '@/lib/visibility-reads';
 import { isSingleModel, modelFamilies, modelFamilyValue } from '@/lib/model-families';
+import { GoogleSheetsExport, type ExportTable } from '@/components/google-sheets-export';
 import { toCsv } from '@/lib/csv';
 import type { Topic } from '@/types';
 import { inSourceScope } from '@/lib/citations/scope';
@@ -675,23 +676,24 @@ function CompetitorGapsTab({
   gaps,
   failed,
   onRetry,
+  view,
+  onViewChange,
+  competitorId,
+  onSelect,
 }: {
   loading: boolean;
   gaps: CitationGaps | null;
   /** The gaps' read failed: said, with Retry, not an endless "Checking…". */
   failed: boolean;
   onRetry: () => void;
+  /** List or By competitor, kept by the page so the exports carry what is shown. */
+  view: 'list' | 'byCompetitor';
+  onViewChange: (view: 'list' | 'byCompetitor') => void;
+  competitorId: string;
+  onSelect: (id: string) => void;
 }) {
   const tBrandVisibility = useTranslations('brandVisibility.readError');
   const t = useTranslations('citations.page');
-  const [view, setView] = useState<'list' | 'byCompetitor'>('list');
-  // The user's pick; falls back to the first competitor (derived, no effect) so
-  // it stays valid when the gaps data changes under a filter switch.
-  const [picked, setPicked] = useState('');
-  const competitorId =
-    gaps && gaps.competitors.some((c) => c.id === picked)
-      ? picked
-      : (gaps?.competitors[0]?.id ?? '');
 
   if (loading) {
     return (
@@ -725,7 +727,7 @@ function CompetitorGapsTab({
         <div className="inline-flex rounded-md border p-0.5 text-xs">
           <button
             type="button"
-            onClick={() => setView('list')}
+            onClick={() => onViewChange('list')}
             className={cn(
               'rounded px-2.5 py-1 transition-colors',
               view === 'list'
@@ -737,7 +739,7 @@ function CompetitorGapsTab({
           </button>
           <button
             type="button"
-            onClick={() => setView('byCompetitor')}
+            onClick={() => onViewChange('byCompetitor')}
             className={cn(
               'rounded px-2.5 py-1 transition-colors',
               view === 'byCompetitor'
@@ -765,7 +767,7 @@ function CompetitorGapsTab({
       {view === 'list' ? (
         <GapListTable rows={gaps.gapDomains} />
       ) : (
-        <ByCompetitorView gaps={gaps} competitorId={competitorId} onSelect={setPicked} />
+        <ByCompetitorView gaps={gaps} competitorId={competitorId} onSelect={onSelect} />
       )}
     </div>
   );
@@ -887,6 +889,13 @@ export default function CitationsPage() {
   // Competitor Gaps, read with the overview: Source classes needs them for
   // its Gap class, and the Domains table to tell a gap from an earned site.
   const [gaps, setGaps] = useState<CitationGaps | null>(null);
+  const [gapView, setGapView] = useState<'list' | 'byCompetitor'>('list');
+  // The user's pick; falls back to the first competitor (derived, no effect) so
+  // it stays valid when the gaps data changes under a filter switch.
+  const [pickedCompetitor, setPickedCompetitor] = useState('');
+  const gapCompetitorId = gaps?.competitors.some((c) => c.id === pickedCompetitor)
+    ? pickedCompetitor
+    : (gaps?.competitors[0]?.id ?? '');
   const [gapsLoading, setGapsLoading] = useState(false);
   const [gapsFailed, setGapsFailed] = useState(false);
   // Retry on Competitor Gaps or Source classes reads them again.
@@ -1299,39 +1308,24 @@ export default function CitationsPage() {
     [totals, domainsInScope, t],
   );
 
-  const handleExportCsv = useCallback(async () => {
-    if (!brand) return;
-
-    setIsExporting(true);
-
-    try {
-      const date = new Date().toISOString().slice(0, 10);
-      const slug = brand.slug ?? 'brand';
-
-      if (sourceTab === 'domains' && data) {
-        const DOMAIN_HEADERS = [
-          'domain',
-          'category',
-          'total_citations',
-          'results_citing',
-          'usage_pct',
-          'models',
-        ];
-
-        const rows = filteredDomainRows.map((r) => ({
+  // The rows and columns both exports carry: CSV and Google Sheets.
+  const exportTable = useCallback((): ExportTable => {
+    if (sourceTab === 'domains' && data) {
+      return {
+        headers: ['domain', 'category', 'total_citations', 'results_citing', 'usage_pct', 'models'],
+        rows: filteredDomainRows.map((r) => ({
           domain: r.domain,
           category: r.category,
           total_citations: r.totalCitations,
           results_citing: r.resultsCiting,
           usage_pct: r.usagePct,
           models: r.models.join(', '),
-        }));
-
-        const csv = toCsv(rows, DOMAIN_HEADERS);
-
-        triggerDownload(csv, await exportFileName(`${slug}_citations_domains_${date}.csv`));
-      } else if (sourceTab === 'urls' && data) {
-        const URL_HEADERS = [
+        })),
+      };
+    }
+    if (sourceTab === 'urls' && data) {
+      return {
+        headers: [
           'url',
           'domain',
           'category',
@@ -1339,9 +1333,8 @@ export default function CitationsPage() {
           'total_citations',
           'results_citing',
           'usage_pct',
-        ];
-
-        const rows = filteredUrlRows.map((r) => ({
+        ],
+        rows: filteredUrlRows.map((r) => ({
           url: r.url,
           domain: r.domain,
           category: r.category,
@@ -1349,30 +1342,40 @@ export default function CitationsPage() {
           total_citations: r.totalCitations,
           results_citing: r.resultsCiting,
           usage_pct: r.usagePct,
-        }));
-
-        const csv = toCsv(rows, URL_HEADERS);
-
-        triggerDownload(csv, await exportFileName(`${slug}_citations_urls_${date}.csv`));
-      } else if (sourceTab === 'gaps' && gaps) {
-        const GAP_HEADERS = ['domain', 'category', 'competitor_answers', 'competitors', 'strength'];
-
-        const rows = gaps.gapDomains.map((g) => ({
+        })),
+      };
+    }
+    if (sourceTab === 'gaps' && gaps) {
+      // By competitor: the one picked, as the table shows it.
+      if (gapView === 'byCompetitor') {
+        return {
+          headers: ['domain', 'category', 'answers_feeding', 'also_cites_brand', 'strength'],
+          rows: (gaps.byCompetitor[gapCompetitorId] ?? []).map((g) => ({
+            domain: g.domain,
+            category: g.category,
+            answers_feeding: g.answersFeeding,
+            also_cites_brand: g.alsoCitesUs,
+            strength: g.strength,
+          })),
+        };
+      }
+      return {
+        headers: ['domain', 'category', 'competitor_answers', 'competitors', 'strength'],
+        rows: gaps.gapDomains.map((g) => ({
           domain: g.domain,
           category: g.category,
           competitor_answers: g.competitorAnswers,
           competitors: g.competitors.join('; '),
           strength: g.strength,
-        }));
-
-        const csv = toCsv(rows, GAP_HEADERS);
-
-        triggerDownload(csv, await exportFileName(`${slug}_citations_gaps_${date}.csv`));
-      } else if (sourceTab === 'outreach' && outreach) {
-        // Every listed site with its pages' addresses (20 at most, an
-        // address a line) and its prompts, so the list works as is in a
-        // spreadsheet. Only what the answers cite: no contact details.
-        const OUTREACH_HEADERS = [
+        })),
+      };
+    }
+    if (sourceTab === 'outreach' && outreach) {
+      // Every listed site with its pages' addresses (20 at most, an
+      // address a line) and its prompts, so the list works as is in a
+      // spreadsheet. Only what the answers cite: no contact details.
+      return {
+        headers: [
           'domain',
           'category',
           'answers',
@@ -1382,9 +1385,8 @@ export default function CitationsPage() {
           'page_urls',
           'prompt_count',
           'prompts',
-        ];
-
-        const rows = outreach.rows.map((r) => ({
+        ],
+        rows: outreach.rows.map((r) => ({
           domain: r.domain,
           category: r.category,
           answers: r.answers,
@@ -1394,18 +1396,39 @@ export default function CitationsPage() {
           page_urls: csvList(r.pages.map((page) => page.url)),
           prompt_count: r.promptCount,
           prompts: csvList(r.prompts.map((prompt) => prompt.text)),
-        }));
+        })),
+      };
+    }
+    throw new Error('No export for this tab.');
+  }, [
+    sourceTab,
+    data,
+    gaps,
+    gapView,
+    gapCompetitorId,
+    outreach,
+    filteredDomainRows,
+    filteredUrlRows,
+  ]);
 
-        const csv = toCsv(rows, OUTREACH_HEADERS);
+  const handleExportCsv = useCallback(async () => {
+    if (!brand) return;
 
-        triggerDownload(csv, await exportFileName(`${slug}_citations_outreach_${date}.csv`));
-      }
+    setIsExporting(true);
+
+    try {
+      const { rows, headers } = exportTable();
+      const date = new Date().toISOString().slice(0, 10);
+      triggerDownload(
+        toCsv(rows, headers),
+        await exportFileName(`${brand.slug ?? 'brand'}_citations_${sourceTab}_${date}.csv`),
+      );
     } catch (err) {
       toast.error(caughtError(err, t('page.exportFailed')));
     } finally {
       setIsExporting(false);
     }
-  }, [brand, data, gaps, outreach, sourceTab, caughtError, t, filteredDomainRows, filteredUrlRows]);
+  }, [brand, exportTable, sourceTab, caughtError, t]);
 
   // Chat's side panel sees the page (W1-08): its dates and filters, the
   // source cited most, and the sources table to ask about.
@@ -1514,7 +1537,8 @@ export default function CitationsPage() {
   const exportDisabled =
     isExporting ||
     isLoading ||
-    (sourceTab === 'gaps' && (gapsLoading || !gaps)) ||
+    ((sourceTab === 'domains' || sourceTab === 'urls') && (loadFailed || !data)) ||
+    (sourceTab === 'gaps' && (gapsLoading || gapsFailed || !gaps)) ||
     (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach));
 
   if (!brand) {
@@ -1532,6 +1556,13 @@ export default function CitationsPage() {
       {/* This tab's Export CSV, an icon named on hover in the shared header
           beside Reports. */}
       <TabHeaderActions>
+        <GoogleSheetsExport
+          key={brand.id}
+          brandId={brand.id}
+          view="citations"
+          table={exportTable}
+          disabled={exportDisabled}
+        />
         <HeaderIconAction label={tCommon('exportCsv')}>
           <Button
             variant="ghost"
@@ -1712,6 +1743,10 @@ export default function CitationsPage() {
                     <CompetitorGapsTab
                       loading={gapsLoading}
                       gaps={gaps}
+                      view={gapView}
+                      onViewChange={setGapView}
+                      competitorId={gapCompetitorId}
+                      onSelect={setPickedCompetitor}
                       failed={gapsFailed}
                       onRetry={() => setGapsAttempt((n) => n + 1)}
                     />

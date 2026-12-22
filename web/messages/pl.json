@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Arkusze Google",
+    "description": "Twoje własne konto Google do wysyłania przefiltrowanych raportów na Twój Dysk. Tylko Ty możesz z niego korzystać.",
+    "disconnectDescription": "Konto Google zostanie usunięte tylko z Twoich eksportów. Członkowie zespołu zachowają swoje. Możesz je połączyć ponownie w każdej chwili.",
+    "export": "Eksportuj do Arkuszy Google",
+    "destination": "URL arkusza (opcjonalnie)",
+    "hint": "Zostaw puste, aby utworzyć nowy arkusz, albo wklej arkusz utworzony przez wcześniejszy eksport. Każdy eksport dodaje nową kartę; pozostałe karty się nie zmieniają.",
+    "failed": "Eksport nie powiódł się. Sprawdź połączenie z Arkuszami Google i czy ten arkusz utworzył wcześniejszy eksport.",
+    "invalid": "Wpisz adres URL arkusza Google.",
+    "open": "Otwórz wyeksportowany arkusz",
+    "busy": "Eksportowanie…",
+    "connect": "Połącz swoje konto Google w Ustawienia › Integracje",
+    "send": "Eksportuj",
+    "titles": {
+      "prompts": "Ansvisor – Śledzone prompty",
+      "citations": "Ansvisor – Cytowania",
+      "opportunities": "Ansvisor – Okazje contentowe"
+    }
+  },
   "apiFailure": {
     "session": "Twoja sesja wygasła. Zaloguj się ponownie.",
     "workspace": "Ta marka nie znajduje się w Twojej przestrzeni roboczej. Przełącz się na jedną ze swoich marek.",
