@@ -123,6 +123,7 @@
         "guides/looker-studio",
         "guides/google-sheets",
         "guides/n8n",
+        "guides/github-actions",
         "guides/grafana",
         "guides/warehouse-export"
       ]
