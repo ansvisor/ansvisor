@@ -11286,6 +11286,12 @@
         "why": "ChatGPT appears to read only about the first 50 tokens of a product description when it matches products to a shopping question. A description that opens with the brand's story may never be matched.",
         "howToFix": "Put the product type and key attributes in the first 40 words."
       },
+      "episode-page": {
+        "label": "Episode page readability",
+        "what": "On podcast and long video-episode pages, checks for a readable transcript, chapters or timestamps (00:00 patterns or Clip markup), speaker names in the transcript, and PodcastEpisode JSON-LD with name, datePublished and associatedMedia on podcast pages.",
+        "why": "AI engines quote text, not audio or video files. Episode pages without transcripts, chapters or episode markup give engines little they can cite.",
+        "howToFix": "Add a full transcript with speaker names, timestamped chapters (or hasPart Clip markup), and PodcastEpisode JSON-LD with name, datePublished and associatedMedia."
+      },
       "sub-query-coverage": {
         "label": "Sub-query coverage",
         "what": "Fraction of decomposed sub-questions answered in body content.",

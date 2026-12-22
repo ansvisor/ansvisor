@@ -404,6 +404,17 @@
       "evidenceLevel": "hygiene"
     },
     {
+      "key": "episode-page",
+      "category": "content",
+      "label": "Episode page readability",
+      "what": "On podcast and long video-episode pages, checks for a readable transcript, chapters or timestamps (00:00 patterns or Clip markup), speaker names in the transcript, and PodcastEpisode JSON-LD with name, datePublished and associatedMedia on podcast pages.",
+      "why": "AI engines quote text, not audio or video files. Episode pages without transcripts, chapters or episode markup give engines little they can cite.",
+      "howToFix": "Add a full transcript with speaker names, timestamped chapters (or hasPart Clip markup), and PodcastEpisode JSON-LD with name, datePublished and associatedMedia.",
+      "source": "schema.org PodcastEpisode + Google Video Clip structured data",
+      "impactTier": "medium",
+      "evidenceLevel": "hygiene"
+    },
+    {
       "key": "sub-query-coverage",
       "category": "content",
       "label": "Sub-query coverage",
