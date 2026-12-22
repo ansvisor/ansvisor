@@ -328,10 +328,10 @@ async function specstreamResearch(modelString, prompt, query) {
  * `WEB_RESEARCH_PROVIDERS` names `tinyfish`. One page of results, with no
  * count parameter, so rows are cut to 8 like the others. `WEB_RESEARCH_COUNTRY`
  * is sent as `location` and the language is pinned to English, as for
- * Scrape.do. A key with characters a header
- * cannot hold is refused before the request, since fetch would echo it in the
- * error. Same distill-search-synthesize shape as Tavily; any failure returns
- * null so the caller falls through.
+ * Scrape.do. A key with characters a header cannot hold is refused before the
+ * request, since fetch would echo it in the error. Same distill-search-
+ * synthesize shape as Tavily; any failure returns null so the caller falls
+ * through.
  */
 async function tinyfishResearch(modelString, prompt, query) {
   if (!process.env.TINYFISH_API_KEY) return null;
