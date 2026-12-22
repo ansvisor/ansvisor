@@ -16985,6 +16985,8 @@
       "ordersNone": "Brak zamówień z wizyt z AI w okresie: {range}",
       "ordersLine": "{source}: {orders, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
       "ordersLineToday": "{source}: {orders, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}} · dziś {today, number}",
+      "dealsLine": "HubSpot: {count, plural, one {# wygrana transakcja} few {# wygrane transakcje} many {# wygranych transakcji} other {# wygranej transakcji}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# wygrana transakcja} few {# wygrane transakcje} many {# wygranych transakcji} other {# wygranej transakcji}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Śledzenie Ansvisor",

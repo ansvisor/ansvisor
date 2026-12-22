@@ -49,6 +49,7 @@ import {
   type AiValueMode,
   type DailySeries,
   type TrafficAiValue,
+  type WonDeals,
 } from '@/lib/traffic-ai-value';
 import type { ConversionRate } from '@/lib/traffic-conversions';
 import {
@@ -190,6 +191,7 @@ export function AiValueCard({
   range,
   gaConnected,
   snippetVisits,
+  wonDeals = null,
 }: {
   value: TrafficAiValue | null | undefined;
   mode: AiValueMode | null;
@@ -201,16 +203,37 @@ export function AiValueCard({
    * visits from the same source as the orders.
    */
   snippetVisits: number | null;
+  /** HubSpot's AI-sourced deals won in the range: a line of their own, never added. */
+  wonDeals?: WonDeals | null;
 }) {
   const t = useTranslations('traffic.aiValue');
   const tCommon = useTranslations('common');
+  // "HubSpot: 3 deals won · $12,400" (owner, 22 Dec 2026), on every mode's card.
+  const dealsLine = wonDeals
+    ? wonDeals.amounts.length
+      ? t('dealsLineMoney', { count: wonDeals.count, amount: formatCurrencies(wonDeals.amounts) })
+      : t('dealsLine', { count: wonDeals.count })
+    : null;
   const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
   const ordersLine = useOrdersLine();
 
   const revenueHead = { label: t('aiRevenue'), tooltip: t('aiRevenueTip'), icon: Banknote };
   if (!value || !mode || mode === 'none')
-    return <MetricCard {...revenueHead} value="—" tint={KPI_TREND_TINTS.none} />;
+    return (
+      <MetricCard
+        {...revenueHead}
+        value="—"
+        tint={KPI_TREND_TINTS.none}
+        footer={
+          dealsLine && (
+            <div data-slot="won-deals" className="truncate text-xs text-muted-foreground">
+              {dealsLine}
+            </div>
+          )
+        }
+      />
+    );
 
   const freshGa = value.through
     ? t('freshGa', { day: formatGoogleDays(value.through, value.through, locale) })
@@ -238,7 +261,7 @@ export function AiValueCard({
         }
         footer={
           <CardFooter
-            lines={[ordersLine(value)]}
+            lines={[ordersLine(value), dealsLine]}
             spark={series('revenue')}
             bad={change?.tone === 'bad'}
             fresh={freshGa}
@@ -278,6 +301,7 @@ export function AiValueCard({
         }
         footer={
           <CardFooter
+            lines={[dealsLine]}
             spark={series('orderRevenue', amounts[0]?.currency ?? null)}
             bad={change?.tone === 'bad'}
             fresh={t(last ? 'freshOrders' : 'freshOrdersNone', {
@@ -335,7 +359,7 @@ export function AiValueCard({
       }
       footer={
         <CardFooter
-          lines={source === 'snippet' ? [gaLine] : []}
+          lines={source === 'snippet' ? [gaLine, dealsLine] : [dealsLine]}
           spark={series(source === 'snippet' ? 'conversions' : 'keyEvents')}
           bad={change?.tone === 'bad'}
           fresh={

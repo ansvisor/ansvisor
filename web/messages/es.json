@@ -16995,6 +16995,8 @@
       "ordersNone": "Sin pedidos de visitas de IA en {range}",
       "ordersLine": "{source}: {orders, plural, one {# pedido} other {# pedidos}}",
       "ordersLineToday": "{source}: {orders, plural, one {# pedido} other {# pedidos}} · {today, number} hoy",
+      "dealsLine": "HubSpot: {count, plural, one {# negocio ganado} other {# negocios ganados}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# negocio ganado} other {# negocios ganados}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "seguimiento de Ansvisor",

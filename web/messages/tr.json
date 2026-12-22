@@ -17062,6 +17062,8 @@
       "ordersNone": "{range} içinde yapay zekâ ziyaretlerinden sipariş yok",
       "ordersLine": "{source}: {orders, plural, other {# sipariş}}",
       "ordersLineToday": "{source}: {orders, plural, other {# sipariş}} · bugün {today, number}",
+      "dealsLine": "HubSpot: {count, plural, other {# kazanılan anlaşma}}",
+      "dealsLineMoney": "HubSpot: {count, plural, other {# kazanılan anlaşma}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor izleme",

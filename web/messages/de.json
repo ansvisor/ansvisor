@@ -17001,6 +17001,8 @@
       "ordersNone": "Keine Bestellungen aus KI-Besuchen in {range}",
       "ordersLine": "{source}: {orders, plural, one {# Bestellung} other {# Bestellungen}}",
       "ordersLineToday": "{source}: {orders, plural, one {# Bestellung} other {# Bestellungen}} · {today, number} heute",
+      "dealsLine": "HubSpot: {count, plural, one {# gewonnener Deal} other {# gewonnene Deals}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# gewonnener Deal} other {# gewonnene Deals}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor-Tracking",

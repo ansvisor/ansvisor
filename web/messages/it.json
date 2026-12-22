@@ -17000,6 +17000,8 @@
       "ordersNone": "Nessun ordine da visite IA in {range}",
       "ordersLine": "{source}: {orders, plural, one {# ordine} other {# ordini}}",
       "ordersLineToday": "{source}: {orders, plural, one {# ordine} other {# ordini}} · {today, number} oggi",
+      "dealsLine": "HubSpot: {count, plural, one {# trattativa vinta} other {# trattative vinte}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# trattativa vinta} other {# trattative vinte}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Tracciamento Ansvisor",

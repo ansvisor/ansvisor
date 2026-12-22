@@ -16705,6 +16705,8 @@
       "ordersNone": "No orders from AI visits in {range}",
       "ordersLine": "{source}: {orders, plural, one {# order} other {# orders}}",
       "ordersLineToday": "{source}: {orders, plural, one {# order} other {# orders}} · {today, number} today",
+      "dealsLine": "HubSpot: {count, plural, one {# deal won} other {# deals won}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# deal won} other {# deals won}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor tracking",

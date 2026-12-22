@@ -16991,6 +16991,8 @@
       "ordersNone": "Geen bestellingen uit AI-bezoeken in {range}",
       "ordersLine": "{source}: {orders, plural, one {# bestelling} other {# bestellingen}}",
       "ordersLineToday": "{source}: {orders, plural, one {# bestelling} other {# bestellingen}} · {today, number} vandaag",
+      "dealsLine": "HubSpot: {count, plural, one {# gewonnen deal} other {# gewonnen deals}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# gewonnen deal} other {# gewonnen deals}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor-tracking",
