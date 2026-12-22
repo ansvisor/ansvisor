@@ -8070,7 +8070,9 @@
         "facts visible",
         "content locked in embeds",
         "paywall",
-        "promotional tone"
+        "promotional tone",
+        "sameAs",
+        "organization profiles"
       ],
       "synonyms": [
         "audit results",
@@ -8148,7 +8150,11 @@
         "gated content",
         "hype words",
         "salesy copy",
-        "too many exclamation marks"
+        "too many exclamation marks",
+        "social profiles in schema",
+        "Wikidata link",
+        "brand entity",
+        "official profiles"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8276,6 +8282,10 @@
         {
           "heading": "Breadcrumbs",
           "text": "**Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score."
+        },
+        {
+          "heading": "Organization profile links",
+          "text": "**Organization profile links (sameAs)** checks the company details in your site's structured data (the Organization markup, or a type such as LocalBusiness). Its sameAs list should link to the brand's official profiles elsewhere, such as Wikidata, Wikipedia, LinkedIn or Instagram. AI engines use these links to tell your brand apart from others with a similar name. Links on two or more other sites pass, one raises a warning, and none fails. Only full https:// addresses count, and links to your own site don't. The finding names common profiles that are missing. A page without Organization markup shows n/a. Ansvisor reads the links but never opens them."
         },
         {
           "heading": "Facts visible, not only in markup",

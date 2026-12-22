@@ -79,7 +79,13 @@ describe('rubric evidence levels', () => {
   });
 
   it('keeps schema as hygiene, as the research found it a weak citation lever', () => {
-    for (const key of ['json-ld-presence', 'json-ld-validity', 'json-ld-relevance', 'faq-schema']) {
+    for (const key of [
+      'json-ld-presence',
+      'json-ld-validity',
+      'json-ld-relevance',
+      'faq-schema',
+      'organization-same-as',
+    ]) {
       expect(signalsByKey[key].evidenceLevel, key).toBe('hygiene');
     }
   });

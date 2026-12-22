@@ -270,6 +270,12 @@ const ORGANIZATION = {
   foundingDate: '2016',
 };
 
+/** The brand's official profiles, in its Organization markup once a page has them (`since.sameAs`). */
+const PROFILES = [
+  'https://www.instagram.com/brewline',
+  'https://www.linkedin.com/company/brewline',
+];
+
 /**
  * One audited page's HTML as it stood in audit round `round`.
  *
@@ -319,7 +325,11 @@ export function pageHtml(page, { round, now }) {
       );
       jsonLd.push({ '@type': 'ContactPage', name: h1 });
     }
-    if (page.kind === 'home' || page.kind === 'about') jsonLd.push(ORGANIZATION);
+    if (page.kind === 'home' || page.kind === 'about') {
+      jsonLd.push(
+        has(page, 'sameAs', round) ? { ...ORGANIZATION, sameAs: PROFILES } : ORGANIZATION,
+      );
+    }
     if (page.kind === 'home') {
       jsonLd.push({ '@type': 'WebSite', name: BRAND.name, url: SITE_URL });
     }
