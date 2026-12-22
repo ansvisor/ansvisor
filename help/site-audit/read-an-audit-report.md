@@ -1,8 +1,8 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year]
-synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading]
+keywords: [audit report, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year, visible date]
+synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading, published date, updated date, no date on the article, byline date]
 plan: all
 updated: 2026-12-22
 last_checked: 2026-12-22
@@ -29,7 +29,7 @@ The note needs a drop of at least 40% and at least 5 citations, and a week of an
 
 - **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.
 - **Content** (25%): whether the page answers its question directly and completely.
-- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness and out-of-date years.
+- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.
 - **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.
 - **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only.
 
@@ -132,6 +132,10 @@ Ansvisor's own request in **AI bot access**, like its other reads of your site, 
 ## Out-of-date year
 
 **Out-of-date year** looks for years in the page's title, its main heading (H1) and its social title (og:title), and compares the newest one with the year of the audit. A title such as "Best CRMs of 2024" tells readers and AI engines the page is old, even when its text was updated since. No year, this year or next year passes. Last year raises a warning, and an older year fails. A range counts as its end, so "2019–2026" is read as 2026. The year a business began, such as "since 1998" or "founded in 2005", doesn't count, in English and Turkish. The finding names the year and where it is. Review the page before you change the year.
+
+## Visible date
+
+**Visible date** checks that an article shows when it was published or last updated, where a reader can see it: in the byline, in a date element, or after a word such as "Updated" or "Güncellendi". AI engines read dates as text and favour recent pages, and a date kept only in the page's code is one most of them never see. A date in the first quarter of the page, at most two years old, passes. A date only further down, such as in the footer, or an older one, raises a warning; no visible date fails. Dates in English and Turkish are read, written out or as numbers. Pages that aren't articles, such as the home page or a product page, show n/a.
 
 ## Hreflang annotations
 

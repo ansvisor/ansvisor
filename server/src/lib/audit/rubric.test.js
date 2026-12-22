@@ -46,6 +46,7 @@ describe('rubric evidence levels', () => {
         'citation-density',
         'outbound-authority-links',
         'no-js-content',
+        'visible-date',
       ].sort(),
     );
   });

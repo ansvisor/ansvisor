@@ -11292,6 +11292,12 @@
         "why": "A title such as Best CRMs of 2024 tells readers and AI engines the page is out of date, even when its text was updated since.",
         "howToFix": "Review the page, then update the year in its title, H1 and og:title, or leave the year out when the page isn't tied to one."
       },
+      "visible-date": {
+        "label": "Visible date",
+        "what": "An article shows a published or updated date a reader can see, in its byline, a time element or a line such as Updated 3 Dec 2026, in the first quarter of its text, and at most two years old. Pages that aren't articles are n/a.",
+        "why": "AI engines read dates as text and favour recent pages. A date only in the markup is one most of them never see.",
+        "howToFix": "Show the published or last updated date in the byline under the title, and update it when you revise the page."
+      },
       "technical-terms": {
         "label": "Technical term density",
         "what": "Domain-specific terminology indicating real expertise vs surface-level writing.",

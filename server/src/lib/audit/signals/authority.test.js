@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio';
 import { describe, expect, it } from 'vitest';
-import { staleYear } from './authority.js';
+import { staleYear, visibleDate } from './authority.js';
 
 const MID_2026 = Date.UTC(2026, 5, 15);
 
@@ -150,5 +150,105 @@ describe('stale-year', () => {
     '15.01.2024',
   ])('reads the year however it is written: %s', (title) => {
     expect(check({ title })).toMatchObject({ status: 'fail', evidence: { year: 2024 } });
+  });
+});
+
+describe('visible-date', () => {
+  const NOW = Date.UTC(2026, 11, 22);
+  const prose = (n) => `<p>${'Plain words fill the article body here. '.repeat(n)}</p>`;
+  const page = ({
+    head = '<meta property="og:type" content="article">',
+    body = '',
+    url = 'https://example.com/blog/post',
+    lang = 'en',
+  } = {}) => {
+    const html = `<html lang="${lang}"><head>${head}</head><body>${body}</body></html>`;
+    const $ = cheerio.load(html);
+    return visibleDate.evaluate({ $, html, url, now: NOW, text: $('body').text() });
+  };
+  const article = (byline, after = prose(40)) =>
+    `<header><nav><a href="/">Home</a> <a href="/blog">Blog</a></nav></header>
+     <main><article><h1>How to pick a CRM</h1>${byline}${after}</article></main>
+     <footer><p>© 2026 Acme</p></footer>`;
+
+  it('passes a recent date in the byline near the top', () => {
+    expect(page({ body: article('<p>By Ada Lovelace · 3 Dec 2026</p>') })).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { date: '2026-12-03', text: '3 Dec 2026', where: 'byline', ageDays: 19 },
+    });
+  });
+
+  it('reads a <time> element by its datetime, and a labelled date in a longer line', () => {
+    const time = page({
+      body: article('<p>Last edit <time datetime="2026-11-30T10:00:00Z">last month</time></p>'),
+    });
+    expect(time).toMatchObject({ status: 'pass', evidence: { date: '2026-11-30', where: 'time' } });
+
+    const long = `<p>${'This guide compares the leading tools side by side for small teams. '.repeat(3)} Güncellendi: 3 Aralık 2026.</p>`;
+    expect(page({ body: article(long), lang: 'tr' })).toMatchObject({
+      status: 'pass',
+      evidence: { date: '2026-12-03', where: 'label' },
+    });
+  });
+
+  it('leaves out a date inside a long paragraph without a label', () => {
+    const history = `<p>${'The law changed on 15 March 2019 after a long debate in parliament. '.repeat(3)}</p>`;
+    expect(page({ body: article(history) })).toMatchObject({ status: 'fail', score: 0 });
+  });
+
+  it('warns when the only visible date is far down the page', () => {
+    const body = article('', prose(40) + '<p>Updated 3 Dec 2026</p>');
+    expect(page({ body })).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { date: '2026-12-03' },
+    });
+    expect(page({ body }).evidence.reason).toContain('of the way down the page');
+  });
+
+  it('warns on a date older than two years, and lets the newest near the top decide', () => {
+    expect(page({ body: article('<p>Published 3 Dec 2023</p>') })).toMatchObject({
+      status: 'warn',
+      evidence: { date: '2023-12-03', reason: expect.stringContaining('two years') },
+    });
+    expect(
+      page({ body: article('<p>Published 3 Dec 2023</p><p>Updated 1 Dec 2026</p>') }),
+    ).toMatchObject({ status: 'pass', evidence: { date: '2026-12-01' } });
+  });
+
+  it('does not pass a date in the future', () => {
+    expect(page({ body: article('<p>Published 3 Dec 2027</p>') })).toMatchObject({
+      status: 'warn',
+      evidence: { reason: expect.stringContaining('future') },
+    });
+    expect(page({ body: article('<p>Published 23 Dec 2026</p>') }).status).toBe('pass');
+  });
+
+  it('fails an article with no visible date, even with dates in its markup or menu', () => {
+    const head = `<script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [{ '@type': 'BlogPosting', datePublished: '2026-12-03' }],
+    })}</script>`;
+    const body = `<header><p>Updated 3 Dec 2026</p></header><nav>3 Dec 2026</nav>${article('')}`;
+    expect(page({ head, body })).toMatchObject({
+      status: 'fail',
+      evidence: { reason: 'No published or updated date is visible on the page.' },
+    });
+  });
+
+  it.each([
+    ['a page that is not an article', { head: '' }],
+    ['the home page', { url: 'https://example.com/' }],
+    [
+      'a product page',
+      {
+        head: `<meta property="og:type" content="article"><script type="application/ld+json">${JSON.stringify(
+          { '@type': 'Product', name: 'Shoe' },
+        )}</script>`,
+      },
+    ],
+  ])('is n/a on %s', (_, options) => {
+    expect(page({ body: article(''), ...options })).toMatchObject({ status: 'na', score: null });
   });
 });
