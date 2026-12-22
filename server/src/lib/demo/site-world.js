@@ -394,7 +394,7 @@ export const AUDITED_PAGES = [
       'Specialty coffee roasted to order and shipped within a day of roasting. Whole beans by the bag or on a flexible subscription you can pause anytime.',
     h1: 'Fresh Roasted Coffee, Shipped the Day After Roasting',
     rounds: [0, 1, 2],
-    since: { metaDescription: 1, faqSchema: 2, twitterCard: 1 },
+    since: { metaDescription: 1, faqSchema: 2, twitterCard: 1, sameAs: 2 },
     intro:
       'Brewline roasts specialty coffee to order in small batches and ships every bag within 24 hours of roasting. Pick a single origin, a house blend or a subscription you can pause, skip or cancel anytime.',
     sections: [

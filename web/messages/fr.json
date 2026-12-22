@@ -91,7 +91,14 @@
     "showLess": "Afficher moins",
     "showFull": "Afficher la réponse complète",
     "citations": "Citations ({count})",
-    "fanOut": "Query fan-out ({count})"
+    "fanOut": "Query fan-out ({count})",
+    "highlight": {
+      "toggle": "Surligner les noms",
+      "infoLabel": "À propos du surlignage",
+      "info": "Les noms de votre marque ont un marquage plein, les concurrents suivis dans cette réponse un marquage gris. Les noms sont reconnus comme le suivi les compte : mots entiers, sans tenir compte de la casse.",
+      "legendBrand": "Votre marque",
+      "legendCompetitor": "Concurrents"
+    }
   },
   "answerChanges": {
     "title": "Ce qui a changé",

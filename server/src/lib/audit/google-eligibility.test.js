@@ -119,7 +119,7 @@ describe('the group', () => {
     const after = await runSignals(full);
     expect(after).toEqual(before);
     expect(scoreAudit(after)).toEqual(scoreAudit(before));
-    expect(TOTAL_SIGNALS).toBe(63);
+    expect(TOTAL_SIGNALS).toBe(65);
     expect(GOOGLE_CHECK_KEYS.filter((key) => signalsByKey[key])).toEqual([]);
   });
 });

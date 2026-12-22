@@ -37,6 +37,7 @@ export const SITE_SIGNALS = new Set([
   'twitter-card',
   'privacy-terms',
   'contact-info',
+  'organization-same-as',
 ]);
 
 const AI_SIGNALS = new Set(LLM_SIGNAL_KEYS);

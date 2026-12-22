@@ -1,15 +1,17 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ExternalLink, Search } from 'lucide-react';
 import type { PromptResultWithText } from '@/lib/actions/tracking';
-import { Markdown } from '@/components/ui/markdown';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { stripEntityMarkup } from '@/lib/entity-markup';
+import { answerHighlightNames } from '@/lib/answer-highlight';
+import { useBrandStore } from '@/stores/use-brand-store';
+import { HighlightedAnswer } from './highlighted-answer';
 import { formatSearchQuerySource, visibleSearchQueries } from './query-fanout';
 
 /** Past this length the compact view folds the answer behind "Show full response". */
@@ -37,14 +39,26 @@ export function ResponseDetail({
   const foldable = compact && response.length > FOLD_AT_CHARS;
   const [unfolded, setUnfolded] = useState(false);
   const folded = foldable && !unfolded;
+  // The names to mark, from what the page already holds: the brand in the
+  // store and the competitors the answer was scored against.
+  const brand = useBrandStore((s) => s.brands.find((b) => b.id === result.brandId) ?? null);
+  const brandName = brand?.name;
+  const brandAliases = brand?.aliases;
+  const competitorMentions = result.competitorMentions;
+  const names = useMemo(
+    () =>
+      answerHighlightNames(
+        brandName ? { name: brandName, aliases: brandAliases } : null,
+        competitorMentions ?? [],
+      ),
+    [brandName, brandAliases, competitorMentions],
+  );
 
   return (
     <div className={compact ? 'space-y-4' : 'space-y-6'}>
       <Section title={t('response')} compact={compact}>
         <div className={cn('relative', folded && 'max-h-72 overflow-hidden')}>
-          <div className="prose prose-sm dark:prose-invert max-w-none">
-            <Markdown>{response}</Markdown>
-          </div>
+          <HighlightedAnswer response={response} names={names} />
           {folded && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
           )}

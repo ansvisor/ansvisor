@@ -1,14 +1,14 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 63,
+  "totalSignals": 65,
   "categories": [
     {
       "key": "structure",
       "label": "Structure",
       "weight": 0.25,
       "description": "How parseable your page is to an AI engine. Schema, headings, lists, tables, alt-text, OG meta. The substrate that makes everything else legible.",
-      "signalCount": 20
+      "signalCount": 22
     },
     {
       "key": "authority",
@@ -159,6 +159,28 @@
       "howToFix": "Fill in the missing or invalid Product JSON-LD fields (including Offer, AggregateOffer, or ProductGroup variant fields).",
       "source": "Google Product structured data documentation",
       "impactTier": "medium",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "organization-same-as",
+      "category": "structure",
+      "label": "Organization profile links (sameAs)",
+      "what": "The site's Organization JSON-LD (or a subtype such as LocalBusiness) lists at least two of the brand's official profiles in sameAs: https links on other sites, such as Wikidata, Wikipedia, LinkedIn or the brand's social accounts. Pages without Organization markup are n/a.",
+      "why": "AI engines tie a site to the brand's entity partly through these links, so they can tell your brand apart from others with a similar name and trust what they know about it.",
+      "howToFix": "Add a sameAs array to your Organization JSON-LD with the full https:// URLs of the brand's official profiles: Wikidata, Wikipedia, LinkedIn, Crunchbase, app stores and social accounts.",
+      "source": "Google Organization structured data documentation; schema.org sameAs",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "article-attribution",
+      "category": "structure",
+      "label": "Article headline, image and publisher",
+      "what": "Article markup (Article, BlogPosting, NewsArticle, TechArticle and other subtypes) has a headline of at most 110 characters, an image, and a publisher Organization with a name; a publisher logo adds to the score. Dates and the author are checked elsewhere. Pages without article markup are n/a.",
+      "why": "AI engines and Google use these fields to attribute an article to its publisher and to show it with its title and picture.",
+      "howToFix": "In your article JSON-LD, set headline to the article's title (110 characters or fewer), image to the main picture's full URL, and publisher to your Organization with its name and logo.",
+      "source": "Google Article structured data documentation",
+      "impactTier": "standard",
       "evidenceLevel": "hygiene"
     },
     {

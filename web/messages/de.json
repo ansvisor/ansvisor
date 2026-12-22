@@ -91,7 +91,14 @@
     "showLess": "Weniger anzeigen",
     "showFull": "Vollständige Antwort anzeigen",
     "citations": "Zitierungen ({count})",
-    "fanOut": "Query-Fan-out ({count})"
+    "fanOut": "Query-Fan-out ({count})",
+    "highlight": {
+      "toggle": "Namen hervorheben",
+      "infoLabel": "Über die Hervorhebungen",
+      "info": "Die Namen Ihrer Marke sind farbig hinterlegt, die in dieser Antwort erfassten Mitbewerber grau. Namen werden wie beim Tracking erkannt: ganze Wörter, unabhängig von Groß- und Kleinschreibung.",
+      "legendBrand": "Ihre Marke",
+      "legendCompetitor": "Mitbewerber"
+    }
   },
   "answerChanges": {
     "title": "Was sich geändert hat",

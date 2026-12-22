@@ -91,7 +91,14 @@
     "showLess": "Mostrar menos",
     "showFull": "Mostrar resposta completa",
     "citations": "Citações ({count})",
-    "fanOut": "Query fan-out ({count})"
+    "fanOut": "Query fan-out ({count})",
+    "highlight": {
+      "toggle": "Destacar nomes",
+      "infoLabel": "Sobre os destaques",
+      "info": "Os nomes da sua marca ganham um destaque sólido e os concorrentes acompanhados nesta resposta, um cinza. Os nomes são encontrados como o rastreamento os conta: palavras inteiras, sem diferenciar maiúsculas.",
+      "legendBrand": "Sua marca",
+      "legendCompetitor": "Concorrentes"
+    }
   },
   "answerChanges": {
     "title": "O que mudou",

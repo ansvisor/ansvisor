@@ -91,7 +91,14 @@
     "showLess": "表示を減らす",
     "showFull": "回答全文を表示",
     "citations": "引用 ({count})",
-    "fanOut": "クエリ fan-out ({count})"
+    "fanOut": "クエリ fan-out ({count})",
+    "highlight": {
+      "toggle": "名前をハイライト",
+      "infoLabel": "ハイライトについて",
+      "info": "自社ブランドの名前は塗りつぶし、この回答で追跡している競合はグレーでマークされます。名前はトラッキングと同じ方法で照合されます（単語単位、大文字・小文字は区別しません）。",
+      "legendBrand": "自社ブランド",
+      "legendCompetitor": "競合"
+    }
   },
   "answerChanges": {
     "title": "変更点",

@@ -5672,6 +5672,11 @@
       "keywords": [
         "prompt page",
         "prompt detail",
+        "highlight names",
+        "highlighted answer",
+        "brand marked in answer",
+        "competitors marked",
+        "find my brand in the answer",
         "demand",
         "demand bars",
         "google keywords",
@@ -5690,11 +5695,15 @@
         "prompt results"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
           "text": "Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions and citations, and right below them its AI answers on each platform (**Platform Results**). **See AI answers**, in a prompt's row menu on Tracked Prompts or in its positions panel, opens the page on those answers. At the bottom, **Demand · is this asked for real?** shows measured signals of whether people really ask it."
+        },
+        {
+          "heading": "Your brand and competitors in the answer",
+          "text": "In a full AI answer, your brand's names, its other names included, get a solid mark and the competitors tracked in that answer a grey one, so you can find them without reading everything. Names are found as tracking counts them: whole words, in any capitalization and any language. Code and link addresses are left as written.\n\nA key above the answer shows the two marks. Untick **Highlight names** to read the answer without them; its **(i)** explains the marks. The same marks show wherever an answer opens in full: on a prompt's page, in the **Answers** tab of the **Visibility Breakdown** panel and on an answer's own page."
         },
         {
           "heading": "The four demand signals",
@@ -8061,7 +8070,10 @@
         "facts visible",
         "content locked in embeds",
         "paywall",
-        "promotional tone"
+        "promotional tone",
+        "sameAs",
+        "organization profiles",
+        "article markup"
       ],
       "synonyms": [
         "audit results",
@@ -8139,7 +8151,15 @@
         "gated content",
         "hype words",
         "salesy copy",
-        "too many exclamation marks"
+        "too many exclamation marks",
+        "social profiles in schema",
+        "Wikidata link",
+        "brand entity",
+        "official profiles",
+        "article headline",
+        "article image",
+        "publisher logo",
+        "Article schema"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8267,6 +8287,14 @@
         {
           "heading": "Breadcrumbs",
           "text": "**Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score."
+        },
+        {
+          "heading": "Organization profile links",
+          "text": "**Organization profile links (sameAs)** checks the company details in your site's structured data (the Organization markup, or a type such as LocalBusiness). Its sameAs list should link to the brand's official profiles elsewhere, such as Wikidata, Wikipedia, LinkedIn or Instagram. AI engines use these links to tell your brand apart from others with a similar name. Links on two or more other sites pass, one raises a warning, and none fails. Only full https:// addresses count, and links to your own site don't. The finding names common profiles that are missing. A page without Organization markup shows n/a. Ansvisor reads the links but never opens them."
+        },
+        {
+          "heading": "Article headline, image and publisher",
+          "text": "**Article headline, image and publisher** checks the article markup on blog posts and news pages, the fields AI engines and Google use to credit an article and show it with its title and picture. It looks for a headline of at most 110 characters, an image, and a publisher that is a company with a name. All three pass, two raise a warning, and fewer fail. A publisher logo adds to the score. The finding names what is missing, such as \"no image\". Dates and the author have their own checks, so this one leaves them out. Pages without article markup show n/a."
         },
         {
           "heading": "Facts visible, not only in markup",

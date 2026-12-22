@@ -96,7 +96,14 @@
     "showLess": "Daha az göster",
     "showFull": "Yanıtın tamamını göster",
     "citations": "Atıflar ({count})",
-    "fanOut": "Query fan-out ({count})"
+    "fanOut": "Query fan-out ({count})",
+    "highlight": {
+      "toggle": "Adları vurgula",
+      "infoLabel": "Vurgular hakkında",
+      "info": "Markanızın adları dolu renkle, bu cevapta takip edilen rakipler gri ile işaretlenir. Adlar takibin saydığı gibi eşleşir: tam kelime, büyük-küçük harf fark etmez.",
+      "legendBrand": "Markanız",
+      "legendCompetitor": "Rakipler"
+    }
   },
   "answerChanges": {
     "title": "Ne değişti",

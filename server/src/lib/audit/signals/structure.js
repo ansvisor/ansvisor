@@ -1,5 +1,5 @@
 /**
- * Structure-category signal evaluators (20 signals).
+ * Structure-category signal evaluators (22 signals).
  *
  * Each evaluator is `{ key, evaluate(ctx) => { status, score, evidence } }`:
  *   - status: 'pass' | 'warn' | 'fail' | 'na'
@@ -914,6 +914,218 @@ export const breadcrumbStructuredData = {
 };
 
 /**
+ * schema.org's Organization and the subtypes sites use for themselves (a
+ * LocalBusiness's own subtypes, such as Restaurant, are too many to list).
+ */
+const ORGANIZATION_TYPES = new Set([
+  'organization',
+  'corporation',
+  'localbusiness',
+  'onlinebusiness',
+  'onlinestore',
+  'store',
+  'ngo',
+  'educationalorganization',
+  'collegeoruniversity',
+  'newsmediaorganization',
+  'medicalorganization',
+  'governmentorganization',
+  'researchorganization',
+  'sportsorganization',
+  'performinggroup',
+  'airline',
+  'professionalservice',
+  'financialservice',
+  'restaurant',
+  'hotel',
+]);
+
+/**
+ * The official profiles engines resolve a brand with, by host: named in the
+ * finding when the Organization's sameAs has none of them.
+ */
+export const SAME_AS_PROFILES = [
+  { name: 'Wikidata', hosts: ['wikidata.org'] },
+  { name: 'Wikipedia', hosts: ['wikipedia.org'] },
+  { name: 'LinkedIn', hosts: ['linkedin.com'] },
+  { name: 'Crunchbase', hosts: ['crunchbase.com'] },
+  { name: 'X', hosts: ['x.com', 'twitter.com'] },
+  { name: 'Facebook', hosts: ['facebook.com'] },
+  { name: 'Instagram', hosts: ['instagram.com'] },
+  { name: 'YouTube', hosts: ['youtube.com'] },
+];
+
+/** Organization sameAs: a page passes with links on this many other hosts. */
+export const SAME_AS = { pass: 2, shown: 8 };
+
+const onHost = (host, base) => host === base || host.endsWith(`.${base}`);
+
+/** The hosts of an Organization's sameAs: https URLs off the site's own host, each once. */
+function sameAsHosts(node, siteHost) {
+  const links = (Array.isArray(node.sameAs) ? node.sameAs : [node.sameAs]).filter(nonEmptyString);
+  const hosts = new Set();
+  for (const link of links) {
+    const url = link.trim();
+    if (!/^https:\/\//i.test(url)) continue;
+    const host = normHost(url);
+    if (host && host.includes('.') && host !== siteHost) hosts.add(host);
+  }
+  return [...hosts];
+}
+
+/**
+ * The site's Organization (or a subtype) lists the brand's official profiles
+ * in sameAs, which engines use to tie the site to the brand's entity. Read
+ * from the markup only; the links are never fetched. A page without an
+ * Organization is n/a: whether it has JSON-LD at all is json-ld-presence's.
+ * Only a top-level node (in a @graph too) counts: one nested as an article's
+ * publisher or a product's brand names it, not the site's own entity.
+ */
+export const organizationSameAs = {
+  key: 'organization-same-as',
+  evaluate(ctx) {
+    const orgs = jsonLd(ctx).nodes.filter((n) => typesOf(n).some((t) => ORGANIZATION_TYPES.has(t)));
+    if (orgs.length === 0) {
+      return { status: 'na', score: null, evidence: { organizations: 0 } };
+    }
+    const siteHost = normHost(ctx.url);
+    const hosts = orgs
+      .map((node) => sameAsHosts(node, siteHost))
+      .reduce((best, list) => (list.length > best.length ? list : best));
+    const status = hosts.length >= SAME_AS.pass ? 'pass' : hosts.length > 0 ? 'warn' : 'fail';
+    const missing = SAME_AS_PROFILES.filter(
+      (p) => !hosts.some((h) => p.hosts.some((base) => onHost(h, base))),
+    ).map((p) => p.name);
+    const reason =
+      status === 'pass'
+        ? null
+        : `${hosts.length === 0 ? 'The Organization markup has no sameAs link to an https profile on another site' : `sameAs links to one other site only (${hosts[0]})`}. Add the brand's official profiles, such as ${missing.slice(0, 4).join(', ')}.`;
+    return {
+      status,
+      score: status === 'pass' ? 1 : status === 'warn' ? 0.5 : 0,
+      evidence: {
+        organizations: orgs.length,
+        hosts: hosts.slice(0, SAME_AS.shown),
+        missingProfiles: missing,
+        ...(reason ? { reason } : {}),
+      },
+    };
+  },
+};
+
+/** Article markup types whose attribution fields are read: Article and its subtypes. */
+const ARTICLE_TYPES = new Set([
+  'article',
+  'newsarticle',
+  'blogposting',
+  'techarticle',
+  'scholarlyarticle',
+  'liveblogposting',
+  'reportagenewsarticle',
+  'analysisnewsarticle',
+  'opinionnewsarticle',
+  'reviewnewsarticle',
+  'backgroundnewsarticle',
+  'socialmediaposting',
+  'report',
+]);
+
+/** An article's headline: Google shows at most this many characters of it. */
+export const ARTICLE_HEADLINE_MAX = 110;
+
+/** What each found field adds to the score; the publisher's logo adds the rest. */
+const ATTRIBUTION_WEIGHT = { field: 0.3, logo: 0.1 };
+
+/**
+ * The node a value names: the value itself, or the node in the page's
+ * markup whose @id it gives ({ "@id": "#org" }, as Yoast writes a publisher).
+ */
+function resolveNode(value, byId) {
+  const node = Array.isArray(value) ? value.find((v) => v && typeof v === 'object') : value;
+  if (!node || typeof node !== 'object') return null;
+  if (nonEmptyString(node.name) || typesOf(node).length > 0) return node;
+  return nonEmptyString(node['@id']) ? (byId.get(node['@id']) ?? null) : null;
+}
+
+/** One article node's headline, image and publisher (with its logo). */
+function readAttribution(node, byId) {
+  const headline = nonEmptyString(node.headline) ? node.headline.replace(/\s+/g, ' ').trim() : '';
+  const publisher = resolveNode(node.publisher, byId);
+  const publisherTypes = publisher ? typesOf(publisher) : [];
+  const isOrganization =
+    publisher !== null &&
+    nonEmptyString(publisher.name) &&
+    (publisherTypes.length === 0 || publisherTypes.some((t) => ORGANIZATION_TYPES.has(t)));
+  const checks = {
+    headline: headline.length > 0 && headline.length <= ARTICLE_HEADLINE_MAX,
+    image: hasImage(resolveNode(node.image, byId) ?? node.image),
+    publisher: isOrganization,
+  };
+  const problems = [];
+  if (!headline) problems.push('no headline');
+  else if (!checks.headline) {
+    problems.push(
+      `the headline is ${headline.length} characters (at most ${ARTICLE_HEADLINE_MAX})`,
+    );
+  }
+  if (!checks.image) problems.push('no image');
+  if (!checks.publisher) {
+    problems.push(
+      publisher && !nonEmptyString(publisher.name)
+        ? 'a publisher without a name'
+        : publisher && nonEmptyString(publisher.name)
+          ? 'a publisher that is not an Organization'
+          : 'no publisher',
+    );
+  }
+  const logo = isOrganization && hasImage(resolveNode(publisher.logo, byId) ?? publisher.logo);
+  const found = Object.values(checks).filter(Boolean).length;
+  return {
+    found,
+    logo,
+    score: found * ATTRIBUTION_WEIGHT.field + (logo ? ATTRIBUTION_WEIGHT.logo : 0),
+    present: Object.keys(checks).filter((k) => checks[k]),
+    problems,
+    headlineLength: headline.length,
+  };
+}
+
+/**
+ * The fields engines attribute and show an article with: a headline of at
+ * most 110 characters, an image, and a publisher Organization with a name
+ * (a logo adds to the score). Dates and the author are read by other checks.
+ * Pages without article markup are n/a.
+ */
+export const articleAttribution = {
+  key: 'article-attribution',
+  evaluate(ctx) {
+    const nodes = allNodes(jsonLd(ctx).nodes);
+    const articles = nodes.filter((n) => typesOf(n).some((t) => ARTICLE_TYPES.has(t)));
+    if (articles.length === 0) {
+      return { status: 'na', score: null, evidence: { articles: 0 } };
+    }
+    const byId = new Map(nodes.filter((n) => nonEmptyString(n['@id'])).map((n) => [n['@id'], n]));
+    const best = articles
+      .map((node) => readAttribution(node, byId))
+      .reduce((a, b) => (b.score > a.score ? b : a));
+    const status = best.found === 3 ? 'pass' : best.found === 2 ? 'warn' : 'fail';
+    const notes = [...best.problems];
+    if (best.present.includes('publisher') && !best.logo) notes.push('the publisher has no logo');
+    return {
+      status,
+      score: Number(best.score.toFixed(2)),
+      evidence: {
+        articles: articles.length,
+        present: best.present,
+        publisherLogo: best.logo,
+        headlineLength: best.headlineLength,
+        ...(notes.length > 0 ? { reason: `Article markup: ${notes.join('; ')}.` } : {}),
+      },
+    };
+  },
+};
+
+/**
  * Page `<title>` tag in `<head>`: checks that there is exactly one non-empty
  * title, 15–65 characters after collapsing whitespace, and not only the
  * site/brand name. Any `<title>` inside an inline `<svg>` is ignored.
@@ -994,6 +1206,8 @@ export const structureSignals = [
   faqSchema,
   productStructuredData,
   breadcrumbStructuredData,
+  organizationSameAs,
+  articleAttribution,
   titleTag,
   h1Quality,
   h2Coverage,

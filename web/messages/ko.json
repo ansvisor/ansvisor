@@ -91,7 +91,14 @@
     "showLess": "간략히 보기",
     "showFull": "전체 응답 보기",
     "citations": "인용 ({count})",
-    "fanOut": "쿼리 fan-out ({count})"
+    "fanOut": "쿼리 fan-out ({count})",
+    "highlight": {
+      "toggle": "이름 강조",
+      "infoLabel": "강조 표시 안내",
+      "info": "내 브랜드 이름은 채운 색으로, 이 답변에서 추적한 경쟁사는 회색으로 표시됩니다. 이름은 추적과 같은 방식으로 찾습니다: 단어 단위, 대소문자 구분 없음.",
+      "legendBrand": "내 브랜드",
+      "legendCompetitor": "경쟁사"
+    }
   },
   "answerChanges": {
     "title": "변경 사항",
