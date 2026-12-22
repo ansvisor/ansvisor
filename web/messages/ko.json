@@ -19764,6 +19764,11 @@
     "workFilter": {
       "all": "모든 작업"
     },
+    "moreFilters": {
+      "label": "더보기",
+      "title": "추가 필터",
+      "active": "더보기의 필터가 켜져 있습니다"
+    },
     "suggestButton": {
       "label": "프롬프트 제안",
       "ready": "{count}개 준비됨",

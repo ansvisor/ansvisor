@@ -19788,6 +19788,11 @@
     "workFilter": {
       "all": "すべての作業"
     },
+    "moreFilters": {
+      "label": "その他",
+      "title": "その他のフィルター",
+      "active": "その他のフィルターが有効です"
+    },
     "suggestButton": {
       "label": "プロンプトを提案",
       "ready": "{count} 件あり",

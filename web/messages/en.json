@@ -19560,6 +19560,11 @@
     "workFilter": {
       "all": "All work"
     },
+    "moreFilters": {
+      "label": "More",
+      "title": "More filters",
+      "active": "A filter in More is on"
+    },
     "suggestButton": {
       "label": "Suggest prompts",
       "ready": "{count} ready",

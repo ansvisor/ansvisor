@@ -19789,6 +19789,11 @@
     "workFilter": {
       "all": "Al het werk"
     },
+    "moreFilters": {
+      "label": "Meer",
+      "title": "Meer filters",
+      "active": "Er staat een filter aan onder Meer"
+    },
     "suggestButton": {
       "label": "Prompts voorstellen",
       "ready": "{count} klaar",

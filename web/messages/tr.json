@@ -19916,6 +19916,11 @@
     "workFilter": {
       "all": "Tüm işler"
     },
+    "moreFilters": {
+      "label": "Diğer",
+      "title": "Diğer filtreler",
+      "active": "Diğer içindeki bir filtre açık"
+    },
     "suggestButton": {
       "label": "Prompt öner",
       "ready": "{count} hazır",

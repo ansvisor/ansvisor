@@ -19737,6 +19737,11 @@
     "workFilter": {
       "all": "全部工作"
     },
+    "moreFilters": {
+      "label": "更多",
+      "title": "更多筛选",
+      "active": "“更多”中有筛选已开启"
+    },
     "suggestButton": {
       "label": "推荐提示词",
       "ready": "{count} 个可用",
