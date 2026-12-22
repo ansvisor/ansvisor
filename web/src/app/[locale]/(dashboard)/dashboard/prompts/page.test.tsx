@@ -468,11 +468,11 @@ describe("Tracked Prompts in a brand's first days", () => {
     await render(false);
     await act(async () => button('Show this prompt')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(false);
-    // The heading counts what the narrowed list shows, out of the status' count.
-    expect(container.textContent).toContain('Tracked prompts (1 of 2)');
+    // The heading counts what the narrowed list shows, out of all the brand's prompts.
+    expect(container.textContent).toContain('1 of 2 prompts');
     await act(async () => button('Show all')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(true);
-    expect(container.textContent).toContain('Tracked prompts (2)');
+    expect(container.textContent).toContain('2 of 2 prompts');
   });
 
   it('opens the panel from See answer, and the Improve tab from Fix this first', async () => {
@@ -2770,6 +2770,34 @@ describe('Demand and Competition on the first view', () => {
   });
 });
 
+describe('the column headers’ hints', () => {
+  it('show their (?) only on hover or focus, keeping its place (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const hints = [...container.querySelectorAll<HTMLElement>('thead [data-header-hint]')];
+    // Every header with a hint, the Prompt column's included.
+    expect(hints.length).toBeGreaterThan(3);
+    for (const hint of hints) {
+      expect(hint.closest('th')?.className).toContain('group/head');
+      // Hidden only where the device can hover; its place stays (opacity, not display).
+      expect(hint.className).toContain('[@media(hover:hover)]:opacity-0');
+      expect(hint.className).toContain('group-hover/head:opacity-100');
+      expect(hint.className).toContain('group-focus-within/head:opacity-100');
+      expect(hint.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+      // Reachable with the keyboard, its hint read out.
+      expect(hint.tabIndex).toBe(0);
+      expect(hint.getAttribute('aria-label')).toBeTruthy();
+    }
+  });
+
+  it('opens a hint from the keyboard', async () => {
+    await render(false);
+    const hint = container.querySelector<HTMLElement>('thead [data-header-hint]')!;
+    await act(async () => hint.focus());
+    expect(document.body.textContent).toContain(hint.getAttribute('aria-label')!);
+    await act(async () => hint.blur());
+  });
+});
+
 describe('the Prompt column: always readable, in full', () => {
   const long: Prompt = {
     ...prompt,
@@ -2802,6 +2830,24 @@ describe('the Prompt column: always readable, in full', () => {
     expect(promptCell().getAttribute('title')).toBeNull();
     // It still opens the prompt's page.
     expect(text.getAttribute('href')).toBe('/dashboard/prompts/p1');
+  });
+
+  it('keeps the toolbar and the count at the top while the page scrolls, from md up (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const header = container
+      .querySelector('[data-filter-row]')!
+      .closest<HTMLElement>('[data-slot="card-header"]')!;
+    const card = header.closest<HTMLElement>('[data-slot="card"]')!;
+    // The card pins its header: sticky at the top from md up, on the card's colour.
+    expect(card.className).toContain('md:[&>[data-slot=card-header]]:sticky');
+    expect(card.className).toContain('md:[&>[data-slot=card-header]]:top-0');
+    expect(card.className).toContain('[&>[data-slot=card-header]]:bg-card');
+    // It clips instead of hiding its overflow, so the header can pin to the page.
+    expect(card.className).toContain('overflow-clip');
+    expect(card.className).not.toMatch(/(^|\s)overflow-hidden(\s|$)/);
+    // Not stuck until the page has scrolled past it.
+    expect(card.hasAttribute('data-toolbar-stuck')).toBe(false);
+    expect(card.querySelector('[data-toolbar-marker]')?.nextElementSibling).toBe(header);
   });
 
   it('has no Full text | Compact switch: the prompt always shows in full', async () => {
@@ -3256,5 +3302,47 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
       expect.objectContaining({ search: 'beans', page: 0 }),
     );
     expect(container.textContent).not.toContain('Best coffee subscription?');
+  });
+});
+
+describe('the filters on, as chips beside the count', () => {
+  it('counts what the table shows out of every prompt, with the filters on as chips (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const chips = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
+    // The table opens on Active + New: its chip, and no "Filtered by status" line.
+    expect(chips()).toEqual(['Status: Active + New']);
+    expect(container.textContent).not.toContain('Filtered by status');
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
+      /^\d+ of \d+ prompts$/,
+    );
+
+    // A search adds its chip; Clear filters takes every filter off.
+    const input = container.querySelector<HTMLInputElement>(
+      'input[placeholder="Search prompts…"]',
+    )!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, 'espresso');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(chips()).toEqual(['Status: Active + New', 'Search: “espresso”']);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
+    );
+    expect(chips()).toEqual([]);
+    expect(input.value).toBe('');
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
+      /^All prompts \(\d+\)$/,
+    );
+  });
+
+  it('takes one filter off with its ×', async () => {
+    await render(false);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-filter-chip="status"] button')!.click(),
+    );
+    expect(container.querySelector('[data-filter-chip="status"]')).toBeNull();
+    expect(container.querySelector('[aria-label="Status"]')?.textContent).toContain('All');
   });
 });

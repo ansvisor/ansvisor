@@ -65,7 +65,9 @@ Each row has a status:
 While prompts wait, a yellow banner says how many, and why; admins and managers get **Make room**, which lists prompts you could pause, least useful first, and **Pause it and track this one**. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**. The table opens on **Active + New**. The **Status** filter, or the usage cards (**…** › **Show usage**), show one status or all of them.
 
 ## The count above the table
-The title above the table counts the prompts of the status shown, such as **Tracked prompts (243)**. When another filter narrows the list (**Performance**, such as **Lost**, a funnel stage, work, tags or a search), it counts what the table shows out of that number: **Tracked prompts (51 of 243)**.
+The title above the table counts what it shows out of all your brand's prompts, such as **243 of 750 prompts**. With every status shown, it reads **All prompts (750)**, or **All prompts (51 of 750)** while another filter narrows the list.
+
+Beside it, each filter that's on (filter chips) shows as a chip, such as **Status: Active + New** or **Performance: Lost**. Its **×** takes that filter off. **Clear filters** takes them all off at once, the search included, and shows every status.
 
 ## Track new prompts now
 
@@ -109,6 +111,10 @@ On a phone, the **Prompt** column doesn't stay put: it scrolls away with the res
 
 The bar at the top with the menu button slides away as you scroll down, so the table gets the whole screen. Scroll up a little and it comes back.
 
+## The toolbar stays in sight
+
+On a computer, the toolbar above the table (the views, the search, the filters and the count) stays at the top of the window while you scroll down the page (sticky toolbar). Under it, the table's column headers stay pinned while its rows scroll, so you always see what each figure is and which filters are on. On a phone, the toolbar scrolls away with the page to leave room for the rows.
+
 ## Rows per page
 
 The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Many rows take a moment longer to show.
@@ -118,6 +124,10 @@ The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 5
 **Columns**, first on the filters' line, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
+
+## What each column means
+
+Each column header has a **(?)** that explains the column. On a computer it shows when you point at the header, or reach it with the Tab key, so the header row stays calm (column help). Point at the **(?)** to read the hint. On a phone or tablet, the **(?)** always shows.
 
 ## Add a column in one click
 

@@ -19000,7 +19000,7 @@
         "new": "Nieuwe Prompts ({count})",
         "paused": "Gepauzeerde Prompts ({count})",
         "all": "Alle Prompts ({count})",
-        "filtered": "Gefilterd op status",
+        "ofAll": "{shown} van {count} prompts",
         "showAll": "Toon alle {count}",
         "none": {
           "tracked": "Geen overeenkomende gevolgde Prompts.",
@@ -19776,6 +19776,17 @@
       "other": "Overig"
     },
     "noSearchMatch": "Geen Prompts komen overeen met uw zoekopdracht.",
+    "filterChips": {
+      "label": "Actieve filters",
+      "chip": "{name}: {value}",
+      "remove": "Filter {name} verwijderen",
+      "clear": "Filters wissen",
+      "stage": "Fase",
+      "tags": "Tags",
+      "work": "Werk",
+      "search": "Zoeken",
+      "searchValue": "‘{text}’"
+    },
     "rowMenu": {
       "label": "Acties voor {prompt}",
       "pause": "Tracking pauzeren",

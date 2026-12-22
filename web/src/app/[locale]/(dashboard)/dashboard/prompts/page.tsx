@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useServerErrorText } from '@/hooks/use-server-error';
+import { useStuck } from '@/hooks/use-stuck';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes';
@@ -236,6 +237,7 @@ import { resumeQuota } from './_resume-quota';
 import { FilterOverflow } from './_filter-overflow';
 import { TagFilter } from './_tag-filter';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
+import { FilterChips, type FilterChip } from './_filter-chips';
 import { PlanLimitButtons } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
@@ -320,7 +322,13 @@ import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 // ─── Info Tooltip ─────────────────────────────────────────────────────────────
 
-function InfoTip({ content }: { content: string }) {
+/**
+ * A (?) with its hint on hover or focus. In a column header (`inHeader`) the
+ * (?) shows only while the header is hovered or focused, on a device that can
+ * hover, so the header row reads calmer; its place is kept, nothing moves
+ * (owner, 22 Dec 2026). A touch screen keeps it in sight.
+ */
+function InfoTip({ content, inHeader = false }: { content: string; inHeader?: boolean }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -335,7 +343,17 @@ function InfoTip({ content }: { content: string }) {
         ref={ref}
         onMouseEnter={show}
         onMouseLeave={() => setPos(null)}
-        className="inline-flex items-center cursor-help"
+        onFocus={show}
+        onBlur={() => setPos(null)}
+        tabIndex={0}
+        role="img"
+        aria-label={content}
+        data-header-hint={inHeader || undefined}
+        className={cn(
+          'inline-flex items-center cursor-help rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+          inHeader &&
+            'transition-opacity [@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-within/head:opacity-100',
+        )}
       >
         <HelpCircle className="h-3 w-3 text-muted-foreground/60 hover:text-muted-foreground transition-colors" />
       </span>
@@ -363,10 +381,10 @@ function ColHead({
   className?: string;
 }) {
   return (
-    <TableHead className={className}>
+    <TableHead className={cn('group/head', className)}>
       <span className="inline-flex items-center gap-1">
         {children}
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -400,7 +418,7 @@ function SortableHead({
   const active = activeSort === sortKey;
   return (
     <TableHead
-      className={className}
+      className={cn('group/head', className)}
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       <span className="inline-flex items-center gap-1">
@@ -421,7 +439,7 @@ function SortableHead({
               <ChevronDown className="h-3.5 w-3.5" />
             ))}
         </button>
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -3266,6 +3284,7 @@ function AllPromptsTab({
   const tStage = useTranslations('prompts.stage');
   const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
+  const tChips = useTranslations('prompts.filterChips');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
     value === 'waiting' ? tWaiting('status') : tStatus(value);
@@ -3762,6 +3781,8 @@ function AllPromptsTab({
     [markSuggesting, openOpportunity, router, tSuggest, tBulk],
   );
   const [search, setSearch] = useState('');
+  // Whether the card's header is pinned at the top of the page (from md up).
+  const { markerRef: toolbarMarker, stuck: toolbarStuck } = useStuck();
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
@@ -4442,8 +4463,90 @@ function AllPromptsTab({
     ),
   };
 
+  // The filters on now, beside the count, each with × (owner, 22 Dec 2026).
+  const filterChips: FilterChip[] = [
+    ...(statusFilter !== 'all'
+      ? [
+          {
+            key: 'status',
+            name: tStatus('label'),
+            value: statusLabel(statusFilter),
+            onRemove: () => onStatusFilterChange('all'),
+          },
+        ]
+      : []),
+    ...(performanceFilter !== 'all'
+      ? [
+          {
+            key: 'performance',
+            name: tPerformance('label'),
+            value: tPerformance(performanceFilter),
+            onRemove: () => changePerformance('all'),
+          },
+        ]
+      : []),
+    ...(stageFilter !== 'all'
+      ? [
+          {
+            key: 'stage',
+            name: tChips('stage'),
+            value: stageName(stageFilter),
+            onRemove: () => setStageFilter('all'),
+          },
+        ]
+      : []),
+    ...(tagFilter.length > 0
+      ? [
+          {
+            key: 'tags',
+            name: tChips('tags'),
+            value: tagFilter.join(', '),
+            onRemove: () => setTagFilter([]),
+          },
+        ]
+      : []),
+    ...(!board && workFilter !== 'all'
+      ? [
+          {
+            key: 'work',
+            name: tChips('work'),
+            value: tPrompts(WORK_FILTER_LABELS[workFilter] ?? 'workFilter.all'),
+            onRemove: () => setWorkFilter('all'),
+          },
+        ]
+      : []),
+    ...(search.trim() !== ''
+      ? [
+          {
+            key: 'search',
+            name: tChips('search'),
+            value: tChips('searchValue', { text: search.trim() }),
+            onRemove: () => setSearch(''),
+          },
+        ]
+      : []),
+  ];
+  const clearFilters = () => {
+    onStatusFilterChange('all');
+    changePerformance('all');
+    setStageFilter('all');
+    setWorkFilter('all');
+    setTagFilter([]);
+    setSearch('');
+  };
+
   return (
-    <Card data-tour="positions">
+    // overflow-clip, not hidden: the card still rounds its corners, and its
+    // header can pin to the page's scroller. From md up the header (the
+    // toolbar and the count) stays at the top while the page scrolls (owner,
+    // 22 Dec 2026); the table's own header pins under it, in its scroller.
+    <Card
+      data-tour="positions"
+      data-toolbar-stuck={toolbarStuck || undefined}
+      className="overflow-clip pt-0 [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4 md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]"
+    >
+      {/* Out of the card's flow (no extra gap): only marks where the header starts. */}
+      <div ref={toolbarMarker} aria-hidden data-toolbar-marker className="absolute h-px w-px" />
       {/* The filters first, then what they show: the count, the status
           filter's note and, at the right, the quiet notes. The line sits
           apart from the filters, with the table. */}
@@ -4695,28 +4798,25 @@ function AllPromptsTab({
             <CardTitle className="text-sm font-medium">
               {statusFilter === 'waiting'
                 ? tWaiting('table', { count: format.number(statusCounts.waiting) })
-                : tUsage(`table.${statusFilter}`, {
-                    count:
-                      narrowed && listLoaded
-                        ? tUsage('table.shownOf', {
-                            shown: format.number(matchCount),
-                            count: format.number(statusCounts[statusFilter]),
-                          })
-                        : format.number(statusCounts[statusFilter]),
-                  })}
+                : statusFilter === 'all'
+                  ? tUsage('table.all', {
+                      count:
+                        narrowed && listLoaded
+                          ? tUsage('table.shownOf', {
+                              shown: format.number(matchCount),
+                              count: format.number(statusCounts.all),
+                            })
+                          : format.number(statusCounts.all),
+                    })
+                  : // What the table shows out of all the brand's prompts (owner, 22 Dec 2026).
+                    tUsage('table.ofAll', {
+                      shown: format.number(
+                        narrowed && listLoaded ? matchCount : statusCounts[statusFilter],
+                      ),
+                      count: format.number(statusCounts.all),
+                    })}
             </CardTitle>
-            {statusFilter !== 'all' && (
-              <span className="text-xs text-muted-foreground">
-                {tUsage('table.filtered')} ·{' '}
-                <button
-                  type="button"
-                  onClick={() => onStatusFilterChange('all')}
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  {tUsage('table.showAll', { count: format.number(statusCounts.all) })}
-                </button>
-              </span>
-            )}
+            <FilterChips chips={filterChips} onClear={clearFilters} />
           </div>
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1" data-notices>
             {notices}
@@ -4872,7 +4972,7 @@ function AllPromptsTab({
             )}
             <TableHeader>
               <TableRow>
-                <TableHead className="ps-6">
+                <TableHead className="group/head ps-6">
                   {onEditPrompt ? (
                     <div className="flex items-center gap-3">
                       <Checkbox
@@ -4882,13 +4982,13 @@ function AllPromptsTab({
                       />
                       <span className="inline-flex items-center gap-1">
                         {tCommon('prompt')}
-                        <InfoTip content={tTips('prompt')} />
+                        <InfoTip content={tTips('prompt')} inHeader />
                       </span>
                     </div>
                   ) : (
                     <span className="inline-flex items-center gap-1">
                       {tCommon('prompt')}
-                      <InfoTip content={tTips('prompt')} />
+                      <InfoTip content={tTips('prompt')} inHeader />
                     </span>
                   )}
                 </TableHead>
