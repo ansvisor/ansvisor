@@ -19407,7 +19407,7 @@
     },
     "performance": {
       "label": "Wyniki",
-      "title": "Miejsce wymienienia Twojej marki w odpowiedziach AI dla tego Promptu: Najlepsze w pierwszej jednej trzeciej wymienionych marek, Dobre w środku, Odległe w ostatniej jednej trzeciej, Brakujące w mniej niż połowie odpowiedzi. Kategorie Odległe i Brakujące wyświetlają najpierw te najbardziej z tyłu.",
+      "title": "Miejsce wymienienia Twojej marki w odpowiedziach AI dla tego Promptu: Najlepsze w pierwszej jednej trzeciej wymienionych marek, Dobre w środku, Odległe w ostatniej jednej trzeciej, Brakujące w mniej niż jednej na pięć odpowiedzi. Kategorie Odległe i Brakujące wyświetlają najpierw te najbardziej z tyłu.",
       "all": "Wszystkie wyniki",
       "best": "Najlepsze",
       "good": "Dobre",

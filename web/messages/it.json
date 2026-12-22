@@ -19422,7 +19422,7 @@
     },
     "performance": {
       "label": "Rendimento",
-      "title": "Dove viene menzionato il suo brand nelle risposte IA di questo prompt: Ottimo nel primo terzo dei brand elencati, Buono al centro, In ritardo nell'ultimo terzo, Mancante in meno della metà delle risposte. In ritardo e Mancante elencano per primi quelli più indietro.",
+      "title": "Dove viene menzionato il suo brand nelle risposte IA di questo prompt: Ottimo nel primo terzo dei brand elencati, Buono al centro, In ritardo nell'ultimo terzo, Mancante in meno di una risposta su cinque. In ritardo e Mancante elencano per primi quelli più indietro.",
       "all": "Tutti i livelli di rendimento",
       "best": "Ottimo",
       "good": "Buono",
