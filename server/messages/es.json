@@ -609,5 +609,35 @@
     "keep": "Descárgala en Configuración › Organización › Exportar tus datos. El archivo se guarda {days} días.",
     "open": "Abrir configuración",
     "footer": "Recibes este correo porque iniciaste esta exportación de datos en Ansvisor."
+  },
+  "trialBilling": {
+    "manage": "Gestionar",
+    "billing": "Facturación",
+    "extended": {
+      "subject": "Tu prueba ahora dura hasta el {date}",
+      "preheader": "0 $ hoy. Te avisamos 3 días antes de que empiece tu plan.",
+      "eyebrow": "Prueba ampliada",
+      "title": "{days} días más, invitamos nosotros",
+      "limits": "Tu prueba gratuita ahora dura hasta el {date}. Ansvisor sigue hasta {prompts} prompts en {platforms, plural, one {# plataforma} many {# plataformas} other {# plataformas}}.",
+      "charge": "Hoy no has pagado nada. {plan} empieza el {date} y se cobrarán {amount} a tu tarjeta.",
+      "chargeNoAmount": "Hoy no has pagado nada. {plan} empieza el {date} con tu tarjeta.",
+      "cancel": "Te escribimos 3 días antes. ¿No es para ti? Cancela antes del {date} en Ajustes › Facturación y no se cobra nada.",
+      "why": "Recibes este correo porque se añadió una tarjeta a tu prueba gratuita de Ansvisor."
+    },
+    "planStarts": {
+      "subject": "Tu plan {plan} empieza el {date}",
+      "preheader": "No tienes que hacer nada para seguir. Cancela antes del {date} si no es para ti.",
+      "eyebrow": "El plan empieza en 3 días",
+      "title": "Tu plan empieza el {date}",
+      "ends": "Tu prueba de {total} días termina en {days, plural, one {# día} many {# días} other {# días}}.",
+      "chargeCard": "Entonces empieza {plan} y se cobrarán {amount} a la tarjeta que termina en {last4}.",
+      "chargeAmount": "Entonces empieza {plan} y se cobrarán {amount} a tu tarjeta.",
+      "chargePlain": "Entonces empieza {plan} con tu tarjeta.",
+      "result": "Esta semana la IA nombró a {brand} en {mentions, plural, one {# respuesta} many {# respuestas} other {# respuestas}}.",
+      "resultMore": "Esta semana la IA nombró a {brand} en {mentions, plural, one {# respuesta} many {# respuestas} other {# respuestas}}, {more} más que en tu primera semana.",
+      "see": "Ver resultados",
+      "cancel": "¿No es para ti? Cancela antes del {date} en Ajustes › Facturación.",
+      "why": "Recibes este correo porque tu prueba de Ansvisor termina pronto y tu plan empieza con tu tarjeta."
+    }
   }
 }

@@ -34,7 +34,9 @@ export async function trialingOrgs() {
 export async function endedOrgs(statuses, since) {
   const { data, error } = await supabaseAdmin
     .from('organizations')
-    .select('id, subscription_status, subscription_ends_at, no_card_trial_started_at, created_at')
+    .select(
+      'id, subscription_status, subscription_ends_at, no_card_trial_started_at, no_card_trial_extended_at, created_at',
+    )
     .in('subscription_status', [...statuses])
     .gte('subscription_ends_at', since.toISOString());
   if (error) throw new Error(`organizations: ${error.message}`);

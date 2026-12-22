@@ -297,13 +297,38 @@ export const NO_CARD_TRIAL_LIMITS = {
   withheldFeatures: ['ai_agent', 'api_access'],
   /** A trial started from Growth also tracks Google AI Overviews. */
   growthScrapers: ['chatgpt-web', 'gemini-web', 'google-aio'],
+  /**
+   * The one-time extension with a card (00655; owner, 2026-12-22): `days`
+   * more, `maxPrompts` on the platforms of the plan chosen (`scrapers`).
+   */
+  extension: {
+    days: 7,
+    maxPrompts: 50,
+    scrapers: {
+      starter: ['chatgpt-web', 'gemini-web'],
+      growth: ['chatgpt-web', 'gemini-web', 'google-aio', 'google-aimode', 'copilot-web'],
+    },
+  },
 };
+
+/**
+ * The platforms a no-card trial tracks, by its row: the extended trial's
+ * plan's, a Growth start's three, or null for the plan's own (Starter's).
+ */
+export function noCardTrialScrapers(org) {
+  const growth = org?.no_card_trial_plan === 'growth';
+  if (org?.no_card_trial_extended_at) {
+    return NO_CARD_TRIAL_LIMITS.extension.scrapers[growth ? 'growth' : 'starter'];
+  }
+  return growth ? NO_CARD_TRIAL_LIMITS.growthScrapers : null;
+}
 
 /**
  * The plan while a free trial runs without a card (organizations
  * .trial_without_card, 00582): NO_CARD_TRIAL_LIMITS, never more than the
- * plan's own; started from Growth, it also tracks Google AI Overviews. Any
- * other organization keeps its plan.
+ * plan's own; started from Growth, it also tracks Google AI Overviews.
+ * Extended with a card (no_card_trial_extended_at, 00655): 50 prompts on
+ * the chosen plan's platforms. Any other organization keeps its plan.
  */
 export function applyNoCardTrial(plan, org) {
   // The flag decides, set back to false only once the plan is paid for: a
@@ -313,22 +338,23 @@ export function applyNoCardTrial(plan, org) {
     return plan;
   }
   const cap = (own, most) => (own === -1 ? most : Math.min(own, most));
+  const extended = Boolean(org.no_card_trial_extended_at);
+  const scrapers = noCardTrialScrapers(org);
   return {
     ...plan,
     noCardTrial: true,
+    ...(extended ? { trialExtended: true } : {}),
     limits: {
       ...plan.limits,
-      maxPrompts: cap(plan.limits.maxPrompts, NO_CARD_TRIAL_LIMITS.maxPrompts),
+      // Extended (00655): the extension's prompts, whatever the trial's own plan holds.
+      maxPrompts: extended
+        ? NO_CARD_TRIAL_LIMITS.extension.maxPrompts
+        : cap(plan.limits.maxPrompts, NO_CARD_TRIAL_LIMITS.maxPrompts),
       maxBrands: cap(plan.limits.maxBrands, NO_CARD_TRIAL_LIMITS.maxBrands),
       features: plan.limits.features.filter(
         (f) => !NO_CARD_TRIAL_LIMITS.withheldFeatures.includes(f),
       ),
-      ...(org.no_card_trial_plan === 'growth'
-        ? {
-            allowedScrapers: NO_CARD_TRIAL_LIMITS.growthScrapers,
-            maxPlatforms: NO_CARD_TRIAL_LIMITS.growthScrapers.length,
-          }
-        : {}),
+      ...(scrapers ? { allowedScrapers: scrapers, maxPlatforms: scrapers.length } : {}),
     },
   };
 }

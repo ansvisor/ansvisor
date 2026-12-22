@@ -609,5 +609,35 @@
     "keep": "設定 › 組織 › データをエクスポート からダウンロードしてください。ファイルは {days} 日間保管されます。",
     "open": "設定を開く",
     "footer": "Ansvisor でこのデータエクスポートを開始したため、このメールをお送りしています。"
+  },
+  "trialBilling": {
+    "manage": "管理",
+    "billing": "請求",
+    "extended": {
+      "subject": "トライアルが{date}まで延長されました",
+      "preheader": "本日の請求は0ドルです。プラン開始の3日前にお知らせします。",
+      "eyebrow": "トライアル延長",
+      "title": "さらに{days}日間、無料で",
+      "limits": "無料トライアルは{date}まで続きます。Ansvisorは{platforms, plural, other {#}}つのプラットフォームで最大{prompts}件のプロンプトを追跡します。",
+      "charge": "本日のお支払いはありません。{plan}は{date}に開始し、カードに{amount}が請求されます。",
+      "chargeNoAmount": "本日のお支払いはありません。{plan}は{date}にカードで開始します。",
+      "cancel": "3日前にメールでお知らせします。合わない場合は、{date}より前に設定 › 請求からキャンセルすれば請求は発生しません。",
+      "why": "Ansvisorの無料トライアルにカードが追加されたため、このメールをお送りしています。"
+    },
+    "planStarts": {
+      "subject": "{plan}プランは{date}に開始します",
+      "preheader": "追跡を続けるために必要な操作はありません。合わない場合は{date}より前にキャンセルしてください。",
+      "eyebrow": "3日後にプラン開始",
+      "title": "プランは{date}に開始します",
+      "ends": "{total}日間のトライアルはあと{days, plural, other {#}}日で終了します。",
+      "chargeCard": "その後{plan}が開始し、末尾{last4}のカードに{amount}が請求されます。",
+      "chargeAmount": "その後{plan}が開始し、カードに{amount}が請求されます。",
+      "chargePlain": "その後{plan}がカードで開始します。",
+      "result": "今週、AIは{mentions, plural, other {#}}件の回答で{brand}に言及しました。",
+      "resultMore": "今週、AIは{mentions, plural, other {#}}件の回答で{brand}に言及しました。最初の週より{more}件多い数です。",
+      "see": "結果を見る",
+      "cancel": "合わない場合は、{date}より前に設定 › 請求からキャンセルしてください。",
+      "why": "Ansvisorのトライアルがまもなく終了し、カードでプランが開始するため、このメールをお送りしています。"
+    }
   }
 }

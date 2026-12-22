@@ -609,5 +609,35 @@
     "keep": "Pobierz go w Ustawienia › Organizacja › Eksportuj dane. Plik jest przechowywany przez {days} dni.",
     "open": "Otwórz ustawienia",
     "footer": "Otrzymujesz tę wiadomość, ponieważ rozpocząłeś ten eksport danych w Ansvisor."
+  },
+  "trialBilling": {
+    "manage": "Zarządzaj",
+    "billing": "Rozliczenia",
+    "extended": {
+      "subject": "Twój okres próbny trwa teraz do {date}",
+      "preheader": "Dziś 0 $. Przypomnimy Ci 3 dni przed startem planu.",
+      "eyebrow": "Okres próbny przedłużony",
+      "title": "{days} dni więcej, od nas",
+      "limits": "Twój bezpłatny okres próbny trwa teraz do {date}. Ansvisor śledzi do {prompts} promptów na {platforms, plural, one {# platformie} few {# platformach} many {# platformach} other {# platformach}}.",
+      "charge": "Dziś nic nie zapłaciłeś. {plan} startuje {date}, a z Twojej karty zostanie pobrane {amount}.",
+      "chargeNoAmount": "Dziś nic nie zapłaciłeś. {plan} startuje {date} na Twojej karcie.",
+      "cancel": "Napiszemy 3 dni wcześniej. To nie dla Ciebie? Anuluj przed {date} w Ustawienia › Rozliczenia, a nic nie zostanie pobrane.",
+      "why": "Otrzymujesz ten e-mail, ponieważ do Twojego bezpłatnego okresu próbnego Ansvisor dodano kartę."
+    },
+    "planStarts": {
+      "subject": "Twój plan {plan} startuje {date}",
+      "preheader": "Nie musisz nic robić, aby dalej śledzić. Anuluj przed {date}, jeśli to nie dla Ciebie.",
+      "eyebrow": "Plan startuje za 3 dni",
+      "title": "Twój plan startuje {date}",
+      "ends": "Twój {total}-dniowy okres próbny kończy się za {days, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}.",
+      "chargeCard": "Wtedy startuje {plan}, a z karty kończącej się na {last4} zostanie pobrane {amount}.",
+      "chargeAmount": "Wtedy startuje {plan}, a z Twojej karty zostanie pobrane {amount}.",
+      "chargePlain": "Wtedy {plan} startuje na Twojej karcie.",
+      "result": "W tym tygodniu AI wymieniła {brand} w {mentions, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedziach}}.",
+      "resultMore": "W tym tygodniu AI wymieniła {brand} w {mentions, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedziach}}, o {more} więcej niż w pierwszym tygodniu.",
+      "see": "Zobacz wyniki",
+      "cancel": "To nie dla Ciebie? Anuluj przed {date} w Ustawienia › Rozliczenia.",
+      "why": "Otrzymujesz ten e-mail, ponieważ Twój okres próbny Ansvisor wkrótce się kończy, a plan startuje na Twojej karcie."
+    }
   }
 }

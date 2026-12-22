@@ -40,12 +40,23 @@ export function button(label, url, { bottom = 18 } = {}) {
 }
 
 /**
- * @param {{ preheader: string, body: string, why: string, change: string, unsubscribe: string }} parts
- *   `body`: the card's HTML, built with the parts above; the rest plain text
+ * @param {{ preheader: string, body: string, why: string, change?: string, unsubscribe?: string,
+ *   links?: Array<{ label: string, url: string }> }} parts
+ *   `body`: the card's HTML, built with the parts above; the rest plain text.
+ *   `links`: the footer's links in place of change and unsubscribe (a
+ *   billing notice, which can't be turned off, links to Billing)
  * @returns {string} the e-mail's HTML
  */
-export function lifecycleHtml({ preheader, body, why, change, unsubscribe }) {
+export function lifecycleHtml({ preheader, body, why, change, unsubscribe, links }) {
   const settings = escapeHtml(settingsUrl());
+  const footer = links
+    ? links
+        .map(
+          ({ label, url }) =>
+            `<a href="${escapeHtml(url)}" style="color:${COLORS.muted};">${escapeHtml(label)}</a>`,
+        )
+        .join(' · ')
+    : `<a href="${settings}" style="color:${COLORS.muted};">${escapeHtml(change)}</a> · <a href="${settings}" style="color:${COLORS.muted};">${escapeHtml(unsubscribe)}</a>`;
   const logo = escapeHtml(`${appOrigin()}/email/logo-gold.png`);
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:${COLORS.stone};">
@@ -61,7 +72,7 @@ export function lifecycleHtml({ preheader, body, why, change, unsubscribe }) {
 ${body}
 </td></tr>
 <tr><td style="padding:16px 6px 0;font-size:12px;line-height:1.6;color:${COLORS.muted};">
-${escapeHtml(why)} <a href="${settings}" style="color:${COLORS.muted};">${escapeHtml(change)}</a> · <a href="${settings}" style="color:${COLORS.muted};">${escapeHtml(unsubscribe)}</a>
+${escapeHtml(why)} ${footer}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }

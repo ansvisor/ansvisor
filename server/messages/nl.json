@@ -609,5 +609,35 @@
     "keep": "Download hem via Instellingen › Organisatie › Je gegevens exporteren. Het bestand wordt {days} dagen bewaard.",
     "open": "Instellingen openen",
     "footer": "Je ontvangt deze e-mail omdat je deze data-export in Ansvisor hebt gestart."
+  },
+  "trialBilling": {
+    "manage": "Beheren",
+    "billing": "Facturering",
+    "extended": {
+      "subject": "Je proefperiode loopt nu tot {date}",
+      "preheader": "Vandaag $ 0. We herinneren je 3 dagen voordat je plan start.",
+      "eyebrow": "Proefperiode verlengd",
+      "title": "{days} dagen extra, van ons",
+      "limits": "Je gratis proefperiode loopt nu tot {date}. Ansvisor volgt tot {prompts} prompts op {platforms, plural, one {# platform} other {# platforms}}.",
+      "charge": "Je hebt vandaag niets betaald. {plan} start op {date} en er wordt {amount} van je kaart afgeschreven.",
+      "chargeNoAmount": "Je hebt vandaag niets betaald. {plan} start op {date} op je kaart.",
+      "cancel": "We mailen je 3 dagen vooraf. Niets voor jou? Annuleer vóór {date} in Instellingen › Facturering en er wordt niets afgeschreven.",
+      "why": "Je ontvangt deze e-mail omdat er een kaart is toegevoegd aan je gratis Ansvisor-proefperiode."
+    },
+    "planStarts": {
+      "subject": "Je {plan}-plan start op {date}",
+      "preheader": "Je hoeft niets te doen om te blijven volgen. Annuleer vóór {date} als het niets voor je is.",
+      "eyebrow": "Plan start over 3 dagen",
+      "title": "Je plan start op {date}",
+      "ends": "Je proefperiode van {total} dagen eindigt over {days, plural, one {# dag} other {# dagen}}.",
+      "chargeCard": "Dan start {plan} en wordt {amount} afgeschreven van de kaart eindigend op {last4}.",
+      "chargeAmount": "Dan start {plan} en wordt {amount} van je kaart afgeschreven.",
+      "chargePlain": "Dan start {plan} op je kaart.",
+      "result": "Deze week noemde AI {brand} in {mentions, plural, one {# antwoord} other {# antwoorden}}.",
+      "resultMore": "Deze week noemde AI {brand} in {mentions, plural, one {# antwoord} other {# antwoorden}}, {more} meer dan in je eerste week.",
+      "see": "Bekijk resultaten",
+      "cancel": "Niets voor jou? Annuleer vóór {date} in Instellingen › Facturering.",
+      "why": "Je ontvangt deze e-mail omdat je Ansvisor-proefperiode bijna afloopt en je plan op je kaart start."
+    }
   }
 }

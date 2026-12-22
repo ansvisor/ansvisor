@@ -64,7 +64,9 @@ const {
   CARD_TRIAL_START_SLACK_DAYS,
   LIFECYCLE_MAILS,
   audienceOf,
+  endedDay,
   endedUnpaid,
+  extraTrialDays,
   ONE_A_DAY_MS,
   TRIAL_TIPS_KIND,
   dueMail,
@@ -332,6 +334,25 @@ describe('a trial that ended unpaid', () => {
     ).toBe(false);
     expect(endedUnpaid({ ...cardEnded, created_at: null })).toBe(false);
     expect(endedUnpaid({ ...noCardEnded, subscription_ends_at: null })).toBe(false);
+  });
+
+  it('counts a trial a card extended (00655) as ended unpaid, from its own end', () => {
+    const extendedAt = new Date(START + 2 * DAY).toISOString();
+    const extendedEnded = {
+      ...noCardEnded,
+      no_card_trial_extended_at: extendedAt,
+      subscription_ends_at: new Date(START + 14 * DAY).toISOString(),
+    };
+    expect(extraTrialDays(extendedEnded)).toBe(7);
+    expect(extraTrialDays(noCardEnded)).toBe(0);
+    // Canceled before the charge: never paid.
+    expect(endedUnpaid(extendedEnded)).toBe(true);
+    // Without the extension the same end would read as a paid month.
+    expect(endedUnpaid({ ...extendedEnded, no_card_trial_extended_at: null })).toBe(false);
+    // Day 15 of the trial is the day after its end, as day 8 is for a 7-day one.
+    const now = new Date(START + 15 * DAY + 2 * 60 * 60 * 1000);
+    expect(endedDay(extendedEnded, now)).toBe(8);
+    expect(endedDay(noCardEnded, now)).toBe(15);
   });
 
   it('gets the day-8 offer on days 8 to 10, once, from the admins only', async () => {

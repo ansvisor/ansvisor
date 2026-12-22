@@ -42,6 +42,7 @@ import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
 import internalInviteEmailRoutes from './routes/internal-invite-email.js';
+import internalTrialEmailRoutes from './routes/internal-trial-email.js';
 import accountExportsRoutes from './routes/account-exports.js';
 import answerExportsRoutes from './routes/answer-exports.js';
 import internalChatBudgetRoutes from './routes/internal-chat-budget.js';
@@ -997,6 +998,11 @@ app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
 // An invited address that already has an account: Supabase sends it no
 // invite mail, so the web app asks for ours.
 app.use('/api/internal/invite-email', internalInviteEmailRoutes);
+
+// --- Internal trial-email endpoint (routes/internal-trial-email.js) ---
+// The hybrid trial's billing e-mails: the web app asks when a card extends
+// the trial and 3 days before its charge.
+app.use('/api/internal/trial-email', internalTrialEmailRoutes);
 
 // --- Answer exports' download (routes/answer-exports.js, 00633) ---
 // A ready export as one .gz file, for a link the app signed (CRON_SECRET)
