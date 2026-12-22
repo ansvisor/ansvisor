@@ -22,7 +22,7 @@ import { contractPlanOf } from '@/lib/agency-plans';
  * slots it bought per platform.
  */
 export const ORG_PLAN_COLUMNS =
-  'plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, trial_without_card, no_card_trial_plan, contract_plan';
+  'plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, trial_without_card, no_card_trial_plan, no_card_trial_extended_at, contract_plan';
 
 /** An organization row as {@link ORG_PLAN_COLUMNS} reads it. */
 export interface OrgPlanRow {
@@ -36,6 +36,8 @@ export interface OrgPlanRow {
   trial_without_card?: unknown;
   /** The plan that trial was started from: Growth's also tracks Google AI Overviews. */
   no_card_trial_plan?: unknown;
+  /** That trial extended once with a card (00655): 50 prompts on the plan's platforms. */
+  no_card_trial_extended_at?: unknown;
   /** An agency contract plan (00618): its name, with plan 'enterprise'. */
   contract_plan?: unknown;
 }

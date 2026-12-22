@@ -1,5 +1,5 @@
 /**
- * Structure-category signal evaluators (16 signals).
+ * Structure-category signal evaluators (17 signals).
  *
  * Each evaluator is `{ key, evaluate(ctx) => { status, score, evidence } }`:
  *   - status: 'pass' | 'warn' | 'fail' | 'na'
@@ -683,6 +683,74 @@ export const breadcrumbStructuredData = {
   },
 };
 
+/**
+ * Page `<title>` tag in `<head>`: checks that there is exactly one non-empty
+ * title, 15–65 characters after collapsing whitespace, and not only the
+ * site/brand name. Any `<title>` inside an inline `<svg>` is ignored.
+ */
+export const titleTag = {
+  key: 'title-tag',
+  evaluate(ctx) {
+    const titles = ctx.$('head title').filter((_, el) => ctx.$(el).closest('svg').length === 0);
+    const count = titles.length;
+    if (count === 0) {
+      return {
+        status: 'fail',
+        score: 0,
+        evidence: { count: 0, length: 0, title: '', reason: 'no <title> tag in <head>' },
+      };
+    }
+
+    const text = titles.first().text().replace(/\s+/g, ' ').trim();
+    const length = text.length;
+    if (length === 0) {
+      return {
+        status: 'fail',
+        score: 0,
+        evidence: { count, length: 0, title: '', reason: 'empty <title> tag' },
+      };
+    }
+
+    const issues = [];
+    if (count > 1) {
+      issues.push(`${count} <title> tags found`);
+    }
+    if (length < 15) {
+      issues.push(`title is too short (${length} chars; aim for 15–65)`);
+    } else if (length > 65) {
+      issues.push(`title is too long (${length} chars; aim for 15–65)`);
+    }
+
+    const normalizedTitle = text.toLowerCase();
+    const siteNames = new Set();
+    const ogSiteName = metaContent(ctx, 'og:site_name');
+    if (ogSiteName) {
+      siteNames.add(ogSiteName.replace(/\s+/g, ' ').trim().toLowerCase());
+    }
+    for (const node of allNodes(jsonLd(ctx).nodes)) {
+      if (typesOf(node).includes('organization') && nonEmptyString(node.name)) {
+        siteNames.add(node.name.replace(/\s+/g, ' ').trim().toLowerCase());
+      }
+    }
+    if (siteNames.has(normalizedTitle)) {
+      issues.push(`title is only the site name ("${text.slice(0, 60)}")`);
+    }
+
+    const status = issues.length > 0 ? 'warn' : 'pass';
+    const score = status === 'pass' ? 1 : 0.5;
+    return {
+      status,
+      score,
+      evidence: {
+        count,
+        length,
+        title: text.slice(0, 120),
+        ...(issues.length > 0 ? { reason: issues.join('; ') } : {}),
+      },
+    };
+  },
+};
+
 export const structureSignals = [
   structuralDepth,
   internalLinking,
@@ -694,6 +762,7 @@ export const structureSignals = [
   faqSchema,
   productStructuredData,
   breadcrumbStructuredData,
+  titleTag,
   h1Quality,
   h2Coverage,
   lists,

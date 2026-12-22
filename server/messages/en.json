@@ -609,5 +609,35 @@
     "keep": "Download it from Settings › Organization › Export your data. The file is kept for {days} days.",
     "open": "Open Settings",
     "footer": "You get this e-mail because you started this data export in Ansvisor."
+  },
+  "trialBilling": {
+    "manage": "Manage",
+    "billing": "Billing",
+    "extended": {
+      "subject": "Your trial now runs until {date}",
+      "preheader": "$0 today. We remind you 3 days before your plan starts.",
+      "eyebrow": "Trial extended",
+      "title": "{days} more days, on us",
+      "limits": "Your free trial now runs until {date}. Ansvisor tracks up to {prompts} prompts on {platforms, plural, one {# platform} other {# platforms}}.",
+      "charge": "You paid nothing today. {plan} starts on {date} and your card is charged {amount}.",
+      "chargeNoAmount": "You paid nothing today. {plan} starts on {date} on your card.",
+      "cancel": "We e-mail you 3 days before. Not for you? Cancel before {date} in Settings › Billing and nothing is charged.",
+      "why": "You get this e-mail because a card was added to your Ansvisor free trial."
+    },
+    "planStarts": {
+      "subject": "Your {plan} plan starts on {date}",
+      "preheader": "Nothing to do to keep tracking. Cancel before {date} if it's not for you.",
+      "eyebrow": "Plan starts in 3 days",
+      "title": "Your plan starts on {date}",
+      "ends": "Your {total}-day trial ends in {days, plural, one {# day} other {# days}}.",
+      "chargeCard": "{plan} then starts and {amount} is charged to the card ending {last4}.",
+      "chargeAmount": "{plan} then starts and {amount} is charged to your card.",
+      "chargePlain": "{plan} then starts on your card.",
+      "result": "This week AI named {brand} in {mentions, plural, one {# answer} other {# answers}}.",
+      "resultMore": "This week AI named {brand} in {mentions, plural, one {# answer} other {# answers}}, {more} more than in your first week.",
+      "see": "See results",
+      "cancel": "Not for you? Cancel before {date} in Settings › Billing.",
+      "why": "You get this e-mail because your Ansvisor trial ends soon and your plan starts on your card."
+    }
   }
 }

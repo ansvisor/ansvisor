@@ -9,6 +9,13 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { Prompt } from '@/types';
 import type { FirstRun } from '@/hooks/use-first-run';
 
+/** The search opens from its small button (owner, 22 Dec 2026): click it, then the field. */
+function openSearch(root: ParentNode): HTMLInputElement {
+  const button = root.querySelector<HTMLButtonElement>('button[aria-label="Search prompts"]');
+  if (button) act(() => button.click());
+  return root.querySelector<HTMLInputElement>('input[placeholder="Search prompts…"]')!;
+}
+
 vi.mock('@/lib/integrations-client', async (original) => ({
   ...(await original<typeof import('@/lib/integrations-client')>()),
   readSheetStatus: vi.fn(async () => ({ ok: true, value: { configured: false, accountId: null } })),
@@ -468,11 +475,11 @@ describe("Tracked Prompts in a brand's first days", () => {
     await render(false);
     await act(async () => button('Show this prompt')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(false);
-    // The heading counts what the narrowed list shows, out of the status' count.
-    expect(container.textContent).toContain('Tracked prompts (1 of 2)');
+    // The heading counts what the narrowed list shows, out of all the brand's prompts.
+    expect(container.textContent).toContain('1 of 2 prompts');
     await act(async () => button('Show all')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(true);
-    expect(container.textContent).toContain('Tracked prompts (2)');
+    expect(container.textContent).toContain('2 of 2 prompts');
   });
 
   it('opens the panel from See answer, and the Improve tab from Fix this first', async () => {
@@ -860,9 +867,7 @@ describe('the Tags filter (#2378)', () => {
       (b) => b.getAttribute('aria-label') === 'Match',
     );
   const typeSearch = async (text: string) => {
-    const input = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    )!;
+    const input = openSearch(container);
     const setter = Object.getOwnPropertyDescriptor(
       window.HTMLInputElement.prototype,
       'value',
@@ -1176,9 +1181,7 @@ describe("what Chat's side panel sees", () => {
     query.search = 'sort=added&dir=asc';
     const setChatPage = vi.fn();
     await render(false, setChatPage);
-    const input = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    )!;
+    const input = openSearch(container);
     const setter = Object.getOwnPropertyDescriptor(
       window.HTMLInputElement.prototype,
       'value',
@@ -2770,6 +2773,34 @@ describe('Demand and Competition on the first view', () => {
   });
 });
 
+describe('the column headers’ hints', () => {
+  it('show their (?) only on hover or focus, keeping its place (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const hints = [...container.querySelectorAll<HTMLElement>('thead [data-header-hint]')];
+    // Every header with a hint, the Prompt column's included.
+    expect(hints.length).toBeGreaterThan(3);
+    for (const hint of hints) {
+      expect(hint.closest('th')?.className).toContain('group/head');
+      // Hidden only where the device can hover; its place stays (opacity, not display).
+      expect(hint.className).toContain('[@media(hover:hover)]:opacity-0');
+      expect(hint.className).toContain('group-hover/head:opacity-100');
+      expect(hint.className).toContain('group-focus-within/head:opacity-100');
+      expect(hint.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+      // Reachable with the keyboard, its hint read out.
+      expect(hint.tabIndex).toBe(0);
+      expect(hint.getAttribute('aria-label')).toBeTruthy();
+    }
+  });
+
+  it('opens a hint from the keyboard', async () => {
+    await render(false);
+    const hint = container.querySelector<HTMLElement>('thead [data-header-hint]')!;
+    await act(async () => hint.focus());
+    expect(document.body.textContent).toContain(hint.getAttribute('aria-label')!);
+    await act(async () => hint.blur());
+  });
+});
+
 describe('the Prompt column: always readable, in full', () => {
   const long: Prompt = {
     ...prompt,
@@ -2804,6 +2835,24 @@ describe('the Prompt column: always readable, in full', () => {
     expect(text.getAttribute('href')).toBe('/dashboard/prompts/p1');
   });
 
+  it('keeps the toolbar and the count at the top while the page scrolls, from md up (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const header = container
+      .querySelector('[data-filter-row]')!
+      .closest<HTMLElement>('[data-slot="card-header"]')!;
+    const card = header.closest<HTMLElement>('[data-slot="card"]')!;
+    // The card pins its header: sticky at the top from md up, on the card's colour.
+    expect(card.className).toContain('md:[&>[data-slot=card-header]]:sticky');
+    expect(card.className).toContain('md:[&>[data-slot=card-header]]:top-0');
+    expect(card.className).toContain('[&>[data-slot=card-header]]:bg-card');
+    // It clips instead of hiding its overflow, so the header can pin to the page.
+    expect(card.className).toContain('overflow-clip');
+    expect(card.className).not.toMatch(/(^|\s)overflow-hidden(\s|$)/);
+    // Not stuck until the page has scrolled past it.
+    expect(card.hasAttribute('data-toolbar-stuck')).toBe(false);
+    expect(card.querySelector('[data-toolbar-marker]')?.nextElementSibling).toBe(header);
+  });
+
   it('has no Full text | Compact switch: the prompt always shows in full', async () => {
     await render(false);
     const row = container.querySelector('[data-filter-row]')!;
@@ -2814,13 +2863,12 @@ describe('the Prompt column: always readable, in full', () => {
   it('puts the views and the search on the first line, Columns, the filters and Suggest prompts on the second (owner, 22 Dec 2026)', async () => {
     await render(false);
     const views = container.querySelector('[data-toolbar-views]')!;
-    const search = views
-      .querySelector('input[placeholder="Search prompts…"]')!
-      .closest('[data-search]')!;
+    const search = openSearch(views).closest('[data-search]')!;
     expect(views.querySelector('[role="group"]')).not.toBeNull();
     expect(views.lastElementChild).toBe(search);
     expect(search.className).toContain('ms-auto');
-    expect(search.className).toContain('w-80');
+    // A small button at the right that opens the field in place (owner, 22 Dec 2026).
+    expect(search.querySelector('[data-slot="collapsed-search"]')).not.toBeNull();
 
     const filters = container.querySelector('[data-toolbar-filters]')!;
     // Neither line wraps.
@@ -3238,9 +3286,7 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
     await render(false);
     await act(async () => {});
     pageReads.readPromptTablePage.mockResolvedValue(tablePage([], 0));
-    const search = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    );
+    const search = openSearch(container);
     expect(search).not.toBeNull();
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -3256,5 +3302,45 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
       expect.objectContaining({ search: 'beans', page: 0 }),
     );
     expect(container.textContent).not.toContain('Best coffee subscription?');
+  });
+});
+
+describe('the filters on, as chips beside the count', () => {
+  it('counts what the table shows out of every prompt, with the filters on as chips (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const chips = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
+    // The table opens on Active + New: its chip, and no "Filtered by status" line.
+    expect(chips()).toEqual(['Status: Active + New']);
+    expect(container.textContent).not.toContain('Filtered by status');
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
+      /^\d+ of \d+ prompts$/,
+    );
+
+    // A search adds its chip; Clear filters takes every filter off.
+    const input = openSearch(container);
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, 'espresso');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(chips()).toEqual(['Status: Active + New', 'Search: “espresso”']);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
+    );
+    expect(chips()).toEqual([]);
+    expect(input.value).toBe('');
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
+      /^All prompts \(\d+\)$/,
+    );
+  });
+
+  it('takes one filter off with its ×', async () => {
+    await render(false);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-filter-chip="status"] button')!.click(),
+    );
+    expect(container.querySelector('[data-filter-chip="status"]')).toBeNull();
+    expect(container.querySelector('[aria-label="Status"]')?.textContent).toContain('All');
   });
 });

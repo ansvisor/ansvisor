@@ -19,8 +19,11 @@ import { suggestPromptsForPage } from '../lib/page-prompt-suggestions.js';
 import {
   brandPromptTexts,
   loadSuggestionContext,
+  SUGGESTION_COUNTS,
+  SUGGESTION_SOURCES,
   refreshBrandSuggestions,
 } from '../lib/prompt-suggestion-refresh.js';
+import { MAX_PICKED } from '../lib/catalog/suggestion-picks.js';
 import {
   insertSuggestionRows,
   keepTopicPrompts,
@@ -114,16 +117,33 @@ function refuseNoTopics(res) {
 }
 
 /**
- * A refresh's body: the language to write in, and the funnel stage to write
- * for (lib/suggestion-funnel-stage.js), when the person picked them.
+ * A refresh's body: the language to write in, the funnel stage to write for
+ * (lib/suggestion-funnel-stage.js) and how many to write (SUGGESTION_COUNTS),
+ * when the person picked them.
  */
-const refreshBodySchema = z.object({
-  language: z
-    .string()
-    .refine((code) => isLanguageCode(code))
-    .optional(),
-  stage: suggestionStageSchema.optional(),
-});
+const refreshBodySchema = z
+  .object({
+    language: z
+      .string()
+      .refine((code) => isLanguageCode(code))
+      .optional(),
+    stage: suggestionStageSchema.optional(),
+    count: z
+      .number()
+      .refine((n) => SUGGESTION_COUNTS.includes(n))
+      .optional(),
+    // Where the list comes from (owner, 2026-12-22): the picked items' ids are
+    // read by brand, so another brand's find nothing.
+    source: z.enum(SUGGESTION_SOURCES).optional(),
+    categoryIds: z.array(z.guid()).max(MAX_PICKED).optional(),
+    productIds: z.array(z.guid()).max(MAX_PICKED).optional(),
+  })
+  .refine(
+    (b) =>
+      b.source !== 'picked' ||
+      ((b.categoryIds?.length ?? 0) + (b.productIds?.length ?? 0) > 0 &&
+        (b.categoryIds?.length ?? 0) + (b.productIds?.length ?? 0) <= MAX_PICKED),
+  );
 
 router.post(
   '/suggestions/:brandId/refresh',
@@ -133,13 +153,24 @@ router.post(
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
       await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
       const body = refreshBodySchema.safeParse(req.body ?? {});
-      if (!body.success) return res.status(400).json({ error: 'Unknown language or stage' });
+      if (!body.success) {
+        return res.status(400).json({ error: 'Unknown language, stage, count or source' });
+      }
       if (!(await brandHasTopics(req.params.brandId))) return refuseNoTopics(res);
+      // A new list joins the waiting ones (owner, 2026-12-22): only Clear
+      // All, dismissing or tracking takes one off.
       const suggestionsNow = await refreshBrandSuggestions(req.params.brandId, {
         orgId: brand.organization_id,
         log: req.log,
         language: body.data.language,
         stage: body.data.stage,
+        count: body.data.count,
+        source: body.data.source,
+        picks:
+          body.data.source === 'picked'
+            ? { categoryIds: body.data.categoryIds ?? [], productIds: body.data.productIds ?? [] }
+            : null,
+        append: true,
       });
       return res.json({ suggestions: suggestionsNow });
     } catch (error) {

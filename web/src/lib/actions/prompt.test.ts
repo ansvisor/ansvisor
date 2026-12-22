@@ -831,13 +831,74 @@ describe('getPromptsPageData', () => {
     await getPromptsPageData('b1', { region: 'US' });
     await getPromptsPageData('b1', { from: '2026-11-01T00:00:00Z' });
     expect(summaryCalls).toEqual([]);
-    expect(getPromptVisibilitySummaries).toHaveBeenCalledTimes(3);
+    // Each window and the one before it, for the Visibility change.
+    expect(getPromptVisibilitySummaries).toHaveBeenCalledTimes(6);
 
     storedSummaries = null;
     const page = await getPromptsPageData('b1');
     expect(summaryCalls.map((c) => c.fn)).toEqual(['prompt_summaries_30d_read']);
-    expect(getPromptVisibilitySummaries).toHaveBeenCalledTimes(4);
+    expect(getPromptVisibilitySummaries).toHaveBeenCalledTimes(8);
     expect(page.positions.p1.avg).toBe(2);
+  });
+
+  it("puts each prompt's score over the 30 days before on its figures, from the stored rows (00654)", async () => {
+    const [p1] = promptSetRows[0].prompts as Record<string, unknown>[];
+    (promptSetRows[0].prompts as Record<string, unknown>[]).push({ ...p1, id: 'p2' });
+    const prev = {
+      prev_mention_answers: 2,
+      prev_citation_answers: 0,
+      prev_sum_inv_position: 1,
+      prev_inv_position_count: 2,
+    };
+    storedSummaries = stored([
+      summaryRow('p1', { ...prev, prev_visibility_stored: true }),
+      // Stored before 00654: its previous parts aren't known yet.
+      summaryRow('p2', { ...prev, prev_visibility_stored: false }),
+    ]);
+
+    const page = await getPromptsPageData('b1');
+
+    expect(page.visibility.p1.previousScore).toEqual(expect.any(Number));
+    expect(page.visibility.p1.previousScore).toBeLessThan(page.visibility.p1.score!);
+    expect(page.visibility.p2).not.toHaveProperty('previousScore');
+    expect(getPromptVisibilitySummaries).not.toHaveBeenCalled();
+  });
+
+  it('reads the period before as long beside the window, for the Visibility change', async () => {
+    vi.mocked(getPromptVisibilitySummaries).mockImplementation(async (_brand, opts) =>
+      opts?.from === '2026-11-01T00:00:00.000Z'
+        ? ({ p1: { score: 40, runs: 4 } } as unknown as Record<string, PromptVisibilitySummary>)
+        : ({ p1: { score: 25, runs: 4 } } as unknown as Record<string, PromptVisibilitySummary>),
+    );
+
+    const page = await getPromptsPageData('b1', {
+      from: '2026-11-01T00:00:00.000Z',
+      to: '2026-11-11T00:00:00.000Z',
+      region: 'US',
+    });
+
+    expect(vi.mocked(getPromptVisibilitySummaries).mock.calls[1][1]).toEqual({
+      from: '2026-10-22T00:00:00.000Z',
+      to: '2026-11-01T00:00:00.000Z',
+      region: 'US',
+    });
+    expect(page.visibility.p1).toMatchObject({ score: 40, previousScore: 25 });
+  });
+
+  it('keeps the visibility, with no change, when the period before fails to read', async () => {
+    vi.mocked(getPromptVisibilitySummaries).mockImplementation(async (_brand, opts) => {
+      if (opts?.to === '2026-11-01T00:00:00.000Z') throw new Error('statement timeout');
+      return { p1: { score: 40, runs: 4 } } as unknown as Record<string, PromptVisibilitySummary>;
+    });
+
+    const page = await getPromptsPageData('b1', {
+      from: '2026-11-01T00:00:00.000Z',
+      to: '2026-11-11T00:00:00.000Z',
+    });
+
+    expect(page.visibility.p1.score).toBe(40);
+    expect(page.visibility.p1).not.toHaveProperty('previousScore');
+    expect(page.visibilityDegraded).toBe(false);
   });
 
   it('shows the prompts without their visibility when that read times out, and says so', async () => {

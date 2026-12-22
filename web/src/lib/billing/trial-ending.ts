@@ -7,6 +7,7 @@ import { readMemberEmails } from '@/lib/member-emails';
 import { sendResendEvent } from '@/lib/resend-event';
 import { capturePostHog } from '@/lib/posthog-server';
 import type { SendOutcome } from '@/lib/send-outcome';
+import { askTrialBillingEmail } from './trial-billing-email';
 
 /**
  * The trial reminder: Stripe's `customer.subscription.trial_will_end`, sent
@@ -37,6 +38,14 @@ import type { SendOutcome } from '@/lib/send-outcome';
  *   metadata and resending the event from Stripe sends it again.
  * A trial whose end moves later (staff extended it) is a new trial end and
  * gets its own reminder.
+ *
+ * A no-card trial a card extended (00655, lib/billing/no-card-extend.ts)
+ * gets the hybrid trial's own "plan starts in 3 days" e-mail instead
+ * (lib/billing/trial-billing-email.ts, sent by the API to its admins with
+ * the amount and the card's last 4), never Resend's trial.ending: one
+ * reminder, for its new end. An event for it more than EXTENDED_DUE_MS
+ * before that end (the old end's, sent late) sends nothing; Stripe sends
+ * the new end's 3 days before it.
  *
  * Writing the metadata makes Stripe send `customer.subscription.updated`,
  * whose handler rewrites the same plan, status and period end: no change.
@@ -74,6 +83,9 @@ const RATE_LIMITED = 'refused:429';
 const CLAIM_SETTLE_MS = 1500;
 
 type StripeClient = Pick<Stripe, 'subscriptions' | 'customers' | 'invoices'>;
+
+/** An extended trial's reminder goes no earlier than this before its end. */
+export const EXTENDED_DUE_MS = 4 * 24 * 60 * 60 * 1000;
 
 /** `retry`: the webhook answers 500 so Stripe sends the event again. */
 export type TrialEndingResult = 'done' | 'retry';
@@ -133,7 +145,7 @@ export function billingUrl(): string {
  * its amount due (tax, discounts and add-ons included) and currency. Null
  * when Stripe can't say: the e-mail then leaves the amount out.
  */
-async function firstCharge(
+export async function firstCharge(
   client: StripeClient,
   subscriptionId: string,
 ): Promise<{ amount: string; currency: string } | null> {
@@ -160,6 +172,19 @@ async function firstCharge(
   }
 }
 
+/** The last 4 of the card the subscription is charged on; null when unknown. */
+async function cardLast4(client: StripeClient, sub: Stripe.Subscription): Promise<string | null> {
+  try {
+    const ref = sub.default_payment_method as string | Stripe.PaymentMethod | null;
+    if (ref && typeof ref !== 'string') return ref.card?.last4 ?? null;
+    if (!ref || !('paymentMethods' in client)) return null;
+    const method = await (client as Pick<Stripe, 'paymentMethods'>).paymentMethods.retrieve(ref);
+    return method.card?.last4 ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Why the subscription gets no reminder, or null when it does. */
 function notOwed(sub: Stripe.Subscription, now: number): string | null {
   if (sub.status !== 'trialing') return `not_trialing:${sub.status}`;
@@ -180,15 +205,27 @@ function notOwed(sub: Stripe.Subscription, now: number): string | null {
 async function readOrganization(
   orgId: string | null,
   customerId: string,
-): Promise<{ id: string; name: string; plan: string | null } | null> {
+): Promise<{
+  id: string;
+  name: string;
+  plan: string | null;
+  no_card_trial_extended_at?: string | null;
+} | null> {
   let query = supabaseAdmin
     .from('organizations')
-    .select('id, name, plan')
+    .select('id, name, plan, no_card_trial_extended_at')
     .eq('stripe_customer_id', customerId);
   if (orgId) query = query.eq('id', orgId);
   const { data, error } = await query.maybeSingle();
   if (error) throw new Error(`organization read failed: ${error.message}`);
-  return (data as { id: string; name: string; plan: string | null } | null) ?? null;
+  return (
+    (data as {
+      id: string;
+      name: string;
+      plan: string | null;
+      no_card_trial_extended_at?: string | null;
+    } | null) ?? null
+  );
 }
 
 /** The organization's members, first joined first. Throws when they can't be read. */
@@ -268,6 +305,11 @@ export async function handleTrialWillEnd(
     log(`skip: no_org ${sub$}`);
     return 'done';
   }
+  const extended = Boolean(org.no_card_trial_extended_at);
+  if (extended && trialEnd * 1000 - Date.now() > EXTENDED_DUE_MS) {
+    log(`skip: extended_not_due ${sub$}`);
+    return 'done';
+  }
 
   const [customer, members] = await Promise.all([
     readCustomer(client, customerId),
@@ -331,14 +373,24 @@ export async function handleTrialWillEnd(
   }
   log(`claimed: ${to}(${recipients.length}) ${sub$}`);
 
-  const outcomes = await Promise.all(
-    recipients.map(({ email, firstName }) =>
-      sendResendEvent(TRIAL_ENDING_EVENT, email, {
-        ...(firstName ? { first_name: firstName } : {}),
-        ...shared,
-      }),
-    ),
-  );
+  const outcomes = extended
+    ? [
+        await askTrialBillingEmail({
+          organizationId: org.id,
+          kind: 'plan_starts',
+          endsAt,
+          amount: charge?.amount ?? null,
+          last4: await cardLast4(client, sub),
+        }),
+      ]
+    : await Promise.all(
+        recipients.map(({ email, firstName }) =>
+          sendResendEvent(TRIAL_ENDING_EVENT, email, {
+            ...(firstName ? { first_name: firstName } : {}),
+            ...shared,
+          }),
+        ),
+      );
   const outcome = overall(outcomes);
   const refusals = outcomes.filter((o) => o.result === 'refused').map((o) => o.reason);
 
@@ -351,6 +403,7 @@ export async function handleTrialWillEnd(
     recipient: to,
     recipient_count: recipients.length,
     has_amount: Boolean(charge),
+    extended,
   });
   if (posthog.result !== 'accepted' && posthog.reason !== 'no_key') {
     log(`posthog_${posthog.reason} ${sub$}`, 'warn');

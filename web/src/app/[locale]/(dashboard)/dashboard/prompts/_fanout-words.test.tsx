@@ -49,7 +49,11 @@ const data = {
 let container: HTMLDivElement;
 let root: Root;
 
-async function render() {
+const toggle = () =>
+  container.querySelector<HTMLButtonElement>('[data-slot="fanout-words-toggle"]')!;
+
+/** The card, opened from its title unless `folded` (it starts folded). */
+async function render({ folded = false } = {}) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -57,6 +61,7 @@ async function render() {
       </NextIntlClientProvider>,
     );
   });
+  if (!folded) await act(async () => toggle().click());
 }
 
 const kpi = (slot: string) =>
@@ -66,6 +71,7 @@ const row = (stem: string) =>
 
 beforeEach(() => {
   getSiteWordPages.mockReset();
+  localStorage.clear();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -77,6 +83,20 @@ afterEach(() => {
 });
 
 describe('FanoutWords', () => {
+  it('starts folded, reads nothing until opened, and keeps the choice (owner, 22 Dec 2026)', async () => {
+    getSiteWordPages.mockResolvedValue({ audited: 0, pages: {} });
+    await render({ folded: true });
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(container.textContent).toContain('Words AI adds to your prompts');
+    expect(kpi('answers-searched')).toBe('');
+    expect(getSiteWordPages).not.toHaveBeenCalled();
+    await act(async () => toggle().click());
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(kpi('answers-searched')).not.toBe('');
+    expect(getSiteWordPages).toHaveBeenCalled();
+    expect(localStorage.getItem('aeo:fanout-words-expanded')).toBe('1');
+  });
+
   it('shows the searches, the added words and which the audited pages carry', async () => {
     getSiteWordPages.mockResolvedValue({
       audited: 12,

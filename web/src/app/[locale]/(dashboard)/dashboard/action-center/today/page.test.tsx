@@ -509,6 +509,10 @@ describe('Action Center › Today', () => {
       'actions',
     );
     expect(reads.getTodayOverview).toHaveBeenCalledWith('b1', expect.any(String));
+    // Each step's top stripe, in the KPI cards' colours (owner, 22 Dec 2026).
+    expect(
+      [...container.querySelectorAll('[data-loop-step]')].map((c) => c.getAttribute('data-tone')),
+    ).toEqual(['none', 'good', 'neutral', 'none', 'bad']);
   });
 
   it("shows a first run's answers coming in", async () => {
@@ -583,8 +587,8 @@ describe('Action Center › Today', () => {
     });
     await draw();
     const card = container.querySelector('[data-today-part="playbook"]')!;
-    expect(card.textContent).toContain('Recommended goal: Beat your rival');
-    expect(card.querySelector('a')?.textContent).toBe('Choose a goal');
+    expect(card.textContent).toContain('Recommended route: Beat your rival');
+    expect(card.querySelector('a')?.textContent).toBe('Choose a route');
   });
 
   it('shows how far a new brand’s data has come, above the summary', async () => {

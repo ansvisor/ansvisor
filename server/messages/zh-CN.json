@@ -609,5 +609,35 @@
     "keep": "请在 设置 › 组织 › 导出数据 中下载。文件保留 {days} 天。",
     "open": "打开设置",
     "footer": "您收到这封邮件,是因为您在 Ansvisor 中发起了此次数据导出。"
+  },
+  "trialBilling": {
+    "manage": "管理",
+    "billing": "账单",
+    "extended": {
+      "subject": "您的试用现已延长至 {date}",
+      "preheader": "今天 $0。我们会在套餐开始前 3 天提醒您。",
+      "eyebrow": "试用已延长",
+      "title": "再送您 {days} 天",
+      "limits": "您的免费试用现已延长至 {date}。Ansvisor 在 {platforms, plural, other {#}} 个平台上最多跟踪 {prompts} 个提示词。",
+      "charge": "您今天无需付款。{plan} 将于 {date} 开始，届时您的卡将被扣款 {amount}。",
+      "chargeNoAmount": "您今天无需付款。{plan} 将于 {date} 在您的卡上开始。",
+      "cancel": "我们会提前 3 天发邮件提醒。不适合您？在 {date} 之前于 设置 › 账单 中取消，不会产生任何费用。",
+      "why": "您收到这封邮件，是因为您的 Ansvisor 免费试用添加了一张卡。"
+    },
+    "planStarts": {
+      "subject": "您的 {plan} 套餐将于 {date} 开始",
+      "preheader": "无需任何操作即可继续跟踪。如果不适合您，请在 {date} 之前取消。",
+      "eyebrow": "套餐 3 天后开始",
+      "title": "您的套餐将于 {date} 开始",
+      "ends": "您为期 {total} 天的试用将在 {days, plural, other {#}} 天后结束。",
+      "chargeCard": "之后 {plan} 开始，尾号 {last4} 的卡将被扣款 {amount}。",
+      "chargeAmount": "之后 {plan} 开始，您的卡将被扣款 {amount}。",
+      "chargePlain": "之后 {plan} 在您的卡上开始。",
+      "result": "本周 AI 在 {mentions, plural, other {#}} 条回答中提到了 {brand}。",
+      "resultMore": "本周 AI 在 {mentions, plural, other {#}} 条回答中提到了 {brand}，比您的第一周多 {more} 条。",
+      "see": "查看结果",
+      "cancel": "不适合您？请在 {date} 之前于 设置 › 账单 中取消。",
+      "why": "您收到这封邮件，是因为您的 Ansvisor 试用即将结束，套餐将在您的卡上开始。"
+    }
   }
 }

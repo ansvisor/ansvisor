@@ -279,9 +279,38 @@ async function record(db, id, at, outcome) {
       last_status: outcome.status,
       last_error: outcome.error ?? null,
       last_counts: outcome.counts ?? null,
+      // The read is over (00656): the Settings card stops showing it as reading.
+      sync_started_at: null,
     })
     .eq('id', id);
   if (error) throw new Error(`catalog_sources write: ${error.message}`);
+}
+
+/**
+ * When a source's read started (00656), kept on its row while it runs, so
+ * the Settings card can say "Reading" in any browser and after a reload;
+ * record() clears it. Only said, never in the way: a write that fails is
+ * logged and the read goes on.
+ */
+async function markReading(db, id, at) {
+  const { error } = await db.from('catalog_sources').update({ sync_started_at: at }).eq('id', id);
+  if (error) {
+    logger.warn({ sourceId: id, error: error.message }, '[catalog] reading mark not written');
+  }
+}
+
+/** The categories a read's items name (each item's product types), counted once each. */
+export function categoriesOf(items) {
+  const names = new Set();
+  for (const item of items ?? []) {
+    const types = item.productTypes?.length
+      ? item.productTypes
+      : item.productType
+        ? [item.productType]
+        : [];
+    for (const name of types) if (typeof name === 'string' && name.trim()) names.add(name.trim());
+  }
+  return names.size;
 }
 
 /**
@@ -289,6 +318,9 @@ async function record(db, id, at, outcome) {
  * through its connector, a store with its saved sign-in; an upload's text is
  * passed in. Never throws for the source's own failure: it's recorded and
  * returned.
+ *
+ * While it reads, its row says when the read started (sync_started_at,
+ * 00656), cleared when the outcome is recorded.
  *
  * A source being read already isn't read again at once: the answer says so,
  * and nothing is recorded. A store's calls stop after `readMs` (STORE_READ_MS).
@@ -318,6 +350,11 @@ export async function syncSource(
   reading.add(source.id);
   let outcome;
   try {
+    await markReading(
+      options.db ?? supabaseAdmin,
+      source.id,
+      (options.now ?? new Date()).toISOString(),
+    );
     outcome = await syncOnce(source, options);
   } finally {
     reading.delete(source.id);
@@ -452,6 +489,8 @@ async function syncOnce(
         counts: {
           format: parsed.format,
           items: parsed.items.length,
+          // The categories the items name: the "finished" message says how many.
+          categories: categoriesOf(parsed.items),
           skipped: parsed.errors.length,
           errors: parsed.errors.slice(0, ERRORS_KEPT).map((e) => e.message),
           products: counts.products,

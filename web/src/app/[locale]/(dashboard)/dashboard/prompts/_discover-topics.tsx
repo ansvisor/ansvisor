@@ -34,6 +34,9 @@ import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { PromptRoomLine, usePromptRoom } from '@/components/prompts/prompt-room';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { Badge } from '@/components/ui/badge';
+import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
+import type { TopicPromptCount } from '@/lib/ai-brand-setup';
+import { TOPIC_PROMPT_COUNTS } from './topic-prompts';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -549,24 +552,29 @@ function IdeaPrompts({
   const showWaiting = useWaitingForSpotToast();
   const [written, setWritten] = useState<Written>({ kind: 'writing' });
   const [adding, setAdding] = useState(false);
+  // Five on open; 10 or 25 picked write the list again (owner, 2026-12-22).
+  const [count, setCount] = useState<TopicPromptCount>(5);
 
-  const write = useCallback(async () => {
-    setWritten({ kind: 'writing' });
-    const result = await writeIdeaPrompts(brandId, idea.id).catch(() => null);
-    if (result?.ok) {
-      setWritten({
-        kind: 'pick',
-        prompts: result.prompts.map((prompt) => ({ ...prompt, ticked: true })),
-      });
-      return;
-    }
-    if (result?.error === 'gone') {
-      toast.info(t('gone'));
-      onGone();
-      return;
-    }
-    setWritten({ kind: 'failed' });
-  }, [brandId, idea.id, onGone, t]);
+  const write = useCallback(
+    async (asked: TopicPromptCount = 5) => {
+      setWritten({ kind: 'writing' });
+      const result = await writeIdeaPrompts(brandId, idea.id, asked).catch(() => null);
+      if (result?.ok) {
+        setWritten({
+          kind: 'pick',
+          prompts: result.prompts.map((prompt) => ({ ...prompt, ticked: true })),
+        });
+        return;
+      }
+      if (result?.error === 'gone') {
+        toast.info(t('gone'));
+        onGone();
+        return;
+      }
+      setWritten({ kind: 'failed' });
+    },
+    [brandId, idea.id, onGone, t],
+  );
 
   useEffect(() => {
     void write();
@@ -635,6 +643,39 @@ function IdeaPrompts({
             {t('promptCount', { count: written.prompts.length })}
           </span>
         )}
+        {written.kind !== 'failed' && (
+          <div className="flex items-center gap-2 text-xs">
+            <span id={`discover-count-${idea.id}`} className="font-medium text-muted-foreground">
+              {t('howMany')}
+            </span>
+            <div
+              role="group"
+              aria-labelledby={`discover-count-${idea.id}`}
+              data-slot="discover-count"
+              className="inline-flex h-7 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
+            >
+              {TOPIC_PROMPT_COUNTS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={count === n}
+                  disabled={written.kind === 'writing' || adding}
+                  onClick={() => {
+                    if (n === count) return;
+                    setCount(n);
+                    void write(n);
+                  }}
+                  className={cn(
+                    'min-w-9 rounded-md px-2.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed',
+                    count === n ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+                  )}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {written.kind === 'writing' && (
@@ -647,7 +688,7 @@ function IdeaPrompts({
       {written.kind === 'failed' && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <p className="text-sm text-muted-foreground">{t('writeFailed')}</p>
-          <Button type="button" size="sm" variant="outline" onClick={() => void write()}>
+          <Button type="button" size="sm" variant="outline" onClick={() => void write(count)}>
             {t('tryAgain')}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={onCancel}>

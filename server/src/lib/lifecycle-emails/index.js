@@ -1,4 +1,4 @@
-import { TRIAL_DAYS, isCloud } from '../../config/plans.js';
+import { NO_CARD_TRIAL_LIMITS, TRIAL_DAYS, isCloud } from '../../config/plans.js';
 import { sendEmail } from '../email.js';
 import { uiLanguagesOf } from '../i18n.js';
 import { logger } from '../logger.js';
@@ -103,7 +103,8 @@ export function trialStartOf(org) {
  *   - its subscription ended (ENDED_STATUSES): trialing, active and a
  *     payment being retried never count;
  *   - its last period ended by the trial's end (trialStartOf + TRIAL_DAYS,
- *     a day's leeway): a trial without a card starts on its own date
+ *     a day's leeway, and the days an extension added, extraTrialDays): a
+ *     trial without a card starts on its own date
  *     (no_card_trial_started_at), so a paid month, which ends 28 days or more
  *     after it, shows;
  *   - a trial with a card is dated by that same period end, so a paid month
@@ -118,12 +119,30 @@ export function endedUnpaid(org) {
   const ends = Date.parse(org?.subscription_ends_at ?? '');
   const start = trialStartOf(org);
   if (!Number.isFinite(ends) || !start) return false;
-  if (ends > start.getTime() + (TRIAL_DAYS + 1) * DAY_MS) return false;
+  if (ends > start.getTime() + (TRIAL_DAYS + extraTrialDays(org) + 1) * DAY_MS) return false;
   if (Number.isFinite(Date.parse(org?.no_card_trial_started_at ?? ''))) return true;
   const created = Date.parse(org?.created_at ?? '');
   return (
     Number.isFinite(created) && start.getTime() - created <= CARD_TRIAL_START_SLACK_DAYS * DAY_MS
   );
+}
+
+/**
+ * The days a card added to a trial without one ran it longer (00655, the
+ * one-time extension): NO_CARD_TRIAL_LIMITS.extension.days once extended,
+ * else 0.
+ */
+export function extraTrialDays(org) {
+  return org?.no_card_trial_extended_at ? NO_CARD_TRIAL_LIMITS.extension.days : 0;
+}
+
+/**
+ * The day an ended trial's mails count by: its trial day, less the days an
+ * extension added, so the day-8 offer comes the day after any trial's end.
+ */
+export function endedDay(org, now = new Date()) {
+  const day = trialDay(org, now);
+  return day === null ? null : day - extraTrialDays(org);
 }
 
 /** The trial's day at `now`: 0 for its first 24 hours. Null without a start. */
@@ -183,7 +202,8 @@ export const dueMail = (input) => dueMails(input)[0] ?? null;
  * `adminsOnly`: to its admins alone (an ended trial's).
  */
 async function sendForOrg(org, now, mails, { adminsOnly = false } = {}) {
-  const day = trialDay(org, now);
+  // An ended trial's mails count from its end, an extended one's too.
+  const day = adminsOnly ? endedDay(org, now) : trialDay(org, now);
   if (day === null || !mails.some((mail) => day >= mail.firstDay && day <= mail.lastDay)) return 0;
   const brand = await primaryBrand(org.id);
   if (!brand) return 0;

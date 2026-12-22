@@ -305,7 +305,9 @@ describe('PlaybookPage', () => {
   it('shows the phases and each step as the data has it', async () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
-    expect(q('#playbook-goal-title')?.textContent).toBe('Get onto AI shopping shelves');
+    // The site type's one goal leads (owner, 22 Dec 2026); the route is pressed under it.
+    expect(q('#playbook-goal-title')?.textContent).toBe('More sales from AI');
+    expect(q('[data-goal-option="shelf"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(container.textContent).toContain('2 of 16 steps done');
     expect(q('[data-playbook-next]')?.textContent).toBe(
       'Connect Search Console and Google Analytics',
@@ -407,7 +409,8 @@ describe('PlaybookPage', () => {
     expect(toast.success).toHaveBeenCalledWith('Playbook started');
     expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
     expect(q('[data-playbook-day]')?.textContent).toBe('Day 7 of 14');
-    expect(q('#playbook-goal-title')?.textContent).toBe('Win the category questions');
+    expect(q('#playbook-goal-title')?.textContent).toBe('More sales from AI');
+    expect(q('[data-goal-option="category"]')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('changes the goal of a started playbook, keeping the steps done', async () => {
@@ -435,7 +438,7 @@ describe('PlaybookPage', () => {
     expect(actions.startPlaybook).not.toHaveBeenCalled();
     await click(q('[data-goal-option="rival"]'));
     expect(actions.startPlaybook).toHaveBeenCalledWith('b1', 'rival');
-    expect(toast.success).toHaveBeenCalledWith("Goal changed. The steps you've done are kept.");
+    expect(toast.success).toHaveBeenCalledWith("Route changed. The steps you've done are kept.");
   });
 
   it('lists any goal’s steps, phase by phase, without starting it (owner, 6 Dec 2026)', async () => {
@@ -443,7 +446,7 @@ describe('PlaybookPage', () => {
     await render();
     expect(q('[data-option-steps]')).toBeNull();
     const see = q('[data-see-steps="shelf"]')!;
-    expect(see.textContent).toBe('See this goal’s steps');
+    expect(see.textContent).toBe('See this route’s steps');
     await click(see);
     const list = q('[data-option-steps="shelf"]')!;
     expect(list.textContent).toContain('3 · First wins');
@@ -464,7 +467,7 @@ describe('PlaybookPage', () => {
     // The goal in progress says so and leads back; the others switch, the steps done kept.
     expect(q('[data-option="shelf"] [data-in-progress]')?.textContent).toBe('In progress');
     expect(q('[data-start="shelf"]')).toBeNull();
-    expect(q('[data-start="rival"]')?.textContent).toBe('Switch to this goal');
+    expect(q('[data-start="rival"]')?.textContent).toBe('Switch to this route');
     expect(container.textContent).toContain("The steps you've done are kept.");
     await click(q('[data-back="shelf"]'));
     expect(q('#playbook-goal-title')).not.toBeNull();
@@ -475,7 +478,7 @@ describe('PlaybookPage', () => {
     await click(q('[data-see-all-goals]'));
     await click(q('[data-start="rival"]'));
     expect(actions.startPlaybook).toHaveBeenCalledWith('b1', 'rival');
-    expect(toast.success).toHaveBeenCalledWith("Goal changed. The steps you've done are kept.");
+    expect(toast.success).toHaveBeenCalledWith("Route changed. The steps you've done are kept.");
   });
 
   it('lets other members look at the goals again, with no switch', async () => {
@@ -485,7 +488,7 @@ describe('PlaybookPage', () => {
     await click(q('[data-see-all-goals]'));
     expect(q('[data-start]')).toBeNull();
     expect(q('[data-back="shelf"]')).not.toBeNull();
-    expect(container.textContent).toContain('An admin or manager can switch the goal.');
+    expect(container.textContent).toContain('An admin or manager can switch the route.');
   });
 
   it('lets other members follow the steps, with no start, goal change or skip', async () => {

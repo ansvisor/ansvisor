@@ -100,6 +100,20 @@ export function syncCatalogSource(id: string): Promise<CatalogSyncResult> {
   return call(`/sources/${encodeURIComponent(id)}/sync`, { method: 'POST' });
 }
 
+/**
+ * Starts reading a feed or a store, without waiting for it (00656): the API
+ * answers once the read has started, and the source's row says it's reading
+ * until its outcome is recorded.
+ */
+export async function startCatalogRead(
+  id: string,
+): Promise<{ ok: true } | { ok: false; code: CatalogSyncError }> {
+  const result = await call(`/sources/${encodeURIComponent(id)}/sync?background=1`, {
+    method: 'POST',
+  });
+  return result.ok ? { ok: true } : result;
+}
+
 /** Imports a file as the brand's upload: up to 4 MB, CSV or a Google feed's XML. */
 export async function uploadCatalogFile(
   brandId: string,
@@ -543,6 +557,33 @@ export function listFocusCategories(
     { signal: AbortSignal.timeout(INTEGRATION_READ_TIMEOUT_MS) },
     (body) => ({
       categories: (body.categories as FocusCategory[] | undefined) ?? [],
+      total: Number(body.total ?? 0),
+    }),
+  );
+}
+
+/** A catalog product as the suggestion picker shows it (owner, 2026-12-22). */
+export interface PickerProduct {
+  id: string;
+  title: string;
+  /** The lowest price of its variants, sale price first. */
+  price: number | null;
+  currency: string | null;
+  category: string | null;
+}
+
+/** A page of the brand's products to pick a suggestion list from, by title. */
+export function listPickerProducts(
+  brandId: string,
+  { search, offset }: { search: string; offset: number },
+) {
+  const query = new URLSearchParams({ brandId, offset: String(offset) });
+  if (search.trim()) query.set('search', search.trim());
+  return categoryCall<{ products: PickerProduct[]; total: number }>(
+    `/suggestion-products?${query}`,
+    { signal: AbortSignal.timeout(INTEGRATION_READ_TIMEOUT_MS) },
+    (body) => ({
+      products: (body.products as PickerProduct[] | undefined) ?? [],
       total: Number(body.total ?? 0),
     }),
   );

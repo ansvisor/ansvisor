@@ -12,6 +12,7 @@
  */
 
 import type { PlatformPositionRow } from '@/lib/prompt-position-summary';
+import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
 
 /** One prompt and engine's stored sums, as prompt_summaries_30d_read returns them. */
@@ -36,6 +37,13 @@ export interface PromptSummaryRow {
   prev_runs: number;
   prev_position_sum: number;
   prev_position_count: number;
+  /** The 30 days before's Visibility parts (00654); absent on a database before it. */
+  prev_mention_answers?: number;
+  prev_citation_answers?: number;
+  prev_sum_inv_position?: number | string | null;
+  prev_inv_position_count?: number;
+  /** Whether the row holds them: rows stored before 00654 don't, until the brand's next refresh. */
+  prev_visibility_stored?: boolean;
 }
 
 /** What prompt_summaries_30d_read returns: the rows and the 30 days they cover. */
@@ -232,4 +240,67 @@ export function promptsAddedSince(
   const since = Date.parse(computedAt);
   const added = prompts.filter((p) => Date.parse(p.createdAt) > since).map((p) => p.id);
   return added.length > LIVE_SUMMARY_PROMPTS ? null : added;
+}
+
+/**
+ * Each prompt's AI Visibility Score over the 30 days before, from the stored
+ * rows (00654), for the Visibility column's change. A prompt with no answers
+ * then is left out, and so is one with a row stored before 00654: the page
+ * shows no change for it rather than a wrong one.
+ */
+export function previousScoresFromSummaries(rows: PromptSummaryRow[]): Map<string, number | null> {
+  const byPrompt = new Map<
+    string,
+    { runs: number; mentions: number; citations: number; sumInv: number; invCount: number }
+  >();
+  const unknown = new Set<string>();
+  for (const r of rows) {
+    if (!r.prev_visibility_stored) {
+      unknown.add(r.prompt_id);
+      continue;
+    }
+    if (Number(r.prev_runs) <= 0) continue;
+    const s = byPrompt.get(r.prompt_id) ?? {
+      runs: 0,
+      mentions: 0,
+      citations: 0,
+      sumInv: 0,
+      invCount: 0,
+    };
+    s.runs += Number(r.prev_runs);
+    s.mentions += Number(r.prev_mention_answers ?? 0);
+    s.citations += Number(r.prev_citation_answers ?? 0);
+    s.sumInv += Number(r.prev_sum_inv_position ?? 0);
+    s.invCount += Number(r.prev_inv_position_count ?? 0);
+    byPrompt.set(r.prompt_id, s);
+  }
+  const scores = new Map<string, number | null>();
+  for (const [promptId, s] of byPrompt) {
+    if (unknown.has(promptId)) continue;
+    scores.set(
+      promptId,
+      computeAiVisibilityScore({
+        answers: s.runs,
+        mentionAnswers: s.mentions,
+        citationAnswers: s.citations,
+        positionFactor: s.invCount > 0 ? s.sumInv / s.invCount : null,
+      }),
+    );
+  }
+  return scores;
+}
+
+/**
+ * Puts each prompt's previous score on its figures, for the prompts the map
+ * knows; the rest keep none and show no change.
+ */
+export function withPreviousScores(
+  summaries: Record<string, PromptVisibilitySummary>,
+  previous: Map<string, number | null> | null,
+): Record<string, PromptVisibilitySummary> {
+  if (!previous) return summaries;
+  for (const [id, summary] of Object.entries(summaries)) {
+    if (previous.has(id)) summary.previousScore = previous.get(id) ?? null;
+  }
+  return summaries;
 }

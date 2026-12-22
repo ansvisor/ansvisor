@@ -91,7 +91,8 @@ export async function loadOrgPlanRow(orgId) {
   const read = (columns) =>
     supabaseAdmin.from('organizations').select(columns).eq('id', orgId).single();
   // The no-card trial's columns too (00582): its plan is the trial's.
-  const trial = 'subscription_status, trial_without_card, no_card_trial_plan';
+  const trial =
+    'subscription_status, trial_without_card, no_card_trial_plan, no_card_trial_extended_at';
   // Runs per day (00638): what staff allowed; 1 where the column isn't there yet.
   const { data, error } = await read(
     `plan, plan_overrides, add_on_slots, max_daily_runs, ${trial}`,
@@ -1303,7 +1304,9 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
     if (profile) {
       const { data: org } = await supabaseAdmin
         .from('organizations')
-        .select('plan, subscription_status, trial_without_card, no_card_trial_plan')
+        .select(
+          'plan, subscription_status, trial_without_card, no_card_trial_plan, no_card_trial_extended_at',
+        )
         .eq('id', brand.organization_id)
         .single();
 

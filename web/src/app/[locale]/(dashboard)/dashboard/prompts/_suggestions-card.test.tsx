@@ -6,9 +6,17 @@ import { forgetReads } from '@/lib/read-cache';
 import messages from '../../../../../../messages/en.json';
 import type { PromptSuggestion, TrackSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import type { SuggestionSourceStates } from '@/lib/actions/integrations';
 import { SuggestionsCard } from './_suggestions-card';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
+
+/** The search opens from its small button (owner, 22 Dec 2026): click it, then the field. */
+function openSearch(root: ParentNode): HTMLInputElement {
+  const button = root.querySelector<HTMLButtonElement>('button[aria-label="Search prompts"]');
+  if (button) act(() => button.click());
+  return root.querySelector<HTMLInputElement>('input[placeholder="Search prompts…"]')!;
+}
 
 (
   globalThis as typeof globalThis & {
@@ -756,7 +764,8 @@ describe('SuggestionsCard — layout (2026-12-11)', () => {
     await render(3);
     const header = container.querySelector('[data-slot="card-header"]')!;
     const search = header.querySelector('[data-slot="suggestions-search"]')!;
-    expect(search.querySelector('input')?.placeholder).toMatch(/^Search prompts/);
+    // A small search button that opens the field (owner, 22 Dec 2026).
+    expect(openSearch(search).placeholder).toMatch(/^Search prompts/);
     // On the title's row, not in the toolbar below it.
     expect(search.parentElement?.textContent).toContain('Prompt Suggestions');
     const toolbar = header.querySelector('[data-slot="suggestions-toolbar"]')!;
@@ -816,23 +825,132 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     },
   };
 
-  async function show(search = '', extra: PromptSuggestion[] = []) {
+  async function show(
+    search = '',
+    extra: PromptSuggestion[] = [],
+    states: SuggestionSourceStates | null = null,
+    list?: PromptSuggestion[],
+  ) {
     window.history.replaceState(null, '', `/dashboard/prompts${search}`);
     actions.getPromptSuggestions.mockResolvedValue({
       ok: true,
-      suggestions: [suggestion(1), fromCatalog, ...extra],
+      suggestions: list ?? [suggestion(1), fromCatalog, ...extra],
       stale: false,
     });
     await act(async () => {
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-          <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={null} />
+          <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={states} />
         </NextIntlClientProvider>,
       );
     });
   }
 
   afterEach(() => window.history.replaceState(null, '', '/'));
+
+  // A store whose catalog was read (owner, 2026-12-22).
+  const off = {
+    configured: false,
+    connected: false,
+    mapped: false,
+    firstDataAt: null,
+    lastDataAt: null,
+    property: null,
+  };
+  const store: SuggestionSourceStates = {
+    gsc: off,
+    ga: off,
+    dataForSeo: { configured: false },
+    catalog: { sellsOnline: true, connected: true, synced: true },
+  };
+  const catalogLine = () => container.querySelector('[data-slot="catalog-line"]');
+
+  it('says how many of the list come from the catalog, and Show lists them', async () => {
+    await show('', [fromProduct], store);
+    expect(catalogLine()?.textContent).toContain(
+      '2 suggestions in this list come from your product catalog.',
+    );
+    const showButton = [...catalogLine()!.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Show',
+    )!;
+    await act(async () => showButton.click());
+    expect(rows()).toHaveLength(2);
+    expect(catalogLine()?.querySelector('button')).toBeNull();
+  });
+
+  it('says the next list brings them when this one has none, with Find', async () => {
+    await show('', [], store, [suggestion(1)]);
+    expect(catalogLine()?.textContent).toContain(
+      "Your product catalog's questions come with your next list.",
+    );
+    expect(catalogLine()?.querySelector('button')?.textContent).toBe('Find');
+  });
+
+  it('says nothing without a read catalog', async () => {
+    await show('', [], {
+      ...store,
+      catalog: { sellsOnline: true, connected: true, synced: false },
+    });
+    expect(catalogLine()).toBeNull();
+  });
+
+  it('offers the catalog alone as a source in Find New Prompts, for a store whose catalog was read', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [fromCatalog] });
+    const openMenu = async () =>
+      act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+          .click(),
+      );
+    const item = (selector: string) =>
+      document.body.querySelector<HTMLElement>(`[role="menuitem"]${selector}`)!;
+
+    await show('', [], { ...store, catalog: { ...store.catalog!, synced: false } });
+    await openMenu();
+    expect(document.body.querySelector('[data-slot="find-prompts-source"]')).toBeNull();
+    await act(async () => root.unmount());
+    root = createRoot(container);
+
+    await show('', [], store);
+    await openMenu();
+    const source = document.body.querySelector('[data-slot="find-prompts-source"]')!;
+    expect(source.textContent).toContain('All sources');
+    expect(source.textContent).toContain('Catalog only');
+    expect(source.textContent).toContain('Picked items…');
+    await act(async () => item('[data-source="catalog"]').click());
+    // Picking where from leaves the menu open, for the stage.
+    await act(async () => item('[data-stage="balanced"]').click());
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      'balanced',
+      100,
+      { source: 'catalog' },
+    );
+  });
+
+  it('says so when the catalog has nothing to write from', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_catalog' });
+    await show('', [], store);
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    await act(async () =>
+      document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="balanced"]')!.click(),
+    );
+    expect(toast.error).toHaveBeenLastCalledWith(
+      'Your catalog has nothing to write suggestions from yet.',
+    );
+  });
+
+  it('lists the catalog ones under From your data', async () => {
+    await show('?source=data');
+    expect([...rows()].map((li) => li.textContent)).toEqual([
+      expect.stringContaining('best hiking backpacks under $150'),
+    ]);
+  });
 
   it('marks a suggestion drawn from the catalog as Product catalog', async () => {
     await show();
@@ -1235,9 +1353,7 @@ describe('SuggestionsCard — editing before adding', () => {
   it('finds an edited suggestion by its new words', async () => {
     await render(2);
     await edit(1, 'decaf beans delivered');
-    const search = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    )!;
+    const search = openSearch(container);
     await act(async () => type(search, 'decaf'));
     expect(rows()).toHaveLength(1);
   });
@@ -1405,7 +1521,13 @@ describe('SuggestionsCard — the list filled up as it runs low', () => {
     await act(async () =>
       document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="choose"]')!.click(),
     );
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'choose');
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith(
+      'b1',
+      undefined,
+      'choose',
+      100,
+      undefined,
+    );
     expect(lastStage.writeLastSuggestionStage).toHaveBeenCalledExactlyOnceWith('b1', 'choose');
 
     await addFirst();
@@ -1456,7 +1578,13 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await render(0);
     expect(picker().textContent).toContain('English (en)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'balanced');
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith(
+      'b1',
+      undefined,
+      'balanced',
+      100,
+      undefined,
+    );
   });
 
   it('writes the next list in the language picked', async () => {
@@ -1471,7 +1599,13 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await pick(turkish);
     expect(picker().textContent).toContain('Turkish (tr)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr', 'balanced');
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith(
+      'b1',
+      'tr',
+      'balanced',
+      100,
+      undefined,
+    );
   });
 
   it('is not offered to those who cannot generate suggestions', async () => {
@@ -1536,7 +1670,13 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
         .find((item) => item.dataset.stage === 'learn')!
         .click(),
     );
-    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, 'learn');
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      'learn',
+      100,
+      undefined,
+    );
     expect(toast.success).toHaveBeenLastCalledWith('New suggestions for Learn · TOFU');
 
     await act(async () => findPrompts().click());
@@ -1545,8 +1685,82 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
         .find((item) => item.dataset.stage === 'balanced')!
         .click(),
     );
-    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, 'balanced');
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      'balanced',
+      100,
+      undefined,
+    );
     expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed');
+  });
+
+  it('puts a new list on top of the waiting one, and heads each list (owner, 2026-12-22)', async () => {
+    const fresh = { ...suggestion(9), generatedAt: '2026-10-22T15:40:00.000Z' };
+    actions.refreshPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: [fresh, suggestion(1), suggestion(2)],
+    });
+    await render(2);
+    expect(container.querySelector('[data-slot="suggestion-batch"]')).toBeNull();
+    await act(async () => findPrompts().click());
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'balanced')!
+        .click(),
+    );
+    expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed', {
+      description: '1 new suggestion is at the top. Your earlier 2 stay below.',
+    });
+    const headings = [
+      ...container.querySelectorAll<HTMLElement>('[data-slot="suggestion-batch"]'),
+    ].map((h) => h.textContent);
+    expect(headings).toEqual(['New · Oct 22, 2026, 3:40 PM1', 'Earlier · Oct 21, 2026, 8:00 AM2']);
+  });
+
+  it("writes the count picked in the menu, the plan's list unless one is picked", async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [suggestion(9)] });
+    await render(2);
+    await act(async () => findPrompts().click());
+    const counts = () => [
+      ...document.body.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="find-prompts-count"] button',
+      ),
+    ];
+    expect(counts().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['25', 'false'],
+      ['50', 'false'],
+      ['100', 'true'],
+    ]);
+    await act(async () => counts()[0].click());
+    // Picking a count leaves the menu open, for the stage.
+    expect(counts()[0].getAttribute('aria-pressed')).toBe('true');
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'choose')!
+        .click(),
+    );
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      'choose',
+      25,
+      undefined,
+    );
+  });
+
+  it('says the list is full instead of writing more', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'list_full' });
+    await render(2);
+    await act(async () => findPrompts().click());
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'balanced')!
+        .click(),
+    );
+    expect(toast.error).toHaveBeenLastCalledWith(
+      'Your list holds 500 suggestions. Track or dismiss some, or use Clear All, then find new ones.',
+    );
   });
 
   it('shows no stage label or filter while no suggestion has a stage', async () => {

@@ -300,20 +300,45 @@
     "today": "Dziś płacisz ${amount}.",
     "todayOffer": "Dziś płacisz ${amount}: pierwszy miesiąc jest 50% tańszy (potem ${full} miesięcznie).",
     "startNow": "Uruchom {plan} · dziś ${amount}",
-    "saveCard": "Tylko zapisz kartę: {plan} zacznie się po zakończeniu okresu próbnego",
     "working": "Chwileczkę…",
     "failed": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
     "paymentFailed": "Płatność nie przeszła. Twój okres próbny trwa dalej; spróbuj innej karty.",
     "limitHow": "Twój bezpłatny okres próbny śledzi maksymalnie {prompts} Promptów. Aby śledzić ten Prompt, wstrzymaj inny, którego potrzebujesz mniej, lub uruchom swój plan już dziś.",
+    "bannerOffer": "Dodaj kartę: {days} dni więcej i do {prompts} Promptów na wszystkich platformach Twojego planu, dziś 0 $.",
+    "unlock": "Odblokuj",
+    "bannerExtended": "Okres próbny przedłużony · zostało {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} · śledzi do {prompts} Promptów na {platforms, plural, one {# platformie} few {# platformach} many {# platformach} other {# platformach}}. {plan} zaczyna się {date}.",
+    "bannerCharge": "{plan} zaczyna się za {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} ({date}) i wtedy zostanie obciążona Twoja karta. Nie musisz nic robić, aby dalej śledzić.",
+    "manage": "Zarządzaj",
+    "dialogTitleKeep": "Kontynuuj z Ansvisor",
+    "dialogBodyKeep": "Twoje marki, Prompty i wyniki pozostają bez zmian.",
+    "waysLabel": "Jak kontynuować",
+    "extendTitle": "Dodaj kartę · {total}-dniowy okres próbny",
+    "extendOnce": "Jednorazowo",
+    "extendBody": "{days} dni więcej, do {prompts} Promptów na {platforms, plural, one {# platformie} few {# platformach} many {# platformach} other {# platformach}}. Dziś płacisz 0 $, a {date} ${price}. Przypomnimy 3 dni wcześniej; anulujesz jednym kliknięciem.",
+    "extendPrice": "Dziś 0 $",
+    "nowTitle": "Uruchom {plan} teraz",
+    "nowBody": "Okres próbny się kończy i wszystkie limity otwierają się dziś.",
+    "nowBodyOffer": "Okres próbny się kończy i wszystkie limity otwierają się dziś. Pierwszy miesiąc 50% taniej.",
+    "keepTitle": "Zostań przy bezpłatnym okresie próbnym",
+    "keepBody": "{prompts} Promptów do {date}, potem Twój obszar roboczy będzie tylko do odczytu.",
+    "keepBodySaved": "{prompts} Promptów do {date}, potem Twój plan zacznie się na Twojej karcie.",
+    "keepPrice": "Bezpłatnie",
+    "addCard": "Dodaj kartę",
+    "keepTrial": "Zostań",
+    "extendNote": "Karta zapisana przez Stripe · bez obciążenia przed {date}",
+    "extensionUsed": "Twój okres próbny został już przedłużony.",
+    "limitHowExtend": "Twój bezpłatny okres próbny śledzi do {prompts} Promptów. Dodaj kartę, aby śledzić do {extended}, bezpłatnie przez kolejne {days} dni.",
     "result": {
       "started": "Twój plan został uruchomiony. Jego limity są odblokowane.",
       "saved": "Karta zapisana. Twój plan zacznie się po zakończeniu okresu próbnego.",
+      "extended": "Karta dodana. Twój okres próbny trwa {days} dni dłużej, z maksymalnie {prompts} Promptami.",
       "payment_failed": "Twoja karta została zapisana, ale płatność nie przeszła. Twój okres próbny trwa dalej."
     }
   },
   "readOnly": {
     "banner": {
       "stoppedTrial": "Twój bezpłatny okres próbny zakończył się, więc śledzenie w obszarze roboczym zostało zatrzymane.",
+      "stoppedTrialOffer": "Twój bezpłatny okres próbny się zakończył, więc śledzenie w Twoim obszarze roboczym zostało zatrzymane. Uruchom plan, aby kontynuować od miejsca, w którym skończyłeś: pierwszy miesiąc jest 50% taniej.",
       "stoppedPlan": "Twój plan zakończył się, więc śledzenie w obszarze roboczym zostało zatrzymane.",
       "payment_failed": "Ostatnia płatność nie powiodła się, więc Twój obszar roboczy jest w trybie tylko do odczytu. Możesz przeglądać dane; dodawanie, uruchamianie oraz AI wymagają zaktualizowania metody płatności.",
       "trial": "Twoja marka nie jest jeszcze monitorowana. {offer, select, both {Rozpocznij {days}-dniowy bezpłatny okres próbny lub kup teraz: w obu przypadkach pierwszy płatny miesiąc jest 50% tańszy.} other {Rozpocznij {days}-dniowy bezpłatny okres próbny.}}",
@@ -878,6 +903,8 @@
     "allPlatforms": "Wszystkie platformy",
     "allRegions": "Wszystkie regiony",
     "searchPrompts": "Szukaj Promptów…",
+    "searchPromptsLabel": "Szukaj Promptów",
+    "closeSearch": "Zamknij wyszukiwanie",
     "noPromptsMatch": "Brak pasujących Promptów.",
     "sources": "Źródła",
     "sourceAll": "Wszystkie",
@@ -1440,11 +1467,11 @@
       "playbook": {
         "title": "Twój playbook",
         "progress": "{goal} · Dzień {day} z 14 · {complete} z {total} kroków wykonanych",
-        "choose": "Polecany cel: {goal}",
-        "chooseAbout": "Wybierz 14-dniowy cel i otrzymaj mapę drogową, której kroki odznaczają się same na podstawie Twoich danych.",
+        "choose": "Polecana ścieżka: {goal}",
+        "chooseAbout": "Wybierz ścieżkę do celu i otrzymaj 14-dniowy plan, którego kroki odhaczają się same na podstawie Twoich danych.",
         "who": "Zwykle robi to: {owner}",
         "goToStep": "Przejdź do kroku",
-        "chooseGoal": "Wybierz cel"
+        "chooseGoal": "Wybierz ścieżkę"
       },
       "dataStatus": {
         "building": "Zbieranie danych · {have}/{need} uruchomień",
@@ -16588,6 +16615,7 @@
     "referralTraffic": "Ruch odsyłający z AI",
     "topPages": "Najczęściej indeksowane strony",
     "searchPlaceholder": "Szukaj według adresu URL lub ścieżki...",
+    "searchLabel": "Szukaj według adresu URL lub ścieżki",
     "allPlatforms": "Wszystkie platformy",
     "clearFilters": "Wyczyść filtry",
     "noMatchingVisitsTitle": "Brak pasujących wizyt",
@@ -16960,6 +16988,8 @@
       "ordersNone": "Brak zamówień z wizyt z AI w okresie: {range}",
       "ordersLine": "{source}: {orders, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
       "ordersLineToday": "{source}: {orders, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}} · dziś {today, number}",
+      "dealsLine": "HubSpot: {count, plural, one {# wygrana transakcja} few {# wygrane transakcje} many {# wygranych transakcji} other {# wygranej transakcji}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# wygrana transakcja} few {# wygrane transakcje} many {# wygranych transakcji} other {# wygranej transakcji}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Śledzenie Ansvisor",
@@ -18689,6 +18719,66 @@
         "waiting": "{names} jest połączone, a pierwsza synchronizacja trwa. Sugestie z niego będą dostępne po jej zakończeniu, zwykle w ciągu kilku minut."
       },
       "refreshed": "Sugestie odświeżone",
+      "from": {
+        "label": "Źródło",
+        "all": "Wszystkie źródła",
+        "allHint": "Odpowiedzi AI, konkurenci, Search Console, GA i katalog",
+        "catalog": "Tylko katalog",
+        "catalogHint": "Z Twoich kategorii i produktów",
+        "picked": "Wybrane elementy…",
+        "pickedCount": "Wybrane elementy ({count})",
+        "pickedHint": "Wybierz kategorie lub produkty",
+        "noCatalog": "Twój katalog nie ma jeszcze z czego pisać sugestii."
+      },
+      "picks": {
+        "title": "Wybierz, skąd pochodzą sugestie",
+        "description": "Następna lista powstanie tylko z tych elementów. Wybrany produkt nie potrzebuje danych o sprzedaży.",
+        "tabs": {
+          "categories": "Kategorie ({count})",
+          "products": "Produkty ({count})"
+        },
+        "search": {
+          "categories": "Szukaj kategorii…",
+          "products": "Szukaj produktów…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Kategoria",
+            "detail": "Produkty",
+            "extra": "Cena"
+          },
+          "products": {
+            "name": "Produkt",
+            "detail": "Cena",
+            "extra": "Kategoria"
+          }
+        },
+        "loadFailed": "Nie udało się wczytać listy. Spróbuj ponownie.",
+        "empty": "Brak wyników.",
+        "shown": "Pokazano {shown} z {total}",
+        "more": "Pokaż więcej",
+        "count": "Wybrano {count} z {max}",
+        "full": "Wybrano {max} z {max}: to maksimum",
+        "cancel": "Anuluj",
+        "find": "Znajdź"
+      },
+      "catalogLine": {
+        "some": "{count, plural, one {# sugestia na tej liście pochodzi} few {# sugestie na tej liście pochodzą} many {# sugestii na tej liście pochodzi} other {# sugestii na tej liście pochodzi}} z Twojego katalogu produktów.",
+        "next": "Pytania z Twojego katalogu produktów pojawią się z następną listą.",
+        "show": "Pokaż",
+        "find": "Znajdź"
+      },
+      "count": {
+        "label": "Ile",
+        "aboutLabel": "O liczbie",
+        "about": "Twój plan pisze do {max} naraz."
+      },
+      "addedOnTop": "{added, plural, one {# nowa sugestia jest} few {# nowe sugestie są} many {# nowych sugestii jest} other {# nowej sugestii jest}} na górze. {earlier, plural, one {Wcześniejsza zostaje} other {Wcześniejsze (#) zostają}} poniżej.",
+      "listFull": "Twoja lista ma {max, number} sugestii. Śledź lub odrzuć niektóre albo użyj Wyczyść wszystko, a potem znajdź nowe.",
+      "batch": {
+        "newest": "Nowe · {when}",
+        "earlier": "Wcześniejsze · {when}"
+      },
       "dismissFailed": "Nie udało się odrzucić",
       "title": "Sugestie Promptów",
       "description": "Sugestie oparte na AI, bazujące na Twoich danych i trendach branżowych.",
@@ -18709,7 +18799,7 @@
       "newSuggestionsTitle": "Pobierz nowe sugestie promptów"
     },
     "discover": {
-      "title": "Odkryj nowe obszary",
+      "title": "Odkryj nowe obszary wzrostu",
       "count": "{count, plural, one {# pomysł} few {# pomysły} many {# pomysłów} other {# pomysłu}}",
       "refresh": "Pobierz nowe pomysły na tematy",
       "refreshing": "Szukanie tematów…",
@@ -18725,6 +18815,7 @@
       "whyCatalog": "{inStock, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}} na stanie w Twojej kategorii „{category}”; nie obejmuje jej żaden Twój temat.",
       "whyResearch": "Badanie AI Twojej marki i branży to znalazło; nie obejmuje tego żaden Twój temat.",
       "getPrompts": "Pobierz pomysły na prompty",
+      "howMany": "Ile",
       "more": "Pokaż jeszcze {count}",
       "less": "Pokaż mniej",
       "newTopic": "Nowy temat",
@@ -18994,7 +19085,7 @@
         "new": "Nowe Prompty ({count})",
         "paused": "Wstrzymane Prompty ({count})",
         "all": "Wszystkie Prompty ({count})",
-        "filtered": "Przefiltrowano według statusu",
+        "ofAll": "{shown} z {count} promptów",
         "showAll": "Pokaż wszystkie ({count})",
         "none": {
           "tracked": "Brak pasujących śledzonych Promptów.",
@@ -19770,6 +19861,17 @@
       "other": "Inne"
     },
     "noSearchMatch": "Brak Promptów pasujących do wyszukiwania.",
+    "filterChips": {
+      "label": "Włączone filtry",
+      "chip": "{name}: {value}",
+      "remove": "Usuń filtr {name}",
+      "clear": "Wyczyść filtry",
+      "stage": "Etap",
+      "tags": "Tagi",
+      "work": "Praca",
+      "search": "Szukaj",
+      "searchValue": "„{text}”"
+    },
     "rowMenu": {
       "label": "Akcje dla: {prompt}",
       "pause": "Wstrzymaj śledzenie",
@@ -19783,6 +19885,10 @@
     },
     "workFilter": {
       "all": "Wszystkie prace"
+    },
+    "visibilityChange": {
+      "up": "O {points} pkt więcej niż w poprzednim okresie",
+      "down": "O {points} pkt mniej niż w poprzednim okresie"
     },
     "moreFilters": {
       "label": "Więcej",
@@ -20018,7 +20124,8 @@
       "searchPlaceholderSummary": "Filtruj według tekstu Promptu…",
       "searchSummary": "Filtruj według tekstu Promptu",
       "searchPerception": "Szukaj słów kluczowych",
-      "closeSearch": "Zamknij wyszukiwanie"
+      "closeSearch": "Zamknij wyszukiwanie",
+      "searchAnswers": "Szukaj promptów"
     },
     "overview": {
       "sectionLabel": "Przegląd wzmianek",
@@ -23453,7 +23560,8 @@
         "failed": "Nie udało się zsynchronizować",
         "format_error": "To nie jest poprawny plik produktowy",
         "auth_failed": "Logowanie odrzucone",
-        "never": "Jeszcze niezsynchronizowano"
+        "never": "Jeszcze niezsynchronizowano",
+        "reading": "Wczytywanie"
       },
       "products": "{count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
       "lastSync": "zsynchronizowano {when}",
@@ -23581,7 +23689,10 @@
           "busy": "Zbyt wiele żądań. Odczekaj kilka minut.",
           "failed": "Nie udało się połączyć z katalogiem. Spróbuj ponownie później."
         }
-      }
+      },
+      "readingSeconds": "Wczytywanie · rozpoczęto {seconds} s temu",
+      "readingMinutes": "Wczytywanie · rozpoczęto {minutes} min temu",
+      "readingHint": "Zwykle trwa to krócej niż minutę; duży katalog może zająć do 5 minut. Możesz opuścić tę stronę: damy znać, gdy się zakończy."
     },
     "merchantCenter": {
       "description": "Twoje produkty i problemy zgłaszane dla nich przez Merchant Center. Google AI Overviews i AI Mode wyświetlają z niego produkty.",
@@ -25577,11 +25688,6 @@
         "short": "Najlepsze listy",
         "about": "AI buduje odpowiedzi o „najlepszych narzędziach” z list i poradników. Znajdź się w nich."
       },
-      "demand": {
-        "name": "Zamienić wizyty z AI w demo i rejestracje",
-        "short": "Dema i rejestracje",
-        "about": "Kieruj osoby, które AI przyprowadza na Twoją stronę, do stron demo i rejestracji."
-      },
       "recommend": {
         "name": "Być pierwszym w pytaniach o rekomendacje",
         "short": "Rekomendacje",
@@ -25614,16 +25720,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Cel: Twój udział w półkach zakupowych AI",
-      "category_visibility": "Cel: Twoja widoczność w pytaniach o kategorie",
-      "prompts_won": "Cel: prompty wygrywane z rywalem",
-      "comparison_visibility": "Cel: Twoja widoczność w pytaniach porównawczych",
-      "lists_present": "Cel: listy, na których jesteś",
-      "ai_lead_rate": "Cel: prośby o demo z wizyt z AI",
-      "recommend_rank": "Cel: Twoja pozycja w pytaniach o rekomendacje",
-      "positive_share": "Cel: jak pozytywnie AI o Tobie wspomina",
-      "feature_visibility": "Cel: Twoja widoczność w pytaniach o funkcje",
-      "alternative_visibility": "Cel: Twoja widoczność w pytaniach o alternatywy"
+      "shelf_share": "Mierzone: Twój udział w półkach zakupowych AI",
+      "category_visibility": "Mierzone: Twoja widoczność w pytaniach o kategorie",
+      "prompts_won": "Mierzone: prompty wygrywane z rywalem",
+      "comparison_visibility": "Mierzone: Twoja widoczność w pytaniach porównawczych",
+      "lists_present": "Mierzone: listy, na których jesteś",
+      "recommend_rank": "Mierzone: Twoja pozycja w pytaniach o rekomendacje",
+      "positive_share": "Mierzone: jak pozytywnie AI o Tobie wspomina",
+      "feature_visibility": "Mierzone: Twoja widoczność w pytaniach o funkcje",
+      "alternative_visibility": "Mierzone: Twoja widoczność w pytaniach o alternatywy"
     },
     "steps": {
       "topics": {
@@ -25949,30 +26054,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# sugestia promptu gotowa} few {# sugestie promptów gotowe} many {# sugestii promptów gotowych} other {# sugestii promptów gotowych}}",
-      "seeAllGoals": "Zobacz wszystkie cele",
       "backToPlaybook": "Wróć do mojego playbooka",
       "inProgress": "W toku",
-      "seeSteps": "Zobacz kroki tego celu",
+      "seeSteps": "Zobacz kroki tej ścieżki",
       "hideSteps": "Ukryj kroki",
-      "continueGoal": "Kontynuuj ten cel",
-      "switchToGoal": "Przejdź na ten cel",
-      "managersChange": "Cel może zmienić admin lub manager. Wykonane kroki zostają.",
+      "continueGoal": "Kontynuuj tę ścieżkę",
+      "switchToGoal": "Przejdź na tę ścieżkę",
+      "managersChange": "Ścieżkę może zmienić administrator lub menedżer. Wykonane kroki zostają.",
       "subtitle": "Twoja 14-dniowa mapa drogowa. Każdy krok odznacza się sam na podstawie Twoich danych.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Dzień {day} z 14",
       "chooseTitle": "14-dniowa mapa drogowa dla {brand}",
       "chooseTitleNoBrand": "Twoja 14-dniowa mapa drogowa",
-      "chooseAbout": "Pierwsze dwie fazy są takie same dla każdego celu: konfiguracja, potem tydzień danych. Później kroki zależą od Twojego celu. Polecamy jeden na podstawie Twoich danych. Możesz go zmienić w dowolnej chwili, a wykonane kroki zostają zachowane.",
+      "chooseAbout": "Każda ścieżka prowadzi do tego samego celu. Pierwsze dwie fazy są takie same dla każdej ścieżki: konfiguracja, potem tydzień danych. Potem kroki idą za Twoją ścieżką. Polecamy jedną na podstawie Twoich danych. Możesz ją zmienić w każdej chwili, a wykonane kroki zostają.",
       "recommended": "Polecany",
       "alternative": "Alternatywa",
-      "startWith": "Zacznij od tego celu",
-      "managersStart": "Playbook uruchamia administrator lub menedżer. Poniżej: kroki polecanego celu, zgodnie z Twoimi danymi.",
-      "previewBelow": "Poniżej: kroki polecanego celu, zgodnie z Twoimi danymi. Kroki konfiguracji, które ukończysz teraz, zostaną policzone po starcie.",
-      "changeGoal": "Zmień cel",
+      "startWith": "Zacznij od tej ścieżki",
+      "managersStart": "Playbook uruchamia administrator lub menedżer. Poniżej: kroki polecanej ścieżki według Twoich danych.",
+      "previewBelow": "Poniżej: kroki polecanej ścieżki według Twoich danych. Kroki konfiguracji wykonane teraz liczą się po starcie.",
       "keptHint": "Wykonane kroki zostają zachowane.",
-      "goalChanged": "Cel zmieniony. Wykonane kroki zostają zachowane.",
-      "changeFailed": "Nie udało się zmienić celu. Spróbuj ponownie.",
+      "goalChanged": "Ścieżka zmieniona. Wykonane kroki zostają.",
+      "changeFailed": "Nie udało się zmienić ścieżki. Spróbuj ponownie.",
       "recommendedBecause": "Polecamy „{goal}”:",
       "unassigned": "Nikt",
       "assigneeLabel": "Kto wykonuje ten krok",
@@ -26010,7 +26113,44 @@
       "retry": "Spróbuj ponownie",
       "noBrand": "Wybierz markę, aby zobaczyć jej playbook.",
       "firstVisit": "· pierwsza wizyta z AI {date}",
-      "recentVisits": "Przychodzą wizyty z AI: {count} w ostatnich 7 dniach. Ile z nich zamieniło się w klientów? Dwa sposoby bez kodu, 3 minuty."
+      "recentVisits": "Przychodzą wizyty z AI: {count} w ostatnich 7 dniach. Ile z nich zamieniło się w klientów? Dwa sposoby bez kodu, 3 minuty.",
+      "route": "Twoja ścieżka:",
+      "routeInfo": "Każda ścieżka prowadzi do tego samego celu. Ścieżka wybiera, które odpowiedzi AI zdobywasz najpierw.",
+      "seeAllRoutes": "Zobacz wszystkie ścieżki",
+      "goalLine": "Cel: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "Więcej sprzedaży z AI",
+        "about": "Spraw, by AI wymieniała Twoje produkty w większej liczbie odpowiedzi, a wizyty z AI zamieniaj w zamówienia.",
+        "measure": "Mierzone: zamówienia z wizyt z AI"
+      },
+      "ai_leads": {
+        "name": "Więcej demo i rejestracji z AI",
+        "about": "Pojawiaj się w większej liczbie odpowiedzi AI i kieruj osoby z AI na strony demo i rejestracji.",
+        "measure": "Mierzone: prośby o demo z wizyt z AI",
+        "grow": "Zamień wizyty w demo",
+        "growAbout": "Kieruj nowe wizyty z AI na strony demo i rejestracji, a potem zmierz wynik w 14. dniu."
+      },
+      "ai_customers": {
+        "name": "Więcej klientów z AI",
+        "about": "Bądź marką, którą AI wymienia przy wyborze, a wizyty zamieniaj w klientów.",
+        "measure": "Mierzone: klienci z wizyt z AI"
+      },
+      "ai_signups": {
+        "name": "Więcej rejestracji z AI",
+        "about": "Pojawiaj się w większej liczbie odpowiedzi AI o aplikacjach takich jak Twoja, a wizyty zamieniaj w rejestracje.",
+        "measure": "Mierzone: rejestracje z wizyt z AI"
+      }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Import katalogu produktów zakończony",
+    "finishedBody": "{products, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}} w {categories, plural, one {# kategorii} other {# kategoriach}}. Sugestie z katalogu pojawią się z następną listą.",
+    "finishedProducts": "{products, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}. Sugestie z katalogu pojawią się z następną listą.",
+    "writeSuggestions": "Napisz sugestie",
+    "openCatalog": "Otwórz katalog",
+    "failedTitle": "Import katalogu produktów nie powiódł się",
+    "failedBody": "Nie udało się wczytać katalogu. Otwórz katalog, aby zobaczyć dlaczego."
   }
 }

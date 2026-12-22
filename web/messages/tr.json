@@ -305,20 +305,45 @@
     "today": "Bugün ${amount} ödersiniz.",
     "todayOffer": "Bugün ${amount} ödersiniz: ilk ayınız %50 indirimli (sonrasında ayda ${full}).",
     "startNow": "{plan} planını başlatın · bugün ${amount}",
-    "saveCard": "Yalnızca kart kaydedin: {plan}, deneme bitince başlar",
     "working": "Bir saniye…",
     "failed": "Bir sorun oluştu. Biraz sonra tekrar deneyin.",
     "paymentFailed": "Ödeme gerçekleşmedi. Denemeniz devam ediyor; başka bir kart deneyin.",
     "limitHow": "Ücretsiz denemeniz en fazla {prompts} Prompt takip eder. Bunu takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın ya da planınızı bugün başlatın.",
+    "bannerOffer": "Kart ekleyin: {days} gün daha ve planınızın tüm platformlarında en fazla {prompts} Prompt, bugün 0 $.",
+    "unlock": "Aç",
+    "bannerExtended": "Deneme uzatıldı · {days} gün kaldı · {platforms} platformda en fazla {prompts} Prompt takip ediliyor. {plan} {date} tarihinde başlıyor.",
+    "bannerCharge": "{plan} {days} gün sonra ({date}) başlıyor ve kartınızdan o gün ücret alınacak. Takibe devam etmek için bir şey yapmanız gerekmiyor.",
+    "manage": "Yönet",
+    "dialogTitleKeep": "Ansvisor ile devam edin",
+    "dialogBodyKeep": "Markalarınız, Prompt'larınız ve sonuçlarınız olduğu gibi kalır.",
+    "waysLabel": "Nasıl devam edilecek",
+    "extendTitle": "Kart ekleyin · {total} günlük deneme",
+    "extendOnce": "Bir kez",
+    "extendBody": "{days} gün daha, {platforms} platformda en fazla {prompts} Prompt. Bugün 0 $, {date} tarihinde ${price} ödersiniz. 3 gün önce hatırlatırız; tek tıkla iptal edin.",
+    "extendPrice": "Bugün 0 $",
+    "nowTitle": "{plan} planını şimdi başlatın",
+    "nowBody": "Deneme biter ve tüm limitler bugün açılır.",
+    "nowBodyOffer": "Deneme biter ve tüm limitler bugün açılır. İlk ay %50 indirimli.",
+    "keepTitle": "Ücretsiz denemeye devam edin",
+    "keepBody": "{date} tarihine kadar {prompts} Prompt, ardından çalışma alanınız salt okunur olur.",
+    "keepBodySaved": "{date} tarihine kadar {prompts} Prompt, ardından planınız kartınızla başlar.",
+    "keepPrice": "Ücretsiz",
+    "addCard": "Kart ekle",
+    "keepTrial": "Denemede kal",
+    "extendNote": "Kart Stripe tarafından saklanır · {date} öncesinde ücret alınmaz",
+    "extensionUsed": "Denemeniz zaten uzatıldı.",
+    "limitHowExtend": "Ücretsiz denemeniz en fazla {prompts} Prompt takip eder. Kart ekleyerek {days} gün daha ücretsiz, en fazla {extended} Prompt takip edin.",
     "result": {
       "started": "Planınız başladı. Limitleri açıldı.",
       "saved": "Kart kaydedildi. Planınız, denemeniz bitince başlar.",
+      "extended": "Kart eklendi. Denemeniz {days} gün daha, en fazla {prompts} Prompt ile sürüyor.",
       "payment_failed": "Kartınız kaydedildi ancak ödeme gerçekleşmedi. Denemeniz devam ediyor."
     }
   },
   "readOnly": {
     "banner": {
       "stoppedTrial": "Deneme süreniz bitti; çalışma alanınızda takip durdu.",
+      "stoppedTrialOffer": "Deneme süreniz bitti; çalışma alanınızda takip durdu. Kaldığınız yerden devam etmek için bir plan başlatın: ilk ayınız %50 indirimli.",
       "stoppedPlan": "Planınız bitti; çalışma alanınızda takip durdu.",
       "payment_failed": "Son ödemeniz alınamadı, bu nedenle çalışma alanınız salt okunur durumda. İçeriğe göz atabilirsiniz; ekleme, çalıştırma ve AI için ödeme yönteminin güncellenmesi gerekir.",
       "trial": "Markanız henüz takip edilmiyor. {offer, select, both {{days} günlük ücretsiz deneme başlatın veya hemen satın alın: iki durumda da ilk ücretli ayınız %50 indirimli.} other {{days} günlük ücretsiz deneme başlatın.}}",
@@ -883,6 +908,8 @@
     "allPlatforms": "Tüm Platformlar",
     "allRegions": "Tüm Bölgeler",
     "searchPrompts": "Prompt ara…",
+    "searchPromptsLabel": "Prompt ara",
+    "closeSearch": "Aramayı kapat",
     "noPromptsMatch": "Eşleşen prompt bulunamadı.",
     "sources": "Kaynaklar",
     "sourceAll": "Tümü",
@@ -1445,11 +1472,11 @@
       "playbook": {
         "title": "Playbook’unuz",
         "progress": "{goal} · Gün {day} / 14 · {total} adımdan {complete} tamamlandı",
-        "choose": "Önerilen hedef: {goal}",
-        "chooseAbout": "14 günlük bir hedef seçin; adımları verilerinizden kendiliğinden işaretlenen bir yol haritası edinin.",
+        "choose": "Önerilen yol: {goal}",
+        "chooseAbout": "Hedefinize giden bir yol seçin; adımları verilerinizle kendiliğinden işaretlenen 14 günlük bir yol haritası alın.",
         "who": "Genellikle yapan: {owner}",
         "goToStep": "Adıma git",
-        "chooseGoal": "Hedef seç"
+        "chooseGoal": "Bir yol seçin"
       },
       "dataStatus": {
         "building": "Veri birikiyor · {have}/{need} çalıştırma",
@@ -16665,6 +16692,7 @@
     "referralTraffic": "AI Yönlendirme Trafiği",
     "topPages": "En Çok Taranan Sayfalar",
     "searchPlaceholder": "URL veya yola göre ara...",
+    "searchLabel": "URL veya yola göre ara",
     "allPlatforms": "Tüm platformlar",
     "clearFilters": "Filtreleri temizle",
     "noMatchingVisitsTitle": "Eşleşen ziyaret yok",
@@ -17037,6 +17065,8 @@
       "ordersNone": "{range} içinde yapay zekâ ziyaretlerinden sipariş yok",
       "ordersLine": "{source}: {orders, plural, other {# sipariş}}",
       "ordersLineToday": "{source}: {orders, plural, other {# sipariş}} · bugün {today, number}",
+      "dealsLine": "HubSpot: {count, plural, other {# kazanılan anlaşma}}",
+      "dealsLineMoney": "HubSpot: {count, plural, other {# kazanılan anlaşma}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor izleme",
@@ -18766,6 +18796,66 @@
         "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
       },
       "refreshed": "Öneriler yenilendi",
+      "from": {
+        "label": "Kaynak",
+        "all": "Tüm kaynaklar",
+        "allHint": "Yapay zekâ yanıtları, rakipler, Search Console, GA ve katalog",
+        "catalog": "Yalnız katalog",
+        "catalogHint": "Kategorilerinizden ve ürünlerinizden",
+        "picked": "Seçilenler…",
+        "pickedCount": "Seçilenler ({count})",
+        "pickedHint": "Kategori ya da ürün seçin",
+        "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok."
+      },
+      "picks": {
+        "title": "Önerilerin nereden geleceğini seçin",
+        "description": "Bir sonraki liste yalnız bunlardan yazılır. Seçtiğiniz ürünün satış verisi olması gerekmez.",
+        "tabs": {
+          "categories": "Kategoriler ({count})",
+          "products": "Ürünler ({count})"
+        },
+        "search": {
+          "categories": "Kategori ara…",
+          "products": "Ürün ara…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Kategori",
+            "detail": "Ürün",
+            "extra": "Fiyat"
+          },
+          "products": {
+            "name": "Ürün",
+            "detail": "Fiyat",
+            "extra": "Kategori"
+          }
+        },
+        "loadFailed": "Liste yüklenemedi. Tekrar deneyin.",
+        "empty": "Eşleşen bir şey yok.",
+        "shown": "{total} içinden {shown} gösteriliyor",
+        "more": "Daha fazla",
+        "count": "{max} içinden {count} seçildi",
+        "full": "{max} içinden {max} seçildi: en fazla bu kadar",
+        "cancel": "İptal",
+        "find": "Bul"
+      },
+      "catalogLine": {
+        "some": "Bu listedeki {count, plural, one {# öneri} other {# öneri}} ürün kataloğunuzdan geliyor.",
+        "next": "Ürün kataloğunuzun soruları bir sonraki listenizle gelecek.",
+        "show": "Göster",
+        "find": "Bul"
+      },
+      "count": {
+        "label": "Kaç tane",
+        "aboutLabel": "Kaç tane hakkında",
+        "about": "Planınız tek seferde en fazla {max} yazar."
+      },
+      "addedOnTop": "{added, plural, one {# yeni öneri} other {# yeni öneri}} en üstte. Önceki {earlier, plural, one {# öneri} other {# öneri}} aşağıda duruyor.",
+      "listFull": "Listenizde {max, number} öneri var. Bazılarını takibe alın ya da kapatın veya Tümünü temizle'yi kullanın, sonra yenilerini bulun.",
+      "batch": {
+        "newest": "Yeni · {when}",
+        "earlier": "Önceki · {when}"
+      },
       "dismissFailed": "Reddedilemedi",
       "title": "Prompt önerileri",
       "description": "Verilerinize ve sektör trendlerine dayalı AI destekli öneriler.",
@@ -18786,7 +18876,7 @@
       "newSuggestionsTitle": "Yeni prompt önerileri getir"
     },
     "discover": {
-      "title": "Yeni alanlar keşfet",
+      "title": "Yeni büyüme alanları keşfet",
       "count": "{count, plural, one {# öneri} other {# öneri}}",
       "refresh": "Yeni konu önerileri getir",
       "refreshing": "Konular bulunuyor…",
@@ -18802,6 +18892,7 @@
       "whyCatalog": "“{category}” kategorinizde {inStock, plural, one {# ürün} other {# ürün}} stokta; hiçbir konunuz kapsamıyor.",
       "whyResearch": "Markanız ve sektörünüz üzerine AI araştırması buldu; hiçbir konunuz kapsamıyor.",
       "getPrompts": "Prompt önerisi al",
+      "howMany": "Kaç tane",
       "more": "{count} konu daha göster",
       "less": "Daha az göster",
       "newTopic": "Yeni konu",
@@ -19072,7 +19163,7 @@
         "paused": "Duraklatılan prompt'lar ({count})",
         "all": "Tüm prompt'lar ({count})",
         "shownOf": "{count} içinden {shown}",
-        "filtered": "Duruma göre filtrelendi",
+        "ofAll": "{count} prompttan {shown}",
         "showAll": "Tümünü göster ({count})",
         "none": {
           "tracked": "Eşleşen takip edilen Prompt bulunamadı.",
@@ -19903,6 +19994,17 @@
       "other": "Diğer"
     },
     "noSearchMatch": "Aramanıza uyan Prompt yok.",
+    "filterChips": {
+      "label": "Açık filtreler",
+      "chip": "{name}: {value}",
+      "remove": "{name} filtresini kaldır",
+      "clear": "Filtreleri temizle",
+      "stage": "Aşama",
+      "tags": "Etiketler",
+      "work": "İş",
+      "search": "Arama",
+      "searchValue": "“{text}”"
+    },
     "rowMenu": {
       "label": "{prompt} için işlemler",
       "pause": "Takibi duraklat",
@@ -19916,6 +20018,10 @@
     },
     "workFilter": {
       "all": "Tüm işler"
+    },
+    "visibilityChange": {
+      "up": "Önceki döneme göre {points} puan arttı",
+      "down": "Önceki döneme göre {points} puan düştü"
     },
     "moreFilters": {
       "label": "Diğer",
@@ -20151,7 +20257,8 @@
       "searchPlaceholderSummary": "Prompt metnine göre filtrele…",
       "searchSummary": "Prompt metnine göre filtrele",
       "searchPerception": "Anahtar kelime ara",
-      "closeSearch": "Aramayı kapat"
+      "closeSearch": "Aramayı kapat",
+      "searchAnswers": "Prompt'ları ara"
     },
     "overview": {
       "sectionLabel": "Bahsedilmelere genel bakış",
@@ -23623,7 +23730,8 @@
         "failed": "Senkronize edilemedi",
         "format_error": "Bir feed değil",
         "auth_failed": "Giriş reddedildi",
-        "never": "Henüz senkronize edilmedi"
+        "never": "Henüz senkronize edilmedi",
+        "reading": "Okunuyor"
       },
       "products": "{count, plural, one {# ürün} other {# ürün}}",
       "lastSync": "{when} senkronize edildi",
@@ -23751,7 +23859,10 @@
           "busy": "Çok fazla istek var. Birkaç dakika bekleyin.",
           "failed": "Kataloğa ulaşılamadı. Daha sonra tekrar deneyin."
         }
-      }
+      },
+      "readingSeconds": "Okunuyor · {seconds} sn önce başladı",
+      "readingMinutes": "Okunuyor · {minutes} dk önce başladı",
+      "readingHint": "Genellikle bir dakikadan kısa sürer; büyük bir katalog 5 dakikayı bulabilir. Bu sayfadan çıkabilirsiniz: bitince size haber veririz."
     },
     "merchantCenter": {
       "description": "Ürünleriniz ve Merchant Center'ın onlar için bildirdiği sorunlar. Google AI Overviews ve AI Mode, ürünleri buradan gösterir.",
@@ -25747,11 +25858,6 @@
         "short": "En iyi listeler",
         "about": "Yapay zekâ \"en iyi araçlar\" yanıtlarını listelerden ve rehberlerden oluşturur. Onlarda yer alın."
       },
-      "demand": {
-        "name": "Yapay zekâ ziyaretlerini demo ve kayıtlara çevirin",
-        "short": "Demo ve kayıt",
-        "about": "Yapay zekânın sitenize getirdiği kişileri demo ve kayıt sayfalarınıza yönlendirin."
-      },
       "recommend": {
         "name": "Öneri sorularında ilk sırada olun",
         "short": "Öneriler",
@@ -25784,16 +25890,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Hedef: yapay zekâ alışveriş raflarındaki payınız",
-      "category_visibility": "Hedef: kategori sorularındaki görünürlüğünüz",
-      "prompts_won": "Hedef: rakibinize karşı kazandığınız prompt'lar",
-      "comparison_visibility": "Hedef: karşılaştırma sorularındaki görünürlüğünüz",
-      "lists_present": "Hedef: yer aldığınız listeler",
-      "ai_lead_rate": "Hedef: yapay zekâ ziyaretlerinden gelen demo talepleri",
-      "recommend_rank": "Hedef: öneri sorularındaki sıranız",
-      "positive_share": "Hedef: yapay zekânın sizden ne kadar olumlu söz ettiği",
-      "feature_visibility": "Hedef: özellik sorularındaki görünürlüğünüz",
-      "alternative_visibility": "Hedef: alternatif sorularındaki görünürlüğünüz"
+      "shelf_share": "Ölçü: yapay zekâ alışveriş raflarındaki payınız",
+      "category_visibility": "Ölçü: kategori sorularındaki görünürlüğünüz",
+      "prompts_won": "Ölçü: rakibinize karşı kazandığınız prompt'lar",
+      "comparison_visibility": "Ölçü: karşılaştırma sorularındaki görünürlüğünüz",
+      "lists_present": "Ölçü: yer aldığınız listeler",
+      "recommend_rank": "Ölçü: öneri sorularındaki sıranız",
+      "positive_share": "Ölçü: yapay zekânın sizden ne kadar olumlu söz ettiği",
+      "feature_visibility": "Ölçü: özellik sorularındaki görünürlüğünüz",
+      "alternative_visibility": "Ölçü: alternatif sorularındaki görünürlüğünüz"
     },
     "steps": {
       "topics": {
@@ -26119,30 +26224,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# prompt önerisi hazır} other {# prompt önerisi hazır}}",
-      "seeAllGoals": "Tüm hedefleri gör",
       "backToPlaybook": "Playbook’uma dön",
       "inProgress": "Devam ediyor",
-      "seeSteps": "Bu hedefin adımlarını gör",
+      "seeSteps": "Bu yolun adımlarını gör",
       "hideSteps": "Adımları gizle",
-      "continueGoal": "Bu hedefle devam et",
-      "switchToGoal": "Bu hedefe geç",
-      "managersChange": "Hedefi bir Admin veya Yönetici değiştirebilir. Tamamlanan adımlar korunur.",
+      "continueGoal": "Bu yolla devam et",
+      "switchToGoal": "Bu yola geç",
+      "managersChange": "Yolu bir yönetici veya müdür değiştirebilir. Tamamlanan adımlar korunur.",
       "subtitle": "14 günlük yol haritanız. Her adım verilerinizden kendiliğinden işaretlenir.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Gün {day} / 14",
       "chooseTitle": "{brand} için 14 günlük yol haritası",
       "chooseTitleNoBrand": "14 günlük yol haritanız",
-      "chooseAbout": "İlk iki aşama her hedef için aynıdır: kurulum, sonra bir haftalık veri. Sonrasında adımlar hedefinizi izler. Verilerinizden birini öneriyoruz. İstediğiniz zaman değiştirebilirsiniz; tamamladığınız adımlar korunur.",
+      "chooseAbout": "Her yol aynı hedefe gider. İlk iki aşama her yol için aynıdır: kurulum, sonra bir haftalık veri. Sonrasında adımlar yolunuzu izler. Verilerinizden birini öneriyoruz. İstediğiniz zaman değiştirebilirsiniz; tamamladığınız adımlar korunur.",
       "recommended": "Önerilen",
       "alternative": "Alternatif",
-      "startWith": "Bu hedefle başla",
-      "managersStart": "Playbook’u bir Admin veya Yönetici başlatır. Aşağıda: önerilen hedefin adımları, verilerinizin gösterdiği haliyle.",
-      "previewBelow": "Aşağıda: önerilen hedefin adımları, verilerinizin gösterdiği haliyle. Şimdi tamamladığınız kurulum adımları, başladığınızda sayılır.",
-      "changeGoal": "Hedefi değiştir",
+      "startWith": "Bu yolla başla",
+      "managersStart": "Playbook'u bir yönetici veya müdür başlatır. Aşağıda: önerilen yolun adımları, verilerinize göre.",
+      "previewBelow": "Aşağıda: önerilen yolun adımları, verilerinize göre. Şimdi bitirdiğiniz kurulum adımları başladığınızda sayılır.",
       "keptHint": "Tamamladığınız adımlar korunur.",
-      "goalChanged": "Hedef değiştirildi. Tamamladığınız adımlar korunur.",
-      "changeFailed": "Hedef değiştirilemedi. Tekrar deneyin.",
+      "goalChanged": "Yol değişti. Tamamladığınız adımlar korunur.",
+      "changeFailed": "Yol değiştirilemedi. Tekrar deneyin.",
       "recommendedBecause": "“{goal}” hedefini öneriyoruz:",
       "unassigned": "Kimse",
       "assigneeLabel": "Bu adımı kim yapıyor",
@@ -26180,7 +26283,44 @@
       "retry": "Tekrar dene",
       "noBrand": "Playbook'unu görmek için bir marka seçin.",
       "firstVisit": "· ilk AI ziyareti {date}",
-      "recentVisits": "Yapay zekâ ziyaretleri geliyor: son 7 günde {count}. Kaçı müşteri oldu? Kodsuz iki yol var, 3 dakika sürer."
+      "recentVisits": "Yapay zekâ ziyaretleri geliyor: son 7 günde {count}. Kaçı müşteri oldu? Kodsuz iki yol var, 3 dakika sürer.",
+      "route": "Yolunuz:",
+      "routeInfo": "Her yol aynı hedefe gider. Yol, önce hangi yapay zeka cevaplarını kazanacağınızı seçer.",
+      "seeAllRoutes": "Tüm yolları gör",
+      "goalLine": "Hedef: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "Yapay zekadan daha çok satış",
+        "about": "Ürünlerinizi daha çok yapay zeka cevabında andırın, sonra yapay zekanın getirdiği ziyaretleri siparişe çevirin.",
+        "measure": "Ölçü: yapay zeka ziyaretlerinden gelen siparişler"
+      },
+      "ai_leads": {
+        "name": "Yapay zekadan daha çok demo ve kayıt",
+        "about": "Daha çok yapay zeka cevabında anılın, sonra yapay zekanın getirdiği kişileri demo ve kayıt sayfalarınıza yönlendirin.",
+        "measure": "Ölçü: yapay zeka ziyaretlerinden gelen demo talepleri",
+        "grow": "Ziyaretleri demoya çevirin",
+        "growAbout": "Yeni yapay zeka ziyaretlerini demo ve kayıt sayfalarınıza yönlendirin, sonra sonucu 14. günde ölçün."
+      },
+      "ai_customers": {
+        "name": "Yapay zekadan daha çok müşteri",
+        "about": "İnsanlar seçim yaparken yapay zekanın andığı marka olun, sonra gelen ziyaretleri müşteriye çevirin.",
+        "measure": "Ölçü: yapay zeka ziyaretlerinden gelen müşteriler"
+      },
+      "ai_signups": {
+        "name": "Yapay zekadan daha çok kayıt",
+        "about": "Sizinki gibi uygulamalar hakkındaki daha çok yapay zeka cevabında anılın, sonra ziyaretleri kayda çevirin.",
+        "measure": "Ölçü: yapay zeka ziyaretlerinden gelen kayıtlar"
+      }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Ürün kataloğu içe aktarma tamamlandı",
+    "finishedBody": "{categories, plural, other {# kategoride}} {products, plural, other {# ürün}}. Katalog önerileri bir sonraki listeyle gelir.",
+    "finishedProducts": "{products, plural, other {# ürün}}. Katalog önerileri bir sonraki listeyle gelir.",
+    "writeSuggestions": "Öneri yaz",
+    "openCatalog": "Kataloğu aç",
+    "failedTitle": "Ürün kataloğu içe aktarılamadı",
+    "failedBody": "Katalog okunamadı. Nedenini görmek için kataloğu açın."
   }
 }

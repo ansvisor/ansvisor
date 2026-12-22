@@ -1,13 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Search, X } from 'lucide-react';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import { PROMPT_RANGE_PRESETS } from '@/config/prompt-options';
 import { POSITION_PLATFORMS } from '@/lib/prompt-positions';
 import { formatRegionDisplay } from '@/lib/region';
@@ -22,9 +18,9 @@ import type { Topic } from '@/types';
  * inside ("Platform: All"), as on the Overview (the redesign).
  * The brand is the app's active brand, chosen in the sidebar. A tab may word
  * the search its own way (Perception: "Search keywords…"); it still matches
- * the prompts' text. Answers shows the search as a full-width field; a tab
- * that passes `searchIcon` shows it as a small search button that opens the
- * field in place (and stays open while it holds words).
+ * the prompts' text. Every tab shows the search as a small search button,
+ * named by `searchIcon`, that opens the field in place (and stays open while
+ * it holds words; owner, 22 Dec 2026: no full-width searches).
  */
 export function MentionsFilterBar({
   filters,
@@ -40,11 +36,8 @@ export function MentionsFilterBar({
   topics: Topic[];
   /** The search box's hint; "Search prompts…" when not given. */
   searchPlaceholder?: string;
-  /**
-   * Shows the search as an icon button with this name (its aria-label and
-   * hover tooltip, e.g. "Filter by prompt text"); a full field when not given.
-   */
-  searchIcon?: string;
+  /** The search button's name: its aria-label and hover tooltip, e.g. "Filter by prompt text". */
+  searchIcon: string;
 }) {
   const t = useTranslations('mentions.filters');
   const locale = useLocale();
@@ -88,136 +81,16 @@ export function MentionsFilterBar({
         />
       )}
 
-      {searchIcon ? (
-        <CollapsedSearch
-          // A fresh button per tab: one opened on Summary isn't left open on Perception.
-          key={searchIcon}
-          label={searchIcon}
-          value={filters.q}
-          onChange={(q) => onChange({ q })}
-          placeholder={searchPlaceholder ?? t('searchPlaceholder')}
-        />
-      ) : (
-        <div className="min-w-48 flex-1">
-          {/* Named for screen readers only: as tall as the compact buttons
-              beside it, with no label above (the redesign). */}
-          <label htmlFor="mentions-search" className="sr-only">
-            {t('search')}
-          </label>
-          <div className="relative">
-            <Search className="absolute top-2.5 start-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              id="mentions-search"
-              value={filters.q}
-              onChange={(e) => onChange({ q: e.target.value })}
-              placeholder={searchPlaceholder ?? t('searchPlaceholder')}
-              className="h-8 ps-8 text-xs"
-            />
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * The search as a small icon button, named by `label` (aria-label and hover
- * tooltip). A click opens the field in its place, focused; it stays open
- * while it holds words, so a link with `?q=best` arrives with it open, and
- * once the person is in it. Escape on an empty field, or the ×, closes it
- * again (the × also clears the words), and the focus goes back to the button.
- */
-function CollapsedSearch({
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-}) {
-  const t = useTranslations('mentions.filters');
-  const [opened, setOpened] = useState(false);
-  const open = opened || value !== '';
-  // Where the focus goes once the field opens or closes: into the field
-  // opened by a click, back to the button when the person closes it. A field
-  // open on arrival (words in the link) takes no focus.
-  const focusNext = useRef<'field' | 'button' | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const fieldRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const target = focusNext.current;
-    focusNext.current = null;
-    if (target === 'field') fieldRef.current?.focus();
-    else if (target === 'button') buttonRef.current?.focus();
-  }, [open]);
-  const close = () => {
-    focusNext.current = 'button';
-    setOpened(false);
-    if (value !== '') onChange('');
-  };
-
-  if (!open) {
-    return (
-      <Tooltip>
-        <TooltipTrigger
-          delay={300}
-          closeDelay={0}
-          render={
-            <Button
-              ref={buttonRef}
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={label}
-              onClick={() => {
-                focusNext.current = 'field';
-                setOpened(true);
-              }}
-              className="text-muted-foreground hover:text-foreground"
-            />
-          }
-        >
-          <Search className="h-3.5 w-3.5" aria-hidden />
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
-    );
-  }
-  return (
-    <div className="relative w-60 max-w-full">
-      <Search
-        className="absolute top-2.5 start-2.5 h-3.5 w-3.5 text-muted-foreground"
-        aria-hidden
-      />
-      <Input
-        ref={fieldRef}
+      <CollapsedSearch
+        // A fresh button per tab: one opened on Summary isn't left open on Perception.
+        key={searchIcon}
         id="mentions-search"
-        aria-label={label}
-        value={value}
-        // Once the person is in it, emptying the words doesn't fold it away.
-        onFocus={() => setOpened(true)}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && e.currentTarget.value === '') {
-            e.preventDefault();
-            close();
-          }
-        }}
-        placeholder={placeholder}
-        className="h-8 ps-8 pe-8 text-xs"
+        label={searchIcon}
+        closeLabel={t('closeSearch')}
+        value={filters.q}
+        onChange={(q) => onChange({ q })}
+        placeholder={searchPlaceholder ?? t('searchPlaceholder')}
       />
-      <button
-        type="button"
-        aria-label={t('closeSearch')}
-        title={t('closeSearch')}
-        onClick={close}
-        className="absolute top-1.5 end-1.5 inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <X className="h-3.5 w-3.5" aria-hidden />
-      </button>
     </div>
   );
 }

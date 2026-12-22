@@ -495,6 +495,30 @@ export function orderRevenue(value: TrafficAiValue): CurrencyAmount[] {
   return byCurrency(value.snippet?.orders ?? []);
 }
 
+/**
+ * HubSpot's AI-sourced deals won in the range (00520), for a line on the
+ * first card (owner, 22 Dec 2026): counted, with their amounts per
+ * currency, the most first. Deals are never added to orders or to
+ * Analytics' revenue: the line says them apart.
+ */
+export interface WonDeals {
+  count: number;
+  amounts: CurrencyAmount[];
+}
+
+/** The won deals' rows (hubspot_ai_deals) summed; null with none. */
+export function wonDealsOf(
+  rows: { amount: number | string | null; currency: string | null }[],
+): WonDeals | null {
+  if (!rows.length) return null;
+  return {
+    count: rows.length,
+    amounts: byCurrency(
+      rows.map((r) => ({ currency: r.currency, revenue: Number(r.amount) || 0 })),
+    ),
+  };
+}
+
 /** Orders and bookings in the range, valued or not. */
 export function ordersTotal(value: TrafficAiValue): number {
   return (value.snippet?.orders ?? []).reduce((sum, o) => sum + o.orders, 0);

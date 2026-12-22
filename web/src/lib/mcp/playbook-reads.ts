@@ -3,7 +3,7 @@ import messages from '../../../messages/en.json';
 import type { McpAuthContext } from '@/lib/mcp-auth';
 import { getPlaybook, type PlaybookView } from '@/lib/actions/playbooks';
 import { ACTION_CENTER_PLAYBOOK } from '@/lib/action-center/tabs';
-import { playbookFor } from '@/lib/playbooks/definitions';
+import { phaseMessages, playbookFor } from '@/lib/playbooks/definitions';
 import type { PlaybookStep } from '@/lib/playbooks/state';
 import { brandAllowed } from './data';
 import { asService } from './chat-facts';
@@ -40,6 +40,11 @@ export function playbookRead(view: PlaybookView) {
   const optionName = (key: string) => t(`options.${key}.name`);
   return {
     site_type: t(`types.${view.type}`),
+    // The site type's one goal: every route (`goal` below, kept for set_playbook_goal) leads to it.
+    outcome: {
+      name: t(`outcomes.${playbookFor(view.type).outcome}.name`),
+      measures: t(`outcomes.${playbookFor(view.type).outcome}.measure`),
+    },
     started: view.started,
     goal: view.started
       ? {
@@ -77,7 +82,7 @@ export function playbookRead(view: PlaybookView) {
     steps_total: view.total,
     next_step: view.started && view.next ? stepRow(view.next) : null,
     phases: view.phases.map((phase) => ({
-      phase: t(`phases.${phase.phase}.name`),
+      phase: t(phaseMessages(view.type, phase.phase).name),
       done: phase.complete,
       total: phase.steps.length,
       steps: phase.steps.map(stepRow),

@@ -2014,6 +2014,7 @@ export type Database = {
           last_error: string | null
           last_status: string | null
           last_synced_at: string | null
+          sync_started_at: string | null
           url: string | null
         }
         Insert: {
@@ -2029,6 +2030,7 @@ export type Database = {
           last_error?: string | null
           last_status?: string | null
           last_synced_at?: string | null
+          sync_started_at?: string | null
           url?: string | null
         }
         Update: {
@@ -2044,6 +2046,7 @@ export type Database = {
           last_error?: string | null
           last_status?: string | null
           last_synced_at?: string | null
+          sync_started_at?: string | null
           url?: string | null
         }
         Relationships: [
@@ -7808,6 +7811,7 @@ export type Database = {
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
           no_card_trial_card_at: string | null
+          no_card_trial_extended_at: string | null
           no_card_trial_email: string | null
           no_card_trial_plan: string | null
           no_card_trial_started_at: string | null
@@ -7838,6 +7842,7 @@ export type Database = {
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null
+          no_card_trial_extended_at?: string | null
           no_card_trial_email?: string | null
           no_card_trial_plan?: string | null
           no_card_trial_started_at?: string | null
@@ -7868,6 +7873,7 @@ export type Database = {
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null
+          no_card_trial_extended_at?: string | null
           no_card_trial_email?: string | null
           no_card_trial_plan?: string | null
           no_card_trial_started_at?: string | null

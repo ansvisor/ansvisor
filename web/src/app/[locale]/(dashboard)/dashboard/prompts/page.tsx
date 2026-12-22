@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useServerErrorText } from '@/hooks/use-server-error';
+import { useStuck } from '@/hooks/use-stuck';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes';
@@ -45,6 +46,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import { Label } from '@/components/ui/label';
 import {
   Table,
@@ -83,6 +85,14 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PromptBoard } from '@/components/prompts/prompt-board';
 import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
+import { MapPin, SquareKanban, Table2, type LucideIcon } from 'lucide-react';
+
+/** Each view's icon on the Table · Locations · Board switch. */
+const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
+  table: Table2,
+  locations: MapPin,
+  board: SquareKanban,
+};
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
@@ -101,7 +111,6 @@ import {
 import { setPromptWorkStatus, type PromptWorkStatus } from '@/lib/actions/prompt-workflow';
 import {
   TrendingUp,
-  Search,
   AlertCircle,
   BarChart3,
   Layers,
@@ -236,6 +245,8 @@ import { resumeQuota } from './_resume-quota';
 import { FilterOverflow } from './_filter-overflow';
 import { TagFilter } from './_tag-filter';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
+import { FilterChips, type FilterChip } from './_filter-chips';
+import { VisibilityChange } from './_visibility-change';
 import { PlanLimitButtons } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
@@ -320,7 +331,13 @@ import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 // ─── Info Tooltip ─────────────────────────────────────────────────────────────
 
-function InfoTip({ content }: { content: string }) {
+/**
+ * A (?) with its hint on hover or focus. In a column header (`inHeader`) the
+ * (?) shows only while the header is hovered or focused, on a device that can
+ * hover, so the header row reads calmer; its place is kept, nothing moves
+ * (owner, 22 Dec 2026). A touch screen keeps it in sight.
+ */
+function InfoTip({ content, inHeader = false }: { content: string; inHeader?: boolean }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -335,7 +352,17 @@ function InfoTip({ content }: { content: string }) {
         ref={ref}
         onMouseEnter={show}
         onMouseLeave={() => setPos(null)}
-        className="inline-flex items-center cursor-help"
+        onFocus={show}
+        onBlur={() => setPos(null)}
+        tabIndex={0}
+        role="img"
+        aria-label={content}
+        data-header-hint={inHeader || undefined}
+        className={cn(
+          'inline-flex items-center cursor-help rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+          inHeader &&
+            'transition-opacity [@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-within/head:opacity-100',
+        )}
       >
         <HelpCircle className="h-3 w-3 text-muted-foreground/60 hover:text-muted-foreground transition-colors" />
       </span>
@@ -363,10 +390,10 @@ function ColHead({
   className?: string;
 }) {
   return (
-    <TableHead className={className}>
+    <TableHead className={cn('group/head', className)}>
       <span className="inline-flex items-center gap-1">
         {children}
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -400,7 +427,7 @@ function SortableHead({
   const active = activeSort === sortKey;
   return (
     <TableHead
-      className={className}
+      className={cn('group/head', className)}
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       <span className="inline-flex items-center gap-1">
@@ -421,7 +448,7 @@ function SortableHead({
               <ChevronDown className="h-3.5 w-3.5" />
             ))}
         </button>
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -3266,6 +3293,7 @@ function AllPromptsTab({
   const tStage = useTranslations('prompts.stage');
   const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
+  const tChips = useTranslations('prompts.filterChips');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
     value === 'waiting' ? tWaiting('status') : tStatus(value);
@@ -3762,6 +3790,8 @@ function AllPromptsTab({
     [markSuggesting, openOpportunity, router, tSuggest, tBulk],
   );
   const [search, setSearch] = useState('');
+  // Whether the card's header is pinned at the top of the page (from md up).
+  const { markerRef: toolbarMarker, stuck: toolbarStuck } = useStuck();
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
@@ -4442,8 +4472,90 @@ function AllPromptsTab({
     ),
   };
 
+  // The filters on now, beside the count, each with × (owner, 22 Dec 2026).
+  const filterChips: FilterChip[] = [
+    ...(statusFilter !== 'all'
+      ? [
+          {
+            key: 'status',
+            name: tStatus('label'),
+            value: statusLabel(statusFilter),
+            onRemove: () => onStatusFilterChange('all'),
+          },
+        ]
+      : []),
+    ...(performanceFilter !== 'all'
+      ? [
+          {
+            key: 'performance',
+            name: tPerformance('label'),
+            value: tPerformance(performanceFilter),
+            onRemove: () => changePerformance('all'),
+          },
+        ]
+      : []),
+    ...(stageFilter !== 'all'
+      ? [
+          {
+            key: 'stage',
+            name: tChips('stage'),
+            value: stageName(stageFilter),
+            onRemove: () => setStageFilter('all'),
+          },
+        ]
+      : []),
+    ...(tagFilter.length > 0
+      ? [
+          {
+            key: 'tags',
+            name: tChips('tags'),
+            value: tagFilter.join(', '),
+            onRemove: () => setTagFilter([]),
+          },
+        ]
+      : []),
+    ...(!board && workFilter !== 'all'
+      ? [
+          {
+            key: 'work',
+            name: tChips('work'),
+            value: tPrompts(WORK_FILTER_LABELS[workFilter] ?? 'workFilter.all'),
+            onRemove: () => setWorkFilter('all'),
+          },
+        ]
+      : []),
+    ...(search.trim() !== ''
+      ? [
+          {
+            key: 'search',
+            name: tChips('search'),
+            value: tChips('searchValue', { text: search.trim() }),
+            onRemove: () => setSearch(''),
+          },
+        ]
+      : []),
+  ];
+  const clearFilters = () => {
+    onStatusFilterChange('all');
+    changePerformance('all');
+    setStageFilter('all');
+    setWorkFilter('all');
+    setTagFilter([]);
+    setSearch('');
+  };
+
   return (
-    <Card data-tour="positions">
+    // overflow-clip, not hidden: the card still rounds its corners, and its
+    // header can pin to the page's scroller. From md up the header (the
+    // toolbar and the count) stays at the top while the page scrolls (owner,
+    // 22 Dec 2026); the table's own header pins under it, in its scroller.
+    <Card
+      data-tour="positions"
+      data-toolbar-stuck={toolbarStuck || undefined}
+      className="overflow-clip pt-0 [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4 md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]"
+    >
+      {/* Out of the card's flow (no extra gap): only marks where the header starts. */}
+      <div ref={toolbarMarker} aria-hidden data-toolbar-marker className="absolute h-px w-px" />
       {/* The filters first, then what they show: the count, the status
           filter's note and, at the right, the quiet notes. The line sits
           apart from the filters, with the table. */}
@@ -4451,38 +4563,46 @@ function AllPromptsTab({
         {/* Two lines that never wrap (owner, 22 Dec 2026): the views and the
             search, then Columns, the filters and, pinned at the right,
             Suggest prompts. Filters that don't fit move, from the end, into More. */}
-        <div className="flex flex-col gap-2" data-filter-row>
+        {/* min-w-0: at 1024px the row shrinks inside the card instead of
+            pushing Suggest prompts past its edge. */}
+        <div className="flex min-w-0 flex-col gap-2" data-filter-row>
           <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
             <div
               role="group"
               aria-label={tLocations('view')}
-              className="inline-flex gap-0.5 rounded-full p-0.5 bg-transparent dark:bg-muted/40"
+              // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
+              className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
             >
-              {PROMPT_LAYOUTS.map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={layout === l}
-                  onClick={() => changeLayout(l)}
-                  // Read ahead, so the Locations view opens on its data.
-                  onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
-                  onFocus={l === 'locations' ? prefetchLocations : undefined}
-                  className={cn(
-                    'h-7 rounded-full px-3 text-xs transition-colors',
-                    layout === l ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                  )}
-                >
-                  {l === 'board' ? tBoard('layout') : tLocations(l)}
-                </button>
-              ))}
+              {PROMPT_LAYOUTS.map((l) => {
+                const Icon = LAYOUT_ICONS[l];
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={layout === l}
+                    onClick={() => changeLayout(l)}
+                    // Read ahead, so the Locations view opens on its data.
+                    onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
+                    onFocus={l === 'locations' ? prefetchLocations : undefined}
+                    className={cn(
+                      'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
+                      layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {l === 'board' ? tBoard('layout') : tLocations(l)}
+                  </button>
+                );
+              })}
             </div>
-            <div data-search className="relative ms-auto w-80 min-w-44 shrink">
-              <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
+            {/* A small search button at the right that opens the field (owner, 22 Dec 2026). */}
+            <div data-search className="ms-auto flex min-w-0 shrink justify-end">
+              <CollapsedSearch
+                label={tCommon('searchPromptsLabel')}
+                closeLabel={tCommon('closeSearch')}
                 placeholder={tCommon('searchPrompts')}
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="ps-8 h-8 text-xs"
+                onChange={setSearch}
               />
             </div>
           </div>
@@ -4695,28 +4815,25 @@ function AllPromptsTab({
             <CardTitle className="text-sm font-medium">
               {statusFilter === 'waiting'
                 ? tWaiting('table', { count: format.number(statusCounts.waiting) })
-                : tUsage(`table.${statusFilter}`, {
-                    count:
-                      narrowed && listLoaded
-                        ? tUsage('table.shownOf', {
-                            shown: format.number(matchCount),
-                            count: format.number(statusCounts[statusFilter]),
-                          })
-                        : format.number(statusCounts[statusFilter]),
-                  })}
+                : statusFilter === 'all'
+                  ? tUsage('table.all', {
+                      count:
+                        narrowed && listLoaded
+                          ? tUsage('table.shownOf', {
+                              shown: format.number(matchCount),
+                              count: format.number(statusCounts.all),
+                            })
+                          : format.number(statusCounts.all),
+                    })
+                  : // What the table shows out of all the brand's prompts (owner, 22 Dec 2026).
+                    tUsage('table.ofAll', {
+                      shown: format.number(
+                        narrowed && listLoaded ? matchCount : statusCounts[statusFilter],
+                      ),
+                      count: format.number(statusCounts.all),
+                    })}
             </CardTitle>
-            {statusFilter !== 'all' && (
-              <span className="text-xs text-muted-foreground">
-                {tUsage('table.filtered')} ·{' '}
-                <button
-                  type="button"
-                  onClick={() => onStatusFilterChange('all')}
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  {tUsage('table.showAll', { count: format.number(statusCounts.all) })}
-                </button>
-              </span>
-            )}
+            <FilterChips chips={filterChips} onClear={clearFilters} />
           </div>
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1" data-notices>
             {notices}
@@ -4872,7 +4989,7 @@ function AllPromptsTab({
             )}
             <TableHeader>
               <TableRow>
-                <TableHead className="ps-6">
+                <TableHead className="group/head ps-6">
                   {onEditPrompt ? (
                     <div className="flex items-center gap-3">
                       <Checkbox
@@ -4882,13 +4999,13 @@ function AllPromptsTab({
                       />
                       <span className="inline-flex items-center gap-1">
                         {tCommon('prompt')}
-                        <InfoTip content={tTips('prompt')} />
+                        <InfoTip content={tTips('prompt')} inHeader />
                       </span>
                     </div>
                   ) : (
                     <span className="inline-flex items-center gap-1">
                       {tCommon('prompt')}
-                      <InfoTip content={tTips('prompt')} />
+                      <InfoTip content={tTips('prompt')} inHeader />
                     </span>
                   )}
                 </TableHead>
@@ -5081,7 +5198,7 @@ function AllPromptsTab({
                     <TableCell key="visibility" className="text-end">
                       {vis ? (
                         <div
-                          className="inline-flex items-center gap-2 justify-end min-w-[110px]"
+                          className="inline-flex items-center gap-2 justify-end min-w-[146px]"
                           title={tPrompts(
                             vis.positionFactor !== null
                               ? 'table.visibilityTitleFactor'
@@ -5116,6 +5233,7 @@ function AllPromptsTab({
                               }}
                             />
                           </div>
+                          <VisibilityChange score={vis.score} previous={vis.previousScore} />
                         </div>
                       ) : (
                         noAnswers('visibility')

@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 53,
+  "totalSignals": 54,
   "categories": [
     {
       "key": "structure",
@@ -147,6 +147,17 @@
       "why": "A valid breadcrumb trail tells engines where the page sits in the site, which helps them pick the right page for a question.",
       "howToFix": "List every level from the home page down as a ListItem, numbered from 1 with no gaps, each with its name and full https:// URL on your own site.",
       "source": "Google Breadcrumb structured data documentation",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "title-tag",
+      "category": "structure",
+      "label": "Page title tag",
+      "what": "Exactly one non-empty <title> in <head>, 15–65 characters after collapsing whitespace, and not only the site or brand name. Titles inside inline <svg> elements are ignored.",
+      "why": "Search and AI engines use the page title as a primary label for the page's topic. Missing, duplicate, truncated, or generic brand-only titles make it harder to pick and cite the right page.",
+      "howToFix": "Add one descriptive <title> tag in <head> of 15–65 characters that names what this specific page is about, not just your site name.",
+      "source": "Google title link best practices",
       "impactTier": "standard",
       "evidenceLevel": "hygiene"
     },
