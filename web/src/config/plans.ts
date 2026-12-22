@@ -55,6 +55,11 @@ export const FEATURES = [
   // morning. Enterprise (owner, 2026-12-17), and self-host too; other plans
   // see the card locked, with Contact sales.
   'warehouse_export',
+  // Weekly tracking (00659, #3639): a prompt can run once a week instead of
+  // every day, counting a fifth of a prompt location (lib/weekly-tracking.ts).
+  // Growth and Enterprise, agency plans included (owner, 2026-12-23), and
+  // self-host; staff can give it to, or take it from, one account.
+  'weekly_tracking',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -352,6 +357,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'audit_log',
         // Warehouse exports (00645): the operator's own bucket.
         'warehouse_export',
+        // Weekly tracking (00659): every plan of the operator's own.
+        'weekly_tracking',
       ],
       // Self-host runs against the operator's own infrastructure / API
       // keys — no platform quota to enforce.
@@ -473,6 +480,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'ads_read',
         // Answer exports (00633): Growth and above (owner, 2026-12-15).
         'answer_export',
+        // Weekly tracking (00659): Growth and above (owner, 2026-12-23).
+        'weekly_tracking',
       ],
     },
   },
@@ -548,6 +557,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'audit_log',
         // Warehouse exports (00645): Enterprise only (owner, 2026-12-17).
         'warehouse_export',
+        // Weekly tracking (00659): Growth and above (owner, 2026-12-23).
+        'weekly_tracking',
       ],
       // Enterprise — no platform quota; usage governed by contract.
     },

@@ -59,6 +59,8 @@ export const PLANS = {
         'audit_log',
         // Warehouse exports (00645): each brand's day in the operator's own bucket.
         'warehouse_export',
+        // Weekly tracking (00659): a prompt can run once a week.
+        'weekly_tracking',
       ],
     },
   },
@@ -177,6 +179,8 @@ export const PLANS = {
         'ads_read',
         // Answer exports (00633): every answer with its text, as a file. Growth and above.
         'answer_export',
+        // Weekly tracking (00659): Growth and above (owner, 2026-12-23).
+        'weekly_tracking',
       ],
     },
   },
@@ -248,6 +252,8 @@ export const PLANS = {
         // Warehouse exports (00645): each brand's day in the customer's own
         // S3 or GCS bucket every morning. Enterprise only (owner, 2026-12-17).
         'warehouse_export',
+        // Weekly tracking (00659): Growth and above (owner, 2026-12-23).
+        'weekly_tracking',
       ],
     },
   },
