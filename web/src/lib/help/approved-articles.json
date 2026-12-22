@@ -7130,7 +7130,7 @@
         "switch google account"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -7142,7 +7142,7 @@
         },
         {
           "heading": "See which brand uses which account",
-          "text": "In **Settings › Integrations**, click the **Google Search Console** or **Google Analytics** card. In its panel, **Google per brand** lists each brand with its Search Console and Analytics account. Click **Change** to open that brand's settings."
+          "text": "In **Settings › Integrations**, click the **Google Search Console** or **Google Analytics** card. In its panel, **Google per brand** lists each brand with its Search Console and Analytics account. Click **Change** to open that brand's settings. The demo brand isn't listed there, or in any other integration's brand list: it only shows sample data."
         },
         {
           "heading": "When the properties can't be read",

@@ -42,6 +42,8 @@ vi.mock('@/stores/use-brand-store', () => ({
     brands: [
       { id: 'b1', name: 'Acme' },
       { id: 'b2', name: 'Beta' },
+      // The demo brand: never named in an account's brands.
+      { id: 'b3', name: 'Brewline Coffee', isDemo: true },
     ],
   }),
 }));
@@ -87,7 +89,7 @@ const CONNECTION: HubspotConnection = {
   status: 'connected',
   connected: true,
   portal: { id: 4412893, currency: 'USD', uiDomain: 'app-eu1.hubspot.com' },
-  sharedWith: ['b2'],
+  sharedWith: ['b2', 'b3'],
   consent: { contacts: true, pages: false, by: 'Ayşe Demir', at: '2026-11-09T10:00:00.000Z' },
   blog: null,
   properties: { ready: true, at: '2026-11-09T10:00:01.000Z', error: null },
@@ -301,7 +303,7 @@ describe('HubspotCard', () => {
 
   it('uses the HubSpot account another brand uses, with consent', async () => {
     client.readHubspot.mockResolvedValue(
-      read({ usable: [{ accountId: 'acc-2', label: 'Hub ID 7', brandIds: ['b2'] }] }),
+      read({ usable: [{ accountId: 'acc-2', label: 'Hub ID 7', brandIds: ['b2', 'b3'] }] }),
     );
     client.chooseHubspotAccount.mockResolvedValue(read({ connection: CONNECTION }));
     await render();

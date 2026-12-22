@@ -190,11 +190,12 @@ export function HubspotCard() {
   const connection = value?.connection ?? null;
   const setValue = (next: HubspotRead) =>
     setRead((r) => (r && r.brandId === next.brandId ? { ...r, value: next } : r));
-  const brandNames = (ids: string[]) =>
+  // The other brands' names, the demo brand never among them.
+  const namedBrands = (ids: string[]) =>
     ids
-      .map((id) => brands.find((b) => b.id === id)?.name)
-      .filter((name): name is string => Boolean(name))
-      .join(', ');
+      .map((id) => brands.find((b) => b.id === id && !b.isDemo)?.name)
+      .filter((name): name is string => Boolean(name));
+  const brandNames = (ids: string[]) => namedBrands(ids).join(', ');
 
   const connect = async (consent: HubspotConsent, accountId: string | null) => {
     if (!activeBrandId) return;
@@ -535,7 +536,7 @@ export function HubspotCard() {
                 <DisconnectButton
                   brandName={brand?.name ?? ''}
                   shared={shared}
-                  sharedCount={connection.sharedWith.length}
+                  sharedCount={namedBrands(connection.sharedWith).length}
                   busy={busy === 'disconnect'}
                   onConfirm={disconnect}
                 />
