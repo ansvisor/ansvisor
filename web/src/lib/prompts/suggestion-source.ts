@@ -15,12 +15,14 @@ export const NO_CATALOG = 'no_catalog';
 export interface SuggestionPicks {
   categories: { id: string; name: string }[];
   products: { id: string; title: string }[];
+  /** A site's pages, by their Analytics path. */
+  pages: { path: string }[];
 }
 
 /** What the refresh is asked to write from. */
 export type SuggestionFrom =
   | { source: 'all' | 'catalog' }
-  | { source: 'picked'; categoryIds: string[]; productIds: string[] };
+  | { source: 'picked'; categoryIds: string[]; productIds: string[]; pages: string[] };
 
 /** The menu's choice as the refresh's body: picked items need at least one. */
 export function suggestionFrom(
@@ -31,7 +33,8 @@ export function suggestionFrom(
   if (source === 'catalog') return { source };
   const categoryIds = picks.categories.map((c) => c.id);
   const productIds = picks.products.map((p) => p.id);
-  return categoryIds.length + productIds.length > 0
-    ? { source, categoryIds, productIds }
+  const pages = picks.pages.map((p) => p.path);
+  return categoryIds.length + productIds.length + pages.length > 0
+    ? { source, categoryIds, productIds, pages }
     : undefined;
 }

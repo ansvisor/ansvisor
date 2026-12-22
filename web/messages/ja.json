@@ -18683,6 +18683,8 @@
       },
       "evidence": {
         "aiAssistants": "AIアシスタント",
+        "pickedLabel": "選んだページ",
+        "pickedTooltip": "このリストに{page}を選びました（過去28日間の訪問{sessions}回）。",
         "aiLabel": "AIトラフィック · {sessions}セッション",
         "aiTooltip": "{engines}は過去28日間にすでに{page}へ{sessions}件の訪問を送っています。このトピックはAIエンジンが回答できることが実証済みで、あなたはすでに情報源の候補です。関連するPromptを追跡すれば、偶然を計測可能な順位に変えられます。",
         "earnsRevenue": "売上{amount}",
@@ -18733,18 +18735,22 @@
         "picked": "選んだ項目…",
         "pickedCount": "選んだ項目（{count}）",
         "pickedHint": "カテゴリまたは商品を選択",
+        "pickedHintPages": "サイトのページを選択",
         "noCatalog": "カタログにはまだ提案を作成できるものがありません。"
       },
       "picks": {
         "title": "提案の元を選ぶ",
         "description": "次のリストはこれらだけから作成されます。選んだ商品に販売データは不要です。",
+        "descriptionPages": "次のリストはこれらのページだけから作成されます。URLではなく、ページが答える質問をもとにします。",
         "tabs": {
           "categories": "カテゴリ（{count}）",
-          "products": "商品（{count}）"
+          "products": "商品（{count}）",
+          "pages": "ページ（{count}）"
         },
         "search": {
           "categories": "カテゴリを検索…",
-          "products": "商品を検索…"
+          "products": "商品を検索…",
+          "pages": "ページを検索…"
         },
         "columns": {
           "categories": {
@@ -18756,6 +18762,11 @@
             "name": "商品",
             "detail": "価格",
             "extra": "カテゴリ"
+          },
+          "pages": {
+            "name": "ページ",
+            "detail": "訪問数",
+            "extra": "AI経由の訪問"
           }
         },
         "loadFailed": "リストを読み込めませんでした。もう一度お試しください。",

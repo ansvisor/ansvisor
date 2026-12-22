@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 // hard-exits when SUPABASE_* env is absent (as in CI).
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 
-const { PRODUCT_PAGE_SIZE, pickedCandidates, productPickerPage } =
+const { PRODUCT_PAGE_SIZE, pagePickerPage, pickedCandidates, productPickerPage } =
   await import('./suggestion-picks.js');
 
 /** A query chain over `tables` that records each read's filters. */
@@ -70,6 +70,29 @@ describe('productPickerPage', () => {
   });
 });
 
+const gaRows = [
+  { landing_page: '/blog/guide', sessions: 760, ai_sessions: 12, ai_platforms: ['chatgpt'] },
+  { landing_page: '/pricing', sessions: 980, ai_sessions: 41, ai_platforms: [] },
+  { landing_page: '(not set)', sessions: 5000, ai_sessions: 0 },
+  { landing_page: '/solutions/inventory', sessions: 1240, ai_sessions: 86 },
+];
+
+describe('pagePickerPage', () => {
+  it("lists the brand's Analytics pages most visited first, searched by path", async () => {
+    const db = fakeDb({ rpc: () => gaRows });
+    expect(await pagePickerPage('b1', { db })).toEqual({
+      pages: [
+        { path: '/solutions/inventory', sessions: 1240, aiSessions: 86 },
+        { path: '/pricing', sessions: 980, aiSessions: 41 },
+        { path: '/blog/guide', sessions: 760, aiSessions: 12 },
+      ],
+      total: 3,
+    });
+    const found = await pagePickerPage('b1', { db, search: 'PRIC' });
+    expect(found.pages.map((p) => p.path)).toEqual(['/pricing']);
+  });
+});
+
 describe('pickedCandidates', () => {
   it("reads the picked ids by brand, as the refresh's candidates", async () => {
     const db = fakeDb({
@@ -98,9 +121,31 @@ describe('pickedCandidates', () => {
     expect(products.filters).toContainEqual(['eq', 'brand_id', 'b1']);
   });
 
+  it("keeps the picked pages the brand's Analytics has, unread, with their numbers", async () => {
+    const db = fakeDb({ rpc: () => gaRows });
+    const picks = await pickedCandidates('b1', { pages: ['/pricing', '/not-ours'] }, { db });
+    expect(db.rpc).toHaveBeenCalledWith(
+      'ga_page_ai_visibility',
+      expect.objectContaining({ p_brand_id: 'b1' }),
+    );
+    expect(picks.pages).toEqual([
+      expect.objectContaining({
+        kind: 'picked',
+        landingPage: '/pricing',
+        sessions: 980,
+        aiSessions: 41,
+        pageText: '',
+      }),
+    ]);
+  });
+
   it('reads nothing for no picks', async () => {
     const db = fakeDb();
-    expect(await pickedCandidates('b1', {}, { db })).toEqual({ categories: [], products: [] });
+    expect(await pickedCandidates('b1', {}, { db })).toEqual({
+      categories: [],
+      products: [],
+      pages: [],
+    });
     expect(db.rpc).not.toHaveBeenCalled();
   });
 });

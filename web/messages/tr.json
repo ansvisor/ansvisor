@@ -18755,6 +18755,8 @@
       },
       "evidence": {
         "aiAssistants": "AI asistanları",
+        "pickedLabel": "Seçilen sayfa",
+        "pickedTooltip": "Bu liste için {page} sayfasını seçtiniz (son 28 günde {sessions} ziyaret).",
         "aiLabel": "AI trafiği · {sessions} oturum",
         "aiTooltip": "{engines} son 28 günde {page} sayfasına {sessions} ziyaret gönderdi. Bu konu bir AI motoru tarafından yanıtlanabiliyor ve siz zaten bir aday kaynaksınız; çevresinde bir Prompt takip etmek tesadüfü ölçülen bir pozisyona çevirir.",
         "earnsRevenue": "{amount} gelir",
@@ -18805,18 +18807,22 @@
         "picked": "Seçilenler…",
         "pickedCount": "Seçilenler ({count})",
         "pickedHint": "Kategori ya da ürün seçin",
+        "pickedHintPages": "Sitenizden sayfa seçin",
         "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok."
       },
       "picks": {
         "title": "Önerilerin nereden geleceğini seçin",
         "description": "Bir sonraki liste yalnız bunlardan yazılır. Seçtiğiniz ürünün satış verisi olması gerekmez.",
+        "descriptionPages": "Bir sonraki liste yalnız bu sayfalardan yazılır: URL'leri değil, yanıtladıkları sorular.",
         "tabs": {
           "categories": "Kategoriler ({count})",
-          "products": "Ürünler ({count})"
+          "products": "Ürünler ({count})",
+          "pages": "Sayfalar ({count})"
         },
         "search": {
           "categories": "Kategori ara…",
-          "products": "Ürün ara…"
+          "products": "Ürün ara…",
+          "pages": "Sayfa ara…"
         },
         "columns": {
           "categories": {
@@ -18828,6 +18834,11 @@
             "name": "Ürün",
             "detail": "Fiyat",
             "extra": "Kategori"
+          },
+          "pages": {
+            "name": "Sayfa",
+            "detail": "Ziyaret",
+            "extra": "Yapay zekâ ziyareti"
           }
         },
         "loadFailed": "Liste yüklenemedi. Tekrar deneyin.",

@@ -463,6 +463,7 @@ describe('suggestion refresh keeps the list', () => {
     ).toBe(400);
     expect((await refresh({ source: 'picked', productIds: ['not-an-id'] })).status).toBe(400);
     expect((await refresh({ source: 'elsewhere' })).status).toBe(400);
+    expect((await refresh({ source: 'picked', pages: [''] })).status).toBe(400);
     expect(generateObject).not.toHaveBeenCalled();
   });
 

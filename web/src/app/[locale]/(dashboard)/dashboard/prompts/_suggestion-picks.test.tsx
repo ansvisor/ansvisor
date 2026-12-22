@@ -18,6 +18,8 @@ const client = vi.hoisted(() => ({
   listPickerProducts: vi.fn(),
 }));
 vi.mock('@/lib/catalog-client', () => client);
+const pagesClient = vi.hoisted(() => ({ listPickerPages: vi.fn() }));
+vi.mock('@/lib/prompts/picker-pages', () => pagesClient);
 
 const category = (n: number) => ({
   id: `c${n}`,
@@ -65,13 +67,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function open() {
+async function open(tabs: ('categories' | 'products' | 'pages')[] = ['categories', 'products']) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <SuggestionPicksDialog
           brandId="b1"
-          initial={{ categories: [], products: [] }}
+          tabs={tabs}
+          initial={{ categories: [], products: [], pages: [] }}
           onCancel={onCancel}
           onFind={onFind}
         />
@@ -114,6 +117,30 @@ describe('SuggestionPicksDialog', () => {
     expect(onFind).toHaveBeenCalledWith({
       categories: [{ id: 'c2', name: 'Category 2' }],
       products: [{ id: 'p3', title: 'Product 3' }],
+      pages: [],
+    });
+  });
+
+  it("lists a site's pages from Analytics when it has no catalog", async () => {
+    pagesClient.listPickerPages.mockResolvedValue({
+      pages: [
+        { path: '/solutions/inventory', sessions: 1240, aiSessions: 86 },
+        { path: '/pricing', sessions: 980, aiSessions: 41 },
+      ],
+      total: 2,
+    });
+    await open(['pages']);
+    expect(client.listFocusCategories).not.toHaveBeenCalled();
+    expect(pagesClient.listPickerPages).toHaveBeenCalledWith('b1', { search: '', offset: 0 });
+    expect([...dialog().querySelectorAll('[role="tab"]')].map((t) => t.textContent)).toEqual([
+      'Pages (0)',
+    ]);
+    await act(async () => tick('/pricing').click());
+    await act(async () => button('Find').click());
+    expect(onFind).toHaveBeenCalledWith({
+      categories: [],
+      products: [],
+      pages: [{ path: '/pricing' }],
     });
   });
 

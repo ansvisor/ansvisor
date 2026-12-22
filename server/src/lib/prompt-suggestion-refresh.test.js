@@ -224,7 +224,7 @@ describe('refreshBrandSuggestions', () => {
     ]);
     await refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'catalog', count: 25 });
     const [{ system, prompt }] = generateObject.mock.calls[0];
-    expect(system).toContain('FROM THE CATALOG ONLY');
+    expect(system).toContain('ONLY FROM WHAT IS LISTED');
     expect(prompt).not.toContain('"q1"');
     expect(prompt).toContain('"Tents"');
   });
@@ -232,7 +232,7 @@ describe('refreshBrandSuggestions', () => {
   it('writes from the picked items only, every part shown all of them', async () => {
     const products = [{ productId: 'p1', product: 'Trail 2P Tent', category: 'Tents' }];
     Object.defineProperty(products, 'pairs', { value: [] });
-    pickedCandidates.mockResolvedValueOnce({ categories: [], products });
+    pickedCandidates.mockResolvedValueOnce({ categories: [], products, pages: [] });
     getCatalogProductCandidates.mockClear();
     await refreshBrandSuggestions('b1', {
       orgId: 'o1',
@@ -244,6 +244,57 @@ describe('refreshBrandSuggestions', () => {
     expect(getCatalogProductCandidates).not.toHaveBeenCalled();
     expect(generateObject).toHaveBeenCalledTimes(4);
     for (const [{ prompt }] of generateObject.mock.calls) expect(prompt).toContain('Trail 2P Tent');
+  });
+
+  it("writes from a site's picked pages, by their path, without reading them", async () => {
+    const pages = [
+      {
+        kind: 'picked',
+        landingPage: '/solutions/inventory',
+        rank: 1,
+        sessions: 1240,
+        keyEvents: 0,
+        transactions: 0,
+        revenue: 0,
+        aiSessions: 86,
+        aiPlatforms: [],
+        page: null,
+        pageText: '',
+      },
+    ];
+    const products = [];
+    Object.defineProperty(products, 'pairs', { value: [] });
+    pickedCandidates.mockResolvedValueOnce({ categories: [], products, pages });
+    generateObject.mockImplementation(async () => ({
+      object: {
+        suggestions: [
+          {
+            text: 'Best inventory software for a small warehouse',
+            topic: 'Inventory',
+            reason: 'The page the person picked answers it.',
+            estVolume: 100,
+            sourcePage: '/solutions/inventory',
+          },
+        ],
+      },
+      usage: {},
+    }));
+    await refreshBrandSuggestions('b1', {
+      orgId: 'o1',
+      log,
+      count: 25,
+      source: 'picked',
+      picks: { pages: ['/solutions/inventory'] },
+    });
+    const [{ system, prompt }] = generateObject.mock.calls[0];
+    expect(system).toContain('ONLY FROM WHAT IS LISTED');
+    expect(prompt).toContain(
+      '/solutions/inventory — picked by the person; 1,240 sessions, 86 AI-referred',
+    );
+    expect(inserted[0]).toMatchObject({
+      source: 'ga',
+      source_data: expect.objectContaining({ kind: 'picked', landingPage: '/solutions/inventory' }),
+    });
   });
 
   it('refuses a list from the catalog alone with nothing in it, before asking the model', async () => {

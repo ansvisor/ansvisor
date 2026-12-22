@@ -18689,6 +18689,8 @@
       },
       "evidence": {
         "aiAssistants": "Assistentes de IA",
+        "pickedLabel": "Página escolhida",
+        "pickedTooltip": "Você escolheu {page} para esta lista ({sessions} visitas nos últimos 28 dias).",
         "aiLabel": "Tráfego de IA · {sessions} sessões",
         "aiTooltip": "{engines} já enviou {sessions} visitas para {page} nos últimos 28 dias. Esse tópico pode ser respondido por um mecanismo de IA e você já é uma fonte candidata: rastrear um Prompt sobre ele transforma um acaso em uma posição medida.",
         "earnsRevenue": "{amount} em receita",
@@ -18739,18 +18741,22 @@
         "picked": "Itens escolhidos…",
         "pickedCount": "Itens escolhidos ({count})",
         "pickedHint": "Escolha categorias ou produtos",
+        "pickedHintPages": "Escolha páginas do seu site",
         "noCatalog": "Seu catálogo ainda não tem nada para escrever sugestões."
       },
       "picks": {
         "title": "Escolha de onde vêm as sugestões",
         "description": "A próxima lista é escrita só a partir destes. Um produto escolhido não precisa de dados de vendas.",
+        "descriptionPages": "A próxima lista é escrita só a partir destas páginas: as perguntas que elas respondem, não suas URLs.",
         "tabs": {
           "categories": "Categorias ({count})",
-          "products": "Produtos ({count})"
+          "products": "Produtos ({count})",
+          "pages": "Páginas ({count})"
         },
         "search": {
           "categories": "Buscar categorias…",
-          "products": "Buscar produtos…"
+          "products": "Buscar produtos…",
+          "pages": "Buscar páginas…"
         },
         "columns": {
           "categories": {
@@ -18762,6 +18768,11 @@
             "name": "Produto",
             "detail": "Preço",
             "extra": "Categoria"
+          },
+          "pages": {
+            "name": "Página",
+            "detail": "Visitas",
+            "extra": "Visitas de IA"
           }
         },
         "loadFailed": "Não foi possível carregar a lista. Tente de novo.",

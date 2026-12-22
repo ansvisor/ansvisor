@@ -18697,6 +18697,8 @@
       },
       "evidence": {
         "aiAssistants": "Assistants IA",
+        "pickedLabel": "Page choisie",
+        "pickedTooltip": "Vous avez choisi {page} pour cette liste ({sessions} visites ces 28 derniers jours).",
         "aiLabel": "Trafic IA · {sessions} sessions",
         "aiTooltip": "{engines} a déjà envoyé {sessions} visites vers {page} ces 28 derniers jours. Ce sujet peut manifestement être traité par un moteur d'IA et vous en êtes déjà une source candidate : suivre un Prompt dessus transforme un hasard en position mesurée.",
         "earnsRevenue": "{amount} de revenus",
@@ -18747,18 +18749,22 @@
         "picked": "Éléments choisis…",
         "pickedCount": "Éléments choisis ({count})",
         "pickedHint": "Choisissez des catégories ou des produits",
+        "pickedHintPages": "Choisissez des pages de votre site",
         "noCatalog": "Votre catalogue n’a encore rien pour écrire des suggestions."
       },
       "picks": {
         "title": "Choisissez d’où viennent les suggestions",
         "description": "La prochaine liste est écrite à partir de ces éléments seulement. Un produit choisi n’a pas besoin de données de ventes.",
+        "descriptionPages": "La prochaine liste est écrite à partir de ces pages seulement : les questions auxquelles elles répondent, pas leurs URL.",
         "tabs": {
           "categories": "Catégories ({count})",
-          "products": "Produits ({count})"
+          "products": "Produits ({count})",
+          "pages": "Pages ({count})"
         },
         "search": {
           "categories": "Rechercher des catégories…",
-          "products": "Rechercher des produits…"
+          "products": "Rechercher des produits…",
+          "pages": "Rechercher des pages…"
         },
         "columns": {
           "categories": {
@@ -18770,6 +18776,11 @@
             "name": "Produit",
             "detail": "Prix",
             "extra": "Catégorie"
+          },
+          "pages": {
+            "name": "Page",
+            "detail": "Visites",
+            "extra": "Visites IA"
           }
         },
         "loadFailed": "Impossible de charger la liste. Réessayez.",

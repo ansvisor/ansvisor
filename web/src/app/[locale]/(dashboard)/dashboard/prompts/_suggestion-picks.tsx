@@ -22,19 +22,21 @@ import {
   type PickerProduct,
 } from '@/lib/catalog-client';
 import { formatNumber } from '@/lib/format';
+import { listPickerPages, type PickerPage } from '@/lib/prompts/picker-pages';
 import { MAX_PICKED, type SuggestionPicks } from '@/lib/prompts/suggestion-source';
 import { priceText } from '@/lib/shopping/price';
 import { cn } from '@/lib/utils';
 
 /**
  * Picked items for Find New Prompts (owner, 2026-12-22, option A): the
- * store's categories and products, searched and scrolled, up to MAX_PICKED
- * in all. Find writes the next list from those only, in the same model
+ * store's categories and products, or a site's pages from Analytics,
+ * searched and scrolled, up to MAX_PICKED in all. Find writes the next list from those only, in the same model
  * calls as any list; Cancel keeps the picks as they were.
  */
 
 const SEARCH_DELAY_MS = 300;
-type Tab = 'categories' | 'products';
+export type PickTab = 'categories' | 'products' | 'pages';
+type Tab = PickTab;
 type Row = { id: string; name: string; detail: string; extra: string };
 type Page = { rows: Row[]; total: number };
 
@@ -50,6 +52,13 @@ const categoryRow = (c: FocusCategory): Row => ({
         : `${priceText(c.priceLow, c.currency)} – ${priceText(c.priceHigh, c.currency)}`,
 });
 
+const pageRow = (p: PickerPage): Row => ({
+  id: p.path,
+  name: p.path,
+  detail: formatNumber(p.sessions),
+  extra: formatNumber(p.aiSessions),
+});
+
 const productRow = (p: PickerProduct): Row => ({
   id: p.id,
   name: p.title,
@@ -59,17 +68,20 @@ const productRow = (p: PickerProduct): Row => ({
 
 export function SuggestionPicksDialog({
   brandId,
+  tabs,
   initial,
   onCancel,
   onFind,
 }: {
   brandId: string;
+  /** The tabs this brand has: a store's catalog, a site's pages, or both. */
+  tabs: readonly PickTab[];
   initial: SuggestionPicks;
   onCancel: () => void;
   onFind: (picks: SuggestionPicks) => void;
 }) {
   const t = useTranslations('prompts.suggestions.picks');
-  const [tab, setTab] = useState<Tab>('categories');
+  const [tab, setTab] = useState<Tab>(tabs[0] ?? 'categories');
   const [picks, setPicks] = useState<SuggestionPicks>(initial);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -84,6 +96,10 @@ export function SuggestionPicksDialog({
 
   const load = useCallback(
     async (offset: number): Promise<Page | null> => {
+      if (tab === 'pages') {
+        const result = await listPickerPages(brandId, { search: query, offset });
+        return result ? { rows: result.pages.map(pageRow), total: result.total } : null;
+      }
       if (tab === 'categories') {
         const result = await listFocusCategories(brandId, {
           search: query,
@@ -125,10 +141,15 @@ export function SuggestionPicksDialog({
     if (next) setLoaded({ key, page: { rows: [...page.rows, ...next.rows], total: next.total } });
   };
 
-  const count = picks.categories.length + picks.products.length;
+  const count = picks.categories.length + picks.products.length + picks.pages.length;
   const full = count >= MAX_PICKED;
   const pickedIds = useMemo(
-    () => new Set([...picks.categories, ...picks.products].map((item) => item.id)),
+    () =>
+      new Set([
+        ...picks.categories.map((c) => c.id),
+        ...picks.products.map((p) => p.id),
+        ...picks.pages.map((p) => p.path),
+      ]),
     [picks],
   );
 
@@ -136,6 +157,14 @@ export function SuggestionPicksDialog({
     setPicks((prev) => {
       const has = pickedIds.has(row.id);
       if (on && (has || full)) return prev;
+      if (tab === 'pages') {
+        return {
+          ...prev,
+          pages: on
+            ? [...prev.pages, { path: row.id }]
+            : prev.pages.filter((p) => p.path !== row.id),
+        };
+      }
       if (tab === 'categories') {
         return {
           ...prev,
@@ -163,17 +192,18 @@ export function SuggestionPicksDialog({
       >
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
+          <DialogDescription>
+            {tabs.includes('pages') && tabs.length === 1 ? t('descriptionPages') : t('description')}
+          </DialogDescription>
         </DialogHeader>
 
         <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
           <TabsList variant="line" aria-label={t('title')}>
-            <TabsTrigger value="categories">
-              {t('tabs.categories', { count: picks.categories.length })}
-            </TabsTrigger>
-            <TabsTrigger value="products">
-              {t('tabs.products', { count: picks.products.length })}
-            </TabsTrigger>
+            {tabs.map((value) => (
+              <TabsTrigger key={value} value={value}>
+                {t(`tabs.${value}`, { count: picks[value].length })}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </Tabs>
 

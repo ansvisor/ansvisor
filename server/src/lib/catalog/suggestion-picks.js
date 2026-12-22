@@ -1,5 +1,6 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { catalogCandidates, withCategories } from '../catalog-suggestions.js';
+import { isExcludedPath } from '../page-paths.js';
 import { categoriesByIds } from './suggestion-focus.js';
 
 /**
@@ -9,14 +10,73 @@ import { categoriesByIds } from './suggestion-focus.js';
  *
  *  - productPickerPage: a page of the brand's live products to pick from,
  *    searched by title, each with its price and category;
- *  - pickedCandidates: the picked ids as the refresh's catalog candidates,
- *    read by brand, so an id of another brand's finds nothing.
+ *  - pagePickerPage: for a site without a catalog, a page of its pages from
+ *    Google Analytics (last PAGE_DAYS), most visited first;
+ *  - pickedCandidates: the picked ids and pages as the refresh's
+ *    candidates, read by brand, so another brand's find nothing. A page is
+ *    passed by its path and numbers, never read: no proxy cost.
  */
 
 /** Categories and products one list is written from at most. */
 export const MAX_PICKED = 25;
 /** Products a page of the picker shows. */
 export const PRODUCT_PAGE_SIZE = 50;
+/** Pages a page of the picker shows. */
+export const SITE_PAGE_SIZE = 50;
+/** Days of Analytics the pages are listed by, as the GA suggestions read. */
+export const PAGE_DAYS = 28;
+const DAY_MS = 86_400_000;
+
+/**
+ * The brand's Analytics landing pages, most visited first, without the
+ * placeholders and utility paths (page-paths.js). ga_page_ai_visibility reads
+ * them by brand, one row a page.
+ */
+async function sitePages(db, brandId, now) {
+  const since = new Date(now.getTime() - PAGE_DAYS * DAY_MS).toISOString().slice(0, 10);
+  const { data, error } = await db.rpc('ga_page_ai_visibility', {
+    p_brand_id: brandId,
+    p_since: since,
+  });
+  if (error) throw new Error(error.message);
+  return (data ?? [])
+    .filter((row) => !isExcludedPath(row.landing_page))
+    .map((row) => ({
+      path: row.landing_page,
+      sessions: Number(row.sessions ?? 0),
+      keyEvents: Number(row.key_events ?? 0),
+      transactions: Number(row.transactions ?? 0),
+      revenue: Number(row.revenue ?? 0),
+      aiSessions: Number(row.ai_sessions ?? 0),
+      aiPlatforms: Array.isArray(row.ai_platforms) ? row.ai_platforms : [],
+    }))
+    .sort((a, b) => b.sessions - a.sessions || a.path.localeCompare(b.path));
+}
+
+/**
+ * A page of the brand's site pages for the picker, by path, most visited
+ * first; none without Analytics.
+ *
+ * @param {string} brandId
+ * @param {{ search?: string|null, offset?: number, db?: object, now?: Date }} [options]
+ */
+export async function pagePickerPage(
+  brandId,
+  { search = null, offset = 0, db = supabaseAdmin, now = new Date() } = {},
+) {
+  const term = search?.trim().toLowerCase();
+  const all = (await sitePages(db, brandId, now)).filter(
+    (p) => !term || p.path.toLowerCase().includes(term),
+  );
+  return {
+    pages: all.slice(offset, offset + SITE_PAGE_SIZE).map((p) => ({
+      path: p.path,
+      sessions: p.sessions,
+      aiSessions: p.aiSessions,
+    })),
+    total: all.length,
+  };
+}
 
 /** A search typed as a LIKE pattern: its own % and _ matched as themselves. */
 const likePattern = (search) => `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
@@ -111,9 +171,28 @@ export async function productPickerPage(
  */
 export async function pickedCandidates(
   brandId,
-  { categoryIds = [], productIds = [] },
+  { categoryIds = [], productIds = [], pages = [] },
   { db = supabaseAdmin, now = new Date() } = {},
 ) {
+  // The brand's own pages only: a path it has no Analytics for is left out.
+  const wanted = new Set(pages);
+  const sitePicks = wanted.size
+    ? (await sitePages(db, brandId, now))
+        .filter((p) => wanted.has(p.path))
+        .map((p, i) => ({
+          kind: 'picked',
+          landingPage: p.path,
+          rank: i + 1,
+          sessions: p.sessions,
+          keyEvents: p.keyEvents,
+          transactions: p.transactions,
+          revenue: p.revenue,
+          aiSessions: p.aiSessions,
+          aiPlatforms: p.aiPlatforms,
+          page: null,
+          pageText: '',
+        }))
+    : [];
   const [categoryRows, productRows] = await Promise.all([
     categoriesByIds(brandId, categoryIds, { db, now }),
     productIds.length
@@ -146,5 +225,6 @@ export async function pickedCandidates(
   return {
     categories: catalogCandidates(categoryRows, categoryRows.length),
     products,
+    pages: sitePicks,
   };
 }

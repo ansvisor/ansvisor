@@ -5829,6 +5829,8 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "pick pages",
+        "site pages",
         "catalog only",
         "picked items",
         "pick products",
@@ -5956,7 +5958,7 @@
         },
         {
           "heading": "Pick where a list comes from",
-          "text": "On an online shop whose catalog has been read, **Source** in the **Find New Prompts** menu picks where the next list comes from:\n\n- **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.\n- **Catalog only**: every suggestion from your catalog's categories and products.\n- **Picked items…** opens a window with **Categories** and **Products** tabs. Search, scroll and tick up to 25 in all, then **Find** writes the list from those only. A product you pick needs no sales data.\n\nThe choice lasts while the page is open. It uses as much AI as any list."
+          "text": "On an online shop whose catalog has been read, or a site with Google Analytics data, **Source** in the **Find New Prompts** menu picks where the next list comes from:\n\n- **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.\n- **Catalog only** (online shops): every suggestion from your catalog's categories and products.\n- **Picked items…** opens a window with **Categories** and **Products** tabs. Search, scroll and tick up to 25 in all, then **Find** writes the list from those only. A product you pick needs no sales data. A site's **Pages** tab lists its pages from Analytics, most visited first: the list asks the questions they answer, marked **Picked page**.\n\nThe choice lasts while the page is open. It uses as much AI as any list."
         },
         {
           "heading": "New lists add up",

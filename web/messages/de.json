@@ -18694,6 +18694,8 @@
       },
       "evidence": {
         "aiAssistants": "KI-Assistenten",
+        "pickedLabel": "Gewählte Seite",
+        "pickedTooltip": "Sie haben {page} für diese Liste gewählt ({sessions} Besuche in den letzten 28 Tagen).",
         "aiLabel": "KI-Traffic · {sessions} Sitzungen",
         "aiTooltip": "{engines} hat in den letzten 28 Tagen {sessions} Besuche auf {page} gesendet. Dieses Thema lässt sich nachweislich von einer KI-Engine beantworten, und Sie sind bereits eine mögliche Quelle dafür – ein Prompt dazu macht aus einem Zufall eine gemessene Position.",
         "earnsRevenue": "{amount} Umsatz",
@@ -18744,18 +18746,22 @@
         "picked": "Ausgewählte…",
         "pickedCount": "Ausgewählte ({count})",
         "pickedHint": "Kategorien oder Produkte wählen",
+        "pickedHintPages": "Seiten Ihrer Website wählen",
         "noCatalog": "Ihr Katalog enthält noch nichts, woraus Vorschläge entstehen können."
       },
       "picks": {
         "title": "Wählen Sie, woraus Vorschläge entstehen",
         "description": "Die nächste Liste entsteht nur daraus. Ein gewähltes Produkt braucht keine Verkaufsdaten.",
+        "descriptionPages": "Die nächste Liste entsteht nur aus diesen Seiten: aus den Fragen, die sie beantworten, nicht aus ihren URLs.",
         "tabs": {
           "categories": "Kategorien ({count})",
-          "products": "Produkte ({count})"
+          "products": "Produkte ({count})",
+          "pages": "Seiten ({count})"
         },
         "search": {
           "categories": "Kategorien suchen…",
-          "products": "Produkte suchen…"
+          "products": "Produkte suchen…",
+          "pages": "Seiten suchen…"
         },
         "columns": {
           "categories": {
@@ -18767,6 +18773,11 @@
             "name": "Produkt",
             "detail": "Preis",
             "extra": "Kategorie"
+          },
+          "pages": {
+            "name": "Seite",
+            "detail": "Besuche",
+            "extra": "KI-Besuche"
           }
         },
         "loadFailed": "Die Liste konnte nicht geladen werden. Versuchen Sie es erneut.",

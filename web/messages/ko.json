@@ -18659,6 +18659,8 @@
       },
       "evidence": {
         "aiAssistants": "AI 어시스턴트",
+        "pickedLabel": "선택한 페이지",
+        "pickedTooltip": "이 목록에 {page} 페이지를 선택했습니다(최근 28일 방문 {sessions}회).",
         "aiLabel": "AI 트래픽 · 세션 {sessions}회",
         "aiTooltip": "{engines}이(가) 최근 28일간 이미 {page}(으)로 방문 {sessions}회를 보냈습니다. 이 주제는 AI 엔진이 답할 수 있음이 입증되었고 내가 이미 후보 출처입니다. 관련 Prompt를 추적하면 우연이 측정 가능한 순위가 됩니다.",
         "earnsRevenue": "매출 {amount}",
@@ -18709,18 +18711,22 @@
         "picked": "선택한 항목…",
         "pickedCount": "선택한 항목 ({count})",
         "pickedHint": "카테고리나 제품 선택",
+        "pickedHintPages": "사이트 페이지 선택",
         "noCatalog": "카탈로그에 아직 제안을 작성할 항목이 없습니다."
       },
       "picks": {
         "title": "제안의 출처 선택",
         "description": "다음 목록은 이 항목들로만 작성됩니다. 선택한 제품에는 판매 데이터가 필요 없습니다.",
+        "descriptionPages": "다음 목록은 이 페이지들로만 작성됩니다. URL이 아니라 페이지가 답하는 질문을 바탕으로 합니다.",
         "tabs": {
           "categories": "카테고리 ({count})",
-          "products": "제품 ({count})"
+          "products": "제품 ({count})",
+          "pages": "페이지 ({count})"
         },
         "search": {
           "categories": "카테고리 검색…",
-          "products": "제품 검색…"
+          "products": "제품 검색…",
+          "pages": "페이지 검색…"
         },
         "columns": {
           "categories": {
@@ -18732,6 +18738,11 @@
             "name": "제품",
             "detail": "가격",
             "extra": "카테고리"
+          },
+          "pages": {
+            "name": "페이지",
+            "detail": "방문",
+            "extra": "AI 방문"
           }
         },
         "loadFailed": "목록을 불러오지 못했습니다. 다시 시도하세요.",

@@ -18684,6 +18684,8 @@
       },
       "evidence": {
         "aiAssistants": "AI-assistenten",
+        "pickedLabel": "Gekozen pagina",
+        "pickedTooltip": "Je koos {page} voor deze lijst ({sessions} bezoeken in de afgelopen 28 dagen).",
         "aiLabel": "AI-verkeer · {sessions} sessies",
         "aiTooltip": "{engines} stuurde de afgelopen 28 dagen al {sessions} bezoeken naar {page}. Dat onderwerp kan aantoonbaar door een AI-engine worden beantwoord en u bent er al een kandidaatbron voor — een Prompt eromheen volgen maakt van toeval een gemeten positie.",
         "earnsRevenue": "{amount} omzet",
@@ -18734,18 +18736,22 @@
         "picked": "Gekozen items…",
         "pickedCount": "Gekozen items ({count})",
         "pickedHint": "Kies categorieën of producten",
+        "pickedHintPages": "Kies pagina's van je site",
         "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven."
       },
       "picks": {
         "title": "Kies waar suggesties vandaan komen",
         "description": "De volgende lijst wordt alleen hieruit geschreven. Een gekozen product heeft geen verkoopgegevens nodig.",
+        "descriptionPages": "De volgende lijst wordt alleen uit deze pagina's geschreven: de vragen die ze beantwoorden, niet hun URL's.",
         "tabs": {
           "categories": "Categorieën ({count})",
-          "products": "Producten ({count})"
+          "products": "Producten ({count})",
+          "pages": "Pagina's ({count})"
         },
         "search": {
           "categories": "Categorieën zoeken…",
-          "products": "Producten zoeken…"
+          "products": "Producten zoeken…",
+          "pages": "Pagina's zoeken…"
         },
         "columns": {
           "categories": {
@@ -18757,6 +18763,11 @@
             "name": "Product",
             "detail": "Prijs",
             "extra": "Categorie"
+          },
+          "pages": {
+            "name": "Pagina",
+            "detail": "Bezoeken",
+            "extra": "AI-bezoeken"
           }
         },
         "loadFailed": "De lijst kon niet worden geladen. Probeer het opnieuw.",

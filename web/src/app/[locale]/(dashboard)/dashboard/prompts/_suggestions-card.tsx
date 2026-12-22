@@ -115,7 +115,7 @@ import {
   type SuggestionPicks,
   type SuggestionSource,
 } from '@/lib/prompts/suggestion-source';
-import { SuggestionPicksDialog } from './_suggestion-picks';
+import { SuggestionPicksDialog, type PickTab } from './_suggestion-picks';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import {
   LIST_FULL,
@@ -153,6 +153,12 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
  * `t` reads prompts.suggestions.evidence.
  */
 function gaEvidence(d: GaSuggestionSourceData, t: Translate): { label: string; tooltip: string } {
+  if (d.kind === 'picked') {
+    return {
+      label: t('pickedLabel'),
+      tooltip: t('pickedTooltip', { page: d.landingPage, sessions: formatNumber(d.sessions) }),
+    };
+  }
   if (d.kind === 'ai_momentum') {
     const engines = d.aiPlatforms.length ? d.aiPlatforms.join(', ') : t('aiAssistants');
     return {
@@ -523,9 +529,13 @@ export function SuggestionsCard({
   // Where it writes from (owner, 2026-12-22, option A): every source, the
   // catalog alone, or the items picked in the dialog.
   const [listSource, setListSource] = useState<SuggestionSource>('all');
-  const [picks, setPicks] = useState<SuggestionPicks>({ categories: [], products: [] });
+  const [picks, setPicks] = useState<SuggestionPicks>({
+    categories: [],
+    products: [],
+    pages: [],
+  });
   const [picking, setPicking] = useState(false);
-  const pickedCount = picks.categories.length + picks.products.length;
+  const pickedCount = picks.categories.length + picks.products.length + picks.pages.length;
   // The list kept from the last visit, if any, is on screen from the first paint.
   const [keptAtOpen] = useState(() =>
     peekRead<KeptSuggestions>(readKey(brandId, 'promptSuggestions')),
@@ -889,6 +899,12 @@ export function SuggestionsCard({
   const catalogInList = useMemo(() => suggestions.filter(fromCatalog).length, [suggestions]);
   // A store whose catalog was read can write a list from it alone.
   const catalogReady = Boolean(sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced);
+  // A site with Analytics data can write one from its pages.
+  const pagesReady = Boolean(sourceStates?.ga.mapped && sourceStates.ga.firstDataAt);
+  const pickTabs: PickTab[] = [
+    ...(catalogReady ? (['categories', 'products'] as const) : []),
+    ...(pagesReady ? (['pages'] as const) : []),
+  ];
   const catalogLine =
     sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced && suggestions.length > 0
       ? catalogInList > 0
@@ -1228,37 +1244,39 @@ export function SuggestionsCard({
                       />
                     </div>
                     <DropdownMenuSeparator />
-                    {catalogReady && (
+                    {pickTabs.length > 0 && (
                       <>
                         <DropdownMenuGroup data-slot="find-prompts-source">
                           <DropdownMenuLabel className="text-xs text-muted-foreground">
                             {t('from.label')}
                           </DropdownMenuLabel>
-                          {(['all', 'catalog'] as const).map((value) => (
-                            <DropdownMenuItem
-                              key={value}
-                              data-source={value}
-                              className="items-start py-1.5"
-                              // Picking where from leaves the menu open, for the stage.
-                              closeOnClick={false}
-                              onClick={() => setListSource(value)}
-                            >
-                              {value === 'all' ? (
-                                <Layers className="mt-0.5 h-3.5 w-3.5" />
-                              ) : (
-                                <ShoppingBag className="mt-0.5 h-3.5 w-3.5" />
-                              )}
-                              <span className="grid min-w-0 flex-1 gap-0.5">
-                                <span className="text-[13px] font-medium">
-                                  {t(`from.${value}`)}
+                          {(catalogReady ? (['all', 'catalog'] as const) : (['all'] as const)).map(
+                            (value) => (
+                              <DropdownMenuItem
+                                key={value}
+                                data-source={value}
+                                className="items-start py-1.5"
+                                // Picking where from leaves the menu open, for the stage.
+                                closeOnClick={false}
+                                onClick={() => setListSource(value)}
+                              >
+                                {value === 'all' ? (
+                                  <Layers className="mt-0.5 h-3.5 w-3.5" />
+                                ) : (
+                                  <ShoppingBag className="mt-0.5 h-3.5 w-3.5" />
+                                )}
+                                <span className="grid min-w-0 flex-1 gap-0.5">
+                                  <span className="text-[13px] font-medium">
+                                    {t(`from.${value}`)}
+                                  </span>
+                                  <span className="text-xs text-muted-foreground">
+                                    {t(`from.${value}Hint`)}
+                                  </span>
                                 </span>
-                                <span className="text-xs text-muted-foreground">
-                                  {t(`from.${value}Hint`)}
-                                </span>
-                              </span>
-                              {listSource === value && <Check className="mt-0.5 h-3.5 w-3.5" />}
-                            </DropdownMenuItem>
-                          ))}
+                                {listSource === value && <Check className="mt-0.5 h-3.5 w-3.5" />}
+                              </DropdownMenuItem>
+                            ),
+                          )}
                           <DropdownMenuItem
                             data-source="picked"
                             className="items-start py-1.5"
@@ -1274,7 +1292,7 @@ export function SuggestionsCard({
                                   : t('from.picked')}
                               </span>
                               <span className="text-xs text-muted-foreground">
-                                {t('from.pickedHint')}
+                                {catalogReady ? t('from.pickedHint') : t('from.pickedHintPages')}
                               </span>
                             </span>
                             {listSource === 'picked' && <Check className="mt-0.5 h-3.5 w-3.5" />}
@@ -1838,6 +1856,7 @@ export function SuggestionsCard({
         {picking && (
           <SuggestionPicksDialog
             brandId={brandId}
+            tabs={pickTabs}
             initial={picks}
             onCancel={() => setPicking(false)}
             onFind={(picked) => {
