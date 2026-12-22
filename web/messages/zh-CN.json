@@ -1021,6 +1021,23 @@
     "collapseRail": "收起 Ansvisor 菜单",
     "railTip": "Ansvisor · 悬停或点击以展开"
   },
+  "commandPalette": {
+    "title": "前往",
+    "description": "输入以查找页面、品牌或此品牌的提示词。用方向键选择，按 Enter 打开。",
+    "placeholder": "搜索页面、品牌和提示词…",
+    "pages": "页面",
+    "brands": "品牌",
+    "prompts": "提示词",
+    "currentBrand": "当前",
+    "noResults": "没有与“{query}”匹配的结果",
+    "results": "{count, plural, =0 {没有结果} other {# 个结果}}",
+    "promptsLoading": "正在加载此品牌的提示词…",
+    "promptsHint": "输入以搜索此品牌的提示词",
+    "promptsFailed": "无法加载此品牌的提示词",
+    "keysMove": "↑↓ 移动",
+    "keysOpen": "Enter 打开",
+    "keysClose": "Esc 关闭"
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

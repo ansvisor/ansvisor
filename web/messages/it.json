@@ -1021,6 +1021,23 @@
     "collapseRail": "Comprimi il menu di Ansvisor",
     "railTip": "Ansvisor · passa il cursore o fai clic per espandere"
   },
+  "commandPalette": {
+    "title": "Vai a",
+    "description": "Digita per trovare una pagina, un brand o uno dei prompt di questo brand. Scegli con le frecce e apri con Invio.",
+    "placeholder": "Cerca pagine, brand e prompt…",
+    "pages": "Pagine",
+    "brands": "Brand",
+    "prompts": "Prompt",
+    "currentBrand": "Attuale",
+    "noResults": "Nessun risultato per «{query}»",
+    "results": "{count, plural, =0 {Nessun risultato} one {# risultato} other {# risultati}}",
+    "promptsLoading": "Caricamento dei prompt di questo brand…",
+    "promptsHint": "Digita per cercare nei prompt di questo brand",
+    "promptsFailed": "Impossibile caricare i prompt di questo brand",
+    "keysMove": "↑↓ muoviti",
+    "keysOpen": "Invio apri",
+    "keysClose": "Esc chiudi"
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

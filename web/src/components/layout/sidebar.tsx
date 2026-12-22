@@ -52,6 +52,7 @@ import { useHiddenMenuSections } from '@/components/providers/menu-access-provid
 import { menuSectionOf, showsConnectAiApps } from '@/lib/menu-access';
 import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout/menu-dots';
 import { TabSignal } from '@/components/layout/tab-signal';
+import { CommandPalette } from '@/components/layout/command-palette';
 import { ChevronDown, ChevronsLeft, ChevronsRight, Crown, Lock, Pin } from 'lucide-react';
 import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
@@ -438,6 +439,8 @@ export function Sidebar() {
   return (
     <>
       <TabSignal count={dots.needsYou} />
+      {/* Cmd/Ctrl+K: go to a page, a brand or a prompt (#3464). */}
+      <CommandPalette />
       {/* Holds the page layout at the pinned width. The sidebar itself is
           laid over it, so a collapsed one can widen over the page. It
           changes width at once, never in steps: animating it reflowed the

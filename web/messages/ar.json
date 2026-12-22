@@ -1021,6 +1021,23 @@
     "collapseRail": "طي قائمة Ansvisor",
     "railTip": "Ansvisor · مرر المؤشر أو انقر للتوسيع"
   },
+  "commandPalette": {
+    "title": "انتقل إلى",
+    "description": "اكتب للعثور على صفحة أو علامة تجارية أو أحد مطالبات هذه العلامة. استخدم مفاتيح الأسهم للاختيار وEnter للفتح.",
+    "placeholder": "ابحث في الصفحات والعلامات التجارية والمطالبات…",
+    "pages": "الصفحات",
+    "brands": "العلامات التجارية",
+    "prompts": "المطالبات",
+    "currentBrand": "الحالية",
+    "noResults": "لا توجد نتائج لـ «{query}»",
+    "results": "{count, plural, =0 {لا توجد نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+    "promptsLoading": "جارٍ تحميل مطالبات هذه العلامة…",
+    "promptsHint": "اكتب للبحث في مطالبات هذه العلامة",
+    "promptsFailed": "تعذّر تحميل مطالبات هذه العلامة",
+    "keysMove": "↑↓ للتنقل",
+    "keysOpen": "Enter للفتح",
+    "keysClose": "Esc للإغلاق"
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

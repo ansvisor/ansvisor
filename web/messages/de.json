@@ -1021,6 +1021,23 @@
     "collapseRail": "Ansvisor-Menü einklappen",
     "railTip": "Ansvisor · Zum Ausklappen daraufzeigen oder klicken"
   },
+  "commandPalette": {
+    "title": "Gehe zu",
+    "description": "Tippen Sie, um eine Seite, eine Marke oder einen Prompt dieser Marke zu finden. Wählen Sie mit den Pfeiltasten, öffnen Sie mit Enter.",
+    "placeholder": "Seiten, Marken und Prompts suchen…",
+    "pages": "Seiten",
+    "brands": "Marken",
+    "prompts": "Prompts",
+    "currentBrand": "Aktuell",
+    "noResults": "Nichts gefunden für „{query}“",
+    "results": "{count, plural, =0 {Keine Ergebnisse} one {# Ergebnis} other {# Ergebnisse}}",
+    "promptsLoading": "Prompts dieser Marke werden geladen…",
+    "promptsHint": "Tippen, um die Prompts dieser Marke zu durchsuchen",
+    "promptsFailed": "Die Prompts dieser Marke konnten nicht geladen werden",
+    "keysMove": "↑↓ bewegen",
+    "keysOpen": "Enter öffnen",
+    "keysClose": "Esc schließen"
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

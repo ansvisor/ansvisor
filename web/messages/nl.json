@@ -1021,6 +1021,23 @@
     "collapseRail": "Het Ansvisor-menu inklappen",
     "railTip": "Ansvisor · beweeg de muis hierover of klik om uit te vouwen"
   },
+  "commandPalette": {
+    "title": "Ga naar",
+    "description": "Typ om een pagina, een merk of een prompt van dit merk te vinden. Kies met de pijltjestoetsen en open met Enter.",
+    "placeholder": "Zoek pagina's, merken en prompts…",
+    "pages": "Pagina's",
+    "brands": "Merken",
+    "prompts": "Prompts",
+    "currentBrand": "Huidig",
+    "noResults": "Niets gevonden voor ‘{query}’",
+    "results": "{count, plural, =0 {Geen resultaten} one {# resultaat} other {# resultaten}}",
+    "promptsLoading": "Prompts van dit merk laden…",
+    "promptsHint": "Typ om in de prompts van dit merk te zoeken",
+    "promptsFailed": "De prompts van dit merk konden niet worden geladen",
+    "keysMove": "↑↓ bewegen",
+    "keysOpen": "Enter openen",
+    "keysClose": "Esc sluiten"
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",
