@@ -13103,7 +13103,49 @@
       "runs": "{count} ejecuciones",
       "viewAll": "Ver todos los resultados de Prompts de este tema →"
     },
-    "sortBy": "Ordenar por {column}"
+    "sortBy": "Ordenar por {column}",
+    "map": {
+      "view": "Vista",
+      "views": {
+        "table": "Tabla",
+        "map": "Mapa"
+      },
+      "hint": "Los temas, sus prompts y los sitios que cita la IA, en el periodo elegido",
+      "label": "Mapa de temas",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "Temas",
+        "sites": "Sitios que cita la IA"
+      },
+      "mentions": "Menciones",
+      "citations": "Citas",
+      "visibility": "Visibilidad",
+      "prompts": "Prompts",
+      "topic": "Tema",
+      "topics": "Temas",
+      "type": "Tipo",
+      "yourSite": "Tu sitio",
+      "competitorSite": "Sitio de la competencia",
+      "otherSite": "Otro sitio",
+      "promptLabel": "{text}: {mentions, plural, one {# mención} other {# menciones}}",
+      "topicLabel": "{name}: {mentions, plural, one {# mención} other {# menciones}}, {citations, plural, one {# cita} other {# citas}}",
+      "siteLabel": "{domain}, {kind}: {citations, plural, one {# cita} other {# citas}}",
+      "topicFacts": "{mentions, plural, one {# mención} other {# menciones}} · {citations, plural, one {# cita} other {# citas}} · {prompts, plural, one {# prompt} other {# prompts}} · {sites, plural, one {# sitio} other {# sitios}}",
+      "notCited": "tu sitio no recibe citas",
+      "siteFacts": "{kind} · {citations, plural, one {# cita} other {# citas}} en {topics, plural, one {# tema} other {# temas}}",
+      "pickHint": "Elige un tema para ver sus prompts y los sitios que cita la IA, o un sitio para ver los temas en los que gana.",
+      "clear": "Borrar",
+      "open": "Abrir",
+      "empty": "Aún no hay temas con respuestas en este periodo.",
+      "capNote": "Se muestran los {shown} primeros de {total} temas y hasta {sites} sitios por tema.",
+      "loadError": "No se pudo cargar el mapa",
+      "legend": {
+        "topic": "Tema",
+        "prompt": "Prompt",
+        "info": "Sobre el mapa",
+        "hint": "Los temas y los prompts se dimensionan por menciones de la marca y los sitios por citas, en el periodo elegido. Una línea une un tema con los sitios que la IA cita en sus respuestas. Haz clic en un elemento para destacarlo; Esc lo borra."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

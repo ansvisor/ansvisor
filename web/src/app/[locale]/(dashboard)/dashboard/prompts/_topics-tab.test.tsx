@@ -23,7 +23,17 @@ vi.mock('@/stores/use-brand-store', () => ({
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
+  useRouter: () => ({ push: vi.fn() }),
 }));
+// The Map's read (#3476): only once Map is picked.
+const getTopicMap = vi.fn(async () => ({
+  topics: [{ id: 't1', name: 'CRM', mentions: 4, citations: 6, visibility: 40, promptCount: 2 }],
+  totalTopics: 1,
+  prompts: [],
+  links: [{ topicId: 't1', domain: 'acme.example', citations: 6 }],
+  siteKinds: { 'acme.example': 'you' },
+}));
+vi.mock('@/lib/actions/topic-map', () => ({ getTopicMap }));
 // The leaderboard's rows: none unless a test gives some.
 let topicRows: Record<string, unknown>[] = [];
 const getTopicsOverview = vi.fn(async () => ({ topics: topicRows, unassignedPromptCount: 0 }));
@@ -80,6 +90,8 @@ beforeEach(() => {
   brandTopics = [];
   openUpgrade.mockClear();
   getTopicsOverview.mockClear();
+  getTopicMap.mockClear();
+  window.history.replaceState(null, '', '/');
   getPromptCountByTopic.mockClear();
   deleteTopic.mockClear();
   getTopics.mockClear();
@@ -740,5 +752,71 @@ describe("what Chat's side panel sees of the table (the owner's plan, step 9)", 
     act(() => root.unmount());
     expect(onChatView).toHaveBeenLastCalledWith(null);
     root = createRoot(container);
+  });
+});
+
+describe('TopicsTab map view (#3476)', () => {
+  const row = {
+    id: 't1',
+    name: 'CRM',
+    promptCount: 2,
+    visibilityRate: 40,
+    visiblePrompts: 1,
+    activePrompts: 2,
+    visibilityChange: null,
+    totalMentions: 4,
+    totalCitations: 6,
+    shareOfVoice: 0,
+    topCompetitor: null,
+    lastRunAt: null,
+    trendSparkline: [],
+  };
+  const viewButton = (name: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>('[role="group"] button')].find(
+      (b) => b.textContent?.trim() === name,
+    )!;
+
+  it('opens on the table and reads the map only once Map is picked', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    topicRows = [row];
+    await render();
+    expect(viewButton('Table').getAttribute('aria-pressed')).toBe('true');
+    expect(getTopicMap).not.toHaveBeenCalled();
+    expect(container.querySelector('table')).not.toBeNull();
+
+    await act(async () => viewButton('Map').click());
+    expect(getTopicMap).toHaveBeenCalledWith('b1', {
+      from: '2026-10-11T00:00:00.000Z',
+      to: undefined,
+    });
+    expect(viewButton('Map').getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('table')).toBeNull();
+    expect(container.querySelector('[data-slot="topic-map"]')).not.toBeNull();
+    expect(window.location.search).toBe('?topicView=map');
+
+    await act(async () => viewButton('Table').click());
+    expect(container.querySelector('table')).not.toBeNull();
+    expect(window.location.search).toBe('');
+  });
+
+  it('opens on the map when the address asks for it', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    window.history.replaceState(null, '', '/?topicView=map');
+    topicRows = [row];
+    await render();
+    expect(getTopicMap).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[data-slot="topic-map"]')).not.toBeNull();
   });
 });

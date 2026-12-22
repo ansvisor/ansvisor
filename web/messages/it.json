@@ -13108,7 +13108,49 @@
       "runs": "{count} esecuzioni",
       "viewAll": "Vedi tutti i risultati dei Prompt di questo argomento →"
     },
-    "sortBy": "Ordina per {column}"
+    "sortBy": "Ordina per {column}",
+    "map": {
+      "view": "Vista",
+      "views": {
+        "table": "Tabella",
+        "map": "Mappa"
+      },
+      "hint": "Gli argomenti, i loro prompt e i siti citati dall'IA, nel periodo scelto",
+      "label": "Mappa degli argomenti",
+      "columns": {
+        "prompts": "Prompt",
+        "topics": "Argomenti",
+        "sites": "Siti citati dall'IA"
+      },
+      "mentions": "Menzioni",
+      "citations": "Citazioni",
+      "visibility": "Visibilità",
+      "prompts": "Prompt",
+      "topic": "Argomento",
+      "topics": "Argomenti",
+      "type": "Tipo",
+      "yourSite": "Il tuo sito",
+      "competitorSite": "Sito di un concorrente",
+      "otherSite": "Altro sito",
+      "promptLabel": "{text}: {mentions, plural, one {# menzione} other {# menzioni}}",
+      "topicLabel": "{name}: {mentions, plural, one {# menzione} other {# menzioni}}, {citations, plural, one {# citazione} other {# citazioni}}",
+      "siteLabel": "{domain}, {kind}: {citations, plural, one {# citazione} other {# citazioni}}",
+      "topicFacts": "{mentions, plural, one {# menzione} other {# menzioni}} · {citations, plural, one {# citazione} other {# citazioni}} · {prompts} prompt · {sites, plural, one {# sito} other {# siti}}",
+      "notCited": "il tuo sito non è citato",
+      "siteFacts": "{kind} · {citations, plural, one {# citazione} other {# citazioni}} in {topics, plural, one {# argomento} other {# argomenti}}",
+      "pickHint": "Scegli un argomento per vederne i prompt e i siti citati dall'IA, o un sito per vedere gli argomenti in cui vince.",
+      "clear": "Cancella",
+      "open": "Apri",
+      "empty": "Ancora nessun argomento con risposte in questo periodo.",
+      "capNote": "Sono mostrati i primi {shown} di {total} argomenti e fino a {sites} siti per argomento.",
+      "loadError": "Impossibile caricare la mappa",
+      "legend": {
+        "topic": "Argomento",
+        "prompt": "Prompt",
+        "info": "Informazioni sulla mappa",
+        "hint": "Argomenti e prompt sono dimensionati in base alle menzioni del brand, i siti in base alle citazioni, nel periodo scelto. Una linea collega un argomento ai siti che l'IA cita nelle sue risposte. Fai clic su un elemento per metterlo in evidenza; Esc annulla."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

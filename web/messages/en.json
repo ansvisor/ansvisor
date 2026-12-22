@@ -12920,7 +12920,49 @@
       "runs": "{count} runs",
       "viewAll": "View all prompt results for this topic →"
     },
-    "sortBy": "Sort by {column}"
+    "sortBy": "Sort by {column}",
+    "map": {
+      "view": "View",
+      "views": {
+        "table": "Table",
+        "map": "Map"
+      },
+      "hint": "Topics, their prompts and the sites AI cites, for the selected period",
+      "label": "Topic map",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "Topics",
+        "sites": "Sites AI cites"
+      },
+      "mentions": "Mentions",
+      "citations": "Citations",
+      "visibility": "Visibility",
+      "prompts": "Prompts",
+      "topic": "Topic",
+      "topics": "Topics",
+      "type": "Type",
+      "yourSite": "Your site",
+      "competitorSite": "Competitor site",
+      "otherSite": "Other site",
+      "promptLabel": "{text}: {mentions, plural, one {# mention} other {# mentions}}",
+      "topicLabel": "{name}: {mentions, plural, one {# mention} other {# mentions}}, {citations, plural, one {# citation} other {# citations}}",
+      "siteLabel": "{domain}, {kind}: {citations, plural, one {# citation} other {# citations}}",
+      "topicFacts": "{mentions, plural, one {# mention} other {# mentions}} · {citations, plural, one {# citation} other {# citations}} · {prompts, plural, one {# prompt} other {# prompts}} · {sites, plural, one {# site} other {# sites}}",
+      "notCited": "your site isn't cited",
+      "siteFacts": "{kind} · {citations, plural, one {# citation} other {# citations}} in {topics, plural, one {# topic} other {# topics}}",
+      "pickHint": "Pick a topic to see its prompts and the sites AI cites for it, or pick a site to see the topics it wins.",
+      "clear": "Clear",
+      "open": "Open",
+      "empty": "No topics with answers in this period yet.",
+      "capNote": "Showing the top {shown} of {total} topics and up to {sites} sites per topic.",
+      "loadError": "Couldn't load the map",
+      "legend": {
+        "topic": "Topic",
+        "prompt": "Prompt",
+        "info": "About the map",
+        "hint": "Topics and prompts are sized by brand mentions, sites by citations, for the selected period. A line joins a topic to the sites AI cites in its answers. Click a node to focus it; Esc clears."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

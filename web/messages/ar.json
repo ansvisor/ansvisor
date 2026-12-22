@@ -13084,7 +13084,49 @@
       "runs": "{count} تشغيل",
       "viewAll": "عرض جميع نتائج Prompt لهذا الموضوع ←"
     },
-    "sortBy": "الترتيب حسب {column}"
+    "sortBy": "الترتيب حسب {column}",
+    "map": {
+      "view": "العرض",
+      "views": {
+        "table": "جدول",
+        "map": "خريطة"
+      },
+      "hint": "المواضيع وPrompts الخاصة بها والمواقع التي يستشهد بها الذكاء الاصطناعي، للفترة المحددة",
+      "label": "خريطة المواضيع",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "المواضيع",
+        "sites": "المواقع التي يستشهد بها الذكاء الاصطناعي"
+      },
+      "mentions": "الإشارات",
+      "citations": "الاستشهادات",
+      "visibility": "الظهور",
+      "prompts": "Prompts",
+      "topic": "الموضوع",
+      "topics": "المواضيع",
+      "type": "النوع",
+      "yourSite": "موقعك",
+      "competitorSite": "موقع منافس",
+      "otherSite": "موقع آخر",
+      "promptLabel": "{text}: الإشارات {mentions}",
+      "topicLabel": "{name}: الإشارات {mentions}، الاستشهادات {citations}",
+      "siteLabel": "{domain}، {kind}: الاستشهادات {citations}",
+      "topicFacts": "الإشارات {mentions} · الاستشهادات {citations} · Prompts {prompts} · المواقع {sites}",
+      "notCited": "لا يُستشهد بموقعك",
+      "siteFacts": "{kind} · الاستشهادات {citations} في {topics} من المواضيع",
+      "pickHint": "اختر موضوعًا لترى Prompts الخاصة به والمواقع التي يستشهد بها الذكاء الاصطناعي، أو اختر موقعًا لترى المواضيع التي يتفوق فيها.",
+      "clear": "مسح",
+      "open": "فتح",
+      "empty": "لا توجد مواضيع لها إجابات في هذه الفترة بعد.",
+      "capNote": "يتم عرض أول {shown} من {total} موضوعًا وحتى {sites} مواقع لكل موضوع.",
+      "loadError": "تعذر تحميل الخريطة",
+      "legend": {
+        "topic": "موضوع",
+        "prompt": "Prompt",
+        "info": "حول الخريطة",
+        "hint": "يُحدَّد حجم المواضيع وPrompts بعدد إشارات العلامة التجارية، وحجم المواقع بعدد الاستشهادات، للفترة المحددة. يربط الخط موضوعًا بالمواقع التي يستشهد بها الذكاء الاصطناعي في إجاباته. انقر على عنصر لإبرازه؛ ويمسحه مفتاح Esc."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

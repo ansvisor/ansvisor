@@ -13047,7 +13047,49 @@
       "runs": "{count} 次运行",
       "viewAll": "查看此主题的全部 Prompt 结果 →"
     },
-    "sortBy": "按{column}排序"
+    "sortBy": "按{column}排序",
+    "map": {
+      "view": "视图",
+      "views": {
+        "table": "表格",
+        "map": "地图"
+      },
+      "hint": "所选时间段内的主题、其 Prompt 以及 AI 引用的网站",
+      "label": "主题地图",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "主题",
+        "sites": "AI 引用的网站"
+      },
+      "mentions": "提及",
+      "citations": "引用",
+      "visibility": "可见度",
+      "prompts": "Prompts",
+      "topic": "主题",
+      "topics": "主题",
+      "type": "类型",
+      "yourSite": "您的网站",
+      "competitorSite": "竞争对手网站",
+      "otherSite": "其他网站",
+      "promptLabel": "{text}：提及 {mentions} 次",
+      "topicLabel": "{name}：提及 {mentions} 次，引用 {citations} 次",
+      "siteLabel": "{domain}，{kind}：引用 {citations} 次",
+      "topicFacts": "提及 {mentions} 次 · 引用 {citations} 次 · {prompts} 个 Prompt · {sites} 个网站",
+      "notCited": "您的网站未被引用",
+      "siteFacts": "{kind} · 在 {topics} 个主题中被引用 {citations} 次",
+      "pickHint": "选择一个主题，查看其 Prompt 和 AI 引用的网站；或选择一个网站，查看它胜出的主题。",
+      "clear": "清除",
+      "open": "打开",
+      "empty": "此时间段内还没有有回答的主题。",
+      "capNote": "显示 {total} 个主题中的前 {shown} 个，每个主题最多 {sites} 个网站。",
+      "loadError": "无法加载地图",
+      "legend": {
+        "topic": "主题",
+        "prompt": "Prompt",
+        "info": "关于地图",
+        "hint": "主题和 Prompt 的大小取决于品牌提及次数，网站的大小取决于引用次数（所选时间段）。连线将主题与 AI 在其回答中引用的网站相连。点击某个元素即可突出显示；按 Esc 清除。"
+      }
+    }
   },
   "contentEditor": {
     "publish": {

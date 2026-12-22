@@ -13074,7 +13074,49 @@
       "runs": "{count}회 실행",
       "viewAll": "이 주제의 모든 Prompt 결과 보기 →"
     },
-    "sortBy": "{column} 기준 정렬"
+    "sortBy": "{column} 기준 정렬",
+    "map": {
+      "view": "보기",
+      "views": {
+        "table": "표",
+        "map": "맵"
+      },
+      "hint": "선택한 기간의 주제, 해당 Prompt, AI가 인용하는 사이트",
+      "label": "주제 맵",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "주제",
+        "sites": "AI가 인용하는 사이트"
+      },
+      "mentions": "언급",
+      "citations": "인용",
+      "visibility": "가시성",
+      "prompts": "Prompts",
+      "topic": "주제",
+      "topics": "주제",
+      "type": "유형",
+      "yourSite": "내 사이트",
+      "competitorSite": "경쟁사 사이트",
+      "otherSite": "기타 사이트",
+      "promptLabel": "{text}: 언급 {mentions}회",
+      "topicLabel": "{name}: 언급 {mentions}회, 인용 {citations}회",
+      "siteLabel": "{domain}, {kind}: 인용 {citations}회",
+      "topicFacts": "언급 {mentions}회 · 인용 {citations}회 · Prompt {prompts}개 · 사이트 {sites}개",
+      "notCited": "내 사이트가 인용되지 않음",
+      "siteFacts": "{kind} · 주제 {topics}개에서 인용 {citations}회",
+      "pickHint": "주제를 선택하면 해당 Prompt와 AI가 인용하는 사이트를, 사이트를 선택하면 그 사이트가 우세한 주제를 볼 수 있습니다.",
+      "clear": "지우기",
+      "open": "열기",
+      "empty": "이 기간에 답변이 있는 주제가 아직 없습니다.",
+      "capNote": "주제 {total}개 중 상위 {shown}개와 주제당 최대 {sites}개 사이트를 표시합니다.",
+      "loadError": "맵을 불러오지 못했습니다",
+      "legend": {
+        "topic": "주제",
+        "prompt": "Prompt",
+        "info": "맵 정보",
+        "hint": "주제와 Prompt는 브랜드 언급 수, 사이트는 인용 수에 따라 크기가 정해집니다(선택한 기간). 선은 주제와 AI가 답변에서 인용하는 사이트를 연결합니다. 요소를 클릭하면 강조되고 Esc로 해제됩니다."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

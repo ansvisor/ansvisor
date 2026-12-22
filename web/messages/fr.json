@@ -13112,7 +13112,49 @@
       "runs": "{count} exécutions",
       "viewAll": "Voir tous les résultats de Prompts de ce sujet →"
     },
-    "sortBy": "Trier par {column}"
+    "sortBy": "Trier par {column}",
+    "map": {
+      "view": "Vue",
+      "views": {
+        "table": "Tableau",
+        "map": "Carte"
+      },
+      "hint": "Les thèmes, leurs prompts et les sites cités par l'IA, pour la période choisie",
+      "label": "Carte des thèmes",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "Thèmes",
+        "sites": "Sites cités par l'IA"
+      },
+      "mentions": "Mentions",
+      "citations": "Citations",
+      "visibility": "Visibilité",
+      "prompts": "Prompts",
+      "topic": "Thème",
+      "topics": "Thèmes",
+      "type": "Type",
+      "yourSite": "Votre site",
+      "competitorSite": "Site concurrent",
+      "otherSite": "Autre site",
+      "promptLabel": "{text} : {mentions, plural, one {# mention} other {# mentions}}",
+      "topicLabel": "{name} : {mentions, plural, one {# mention} other {# mentions}}, {citations, plural, one {# citation} other {# citations}}",
+      "siteLabel": "{domain}, {kind} : {citations, plural, one {# citation} other {# citations}}",
+      "topicFacts": "{mentions, plural, one {# mention} other {# mentions}} · {citations, plural, one {# citation} other {# citations}} · {prompts, plural, one {# prompt} other {# prompts}} · {sites, plural, one {# site} other {# sites}}",
+      "notCited": "votre site n'est pas cité",
+      "siteFacts": "{kind} · {citations, plural, one {# citation} other {# citations}} dans {topics, plural, one {# thème} other {# thèmes}}",
+      "pickHint": "Choisissez un thème pour voir ses prompts et les sites cités par l'IA, ou un site pour voir les thèmes qu'il remporte.",
+      "clear": "Effacer",
+      "open": "Ouvrir",
+      "empty": "Aucun thème avec des réponses sur cette période pour l'instant.",
+      "capNote": "Affichage des {shown} premiers thèmes sur {total} et jusqu'à {sites} sites par thème.",
+      "loadError": "Impossible de charger la carte",
+      "legend": {
+        "topic": "Thème",
+        "prompt": "Prompt",
+        "info": "À propos de la carte",
+        "hint": "Les thèmes et les prompts sont dimensionnés selon les mentions de la marque, les sites selon les citations, pour la période choisie. Une ligne relie un thème aux sites que l'IA cite dans ses réponses. Cliquez sur un élément pour le mettre en avant ; Échap efface."
+      }
+    }
   },
   "contentEditor": {
     "publish": {
