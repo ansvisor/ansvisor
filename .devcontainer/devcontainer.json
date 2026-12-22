@@ -1,0 +1,42 @@
+// Dev Container for GitHub Codespaces and VS Code.
+// It runs scripts/quickstart.sh once the container is created: a local Supabase
+// (in Docker) with the demo data, the web app on 3000 and the API on 8080.
+// Sign in with demo@ansvisor.local / demo123. See .devcontainer/README.md.
+{
+  "name": "Ansvisor",
+  // Node 20, the version CI uses. Yarn (web/) and npm (server/) come with it.
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-20-bookworm",
+  "features": {
+    // The quickstart runs the local Supabase in Docker.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "forwardPorts": [3000, 8080, 54321, 54323, 80],
+  "portsAttributes": {
+    "3000": { "label": "Web app", "onAutoForward": "openBrowser" },
+    "8080": { "label": "API server (quickstart)", "onAutoForward": "silent" },
+    "54321": {
+      "label": "Supabase API (needed to sign in)",
+      "onAutoForward": "silent"
+    },
+    "54323": { "label": "Supabase Studio", "onAutoForward": "silent" },
+    "80": { "label": "API server (npm run dev)", "onAutoForward": "silent" }
+  },
+  "containerEnv": {
+    "NEXT_TELEMETRY_DISABLED": "1"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss"
+      ]
+    }
+  }
+}
