@@ -903,6 +903,8 @@
     "allPlatforms": "すべてのプラットフォーム",
     "allRegions": "すべての地域",
     "searchPrompts": "Promptを検索…",
+    "searchPromptsLabel": "Promptを検索",
+    "closeSearch": "検索を閉じる",
     "noPromptsMatch": "一致するPromptはありません。",
     "sources": "情報ソース",
     "sourceAll": "すべて",
@@ -1465,11 +1467,11 @@
       "playbook": {
         "title": "あなたのPlaybook",
         "progress": "{goal} · {day}日目 / 14日 · {total}ステップ中{complete}ステップ完了",
-        "choose": "おすすめの目標: {goal}",
-        "chooseAbout": "14日間の目標を選ぶと、データをもとにステップが自動でチェックされるロードマップが手に入ります。",
+        "choose": "おすすめのルート: {goal}",
+        "chooseAbout": "目標へのルートを選ぶと、データから自動でチェックされる14日間のロードマップが手に入ります。",
         "who": "通常の担当: {owner}",
         "goToStep": "ステップへ移動",
-        "chooseGoal": "目標を選ぶ"
+        "chooseGoal": "ルートを選ぶ"
       },
       "dataStatus": {
         "building": "データ収集中 · 実行{have}/{need}回",
@@ -16618,6 +16620,7 @@
     "referralTraffic": "AIリファラルトラフィック",
     "topPages": "クロールされた上位ページ",
     "searchPlaceholder": "URLまたはパスで検索...",
+    "searchLabel": "URLまたはパスで検索",
     "allPlatforms": "すべてのプラットフォーム",
     "clearFilters": "フィルターをクリア",
     "noMatchingVisitsTitle": "一致する訪問がありません",
@@ -16990,6 +16993,8 @@
       "ordersNone": "{range}にAI訪問からの注文はありません",
       "ordersLine": "{source}: {orders, plural, other {#件の注文}}",
       "ordersLineToday": "{source}: {orders, plural, other {#件の注文}} · 今日{today, number}件",
+      "dealsLine": "HubSpot: 成約 {count, number} 件",
+      "dealsLineMoney": "HubSpot: 成約 {count, number} 件 · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisorトラッキング",
@@ -18678,6 +18683,8 @@
       },
       "evidence": {
         "aiAssistants": "AIアシスタント",
+        "pickedLabel": "選んだページ",
+        "pickedTooltip": "このリストに{page}を選びました（過去28日間の訪問{sessions}回）。",
         "aiLabel": "AIトラフィック · {sessions}セッション",
         "aiTooltip": "{engines}は過去28日間にすでに{page}へ{sessions}件の訪問を送っています。このトピックはAIエンジンが回答できることが実証済みで、あなたはすでに情報源の候補です。関連するPromptを追跡すれば、偶然を計測可能な順位に変えられます。",
         "earnsRevenue": "売上{amount}",
@@ -18719,6 +18726,75 @@
         "waiting": "{names}は連携済みで、初回同期が進行中です。完了すると、そこからの提案が利用できます（通常は数分以内）。"
       },
       "refreshed": "提案を更新しました",
+      "from": {
+        "label": "ソース",
+        "all": "すべてのソース",
+        "allHint": "AI回答、競合、Search Console、GA、カタログ",
+        "catalog": "カタログのみ",
+        "catalogHint": "カテゴリと商品から",
+        "picked": "選んだ項目…",
+        "pickedCount": "選んだ項目（{count}）",
+        "pickedHint": "カテゴリまたは商品を選択",
+        "pickedHintPages": "サイトのページを選択",
+        "noCatalog": "カタログにはまだ提案を作成できるものがありません。"
+      },
+      "picks": {
+        "title": "提案の元を選ぶ",
+        "description": "次のリストはこれらだけから作成されます。選んだ商品に販売データは不要です。",
+        "descriptionPages": "次のリストはこれらのページだけから作成されます。URLではなく、ページが答える質問をもとにします。",
+        "tabs": {
+          "categories": "カテゴリ（{count}）",
+          "products": "商品（{count}）",
+          "pages": "ページ（{count}）"
+        },
+        "search": {
+          "categories": "カテゴリを検索…",
+          "products": "商品を検索…",
+          "pages": "ページを検索…"
+        },
+        "columns": {
+          "categories": {
+            "name": "カテゴリ",
+            "detail": "商品数",
+            "extra": "価格"
+          },
+          "products": {
+            "name": "商品",
+            "detail": "価格",
+            "extra": "カテゴリ"
+          },
+          "pages": {
+            "name": "ページ",
+            "detail": "訪問数",
+            "extra": "AI経由の訪問"
+          }
+        },
+        "loadFailed": "リストを読み込めませんでした。もう一度お試しください。",
+        "empty": "一致するものがありません。",
+        "shown": "{total}件中{shown}件を表示",
+        "more": "さらに表示",
+        "count": "{max}件中{count}件を選択",
+        "full": "{max}件中{max}件を選択：これが上限です",
+        "cancel": "キャンセル",
+        "find": "探す"
+      },
+      "catalogLine": {
+        "some": "このリストの{count, number}件の提案は商品カタログから作成されています。",
+        "next": "商品カタログからの質問は次のリストで届きます。",
+        "show": "表示",
+        "find": "探す"
+      },
+      "count": {
+        "label": "件数",
+        "aboutLabel": "件数について",
+        "about": "ご利用のプランでは一度に最大{max}件です。"
+      },
+      "addedOnTop": "新しい提案{added, number}件が一番上にあります。以前の{earlier, number}件はその下に残っています。",
+      "listFull": "リストには{max, number}件の提案があります。いくつかを追跡するか却下するか、「すべてクリア」を使ってから、新しい提案を探してください。",
+      "batch": {
+        "newest": "新規 · {when}",
+        "earlier": "以前 · {when}"
+      },
       "dismissFailed": "却下できませんでした",
       "title": "Promptの提案",
       "description": "データと業界トレンドに基づくAIの提案。",
@@ -18739,7 +18815,7 @@
       "newSuggestionsTitle": "新しいPromptの提案を取得"
     },
     "discover": {
-      "title": "新しい領域を見つける",
+      "title": "新しい成長領域を見つける",
       "count": "{count, plural, other {#件のアイデア}}",
       "refresh": "新しいトピックのアイデアを取得",
       "refreshing": "トピックを探しています…",
@@ -18755,6 +18831,7 @@
       "whyCatalog": "「{category}」カテゴリに在庫{inStock, plural, other {#点}}。どのトピックにも含まれていません。",
       "whyResearch": "ブランドと業界に関するAIリサーチで見つかりました。どのトピックにも含まれていません。",
       "getPrompts": "Promptのアイデアを取得",
+      "howMany": "件数",
       "more": "さらに{count}件表示",
       "less": "表示を減らす",
       "newTopic": "新しいトピック",
@@ -20063,7 +20140,8 @@
       "searchPlaceholderSummary": "Promptテキストで絞り込み…",
       "searchSummary": "Promptテキストで絞り込み",
       "searchPerception": "キーワードを検索",
-      "closeSearch": "検索を閉じる"
+      "closeSearch": "検索を閉じる",
+      "searchAnswers": "プロンプトを検索"
     },
     "overview": {
       "sectionLabel": "言及の概要",
@@ -23498,7 +23576,8 @@
         "failed": "同期できませんでした",
         "format_error": "フィードではありません",
         "auth_failed": "サインインが拒否されました",
-        "never": "未同期"
+        "never": "未同期",
+        "reading": "読み込み中"
       },
       "products": "{count, plural, other {# 件の商品}}",
       "lastSync": "{when}に同期済み",
@@ -23626,7 +23705,10 @@
           "busy": "リクエストが多すぎます。数分待ってから再試行してください。",
           "failed": "カタログにアクセスできませんでした。後でもう一度お試しください。"
         }
-      }
+      },
+      "readingSeconds": "読み込み中 · {seconds} 秒前に開始",
+      "readingMinutes": "読み込み中 · {minutes} 分前に開始",
+      "readingHint": "通常は1分以内です。大きなカタログでは最大5分かかることがあります。このページを離れても大丈夫です。完了したらお知らせします。"
     },
     "merchantCenter": {
       "description": "商品と、それらに対してMerchant Centerから報告された問題です。Google AI OverviewsとAI Modeにはここから商品が表示されます。",
@@ -25622,11 +25704,6 @@
         "short": "ベストリスト",
         "about": "AIは「おすすめツール」の回答をリストやガイドから作ります。そこに載りましょう。"
       },
-      "demand": {
-        "name": "AI経由の訪問をデモ申込や登録につなげる",
-        "short": "デモと登録",
-        "about": "AIがサイトに連れてきた人を、デモや登録のページへ案内します。"
-      },
       "recommend": {
         "name": "おすすめの質問で1番目に挙がる",
         "short": "おすすめ",
@@ -25659,16 +25736,15 @@
       }
     },
     "goals": {
-      "shelf_share": "目標：AIショッピング棚でのシェア",
-      "category_visibility": "目標：カテゴリの質問での可視性",
-      "prompts_won": "目標：ライバルに勝つPrompts",
-      "comparison_visibility": "目標：比較の質問での可視性",
-      "lists_present": "目標：掲載されているリスト",
-      "ai_lead_rate": "目標：AI経由の訪問からのデモ申込",
-      "recommend_rank": "目標：おすすめの質問での順位",
-      "positive_share": "目標：AIによる好意的な言及の度合い",
-      "feature_visibility": "目標：機能の質問での可視性",
-      "alternative_visibility": "目標：代替案の質問での可視性"
+      "shelf_share": "指標：AIショッピング棚でのシェア",
+      "category_visibility": "指標：カテゴリの質問での可視性",
+      "prompts_won": "指標：ライバルに勝つPrompts",
+      "comparison_visibility": "指標：比較の質問での可視性",
+      "lists_present": "指標：掲載されているリスト",
+      "recommend_rank": "指標：おすすめの質問での順位",
+      "positive_share": "指標：AIによる好意的な言及の度合い",
+      "feature_visibility": "指標：機能の質問での可視性",
+      "alternative_visibility": "指標：代替案の質問での可視性"
     },
     "steps": {
       "topics": {
@@ -25994,30 +26070,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, other {#件のプロンプト候補を用意済み}}",
-      "seeAllGoals": "すべての目標を見る",
       "backToPlaybook": "自分のプレイブックに戻る",
       "inProgress": "進行中",
-      "seeSteps": "この目標のステップを見る",
+      "seeSteps": "このルートのステップを見る",
       "hideSteps": "ステップを隠す",
-      "continueGoal": "この目標を続ける",
-      "switchToGoal": "この目標に切り替える",
-      "managersChange": "目標は管理者またはマネージャーが切り替えられます。完了したステップは保持されます。",
+      "continueGoal": "このルートを続ける",
+      "switchToGoal": "このルートに切り替える",
+      "managersChange": "ルートは管理者またはマネージャーが切り替えられます。完了したステップは保持されます。",
       "subtitle": "14日間のロードマップです。各ステップはデータをもとに自動でチェックされます。",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "{day}日目 / 14日",
       "chooseTitle": "{brand}の14日間ロードマップ",
       "chooseTitleNoBrand": "14日間のロードマップ",
-      "chooseAbout": "最初の2つのフェーズは、どの目標でも共通です。セットアップのあと、1週間データを集めます。その後のステップは目標に沿って進みます。データをもとに1つおすすめします。いつでも変更でき、完了したステップは保持されます。",
+      "chooseAbout": "どのルートも同じ目標につながります。最初の2つのフェーズはどのルートでも共通です。セットアップのあと、1週間データを集めます。その後のステップはルートに沿って進みます。データをもとに1つおすすめします。いつでも変更でき、完了したステップは保持されます。",
       "recommended": "おすすめ",
       "alternative": "代替案",
-      "startWith": "この目標で始める",
-      "managersStart": "Playbookは管理者またはマネージャーが開始します。以下は、データに基づくおすすめ目標のステップです。",
-      "previewBelow": "以下は、データに基づくおすすめ目標のステップです。今完了したセットアップのステップは、開始後にカウントされます。",
-      "changeGoal": "目標を変更",
+      "startWith": "このルートで始める",
+      "managersStart": "Playbookは管理者またはマネージャーが開始します。下は、データに基づくおすすめルートのステップです。",
+      "previewBelow": "下は、データに基づくおすすめルートのステップです。今完了したセットアップのステップは、開始時にカウントされます。",
       "keptHint": "完了したステップは保持されます。",
-      "goalChanged": "目標を変更しました。完了したステップは保持されます。",
-      "changeFailed": "目標を変更できませんでした。もう一度お試しください。",
+      "goalChanged": "ルートを変更しました。完了したステップは保持されます。",
+      "changeFailed": "ルートを変更できませんでした。もう一度お試しください。",
       "recommendedBecause": "「{goal}」をおすすめします：",
       "unassigned": "担当なし",
       "assigneeLabel": "このステップの担当者",
@@ -26055,7 +26129,44 @@
       "retry": "もう一度試す",
       "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。",
       "firstVisit": "· 最初のAI訪問 {date}",
-      "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。"
+      "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。",
+      "route": "ルート:",
+      "routeInfo": "どのルートも同じ目標につながります。ルートは、どのAIの回答から先に獲得するかを決めます。",
+      "seeAllRoutes": "すべてのルートを見る",
+      "goalLine": "目標: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "AIからの売上を増やす",
+        "about": "より多くのAIの回答で商品が挙げられるようにし、AIからの訪問を注文につなげます。",
+        "measure": "指標: AI経由の訪問からの注文"
+      },
+      "ai_leads": {
+        "name": "AIからのデモと登録を増やす",
+        "about": "より多くのAIの回答で名前が挙がるようにし、AIから来た人をデモと登録のページへ導きます。",
+        "measure": "指標: AI経由の訪問からのデモ依頼",
+        "grow": "訪問をデモにつなげる",
+        "growAbout": "新しいAI経由の訪問をデモと登録のページへ導き、14日目に結果を計測します。"
+      },
+      "ai_customers": {
+        "name": "AIからの顧客を増やす",
+        "about": "選ぶときにAIが名前を挙げるブランドになり、訪問を顧客につなげます。",
+        "measure": "指標: AI経由の訪問からの顧客"
+      },
+      "ai_signups": {
+        "name": "AIからの登録を増やす",
+        "about": "あなたのようなアプリについてのAIの回答で名前が挙がるようにし、訪問を登録につなげます。",
+        "measure": "指標: AI経由の訪問からの登録"
+      }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "商品カタログのインポートが完了しました",
+    "finishedBody": "{categories, plural, other {# カテゴリ}}に{products, plural, other {# 件の商品}}。カタログからの提案は次のリストで届きます。",
+    "finishedProducts": "{products, plural, other {# 件の商品}}。カタログからの提案は次のリストで届きます。",
+    "writeSuggestions": "提案を作成",
+    "openCatalog": "カタログを開く",
+    "failedTitle": "商品カタログのインポートに失敗しました",
+    "failedBody": "カタログを読み込めませんでした。カタログを開いて理由を確認してください。"
   }
 }

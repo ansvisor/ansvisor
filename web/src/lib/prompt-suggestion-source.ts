@@ -26,7 +26,8 @@ export interface GscSuggestionSourceData {
  */
 export interface GaSuggestionSourceData {
   landingPage: string;
-  kind: 'revenue_blind_spot' | 'ai_momentum';
+  /** `picked`: a page the person picked in Find New Prompts (owner, 2026-12-22). */
+  kind: 'revenue_blind_spot' | 'ai_momentum' | 'picked';
   rank: number;
   sessions: number;
   keyEvents: number;

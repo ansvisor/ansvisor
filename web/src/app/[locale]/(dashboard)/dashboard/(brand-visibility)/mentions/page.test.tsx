@@ -109,9 +109,9 @@ describe("what Chat's side panel sees of Mentions", () => {
 });
 
 describe('the search in the filter bar', () => {
-  it('is the full-width field on Answers', async () => {
+  it('is a small icon on Answers too (owner, 22 Dec 2026)', async () => {
     await render('/dashboard/mentions?tab=mentions', vi.fn());
-    expect(filterBar.props!.searchIcon).toBeUndefined();
+    expect(filterBar.props!.searchIcon).toBe('Search prompts');
     expect(filterBar.props!.searchPlaceholder).toBeUndefined();
   });
 

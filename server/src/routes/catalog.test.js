@@ -299,6 +299,22 @@ describe('POST /api/catalog/sources/:id/sync', () => {
     expect(matchBrandLater).not.toHaveBeenCalled();
   });
 
+  it('starts a read in the background with ?background=1, answering at once', async () => {
+    let finish;
+    syncSource.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const res = await fetch(`${base}/sources/${SOURCE}/sync?background=1`, { method: 'POST' });
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ status: 'reading', error: null, counts: null });
+    expect(syncSource).toHaveBeenCalledWith(expect.objectContaining({ id: SOURCE }));
+    expect(matchBrandLater).not.toHaveBeenCalled();
+    finish({ status: 'ok', counts: { items: 4 } });
+    await vi.waitFor(() => expect(matchBrandLater).toHaveBeenCalledExactlyOnceWith(BRAND));
+  });
+
   it("matches the brand's shopping cards to the catalog it read, not after a failed read", async () => {
     expect((await sync()).status).toBe(200);
     expect(matchBrandLater).toHaveBeenCalledExactlyOnceWith(BRAND);

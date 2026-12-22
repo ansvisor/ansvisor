@@ -903,6 +903,8 @@
     "allPlatforms": "Todas las plataformas",
     "allRegions": "Todas las regiones",
     "searchPrompts": "Buscar prompts…",
+    "searchPromptsLabel": "Buscar prompts",
+    "closeSearch": "Cerrar búsqueda",
     "noPromptsMatch": "Ningún prompt coincide.",
     "sources": "Fuentes",
     "sourceAll": "Todas",
@@ -1465,11 +1467,11 @@
       "playbook": {
         "title": "Su playbook",
         "progress": "{goal} · Día {day} de 14 · {complete} de {total} pasos hechos",
-        "choose": "Objetivo recomendado: {goal}",
-        "chooseAbout": "Elija un objetivo de 14 días y obtenga una hoja de ruta cuyos pasos se marcan solos a partir de sus datos.",
+        "choose": "Ruta recomendada: {goal}",
+        "chooseAbout": "Elige una ruta hacia tu objetivo y obtén un plan de 14 días cuyos pasos se marcan solos con tus datos.",
         "who": "Suele hacerlo: {owner}",
         "goToStep": "Ir al paso",
-        "chooseGoal": "Elegir un objetivo"
+        "chooseGoal": "Elige una ruta"
       },
       "dataStatus": {
         "building": "Recopilando datos · {have}/{need} ejecuciones",
@@ -16623,6 +16625,7 @@
     "referralTraffic": "Tráfico de referencia de IA",
     "topPages": "Páginas más rastreadas",
     "searchPlaceholder": "Buscar por URL o ruta...",
+    "searchLabel": "Buscar por URL o ruta",
     "allPlatforms": "Todas las plataformas",
     "clearFilters": "Borrar filtros",
     "noMatchingVisitsTitle": "No hay visitas coincidentes",
@@ -16995,6 +16998,8 @@
       "ordersNone": "Sin pedidos de visitas de IA en {range}",
       "ordersLine": "{source}: {orders, plural, one {# pedido} other {# pedidos}}",
       "ordersLineToday": "{source}: {orders, plural, one {# pedido} other {# pedidos}} · {today, number} hoy",
+      "dealsLine": "HubSpot: {count, plural, one {# negocio ganado} other {# negocios ganados}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# negocio ganado} other {# negocios ganados}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "seguimiento de Ansvisor",
@@ -18683,6 +18688,8 @@
       },
       "evidence": {
         "aiAssistants": "Asistentes de IA",
+        "pickedLabel": "Página elegida",
+        "pickedTooltip": "Elegiste {page} para esta lista ({sessions} visitas en los últimos 28 días).",
         "aiLabel": "Tráfico de IA · {sessions} sesiones",
         "aiTooltip": "{engines} ya envió {sessions} visitas a {page} en los últimos 28 días. Ese tema puede ser respondido por un motor de IA y usted ya es una fuente candidata: seguir un Prompt sobre él convierte una casualidad en una posición medida.",
         "earnsRevenue": "{amount} en ingresos",
@@ -18724,6 +18731,75 @@
         "waiting": "{names} está conectado y su primera sincronización está en curso. Sus sugerencias estarán disponibles al terminar, normalmente en unos minutos."
       },
       "refreshed": "Sugerencias actualizadas",
+      "from": {
+        "label": "Fuente",
+        "all": "Todas las fuentes",
+        "allHint": "Respuestas de IA, competidores, Search Console, GA y catálogo",
+        "catalog": "Solo catálogo",
+        "catalogHint": "De tus categorías y productos",
+        "picked": "Elementos elegidos…",
+        "pickedCount": "Elementos elegidos ({count})",
+        "pickedHint": "Elige categorías o productos",
+        "pickedHintPages": "Elige páginas de tu sitio",
+        "noCatalog": "Tu catálogo aún no tiene nada para escribir sugerencias."
+      },
+      "picks": {
+        "title": "Elige de dónde salen las sugerencias",
+        "description": "La próxima lista se escribe solo con esto. Un producto elegido no necesita datos de ventas.",
+        "descriptionPages": "La próxima lista se escribe solo con estas páginas: las preguntas que responden, no sus URL.",
+        "tabs": {
+          "categories": "Categorías ({count})",
+          "products": "Productos ({count})",
+          "pages": "Páginas ({count})"
+        },
+        "search": {
+          "categories": "Buscar categorías…",
+          "products": "Buscar productos…",
+          "pages": "Buscar páginas…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Categoría",
+            "detail": "Productos",
+            "extra": "Precio"
+          },
+          "products": {
+            "name": "Producto",
+            "detail": "Precio",
+            "extra": "Categoría"
+          },
+          "pages": {
+            "name": "Página",
+            "detail": "Visitas",
+            "extra": "Visitas de IA"
+          }
+        },
+        "loadFailed": "No se pudo cargar la lista. Inténtalo de nuevo.",
+        "empty": "No hay coincidencias.",
+        "shown": "{shown} de {total} mostrados",
+        "more": "Ver más",
+        "count": "{count} de {max} elegidos",
+        "full": "{max} de {max} elegidos: es el máximo",
+        "cancel": "Cancelar",
+        "find": "Buscar"
+      },
+      "catalogLine": {
+        "some": "{count, plural, one {# sugerencia de esta lista viene} other {# sugerencias de esta lista vienen}} de tu catálogo de productos.",
+        "next": "Las preguntas de tu catálogo de productos llegan con tu próxima lista.",
+        "show": "Ver",
+        "find": "Buscar"
+      },
+      "count": {
+        "label": "Cuántas",
+        "aboutLabel": "Sobre cuántas",
+        "about": "Tu plan escribe hasta {max} a la vez."
+      },
+      "addedOnTop": "{added, plural, one {# sugerencia nueva está} other {# sugerencias nuevas están}} arriba. {earlier, plural, one {La anterior sigue} other {Las # anteriores siguen}} debajo.",
+      "listFull": "Tu lista tiene {max, number} sugerencias. Sigue o descarta algunas, o usa Borrar todo, y luego busca nuevas.",
+      "batch": {
+        "newest": "Nuevas · {when}",
+        "earlier": "Anteriores · {when}"
+      },
       "dismissFailed": "No se pudo descartar",
       "title": "Sugerencias de Prompts",
       "description": "Sugerencias basadas en IA a partir de sus datos y de las tendencias del sector.",
@@ -18744,7 +18820,7 @@
       "newSuggestionsTitle": "Obtener nuevas sugerencias de prompts"
     },
     "discover": {
-      "title": "Descubre nuevas áreas",
+      "title": "Descubre nuevas áreas de crecimiento",
       "count": "{count, plural, one {# idea} other {# ideas}}",
       "refresh": "Obtener nuevas ideas de temas",
       "refreshing": "Buscando temas…",
@@ -18760,6 +18836,7 @@
       "whyCatalog": "{inStock, plural, one {# producto} other {# productos}} en stock en tu categoría «{category}»; ninguno de tus temas la cubre.",
       "whyResearch": "Una investigación con IA sobre tu marca y tu sector lo encontró; ninguno de tus temas lo cubre.",
       "getPrompts": "Obtener ideas de prompts",
+      "howMany": "Cuántos",
       "more": "Mostrar {count} más",
       "less": "Mostrar menos",
       "newTopic": "Tema nuevo",
@@ -20068,7 +20145,8 @@
       "searchPlaceholderSummary": "Filtrar por texto del Prompt…",
       "searchSummary": "Filtrar por texto del Prompt",
       "searchPerception": "Buscar palabras clave",
-      "closeSearch": "Cerrar búsqueda"
+      "closeSearch": "Cerrar búsqueda",
+      "searchAnswers": "Buscar Prompts"
     },
     "overview": {
       "sectionLabel": "Resumen de Menciones",
@@ -23503,7 +23581,8 @@
         "failed": "No se pudo sincronizar",
         "format_error": "No es un feed",
         "auth_failed": "Inicio de sesión rechazado",
-        "never": "Aún no sincronizado"
+        "never": "Aún no sincronizado",
+        "reading": "Leyendo"
       },
       "products": "{count, plural, one {# producto} other {# productos}}",
       "lastSync": "sincronizado {when}",
@@ -23631,7 +23710,10 @@
           "busy": "Demasiadas solicitudes. Espere unos minutos.",
           "failed": "No se pudo acceder al catálogo. Inténtelo de nuevo más tarde."
         }
-      }
+      },
+      "readingSeconds": "Leyendo · empezó hace {seconds} s",
+      "readingMinutes": "Leyendo · empezó hace {minutes} min",
+      "readingHint": "Suele tardar menos de un minuto; un catálogo grande puede tardar hasta 5 minutos. Puedes salir de esta página: te avisaremos cuando termine."
     },
     "merchantCenter": {
       "description": "Sus productos y los problemas que Merchant Center notifica sobre ellos. Google AI Overviews y AI Mode muestran productos a partir de él.",
@@ -25627,11 +25709,6 @@
         "short": "Mejores listas",
         "about": "La IA construye sus respuestas de «mejores herramientas» a partir de listas y guías. Esté en ellas."
       },
-      "demand": {
-        "name": "Convertir las visitas de la IA en demos y registros",
-        "short": "Demos y registros",
-        "about": "Lleve a las personas que la IA envía a su sitio hasta sus páginas de demo y de registro."
-      },
       "recommend": {
         "name": "Ser el primero en las preguntas de recomendación",
         "short": "Recomendaciones",
@@ -25664,16 +25741,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Objetivo: su cuota de los estantes de compras de la IA",
-      "category_visibility": "Objetivo: su visibilidad en las preguntas de categoría",
-      "prompts_won": "Objetivo: prompts que gana a su rival",
-      "comparison_visibility": "Objetivo: su visibilidad en las preguntas de comparación",
-      "lists_present": "Objetivo: las listas en las que aparece",
-      "ai_lead_rate": "Objetivo: solicitudes de demo desde visitas de la IA",
-      "recommend_rank": "Objetivo: su posición en las preguntas de recomendación",
-      "positive_share": "Objetivo: lo positivamente que la IA le menciona",
-      "feature_visibility": "Objetivo: su visibilidad en las preguntas de funciones",
-      "alternative_visibility": "Objetivo: su visibilidad en las preguntas de alternativas"
+      "shelf_share": "Medido por: su cuota de los estantes de compras de la IA",
+      "category_visibility": "Medido por: su visibilidad en las preguntas de categoría",
+      "prompts_won": "Medido por: prompts que gana a su rival",
+      "comparison_visibility": "Medido por: su visibilidad en las preguntas de comparación",
+      "lists_present": "Medido por: las listas en las que aparece",
+      "recommend_rank": "Medido por: su posición en las preguntas de recomendación",
+      "positive_share": "Medido por: lo positivamente que la IA le menciona",
+      "feature_visibility": "Medido por: su visibilidad en las preguntas de funciones",
+      "alternative_visibility": "Medido por: su visibilidad en las preguntas de alternativas"
     },
     "steps": {
       "topics": {
@@ -25999,30 +26075,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# sugerencia de prompt lista} other {# sugerencias de prompts listas}}",
-      "seeAllGoals": "Ver todos los objetivos",
       "backToPlaybook": "Volver a mi playbook",
       "inProgress": "En curso",
-      "seeSteps": "Ver los pasos de este objetivo",
+      "seeSteps": "Ver los pasos de esta ruta",
       "hideSteps": "Ocultar los pasos",
-      "continueGoal": "Seguir con este objetivo",
-      "switchToGoal": "Cambiar a este objetivo",
-      "managersChange": "Un administrador o manager puede cambiar el objetivo. Los pasos hechos se conservan.",
+      "continueGoal": "Continuar con esta ruta",
+      "switchToGoal": "Cambiar a esta ruta",
+      "managersChange": "Un administrador o manager puede cambiar la ruta. Los pasos hechos se conservan.",
       "subtitle": "Su hoja de ruta de 14 días. Cada paso se marca solo a partir de sus datos.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Día {day} de 14",
       "chooseTitle": "Una hoja de ruta de 14 días para {brand}",
       "chooseTitleNoBrand": "Su hoja de ruta de 14 días",
-      "chooseAbout": "Las dos primeras fases son iguales para cualquier objetivo: la configuración y una semana de datos. Después, los pasos siguen su objetivo. Le recomendamos uno a partir de sus datos. Puede cambiarlo cuando quiera y los pasos ya hechos se conservan.",
+      "chooseAbout": "Todas las rutas llevan al mismo objetivo. Las dos primeras fases son iguales en todas: configuración y luego una semana de datos. Después, los pasos siguen tu ruta. Te recomendamos una según tus datos. Puedes cambiarla cuando quieras y los pasos hechos se conservan.",
       "recommended": "Recomendado",
       "alternative": "Alternativa",
-      "startWith": "Empezar con este objetivo",
-      "managersStart": "Un administrador o gestor inicia el playbook. Abajo: los pasos del objetivo recomendado, según sus datos.",
-      "previewBelow": "Abajo: los pasos del objetivo recomendado, según sus datos. Los pasos de configuración que complete ahora cuentan cuando empiece.",
-      "changeGoal": "Cambiar objetivo",
+      "startWith": "Empezar con esta ruta",
+      "managersStart": "Un administrador o manager inicia el playbook. Abajo: los pasos de la ruta recomendada, según tus datos.",
+      "previewBelow": "Abajo: los pasos de la ruta recomendada, según tus datos. Los pasos de configuración que termines ahora cuentan al empezar.",
       "keptHint": "Los pasos ya hechos se conservan.",
-      "goalChanged": "Objetivo cambiado. Los pasos ya hechos se conservan.",
-      "changeFailed": "No se pudo cambiar el objetivo. Inténtelo de nuevo.",
+      "goalChanged": "Ruta cambiada. Los pasos hechos se conservan.",
+      "changeFailed": "No se pudo cambiar la ruta. Inténtalo de nuevo.",
       "recommendedBecause": "Le recomendamos «{goal}»:",
       "unassigned": "Nadie",
       "assigneeLabel": "Quién hace este paso",
@@ -26060,7 +26134,44 @@
       "retry": "Reintentar",
       "noBrand": "Elija una marca para ver su playbook.",
       "firstVisit": "· primera visita de IA el {date}",
-      "recentVisits": "Llegan visitas de IA: {count} en los últimos 7 días. ¿Cuántas se convirtieron en clientes? Dos formas sin código, 3 minutos."
+      "recentVisits": "Llegan visitas de IA: {count} en los últimos 7 días. ¿Cuántas se convirtieron en clientes? Dos formas sin código, 3 minutos.",
+      "route": "Tu ruta:",
+      "routeInfo": "Todas las rutas llevan al mismo objetivo. La ruta decide qué respuestas de IA ganas primero.",
+      "seeAllRoutes": "Ver todas las rutas",
+      "goalLine": "Objetivo: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "Más ventas desde la IA",
+        "about": "Haz que la IA nombre tus productos en más respuestas y convierte las visitas que envía en pedidos.",
+        "measure": "Medido por: pedidos de visitas desde la IA"
+      },
+      "ai_leads": {
+        "name": "Más demos y registros desde la IA",
+        "about": "Aparece en más respuestas de IA y lleva a quienes llegan desde la IA a tus páginas de demo y registro.",
+        "measure": "Medido por: solicitudes de demo de visitas desde la IA",
+        "grow": "Convertir visitas en demos",
+        "growAbout": "Lleva las nuevas visitas desde la IA a tus páginas de demo y registro, y mide el resultado el día 14."
+      },
+      "ai_customers": {
+        "name": "Más clientes desde la IA",
+        "about": "Sé la marca que la IA nombra cuando la gente elige y convierte las visitas en clientes.",
+        "measure": "Medido por: clientes de visitas desde la IA"
+      },
+      "ai_signups": {
+        "name": "Más registros desde la IA",
+        "about": "Aparece en más respuestas de IA sobre apps como la tuya y convierte las visitas en registros.",
+        "measure": "Medido por: registros de visitas desde la IA"
+      }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Importación del catálogo de productos terminada",
+    "finishedBody": "{products, plural, one {# producto} other {# productos}} en {categories, plural, one {# categoría} other {# categorías}}. Las sugerencias del catálogo llegan con la próxima lista.",
+    "finishedProducts": "{products, plural, one {# producto} other {# productos}}. Las sugerencias del catálogo llegan con la próxima lista.",
+    "writeSuggestions": "Escribir sugerencias",
+    "openCatalog": "Abrir catálogo",
+    "failedTitle": "La importación del catálogo de productos falló",
+    "failedBody": "No se pudo leer el catálogo. Abre el catálogo para ver por qué."
   }
 }

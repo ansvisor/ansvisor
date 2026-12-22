@@ -282,6 +282,15 @@ describe('the sidebar on Settings', () => {
     expect(menu()!.textContent).not.toBe('');
   });
 
+  it('keeps its scrollbar in sight, where the areas show it only on hover (owner, 22 Dec 2026)', async () => {
+    const bar = () => container.querySelector('[data-slot="scroll-area-scrollbar"]');
+    await render();
+    expect(bar()!.className).not.toContain('opacity-0');
+    nav.pathname = '/dashboard/action-center';
+    await render();
+    expect(bar()!.className).toContain('opacity-0');
+  });
+
   it('lists the areas again off Settings', async () => {
     nav.pathname = '/dashboard/action-center';
     await render();

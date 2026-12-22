@@ -190,7 +190,11 @@ afterEach(async () => {
   else process.env.PROMPT_SUGGESTION_MODEL = modelEnv;
 });
 
-const refresh = () => fetch(`${baseUrl}/suggestions/b1/refresh`, { method: 'POST' });
+const refresh = (body) =>
+  fetch(`${baseUrl}/suggestions/b1/refresh`, {
+    method: 'POST',
+    ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  });
 const insertsInto = (name) => db.inserts.filter((i) => i.table === name).map((i) => i.row);
 const askedForRelevance = (call = 0) => {
   const { schema, system } = generateObject.mock.calls[call][0];
@@ -304,7 +308,10 @@ describe('suggestion refresh from the catalog (ECOM-003)', () => {
     expect((await refresh()).status).toBe(200);
     const { system, prompt } = generateObject.mock.calls[0][0];
     expect(system).toContain('WHAT THE BRAND SELLS');
-    expect(system).toContain('Derive at least 1 shopping suggestions');
+    // One category over the list's two parts: four questions, two a part.
+    expect(system).toContain(
+      'Derive at least 2 shopping suggestions from those categories, spread over all of them',
+    );
     expect(prompt).toContain(
       '"Bags > Hiking backpacks" — 18 products, 60–180 USD (most under 150 USD)',
     );
@@ -395,8 +402,8 @@ describe('suggestion refresh from the top products (AC plan P-8)', () => {
     expect((await refresh()).status).toBe(200);
     expect(getCatalogProductCandidates).toHaveBeenCalledWith('b1', {
       trackedTexts: ['Is the Atmos AG 65 good for long hikes?'],
-      // A full refresh replaces the waiting suggestions: their comparisons may come again.
-      waiting: false,
+      // Find New Prompts keeps the waiting suggestions: their comparisons aren't asked again.
+      waiting: true,
     });
   });
 });
@@ -433,7 +440,7 @@ describe('suggestion refresh keeps the list', () => {
   const deletedIds = () =>
     db.deletes.filter((d) => d.table === 'prompt_suggestions').flatMap((d) => d.filters.id);
 
-  it('adds the new batch first, then removes the old one', async () => {
+  it('adds the new batch on top, and the old one stays below it (owner, 2026-12-22)', async () => {
     db.current = [old('o1', 'an old question'), old('o2', 'another old question')];
 
     const res = await refresh();
@@ -441,10 +448,39 @@ describe('suggestion refresh keeps the list', () => {
     expect(res.status).toBe(200);
     const [rows] = insertsInto('prompt_suggestions');
     expect(rows).toHaveLength(15);
-    expect(deletedIds()).toEqual(['o1', 'o2']);
-    expect(db.deletes[0].filters).toMatchObject({ status: 'new' });
+    expect(deletedIds()).toEqual([]);
     const { suggestions } = await res.json();
-    expect(suggestions).toHaveLength(15);
+    expect(suggestions).toHaveLength(17);
+    expect(suggestions.slice(-2).map((s) => s.id)).toEqual(['o1', 'o2']);
+  });
+
+  it('takes picked items only with at least one and at most 25 of them', async () => {
+    const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+    expect((await refresh({ source: 'picked' })).status).toBe(400);
+    expect(
+      (await refresh({ source: 'picked', productIds: Array.from({ length: 26 }, (_, i) => id(i)) }))
+        .status,
+    ).toBe(400);
+    expect((await refresh({ source: 'picked', productIds: ['not-an-id'] })).status).toBe(400);
+    expect((await refresh({ source: 'elsewhere' })).status).toBe(400);
+    expect((await refresh({ source: 'picked', pages: [''] })).status).toBe(400);
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  it('takes a count from the menu, and refuses one it does not offer', async () => {
+    expect((await refresh({ count: 30 })).status).toBe(400);
+    expect(generateObject).not.toHaveBeenCalled();
+    expect((await refresh({ count: 25 })).status).toBe(200);
+  });
+
+  it('refuses a new batch once the list holds 500, before writing anything', async () => {
+    db.current = Array.from({ length: 500 }, (_, i) => old(`o${i}`, `old question ${i}`));
+
+    const res = await refresh();
+
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('list_full');
+    expect(insertsInto('prompt_suggestions')).toEqual([]);
   });
 
   it('leaves the old batch in place when the insert fails', async () => {
@@ -472,10 +508,11 @@ describe('suggestion refresh keeps the list', () => {
       row: { suggested_text: repeated, status: 'new' },
       filters: { id: 'o1', status: 'new' },
     });
-    expect(deletedIds()).toEqual(['o2']);
+    expect(deletedIds()).toEqual([]);
     const { suggestions } = await res.json();
-    expect(suggestions).toHaveLength(15);
+    expect(suggestions).toHaveLength(16);
     expect(suggestions[3]).toMatchObject({ id: 'o1', suggested_text: repeated });
+    expect(suggestions.at(-1)).toMatchObject({ id: 'o2' });
   });
 });
 
@@ -500,10 +537,10 @@ describe('suggestion refresh keeps the Business Hub suggestions (00527)', () => 
     const res = await refresh();
 
     expect(res.status).toBe(200);
-    expect(deletedIds()).toEqual(['o1']);
+    expect(deletedIds()).toEqual([]);
     expect(db.updates).toEqual([]);
     const { suggestions } = await res.json();
-    expect(suggestions).toHaveLength(16);
+    expect(suggestions).toHaveLength(17);
     expect(suggestions.at(-1)).toMatchObject({ id: 'h1', source: 'business_hub' });
   });
 

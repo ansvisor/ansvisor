@@ -4,7 +4,7 @@ route: /dashboard/action-center/today
 keywords: [today, action center, status box, result will be measured, list or board, today board, to do, in progress, done today, let the agent do it, review and approve, start the first task, agent can do, assigned to me, done yesterday, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, changes in the last 7 days, lasting change, seen in runs, 30 days, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, lasts 3 runs, one-night drop, why no action yet, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-20
+updated: 2026-12-22
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -21,7 +21,7 @@ Beside **Agents** is how many of your agent runs wait for you.
 
 ## The top of the page
 
-The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change).
+The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change). A thin coloured line tops each step: green on **AI answers**, yellow on **Actions**, orange on **Results** and blue-grey on the others.
 
 ## What AI brought yesterday
 
@@ -94,7 +94,7 @@ Chips show only what an agent can do, high impact, a category or what is assigne
 
 ## Your playbook
 
-Above **Today's focus**, **Your playbook** shows the next step of your 14-day playbook: what to do, why, who usually does it, the day of the 14 and how many steps are done. **Go to the step** opens it on **Playbook**. Before a goal is picked, it names the recommended goal and **Choose a goal** opens the choice. It shows on a brand's first day too, and is gone once every step is done.
+Above **Today's focus**, **Your playbook** shows the next step of your 14-day playbook: what to do, why, who usually does it, the day of the 14 and how many steps are done. **Go to the step** opens it on **Playbook**. Before a route is picked, it names the recommended route to your goal and **Choose a route** opens the choice. It shows on a brand's first day too, and is gone once every step is done.
 
 ## Finish setting up
 
@@ -130,7 +130,7 @@ On Mondays, once the brand has a full week of answers, **Last week** sums up vis
 
 ## Open a new area
 
-In a brand's first two weeks, admins and managers may see **Next step: Open a new area** under the focus, when topic ideas are waiting on **Prompts › Suggestions**. It says how many of your catalog's categories no topic covers, or names the ideas. **See topic ideas** opens **Discover new areas**, where one click adds a topic with its prompts; the first answers come within 24 hours. **Not now** hides it for you for 30 days. From the third week, **New area to track** takes its place.
+In a brand's first two weeks, admins and managers may see **Next step: Open a new area** under the focus, when topic ideas are waiting on **Prompts › Suggestions**. It says how many of your catalog's categories no topic covers, or names the ideas. **See topic ideas** opens **Discover new growth areas**, where one click adds a topic with its prompts; the first answers come within 24 hours. **Not now** hides it for you for 30 days. From the third week, **New area to track** takes its place.
 
 ## New area to track
 

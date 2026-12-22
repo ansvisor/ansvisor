@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Star } from 'lucide-react';
+import { ArrowRight, Check, Info, Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -21,8 +21,9 @@ import {
   type PlaybookView,
 } from '@/lib/actions/playbooks';
 import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
-import { playbookFor } from '@/lib/playbooks/definitions';
+import { phaseMessages, playbookFor } from '@/lib/playbooks/definitions';
 import type { PlaybookPhaseStatus } from '@/lib/playbooks/state';
+import type { SiteType } from '@/lib/content/page-types';
 import { playbookPhaseTone } from '@/lib/playbooks/phase-tone';
 import { KPI_TREND_TINTS } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_kpi-cards';
 import { Button } from '@/components/ui/button';
@@ -296,12 +297,13 @@ export function PlaybookPage() {
             {!board && !browsing && playbook.started && playbook.results && (
               <ResultsCard results={playbook.results} day={playbook.day} />
             )}
-            {!board && !browsing && <PhaseStrip phases={playbook.phases} />}
+            {!board && !browsing && <PhaseStrip type={playbook.type} phases={playbook.phases} />}
             {!board &&
               !browsing &&
               playbook.phases.map((phase, index) => (
                 <PhaseSection
                   key={phase.phase}
+                  type={playbook.type}
                   phase={phase}
                   n={index + 1}
                   canManage={canManage}
@@ -325,11 +327,12 @@ export function PlaybookPage() {
 }
 
 /**
- * The chosen goal, on the shared dark goal card (as on Competitors and
- * Visibility), kept short (owner, 11 Dec 2026): the goal, one line on it,
- * what it measures and the day, its target (PlaybookTarget: the next brand
- * above's share, or the team's own), then the goals as one-or-two-word
- * buttons whose details open on hover, so the next step stands out.
+ * The playbook's goal, on the shared dark goal card (as on Competitors and
+ * Visibility), kept short (owner, 11 Dec 2026): the site type's one goal
+ * (its outcome, owner 22 Dec 2026), one line on it, what measures it and the
+ * day, the chosen route's target (PlaybookTarget: the next brand above's
+ * share, or the team's own), then the routes as one segmented control whose
+ * details open on hover, so the next step stands out.
  */
 function PlaybookGoalCard({
   playbook,
@@ -344,13 +347,14 @@ function PlaybookGoalCard({
   canChange: boolean;
   busy: boolean;
   onChange: (option: string) => void;
-  /** The three goals side by side again, to look or switch. */
+  /** The three routes side by side again, to look or switch. */
   onSeeAll: () => void;
 }) {
   const t = useTranslations('playbooks');
   const actions = useContext(PlaybookActionsContext);
   const { option, next, complete, total } = playbook;
   const type = t(`types.${playbook.type}`);
+  const outcome = playbookFor(playbook.type).outcome;
   return (
     <GoalCard
       aria-labelledby="playbook-goal-title"
@@ -363,11 +367,11 @@ function PlaybookGoalCard({
             : t('page.eyebrow', { type })}
         </GoalEyebrow>
         <h2 id="playbook-goal-title" className="text-lg font-bold tracking-tight">
-          {t(`options.${option.key}.name`)}
+          {t(`outcomes.${outcome}.name`)}
         </h2>
-        <p className="max-w-2xl text-sm text-foreground/75">{t(`options.${option.key}.about`)}</p>
+        <p className="max-w-2xl text-sm text-foreground/75">{t(`outcomes.${outcome}.about`)}</p>
         <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground/90">{t(`goals.${option.goal}`)}</span>
+          <span className="font-medium text-foreground/90">{t(`outcomes.${outcome}.measure`)}</span>
           {playbook.day !== null && (
             <>
               {' · '}
@@ -385,90 +389,112 @@ function PlaybookGoalCard({
             onChanged={actions.onChanged}
           />
         )}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-2">
           {canChange && (
-            <div
-              role="group"
-              aria-label={t('page.changeGoal')}
-              className="flex flex-wrap items-center gap-1.5"
-              data-goal-options
-            >
-              <span aria-hidden className="text-xs text-muted-foreground">
-                {t('page.changeGoal')}
+            <div className="flex flex-wrap items-center gap-2">
+              <span aria-hidden className="text-sm font-semibold whitespace-nowrap text-foreground">
+                {t('page.route')}
               </span>
-              {playbookFor(playbook.type).options.map((o) => {
-                const current = o.key === option.key;
-                const recommended = o.key === playbook.recommendation.option;
-                const about = `playbook-goal-${o.key}-about`;
-                // The details: on hover, and as the button's description.
-                const details = (
-                  <>
-                    <span className="block font-semibold">{t(`options.${o.key}.name`)}</span>
-                    <span className="block">{t(`options.${o.key}.about`)}</span>
-                    {recommended && (
-                      <span className="block" data-reason>
-                        {t('page.recommendedBecause', {
-                          goal: t(`options.${o.key}.name`),
-                        })}{' '}
-                        <RecommendationReason recommendation={playbook.recommendation} />
-                      </span>
-                    )}
-                    {!current && <span className="block">{t('page.keptHint')}</span>}
-                  </>
-                );
-                return (
-                  <Fragment key={o.key}>
-                    <Tooltip>
-                      <TooltipTrigger
-                        delay={150}
-                        closeDelay={0}
-                        render={
-                          <button
-                            type="button"
-                            aria-pressed={current}
-                            aria-describedby={about}
-                            aria-disabled={current || undefined}
-                            disabled={busy}
-                            onClick={() => {
-                              if (!current) onChange(o.key);
-                            }}
-                            data-goal-option={o.key}
-                            className={cn(
-                              'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap',
-                              current
-                                ? 'border-primary bg-primary/10 font-medium'
-                                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                            )}
-                          />
-                        }
-                      >
-                        {t(`options.${o.key}.short`)}
-                        {recommended && (
-                          <>
-                            <Star aria-hidden className="size-3 fill-current text-gold" />
-                            <span className="sr-only">{t('page.recommended')}</span>
-                          </>
-                        )}
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="max-w-72 space-y-1 text-start">
+              <div
+                role="group"
+                aria-label={t('page.route')}
+                className="inline-flex flex-wrap gap-0.5 rounded-full border bg-muted/50 p-[3px]"
+                data-goal-options
+              >
+                {playbookFor(playbook.type).options.map((o) => {
+                  const current = o.key === option.key;
+                  const recommended = o.key === playbook.recommendation.option;
+                  const about = `playbook-goal-${o.key}-about`;
+                  // The details: on hover, and as the button's description.
+                  const details = (
+                    <>
+                      <span className="block font-semibold">{t(`options.${o.key}.name`)}</span>
+                      <span className="block">{t(`options.${o.key}.about`)}</span>
+                      {recommended && (
+                        <span className="block" data-reason>
+                          {t('page.recommendedBecause', {
+                            goal: t(`options.${o.key}.name`),
+                          })}{' '}
+                          <RecommendationReason recommendation={playbook.recommendation} />
+                        </span>
+                      )}
+                      {!current && <span className="block">{t('page.keptHint')}</span>}
+                    </>
+                  );
+                  return (
+                    <Fragment key={o.key}>
+                      <Tooltip>
+                        <TooltipTrigger
+                          delay={150}
+                          closeDelay={0}
+                          render={
+                            <button
+                              type="button"
+                              aria-pressed={current}
+                              aria-describedby={about}
+                              aria-disabled={current || undefined}
+                              disabled={busy}
+                              onClick={() => {
+                                if (!current) onChange(o.key);
+                              }}
+                              data-goal-option={o.key}
+                              className={cn(
+                                'inline-flex h-[30px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors',
+                                current
+                                  ? 'bg-foreground font-semibold text-background shadow-sm'
+                                  : 'text-foreground hover:bg-foreground/10',
+                              )}
+                            />
+                          }
+                        >
+                          {current && <Check aria-hidden className="size-3.5" strokeWidth={2.5} />}
+                          {t(`options.${o.key}.short`)}
+                          {recommended && (
+                            <>
+                              <Star aria-hidden className="size-3 fill-current text-gold" />
+                              <span className="sr-only">{t('page.recommended')}</span>
+                            </>
+                          )}
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="max-w-72 space-y-1 text-start">
+                          {details}
+                        </TooltipContent>
+                      </Tooltip>
+                      <span id={about} hidden>
                         {details}
-                      </TooltipContent>
-                    </Tooltip>
-                    <span id={about} hidden>
-                      {details}
-                    </span>
-                  </Fragment>
-                );
-              })}
+                      </span>
+                    </Fragment>
+                  );
+                })}
+              </div>
+              <Tooltip>
+                <TooltipTrigger
+                  delay={150}
+                  closeDelay={0}
+                  render={
+                    <button
+                      type="button"
+                      aria-label={t('page.routeInfo')}
+                      data-route-info
+                      className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+                    />
+                  }
+                >
+                  <Info aria-hidden className="size-4" />
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-72 text-start">
+                  {t('page.routeInfo')}
+                </TooltipContent>
+              </Tooltip>
             </div>
           )}
           <button
             type="button"
             onClick={onSeeAll}
             data-see-all-goals
-            className="inline-flex items-center gap-1 text-xs font-medium text-foreground/80 underline-offset-2 hover:text-foreground hover:underline"
+            className="inline-flex items-center gap-1 text-[13px] font-medium whitespace-nowrap text-foreground underline underline-offset-4 hover:no-underline"
           >
-            {t('page.seeAllGoals')}
+            {t('page.seeAllRoutes')}
             <ArrowRight className="h-3 w-3" aria-hidden />
           </button>
         </div>
@@ -567,7 +593,7 @@ function phaseStatus(phase: PlaybookPhaseStatus, t: ReturnType<typeof useTransla
     : t('page.phaseCount', { complete: phase.complete, total: phase.steps.length });
 }
 
-function PhaseStrip({ phases }: { phases: PlaybookPhaseStatus[] }) {
+function PhaseStrip({ type, phases }: { type: SiteType; phases: PlaybookPhaseStatus[] }) {
   const t = useTranslations('playbooks');
   const current = phases.find((p) => p.complete < p.steps.length)?.phase;
   return (
@@ -594,7 +620,9 @@ function PhaseStrip({ phases }: { phases: PlaybookPhaseStatus[] }) {
             <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {t('page.phaseShort', { n: index + 1 })}
             </span>
-            <span className="text-[15px] font-semibold">{t(`phases.${phase.phase}.name`)}</span>
+            <span className="text-[15px] font-semibold">
+              {t(phaseMessages(type, phase.phase).name)}
+            </span>
             <span className="text-sm text-muted-foreground">{phaseStatus(phase, t)}</span>
           </button>
         );
@@ -604,6 +632,7 @@ function PhaseStrip({ phases }: { phases: PlaybookPhaseStatus[] }) {
 }
 
 function PhaseSection({
+  type,
   phase,
   n,
   canManage,
@@ -612,6 +641,7 @@ function PhaseSection({
   onSkip,
   onOpen,
 }: {
+  type: SiteType;
   phase: PlaybookPhaseStatus;
   n: number;
   canManage: boolean;
@@ -637,10 +667,10 @@ function PhaseSection({
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 border-b px-5 py-4">
         <div className="min-w-0 space-y-1">
           <h2 id={titleId} className="text-lg font-semibold tracking-tight">
-            {t('page.phase', { n, name: t(`phases.${phase.phase}.name`) })}
+            {t('page.phase', { n, name: t(phaseMessages(type, phase.phase).name) })}
           </h2>
           <p className="max-w-prose text-sm text-muted-foreground">
-            {t(`phases.${phase.phase}.about`)}
+            {t(phaseMessages(type, phase.phase).about)}
           </p>
         </div>
         <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-muted px-2.5 text-xs font-medium tabular-nums">

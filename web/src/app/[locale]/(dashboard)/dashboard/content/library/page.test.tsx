@@ -1601,8 +1601,14 @@ describe('the Library’s Export and Created filter (CE-002)', () => {
     expect(container.textContent).not.toContain('Sent page');
     expect(container.textContent).not.toContain('Unsent page');
     expect(container.querySelector('[aria-label="Last send"]')!.textContent).toContain(
-      'Last send: Failed',
+      'Last send:Failed',
     );
+    // Signals' filter look (owner, 22 Dec 2026): the name grey, then the choice.
+    expect(
+      container.querySelector('[aria-label="Last send"] .text-muted-foreground')?.textContent,
+    ).toBe('Last send:');
+    // The status tab shown is a white chip, as a tab's own views are.
+    expect(container.querySelector('[role="tablist"]')?.getAttribute('data-variant')).toBe('sub');
 
     const items = await openExport();
     await act(async () => csvItem(items).click());
@@ -1634,7 +1640,7 @@ describe('the Library’s Export and Created filter (CE-002)', () => {
     readCmsStatuses.mockResolvedValue(new Map([['d1', sendOf('sent')]]));
     await renderPage();
     expect(container.querySelector('[aria-label="Last send"]')!.textContent).toContain(
-      'Last send: Any',
+      'Last send:Any',
     );
   });
 
@@ -1921,9 +1927,7 @@ describe('the Library’s Made in line and filter (00463, W4-10)', () => {
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute('href')).toBe(`/dashboard/chat/${CHAT}`);
     expect(links[0].textContent).toBe('Open chat');
-    expect(container.querySelector('[aria-label="Made in"]')!.textContent).toContain(
-      'Made in: All',
-    );
+    expect(container.querySelector('[aria-label="Made in"]')!.textContent).toContain('Made in:All');
   });
 
   it('has no Open chat with the new Chat off', async () => {
@@ -1953,7 +1957,7 @@ describe('the Library’s Made in line and filter (00463, W4-10)', () => {
     expect(container.textContent).toContain('Chat page');
     expect(container.textContent).not.toContain('Editor page');
     expect(container.querySelector('[aria-label="Made in"]')!.textContent).toContain(
-      'Made in: Chat',
+      'Made in:Chat',
     );
   });
 });

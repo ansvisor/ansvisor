@@ -1,9 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { FilePlus2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, FilePlus2 } from 'lucide-react';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,6 +33,23 @@ const NewContentDialog = dynamic(
 /** Words listed per kind. */
 export const WORDS_SHOWN = 10;
 
+/** localStorage key remembering whether the card is open across visits (closed by default). */
+const EXPANDED_KEY = 'aeo:fanout-words-expanded';
+
+function readExpanded(): boolean {
+  try {
+    return localStorage.getItem(EXPANDED_KEY) === '1';
+  } catch {
+    // Storage unavailable (private mode): stay folded.
+    return false;
+  }
+}
+
+function subscribeStorage(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  return () => window.removeEventListener('storage', onChange);
+}
+
 type SiteRead = { key: string; pages: SiteWordPages | null };
 
 /**
@@ -41,6 +58,9 @@ type SiteRead = { key: string; pages: SiteWordPages | null };
  * the words its searches added to them, kept and dropped, and whether the
  * brand's audited pages carry the added ones. Create on an added word no
  * page carries opens New content on the prompt AI searched it for.
+ * Folded by default, as Topic Suggestions is (owner, 22 Dec 2026): its
+ * title opens it, and the choice is kept; the site's pages are read once
+ * it opens.
  */
 export function FanoutWords({ brandId, data }: { brandId: string; data: QueryFanoutData }) {
   const t = useTranslations('prompts.fanout.words');
@@ -58,6 +78,19 @@ export function FanoutWords({ brandId, data }: { brandId: string; data: QueryFan
   const words = useMemo(() => fanoutWords(data.subQueries), [data.subQueries]);
   const kpis = useMemo(() => fanoutWordKpis(words, data.promptCoverage), [words, data]);
   const [kind, setKind] = useState<WordKind>('added');
+  // Open once the person opened it on an earlier visit; folded on the server.
+  const stored = useSyncExternalStore(subscribeStorage, readExpanded, () => false);
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const expanded = toggled ?? stored;
+  const toggleExpanded = () => {
+    const next = !expanded;
+    setToggled(next);
+    try {
+      localStorage.setItem(EXPANDED_KEY, next ? '1' : '0');
+    } catch {
+      // The choice just won't be kept.
+    }
+  };
 
   // The added words a page could carry, for "On your site".
   const stems = useMemo(
@@ -71,7 +104,7 @@ export function FanoutWords({ brandId, data }: { brandId: string; data: QueryFan
   const siteKey = JSON.stringify([brandId, stems]);
   const [site, setSite] = useState<SiteRead | null>(null);
   useEffect(() => {
-    if (!stems.length) return;
+    if (!expanded || !stems.length) return;
     let cancelled = false;
     getSiteWordPages(brandId, stems)
       .then((pages) => !cancelled && setSite({ key: siteKey, pages }))
@@ -79,7 +112,7 @@ export function FanoutWords({ brandId, data }: { brandId: string; data: QueryFan
     return () => {
       cancelled = true;
     };
-  }, [brandId, stems, siteKey]);
+  }, [expanded, brandId, stems, siteKey]);
   const siteRead = site?.key === siteKey ? site : null;
   const audited = siteRead?.pages?.audited ?? 0;
 
@@ -92,131 +125,150 @@ export function FanoutWords({ brandId, data }: { brandId: string; data: QueryFan
   const rows = words[kind].slice(0, WORDS_SHOWN);
 
   return (
-    <Card data-slot="fanout-words">
-      <CardHeader className="space-y-1 pb-3">
+    <Card data-slot="fanout-words" data-expanded={expanded || undefined}>
+      <CardHeader className={cn('space-y-1', expanded && 'pb-3')}>
         <div className="flex items-center gap-1">
-          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          <button
+            type="button"
+            onClick={toggleExpanded}
+            aria-expanded={expanded}
+            data-slot="fanout-words-toggle"
+            className="flex min-w-0 items-center gap-2 text-start"
+          >
+            {expanded ? (
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            ) : (
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            )}
+            <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          </button>
           <FanoutInfo label={t('about')} paragraphs={[t('aboutLong'), t('siteNote')]} />
         </div>
-        <p className="text-xs text-muted-foreground">{t('description')}</p>
+        <p className="ps-6 text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Kpi
-            slot="answers-searched"
-            label={t('kpi.answersSearched')}
-            value={f.number(kpis.answersSearched)}
-            sub={t('kpi.ofAnswers', { answers: kpis.answers })}
-          />
-          <Kpi
-            slot="searches-per-answer"
-            label={t('kpi.searchesPerAnswer')}
-            value={
-              kpis.searchesPerAnswer === null
-                ? '—'
-                : new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
-                    kpis.searchesPerAnswer,
-                  )
-            }
-            sub={t('kpi.searchesPerAnswerSub')}
-          />
-          <Kpi
-            slot="words-added"
-            label={t('kpi.wordsAdded')}
-            value={f.number(kpis.frequentAdded.length)}
-            sub={t('kpi.wordsAddedSub', { pct: f.percent(FREQUENT_WORD_SHARE * 100, 0) })}
-          />
-          <Kpi
-            slot="on-your-pages"
-            label={t('kpi.onYourPages')}
-            value={
-              !siteRead
-                ? '…'
-                : audited === 0 || !frequentCheckable.length
+      {expanded && (
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Kpi
+              slot="answers-searched"
+              label={t('kpi.answersSearched')}
+              value={f.number(kpis.answersSearched)}
+              sub={t('kpi.ofAnswers', { answers: kpis.answers })}
+            />
+            <Kpi
+              slot="searches-per-answer"
+              label={t('kpi.searchesPerAnswer')}
+              value={
+                kpis.searchesPerAnswer === null
                   ? '—'
-                  : t('kpi.ofWords', { found: onPages, words: frequentCheckable.length })
-            }
-            sub={
-              !siteRead
-                ? ''
-                : audited === 0
-                  ? t('kpi.noAudits')
-                  : t('kpi.toAdd', { count: frequentCheckable.length - onPages })
-            }
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">{t('listTitle')}</h3>
-          <div role="tablist" aria-label={t('kindsLabel')} className="flex rounded-md border p-0.5">
-            {WORD_KINDS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                data-kind={k}
-                aria-selected={kind === k}
-                onClick={() => setKind(k)}
-                className={cn(
-                  'rounded px-3 py-1 text-xs font-medium transition-colors',
-                  kind === k
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {t(`kind.${k}`)}
-              </button>
-            ))}
+                  : new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
+                      kpis.searchesPerAnswer,
+                    )
+              }
+              sub={t('kpi.searchesPerAnswerSub')}
+            />
+            <Kpi
+              slot="words-added"
+              label={t('kpi.wordsAdded')}
+              value={f.number(kpis.frequentAdded.length)}
+              sub={t('kpi.wordsAddedSub', { pct: f.percent(FREQUENT_WORD_SHARE * 100, 0) })}
+            />
+            <Kpi
+              slot="on-your-pages"
+              label={t('kpi.onYourPages')}
+              value={
+                !siteRead
+                  ? '…'
+                  : audited === 0 || !frequentCheckable.length
+                    ? '—'
+                    : t('kpi.ofWords', { found: onPages, words: frequentCheckable.length })
+              }
+              sub={
+                !siteRead
+                  ? ''
+                  : audited === 0
+                    ? t('kpi.noAudits')
+                    : t('kpi.toAdd', { count: frequentCheckable.length - onPages })
+              }
+            />
           </div>
-        </div>
 
-        {rows.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground" data-slot="words-empty">
-            {t(`empty.${kind}`)}
-          </p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-start text-xs text-muted-foreground">
-                <th className="py-2 text-start font-medium">{t('col.word')}</th>
-                <th className="py-2 text-start font-medium">
-                  {kind === 'dropped' ? t('col.searchesWithout') : t('col.searchesWith')}
-                </th>
-                {kind === 'added' && (
-                  <th className="py-2 text-start font-medium">{t('col.onSite')}</th>
-                )}
-                {kind === 'added' && (
-                  <th className="py-2">
-                    <span className="sr-only">{t('col.action')}</span>
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((w) => (
-                <WordRow
-                  key={w.stem}
-                  word={w}
-                  kind={kind}
-                  site={siteRead}
-                  audited={audited}
-                  onCreate={onCreate}
-                />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-medium text-muted-foreground">{t('listTitle')}</h3>
+            <div
+              role="tablist"
+              aria-label={t('kindsLabel')}
+              className="flex rounded-md border p-0.5"
+            >
+              {WORD_KINDS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  data-kind={k}
+                  aria-selected={kind === k}
+                  onClick={() => setKind(k)}
+                  className={cn(
+                    'rounded px-3 py-1 text-xs font-medium transition-colors',
+                    kind === k
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {t(`kind.${k}`)}
+                </button>
               ))}
-            </tbody>
-          </table>
-        )}
-        <p className="text-[11px] text-muted-foreground">{t('hoverNote')}</p>
-        {contentPreset && (
-          <NewContentDialog
-            open
-            onOpenChange={(open) => !open && setContentPreset(null)}
-            brandId={brandId}
-            siteType={siteTypeOf(brand ?? {})}
-            preset={contentPreset}
-          />
-        )}
-      </CardContent>
+            </div>
+          </div>
+
+          {rows.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground" data-slot="words-empty">
+              {t(`empty.${kind}`)}
+            </p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-start text-xs text-muted-foreground">
+                  <th className="py-2 text-start font-medium">{t('col.word')}</th>
+                  <th className="py-2 text-start font-medium">
+                    {kind === 'dropped' ? t('col.searchesWithout') : t('col.searchesWith')}
+                  </th>
+                  {kind === 'added' && (
+                    <th className="py-2 text-start font-medium">{t('col.onSite')}</th>
+                  )}
+                  {kind === 'added' && (
+                    <th className="py-2">
+                      <span className="sr-only">{t('col.action')}</span>
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((w) => (
+                  <WordRow
+                    key={w.stem}
+                    word={w}
+                    kind={kind}
+                    site={siteRead}
+                    audited={audited}
+                    onCreate={onCreate}
+                  />
+                ))}
+              </tbody>
+            </table>
+          )}
+          <p className="text-[11px] text-muted-foreground">{t('hoverNote')}</p>
+          {contentPreset && (
+            <NewContentDialog
+              open
+              onOpenChange={(open) => !open && setContentPreset(null)}
+              brandId={brandId}
+              siteType={siteTypeOf(brand ?? {})}
+              preset={contentPreset}
+            />
+          )}
+        </CardContent>
+      )}
     </Card>
   );
 }

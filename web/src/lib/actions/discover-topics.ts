@@ -7,6 +7,7 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
 import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import { TOPIC_PROMPTS, nameKey } from '@/lib/action-center/topic-card';
+import type { TopicPromptCount } from '@/lib/ai-brand-setup';
 import { createTopic } from '@/lib/actions/topic';
 import { addTopicPrompts } from '@/lib/actions/prompt';
 
@@ -60,12 +61,13 @@ export type IdeaPromptsResult =
 /**
  * "Get prompt ideas": the per-topic generator (POST /api/prompts/from-topics,
  * setup's and "By topic"'s) writes five for the idea's name, on the
- * person's click; an online store's buying questions are marked. Prompts
+ * person's click, or the 10 or 25 they pick then (owner, 2026-12-22); an online store's buying questions are marked. Prompts
  * the brand tracks already are left out. Nothing is saved.
  */
 export async function writeIdeaPrompts(
   brandId: string,
   suggestionId: string,
+  count: TopicPromptCount = TOPIC_PROMPTS,
 ): Promise<IdeaPromptsResult> {
   try {
     await assertWritable({ brandId });
@@ -96,6 +98,7 @@ export async function writeIdeaPrompts(
         industry: ((brand.data.industry as string | null) ?? '').slice(0, 200),
         description: ((brand.data.description as string | null) ?? '').slice(0, 2000),
         topics: [idea.name],
+        count,
         language: (brand.data.language as string | null) ?? 'en',
         ...(brand.data.site_type === 'ecommerce' && { siteType: 'ecommerce' }),
       }),
@@ -117,7 +120,7 @@ export async function writeIdeaPrompts(
       seen.add(key);
       return [{ text: clean, buying: buying.has(i) }];
     });
-    return { ok: true, prompts: prompts.slice(0, TOPIC_PROMPTS) };
+    return { ok: true, prompts: prompts.slice(0, count) };
   } catch (err) {
     console.error('[discover] could not write prompts for the topic idea:', err);
     return { ok: false, error: 'failed' };
