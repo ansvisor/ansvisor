@@ -195,6 +195,15 @@ describe('refreshBrandSuggestions', () => {
     expect(inserted).toHaveLength(50);
   });
 
+  it('writes the count asked for, never more than the plan lists', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, count: 25 });
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    expect(inserted).toHaveLength(25);
+    generateObject.mockClear();
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, count: 100 });
+    expect(generateObject).toHaveBeenCalledTimes(2);
+  });
+
   it('refuses a new list once 500 are waiting, before asking the model', async () => {
     waitingRows = waiting(500);
     await expect(

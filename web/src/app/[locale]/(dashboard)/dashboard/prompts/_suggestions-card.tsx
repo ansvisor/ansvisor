@@ -100,6 +100,13 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { readWithOneRetry, type ReadFailure } from '@/lib/api-failure';
 import { NO_TOPICS, isNoTopics } from '@/lib/topics-required';
 import {
+  SUGGESTION_COUNTS,
+  suggestionListMax,
+  type SuggestionCount,
+} from '@/lib/prompts/suggestion-counts';
+import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
+import { usePlanContext } from '@/components/providers/plan-provider';
+import {
   LIST_FULL,
   MAX_WAITING_SUGGESTIONS,
   suggestionBatches,
@@ -497,6 +504,11 @@ export function SuggestionsCard({
   // Generating suggestions costs AI: admins and managers start it.
   const tManagers = useTranslations('managersOnly');
   const formatBatch = useFormatter();
+  // How many Find New Prompts writes (owner, 2026-12-22): the plan's list
+  // unless the person picks fewer.
+  const listMax = suggestionListMax(usePlanContext());
+  const [listCount, setListCount] = useState<SuggestionCount | null>(null);
+  const count = listCount !== null && listCount <= listMax ? listCount : listMax;
   // The list kept from the last visit, if any, is on screen from the first paint.
   const [keptAtOpen] = useState(() =>
     peekRead<KeptSuggestions>(readKey(brandId, 'promptSuggestions')),
@@ -689,6 +701,8 @@ export function SuggestionsCard({
         brandId,
         language === brandLanguage ? undefined : language,
         stage,
+        // The first list, written by itself, is the plan's.
+        first ? undefined : count,
       );
       if (!fresh.ok) {
         if (fresh.failure === NO_TOPICS) {
@@ -1150,6 +1164,38 @@ export function SuggestionsCard({
                     <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-80" data-slot="find-prompts-menu">
+                    <div className="flex items-center gap-2 px-2 py-1.5 text-xs">
+                      <span id="find-prompts-count" className="font-medium text-muted-foreground">
+                        {t('count.label')}
+                      </span>
+                      <div
+                        role="group"
+                        aria-labelledby="find-prompts-count"
+                        data-slot="find-prompts-count"
+                        className="inline-flex h-7 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
+                      >
+                        {SUGGESTION_COUNTS.map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            aria-pressed={count === n}
+                            disabled={n > listMax}
+                            onClick={() => setListCount(n)}
+                            className={cn(
+                              'min-w-9 rounded-md px-2.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
+                              count === n ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+                            )}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                      <InfoTip
+                        label={t('count.aboutLabel')}
+                        text={t('count.about', { max: listMax })}
+                      />
+                    </div>
+                    <DropdownMenuSeparator />
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="flex items-center justify-between gap-2">
                         {tStage('menuTitle')}

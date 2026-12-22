@@ -19,6 +19,7 @@ import { suggestPromptsForPage } from '../lib/page-prompt-suggestions.js';
 import {
   brandPromptTexts,
   loadSuggestionContext,
+  SUGGESTION_COUNTS,
   refreshBrandSuggestions,
 } from '../lib/prompt-suggestion-refresh.js';
 import {
@@ -114,8 +115,9 @@ function refuseNoTopics(res) {
 }
 
 /**
- * A refresh's body: the language to write in, and the funnel stage to write
- * for (lib/suggestion-funnel-stage.js), when the person picked them.
+ * A refresh's body: the language to write in, the funnel stage to write for
+ * (lib/suggestion-funnel-stage.js) and how many to write (SUGGESTION_COUNTS),
+ * when the person picked them.
  */
 const refreshBodySchema = z.object({
   language: z
@@ -123,6 +125,10 @@ const refreshBodySchema = z.object({
     .refine((code) => isLanguageCode(code))
     .optional(),
   stage: suggestionStageSchema.optional(),
+  count: z
+    .number()
+    .refine((n) => SUGGESTION_COUNTS.includes(n))
+    .optional(),
 });
 
 router.post(
@@ -133,7 +139,9 @@ router.post(
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
       await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
       const body = refreshBodySchema.safeParse(req.body ?? {});
-      if (!body.success) return res.status(400).json({ error: 'Unknown language or stage' });
+      if (!body.success) {
+        return res.status(400).json({ error: 'Unknown language, stage or count' });
+      }
       if (!(await brandHasTopics(req.params.brandId))) return refuseNoTopics(res);
       // A new list joins the waiting ones (owner, 2026-12-22): only Clear
       // All, dismissing or tracking takes one off.
@@ -142,6 +150,7 @@ router.post(
         log: req.log,
         language: body.data.language,
         stage: body.data.stage,
+        count: body.data.count,
         append: true,
       });
       return res.json({ suggestions: suggestionsNow });

@@ -18725,6 +18725,11 @@
         "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
       },
       "refreshed": "Suggesties vernieuwd",
+      "count": {
+        "label": "Hoeveel",
+        "aboutLabel": "Over het aantal",
+        "about": "Je abonnement schrijft er tot {max} tegelijk."
+      },
       "addedOnTop": "{added, plural, one {# nieuwe suggestie staat} other {# nieuwe suggesties staan}} bovenaan. {earlier, plural, one {De eerdere blijft} other {De # eerdere blijven}} eronder.",
       "listFull": "Je lijst bevat {max, number} suggesties. Volg of verwijder er een paar, of gebruik Alles wissen, en zoek dan nieuwe.",
       "batch": {
@@ -18767,6 +18772,7 @@
       "whyCatalog": "{inStock, plural, one {# product} other {# producten}} op voorraad in je categorie ‘{category}’; geen van je onderwerpen dekt die.",
       "whyResearch": "AI-onderzoek naar je merk en branche vond het; geen van je onderwerpen dekt het.",
       "getPrompts": "Promptideeën ophalen",
+      "howMany": "Hoeveel",
       "more": "Toon {count} meer",
       "less": "Minder tonen",
       "newTopic": "Nieuw onderwerp",

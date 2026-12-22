@@ -190,7 +190,11 @@ afterEach(async () => {
   else process.env.PROMPT_SUGGESTION_MODEL = modelEnv;
 });
 
-const refresh = () => fetch(`${baseUrl}/suggestions/b1/refresh`, { method: 'POST' });
+const refresh = (body) =>
+  fetch(`${baseUrl}/suggestions/b1/refresh`, {
+    method: 'POST',
+    ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  });
 const insertsInto = (name) => db.inserts.filter((i) => i.table === name).map((i) => i.row);
 const askedForRelevance = (call = 0) => {
   const { schema, system } = generateObject.mock.calls[call][0];
@@ -445,6 +449,12 @@ describe('suggestion refresh keeps the list', () => {
     const { suggestions } = await res.json();
     expect(suggestions).toHaveLength(17);
     expect(suggestions.slice(-2).map((s) => s.id)).toEqual(['o1', 'o2']);
+  });
+
+  it('takes a count from the menu, and refuses one it does not offer', async () => {
+    expect((await refresh({ count: 30 })).status).toBe(400);
+    expect(generateObject).not.toHaveBeenCalled();
+    expect((await refresh({ count: 25 })).status).toBe(200);
   });
 
   it('refuses a new batch once the list holds 500, before writing anything', async () => {

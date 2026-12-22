@@ -18446,6 +18446,11 @@
         "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
       },
       "refreshed": "Suggestions refreshed",
+      "count": {
+        "label": "How many",
+        "aboutLabel": "About how many",
+        "about": "Your plan writes up to {max} at a time."
+      },
       "addedOnTop": "{added, plural, one {# new suggestion is} other {# new suggestions are}} at the top. Your earlier {earlier, plural, one {one stays} other {# stay}} below.",
       "listFull": "Your list holds {max, number} suggestions. Track or dismiss some, or use Clear All, then find new ones.",
       "batch": {
@@ -18488,6 +18493,7 @@
       "whyCatalog": "{inStock, plural, one {# product} other {# products}} in stock in your “{category}” category; none of your topics covers it.",
       "whyResearch": "AI research on your brand and industry found it; none of your topics covers it.",
       "getPrompts": "Get prompt ideas",
+      "howMany": "How many",
       "more": "Show {count} more",
       "less": "Show less",
       "newTopic": "New topic",

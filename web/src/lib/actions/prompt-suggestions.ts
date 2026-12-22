@@ -22,6 +22,7 @@ import {
 } from '@/lib/api-failure';
 import { NO_TOPICS, NO_TOPICS_MESSAGE } from '@/lib/topics-required';
 import { LIST_FULL } from '@/lib/prompts/suggestion-batches';
+import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
@@ -174,12 +175,15 @@ export type RefreshPromptSuggestionsResult =
  * are grouped under topics. `language`, a code picked on the page, is the
  * one they are written in; without it, the brand's. `stage`, picked from
  * New prompts' menu, is the funnel stage they are written for (or
- * "balanced"); without it, every stage mixed, as before.
+ * "balanced"); without it, every stage mixed, as before. `count`, picked in
+ * the same menu, is how many to write (SUGGESTION_COUNTS); without it, the
+ * plan's full list.
  */
 export async function refreshPromptSuggestions(
   brandId: string,
   language?: string,
   stage?: SuggestionStage,
+  count?: SuggestionCount,
 ): Promise<RefreshPromptSuggestionsResult> {
   const supabase = await createClient();
   const {
@@ -194,7 +198,7 @@ export async function refreshPromptSuggestions(
         'Content-Type': 'application/json',
       },
       // Each left out when not picked: JSON drops what is undefined.
-      body: JSON.stringify({ language: language || undefined, stage }),
+      body: JSON.stringify({ language: language || undefined, stage, count }),
     });
     if (!res.ok) {
       // Read once: no_topics is this route's own, the rest are the API's shared failures.

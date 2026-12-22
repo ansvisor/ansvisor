@@ -205,6 +205,13 @@ export async function waitingSuggestionTexts(brandId) {
  * day-3 e-mail (lifecycle-emails/day-3-first-look.js) shows the 100 ideas
  * (owner, 2026-12-08).
  */
+/**
+ * The list sizes Find New Prompts offers (owner, 2026-12-22). One the plan's
+ * list can't reach is capped to it (suggestionTarget), so a count never asks
+ * the model for more than a list without one did.
+ */
+export const SUGGESTION_COUNTS = [25, 50, 100];
+
 export function suggestionTarget(plan) {
   if (plan?.trial === true || plan?.noCardTrial === true) return SUGGESTIONS_PER_REFRESH;
   const max = plan?.limits?.maxPrompts;
@@ -952,15 +959,18 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
  *   all stay, below it, and the batch is the plan's list, up to the room
  *   MAX_WAITING_SUGGESTIONS leaves. With no room, it throws 409 `list_full`
  *   before anything is generated.
+ *   `count`: how many the person asked for (SUGGESTION_COUNTS), up to the
+ *   plan's list; else the plan's list.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
 export async function refreshBrandSuggestions(
   brandId,
-  { orgId, log, plan, language, stage, keeping, append = false },
+  { orgId, log, plan, language, stage, keeping, append = false, count },
 ) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
-  const fullList = suggestionTarget(orgPlan);
+  const planList = suggestionTarget(orgPlan);
+  const fullList = typeof count === 'number' && count > 0 ? Math.min(count, planList) : planList;
   const waitingTexts = append ? await waitingSuggestionTexts(brandId) : [];
   const room = MAX_WAITING_SUGGESTIONS - waitingTexts.length;
   if (append && room <= 0) {

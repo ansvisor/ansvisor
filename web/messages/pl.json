@@ -18719,6 +18719,11 @@
         "waiting": "{names} jest połączone, a pierwsza synchronizacja trwa. Sugestie z niego będą dostępne po jej zakończeniu, zwykle w ciągu kilku minut."
       },
       "refreshed": "Sugestie odświeżone",
+      "count": {
+        "label": "Ile",
+        "aboutLabel": "O liczbie",
+        "about": "Twój plan pisze do {max} naraz."
+      },
       "addedOnTop": "{added, plural, one {# nowa sugestia jest} few {# nowe sugestie są} many {# nowych sugestii jest} other {# nowej sugestii jest}} na górze. {earlier, plural, one {Wcześniejsza zostaje} other {Wcześniejsze (#) zostają}} poniżej.",
       "listFull": "Twoja lista ma {max, number} sugestii. Śledź lub odrzuć niektóre albo użyj Wyczyść wszystko, a potem znajdź nowe.",
       "batch": {
@@ -18761,6 +18766,7 @@
       "whyCatalog": "{inStock, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}} na stanie w Twojej kategorii „{category}”; nie obejmuje jej żaden Twój temat.",
       "whyResearch": "Badanie AI Twojej marki i branży to znalazło; nie obejmuje tego żaden Twój temat.",
       "getPrompts": "Pobierz pomysły na prompty",
+      "howMany": "Ile",
       "more": "Pokaż jeszcze {count}",
       "less": "Pokaż mniej",
       "newTopic": "Nowy temat",
