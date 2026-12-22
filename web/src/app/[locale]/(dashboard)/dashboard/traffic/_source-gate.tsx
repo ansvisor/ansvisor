@@ -15,7 +15,7 @@ import {
   sectionsNeeding,
   sourceHost,
 } from '@/lib/traffic-sources';
-import { MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
+import { KPI_TREND_TINTS, MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
 
 /**
  * What a section that needs Google Analytics or Google Search Console shows
@@ -264,6 +264,8 @@ export function SourceKpiCard({
       icon={icon}
       value="—"
       sub={sub}
+      // No figure, so no change: the rail's plain stripe.
+      tint={KPI_TREND_TINTS.none}
       // The sparkline's height, so a card with a button and one without line up.
       footer={footer ?? <div className="h-6" aria-hidden />}
     />
