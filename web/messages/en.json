@@ -10908,6 +10908,31 @@
         "allowed": "Allowed"
       }
     },
+    "robotsBuilder": {
+      "toggle": "Build robots.txt rules",
+      "intro": "Choose which AI bots may read your site. Search bots and answer fetchers help AI answers cite your pages; training bots collect text to train models. Many sites let the first two in and keep training bots out.",
+      "blockTraining": "Block training bots only",
+      "type": {
+        "search": "Search bots",
+        "user": "Answer fetchers",
+        "training": "Training bots"
+      },
+      "typeHint": {
+        "search": "Index pages so AI answers can cite them.",
+        "user": "Open a page when someone asks an AI about it.",
+        "training": "Collect text to train AI models."
+      },
+      "allowed": "Allowed",
+      "blocked": "Blocked",
+      "existingLabel": "Your current robots.txt (optional)",
+      "existingPlaceholder": "Paste your robots.txt here",
+      "existingHint": "Paste it to keep your other rules: only the AI bots' groups change. Without it, add the lines below to your file. Nothing is fetched or saved.",
+      "result": "Your robots.txt",
+      "copy": "Copy",
+      "download": "Download",
+      "copied": "robots.txt rules copied",
+      "explain": "A blocked bot gets \"Disallow: /\". An allowed bot keeps its own rules, else follows your \"User-agent: *\" rules, else gets \"Allow: /\"."
+    },
     "notScored": "Not in the score",
     "formula": {
       "button": "Formula",

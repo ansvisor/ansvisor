@@ -11263,6 +11263,31 @@
         "allowed": "許可"
       }
     },
+    "robotsBuilder": {
+      "toggle": "robots.txt のルールを作成",
+      "intro": "サイトを読める AI ボットを選びます。検索ボットと回答取得ボットは AI の回答があなたのページを引用する助けになり、学習ボットはモデルの学習用にテキストを集めます。多くのサイトは前の 2 種類を許可し、学習ボットをブロックしています。",
+      "blockTraining": "学習ボットだけをブロック",
+      "type": {
+        "search": "検索ボット",
+        "user": "回答取得ボット",
+        "training": "学習ボット"
+      },
+      "typeHint": {
+        "search": "AI の回答が引用できるようにページをインデックスします。",
+        "user": "誰かが AI にページについて尋ねたときにページを開きます。",
+        "training": "AI モデルの学習用にテキストを集めます。"
+      },
+      "allowed": "許可",
+      "blocked": "ブロック",
+      "existingLabel": "現在の robots.txt(任意)",
+      "existingPlaceholder": "ここに robots.txt を貼り付けてください",
+      "existingHint": "貼り付けると他のルールはそのまま残り、AI ボットのグループだけが変わります。貼り付けない場合は、下の行をファイルに追加してください。何も取得・保存されません。",
+      "result": "あなたの robots.txt",
+      "copy": "コピー",
+      "download": "ダウンロード",
+      "copied": "robots.txt のルールをコピーしました",
+      "explain": "ブロックしたボットには \"Disallow: /\" が付きます。許可したボットは独自のルールを保ち、なければ \"User-agent: *\" のルールに従い、それもなければ \"Allow: /\" が付きます。"
+    },
     "notScored": "スコア対象外",
     "formula": {
       "button": "算出方法",

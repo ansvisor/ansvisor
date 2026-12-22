@@ -8063,6 +8063,9 @@
       "route": "/dashboard/audit",
       "keywords": [
         "audit report",
+        "robots.txt builder",
+        "block AI training",
+        "allow AI search bots",
         "citations dropped",
         "text changed",
         "content change",
@@ -8110,6 +8113,11 @@
       ],
       "synonyms": [
         "audit results",
+        "robots.txt generator",
+        "block GPTBot",
+        "block AI crawlers",
+        "opt out of AI training",
+        "Google-Extended rule",
         "lost citations after an edit",
         "why did citations drop",
         "page rewrite lost citations",
@@ -8199,7 +8207,7 @@
         "show notes"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -8288,6 +8296,10 @@
         {
           "heading": "AI bot access",
           "text": "**AI bot access** checks robots.txt for GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot and Google-Extended, then asks the page once as each of the first five, to catch a CDN or firewall that turns them away. Open it to see each bot's answer: the page's status, such as 200 or 403, **robots.txt** when robots.txt keeps it out, or **Allowed**. Google-Extended has no crawler of its own, so only robots.txt counts for it.\n\nA bot robots.txt keeps out, by name or with \"User-agent: *\", fails. A bot only your CDN or firewall refuses warns: a firewall that checks a crawler's own addresses can still let the real one in. A slow answer isn't a block. If every bot asked gets in, it passes, even when robots.txt only has \"User-agent: *\". If your site refuses Ansvisor's own request, robots.txt decides, and one that doesn't name the AI bots warns."
+        },
+        {
+          "heading": "Build robots.txt rules for AI bots",
+          "text": "Under **AI bot access**, **Build robots.txt rules** lets you choose which AI bots may read your site, grouped as **Search bots**, **Answer fetchers** and **Training bots**. Search bots and answer fetchers help AI answers cite your pages; training bots collect text to train models. **Block training bots only** keeps the training bots out and lets the rest in.\n\nThe boxes start from what the audit saw in your robots.txt. Paste your current robots.txt to start from it instead and keep your other rules: only the AI bots' groups change. A blocked bot gets \"Disallow: /\"; an allowed bot keeps its own rules, else follows your \"User-agent: *\" rules, else gets \"Allow: /\". **Copy** or **Download** the result and put it at your site's root. It's built in your browser: nothing is fetched or saved."
         },
         {
           "heading": "Let Ansvisor's own request in",

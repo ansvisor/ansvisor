@@ -11258,6 +11258,31 @@
         "allowed": "Dozwolone"
       }
     },
+    "robotsBuilder": {
+      "toggle": "Utwórz reguły robots.txt",
+      "intro": "Wybierz, które boty AI mogą czytać Twoją witrynę. Boty wyszukiwania i boty odpowiedzi pomagają odpowiedziom AI cytować Twoje strony; boty treningowe zbierają tekst do trenowania modeli. Wiele witryn wpuszcza dwa pierwsze rodzaje i blokuje boty treningowe.",
+      "blockTraining": "Blokuj tylko boty treningowe",
+      "type": {
+        "search": "Boty wyszukiwania",
+        "user": "Boty odpowiedzi",
+        "training": "Boty treningowe"
+      },
+      "typeHint": {
+        "search": "Indeksują strony, aby odpowiedzi AI mogły je cytować.",
+        "user": "Otwierają stronę, gdy ktoś pyta o nią AI.",
+        "training": "Zbierają tekst do trenowania modeli AI."
+      },
+      "allowed": "Dozwolony",
+      "blocked": "Zablokowany",
+      "existingLabel": "Twój obecny robots.txt (opcjonalnie)",
+      "existingPlaceholder": "Wklej tutaj swój robots.txt",
+      "existingHint": "Wklej go, aby zachować pozostałe reguły: zmieniają się tylko grupy botów AI. Bez niego dodaj poniższe wiersze do swojego pliku. Nic nie jest pobierane ani zapisywane.",
+      "result": "Twój robots.txt",
+      "copy": "Kopiuj",
+      "download": "Pobierz",
+      "copied": "Skopiowano reguły robots.txt",
+      "explain": "Zablokowany bot dostaje \"Disallow: /\". Dozwolony bot zachowuje własne reguły, w przeciwnym razie stosuje Twoje reguły \"User-agent: *\", a w ostateczności dostaje \"Allow: /\"."
+    },
     "notScored": "Nieuwzględnione w ocenie",
     "formula": {
       "button": "Formuła",

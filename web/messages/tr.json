@@ -11261,6 +11261,31 @@
         "allowed": "İzin verildi"
       }
     },
+    "robotsBuilder": {
+      "toggle": "robots.txt kuralları oluştur",
+      "intro": "Sitenizi hangi yapay zeka botlarının okuyabileceğini seçin. Arama botları ve yanıt botları, yapay zeka yanıtlarının sayfalarınızı kaynak göstermesine yardım eder; eğitim botları model eğitmek için metin toplar. Birçok site ilk ikisine izin verip eğitim botlarını engeller.",
+      "blockTraining": "Yalnızca eğitim botlarını engelle",
+      "type": {
+        "search": "Arama botları",
+        "user": "Yanıt botları",
+        "training": "Eğitim botları"
+      },
+      "typeHint": {
+        "search": "Sayfaları dizine ekler, böylece yapay zeka yanıtları onları kaynak gösterebilir.",
+        "user": "Biri yapay zekaya sorduğunda sayfayı açar.",
+        "training": "Yapay zeka modellerini eğitmek için metin toplar."
+      },
+      "allowed": "İzinli",
+      "blocked": "Engelli",
+      "existingLabel": "Mevcut robots.txt dosyanız (isteğe bağlı)",
+      "existingPlaceholder": "robots.txt dosyanızı buraya yapıştırın",
+      "existingHint": "Diğer kurallarınızı korumak için yapıştırın: yalnızca yapay zeka botlarının grupları değişir. Yapıştırmazsanız aşağıdaki satırları dosyanıza ekleyin. Hiçbir şey indirilmez veya kaydedilmez.",
+      "result": "robots.txt dosyanız",
+      "copy": "Kopyala",
+      "download": "İndir",
+      "copied": "robots.txt kuralları kopyalandı",
+      "explain": "Engellenen bot \"Disallow: /\" alır. İzin verilen bot kendi kurallarını korur; yoksa \"User-agent: *\" kurallarınıza uyar; o da yoksa \"Allow: /\" alır."
+    },
     "notScored": "Puana dahil değil",
     "formula": {
       "button": "Formül",

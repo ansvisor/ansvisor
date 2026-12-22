@@ -11212,6 +11212,31 @@
         "allowed": "已允许"
       }
     },
+    "robotsBuilder": {
+      "toggle": "生成 robots.txt 规则",
+      "intro": "选择哪些 AI 机器人可以读取你的网站。搜索机器人和回答抓取器帮助 AI 回答引用你的页面；训练机器人收集文本来训练模型。许多网站允许前两类，屏蔽训练机器人。",
+      "blockTraining": "仅屏蔽训练机器人",
+      "type": {
+        "search": "搜索机器人",
+        "user": "回答抓取器",
+        "training": "训练机器人"
+      },
+      "typeHint": {
+        "search": "为页面建立索引，让 AI 回答可以引用。",
+        "user": "有人向 AI 询问时打开该页面。",
+        "training": "收集文本来训练 AI 模型。"
+      },
+      "allowed": "允许",
+      "blocked": "已屏蔽",
+      "existingLabel": "你当前的 robots.txt（可选）",
+      "existingPlaceholder": "在此粘贴你的 robots.txt",
+      "existingHint": "粘贴后会保留你的其他规则：只更改 AI 机器人的组。不粘贴时，请把下面的行加入你的文件。不会抓取或保存任何内容。",
+      "result": "你的 robots.txt",
+      "copy": "复制",
+      "download": "下载",
+      "copied": "已复制 robots.txt 规则",
+      "explain": "被屏蔽的机器人得到 \"Disallow: /\"。被允许的机器人保留自己的规则，否则遵循你的 \"User-agent: *\" 规则，否则得到 \"Allow: /\"。"
+    },
     "notScored": "不计入评分",
     "formula": {
       "button": "计算公式",
