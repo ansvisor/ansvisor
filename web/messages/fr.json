@@ -19426,7 +19426,7 @@
     },
     "performance": {
       "label": "Performance",
-      "title": "Position de votre marque dans les réponses IA de ce prompt : Au top dans le premier tiers des marques citées, Bon au milieu, En retard dans le dernier tiers, Manquant dans moins de la moitié des réponses. En retard et Manquant affichent en premier le retard le plus important.",
+      "title": "Position de votre marque dans les réponses IA de ce prompt : Au top dans le premier tiers des marques citées, Bon au milieu, En retard dans le dernier tiers, Manquant dans moins d'une réponse sur cinq. En retard et Manquant affichent en premier le retard le plus important.",
       "all": "Toutes les performances",
       "best": "Au top",
       "good": "Bon",

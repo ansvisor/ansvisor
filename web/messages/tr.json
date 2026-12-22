@@ -19530,7 +19530,7 @@
     },
     "performance": {
       "label": "Performans",
-      "title": "Markanızın bu prompt'un AI yanıtlarında nerede geçtiği: Listelenen markaların ilk üçte birinde En İyi, ortasında İyi, son üçte birinde Geç, yanıtların yarısından azında ise Eksik. Geç ve Eksik en geride olanları önce listeler.",
+      "title": "Markanızın bu prompt'un AI yanıtlarında nerede geçtiği: Listelenen markaların ilk üçte birinde En İyi, ortasında İyi, son üçte birinde Geç, yanıtların beşte birinden azında ise Eksik. Geç ve Eksik en geride olanları önce listeler.",
       "all": "Tüm performans",
       "best": "En İyi",
       "good": "İyi",

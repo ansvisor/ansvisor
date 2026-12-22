@@ -19423,7 +19423,7 @@
     },
     "performance": {
       "label": "Performance",
-      "title": "Wo Ihre Marke in den KI-Antworten dieses Prompts genannt wird: Beste im ersten Drittel der genannten Marken, Gut in der Mitte, Spät im letzten Drittel, Fehlend in weniger als der Hälfte der Antworten. Spät und Fehlend listen die am weitesten hinten liegenden zuerst auf.",
+      "title": "Wo Ihre Marke in den KI-Antworten dieses Prompts genannt wird: Beste im ersten Drittel der genannten Marken, Gut in der Mitte, Spät im letzten Drittel, Fehlend in weniger als einem Fünftel der Antworten. Spät und Fehlend listen die am weitesten hinten liegenden zuerst auf.",
       "all": "Gesamte Performance",
       "best": "Beste",
       "good": "Gut",

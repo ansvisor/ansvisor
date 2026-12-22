@@ -19418,7 +19418,7 @@
     },
     "performance": {
       "label": "Desempenho",
-      "title": "Onde sua marca é mencionada nas respostas de IA deste Prompt: Melhor no primeiro terço das marcas listadas, Bom no meio, Tarde no último terço, Ausente em menos da metade das respostas. Tarde e Ausente listam primeiro as que estão mais atrás.",
+      "title": "Onde sua marca é mencionada nas respostas de IA deste Prompt: Melhor no primeiro terço das marcas listadas, Bom no meio, Tarde no último terço, Ausente em menos de uma em cada cinco respostas. Tarde e Ausente listam primeiro as que estão mais atrás.",
       "all": "Todo o desempenho",
       "best": "Melhor",
       "good": "Bom",

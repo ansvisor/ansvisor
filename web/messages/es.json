@@ -19417,7 +19417,7 @@
     },
     "performance": {
       "label": "Rendimiento",
-      "title": "Dónde se nombra a su marca en las respuestas de IA de este Prompt: «Excelente» en el primer tercio de las marcas listadas, «Bueno» en el medio, «Tardío» en el último tercio, «Ausente» en menos de la mitad de las respuestas. «Tardío» y «Ausente» muestran primero a las más rezagadas.",
+      "title": "Dónde se nombra a su marca en las respuestas de IA de este Prompt: «Excelente» en el primer tercio de las marcas listadas, «Bueno» en el medio, «Tardío» en el último tercio, «Ausente» en menos de una de cada cinco respuestas. «Tardío» y «Ausente» muestran primero a las más rezagadas.",
       "all": "Todo el rendimiento",
       "best": "Excelente",
       "good": "Bueno",

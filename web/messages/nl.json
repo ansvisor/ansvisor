@@ -19413,7 +19413,7 @@
     },
     "performance": {
       "label": "Prestaties",
-      "title": "Waar uw merk wordt genoemd in de AI-antwoorden van deze prompt: Beste in het eerste derde deel van de genoemde merken, Goed in het midden, Laat in het laatste derde deel, Ontbrekend in minder dan de helft van de antwoorden. Laat en Ontbrekend tonen de grootste achterstand eerst.",
+      "title": "Waar uw merk wordt genoemd in de AI-antwoorden van deze prompt: Beste in het eerste derde deel van de genoemde merken, Goed in het midden, Laat in het laatste derde deel, Ontbrekend in minder dan een op de vijf antwoorden. Laat en Ontbrekend tonen de grootste achterstand eerst.",
       "all": "Alle prestaties",
       "best": "Beste",
       "good": "Goed",

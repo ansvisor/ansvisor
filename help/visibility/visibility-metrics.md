@@ -59,7 +59,7 @@ Position is where your brand is named among the brands an AI answer lists; named
 - **Best**: named in the first third of the brands an answer lists.
 - **Good**: in the middle third.
 - **Late**: in the last third.
-- **Missing**: named in fewer than half the answers.
+- **Missing**: named in fewer than one in five answers, or never.
 
 A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform.
 
