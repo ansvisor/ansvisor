@@ -83,9 +83,14 @@ describe('a waiting prompt is not tracked and not counted', () => {
     expect(lastDefinition('org_prompt_location_usage')).toMatch(
       /where b\.organization_id = p_organization_id and not b\.is_demo and p\.is_active and/,
     );
-    // Each location times the prompt's runs a day (00638).
-    expect(lastDefinition('prompt_usage_actual')).toContain(
-      'sum(greatest(coalesce(array_length(p.regions, 1), 0), 1) * p.daily_runs) filter (where p.is_active)',
+    // Each location times the prompt's runs a day (00638); a weekly prompt's
+    // locations at a fifth (00659). Both sums count active prompts only.
+    const usage = lastDefinition('prompt_usage_actual');
+    expect(usage).toContain(
+      'sum(greatest(coalesce(array_length(p.regions, 1), 0), 1) * p.daily_runs) filter (where p.is_active and not w.weekly)',
+    );
+    expect(usage).toContain(
+      'sum(greatest(coalesce(array_length(p.regions, 1), 0), 1)) filter (where p.is_active and w.weekly)',
     );
   });
 
