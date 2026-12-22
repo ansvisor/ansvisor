@@ -5672,6 +5672,11 @@
       "keywords": [
         "prompt page",
         "prompt detail",
+        "highlight names",
+        "highlighted answer",
+        "brand marked in answer",
+        "competitors marked",
+        "find my brand in the answer",
         "demand",
         "demand bars",
         "google keywords",
@@ -5690,11 +5695,15 @@
         "prompt results"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
           "text": "Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions and citations, and right below them its AI answers on each platform (**Platform Results**). **See AI answers**, in a prompt's row menu on Tracked Prompts or in its positions panel, opens the page on those answers. At the bottom, **Demand · is this asked for real?** shows measured signals of whether people really ask it."
+        },
+        {
+          "heading": "Your brand and competitors in the answer",
+          "text": "In a full AI answer, your brand's names, its other names included, get a solid mark and the competitors tracked in that answer a grey one, so you can find them without reading everything. Names are found as tracking counts them: whole words, in any capitalization and any language. Code and link addresses are left as written.\n\nA key above the answer shows the two marks. Untick **Highlight names** to read the answer without them; its **(i)** explains the marks. The same marks show wherever an answer opens in full: on a prompt's page, in the **Answers** tab of the **Visibility Breakdown** panel and on an answer's own page."
         },
         {
           "heading": "The four demand signals",

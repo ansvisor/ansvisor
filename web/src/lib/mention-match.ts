@@ -141,20 +141,33 @@ export function highlightSegments(
   text: string,
   names: { brand: string[]; competitors: string[] },
 ): TextSegment[] {
+  return nameSegmenter(names)(text);
+}
+
+/**
+ * highlightSegments with its pattern built once, for splitting many texts
+ * by the same names (every text node of a long answer).
+ */
+export function nameSegmenter(names: {
+  brand: string[];
+  competitors: string[];
+}): (text: string) => TextSegment[] {
   const brand = new Set(names.brand.map((n) => n.trim().toLowerCase()).filter(Boolean));
   const regex = namesRegex([...names.brand, ...names.competitors]);
-  if (!regex || !text) return text ? [{ text }] : [];
-  const segments: TextSegment[] = [];
-  let last = 0;
-  for (const match of text.matchAll(regex)) {
-    const at = match.index ?? 0;
-    if (at > last) segments.push({ text: text.slice(last, at) });
-    segments.push({
-      text: match[0],
-      kind: brand.has(match[0].toLowerCase()) ? 'brand' : 'competitor',
-    });
-    last = at + match[0].length;
-  }
-  if (last < text.length) segments.push({ text: text.slice(last) });
-  return segments;
+  return (text) => {
+    if (!regex || !text) return text ? [{ text }] : [];
+    const segments: TextSegment[] = [];
+    let last = 0;
+    for (const match of text.matchAll(regex)) {
+      const at = match.index ?? 0;
+      if (at > last) segments.push({ text: text.slice(last, at) });
+      segments.push({
+        text: match[0],
+        kind: brand.has(match[0].toLowerCase()) ? 'brand' : 'competitor',
+      });
+      last = at + match[0].length;
+    }
+    if (last < text.length) segments.push({ text: text.slice(last) });
+    return segments;
+  };
 }
