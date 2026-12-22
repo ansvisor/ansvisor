@@ -18811,7 +18811,7 @@
       "newSuggestionsTitle": "Yeni prompt önerileri getir"
     },
     "discover": {
-      "title": "Yeni alanlar keşfet",
+      "title": "Yeni büyüme alanları keşfet",
       "count": "{count, plural, one {# öneri} other {# öneri}}",
       "refresh": "Yeni konu önerileri getir",
       "refreshing": "Konular bulunuyor…",

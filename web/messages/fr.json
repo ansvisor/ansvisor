@@ -18753,7 +18753,7 @@
       "newSuggestionsTitle": "Obtenir de nouvelles suggestions de Prompts"
     },
     "discover": {
-      "title": "Découvrir de nouveaux domaines",
+      "title": "Découvrir de nouveaux axes de croissance",
       "count": "{count, plural, one {# idée} other {# idées}}",
       "refresh": "Obtenir de nouvelles idées de sujets",
       "refreshing": "Recherche de sujets…",

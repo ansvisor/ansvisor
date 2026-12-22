@@ -18740,7 +18740,7 @@
       "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen"
     },
     "discover": {
-      "title": "Ontdek nieuwe gebieden",
+      "title": "Ontdek nieuwe groeigebieden",
       "count": "{count, plural, one {# idee} other {# ideeën}}",
       "refresh": "Nieuwe onderwerpideeën ophalen",
       "refreshing": "Onderwerpen zoeken…",
