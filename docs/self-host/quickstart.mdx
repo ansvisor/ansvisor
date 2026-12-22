@@ -21,6 +21,12 @@ bash scripts/quickstart.sh
 
 The first run downloads the database images and installs the app, so it takes several minutes. Then open [http://localhost:3000](http://localhost:3000) and sign in with **demo@ansvisor.local** / **demo123**.
 
+## Or use GitHub Codespaces
+
+No Docker or Node.js on your computer? [Open the repo in GitHub Codespaces](https://codespaces.new/ansvisor/ansvisor?quickstart=1) and choose a 4-core / 16 GB machine. The repo's Dev Container installs Node 20 and Docker, then runs `bash scripts/quickstart.sh --detach` for you.
+
+Signing in calls the local database on port 54321 from your browser, so open the Codespace in VS Code (desktop), which forwards the ports to your `localhost`. In the browser editor, run `gh codespace ports forward 3000:3000 54321:54321 8080:8080` on your computer and open [http://localhost:3000](http://localhost:3000). After a stopped Codespace restarts, run `bash scripts/quickstart.sh --detach` again.
+
 ## What it does
 
 1. Starts a local Supabase in Docker and loads every migration plus the demo data.

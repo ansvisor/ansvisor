@@ -241,6 +241,12 @@ bash scripts/quickstart.sh
 
 It starts a local database with a sample brand, runs the app and prints the login (`demo@ansvisor.local` / `demo123`). No API keys needed. See [Try it locally](https://docs.ansvisor.com/self-host/quickstart). If a check fails, [Troubleshooting](https://docs.ansvisor.com/self-host/quickstart#troubleshooting) quotes each error message and its fix.
 
+### Or open it in GitHub Codespaces
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ansvisor/ansvisor?quickstart=1)
+
+The Dev Container runs the same quickstart in the cloud: Node 20, Docker and the demo data, with nothing to install. Sign in with `demo@ansvisor.local` / `demo123` from VS Code connected to the Codespace (see [.devcontainer/README.md](.devcontainer/README.md)).
+
 ### Full setup
 
 The fastest way to use Ansvisor for your own brand is [Ansvisor Cloud](https://app.ansvisor.com/sign-up): [see the plans and pricing](https://www.ansvisor.com/pricing). To run it yourself, follow the steps below.
