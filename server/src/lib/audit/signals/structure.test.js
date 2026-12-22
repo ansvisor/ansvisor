@@ -7,6 +7,7 @@ import {
   jsonLdRelevance,
   jsonLdValidity,
   productStructuredData,
+  titleTag,
 } from './structure.js';
 
 /** Structured data as the audit reads it: a @graph's nodes in its wrapper's context. */
@@ -363,5 +364,131 @@ describe('breadcrumb-structured-data', () => {
       status: 'pass',
       evidence: { breadcrumbLists: 2, items: 3 },
     });
+  });
+});
+
+describe('title-tag', () => {
+  const htmlCtx = (head, body = '') => ({
+    $: cheerio.load(`<html><head>${head}</head><body>${body}</body></html>`),
+  });
+
+  it('passes a single non-empty <title> between 15 and 65 characters', () => {
+    const title = 'Trail Running Shoes for Wet Weather';
+    expect(titleTag.evaluate(htmlCtx(`<title>${title}</title>`))).toEqual({
+      status: 'pass',
+      score: 1,
+      evidence: { count: 1, length: title.length, title },
+    });
+  });
+
+  it('passes at the 15 and 65 character boundaries', () => {
+    const min = 'A'.repeat(15);
+    const max = 'B'.repeat(65);
+    expect(titleTag.evaluate(htmlCtx(`<title>${min}</title>`)).status).toBe('pass');
+    expect(titleTag.evaluate(htmlCtx(`<title>${max}</title>`)).status).toBe('pass');
+  });
+
+  it('collapses whitespace before measuring length', () => {
+    const result = titleTag.evaluate(htmlCtx('<title>  Trail   Boot\n\tSizing   Guide  </title>'));
+    expect(result).toEqual({
+      status: 'pass',
+      score: 1,
+      evidence: { count: 1, length: 23, title: 'Trail Boot Sizing Guide' },
+    });
+  });
+
+  it('ignores <title> inside inline <svg>', () => {
+    const withValidHead = titleTag.evaluate(
+      htmlCtx(
+        '<title>Pricing and Plans Overview</title><svg><title>Icon</title></svg>',
+        '<svg><title>Logo Graphic</title></svg>',
+      ),
+    );
+    expect(withValidHead).toEqual({
+      status: 'pass',
+      score: 1,
+      evidence: { count: 1, length: 26, title: 'Pricing and Plans Overview' },
+    });
+
+    const onlySvg = titleTag.evaluate(htmlCtx('', '<svg><title>Logo Graphic</title></svg>'));
+    expect(onlySvg).toMatchObject({
+      status: 'fail',
+      score: 0,
+      evidence: { count: 0, length: 0, title: '' },
+    });
+  });
+
+  it('fails when <title> is missing or empty', () => {
+    expect(titleTag.evaluate(htmlCtx(''))).toMatchObject({
+      status: 'fail',
+      score: 0,
+      evidence: { count: 0, length: 0, title: '' },
+    });
+    expect(titleTag.evaluate(htmlCtx('<title>   \n\t  </title>'))).toMatchObject({
+      status: 'fail',
+      score: 0,
+      evidence: { count: 1, length: 0, title: '' },
+    });
+  });
+
+  it('warns when <title> is too short (<15) or too long (>65)', () => {
+    const short = titleTag.evaluate(htmlCtx('<title>Short Title</title>'));
+    expect(short).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { count: 1, length: 11, title: 'Short Title' },
+    });
+    expect(short.evidence.reason).toContain('too short');
+
+    const longTitle = 'A'.repeat(66);
+    const long = titleTag.evaluate(htmlCtx(`<title>${longTitle}</title>`));
+    expect(long).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { count: 1, length: 66, title: longTitle },
+    });
+    expect(long.evidence.reason).toContain('too long');
+  });
+
+  it('warns when there is more than one <title> in <head>', () => {
+    const result = titleTag.evaluate(
+      htmlCtx('<title>Primary Page Title Here</title><title>Duplicate Page Title</title>'),
+    );
+    expect(result).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { count: 2, length: 23, title: 'Primary Page Title Here' },
+    });
+    expect(result.evidence.reason).toContain('2 <title> tags found');
+  });
+
+  it('warns when the title is only the site name from og:site_name or Organization JSON-LD', () => {
+    const ogMatch = titleTag.evaluate(
+      htmlCtx(
+        '<title>Acme Running Gear</title><meta property="og:site_name" content="acme running gear">',
+      ),
+    );
+    expect(ogMatch).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { count: 1, length: 17, title: 'Acme Running Gear' },
+    });
+    expect(ogMatch.evidence.reason).toContain('site name');
+
+    const ldJson = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [{ '@type': 'Organization', name: 'Acme Outdoor Labs' }],
+    });
+    const orgMatch = titleTag.evaluate(
+      htmlCtx(
+        `<title>Acme  Outdoor Labs</title><script type="application/ld+json">${ldJson}</script>`,
+      ),
+    );
+    expect(orgMatch).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { count: 1, length: 17, title: 'Acme Outdoor Labs' },
+    });
+    expect(orgMatch.evidence.reason).toContain('site name');
   });
 });

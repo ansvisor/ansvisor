@@ -7974,6 +7974,7 @@
         "text changed",
         "content change",
         "breadcrumb",
+        "page title",
         "audit score",
         "target prompts",
         "Aim at this page",
@@ -8140,6 +8141,10 @@
         {
           "heading": "Breadcrumbs",
           "text": "**Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score."
+        },
+        {
+          "heading": "Page title",
+          "text": "**Page title tag** checks the page title in the document head, ignoring any title inside an inline graphic. It passes when there is exactly one non-empty title between 15 and 65 characters after collapsing extra spaces, and the title says more than just the site or brand name. It warns when the title is too short, too long, repeated, or matches only the site name from social metadata or organization markup. It fails when the title is missing or empty."
         },
         {
           "heading": "Product pages",
