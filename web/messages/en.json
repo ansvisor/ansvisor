@@ -19345,6 +19345,16 @@
       "showAll": "Show all performance",
       "order": "Furthest behind first: late or missing on the most AI platforms, then the worse average position."
     },
+    "platformFilter": {
+      "label": "Platform",
+      "title": "Show the prompts one AI platform tracks, with that platform's figures only.",
+      "all": "All platforms",
+      "count": "· {count}",
+      "clear": "Show all platforms",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs and the Performance counts are for {platform}'s answers only. Pick All platforms to pool every platform again.",
+      "noVisibilityForLocation": "With a location picked, Visibility, Mentions and Citations aren't kept per platform, so they show —.",
+      "failed": "Couldn't read this platform's figures. Try again in a moment."
+    },
     "stage": {
       "title": "Prompts by funnel stage, from their intent: Learn (TOFU), Compare (MOFU) and Choose (BOFU), each with its prompts and their average visibility over the range.",
       "all": "All stages",
@@ -19845,7 +19855,8 @@
       "tags": "Tags",
       "work": "Work",
       "search": "Search",
-      "searchValue": "“{text}”"
+      "searchValue": "“{text}”",
+      "platform": "Platform"
     },
     "rowMenu": {
       "label": "Actions for {prompt}",

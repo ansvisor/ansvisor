@@ -19,7 +19,7 @@ import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page'
  */
 
 /** The reads, by name: /api/prompts/read takes these. */
-type PromptsRead = 'pageData' | 'volumes' | 'tablePage' | 'moves';
+type PromptsRead = 'pageData' | 'volumes' | 'tablePage' | 'moves' | 'platformFigures';
 
 async function read<T>(name: PromptsRead, args: unknown[]): Promise<T> {
   const res = await fetch('/api/prompts/read', {
@@ -79,6 +79,11 @@ export const readPromptVolumes = (
 export const readPromptMoves = (
   ...args: Parameters<typeof lostPrompts.getPromptMoves>
 ): ReturnType<typeof lostPrompts.getPromptMoves> => read('moves', args);
+
+/** The platform filter: each prompt and platform's sums over the table's window. */
+export const readPromptPlatformFigures = (
+  ...args: Parameters<typeof prompt.getPromptPlatformFigures>
+): ReturnType<typeof prompt.getPromptPlatformFigures> => read('platformFigures', args);
 
 /**
  * How many times a failed volumes read is tried again, at once, before the

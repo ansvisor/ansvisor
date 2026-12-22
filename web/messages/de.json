@@ -19494,6 +19494,16 @@
       "showAll": "Gesamte Performance anzeigen",
       "order": "Größter Rückstand zuerst: spät oder gar nicht auf den meisten KI-Plattformen, danach schlechtere durchschnittliche Position."
     },
+    "platformFilter": {
+      "label": "Plattform",
+      "title": "Zeigt die Prompts, die eine KI-Plattform verfolgt, nur mit den Zahlen dieser Plattform.",
+      "all": "Alle Plattformen",
+      "count": "· {count}",
+      "clear": "Alle Plattformen anzeigen",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs und die Performance-Zahlen gelten nur für die Antworten von {platform}. Wähle Alle Plattformen, um wieder alle zusammenzufassen.",
+      "noVisibilityForLocation": "Mit einem gewählten Standort werden Visibility, Mentions und Citations nicht je Plattform gespeichert und zeigen daher —.",
+      "failed": "Die Zahlen dieser Plattform konnten nicht gelesen werden. Versuche es gleich noch einmal."
+    },
     "stage": {
       "title": "Prompts nach Funnel-Phase, aus ihrer Absicht: Lernen (TOFU), Vergleichen (MOFU) und Auswählen (BOFU), jeweils mit ihren Prompts und deren durchschnittlicher Sichtbarkeit im Zeitraum.",
       "all": "Alle Phasen",
@@ -19994,7 +20004,8 @@
       "tags": "Tags",
       "work": "Arbeit",
       "search": "Suche",
-      "searchValue": "„{text}“"
+      "searchValue": "„{text}“",
+      "platform": "Plattform"
     },
     "rowMenu": {
       "label": "Aktionen für {prompt}",

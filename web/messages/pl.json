@@ -19478,6 +19478,16 @@
       "showAll": "Pokaż pełną wydajność",
       "order": "Najbardziej w tyle na początku: późne lub brakujące na największej liczbie platform AI, a następnie gorsza średnia pozycja."
     },
+    "platformFilter": {
+      "label": "Platforma",
+      "title": "Pokazuje prompty śledzone przez jedną platformę AI, tylko z jej wynikami.",
+      "all": "Wszystkie platformy",
+      "count": "· {count}",
+      "clear": "Pokaż wszystkie platformy",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs i liczby Performance dotyczą tylko odpowiedzi z {platform}. Wybierz Wszystkie platformy, aby znów je połączyć.",
+      "noVisibilityForLocation": "Przy wybranej lokalizacji Visibility, Mentions i Citations nie są zapisywane dla każdej platformy, więc pokazują —.",
+      "failed": "Nie udało się odczytać wyników tej platformy. Spróbuj ponownie za chwilę."
+    },
     "stage": {
       "title": "Prompty według etapu lejka, na podstawie intencji: Poznaj (TOFU), Porównaj (MOFU) i Wybierz (BOFU), każdy z liczbą promptów i ich średnią widocznością w zakresie.",
       "all": "Wszystkie etapy",
@@ -19978,7 +19988,8 @@
       "tags": "Tagi",
       "work": "Praca",
       "search": "Szukaj",
-      "searchValue": "„{text}”"
+      "searchValue": "„{text}”",
+      "platform": "Platforma"
     },
     "rowMenu": {
       "label": "Akcje dla: {prompt}",

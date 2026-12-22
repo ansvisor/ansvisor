@@ -143,6 +143,8 @@ describe('getPromptMoves', () => {
       lost: ['p1'],
       won: ['p2'],
       wonUnavailable: false,
+      lostOn: { p1: ['chatgpt', 'gemini'] },
+      wonOn: { p2: ['chatgpt'] },
       comparable: true,
     });
     expect(rpcCalls).toContainEqual([
@@ -168,6 +170,8 @@ describe('getPromptMoves', () => {
       lost: ['p1'],
       won: [],
       wonUnavailable: false,
+      lostOn: { p1: ['chatgpt'] },
+      wonOn: {},
       comparable: false,
     });
   });

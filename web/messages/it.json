@@ -19493,6 +19493,16 @@
       "showAll": "Mostra tutto il rendimento",
       "order": "Prima i più arretrati: in ritardo o assenti sulla maggior parte delle piattaforme IA, poi la posizione media peggiore."
     },
+    "platformFilter": {
+      "label": "Piattaforma",
+      "title": "Mostra i prompt che una piattaforma di IA monitora, solo con i dati di quella piattaforma.",
+      "all": "Tutte le piattaforme",
+      "count": "· {count}",
+      "clear": "Mostra tutte le piattaforme",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs e i conteggi di Performance riguardano solo le risposte di {platform}. Scegli Tutte le piattaforme per riunirle di nuovo.",
+      "noVisibilityForLocation": "Con un luogo scelto, Visibility, Mentions e Citations non sono salvati per piattaforma, quindi mostrano —.",
+      "failed": "Impossibile leggere i dati di questa piattaforma. Riprova tra un momento."
+    },
     "stage": {
       "title": "Prompt per fase del funnel, in base al loro intento: Imparare (TOFU), Confrontare (MOFU) e Scegliere (BOFU), ognuna con i suoi prompt e la loro visibilità media nell'intervallo.",
       "all": "Tutte le fasi",
@@ -19993,7 +20003,8 @@
       "tags": "Tag",
       "work": "Lavoro",
       "search": "Ricerca",
-      "searchValue": "«{text}»"
+      "searchValue": "«{text}»",
+      "platform": "Piattaforma"
     },
     "rowMenu": {
       "label": "Azioni per {prompt}",

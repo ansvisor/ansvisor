@@ -28,6 +28,13 @@ export interface PromptMoves {
    * data yet, a window without answers, or 30 days still being prepared.
    */
   comparable: boolean;
+  /**
+   * The engines each prompt was lost and won on, by prompt id, for the
+   * table's platform filter. Absent on a read from before them: every
+   * platform then counts the prompt.
+   */
+  lostOn?: Record<string, string[]>;
+  wonOn?: Record<string, string[]>;
 }
 
 /** Each prompt's moves, for the table's filter. */
@@ -51,19 +58,38 @@ export function movesPeriodForDays(days: number | null | undefined): LostPeriod 
 
 const unique = (ids: string[]) => [...new Set(ids)];
 
+/** Each prompt's engines, from its cells. */
+function enginesByPrompt(
+  cells: { promptId: string; platform: string }[],
+): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const { promptId, platform } of cells) {
+    if (!platform) continue;
+    const list = (out[promptId] ??= []);
+    if (!list.includes(platform)) list.push(platform);
+  }
+  return out;
+}
+
 /** The won cells' prompts from visibility_won_period's answer; null when unreadable. */
-export function parseWonPromptIds(raw: unknown): { ids: string[]; tooLarge: boolean } | null {
+export function parseWonPromptIds(
+  raw: unknown,
+): { ids: string[]; tooLarge: boolean; on: Record<string, string[]> } | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const row = raw as Record<string, unknown>;
   const cells = Array.isArray(row.cells) ? row.cells : [];
-  const ids = cells.flatMap((cell) => {
+  const won = cells.flatMap((cell) => {
     if (!cell || typeof cell !== 'object') return [];
     const c = cell as Record<string, unknown>;
     return typeof c.prompt_id === 'string' && (c.kind === 'new' || c.kind === 'up')
-      ? [c.prompt_id]
+      ? [{ promptId: c.prompt_id, platform: typeof c.platform === 'string' ? c.platform : '' }]
       : [];
   });
-  return { ids: unique(ids), tooLarge: row.too_large === true };
+  return {
+    ids: unique(won.map((c) => c.promptId)),
+    tooLarge: row.too_large === true,
+    on: enginesByPrompt(won),
+  };
 }
 
 /** The moves from the lost read and the won one, either missing when it couldn't be read. */
@@ -73,7 +99,7 @@ export function buildPromptMoves(
     | (Pick<LostPrompts, 'cells'> &
         Partial<Pick<LostPrompts, 'asOf' | 'coverage' | 'preparing' | 'tooLarge'>>)
     | null,
-  won: { ids: string[]; tooLarge: boolean } | null,
+  won: { ids: string[]; tooLarge: boolean; on?: Record<string, string[]> } | null,
 ): PromptMoves {
   const coverage = lost?.coverage ?? null;
   return {
@@ -81,6 +107,8 @@ export function buildPromptMoves(
     lost: unique((lost?.cells ?? []).map((c) => c.promptId)),
     won: won?.ids ?? [],
     wonUnavailable: won?.tooLarge ?? false,
+    lostOn: enginesByPrompt(lost?.cells ?? []),
+    wonOn: won?.on ?? {},
     comparable:
       !!lost &&
       lost.asOf !== null &&
@@ -136,7 +164,17 @@ export function trackedPromptsMoveHref(
   return `/dashboard/prompts?${params.toString()}`;
 }
 
-/** The moves as sets, for filtering rows; null while they aren't read. */
-export function moveSets(moves: PromptMoves | null | undefined): PromptMoveSets | null {
-  return moves ? { lost: new Set(moves.lost), won: new Set(moves.won) } : null;
+/**
+ * The moves as sets, for filtering rows; null while they aren't read. With
+ * a platform (the table's platform filter), only the prompts lost or won on
+ * that engine: a Lost or Won cell is a prompt on one engine.
+ */
+export function moveSets(
+  moves: PromptMoves | null | undefined,
+  platform: string | null = null,
+): PromptMoveSets | null {
+  if (!moves) return null;
+  const on = (ids: string[], engines: Record<string, string[]> | undefined) =>
+    new Set(platform && engines ? ids.filter((id) => engines[id]?.includes(platform)) : ids);
+  return { lost: on(moves.lost, moves.lostOn), won: on(moves.won, moves.wonOn) };
 }

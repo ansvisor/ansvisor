@@ -19484,6 +19484,16 @@
       "showAll": "Toon alle prestaties",
       "order": "Grootste achterstand eerst: laat of ontbrekend op de meeste AI-platforms, daarna de slechtste gemiddelde positie."
     },
+    "platformFilter": {
+      "label": "Platform",
+      "title": "Toont de prompts die één AI-platform volgt, met alleen de cijfers van dat platform.",
+      "all": "Alle platforms",
+      "count": "· {count}",
+      "clear": "Alle platforms tonen",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs en de Performance-aantallen gaan alleen over de antwoorden van {platform}. Kies Alle platforms om alles weer samen te nemen.",
+      "noVisibilityForLocation": "Met een gekozen locatie worden Visibility, Mentions en Citations niet per platform bewaard, dus tonen ze —.",
+      "failed": "De cijfers van dit platform konden niet worden gelezen. Probeer het zo opnieuw."
+    },
     "stage": {
       "title": "Prompts per funnelfase, op basis van hun intentie: Leren (TOFU), Vergelijken (MOFU) en Kiezen (BOFU), elk met de prompts en hun gemiddelde zichtbaarheid in het bereik.",
       "all": "Alle fasen",
@@ -19984,7 +19994,8 @@
       "tags": "Tags",
       "work": "Werk",
       "search": "Zoeken",
-      "searchValue": "‘{text}’"
+      "searchValue": "‘{text}’",
+      "platform": "Platform"
     },
     "rowMenu": {
       "label": "Acties voor {prompt}",

@@ -175,6 +175,7 @@ import {
 } from '@/lib/actions/prompt';
 import {
   readPromptMoves,
+  readPromptPlatformFigures,
   readPromptsPageData,
   readPromptVolumes,
   SERVER_PAGING_OVER,
@@ -244,6 +245,7 @@ import { BulkActionBar } from './_bulk-action-bar';
 import { resumeQuota } from './_resume-quota';
 import { FilterOverflow } from './_filter-overflow';
 import { TagFilter } from './_tag-filter';
+import { PlatformFilter } from './_platform-filter';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
 import { FilterChips, type FilterChip } from './_filter-chips';
 import { VisibilityChange } from './_visibility-change';
@@ -290,6 +292,16 @@ import {
   type PerformanceFilter,
 } from '@/lib/prompt-table';
 import { STAGE_FILTERS, stageSummaries, type StageFilter } from '@/lib/prompt-stage-filter';
+import {
+  countPlatforms,
+  includedPlatformsOf,
+  platformFigures,
+  platformFilterLabel,
+  platformFilterOf,
+  platformOptions,
+  platformPrompts,
+  type PlatformFigureRows,
+} from '@/lib/prompt-platform-filter';
 import {
   awaitsFirstAnswers,
   matrixLocations,
@@ -2778,16 +2790,30 @@ function platformMarks(platforms: readonly string[]): AIProviderKey[] {
  * a logo names it. Small and on one line, so rows line up: past three, "+N more"
  * lists the rest on hover (owner, 2026-12-11).
  */
-function PlatformMarks({ platforms }: { platforms: readonly string[] }) {
+function PlatformMarks({
+  platforms,
+  picked = null,
+}: {
+  platforms: readonly string[];
+  /** The platform filter's platform: the other logos are dimmed. */
+  picked?: string | null;
+}) {
   const t = useTranslations('prompts.table');
   const providers = platformMarks(platforms);
   if (providers.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
   const shown = providers.slice(0, PLATFORM_MARKS_SHOWN);
   const rest = providers.slice(PLATFORM_MARKS_SHOWN);
+  const pickedProvider = picked ? resolveAIProvider(picked, picked) : null;
+  const dim = (provider: AIProviderKey) => pickedProvider !== null && provider !== pickedProvider;
   return (
     <div data-platforms className="inline-flex flex-nowrap items-center gap-1.5">
       {shown.map((provider) => (
-        <AIProviderAvatar key={provider} provider={provider} plain className="h-3 w-3" />
+        <AIProviderAvatar
+          key={provider}
+          provider={provider}
+          plain
+          className={cn('h-3 w-3', dim(provider) && 'opacity-25')}
+        />
       ))}
       {rest.length > 0 && (
         <Tooltip>
@@ -2801,7 +2827,10 @@ function PlatformMarks({ platforms }: { platforms: readonly string[] }) {
                 aria-label={t('morePlatformsLabel', {
                   names: rest.map(getAIProviderDisplayName).join(', '),
                 })}
-                className="cursor-default rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className={cn(
+                  'cursor-default rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+                  pickedProvider !== null && rest.every(dim) && 'opacity-50',
+                )}
               />
             }
           >
@@ -3261,8 +3290,80 @@ function AllPromptsTab({
   const serverTable = useServerTablePage(server, server ? serverQuery : null);
   const serverPage = serverTable.page;
   const allRows = server ? (serverPage?.rows ?? NO_PROMPTS) : rosterRows;
-  const visibility = server ? (serverPage?.visibility ?? NO_FIGURES) : rosterVisibility;
-  const positions = server ? (serverPage?.positions ?? NO_POSITIONS) : rosterPositions;
+  // The platform filter (owner, 22 Dec 2026): one AI platform's prompts, kept
+  // in the URL as `?platform=chatgpt-web`; an unknown one is All.
+  const urlParams = useSearchParams();
+  const [platformFilter, setPlatformFilter] = useState<string | null>(() =>
+    platformFilterOf(urlParams.get('platform')),
+  );
+  const changePlatform = useCallback((next: string | null) => {
+    setPlatformFilter(next);
+    const params = new URLSearchParams(window.location.search);
+    if (next) params.set('platform', next);
+    else params.delete('platform');
+    window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`);
+  }, []);
+  // With a platform picked, each prompt and platform's sums over the window,
+  // read once for every platform (a large brand's come with its page), and
+  // again, behind the ones on screen, when the rows are read again.
+  const platformReadKey =
+    platformFilter && !server && !loading && activeBrandId
+      ? JSON.stringify([
+          activeBrandId,
+          positionsWindow.from,
+          positionsWindow.to ?? '',
+          regionFilter,
+        ])
+      : null;
+  const [platformRead, setPlatformRead] = useState<{
+    key: string;
+    rows: PlatformFigureRows | null;
+  } | null>(null);
+  const tPlatform = useTranslations('prompts.platformFilter');
+  useEffect(() => {
+    if (!platformReadKey) return undefined;
+    let cancelled = false;
+    readPromptPlatformFigures(activeBrandId, {
+      from: positionsWindow.from,
+      to: positionsWindow.to,
+      region: regionFilter || undefined,
+    }).then(
+      (rows) => {
+        if (!cancelled) setPlatformRead({ key: platformReadKey, rows });
+      },
+      (err) => {
+        console.error('Failed to read the platform figures:', err);
+        if (cancelled) return;
+        // The columns then read —, rather than every platform's figures.
+        setPlatformRead({ key: platformReadKey, rows: null });
+        toast.error(tPlatform('failed'));
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+    // The window and location are in the key; the roster's figures say the rows were read again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [platformReadKey, rosterVisibility]);
+  const platformRows = platformRead?.key === platformReadKey ? platformRead : null;
+  const platformPending = platformReadKey !== null && platformRows === null;
+  const platformScoped = useMemo(
+    () =>
+      platformFilter && platformRows?.rows
+        ? platformFigures(platformRows.rows, platformFilter, rosterRows)
+        : null,
+    [platformFilter, platformRows, rosterRows],
+  );
+  const visibility = server
+    ? (serverPage?.visibility ?? NO_FIGURES)
+    : platformFilter
+      ? (platformScoped?.visibility ?? NO_FIGURES)
+      : rosterVisibility;
+  const positions = server
+    ? (serverPage?.positions ?? NO_POSITIONS)
+    : platformFilter
+      ? (platformScoped?.positions ?? NO_POSITIONS)
+      : rosterPositions;
   const serverVolumes = useMemo(
     () => new Map((serverPage?.volumes ?? []).map((v) => [v.promptId, v])),
     [serverPage],
@@ -3800,7 +3901,7 @@ function AllPromptsTab({
     performanceFilterOf(performanceParam),
   );
   // Lost and Won's prompts as sets, for the filter and the counts.
-  const movedPrompts = useMemo(() => moveSets(moves), [moves]);
+  const movedPrompts = useMemo(() => moveSets(moves, platformFilter), [moves, platformFilter]);
   // The funnel stage by each prompt's intent: Learn (TOFU), Compare (MOFU), Choose (BOFU).
   const [stageFilter, setStageFilter] = useState<StageFilter>('all');
   // Custom tags (#2151): all prompts, or only those carrying one.
@@ -3871,7 +3972,7 @@ function AllPromptsTab({
     open: boolean;
     preset: BulkPlatformsPreset | null;
   }>({ open: false, preset: null });
-  const { visibleScrapers: platformChoices } = useAllowedEngines(false);
+  const { visibleScrapers: platformChoices, allowedScraperIds } = useAllowedEngines(false);
   // A Locations view cell opens the panel on its location (PROMPT-015b).
   const [panelRegion, setPanelRegion] = useState<string | null>(null);
   const openPositionsPanel = useCallback(
@@ -4002,6 +4103,28 @@ function AllPromptsTab({
           ),
     [server, prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now],
   );
+  // The platform filter after them: its counts are out of the search and Status.
+  const platformed = useMemo(
+    () => (server ? searched : platformPrompts(searched, platformFilter)),
+    [server, searched, platformFilter],
+  );
+  const platformCounts = useMemo(
+    () => (server ? (serverPage?.platformCounts ?? {}) : countPlatforms(searched)),
+    [server, serverPage, searched],
+  );
+  // The platforms the plan includes, as the Positions dots list them (a large
+  // brand's counts hold only those); the plan's engines when they aren't read.
+  const includedPlatforms = useMemo(() => includedPlatformsOf(rosterPositions), [rosterPositions]);
+  const platformItems = platformOptions(
+    platformCounts,
+    server
+      ? Object.keys(platformCounts)
+      : includedPlatforms.length > 0
+        ? includedPlatforms
+        : allowedScraperIds,
+    platformFilter,
+  );
+  const platformName = platformFilter ? platformFilterLabel(platformFilter) : null;
   // A large brand's tags come with its page: none to prune by until it's read.
   const tagOptions = useMemo(
     () => (server ? (serverPage?.tagOptions ?? null) : tagOptionsOf(prompts)),
@@ -4030,20 +4153,29 @@ function AllPromptsTab({
   // The two menus count for each other: Performance out of the stage picked,
   // the stages out of the performance picked.
   const staged = useMemo(
-    () => (server ? searched : stagePrompts(searched, stageFilter, stageOf)),
-    [server, searched, stageFilter, stageOf],
+    () => (server ? platformed : stagePrompts(platformed, stageFilter, stageOf)),
+    [server, platformed, stageFilter, stageOf],
   );
   const stageSummary = useMemo(
     () =>
       server && serverPage
         ? serverPage.stageSummary
         : stageSummaries(
-            performancePrompts(searched, performanceFilter, positions, movedPrompts),
+            performancePrompts(platformed, performanceFilter, positions, movedPrompts),
             stageOf,
             // A prompt with no answers in the range shows a dash, so it isn't averaged in.
             (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
           ),
-    [server, serverPage, searched, performanceFilter, positions, movedPrompts, stageOf, visibility],
+    [
+      server,
+      serverPage,
+      platformed,
+      performanceFilter,
+      positions,
+      movedPrompts,
+      stageOf,
+      visibility,
+    ],
   );
   const stageName = (stage: StageFilter) =>
     stage === 'all' || stage === 'none'
@@ -4147,6 +4279,7 @@ function AllPromptsTab({
   // card's prompts) narrows the list: the heading counts what it shows, out of
   // the status' count ("Tracked prompts (51 of 243)"), not the status' count alone.
   const narrowed =
+    platformFilter !== null ||
     performanceFilter !== 'all' ||
     stageFilter !== 'all' ||
     workFilter !== 'all' ||
@@ -4166,7 +4299,7 @@ function AllPromptsTab({
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(
@@ -4193,6 +4326,7 @@ function AllPromptsTab({
     tagMatch,
     stage: stageFilter,
     performance: performanceFilter,
+    platform: platformFilter,
     sort: rawSort,
     dir,
     board,
@@ -4266,6 +4400,7 @@ function AllPromptsTab({
   const state = promptsTableState({
     loading:
       loading ||
+      platformPending ||
       (server !== null && serverPage === null && !serverTable.failed) ||
       (!server && volumesPending && activeSort === 'volume' && !latenessOrder),
     failed: failed || (server !== null && serverPage === null && serverTable.failed),
@@ -4494,6 +4629,16 @@ function AllPromptsTab({
           },
         ]
       : []),
+    ...(platformName
+      ? [
+          {
+            key: 'platform',
+            name: tChips('platform'),
+            value: platformName,
+            onRemove: () => changePlatform(null),
+          },
+        ]
+      : []),
     ...(stageFilter !== 'all'
       ? [
           {
@@ -4538,6 +4683,7 @@ function AllPromptsTab({
   const clearFilters = () => {
     onStatusFilterChange('all');
     changePerformance('all');
+    changePlatform(null);
     setStageFilter('all');
     setWorkFilter('all');
     setTagFilter([]);
@@ -4686,6 +4832,22 @@ function AllPromptsTab({
                     </Select>
                   ),
                 },
+                // With no platform to pick (none of the prompts' engines read yet), none.
+                ...(platformItems.length > 0
+                  ? [
+                      {
+                        key: 'platform',
+                        active: platformFilter !== null,
+                        node: (
+                          <PlatformFilter
+                            value={platformFilter}
+                            options={platformItems}
+                            onChange={changePlatform}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
                 ...(locationFilter
                   ? [{ key: 'location', active: locationFilterActive, node: locationFilter }]
                   : []),
@@ -4833,6 +4995,16 @@ function AllPromptsTab({
                       count: format.number(statusCounts.all),
                     })}
             </CardTitle>
+            {platformName && (
+              <span data-platform-hint className="inline-flex self-center">
+                <InfoTip
+                  content={[
+                    tPlatform('hint', { platform: platformName }),
+                    ...(regionFilter ? [tPlatform('noVisibilityForLocation')] : []),
+                  ].join(' ')}
+                />
+              </span>
+            )}
             <FilterChips chips={filterChips} onClear={clearFilters} />
           </div>
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1" data-notices>
@@ -5138,7 +5310,7 @@ function AllPromptsTab({
                   ),
                   platforms: (
                     <TableCell key="platforms" className="whitespace-nowrap">
-                      <PlatformMarks platforms={p.platforms} />
+                      <PlatformMarks platforms={p.platforms} picked={platformFilter} />
                     </TableCell>
                   ),
                   perDay: (
@@ -5359,7 +5531,7 @@ function AllPromptsTab({
                         vis
                           ? runsCellTitle(
                               vis.runs,
-                              p.platforms.length,
+                              platformFilter ? 1 : p.platforms.length,
                               Boolean(regionFilter) || p.regions.length <= 1,
                             )
                           : undefined

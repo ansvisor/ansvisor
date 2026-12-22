@@ -19497,6 +19497,16 @@
       "showAll": "Afficher toutes les performances",
       "order": "Le plus en retard d'abord : tardif ou absent sur le plus de plateformes d'IA, puis la position moyenne la plus basse."
     },
+    "platformFilter": {
+      "label": "Plateforme",
+      "title": "Affiche les prompts qu'une plateforme d'IA suit, avec les chiffres de cette plateforme seulement.",
+      "all": "Toutes les plateformes",
+      "count": "· {count}",
+      "clear": "Afficher toutes les plateformes",
+      "hint": "Visibility, Mentions, Citations, Positions, Runs et les nombres de Performance ne portent que sur les réponses de {platform}. Choisissez Toutes les plateformes pour tout regrouper à nouveau.",
+      "noVisibilityForLocation": "Avec un lieu choisi, Visibility, Mentions et Citations ne sont pas gardés par plateforme : ils affichent —.",
+      "failed": "Impossible de lire les chiffres de cette plateforme. Réessayez dans un instant."
+    },
     "stage": {
       "title": "Prompts par étape du tunnel, selon leur intention : Apprendre (TOFU), Comparer (MOFU) et Choisir (BOFU), chacune avec ses prompts et leur visibilité moyenne sur la période.",
       "all": "Toutes les étapes",
@@ -19997,7 +20007,8 @@
       "tags": "Tags",
       "work": "Travail",
       "search": "Recherche",
-      "searchValue": "« {text} »"
+      "searchValue": "« {text} »",
+      "platform": "Plateforme"
     },
     "rowMenu": {
       "label": "Actions pour {prompt}",

@@ -52,7 +52,9 @@ import {
   type PlatformPositionRow,
   type PromptPositionCell,
 } from '@/lib/prompt-position-summary';
+import type { PlatformFigureRows } from '@/lib/prompt-platform-filter';
 import {
+  LIVE_SUMMARY_PROMPTS,
   positionRowsFromSummaries,
   promptsAddedSince,
   visibilityFigures,
@@ -2015,34 +2017,12 @@ async function storedColumns(
     ]
   | null
 > {
-  const supabase = await dbClient();
-  const { data, error } = await supabase.rpc('prompt_summaries_30d_read', { p_brand_id: brandId });
-  // A database before 00630 has no rows to read.
-  if (error?.code === 'PGRST202') return null;
-  if (error) throw new Error(error.message);
-  const stored = data as unknown as StoredPromptSummaries | null;
-  if (!stored) return null;
-
-  const prompts = (await promptSetsRead).flatMap((ps) => ps.prompts);
-  const added = promptsAddedSince(prompts, stored.computed_at);
-  if (added === null) return null;
-  let rows = stored.rows;
-  if (added.length > 0) {
-    const before = previousWindow(window);
-    const live = await supabase.rpc('prompt_summaries_live', {
-      p_brand_id: brandId,
-      p_prompt_ids: added,
-      p_prev_from: before.from,
-      p_from: window.from,
-      p_to: window.to ?? new Date().toISOString(),
-    });
-    if (live.error) throw new Error(live.error.message);
-    const ids = new Set(added);
-    rows = [
-      ...rows.filter((r) => !ids.has(r.prompt_id)),
-      ...((live.data ?? []) as unknown as PromptSummaryRow[]),
-    ];
-  }
+  const rows = await storedSummaryRows(
+    brandId,
+    window,
+    promptSetsRead.then((sets) => sets.flatMap((ps) => ps.prompts)),
+  );
+  if (!rows) return null;
 
   const included = await includedPositionPlatforms(brandId);
   const summaries: Record<string, PromptVisibilitySummary> = {};
@@ -2056,6 +2036,143 @@ async function storedColumns(
     { summaries, degraded: false },
     included ? { included, current, previous } : noPositionRows(),
   ] as const;
+}
+
+/**
+ * The stored 30 days' rows per prompt and platform (00630), with the rows
+ * of the prompts added since read from their own answers. Null when the
+ * brand has no rows from the last 36 hours, or more prompts were added
+ * since than one read takes.
+ */
+async function storedSummaryRows(
+  brandId: string,
+  window: { from: string; to?: string },
+  promptsRead: Promise<{ id: string; createdAt: string }[]>,
+): Promise<PromptSummaryRow[] | null> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('prompt_summaries_30d_read', { p_brand_id: brandId });
+  // A database before 00630 has no rows to read.
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  const stored = data as unknown as StoredPromptSummaries | null;
+  if (!stored) return null;
+
+  const added = promptsAddedSince(await promptsRead, stored.computed_at);
+  if (added === null) return null;
+  if (added.length === 0) return stored.rows;
+  const ids = new Set(added);
+  return [
+    ...stored.rows.filter((r) => !ids.has(r.prompt_id)),
+    ...(await liveSummaryRows(brandId, added, window)),
+  ];
+}
+
+/** The same sums from the answers, for at most 500 prompts (prompt_summaries_live). */
+async function liveSummaryRows(
+  brandId: string,
+  promptIds: string[],
+  window: { from: string; to?: string },
+): Promise<PromptSummaryRow[]> {
+  const supabase = await dbClient();
+  const before = previousWindow(window);
+  const live = await supabase.rpc('prompt_summaries_live', {
+    p_brand_id: brandId,
+    p_prompt_ids: promptIds,
+    p_prev_from: before.from,
+    p_from: window.from,
+    p_to: window.to ?? new Date().toISOString(),
+  });
+  if (live.error) throw new Error(live.error.message);
+  return (live.data ?? []) as unknown as PromptSummaryRow[];
+}
+
+/** prompt_summaries_live calls the platform filter's read runs side by side. */
+const PLATFORM_READS_AT_ONCE = 3;
+
+/**
+ * Tracked Prompts' platform filter: each prompt and platform's sums over
+ * the table's window, from which the page shows one platform's Visibility,
+ * Mentions, Citations, Positions and Performance places
+ * (lib/prompt-platform-filter.ts). Read once, when a platform is first
+ * picked, for every platform: picking another reads nothing more.
+ *
+ * The same sources as getPromptsPageData's, kept per platform: the stored
+ * 30 days where the page would read them, else the answers through
+ * prompt_summaries_live, 500 prompts a call. With a location picked only
+ * the Positions sums are kept per platform and location
+ * (prompt_position_summaries_json): the visibility sums come back null and
+ * their columns read —. Reads only, through the member's session: RLS and
+ * the functions' brand checks keep it to the member's organization.
+ */
+export async function getPromptPlatformFigures(
+  brandId: string,
+  opts?: { days?: number; from?: string; to?: string; region?: string },
+): Promise<PlatformFigureRows> {
+  if (!z.guid().safeParse(brandId).success) throw new Error('invalid');
+  const days = opts?.days ?? DEFAULT_PROMPT_RANGE_DAYS;
+  const window = {
+    from: opts?.from ?? new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString(),
+    to: opts?.to,
+  };
+  const record = (map: Map<string, PlatformPositionRow[]>) => Object.fromEntries(map);
+
+  if (opts?.region) {
+    const positions = await getPositionRows(brandId, window, opts.region);
+    return {
+      included: positions.included,
+      visibility: null,
+      current: record(positions.current),
+      previous: record(positions.previous),
+    };
+  }
+
+  const promptsRead = (async () => {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('prompt_sets')
+      .select('prompts(id, created_at)')
+      .eq('brand_id', brandId);
+    if (error) throw new Error(error.message);
+    return (data ?? []).flatMap((ps) =>
+      ((ps.prompts ?? []) as { id: string; created_at: string }[]).map((p) => ({
+        id: p.id,
+        createdAt: p.created_at,
+      })),
+    );
+  })();
+  // Where getPromptsPageData reads the stored 30 days, so do these.
+  const storedRead =
+    !opts?.from && !opts?.to && days === DEFAULT_PROMPT_RANGE_DAYS
+      ? storedSummaryRows(brandId, window, promptsRead).catch((err) => {
+          console.error('[prompts] stored 30 days read failed, reading the answers:', err);
+          return null;
+        })
+      : Promise.resolve(null);
+  const [included, stored] = await Promise.all([includedPositionPlatforms(brandId), storedRead]);
+  let rows = stored;
+  if (!rows) {
+    const ids = (await promptsRead).map((p) => p.id);
+    const chunks: string[][] = [];
+    for (let i = 0; i < ids.length; i += LIVE_SUMMARY_PROMPTS) {
+      chunks.push(ids.slice(i, i + LIVE_SUMMARY_PROMPTS));
+    }
+    rows = [];
+    for (let i = 0; i < chunks.length; i += PLATFORM_READS_AT_ONCE) {
+      const reads = await Promise.all(
+        chunks
+          .slice(i, i + PLATFORM_READS_AT_ONCE)
+          .map((chunk) => liveSummaryRows(brandId, chunk, window)),
+      );
+      rows.push(...reads.flat());
+    }
+  }
+  const { current, previous } = positionRowsFromSummaries(rows);
+  return {
+    included: included ?? [],
+    visibility: rows,
+    current: record(current),
+    previous: record(previous),
+  };
 }
 
 /**
