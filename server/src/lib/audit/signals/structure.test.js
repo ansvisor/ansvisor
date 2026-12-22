@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as cheerio from 'cheerio';
 import {
   altText,
+  articleAttribution,
   breadcrumbStructuredData,
   embeddedMainContent,
   faqSchema,
@@ -840,6 +841,143 @@ describe('organization-same-as', () => {
     const $ = cheerio.load('<html><body><p>Hi</p></body></html>');
     expect(organizationSameAs.evaluate({ $, url: 'https://acme.example/' })).toMatchObject({
       status: 'na',
+    });
+  });
+});
+
+describe('article-attribution', () => {
+  const audit = (json) => articleAttribution.evaluate(page(json));
+  const ORG = { '@type': 'Organization', name: 'Acme', logo: 'https://acme.example/logo.png' };
+  const article = (fields) => ({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    ...fields,
+  });
+
+  it('passes with a headline, an image and a publisher with a logo', () => {
+    expect(
+      audit(
+        article({ headline: 'How to brew', image: 'https://acme.example/a.jpg', publisher: ORG }),
+      ),
+    ).toEqual({
+      status: 'pass',
+      score: 1,
+      evidence: {
+        articles: 1,
+        present: ['headline', 'image', 'publisher'],
+        publisherLogo: true,
+        headlineLength: 11,
+      },
+    });
+  });
+
+  it('passes without a logo, at a lower score, and says so', () => {
+    const result = audit(
+      article({
+        headline: 'How to brew',
+        image: [{ '@type': 'ImageObject', url: 'https://acme.example/a.jpg' }],
+        publisher: { '@type': 'Organization', name: 'Acme' },
+      }),
+    );
+    expect(result).toMatchObject({
+      status: 'pass',
+      score: 0.9,
+      evidence: { publisherLogo: false },
+    });
+    expect(result.evidence.reason).toBe('Article markup: the publisher has no logo.');
+  });
+
+  it('resolves a publisher and image given by @id in a @graph, as Yoast writes them', () => {
+    const result = audit({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Article',
+          headline: 'News',
+          image: { '@id': 'https://acme.example/#img' },
+          publisher: { '@id': 'https://acme.example/#org' },
+        },
+        {
+          '@type': 'Organization',
+          '@id': 'https://acme.example/#org',
+          name: 'Acme',
+          logo: { '@id': 'https://acme.example/#logo' },
+        },
+        {
+          '@type': 'ImageObject',
+          '@id': 'https://acme.example/#img',
+          url: 'https://acme.example/a.jpg',
+        },
+        {
+          '@type': 'ImageObject',
+          '@id': 'https://acme.example/#logo',
+          url: 'https://acme.example/logo.png',
+        },
+      ],
+    });
+    expect(result).toMatchObject({ status: 'pass', score: 1 });
+  });
+
+  it('warns with two of the three, naming what is missing or too long', () => {
+    const long = audit(
+      article({
+        '@type': 'NewsArticle',
+        headline: 'x'.repeat(111),
+        image: 'https://acme.example/a.jpg',
+        publisher: ORG,
+      }),
+    );
+    expect(long).toMatchObject({
+      status: 'warn',
+      score: 0.7,
+      evidence: { present: ['image', 'publisher'] },
+    });
+    expect(long.evidence.reason).toMatch(/the headline is 111 characters \(at most 110\)/);
+
+    const person = audit(
+      article({
+        headline: 'How to brew',
+        image: 'https://acme.example/a.jpg',
+        publisher: { '@type': 'Person', name: 'Jane' },
+      }),
+    );
+    expect(person).toMatchObject({ status: 'warn', score: 0.6 });
+    expect(person.evidence.reason).toMatch(/a publisher that is not an Organization/);
+  });
+
+  it('fails with one or none, and never reports dates or the author', () => {
+    const result = audit(
+      article({ '@type': 'TechArticle', headline: 'Guide', author: { '@type': 'Person' } }),
+    );
+    expect(result).toMatchObject({
+      status: 'fail',
+      score: 0.3,
+      evidence: { present: ['headline'] },
+    });
+    expect(result.evidence.reason).toBe('Article markup: no image; no publisher.');
+    expect(JSON.stringify(result)).not.toMatch(/date|author/i);
+  });
+
+  it('reads an article nested as a WebPage mainEntity, and counts the best of several', () => {
+    const result = audit({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      mainEntity: {
+        '@type': 'Article',
+        headline: 'A',
+        image: 'https://acme.example/a.jpg',
+        publisher: ORG,
+      },
+      hasPart: { '@type': 'Article' },
+    });
+    expect(result).toMatchObject({ status: 'pass', evidence: { articles: 2 } });
+  });
+
+  it('is n/a without article markup', () => {
+    expect(audit({ '@context': 'https://schema.org', '@type': 'Product', name: 'Mug' })).toEqual({
+      status: 'na',
+      score: null,
+      evidence: { articles: 0 },
     });
   });
 });

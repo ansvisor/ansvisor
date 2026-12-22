@@ -11214,6 +11214,12 @@
         "why": "AI engines tie a site to the brand's entity partly through these links, so they can tell your brand apart from others with a similar name and trust what they know about it.",
         "howToFix": "Add a sameAs array to your Organization JSON-LD with the full https:// URLs of the brand's official profiles: Wikidata, Wikipedia, LinkedIn, Crunchbase, app stores and social accounts."
       },
+      "article-attribution": {
+        "label": "Article headline, image and publisher",
+        "what": "Article markup (Article, BlogPosting, NewsArticle, TechArticle and other subtypes) has a headline of at most 110 characters, an image, and a publisher Organization with a name; a publisher logo adds to the score. Dates and the author are checked elsewhere. Pages without article markup are n/a.",
+        "why": "AI engines and Google use these fields to attribute an article to its publisher and to show it with its title and picture.",
+        "howToFix": "In your article JSON-LD, set headline to the article's title (110 characters or fewer), image to the main picture's full URL, and publisher to your Organization with its name and logo."
+      },
       "breadcrumb-structured-data": {
         "label": "Breadcrumb structured data",
         "what": "BreadcrumbList JSON-LD has at least two ListItems, each with a position (1, 2, 3… in order), a name and an item: an absolute URL on the page's own host. The last item may leave out its item.",
