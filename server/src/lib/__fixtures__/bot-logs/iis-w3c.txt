@@ -1,0 +1,11 @@
+#Software: Microsoft Internet Information Services 10.0
+#Version: 1.0
+#Date: 2026-11-04 09:15:02
+#Fields: date time c-ip cs-method cs-uri-stem cs-uri-query cs(User-Agent) cs-host sc-status
+2026-11-04 09:15:02 203.0.113.10 GET /pricing ref=ai Mozilla/5.0+AppleWebKit/537.36+(KHTML,+like+Gecko;+compatible;+GPTBot/1.2) example.com 200
+2026-11-04 09:16:10 203.0.113.11 GET /about - Mozilla/5.0+(compatible;+ClaudeBot/1.0) - 404
+2026-11-04 09:16:30 203.0.113.12 GET /no-ua - - example.com 200
+not-a-date not-a-time 203.0.113.13 GET /bad - curl/8.0 example.com 500
+2026-11-04 09:17:00 203.0.113.14 GET /short
+#Fields: cs-host sc-status c-ip date time cs-uri-stem cs(User-Agent)
+www.example.com 201 203.0.113.15 2026-11-04 09:18:00 /docs PerplexityBot/1.0+(test)

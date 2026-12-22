@@ -1,0 +1,6 @@
+{"level":"info","ts":1793783702.125,"logger":"http.log.access","msg":"handled request","request":{"remote_ip":"203.0.113.20","method":"GET","host":"example.com","uri":"/pricing?ref=ai","headers":{"User-Agent":["Mozilla/5.0 (compatible; GPTBot/1.2)"]}},"status":200}
+{"level":"info","ts":1793783760.5,"logger":"http.log.access","msg":"handled request","request":{"remote_ip":"203.0.113.21","method":"GET","uri":"/about","headers":{"User-Agent":["Mozilla/5.0 (compatible; ClaudeBot/1.0)"]}},"status":404}
+{"level":"info","ts":"bad-ts","logger":"http.log.access","msg":"handled request","request":{"remote_ip":"203.0.113.22","method":"GET","host":"example.com","uri":"/bad","headers":{"User-Agent":["curl/8.0"]}},"status":500}
+{"level":"info","ts":1793783770,"logger":"http.log.access","msg":"handled request","request":{"remote_ip":"203.0.113.23","method":"GET","host":"example.com","uri":"/no-ua","headers":{}},"status":200}
+{"level":"info","ts":1793783775,"logger":"admin","msg":"config reloaded"}
+{not json
