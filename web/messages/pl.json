@@ -2221,7 +2221,9 @@
           "position": "#{position}",
           "lastCited": "ostatnio cytowane {date}",
           "answers": "{count, plural, one {w # odpowiedzi} few {w # odpowiedziach} many {w # odpowiedziach} other {w # odpowiedzi}}",
-          "answersOf": "w {count} z {of, plural, one {# najnowszej odpowiedzi} few {# najnowszych odpowiedzi} many {# najnowszych odpowiedzi} other {# najnowszej odpowiedzi}}"
+          "answersOf": "w {count} z {of, plural, one {# najnowszej odpowiedzi} few {# najnowszych odpowiedzi} many {# najnowszych odpowiedzi} other {# najnowszej odpowiedzi}}",
+          "contentChange": "Tekst zmieniony {from}–{to} · cytowania {before} → {after}",
+          "seeAudits": "Zobacz audyty"
         },
         "loading": "Ładowanie…",
         "more": "+{count} więcej",
@@ -11072,6 +11074,8 @@
     "takingLongerThanExpected": "Ten audyt trwa dłużej niż zwykle.",
     "checkAgain": "Sprawdź ponownie",
     "scoreChange": "{change} od {date}",
+    "citationDrop": "Odpowiedzi AI rzadziej cytowały tę stronę po zmianie jej tekstu między {from} a {to}: {before, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}} w {days} dniach przed, {after} w {days} dniach po.",
+    "citationDropCompare": "Porównaj z audytem z {date}",
     "grade": {
       "good": "Dobry",
       "needsWork": "Wymaga poprawy",

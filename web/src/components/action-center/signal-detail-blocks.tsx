@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { AIProviderAvatar } from '@/components/ai-provider-avatar';
 import { getSignalActions, type Signal, type SignalAction } from '@/lib/actions/signals';
@@ -529,6 +529,30 @@ function WhereValueView({ value }: { value: WhereValue }) {
                   .filter(Boolean)
                   .join(' · ')}
               </span>
+              {page.contentChange && (
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs text-amber-700 dark:text-amber-400">
+                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                  {t('drawer.cited.contentChange', {
+                    from: format.dateTime(new Date(page.contentChange.changedAfter), {
+                      month: 'short',
+                      day: 'numeric',
+                    }),
+                    to: format.dateTime(new Date(page.contentChange.changedBy), {
+                      month: 'short',
+                      day: 'numeric',
+                    }),
+                    before: page.contentChange.before,
+                    after: page.contentChange.after,
+                  })}
+                  {' · '}
+                  <Link
+                    href={`/dashboard/audit/${page.contentChange.auditId}`}
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    {t('drawer.cited.seeAudits')}
+                  </Link>
+                </span>
+              )}
             </li>
           ))}
         </ul>

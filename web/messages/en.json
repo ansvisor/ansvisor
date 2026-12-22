@@ -2228,7 +2228,9 @@
           "position": "#{position}",
           "lastCited": "last cited {date}",
           "answers": "{count, plural, one {in # answer} other {in # answers}}",
-          "answersOf": "in {count} of {of, plural, one {# latest answer} other {# latest answers}}"
+          "answersOf": "in {count} of {of, plural, one {# latest answer} other {# latest answers}}",
+          "contentChange": "Text changed {from}–{to} · citations {before} → {after}",
+          "seeAudits": "See the audits"
         },
         "loading": "Loading…",
         "more": "+{count} more",
@@ -10722,6 +10724,8 @@
     "takingLongerThanExpected": "This audit is taking longer than expected.",
     "checkAgain": "Check again",
     "scoreChange": "{change} since {date}",
+    "citationDrop": "AI answers cited this page less after its text changed between {from} and {to}: {before, plural, one {# citation} other {# citations}} in the {days} days before, {after} in the {days} days after.",
+    "citationDropCompare": "Compare with the {date} audit",
     "grade": {
       "good": "Good",
       "needsWork": "Needs work",

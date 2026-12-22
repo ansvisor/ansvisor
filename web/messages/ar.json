@@ -2221,7 +2221,9 @@
           "position": "#{position}",
           "lastCited": "آخر استشهاد في {date}",
           "answers": "{count, plural, zero {في أي إجابة} one {في إجابة واحدة} two {في إجابتين} few {في # إجابات} many {في # إجابة} other {في # إجابة}}",
-          "answersOf": "في {count} من {of, plural, zero {أحدث # إجابة} one {أحدث إجابة} two {أحدث إجابتين} few {أحدث # إجابات} many {أحدث # إجابة} other {أحدث # إجابة}}"
+          "answersOf": "في {count} من {of, plural, zero {أحدث # إجابة} one {أحدث إجابة} two {أحدث إجابتين} few {أحدث # إجابات} many {أحدث # إجابة} other {أحدث # إجابة}}",
+          "contentChange": "تغيّر النص {from}–{to} · الاستشهادات {before} ← {after}",
+          "seeAudits": "عرض التدقيقات"
         },
         "loading": "جارٍ التحميل…",
         "more": "+{count} إضافية",
@@ -11063,6 +11065,8 @@
     "takingLongerThanExpected": "يستغرق هذا التدقيق وقتًا أطول من المتوقع.",
     "checkAgain": "تحقق مجددًا",
     "scoreChange": "{change} منذ {date}",
+    "citationDrop": "استشهدت إجابات الذكاء الاصطناعي بهذه الصفحة أقل بعد تغيّر نصها بين {from} و{to}: {before} استشهادًا في الأيام الـ{days} السابقة، و{after} في الأيام الـ{days} التالية.",
+    "citationDropCompare": "المقارنة مع تدقيق {date}",
     "grade": {
       "good": "جيد",
       "needsWork": "بحاجة إلى تحسين",

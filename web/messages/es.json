@@ -2221,7 +2221,9 @@
           "position": "#{position}",
           "lastCited": "última cita: {date}",
           "answers": "{count, plural, one {en # respuesta} other {en # respuestas}}",
-          "answersOf": "en {count} de {of, plural, one {la última respuesta} other {las # últimas respuestas}}"
+          "answersOf": "en {count} de {of, plural, one {la última respuesta} other {las # últimas respuestas}}",
+          "contentChange": "Texto cambiado {from}–{to} · citas {before} → {after}",
+          "seeAudits": "Ver las auditorías"
         },
         "loading": "Cargando…",
         "more": "+{count} más",
@@ -11082,6 +11084,8 @@
     "takingLongerThanExpected": "Esta auditoría está tardando más de lo esperado.",
     "checkAgain": "Comprobar de nuevo",
     "scoreChange": "{change} desde {date}",
+    "citationDrop": "Las respuestas de IA citaron menos esta página después de que su texto cambiara entre el {from} y el {to}: {before, plural, one {# cita} other {# citas}} en los {days} días anteriores, {after} en los {days} días posteriores.",
+    "citationDropCompare": "Comparar con la auditoría del {date}",
     "grade": {
       "good": "Bueno",
       "needsWork": "Necesita mejoras",
