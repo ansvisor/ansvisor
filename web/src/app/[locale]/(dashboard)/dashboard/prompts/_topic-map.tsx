@@ -190,14 +190,17 @@ export function TopicMap({ data }: { data: TopicMapData }) {
   const cols = layout?.columns;
   return (
     <div data-slot="topic-map">
-      <div ref={wrapRef} className="relative px-5">
+      {/* The columns read left to right whatever the page's direction. */}
+      <div ref={wrapRef} dir="ltr" className="relative px-5">
         {layout && cols && (
           <>
             <div
               className="relative h-5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
               aria-hidden
             >
-              <span className="absolute start-0">{t('columns.prompts')}</span>
+              <span className="absolute" style={{ left: 0 }}>
+                {t('columns.prompts')}
+              </span>
               <span className="absolute" style={{ left: cols.topicLeft }}>
                 {t('columns.topics')}
               </span>
@@ -389,8 +392,9 @@ export function TopicMap({ data }: { data: TopicMapData }) {
         {tip && (
           <div
             role="tooltip"
-            className="pointer-events-none absolute z-30 max-w-64 -translate-x-1/2 -translate-y-full rounded-lg border bg-popover px-2.5 py-2 text-xs shadow-md"
-            style={{ left: tip.x, top: tip.y - 8 }}
+            className="pointer-events-none absolute z-30 max-w-64 rounded-lg border bg-popover px-2.5 py-2 text-xs shadow-md"
+            // Centred over the node; the map is laid out left to right (dir="ltr").
+            style={{ left: tip.x, top: tip.y - 8, transform: 'translate(-50%, -100%)' }}
           >
             <div className="mb-0.5 text-[13px] font-semibold">{tip.title}</div>
             {tip.rows.map(([k, v]) => (
