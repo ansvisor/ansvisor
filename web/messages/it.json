@@ -18693,6 +18693,8 @@
       },
       "evidence": {
         "aiAssistants": "Assistenti IA",
+        "pickedLabel": "Pagina scelta",
+        "pickedTooltip": "Hai scelto {page} per questa lista ({sessions} visite negli ultimi 28 giorni).",
         "aiLabel": "Traffico IA · {sessions} sessioni",
         "aiTooltip": "{engines} ha già inviato {sessions} visite a {page} negli ultimi 28 giorni. Questo argomento può essere risposto da un motore IA e sei già una fonte candidata: monitorare un Prompt su di esso trasforma un caso in una posizione misurata.",
         "earnsRevenue": "{amount} di ricavi",
@@ -18743,18 +18745,22 @@
         "picked": "Elementi scelti…",
         "pickedCount": "Elementi scelti ({count})",
         "pickedHint": "Scegli categorie o prodotti",
+        "pickedHintPages": "Scegli pagine del tuo sito",
         "noCatalog": "Il tuo catalogo non ha ancora nulla da cui scrivere suggerimenti."
       },
       "picks": {
         "title": "Scegli da dove vengono i suggerimenti",
         "description": "La prossima lista viene scritta solo da questi. Un prodotto scelto non ha bisogno di dati di vendita.",
+        "descriptionPages": "La prossima lista viene scritta solo da queste pagine: le domande a cui rispondono, non i loro URL.",
         "tabs": {
           "categories": "Categorie ({count})",
-          "products": "Prodotti ({count})"
+          "products": "Prodotti ({count})",
+          "pages": "Pagine ({count})"
         },
         "search": {
           "categories": "Cerca categorie…",
-          "products": "Cerca prodotti…"
+          "products": "Cerca prodotti…",
+          "pages": "Cerca pagine…"
         },
         "columns": {
           "categories": {
@@ -18766,6 +18772,11 @@
             "name": "Prodotto",
             "detail": "Prezzo",
             "extra": "Categoria"
+          },
+          "pages": {
+            "name": "Pagina",
+            "detail": "Visite",
+            "extra": "Visite IA"
           }
         },
         "loadFailed": "Impossibile caricare la lista. Riprova.",

@@ -504,9 +504,13 @@ async function generateSuggestions(
   // The brand's own analytics (#705) — [] without a mapped GA4 property or
   // synced traffic, which keeps every prompt block below unchanged for
   // brands that have neither.
-  const gaCandidates = catalogOnly
-    ? []
-    : await getGaSuggestionCandidates(brandId, ctx.existingPromptTexts);
+  // Picked items: their pages (a site's), else none; their catalog items below.
+  const picked = source === 'picked' ? await pickedCandidates(brandId, picks ?? {}) : null;
+  const gaCandidates = picked
+    ? picked.pages
+    : catalogOnly
+      ? []
+      : await getGaSuggestionCandidates(brandId, ctx.existingPromptTexts);
 
   // The follow-up questions ChatGPT suggested after the brand's answers
   // (#3530), read from stored answers — [] without any, which keeps every
@@ -522,14 +526,18 @@ async function generateSuggestions(
   // Its top products (AC plan P-8) ride in the same call: best-selling or
   // most shown on AI shopping cards, none a prompt of the brand already names.
   const trackedTexts = await brandPromptTexts(brandId, log);
-  const [catalogCandidates, productCandidates] =
-    source === 'picked'
-      ? await pickedCandidates(brandId, picks ?? {}).then((p) => [p.categories, p.products])
-      : await Promise.all([
-          getCatalogSuggestionCandidates(brandId, { plan }),
-          getCatalogProductCandidates(brandId, { trackedTexts, waiting: keep }),
-        ]);
-  if (catalogOnly && catalogCandidates.length === 0 && productCandidates.length === 0) {
+  const [catalogCandidates, productCandidates] = picked
+    ? [picked.categories, picked.products]
+    : await Promise.all([
+        getCatalogSuggestionCandidates(brandId, { plan }),
+        getCatalogProductCandidates(brandId, { trackedTexts, waiting: keep }),
+      ]);
+  if (
+    catalogOnly &&
+    catalogCandidates.length === 0 &&
+    productCandidates.length === 0 &&
+    gaCandidates.length === 0
+  ) {
     throw Object.assign(new Error('There is nothing in the catalog to write suggestions from.'), {
       status: 409,
       code: NO_CATALOG,
@@ -566,7 +574,8 @@ async function generateSuggestions(
         stage,
         store,
         gscCandidates: partOf(gscCandidates, part, parts),
-        gaCandidates: partOf(gaCandidates, part, parts),
+        // Picked pages: every part sees all of them, as picked catalog items.
+        gaCandidates: picked ? gaCandidates : partOf(gaCandidates, part, parts),
         followUpCandidates: partOf(followUpCandidates, part, parts),
         // Every part sees every category, each leaning its own way (PART_FOCUS),
         // and asks its share of the list's catalog questions.
@@ -678,7 +687,7 @@ ${
   }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogOnly
       ? `
-- FROM THE CATALOG ONLY: the person asked for suggestions from the catalog categories and products listed below, and nothing else. Every suggestion must come from one of them: set sourceCategory or sourceProduct on each, spread over all of them, several from each where they allow.`
+- ONLY FROM WHAT IS LISTED: the person asked for suggestions from the catalog categories, products or site pages listed below, and nothing else. Every suggestion must come from one of them: set sourceCategory, sourceProduct or sourcePage on each, spread over all of them, several from each where they allow.`
       : ''
   }${
     catalogCandidates.length
@@ -752,6 +761,9 @@ ${gscCandidates
 Pages from this brand's own Google Analytics (last 28 days, none covered by a tracked prompt):
 ${gaCandidates
   .map((c) => {
+    if (c.kind === 'picked') {
+      return `  • ${c.landingPage} — picked by the person; ${c.sessions.toLocaleString('en-US')} sessions${c.aiSessions > 0 ? `, ${c.aiSessions.toLocaleString('en-US')} AI-referred` : ''} (the page wasn't read: infer the need it serves from its path)`;
+    }
     const evidence =
       c.kind === 'revenue_blind_spot'
         ? `#${c.rank} by ${c.revenue > 0 ? 'revenue' : 'conversions'} (${c.revenue > 0 ? `${c.revenue.toLocaleString('en-US')} revenue, ` : ''}${c.transactions || c.keyEvents} conversions, ${c.sessions.toLocaleString('en-US')} sessions)`

@@ -18632,6 +18632,8 @@
       },
       "evidence": {
         "aiAssistants": "AI 助手",
+        "pickedLabel": "已选页面",
+        "pickedTooltip": "您为此列表选择了 {page}（过去 28 天访问 {sessions} 次）。",
         "aiLabel": "AI 流量 · {sessions} 次会话",
         "aiTooltip": "过去 28 天，{engines} 已向 {page} 带来 {sessions} 次访问。该主题已被证明可由 AI 引擎回答，而您已是其候选来源——围绕它追踪 Prompt，可将偶然变为可衡量的排名。",
         "earnsRevenue": "收入 {amount}",
@@ -18682,18 +18684,22 @@
         "picked": "已选项目…",
         "pickedCount": "已选项目（{count}）",
         "pickedHint": "选择类别或产品",
+        "pickedHintPages": "选择您网站的页面",
         "noCatalog": "您的目录中还没有可用于生成建议的内容。"
       },
       "picks": {
         "title": "选择建议的来源",
         "description": "下一份列表只根据这些生成。所选产品不需要销售数据。",
+        "descriptionPages": "下一份列表只根据这些页面生成：依据它们回答的问题，而不是 URL。",
         "tabs": {
           "categories": "类别（{count}）",
-          "products": "产品（{count}）"
+          "products": "产品（{count}）",
+          "pages": "页面（{count}）"
         },
         "search": {
           "categories": "搜索类别…",
-          "products": "搜索产品…"
+          "products": "搜索产品…",
+          "pages": "搜索页面…"
         },
         "columns": {
           "categories": {
@@ -18705,6 +18711,11 @@
             "name": "产品",
             "detail": "价格",
             "extra": "类别"
+          },
+          "pages": {
+            "name": "页面",
+            "detail": "访问量",
+            "extra": "AI 访问量"
           }
         },
         "loadFailed": "无法加载列表，请重试。",

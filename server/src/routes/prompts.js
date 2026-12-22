@@ -23,7 +23,7 @@ import {
   SUGGESTION_SOURCES,
   refreshBrandSuggestions,
 } from '../lib/prompt-suggestion-refresh.js';
-import { MAX_PICKED } from '../lib/catalog/suggestion-picks.js';
+import { MAX_PICKED, pagePickerPage } from '../lib/catalog/suggestion-picks.js';
 import {
   insertSuggestionRows,
   keepTopicPrompts,
@@ -137,13 +137,15 @@ const refreshBodySchema = z
     source: z.enum(SUGGESTION_SOURCES).optional(),
     categoryIds: z.array(z.guid()).max(MAX_PICKED).optional(),
     productIds: z.array(z.guid()).max(MAX_PICKED).optional(),
+    // A site's pages, by their Analytics path: only the brand's own are kept.
+    pages: z.array(z.string().min(1).max(2048)).max(MAX_PICKED).optional(),
   })
-  .refine(
-    (b) =>
-      b.source !== 'picked' ||
-      ((b.categoryIds?.length ?? 0) + (b.productIds?.length ?? 0) > 0 &&
-        (b.categoryIds?.length ?? 0) + (b.productIds?.length ?? 0) <= MAX_PICKED),
-  );
+  .refine((b) => {
+    if (b.source !== 'picked') return true;
+    const picked =
+      (b.categoryIds?.length ?? 0) + (b.productIds?.length ?? 0) + (b.pages?.length ?? 0);
+    return picked > 0 && picked <= MAX_PICKED;
+  });
 
 router.post(
   '/suggestions/:brandId/refresh',
@@ -168,7 +170,11 @@ router.post(
         source: body.data.source,
         picks:
           body.data.source === 'picked'
-            ? { categoryIds: body.data.categoryIds ?? [], productIds: body.data.productIds ?? [] }
+            ? {
+                categoryIds: body.data.categoryIds ?? [],
+                productIds: body.data.productIds ?? [],
+                pages: body.data.pages ?? [],
+              }
             : null,
         append: true,
       });
@@ -425,6 +431,34 @@ router.post(
         error: status === 500 ? 'Failed to suggest prompts' : error.message,
         code: error.code,
       });
+    }
+  },
+);
+
+const pickerPagesQuery = z.object({
+  search: z.string().max(200).optional(),
+  offset: z.coerce.number().int().min(0).max(100_000).default(0),
+});
+
+/**
+ * GET /api/prompts/suggestions/:brandId/pages?search=…&offset=…
+ * A page of the brand's site pages (Google Analytics, last 28 days) to pick
+ * a suggestion list from (owner, 2026-12-22); none without Analytics.
+ */
+router.get(
+  '/suggestions/:brandId/pages',
+  requireFeature('prompt_suggestions'),
+  async (req, res) => {
+    const parsed = pickerPagesQuery.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+    try {
+      await assertBrandAccess(req.params.brandId, req.user.id);
+      return res.json(await pagePickerPage(req.params.brandId, parsed.data));
+    } catch (error) {
+      req.log.error({ err: error }, 'prompt-suggestions pages error');
+      return res
+        .status(error.status || 500)
+        .json({ error: error.message || 'Failed to read the pages' });
     }
   },
 );

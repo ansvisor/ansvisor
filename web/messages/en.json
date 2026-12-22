@@ -18405,6 +18405,8 @@
       },
       "evidence": {
         "aiAssistants": "AI assistants",
+        "pickedLabel": "Picked page",
+        "pickedTooltip": "You picked {page} ({sessions} visits in the last 28 days) for this list.",
         "aiLabel": "AI traffic · {sessions} sessions",
         "aiTooltip": "{engines} already sent {sessions} visits to {page} in the last 28 days. That topic is demonstrably answerable by an AI engine and you are already a candidate source for it — tracking a prompt around it turns an accident into a measured position.",
         "earnsRevenue": "{amount} in revenue",
@@ -18455,18 +18457,22 @@
         "picked": "Picked items…",
         "pickedCount": "Picked items ({count})",
         "pickedHint": "Pick categories or products",
+        "pickedHintPages": "Pick pages of your site",
         "noCatalog": "Your catalog has nothing to write suggestions from yet."
       },
       "picks": {
         "title": "Pick what suggestions come from",
         "description": "The next list is written from these only. A product you pick needs no sales data.",
+        "descriptionPages": "The next list is written from these pages only: the questions they answer, not their URLs.",
         "tabs": {
           "categories": "Categories ({count})",
-          "products": "Products ({count})"
+          "products": "Products ({count})",
+          "pages": "Pages ({count})"
         },
         "search": {
           "categories": "Search categories…",
-          "products": "Search products…"
+          "products": "Search products…",
+          "pages": "Search pages…"
         },
         "columns": {
           "categories": {
@@ -18478,6 +18484,11 @@
             "name": "Product",
             "detail": "Price",
             "extra": "Category"
+          },
+          "pages": {
+            "name": "Page",
+            "detail": "Visits",
+            "extra": "AI visits"
           }
         },
         "loadFailed": "Couldn't load the list. Try again.",

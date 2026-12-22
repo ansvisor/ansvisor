@@ -18678,6 +18678,8 @@
       },
       "evidence": {
         "aiAssistants": "Asystenci AI",
+        "pickedLabel": "Wybrana strona",
+        "pickedTooltip": "Wybrano {page} do tej listy ({sessions} wizyt w ostatnich 28 dniach).",
         "aiLabel": "Ruch AI · {sessions} sesji",
         "aiTooltip": "{engines} w ciągu ostatnich 28 dni skierował już {sessions} wizyt na {page}. Ten temat dowodnie może być obsłużony przez silnik AI, a Ty jesteś już kandydatem na źródło — śledzenie Promptu na ten temat zamienia przypadek w mierzalną pozycję.",
         "earnsRevenue": "{amount} przychodu",
@@ -18728,18 +18730,22 @@
         "picked": "Wybrane elementy…",
         "pickedCount": "Wybrane elementy ({count})",
         "pickedHint": "Wybierz kategorie lub produkty",
+        "pickedHintPages": "Wybierz strony swojej witryny",
         "noCatalog": "Twój katalog nie ma jeszcze z czego pisać sugestii."
       },
       "picks": {
         "title": "Wybierz, skąd pochodzą sugestie",
         "description": "Następna lista powstanie tylko z tych elementów. Wybrany produkt nie potrzebuje danych o sprzedaży.",
+        "descriptionPages": "Następna lista powstanie tylko z tych stron: z pytań, na które odpowiadają, nie z ich adresów URL.",
         "tabs": {
           "categories": "Kategorie ({count})",
-          "products": "Produkty ({count})"
+          "products": "Produkty ({count})",
+          "pages": "Strony ({count})"
         },
         "search": {
           "categories": "Szukaj kategorii…",
-          "products": "Szukaj produktów…"
+          "products": "Szukaj produktów…",
+          "pages": "Szukaj stron…"
         },
         "columns": {
           "categories": {
@@ -18751,6 +18757,11 @@
             "name": "Produkt",
             "detail": "Cena",
             "extra": "Kategoria"
+          },
+          "pages": {
+            "name": "Strona",
+            "detail": "Wizyty",
+            "extra": "Wizyty z AI"
           }
         },
         "loadFailed": "Nie udało się wczytać listy. Spróbuj ponownie.",

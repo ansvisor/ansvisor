@@ -18688,6 +18688,8 @@
       },
       "evidence": {
         "aiAssistants": "Asistentes de IA",
+        "pickedLabel": "Página elegida",
+        "pickedTooltip": "Elegiste {page} para esta lista ({sessions} visitas en los últimos 28 días).",
         "aiLabel": "Tráfico de IA · {sessions} sesiones",
         "aiTooltip": "{engines} ya envió {sessions} visitas a {page} en los últimos 28 días. Ese tema puede ser respondido por un motor de IA y usted ya es una fuente candidata: seguir un Prompt sobre él convierte una casualidad en una posición medida.",
         "earnsRevenue": "{amount} en ingresos",
@@ -18738,18 +18740,22 @@
         "picked": "Elementos elegidos…",
         "pickedCount": "Elementos elegidos ({count})",
         "pickedHint": "Elige categorías o productos",
+        "pickedHintPages": "Elige páginas de tu sitio",
         "noCatalog": "Tu catálogo aún no tiene nada para escribir sugerencias."
       },
       "picks": {
         "title": "Elige de dónde salen las sugerencias",
         "description": "La próxima lista se escribe solo con esto. Un producto elegido no necesita datos de ventas.",
+        "descriptionPages": "La próxima lista se escribe solo con estas páginas: las preguntas que responden, no sus URL.",
         "tabs": {
           "categories": "Categorías ({count})",
-          "products": "Productos ({count})"
+          "products": "Productos ({count})",
+          "pages": "Páginas ({count})"
         },
         "search": {
           "categories": "Buscar categorías…",
-          "products": "Buscar productos…"
+          "products": "Buscar productos…",
+          "pages": "Buscar páginas…"
         },
         "columns": {
           "categories": {
@@ -18761,6 +18767,11 @@
             "name": "Producto",
             "detail": "Precio",
             "extra": "Categoría"
+          },
+          "pages": {
+            "name": "Página",
+            "detail": "Visitas",
+            "extra": "Visitas de IA"
           }
         },
         "loadFailed": "No se pudo cargar la lista. Inténtalo de nuevo.",

@@ -929,6 +929,30 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     );
   });
 
+  it('offers a site without a catalog its pages, and no Catalog only', async () => {
+    const ga = {
+      ...off,
+      configured: true,
+      connected: true,
+      mapped: true,
+      firstDataAt: '2026-12-01',
+    };
+    await show('', [], {
+      ...store,
+      ga,
+      catalog: { sellsOnline: false, connected: false, synced: false },
+    });
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    const source = document.body.querySelector('[data-slot="find-prompts-source"]')!;
+    expect(source.textContent).toContain('All sources');
+    expect(source.textContent).not.toContain('Catalog only');
+    expect(source.textContent).toContain('Pick pages of your site');
+  });
+
   it('says so when the catalog has nothing to write from', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_catalog' });
     await show('', [], store);

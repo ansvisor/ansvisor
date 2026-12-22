@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [catalog only, picked items, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions]
+keywords: [pick pages, site pages, catalog only, picked items, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions]
 plan: all
 updated: 2026-12-22
@@ -91,11 +91,11 @@ A prompt added from suggestions gets its first results with the next daily run.
 
 ## Pick where a list comes from
 
-On an online shop whose catalog has been read, **Source** in the **Find New Prompts** menu picks where the next list comes from:
+On an online shop whose catalog has been read, or a site with Google Analytics data, **Source** in the **Find New Prompts** menu picks where the next list comes from:
 
 - **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.
-- **Catalog only**: every suggestion from your catalog's categories and products.
-- **Picked items…** opens a window with **Categories** and **Products** tabs. Search, scroll and tick up to 25 in all, then **Find** writes the list from those only. A product you pick needs no sales data.
+- **Catalog only** (online shops): every suggestion from your catalog's categories and products.
+- **Picked items…** opens a window with **Categories** and **Products** tabs. Search, scroll and tick up to 25 in all, then **Find** writes the list from those only. A product you pick needs no sales data. A site's **Pages** tab lists its pages from Analytics, most visited first: the list asks the questions they answer, marked **Picked page**.
 
 The choice lasts while the page is open. It uses as much AI as any list.
 
