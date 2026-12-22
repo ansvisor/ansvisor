@@ -20,6 +20,7 @@ import { SKILL_UNDO_RULES } from './undo-skills';
 import { MEMORY_UNDO_RULES } from './undo-memory';
 import { SETUP_UNDO_RULES } from './undo-setup';
 import { ACTION_CENTER_UNDO_RULES } from './undo-action-center';
+import { PLAYBOOK_UNDO_RULES } from './undo-playbook';
 import { scheduleUndo } from './schedule/undo';
 import { followUpUndo } from './schedule/followup-undo';
 
@@ -543,6 +544,7 @@ export const UNDO_RULES: Readonly<Record<string, UndoRule>> = {
   set_draft_ready: setDraftReady,
   ...SETUP_UNDO_RULES,
   ...ACTION_CENTER_UNDO_RULES,
+  ...PLAYBOOK_UNDO_RULES,
   ...OUTPUT_UNDO_RULES,
   create_schedule: scheduleUndo,
   set_follow_up_check: followUpUndo,

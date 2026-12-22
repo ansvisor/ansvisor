@@ -114,6 +114,23 @@ describe('PromptContentStep', () => {
     expect(onStart).not.toHaveBeenCalled();
   });
 
+  it('offers New article beside the draft, for a second page on the prompt', async () => {
+    getDraftForPrompt.mockResolvedValue('d7');
+    await render(summary({ mentionedAnswers: 0, citedAnswers: 0 }));
+    const another = container.querySelector<HTMLButtonElement>(
+      '[data-action="prompts.contentStep.createAnother"]',
+    )!;
+    expect(another.textContent).toBe('New article');
+    await act(async () => another.click());
+    expect(onStart).toHaveBeenCalledWith({
+      kind: 'prompt',
+      id: 'p1',
+      text: 'best crm for realtors',
+      method: 'create',
+    });
+    expect(push).not.toHaveBeenCalled();
+  });
+
   // Start sent to the Agent or the Team closes over the panel, which stays
   // open: the step must not offer a second draft.
   it('looks for the draft again once Start sent one, and opens it then', async () => {

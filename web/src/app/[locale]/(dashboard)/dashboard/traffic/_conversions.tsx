@@ -170,7 +170,10 @@ export function ConversionsSection({
           <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           {t('title')}
         </h2>
-        <NeedsTag provider="google-analytics" />
+        <NeedsTag
+          provider="google-analytics"
+          connected={source !== null && googleSourceStatus(source) === 'connected'}
+        />
         <span className="text-xs text-muted-foreground">
           {ranked}
           {result?.widened && ` · ${t('widened')}`}

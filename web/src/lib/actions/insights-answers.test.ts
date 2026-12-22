@@ -5,6 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let tables: Record<string, { data: unknown; error: { message: string } | null }>;
 let queries: { table: string; calls: unknown[][] }[];
+let rpcCalls: { name: string; args: Record<string, unknown> }[];
+let rpcResult: { data: unknown; error: { message: string } | null };
+/** prompt_results_superseded's answer: the answers a later one replaced on their day. */
+let replacedResult: { data: unknown; error: { message: string } | null };
+/** The answers of a read narrowed to some prompts (a funnel stage's), by those prompts. */
+let answersOf: ((promptIds: string[]) => unknown[]) | null;
 
 function fakeQuery(table: string) {
   const query = { table, calls: [] as unknown[][] };
@@ -30,12 +36,25 @@ function fakeQuery(table: string) {
     };
   }
   builder.maybeSingle = async () => tables[table];
-  builder.then = (resolve: (v: unknown) => unknown) => resolve(tables[table]);
+  builder.then = (resolve: (v: unknown) => unknown) => {
+    const ids = query.calls.find((c) => c[0] === 'in' && c[1] === 'prompt_id')?.[2];
+    return resolve(
+      answersOf && Array.isArray(ids)
+        ? { data: answersOf(ids as string[]), error: null }
+        : tables[table],
+    );
+  };
   return builder;
 }
 
 vi.mock('@/lib/supabase/scoped', () => ({
-  dbClient: async () => ({ from: (table: string) => fakeQuery(table) }),
+  dbClient: async () => ({
+    from: (table: string) => fakeQuery(table),
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      rpcCalls.push({ name, args });
+      return name === 'prompt_results_superseded' ? replacedResult : rpcResult;
+    },
+  }),
 }));
 
 const { getInsightsAnswers } = await import('./insights-answers');
@@ -64,6 +83,10 @@ const call = (table: string, method: string) =>
 
 beforeEach(() => {
   queries = [];
+  rpcCalls = [];
+  rpcResult = { data: [], error: null };
+  replacedResult = { data: [], error: null };
+  answersOf = null;
   tables = {
     brands: {
       data: { id: 'b1', name: 'Acme Coffee', brand_domains: [{ domain: 'acme.example' }] },
@@ -204,5 +227,130 @@ describe('getInsightsAnswers', () => {
   it('throws when the read fails', async () => {
     tables.prompt_results = { data: null, error: { message: 'timeout' } };
     await expect(getInsightsAnswers('b1', 'visibility')).rejects.toThrow('timeout');
+  });
+});
+
+/**
+ * One answer a day (00609): when a prompt got two answers on an engine,
+ * model and location the same UTC day, the list shows the later one, as
+ * Visibility counts it.
+ */
+describe('getInsightsAnswers, one answer a day', () => {
+  it('leaves out an answer a later one replaced on its day', async () => {
+    tables.prompt_results = {
+      data: [
+        row({ id: 'later', created_at: '2026-12-11T10:09:40.000Z' }),
+        row({ id: 'other', prompt_id: 'p2', created_at: '2026-12-11T10:09:30.000Z' }),
+        row({ id: 'earlier', created_at: '2026-12-11T10:09:10.000Z' }),
+        row({ id: 'yesterday', created_at: '2026-12-10T22:00:00.000Z' }),
+      ],
+      error: null,
+    };
+    replacedResult = { data: ['earlier'], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility');
+    expect(rpcCalls).toEqual([
+      {
+        name: 'prompt_results_superseded',
+        args: { p_brand_id: 'b1', p_day_from: '2026-12-10', p_day_to: '2026-12-11' },
+      },
+    ]);
+    expect(page.answers.map((a) => a.id)).toEqual(['later', 'other', 'yesterday']);
+  });
+
+  it('starts the next page after the last answer read, even one left out', async () => {
+    const rows = Array.from({ length: 26 }, (_, i) =>
+      row({
+        id: `r${i}`,
+        created_at: new Date(Date.UTC(2026, 11, 11, 12, 50 - i)).toISOString(),
+      }),
+    );
+    tables.prompt_results = { data: rows, error: null };
+    replacedResult = { data: ['r24'], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility');
+    expect(page.answers).toHaveLength(24);
+    expect(page.answers.map((a) => a.id)).not.toContain('r24');
+    expect(page.nextCursor).toBe(`${rows[24].created_at}|r24`);
+  });
+
+  it('asks nothing more for a page with no answers', async () => {
+    tables.prompt_results = { data: [], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility');
+    expect(page.answers).toEqual([]);
+    expect(rpcCalls).toEqual([]);
+  });
+
+  it('throws when the replaced answers can’t be read', async () => {
+    replacedResult = { data: null, error: { message: 'denied' } };
+    await expect(getInsightsAnswers('b1', 'visibility')).rejects.toThrow('denied');
+  });
+});
+
+describe('getInsightsAnswers with a funnel stage', () => {
+  const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+
+  it("reads the stage's prompts, with the topic, and only their answers", async () => {
+    rpcResult = { data: [id(1), id(2)], error: null };
+    await getInsightsAnswers('b1', 'visibility', {
+      topicId: 't1',
+      stage: 'choose',
+      days: { dayFrom: '2026-11-14', dayTo: '2026-11-20' },
+    });
+    expect(rpcCalls.filter((c) => c.name !== 'prompt_results_superseded')).toEqual([
+      {
+        name: 'insights_prompt_filter',
+        args: { p_brand_id: 'b1', p_topic_id: 't1', p_intents: ['best-top', 'recommendation'] },
+      },
+    ]);
+    expect(call('prompt_results', 'in')).toEqual([['prompt_id', [id(1), id(2)]]]);
+  });
+
+  it('reads nothing more when the stage holds no prompt', async () => {
+    const page = await getInsightsAnswers('b1', 'visibility', { stage: 'learn' });
+    expect(page).toEqual({ answers: [], nextCursor: null, pageSize: 25 });
+    expect(queries.map((q) => q.table)).toEqual(['brands']);
+  });
+
+  it('reads a big stage a few hundred prompts at a time and merges the pages newest first', async () => {
+    const ids = Array.from({ length: 700 }, (_, i) => id(i + 1));
+    rpcResult = { data: ids, error: null };
+    // Each part answers 26 answers, an hour apart, staggered by part.
+    answersOf = (part) => {
+      const n = ids.indexOf(part[0]) / 300;
+      return Array.from({ length: 26 }, (_, i) =>
+        row({
+          id: id(10_000 + n * 100 + i),
+          prompt_id: part[0],
+          created_at: new Date(Date.UTC(2026, 10, 20, 23 - i, 40 - n * 10)).toISOString(),
+        }),
+      );
+    };
+    const page = await getInsightsAnswers('b1', 'visibility', { stage: 'learn' });
+    const parts = queries.filter((q) => q.table === 'prompt_results');
+    expect(parts.map((q) => (q.calls.find((c) => c[0] === 'in')?.[2] as string[]).length)).toEqual([
+      300, 300, 100,
+    ]);
+    expect(page.answers).toHaveLength(25);
+    const times = page.answers.map((a) => a.createdAt);
+    expect([...times].sort().reverse()).toEqual(times);
+    // The first three are each part's newest: 23:40, 23:30 and 23:20.
+    expect(times.slice(0, 3)).toEqual([
+      '2026-11-20T23:40:00.000Z',
+      '2026-11-20T23:30:00.000Z',
+      '2026-11-20T23:20:00.000Z',
+    ]);
+    expect(page.nextCursor).not.toBeNull();
+  });
+
+  it('ignores a stage it doesn’t know', async () => {
+    await getInsightsAnswers('b1', 'visibility', { stage: 'nope' as never });
+    expect(rpcCalls.map((c) => c.name)).toEqual(['prompt_results_superseded']);
+    expect(call('prompt_results', 'in')).toEqual([]);
+  });
+
+  it('throws when the stage’s prompts can’t be read', async () => {
+    rpcResult = { data: null, error: { message: 'denied' } };
+    await expect(getInsightsAnswers('b1', 'visibility', { stage: 'learn' })).rejects.toThrow(
+      'denied',
+    );
   });
 });

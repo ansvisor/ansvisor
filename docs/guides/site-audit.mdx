@@ -31,7 +31,7 @@ You can also start audits from:
 - the **Pages** tab, with **Re-audit** on the pages you select;
 
 A bulk audit asks first: it lists the pages, says how many of the month's audits it uses, and leaves out pages audited in the last 7 days unless you include them. With fewer audits left than pages, the most valuable go now (on Pages, the first in the list) and the rest wait.
-- the **AI Referral Traffic** page, with **Audit page** on a landing page;
+- the **AI Traffic & Revenue** page, with **Audit page** on a landing page;
 - auto-audit, which audits your top-priority pages on its own (see [Auto-audit and settings](#auto-audit-and-settings));
 - the [MCP server](/guides/mcp-server#site-audit), with `run_site_audit`.
 
@@ -115,13 +115,15 @@ Once a page has three audits, the gauge shows its score with a range, such as **
 
 A category's score is the average of its signals, each counting the same; the total is the weighted average of the categories. A signal that couldn't be evaluated (**n/a**) is left out, so it never lowers the score. **Formula**, beside **Category breakdown**, shows the weights.
 
-**AI bot access** reads robots.txt for GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot and Google-Extended, then asks the page once as each of the first five (Google-Extended has no crawler of its own), to catch a CDN or firewall that turns them away. A bot robots.txt keeps out fails the check. A bot refused with a 4xx while robots.txt lets it in raises a warning, not a fail: the requests come from Ansvisor's servers, and a firewall that checks a crawler's published IP ranges refuses a request that only names the bot while it may let the real crawler in, so the check can't tell. A slow, busy (429) or failing (5xx) answer isn't counted as a refusal. Ansvisor asks as itself first: if the site turns that request away too, the bots aren't asked.
+**AI bot access** reads robots.txt for GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot and Google-Extended, then asks the page once as each of the first five (Google-Extended has no crawler of its own), to catch a CDN or firewall that turns them away. A bot robots.txt keeps out fails the check. A bot refused with a 4xx while robots.txt lets it in raises a warning, not a fail: the requests come from Ansvisor's servers, and a firewall that checks a crawler's published IP ranges refuses a request that only names the bot while it may let the real crawler in, so the check can't tell. A slow, busy (429) or failing (5xx) answer isn't counted as a refusal. Ansvisor asks as itself first: if the site turns that request away too, the bots aren't asked. That request comes as AnsvisorBot: [AnsvisorBot](/guides/ansvisor-bot) shows how to let it in.
 
 **Main text without JavaScript** compares the page's main text, as a browser renders it, with the HTML the first AI bot let in got during the live test, before any JavaScript ran. AI crawlers don't run JavaScript, so text only a script writes is text they never see. Menus and footers don't count; 10% or less missing passes, up to 30% warns, and more fails. With no AI bot let in, it shows n/a, and so it does when the bot got bot protection's own page with a 200 (a challenge or block page, much shorter than the page and marked as one) instead of the page, rather than counting the page's text as JavaScript's.
 
 **llms.txt presence** doesn't count toward the score: there's little evidence it helps (most llms.txt files are never requested by AI crawlers, and Google says it has no effect). The report still shows whether the site has one.
 
 On a product page (one with Product structured data), **Product description opening** checks that the description's first 40 words, or 250 characters, name the product type and at least two key attributes: a measure such as 268 g, a material, a fit or a use. ChatGPT appears to read only about that much of a description when it matches products to a shopping question. The finding shows where the opening ends. Other pages show this signal as n/a.
+
+Also on product pages, **Product structured data** checks that `Product` or `ProductGroup` JSON-LD (including `@graph`, multiple offers, `AggregateOffer`, and variants) provides `name`, `image`, `description`, `brand`, an identifier (`sku`, `mpn`, or `gtin*`), offer `price`, `priceCurrency`, and `availability`, plus valid `aggregateRating` and `review` values when present. Non-product pages show this signal as n/a.
 
 Most signals are read straight from the page, its robots.txt and its llms.txt. Thirteen, such as **Direct answer to query** and **Case study evidence**, are judged by an AI model that first works out what the page itself is about, so a page is never judged against a topic it isn't trying to cover. **Brand entity in Wikidata** looks your brand up in Wikidata.
 

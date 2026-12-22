@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 
 import { cn } from '@/lib/utils';
@@ -40,15 +41,20 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  important = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  /** An important decision (publish, upgrade): a soft gold glow in the top corner. */
+  important?: boolean;
 }) {
+  const t = useTranslations('common');
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-important={important || undefined}
         className={cn(
           'fixed top-1/2 left-1/2 z-50 grid w-full grid-cols-[minmax(0,1fr)] max-w-[calc(100%-2rem)] sm:max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
           className,
@@ -62,7 +68,7 @@ function DialogContent({
             render={<Button variant="ghost" className="absolute top-2 end-2" size="icon-sm" />}
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('close')}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -101,6 +107,23 @@ function DialogFooter({
   );
 }
 
+/** A small gold line above an important dialog's title, such as "Goes live". */
+function DialogEyebrow({ className, children, ...props }: React.ComponentProps<'p'>) {
+  return (
+    <p
+      data-slot="dialog-eyebrow"
+      className={cn(
+        'flex items-center gap-1.5 text-xs font-medium text-gold-foreground',
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-gold" />
+      {children}
+    </p>
+  );
+}
+
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
@@ -129,6 +152,7 @@ export {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogEyebrow,
   DialogFooter,
   DialogHeader,
   DialogOverlay,

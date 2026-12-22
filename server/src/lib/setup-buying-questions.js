@@ -30,35 +30,64 @@ export function onlineStoreSignal(siteType) {
   return siteType ? null : 'maybe';
 }
 
-/** The research prompt's rule for an online store's topics; '' when there is none. */
+/**
+ * The research prompt's rule for an online store's topics; '' when there is
+ * none. A store's topics are the product categories it sells, short like any
+ * topic (the owner, 2026-12-11: "Çocuk giyim", "Pantolon"); the buying
+ * questions about them are its prompts (buyingPromptsRule).
+ */
 export function buyingTopicsRule({ store, brandName, langName }) {
   if (store !== 'yes' && store !== 'maybe') return '';
   const lead =
     store === 'yes'
-      ? `ONLINE STORE: "${brandName}" sells products online, so at least a third of the topics must be BUYING topics`
-      : `ONLINE STORE: if your research shows "${brandName}" sells products online through its own store (product pages and a checkout), at least a third of the topics must be BUYING topics`;
+      ? `ONLINE STORE: "${brandName}" sells products online, so at least a third of the topics must be PRODUCT CATEGORIES it sells`
+      : `ONLINE STORE: if your research shows "${brandName}" sells products online through its own store (product pages and a checkout), at least a third of the topics must be PRODUCT CATEGORIES it sells`;
   const otherwise = store === 'maybe' ? `\nIf it doesn't sell online, ignore this rule.` : '';
   return `
-${lead}: what a shopper asks an AI assistant right before buying, where the answer compares brands and stores. For example:
-${BUYING_KINDS}
-Keep them generic: never the name "${brandName}". Write them in ${langName}, as shoppers there would ask.${otherwise}
+${lead}: a category or product type of 1-3 words, such as "Polo shirts", "Leather bags" or "Running shoes". Each later gets the questions a shopper asks right before buying as its prompts (the best brands, comparisons, a budget, where to buy originals, which model to choose), so the topic itself stays a short category, never a question.
+Keep them generic: never the name "${brandName}". Write them in ${langName}, as shoppers there would name them.${otherwise}
 `;
 }
 
-/** The structuring step's line, so the buying topics the research found are kept. */
+/** The structuring step's line, so the product categories the research found are kept. */
 export function buyingTopicsKeepRule(store) {
   if (store === 'yes') {
-    return ` This brand is an online store: at least a third of the topics must be buying topics (best brands for a product, comparisons, a budget, where to buy originals, which model to choose).`;
+    return ` This brand is an online store: at least a third of the topics must be product categories it sells, each a short category of 1-3 words (such as "Polo shirts"), never a buying question.`;
   }
   if (store === 'maybe') {
-    return ` If the research says the brand sells products online, at least a third of the topics must be buying topics (best brands for a product, comparisons, a budget, where to buy originals, which model to choose).`;
+    return ` If the research says the brand sells products online, at least a third of the topics must be product categories it sells, each a short category of 1-3 words (such as "Polo shirts"), never a buying question.`;
   }
   return '';
 }
 
-/** The rule for an online store's prompts, a line of /prompts/from-topics' rules. */
-export function buyingPromptsRule({ brandName, langName }) {
-  return `- This brand is an online store: at least 2 of each topic's 5 prompts must be BUYING questions a shopper asks right before buying, where the answer compares brands and stores:
+/**
+ * The rule for an online store's prompts, a line of /prompts/from-topics'
+ * rules: 2 of every 5 a topic gets (setup's 5, or the 10 or 25 "By topic"
+ * may ask for). `fifths` raises the share: "By topic" at the Choose stage
+ * asks 4 of every 5 (suggestion-funnel-stage.js).
+ */
+export function buyingPromptsRule({ brandName, langName, perTopic = 5, fifths = 2 }) {
+  const buying = Math.ceil((perTopic * fifths) / 5);
+  return `- This brand is an online store: at least ${buying} of each topic's ${perTopic} prompts must be BUYING questions a shopper asks right before buying, where the answer compares brands and stores:
 ${BUYING_KINDS.replace(/^- /gm, '  - ')}
   Generic, never the name "${brandName}", written as shoppers who speak ${langName} would ask.`;
+}
+
+/** Store-choice suggestions a part of a refresh writes at least, for an online store. */
+export const MIN_STORE_CHOICE = 3;
+
+/**
+ * The prompt suggestions' rule for an online store (a site typed
+ * 'ecommerce', or one with a product catalog): a few questions where the
+ * answer picks a STORE, not a product, since that is where a store or a
+ * marketplace is named (the customer meeting, 15 Dec 2026: "where to buy
+ * original phones", "the most reliable site for electronics"). '' for any
+ * other brand.
+ *
+ * @param {{ store: boolean, brandName: string, count?: number }} input
+ */
+export function storeChoiceRule({ store, brandName, count = MIN_STORE_CHOICE }) {
+  if (!store) return '';
+  return `
+- WHERE SHOPPERS BUY: "${brandName}" sells online, and AI answers name stores when a shopper asks where to buy. At least ${count} suggestions must be such store-choice questions about the product categories it sells: where to buy an original or warranted product ("where to buy an original iPhone with warranty"), the most reliable or cheapest online store for a category, where to buy it with installments, a campaign or fast delivery, or how online stores for it compare. Generic: never the name "${brandName}" nor another store's name.`;
 }

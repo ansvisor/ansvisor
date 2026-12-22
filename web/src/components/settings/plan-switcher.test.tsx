@@ -7,6 +7,7 @@ import trMessages from '../../../messages/tr.json';
 import { mergeMessages, type Messages } from '@/i18n/messages';
 import { toast } from 'sonner';
 import { RoleProvider } from '@/components/providers/role-provider';
+import { PlanProvider } from '@/components/providers/plan-provider';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
 import type { TeamRole } from '@/components/providers/role-provider';
 import { sendCancelFeedback } from '@/lib/actions/cancel-feedback';
@@ -48,6 +49,9 @@ async function render(
     chatAgentic = false,
     addOns,
     locale = 'en',
+    contractPlan = null,
+    agencyOffer,
+    selfServe,
   }: {
     status?: string;
     interval?: string;
@@ -60,6 +64,12 @@ async function render(
     addOns?: { prompts: number; brands: number };
     /** The interface language: Turkish over English, as the app loads it. */
     locale?: 'en' | 'tr';
+    /** An agency contract plan on the workspace (00618). */
+    contractPlan?: 'agency_10' | 'agency_25' | null;
+    /** The agency plans and periods Billing offers (agency PR 1). */
+    agencyOffer?: { agency_10: ('month' | 'year')[]; agency_25: ('month' | 'year')[] } | null;
+    /** The agency plan was bought in Billing, on its Stripe price. */
+    selfServe?: boolean;
   } = {},
 ) {
   await act(async () => {
@@ -72,20 +82,27 @@ async function render(
       >
         <ChatAgenticProvider enabled={chatAgentic}>
           <RoleProvider role={role}>
-            <PlanSwitcher
-              subscription={{
-                planId,
-                status,
-                currentPeriodEnd: null,
-                cancelAtPeriodEnd,
-                priceAmount: 49,
-                interval,
-                addOns,
-              }}
-              onUpdate={onUpdate}
-              organizationId="org1"
-              trialOffered={trialOffered}
-            />
+            <PlanProvider
+              planId={planId === 'enterprise' ? 'enterprise' : 'growth'}
+              contractPlan={contractPlan}
+            >
+              <PlanSwitcher
+                subscription={{
+                  planId,
+                  status,
+                  currentPeriodEnd: null,
+                  cancelAtPeriodEnd,
+                  priceAmount: 49,
+                  interval,
+                  addOns,
+                  agencyOffer,
+                  selfServe,
+                }}
+                onUpdate={onUpdate}
+                organizationId="org1"
+                trialOffered={trialOffered}
+              />
+            </PlanProvider>
           </RoleProvider>
         </ChatAgenticProvider>
       </NextIntlClientProvider>,
@@ -191,9 +208,10 @@ describe('the plan cards', () => {
         '1 brand and 3,000 prompts to start, more by contract',
         'Every answer engine, Claude by contract',
         'Unlimited content briefs, opportunities and site audits',
-        'SSO / SAML, priority support and an SLA',
+        'SSO / SAML on request, priority support and an SLA',
         'Invoice billing and API access',
         'Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter',
+        'Activity log: who changed what, with CSV export',
       ],
     });
     expect(cardText().Starter).toContain('This includes:');
@@ -336,7 +354,7 @@ describe('the plan cards', () => {
     for (const point of [
       '1 brand and 3,000 prompts to start, more by contract',
       'Every answer engine, Claude by contract',
-      'SSO / SAML, priority support and an SLA',
+      'SSO / SAML on request, priority support and an SLA',
       'Invoice billing and API access',
     ]) {
       expect(container.textContent).toContain(point);
@@ -387,15 +405,15 @@ describe('the billing period', () => {
     expect(growth.textContent).toContain('$2,390/yr');
   });
 
-  it('marks the period shown, filled dark, and only that one', async () => {
+  it('marks the period shown, in the menu’s cream, and only that one', async () => {
     await render('starter', { status: 'trialing' });
     const pressed = () =>
       [...container.querySelectorAll<HTMLButtonElement>('[role="group"] button')]
         .filter((b) => b.getAttribute('aria-pressed') === 'true')
-        .map((b) => [b.textContent, b.classList.contains('bg-primary')]);
+        .map((b) => [b.textContent, b.classList.contains('bg-card')]);
     const filled = () =>
       [...container.querySelectorAll<HTMLButtonElement>('[role="group"] button')].filter((b) =>
-        b.classList.contains('bg-primary'),
+        b.classList.contains('bg-card'),
       );
 
     expect(pressed()).toEqual([['Monthly', true]]);
@@ -699,7 +717,7 @@ describe('choosing a plan once the old one has ended', () => {
     });
   });
 
-  it('marks the chosen way to start, filled dark, and only that one', async () => {
+  it('marks the chosen way to start, in the menu’s cream, and only that one', async () => {
     await render('starter', { status: 'incomplete', trialOffered: true });
     const choices = () => [...container.querySelectorAll<HTMLButtonElement>('[data-choice]')];
     const chosen = () =>
@@ -708,7 +726,7 @@ describe('choosing a plan once the old one has ended', () => {
         .map((b) => b.dataset.choice);
     const filled = () =>
       choices()
-        .filter((b) => b.classList.contains('bg-primary'))
+        .filter((b) => b.classList.contains('bg-card'))
         .map((b) => b.dataset.choice);
 
     // Monthly at first, where the first-month offer is; no demo, which is onboarding's.
@@ -717,7 +735,7 @@ describe('choosing a plan once the old one has ended', () => {
     expect(chosen()).toEqual(['month']);
     expect(filled()).toEqual(['month']);
     expect(container.querySelector('[data-choice="month"]')!.className).toContain(
-      'text-primary-foreground',
+      'text-foreground',
     );
 
     for (const choice of ['trial', 'year'] as const) {
@@ -896,10 +914,11 @@ describe('the plan cards in another language', () => {
       'Looker Studio',
     ]);
     expect(Custom).toContain('Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle');
-    expect(Custom).toContain('SSO / SAML, öncelikli destek ve SLA');
+    expect(Custom).toContain('Talep üzerine SSO / SAML, öncelikli destek ve SLA');
     expect(Custom).toContain(
       'Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter',
     );
+    expect(Custom).toContain('Etkinlik kaydı: kim neyi değiştirdi, CSV dışa aktarma ile');
     // The custom plan's Chat points are Growth's, in "Everything in Growth".
     expect(Custom).not.toContain('Sohbet ve Ajanlar');
     expect(Custom).not.toContain('Kendi başına yayın yapan ajanlarla tam otomatik');
@@ -990,9 +1009,205 @@ describe('a plan under contract (Enterprise)', () => {
     expect(container.querySelector('[data-slot="contact-to-cancel"]')).toBeNull();
   });
 
+  it('names an agency contract plan as managed by contract, not the custom card (00618)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    try {
+      await render('enterprise', { contractPlan: 'agency_25' });
+      expect(container.querySelector('[data-slot="plan-managed"]')?.textContent).toContain(
+        'Your Agency 25 plan is managed by contract. To change it, contact us.',
+      );
+      expect(cardText().Custom).not.toContain('Your plan');
+      expect(changeButtons()).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('treats any plan the app doesn’t sell as a contract, never as an upgrade to everything', async () => {
     await render('legacy_custom');
     expect(changeButtons()).toEqual([]);
     expect(container.querySelector('[data-slot="plan-managed"]')).not.toBeNull();
+  });
+});
+
+/**
+ * Agency 10 and Agency 25 beside Growth (agency PR 1): shown only where staff
+ * turned agency plans on and the period has a Stripe price (the API's
+ * agencyOffer), bought through api/stripe/agency, and one bought here is the
+ * customer's to change or cancel, like Growth.
+ */
+describe('the agency plan cards', () => {
+  const BOTH = { agency_10: ['month', 'year'], agency_25: ['month', 'year'] } as {
+    agency_10: ('month' | 'year')[];
+    agency_25: ('month' | 'year')[];
+  };
+  const agencyCard = (preset: string) =>
+    container.querySelector<HTMLElement>(`[data-plan-card="${preset}"]`);
+  const agencyButton = (preset: string) =>
+    container.querySelector<HTMLButtonElement>(`button[data-agency-buy="${preset}"]`);
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('are hidden without the offer: agency plans off, or no price set', async () => {
+    await render('growth');
+    expect(agencyCard('agency_10')).toBeNull();
+    expect(agencyCard('agency_25')).toBeNull();
+    await render('growth', { agencyOffer: null });
+    expect(agencyCard('agency_10')).toBeNull();
+    await render('growth', { agencyOffer: { agency_10: [], agency_25: [] } });
+    expect(agencyCard('agency_10')).toBeNull();
+    expect(agencyCard('agency_25')).toBeNull();
+  });
+
+  it('show only the plans and periods with a price', async () => {
+    await render('growth', { agencyOffer: { agency_10: ['month'], agency_25: [] } });
+    expect(agencyCard('agency_10')).not.toBeNull();
+    expect(agencyCard('agency_25')).toBeNull();
+    await click('AnnualSave 20%');
+    expect(agencyCard('agency_10')).toBeNull();
+  });
+
+  it('sit between Growth and Custom, with Growth’s features and their own limits', async () => {
+    await render('growth', { agencyOffer: BOTH });
+    expect(planCards().map(([name]) => name)).toEqual([
+      'Starter',
+      'Growth',
+      'Agency 10',
+      'Agency 25',
+      'Custom',
+    ]);
+    expect(cards()['Agency 10']).toEqual([
+      '10 brands',
+      '1,000 prompts tracked',
+      '12x AI usage',
+      '125 content briefs a month',
+      expect.stringMatching(/site audits a month$/),
+    ]);
+    expect(cardText()['Agency 10']).toContain('Everything in Growth, plus:');
+    expect(agencyButton('agency_10')?.textContent).toBe('Upgrade to Agency 10');
+  });
+
+  it('leave buying to admins', async () => {
+    await render('growth', { agencyOffer: BOTH, role: 'manager' });
+    expect(agencyCard('agency_10')).not.toBeNull();
+    expect(agencyButton('agency_10')).toBeNull();
+  });
+
+  it('buy through the agency route, and read the plan again once it opened', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url === '/api/stripe/agency'
+          ? Response.json({ status: 'opened' })
+          : Response.json({ planId: 'enterprise', status: 'active', interval: 'month' }),
+      ),
+    );
+    await render('growth', { agencyOffer: BOTH });
+    await act(async () => agencyButton('agency_25')!.click());
+    const dialog = document.querySelector('[data-slot="agency-buy-dialog"]')!;
+    expect(dialog.textContent).toContain('Agency 25');
+    await act(async () => {
+      [...dialog.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === 'Confirm Change')!
+        .click();
+    });
+    expect(fetch).toHaveBeenCalledWith('/api/stripe/agency', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preset: 'agency_25', interval: 'month' }),
+    });
+    await vi.waitFor(() =>
+      expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ planId: 'enterprise' })),
+    );
+    expect(toast.success).toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it('go to Stripe’s checkout when there is no plan to switch', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ url: 'https://checkout.stripe.com/c/1' })),
+    );
+    await render('starter', { status: 'canceled', agencyOffer: BOTH });
+    await act(async () => agencyButton('agency_10')!.click());
+    const dialog = document.querySelector('[data-slot="agency-buy-dialog"]')!;
+    await act(async () => {
+      [...dialog.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === 'Continue to payment')!
+        .click();
+    });
+    expect(assign).toHaveBeenCalledWith('https://checkout.stripe.com/c/1');
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it('say nothing changed when the card is declined', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ code: 'payment_failed' }, { status: 402 })),
+    );
+    await render('growth', { agencyOffer: BOTH });
+    await act(async () => agencyButton('agency_10')!.click());
+    const dialog = document.querySelector('[data-slot="agency-buy-dialog"]')!;
+    await act(async () => {
+      [...dialog.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === 'Confirm Change')!
+        .click();
+    });
+    expect(toast.error).toHaveBeenCalledWith("The payment didn't go through.", expect.anything());
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it('say the last payment is still being confirmed, buying nothing twice', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ code: 'payment_pending' }, { status: 409 })),
+    );
+    await render('starter', { status: 'incomplete', agencyOffer: BOTH });
+    await act(async () => agencyButton('agency_10')!.click());
+    const dialog = document.querySelector('[data-slot="agency-buy-dialog"]')!;
+    await act(async () => {
+      [...dialog.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === 'Continue to payment')!
+        .click();
+    });
+    expect(toast).toHaveBeenCalledWith(
+      'Your payment is being confirmed. Your agency plan opens as soon as Stripe confirms it.',
+    );
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="agency-buy-dialog"]')).toBeNull();
+  });
+
+  it('make one bought here the customer’s own: Your plan, the others to move to, and Cancel', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    try {
+      await render('enterprise', { contractPlan: 'agency_10', selfServe: true, agencyOffer: BOTH });
+      expect(container.querySelector('[data-slot="plan-managed"]')).toBeNull();
+      expect(cardText()['Agency 10']).toContain('Your plan');
+      expect(agencyButton('agency_10')).toBeNull();
+      expect(agencyButton('agency_25')?.textContent).toBe('Upgrade to Agency 25');
+      expect(button('Downgrade to Growth')).toBeDefined();
+      expect(button('Cancel Subscription')).toBeDefined();
+      expect(container.querySelector('[data-slot="contact-to-cancel"]')).toBeNull();
+      // Its other period is a period switch, not a new plan.
+      await click('AnnualSave 20%');
+      expect(agencyButton('agency_10')?.textContent).toBe('Switch to annual billing');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('keep one set up by contract managed by contract, with no way to buy', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    try {
+      await render('enterprise', { contractPlan: 'agency_10', agencyOffer: BOTH });
+      expect(container.querySelector('[data-slot="plan-managed"]')).not.toBeNull();
+      expect(agencyButton('agency_10')).toBeNull();
+      expect(agencyButton('agency_25')).toBeNull();
+      expect(button('Cancel Subscription')).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

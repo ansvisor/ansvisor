@@ -4,7 +4,9 @@ import { readFile, readdir } from 'node:fs/promises';
 /**
  * The demo brand is read-only (00380): a signed-in person's writes that name
  * a demo brand are refused with 402 demo_brand, whatever the plan; every
- * write route under /api is either guarded or open with a reason.
+ * write route under /api is either guarded or open with a reason. A brand
+ * Ansvisor staff stopped (00624) is refused on the same routes with 403
+ * brand_stopped.
  */
 
 const reads = [];
@@ -25,12 +27,20 @@ vi.mock('../config/supabase.js', () => ({
           read.wanted = new Set(ids);
           return chain;
         },
+        // `.not(column, 'is', null)`: the rows where the column is set.
+        not: (column) => {
+          read.notNull = column;
+          return chain;
+        },
         then: (resolve, reject) =>
           Promise.resolve(
             failWith
               ? { data: null, error: { message: failWith } }
               : {
-                  data: (rows[table] ?? []).filter((row) => read.wanted.has(row.id)),
+                  data: (rows[table] ?? []).filter(
+                    (row) =>
+                      read.wanted.has(row.id) && (!read.notNull || row[read.notNull] != null),
+                  ),
                   error: null,
                 },
           ).then(resolve, reject),
@@ -44,6 +54,7 @@ vi.mock('../lib/logger.js', () => ({
 }));
 
 const {
+  BRAND_STOPPED,
   DEMO_BRAND,
   DEMO_GUARDED,
   DEMO_OPEN,
@@ -53,6 +64,7 @@ const {
   demoRouteFor,
   isDemoBrand,
   isDemoBrandRow,
+  isStoppedBrand,
   refuseDemoBrandWrites,
 } = await import('./demo-brand.js');
 
@@ -320,6 +332,71 @@ describe('refuseDemoBrandWrites', () => {
   });
 });
 
+describe('a brand Ansvisor staff stopped (00624)', () => {
+  const STOPPED = '44444444-4444-4444-4444-444444444444';
+  const STOPPED_OPP = '44444444-4444-4444-4444-4444444444b1';
+
+  beforeEach(() => {
+    rows.brands.push({ id: STOPPED, is_demo: false, staff_stopped_at: '2026-12-14T10:00:00Z' });
+    rows.content_opportunities.push({ id: STOPPED_OPP, brand_id: STOPPED });
+  });
+
+  function expectStopped({ res, next }, label) {
+    expect(next, label).not.toHaveBeenCalled();
+    expect(res.status, label).toHaveBeenCalledWith(403);
+    expect(res.json, label).toHaveBeenCalledWith(BRAND_STOPPED);
+  }
+
+  it('refuses a write naming it, or a row of it, with 403 brand_stopped', async () => {
+    expectStopped(await run({ path: `/prompts/suggestions/${STOPPED}/refresh` }), 'path');
+    expectStopped(await run({ path: '/tracking/check', body: { brandId: STOPPED } }), 'body');
+    expectStopped(
+      await run({ method: 'PATCH', path: `/content/${STOPPED_OPP}/status` }),
+      'opportunity',
+    );
+    expect(BRAND_STOPPED).toMatchObject({
+      success: false,
+      error: 'brand_stopped',
+      code: 'brand_stopped',
+    });
+  });
+
+  it('reads it every time: staff start it again, and the next write goes on', async () => {
+    expectStopped(await run({ path: '/tracking/check', body: { brandId: STOPPED } }), 'stopped');
+    rows.brands.find((brand) => brand.id === STOPPED).staff_stopped_at = null;
+    expectPassed(await run({ path: '/tracking/check', body: { brandId: STOPPED } }), 'started');
+  });
+
+  it('answers the demo brand first, and lets other brands and reads through', async () => {
+    expectRefused(
+      await run({ path: '/content/bulk/status', body: { ids: [DEMO_OPP, STOPPED_OPP] } }),
+      'demo and stopped',
+    );
+    expectPassed(await run({ path: '/tracking/check', body: { brandId: REAL } }), 'real');
+    expectPassed(
+      await run({ method: 'GET', path: '/tracking/check', body: { brandId: STOPPED } }),
+      'read',
+    );
+  });
+
+  it('tells whether any brand is stopped, reading nothing for no ids', async () => {
+    expect(await isStoppedBrand([REAL, STOPPED])).toBe(true);
+    expect(await isStoppedBrand(REAL)).toBe(false);
+    reads.length = 0;
+    expect(await isStoppedBrand([null, 'x'])).toBe(false);
+    expect(reads).toEqual([]);
+  });
+
+  it('answers 500 when the brand can’t be read', async () => {
+    // The demo check remembered it; the stopped read fails.
+    await isDemoBrand(STOPPED);
+    failWith = 'timeout';
+    const { res, next } = await run({ path: '/tracking/check', body: { brandId: STOPPED } });
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(500);
+  });
+});
+
 describe('isDemoBrand', () => {
   it('remembers each brand for good: a brand never turns into a demo brand or back', async () => {
     expect(await isDemoBrand([REAL, DEMO])).toBe(true);
@@ -480,8 +557,12 @@ describe('coverage of the write routes', () => {
       (file) => file !== 'index.js' && !index.includes(`from './${file}'`),
     );
     expect(outside.sort()).toEqual([
+      // An account export's .zip (a link the web signed with CRON_SECRET for an Admin): a read.
+      'account-exports.js',
       // Anakin's finished jobs (ANAKIN_WEBHOOK_SECRET): a task a run submitted, by its job id.
       'anakin-callback.js',
+      // An answer export's file (a link the web signed with CRON_SECRET): a read.
+      'answer-exports.js',
       'bot-ingest.js',
       'cloro-callback.js',
       // A person's Today ranking for the AEO Operator (CRON_SECRET, called by the web): a read.
@@ -502,8 +583,22 @@ describe('coverage of the write routes', () => {
       // Chat's scheduled jobs' e-mails (CRON_SECRET, called by the web's worker): a job's own
       // recipients, checked as they are sent; nothing a demo brand writes.
       'internal-chat-schedules.js',
+      // An invitation's e-mail (CRON_SECRET, called by the web): no brand, only the invitation.
+      'internal-invite-email.js',
+      // Saved prompts' keyword analysis (CRON_SECRET, called by the web): refuses a demo, paused
+      // or stopped brand itself, before claiming it.
+      'internal-new-prompt-volumes.js',
+      // The staff Sentiment page's repair (CRON_SECRET, called by the web's staff page): every
+      // brand's answers but the demo ones, which the job skips itself.
+      'internal-sentiment-repair.js',
+      // The staff Tracking health page's read (CRON_SECRET, called by the web's staff page):
+      // reads only, no brand's write.
+      'internal-tracking-health.js',
       // The first run after a payment (CRON_SECRET): refuses a demo brand itself.
       'internal-trigger-tracking.js',
+      // Data warehouse export (CRON_SECRET, after the web checked the Admin and the plan): a
+      // test file in the customer's bucket and a pass; the sweep skips demo brands.
+      'internal-warehouse-exports.js',
       // The free report card's form on www.ansvisor.com: no sign-in and no brand (00472).
       'public-report-card.js',
       // The Slack app's clicks (SLACK_SIGNING_SECRET): its post's demo brand is refused before

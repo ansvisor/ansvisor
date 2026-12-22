@@ -29,4 +29,19 @@ describe('getTrackingCountries', () => {
       { code: 'US', models: ['aimode'] },
     ]);
   });
+
+  it("offers the second answer provider's countries when it answers", async () => {
+    vi.stubEnv('PLATFORM_PROVIDER', ' Anakin ');
+    try {
+      const countries = await getTrackingCountries();
+      // Its list adds countries the first one's lists don't name.
+      expect(countries.length).toBeGreaterThan(200);
+      const pl = countries.find((c) => c.code === 'PL');
+      // Every engine but Gemini, which answers only where its list says.
+      expect(pl?.models).toEqual(['chatgpt', 'aimode', 'aioverview', 'bing_aimode', 'meta_ai']);
+      expect(countries.find((c) => c.code === 'KE')?.models).toContain('aimode');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

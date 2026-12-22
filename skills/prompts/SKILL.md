@@ -24,7 +24,7 @@ Keeps the brand's tracked prompts on what matters. It proposes prompts to add, f
 4. `get_fanouts`: the sub-questions engines searched behind the brand's answers, how often, and whether each is tracked.
 5. `get_gsc_queries`: the brand's Search Console queries with their clicks, impressions and position, now and before, or that Search Console isn't connected.
 6. `get_prompt_performance` for the last 28 days and for the 28 days before, lowest visibility first, 50 prompts at most: each prompt's mentions and citations in each period.
-7. `get_prompt_volumes`: each prompt's estimated searches a month, where known.
+7. `get_prompt_volumes`: each prompt's Demand level (High, Medium or Low), where known.
 
 ## Steps
 
@@ -37,7 +37,7 @@ Keeps the brand's tracked prompts on what matters. It proposes prompts to add, f
 
 ### Prompts to pause
 
-5. Propose pausing a prompt only when all of these hold: it has been tracked for 8 weeks or more; in both periods its answers neither named nor cited the brand (mentions and citations 0); and its searches a month are unknown or among the brand's lowest. A prompt the brand appeared on, or one tracked less than 8 weeks, stays.
+5. Propose pausing a prompt only when all of these hold: it has been tracked for 8 weeks or more; in both periods its answers neither named nor cited the brand (mentions and citations 0); and its Demand is Low or not known yet. A prompt the brand appeared on, or one tracked less than 8 weeks, stays.
 6. Out of scope is the person's call, never yours: a prompt is out of scope only when the person said so, in this chat or the agent's instructions (a topic, product, market or language they no longer cover). A prompt that only looks off-topic to you goes under "Worth a look", with no change proposed.
 7. Propose ten at most, the longest tracked first.
 
@@ -49,7 +49,7 @@ Keeps the brand's tracked prompts on what matters. It proposes prompts to add, f
 ## Output
 
 1. "To add": a table: Prompt, Topic, Evidence (its source and numbers), Why it matters.
-2. "To pause": a table: Prompt, Tracked since, Mentions and citations in both periods, Searches a month, Why.
+2. "To pause": a table: Prompt, Tracked since, Mentions and citations in both periods, Demand, Why.
 3. "Worth a look": prompts that may be out of scope, each with the reason, for the person to decide.
 4. The tracking budget: the brand's active prompts and their locations now and after the changes, and the plan's limit for the workspace.
 5. One line on Undo: each addition and pause is in the Activity log with Undo, and a paused prompt keeps its history.
@@ -58,5 +58,5 @@ Keeps the brand's tracked prompts on what matters. It proposes prompts to add, f
 
 - Never add or pause a prompt any other way than with its card.
 - Don't add topics or dismiss suggestions: list them for the person instead.
-- Never make up a volume or a Search Console number: write "unknown" where none is known.
+- Never make up a Demand level or a Search Console number, and never give a number of AI searches: write "unknown" where none is known.
 - Never promise that a new prompt will show the brand in AI answers.

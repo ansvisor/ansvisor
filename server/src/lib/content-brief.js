@@ -11,6 +11,7 @@ import {
 import { inputSources, readDraftInputs } from './content-inputs.js';
 import { brandFactSources } from './content-brand-facts.js';
 import { NO_LINK_TARGETS, linkKey, readLinkTargets } from './content-links.js';
+import { standardsBlock } from './content-rules.js';
 import { logger } from './logger.js';
 import { getLanguageName } from './languages.js';
 import {
@@ -535,7 +536,7 @@ export async function rebuildDraftBrief({
     supabaseAdmin
       .from('brands')
       .select(
-        'name, industry, description, organization_id, language, site_type, shopping_mode_enabled',
+        'name, industry, description, organization_id, language, site_type, shopping_mode_enabled, content_rules',
       )
       .eq('id', brandId)
       .single(),
@@ -580,6 +581,8 @@ export async function rebuildDraftBrief({
     sources: linkable(linkTargets.sources, BRIEF_LINK_PAGES.sources),
   };
   const brand = brandRes.data;
+  // The brand's standards (Settings › Content rules): the brief plans to them.
+  brand.standards = standardsBlock(brand.content_rules);
   const prompts = (promptsRes.data ?? []).map((p) => p.text);
   // The rules only with the brief rules on: the brief plans to them then, and may say their numbers.
   const planTo = briefRulesOn() ? rules : [];
@@ -1245,7 +1248,7 @@ export function buildBriefPrompt({
   return `Brand: ${brand?.name || 'Unknown'}
 Industry: ${brand?.industry || 'Not specified'}
 ${siteTypeLine(brand)}Description: ${brand?.description || 'N/A'}
-
+${brand?.standards ? `\n${brand.standards}\n` : ''}
 Page: ${draft.title || 'Untitled'}
 Page type: ${pageTypeFormat(draft.page_type)}
 ${leans ? `Its sections lean to: ${leans}.\n` : ''}${draft.method === 'optimize' && draft.source_url ? `Existing page to improve: ${draft.source_url}` : 'A new page.'}

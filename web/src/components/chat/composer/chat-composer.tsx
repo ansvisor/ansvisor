@@ -211,6 +211,7 @@ export function ChatComposer({
   onSteer,
   chips = [],
   onRemoveChip,
+  pagePicker,
   draft,
   ghost,
   references: pageReferences = [],
@@ -254,6 +255,8 @@ export function ChatComposer({
   chips?: ComposerChip[];
   /** × on a chip: the page drops it for this chat. */
   onRemoveChip?: (key: string) => void;
+  /** "Add workspace page" after the date range (Chat's own page): picks a page for Chat to read. */
+  pagePicker?: ReactNode;
   /** A question or an object the page hands the box (Ask about this, a suggestion). */
   draft?: ComposerDraft | null;
   /**
@@ -867,6 +870,7 @@ export function ChatComposer({
           );
         })}
         {!chips.some((chip) => chip.key === 'dates') && <RangeChip running={running} />}
+        {pagePicker}
       </div>
       <div
         ref={shell}

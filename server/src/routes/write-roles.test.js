@@ -21,6 +21,9 @@ import { describe, expect, it } from 'vitest';
 
 /** Open to every member of the brand's workspace, each with its reason. */
 const OPEN = {
+  // Delete account (account.js): the person's own account, any role, only
+  // when they are the workspace's only person.
+  'DELETE /api/account/workspace': "Deletes the person's own workspace and account.",
   // Action Center: working on actions and tasks is daily work (actions RLS).
   'POST /api/action-center/signals/:id/rescore': 'Scores a signal again, no model.',
   'POST /api/action-center/tasks/:id/check': 'Check now on a task.',
@@ -28,6 +31,8 @@ const OPEN = {
   'POST /api/action-center/audits': 'Send to Action Center from Site Audit.',
   'POST /api/action-center/content-drafts': 'Send to Action Center from a draft.',
   'POST /api/action-center/products': 'Send to Action Center from Product Visibility.',
+  'POST /api/action-center/actions/:id/went-live':
+    "Marks an action's change live as it is completed: measured, no model.",
   'POST /api/content/:id/action': 'Send an opportunity to the Action Center.',
   'POST /api/mentions/action': 'Send mentions to the Action Center.',
   'POST /api/topics/:id/gap-action': "Send a topic's biggest gap to the Action Center.",
@@ -71,6 +76,8 @@ const OPEN = {
   'POST /api/demo': 'Opens the demo brand, for any member.',
   // Ads: asking to hear when a later ad platform is ready is anyone's (ADS-01 §3.5).
   'POST /api/ads/connections/notify': 'Notify me: logged once per person; nothing runs or costs.',
+  'POST /api/ads/early-access':
+    'Contact us for Ads early access: logged once per person and e-mailed to the team; nothing runs or costs.',
 };
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');

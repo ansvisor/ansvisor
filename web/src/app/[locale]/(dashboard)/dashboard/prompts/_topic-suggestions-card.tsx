@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,10 @@ import {
   ChevronDown,
   ChevronRight,
   ShoppingBag,
+  ArrowRight,
+  Search,
+  SearchCheck,
+  BarChart3,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -27,6 +32,9 @@ import {
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { readWithOneRetry, type ReadFailure } from '@/lib/api-failure';
+import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
+import { DISCOVER_TOPICS_HREF, byIdeaStrength } from '@/lib/topic-ideas';
+import { cn } from '@/lib/utils';
 import { SuggestionsLoadError } from './_suggestions-load-error';
 
 interface Props {
@@ -34,6 +42,12 @@ interface Props {
   /** admin/manager only — read-only card when false (#463). */
   canManage: boolean;
   onAccepted?: () => void;
+  /**
+   * Once the tab's own data is in: the stored ideas are read then, so the
+   * closed card names them (topic suggestions mockup, 2026-12-11) without
+   * holding up the tab's read in Next's server-action queue (#313).
+   */
+  ready?: boolean;
 }
 
 /** localStorage key remembering whether the card is expanded across visits. */
@@ -42,7 +56,24 @@ const EXPANDED_KEY = 'aeo:topic-suggestions-expanded';
 /** Ideas shown before "N more suggestions": three rows of two (the owner's mockup, 2026-11-30). */
 const SHOWN = 6;
 
-export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) {
+/** Ideas the closed card names before "+N". */
+const NAMED = 2;
+
+/**
+ * The badge of an idea from the brand's own data (the owner's topic plan,
+ * 2026-12-11), in the colour the Suggestions tab gives the same source: the
+ * catalog cream and gold, Search Console green, GA4 orange, and the AI
+ * engines' own searches green as in the owner's mockup, with a plain search
+ * icon. The model's ideas have none.
+ */
+const SOURCE_BADGES = {
+  catalog: { Icon: ShoppingBag, tone: LABEL_TONE.yours, icon: LABEL_ICON.yours },
+  gsc: { Icon: SearchCheck, tone: LABEL_TONE.searchConsole, icon: LABEL_ICON.searchConsole },
+  ga: { Icon: BarChart3, tone: LABEL_TONE.analytics, icon: LABEL_ICON.analytics },
+  fanout: { Icon: Search, tone: LABEL_TONE.searchConsole, icon: LABEL_ICON.searchConsole },
+} as const;
+
+export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = false }: Props) {
   const [suggestions, setSuggestions] = useState<TopicSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -62,7 +93,6 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   const tManagers = useTranslations('managersOnly');
-  const tCatalog = useTranslations('prompts.topicSuggestions.catalog');
   const t = useTranslations('prompts.topicSuggestions');
   const tSuggestions = useTranslations('prompts.suggestions');
 
@@ -98,7 +128,7 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
     // Once more by itself when the API didn't answer, as while it restarts.
     const read = await readWithOneRetry(() => getTopicSuggestions(brandId));
     if (read.ok) {
-      setSuggestions(read.suggestions);
+      setSuggestions(byIdeaStrength(read.suggestions));
       setLoaded(true);
     } else {
       setError(read);
@@ -106,11 +136,11 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
     setLoading(false);
   }, [brandId]);
 
-  // Fetch ONLY once the card is actually expanded — never on page load. The
-  // collapsed strip must not fire a server action (#313: a mount-time call
-  // would sit first in Next's serialized action queue and stall the
-  // leaderboard's own data fetch behind it). Generation is a separate,
-  // explicit button — this fetch only reads persisted rows.
+  // Fetch once the card is expanded, or once the tab's own data is in
+  // (`ready`) — never on page load. A mount-time call would sit first in
+  // Next's serialized action queue and stall the leaderboard's own data
+  // fetch behind it (#313). Generation is a separate, explicit button —
+  // this fetch only reads persisted rows.
   useEffect(() => {
     setLoaded(false);
     setSuggestions([]);
@@ -118,11 +148,11 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
   }, [brandId]);
 
   useEffect(() => {
-    if (expanded && !loaded && !loading) {
+    if ((expanded || ready) && !loaded && !loading && !error) {
       load();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expanded, loaded, brandId]);
+  }, [expanded, ready, loaded, brandId]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -167,8 +197,45 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
       .finally(() => setPendingId(null));
   };
 
+  /** Why an idea is suggested, in the brand's own numbers; null for the model's. */
+  const evidence = (s: TopicSuggestion): string | null => {
+    switch (s.source) {
+      case 'catalog':
+        return s.sourceData
+          ? t('catalog.evidence', {
+              category: s.sourceData.category,
+              inStock: s.sourceData.inStock,
+            })
+          : null;
+      case 'gsc':
+        return s.sourceData
+          ? t('gsc.evidence', {
+              query: s.sourceData.query,
+              impressions: s.sourceData.impressions,
+            })
+          : null;
+      case 'ga':
+        return s.sourceData
+          ? t('ga.evidence', {
+              page: s.sourceData.title ?? s.sourceData.page,
+              sessions: s.sourceData.sessions,
+            })
+          : null;
+      case 'fanout':
+        return s.sourceData
+          ? t('fanout.evidence', { query: s.sourceData.query, count: s.sourceData.answers })
+          : null;
+      default:
+        return null;
+    }
+  };
+
   const hiddenCount = Math.max(0, suggestions.length - SHOWN);
   const shown = showAll ? suggestions : suggestions.slice(0, SHOWN);
+  // Closed, with ideas: an open strip naming them, and the way to them.
+  const strip = !expanded && loaded && suggestions.length > 0;
+  const named = suggestions.slice(0, NAMED).map((s) => s.name);
+  const unnamed = suggestions.length - named.length;
 
   return (
     <Card id="topic-opportunities" className="gap-0 py-0">
@@ -184,14 +251,31 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
           ) : (
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           )}
-          <CardTitle className="text-sm font-semibold">{t('title')}</CardTitle>
-          <Info
-            className="h-3.5 w-3.5 shrink-0 cursor-help text-muted-foreground"
-            aria-label={t('info')}
-          >
-            <title>{t('info')}</title>
-          </Info>
-          {loading ? (
+          {strip ? (
+            <span data-topic-ideas-strip className="flex min-w-0 items-center gap-2 text-sm">
+              <Sparkles className={cn('h-4 w-4 shrink-0', LABEL_ICON.yours)} />
+              <CardTitle className="shrink-0 text-sm font-semibold">
+                {t('strip.count', { count: suggestions.length })}
+              </CardTitle>
+              <span className="min-w-0 truncate text-muted-foreground">
+                {t('strip.names', {
+                  names: named.join(', '),
+                  more: unnamed,
+                })}
+              </span>
+            </span>
+          ) : (
+            <>
+              <CardTitle className="text-sm font-semibold">{t('title')}</CardTitle>
+              <Info
+                className="h-3.5 w-3.5 shrink-0 cursor-help text-muted-foreground"
+                aria-label={t('info')}
+              >
+                <title>{t('info')}</title>
+              </Info>
+            </>
+          )}
+          {strip ? null : loading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
           ) : loaded && suggestions.length > 0 ? (
             <Badge variant="secondary" className="text-xs tabular-nums">
@@ -204,6 +288,17 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
           )}
         </button>
         <span className="flex-1" />
+        {/* Where ideas become a topic with its prompts: Prompts › Suggestions. */}
+        {strip && canManage && (
+          <Link
+            href={DISCOVER_TOPICS_HREF}
+            data-action="topics.openTopicIdeas"
+            className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-foreground underline-offset-2 hover:underline"
+          >
+            {t('strip.open')}
+            <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+          </Link>
+        )}
         {/* Refresh, an icon named on hover (the owner's mockup, 2026-11-30). */}
         {expanded && canManage && (
           <HeaderIconAction
@@ -269,18 +364,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
             <ul className="grid sm:grid-cols-2" data-slot="topic-suggestions-grid">
               {shown.map((s) => {
                 const busy = pendingId === s.id;
-                // Why it's suggested: the catalog's evidence, then the reason.
-                const detail = [
-                  s.sourceData
-                    ? tCatalog('evidence', {
-                        category: s.sourceData.category,
-                        inStock: s.sourceData.inStock,
-                      })
-                    : null,
-                  s.reason,
-                ]
-                  .filter(Boolean)
-                  .join(' ');
+                // Why it's suggested: the data's evidence, then the reason.
+                const detail = [evidence(s), s.reason].filter(Boolean).join(' ');
+                const badge = s.source === 'llm' ? null : SOURCE_BADGES[s.source];
                 return (
                   <li
                     key={s.id}
@@ -289,15 +375,17 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <p className="text-sm leading-snug break-words">{s.name}</p>
-                        {/* A category of the brand's catalog no topic covers (AC plan P-8). */}
-                        {s.sourceData && (
+                        {/* From the brand's own data: a catalog category (AC plan P-8),
+                            Search Console searches or GA4 pages no topic covers. */}
+                        {badge && (
                           <Badge
                             variant="outline"
-                            className="gap-1.5 bg-card text-xs font-normal"
-                            title={tCatalog('tooltip')}
+                            className={cn('gap-1.5 text-xs font-normal', badge.tone)}
+                            title={t(`${s.source}.tooltip`)}
+                            data-source={s.source}
                           >
-                            <ShoppingBag className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                            {tCatalog('badge')}
+                            <badge.Icon className={cn('h-3.5 w-3.5', badge.icon)} />
+                            {t(`${s.source}.badge`)}
                           </Badge>
                         )}
                       </div>

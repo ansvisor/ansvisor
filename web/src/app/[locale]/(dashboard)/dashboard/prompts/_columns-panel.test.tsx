@@ -4,7 +4,11 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
-import { DEFAULT_COLUMNS_VIEW, toggleColumn } from '@/lib/prompt-table-columns';
+import {
+  DEFAULT_COLUMNS_VIEW,
+  SIMPLE_COLUMNS_VIEW,
+  toggleColumn,
+} from '@/lib/prompt-table-columns';
 
 const actions = vi.hoisted(() => ({
   savePromptTableView: vi.fn(),
@@ -14,7 +18,7 @@ vi.mock('@/lib/actions/prompt-table-views', () => actions);
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
-const { ColumnsPanel } = await import('./_columns-panel');
+const { AddColumnButton, ColumnsPanel } = await import('./_columns-panel');
 
 /** The Tracked Prompts table's Columns panel (PROMPT-015a). */
 
@@ -30,6 +34,7 @@ const onViewsChange = vi.fn((next: PromptTableViews) => {
   render();
 });
 let canManage = true;
+let runsShown = false;
 
 function render() {
   act(() => {
@@ -42,6 +47,7 @@ function render() {
           views={views}
           onViewsChange={onViewsChange}
           locations={['US', 'TR']}
+          runsShown={runsShown}
         />
       </NextIntlClientProvider>,
     );
@@ -67,6 +73,7 @@ beforeEach(() => {
   onViewsChange.mockClear();
   views = { mine: null, brand: null };
   canManage = true;
+  runsShown = false;
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -79,32 +86,56 @@ afterEach(() => {
 });
 
 describe('ColumnsPanel', () => {
-  it('shows every column on by default, and saves a hidden one for the person', async () => {
+  it('lists Per day only where the workspace has runs a day (00638)', async () => {
     await open();
-    expect(container.textContent).toContain('Columns · 12');
+    expect(document.body.textContent).not.toContain('Per day');
+    act(() => root.unmount());
+    root = createRoot(container);
+    runsShown = true;
+    await open();
+    expect(container.textContent).toContain('Columns · 14');
+    expect(item('Per day').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
+  it('shows every column but Work on by default, and saves a hidden one for the person', async () => {
+    await open();
+    expect(container.textContent).toContain('Columns · 13');
+    const work = item('Work').querySelector('[role="checkbox"]') as HTMLElement;
+    expect(work.getAttribute('aria-checked')).toBe('false');
+    expect(item('Platforms').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
     expect(document.body.textContent).toContain('Saved for you only.');
-    const competition = item('Competition').querySelector('[role="checkbox"]') as HTMLElement;
-    expect(competition.getAttribute('aria-checked')).toBe('true');
-    await act(async () => competition.click());
-    expect(views.mine?.hidden).toEqual(['competition']);
-    expect(container.textContent).toContain('Columns · 11');
+    expect(
+      item('Competition').querySelector('[role="checkbox"]')!.getAttribute('aria-checked'),
+    ).toBe('true');
+    expect(item('Demand').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    const runs = item('Runs').querySelector('[role="checkbox"]') as HTMLElement;
+    expect(runs.getAttribute('aria-checked')).toBe('true');
+    await act(async () => runs.click());
+    expect(views.mine?.hidden).toEqual(['work', 'runs']);
+    expect(container.textContent).toContain('Columns · 12');
     // Saved once, a moment after the last change.
     expect(actions.savePromptTableView).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['competition'] },
+      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['work', 'runs'] },
       'mine',
     );
   });
 
   it('moves a column with its arrows', async () => {
     await open();
-    const up = document.querySelector('button[aria-label="Move Status up"]') as HTMLButtonElement;
+    const up = document.querySelector('button[aria-label="Move Stage up"]') as HTMLButtonElement;
     await act(async () => up.click());
-    expect(views.mine?.order.slice(0, 2)).toEqual(['status', 'topic']);
+    expect(views.mine?.order.slice(0, 2)).toEqual(['stage', 'topic']);
     expect(
-      (document.querySelector('button[aria-label="Move Status up"]') as HTMLButtonElement).disabled,
+      (document.querySelector('button[aria-label="Move Stage up"]') as HTMLButtonElement).disabled,
     ).toBe(true);
   });
 
@@ -161,14 +192,12 @@ describe('ColumnsPanel', () => {
     views = { mine: null, brand };
     await open();
     expect(document.body.textContent).toContain('Showing the view shared on Northwind Coffee.');
-    await act(async () =>
-      (item('Competition').querySelector('[role="checkbox"]') as HTMLElement).click(),
-    );
-    expect(views).toEqual({ mine: toggleColumn(brand, 'competition', false), brand });
+    await act(async () => (item('Runs').querySelector('[role="checkbox"]') as HTMLElement).click());
+    expect(views).toEqual({ mine: toggleColumn(brand, 'runs', false), brand });
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      toggleColumn(brand, 'competition', false),
+      toggleColumn(brand, 'runs', false),
       'mine',
     );
     expect(toast.error).not.toHaveBeenCalled();
@@ -180,14 +209,12 @@ describe('ColumnsPanel', () => {
     await open();
     const share = document.getElementById('prompt-columns-share') as HTMLElement;
     expect(share.getAttribute('aria-checked')).toBe('false');
-    await act(async () =>
-      (item('Competition').querySelector('[role="checkbox"]') as HTMLElement).click(),
-    );
+    await act(async () => (item('Runs').querySelector('[role="checkbox"]') as HTMLElement).click());
     expect(views.brand).toEqual(brand);
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      toggleColumn(brand, 'competition', false),
+      toggleColumn(brand, 'runs', false),
       'mine',
     );
   });
@@ -200,10 +227,8 @@ describe('ColumnsPanel', () => {
     expect(actions.savePromptTableView).toHaveBeenCalledWith(BRAND, DEFAULT_COLUMNS_VIEW, 'mine');
     expect(document.body.textContent).toContain('your changes also update the brand');
     actions.savePromptTableView.mockClear();
-    await act(async () =>
-      (item('Competition').querySelector('[role="checkbox"]') as HTMLElement).click(),
-    );
-    const next = toggleColumn(DEFAULT_COLUMNS_VIEW, 'competition', false);
+    await act(async () => (item('Runs').querySelector('[role="checkbox"]') as HTMLElement).click());
+    const next = toggleColumn(DEFAULT_COLUMNS_VIEW, 'runs', false);
     expect(views).toEqual({ mine: next, brand: next });
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledWith(BRAND, next, 'mine');
@@ -218,5 +243,53 @@ describe('ColumnsPanel', () => {
       'Only admins and managers can share a view with the brand.',
     );
     expect(views.brand).toBeNull();
+  });
+});
+
+describe('+ Add column', () => {
+  function renderAdd(simple: boolean) {
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <AddColumnButton
+            brandId={BRAND}
+            canManage={canManage}
+            views={views}
+            onViewsChange={(next) => {
+              views = next;
+              renderAdd(simple);
+            }}
+            simple={simple}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+  const trigger = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Add column"]');
+
+  it("lists a brand's first days' hidden columns and shows one, saved for the person", async () => {
+    renderAdd(true);
+    await act(async () => trigger()!.click());
+    const offered = [...document.querySelectorAll('li button')].map((b) => b.textContent);
+    expect(offered).toContain('Topic');
+    expect(offered).not.toContain('Visibility');
+    const topic = [...document.querySelectorAll<HTMLButtonElement>('li button')].find(
+      (b) => b.textContent === 'Topic',
+    )!;
+    await act(async () => topic.click());
+    expect(views.mine?.hidden).not.toContain('topic');
+    await act(async () => vi.advanceTimersByTime(700));
+    expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
+      BRAND,
+      toggleColumn(SIMPLE_COLUMNS_VIEW, 'topic', true),
+      'mine',
+    );
+  });
+
+  it('is left off when every column shows', () => {
+    views = { mine: { order: DEFAULT_COLUMNS_VIEW.order, hidden: [] }, brand: null };
+    renderAdd(false);
+    expect(trigger()).toBeNull();
   });
 });

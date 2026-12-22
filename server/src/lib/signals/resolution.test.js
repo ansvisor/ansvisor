@@ -11,7 +11,7 @@ vi.mock('../pulse/metrics.js', () => ({
   isTransientDbError: () => false,
 }));
 
-import { KIND_META, overflowRefreshes, signalsToResolve } from './record.js';
+import { KIND_META, overflowRefreshes, signalsToResolve, signalsToWithdraw } from './record.js';
 import { EXCLUSIVE_KIND_GROUPS } from './library/kinds.js';
 import { cap } from './library/detect.js';
 import { ENGINE_THRESHOLDS } from '../../config/action-engine.js';
@@ -183,5 +183,27 @@ describe('what an over-cap finding writes', () => {
   it('does not reopen a closed one', () => {
     expect(overflowRefreshes([finding(5)], existing([row(5, 'resolved')]))).toEqual([]);
     expect(overflowRefreshes([finding(5)], existing([row(5, 'dismissed')]))).toEqual([]);
+  });
+});
+
+describe('which signals a store’s site withdraws (00579)', () => {
+  const store = { kind: KIND, dedupKey: `${KIND}:shop.example` };
+
+  it('withdraws the open signal of its subject', () => {
+    const open = { ...row(1), dedup_key: `${KIND}:shop.example` };
+    expect(signalsToWithdraw([open, row(2)], [store]).map((r) => r.id)).toEqual(['s1']);
+  });
+
+  it('withdraws one of another kind of its group: the counts move a source between kinds', () => {
+    const group = EXCLUSIVE_KIND_GROUPS.find((g) => g.includes(KIND));
+    const other = group.find((kind) => kind !== KIND);
+    const open = { ...row(1), kind: other, dedup_key: `${other}:shop.example` };
+    expect(signalsToWithdraw([open], [store]).map((r) => r.id)).toEqual(['s1']);
+  });
+
+  it('leaves a closed one as it is', () => {
+    const closed = { ...row(1, 'resolved'), dedup_key: `${KIND}:shop.example` };
+    const dismissed = { ...row(2, 'dismissed'), dedup_key: `${KIND}:shop.example` };
+    expect(signalsToWithdraw([closed, dismissed], [store])).toEqual([]);
   });
 });

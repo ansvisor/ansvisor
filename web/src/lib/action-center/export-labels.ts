@@ -23,7 +23,7 @@ import { isKpiKey } from '@/lib/kpis/registry';
 import { isSuperseded, signalAffected, signalTexts, signalTypeLabel } from '@/lib/signals/display';
 import { platformName } from '@/lib/signals/names';
 import { getPlatformName } from '@/lib/traffic-platforms';
-import { formatEstimateRange, type VolumeEstimate } from '@/lib/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
 
 /**
  * An action's export, labelled (AC-005): what the drawer's Copy Data, Export
@@ -56,7 +56,7 @@ export const EXPORT_NAMESPACES = {
   signalCategories: 'actionCenter.signalCategories',
   priority: 'actionCenter.actionsPage.priority',
   affected: 'actionCenter.actionsPage.drawer.affected',
-  estimate: 'volumeEstimate',
+  demandLevel: 'promptDemand.level',
 } as const;
 
 export type ExportTranslators = Record<keyof typeof EXPORT_NAMESPACES, Translator>;
@@ -171,7 +171,7 @@ export function sentFromFacts(
 /** The Affected tab's rows, labelled for the exports (AC-003). */
 export function exportAffectedRows(
   affected: Affected | null,
-  volumes: Map<string, VolumeEstimate> | null,
+  demand: Map<string, DemandLevel> | null,
   origin: string,
   t: ExportTranslators,
 ): ExportAffected[] {
@@ -179,10 +179,8 @@ export function exportAffectedRows(
   const row = (over: Partial<ExportAffected>): ExportAffected => ({
     entity: '',
     label: '',
-    volume: '',
-    volumeType: '',
-    volumeConfidence: '',
-    volumeConfidenceLabel: '',
+    demand: '',
+    demandLabel: '',
     platforms: [],
     lostPages: [],
     citedInstead: [],
@@ -193,15 +191,14 @@ export function exportAffectedRows(
   const leadersShown = affected.prompts.some((p) => p.leaders.length > 0);
   return [
     ...affected.prompts.map((prompt) => {
-      const volume = prompt.id ? volumes?.get(prompt.id) : undefined;
+      const level = prompt.id ? demand?.get(prompt.id) : undefined;
       return row({
         entity: t.export('affectedPrompt'),
         label: prompt.text,
-        // An estimate (PROMPT-013): its range, marked as such.
-        volume: volume ? formatEstimateRange(volume) : '',
-        volumeType: volume ? 'estimate' : '',
-        volumeConfidence: volume?.confidence ?? '',
-        volumeConfidenceLabel: volume ? t.estimate(`level.${volume.confidence}`) : '',
+        // Its Demand level, as Tracked Prompts shows it: no estimated AI
+        // searches (owner, 2026-12-14).
+        demand: level ?? '',
+        demandLabel: level ? t.demandLevel(level) : '',
         platforms: prompt.platforms.map(platformName),
         lostPages: prompt.lostPages,
         citedInstead: prompt.citedInstead,
@@ -237,9 +234,9 @@ export function exportAffectedRows(
 export interface ActionExportInput {
   action: ActionItem;
   detail: ActionDetail;
-  /** The Affected tab's list and its prompts' demand (AC-003). */
+  /** The Affected tab's list and its prompts' Demand levels (AC-003). */
   affected: Affected | null;
-  volumes: Map<string, VolumeEstimate> | null;
+  demand: Map<string, DemandLevel> | null;
   /** Why and Goal in the action's own terms (AC-003); null for an action a person sent. */
   story: ActionStory | null;
   /** A Content action's opportunity, read by the caller. */
@@ -286,7 +283,7 @@ export function labelActionExport(input: ActionExportInput, t: ExportTranslators
             `${t.registry(`${kpi.kpiKey}.name`)} (${t.page('drawer.kpiBrandGoal', { target: brandGoalText(kpi.kpiKey, kpi.target), timeframe: kpi.timeframe })})`,
         ),
       context: sentFromFacts(action, input.sentFrom, origin, t),
-      affected: exportAffectedRows(input.affected, input.volumes, origin, t),
+      affected: exportAffectedRows(input.affected, input.demand, origin, t),
       taskTitle: (task) => taskText(task, t.tasks),
       taskStatus: (status) => t.taskStatus(status),
       signal: (signal) => {

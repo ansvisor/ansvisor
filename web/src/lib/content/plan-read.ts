@@ -175,6 +175,9 @@ export async function readContentPlan(
         assetType: Array.isArray(sd.assets)
           ? text((sd.assets as { type?: unknown }[])[0]?.type) || null
           : null,
+        // Preview → Firm (maturity.ts).
+        ...(sd.preview ? { preview: true } : {}),
+        ...(sd.firmed ? { firmed: true } : {}),
       };
     },
   );

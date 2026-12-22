@@ -14,6 +14,7 @@ import {
   sendInput,
 } from '../lib/content-delivery.js';
 import { publishContentPage } from '../lib/cms-publish.js';
+import { logCmsSend } from '../lib/activity-log.js';
 import { takeDownContentPage } from '../lib/cms-take-down.js';
 import { checkFramerPublished } from '../lib/cms/framer-status.js';
 import { checkWebflowPublished } from '../lib/cms/webflow-status.js';
@@ -93,6 +94,15 @@ router.post('/send', async (req, res) => {
       target,
       viaAgentRunId,
     });
+    await logCmsSend({
+      orgId,
+      brandId,
+      actorId: req.user.id,
+      provider: target,
+      mode: 'draft',
+      pages,
+      deliveries: sent.deliveries,
+    });
     return res.json(sent);
   } catch (err) {
     if (err instanceof DeliveryError) {
@@ -166,6 +176,15 @@ router.post('/publish-cms', async (req, res) => {
       page,
       target,
       viaAgentRunId,
+    });
+    await logCmsSend({
+      orgId,
+      brandId,
+      actorId: req.user.id,
+      provider: target,
+      mode: 'live',
+      pages: [page],
+      deliveries: [published.delivery],
     });
     return res.json({ delivery: published.delivery, url: published.url ?? null });
   } catch (err) {

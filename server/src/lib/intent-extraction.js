@@ -24,61 +24,151 @@ export const intentKeywordSchema = z.object({
       'other',
     ])
     .describe('The primary search intent behind this prompt'),
-  keywords: z
+  promptKeywords: z
     .array(
       z
         .string()
         .describe(
-          'A short Google head term — 1 to 3 words, category-level, measurable Google Ads volume',
+          "A Google search made of the prompt's own words — 2 to 4 words, lowercase, every word taken from the prompt",
         ),
     )
-    .length(5)
-    .describe(
-      'Five broad, high-volume Google head terms that capture the category the prompt belongs to',
-    ),
+    .min(2)
+    .max(3)
+    .describe("Two or three Google searches made of the prompt's own core words"),
+  relatedKeywords: z
+    .array(
+      z
+        .string()
+        .describe(
+          "A broader Google head term close to the prompt's topic — 1 to 3 words, lowercase, measurable Google Ads volume",
+        ),
+    )
+    .min(2)
+    .max(3)
+    .describe('Two or three broader Google searches, close to the topic, that bring people to it'),
 });
 
 export const INTENT_SYSTEM_PROMPT = `You are a keyword research expert. Given an AI search prompt, you must:
 
 1. Determine the primary search intent (comparison, how-to, what-is, best-top, vs-review, recommendation, or problem-solving).
-2. Generate exactly 5 short HEAD keywords that a user would type into Google when researching the same category.
+2. Give 2 or 3 PROMPT keywords: Google searches made of the prompt's own words.
+3. Give 2 or 3 RELATED keywords: broader Google searches close to the prompt's topic, that bring people to it.
 
-CRITICAL: Output HEAD terms, NOT long-tail variants. Google Ads only returns search volume for keywords with measurable demand — long-tail strings like "best portable motion control for travel 2026" return 0. Drop modifiers and surface the underlying noun phrases.
+Write every keyword in the prompt's language, in lowercase.
 
-Rules:
-- 1 to 3 words per keyword (strict). Never more than 4.
-- Generic, category-level. No brand names, no years, no superlatives ("best", "top") unless they are part of the natural head term.
-- Lowercase only.
-- Each of the 5 keywords must capture a different angle of the same category.
-- Think "what category does this prompt belong to?" → then list the broadest searchable terms in that category.
+Prompt keywords:
+- Every word must appear in the prompt. Another form of the same word is fine (plural, "managing" for "management"), and "open-source" may be written "open source".
+- 2 to 4 words each: the prompt's core noun phrases as people type them into Google.
+- Drop the modifiers that leave a search with no measurable volume: "best", "top", numbers, years, "for my website", "for developers". Long strings like "best portable motion control for travel 2026" return 0.
+- No brand names unless the prompt is about that brand.
+
+Related keywords:
+- 1 to 3 words: broader head terms with measurable Google Ads volume.
+- Close to the prompt's topic: someone searching the term could well ask this prompt. Not the whole industry: "search engine marketing" is too far for a prompt about open-source AEO tools.
+- No brand names, no years, and none of the prompt keywords again.
 
 Example A — prompt: "What are the best tools for managing remote teams?"
 - Intent: best-top
-- Keywords: ["project management software", "team collaboration tools", "remote work software", "team management apps", "online collaboration platform"]
+- Prompt keywords: ["remote team management", "remote team tools", "managing remote teams"]
+- Related keywords: ["remote work software", "team collaboration tools"]
 
 Example B — prompt: "best portable motion control for travel 2026"
 - Intent: best-top
-- Keywords: ["camera slider", "motion control camera", "video stabilizer", "camera dolly", "time lapse equipment"]
+- Prompt keywords: ["portable motion control", "motion control"]
+- Related keywords: ["camera slider", "motion control camera", "video stabilizer"]
 
-Notice: NO "best", NO "2026", NO "for travel". Strip modifiers, keep the category nouns.`;
+Notice: NO "best", NO "2026", NO "for travel" in the prompt keywords, and every one of their words is in the prompt.`;
+
+/** Lowercase, accents and punctuation off, so words compare as people read them. */
+function plainWords(text) {
+  return String(text)
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+/** Scripts written without spaces between words: a word is found inside the text. */
+const SPACELESS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+
+/** Two forms of one word: "platform" and "platforms", "hosting" and "hosted". */
+function sameWord(a, b) {
+  if (a === b) return true;
+  const shorter = Math.min(a.length, b.length);
+  if (shorter < 4) return false;
+  let common = 0;
+  while (common < shorter && a[common] === b[common]) common += 1;
+  return common >= 4 && common >= shorter - 3;
+}
 
 /**
- * Extract search intent + 5 Google head keywords from an AI search prompt.
- * Single source of truth for the volumes routes — both `/analyze` and
- * `/analyze-batch` call this so the prompt/schema can never drift apart.
+ * Whether every word of `keyword` is in the prompt, as a word or another form
+ * of it: the rule that keeps a prompt keyword the prompt's own (owner,
+ * 2026-12-14: the Demand card showed keywords the prompt didn't have).
+ */
+export function usesPromptWords(promptText, keyword) {
+  const prompt = plainWords(promptText);
+  const words = prompt.split(' ').filter(Boolean);
+  const tokens = plainWords(keyword).split(' ').filter(Boolean);
+  if (tokens.length === 0) return false;
+  return tokens.every(
+    (token) =>
+      words.some((word) => sameWord(token, word)) ||
+      (SPACELESS.test(token) && prompt.replace(/ /g, '').includes(token)),
+  );
+}
+
+/**
+ * The model's two lists, checked: a prompt keyword with a word the prompt
+ * doesn't have moves to the related ones, and a keyword is listed once.
+ * `keywords` is every keyword, the prompt's own first: the one list the
+ * volume lookup and every older reader of prompt_volumes.keywords use.
+ *
+ * @returns {{ promptKeywords: string[], keywords: string[] }}
+ */
+export function splitPromptKeywords(promptText, promptKeywords, relatedKeywords) {
+  const seen = new Set();
+  const own = [];
+  const related = [];
+  const add = (list, keyword) => {
+    const k = String(keyword).trim().toLowerCase();
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    list.push(k);
+  };
+  for (const keyword of promptKeywords ?? []) {
+    add(usesPromptWords(promptText, keyword) ? own : related, keyword);
+  }
+  for (const keyword of relatedKeywords ?? []) add(related, keyword);
+  return { promptKeywords: own, keywords: [...own, ...related] };
+}
+
+/**
+ * Extract search intent and Google keywords from an AI search prompt: the
+ * prompt's own (promptKeywords, which the Demand bars count) and the broader
+ * ones that feed it, all in `keywords`. Single source of truth for the
+ * volume analysis (analyzeBrandVolumes, which the setup run, the nightly
+ * sweep and newly added prompts use), so the prompt/schema can never drift
+ * apart.
  *
  * @param {string} promptText - The AI search prompt to analyze.
  * @param {import('ai').LanguageModel} aiModel - A resolved AI SDK model (from `resolveModel`).
- * @returns {Promise<{ intent: string, keywords: string[] }>}
+ * @returns {Promise<{ intent: string, keywords: string[], promptKeywords: string[] }>}
  */
 export async function extractIntentKeywords(promptText, aiModel) {
   const { object } = await generateObject({
     model: aiModel,
     schema: intentKeywordSchema,
     system: INTENT_SYSTEM_PROMPT,
-    prompt: `Analyze this AI search prompt and extract intent + 5 Google keywords:\n\n"${promptText}"`,
+    prompt: `Analyze this AI search prompt and give its intent, prompt keywords and related keywords:\n\n"${promptText}"`,
   });
-  return { intent: object.intent, keywords: object.keywords };
+  const { promptKeywords, keywords } = splitPromptKeywords(
+    promptText,
+    object.promptKeywords,
+    object.relatedKeywords,
+  );
+  return { intent: object.intent, keywords, promptKeywords };
 }
 
 // Intent-only schema — reuses the EXACT enum from intentKeywordSchema so the

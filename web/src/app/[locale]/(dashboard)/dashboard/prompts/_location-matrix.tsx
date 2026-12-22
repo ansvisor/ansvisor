@@ -140,6 +140,7 @@ export function LocationPending({
   region,
   window,
   awaiting,
+  trackedNow = false,
   className,
 }: {
   prompt: Pick<Prompt, 'isActive' | 'platforms' | 'models' | 'waitingSince'>;
@@ -152,6 +153,8 @@ export function LocationPending({
    * If not, an active prompt just had none there in this window: a dash.
    */
   awaiting: boolean;
+  /** Track now asks it now (useTrackNow's arriving): its answers are on their way. */
+  trackedNow?: boolean;
   className?: string;
 }) {
   const t = useTranslations('prompts.locations');
@@ -169,7 +172,7 @@ export function LocationPending({
         : 'paused'
       : parsed && !answersFrom(prompt, parsed, countries)
         ? 'noEngine'
-        : awaiting
+        : awaiting || trackedNow
           ? 'pending'
           : null;
   if (!state) {
@@ -182,10 +185,11 @@ export function LocationPending({
       </span>
     );
   }
-  // A new prompt in the brand's first run: asked now, not by the next daily run.
-  const arriving = state === 'pending' && firstRun !== null;
+  // A new prompt in the brand's first run, or one Track now asks: asked now,
+  // not by the next daily run.
+  const arriving = state === 'pending' && (firstRun !== null || trackedNow);
   const tip = arriving
-    ? t('arrivingTip')
+    ? t(firstRun !== null ? 'arrivingTip' : 'trackedNowTip')
     : state === 'waiting'
       ? tWaiting('cellTip')
       : !region && state === 'pending'
@@ -244,7 +248,6 @@ export function LocationMatrix({
   rows,
   pageRows,
   window,
-  compactText = false,
   onOpenCell,
   onTrack,
   onStopTracking,
@@ -257,11 +260,6 @@ export function LocationMatrix({
   pageRows: Prompt[];
   /** The table's window. */
   window: { from: string; to?: string };
-  /**
-   * The table's Full text | Compact choice: the prompt wraps in full, or is
-   * cut at two lines with the whole text in the cell's title.
-   */
-  compactText?: boolean;
   onOpenCell: (promptId: string, region: string) => void;
   /** Adds the location to the prompt; undefined for members who can't edit. */
   onTrack?: (prompt: Prompt, region: string) => void;
@@ -437,7 +435,7 @@ export function LocationMatrix({
         )}
       </div>
 
-      <Table stickyHeader stickyFirstColumn>
+      <Table stickyHeader stickyFirstColumn scrollHint>
         <TableHeader>
           <TableRow>
             <TableHead className="ps-6">{t('prompt')}</TableHead>
@@ -510,17 +508,10 @@ export function LocationMatrix({
             return (
               <TableRow key={p.id}>
                 {/* Pinned on the left (stickyFirstColumn), never narrower than 320px. */}
-                <TableCell
-                  className="ps-6 text-sm font-medium"
-                  title={compactText ? p.text : undefined}
-                  data-prompt-cell
-                >
+                <TableCell className="ps-6 text-sm font-medium" data-prompt-cell>
                   <span
-                    data-prompt-text={compactText ? 'compact' : 'full'}
-                    className={cn(
-                      'block min-w-[320px] wrap-break-word whitespace-normal',
-                      compactText && 'line-clamp-2',
-                    )}
+                    data-prompt-text=""
+                    className="block min-w-[320px] wrap-break-word whitespace-normal"
                   >
                     {p.text}
                   </span>

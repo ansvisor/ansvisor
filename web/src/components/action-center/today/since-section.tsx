@@ -11,21 +11,32 @@ import type { Signal } from '@/lib/signals/map';
 import type { TodayStanding } from '@/lib/action-center/focus';
 import { ChevronDown } from 'lucide-react';
 import {
+  CHANGE_PERIODS,
   GROUP_TITLE_KINDS,
   asSentence,
   changeDirection,
   groupChanges,
+  rivalNames,
   largestRivalMove,
   type ChangeDirection,
   type ChangeGroup,
+  type ChangePeriod,
+  type ChangeSeen,
+  type PeriodStanding,
 } from '@/lib/action-center/since';
-import type { TodayChanges } from '@/lib/actions/today-changes';
+import { writeChangesPeriod } from '@/lib/action-center/changes-period';
+import { getTodayChanges, type TodayChanges } from '@/lib/actions/today-changes';
+import { useBrandStore } from '@/stores/use-brand-store';
+import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
+import { InfoTip } from '@/components/settings/info-tip';
+import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
-import { actionHref } from './focus-section';
-import { TodaySection, useScore } from './today-parts';
+import { actionHref } from '@/lib/action-center/queue';
+import { TodaySection, changeTone, useScore } from './today-parts';
 import { useTodayPart, type TodayLoad, type TodayVisit } from './use-today';
 
 const SIGNALS_HREF = '/dashboard/action-center/signals';
+const signalHref = (id: string) => `${SIGNALS_HREF}?signal=${id}`;
 
 const PILL: Record<ChangeDirection, string> = {
   up: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
@@ -33,11 +44,15 @@ const PILL: Record<ChangeDirection, string> = {
   rival: 'border text-muted-foreground',
 };
 
-/** "Since yesterday", or "Since Friday" when the window starts before yesterday. */
+/**
+ * "Since yesterday", or "Since Friday" when the window starts before
+ * yesterday; over 7 or 30 days, "Changes in the last 7 days".
+ */
 export function useSinceTitle() {
   const t = useTranslations('actionCenter.today.since');
   const format = useFormatter();
-  return (since: string, zone: string) => {
+  return (since: string, zone: string, period: ChangePeriod = 'yesterday') => {
+    if (period !== 'yesterday') return t('titlePeriod', { days: period === '7d' ? 7 : 30 });
     const today = dayIn(Date.now(), zone);
     const start = dayIn(since, zone);
     return nextDay(start) >= today
@@ -49,12 +64,17 @@ export function useSinceTitle() {
 }
 
 /**
- * Since yesterday on Action Center › Today: the 3–5 biggest
- * changes the nightly checks found since the person's last look (Up, Down,
- * Rival), each with a link to the action it added; on a quiet day, that
- * nothing big changed, with the score from Where you stand's read. Signals
- * whose section is off the person's menu aren't listed. Read with Today's
- * other parts from the person's last visit (getTodayStart), and stays away
+ * Changes in the last 7 days on Action Center › Today (Plan v3, item 8):
+ * the 3–5 biggest changes the nightly checks found over the period picked
+ * (Yesterday · 7 days · 30 days; the brand's first week opens on Yesterday,
+ * then 7 days; the pick is kept per brand in this browser), each marked Up,
+ * Down or Rival, with how many of the period's runs it was seen in, a
+ * Lasting change tag when it held across runs, its Why? (the signal) and
+ * the action it added; over 7 or 30 days, the brand's average score and
+ * rank move first. On a quiet Yesterday, that nothing big changed, with the
+ * score from Where you stand's read. Signals whose section is off the
+ * person's menu aren't listed. Read with Today's other parts from the
+ * person's last visit (getTodayStart), again on a new pick, and stays away
  * when the read fails.
  */
 export function SinceSection({
@@ -78,12 +98,28 @@ export function SinceSection({
   const t = useTranslations('actionCenter.today.since');
   const tToday = useTranslations('actionCenter.today');
   const titleOf = useSinceTitle();
-  const load = useTodayPart(read);
+  const brandId = useBrandStore((s) => s.activeBrandId);
+  const hidden = useHiddenMenuSections();
+  // The period picked on this visit; null until a pick, then read again over it.
+  const [picked, setPicked] = useState<{ period: ChangePeriod; version: number } | null>(null);
+  const again = () =>
+    getTodayChanges(brandId!, visit.seenAt ?? null, [...hidden], picked?.period ?? null);
+  const load = useTodayPart(read, again, picked?.version ?? 0);
+  const pick = (period: ChangePeriod) => {
+    if (!brandId) return;
+    writeChangesPeriod(brandId, period);
+    setPicked((last) => ({ period, version: (last?.version ?? 0) + 1 }));
+    track('today_since_period', { period });
+  };
 
   const { settle } = visit;
   const settled = load.status === 'loading' ? null : load.status;
   const count = load.status === 'ready' ? load.data.total : null;
-  const title = load.status === 'ready' ? titleOf(load.data.since, zone) : t('title');
+  const period = load.status === 'ready' ? load.data.period : null;
+  // The period showing: the pick at once, so the picker answers before the read does.
+  const showing = picked?.period ?? period;
+  const title =
+    load.status === 'ready' ? titleOf(load.data.since, zone, load.data.period) : t('title');
   useEffect(() => {
     if (settled) settle('since', count);
   }, [settled, count, settle]);
@@ -96,17 +132,37 @@ export function SinceSection({
   }, [items, onSignals]);
 
   if (load.status === 'failed') return null;
-  const clicked = (signal: Signal | null, target: 'action' | 'signals') =>
+  const clicked = (signal: Signal | null, target: 'action' | 'signals' | 'why') =>
     track('today_since_clicked', {
       ...(signal ? { kind: signal.kind, direction: changeDirection(signal) } : {}),
       target,
     });
   const quiet = load.status === 'ready' && load.data.items.length === 0;
+  const reading = picked !== null && period !== picked.period;
 
   return (
     <TodaySection
       part="since"
-      title={title}
+      title={
+        <span className="inline-flex items-center gap-1.5">
+          {count ? t('titleCount', { title, count }) : title}
+          <InfoTip label={t('infoLabel')} text={t('info')} />
+        </span>
+      }
+      aside={
+        showing && (
+          <PeriodPicker
+            period={showing}
+            onPick={pick}
+            label={t('periods.label')}
+            labels={{
+              yesterday: t('periods.yesterday'),
+              '7d': t('periods.7d'),
+              '30d': t('periods.30d'),
+            }}
+          />
+        )
+      }
       link={
         quiet
           ? undefined
@@ -119,18 +175,35 @@ export function SinceSection({
     >
       {load.status === 'loading' ? (
         <SinceSkeleton />
-      ) : quiet ? (
-        <QuietDay
-          standing={standing}
-          small={load.data.small}
-          onSignals={() => clicked(null, 'signals')}
-        />
       ) : (
-        <ul>
-          {groupChanges(load.data.items).map((group) => (
-            <ChangeRow key={group.kind} group={group} onAction={clicked} />
-          ))}
-        </ul>
+        <div
+          aria-busy={reading}
+          className={cn('space-y-3 transition-opacity', reading && 'opacity-60')}
+        >
+          {load.data.standing && (
+            <PeriodStandingLine standing={load.data.standing} period={load.data.period} />
+          )}
+          {quiet && load.data.period === 'yesterday' ? (
+            <QuietDay
+              standing={standing}
+              small={load.data.small}
+              onSignals={() => clicked(null, 'signals')}
+            />
+          ) : quiet ? (
+            <p className="text-sm">{t('quietPeriod')}</p>
+          ) : (
+            <ul>
+              {groupChanges(load.data.items).map((group) => (
+                <ChangeRow
+                  key={group.kind}
+                  group={group}
+                  seen={load.data.seen}
+                  onAction={clicked}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </TodaySection>
   );
@@ -148,10 +221,13 @@ const ROW_LINK = 'underline underline-offset-2 after:absolute after:inset-0';
  */
 function ChangeRow({
   group,
+  seen,
   onAction,
 }: {
   group: ChangeGroup;
-  onAction: (signal: Signal, target: 'action') => void;
+  /** How often each change was seen, by signal id. */
+  seen: Record<string, ChangeSeen>;
+  onAction: (signal: Signal, target: 'action' | 'why') => void;
 }) {
   const t = useTranslations('actionCenter.today.since');
   const tTexts = useTranslations('actionCenter.signalTexts');
@@ -181,6 +257,16 @@ function ChangeRow({
       ),
     });
 
+  const why = (signal: Signal) => (
+    <Link
+      href={signalHref(signal.id)}
+      onClick={() => onAction(signal, 'why')}
+      className="relative z-10 shrink-0 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+    >
+      {t('why')}
+    </Link>
+  );
+
   if (group.signals.length === 1) {
     const line = signalTexts(lead, tTexts).title;
     return (
@@ -192,20 +278,32 @@ function ChangeRow({
         )}
       >
         {pill}
-        <span>
+        <span className="min-w-0 flex-1">
           {lead.actionId ? asSentence(line) : line}
           {lead.actionId && <> {actionLink(lead, ROW_LINK)}</>}
+          <SeenLine seen={seen[lead.id]} />
         </span>
+        {why(lead)}
       </li>
     );
   }
 
   const count = group.signals.length;
-  const title = GROUP_TITLE_KINDS.includes(group.kind)
-    ? t(`group.${group.kind}`, { count })
-    : t('group.other', { title: signalTexts(lead, tTexts).title, more: count - 1 });
+  // Two or more rivals by name ("Acme, Bravo and 1 more"); else the count, as before.
+  const names = GROUP_TITLE_KINDS.includes(group.kind) ? rivalNames(group.signals) : null;
+  const title = !GROUP_TITLE_KINDS.includes(group.kind)
+    ? t('group.other', { title: signalTexts(lead, tTexts).title, more: count - 1 })
+    : names && names.length >= 2
+      ? t(`groupNamed.${group.kind}`, {
+          names:
+            names.length === 2
+              ? t('names.two', { first: names[0], second: names[1] })
+              : t('names.more', { first: names[0], second: names[1], more: names.length - 2 }),
+        })
+      : t(`group.${group.kind}`, { count });
   const single = group.actionIds.length === 1 ? group.signals.find((s) => s.actionId) : undefined;
   const listId = `since-group-${group.kind}`;
+  const lasting = group.signals.some((signal) => seen[signal.id]?.lasting);
   return (
     <li data-signal-group={group.kind} className="border-t py-3 text-sm leading-relaxed">
       <div className={cn('relative flex gap-3', single && 'rounded-sm hover:bg-muted/40')}>
@@ -227,6 +325,11 @@ function ChangeRow({
                 t('groupActions', { count: group.actionIds.length })
               )}
             </>
+          )}
+          {lasting && (
+            <span className="mt-0.5 block">
+              <LastingTag />
+            </span>
           )}
         </span>
         <button
@@ -252,12 +355,126 @@ function ChangeRow({
                 : signalTexts(signal, tTexts).title}
               {signal.actionId && (
                 <> {actionLink(signal, 'underline underline-offset-2 hover:text-foreground')}</>
-              )}
+              )}{' '}
+              {why(signal)}
+              <SeenLine seen={seen[signal.id]} />
             </li>
           ))}
         </ul>
       )}
     </li>
+  );
+}
+
+/** "Seen in 5 of 5 runs", and Lasting change when it held; nothing without a run in the period. */
+function SeenLine({ seen }: { seen: ChangeSeen | undefined }) {
+  const t = useTranslations('actionCenter.today.since');
+  if (!seen || seen.runs === 0) return null;
+  return (
+    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      <span>{t('seen', { seen: seen.seen, runs: seen.runs })}</span>
+      {seen.lasting && <LastingTag />}
+    </span>
+  );
+}
+
+/** A change seen across runs up to the latest: the ones tasks come from. */
+function LastingTag() {
+  const t = useTranslations('actionCenter.today.since');
+  return (
+    <span className="inline-flex h-5 items-center rounded-full bg-sky-500/10 px-2 text-xs font-medium text-sky-800 dark:bg-sky-400/15 dark:text-sky-300">
+      {t('lasting')}
+    </span>
+  );
+}
+
+/** Yesterday · 7 days · 30 days, the one showing pressed, as a row of choices. */
+function PeriodPicker({
+  period,
+  onPick,
+  label,
+  labels,
+}: {
+  period: ChangePeriod;
+  onPick: (period: ChangePeriod) => void;
+  label: string;
+  labels: Record<ChangePeriod, string>;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex h-8 items-center gap-0.5 rounded-md border p-0.5 dark:bg-muted/40"
+    >
+      {CHANGE_PERIODS.map((key) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={period === key}
+          data-action={`today.since.period.${key}`}
+          onClick={() => period !== key && onPick(key)}
+          className={cn(
+            'flex h-full items-center rounded-[5px] px-2.5 text-xs font-medium whitespace-nowrap transition-colors',
+            period === key ? SEGMENT_ON : SEGMENT_OFF,
+          )}
+        >
+          {labels[key]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The period's average score against the one before, and the rank move as #6 → #3. */
+function PeriodStandingLine({
+  standing,
+  period,
+}: {
+  standing: PeriodStanding;
+  period: ChangePeriod;
+}) {
+  const t = useTranslations('actionCenter.today.since');
+  const { score, change } = useScore();
+  const moved = standing.rankBefore !== null && standing.rankBefore !== standing.rank;
+  return (
+    <p
+      data-since-standing=""
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
+    >
+      <span>
+        {t('average', { days: period === '7d' ? 7 : 30, score: score(standing.score) })}
+        {standing.change !== null && (
+          <>
+            {' '}
+            <span className={changeTone(standing.change)}>({change(standing.change)})</span>
+          </>
+        )}
+      </span>
+      <span aria-hidden="true">·</span>
+      <span className="inline-flex items-center gap-1">
+        {t('rank')}
+        {moved && (
+          <>
+            <RankChip rank={standing.rankBefore!} />
+            <span aria-hidden="true">→</span>
+          </>
+        )}
+        <RankChip rank={standing.rank} now />
+      </span>
+    </p>
+  );
+}
+
+function RankChip({ rank, now = false }: { rank: number; now?: boolean }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex h-5 items-center rounded-md border px-1.5 text-xs font-semibold tabular-nums',
+        now ? 'text-foreground' : 'text-muted-foreground',
+      )}
+    >
+      #{rank}
+    </span>
   );
 }
 

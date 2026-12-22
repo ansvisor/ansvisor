@@ -27,6 +27,7 @@ import { dispatchBrandWebhook } from '../webhook-dispatch.js';
 import { ownDomainMatcher } from '../response-parser.js';
 import { loadOpportunityBaskets } from '../open-opportunities.js';
 import { findSameQuestion, mergeOpportunity } from '../opportunity-same-question.js';
+import { impactOfScore } from '../opportunity-limits.js';
 import { OPPORTUNITY_ACTION_KIND } from './from-opportunity.js';
 import { TASK_CHECKS } from './task-writer/quality.js';
 import { UUID } from './validate.js';
@@ -129,7 +130,8 @@ export function opportunityFromTask({ task, title, action, brandDomains, questio
     title,
     description: text(d.why) || null,
     type: 'owned',
-    impact: action.impact,
+    // Read from the score, as every opportunity's is (00605).
+    impact: impactOfScore(action.priority_score),
     opportunity_score: action.priority_score ?? 0,
     status: 'new',
     source: 'action',
@@ -269,7 +271,6 @@ async function joinOpportunity(target, { task, action, title, question }) {
     target,
     {
       opportunity_score: action.priority_score ?? 0,
-      impact: action.impact,
       source_data: { promptText: question.text },
     },
     {

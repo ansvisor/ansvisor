@@ -1,17 +1,17 @@
 ---
 title: Finish setting up: the 7 set-up steps
 route: /dashboard/action-center/today
-keywords: [getting started, finish setting up, setup steps, onboarding checklist, new brand, hide setup, show setup again, product feed, product catalog]
+keywords: [getting started, finish setting up, setup steps, onboarding checklist, new brand, hide setup, show setup again, product feed, product catalog, turn on conversions, first ai visit]
 synonyms: [first steps, setup list, where do I start, onboarding, bring back getting started, reopen setup card]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-13
+last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/action-center.mdx]
 ---
-**Finish setting up** is a card on the Action Center's **Today** tab: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
+These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab, where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
 
 ## The 7 steps
 
@@ -23,13 +23,17 @@ sources: [docs/guides/action-center.mdx]
 - Connect Google Search Console.
 - Connect Google Analytics.
 
-The snippet comes first, because AI Traffic shows no AI visits, conversions or revenue without it. It's done when its first visit arrives.
+The snippet comes first, because AI Traffic shows no AI visits, conversions or revenue without it. It's done when its first visit arrives, and then shows that visit's date.
 
 Each step opens its page. Steps are checked from your data, such as three competitors saved or a first AI visit detected, so what you did before counts: an existing brand shows its real count on the first day.
 
 ## Online stores: add your product feed
 
 A brand that sells online (Shopping mode on, or site type e-commerce) gets an 8th step right after the snippet: **Add your product feed**. It opens **Settings › Integrations › Product catalog**, where you add a feed URL, upload a file or connect your store. It's done once one of them syncs without an error. Other sites don't see this step.
+
+## Turn on conversions
+
+Once the snippet has seen AI visits, admins and managers get one more step right after it: **Turn on conversions**, with how many AI visits came in the last 7 days. Conversions show how many of those visitors filled a form or ordered. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way, each with its button. Two need no code: connect Google Analytics, or add a thank-you page. The step ticks itself once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order.
 
 ## Search Console and Analytics
 
@@ -45,4 +49,4 @@ A brand added to an organization that already has one asks first, on Today, whet
 
 ## Steps are not actions
 
-The set-up steps are not actions: they have no Priority Score and never come from signals. Your first work on content comes from **Today's focus**, and opening Visibility, your AI answers, Mentions, Citations and AI Referral Traffic needs no step of its own.
+The set-up steps are not actions: they have no Priority Score and never come from signals. Your first work on content comes from **Today's focus**, and opening Visibility, your AI answers, Mentions, Citations and AI Traffic & Revenue needs no step of its own.

@@ -1,11 +1,11 @@
 ---
 title: Start a page in New content
 route: /dashboard/content/library
-keywords: [new content, create page, optimize page, content agent, import page, page type, site type]
+keywords: [new content, create page, optimize page, content agent, import page, page type, site type, page couldn't be read, bot protection]
 synonyms: [write a new article, start a draft, new page, improve an existing page]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-08
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -18,7 +18,7 @@ sources: [docs/guides/content-editor.mdx]
 Pick **Create from scratch** to write a new page from:
 
 - a **Content Opportunity**;
-- a **Prompt**. Prompts where AI already names or cites you in the last 30 days aren't listed, as they need no new page;
+- a **Prompt**. Prompts where AI already names or cites you in the last 30 days come last, marked **Already in AI answers**, as they rarely need a new page;
 - a **Topic** that has tracked prompts.
 
 **Send to Editor** on an opportunity opens New content with the opportunity already picked: a new page, or the page of yours it names to optimize. Earned opportunities don't go to the editor.
@@ -32,6 +32,12 @@ Pick **Optimize content** to work on an existing page:
 - **Upload file**: Word, Markdown, HTML or text, up to 10 MB.
 
 The character count shown under the content is the one the editor shows once it opens. Schema isn't counted as text.
+
+## When a page is hard to read
+
+If your site's bot protection turns the first read away or answers too slowly, Ansvisor reads the page once more the way a browser does. Only a page it still can't read says so; **Paste text** works for any page.
+
+A very long page, such as a category listing many products, comes in up to the editor's limit: its title, headings and opening text first. A note says only its start was read. The rest isn't in the draft, so keep it when you publish.
 
 ## What an imported page keeps
 
@@ -64,7 +70,7 @@ On an online shop, the brief's **Shopping path** shows only once the brand has a
 ## Choose who does it
 
 - **Me**, the default: **Open editor** opens the draft for you to write.
-- **Agent**: **Start the agent**, and the Content Agent writes a new page, or suggests changes to an existing one, in the background. The editor shows it at work. You can leave: the draft waits in the Library under **In review**. It uses this month's AI usage.
+- **Agent**: **Start the agent**, and the Content Agent writes a new page, or suggests changes to an existing one, in the background. If the existing page can't be read, it writes a new version of it instead, and says why. The editor shows it at work. You can leave: the draft waits in the Library under **In review**. It uses this month's AI usage.
 - **Team**: **Send to Action Center** saves the draft in the Library and sends it to the Action Center as an action. Pick a teammate in **Assign to**, or leave it unassigned.
 
 ## If the agent can't start

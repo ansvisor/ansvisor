@@ -110,14 +110,16 @@ describe('chatRows', () => {
   });
 
   it('counts its figures from the demo’s answers', () => {
-    const results = S.demoContext(BRAND_ID, NOW).rows.results;
+    const ctx = S.demoContext(BRAND_ID, NOW);
+    const results = ctx.rows.results;
     const latest = S.brandStats(S.runResults(results, [RUNS - 1]));
-    const before = S.brandStats(S.runResults(results, [RUNS - 2]));
+    // Tracking runs daily: the latest check against the day before it.
+    const before = S.brandStats(S.dayOf(results, ctx.starts[RUNS - 1], 1));
     const visibility = answers.find((m) => m.content_md.includes('of AI answers** in the latest'));
     expect(visibility.content_md).toContain(
       `**Brewline is named in ${latest.mentionRate}% of AI answers** in the latest check, ${
         latest.mentionRate > before.mentionRate ? 'up from' : 'down from'
-      } ${before.mentionRate}%`,
+      } ${before.mentionRate}% the day before.`,
     );
     for (const a of answers) expect(a.content_md).not.toMatch(/undefined|NaN|null/);
   });

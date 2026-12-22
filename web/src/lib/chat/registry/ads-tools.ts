@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createTranslator } from 'next-intl';
 import messages from '../../../../messages/en.json';
 import { saveAdDrafts } from '@/lib/actions/ads-drafts';
+import { GOOGLE_ADS_LIVE, OFFERED_AD_CHANNELS, type AdsPlatformChannel } from '@/lib/ads/channels';
 import { adsEnabled } from '@/lib/ads/flag';
 import { ADS_PERIODS } from '@/lib/ads/tabs';
 import { getAdsOpportunitiesFor, getAdsPaidOverlapFor } from '@/lib/mcp/ads-reads';
@@ -16,7 +17,10 @@ import { PAGED, listPage, pageInput } from './list-paging';
  * (Phase 1 P3), and a WRITE inside Ansvisor, ad drafts saved through
  * the Pay card's claims gate. No EXECUTE: nothing reaches an ad platform or
  * spends (§7a.2 rule 3). Offered only while Ads is on, and listed on no page
- * meanwhile (tools.ts listedTools). No MCP tool does either.
+ * meanwhile (tools.ts listedTools). No MCP tool does either. ChatGPT Ads
+ * only at launch (lib/ads/channels.ts): get_ads_paid_overlap (Google spend)
+ * is offered only once Google Ads is live, and save_ad_drafts takes the
+ * offered channels only.
  */
 
 const channelT = createTranslator({
@@ -28,16 +32,23 @@ const brandId = contentUuid.describe('Brand id, from list_brands.');
 const promptId = contentUuid.describe('The prompt, from its get_ads_opportunities row.');
 const text = (max: number) => z.string().trim().min(1).max(max);
 const offerIn = async () => adsEnabled();
+const offerWithGoogle = async () => GOOGLE_ADS_LIVE && adsEnabled();
+const channels = OFFERED_AD_CHANNELS as [AdsPlatformChannel, ...AdsPlatformChannel[]];
+const search = channels.some((c) => c !== 'chatgpt');
 
 const draft = z
   .object({
-    channel: z.enum(['chatgpt', 'google', 'microsoft']),
-    headlines: z.array(text(300)).min(1).max(3).describe('ChatGPT: 1. Google, Microsoft: up to 3.'),
+    channel: z.enum(channels),
+    headlines: z
+      .array(text(300))
+      .min(1)
+      .max(search ? 3 : 1)
+      .describe(search ? 'ChatGPT: 1. Google, Microsoft: up to 3.' : 'ChatGPT: 1.'),
     descriptions: z
       .array(text(500))
       .min(1)
-      .max(2)
-      .describe('ChatGPT: 1. Google, Microsoft: up to 2.'),
+      .max(search ? 2 : 1)
+      .describe(search ? 'ChatGPT: 1. Google, Microsoft: up to 2.' : 'ChatGPT: 1.'),
     context_hint: text(300).nullable().default(null).describe('ChatGPT only: when the ad fits.'),
     keywords: z.array(text(100)).max(10).default([]),
     claims: z
@@ -108,7 +119,7 @@ export const ADS_READS = [
       brand_id: brandId,
       period: z.enum(ADS_PERIODS).optional().describe('7d, 30d (default) or 90d.'),
     }),
-    offerIn,
+    offerIn: offerWithGoogle,
     run: (ctx, input) =>
       getAdsPaidOverlapFor(ctx, { brandId: input.brand_id, period: input.period }),
     fixture: { input: { brand_id: FIXTURE_IDS.brand } },
@@ -120,8 +131,7 @@ export const ADS_WRITES = [
     name: 'save_ad_drafts',
     class: 'write',
     area: 'ads',
-    description:
-      "Save ad drafts for one buying-intent prompt, written or rewritten in this chat: one per channel, only the channels changed. Each claim names its approved fact's id; no number unless a claimed fact holds it; never a competitor. The claims gate decides what is saved: a draft that fails isn't, and the answer says why (notSaved, or why). Saved drafts show on the prompt's Pay card in Ads. Nothing goes to an ad platform.",
+    description: `Save ad drafts for one buying-intent prompt, written or rewritten in this chat: one per channel (${channels.join(', ')} only), only the channels changed. Each claim names its approved fact's id; no number unless a claimed fact holds it; never a competitor. The claims gate decides what is saved: a draft that fails isn't, and the answer says why (notSaved, or why). Saved drafts show on the prompt's Pay card in Ads. Nothing goes to an ad platform.`,
     defaultPolicy: 'ask_full_auto',
     maxPolicy: 'always',
     minRole: 'manager',
@@ -135,7 +145,7 @@ export const ADS_WRITES = [
     inputSchema: z.object({
       brand_id: brandId,
       prompt_id: promptId,
-      drafts: z.array(draft).min(1).max(3),
+      drafts: z.array(draft).min(1).max(channels.length),
     }),
     offerIn,
     run: (ctx, input) =>
@@ -163,7 +173,7 @@ export const ADS_WRITES = [
       input: {
         brand_id: FIXTURE_IDS.brand,
         prompt_id: FIXTURE_IDS.item,
-        drafts: [{ channel: 'google', headlines: ['Plain CRM'], descriptions: ['Set up fast.'] }],
+        drafts: [{ channel: 'chatgpt', headlines: ['Plain CRM'], descriptions: ['Set up fast.'] }],
       },
     },
   }),

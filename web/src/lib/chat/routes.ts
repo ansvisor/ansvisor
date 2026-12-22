@@ -4,7 +4,7 @@ import { dashboardNav } from '@/config/dashboard';
 import { type Feature, isCloud } from '@/config/plans';
 import { ALL_DATE_PRESETS } from '@/config/date-presets';
 import { PROMPT_RANGE_PRESETS, SCRAPER_GROUPS } from '@/config/prompt-options';
-import { dashboardNavLabelKeys } from '@/lib/dashboard-navigation';
+import { dashboardNavLabelKeys, isQueryTabEntry } from '@/lib/dashboard-navigation';
 import { adsEnabled } from '@/lib/ads/flag';
 import {
   SETTINGS_SECTIONS,
@@ -79,7 +79,7 @@ const FILTERS: Record<string, readonly RouteFilter[]> = {
 /** Other words for a page, by id. */
 const SYNONYMS: Record<string, readonly string[]> = {
   // "insights" alone is this page's address. Named Brand Visibility until
-  // 2026-11-06; Prompts › Volumes was Prompts › Insights until 2026-11-30.
+  // 2026-11-06.
   insights: ['brand visibility', 'answer engine insights', 'visibility dashboard', 'insights'],
   // Was Chat › Agents; now Action Center › Agents.
   agents: ['agents', 'my agents', 'agent centre', 'agent center'],
@@ -88,7 +88,6 @@ const SYNONYMS: Record<string, readonly string[]> = {
   'action-center/today': ["today's focus", 'my day'],
   'action-center/signals': ['signals'],
   'action-center/kpis': ['kpis', 'kpi', 'goals'],
-  'action-center/history': ['action history', 'history'],
   content: ['content opportunities', 'opportunities'],
   'content/plan': ['content plan'],
   'content/editor': ['content editor', 'editor'],
@@ -97,14 +96,6 @@ const SYNONYMS: Record<string, readonly string[]> = {
   'prompts/tracked': ['tracked prompts', 'my prompts'],
   'prompts/suggestions': ['prompt suggestions', 'suggestions'],
   'prompts/fan-outs': ['query fan-outs', 'fan-outs', 'fanouts', 'fan outs'],
-  // Named Prompts › Volumes since 2026-11-30 (its menu name); its older name still finds it.
-  'prompts/insights': [
-    'prompts insights',
-    'prompt insights',
-    'prompt volumes',
-    'search volume',
-    'ai search volume',
-  ],
   mentions: ['mentions & sentiment', 'mentions and sentiment', 'sentiment'],
   citations: ['sources', 'cited sources'],
   shopping: ['product visibility', 'shopping'],
@@ -144,11 +135,6 @@ const EXTRA_PAGES: ExtraPage[] = [
   {
     href: '/dashboard/action-center/kpis',
     name: actionCenterT('tabs.kpis'),
-    section: navT('actionCenter'),
-  },
-  {
-    href: '/dashboard/action-center/history',
-    name: actionCenterT('tabs.history'),
     section: navT('actionCenter'),
   },
   {
@@ -217,8 +203,9 @@ export function routeRegistry({
       const name = navName(item.title);
       out.push(route(item.href as ChatHref, name, null, item.requiredFeature));
       for (const child of item.children ?? []) {
-        // Content's Opportunities is the item's own address.
-        if (child.href === item.href) continue;
+        // Content's Opportunities is the item's own address; Site Audit's
+        // tabs (?tab=pages) are its own page.
+        if (child.href === item.href || isQueryTabEntry(child.href)) continue;
         out.push(
           route(
             child.href as ChatHref,

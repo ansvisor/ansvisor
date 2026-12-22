@@ -18,7 +18,11 @@ export type ResumeQuota = {
  * limit, or nothing to resume.
  */
 export function resumeQuota(
-  selected: readonly { isActive: boolean; regions?: readonly unknown[] | null }[],
+  selected: readonly {
+    isActive: boolean;
+    regions?: readonly unknown[] | null;
+    dailyRuns?: number | null;
+  }[],
   quota: LocationQuota | null,
 ): ResumeQuota | null {
   if (!quota || quota.maxPrompts === -1) return null;

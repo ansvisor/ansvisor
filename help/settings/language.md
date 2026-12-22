@@ -4,7 +4,7 @@ route: /dashboard/settings/language
 keywords: [language, interface language, change language, translate, my language, display language]
 synonyms: [switch language, app language, screen language, use Ansvisor in another language, language on the sign-up page, language on the log-in page]
 plan: all
-updated: 2026-11-30
+updated: 2026-12-08
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -33,7 +33,7 @@ Anything without a translation shows in English, never as a blank or a code.
 
 ## E-mails and error messages
 
-E-mails Ansvisor sends you come in your language too: first results, Site Audit, the Daily Pulse, the AI Traffic weekly digest, your workspace's AI key warnings, agent notices and scheduled job e-mails. So do the messages when something can't be done, such as a plan limit or a read-only workspace, on Prompts, Brands, Content and its editor, Competitors, Brand Visibility, Site Audit, AI Traffic, Reports, the Action Center, Chat, setup and the Settings pages for Team, Billing, AI Providers and Integrations. On **Prompts**, so do volume analysis and content suggestion results. A job's title and an agent's answer stay as they were written. When you send a report to someone outside your workspace, its few fixed lines are in your language. A text that isn't translated yet comes in English. Who gets an e-mail, and when, doesn't change.
+E-mails Ansvisor sends you come in your language: first results, Site Audit, the Daily and Weekly Pulse, the AI Traffic weekly digest, Action Center e-mails and the weekly summary, your trial's tips, AI key warnings, agent notices and scheduled job e-mails. So do the messages when something can't be done, such as a plan limit or a read-only workspace, on Prompts, Brands, Content and its editor, Competitors, Brand Visibility, Site Audit, AI Traffic, Reports, the Action Center, Chat, setup and the Settings pages for Team, Billing, AI Providers and Integrations. On **Prompts**, so do volume analysis and content suggestion results. A job's title and an agent's answer stay as written. When you send a report to someone outside your workspace, its few fixed lines are in your language. Slack messages stay in English. Who gets an e-mail, and when, doesn't change.
 
 ## Your brand's content language
 

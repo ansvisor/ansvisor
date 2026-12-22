@@ -1,5 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
+import { redirect as nextRedirect } from 'next/navigation';
+import { splitInviteToken } from '@/lib/invite-token';
+import { inviteNeedsPassword } from '@/lib/invite-password';
 import { getInvitationByToken } from '@/lib/actions/team';
 import { createClient } from '@/lib/supabase/server';
 import { AcceptInvitationCard } from '@/components/team/accept-invitation-card';
@@ -10,8 +13,18 @@ export default async function InviteAcceptPage({
 }: {
   params: Promise<{ token: string; locale: string }>;
 }) {
-  const { token, locale } = await params;
+  const { token: rawToken, locale } = await params;
   const t = await getTranslations({ locale, namespace: 'invite' });
+
+  // An invite e-mail sent while its link lacked a query string arrives as
+  // /invite/{token}&token_hash=…&type=invite (lib/actions/team.ts
+  // inviteEmailRedirect): verify the e-mail at /auth/confirm, then come back.
+  const { token, tokenHash, type } = splitInviteToken(decodeURIComponent(rawToken));
+  if (tokenHash && type) {
+    nextRedirect(
+      `/auth/confirm?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(type)}&next=${encodeURIComponent(`/${locale}/invite/${token}`)}`,
+    );
+  }
 
   const invitation = await getInvitationByToken(token);
 
@@ -53,6 +66,7 @@ export default async function InviteAcceptPage({
           role={invitation.role}
           currentUserEmail={user!.email ?? ''}
           emailMatches={emailMatches}
+          needsPassword={inviteNeedsPassword(user!, token)}
         />
       </div>
     </div>

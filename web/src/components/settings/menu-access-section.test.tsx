@@ -4,7 +4,11 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { dashboardNav } from '@/config/dashboard';
-import { visibleNavChildren, visibleNavGroups } from '@/lib/dashboard-navigation';
+import {
+  dashboardNavLabelKeys,
+  visibleNavChildren,
+  visibleNavGroups,
+} from '@/lib/dashboard-navigation';
 import { hiddenMenuSections, menuSectionsFor } from '@/lib/menu-access';
 
 /**
@@ -148,7 +152,7 @@ describe('MenuAccessSection', () => {
   it('lists Ads only while Ads is on, after AI Referral Traffic, for each role to hide', async () => {
     await render();
     expect(box('Analyst sees Ads')).toBeNull();
-    expect(box('Analyst sees AI Referral Traffic')).not.toBeNull();
+    expect(box('Analyst sees AI Traffic & Revenue')).not.toBeNull();
 
     adsOn = true;
     await render();
@@ -256,8 +260,8 @@ describe('MenuAccessSection', () => {
       option.click();
     });
     expect(actions.setRoleMenu).toHaveBeenCalledWith('manager', [
-      'prompts',
       'shopping',
+      'prompts',
       'traffic',
       'ads',
       'content',
@@ -298,8 +302,8 @@ describe('MenuAccessSection', () => {
 describe('hiddenForSet', () => {
   it('hides what a ready-made set leaves out, never Action Center', () => {
     expect(hiddenForSet('brand')).toEqual([
-      'prompts',
       'shopping',
+      'prompts',
       'traffic',
       'ads',
       'content',
@@ -340,12 +344,12 @@ describe('MenuAccessSection and the menu’s groups', () => {
     expect(rows()).toEqual([
       '# Chat',
       'agent',
-      '# Analytics',
-      'prompts',
+      '# Analytics & Data',
       'insights',
       'mentions',
       'citations',
       'shopping',
+      'prompts',
       'competitors',
       'traffic',
       '# Execution',
@@ -463,7 +467,12 @@ describe('MenuAccessSection: the preview', () => {
         canUse,
         chatAgentic: true,
       })
-        .map((child) => child.title)
+        // Each tab by its name in the menu.
+        .map(
+          (child) =>
+            (messages.nav as Record<string, string>)[dashboardNavLabelKeys[child.title]] ??
+            child.title,
+        )
         .join(' · '),
     );
     expect(tabsOf('/dashboard/insights')).toBe('Overview · Mentions · Citations');

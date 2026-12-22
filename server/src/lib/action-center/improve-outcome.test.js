@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const from = vi.fn();
 vi.mock('../../config/supabase.js', () => ({ default: { from: (...a) => from(...a) } }));
@@ -283,5 +283,31 @@ describe('sweepImproveOutcomes', () => {
     const writes = mockDb([], { actions: [] });
     await sweepImproveOutcomes({ now: new Date('2026-10-20T06:00:00.000Z') });
     expect(writes.filters).toContainEqual({ table: 'actions', eq: ['brands.is_demo', false] });
+  });
+
+  describe("a paused brand's, or one off a plan", () => {
+    afterEach(() => vi.unstubAllEnvs());
+    const now = new Date('2026-10-20T06:00:00.000Z');
+
+    it("never reads a paused brand's actions, nor, on the cloud, one off a plan", async () => {
+      vi.stubEnv('IS_CLOUD', 'true');
+      const writes = mockDb([], { actions: [] });
+      await sweepImproveOutcomes({ now });
+      expect(writes.filters).toContainEqual({ table: 'actions', eq: ['brands.is_active', true] });
+      expect(writes.filters).toContainEqual({
+        table: 'actions',
+        in: ['brands.organizations.subscription_status', ['active', 'trialing']],
+      });
+    });
+
+    it("self-hosted, never a paused brand's, with no plan to read", async () => {
+      vi.stubEnv('IS_CLOUD', 'false');
+      const writes = mockDb([], { actions: [] });
+      await sweepImproveOutcomes({ now });
+      expect(writes.filters).toContainEqual({ table: 'actions', eq: ['brands.is_active', true] });
+      expect(writes.filters.map((f) => f.in?.[0])).not.toContain(
+        'brands.organizations.subscription_status',
+      );
+    });
   });
 });

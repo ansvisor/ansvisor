@@ -98,6 +98,10 @@ vi.mock('../../config/supabase.js', () => {
   return { default: { from } };
 });
 vi.mock('../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+const dropCache = vi.hoisted(() => vi.fn());
+vi.mock('../visibility-prewarm.js', () => ({
+  requestVisibilityCacheDrop: (...a) => dropCache(...a),
+}));
 
 const {
   DEMO_BUILD_LEASE_MS,
@@ -137,6 +141,7 @@ beforeEach(() => {
   state.failInsert = null;
   state.onRead = null;
   build.mockReset().mockResolvedValue({ rows: 1 });
+  dropCache.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -167,6 +172,25 @@ describe('ensureDemoBrand', () => {
     expect(await ensure()).toEqual({ brandId: 'demo-1', version: DEMO_VERSION, rebuilt: false });
     expect(build).not.toHaveBeenCalled();
     expect(state.cleared).toEqual([]);
+    expect(dropCache).not.toHaveBeenCalled();
+  });
+
+  it("drops the brand's cached Visibility results once it is built, not before", async () => {
+    state.brands.push(demo({ demo_version: DEMO_VERSION - 1 }));
+    // The demo's version when the web is asked to drop its entries.
+    const versionAtDrop = [];
+    dropCache.mockImplementation(async (brandId) => {
+      versionAtDrop.push(state.brands.find((b) => b.id === brandId).demo_version);
+    });
+    await ensure();
+    // After the build's stamp: a page read mid-build isn't served on.
+    expect(versionAtDrop).toEqual([DEMO_VERSION]);
+    expect(dropCache).toHaveBeenCalledWith('demo-1');
+
+    // A first build asks too.
+    dropCache.mockClear();
+    await ensure('org-2');
+    expect(dropCache).toHaveBeenCalledWith('brand-3');
   });
 
   it('rebuilds in place a demo of an older version, or one whose data grew old', async () => {
@@ -314,6 +338,7 @@ describe('ensureDemoBrand', () => {
     build.mockRejectedValueOnce(new Error('insert failed'));
     await expect(ensure()).rejects.toThrow('insert failed');
     expect(state.brands[1]).toMatchObject({ demo_version: null, demo_built_at: null });
+    expect(dropCache).not.toHaveBeenCalled();
     expect(demoState(state.brands[1], NOW)).toBe('stale');
 
     expect((await ensure()).rebuilt).toBe(true);

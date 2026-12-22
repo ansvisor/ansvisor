@@ -275,8 +275,10 @@ const scrapeHome = (url) => fetchViaScrapeDo(url, { render: false, retries: 0 })
 
 /**
  * Reads the five checks for a brand: each with whether it passes and the page
- * that passes it, whether the site answered all of it (`complete`), and
- * whether its home page went through Scrape.do (`scraped`).
+ * that passes it (and `walled` on one that fails because a bot wall turned
+ * its read away, so the page can say so rather than that the site didn't
+ * answer), whether the site answered all of it (`complete`), and whether its
+ * home page went through Scrape.do (`scraped`).
  *
  * `scraper` reads a home page a bot wall turned away (null: none is read);
  * `keptHome` is the kept read's Organization check while a Scrape.do read
@@ -335,9 +337,12 @@ export async function computeSiteTrust(
       return { page: null, walled: walledError(err), unsure: unsure(err) };
     }
   };
-  const read = async (url) => {
+  /** The checks a bot wall turned a read away for: they say so, not "didn't answer". */
+  const walledFor = new Set();
+  const read = async (url, kind) => {
     const { page, walled, unsure: notSure } = await attempt(url);
     if (walled || notSure) complete = false;
+    if (walled) walledFor.add(kind);
     return page;
   };
 
@@ -360,7 +365,10 @@ export async function computeSiteTrust(
     if (!homePage && (direct.walled || direct.unsure)) {
       // What a Scrape.do read showed earlier today stands; else it isn't known yet.
       if (keptHome?.ok) homeCheck = { ok: true, url: home };
-      else complete = false;
+      else {
+        complete = false;
+        if (direct.walled) walledFor.add('organizationSchema');
+      }
     }
   }
   const homeHeads = homePage ? heads(homePage.html) : null;
@@ -372,7 +380,7 @@ export async function computeSiteTrust(
   // title or H1 says what it is.
   const probe = async (kind) => {
     for (const path of domain ? probePaths(kind, language) : []) {
-      const page = await read(`https://${domain}${path}`);
+      const page = await read(`https://${domain}${path}`, kind);
       if (!page) continue;
       const { title, h1 } = heads(page.html);
       if (homeHeads && title === homeHeads.title && h1 === homeHeads.h1) continue;
@@ -385,9 +393,17 @@ export async function computeSiteTrust(
   const found = await Promise.all(
     ['about', 'contact', 'editorial'].map(async (kind) => findPage(pages, kind) ?? probe(kind)),
   );
-  // A missing page comes with the address to add it at, in the site's language.
+  // A missing page comes with the address to add it at, in the site's language,
+  // and `walled` when a bot wall turned a read for it away.
   const pageCheck = (kind, url) =>
-    url ? { ok: true, url } : { ok: false, url: null, suggest: suggestedPath(kind, language) };
+    url
+      ? { ok: true, url }
+      : {
+          ok: false,
+          url: null,
+          suggest: suggestedPath(kind, language),
+          ...(walledFor.has(kind) && { walled: true }),
+        };
   const checks = {
     about: pageCheck('about', found[0]),
     contact: pageCheck('contact', found[1]),
@@ -395,6 +411,7 @@ export async function computeSiteTrust(
     organizationSchema: homeCheck ?? {
       ok: !!homePage && hasOrganization(homePage.html),
       url: home,
+      ...(!homePage && walledFor.has('organizationSchema') && { walled: true }),
     },
   };
 
@@ -412,7 +429,7 @@ export async function computeSiteTrust(
   const probeAuthor = async (author) => {
     const slug = nameSlug(author.name);
     for (const folder of slug ? probePaths('authors', language) : []) {
-      const page = await read(`https://${domain}${folder}${slug}`);
+      const page = await read(`https://${domain}${folder}${slug}`, 'authorPages');
       if (!page) continue;
       const { title, h1 } = heads(page.html);
       if (homeHeads && title === homeHeads.title && h1 === homeHeads.h1) continue;
@@ -436,6 +453,7 @@ export async function computeSiteTrust(
     ...(firstMissing && {
       suggest: `${suggestedPath('authors', language)}${nameSlug(firstMissing.name) || ''}`,
     }),
+    ...(firstMissing && walledFor.has('authorPages') && { walled: true }),
   };
 
   return {

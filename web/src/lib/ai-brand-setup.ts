@@ -16,6 +16,7 @@ import { createClient } from '@/lib/supabase/client';
 import { BROWSER_API_BASE_URL } from '@/config/api';
 import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import { isSiteType, type SiteType } from '@/lib/content/page-types';
+import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 
 const API_BASE = BROWSER_API_BASE_URL;
 
@@ -143,28 +144,66 @@ export async function suggestTopics(params: BrandSetupParams): Promise<SuggestTo
 export interface TopicPromptGroup {
   topic: string;
   prompts: string[];
+  /** Each prompt's funnel stage, in order, when a stage was asked. */
+  stages?: (FunnelStage | null)[];
 }
 
 export interface GeneratePromptsResult {
   topicPrompts: TopicPromptGroup[];
 }
 
+/** The prompts a topic "By topic" may ask for, as the API takes them. */
+export type TopicPromptCount = 5 | 10 | 25;
+
+/**
+ * The most prompts the API writes a call, topics × count
+ * (server/src/lib/topic-prompts-scale.js): a larger count takes fewer
+ * topics a call.
+ */
+export const PROMPTS_PER_CALL = 100;
+
+export interface GeneratePromptsOptions {
+  /** Prompts for each topic: 5, 10 or 25. Setup leaves it out, and gets 5. */
+  count?: TopicPromptCount;
+  /**
+   * The brand whose topics they are ("By topic"): the API reads the topics'
+   * tracked prompts, writes other angles and drops a repeat, so a topic may
+   * come back with fewer. Setup has no brand yet.
+   */
+  brandId?: string;
+  /**
+   * The funnel stage they are written for, or "balanced" ("By topic", owner
+   * 2026-12-11): each group then says each prompt's stage. Setup asks none.
+   */
+  stage?: SuggestionStage;
+}
+
+/** Topics one call takes for `count` prompts each: at most PROMPTS_PER_CALL prompts. */
+export function topicsPerCall(count?: TopicPromptCount): number {
+  return count
+    ? Math.min(BRAND_SETUP_LIMITS.topics, Math.floor(PROMPTS_PER_CALL / count))
+    : BRAND_SETUP_LIMITS.topics;
+}
+
 /**
  * POST /api/prompts/from-topics
  *
  * Returns per-topic prompt groups, in the topics' order. The API takes
- * BRAND_SETUP_LIMITS.topics a call, so more (a brand's Prompts page starts
- * with every topic it tracks) are asked in batches side by side; no topics,
- * no call. Throws if any request fails.
+ * BRAND_SETUP_LIMITS.topics a call (fewer for a larger count:
+ * topicsPerCall), so more (a brand's Prompts page starts with every topic
+ * it tracks) are asked in batches side by side; no topics, no call. Throws
+ * if any request fails.
  */
 export async function generatePromptsFromTopics(
   params: BrandSetupParams,
   topics: string[],
+  { count, brandId, stage }: GeneratePromptsOptions = {},
 ): Promise<GeneratePromptsResult> {
   const authorization = await getAuthHeader();
+  const perCall = topicsPerCall(count);
   const batches: string[][] = [];
-  for (let i = 0; i < topics.length; i += BRAND_SETUP_LIMITS.topics) {
-    batches.push(topics.slice(i, i + BRAND_SETUP_LIMITS.topics));
+  for (let i = 0; i < topics.length; i += perCall) {
+    batches.push(topics.slice(i, i + perCall));
   }
   const groups = await Promise.all(
     batches.map(async (batch): Promise<TopicPromptGroup[]> => {
@@ -181,15 +220,24 @@ export async function generatePromptsFromTopics(
           topics: batch,
           language: params.language,
           siteType: params.siteType,
+          // Left out by setup: JSON drops what is undefined.
+          count,
+          brandId,
+          stage,
         }),
       });
 
       if (!res.ok) throw await failure(res, 'Failed to generate prompts');
       const data = await res.json();
-      return (data.topicPrompts || []).map((tp: { topic: string; prompts: string[] }) => ({
-        topic: tp.topic,
-        prompts: tp.prompts,
-      }));
+      return (data.topicPrompts || []).map(
+        (tp: { topic: string; prompts: string[]; stages?: unknown }) => ({
+          topic: tp.topic,
+          prompts: tp.prompts,
+          ...(Array.isArray(tp.stages)
+            ? { stages: tp.stages.map((s) => parseFunnelStage(String(s)) ?? null) }
+            : {}),
+        }),
+      );
     }),
   );
   return { topicPrompts: groups.flat() };

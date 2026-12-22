@@ -118,21 +118,6 @@ describe('the URL state of the pages that send their context since step 9', () =
       },
     ],
     [
-      '/dashboard/action-center/history',
-      'view=scorecard&range=90d&status=completed&type=recover&priority=high&source=gsc&sort=oldest&by=play&q=AC-12',
-      {
-        view: 'scorecard',
-        range: '90d',
-        status: 'completed',
-        type: 'recover',
-        priority: 'high',
-        source: 'gsc',
-        sort: 'oldest',
-        by: 'play',
-        q: 'AC-12',
-      },
-    ],
-    [
       '/dashboard/competitors',
       `preset=custom&from=2026-10-01&to=2026-10-31&competitor=${ID}`,
       { preset: 'custom', from: '2026-10-01', to: '2026-10-31', competitor: ID },

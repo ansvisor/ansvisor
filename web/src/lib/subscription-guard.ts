@@ -65,6 +65,35 @@ export class DemoBrandError extends Error {
   }
 }
 
+/**
+ * A brand Ansvisor staff stopped (brands.staff_stopped_at, 00624): it stays
+ * paused, and only staff start it again. Nothing new runs or changes for
+ * it, as for the demo brand: its Resume, and every write that names it
+ * (assertWritable, Chat's assertWritableFor, the MCP's demo gate), are
+ * refused. Its data stays readable.
+ */
+export const BRAND_STOPPED = {
+  error: 'brand_stopped',
+  code: 'brand_stopped',
+  message:
+    'Ansvisor stopped this brand, so nothing new can run or change for it here. Its data ' +
+    'stays readable. Contact Ansvisor to start it again.',
+} as const;
+
+/**
+ * A write on a brand staff stopped, refused. Its digest is the code, as
+ * DemoBrandError's is, for the browser to say it (lib/server-error.ts).
+ */
+export class BrandStoppedError extends Error {
+  readonly code = BRAND_STOPPED.code;
+  readonly digest = BRAND_STOPPED.code;
+
+  constructor() {
+    super(BRAND_STOPPED.message);
+    this.name = 'BrandStoppedError';
+  }
+}
+
 /** The REST routes' answer to a write while read-only. */
 export function subscriptionInactiveResponse(): NextResponse {
   return NextResponse.json(SUBSCRIPTION_INACTIVE, { status: 402 });
@@ -72,13 +101,14 @@ export function subscriptionInactiveResponse(): NextResponse {
 
 /**
  * A REST route's answer to a call that threw: 402 subscription_inactive when
- * it was refused (assertWritable, assertSubscriptionActive), 403 when the
- * key's user lacks the role for it (requireManager), else 500 with the
- * error's message.
+ * it was refused (assertWritable, assertSubscriptionActive), 403
+ * brand_stopped on a brand Ansvisor stopped, 403 when the key's user lacks
+ * the role for it (requireManager), else 500 with the error's message.
  */
 export function failedCallResponse(err: unknown): NextResponse {
   if (err instanceof SubscriptionInactiveError) return subscriptionInactiveResponse();
   if (err instanceof DemoBrandError) return NextResponse.json(DEMO_BRAND, { status: 402 });
+  if (err instanceof BrandStoppedError) return NextResponse.json(BRAND_STOPPED, { status: 403 });
   if (err instanceof RoleRequiredError) return roleRequiredResponse(err);
   const message = err instanceof Error ? err.message : 'Failed';
   return NextResponse.json({ error: message }, { status: 500 });
@@ -97,7 +127,8 @@ export function failedCallResponse(err: unknown): NextResponse {
  * ONBOARDING_ROUTES. A plan that ended still refuses them.
  *
  * `brandId`: the brand the action writes for. The demo brand (sample data)
- * refuses with DemoBrandError, whatever the plan; it is read beside the
+ * refuses with DemoBrandError, whatever the plan, and a brand Ansvisor
+ * staff stopped (00624) with BrandStoppedError; it is read beside the
  * plan, through the person's session. A brand they can't read is left to
  * the write itself, which their row-level security refuses.
  */
@@ -123,11 +154,12 @@ export async function assertWritable({
       .eq('id', user.id)
       .maybeSingle(),
     brandId
-      ? supabase.from('brands').select('is_demo').eq('id', brandId).maybeSingle()
+      ? supabase.from('brands').select('is_demo, staff_stopped_at').eq('id', brandId).maybeSingle()
       : Promise.resolve(null),
   ]);
   if (brandRead?.error) throw new Error(`Could not read the brand: ${brandRead.error.message}`);
   if (brandRead?.data?.is_demo) throw new DemoBrandError();
+  if (brandRead?.data?.staff_stopped_at) throw new BrandStoppedError();
   if (error) throw new Error(`Could not read the workspace's plan: ${error.message}`);
   if (!profile) throw new SubscriptionInactiveError();
   // Setup creates the organization first: without one, nothing was ever subscribed.

@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { PlanAddOnsView } from '@/lib/actions/plan-add-ons';
+import { PlanProvider } from '@/components/providers/plan-provider';
 
 /**
  * Settings › Billing › Add more to your plan (00546): Growth's extra
@@ -557,6 +558,30 @@ describe('the add-ons card', () => {
     expect(cart).toContain('Monthly total from the next renewal $274/mo');
     await click(byText('Review and pay'));
     expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 0, extraBrands: 1, topUp: 0 });
+  });
+
+  it('names an agency contract plan (00618) on its cart line, as Billing does', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    try {
+      api.read.mockResolvedValue({
+        ok: true,
+        addOns: { ...VIEW, state: 'enterprise', planId: 'enterprise', slots: null, tiers: [] },
+      });
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages}>
+            <PlanProvider planId="enterprise" contractPlan="agency_25">
+              <PlanAddOnsCard />
+            </PlanProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+      const cart = document.querySelector('[data-slot="add-ons-cart"]')!.textContent ?? '';
+      expect(cart).toContain('Agency 25 plan');
+      expect(cart).not.toContain('Enterprise plan');
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('keeps Enterprise’s brands closed when it can’t buy now', async () => {

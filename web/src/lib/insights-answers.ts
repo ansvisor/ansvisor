@@ -83,6 +83,33 @@ export function parseAnswersCursor(cursor: unknown): AnswersCursor | null {
   return CURSOR_AT.test(createdAt) && CURSOR_ID.test(id) ? { createdAt, id } : null;
 }
 
+/**
+ * Prompt ids per request when a read is narrowed to a funnel stage's prompts:
+ * a stage can hold thousands, and every id goes into the request's URL.
+ */
+export const STAGE_PROMPT_CHUNK = 300;
+
+export function chunkIds(ids: readonly string[], size = STAGE_PROMPT_CHUNK): string[][] {
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += size) chunks.push(ids.slice(i, i + size));
+  return chunks;
+}
+
+/**
+ * Newest first by (created_at, id), the order the answers are listed in, to
+ * merge pages read in parts. Within a millisecond the text decides: Postgres
+ * writes the fraction without trailing zeros, and a shorter one sorts first.
+ */
+export function newestFirst(
+  a: { created_at: string; id: string },
+  b: { created_at: string; id: string },
+): number {
+  const byTime = Date.parse(b.created_at) - Date.parse(a.created_at);
+  if (byTime !== 0) return byTime;
+  if (a.created_at !== b.created_at) return a.created_at < b.created_at ? 1 : -1;
+  return a.id === b.id ? 0 : a.id < b.id ? 1 : -1;
+}
+
 /** The PostgREST `or` filter for "listed after the cursor", newest first. */
 export function afterCursorFilter(c: AnswersCursor): string {
   return `created_at.lt."${c.createdAt}",and(created_at.eq."${c.createdAt}",id.lt.${c.id})`;
@@ -123,6 +150,19 @@ function nextDay(day: string): string {
  * total comes from the answers that name the brand.
  */
 export const mentionedOnly = (metric: BreakdownMetric) => metric === 'mentions';
+
+/**
+ * One answer a day (00609): the UTC days a page of answers falls on, first
+ * and last, as prompt_results_superseded takes them, to leave out an answer
+ * a later one replaced on its day, as Visibility's counts do. Null for no
+ * answers.
+ */
+export function answersUtcDays(
+  rows: readonly { created_at: string }[],
+): { from: string; to: string } | null {
+  const days = rows.map((row) => new Date(row.created_at).toISOString().slice(0, 10)).sort();
+  return days.length > 0 ? { from: days[0], to: days[days.length - 1] } : null;
+}
 
 /** One prompt_results row as the action reads it. */
 export interface AnswerRow {

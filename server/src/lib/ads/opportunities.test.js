@@ -1,5 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths passes its own list.
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 /**
  * Ads' Opportunities (ADS-01 §2, §3.2, §8): each buying-intent prompt's
  * standing from the rollups' answers, the rule's decision and a person's
@@ -69,7 +83,6 @@ const volume = (prompt_id, intent, total_google_volume, fetched_at = '2026-11-01
   prompt_id,
   intent,
   total_google_volume,
-  est_ai_volume: Math.round((total_google_volume ?? 0) * 0.45),
   fetched_at,
 });
 
@@ -143,11 +156,9 @@ describe('readStanding', () => {
     expect(notAnalysed).toBe(1);
     const [p1, p2, p5, p8] = rows;
     // Cited and level with Rival: we lead; the newest intent, the largest volume.
-    expect(p1).toMatchObject({
-      intent: 'best-top',
-      topic: { id: 't1', name: 'CRM' },
-      estAiVolume: 540,
-    });
+    expect(p1).toMatchObject({ intent: 'best-top', topic: { id: 't1', name: 'CRM' } });
+    // Google searches only: no AI prompts a month estimated from them.
+    expect(p1).not.toHaveProperty('estAiVolume');
     expect(p1.standing).toMatchObject({
       weCited: true,
       ourPosition: 2,

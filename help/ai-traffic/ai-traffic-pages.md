@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/ai-traffic-analytics.mdx]
 ---
-The **Pages** tab of **AI Traffic Analytics** answers which pages get AI visits, which don't, and why: **Top Landing Pages**, then the pages by status. The **Google Search** tab's Search Console tables show whether AI is changing your Google traffic.
+The **Pages** tab of **AI Traffic & Revenue** answers which pages get AI visits, which don't, and why: **Top Landing Pages**, then the pages by status. The **Google Search** tab's Search Console tables show whether AI is changing your Google traffic.
 
 ## The Pages tabs
 

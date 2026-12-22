@@ -4,6 +4,8 @@ import {
   buyingTopicsKeepRule,
   buyingTopicsRule,
   onlineStoreSignal,
+  storeChoiceRule,
+  MIN_STORE_CHOICE,
 } from './setup-buying-questions.js';
 
 /** An online store's setup asks buying questions (Lacoste setup, 1 Dec 2026). */
@@ -21,11 +23,14 @@ describe('onlineStoreSignal', () => {
 });
 
 describe("an online store's topics", () => {
-  it('are a third buying topics, generic and in its language', () => {
+  it('are a third the product categories it sells, short, generic and in its language', () => {
     const rule = buyingTopicsRule({ ...brand, store: 'yes' });
     expect(rule).toContain('"Lacoste" sells products online');
-    expect(rule).toContain('at least a third of the topics must be BUYING topics');
-    for (const kind of ['best brands', ' vs ', 'budget', 'original or authentic', 'which model']) {
+    expect(rule).toContain('at least a third of the topics must be PRODUCT CATEGORIES it sells');
+    expect(rule).toContain('a category or product type of 1-3 words');
+    expect(rule).toContain('never a question');
+    // The buying questions are the category's prompts, not its name.
+    for (const kind of ['best brands', 'comparisons', 'budget', 'originals', 'which model']) {
       expect(rule).toContain(kind);
     }
     expect(rule).toContain('never the name "Lacoste"');
@@ -47,6 +52,7 @@ describe("an online store's topics", () => {
 
   it('are kept by the structuring step', () => {
     expect(buyingTopicsKeepRule('yes')).toContain('at least a third of the topics');
+    expect(buyingTopicsKeepRule('yes')).toContain('never a buying question');
     expect(buyingTopicsKeepRule('maybe')).toContain('If the research says the brand sells');
   });
 });
@@ -61,5 +67,19 @@ describe("an online store's prompts", () => {
     }
     expect(rule).toContain('never the name "Lacoste"');
     expect(rule).toContain('Turkish');
+  });
+});
+
+describe('storeChoiceRule', () => {
+  it('asks an online store for questions where the answer picks a store', () => {
+    const rule = storeChoiceRule({ store: true, brandName: 'Acme' });
+    expect(rule).toContain('WHERE SHOPPERS BUY');
+    expect(rule).toContain(`At least ${MIN_STORE_CHOICE} suggestions`);
+    expect(rule).toContain('original or warranted');
+    expect(rule).toContain('never the name "Acme" nor another store\'s name');
+  });
+
+  it('asks nothing of a brand that is not an online store', () => {
+    expect(storeChoiceRule({ store: false, brandName: 'Acme' })).toBe('');
   });
 });

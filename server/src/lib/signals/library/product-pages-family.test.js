@@ -43,6 +43,11 @@ const run = () =>
       { prompt_id: 'q1', volume: 900 },
       { prompt_id: 'q2', volume: null },
     ],
+    promptTexts: async () =>
+      new Map([
+        ['q1', 'best gooseneck kettle'],
+        ['q2', 'kettle for pour over'],
+      ]),
   });
 
 beforeEach(() => {
@@ -121,10 +126,13 @@ describe('the product pages family', () => {
             orders: 1,
             revenue: 89,
             currency: 'USD',
+            // The prompts it is asked in, the most demand first (AC queue 2).
+            askedIn: ['best gooseneck kettle', 'kettle for pour over'],
           },
         ],
       },
     });
+    expect(found.payload.targets[0]).not.toHaveProperty('promptIds');
   });
 
   it('reads nothing on a site that isn’t a store, and writes nothing without a product', async () => {

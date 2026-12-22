@@ -11,7 +11,7 @@ Each brand has one webhook, set up in **Content → Configure Webhook**:
 - **Secret key** (optional) — sent back to you in a header on every request, so your endpoint can tell that the call came from Ansvisor.
 - **Active** — pause delivery without deleting the webhook.
 
-Choose the events a webhook should receive in **Content → Configure Webhook**. Migration 00198 keeps existing webhooks subscribed to the three events it knew until a user saves a new selection. `content_draft.sent` (00262) is opt-in: tick **Content page sent** to receive pages. **Test Webhook** always sends `webhook.test`, regardless of the saved selection.
+Choose the events a webhook should receive in **Content → Configure Webhook**. Migration 00198 keeps existing webhooks subscribed to the three events it knew until a user saves a new selection. `content_draft.sent` (00262) is opt-in: tick **Content page sent** to receive pages. `tracking_run.completed` (00640) is opt-in too: tick **Tracking data ready**. **Test Webhook** always sends `webhook.test`, regardless of the saved selection.
 
 ## Events
 
@@ -21,6 +21,7 @@ Choose the events a webhook should receive in **Content → Configure Webhook**.
 | `daily_pulse.created` | A brand's Daily Pulse is generated (on cloud and self-host alike) |
 | `action_task.sent` | A user sends an Action Center task to the configured webhook |
 | `content_draft.sent` | An admin or manager sends a Content Editor page to the CMS through the webhook: from the editor, a Library row, or up to 25 selected Library pages ([Send to CMS](/guides/send-to-cms)). Pages sent to Webflow, WordPress, Framer or Wix don't fire it |
+| `tracking_run.completed` | A brand's full tracking run (the daily run, or a full run started by hand or through the API) finishes and its answers are stored. A run that ends with too few answers to count, or that a newer run replaced, sends nothing |
 | `webhook.test` | **Test Webhook** is pressed in the webhook settings (always sent, independent of subscriptions) |
 
 ## Verifying requests
@@ -163,7 +164,7 @@ Warning types and their fields:
 
 | `type` | Fields |
 |---|---|
-| `sharp_drop`, `visibility_slipping` | `from`, `to`, `drop` |
+| `sharp_drop`, `visibility_slipping` | `from`, `to`, `drop`, `targets`: the prompts whose score fell by 5 points or more, biggest fall first (up to 50), each `{ id, label, before, now }` |
 | `competitor_surge` | `competitorName`, `from`, `to` |
 | `competitor_crossed` | `competitorName`, `competitorRate`, `brandRate` |
 | `lost_citations` | `promptText` |
@@ -275,6 +276,28 @@ If your CMS refused the post, say so instead:
 - `published` marks the send **published** with that address. When it is the page's latest send, the draft becomes **Published** too, the Library links to the page, and the page as published is kept in the editor's **History**. A late callback for an older send doesn't move the page's address back, and the same callback sent again changes nothing.
 - `failed` marks the send **failed** with your reason, and the Library shows it. A send already marked published stays published. A callback that lands before your webhook answers keeps its word: the answer doesn't mark that send **sent** afterwards.
 - You can call back before answering the webhook, or later. The callback shares the opportunity callback's limits: 1,200 requests per 15 minutes per secret for both together, and 10 failed attempts per 15 minutes per IP.
+
+### `tracking_run.completed`
+
+```json
+{
+  "event": "tracking_run.completed",
+  "brand": { "id": "uuid", "name": "Acme" },
+  "run": {
+    "id": "uuid",
+    "source": "cron",
+    "date": "2026-12-17",
+    "started_at": "2026-12-17T00:00:04.000Z",
+    "completed_at": "2026-12-17T01:12:30.000Z",
+    "result_count": 412
+  }
+}
+```
+
+- `source`: what started the run, such as `cron` (the daily run) or `manual`.
+- `date`: the UTC day the run started on. Read its answers with `GET /api/v1/answers?brand_id=<brand.id>&date_from=<date>&date_to=<date>` ([Public Metrics API](/api-reference/metrics)).
+- `result_count`: the answers the run stored.
+- Sent once, after the run's numbers are folded into the dashboard totals, so an API read right after it sees them.
 
 ### `webhook.test`
 

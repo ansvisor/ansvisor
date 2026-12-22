@@ -1,4 +1,12 @@
 {
+  "invite": {
+    "subject": "You're invited to join {workspace} on Ansvisor",
+    "title": "Join {workspace} on Ansvisor",
+    "bodyBy": "{inviter} invited you to join {workspace} on Ansvisor. Sign in with this e-mail address to accept.",
+    "body": "You've been invited to join {workspace} on Ansvisor. Sign in with this e-mail address to accept.",
+    "button": "Accept the invitation",
+    "footer": "The invitation is valid for 7 days. If you didn't expect it, you can ignore this e-mail."
+  },
   "firstResults": {
     "subject": "Your first results are ready: {brand}",
     "title": "Your first results are ready",
@@ -84,6 +92,14 @@
       "more": "and {count} more",
       "button": "{count, plural, one {Open the audit} other {Open Site Audit}}"
     },
+    "threshold": {
+      "subject": "{brand}: Visibility score {score}, below your line of {threshold}",
+      "title": "{brand}'s Visibility score fell below {threshold}",
+      "line": "{brand}'s Visibility score over the last 7 days is {score}, below the alert line of {threshold} set for this brand.",
+      "once": "You won't get this again while the score stays below {threshold}. Once it's back at {threshold} or above, the next fall is told again.",
+      "button": "Open Brand Visibility",
+      "why": "You get this because Visibility score alert is on for {brand}."
+    },
     "runs": {
       "subjectOne": "{brand}: {agent} {status}",
       "subjectMany": "{brand}: {count, plural, one {# agent run ended} other {# agent runs ended}}",
@@ -115,6 +131,122 @@
       "more": "and {count} more",
       "button": "Open Library › In review",
       "why": "You get this because you chose to hear about drafts waiting for your review."
+    },
+    "monthly": {
+      "eyebrow": "Your month in AI · {month}",
+      "titleUpPassed": "{brand} rose {change} points and passed {count, plural, one {# rival} other {# rivals}} in {month}",
+      "titleUp": "{brand} rose {change} points in AI answers in {month}",
+      "titleDown": "{brand}'s visibility fell {change} points in {month}",
+      "titleSame": "{brand} held its place in AI answers in {month}",
+      "titleFirst": "{brand} scored {score} in AI answers in {month}",
+      "lead": "How AI answers named {brand} last month, against {month}.",
+      "leadFirst": "{brand}'s first month: there's no month before to compare with yet.",
+      "visibility": "Visibility score",
+      "pointsUp": "▲ +{change} pts",
+      "pointsDown": "▼ −{change} pts",
+      "same": "Same as {month}",
+      "rankLabel": "Among rivals",
+      "rank": "#{rank} of {of}",
+      "rankUp": "▲ from #{rank}",
+      "rankDown": "▼ from #{rank}",
+      "rankSame": "Same place",
+      "connect": "Connect",
+      "revenue": "AI revenue",
+      "pctUp": "▲ {pct}",
+      "pctDown": "▼ {pct}",
+      "moved": "What moved it",
+      "provenOne": "1 change proven to work: {title}, {effect} pts against similar prompts.",
+      "provenMany": "{count, plural, one {# change} other {# changes}} proven to work, {average} pts on average against similar prompts: {items}.",
+      "provenItem": "{title} {effect} pts",
+      "provenOpen": "See what worked",
+      "shippedBoth": "{count, plural, one {# change} other {# changes}} shipped: {automatic} automatically, {team} by your team.",
+      "shippedTeam": "{count, plural, one {# change} other {# changes}} shipped by your team.",
+      "shippedAuto": "{count, plural, one {# change} other {# changes}} shipped automatically.",
+      "measuring": "{count, plural, one {# is} other {# are}} still being measured.",
+      "rivals": "Rivals",
+      "youPassed": "You passed {names}.",
+      "passedYou": "{names} passed you.",
+      "nextTitle": "Next goal",
+      "next": "Pass {name} (#{rank}): {gap} pts to go.",
+      "nextOpen": "See where they win",
+      "keepLead": "You're #1. {name} is closest, {gap} pts behind.",
+      "keepLeadOpen": "See them",
+      "button": "Open the one-page report",
+      "why": "On the 1st of every month, last month for {brand}.",
+      "whyOutside": "{brand}'s team sends you this on the 1st of every month."
+    },
+    "summary": {
+      "subject": "Your week in Ansvisor",
+      "subjectWith": "Your week in Ansvisor: {title}",
+      "subjectWaiting": "Your week in Ansvisor: {count, plural, one {# thing} other {# things}} to look at",
+      "product": "Ansvisor",
+      "preheader": "{facts}.",
+      "factVisits": "{count, plural, one {# AI visit} other {# AI visits}}",
+      "factDue": "{count, plural, one {# action due} other {# actions due}}",
+      "factDrafts": "{count, plural, one {# draft to review} other {# drafts to review}}",
+      "factDone": "{count, plural, one {# action done} other {# actions done}}",
+      "eyebrow": "Your week · {from} – {to}",
+      "titleTraffic": "{brand} got {pct} more visits from AI",
+      "titleVisibility": "{brand}'s visibility rose {change} points",
+      "titleWaiting": "{count, plural, one {# thing waits for you} other {# things wait for you}}",
+      "titleOne": "Your week at {brand}",
+      "titleMany": "Your week across your brands",
+      "leadOne": "Here's your week at {brand}, in one e-mail.",
+      "leadMany": "Here's your week across your {count} brands, in one e-mail.",
+      "visibility": "Visibility",
+      "pointsUp": "▲ +{change}",
+      "pointsDown": "▼ −{change}",
+      "same": "Same as last week",
+      "aiVisits": "AI visits",
+      "pctUp": "▲ +{pct}",
+      "pctDown": "▼ −{pct}",
+      "weekBefore": "{count} the week before",
+      "lost": "{losses, plural, one {# spot} other {# spots}} lost in AI answers, on {prompts, plural, one {# prompt} other {# prompts}}, against the week before.",
+      "lostRival": "{rival} took the most.",
+      "lostOpen": "See them",
+      "rivals": "Rivals:",
+      "rivalsPassedOne": "{name} passed you ({theirs} vs your {yours}).",
+      "rivalsPassedMany": "{names} passed you ({name} {theirs} vs your {yours}).",
+      "rivalsYouPassedOne": "You passed {name} ({yours} vs {theirs}).",
+      "rivalsYouPassedMany": "You passed {names} (your {yours} vs {name} {theirs}).",
+      "rivalsTwo": "{first} and {second}",
+      "rivalsMore": "{first}, {second} and {more} more",
+      "rivalsRecover": "Recover",
+      "rivalsSee": "See",
+      "provenVisibility": "Proven this week: “{title}” raised visibility by {effect} points against untouched prompts.",
+      "provenCitations": "Proven this week: “{title}” raised citations by {effect} points against untouched prompts.",
+      "provenInterval": "(90% range {low} to {high})",
+      "provenMore": "{count, plural, one {# more change was proven too.} other {# more changes were proven too.}}",
+      "provenOpen": "See the proof",
+      "setup": "{count, plural, one {This week # visit came from AI.} other {This week # visits came from AI.}} Turn on conversions to see how many filled a form or ordered",
+      "setupOpen": "Set up (no code, 3 minutes)",
+      "revenue": "This week AI brought {facts}.",
+      "revenueOrders": "{count, plural, one {# order} other {# orders}}",
+      "revenueOrdersMoney": "{count, plural, one {# order} other {# orders}}, {amount}",
+      "revenueOrdersMore": "{count, plural, one {# order} other {# orders}}, {amount} plus {more, plural, one {# more currency} other {# more currencies}}",
+      "revenuePurchases": "{count, plural, one {# purchase} other {# purchases}} in Google Analytics",
+      "revenuePurchasesMoney": "{count, plural, one {# purchase} other {# purchases}} in Google Analytics, {amount} in revenue",
+      "revenueForms": "{count, plural, one {# form} other {# forms}}",
+      "revenueKeyEvents": "{count, plural, one {# key event} other {# key events}} in Google Analytics",
+      "revenueWon": "{count, plural, one {# deal} other {# deals}} won",
+      "revenueWonMoney": "{count, plural, one {# deal} other {# deals}} won ({amount})",
+      "revenueOpened": "{count, plural, one {# new deal} other {# new deals}}",
+      "revenueBefore": "(last week {value})",
+      "revenueOpen": "See the ledger",
+      "actions": "Actions",
+      "dueOrLate": "due or late",
+      "drafts": "Drafts",
+      "toReview": "to review",
+      "next": "Next: {items}",
+      "nextDue": "{count, plural, one {# action due or late} other {# actions due or late}}",
+      "nextDrafts": "{count, plural, one {# draft waits for you} other {# drafts wait for you}}",
+      "open": "Open →",
+      "week": "{completed, plural, one {# action} other {# actions}} done last week, {open} open.",
+      "nothingWaiting": "Nothing waiting.",
+      "upNext": "Up next: {items}.",
+      "moreBrands": "And {count, plural, one {# more brand} other {# more brands}} with news this week, in Ansvisor.",
+      "button": "Open this week →",
+      "why": "Every Monday: visibility, AI traffic, actions, the Action Center and drafts in one summary. Turn sections on or off in"
     }
   },
   "autoAudit": {
@@ -234,6 +366,29 @@
       "competitorCrossed": "{competitor} crossed above your visibility score in the last 7 days ({competitorRate} vs {brandRate})",
       "lostCitations": "High-volume prompt “{prompt}” has stopped citing you for 3 runs in a row"
     },
+    "rivals": {
+      "title": "⇄ Rivals this week",
+      "rank": "You're #{rank} of {of} on the leaderboard (#{prevRank} the week before).",
+      "rankSame": "You're #{rank} of {of} on the leaderboard, as the week before.",
+      "passedYou": "Passed you: {competitor}, {theirs} vs your {yours}",
+      "youPassed": "You passed: {competitor}, your {yours} vs their {theirs}",
+      "next": "Next to pass: {competitor} (#{rank}), {gap} pts ahead",
+      "lead": "You lead the leaderboard. {competitor} is {gap} pts behind.",
+      "recover": "Recover ground lost to {competitor}",
+      "see": "See the head-to-head"
+    },
+    "lost": {
+      "title": "↘ Lost this week",
+      "summary": "You lost {losses, plural, one {# spot} other {# spots}} in AI answers, on {prompts, plural, one {# prompt} other {# prompts}}. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.",
+      "rival": "{rival} took the most: {count, plural, one {# spot} other {# spots}}.",
+      "back": "{regained} of the {lastWeek} spots lost the week before are back.",
+      "gone": "“{prompt}” on {engine}: no longer names you",
+      "dropped": "“{prompt}” on {engine}: from #{before} to #{now}",
+      "lower": "“{prompt}” on {engine}: names you lower",
+      "tookPlace": "{rival} took your place",
+      "more": "…and {count} more",
+      "open": "See what you lost"
+    },
     "button": "Open Visibility",
     "footer": "You're receiving this because Daily Pulse is enabled for {brand}.",
     "manage": "Manage notification settings"
@@ -305,5 +460,154 @@
     "sentBy": "Sent by {person} from {workspace} via Ansvisor",
     "fallbackPerson": "A teammate",
     "fallbackWorkspace": "their workspace"
+  },
+  "lifecycle": {
+    "why": "You get this because you started a free trial of Ansvisor.",
+    "unsubscribe": "Unsubscribe",
+    "day2Ideas": {
+      "subject": "Your {count} AI prompt ideas are ready",
+      "preheader": "{shown} of your {count} prompt ideas, picked from your market.",
+      "eyebrow": "{count} ideas for {brand}",
+      "title": "Questions your buyers ask AI. Is {brand} in the answer?",
+      "intro": "We picked {count} questions people ask ChatGPT, Gemini and Google AI about businesses like yours. Here are {shown}:",
+      "tableHead": "Top {shown} of {count} · highest demand first",
+      "more": "+ {more} more waiting in your list",
+      "button": "See all {count} ideas →",
+      "note": "Add the ones you want in one click. Refresh the list any time to find new growth opportunities."
+    },
+    "day3Competitor": {
+      "subject": "{competitor} is ahead of you in AI answers",
+      "preheader": "AI recommended {competitor} {theirs, plural, one {# time} other {# times}}, {brand} {yours}. Here’s your first move.",
+      "eyebrow": "{brand} · last {days} days",
+      "title": "{competitor} is ahead of you in AI answers",
+      "scoreLead": "AI visibility score, out of 100:",
+      "you": "{brand} (you)",
+      "platformsLead": "Times each brand was recommended:",
+      "versus": "vs",
+      "platforms": {
+        "chatgpt-web": "ChatGPT",
+        "gemini-web": "Gemini",
+        "google-aio": "AI Overviews"
+      },
+      "moveHead": "Your first move",
+      "moveTopLine": "Your top-priority action right now.",
+      "moveGenericTitle": "Find the moves that close the gap with {competitor}",
+      "moveGenericLine": "The Action Center lists what to do first, ranked by impact.",
+      "moveLink": "Start it in the Action Center →",
+      "moveGenericLink": "Open the Action Center →",
+      "button": "See all competitors →",
+      "addButton": "+ Add competitors",
+      "addNote": "Add more competitors to find more questions you can win."
+    },
+    "day5AskChat": {
+      "subject": "Ask Ansvisor anything, on any page",
+      "preheader": "Chat opens on every page: set up, understand, act.",
+      "eyebrow": "Tip · Ask Chat",
+      "title": "Ask Ansvisor anything, on any page",
+      "intro": "Chat opens on the side of every page. Ask in your own words and it answers from your data.",
+      "heroAlt": "Ask Chat open on the side of the Prompts page",
+      "uses": {
+        "setUp": {
+          "title": "Get set up",
+          "ask": "“Help me pick prompts for my market.”"
+        },
+        "understand": {
+          "title": "Understand",
+          "ask": "“Why did my visibility drop this week?”"
+        },
+        "act": {
+          "title": "Act",
+          "ask": "“Write a comparison page and add it to my actions.”"
+        }
+      },
+      "button": "Ask Chat →",
+      "chatOnlyTitle": "Prefer to work only in Chat?",
+      "chatOnlyLine": "Click {chat} next to the logo, at the top of the left menu.",
+      "chatName": "Chat",
+      "chatMenuAlt": "The Chat button at the top of the left menu",
+      "mcpTitle": "Or use Ansvisor from your own AI",
+      "mcpLine": "Connect with MCP and ask Claude, ChatGPT and others about your brand.",
+      "mcpLink": "How to connect →",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "others": "Others"
+    },
+    "day8Offer": {
+      "subject": "Your free trial has ended. Your next chapter awaits your move",
+      "why": "You get this because your Ansvisor free trial ended.",
+      "used": {
+        "preheader": "Your data is saved. First month {offer}% off, or save {yearly}% yearly.",
+        "eyebrow": "Your free trial has ended",
+        "title": "Your next chapter is waiting for your move",
+        "intro": "Your data and settings are saved. Start your plan with {offer} and pick up right where you left off.",
+        "offer": "{percent}% off the first month",
+        "recapLead": "Your {days} days with {brand}:",
+        "promptsTracked": "Prompts tracked",
+        "visibility": "Visibility",
+        "aiVisits": "AI visits",
+        "up": "▲ +{delta} in {days} days",
+        "down": "▼ −{delta} in {days} days"
+      },
+      "low": {
+        "preheader": "Buyers asked AI {questions, plural, one {# question} other {# questions}}. It named {competitor} {theirs, plural, one {# time} other {# times}}, you {yours}.",
+        "eyebrow": "Your free trial has ended · your next chapter awaits",
+        "title": "AI recommended {competitor} {theirs, plural, one {# time} other {# times}}. {brand}: {yours}.",
+        "intro": "Ansvisor asked {platforms} {questions, plural, one {# question} other {# questions}} your buyers ask. Mentions out of {answers, plural, one {# answer} other {# answers}}:",
+        "ai": "AI",
+        "list": "{first} and {last}",
+        "platforms": {
+          "chatgpt-web": "ChatGPT",
+          "gemini-web": "Gemini",
+          "google-aio": "Google AI"
+        },
+        "you": "{brand} (you)",
+        "missedHead": "Questions AI answered without you",
+        "missedYou": "✗ you",
+        "missedThem": "· {competitor} ✓"
+      },
+      "needLabel": "Why it matters:",
+      "need": "Buyers now ask ChatGPT and Google AI what to buy. If AI doesn't name you, they pick someone else. Ansvisor shows why, and what to fix first.",
+      "benefitsHead": "Why teams choose Ansvisor",
+      "benefits": {
+        "win": {
+          "title": "Win customers from AI",
+          "body": "Your buyers' questions asked on ChatGPT, Gemini and Google AI every day."
+        },
+        "fix": {
+          "title": "Know what to fix first",
+          "body": "The Action Center ranks the moves that win the most answers."
+        },
+        "revenue": {
+          "title": "See the revenue",
+          "body": "AI visits, key events and the pages they land on, from Google Analytics."
+        }
+      },
+      "plans": {
+        "starter": "Starter",
+        "growth": "Growth"
+      },
+      "firstMonth": "First month",
+      "yearly": "Yearly −{percent}%",
+      "perMonth": "/mo",
+      "billed": "billed {amount}/year",
+      "button": "Choose your plan →",
+      "offerNote": "Limited offer: {percent}% off your first month on monthly plans. No code needed."
+    }
+  },
+  "answerExport": {
+    "subject": "Your {brand} answer export is ready",
+    "title": "Your {brand} answer export is ready",
+    "details": "{from} to {to} · {rows} answers · {size} · {format}, compressed (.gz)",
+    "keep": "Download it from Visibility › Export › My exports. The file is kept for {days} days.",
+    "open": "Open my exports",
+    "footer": "You get this e-mail because you started this export in Ansvisor."
+  },
+  "accountExport": {
+    "subject": "Your {workspace} data export is ready",
+    "title": "Your {workspace} data export is ready",
+    "details": "{brands} brands · {rows} rows · {size}, as a .zip",
+    "keep": "Download it from Settings › Organization › Export your data. The file is kept for {days} days.",
+    "open": "Open Settings",
+    "footer": "You get this e-mail because you started this data export in Ansvisor."
   }
 }

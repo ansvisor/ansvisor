@@ -136,7 +136,9 @@ describe('ConversionsSection', () => {
 
     expect(getTrafficConversions).toHaveBeenCalledWith(BRAND, WEEK);
     expect(text()).toContain('Where AI visitors convert');
-    expect(text()).toContain('Needs Google Analytics');
+    // Connected, the tag says where the numbers come from, not what's needed.
+    expect(text()).toContain('From Google Analytics');
+    expect(text()).not.toContain('Needs Google Analytics');
     expect(text()).toContain('Ranked by key events from AI visits');
     expect(text()).toContain('Last 7 days');
     expect(rows(0)).toEqual([
@@ -144,6 +146,10 @@ describe('ConversionsSection', () => {
       ['/pricing', '5', '2', 'Low sample', 'Gemini'],
     ]);
     expect(rows(1)).toEqual([['Perplexity', 'Coffee gifts', '4', '7.5%']]);
+    // A page's key events count in every topic citing it: the card says the rows don't add up.
+    expect(text()).toContain('Topics citing converting pages');
+    expect(text()).toContain("so the rows don't add up: the totals are in the pages table");
+    expect(text()).not.toContain('bring buyers');
   });
 
   it('adds revenue and ranks by it when the property reports purchases', async () => {
@@ -181,6 +187,7 @@ describe('ConversionsSection', () => {
     await render(ga({ connected: false, mapped: false }));
     expect(getTrafficConversions).not.toHaveBeenCalled();
     expect(text()).toContain('Connect Google Analytics');
+    expect(text()).toContain('Needs Google Analytics');
     expect(text()).toContain('where AI visitors convert');
     expect(container.querySelector('table')).toBeNull();
   });

@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const generateObject = vi.fn();
 const getOrgPlan = vi.fn();
 let inserted;
+/** The brand's topics a read returns, and the topics written. */
+let topicRows;
+let topicInserts;
 
 vi.mock('ai', () => ({ generateObject }));
 vi.mock('./ai-provider.js', () => ({ resolveModel: (id) => id }));
@@ -23,6 +26,7 @@ vi.mock('./gsc-suggestions.js', () => ({
 }));
 vi.mock('./ga-suggestions.js', () => ({ getGaSuggestionCandidates: vi.fn(async () => []) }));
 vi.mock('./catalog-suggestions.js', () => ({
+  advanceCatalogRotation: vi.fn(async () => {}),
   getCatalogSuggestionCandidates: vi.fn(async () => []),
   getCatalogProductCandidates: vi.fn(async () => []),
 }));
@@ -33,7 +37,10 @@ function query(table) {
     select: () => chain,
     eq: () => chain,
     neq: () => chain,
-    ilike: () => chain,
+    ilike: (_column, value) => {
+      chain.named = value;
+      return chain;
+    },
     in: () => chain,
     order: () => chain,
     limit: () => chain,
@@ -41,6 +48,7 @@ function query(table) {
     update: () => chain,
     insert: (rows) => {
       if (table === 'prompt_suggestions') inserted = rows;
+      if (table === 'topics') topicInserts.push(rows);
       chain.rows = Array.isArray(rows) ? rows.map((r, i) => ({ id: `s${i}`, ...r })) : rows;
       return chain;
     },
@@ -48,9 +56,19 @@ function query(table) {
       data: table === 'brands' ? { name: 'Acme', language: 'en' } : { id: 't1' },
       error: null,
     }),
-    maybeSingle: async () => ({ data: { id: 't1' }, error: null }),
+    maybeSingle: async () => ({
+      // A topic found by name only when the brand has it.
+      data:
+        table === 'topics'
+          ? (topicRows.find((t) => t.name.toLowerCase() === chain.named?.toLowerCase()) ?? null)
+          : { id: 't1' },
+      error: null,
+    }),
     then: (resolve, reject) =>
-      Promise.resolve({ data: chain.rows ?? [], error: null }).then(resolve, reject),
+      Promise.resolve({
+        data: chain.rows ?? (table === 'topics' ? topicRows : []),
+        error: null,
+      }).then(resolve, reject),
   };
   return chain;
 }
@@ -65,6 +83,8 @@ const {
   refreshBrandSuggestions,
   suggestionTarget,
 } = await import('./prompt-suggestion-refresh.js');
+const { getCatalogProductCandidates, getCatalogSuggestionCandidates } =
+  await import('./catalog-suggestions.js');
 
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const growth = { limits: { maxPrompts: 250 } };
@@ -82,6 +102,8 @@ function partList(part) {
 
 beforeEach(() => {
   inserted = undefined;
+  topicRows = [];
+  topicInserts = [];
   getOrgPlan.mockReset().mockResolvedValue(growth);
   generateObject.mockReset().mockImplementation(async ({ system }) => {
     const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
@@ -96,6 +118,14 @@ describe('suggestionTarget', () => {
     expect(suggestionTarget({ limits: { maxPrompts: -1 } })).toBe(100);
     expect(suggestionTarget(starter)).toBe(SUGGESTIONS_ON_SMALL_PLANS);
     expect(suggestionTarget(null)).toBe(100);
+  });
+
+  it('writes the full 100 for every free trial, with a card or without', () => {
+    expect(suggestionTarget({ ...starter, trial: true })).toBe(SUGGESTIONS_PER_REFRESH);
+    expect(suggestionTarget({ limits: { maxPrompts: 25 }, noCardTrial: true, trial: true })).toBe(
+      100,
+    );
+    expect(suggestionTarget({ limits: { maxPrompts: 25 }, noCardTrial: true })).toBe(100);
   });
 });
 
@@ -146,6 +176,102 @@ describe('refreshBrandSuggestions', () => {
     expect(inserted).toHaveLength(100);
   });
 
+  it("asks a budget question at each of a wide category's budgets", async () => {
+    getCatalogSuggestionCandidates.mockResolvedValueOnce([
+      {
+        category: 'Phones',
+        categoryId: 'c1',
+        products: 40,
+        priceLow: 7999,
+        priceHigh: 129999,
+        priceUnder: 50000,
+        priceTiers: [20000, 40000, 100000],
+        currency: 'TRY',
+      },
+    ]);
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    const [{ system, prompt }] = generateObject.mock.calls[0];
+    expect(prompt).toContain("shoppers' budgets: 20,000, 40,000, 100,000 TRY");
+    expect(system).toContain('ask a separate budget question at each of them');
+  });
+
+  it('asks a comparison of two top products and keeps both on the suggestion', async () => {
+    const pack = (id, product, orders) => ({
+      productId: id,
+      product,
+      productType: 'Backpack',
+      category: 'Hiking backpacks',
+      categoryId: 'c-packs',
+      cardPrompts: 0,
+      orders,
+      aiVisits: 0,
+    });
+    const products = [];
+    Object.defineProperty(products, 'pairs', {
+      value: [
+        {
+          key: 'M1',
+          pairKey: 'p-1|p-2',
+          basis: 'orders',
+          category: 'Hiking backpacks',
+          categoryId: 'c-packs',
+          products: [pack('p-1', 'Atmos AG 65', 9), pack('p-2', 'Exos 48', 8)],
+        },
+      ],
+    });
+    getCatalogProductCandidates.mockResolvedValueOnce(products);
+    generateObject.mockImplementation(async ({ system }) => {
+      const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
+      const list = partList(part);
+      if (system.includes('MODEL COMPARISONS')) {
+        list[0] = { ...list[0], text: 'Atmos AG 65 or Exos 48 for a week-long hike?' };
+        list[0].sourcePair = 'm1';
+      }
+      return { object: { suggestions: list }, usage: {} };
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, keeping: 10 });
+    expect(getCatalogProductCandidates).toHaveBeenLastCalledWith('b1', {
+      trackedTexts: [],
+      waiting: true,
+    });
+    // Only the part given the pair is asked for it.
+    const [first, second] = generateObject.mock.calls.map(([args]) => args);
+    expect(first.system).toContain('MODEL COMPARISONS');
+    expect(first.prompt).toContain('M1: "Atmos AG 65" vs "Exos 48" — in "Hiking backpacks"');
+    expect(first.prompt).toContain('both sell (9 and 8 orders)');
+    expect(second.system).not.toContain('MODEL COMPARISONS');
+
+    const row = inserted.find((r) => r.suggested_text.startsWith('Atmos AG 65 or Exos 48'));
+    expect(row.source).toBe('catalog');
+    expect(row.source_data).toEqual({
+      product: 'Atmos AG 65',
+      productId: 'p-1',
+      productType: 'Backpack',
+      category: 'Hiking backpacks',
+      categoryId: 'c-packs',
+      cardPrompts: 0,
+      orders: 9,
+      pairWith: { product: 'Exos 48', productId: 'p-2', cardPrompts: 0, orders: 8 },
+      basis: 'orders',
+    });
+  });
+
+  it('asks every part of an online store for store-choice questions, and no other brand', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    for (const [{ system }] of generateObject.mock.calls) {
+      expect(system).not.toContain('WHERE SHOPPERS BUY');
+    }
+    generateObject.mockClear();
+    // One part gets the catalog's one category; every part learns it is a store.
+    getCatalogSuggestionCandidates.mockResolvedValueOnce([
+      { category: 'Phones', categoryId: 'c1', products: 40, currency: null },
+    ]);
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    const systems = generateObject.mock.calls.map(([args]) => args.system);
+    expect(systems).toHaveLength(4);
+    for (const system of systems) expect(system).toContain('WHERE SHOPPERS BUY');
+  });
+
   it('asks for 50 in two parts on a plan that tracks at most 50 prompts', async () => {
     await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter });
     expect(getOrgPlan).not.toHaveBeenCalled();
@@ -164,10 +290,109 @@ describe('refreshBrandSuggestions', () => {
     expect(log.warn).toHaveBeenCalled();
   });
 
+  it('asks for the reasons and new topic labels in the language of the prompts', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, language: 'tr' });
+    for (const [{ system }] of generateObject.mock.calls) {
+      expect(system).toContain('written in Turkish');
+      // Not only the prompts: the instructions are English, so the reasons followed them.
+      expect(system).toContain('each new topic label and each reason in Turkish');
+    }
+  });
+
   it('fails when every part fails', async () => {
     generateObject.mockRejectedValue(new Error('model down'));
     await expect(
       refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter }),
     ).rejects.toThrow('model down');
+  });
+
+  it('asks and keeps nothing of a stage when none is picked, as before', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter });
+    for (const [{ system }] of generateObject.mock.calls) {
+      expect(system).toContain(
+        '- Diversity: mix comparison, how-to, best-of, recommendation, and problem-solving intents.',
+      );
+      expect(system).toContain('preserving its intent exactly');
+      expect(system).not.toContain('FUNNEL STAGE');
+    }
+    expect(inserted.every((row) => !Object.hasOwn(row, 'funnel_stage'))).toBe(true);
+  });
+
+  it('asks every part for the stage picked, each at its own angle, and keeps it on each row', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: growth, stage: 'learn' });
+    const systems = generateObject.mock.calls.map(([args]) => args.system);
+    expect(systems).toHaveLength(4);
+    for (const system of systems) {
+      expect(system).toContain('- FUNNEL STAGE: every prompt must be a LEARN');
+      expect(system).not.toContain('- Diversity: mix');
+      // Search Console's queries keep their subject, asked at the stage.
+      expect(system).toContain('preserving its subject exactly, asked for the funnel stage');
+    }
+    expect(systems[0]).toContain("Most of this part's prompts are how-to questions");
+    expect(systems[2]).toContain("Most of this part's prompts are problem-solving questions");
+    expect(inserted).toHaveLength(100);
+    expect(new Set(inserted.map((row) => row.funnel_stage))).toEqual(new Set(['learn']));
+  });
+
+  it('asks each suggestion’s stage when balanced, and keeps only a stage it knows', async () => {
+    const stages = ['learn', 'compare', 'choose', 'tofu'];
+    generateObject.mockImplementation(async ({ system }) => {
+      const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
+      return {
+        object: {
+          suggestions: partList(part).map((s, i) => ({ ...s, stage: stages[i % 4] })),
+        },
+        usage: {},
+      };
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, stage: 'balanced' });
+    const [{ system, schema }] = generateObject.mock.calls[0];
+    expect(system).toContain('about a third of the prompts for each stage');
+    const one = { ...partList(1)[0] };
+    const answer = (stage) => ({
+      suggestions: Array.from({ length: 15 }, () => ({ ...one, stage })),
+    });
+    expect(schema.safeParse(answer('choose')).success).toBe(true);
+    expect(schema.safeParse(answer(undefined)).success).toBe(false);
+    expect(inserted.slice(0, 4).map((row) => row.funnel_stage)).toEqual([
+      'learn',
+      'compare',
+      'choose',
+      null,
+    ]);
+  });
+
+  it('makes no topic for suggestions: only a topic the brand has gives its id', async () => {
+    topicRows = [{ id: 't-shoes', name: 'Running Shoes' }];
+    // The new list names the brand's topic in its own words, and two it hasn't.
+    const reason = 'A concrete reason why this prompt matters for the brand.';
+    generateObject.mockResolvedValue({
+      object: {
+        suggestions: [
+          {
+            text: 'Best running shoes for flat feet',
+            topic: 'running  shoes',
+            reason,
+            estVolume: 90,
+          },
+          { text: 'How do I clean white trail shoes', topic: 'Shoe Care', reason, estVolume: 40 },
+          {
+            text: 'Are carbon plate shoes worth it',
+            topic: 'Race Day Gear',
+            reason,
+            estVolume: 30,
+          },
+        ],
+      },
+      usage: {},
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter });
+    // A list nobody added from leaves no empty topic behind.
+    expect(topicInserts).toEqual([]);
+    expect(inserted.map((r) => [r.topic_name, r.topic_id])).toEqual([
+      ['running  shoes', 't-shoes'],
+      ['Shoe Care', null],
+      ['Race Day Gear', null],
+    ]);
   });
 });

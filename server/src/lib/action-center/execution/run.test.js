@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const from = vi.fn();
 const rpc = vi.fn();
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on, nothing counted.
+vi.mock('../../automation-jobs.js', () => ({
+  automationJobBlocked: async () => null,
+  recordJobUnits: async () => {},
+}));
 vi.mock('../../../config/supabase.js', () => ({
   default: { from: (...a) => from(...a), rpc: (...a) => rpc(...a) },
 }));
@@ -473,6 +478,25 @@ describe('sweepTaskExecution', () => {
     expect(summary.succeeded + summary.failed + summary.blocked).toBe(maxTaskRunsPerNight);
   });
 
+  it('runs no task of a workspace whose Action Center job is off or capped, and counts the runs', async () => {
+    const inOrg = (orgId) => ({ actions: { status: 'open', brands: { organization_id: orgId } } });
+    mockSweep([
+      { id: 't1', task_key: 'validate', action_id: ACTION, ...inOrg('off') },
+      { id: 't2', task_key: 'validate', action_id: ACTION, ...inOrg('open') },
+    ]);
+    const skipOrg = vi.fn(async (orgId) => (orgId === 'off' ? 'off' : false));
+    const record = vi.fn(async () => {});
+
+    const summary = await sweepTaskExecution({ now: NOW, skipOrg, record });
+
+    expect(summary.skippedForWorkspace).toBe(1);
+    expect(summary.succeeded + summary.failed + summary.blocked).toBe(1);
+    expect(
+      record.mock.calls.every(([orgId, job]) => orgId === 'open' && job === 'action_center'),
+    ).toBe(true);
+    expect(record).toHaveBeenCalledTimes(summary.succeeded);
+  });
+
   it('carries on past a task that throws unexpectedly', async () => {
     mockSweep([
       { id: 't1', task_key: 'validate', action_id: ACTION },
@@ -492,9 +516,10 @@ describe('sweepTaskExecution', () => {
   });
 
   /**
-   * The sweep reads the 1,000 oldest candidates. On the cloud the query
-   * itself keeps to organizations on a plan, so an organization's old tasks
-   * can't fill the read and push out the tasks of one that pays.
+   * The sweep reads the 1,000 oldest candidates. The query itself keeps to
+   * tracked brands (on the cloud, of organizations on a plan; never paused),
+   * so a brand's old tasks can't fill the read and push out the tasks of one
+   * that runs.
    */
   function mockPlanSweep(rows) {
     const asked = { filters: [] };
@@ -535,11 +560,15 @@ describe('sweepTaskExecution', () => {
             const plan = asked.filters.find(
               ([column]) => column === 'actions.brands.organizations.subscription_status',
             );
+            const paused = asked.filters.some(
+              ([column, value]) => column === 'actions.brands.is_active' && value === true,
+            );
             data = rows
               .filter(
                 (row) =>
                   !plan || plan[1].includes(row.actions.brands.organizations.subscription_status),
               )
+              .filter((row) => !paused || row.actions.brands.is_active !== false)
               .slice(0, asked.limit);
           }
           return Promise.resolve({ data, error: null }).then(resolve, reject);
@@ -550,9 +579,9 @@ describe('sweepTaskExecution', () => {
     return asked;
   }
 
-  const onPlan = (status) => ({
+  const onPlan = (status, { isActive = true } = {}) => ({
     status: 'open',
-    brands: { organizations: { subscription_status: status } },
+    brands: { is_active: isActive, organizations: { subscription_status: status } },
   });
   const lapsedThenPaying = () => [
     ...Array.from({ length: 1000 }, (_, i) => ({
@@ -572,7 +601,7 @@ describe('sweepTaskExecution', () => {
       const summary = await sweepTaskExecution({ now: NOW });
 
       expect(asked.select).toContain(
-        'actions!inner(status, brands!inner(is_demo, organizations!inner(subscription_status)))',
+        'actions!inner(status, brands!inner(is_demo, is_active, organizations!inner(subscription_status), organization_id))',
       );
       expect(asked.filters).toContainEqual([
         'actions.brands.organizations.subscription_status',
@@ -592,13 +621,39 @@ describe('sweepTaskExecution', () => {
       const asked = mockPlanSweep(lapsedThenPaying());
       await sweepTaskExecution({ now: NOW });
       expect(asked.select).toBe(
-        'id, task_key, action_id, retry_after:output->>retryAfter, actions!inner(status, brands!inner(is_demo))',
+        'id, task_key, action_id, retry_after:output->>retryAfter, actions!inner(status, brands!inner(is_demo, is_active, organization_id))',
       );
       expect(asked.filters.map(([column]) => column)).not.toContain(
         'actions.brands.organizations.subscription_status',
       );
     } finally {
       vi.unstubAllEnvs();
+    }
+  });
+
+  it("reads past a paused brand's 1,000 old tasks, on the cloud or self-hosted", async () => {
+    for (const cloud of ['true', 'false']) {
+      vi.stubEnv('IS_CLOUD', cloud);
+      try {
+        const asked = mockPlanSweep([
+          ...Array.from({ length: 1000 }, (_, i) => ({
+            id: `paused-${i}`,
+            task_key: 'validate',
+            action_id: ACTION,
+            actions: onPlan('active', { isActive: false }),
+          })),
+          { id: 'paying', task_key: 'validate', action_id: ACTION, actions: onPlan('active') },
+        ]);
+
+        const summary = await sweepTaskExecution({ now: NOW });
+
+        expect(asked.filters).toContainEqual(['actions.brands.is_active', true]);
+        // The tracked brand's task, and only it, is carried out.
+        expect(summary.succeeded + summary.failed + summary.blocked).toBe(1);
+        expect(summary.skippedForCeiling).toBe(0);
+      } finally {
+        vi.unstubAllEnvs();
+      }
     }
   });
 

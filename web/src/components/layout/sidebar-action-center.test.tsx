@@ -7,7 +7,7 @@ import messages from '../../../messages/en.json';
 /**
  * The left menu, on the real menus, analytics before execution (the owner's
  * mockup, 2026-11-17): Chat (with the new Chat on, the Chat / Workspace
- * switch at the top, not a row); ANALYTICS (Prompts, Visibility, Competitors,
+ * switch at the top, not a row); ANALYTICS (Visibility, Prompts, Competitors,
  * AI Referral Traffic, Ads last); EXECUTION (the Action Center, Content,
  * Audit, Reports); Connect AI apps at its foot. One line per area: the
  * Action Center's Today, Actions, Signals, Agents and History are the tabs
@@ -136,18 +136,22 @@ const groupHeader = (title: string) =>
   container.querySelector<HTMLElement>(`[data-nav-group="${title}"]`);
 
 describe('the menu', () => {
-  it('is ANALYTICS with Prompts first, EXECUTION with the Action Center first, and MCP at its foot, Chat the switch above', async () => {
+  it('is ANALYTICS with Visibility first, EXECUTION with the Action Center first, and MCP at its foot, Chat the switch above', async () => {
     await render();
     // With the new Chat on, Chat is a mode beside the logo, not a row (the redesign).
     expect(container.querySelector('[data-mode="chat"]')?.getAttribute('href')).toBe(
       '/dashboard/chat',
     );
+    // Visibility, the area shown, with its pages open under it (owner, 2026-12-16).
     expect(rows()).toEqual([
-      '# Analytics',
-      'Prompts',
+      '# Analytics & Data',
       'Visibility',
+      'Overview',
+      'Mentions',
+      'Citations',
+      'Prompts',
       'Competitors',
-      'AI Referral Traffic',
+      'AI Traffic & Revenue',
       '# Execution',
       'Action Center',
       'Content',
@@ -165,7 +169,7 @@ describe('the menu', () => {
   it('keeps Ads last in ANALYTICS, with its New pill, only with Ads on', async () => {
     await render({ ads: true });
     const all = rows();
-    expect(all.indexOf('Ads')).toBe(all.indexOf('AI Referral Traffic') + 1);
+    expect(all.indexOf('Ads')).toBe(all.indexOf('AI Traffic & Revenue') + 1);
     expect(all.indexOf('# Execution')).toBe(all.indexOf('Ads') + 1);
     expect(link('/dashboard/ads')?.querySelector('[data-slot="new-pill"]')?.textContent).toBe(
       'New',
@@ -221,7 +225,7 @@ describe('the menu', () => {
     expect(link('/dashboard/chat')).toBeNull();
     // Locked items show the plan they need, with the crown.
     expect(container.textContent).toContain('ChatGrowth');
-    expect(container.textContent).toContain('AI Referral TrafficGrowth');
+    expect(container.textContent).toContain('AI Traffic & RevenueGrowth');
     const locked = [...container.querySelectorAll('aside span.cursor-not-allowed')];
     expect(locked.map((el) => el.querySelector('[data-slot="badge"]')?.textContent)).toEqual([
       'Growth',
@@ -231,20 +235,23 @@ describe('the menu', () => {
     expect(link('/dashboard/action-center')).not.toBeNull();
   });
 
-  it('marks the Action Center current on each of its pages: Agents’ too, and KPIs', async () => {
-    for (const path of [
-      '/dashboard/action-center/today',
-      '/dashboard/action-center/signals',
-      '/dashboard/agents/new',
-      '/dashboard/action-center/history',
-      '/dashboard/action-center/kpis',
+  it('opens the Action Center on each of its pages, the page shown its entry: Agents’ too, and KPIs Actions’', async () => {
+    for (const [path, entry] of [
+      ['/dashboard/action-center/today', '/dashboard/action-center/today'],
+      ['/dashboard/action-center/signals', '/dashboard/action-center/signals'],
+      ['/dashboard/agents/new', '/dashboard/agents'],
+      ['/dashboard/action-center/kpis', '/dashboard/action-center/actions'],
     ]) {
       nav.pathname = path;
       await render();
       expect(
         [...container.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href')),
         path,
-      ).toEqual(['/dashboard/action-center']);
+      ).toEqual([entry]);
+      // The area keeps the current page's words, without its card.
+      expect(link('/dashboard/action-center')!.firstElementChild!.className, path).toContain(
+        'font-semibold',
+      );
     }
   });
 
@@ -307,8 +314,8 @@ describe('the menu', () => {
       (a) => a.getAttribute('href'),
     );
     expect(icons).toEqual([
-      '/dashboard/prompts',
       '/dashboard/insights',
+      '/dashboard/prompts',
       '/dashboard/competitors',
       '/dashboard/traffic',
       '/dashboard/action-center',
@@ -341,8 +348,8 @@ describe('the mobile menu', () => {
     // The menu's items, top to bottom, as the sidebar lists them.
     const items = [
       '/dashboard/chat',
-      '/dashboard/prompts',
       '/dashboard/insights',
+      '/dashboard/prompts',
       '/dashboard/competitors',
       '/dashboard/traffic',
       '/dashboard/ads',
@@ -357,11 +364,11 @@ describe('the mobile menu', () => {
     expect(
       hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 6),
     ).toEqual([
+      '/dashboard/action-center/playbook',
       '/dashboard/action-center/today',
       '/dashboard/action-center/actions',
       '/dashboard/action-center/signals',
       '/dashboard/agents',
-      '/dashboard/action-center/history',
     ]);
     expect(document.body.textContent).not.toContain('Agent Center');
   });

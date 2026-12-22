@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import type { PlanFacts } from './plan-facts';
+import { capsPlanId, type PlanFacts } from './plan-facts';
 
 /**
  * Chat's limits (CHAT-20 §14, CHAT-04 item 5), checked on the server before
@@ -24,10 +24,15 @@ const WORKSPACE_RUNS: Record<string, number> = {
 /** Runs working at once per person (§14). */
 export const RUNS_PER_USER = 5;
 
-/** A workspace's concurrent runs on its plan: the trial's, whatever plan it tries. */
-export function workspaceRunLimit(plan: Pick<PlanFacts, 'planId' | 'isTrial'>): number {
+/**
+ * A workspace's concurrent runs on its plan: the trial's, whatever plan it
+ * tries; Growth's on an agency contract plan (00618).
+ */
+export function workspaceRunLimit(
+  plan: Pick<PlanFacts, 'planId' | 'isTrial' | 'contractPlan'>,
+): number {
   if (plan.isTrial) return WORKSPACE_RUNS.trial;
-  return WORKSPACE_RUNS[plan.planId] ?? WORKSPACE_RUNS.starter;
+  return WORKSPACE_RUNS[capsPlanId(plan)] ?? WORKSPACE_RUNS.starter;
 }
 
 /** The counts a new message is checked against (chat_run_limits). */
@@ -50,7 +55,7 @@ export type StartDecision =
 
 export function startDecision(
   counts: RunCounts,
-  plan: Pick<PlanFacts, 'planId' | 'isTrial'>,
+  plan: Pick<PlanFacts, 'planId' | 'isTrial' | 'contractPlan'>,
 ): StartDecision {
   if (counts.messagesDay >= MESSAGES_PER_DAY) return { kind: 'refuse', reason: 'day' };
   if (counts.messagesHour >= MESSAGES_PER_HOUR) return { kind: 'refuse', reason: 'hour' };
@@ -234,7 +239,7 @@ export async function readRunCounts(
  */
 export async function claimRunSlot(
   runId: string,
-  plan: Pick<PlanFacts, 'planId' | 'isTrial'>,
+  plan: Pick<PlanFacts, 'planId' | 'isTrial' | 'contractPlan'>,
 ): Promise<boolean> {
   const { data, error } = await supabaseAdmin.rpc('chat_claim_run_slot', {
     p_run_id: runId,

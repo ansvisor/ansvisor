@@ -1,14 +1,15 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useCallback, useState } from 'react';
 import { Sigma } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { POSITION_SUPPORT_ANSWERS, VISIBILITY_SCORE_WEIGHTS } from '@/lib/visibility-score';
-import type { RateSample } from './kpi-format';
+import { atLeastCount, type RateSample } from './kpi-format';
 
 const PCT = {
   mention: Math.round(VISIBILITY_SCORE_WEIGHTS.mention * 100),
@@ -25,6 +26,8 @@ export type FormulaSection =
   | 'sentiment'
   | 'position'
   | 'citationRate'
+  | 'firstPlace'
+  | 'citationShare'
   | 'shareOfVoice'
   | 'coverage'
   | 'changes';
@@ -45,6 +48,7 @@ function Section({
   children: React.ReactNode;
 }) {
   const tKpi = useTranslations('insights.kpi');
+  const locale = useLocale();
   // A callback ref: the dialog's content mounts a render after it opens.
   const scrollTo = useCallback(
     (el: HTMLElement | null) => {
@@ -67,7 +71,10 @@ function Section({
       <div className="text-sm text-muted-foreground space-y-1.5">{children}</div>
       {sample && (
         <p data-slot="formula-sample" className="text-xs font-medium text-foreground">
-          {tKpi(`sampleTip.${sample.of}`, { count: sample.count })}
+          {tKpi(`sampleTip.${sample.of}`, {
+            count: sample.count,
+            shown: atLeastCount(sample.count, locale),
+          })}
         </p>
       )}
     </section>
@@ -112,6 +119,7 @@ export function FormulaDialog({
     onOpenChange?.(next);
   };
   const t = useTranslations('insights.formulas');
+  const sentimentShown = useSentimentShown();
   const b = (chunks: React.ReactNode) => (
     <span className="font-medium text-foreground">{chunks}</span>
   );
@@ -176,10 +184,13 @@ export function FormulaDialog({
               <p>{t('citations.body')}</p>
             </Section>
 
-            <Section {...at('sentiment')} title={t('sentiment.title')}>
-              <p>{t('sentiment.body')}</p>
-              <Formula>{t('sentiment.formula')}</Formula>
-            </Section>
+            {/* None when staff turned the brand's sentiment off (00622). */}
+            {sentimentShown && (
+              <Section {...at('sentiment')} title={t('sentiment.title')}>
+                <p>{t('sentiment.body')}</p>
+                <Formula>{t('sentiment.formula')}</Formula>
+              </Section>
+            )}
 
             <Section {...at('position')} title={t('position.title')}>
               <p>{t('position.body')}</p>
@@ -189,6 +200,16 @@ export function FormulaDialog({
             <Section {...at('citationRate')} title={t('citationRate.title')}>
               <p>{t('citationRate.body')}</p>
               <Formula>{t('citationRate.formula')}</Formula>
+            </Section>
+
+            <Section {...at('firstPlace')} title={t('firstPlace.title')}>
+              <p>{t('firstPlace.body')}</p>
+              <Formula>{t('firstPlace.formula')}</Formula>
+            </Section>
+
+            <Section {...at('citationShare')} title={t('citationShare.title')}>
+              <p>{t('citationShare.body')}</p>
+              <Formula>{t('citationShare.formula')}</Formula>
             </Section>
 
             <Section {...at('shareOfVoice')} title={t('shareOfVoice.title')}>

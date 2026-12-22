@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatRelative } from '@/lib/format-relative';
 import { timeUntil } from '@/lib/tracking-schedule';
@@ -12,7 +12,10 @@ import { numberFormat } from '@/lib/number-format';
  * Its own component with its own minute tick, so keeping "11h ago" current
  * re-renders this line, not the whole page. The brand shows at once; the
  * run's times are read on their own, so they never hold the tabs, and a
- * placeholder stands in for them until then.
+ * placeholder stands in for them until then. A brand whose figures are old
+ * (lib/brand-freshness) reads "Acme Coffee · Last data Oct 8 · tracking
+ * paused" instead, its next run only while it isn't paused: "11h ago" reads
+ * as current, and a paused brand has no next run.
  */
 export function RunLine({
   brandName,
@@ -20,6 +23,7 @@ export function RunLine({
   nextRunAt,
   hasData,
   loading = false,
+  stale = null,
 }: {
   brandName: string;
   /** The brand's last full run; null when it has none. */
@@ -30,9 +34,12 @@ export function RunLine({
   hasData: boolean;
   /** The run's times aren't read yet. */
   loading?: boolean;
+  /** The brand's figures are old: when its last data came in, and whether it is paused. */
+  stale?: { lastDataAt: string; paused: boolean } | null;
 }) {
   const t = useTranslations('insights.header');
   const tCommon = useTranslations('common');
+  const format = useFormatter();
   const f = numberFormat(useLocale());
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -40,17 +47,28 @@ export function RunLine({
     return () => clearInterval(id);
   }, []);
 
-  const nextIn = nextRunAt ? timeUntil(nextRunAt) : null;
-  const parts = [
-    // Answers without a known run (older than the ledger, outside the range):
-    // say nothing rather than "No runs yet".
-    lastRunAt
-      ? t('lastRun', { when: formatRelative(lastRunAt, tCommon) })
-      : hasData
-        ? null
-        : t('noRuns'),
-    nextIn ? t('nextRun', { when: t(nextIn.unit, { n: f.number(nextIn.value) }) }) : null,
-  ].filter((part): part is string => part !== null);
+  const nextIn = nextRunAt && !stale?.paused ? timeUntil(nextRunAt) : null;
+  const parts = stale
+    ? [
+        t('lastData', {
+          date: format.dateTime(new Date(stale.lastDataAt), { month: 'short', day: 'numeric' }),
+        }),
+        stale.paused
+          ? t('trackingPaused')
+          : nextIn
+            ? t('nextRun', { when: t(nextIn.unit, { n: f.number(nextIn.value) }) })
+            : null,
+      ].filter((part): part is string => part !== null)
+    : [
+        // Answers without a known run (older than the ledger, outside the range):
+        // say nothing rather than "No runs yet".
+        lastRunAt
+          ? t('lastRun', { when: formatRelative(lastRunAt, tCommon) })
+          : hasData
+            ? null
+            : t('noRuns'),
+        nextIn ? t('nextRun', { when: t(nextIn.unit, { n: f.number(nextIn.value) }) }) : null,
+      ].filter((part): part is string => part !== null);
 
   if (loading) {
     return (

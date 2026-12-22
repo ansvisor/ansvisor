@@ -70,7 +70,14 @@ const withIntl = (ui: React.ReactNode) => (
 let container: HTMLDivElement;
 let root: Root;
 
-const panel = () => container.querySelector<HTMLElement>('.rounded-lg.border.bg-muted\\/20');
+const panel = () => container.querySelector<HTMLElement>('[data-data-sources]');
+/** The sources' cards wait behind Details. */
+async function openDetails() {
+  const details = container.querySelector<HTMLButtonElement>(
+    '[data-data-sources] button[aria-expanded]',
+  );
+  if (details?.getAttribute('aria-expanded') === 'false') await act(async () => details.click());
+}
 const statuses = () =>
   [...container.querySelectorAll<HTMLElement>('[data-source-status]')].map((el) => ({
     state: el.dataset.sourceStatus,
@@ -109,9 +116,10 @@ describe('Prompt Suggestions while it loads', () => {
 
     const first = panel();
     expect(first).not.toBeNull();
-    expect(first!.textContent).toContain('Enable smarter prompt suggestions');
-    expect(first!.textContent).toContain('Connect your data sources');
+    expect(first!.textContent).toContain('Suggestions ready:');
+    await openDetails();
     expect(statuses()).toEqual([
+      { state: 'feeding', text: 'Enabled', tall: true },
       { state: 'loading', text: '', tall: true },
       { state: 'loading', text: '', tall: true },
       { state: 'loading', text: '', tall: true },
@@ -124,10 +132,14 @@ describe('Prompt Suggestions while it loads', () => {
     await act(async () => read.resolve(allConnected));
     // The same panel, its lines filled in place: nothing above the list came or went.
     expect(panel()).toBe(first);
+    expect(first!.querySelector('[data-sources-line]')!.textContent).toBe(
+      'Suggestions ready: from your AI answers, competitors, our search data, your Search Console, and your GA4.',
+    );
     expect(statuses()).toEqual([
-      { state: 'feeding', text: 'Connected', tall: true },
-      { state: 'feeding', text: 'Connected', tall: true },
       { state: 'feeding', text: 'Enabled', tall: true },
+      { state: 'feeding', text: 'Enabled', tall: true },
+      { state: 'feeding', text: 'Connected', tall: true },
+      { state: 'feeding', text: 'Connected', tall: true },
     ]);
     expect(card.mounts).toBe(1);
   });
@@ -139,10 +151,12 @@ describe('Prompt Suggestions while it loads', () => {
       ga: source({ mapped: false }),
     });
     await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
+    await openDetails();
     expect(statuses()).toEqual([
+      { state: 'feeding', text: 'Enabled', tall: true },
+      { state: 'feeding', text: 'Enabled', tall: true },
       { state: 'not_connected', text: 'Connect', tall: true },
       { state: 'connected_unmapped', text: 'Map property', tall: true },
-      { state: 'feeding', text: 'Enabled', tall: true },
     ]);
   });
 
@@ -153,9 +167,10 @@ describe('Prompt Suggestions while it loads', () => {
     );
     await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
     const first = panel();
+    await openDetails();
     await act(async () => read.resolve(allConnected));
     expect(panel()).toBe(first);
-    expect(statuses().map((s) => s.state)).toEqual(['unknown', 'unknown', 'unknown']);
+    expect(statuses().map((s) => s.state)).toEqual(['feeding', 'unknown', 'unknown', 'unknown']);
   });
 
   it('shows nothing when dismissed, from the first frame', async () => {

@@ -18,6 +18,7 @@
  */
 import 'dotenv/config';
 import supabaseAdmin from '../config/supabase.js';
+import { allBrandIds } from '../lib/all-brand-ids.js';
 import { runSignalPass } from '../lib/signals/pass.js';
 
 const arg = process.argv[2];
@@ -28,13 +29,7 @@ if (!arg) {
 
 let brandIds;
 if (arg === '--all') {
-  const { data, error } = await supabaseAdmin
-    .from('brands')
-    .select('id')
-    .eq('is_active', true)
-    .limit(1000);
-  if (error) throw new Error(error.message);
-  brandIds = (data ?? []).map((b) => b.id);
+  brandIds = await allBrandIds(supabaseAdmin, { activeOnly: true });
 } else {
   brandIds = [arg];
 }

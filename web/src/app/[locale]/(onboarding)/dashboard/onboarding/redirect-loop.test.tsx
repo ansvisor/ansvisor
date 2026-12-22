@@ -114,6 +114,8 @@ function client() {
     },
   };
 }
+// Only company sign-in (00639) holds no one here.
+vi.mock('@/lib/sso-enforce', () => ({ mustUseSso: async () => false }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => client() }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => client() }));
 vi.mock('next/headers', async (original) => ({
@@ -137,8 +139,13 @@ vi.mock('@/i18n/navigation', () => ({
   Link: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => stable.store }));
-vi.mock('@/lib/signup-event', () => ({ sendSignupEventOnce: vi.fn() }));
+vi.mock('@/lib/signup-event', () => ({
+  sendSignupEventOnce: vi.fn(),
+  signupAttributionFrom: () => ({ adClick: null, gaClientId: null }),
+}));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
+// No pending invitation to the person's address (its own tests).
+vi.mock('@/lib/pending-invitation', () => ({ pendingInvitationToken: async () => null }));
 
 // The dashboard's own parts: what the layout draws is not under test here.
 const none = () => null;
@@ -400,7 +407,7 @@ describe('no redirect loop, and Billing always opens', () => {
         profile: { organization_id: 'org1', onboarding_completed: onboarded, role: 'admin' },
       });
       expect((await visit('/dashboard')).at).toBe('onboarding');
-      expect(text()).toContain('Add your competitors');
+      expect(text()).toContain('Who do you want to beat in AI answers?');
       // Billing too, until setup is put off.
       expect((await visit(BILLING)).at).toBe('onboarding');
     },

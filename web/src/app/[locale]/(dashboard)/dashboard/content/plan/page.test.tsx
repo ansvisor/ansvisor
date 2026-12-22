@@ -34,19 +34,19 @@ vi.mock('./_assign-dialog', () => ({
     row ? <div data-testid="assign-dialog">{row.title}</div> : null,
 }));
 // Shopping opportunities are _shopping-opportunities.test.tsx's; here, for
-// which brands, and that a new period's read keeps them (each mount reads).
-const shopping = vi.hoisted(() => ({ mounts: 0 }));
-vi.mock('./_shopping-opportunities', async () => {
-  const { useEffect } = await import('react');
-  return {
-    ShoppingOpportunities: ({ brandId, hidden }: { brandId: string; hidden?: boolean }) => {
-      useEffect(() => {
-        shopping.mounts += 1;
-      }, []);
-      return hidden ? null : <div data-testid="shopping-opportunities">{brandId}</div>;
-    },
-  };
-});
+// which brands they're read, and the tab they get: the shop has them.
+const shopping = vi.hoisted(() => ({ brands: [] as (string | null)[] }));
+vi.mock('./_shopping-opportunities', () => ({
+  useShoppingOpportunities: (brandId: string | null) => {
+    shopping.brands.push(brandId);
+    return {
+      read: brandId === 'shop-1' ? { rows: [], products: 120, categories: 4 } : null,
+      creating: null,
+      create: () => {},
+    };
+  },
+  ShoppingOpportunitiesView: () => <div data-testid="shopping-opportunities" />,
+}));
 const role = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
@@ -61,6 +61,7 @@ vi.mock('@/components/content/new-content-dialog', () => ({
 }));
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
       {children}
@@ -173,6 +174,12 @@ const button = (name: string) =>
   [...container.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
     b.textContent?.startsWith(name),
   )!;
+const tabs = () => [...container.querySelectorAll<HTMLElement>('[role="tab"]')];
+/** The text behind an (i), by its label. */
+const infoTip = (label: string) =>
+  container
+    .querySelector(`[data-slot="info-tip"][aria-label="${label}"]`)
+    ?.parentElement?.querySelector('[data-slot="info-tip-text"]')?.textContent;
 /** A row's Start button: past the Priority Score, which is a button too. */
 const START = 'td:nth-child(n+3) button';
 // The page, the action and why: after the rank and the Priority Score.
@@ -209,10 +216,14 @@ describe('the Content plan', () => {
   it('counts the work and ranks it, with why for the period', async () => {
     await renderPage();
     expect(getContentPlan).toHaveBeenCalledWith('brand-1', 30);
-    expect(button('Create').textContent).toBe('Create1New pages AI needs');
-    expect(button('Optimize').textContent).toBe('Optimize1Pages losing ground');
-    expect(button('Protect').textContent).toBe('Protect1Top pages · edit with care');
-    expect(button('Priority').textContent).toBe('Priority0Marked by your team');
+    expect(button('Create').textContent).toBe('Create1');
+    expect(button('Optimize').textContent).toBe('Optimize1');
+    expect(button('Protect').textContent).toBe('Protect1');
+    expect(button('Priority').textContent).toBe('Priority0');
+    // What each means is behind the (i), not under it.
+    expect(infoTip('What to do')).toBe(
+      'Create: New pages AI needs Optimize: Pages losing ground Protect: Top pages · edit with care Priority: Marked by your team',
+    );
     // Pages cited for the same prompts are no warning: no Overlaps card.
     expect(button('Overlaps')).toBeUndefined();
 
@@ -284,6 +295,20 @@ describe('the Content plan', () => {
 
     await act(async () => button('Protect').click());
     expect(rowTexts()).toHaveLength(3);
+  });
+
+  it("holds its view switch and What-to-do chips on the list's card, over rows that scroll under a header that stays (owner, 11 Dec 2026)", async () => {
+    await renderPage();
+    const card = container.querySelector('[data-slot="plan-list"]')!;
+    expect(card).not.toBeNull();
+    const toolbar = card.querySelector('[data-slot="plan-toolbar"]')!;
+    expect(card.firstElementChild).toBe(toolbar);
+    expect(toolbar.querySelector('[data-action="plan.view.board"]')).not.toBeNull();
+    expect(toolbar.contains(button('Protect'))).toBe(true);
+    // The rows are in the same card, scrolling inside it.
+    const scroller = card.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(card.querySelector('table')!.className).toContain('[&_thead_th]:sticky');
   });
 
   it('reads the other periods, a quarter too, and keeps the period in the URL', async () => {
@@ -584,37 +609,59 @@ describe('the Content plan', () => {
     expect(getContentPlanInsights).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a shop its Shopping opportunities above the list, and no other brand (shopping path, part 7)', async () => {
+  it('gives a shop its Shopping opportunities as a tab after the Priority list, and no other brand (shopping path, part 7)', async () => {
     await renderPage();
-    expect(container.querySelector('[data-testid="shopping-opportunities"]')).toBeNull();
+    expect(shopping.brands.at(-1)).toBeNull();
+    expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toContain(
+      'Priority list',
+    );
+
     act(() => root.unmount());
     root = createRoot(container);
     brandState.activeBrandId = 'shop-1';
     await renderPage();
-    const section = container.querySelector('[data-testid="shopping-opportunities"]');
-    expect(section?.textContent).toBe('shop-1');
-    // Above the ranked list.
-    const list = [...container.querySelectorAll('h2')].find(
-      (h) => h.textContent === 'Priority list',
+    expect(shopping.brands.at(-1)).toBe('shop-1');
+    expect(tabs().map((tab) => tab.textContent)).toEqual([
+      'Priority list',
+      'Shopping opportunities',
+    ]);
+    // The Priority list first, with its view toggle and its rows.
+    expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+    expect(container.querySelector('[data-testid="shopping-opportunities"]')).toBeNull();
+    expect(container.querySelector('[data-action="plan.view.board"]')).not.toBeNull();
+
+    await act(async () => tabs()[1].click());
+    expect(container.querySelector('[data-testid="shopping-opportunities"]')).not.toBeNull();
+    expect(container.textContent).toContain('Catalog: 120 products in 4 categories');
+    expect(container.querySelector('[data-action="plan.view.board"]')).toBeNull();
+    // Its line is behind the (i), not under the title.
+    expect(infoTip('Shopping opportunities')).toBe(
+      'Pages that lead readers, and AI answers, to your category pages and products',
     );
-    expect(section!.compareDocumentPosition(list!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(new URL(window.location.href).searchParams.get('tab')).toBe('shopping');
+
+    // The filters are the Priority list's: back on it, they show again.
+    expect(button('Create')).toBeUndefined();
+    await act(async () => tabs()[0].click());
+    expect(button('Create').getAttribute('aria-pressed')).toBe('false');
+    expect(new URL(window.location.href).searchParams.get('tab')).toBeNull();
   });
 
-  it('keeps the Shopping opportunities through another period’s read, hidden while it loads', async () => {
+  it('opens the Shopping tab from the URL, and the Priority list for a brand without one', async () => {
+    window.history.replaceState(null, '', '/dashboard/content/plan?tab=shopping');
     brandState.activeBrandId = 'shop-1';
     await renderPage();
-    const section = () => container.querySelector('[data-testid="shopping-opportunities"]');
-    expect(section()).not.toBeNull();
-    const mounts = shopping.mounts;
-    let resolve: (plan: typeof PLAN) => void = () => {};
-    getContentPlan.mockReturnValueOnce(new Promise((r) => (resolve = r)));
-    await act(async () => button('7 days').click());
-    // The list loads: one spinner, the section kept but not shown.
-    expect(section()).toBeNull();
-    await act(async () => resolve(PLAN));
-    expect(section()?.textContent).toBe('shop-1');
-    // Not read again: the same section, never mounted anew.
-    expect(shopping.mounts).toBe(mounts);
+    expect(container.querySelector('[data-testid="shopping-opportunities"]')).not.toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    brandState.activeBrandId = 'brand-1';
+    await renderPage();
+    expect(container.querySelector('[data-testid="shopping-opportunities"]')).toBeNull();
+    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toContain(
+      'Priority list',
+    );
   });
 
   it('says so when the plan can’t be read, and tries again', async () => {
@@ -651,7 +698,7 @@ describe('a Plan row’s menu', () => {
       'Office coffee subscriptionsNew page',
       'Coffee subscriptionsHow-to guide/guides/coffee-subscriptions',
     ]);
-    expect(button('Priority').textContent).toBe('Priority1Marked by your team');
+    expect(button('Priority').textContent).toBe('Priority1');
 
     await act(async () => button('Priority').click());
     expect(rowTexts().map((r) => r[1])).toEqual(['Protect']);
@@ -690,7 +737,7 @@ describe('a Plan row’s menu', () => {
     });
     await act(async () => button('7 days').click());
     expect(rowTexts()).toHaveLength(2);
-    expect(button('Create').textContent).toBe('Create0New pages AI needs');
+    expect(button('Create').textContent).toBe('Create0');
     expect(container.textContent).not.toContain('Show again');
 
     await act(async () => button('1 hidden row · Show').click());
@@ -967,5 +1014,121 @@ describe('the header', () => {
     expect(container.querySelector('h1')?.textContent).toBe('Content: Plan');
     expect(row().querySelector('[data-testid="content-tabs"]')).not.toBeNull();
     expect(container.textContent).toContain('Select a brand to see its content plan.');
+  });
+});
+
+describe('the Plan as a board (?view=board)', () => {
+  const ESPRESSO = 'page:acme.example/guides/espresso';
+  const COFFEE = 'page:acme.example/guides/coffee-subscriptions';
+  // The espresso page's draft is in review.
+  const WITH_DRAFT = {
+    ...PLAN,
+    drafts: [
+      {
+        id: 'd1',
+        author: 'user',
+        isMine: true,
+        method: 'optimize',
+        opportunityId: null,
+        sourceUrl: 'https://acme.example/guides/espresso',
+        actionId: null,
+        status: 'in_review',
+        assignee: null,
+      },
+    ],
+  };
+  const board = () => container.querySelector('[data-slot="plan-board"]');
+  const cards = (column: string) =>
+    [...board()!.querySelectorAll(`[data-column="${column}"] [data-slot="plan-card"]`)].map(
+      (card) => card.getAttribute('data-row-key'),
+    );
+  const card = (key: string) =>
+    board()!.querySelector<HTMLElement>(`[data-slot="plan-card"][data-row-key="${key}"]`)!;
+  const cardButton = (key: string, name: string) =>
+    [...card(key).querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === name,
+    )!;
+
+  it('switches to the Board and keeps it in the URL, with the rows by their draft, numbered', async () => {
+    getContentPlan.mockResolvedValue(WITH_DRAFT);
+    await renderPage();
+    expect(board()).toBeNull();
+
+    await act(async () => button('Board').click());
+    expect(new URL(window.location.href).searchParams.get('view')).toBe('board');
+    expect(container.querySelector('table')).toBeNull();
+    expect([...board()!.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+      'Not started2',
+      'In progress0',
+      'In review1',
+      'Ready0',
+    ]);
+    expect(cards('not_started')).toEqual(['opportunity:o1', COFFEE]);
+    expect(cards('in_review')).toEqual([ESPRESSO]);
+    expect(card(COFFEE).textContent).toContain('#2');
+    expect(card(COFFEE).textContent).toContain('Citation rate −70%');
+    expect(card(ESPRESSO).textContent).toContain('#3');
+    expect(card(ESPRESSO).textContent).toContain('You');
+    expect(card(ESPRESSO).querySelector('a')!.getAttribute('href')).toBe(
+      '/dashboard/content/editor/d1',
+    );
+
+    await act(async () => button('List').click());
+    expect(board()).toBeNull();
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(new URL(window.location.href).searchParams.get('view')).toBeNull();
+  });
+
+  it('opens from the URL, and the cards filter it as they do the list', async () => {
+    window.history.replaceState(null, '', '/dashboard/content/plan?view=board');
+    getContentPlan.mockResolvedValue(WITH_DRAFT);
+    await renderPage();
+    expect(board()).not.toBeNull();
+
+    await act(async () => button('Protect').click());
+    expect(cards('not_started')).toEqual([]);
+    expect(cards('in_review')).toEqual([ESPRESSO]);
+  });
+
+  it('starts a row in New content from its card', async () => {
+    window.history.replaceState(null, '', '/dashboard/content/plan?view=board');
+    await renderPage();
+    await act(async () => cardButton(COFFEE, 'Optimize').click());
+    expect(dialog.props).toMatchObject({
+      open: true,
+      preset: { kind: 'page', url: 'https://acme.example/guides/coffee-subscriptions' },
+    });
+  });
+
+  it('opens the upgrade dialog from a card on a read-only workspace, and starts nothing', async () => {
+    window.history.replaceState(null, '', '/dashboard/content/plan?view=board');
+    const openUpgrade = vi.fn();
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <UpgradeDialogContext.Provider
+            value={{ isLocked: true, reason: 'ended', adminName: null, openUpgrade }}
+          >
+            <ContentPlanPage />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    await act(async () => cardButton(COFFEE, 'Optimize').click());
+    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Optimizing content needs a plan');
+    expect(dialog.props).toMatchObject({ open: false, preset: null });
+  });
+
+  it("gives members the card's menu with Assign only", async () => {
+    role.canManage = false;
+    window.history.replaceState(null, '', '/dashboard/content/plan?view=board');
+    await renderPage();
+    const trigger = card(ESPRESSO).querySelector<HTMLElement>(
+      '[aria-label="Actions for Espresso guide"]',
+    )!;
+    await act(async () => trigger.click());
+    expect(
+      [...document.body.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent),
+    ).toEqual(['Assign to…']);
   });
 });

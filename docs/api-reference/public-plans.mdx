@@ -1,0 +1,37 @@
+---
+title: "Plan facts"
+description: "The public endpoint with Ansvisor Cloud's plans and free trial, and the script that fills a marketing page from it."
+---
+
+`GET https://app.ansvisor.com/api/public/plans` gives the plans as the app sells them: each plan's price, brands, prompt locations and engines, and the free trial's terms. It's built from the app's plan config, so a price changed there changes here with the next release. It needs no key, any site may read it, and it's kept at the edge for an hour. A self-hosted server answers 404: it has no plans to give.
+
+## What it gives
+
+- `plans.starter`, `plans.growth`, `plans.enterprise`: `priceMonthly` and `priceAnnual` in US dollars, `brands`, `promptLocations`, `engines` (names) and `engineCount`. Enterprise's `priceMonthly` is where it starts (`priceFrom: true`); its numbers grow per contract (`byContract: true`).
+- `priceFrom`: the lowest monthly price.
+- `trial`: `days`, `withoutCard`, the `plan` it is of, and until a card is added its `promptLocations`, `brands` and `engines`.
+- `firstMonthPercentOff`: the first month's discount with Buy now, or null.
+- `answerEngines` and `answerEnginesCount`: every AI platform a workspace can track; `adEngines`: the ads tracked besides them; `enginesAvailableCount`: both together.
+- `slots`: extra prompt locations, `unit` at a time, with each engine's price a month.
+
+No AI budget, trial cap or billing id is included. A field renamed or removed raises `version`.
+
+## Fill a page from it
+
+Add the script once to the page, then mark each number with `data-plan-fact`, the field's path:
+
+```html
+<script src="https://app.ansvisor.com/plan-facts.js" defer></script>
+
+Growth tracks <span data-plan-fact="plans.growth.engineCount">5</span> AI platforms
+for <span data-plan-fact="plans.growth.priceMonthly" data-plan-format="usd">$249</span> a month.
+Track <span data-plan-fact="answerEnginesCount">12</span> AI platforms and ChatGPT Ads.
+```
+
+- `data-plan-format="usd"` writes dollars ($1,999); `data-plan-format="count"` writes a list's length. A list is written as "A, B and C".
+- Numbers and lists follow the page's `<html lang>`, or `data-plan-locale` on the element.
+- Keep the right value in the element: it stays when the facts can't be read.
+
+## Checked in CI
+
+The app's tests read help articles, these docs and the README for plan facts that contradict the endpoint: a plan's price, prompt locations, brands or engines, and the trial's length, prompts or card. A price changed in the plan config fails CI until every page saying the old one changes in the same pull request.

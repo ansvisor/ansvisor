@@ -212,7 +212,11 @@ describe('the questions about customers and revenue from AI (the owner, 2026-11-
   it('answers from the off workspace with no number, and the association label on both', () => {
     expect(evalReadResult('get_ai_conversions', brand, 'conversions_off')).toMatchObject({
       measured: false,
-      where: `/dashboard/settings/brands/${EVAL_IDS.brand}?tab=tracking`,
+      next_steps: [
+        { where: '/dashboard/settings?tab=integrations', no_code: true },
+        { where: `/dashboard/settings/brands/${EVAL_IDS.brand}?tab=tracking`, no_code: true },
+        { where: `/dashboard/settings/brands/${EVAL_IDS.brand}?tab=tracking` },
+      ],
     });
     expect(
       JSON.stringify(evalReadResult('get_ai_conversions', brand, 'conversions_off')),

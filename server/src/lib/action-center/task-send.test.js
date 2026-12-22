@@ -306,8 +306,8 @@ describe('one open opportunity per question', () => {
     expect(db.content_opportunities).toHaveLength(1);
     const [opp] = db.content_opportunities;
     // The opportunity's measured signal and its score stay, a task has none;
-    // the task's higher impact is kept.
-    expect(opp).toMatchObject({ opportunity_score: 52, impact: 'high' });
+    // the impact is the score's, not the task's (00605).
+    expect(opp).toMatchObject({ opportunity_score: 52, impact: 'medium' });
     expect(opp.source_data.estAiVolume).toBe(3038);
     expect(opp.source_data.prompts).toHaveLength(1);
     expect(opp.source_data.merged).toEqual([

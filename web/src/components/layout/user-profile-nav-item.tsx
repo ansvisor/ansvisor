@@ -10,6 +10,7 @@ import {
   MessageSquareHeart,
   Plug,
   Settings,
+  ShieldCheck,
   Sparkles,
   Terminal,
   UserRound,
@@ -39,6 +40,7 @@ import {
 import { RoleContext } from '@/components/providers/role-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { usePlanContext } from '@/components/providers/plan-provider';
+import { useIsStaff } from '@/components/providers/staff-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
   hasSettingsSection,
@@ -48,8 +50,11 @@ import { MenuDot } from './menu-dot';
 import { UserMenuLanguage } from './user-menu-language';
 import { SuggestTranslationDialog } from '@/components/settings/suggest-translation';
 import { SettingsDotMark, useSettingsDotWords, useSettingsDots } from './settings-dots';
+import { NAV_ACTIVE } from './nav-item-classes';
 
 const SETTINGS_HREF = '/dashboard/settings';
+/** Ansvisor staff's Accounts page (00618). */
+const STAFF_HREF = '/dashboard/admin/accounts';
 
 /** Where the dot sits on the avatar and the gear. */
 const CORNER_DOT = 'absolute -end-0.5 -top-0.5 ring-2 ring-sidebar';
@@ -81,6 +86,8 @@ interface UserProfileNavItemProps {
   className?: string;
   /** Listen for ⌘, (the desktop sidebar's; the mobile menu's doesn't). */
   shortcut?: boolean;
+  /** The account menu opened or closed: the sidebar stays wide while it is open. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -95,17 +102,22 @@ export function UserProfileNavItem({
   onClick,
   className,
   shortcut = false,
+  onOpenChange: onMenuOpenChange,
 }: UserProfileNavItemProps) {
   useSettingsShortcut(shortcut);
   const t = useTranslations('nav');
   const tMenu = useTranslations('accountMenu');
   const tAccess = useTranslations('chatAccess');
   const tHome = useTranslations('chatShell.home');
+  const tContract = useTranslations('contractPlans');
+  // Ansvisor staff: the staff Accounts page, for them only (each page checks again).
+  const staff = useIsStaff();
   const router = useRouter();
   // With the new Chat on, the row says the person's role (CHAT-20 §4b).
   const { role } = useContext(RoleContext);
   const chatAgentic = useChatAgentic();
-  const { isCloud, ownPlanId, subscriptionStatus, trialEndsAt, workspaceName } = usePlanContext();
+  const { isCloud, ownPlanId, contractPlan, subscriptionStatus, trialEndsAt, workspaceName } =
+    usePlanContext();
   const { isLocked, openUpgrade } = useUpgradeGate();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { dots, top } = useSettingsDots();
@@ -133,7 +145,9 @@ export function UserProfileNavItem({
   const plan =
     subscriptionStatus === 'trialing' && trialEndsAt
       ? tMenu('trialLeft', { days: daysUntil(trialEndsAt, new Date()) })
-      : PLANS[ownPlanId].name;
+      : contractPlan
+        ? tContract(contractPlan)
+        : PLANS[ownPlanId].name;
   const workspaceLine = workspaceName
     ? tMenu('workspacePlan', { workspace: workspaceName, plan })
     : plan;
@@ -152,6 +166,7 @@ export function UserProfileNavItem({
   // "Suggest a better translation" (LOC-009): its form stays outside the menu, which closes on a click.
   const [suggestOpen, setSuggestOpen] = useState(false);
   const onOpenChange = (open: boolean) => {
+    onMenuOpenChange?.(open);
     if (open) setMenuOpened(true);
     if (!open || !chatAgentic) return;
     void fetch('/api/chat/whats-new?unread=true&limit=1&days=14')
@@ -240,7 +255,7 @@ export function UserProfileNavItem({
     <span className="relative shrink-0">
       {/* The initials repeat the name, so screen readers skip them. */}
       <Avatar className="h-8 w-8" aria-hidden>
-        <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+        <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-foreground dark:bg-primary/10 dark:text-primary">
           {initials}
         </AvatarFallback>
       </Avatar>
@@ -328,6 +343,12 @@ export function UserProfileNavItem({
             {t('feedback')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          {staff && (
+            <DropdownMenuItem data-account-item="staff" onClick={() => go(STAFF_HREF)}>
+              <ShieldCheck className="text-muted-foreground" />
+              {tMenu('staff')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => void signOut().catch(() => undefined)}>
             <LogOut className="text-muted-foreground" />
             {tMenu('signOut')}
@@ -345,7 +366,7 @@ export function UserProfileNavItem({
           className={cn(
             'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
             active
-              ? 'bg-primary/10 text-primary'
+              ? NAV_ACTIVE
               : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
           )}
         >

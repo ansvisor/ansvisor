@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -177,10 +176,7 @@ describe('the e-mail', () => {
 });
 
 describe('the e-mail in the Admin’s language (LOC-008)', () => {
-  const file = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    '../../../messages/de.json',
-  );
+  const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
   afterEach(() => {
     fs.rmSync(file, { force: true });
     forgetMessages();

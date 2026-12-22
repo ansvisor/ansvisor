@@ -4,8 +4,8 @@ route: /dashboard/insights
 keywords: [AI Visibility Score, visibility formula, how is this calculated, mention rate, citation rate, position, score calculation, formulas]
 synonyms: [how is visibility calculated, score weights, what makes up my score, visibility math, how the score works]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-12-20
+last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -44,7 +44,7 @@ The change shown beside a score, in green or red, compares your date range with 
 
 - The **Visibility** page: the brand's score, its trend and the change vs the previous period.
 - **Tracked Prompts** under **Prompts**: each prompt's score.
-- **Topics** under **Prompts**: each topic's score, and **Topics vs competitors** on the Visibility page.
+- **Topics** under **Prompts**: each topic's score, and **Topics you win and lose** on the Visibility page.
 - **Competitors**: each tracked competitor's score beside yours.
 
 ## What moves your score

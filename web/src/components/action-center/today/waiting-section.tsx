@@ -21,7 +21,7 @@ import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
 import { Skeleton } from '@/components/ui/skeleton';
-import { actionHref } from './focus-section';
+import { actionHref } from '@/lib/action-center/queue';
 import { TodaySection } from './today-parts';
 import { useTodayPart, useTodayRead, type TodayVisit } from './use-today';
 

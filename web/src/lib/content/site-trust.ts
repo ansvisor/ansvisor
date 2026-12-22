@@ -19,16 +19,18 @@ export interface SiteTrust {
    * Each check, and when it fails the address to add the page at, in the
    * site's language (`suggest`: "/hakkimizda" on a Turkish site; for author
    * pages, the first author's, "/yazarlar/ada-lovelace"). An older read
-   * leaves `suggest` out.
+   * leaves `suggest` out. `walled`: one that fails because a bot wall
+   * turned its read away, not because the site didn't answer.
    */
   checks: Record<
     Exclude<SiteTrustCheck, 'authorPages'>,
-    { ok: boolean; url: string | null; suggest?: string }
+    { ok: boolean; url: string | null; suggest?: string; walled?: boolean }
   > & {
     authorPages: {
       ok: boolean;
       authors: { name: string; url: string | null }[];
       suggest?: string;
+      walled?: boolean;
     };
   };
   /** How many of the checks that apply pass (siteTrustOutOf). */

@@ -37,6 +37,17 @@ describe('usagePlan', () => {
     });
   });
 
+  it('names an agency contract plan (00618) for the cards, only when there is one', () => {
+    expect(usagePlan({ ...withLimit(PLANS.enterprise, 1000), contractPlan: 'agency_10' })).toEqual({
+      key: 'enterprise',
+      name: 'Enterprise plan',
+      contractPlan: 'agency_10',
+      locationLimit: 1000,
+      cta: 'contact',
+    });
+    expect(usagePlan(PLANS.enterprise)).not.toHaveProperty('contractPlan');
+  });
+
   it('reports no limit, rather than -1, while none is set', () => {
     // Enterprise starts at 3,000 (00548); a contract with no limit sets -1.
     expect(usagePlan(PLANS.enterprise).locationLimit).toBe(3000);

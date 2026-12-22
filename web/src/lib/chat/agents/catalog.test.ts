@@ -30,6 +30,7 @@ import {
   isOperatorPreset,
   presetGate,
   presetSameness,
+  presetOnInstall,
   presetsOnInstall,
   readyPreset,
   recommendedPresets,
@@ -435,11 +436,14 @@ describe('the Paid Opportunity agent (Ads Phase 0 PR 18)', () => {
     expect(recommendedPresets(viewer).map(({ preset }) => preset.id)).not.toContain(PAID);
   });
 
-  it('is in each with Ads on, with both its skills', () => {
+  it('is in each with Ads on, without /paid-overlap while Google Ads isn’t live (ChatGPT Ads only)', () => {
     vi.stubEnv('ADS_ENABLED', 'true');
     vi.stubEnv('CHAT_OPERATOR', 'true');
+    const offered = { ...paid, skills: ['earn-or-pay', 'ad-drafts'] };
     expect(presetsOnInstall().map((preset) => preset.id)).toEqual([...PRESET_ORDER]);
-    expect(presetsOnInstall().find((p) => p.id === PAID)?.skills).toEqual(paid.skills);
+    expect(presetsOnInstall().find((p) => p.id === PAID)?.skills).toEqual(offered.skills);
+    // The preset itself keeps it, for when Google Ads is live: the form opens it as offered.
+    expect(presetOnInstall(paid)).toEqual(offered);
     expect(readyPreset(PAID)).toBe(paid);
     expect(recommendedPresets(viewer, [paid])).toEqual([{ preset: paid, fit: null }]);
   });

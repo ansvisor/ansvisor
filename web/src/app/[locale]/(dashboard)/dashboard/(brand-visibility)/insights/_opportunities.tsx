@@ -30,8 +30,6 @@ import {
   type OpportunitySuggestion,
 } from '@/lib/insights-opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
-import { guessedVolumeEstimate } from '@/lib/volume-estimate';
-import { EstimateRange } from '@/components/prompts/volume-estimate';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
@@ -68,6 +66,7 @@ export function Opportunities({
   onTracked,
   onHandled,
   openRequest,
+  firstListPending = false,
   className,
 }: {
   brandId: string;
@@ -84,12 +83,14 @@ export function Opportunities({
   onHandled?: (ids: string[]) => void;
   /** An item asked for by its key; a new `n` asks again. */
   openRequest?: { key: string; n: number } | null;
+  /** The brand never had a list: the server is writing its first (InsightsOpportunities). */
+  firstListPending?: boolean;
   className?: string;
 }) {
   const t = useTranslations('insights.opportunities');
   // A read-only workspace (plan not active): Track, Send action and Suggest
   // content open the upgrade dialog instead.
-  const { guard } = useUpgradeGate();
+  const { guard, isLocked } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   // Tracking adds prompts and suggesting content costs AI: admins and
   // managers do both; anyone else reads the list and sends a topic's action.
@@ -166,9 +167,13 @@ export function Opportunities({
 
   const sendAction = (item: Opportunity) =>
     run(item.key, async () => {
-      if (!item.topicId) return;
       try {
-        const result = await sendTopicOpportunityToActionCenter(item.topicId, item.suggestionIds);
+        // No topic id: its topic isn't saved yet, and sending makes it.
+        const result = await sendTopicOpportunityToActionCenter(
+          brandId,
+          item.topicId,
+          item.suggestionIds,
+        );
         if ('error' in result) {
           // The suggestions can be older than the server's: refreshed or handled since.
           if (result.code === 'stale') toast.error(t('sendStale'));
@@ -210,7 +215,6 @@ export function Opportunities({
   /** Why an item's second button is off, as its hint, or null when it can be used. */
   const secondaryBlocked = (item: Opportunity): string | null => {
     const block = secondaryBlock(item, left);
-    if (block === 'needsTopic') return t('sendNeedsTopic');
     if (block === 'trackFirst') return t('suggestTrackFirst');
     return block === 'contentLimit' ? contentFullHint : null;
   };
@@ -297,7 +301,7 @@ export function Opportunities({
         toast.info(t('alreadyHandled'));
       } else if (!error && waitingIds.length > 0) {
         showWaiting('track_n', done.length - waitingIds.length, waitingIds.length);
-      } else if (!error && item.kind === 'topic' && item.topicId) {
+      } else if (!error && item.kind === 'topic') {
         // Tracking takes the topic off the card; Send action stays one click away.
         toast.success(t('tracked', { count: done.length }), {
           duration: 10_000,
@@ -331,23 +335,10 @@ export function Opportunities({
   const dotted = (parts: React.ReactNode[]) =>
     parts.filter(Boolean).flatMap((part, i) => (i === 0 ? [part] : ['\u00a0·\u00a0', part]));
 
+  // No guessed AI searches beside a row (owner, 2026-12-14): they only rank it.
   const meta = (item: Opportunity): React.ReactNode[] => {
-    // The suggestions' volume is an AI's guess: a grey range with its note (PROMPT-013).
-    const volume =
-      item.volume === null ? null : (
-        <EstimateRange
-          key="volume"
-          estimate={guessedVolumeEstimate(item.volume, null)}
-          kind={item.kind === 'topic' ? 'total' : 'prompt'}
-          perMonth
-        />
-      );
     if (item.kind === 'prompt')
-      return dotted([
-        volume,
-        t('notTracked'),
-        t('usesLocations', { count: LOCATIONS_PER_SUGGESTION }),
-      ]);
+      return dotted([t('notTracked'), t('usesLocations', { count: LOCATIONS_PER_SUGGESTION })]);
     const s = item.standing;
     const standing =
       s.kind === 'competitor'
@@ -359,7 +350,7 @@ export function Opportunities({
           : s.kind === 'notTracked'
             ? t('notTracked')
             : null;
-    return dotted([t('prompts', { count: item.suggestionIds.length }), volume, standing]);
+    return dotted([t('prompts', { count: item.suggestionIds.length }), standing]);
   };
 
   /** A topic's suggested prompts to tick, what they use of the plan, and Track N. */
@@ -399,15 +390,6 @@ export function Opportunities({
                 >
                   {s.text}
                 </label>
-                {s.estVolume !== null && (
-                  <span className="shrink-0 text-muted-foreground">
-                    <EstimateRange
-                      estimate={guessedVolumeEstimate(s.estVolume, null)}
-                      kind="prompt"
-                      perMonth
-                    />
-                  </span>
-                )}
               </li>
             );
           })}
@@ -625,6 +607,18 @@ export function Opportunities({
               </p>
             )}
           </>
+        ) : result.status === 'empty' && firstListPending && !isLocked ? (
+          // Written by the server once the first answers are in; the page
+          // reads the card again until they show. Read-only workspaces and the
+          // demo brand start nothing, so they keep the plain empty state.
+          <div
+            className="flex flex-col items-center justify-center gap-2 py-6 text-center"
+            role="status"
+          >
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden />
+            <p className="text-sm font-medium">{t('firstListTitle')}</p>
+            <p className="max-w-sm text-xs text-muted-foreground">{t('firstListBody')}</p>
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
             <p className="max-w-xs text-xs text-muted-foreground">

@@ -9,6 +9,10 @@ import messages from '../../../messages/en.json';
  * then e-mail and password with Log in last. It still sends a person back to
  * the page they came for (`?next=`, only one of ours), and Forgot password?
  * sits at the end of the Password label row.
+ *
+ * Company sign-in (00639; the approved mockup, 2026-12-16): no extra
+ * button. A work e-mail on a domain with SSO swaps the password for
+ * Continue with company account; a quiet link under Log in does the same.
  */
 
 vi.mock('next/navigation', () => ({
@@ -24,6 +28,12 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 const auth = vi.hoisted(() => ({
+  signInWithSSO: vi.fn(
+    async (input: unknown): Promise<{ data: { url: string } | null; error: unknown }> => {
+      void input;
+      return { data: { url: 'https://sirket.okta.test/sso' }, error: null };
+    },
+  ),
   signInWithPassword: vi.fn(
     async (input: unknown): Promise<{ error: { message: string } | null }> => {
       void input;
@@ -37,7 +47,9 @@ vi.mock('sonner', () => ({ toast }));
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics', () => ({ track }));
 const oauth = vi.hoisted(() => [] as { next?: string | null; intent?: string }[]);
+const rememberNext = vi.hoisted(() => vi.fn());
 vi.mock('@/components/auth/oauth-buttons', () => ({
+  rememberNext,
   OAuthButtons: (props: { next?: string | null; intent?: string }) => {
     oauth.push(props);
     return <div data-testid="oauth-buttons" />;
@@ -52,7 +64,20 @@ const { SignInForm } = await import('./sign-in-form');
 let container: HTMLDivElement;
 let root: Root;
 
+const ssoDomains = new Set<string>();
+const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+  const { domain } = JSON.parse(String(init?.body ?? '{}')) as { domain?: string };
+  return new Response(JSON.stringify({ sso: ssoDomains.has(domain ?? '') }));
+});
+const assign = vi.fn();
+
 beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock);
+  fetchMock.mockClear();
+  ssoDomains.clear();
+  assign.mockReset();
+  auth.signInWithSSO.mockClear();
+  rememberNext.mockReset();
   oauth.length = 0;
   router.push.mockReset();
   router.refresh.mockReset();
@@ -67,6 +92,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  vi.unstubAllGlobals();
   window.history.replaceState(null, '', '/');
 });
 
@@ -112,9 +138,10 @@ describe('SignInForm', () => {
       'email',
       'password',
     ]);
-    const button = form.lastElementChild!;
-    expect(button.getAttribute('type')).toBe('submit');
+    const button = form.querySelector('button[type="submit"]')!;
     expect(button.textContent).toBe('Log in');
+    // Then only the quiet company sign-in link, no extra button.
+    expect(form.lastElementChild!.textContent).toBe('Continue with company account (SSO)');
     expect(container.textContent).not.toContain('Sign in');
   });
 
@@ -183,5 +210,98 @@ describe('SignInForm', () => {
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(
       false,
     );
+  });
+
+  it('keeps Log in dim, but clickable, until both fields have something in them', async () => {
+    render();
+    const button = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const dim = () => button.classList.contains('opacity-30');
+    expect(dim()).toBe(true);
+    expect(button.disabled).toBe(false);
+    await fill({ email: 'cal@acme.test' });
+    expect(dim()).toBe(true);
+    await fill({ password: 'long enough' });
+    expect(dim()).toBe(false);
+  });
+
+  it('shows a gold tick and Signed in once it is in, while the page moves on', async () => {
+    render();
+    await fill({ email: 'cal@acme.test', password: 'long enough' });
+    await submit();
+    const button = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(button.dataset.state).toBe('done');
+    expect(button.textContent).toBe('Signed in');
+    expect(button.querySelector('.bg-gold')).not.toBeNull();
+  });
+
+  describe('company sign-in', () => {
+    // The domain is looked up after a short pause in typing.
+    const settle = () =>
+      act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      });
+
+    it('swaps the password for Continue with company account on an SSO domain', async () => {
+      ssoDomains.add('sirket.com');
+      render();
+      vi.stubGlobal('location', { ...window.location, assign, origin: 'https://app.example.com' });
+      await fill({ email: 'ayse@sirket.com' });
+      await settle();
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/auth/sso',
+        expect.objectContaining({ body: JSON.stringify({ domain: 'sirket.com' }) }),
+      );
+      expect(container.querySelector('#password')).toBeNull();
+      expect(container.textContent).toContain('sirket.com signs in with a company account.');
+      const button = container.querySelector('button[type="submit"]')!;
+      expect(button.textContent).toBe('Continue with company account');
+
+      await submit();
+      expect(auth.signInWithSSO).toHaveBeenCalledWith({
+        domain: 'sirket.com',
+        options: { redirectTo: 'https://app.example.com/auth/callback' },
+      });
+      expect(assign).toHaveBeenCalledWith('https://sirket.okta.test/sso');
+      expect(auth.signInWithPassword).not.toHaveBeenCalled();
+    });
+
+    it('sends only the domain, and keeps the password for any other domain', async () => {
+      render();
+      await fill({ email: 'cal@acme.test' });
+      await settle();
+      expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+        domain: 'acme.test',
+      });
+      expect(container.querySelector('#password')).not.toBeNull();
+    });
+
+    it('the quiet link asks only the e-mail, and says when the domain has no SSO', async () => {
+      render();
+      const link = [...container.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Continue with company account (SSO)',
+      )!;
+      await act(async () => link.click());
+      expect(container.querySelector('#password')).toBeNull();
+      await fill({ email: 'deniz@baska.test' });
+      await settle();
+      expect(container.textContent).toContain('baska.test has no company sign-in set up.');
+      await submit();
+      expect(auth.signInWithSSO).not.toHaveBeenCalled();
+      const back = [...container.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Log in with a password',
+      )!;
+      await act(async () => back.click());
+      expect(container.querySelector('#password')).not.toBeNull();
+    });
+
+    it.each([
+      ['sso', "Company sign-in didn't work."],
+      ['sso_seats', 'has no seats left'],
+      ['sso_required', 'Your company asks you to sign in with your company account.'],
+    ])('says why a company sign-in came back (?error=%s)', (error, shown) => {
+      window.history.replaceState(null, '', `/en/sign-in?error=${error}`);
+      render();
+      expect(container.querySelector('[role="alert"]')!.textContent).toContain(shown);
+    });
   });
 });

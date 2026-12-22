@@ -3,7 +3,7 @@ title: "Metrics API"
 description: "Pull AI visibility metrics into Looker Studio, Sheets, or your own dashboards with an API key."
 ---
 
-The Public Metrics API is a read-only, versioned REST surface under `/api/v1/*` on the **web app** host. It exposes the same aggregates the dashboard renders — visibility KPIs, trends, share of voice, citations, AI traffic, prompt performance and shopping cards — so you can blend Ansvisor data with GA4 / Search Console in an external reporting tool.
+The Public Metrics API is a read-only, versioned REST surface under `/api/v1/*` on the **web app** host. It exposes the same aggregates the dashboard renders — visibility KPIs, trends, share of voice, citations, AI traffic, prompt performance and shopping cards — so you can blend Ansvisor data with GA4 / Search Console in an external reporting tool. `GET /api/v1/answers` also gives every stored AI answer in full, to move them into your own warehouse.
 
 <Note>
   These endpoints live on the web app (Next.js), not the Express API server. If
@@ -39,7 +39,7 @@ Keys are scoped to the user who created them and resolve to that user's organiza
 
 - All endpoints are `GET` and return JSON.
 - `brand_id` is required on every metrics endpoint; list your brands via `GET /api/v1/brands` first.
-- `date_from` / `date_to` accept `YYYY-MM-DD` (the `date_to` day is included through 23:59:59 UTC).
+- `date_from` / `date_to` accept `YYYY-MM-DD` (the `date_to` day is included through 23:59:59 UTC). `/api/v1/answers` also takes a full ISO timestamp.
 - Optional filters shared by most endpoints: `model` (comma-separated model slugs), `region`, `topic_id`.
 - Errors return `{ "error": "…" }` with `400` (bad params), `401` (missing/invalid key), `404` (brand not in your organization) or `500`.
 
@@ -129,6 +129,53 @@ GET /api/v1/shopping-cards?brand_id=<uuid>&role=own&limit=50
 Normalized shopping-card rows (product title, brand, price, merchant, rating, position) captured from AI shopping surfaces. `role` filters to `own`, `competitor` or `other` matches; cursor-paginated via `limit` (default 50, max 200) and the returned `next_cursor`.
 
 Shopping analytics comes with the Growth plan and above. On Starter the endpoint answers `403` with `{ "error": "plan_limit", "message": "…" }`.
+
+### AI answers
+
+```http
+GET /api/v1/answers?brand_id=<uuid>&date_from=2026-12-01&date_to=2026-12-07&limit=500
+```
+
+Every stored AI answer of the brand in full, oldest first, for moving them into your own systems. Filters: `date_from`, `date_to`, `platform` (for example `chatgpt`, `perplexity`) and `prompt_id`. `limit` is the page size (default 100, max 500).
+
+Pages are cursor-based in a stable order (`created_at`, then `id`): pass the `next_cursor` of one page as `cursor` to read the next, with the same filters, until `next_cursor` is `null`. To pick up new answers later, start again with `date_from` set to the `created_at` of the last answer you stored (it takes a full ISO timestamp as well as a day; URL-encode its `+` as `%2B`) and skip the ids you already have.
+
+```json
+{
+  "answers": [
+    {
+      "id": "…",
+      "prompt": { "id": "…", "text": "best running shoes for flat feet" },
+      "platform": "chatgpt",
+      "model": "gpt-5",
+      "region": "US",
+      "created_at": "2026-12-01T03:00:12.123456+00:00",
+      "run": 1,
+      "response": "The full answer text…",
+      "citations": [{ "position": 1, "url": "https://…", "title": "…" }],
+      "brand": { "mention_count": 2, "position": 1, "brands_named": 4 },
+      "competitors": [
+        {
+          "competitor_id": "…",
+          "name": "Rival Co",
+          "mention_count": 1,
+          "citation_count": 0,
+          "position": 2
+        }
+      ],
+      "visibility_score": 72.5,
+      "sentiment": "positive"
+    }
+  ],
+  "next_cursor": "eyJjcmVhdGVkX2F0Ijoi…"
+}
+```
+
+`run` says which of its UTC day's answers to the same prompt on the same platform, model and region an answer is: `1` for the first. A prompt asked more than once a day has `2`, `3` or `4` for the day's later runs, and the dashboard averages a day's runs. `brand.position` and each competitor's `position` say where the answer first names them among the brands it names (1 is first; `null` when it doesn't). `competitors` lists the competitors the answer names or cites, by their current name. `sentiment` is `positive`, `neutral` or `negative`; when sentiment analysis is off for the brand it is `null` and the page carries a `sentiment_note`. A `cursor` that isn't the `next_cursor` of a page answers `400`.
+
+At 500 answers a page and 120 requests a minute, a key reads up to 60,000 answers a minute.
+
+On Ansvisor Cloud an answer's full text is kept for 13 months; `response` is empty for an older answer, while its scores, mentions and citations stay.
 
 ## Using it from Looker Studio
 

@@ -31,6 +31,11 @@ export interface TodayOverview {
   openBreakdown: { onHold: number; mine: number } | null;
   /** The brand's actions completed since Monday, on the person's clock. */
   doneThisWeek: number | null;
+  /**
+   * The brand's shipped changes still Pending in the impact ledger (Proof
+   * Engine PR 3): Done's "being measured" line. Null when it can't be read.
+   */
+  measuring?: number | null;
 }
 
 const settled = <T>(result: PromiseSettledResult<T>): T | null =>
@@ -57,7 +62,7 @@ export async function getTodayOverview(
     .maybeSingle();
   const zone = effectiveTimeZone(profile.data?.time_zone ?? null, browserZone);
 
-  const [window, tracked, open, done] = await Promise.allSettled([
+  const [window, tracked, open, done, measuring] = await Promise.allSettled([
     getTrackingWindow(brandId),
     getActivePromptCount(brandId),
     getOpenActionCounts(brandId),
@@ -72,6 +77,15 @@ export async function getTodayOverview(
         if (error) throw new Error(error.message);
         return count ?? 0;
       }),
+    supabase
+      .from('ship_events')
+      .select('id, impact_measurements!inner(outcome)', { count: 'exact', head: true })
+      .eq('brand_id', brandId)
+      .eq('impact_measurements.outcome', 'pending')
+      .then(({ count, error }) => {
+        if (error) throw new Error(error.message);
+        return count ?? 0;
+      }),
   ]);
   const openCounts = settled(open);
   return {
@@ -81,6 +95,7 @@ export async function getTodayOverview(
     openActions: openCounts?.open ?? null,
     openBreakdown: openCounts ? { onHold: openCounts.onHold, mine: openCounts.mine } : null,
     doneThisWeek: settled(done),
+    measuring: settled(measuring),
   };
 }
 

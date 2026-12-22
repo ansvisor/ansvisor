@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * PATCH /api/stripe/subscription: buy a free trial now on any plan and
@@ -482,5 +482,131 @@ describe('Growth add-ons through a plan change (00546)', () => {
     stripeApi.retrieve.mockResolvedValue(subscription('active', 'month', 24900));
     const res = await GET();
     expect(await res.json()).toMatchObject({ addOns: { prompts: 1000, brands: 3 } });
+  });
+});
+
+describe('GET, a free trial without a card (00582)', () => {
+  /** The trial's subscription after a card was saved for Growth yearly. */
+  const savedForGrowth = (status: string) => ({
+    ...subscription(status, 'year', 239000),
+    metadata: { plan_id: 'growth', no_card_trial: 'true' },
+  });
+
+  it('names the plan its card was saved for with that plan’s price, while it trials', async () => {
+    org.trial_without_card = true;
+    stripeApi.retrieve.mockResolvedValue(savedForGrowth('trialing'));
+    const res = await GET();
+    expect(await res.json()).toMatchObject({
+      planId: 'growth',
+      status: 'trialing',
+      priceAmount: 2390,
+      interval: 'year',
+    });
+  });
+
+  it('names the organization’s plan otherwise', async () => {
+    stripeApi.retrieve.mockResolvedValue(savedForGrowth('trialing'));
+    expect(await (await GET()).json()).toMatchObject({ planId: 'starter' });
+
+    org.trial_without_card = true;
+    stripeApi.retrieve.mockResolvedValue(subscription('trialing'));
+    expect(await (await GET()).json()).toMatchObject({ planId: 'starter' });
+  });
+});
+
+/**
+ * Agency plans (agency PR 1): GET says which agency plans Billing offers and
+ * whether the workspace's own was bought there (its Stripe price is an agency
+ * price); a change to Starter or Growth ends one bought there.
+ */
+describe('agency plans', () => {
+  const OFFER_ALL = { agency_10: ['month', 'year'], agency_25: ['month', 'year'] };
+  /** A subscription whose plan item is at the Stripe price given. */
+  const atPrice = (priceId: string, amount = 79900) => {
+    const sub = subscription('active', 'month', amount);
+    return {
+      ...sub,
+      items: {
+        data: [{ ...sub.items.data[0], price: { ...sub.items.data[0].price, id: priceId } }],
+      },
+    };
+  };
+
+  beforeEach(() => {
+    vi.stubEnv('STRIPE_AGENCY_10_MONTHLY_PRICE_ID', 'price_a10_m');
+    vi.stubEnv('STRIPE_AGENCY_10_ANNUAL_PRICE_ID', 'price_a10_y');
+    vi.stubEnv('STRIPE_AGENCY_25_MONTHLY_PRICE_ID', 'price_a25_m');
+    vi.stubEnv('STRIPE_AGENCY_25_ANNUAL_PRICE_ID', 'price_a25_y');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('GET offers them only where staff turned them on, each period with a price', async () => {
+    org = { ...org, plan: 'growth' };
+    stripeApi.retrieve.mockResolvedValue(atPrice('price_growth_month', 24900));
+    expect(await (await GET()).json()).toMatchObject({
+      contractPlan: null,
+      selfServe: false,
+      agencyOffer: null,
+    });
+
+    org.agency_plans = true;
+    vi.stubEnv('STRIPE_AGENCY_25_ANNUAL_PRICE_ID', '');
+    expect(await (await GET()).json()).toMatchObject({
+      agencyOffer: { agency_10: ['month', 'year'], agency_25: ['month'] },
+    });
+  });
+
+  it('GET offers them without a subscription too, for Checkout', async () => {
+    org = { id: 'org1', plan: 'starter', agency_plans: true, stripe_subscription_id: null };
+    expect(await (await GET()).json()).toMatchObject({ agencyOffer: OFFER_ALL, selfServe: false });
+  });
+
+  it('GET calls one on an agency price bought in Billing, offered even with the toggle off since', async () => {
+    org = { ...org, plan: 'enterprise', contract_plan: 'agency_10', agency_plans: false };
+    stripeApi.retrieve.mockResolvedValue(atPrice('price_a10_m'));
+    expect(await (await GET()).json()).toMatchObject({
+      planId: 'enterprise',
+      contractPlan: 'agency_10',
+      selfServe: true,
+      agencyOffer: OFFER_ALL,
+    });
+  });
+
+  it('GET keeps one set up by contract, on its own price, managed by contract', async () => {
+    org = { ...org, plan: 'enterprise', contract_plan: 'agency_25' };
+    stripeApi.retrieve.mockResolvedValue(atPrice('price_enterprise_custom'));
+    expect(await (await GET()).json()).toMatchObject({
+      contractPlan: 'agency_25',
+      selfServe: false,
+      agencyOffer: null,
+    });
+  });
+
+  it('a move to Growth ends one bought in Billing: its mark in Stripe, its preset here', async () => {
+    org = { ...org, plan: 'enterprise', contract_plan: 'agency_10' };
+    stripeApi.retrieve.mockResolvedValue(atPrice('price_a10_m'));
+    stripeApi.update.mockResolvedValue(atPrice('price_growth_month', 24900));
+
+    const res = await patch({ newPlanId: 'growth', interval: 'month' });
+
+    expect(res.status).toBe(200);
+    expect(stripeApi.update.mock.calls[0][1].metadata).toEqual({
+      plan_id: 'growth',
+      organization_id: 'org1',
+      contract_plan: '',
+    });
+    expect(db.update).toHaveBeenCalledWith(
+      expect.objectContaining({ plan: 'growth', contract_plan: null, plan_overrides: null }),
+    );
+    expect(align).toHaveBeenCalledWith('org1', 'growth');
+  });
+
+  it('a Growth change leaves a workspace with no agency plan as it was', async () => {
+    org = { ...org, plan: 'starter' };
+    stripeApi.retrieve.mockResolvedValue(subscription('active'));
+    stripeApi.update.mockResolvedValue(subscription('active', 'month', 24900));
+    await patch({ newPlanId: 'growth', interval: 'month' });
+    expect(stripeApi.update.mock.calls[0][1].metadata).not.toHaveProperty('contract_plan');
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('contract_plan');
   });
 });

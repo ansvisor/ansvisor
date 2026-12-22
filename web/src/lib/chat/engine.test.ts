@@ -4574,6 +4574,10 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     'attach_to_action',
     'attach_file_to_task',
     'set_task_ready_for_review',
+    // Playbook's writes (2026-12-05): Admins and Managers only.
+    'set_playbook_goal',
+    'assign_playbook_step',
+    'skip_playbook_step',
     // W2-07's content rows: Admins and Managers only.
     'update_draft',
     'suggest_draft_changes',

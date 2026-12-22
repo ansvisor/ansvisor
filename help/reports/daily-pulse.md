@@ -1,11 +1,11 @@
 ---
 title: Daily Pulse email digest
 route: /dashboard/settings/notifications
-keywords: [daily pulse, digest, notifications, email summary, highlights, warnings]
+keywords: [rivals this week, who passed you, leaderboard rank in the pulse, daily pulse, digest, notifications, email summary, highlights, warnings, lost this week, lost spots, weekly pulse]
 synonyms: [daily email, weekly email, brand digest, visibility alerts, stop the emails]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-20
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -18,7 +18,7 @@ The Daily Pulse is a short digest for each brand that goes out after its schedul
 Open **Settings › Notifications**. Under **Your e-mails**, **Daily Pulse** is in the **Brand Visibility** group: pick how often it comes to you, for all your brands or one brand apart, and press **Save changes**. Each teammate picks their own. The **Manage notification settings** link at the bottom of every pulse email opens this page.
 
 - **Daily**: after every scheduled daily tracking run.
-- **Weekly**: once a week on Monday (UTC), covering the last 7 days compared with the 7 days before.
+- **Weekly**: on Monday (UTC), the last 7 days' visibility score and its change, in your Monday summary with all your brands.
 - **Only when notable** (the default): your first pulse always goes out, so you see your starting point. After that it is like Daily, but skipped when there are no highlights and no warnings.
 - **Off**: you get no pulse email.
 
@@ -28,11 +28,11 @@ Admins can add people outside the workspace, such as a client, under **Send to p
 
 ## AI Traffic weekly digest
 
-The **AI Traffic weekly digest** comes every Monday: last week's AI visits in one summary line, with the top three changes. Pick **Every Monday** or **Off** for it under **Your e-mails**, in the **AI Traffic** group. For people outside the workspace, an Admin ticks or unticks it under the brand; it isn't sent to them while the brand's Daily Pulse is **Off**.
+The **AI Traffic weekly digest** comes every Monday: last week's AI visits and their change, in your Monday summary with all your brands. Pick **Every Monday** or **Off** for it under **Your e-mails**, in the **AI Traffic** group. For people outside the workspace, an Admin ticks or unticks it under the brand; it isn't sent to them while the brand's Daily Pulse is **Off**.
 
 ## When it is sent
 
-A pulse follows a brand's scheduled daily tracking run; manual runs and single-prompt refreshes never trigger one. It waits up to 90 minutes for late answers, so its numbers match the dashboard. Nobody gets a pulse whose frequency is **Off**, or **Weekly** when it isn't Monday. No pulse is sent when the brand already had one that day; when there are no tracking results in the window; when the frequency is **Only when notable**, it isn't the brand's first pulse and nothing is notable; or, on the cloud, when the subscription isn't active or trialing.
+A pulse follows a brand's scheduled daily tracking run; manual runs and single-prompt refreshes never trigger one. It waits up to 90 minutes for late answers, so its numbers match the dashboard. Nobody gets a pulse whose frequency is **Off**, or **Weekly** when it isn't Monday. No pulse is sent when the brand already had one that day; when there are no tracking results in the window; when the frequency is **Only when notable**, it isn't the brand's first pulse and nothing is notable; or, on the cloud, when the workspace isn't on a paid subscription: no pulse comes during a free trial.
 
 ## What's in a pulse
 
@@ -50,9 +50,23 @@ The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-da
 - **Sharp drop**: your visibility score fell week over week by at least 3 points and at least 30% of last week's score, for brands with 10 or more tracked prompts.
 - **Competitor surge**: a competitor's score rose by 15 points or more week over week.
 - **Competitor crossed**: a competitor at or below your score last week is above it this week.
-- **Lost citations**: a prompt with an estimated AI volume above zero was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.
+- **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.
 
 A smaller fall shows as **Visibility slipping**, in the email and the webhook alike.
+
+## Rivals this week, on Weekly
+
+A **Weekly** pulse, by email or in Slack, opens with **Rivals this week**: your place on the leaderboard by 7-day visibility score against the week before (#3 of 6, #4 the week before), who passed you and whom you passed, and the competitor to pass next with its lead in points. At #1, it names the one behind you.
+
+**Recover ground lost to …** opens the action to win the place back, or the competitor when there's no action yet. Without a pass against you, **See the head-to-head** opens the competitor. In a weekly pulse, **Competitor overtaken** and **Competitor crossed** are listed here instead of under Highlights and Warnings.
+
+## Lost this week, on Weekly
+
+A **Weekly** pulse, by email or in Slack, also has **Lost this week**, when you lost any spots. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.
+
+It says how many spots you lost and on how many prompts, which competitor took the most, and how many of the week before's lost spots are back. The first three are listed, each with its prompt, engine, your place before and now and who took your place. **See what you lost** opens the Lost prompts page of **Visibility**.
+
+The same count comes in your Monday summary, under the brand's visibility. Daily and Only when notable pulses don't have it, and the webhook doesn't carry it.
 
 ## Repeats and collection problems
 

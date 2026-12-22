@@ -60,6 +60,9 @@ const SERVER_ONLY = [
   'cited_page_features',
   'cloro_pending_tasks',
   'competitor_timeline_scans',
+  // A Content draft's client approval links (00606): the web's server reads them by
+  // their token's hash, or after the member's own draft read and brand access.
+  'content_share_links',
   // The brands whose Topics and Perception reads use the summed rollups (00536).
   'fast_rollups_ready',
   'insights_rollup_rebuilds',
@@ -75,13 +78,26 @@ const SERVER_ONLY = [
   // Which notification e-mail went to whom (00556): the senders' claims.
   'notification_sends',
   'prompt_improve_suggestions',
+  // Tracked Prompts' stored 30 days per large brand (00630), read through
+  // prompt_summaries_30d_read and prompt_summaries_live.
+  'prompt_summaries_30d',
+  'prompt_summaries_30d_brands',
   'signal_runs',
+  // Every page address a brand's sitemap lists (00581): the page inventory's, matched on.
+  'site_sitemap_urls',
   // What was posted to a brand's Slack channel (00515, #2139): its dedupe and error codes.
   'slack_posts',
   'suggestion_relevance_usage',
   // The Topics tab's summed rollups (00536), as their sources.
   'topics_competitor_daily',
   'topics_prompt_daily',
+  // Lost's stored views per brand: the week (00595) and 30 days (00598), read
+  // through visibility_lost_prompts and visibility_lost_period.
+  'visibility_lost_month_snapshots',
+  'visibility_lost_snapshots',
+  // Each brand's day written to the workspace's bucket (00645): the app reads it
+  // with the service role after checking the person is the workspace's Admin.
+  'warehouse_export_files',
 ];
 
 /**
@@ -89,6 +105,8 @@ const SERVER_ONLY = [
  * Account's or the person's own.
  */
 const NOT_BRAND_DATA = {
+  account_exports:
+    "The Account's data exports (00642), for its Admins alone, who see every brand (D3).",
   add_on_purchases: "The Account's purchases, for its admins (BRAND-ACCESS D1).",
   agent_token_usage: "A person's own monthly token use with the old Agent.",
   ai_bot_usage: "The Account's AI bot event meter against the plan (D1).",
@@ -119,6 +137,8 @@ const NOT_BRAND_DATA = {
   site_audit_auto_runs:
     "The Account's monthly auto-audit runs: slots and audit ids; each audit's rows are its brand's.",
   site_audit_settings: "The Account's auto-audit switch.",
+  sso_connections:
+    "The Account's company sign-in (00639): its identity provider and the role new people get, for its admins.",
   white_label_kits: "The Account's white-label kit, shared by its brands (00429).",
 };
 

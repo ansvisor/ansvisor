@@ -1,15 +1,15 @@
 ---
 title: Cancel your plan, or keep it after canceling
 route: /dashboard/settings/billing
-keywords: [cancel subscription, keep my plan, plan ends, reactivate subscription, cancel plan, add-ons on a plan change]
+keywords: [cancel subscription, keep my plan, plan ends, reactivate subscription, cancel plan, add-ons on a plan change, tracking stopped, plan ended]
 synonyms: [stop my subscription, undo cancel, resume my plan, when does my plan end]
 plan: starter
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-12
+last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/faq.mdx]
+sources: [docs/faq.mdx, web/src/components/billing/tracking-stopped.tsx]
 ---
 Canceling doesn't end your plan at once: it runs to the end of the period you've paid for, and every page says when it ends. Until then you can keep it with one click.
 
@@ -27,7 +27,9 @@ The band's close button hides it in that browser tab. It comes back in a new tab
 
 ## When the plan has ended
 
-Your workspace becomes read-only: you can look around, but adding, running and AI need a plan. Choose one from **See plans**.
+Tracking stops. A red band at the top of every page says your plan ended, and **Visibility**, **Prompts**, **Competitors**, **Action Center** and **Content** show one card instead of their figures. An admin chooses a plan from **See plans** there, and AI answers start coming in again the night it's chosen; other members are asked to have an admin choose one. Everything you set up stays: your brand, prompts, topics, competitors and settings. **Settings**, **Billing** and **Help** stay open.
+
+A payment that didn't go through is different: the workspace stays read-only, with its figures, until the payment method is updated.
 
 ## Your add-ons when the plan changes
 

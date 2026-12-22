@@ -49,6 +49,17 @@ vi.mock('./open-opportunities.js', () => ({
   loadClusterOpportunities: async () => [],
   loadOpportunityBaskets: async () => [],
 }));
+// A brand with weeks of answers: its ranking is firm (opportunity-preview.js).
+vi.mock('./brand-answer-days.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  loadBrandAnswerDays: async () => ({
+    days: 30,
+    need: 7,
+    firm: true,
+    cells: 1,
+    prompts: new Map(),
+  }),
+}));
 vi.mock('./plan-guard.js', () => ({
   claimOpportunitySlots: async () => ({ unlimited: true, ids: [] }),
   linkOpportunitySlots: async () => {},

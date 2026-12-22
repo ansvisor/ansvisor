@@ -51,14 +51,27 @@ describe('menuSectionOf', () => {
     expect(menuSectionOf('/dashboard')).toBeNull();
     expect(menuSectionOf('/pricing')).toBeNull();
   });
+
+  it('names a tab at its own query by its page (Site Audit’s ?tab=pages)', () => {
+    expect(menuSectionOf('/dashboard/audit?tab=pages')).toBe('audit');
+  });
+
+  // Lost prompts left the menu (owner, 2026-12-21): its page, under Overview's
+  // address, goes with Overview's section again.
+  it('names Lost prompts insights, with Overview', () => {
+    expect(menuSectionOf('/dashboard/insights/lost')).toBe('insights');
+    expect(menuSectionOf('/dashboard/insights')).toBe('insights');
+    expect(menuSectionOf('/dashboard/insights/r1')).toBe('insights');
+    expect(MENU_SECTIONS).not.toContain('insights-lost');
+  });
 });
 
 describe('MENU_SECTIONS', () => {
-  // Chat first, then Analytics with Prompts first; Ads (ADS-01) closes
+  // Chat first, then Analytics with Visibility first (owner, 2026-12-06); Ads (ADS-01) closes
   // Analytics, after AI Referral Traffic. Then Execution: the Action Center
   // and its Agents first (the owner's mockup, 2026-11-17).
   it('lists the left menu, Chat, Analytics, then Execution with the Action Center and Agents first', () => {
-    expect(MENU_SECTIONS.slice(0, 2)).toEqual(['agent', 'prompts']);
+    expect(MENU_SECTIONS.slice(0, 2)).toEqual(['agent', 'insights']);
     expect(MENU_SECTIONS.indexOf('ads')).toBe(MENU_SECTIONS.indexOf('traffic') + 1);
     expect(MENU_SECTIONS.slice(MENU_SECTIONS.indexOf('ads') + 1)).toEqual([
       ALWAYS_ON_SECTION,
@@ -84,7 +97,7 @@ describe('MENU_SECTIONS', () => {
       'mentions',
       'citations',
       'shopping',
-      'competitors',
+      'prompts',
     ]);
     expect(cleanMenuSections(['citations', 'mentions'])).toEqual(['mentions', 'citations']);
     // Product Visibility keeps its name and icon where the sections are listed,
@@ -103,8 +116,9 @@ describe('MENU_SECTIONS', () => {
     expect(hidden({ roleHidden: ['mentions'] })).toEqual(['mentions']);
   });
 
-  it('lists Competitors right after Visibility’s tabs, so roles and people can hide it', () => {
-    expect(MENU_SECTIONS.indexOf('competitors')).toBe(MENU_SECTIONS.indexOf('shopping') + 1);
+  it('lists Competitors right after Prompts, so roles and people can hide it', () => {
+    expect(MENU_SECTIONS.indexOf('prompts')).toBe(MENU_SECTIONS.indexOf('shopping') + 1);
+    expect(MENU_SECTIONS.indexOf('competitors')).toBe(MENU_SECTIONS.indexOf('prompts') + 1);
     expect(MENU_SECTIONS.indexOf('traffic')).toBe(MENU_SECTIONS.indexOf('competitors') + 1);
     expect(cleanMenuSections(['competitors'])).toEqual(['competitors']);
     expect(hidden({ roleHidden: ['competitors'] })).toEqual(['competitors']);
@@ -379,9 +393,9 @@ describe('workAreaSections', () => {
 describe('hiddenWithWorkAreas', () => {
   it('keeps what the admin takes off and narrows the rest to the areas', () => {
     expect(hiddenWithWorkAreas(['mentions'], ['brand'])).toEqual([
-      'prompts',
       'mentions',
       'shopping',
+      'prompts',
       'traffic',
       'ads',
       'content',
@@ -403,7 +417,7 @@ describe('menuOfProfile', () => {
 
   it('builds the menu from the profile and the role’s row', () => {
     expect(menuOfProfile(profile, ['citations'])).toEqual({
-      hidden: ['prompts', 'citations', 'shopping', 'traffic', 'ads', 'content', 'audit'],
+      hidden: ['citations', 'shopping', 'prompts', 'traffic', 'ads', 'content', 'audit'],
       hiddenByAdmin: ['citations'],
       workAreas: ['brand'],
       canManageMenus: true,
@@ -441,8 +455,8 @@ describe('menuOfProfile', () => {
   it('narrows the menu again once work areas are picked in Settings after the reset', () => {
     const repicked = { ...profile, work_areas_asked_at: PICKED_AT };
     expect(menuOfProfile(repicked, []).hidden).toEqual([
-      'prompts',
       'shopping',
+      'prompts',
       'traffic',
       'ads',
       'content',

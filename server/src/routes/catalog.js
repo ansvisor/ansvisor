@@ -11,6 +11,15 @@ import {
 } from '../lib/catalog/category-pages.js';
 import { matchBrandLater } from '../lib/catalog/card-match.js';
 import { setTopicCategory, topicCategories } from '../lib/catalog/topic-categories.js';
+import {
+  FocusError,
+  MAX_FOCUS_STORED,
+  ORDERS,
+  focusCategoryPage,
+  focusState,
+  saveFocus,
+} from '../lib/catalog/suggestion-focus.js';
+import { PlanLimitError, getOrgPlan } from '../lib/plan-guard.js';
 import { credentialsConfigured } from '../lib/catalog/credentials.js';
 import { syncSource } from '../lib/catalog/sources.js';
 import {
@@ -52,7 +61,13 @@ import { catalogCategoryLimiter, catalogLimiter } from '../middleware/rate-limit
  *     topicId, categoryId, linked } links one by hand or takes one away,
  *     DELETE puts it back to the worked-out link;
  *   - DELETE /api/catalog/sources/:id: a store removed, with its sign-in and
- *     its products.
+ *     its products;
+ *   - GET /api/catalog/suggestion-focus?brandId=…: the focus categories of
+ *     the brand's catalog prompt suggestions, the next ones in turn, where
+ *     the round is and the plan's limits (scale PR 24, 00635); members read
+ *     it. GET …/suggestion-focus/categories?brandId=…&search=…&order=…&offset=…
+ *     is a page of the categories to pick from. PUT { brandId, categoryIds,
+ *     order } saves them, up to the plan's limit.
  *
  * A sync here that reads the catalog has the brand's AI shopping cards
  * matched to it right after, without waiting (matchAfter).
@@ -86,6 +101,14 @@ async function assertWriter(brandId, userId, may = 'sync the catalog') {
 function fail(req, res, err, what, failed = 'Failed to sync the catalog') {
   if (err instanceof CategoryPageError) {
     return res.status(err.status).json({ error: err.message, code: err.code });
+  }
+  if (err instanceof PlanLimitError) {
+    return res.status(err.statusCode).json({ error: err.message, code: 'plan_limit' });
+  }
+  if (err instanceof FocusError) {
+    return res
+      .status(err.status)
+      .json({ error: err.message, code: err.code, ...(err.limit ? { limit: err.limit } : {}) });
   }
   if (err instanceof StoreError) {
     return res.status(err.status).json({ error: err.message, code: err.code });
@@ -355,6 +378,76 @@ router.delete('/topic-categories', catalogCategoryLimiter, async (req, res) => {
     return res.json({ ok: true });
   } catch (err) {
     return fail(req, res, err, 'catalog topic category error', TOPIC_CATEGORIES_FAILED);
+  }
+});
+
+const CHANGE_FOCUS = 'change the focus categories';
+const FOCUS_FAILED = 'Failed to change the focus categories';
+
+/** The organization's plan for the limits shown; null (Starter's) when it can't be read. */
+const planOrNull = (orgId) => getOrgPlan(orgId).catch(() => null);
+
+// GET /api/catalog/suggestion-focus?brandId=… — the focus, the next in turn
+// and the limits, for the suggestions card (scale PR 24).
+router.get('/suggestion-focus', async (req, res) => {
+  const parsed = z.object({ brandId: z.guid() }).safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    const { orgId } = await assertBrandAccess(parsed.data.brandId, req.user.id);
+    const plan = await planOrNull(orgId);
+    return res.json(await focusState(parsed.data.brandId, { plan }));
+  } catch (err) {
+    return fail(req, res, err, 'catalog focus error', 'Failed to read the focus categories');
+  }
+});
+
+const focusPageQuery = z.object({
+  brandId: z.guid(),
+  search: z.string().max(200).optional(),
+  order: z.enum(ORDERS).default('best_selling'),
+  offset: z.coerce.number().int().min(0).max(100_000).default(0),
+  exclude: z
+    .string()
+    .max(MAX_FOCUS_STORED * 37)
+    .optional()
+    .transform((v) => (v ? v.split(',') : []))
+    .pipe(z.array(z.guid()).max(MAX_FOCUS_STORED)),
+});
+
+// GET /api/catalog/suggestion-focus/categories?brandId=…&search=…&order=…&offset=…&exclude=…
+// — a page of the categories to pick from, without those already picked.
+router.get('/suggestion-focus/categories', async (req, res) => {
+  const parsed = focusPageQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    const { brandId, search, order, offset, exclude } = parsed.data;
+    await assertBrandAccess(brandId, req.user.id);
+    return res.json(
+      await focusCategoryPage(brandId, { search, order, offset, excludeIds: exclude }),
+    );
+  } catch (err) {
+    return fail(req, res, err, 'catalog focus page error', 'Failed to read the categories');
+  }
+});
+
+const focusBody = z.object({
+  brandId: z.guid(),
+  categoryIds: z.array(z.guid()).max(MAX_FOCUS_STORED),
+  order: z.enum(ORDERS),
+});
+
+// PUT /api/catalog/suggestion-focus — the focus and the rotation's order
+// saved, for an admin or a manager, up to the plan's limit (403 too_many).
+router.put('/suggestion-focus', catalogCategoryLimiter, async (req, res) => {
+  const parsed = focusBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    await assertWriter(parsed.data.brandId, req.user.id, CHANGE_FOCUS);
+    const { orgId } = await assertBrandAccess(parsed.data.brandId, req.user.id);
+    await saveFocus({ ...parsed.data, userId: req.user.id, plan: await getOrgPlan(orgId) });
+    return res.json({ ok: true });
+  } catch (err) {
+    return fail(req, res, err, 'catalog focus save error', FOCUS_FAILED);
   }
 });
 

@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 
 /**
- * Route-level tests for the Content Opportunities list's order.
+ * Route-level tests for the Content Opportunities list's order, filters and
+ * counts.
  *
  * One generation writes many opportunities at the same moment, often with
  * the same score, so the chosen order alone leaves ties the database may
@@ -12,6 +13,8 @@ import express from 'express';
 
 let orders;
 let ins;
+let ors;
+let maturity;
 let server;
 let baseUrl;
 
@@ -47,6 +50,12 @@ async function startApp() {
               return chain;
             };
           }
+          if (op === 'or') {
+            return (filter) => {
+              ors.push(filter);
+              return chain;
+            };
+          }
           if (op === 'order') {
             return (column, options) => {
               orders.push([column, options?.ascending]);
@@ -60,6 +69,12 @@ async function startApp() {
     return { default: { from: () => chain, rpc: async () => ({ data: [], error: null }) } };
   });
   vi.doMock('../lib/prompt-clusters.js', () => ({ loadClusters: vi.fn() }));
+  vi.doMock('../lib/opportunity-preview.js', () => ({
+    loadOpportunityMaturity: vi.fn(async (brandId) => {
+      if (maturity instanceof Error) throw maturity;
+      return maturity ? { ...maturity, brandId } : null;
+    }),
+  }));
   vi.doMock('../lib/action-center/from-opportunity.js', () => ({ sendToActionCenter: vi.fn() }));
   vi.doMock('../lib/ai-provider.js', () => ({ resolveModel: vi.fn() }));
   vi.doMock('../lib/logger.js', () => {
@@ -71,7 +86,7 @@ async function startApp() {
   const app = express();
   app.use((req, _res, next) => {
     req.user = { id: 'u1' };
-    req.log = { error: vi.fn(), info: vi.fn() };
+    req.log = { error: vi.fn(), info: vi.fn(), warn: vi.fn() };
     next();
   });
   app.use('/api/content', router);
@@ -87,6 +102,8 @@ const list = (query = '') => fetch(`${baseUrl}/brand/b1${query}`);
 beforeEach(async () => {
   orders = [];
   ins = [];
+  ors = [];
+  maturity = null;
   await startApp();
 });
 
@@ -135,5 +152,103 @@ describe('GET /brand/:brandId open count (Content test 2026-11-19, item 10)', ()
     const res = await list('?status=done');
     expect(ins.some(([column]) => column === 'status')).toBe(false);
     await expect(res.json()).resolves.toMatchObject({ total: 7, open: 7 });
+  });
+});
+
+describe('GET /brand/:brandId hide topics my site has', () => {
+  const ON_SITE = 'source_data->consideredPages.is.null,decision.neq.create';
+
+  it('leaves out new pages the site has pages like, on the list and its open count', async () => {
+    const res = await list('?hide_on_site=1');
+
+    expect(res.status).toBe(200);
+    expect(ors).toEqual([ON_SITE, ON_SITE]);
+  });
+
+  it('lists them all when not asked', async () => {
+    await list();
+
+    expect(ors).toEqual([]);
+  });
+});
+
+describe('GET /brand/:brandId funnel stage (owner, 2026-12-12)', () => {
+  const INTENT = 'source_data->>intent';
+  const NONE =
+    'source_data->>intent.is.null,source_data->>intent.not.in.(how-to,what-is,problem-solving,comparison,vs-review,best-top,recommendation)';
+  const intents = () => ins.filter(([column]) => column === INTENT).map(([, values]) => values);
+
+  it("keeps a stage's opportunities by their question's intent, on the list and its open count", async () => {
+    const res = await list('?stage=compare');
+
+    expect(res.status).toBe(200);
+    expect(intents()).toEqual([
+      ['comparison', 'vs-review'],
+      ['comparison', 'vs-review'],
+    ]);
+    await expect(res.json()).resolves.not.toHaveProperty('stages');
+  });
+
+  it('keeps the ones without a stage, a missing intent included', async () => {
+    await list('?stage=none');
+
+    expect(ors).toEqual([NONE, NONE]);
+  });
+
+  it('lists them all for a stage it does not know', async () => {
+    await list('?stage=buy');
+
+    expect(intents()).toEqual([]);
+    expect(ors).toEqual([]);
+  });
+
+  it('counts each stage under the other filters when asked, its own stage aside', async () => {
+    const res = await list('?stage=learn&with_stages=1');
+
+    await expect(res.json()).resolves.toMatchObject({
+      stages: { learn: 7, compare: 7, choose: 7, none: 7 },
+    });
+    // The list and its open count keep Learn; then one count per stage.
+    expect(intents()).toEqual([
+      ['how-to', 'what-is', 'problem-solving'],
+      ['how-to', 'what-is', 'problem-solving'],
+      ['how-to', 'what-is', 'problem-solving'],
+      ['comparison', 'vs-review'],
+      ['best-top', 'recommendation'],
+    ]);
+    expect(ors).toEqual([NONE]);
+  });
+});
+
+describe('GET /brand/:brandId maturity (Preview → Firm)', () => {
+  it('comes with the list, so its notice comes in with the rows', async () => {
+    maturity = { state: 'preview', days: 2, need: 7 };
+    const res = await list();
+    await expect(res.json()).resolves.toMatchObject({
+      maturity: { state: 'preview', days: 2, need: 7, brandId: 'b1' },
+    });
+  });
+
+  it('is null when there is nothing to say', async () => {
+    const res = await list();
+    await expect(res.json()).resolves.toMatchObject({ maturity: null });
+  });
+
+  it('never fails the list when it cannot be read', async () => {
+    maturity = new Error('boom');
+    const res = await list();
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({ total: 7, maturity: null });
+  });
+});
+
+describe('GET /brand/:brandId/maturity', () => {
+  it("answers the brand's notice", async () => {
+    maturity = { state: 'firm', need: 7, firmedAt: '2026-12-09T00:00:00.000Z', moves: [] };
+    const res = await fetch(`${baseUrl}/brand/b1/maturity`);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({
+      notice: { state: 'firm', moves: [], brandId: 'b1' },
+    });
   });
 });

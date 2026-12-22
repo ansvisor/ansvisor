@@ -11,3 +11,7 @@ coverage/
 
 # The brief eval's partial runs (src/scripts/eval-brief.js): only a whole run is the record.
 src/lib/__fixtures__/brief-eval/recorded.partial.json
+
+# The sentiment re-analysis's progress (src/scripts/reanalyze-sentiment.js), kept where it runs.
+reanalyze-sentiment-progress.json
+reanalyze-sentiment-progress.json.tmp

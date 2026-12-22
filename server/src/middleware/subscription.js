@@ -89,6 +89,9 @@ export const COST_STOPPING = [
 export const DATA_REMOVAL = [
   // Deletes a brand and all its data (brands.js); admins only, as before.
   { method: 'DELETE', path: /^\/brands\/[^/]+\/?$/ },
+  // Deletes the person's workspace with all its data, then their account
+  // (account.js), when they are its only person.
+  { method: 'DELETE', path: /^\/account\/workspace\/?$/ },
 ];
 
 /**

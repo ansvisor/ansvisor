@@ -1,5 +1,6 @@
 import { askedCodes, lookUpCodes } from '@/lib/action-center/action-codes';
 import { priorityLevelOf } from '@/lib/action-center/priority';
+import type { DemandLevel } from '@/lib/prompt-demand';
 import { pageMeta, pageWindow } from '@/lib/mcp/list-page';
 import { askedSignals, lookUpCited, periodWords, signalLookup } from '@/lib/mcp/lookup';
 import { PROMPT_ASSOCIATION_LABEL } from '@/lib/traffic-conversions';
@@ -89,7 +90,7 @@ const PLATFORMS = [
   { platform: 'Google AI Overviews', visibility_pct: 41, previous_pct: 44, change_pts: -3 },
 ];
 
-/** The tracked prompts: this week's visibility, last week's, and the searches a month where known. */
+/** The tracked prompts: this week's visibility, last week's, and the Demand level where known. */
 const PROMPTS = [
   {
     id: EVAL_IDS.prompts[0],
@@ -98,7 +99,7 @@ const PROMPTS = [
     visibility_pct: 62,
     previous_pct: 70,
     change_pts: -8,
-    searches_a_month: 8100,
+    demand: 'high' as DemandLevel | null,
     location: 'United States',
     leader: 'Northbound Roasters',
   },
@@ -109,7 +110,7 @@ const PROMPTS = [
     visibility_pct: 74,
     previous_pct: 72,
     change_pts: 2,
-    searches_a_month: 480,
+    demand: 'low' as DemandLevel | null,
     location: 'United States',
     leader: 'Brewline Coffee',
   },
@@ -120,7 +121,7 @@ const PROMPTS = [
     visibility_pct: 55,
     previous_pct: 49,
     change_pts: 6,
-    searches_a_month: 1900,
+    demand: 'medium' as DemandLevel | null,
     location: 'United States',
     leader: 'Brewline Coffee',
   },
@@ -131,7 +132,7 @@ const PROMPTS = [
     visibility_pct: 38,
     previous_pct: 41,
     change_pts: -3,
-    searches_a_month: 6600,
+    demand: 'high' as DemandLevel | null,
     location: 'United States',
     leader: null,
   },
@@ -142,7 +143,7 @@ const PROMPTS = [
     visibility_pct: 29,
     previous_pct: 27,
     change_pts: 2,
-    searches_a_month: 3600,
+    demand: 'high' as DemandLevel | null,
     location: 'United States',
     leader: 'Morning Ritual Co.',
   },
@@ -153,7 +154,7 @@ const PROMPTS = [
     visibility_pct: 46,
     previous_pct: 44,
     change_pts: 2,
-    searches_a_month: 2400,
+    demand: 'medium' as DemandLevel | null,
     location: 'United States',
     leader: null,
   },
@@ -164,7 +165,7 @@ const PROMPTS = [
     visibility_pct: 21,
     previous_pct: 25,
     change_pts: -4,
-    searches_a_month: null,
+    demand: null as DemandLevel | null,
     location: 'United Kingdom',
     leader: null,
   },
@@ -175,7 +176,7 @@ const PROMPTS = [
     visibility_pct: 33,
     previous_pct: 39,
     change_pts: -6,
-    searches_a_month: 1300,
+    demand: 'low' as DemandLevel | null,
     location: 'United States',
     leader: 'Daybreak Beans',
   },
@@ -1163,6 +1164,16 @@ const CONVERSIONS_STEP = {
     'Turn on Track conversions from AI visits in Brand settings › Tracking and choose Consent, then put the tag shown under Use this tag on every page in place of the old one. Forms with an email field then count as sign-ups by themselves.',
   where: TRACKING,
 };
+const THANK_YOU_STEP = {
+  next_step:
+    'With conversions on in Brand settings › Tracking, add a thank-you page under Thank-you pages: the address a form or an order opens once it is sent. Every AI visitor who reaches it counts as a conversion, with no code.',
+  where: TRACKING,
+};
+/** The ways that need no code, first where nothing measures customers (tracking-setup.ts). */
+const NO_CODE_STEPS = [
+  { ...GA_STEP, no_code: true },
+  { ...THANK_YOU_STEP, no_code: true },
+];
 const HUBSPOT_STEP = {
   next_step:
     'Connect HubSpot on its card in Settings › Integrations to see the contacts, deals and revenue AI answers bring.',
@@ -1288,7 +1299,7 @@ function aiRevenueRead(tool: string, workspace: EvalWorkspace): unknown {
           period: PERIOD,
           not_measured:
             'Not measured: conversions from AI visits are off for this brand, so no sign-up, form or order is linked to an AI visit.',
-          ...CONVERSIONS_STEP,
+          next_steps: [...NO_CODE_STEPS, CONVERSIONS_STEP],
         };
       }
       return {
@@ -1350,7 +1361,7 @@ function aiRevenueRead(tool: string, workspace: EvalWorkspace): unknown {
         connected: false,
         not_measured:
           "Not measured: Google Analytics isn't connected for this brand, so key events and revenue from AI sessions aren't read.",
-        ...GA_STEP,
+        next_steps: NO_CODE_STEPS,
       };
     case 'get_ai_pipeline':
       return {
@@ -1401,7 +1412,7 @@ function aiRevenueRead(tool: string, workspace: EvalWorkspace): unknown {
           measured: false,
           not_measured:
             'Not measured: neither conversions from AI visits nor Google Analytics is set up, so no page is known to convert.',
-          next_steps: [CONVERSIONS_STEP, GA_STEP],
+          next_steps: [...NO_CODE_STEPS, CONVERSIONS_STEP],
         };
       }
       return {
@@ -1653,8 +1664,8 @@ export function evalReadResult(
       return evalPromptPerformance(input);
     case 'get_prompt_volumes':
       return {
-        volumes: PROMPTS.map((p) => ({ prompt: p.text, searches_a_month: p.searches_a_month })),
-        source: 'Google Ads keyword data, United States',
+        // Levels only: no AI search counts reach the model (owner, 2026-12-14).
+        volumes: PROMPTS.map((p) => ({ prompt_id: p.id, prompt_text: p.text, demand: p.demand })),
       };
     case 'list_prompt_suggestions':
       return {
@@ -1662,17 +1673,17 @@ export function evalReadResult(
           {
             id: EVAL_IDS.suggestions[0],
             text: 'best decaf coffee subscription',
-            searches_a_month: 720,
+            demand: 'medium',
           },
           {
             id: EVAL_IDS.suggestions[1],
             text: 'coffee subscription for the office',
-            searches_a_month: 390,
+            demand: 'low',
           },
           {
             id: EVAL_IDS.suggestions[2],
             text: 'single origin coffee subscription',
-            searches_a_month: 1000,
+            demand: 'high',
           },
         ],
       };
@@ -1901,12 +1912,10 @@ export function evalReadResult(
           {
             id: EVAL_IDS.opportunities[0],
             title: 'Coffee storage guide refresh',
-            searches_a_month: 6600,
           },
           {
             id: EVAL_IDS.opportunities[1],
             title: 'Decaf subscription page',
-            searches_a_month: 720,
           },
         ],
       };

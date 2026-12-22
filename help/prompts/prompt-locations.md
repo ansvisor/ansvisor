@@ -1,11 +1,11 @@
 ---
 title: Track prompts in more locations
 route: /dashboard/prompts/tracked
-keywords: [locations, add location, remove location, locations view, countries, us states, cities]
+keywords: [locations, add location, remove location, locations view, countries, us states, cities, scroll sideways]
 synonyms: [track in another country, regional tracking, geo tracking, stop tracking a location]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-12-21
+last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,9 +15,9 @@ A prompt can be tracked in several locations (countries, US states or cities), w
 
 ## The Locations view
 
-The **Table | Locations** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.
+The **Table | Locations | Board** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.
 
-An **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table.
+An **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table. With many locations the view is wider than its box: the scrollbar under it stays in view and the right edge fades while more columns are there, and the prompt column stays put as you scroll (on a phone it scrolls with the rest).
 
 ## A location as a table column
 
@@ -27,7 +27,7 @@ To see one location in the normal table, open **Columns** and use **Add a locati
 
 Open **Track in more locations** from **+ Add location** in the Locations view, **+ Track** in a cell, or **Locations › Add locations** in the bar that shows when you select prompts. Then:
 
-1. Pick one or more countries, US states or cities. A country one engine doesn't answer from says so, and that engine is skipped there while the others run.
+1. Pick one or more countries, US states or cities. On Ansvisor Cloud you can pick from over 200 countries; use the search box to find one. A country one engine doesn't answer from says so, and that engine is skipped there while the others run.
 2. Choose the prompts: the one you clicked, the selected ones, a topic, or every prompt shown.
 3. Check **Plan usage**. Every prompt in every location counts once on your plan's prompt locations. Paused prompts don't count.
 

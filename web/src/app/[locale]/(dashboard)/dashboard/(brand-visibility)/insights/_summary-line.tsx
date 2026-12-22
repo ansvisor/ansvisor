@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Copy, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -33,15 +33,24 @@ import {
  * as the score and the rank are the cards' and the goal's right there. Ask
  * why and Copy still take the whole line, the score and the rank included.
  *
- * `full`, while the person has hidden the band, shows the whole line as it
- * was before the band: the score and the rank too, each with its label.
+ * `full`, while the band is folded (as it starts, until the person opens it),
+ * shows the whole line as it was before the band: the score and the rank
+ * too, each with its label. For a brand whose figures are old (`stale`),
+ * the line has no change and no mover, and says the day it is as of.
  */
 export function SummaryLine({
   since,
   full = false,
   className,
+  trailing,
   ...props
-}: SummaryInput & { since?: string; full?: boolean; className?: string }) {
+}: SummaryInput & {
+  since?: string;
+  full?: boolean;
+  className?: string;
+  /** At the end of the actions' row, after the compared range (Show suggestions). */
+  trailing?: ReactNode;
+}) {
   const t = useTranslations('insights.summary');
   const tCompare = useTranslations('insights.compare');
   const input = { ...props, locale: useLocale() };
@@ -52,7 +61,7 @@ export function SummaryLine({
 
   const text = summaryText(facts, context);
   // What the line shows: the score and its label, and the rank, are left
-  // out (the change and a low sample stay); a mover's "Up most:" is read out
+  // out (the change and a low sample stay); a mover's "You gained most on:" is read out
   // to a screen reader, its sign and colour say it on screen.
   const shown = facts.flatMap((fact) => {
     if (full) return [{ ...fact, labelled: false }];
@@ -74,65 +83,121 @@ export function SummaryLine({
     }
   };
 
+  const factNodes = shown.map((fact, i) => (
+    <Fragment key={fact.key}>
+      {i > 0 && (
+        <span className="text-muted-foreground/40" aria-hidden>
+          •
+        </span>
+      )}
+      <span>
+        {fact.parts.map((part, j) => (
+          <Fragment key={j}>
+            {j > 0 && ' '}
+            <span
+              className={cn(
+                'tabular-nums',
+                part.bold && 'font-semibold',
+                part.tone && ['font-medium', TONE_TEXT[part.tone]],
+                fact.labelled && j === 0 && 'sr-only',
+              )}
+            >
+              {part.text}
+            </span>
+          </Fragment>
+        ))}
+      </span>
+    </Fragment>
+  ));
+  const askWhy = (
+    <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
+  );
+  const copyButton = (
+    <HeaderIconAction label={t('copy')}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={copy}
+        aria-label={t('copy')}
+        className="text-muted-foreground"
+      >
+        <Copy className="h-3.5 w-3.5" />
+      </Button>
+    </HeaderIconAction>
+  );
+  // Figures that are old say their day and why nothing moved: no comparison to explain.
+  // A brand's first days lead with "First measurement", in bold (the owner's mockup, 17 Dec 2026).
+  const firstDays = Boolean(input.firstDays) && !input.stale;
+  const contextNode = context && (
+    <span
+      data-slot="summary-context"
+      className="text-xs text-muted-foreground"
+      title={
+        input.stale
+          ? undefined
+          : firstDays
+            ? t('firstDaysHint')
+            : tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')
+      }
+    >
+      {firstDays ? (
+        <>
+          <span className="font-semibold text-foreground">{t('firstMeasurement')}</span>
+          {' · '}
+          {t('trendFromDay3')}
+        </>
+      ) : (
+        context
+      )}
+    </span>
+  );
+
+  if (full) {
+    // On its own card, as Mentions' and Citations' headlines (owner, 6 Dec
+    // 2026): what moved, with the compared range, Copy and Show suggestions
+    // under it, and Ask why on the right, level with both rows.
+    return (
+      <section
+        aria-label={t('label')}
+        data-slot="since-line"
+        className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px]', className)}
+      >
+        <div data-slot="since-text" className="min-w-0 flex-1 basis-72">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            {since && shown.length > 0 && <span className="text-muted-foreground">{since}</span>}
+            {factNodes}
+          </div>
+          <div
+            data-slot="since-actions"
+            className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5"
+          >
+            {contextNode}
+            {copyButton}
+            {trailing}
+          </div>
+        </div>
+        {askWhy}
+      </section>
+    );
+  }
+
+  // With nothing moved to show (a first measurement) the note leads, Ask why
+  // and Copy after it, not pushed to the right, where it wrapped oddly in the
+  // band's narrow column (owner, 12 Dec 2026).
   return (
     <section
       aria-label={t('label')}
       data-slot="since-line"
-      className={cn(
-        'flex flex-wrap items-center gap-x-2.5 gap-y-1.5',
-        full ? 'text-[13.5px]' : 'text-[13px]',
-        className,
-      )}
+      className={cn('flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]', className)}
     >
-      {full && <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
       {since && shown.length > 0 && <span className="text-muted-foreground">{since}</span>}
-      {shown.map((fact, i) => (
-        <Fragment key={fact.key}>
-          {i > 0 && (
-            <span className="text-muted-foreground/40" aria-hidden>
-              •
-            </span>
-          )}
-          <span>
-            {fact.parts.map((part, j) => (
-              <Fragment key={j}>
-                {j > 0 && ' '}
-                <span
-                  className={cn(
-                    'tabular-nums',
-                    part.bold && 'font-semibold',
-                    part.tone && ['font-medium', TONE_TEXT[part.tone]],
-                    fact.labelled && j === 0 && 'sr-only',
-                  )}
-                >
-                  {part.text}
-                </span>
-              </Fragment>
-            ))}
-          </span>
-        </Fragment>
-      ))}
-      <span className="flex-1" />
-      {context && (
-        <span
-          className="text-xs text-muted-foreground"
-          title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
-        >
-          {context}
-        </span>
-      )}
-      <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
-      <HeaderIconAction label={t('copy')}>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={copy}
-          aria-label={t('copy')}
-          className="text-muted-foreground"
-        >
-          <Copy className="h-3.5 w-3.5" />
-        </Button>
-      </HeaderIconAction>
+      {factNodes}
+      {shown.length > 0 && <span className="flex-1" />}
+      {contextNode}
+      {askWhy}
+      {copyButton}
+      {trailing}
     </section>
   );
 }

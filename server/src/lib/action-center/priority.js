@@ -609,6 +609,49 @@ export function pastSuccessOf(track) {
   });
 }
 
+/** The levels a person picks for an action they add by hand (from-manual.js). */
+export const MANUAL_PRIORITY_LEVELS = ['low', 'medium', 'high', 'critical'];
+
+/** Each picked level's fixed score: inside its own level, whatever the thresholds' order. */
+const MANUAL_SCORES = { low: 30, medium: 60, high: 80, critical: 92 };
+
+/**
+ * An action added by hand has no signals to score: its priority is the level
+ * the person picked, at a fixed score inside it, and every pass keeps it.
+ *
+ * @param {string} level - one of MANUAL_PRIORITY_LEVELS
+ * @param {object} [payload]
+ * @returns {{ score: number, level: string, reason: object }}
+ */
+export function manualPriority(level, payload = {}) {
+  const score = MANUAL_SCORES[level] ?? MANUAL_SCORES.medium;
+  return {
+    score,
+    level: priorityLevel(score),
+    reason: {
+      version: 1,
+      manual: true,
+      change: null,
+      subject: {
+        entity: payload.targetEntity ?? null,
+        count: Number.isFinite(payload.targetCount) ? payload.targetCount : null,
+      },
+      demand: null,
+      realDemand: null,
+      searches: null,
+      commercial: false,
+      heldBefore: false,
+      days: null,
+      kinds: 0,
+      sources: 0,
+      nights: null,
+      breadth: null,
+      pastSuccess: null,
+      factors: {},
+    },
+  };
+}
+
 /** The level a score falls in. */
 export function priorityLevel(score) {
   return levelOf(score, { critical: P.levelCritical, high: P.levelHigh, medium: P.levelMedium });
@@ -634,6 +677,13 @@ export function scorePriority(
   { action, signals = [], prompts = new Map(), track = new Map() },
   now = new Date(),
 ) {
+  // Added by hand: the level the person picked stands (manualPriority).
+  if (
+    action.payload?.source === 'manual' &&
+    MANUAL_PRIORITY_LEVELS.includes(action.payload.priority)
+  ) {
+    return manualPriority(action.payload.priority, action.payload);
+  }
   const payloads = [action.payload, ...signals.map((s) => s.payload)].filter(Boolean);
   const byHand = signals.length === 0 ? sentByHand(action) : null;
 

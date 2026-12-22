@@ -163,8 +163,14 @@ describe('the Overview through the Visibility result cache (VISIBILITY_CACHE_ENA
     sameError = null;
     resetDataVersionMemo();
     process.env.VISIBILITY_CACHE_ENABLED = 'true';
+    // Midday UTC: the cache stores nothing within minutes of UTC midnight, so
+    // a run on the real clock then would see no entry. Only Date is faked:
+    // the reads and the cache's gzip still run on real timers.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-14T12:00:00.000Z'));
   });
   afterEach(() => {
+    vi.useRealTimers();
     delete process.env.VISIBILITY_CACHE_ENABLED;
   });
 
@@ -190,6 +196,16 @@ describe('the Overview through the Visibility result cache (VISIBILITY_CACHE_ENA
     const served = await getInsightsData('b1', { anchor24h: true });
     expect(served.comparison).toEqual(fresh.comparison);
     expect(served.failedSections).toEqual([]);
+  });
+
+  it('returns the result without storing it in the last 2 minutes before UTC midnight', async () => {
+    vi.setSystemTime(new Date('2026-10-14T23:59:00.000Z'));
+
+    const result = await getInsightsData('b1', { anchor24h: true });
+    expect(result.comparison).toMatchObject({ basis: 'same', newPrompts: 509 });
+    expect(result.failedSections).toEqual([]);
+    // Read live: only the old 24h path's own entry, no Visibility cache entry.
+    expect([...cache.keys()]).toEqual([expect.stringMatching(/^insights-24h\|b1\|/)]);
   });
 
   it('keeps the old 24h cache path with the flag off', async () => {

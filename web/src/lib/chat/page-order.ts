@@ -87,7 +87,7 @@ const PROMPT_COLUMNS: Readonly<Record<string, { sortBy?: string; words: string }
   mentions: { sortBy: 'mentions', words: 'by mentions' },
   citations: { sortBy: 'citations', words: 'by citations' },
   position: { words: 'by average position' },
-  volume: { words: 'by AI search volume' },
+  volume: { words: 'by Demand (High, Medium, Low)' },
   runs: { words: 'by runs' },
   added: { words: 'by when each was added' },
   lastRun: { words: 'by last run' },
@@ -110,18 +110,6 @@ const MENTION_SORT_WORDS: Readonly<Record<string, string>> = {
 
 function mentionSort(sort: ChatPageSort): PageSortRead | null {
   const words = Object.hasOwn(MENTION_SORT_WORDS, sort.key) ? MENTION_SORT_WORDS[sort.key] : null;
-  return words ? { input: { sort: sort.key }, words } : null;
-}
-
-/** History's Sort (action-center/history.ts HISTORY_SORTS), which get_action_history takes. */
-const HISTORY_SORT_WORDS: Readonly<Record<string, string>> = {
-  newest: 'newest first (by when each closed, else was raised)',
-  oldest: 'oldest first',
-  priority: 'highest priority first',
-};
-
-function historySort(sort: ChatPageSort): PageSortRead | null {
-  const words = Object.hasOwn(HISTORY_SORT_WORDS, sort.key) ? HISTORY_SORT_WORDS[sort.key] : null;
   return words ? { input: { sort: sort.key }, words } : null;
 }
 
@@ -196,15 +184,6 @@ export const PAGE_ORDERS: Readonly<Record<string, PageOrder>> = {
     noun: 'its signals',
     input: {},
     words: 'newest first',
-    quiet: true,
-  },
-  '/dashboard/action-center/history': {
-    tool: 'get_action_history',
-    noun: 'its closed actions',
-    input: {},
-    words: HISTORY_SORT_WORDS.newest,
-    sort: historySort,
-    search: { tool: 'get_action_history', field: 'search' },
     quiet: true,
   },
   '/dashboard/agents': {

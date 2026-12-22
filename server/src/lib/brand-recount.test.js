@@ -65,6 +65,7 @@ const refreshInsightsDaily = vi.fn();
 const refreshCitationsDaily = vi.fn();
 const refreshMentionsDaily = vi.fn();
 const refreshPerceptionSnapshots = vi.fn();
+const refreshLostSnapshot = vi.fn();
 const requestVisibilityCacheDrop = vi.fn();
 vi.mock('./brand-aliases-read.js', () => ({ readBrandAliases: async () => db.aliases ?? [] }));
 vi.mock('./competitor-aliases.js', async () => ({
@@ -82,6 +83,9 @@ vi.mock('./citations-rollups.js', async (importOriginal) => ({
 vi.mock('./mentions-rollups.js', () => ({
   refreshMentionsDaily: (...a) => refreshMentionsDaily(...a),
   refreshPerceptionSnapshots: (...a) => refreshPerceptionSnapshots(...a),
+}));
+vi.mock('./lost-snapshot.js', () => ({
+  refreshLostSnapshot: (...a) => refreshLostSnapshot(...a),
 }));
 vi.mock('./visibility-prewarm.js', () => ({
   requestVisibilityCacheDrop: (...a) => requestVisibilityCacheDrop(...a),
@@ -116,6 +120,7 @@ beforeEach(() => {
     refreshCitationsDaily,
     refreshMentionsDaily,
     refreshPerceptionSnapshots,
+    refreshLostSnapshot,
   ]) {
     fn.mockReset().mockResolvedValue(true);
   }
@@ -161,6 +166,7 @@ describe('recountBrand', () => {
     expect(refreshCitationsDaily).toHaveBeenCalledWith('b1', '2026-11-29', '2026-12-01');
     expect(refreshMentionsDaily).toHaveBeenCalledWith('b1', '2026-11-29', '2026-12-01');
     expect(refreshPerceptionSnapshots).toHaveBeenCalledWith('b1');
+    expect(refreshLostSnapshot).toHaveBeenCalledWith('b1');
     expect(requestVisibilityCacheDrop).toHaveBeenCalledWith('b1');
   });
 

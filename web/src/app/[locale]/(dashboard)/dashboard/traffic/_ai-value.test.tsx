@@ -40,7 +40,8 @@ const { AiValueCard, AiValueSection } = await import('./_ai-value');
 
 const RANGE = { since: '2026-10-30', until: '2026-11-28', label: 'last 30 days' };
 const fill = vi.fn();
-const panel = { available: true, fill } as unknown as ChatPanelState;
+const toggle = vi.fn();
+const panel = { available: true, open: false, fill, toggle } as unknown as ChatPanelState;
 
 let container: HTMLDivElement;
 let root: Root;
@@ -49,6 +50,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-11-28T12:00:00Z'));
   fill.mockReset();
+  toggle.mockReset();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -192,7 +194,7 @@ describe('AiValueCard', () => {
     expect(text).not.toContain('110');
   });
 
-  it('offers to send purchase revenue, low-key, through Chat', async () => {
+  it('offers to send purchase revenue, low-key, through Chat, and opens it', async () => {
     await renderCard(gaDemandValue());
     const link = container.querySelector<HTMLButtonElement>('[data-slot="send-purchases"]')!;
     expect(link.textContent).toBe('Send purchase revenue from Google Analytics');
@@ -200,6 +202,7 @@ describe('AiValueCard', () => {
     expect(fill).toHaveBeenCalledWith(
       'How do I send purchase revenue from Google Analytics to Ansvisor?',
     );
+    expect(toggle).toHaveBeenCalledTimes(1);
   });
 
   it('says when there were no conversions in the range', async () => {

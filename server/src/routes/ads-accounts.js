@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { googleAdsLive } from '../config/ads.js';
 import { assertBrandAccess, assertRole } from '../lib/access.js';
 import { adsEnabled } from '../lib/ads-flag.js';
 import {
@@ -39,6 +40,9 @@ import { DEMO_BRAND } from '../middleware/demo-brand.js';
  *     Admins only. A Google account's sign-in stays: Settings › Integrations
  *     manages it.
  *
+ * While Google Ads isn't live (config/ads.js ADS_LIVE_CHANNELS: ChatGPT Ads
+ * only at launch), both /google paths are not found, whatever the method.
+ *
  * The key is in a request body only: it is never logged or answered back.
  */
 
@@ -47,6 +51,11 @@ const router = Router();
 // Before every route, as routes/ads.js does: off, every path is not found.
 router.use((req, res, next) =>
   adsEnabled() ? next() : res.status(404).json({ error: 'Not available', code: 'off' }),
+);
+
+// Google Ads' paths exist only while Google Ads is live.
+router.use('/google', (req, res, next) =>
+  googleAdsLive() ? next() : res.status(404).json({ error: 'Not available', code: 'off' }),
 );
 
 const ADMIN_ONLY = Object.freeze(['admin']);

@@ -18,6 +18,10 @@ const setContentDraftStatus = vi.fn();
 const archiveContentDraft = vi.fn();
 const deleteContentDraft = vi.fn();
 const getContentDraftPages = vi.fn();
+const getDraftHowMade = vi.fn();
+vi.mock('@/lib/actions/content-how-made', () => ({
+  getDraftHowMade: (...args: unknown[]) => getDraftHowMade(...args),
+}));
 // No white label kit: downloads keep Ansvisor's names (export-name.test.ts has a kit's).
 vi.mock('@/lib/actions/white-label', () => ({
   getExportBranding: async () => ({ ok: true, branding: null }),
@@ -47,6 +51,7 @@ vi.mock('@/lib/actions/team', () => ({ listBrandMembers: vi.fn(async () => []) }
 vi.mock('@/lib/actions/action-center', () => ({ assignAction: vi.fn() }));
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
       {children}
@@ -229,6 +234,7 @@ beforeEach(() => {
   setContentDraftStatus.mockReset().mockResolvedValue(undefined);
   archiveContentDraft.mockReset().mockResolvedValue(undefined);
   deleteContentDraft.mockReset().mockResolvedValue(undefined);
+  getDraftHowMade.mockReset().mockResolvedValue(null);
   getContentDraftPages.mockReset().mockImplementation(async (_brand: string, ids: string[]) => ({
     pages: ids.map((id) => ({
       id,
@@ -276,6 +282,7 @@ describe('the Content Library', () => {
         isMine: false,
         createdBy: { id: 'u2', fullName: null, avatarUrl: null, email: 'grace@acme.com' },
         createdAt: '2025-12-30T10:00:00Z',
+        updatedAt: '2025-12-31T10:00:00Z',
       }),
     ]);
     await renderPage();
@@ -290,31 +297,33 @@ describe('the Content Library', () => {
     const rows = [...container.querySelectorAll('tbody tr')].map((tr) =>
       [...tr.querySelectorAll('td')].slice(1).map((td) => td.textContent),
     );
-    // Created and Updated where the AEO score was; the last cell is the row menu.
+    // Few enough columns to fit a laptop: Updated, with the day it was created
+    // in its tip; the last cell is the row menu.
     expect(rows[0]).toEqual([
       'Pipeline forecasting',
       'Feature page',
       'Optimize',
       'AL' + 'You',
-      // Made in (W4-10).
-      'Content Editor',
       'In review',
-      'Oct 18',
       'Oct 20',
       '',
     ]);
-    expect(rows[1].slice(0, 6)).toEqual([
+    expect(rows[1].slice(0, 5)).toEqual([
       'Northwind vs HubSpot',
       'Comparison',
       'Create',
       'Content Agent',
-      'Content Editor',
       'In review',
     ]);
+    const dates = [...container.querySelectorAll('tbody time')].map((time) =>
+      time.getAttribute('title'),
+    );
+    expect(dates[0]).toBe('Created Oct 18, 2026 · Updated Oct 20, 2026');
     // No title yet; a teammate with no name is named by e-mail.
     expect(rows[2][0]).toBe('Untitled');
     expect(rows[2][3]).toBe('Ggrace@acme.com');
-    expect(rows[2][6]).toBe('Dec 30, 2025');
+    expect(rows[2][5]).toBe('Dec 31, 2025');
+    expect(dates[2]).toBe('Created Dec 30, 2025 · Updated Dec 31, 2025');
     expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual([
       // The box to pick every row listed.
       '',
@@ -322,9 +331,7 @@ describe('the Content Library', () => {
       'Type',
       'Method',
       'By',
-      'Made in',
       'Status',
-      'Created',
       'Updated',
       'Row actions',
     ]);
@@ -376,7 +383,7 @@ describe('the Content Library', () => {
       ]);
       await renderPage();
       const status = [...container.querySelectorAll('tbody tr')].map(
-        (tr) => tr.querySelectorAll('td')[6].textContent,
+        (tr) => tr.querySelectorAll('td')[5].textContent,
       );
       expect(status).toEqual(['Agent writing…', 'Agent failed', 'Ready']);
       expect(getContentDrafts).toHaveBeenCalledTimes(1);
@@ -384,7 +391,7 @@ describe('the Content Library', () => {
       getContentDrafts.mockResolvedValue([row({ status: 'in_review', author: 'agent' })]);
       await act(async () => void (await vi.advanceTimersByTimeAsync(5_000)));
       expect(getContentDrafts).toHaveBeenCalledTimes(2);
-      expect(container.querySelector('tbody tr td:nth-child(7)')!.textContent).toBe('In review');
+      expect(container.querySelector('tbody tr td:nth-child(6)')!.textContent).toBe('In review');
       await act(async () => void (await vi.advanceTimersByTimeAsync(10_000)));
       expect(getContentDrafts).toHaveBeenCalledTimes(2);
     } finally {
@@ -596,6 +603,17 @@ describe('Send to CMS from a Library row (#1331)', () => {
       ['A', expect.stringMatching(/^Published Oct 24, 2026/)],
     ]);
     expect(marks[1].getAttribute('href')).toBe('https://acme.example/churn');
+  });
+
+  it('shows the client’s latest answer beside a draft’s status (00606)', async () => {
+    getContentDrafts.mockResolvedValue([
+      row({ clientApproval: { decision: 'changes_requested', at: '2026-12-10T09:00:00Z' } }),
+      row({ id: 'd2', title: 'Churn guide' }),
+    ]);
+    await renderPage();
+    const badges = [...container.querySelectorAll('[data-testid="client-approval-badge"]')];
+    expect(badges.map((el) => el.textContent)).toEqual(['Changes requested']);
+    expect(badges[0].closest('tr')!.textContent).toContain('Pipeline forecasting');
   });
 
   it('says when an AI bot first came to a page that went live, from the brand’s own bot logs (#2142)', async () => {
@@ -1407,6 +1425,37 @@ describe('a Library row’s menu (00233)', () => {
     expect(await readText(blob)).toBe('# Pipeline forecasting\n\nTeams trust it.\n');
   });
 
+  it('ends a row’s HTML export with the page on how it was made, and not its Markdown', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    getDraftHowMade.mockResolvedValue({
+      method: 'optimize',
+      opportunity: null,
+      prompts: ['best forecasting tool'],
+      fanouts: [],
+      brief: null,
+      standards: null,
+      rules: null,
+      products: [],
+      sources: [],
+      quality: null,
+      createdAt: '2026-10-18T09:00:00Z',
+      updatedAt: '2026-10-19T09:00:00Z',
+    });
+    await renderPage();
+    await pick('Pipeline forecasting', 'Export HTML');
+    await act(async () => {});
+    expect(getDraftHowMade).toHaveBeenCalledWith('d1');
+    const html = await readText(saveBlob.mock.calls[0][0] as Blob);
+    expect(html).toContain('page-break-before:always');
+    expect(html).toContain('How this content was made');
+    expect(html).toContain('best forecasting tool');
+
+    getDraftHowMade.mockClear();
+    await pick('Pipeline forecasting', 'Export Markdown');
+    await act(async () => {});
+    expect(getDraftHowMade).not.toHaveBeenCalled();
+  });
+
   it("gives an optimize draft's CSV the live page's slug, for a CMS import to update it", async () => {
     getContentDrafts.mockResolvedValue([row({})]);
     await renderPage();
@@ -1775,16 +1824,23 @@ describe('the Library’s Shopping path column (00352)', () => {
     ];
   });
 
-  it('shows on an online shop what each page’s links do with its shopping path', async () => {
+  it('shows on an online shop, under each checked page’s status, what its links do', async () => {
     shop();
     getContentDrafts.mockResolvedValue(drafts);
     await renderPage();
+    // No column of its own: a line under Status, only for a page checked.
     const headers = [...container.querySelectorAll('th')].map((th) => th.textContent);
-    expect(headers).toContain('Shopping path');
-    const cells = [...container.querySelectorAll('tbody tr')].map(
-      (tr) => tr.querySelectorAll('td')[7]?.textContent,
-    );
-    expect(cells).toEqual(['2 sold out', 'OK', 'None', 'Not checked yet']);
+    expect(headers).not.toContain('Shopping path');
+    const marks = [...container.querySelectorAll('tbody tr')].map((tr) => {
+      const mark = tr.querySelectorAll('td')[5].querySelector('[data-slot="shopping-path"]');
+      return mark && [mark.textContent, mark.querySelector('button')?.getAttribute('aria-label')];
+    });
+    expect(marks).toEqual([
+      ['2 sold out', 'Shopping path: 2 sold out'],
+      ['OK', 'Shopping path: OK'],
+      null,
+      null,
+    ]);
   });
 
   it('lists the pages that need attention when the URL asks, and says so when there are none', async () => {
@@ -1806,14 +1862,28 @@ describe('the Library’s Shopping path column (00352)', () => {
     window.history.replaceState(null, '', '/dashboard/content/library?shopping=attention');
     getContentDrafts.mockResolvedValue(drafts);
     await renderPage();
-    expect([...container.querySelectorAll('th')].map((th) => th.textContent)).not.toContain(
-      'Shopping path',
-    );
+    expect(container.querySelector('[data-slot="shopping-path"]')).toBeNull();
     expect(container.querySelectorAll('tbody tr')).toHaveLength(4);
   });
 });
 
-describe('the Library’s Made in column and filter (00463, W4-10)', () => {
+describe('the Library table wider than its card', () => {
+  it('shows it scrolls sideways: a scrollbar that stays and a fade over hidden columns', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    const frame = container.querySelector('[data-slot="table-frame"]')!;
+    expect(frame.querySelector('[data-slot="table-container"]')?.className).toContain(
+      'table-scroll',
+    );
+    expect(
+      [...frame.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')].map(
+        (fade) => fade.dataset.edge,
+      ),
+    ).toEqual(['start', 'end']);
+  });
+});
+
+describe('the Library’s Made in line and filter (00463, W4-10)', () => {
   const CHAT = 'cccccccc-0000-4000-8000-000000000001';
   const madeIn = () =>
     [...container.querySelectorAll<HTMLElement>('[data-slot="made-in"]')].map(
@@ -1838,18 +1908,19 @@ describe('the Library’s Made in column and filter (00463, W4-10)', () => {
       row({ id: 'd3', title: 'From a teammate’s chat', origin: 'chat', conversation: null }),
     ]);
     await renderPage();
-    expect(madeIn()).toEqual(['Chat', 'Action Center', 'Chat']);
-    // Below xl, the same on a line under By: only for a draft made outside the editor.
+    // On a line under By, in that row's By cell, with no column of its own.
+    expect(madeIn()).toEqual(['in Chat', 'in Action Center', 'in Chat']);
     expect(
-      [...container.querySelectorAll('[data-slot="made-in-short"]')].map((el) => el.textContent),
-    ).toEqual(['in Chat', 'in Action Center', 'in Chat']);
-    // In its column, and on that line: the one chat the member may open.
+      container.querySelector('tbody tr td:nth-child(5) [data-slot="made-in"]')?.textContent,
+    ).toBe('in Chat');
+    expect([...container.querySelectorAll('th')].map((th) => th.textContent)).not.toContain(
+      'Made in',
+    );
+    // The one chat the member may open.
     const links = [...container.querySelectorAll('[data-action="library.openChat"]')];
-    expect(links).toHaveLength(2);
-    for (const link of links) {
-      expect(link.getAttribute('href')).toBe(`/dashboard/chat/${CHAT}`);
-      expect(link.textContent).toBe('Open chat');
-    }
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe(`/dashboard/chat/${CHAT}`);
+    expect(links[0].textContent).toBe('Open chat');
     expect(container.querySelector('[aria-label="Made in"]')!.textContent).toContain(
       'Made in: All',
     );
@@ -1860,15 +1931,15 @@ describe('the Library’s Made in column and filter (00463, W4-10)', () => {
       row({ origin: 'chat', conversation: { id: CHAT, title: 'Pricing FAQ', mine: true } }),
     ]);
     await renderPage();
-    expect(madeIn()).toEqual(['Chat']);
+    expect(madeIn()).toEqual(['in Chat']);
     expect(container.querySelector('[data-action="library.openChat"]')).toBeNull();
   });
 
   it('leaves the filter out while every draft was made in the editor', async () => {
     getContentDrafts.mockResolvedValue([row({})]);
     await renderPage();
-    expect(madeIn()).toEqual(['Content Editor']);
-    expect(container.querySelector('[data-slot="made-in-short"]')).toBeNull();
+    // Made in the editor, as most drafts: no line.
+    expect(madeIn()).toEqual([]);
     expect(container.querySelector('[aria-label="Made in"]')).toBeNull();
   });
 

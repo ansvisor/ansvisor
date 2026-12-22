@@ -16,7 +16,7 @@ import {
   operatorSettingsOf,
   type OperatorSettings,
 } from './operator/defaults';
-import type { PlanFacts } from './plan-facts';
+import { capsPlanId, type PlanFacts } from './plan-facts';
 import { CHAT_MODES, type ChatMode, type ToolDenial } from './precedence';
 
 /**
@@ -885,7 +885,9 @@ const AGENT_LIMITS: Record<'trial' | 'starter' | 'growth' | 'enterprise', AgentP
 export function agentPlanLimits(plan: PlanFacts): AgentPlanLimits {
   if (plan.selfHosted) return { ...AGENT_LIMITS.enterprise, activeAgents: null };
   if (plan.isTrial) return AGENT_LIMITS.trial;
-  if (plan.planId === 'enterprise') {
+  // An agency contract plan (00618) has Growth's.
+  const planId = capsPlanId(plan);
+  if (planId === 'enterprise') {
     const contract = (plan.limits as { maxActiveAgents?: unknown }).maxActiveAgents;
     return {
       ...AGENT_LIMITS.enterprise,
@@ -895,7 +897,7 @@ export function agentPlanLimits(plan: PlanFacts): AgentPlanLimits {
           : AGENT_LIMITS.enterprise.activeAgents,
     };
   }
-  return plan.planId === 'growth' ? AGENT_LIMITS.growth : AGENT_LIMITS.starter;
+  return planId === 'growth' ? AGENT_LIMITS.growth : AGENT_LIMITS.starter;
 }
 
 // ─── The AEO Operator (AEO Operator plan §4.2, §4.5; 00545) ─────────────────

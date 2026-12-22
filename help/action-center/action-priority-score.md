@@ -4,8 +4,8 @@ route: /dashboard/action-center/actions
 keywords: [priority score, priority level, critical, why this priority, action ranking, low confidence, single source, confirmed]
 synonyms: [action priority, ranking, how actions are sorted, urgency]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-12-18
+last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -34,7 +34,7 @@ Demand or business value that nothing measures neither raises nor lowers the sco
 
 ## Past success
 
-On top of these, past success nudges the score: how this brand's own earlier actions of the same kind turned out over the last six months, as the History scorecard counts them. A kind that improved results here sits up to 10 points higher, one that rarely did up to 10 lower. A few results barely move it, and a kind with no results yet doesn't move at all. Other brands' results are never used.
+On top of these, past success nudges the score: how this brand's own earlier actions of the same kind turned out over the last six months, as **Results by kind** on **Actions › Summary** counts them. A kind that improved results here sits up to 10 points higher, one that rarely did up to 10 lower. A few results barely move it, and a kind with no results yet doesn't move at all. Other brands' results are never used.
 
 With two results or more, the **Actions** list shows the track next to the score, for example **4 of 7 worked**; hover it for the full sentence. Today's focus cards say it too. It's a count of what happened, never a forecast.
 

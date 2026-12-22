@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -223,10 +222,7 @@ describe('renderOwnKeyLimitEmail', () => {
   });
 
   it('writes in the Admin’s language, with their number and date format (LOC-008)', async () => {
-    const file = path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../../../messages/de.json',
-    );
+    const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
     fs.writeFileSync(
       file,
       JSON.stringify({ ownKeyLimit: { title80: 'Ihre Agenten haben 80 % genutzt' } }),

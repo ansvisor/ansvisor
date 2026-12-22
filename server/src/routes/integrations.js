@@ -25,6 +25,7 @@ import {
   usableAccounts,
   useAccountForBrand,
 } from '../lib/brand-integrations.js';
+import { googleAdsLive } from '../config/ads.js';
 import { adsEnabled } from '../lib/ads-flag.js';
 import { runGscSync } from '../lib/gsc-sync.js';
 import { runGaSync } from '../lib/ga-sync.js';
@@ -42,10 +43,17 @@ const GMC = 'google-merchant-center';
 const GOOGLE_ADS = 'google-ads';
 const WRITE_ROLES = ['admin', 'manager'];
 
-function connectionEntity(provider, organizationId, userId) {
-  return provider === 'google-sheets'
-    ? `sheets_${organizationId}_${userId}`
-    : entityIdFor(organizationId);
+const SHEETS = 'google-sheets';
+
+/**
+ * Google Sheets is a person's own sign-in, never the workspace's (#2172): it
+ * lives under the person's own Composio entity, with no
+ * integration_connections row, so Settings › Integrations shows each person
+ * their own, exports write only to their Drive, and no one else (an admin
+ * included) can use or remove it.
+ */
+function personalSheetsEntity(organizationId, userId) {
+  return `sheets_${organizationId}_${userId}`;
 }
 
 async function getProfile(userId) {
@@ -86,40 +94,14 @@ const NOT_MIGRATED = new Set(['42P01', 'PGRST205']);
  * with a brand's. A row with no account id (never connected, or reset)
  * takes the entity's first active account that is no brand's own login.
  */
-async function workspaceActiveConnection(
-  organizationId,
-  provider,
-  entityId,
-  { refresh = false } = {},
-) {
+async function workspaceActiveConnection(organizationId, provider, entityId) {
   const { data: row, error } = await supabaseAdmin
     .from('integration_connections')
-    .select('composio_account_id, composio_entity_id, status')
+    .select('composio_account_id')
     .eq('organization_id', organizationId)
     .eq('provider', provider)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (provider === 'google-sheets') {
-    if (!row?.composio_account_id || !row.composio_entity_id) return null;
-    const active = await getActiveConnection(
-      provider,
-      row.composio_entity_id,
-      row.composio_account_id,
-    );
-    const status = active ? 'connected' : row.status === 'connected' ? 'disconnected' : row.status;
-    if (refresh && status !== row.status) {
-      // A concurrent reconnect must keep its own account, status and personal entity.
-      const { error: updateError } = await supabaseAdmin
-        .from('integration_connections')
-        .update({ status, updated_at: new Date().toISOString() })
-        .eq('organization_id', organizationId)
-        .eq('provider', provider)
-        .eq('composio_account_id', row.composio_account_id)
-        .eq('status', row.status);
-      if (updateError) throw new Error(updateError.message);
-    }
-    return active;
-  }
   if (row?.composio_account_id) {
     return getActiveConnection(provider, entityId, row.composio_account_id);
   }
@@ -141,8 +123,12 @@ async function workspaceActiveConnection(
  */
 function resolveProvider(req, res) {
   const { provider } = req.params;
-  // Google Ads exists only with Ads (ADS_ENABLED), as every /api/ads path does.
-  if (!isKnownProvider(provider) || (provider === GOOGLE_ADS && !adsEnabled())) {
+  // Google Ads exists only with Ads (ADS_ENABLED), as every /api/ads path does,
+  // and while Google Ads is live (config/ads.js: ChatGPT Ads only at launch).
+  if (
+    !isKnownProvider(provider) ||
+    (provider === GOOGLE_ADS && !(adsEnabled() && googleAdsLive()))
+  ) {
     res.status(404).json({ error: 'Unknown integration provider.' });
     return null;
   }
@@ -203,18 +189,22 @@ router.get('/:provider/status', async (req, res) => {
     }
 
     const profile = await getProfile(req.user.id);
-    const entityId = entityIdFor(profile.organization_id);
 
-    const active = await workspaceActiveConnection(profile.organization_id, provider, entityId, {
-      refresh: true,
-    });
-    if (provider === 'google-sheets') {
+    // The caller's own Sheets sign-in: nothing is written for the workspace.
+    if (provider === SHEETS) {
+      const own = await getActiveConnection(
+        provider,
+        personalSheetsEntity(profile.organization_id, req.user.id),
+      );
       return res.json(
-        active
-          ? { configured: true, status: 'connected', accountId: active.id }
+        own
+          ? { configured: true, status: 'connected', accountId: own.id }
           : { configured: true, status: 'not_connected' },
       );
     }
+
+    const entityId = entityIdFor(profile.organization_id);
+    const active = await workspaceActiveConnection(profile.organization_id, provider, entityId);
     if (active) {
       await upsertConnectionRow(profile.organization_id, provider, {
         composio_account_id: active.id,
@@ -261,7 +251,8 @@ router.post('/:provider/connect', async (req, res) => {
     if (!isComposioConfigured(provider)) return notConfigured(res, provider);
 
     const profile = await getProfile(req.user.id);
-    if (!WRITE_ROLES.includes(profile.role)) {
+    // Anyone connects their own Sheets sign-in; the workspace's need a manager.
+    if (provider !== SHEETS && !WRITE_ROLES.includes(profile.role)) {
       return res.status(403).json({ error: 'Only admins and managers can connect integrations.' });
     }
 
@@ -282,7 +273,16 @@ router.post('/:provider/connect', async (req, res) => {
       }
     }
 
-    const entityId = connectionEntity(provider, profile.organization_id, req.user.id);
+    if (provider === SHEETS) {
+      const { redirectUrl } = await initiateConnection(
+        provider,
+        personalSheetsEntity(profile.organization_id, req.user.id),
+        callbackUrl,
+      );
+      return res.json({ redirectUrl });
+    }
+
+    const entityId = entityIdFor(profile.organization_id);
     const { redirectUrl, connectedAccountId } = await initiateConnection(
       provider,
       entityId,
@@ -315,6 +315,17 @@ router.delete('/:provider', async (req, res) => {
     if (!isComposioConfigured(provider)) return notConfigured(res, provider);
 
     const profile = await getProfile(req.user.id);
+
+    // Only the caller's own Sheets sign-in: there is no one else's to reach.
+    if (provider === SHEETS) {
+      const own = await listActiveConnections(
+        provider,
+        personalSheetsEntity(profile.organization_id, req.user.id),
+      );
+      for (const account of own) await deleteConnection(account.id);
+      return res.json({ success: true });
+    }
+
     if (!WRITE_ROLES.includes(profile.role)) {
       return res
         .status(403)
@@ -690,48 +701,54 @@ function brandProvider(req, res) {
   return provider;
 }
 
-// The brand picks the sign-in. Only its person-scoped Composio entity can write.
-async function personalSheetConnection(brand, userId) {
-  const connection = await brandConnection(brand.id, 'google-sheets');
-  const entity = connectionEntity('google-sheets', brand.organization_id, userId);
-  if (
-    !connection?.connected ||
-    !connection.accountId ||
-    !connection.composioAccountId ||
-    connection.entityId !== entity
-  )
-    return null;
-  const active = await getActiveConnection('google-sheets', entity, connection.composioAccountId);
-  return active ? connection : null;
+/**
+ * The caller's own live Sheets account, or null: `accountId` when it is named
+ * (the one the export dialog was opened for), else the first.
+ */
+function ownSheetsAccount(brand, userId, accountId = null) {
+  return getActiveConnection(
+    SHEETS,
+    personalSheetsEntity(brand.organization_id, userId),
+    accountId,
+  );
 }
 
+/**
+ * GET /api/integrations/google-sheets/brands/:brandId/status
+ * Whether this brand's reports can go to Sheets, and the caller's own
+ * account to send them with. Any member of the brand: the export carries
+ * only what they can already download as CSV.
+ */
 router.get('/google-sheets/brands/:brandId/status', async (req, res) => {
   try {
     const brand = await brandFor(req);
-    const configured = !brand.is_demo && isComposioConfigured('google-sheets');
-    const connection = configured ? await personalSheetConnection(brand, req.user.id) : null;
-    return res.json({ configured, accountId: connection?.accountId ?? null });
+    const configured = !brand.is_demo && isComposioConfigured(SHEETS);
+    const own = configured ? await ownSheetsAccount(brand, req.user.id) : null;
+    return res.json({ configured, accountId: own?.id ?? null });
   } catch (err) {
     return res.status(err.status || 500).json({ error: 'Sheet status unavailable.' });
   }
 });
 
+/**
+ * POST /api/integrations/google-sheets/brands/:brandId/export
+ * Body: { accountId, title, values, spreadsheetId? }. Writes the rows to a new
+ * spreadsheet, or a new tab of `spreadsheetId`, in the caller's own Drive.
+ */
 router.post('/google-sheets/brands/:brandId/export', async (req, res) => {
   try {
     const brand = await brandFor(req);
-    if (brand.is_demo || !isComposioConfigured('google-sheets')) {
+    if (brand.is_demo || !isComposioConfigured(SHEETS)) {
       return res.status(409).json({ error: 'Google Sheets is unavailable.' });
     }
     const input = sheetExportBody.safeParse(req.body);
     if (!input.success) return res.status(400).json({ error: 'Invalid export.' });
-    const connection = await personalSheetConnection(brand, req.user.id);
-    if (!connection) {
-      return res.status(409).json({ error: 'Connect your Google sign-in for this brand.' });
+    // Only the caller's own account: another one's id finds nothing here.
+    const own = await ownSheetsAccount(brand, req.user.id, input.data.accountId);
+    if (!own) {
+      return res.status(409).json({ error: 'Connect your own Google Sheets account first.' });
     }
-    if (input.data.accountId !== connection.accountId) {
-      return res.status(409).json({ error: 'The selected Google account changed.' });
-    }
-    const url = await exportSheet(connection.composioAccountId, input.data);
+    const url = await exportSheet(own.id, input.data);
     return res.json({ url });
   } catch (err) {
     // Provider errors may include request data. Never echo or log their payload.
@@ -767,11 +784,7 @@ router.get('/brands/:brandId', async (req, res) => {
           configured: isComposioConfigured(provider),
           // The brand's property: the Search Console site or GA4 property id.
           property:
-            (provider === GA
-              ? brand.ga_property_id
-              : provider === GSC
-                ? brand.gsc_property
-                : null) ?? null,
+            (provider === 'google-analytics' ? brand.ga_property_id : brand.gsc_property) ?? null,
           current: current
             ? {
                 accountId: current.accountId,
@@ -859,7 +872,7 @@ router.post('/:provider/brands/:brandId/connect', async (req, res) => {
         brand,
         provider,
         userId: req.user.id,
-        entityId: connectionEntity(provider, brand.organization_id, req.user.id),
+        entityId: entityIdFor(brand.organization_id),
       },
       {
         initiate: (entityId) =>

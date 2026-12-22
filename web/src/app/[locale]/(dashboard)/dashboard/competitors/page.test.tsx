@@ -120,6 +120,17 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 // The brand's first run, as useFirstRun reads it; none unless a test sets one.
 const firstRun = vi.hoisted(() => ({ run: null as unknown }));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => firstRun.run }));
+// Whether the brand's figures are old (lib/brand-freshness): current unless a test says so.
+const fresh = vi.hoisted(() => ({
+  value: { stale: false, paused: false, lastDataAt: null as string | null },
+  day: null as string | null,
+}));
+vi.mock('@/components/providers/brand-freshness-provider', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useBrandFreshness: () => fresh.value,
+  useStaleDay: () => fresh.day,
+  useStaleRangeLabel: () => (fresh.day ? `Last data: ${fresh.day}` : undefined),
+}));
 
 const { chatPage, chatPanel } = vi.hoisted(() => ({
   chatPage: vi.fn(),
@@ -173,6 +184,8 @@ const dialog = () => document.querySelector('[role="dialog"]');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fresh.value = { stale: false, paused: false, lastDataAt: null };
+  fresh.day = null;
   competitorActions.getCompetitors.mockResolvedValue([
     { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.com', createdAt: '2026-10-01' },
   ]);
@@ -366,6 +379,23 @@ describe('Competitors for a member who is not an admin or a manager', () => {
       expect(container.querySelector('button[aria-label="Delete"]')).toBeNull();
     },
   );
+});
+
+describe("?add=1, the link in the trial's day-3 e-mail", () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('opens the Add dialog once for a manager and drops the parameter', async () => {
+    window.history.replaceState(null, '', '/?add=1&preset=7d');
+    await render(false);
+    expect(dialog()?.textContent).toContain('Add Competitor');
+    expect(window.location.search).not.toContain('add=');
+  });
+
+  it('opens nothing for someone who may only read', async () => {
+    window.history.replaceState(null, '', '/?add=1');
+    await render(false, 'analyst');
+    expect(dialog()).toBeNull();
+  });
 });
 
 describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
@@ -707,13 +737,13 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
     parts: { brand: noParts, competitor: noParts },
   });
 
-  async function openGaps() {
+  async function openGaps(brandAvg = 0, competitorAvg = 0) {
     const tracking = await import('@/lib/actions/tracking');
     vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue({
       groups: [gap('ChatGPT'), gap('Gemini')],
       platformRows: [],
-      brandAvg: 0,
-      competitorAvg: 0,
+      brandAvg,
+      competitorAvg,
       gaps: [gap('ChatGPT'), gap('Gemini')],
       strengths: [],
     } as never);
@@ -757,6 +787,23 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
     expect(toggle).not.toHaveBeenCalled();
   });
 
+  it('says who leads by how much, and names the tabs by who wins', async () => {
+    await openGaps(40, 45.3);
+    expect(container.textContent).toContain('You trail by5.3 pts');
+    expect(container.textContent).toContain('Where Rival wins (2)');
+    expect(container.textContent).toContain('Where you win (0)');
+  });
+
+  it('says You lead by from the other side', async () => {
+    await openGaps(45.3, 40);
+    expect(container.textContent).toContain('You lead by5.3 pts');
+  });
+
+  it('says Level on the same score', async () => {
+    await openGaps();
+    expect(container.textContent).toContain('Level0 pts');
+  });
+
   it('shows neither where Chat’s panel isn’t', async () => {
     await openGaps();
     expect(container.textContent).toContain('Best CRM for startups');
@@ -782,7 +829,7 @@ describe('the header’s buttons (the redesign’s header)', () => {
     return name;
   };
 
-  it('puts Suggest as an icon and Add as the one word button at the date range row’s right', async () => {
+  it('puts Suggest with its icon and name, as Ask Chat, and Add at the date range row’s right', async () => {
     await render(false);
     const actions = container.querySelector('[data-slot="competitors-actions"]')!;
     // Beside the date range, not in the title's row.
@@ -790,10 +837,14 @@ describe('the header’s buttons (the redesign’s header)', () => {
       actions.parentElement!.contains(container.querySelector('[data-slot="competitors-filters"]')),
     ).toBe(true);
     expect(container.querySelector('h1')!.parentElement!.contains(actions)).toBe(false);
+    // Wrapped under it by a long name, still at the right.
+    expect(actions.className).toContain('ms-auto');
     const [suggest, add] = [...actions.querySelectorAll<HTMLButtonElement>('button')];
-    expect(suggest.getAttribute('aria-label')).toBe('Suggest competitors');
-    expect(suggest.textContent).toBe('');
-    expect(await hoverName(suggest)).toBe('Suggest competitors');
+    // Named on the button, not only on hover: outlined, with its icon, as Ask Chat.
+    expect(suggest.textContent).toBe('Suggest competitors');
+    expect(suggest.querySelector('svg')).not.toBeNull();
+    expect(suggest.className).toContain('border-border');
+    expect(suggest.closest('[data-slot="header-icon-action"]')).toBeNull();
     // "Add" on the button, its full name for screen readers.
     expect(add.textContent).toBe('Add');
     expect(add.getAttribute('aria-label')).toBe('Add Competitor');
@@ -827,6 +878,22 @@ describe('the header’s buttons (the redesign’s header)', () => {
 });
 
 describe('the competitor card’s name and score', () => {
+  it('holds each card’s place while the scores load, and says "No data" only once they came back empty', async () => {
+    const tracking = await import('@/lib/actions/tracking');
+    let answer!: (value: unknown) => void;
+    vi.mocked(tracking.getCompetitorComparison).mockImplementationOnce(
+      () => new Promise((resolve) => (answer = resolve)) as never,
+    );
+    await render(false);
+    expect(container.querySelector('[data-slot="competitor-grid-loading"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="card-score"]')).toBeNull();
+    expect(container.textContent).not.toContain('No data');
+
+    await act(async () => answer({ brands: [], providerRows: [] }));
+    expect(container.querySelector('[data-slot="competitor-grid-loading"]')).toBeNull();
+    expect(container.querySelector('[data-slot="card-score"]')!.textContent).toBe('No data');
+  });
+
   it('end a long name and domain in an ellipsis, with the full text on hover, and never shrink the score', async () => {
     const tracking = await import('@/lib/actions/tracking');
     const name = 'An Extraordinarily Long Competitor Name That Never Ends';
@@ -975,6 +1042,15 @@ describe('the folded grid, and the head-to-head brought into view on a pick', ()
     const grid = container.querySelector('[data-slot="you-card"]')!.parentElement!;
     expect(grid.lastElementChild!.getAttribute('data-slot')).toBe('you-card');
     expect(toggle()!.textContent).toBe('Show 7 more');
+  });
+
+  it('lights your card when the pointer comes onto it', async () => {
+    await withScores(85);
+    await render(false);
+    const you = container.querySelector<HTMLElement>('[data-slot="you-card"]')!;
+    expect(you.classList).toContain('brand-shine');
+    await act(async () => you.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+    expect(you.getAttribute('data-brand-shine')).toBe('play');
   });
 
   it('keeps the open competitor in view when it is folded away, without scrolling to it', async () => {
@@ -1272,6 +1348,29 @@ describe('your next goal, the Road to #1 and your own card', () => {
     await act(async () => action('goalCompare')!.click());
     expect(cardOf('Peec AI').getAttribute('aria-pressed')).toBe('true');
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits with the goal and the road while a paused brand gets no new answers (owner, 11 Dec 2026)', async () => {
+    fresh.value = { stale: true, paused: true, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    await render(false);
+    expect(slot('next-goal')).toBeNull();
+    expect(slot('road-to-top')).toBeNull();
+    expect(slot('goal-waits')!.textContent).toBe(
+      'Your next goal comes back once tracking resumes.',
+    );
+    // The scores stay, with no change.
+    expect(slot('you-card')).not.toBeNull();
+    expect(slot('you-change')).toBeNull();
+  });
+
+  it('says the goal comes back with the next run for a brand with none in 36 hours', async () => {
+    fresh.value = { stale: true, paused: false, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    await render(false);
+    expect(slot('goal-waits')!.textContent).toBe(
+      'Your next goal comes back with the next tracking run.',
+    );
   });
 
   it('shows no goal and no road without scores', async () => {

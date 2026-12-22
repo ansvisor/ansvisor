@@ -70,6 +70,11 @@ vi.mock('@/lib/plan-engines', () => ({ alignPromptsToPlanForOrg: align }));
 const myHome = vi.hoisted(() => ({ href: '/dashboard/prompts/tracked' }));
 vi.mock('@/lib/my-home', () => ({ readMyHome: async () => myHome.href }));
 
+// An agency plan bought in Billing opens through its own opener (agency PR 1),
+// which links the subscription instead while the payment is being confirmed.
+const agencyOpen = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/agency-open', () => ({ openOrLinkAgencyCheckout: agencyOpen }));
+
 const { GET } = await import('./route');
 
 const back = () =>
@@ -327,5 +332,56 @@ describe('GET /api/stripe/success, the start page', () => {
     stripeApi.retrieveSession.mockRejectedValue(new Error('stripe down'));
     res = await back();
     expect(new URL(res.headers.get('location')!).pathname).toBe('/dashboard');
+  });
+});
+
+/**
+ * An agency plan bought in Billing (agency PR 1): opened with its preset only
+ * once its first invoice is paid, never with the plain Enterprise write.
+ */
+describe('GET /api/stripe/success, an agency plan', () => {
+  const agencyCheckout = () => ({
+    payment_status: 'paid',
+    status: 'complete',
+    customer: 'cus1',
+    created: 1_800_000_000,
+    subscription: {
+      ...subscription(1_800_000_000),
+      status: 'active',
+      metadata: { organization_id: 'org1', plan_id: 'enterprise', contract_plan: 'agency_10' },
+    },
+  });
+
+  beforeEach(() => {
+    db.brand = { id: 'brand1' };
+    api.mockResolvedValue(Response.json({ success: true, jobId: 'job-a', created: true }));
+  });
+
+  it('opens the paid plan through its opener, then the dashboard with the first run', async () => {
+    agencyOpen.mockResolvedValue({ opened: true, orgId: 'org1', preset: 'agency_10' });
+    stripeApi.retrieveSession.mockResolvedValue(agencyCheckout());
+    const res = await back();
+    expect(agencyOpen).toHaveBeenCalledWith('sub1', 'stripe/success');
+    // Never the plain write, which would open Enterprise without its limits.
+    expect(db.update).not.toHaveBeenCalled();
+    expect(align).not.toHaveBeenCalled();
+    expect(brands.update).toHaveBeenCalledTimes(1);
+    const location = new URL(res.headers.get('location')!);
+    expect(location.pathname).toBe('/dashboard/prompts/tracked');
+    expect(location.searchParams.get('jobId')).toBe('job-a');
+  });
+
+  it('lands on Billing, saying it opens once paid, while the payment is being confirmed', async () => {
+    agencyOpen.mockResolvedValue({ opened: false });
+    stripeApi.retrieveSession.mockResolvedValue(agencyCheckout());
+    const res = await back();
+    // The opener linked the subscription (agency-open.test.ts); nothing else is written.
+    expect(agencyOpen).toHaveBeenCalledWith('sub1', 'stripe/success');
+    expect(db.update).not.toHaveBeenCalled();
+    expect(api).not.toHaveBeenCalled();
+    expect(brands.update).not.toHaveBeenCalled();
+    const location = new URL(res.headers.get('location')!);
+    expect(location.pathname).toBe('/dashboard/settings/billing');
+    expect(location.searchParams.get('agency_pending')).toBe('1');
   });
 });

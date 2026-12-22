@@ -4,8 +4,8 @@ route: /dashboard/insights
 keywords: [first results, after onboarding, first run, first tracking, visibility zero, brand name prompts, tracking snippet]
 synonyms: [no data yet, empty dashboard, why is my score zero, what happens next, how long until results]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-11-28
+updated: 2026-12-15
+last_checked: 2026-12-15
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -17,7 +17,7 @@ When you finish setting up a brand, the first round of questions to the AI engin
 
 The first run can take anywhere from a few minutes to one or two hours at busy times. **Visibility** shows that the first tracking is in progress, and fills in with your results as they come back.
 
-You can leave the page: the run keeps going in the background. When your workspace's first results are ready, everyone in it gets one e-mail, **Your first results are ready**, where e-mail is set up, as on the cloud. It's sent once, not for every brand you add.
+You can leave the page: the run keeps going in the background. When your workspace's first results are ready, everyone in it gets one e-mail, **Your first results are ready**, where e-mail is set up, as on the cloud. It's sent once, not for every brand you add. If you get it, the brand's first Daily Pulse isn't sent to you as well: yours starts with the next one.
 
 ## Where results appear first
 
@@ -33,9 +33,9 @@ To add another brand, admins and managers pick **Add Brand** in the brand switch
 
 ## Add the tracking snippet
 
-The optional tracking snippet fills **AI Referral Traffic**: real visits that arrive on your site from AI answer engines. On the cloud, setup ends with **Connect your site**, which offers it. Skipped it? It's the first step of **Finish setting up** on **Today**. You can also add it yourself:
+The optional tracking snippet fills **AI Traffic & Revenue**: real visits that arrive on your site from AI answer engines. Setup doesn't ask for it: add it whenever you're ready, once you've seen your first results. To add it:
 
-1. Pick **AI Referral Traffic** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.
+1. Pick **AI Traffic & Revenue** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.
 2. Copy the snippet.
 3. Paste it into the head section of your site's pages, just before the head closes. On WordPress, use a header injection plugin; on a static site, edit your template.
 
@@ -43,7 +43,7 @@ Once the snippet sends a visit, **Tracking snippet** in the **Data sources** str
 
 ## While the first tracking runs
 
-The **Visibility** page says **First tracking in progress** at the top until its first results are in, or, for a run started in your browser, **Your first answers are arriving** with how many are in; its tabs and **Competitors** say the same where they have nothing to show yet. Above the **Tracked Prompts** table, a note says "Your first answers are arriving", with how many are in and about how long is left, and rows still without results say **Arriving now**. Everything fills in when tracking finishes. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**.
+The **Visibility** page says **First tracking in progress** at the top until its first results are in, or, for a run started in your browser, **Your first answers are arriving** with how many are in; its tabs and **Competitors** say the same where they have nothing to show yet. Above the **Tracked Prompts** table, a note says "Your first answers are arriving", with how many are in and about how long is left, and rows still without results say **Arriving now**. While the page is open, the rows fill in as answers come in, so you see them arrive one by one. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**.
 
 ## Visibility says No tracking data yet
 

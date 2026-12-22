@@ -14,12 +14,19 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => router }));
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => router,
+  Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
+}));
 const auth = vi.hoisted(() => ({
-  signUp: vi.fn(async (input: unknown): Promise<{ error: Error | null }> => {
-    void input;
-    return { error: null };
-  }),
+  signUp: vi.fn(
+    async (
+      input: unknown,
+    ): Promise<{ data?: { user: { identities: unknown[] } | null }; error: Error | null }> => {
+      void input;
+      return { error: null };
+    },
+  ),
 }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -218,6 +225,41 @@ describe('SignUpForm: sending', () => {
     );
   });
 
+  it('sends the ad click this browser kept with the account, checked again', async () => {
+    document.cookie = 'ans_ad_click=ft_gclid%3DCj0_abc%26ft_src%3Dgoogle%26ft_med%3Dcpc; Path=/';
+    try {
+      render();
+      await fill({ fullName: 'Cal Acme', email: 'cal@acme.test', password: 'long enough' });
+      await submit();
+      expect(auth.signUp).toHaveBeenCalledWith({
+        email: 'cal@acme.test',
+        password: 'long enough',
+        options: {
+          data: {
+            full_name: 'Cal Acme',
+            signup_ad_click: 'ft_gclid=Cj0_abc&ft_src=google&ft_med=cpc',
+          },
+        },
+      });
+    } finally {
+      document.cookie = 'ans_ad_click=; Path=/; Max-Age=0';
+    }
+  });
+
+  it('sends no ad click when the kept one fails its rules', async () => {
+    document.cookie = 'ans_ad_click=ft_gclid%3D%253Cb%253E; Path=/';
+    try {
+      render();
+      await fill({ fullName: 'Cal Acme', email: 'cal@acme.test', password: 'long enough' });
+      await submit();
+      expect(auth.signUp).toHaveBeenCalledWith(
+        expect.objectContaining({ options: { data: { full_name: 'Cal Acme' } } }),
+      );
+    } finally {
+      document.cookie = 'ans_ad_click=; Path=/; Max-Age=0';
+    }
+  });
+
   it('says so, and lets the person try again, when Supabase refuses', async () => {
     auth.signUp.mockResolvedValueOnce({ error: new Error('nope') });
     render();
@@ -228,5 +270,49 @@ describe('SignUpForm: sending', () => {
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(
       false,
     );
+  });
+
+  it('says the address already has an account, with Log in and a reset, and sends no "mail sent"', async () => {
+    // Supabase's answer for an address with an account: no error, no e-mail, no identities.
+    auth.signUp.mockResolvedValueOnce({ data: { user: { identities: [] } }, error: null });
+    window.history.replaceState(null, '', '/en/sign-up?next=%2Fen%2Fdashboard%2Fchat');
+    render();
+    await fill({ fullName: 'Cal Acme', email: 'cal@acme.test', password: 'long enough' });
+    await submit();
+    const alert = container.querySelector('[data-slot="account-exists"]')!;
+    expect(alert.getAttribute('role')).toBe('alert');
+    expect(alert.textContent).toBe(
+      "This email already has an account, so we didn't send a new email. Log in, or reset your password if you forgot it.",
+    );
+    expect([...alert.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/sign-in?next=%2Fen%2Fdashboard%2Fchat',
+      '/forgot-password',
+    ]);
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalledWith('signup_completed', expect.anything());
+    expect(router.push).not.toHaveBeenCalled();
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(
+      false,
+    );
+
+    // Another address takes the line away.
+    await fill({ email: 'other@acme.test' });
+    expect(container.querySelector('[data-slot="account-exists"]')).toBeNull();
+  });
+
+  it('still says the e-mail was sent to an address signed up but never confirmed', async () => {
+    // Supabase sends the confirmation again then, and the user keeps an identity.
+    auth.signUp.mockResolvedValueOnce({
+      data: { user: { identities: [{ provider: 'email' }] } },
+      error: null,
+    });
+    render();
+    await fill({ fullName: 'Cal Acme', email: 'cal@acme.test', password: 'long enough' });
+    await submit();
+    expect(container.querySelector('[data-slot="account-exists"]')).toBeNull();
+    expect(toast.success).toHaveBeenCalledWith(
+      'We sent you a verification email. Check your inbox to confirm your account.',
+    );
+    expect(router.push).toHaveBeenCalledWith('/sign-in?verified=pending');
   });
 });

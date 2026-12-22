@@ -20,13 +20,15 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   'Prompt Suggestions': 'promptSuggestions',
   Topics: 'topics',
   'Query Fan-outs': 'queryFanouts',
-  'Prompts Insights': 'promptsInsights',
   Content: 'content',
   Plan: 'contentPlan',
   Editor: 'contentEditor',
   Opportunities: 'contentOpportunities',
   Library: 'contentLibrary',
   'Site Audit': 'audit',
+  // Site Audit's tabs (Overview is the one above).
+  Pages: 'auditPages',
+  Issues: 'auditIssues',
   Citations: 'citations',
   Mentions: 'mentions',
   Products: 'products',
@@ -34,11 +36,11 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   'Product Visibility': 'shopping',
   Reports: 'reports',
   // The Action Center's entries.
+  Playbook: 'playbook',
   Today: 'today',
   Actions: 'actions',
   Signals: 'signals',
   Agents: 'agents',
-  History: 'history',
   // Agents' section where menu access lists the sections.
   'Agents · in Action Center': 'agentsInActionCenter',
 };
@@ -56,6 +58,18 @@ export function getDashboardNavGroupLabel(title: string, t: Translator): string 
   return key ? t(key) : title;
 }
 
+/** The line under a group's title that says what the group helps a team do. */
+const dashboardNavGroupHintKeys: Record<string, string> = {
+  Analytics: 'analyticsHint',
+  Execution: 'executionHint',
+};
+
+/** A NavGroup.title's line under the title, or null for a group without one. */
+export function getDashboardNavGroupHint(title: string, t: Translator): string | null {
+  const key = dashboardNavGroupHintKeys[title];
+  return key ? t(key) : null;
+}
+
 /**
  * Lines that list the menu's sections name beyond dashboardNav's titles:
  * Connect AI apps (MCP), the button at the menu's foot (menu access).
@@ -70,19 +84,46 @@ export function getDashboardNavLabel(title: string, t: Translator): string {
 }
 
 /**
+ * Whether an entry is a tab of its area's page at its own query (Site
+ * Audit's /dashboard/audit?tab=pages): the same page as the area's, so not
+ * a page of its own anywhere pages are listed (Chat's routes and pages).
+ */
+export function isQueryTabEntry(href: string): boolean {
+  return href.includes('?');
+}
+
+/**
+ * Whether the page shown is at this route: its address, or a page under it.
+ * A route with a query (a tab's) is shown when the address is the same and
+ * has each of its query's values (`search`: the address's query).
+ */
+function showsRoute(route: string, pathname: string, search: string): boolean {
+  const [path, query] = route.split('?');
+  if (query === undefined) return pathname === route || pathname.startsWith(`${route}/`);
+  if (pathname !== path) return false;
+  const shown = new URLSearchParams(search);
+  return [...new URLSearchParams(query)].every(([key, value]) => shown.get(key) === value);
+}
+
+/**
  * The submenu entry the current page belongs to: its own route, or a page
  * under it (a topic's page sits under Topics, a draft under the Editor), or
  * one it names as its own (`currentOn`: History on KPIs).
  * When one entry's route holds another's
  * (Opportunities is /dashboard/content, the Library is
- * /dashboard/content/library), the longer match wins, so only one is current.
+ * /dashboard/content/library), the longer match wins, so only one is current:
+ * Site Audit's Pages (/dashboard/audit?tab=pages) over its Overview.
  */
-export function activeChildHref(children: NavChild[], pathname: string): string | null {
+export function activeChildHref(
+  children: NavChild[],
+  pathname: string,
+  search = '',
+): string | null {
   let best: string | null = null;
   let bestLength = -1;
   for (const { href, currentOn = [] } of children) {
     for (const route of [href, ...currentOn]) {
-      const matches = pathname === route || pathname.startsWith(`${route}/`);
+      const matches = showsRoute(route, pathname, search);
       if (matches && route.length > bestLength) {
         best = href;
         bestLength = route.length;
@@ -174,6 +215,39 @@ export function shouldShowDashboardNavItem(
     if (section && hiddenSections.has(section)) return false;
   }
   return !item.requiresBrandPref || brandPrefs[item.requiresBrandPref];
+}
+
+/**
+ * Whether the menu shows the two modes (Workspace and Chat) as icons at its
+ * top, and leaves Chat out of the areas' list (the redesign): with the new
+ * Chat on, and Chat on this person's menu and plan. Otherwise Chat stays an
+ * item, as before. The sidebar and the mobile menu both follow it.
+ */
+export function showsModeSwitch(
+  nav: readonly NavGroup[],
+  {
+    brandPrefs,
+    hiddenSections,
+    chatAgentic,
+    canUse,
+    ads,
+    isCloud,
+  }: {
+    brandPrefs: Record<BrandPrefKey, boolean>;
+    hiddenSections: ReadonlySet<string>;
+    chatAgentic: boolean;
+    canUse: (feature: Feature) => boolean;
+    ads: boolean;
+    isCloud: boolean;
+  },
+): boolean {
+  const chatItem = nav.flatMap((group) => group.items).find((item) => item.href === CHAT_HREF);
+  return (
+    chatAgentic &&
+    !!chatItem &&
+    shouldShowDashboardNavItem(chatItem, brandPrefs, hiddenSections, chatAgentic, canUse, ads) &&
+    !(isCloud && chatItem.requiredFeature != null && !canUse(chatItem.requiredFeature))
+  );
 }
 
 /**

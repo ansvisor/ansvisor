@@ -1,5 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AD_CHANNELS, DECISIONS, REASON_CODES, RULES, channelsFor, earnOrPay } from './decision.js';
+
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths sets LIVE to ['chatgpt'] (onlyChatGpt).
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+const onlyChatGpt = () => LIVE.splice(1);
+const allLive = () => LIVE.splice(0, LIVE.length, 'chatgpt', 'google', 'microsoft');
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
 
 /**
  * Earn or pay (ADS-01 §2), one case per row of the table, then what the
@@ -327,6 +343,32 @@ describe('channelsFor', () => {
     expect(
       channelsFor(['grok-web', 'chatgpt-web', 'chatgpt-web', '', null, 'toString', 'claude']),
     ).toEqual({ channels: ['chatgpt'], noAdChannel: ['grok-web', 'toString', 'claude'] });
+  });
+});
+
+describe('ChatGPT Ads only (config/ads.js ADS_LIVE_CHANNELS)', () => {
+  afterEach(allLive);
+
+  it('gives only the live channels, and names the other engines as carrying none', () => {
+    expect(channelsFor(ALL_ENGINES, ['chatgpt']).channels).toEqual(['chatgpt']);
+    expect(channelsFor(['google-aio', 'copilot-web'], ['chatgpt'])).toEqual({
+      channels: [],
+      noAdChannel: ['google-aio', 'copilot-web'],
+    });
+  });
+
+  it('never says pay where only Google or Microsoft would carry the ad', () => {
+    onlyChatGpt();
+    const result = earnOrPay(standing({ leader: RIVAL, engines: ['google-aio', 'copilot-web'] }));
+    expect(result.decision).toBe('earn');
+    expect(result.channels).toEqual([]);
+    expect(result.reasons).toContainEqual({
+      code: 'no_ad_channel',
+      engines: ['google-aio', 'copilot-web'],
+    });
+    const chatgpt = earnOrPay(standing({ leader: RIVAL, engines: ['chatgpt-web', 'google-aio'] }));
+    expect(chatgpt.decision).toBe('earn_pay');
+    expect(chatgpt.channels).toEqual(['chatgpt']);
   });
 });
 

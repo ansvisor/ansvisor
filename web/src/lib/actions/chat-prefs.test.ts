@@ -344,13 +344,14 @@ describe('Open Ansvisor in (00572)', () => {
     expect(db.upserts).toEqual([]);
   });
 
-  it('reads the choice: Workspace before one, or unread; nothing while the new Chat is off', async () => {
-    db.prefs = { open_in: 'last', last_mode: 'chat' };
-    expect(await getOpenIn()).toBe('last');
+  it('reads the choice: Last used before one, or unread; nothing while the new Chat is off', async () => {
+    db.prefs = { open_in: 'workspace', last_mode: 'chat' };
+    expect(await getOpenIn()).toBe('workspace');
+    // Last used is the default since 00594.
     db.prefs = null;
-    expect(await getOpenIn()).toBe('workspace');
+    expect(await getOpenIn()).toBe('last');
     db.prefsError = { message: 'column "open_in" does not exist' };
-    expect(await getOpenIn()).toBe('workspace');
+    expect(await getOpenIn()).toBe('last');
     vi.stubEnv('CHAT_AGENTIC', 'false');
     expect(await getOpenIn()).toBeNull();
   });

@@ -17,6 +17,7 @@
 
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
+import { requestVisibilityCacheDrop } from '../visibility-prewarm.js';
 import { actionCenter } from './action-center.js';
 import { BRAND } from './brewline.js';
 import { agents, hideDemoAgents } from './agents.js';
@@ -46,8 +47,11 @@ import { demoWriter } from './write.js';
  *    gap and a product sent this week, a result in last week, the weekly Business Hub
  *    reminder (with BUSINESS_HUB_ENABLED).
  * 11: Chat's read steps say their period and platforms, never how many rows they read.
+ * 12: Action Center › Playbook filled: the brand on day 10 of the shelf goal (00584).
+ * 13: Answers every day, not every third (the days between the runs), and Lost's story:
+ *     prompts lost to a rival this week, one dropped, two won back.
  */
-export const DEMO_VERSION = 11;
+export const DEMO_VERSION = 13;
 
 /**
  * Data older than this is rebuilt, so the demo's latest run stays recent. A
@@ -293,6 +297,10 @@ async function build(brandId, now, modules, { rebuild }) {
     .update({ demo_version: DEMO_VERSION, demo_built_at: now.toISOString() })
     .eq('id', brandId);
   if (error) throw new Error(`demo build stamp: ${error.message}`);
+  // The web's Visibility cache keys a result by the brand's latest answer and
+  // run stamp, which a rebuild writes again as they were: a page read while
+  // the demo was being built would be served for hours after it.
+  requestVisibilityCacheDrop(brandId);
   logger.info({ brandId, built, ms: Date.now() - started }, '[demo] demo brand built');
 }
 

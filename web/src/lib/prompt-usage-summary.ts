@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Plan, PlanId } from '@/config/plans';
+import type { ContractPlanId } from '@/lib/agency-plans';
 import type { Database } from '@/types/supabase';
 import { SLOT_PLATFORMS } from '@/config/tracking-slots';
 
@@ -19,12 +20,19 @@ export interface PromptUsageSummary {
     key: PlanId;
     /** "Starter plan", "Enterprise plan"… */
     name: string;
+    /** An agency contract plan (00618): the cards name it in place of Enterprise. */
+    contractPlan?: ContractPlanId;
     /** Active prompt locations the plan allows; null = unlimited. */
     locationLimit: number | null;
     /** null on self-hosted, where there is no plan to change. */
     cta: PromptUsageCta | null;
     /** The organization's plan has ended: it's the plan it was on, to choose again. */
     ended?: true;
+    /**
+     * The most runs a day its prompts may have (00638), when Ansvisor staff
+     * allowed more than one. Absent: once a day.
+     */
+    maxDailyRuns?: number;
   };
   brand: { active: number; paused: number; total: number };
   account: { activePrompts: number; brands: number; locationsUsed: number };
@@ -81,6 +89,7 @@ export function usagePlan(plan: Plan, ended = false): PromptUsageSummary['plan']
   return {
     key: plan.id,
     name: `${plan.name} plan`,
+    ...(plan.contractPlan ? { contractPlan: plan.contractPlan } : {}),
     locationLimit: max === -1 ? null : max,
     cta: ended ? 'choose_plan' : PLAN_CTA[plan.id],
     ...(ended ? { ended: true as const } : {}),
@@ -111,11 +120,18 @@ export function toPromptUsageSummary(
   row: PromptUsageRow,
   plan: Plan,
   now: Date = new Date(),
-  { ended = false, slots }: { ended?: boolean; slots?: SlotMeter[] } = {},
+  {
+    ended = false,
+    slots,
+    maxDailyRuns = 1,
+  }: { ended?: boolean; slots?: SlotMeter[]; maxDailyRuns?: number } = {},
 ): PromptUsageSummary {
   return {
     ...(slots ? { slots } : {}),
-    plan: usagePlan(plan, ended),
+    plan: {
+      ...usagePlan(plan, ended),
+      ...(maxDailyRuns > 1 && !ended ? { maxDailyRuns } : {}),
+    },
     brand: {
       active: row.brand_active,
       paused: row.brand_paused,

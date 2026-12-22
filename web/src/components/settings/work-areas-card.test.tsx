@@ -77,9 +77,9 @@ describe('menuWithWorkAreas', () => {
     const next = menuWithWorkAreas(menu({ hiddenByAdmin: ['mentions'] }), ['brand']);
     expect(next.workAreas).toEqual(['brand']);
     expect(next.hidden).toEqual([
-      'prompts',
       'mentions',
       'shopping',
+      'prompts',
       'traffic',
       'ads',
       'content',
@@ -184,7 +184,7 @@ describe('WorkAreasCard with the simplified menu (SIMPLE_NAV)', () => {
     const listed = [...container.querySelectorAll('[data-section]')].map((li) =>
       li.getAttribute('data-section'),
     );
-    expect(listed.slice(0, 2)).toEqual(['agent', 'prompts']);
+    expect(listed.slice(0, 2)).toEqual(['agent', 'insights']);
     const at = listed.indexOf('action-center');
     expect(listed.slice(at, at + 2)).toEqual(['action-center', 'agents']);
     expect(section('agents').textContent).toBe('Agents · in Action Center');

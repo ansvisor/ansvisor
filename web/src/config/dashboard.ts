@@ -63,7 +63,7 @@ export interface NavChild {
   requiresChatAgentic?: boolean;
   /**
    * Pages of another address it is also the current entry on: History on
-   * KPIs, one of its views.
+   * KPIs, one of its views; Site Audit's Issues on ?tab=opportunities.
    */
   currentOn?: string[];
 }
@@ -72,10 +72,11 @@ export interface NavItem {
   title: string;
   href: string;
   /**
-   * The area's pages. The sidebar shows the item as one link (to its first
-   * page); the pages are the tabs on the area's own page (SectionTabs and
-   * the area tabs), and the mobile menu's submenu. Every one must be
-   * reachable from those tabs: lib/nav-pages-reachable.test.ts checks it.
+   * The area's pages: the tabs on the area's own page (SectionTabs and the
+   * area tabs), and the entries under the item in the sidebar and the mobile
+   * menu. Every one must be reachable from those tabs:
+   * lib/nav-pages-reachable.test.ts checks it. A page's tab at its own query
+   * (Site Audit's ?tab=pages) is an entry too, of the same page.
    */
   children?: NavChild[];
   icon: React.ComponentType<{ className?: string }>;
@@ -107,9 +108,9 @@ export interface NavGroup {
 /**
  * The left menu (the owner's decisions of 2026-11-17, from the mockup,
  * replacing 2026-11-11's order): analytics before execution. Chat first, in
- * no group. ANALYTICS, with Prompts first (adding prompts is the way in, and
- * where everyone lands: config/home.ts), then Visibility, Competitors, AI
- * Referral Traffic and Ads, last and only with ADS_ENABLED. EXECUTION:
+ * no group. ANALYTICS, with Visibility first (the result, owner 2026-12-06),
+ * then Prompts (the way in, where a brand with no answers lands:
+ * config/home.ts), Competitors, AI Referral Traffic and Ads, last and only with ADS_ENABLED. EXECUTION:
  * the Action Center first, as a group of its own tabs (Today, Actions,
  * Signals, Agents, at its own address so its menu section, links and Chat's
  * routes stay, only with the new Chat on and a plan with agents, and
@@ -138,28 +139,13 @@ export const dashboardNav: NavGroup[] = [
   {
     title: 'Analytics',
     items: [
-      // Prompts first: adding prompts is the way in.
-      {
-        title: 'Prompts',
-        href: '/dashboard/prompts',
-        icon: Globe,
-        children: [
-          { title: 'Tracked Prompts', href: '/dashboard/prompts/tracked' },
-          { title: 'Prompt Suggestions', href: '/dashboard/prompts/suggestions' },
-          // Was the Topics page (/dashboard/topics, which redirects here).
-          { title: 'Topics', href: '/dashboard/prompts/topics' },
-          { title: 'Query Fan-outs', href: '/dashboard/prompts/fan-outs' },
-          // Named Volumes on the menu and its tab (nav.promptsInsights, the
-          // owner's mockup of 2026-11-30); the title and the address stay, so
-          // its links keep working.
-          { title: 'Prompts Insights', href: '/dashboard/prompts/insights' },
-        ],
-      },
       // Brand Visibility (the owner's mockup): one page with its tabs, a
       // group like Prompts and Content. Each tab keeps its page's address
       // (Mentions & Sentiment, Citations and Product Visibility were items
       // of their own), so every link to them still opens them and each
-      // stays a menu section of its own (menu access). Products is Product
+      // stays a menu section of its own (menu access). Lost prompts left the
+      // menu and the tabs (owner, 2026-12-21): Overview's Lost/Won card opens
+      // it. Products is Product
       // Visibility (ECOM-spec), for brands that sell online on a plan with
       // it (owner, 2026-11-06), as its tab.
       {
@@ -181,8 +167,25 @@ export const dashboardNav: NavGroup[] = [
           },
         ],
       },
-      // The head-to-head with each competitor, after Visibility, whose
-      // Leaderboard still opens it.
+      // Prompts after Visibility (owner, 2026-12-06): the result first, then
+      // what is measured. A brand with no answers still lands on Tracked
+      // Prompts (config/home.ts).
+      {
+        title: 'Prompts',
+        href: '/dashboard/prompts',
+        icon: Globe,
+        children: [
+          { title: 'Tracked Prompts', href: '/dashboard/prompts/tracked' },
+          { title: 'Prompt Suggestions', href: '/dashboard/prompts/suggestions' },
+          // Was the Topics page (/dashboard/topics, which redirects here).
+          { title: 'Topics', href: '/dashboard/prompts/topics' },
+          { title: 'Query Fan-outs', href: '/dashboard/prompts/fan-outs' },
+          // Volumes (/dashboard/prompts/insights) was removed on 2026-12-14:
+          // users see a Demand level on Tracked instead, and its address opens Tracked.
+        ],
+      },
+      // The head-to-head with each competitor, after Visibility and Prompts;
+      // Visibility's Leaderboard still opens it.
       {
         title: 'Competitors',
         href: '/dashboard/competitors',
@@ -218,8 +221,14 @@ export const dashboardNav: NavGroup[] = [
         href: '/dashboard/action-center',
         icon: Target,
         children: [
+          { title: 'Playbook', href: '/dashboard/action-center/playbook' },
           { title: 'Today', href: '/dashboard/action-center/today' },
-          { title: 'Actions', href: '/dashboard/action-center/actions' },
+          {
+            title: 'Actions',
+            href: '/dashboard/action-center/actions',
+            // KPIs opens from Actions › Summary (History moved into Actions, PR 6b).
+            currentOn: ['/dashboard/action-center/kpis'],
+          },
           { title: 'Signals', href: '/dashboard/action-center/signals' },
           {
             title: 'Agents',
@@ -229,11 +238,6 @@ export const dashboardNav: NavGroup[] = [
             sectionTitle: 'Agents · in Action Center',
             requiredFeature: 'ai_agent',
             requiresChatAgentic: true,
-          },
-          {
-            title: 'History',
-            href: '/dashboard/action-center/history',
-            currentOn: ['/dashboard/action-center/kpis'],
           },
         ],
       },
@@ -261,6 +265,18 @@ export const dashboardNav: NavGroup[] = [
         href: '/dashboard/audit',
         icon: Gauge,
         requiredFeature: 'content_optimization',
+        // Its tabs, one page with each tab at its own address (?tab=), the
+        // menu's entries too (owner, 2026-12-16). Issues is the address
+        // Opportunities had (?tab=opportunities) too.
+        children: [
+          { title: 'Overview', href: '/dashboard/audit' },
+          { title: 'Pages', href: '/dashboard/audit?tab=pages' },
+          {
+            title: 'Issues',
+            href: '/dashboard/audit?tab=issues',
+            currentOn: ['/dashboard/audit?tab=opportunities'],
+          },
+        ],
       },
       // Reports draws on both Analytics and Site Audit; Brand Visibility's
       // header also opens it, on each of its tabs.

@@ -1,4 +1,5 @@
 import supabaseAdmin from '../../config/supabase.js';
+import { ADS_LIVE_CHANNELS, googleAdsLive } from '../../config/ads.js';
 import { readAllRpcRows } from '../rpc-pages.js';
 import { matchSearchTerms } from './paid-match.js';
 
@@ -16,6 +17,8 @@ import { matchSearchTerms } from './paid-match.js';
  *   currencies.
  * - Accounts are read by the brand and its organization (CLAUDE.md rule 3):
  *   only their ids reach the function.
+ * - While Google Ads isn't live (config/ads.js ADS_LIVE_CHANNELS, ChatGPT
+ *   Ads only at launch), nothing is read: paid stays "not measured".
  */
 
 /** A prompt shows its costliest terms, up to this many. */
@@ -65,8 +68,12 @@ export function sumSpend(lists) {
  *   unmatched: Array<{ currencyCode: string | null, amount: number }>,
  * }>}
  */
-export async function readPaid({ orgId, brandId, from, to, prompts }, { db = supabaseAdmin } = {}) {
+export async function readPaid(
+  { orgId, brandId, from, to, prompts },
+  { db = supabaseAdmin, live = ADS_LIVE_CHANNELS } = {},
+) {
   const none = { measured: false, byPrompt: new Map(), unmatched: [] };
+  if (!googleAdsLive(live)) return none;
   const { data: accounts, error } = await db
     .from('ads_accounts')
     .select('id, currency_code, synced_through')

@@ -42,9 +42,10 @@ vi.mock('@/components/providers/upgrade-gate', () => ({
   }),
 }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage: true }) }));
-vi.mock('sonner', () => ({
-  toast: Object.assign(vi.fn(), { error: vi.fn(), loading: vi.fn(), success: vi.fn() }),
+const { toast } = vi.hoisted(() => ({
+  toast: Object.assign(() => {}, { error: vi.fn(), loading: vi.fn(), success: vi.fn() }),
 }));
+vi.mock('sonner', () => ({ toast }));
 const { chatPage } = vi.hoisted(() => ({ chatPage: vi.fn() }));
 vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -149,5 +150,47 @@ describe("what Chat's side panel sees (the owner's plan, step 9's detail pages)"
     getAudit.mockReturnValue(new Promise(() => {}));
     await render();
     expect(chatPage.mock.lastCall![0]).toBeNull();
+  });
+});
+
+describe('an audit that couldn’t read its page', () => {
+  const failed = (error: string | null) =>
+    getAudit.mockResolvedValue({ ...audit, status: 'failed', signals: [], error });
+  const card = () => container.querySelector('[data-testid="audit-failed"]');
+  const guide = () =>
+    container.querySelector<HTMLAnchorElement>('[data-action="audit.letAnsvisorIn"]');
+
+  it('says the site turned the reader away, with the guide to let Ansvisor in', async () => {
+    toast.error.mockClear();
+    failed('Failed to fetch page (status 403)');
+    await render();
+    expect(card()?.textContent).toContain('Your site turned our reader away');
+    expect(card()?.textContent).toContain('This audit didn’t use one of your plan’s audits.');
+    expect(card()?.textContent).not.toContain('status 403');
+    expect(guide()?.href).toBe(
+      'https://docs.ansvisor.com/guides/ansvisor-bot#when-site-audit-is-blocked',
+    );
+    expect(toast.error).toHaveBeenCalledWith('Your site turned our reader away');
+  });
+
+  it('says a page isn’t there, without the guide', async () => {
+    failed('Failed to fetch page (status 404)');
+    await render();
+    expect(card()?.textContent).toContain('This page isn’t there');
+    expect(guide()).toBeNull();
+  });
+
+  it('says the site didn’t answer, without the guide', async () => {
+    failed('Failed to fetch page (status 0)');
+    await render();
+    expect(card()?.textContent).toContain('Your site didn’t answer');
+    expect(guide()).toBeNull();
+  });
+
+  it('keeps any other error’s own words', async () => {
+    failed('The audit was cut short.');
+    await render();
+    expect(card()?.textContent).toContain('The audit couldn’t finish');
+    expect(card()?.textContent).toContain('The audit was cut short.');
   });
 });

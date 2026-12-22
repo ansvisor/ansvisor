@@ -2,10 +2,12 @@
 
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Calendar, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Calendar, ExternalLink, X } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { GoalCard } from '@/components/ui/goal-card';
 import { PageDot } from '@/components/layout/page-dot';
+import { BLOCKED_AUDIT_GUIDE } from '@/components/audit/audit-failed-card';
 import type { AuditAutoStatus, AutoAuditRun } from '@/lib/actions/audits';
 import { nextAutoRun, type NextAutoRun } from '@/lib/audit-auto-runs';
 import { formatMonthDay } from '@/lib/format';
@@ -47,6 +49,9 @@ function readDismissed(brandId: string): string | null {
  * a run finished since the last visit; red when it found a critical check
  * newly failing, or couldn't reach the site; yellow while auto-audit is off,
  * with Set up.
+ *
+ * It sits on the dark goal card (the owner's call, 5 Dec 2026), like Your
+ * next goal elsewhere, so the run's news reads first; red stays red there.
  */
 export function AutoRunNotice({
   brandId,
@@ -85,17 +90,17 @@ export function AutoRunNotice({
   // place, so what is under it doesn't move when it fills in.
   if (loading) {
     return (
-      <div
+      <GoalCard
         aria-hidden
         data-testid="audit-status-strip-skeleton"
-        className="flex items-center gap-3.5 rounded-xl border bg-card px-4 py-2.5"
+        className="flex items-center gap-3.5 px-4 py-2.5 sm:px-4 sm:py-2.5"
       >
         <div className="flex h-5 items-center">
           <Skeleton className="h-3.5 w-28" />
         </div>
         <Skeleton className="h-3.5 w-24" />
         <Skeleton className="h-3.5 w-36" />
-      </div>
+      </GoalCard>
     );
   }
 
@@ -118,11 +123,17 @@ export function AutoRunNotice({
           },
         }
       : dot;
+  const shown = run && dismissed !== run.id ? run : null;
+  // Audits neither completed nor running: they failed, e.g. on a page that blocks bots.
+  const failed = shown ? Math.max(0, shown.pages - shown.completed - shown.running) : 0;
+  // A finished run that read no page at all: never "0 pages · 0 critical issues".
+  const noneAudited = !!shown && shown.status !== 'running' && shown.completed === 0 && failed > 0;
   const words =
-    named && named.colour !== 'grey' ? tReasons(named.reason, named.values ?? {}) : null;
+    named && named.colour !== 'grey' && !(noneAudited && named.reason === 'auditUnreachable')
+      ? tReasons(named.reason, named.values ?? {})
+      : null;
   const setUp = named?.colour === 'yellow' && onSetUp;
 
-  const shown = run && dismissed !== run.id ? run : null;
   // This month's next run, else next month's first; within a day when its
   // turn has started without it (the next daily sweep takes it).
   const next: NextAutoRun | null = auto?.enabled ? nextAutoRun(auto, now) : null;
@@ -133,6 +144,12 @@ export function AutoRunNotice({
     parts.push(t.rich('last', { b, date: formatMonthDay(shown.startedAt) }));
     if (shown.status === 'running') {
       parts.push(t('running', { pages: shown.pages, completed: shown.completed }));
+    } else if (noneAudited) {
+      parts.push(
+        <b className="font-semibold text-red-600 dark:text-red-400">
+          {t('noneAudited', { count: failed })}
+        </b>,
+      );
     } else {
       parts.push(t('pages', { count: shown.completed }));
       parts.push(
@@ -145,9 +162,7 @@ export function AutoRunNotice({
         ),
       );
     }
-    // Audits neither completed nor running: they failed, e.g. on a page that blocks bots.
-    const failed = Math.max(0, shown.pages - shown.completed - shown.running);
-    if (failed > 0) parts.push(t('failed', { count: failed }));
+    if (failed > 0 && !noneAudited) parts.push(t('failed', { count: failed }));
     if (next && auto) {
       parts.push(
         next.soon
@@ -185,10 +200,10 @@ export function AutoRunNotice({
   };
 
   return (
-    <div
+    <GoalCard
       role="status"
       data-testid="audit-status-strip"
-      className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border bg-card py-1.5 pe-1.5 ps-4 text-[13px]"
+      className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 py-1.5 pe-1.5 ps-4 text-[13px] sm:py-1.5 sm:pe-1.5 sm:ps-4"
     >
       <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       {/* Wraps rather than cut off the next run on a narrow screen. */}
@@ -207,6 +222,18 @@ export function AutoRunNotice({
           <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={onSetUp}>
             {t('setUp')}
           </Button>
+        )}
+        {noneAudited && (
+          <a
+            href={BLOCKED_AUDIT_GUIDE}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-action="audit.letAnsvisorIn"
+            className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'h-7 text-xs' })}
+          >
+            {t('letIn')}
+            <ExternalLink className="ms-1 h-3 w-3" aria-hidden />
+          </a>
         )}
         {shown && onViewPages && (
           <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={onViewPages}>
@@ -230,6 +257,6 @@ export function AutoRunNotice({
           </Button>
         )}
       </div>
-    </div>
+    </GoalCard>
   );
 }

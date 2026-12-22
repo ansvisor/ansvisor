@@ -30,6 +30,9 @@ import {
   type GoogleEligibility,
 } from '@/lib/actions/audits';
 import { AuditReport, CATEGORY_META } from '@/components/audit/audit-report';
+import { AuditFailedCard } from '@/components/audit/audit-failed-card';
+import { TargetPromptsSection } from '@/components/audit/target-prompts';
+import { auditFailure } from '@/lib/audit/failure';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { viewRows } from '@/lib/chat/page-view';
 import { failingChecks } from '@/lib/audit/failing-checks';
@@ -45,6 +48,7 @@ export default function AuditDetailPage() {
   const router = useRouter();
   const { askOne } = useRecentAudit();
   const tFailed = t('failed');
+  const tFailure = useTranslations('audit.failure');
   // A read-only workspace (plan not active): Re-audit and Delete open the
   // upgrade dialog instead (Delete without its confirm).
   const { guard, isLocked, openUpgrade } = useUpgradeGate();
@@ -98,7 +102,9 @@ export default function AuditDetailPage() {
       }
 
       if (!cancelled() && result.status === 'failed') {
-        toast.error(result.error || tFailed);
+        // Why, in words: "Your site turned our reader away", not its raw error.
+        const why = auditFailure(result.error);
+        toast.error(why === 'other' ? result.error || tFailed : tFailure(`${why}.title`));
       }
     } catch (err) {
       if (cancelled()) return;
@@ -109,7 +115,7 @@ export default function AuditDetailPage() {
       setLoading(false);
       toast.error(message);
     }
-  }, [id, tFailed, caughtError]);
+  }, [id, tFailed, tFailure, caughtError]);
 
   useEffect(() => {
     const startPolling = async () => {
@@ -407,16 +413,17 @@ export default function AuditDetailPage() {
           </CardContent>
         </Card>
       ) : audit && audit.status === 'failed' ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm text-destructive">
-            {audit.error || tFailed}
-          </CardContent>
-        </Card>
+        <AuditFailedCard error={audit.error} />
       ) : audit ? (
         <AuditReport
           audit={audit}
           recheckGoogle={recheckGoogle}
           onGoogleEligibilityChange={keepGoogleEligibility}
+          afterHeadline={
+            audit.status === 'completed' ? (
+              <TargetPromptsSection auditId={audit.id} brandId={audit.brandId} />
+            ) : null
+          }
         />
       ) : null}
     </div>

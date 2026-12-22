@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -22,6 +22,7 @@ import { getReportBranding } from '@/lib/actions/white-label';
 import { brandHasShipped } from '@/lib/actions/impact-report';
 import { getScheduledReports } from '@/lib/actions/scheduled-reports';
 import type { ScheduledReportsRead } from '@/lib/reports/scheduled';
+import { MONTH_REPORT_TEMPLATE, monthReportRequest } from '@/lib/reports/month-report';
 import { saveReportPdf } from './_save-pdf';
 import { ScheduledReports } from './_scheduled-reports';
 import { TemplateCards } from './_template-cards';
@@ -166,7 +167,7 @@ export default function ReportsPage() {
   // before, the report is empty. Shown only on a yes, so it never flashes.
   const [shipped, setShipped] = useState<{ brandId: string; yes: boolean } | null>(null);
   useEffect(() => {
-    if (!chatAgentic || !activeBrandId) return;
+    if (!activeBrandId) return;
     let current = true;
     brandHasShipped(activeBrandId)
       .then((yes) => {
@@ -176,8 +177,8 @@ export default function ReportsPage() {
     return () => {
       current = false;
     };
-  }, [chatAgentic, activeBrandId]);
-  const showImpact = chatAgentic && shipped?.brandId === activeBrandId && shipped.yes;
+  }, [activeBrandId]);
+  const showImpact = shipped?.brandId === activeBrandId && shipped.yes;
 
   const reportBrand = brands.find((b) => b.id === (reportBrandId ?? activeBrandId));
   // Shopping is brand-pref-gated: hidden here exactly like the sidebar hides
@@ -351,6 +352,48 @@ export default function ReportsPage() {
       setCardGenerating(null);
     }
   };
+
+  // The monthly summary e-mail's button (value-prop plan item 10): that
+  // month's one-page Board Report for the brand, opened if it was made
+  // before, else made and opened. Once per address, for a brand the person
+  // can open; a read-only workspace gets the usual error.
+  const monthRequest = monthReportRequest(useSearchParams());
+  const monthKey = monthRequest ? `${monthRequest.brandId}:${monthRequest.month}` : null;
+  const monthHandled = useRef<string | null>(null);
+  useEffect(() => {
+    if (!monthRequest || !monthKey || monthHandled.current === monthKey) return;
+    if (!brands.some((b) => b.id === monthRequest.brandId)) return;
+    monthHandled.current = monthKey;
+    const def = REPORT_TEMPLATES.find((tpl) => tpl.id === MONTH_REPORT_TEMPLATE);
+    if (!def) return;
+    const { brandId, dateFrom, dateTo } = monthRequest;
+    void (async () => {
+      try {
+        const same = samePeriodReport(await getReports(brandId), {
+          template: MONTH_REPORT_TEMPLATE,
+          dateFrom,
+          dateTo,
+        });
+        if (same) {
+          router.replace(`/dashboard/reports/${same.id}`);
+          return;
+        }
+      } catch (err) {
+        // Not listed: make it, as Generate would.
+        console.error('Failed to look for the month report:', err);
+      }
+      setCardGenerating(MONTH_REPORT_TEMPLATE);
+      await makeReport(brandId, {
+        dateFrom,
+        dateTo,
+        title: '',
+        template: MONTH_REPORT_TEMPLATE,
+        sections: new Set(def.sections),
+      });
+    })();
+    // makeReport is made anew each render; the address and the brands decide.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [monthKey, brands]);
 
   /**
    * A template card's Generate: the template over its default period, with

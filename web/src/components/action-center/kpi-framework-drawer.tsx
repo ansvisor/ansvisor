@@ -46,6 +46,7 @@ import {
 import { scaleTargetToWindow } from '@/lib/kpis/status';
 import { cn } from '@/lib/utils';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 const TEMPLATE_ICONS: Record<KpiTemplateKey, React.ComponentType<{ className?: string }>> = {
   ai_search_visibility: BarChart3,
@@ -120,6 +121,8 @@ export function KpiFrameworkDrawer({
 }) {
   const t = useTranslations('actionCenter.drawer');
   const tRegistry = useTranslations('actionCenter.registry');
+  // Staff turned sentiment off for the brand (00622): no Positive sentiment to pick.
+  const sentimentShown = useSentimentShown();
   // A read-only workspace (plan not active): Save & Apply opens the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
@@ -327,66 +330,69 @@ export function KpiFrameworkDrawer({
 
               <p className="mt-4 text-xs font-medium text-muted-foreground">{t('targets')}</p>
               {/* Every registry KPI is always listed: picking a template must
-                  visibly toggle checkmarks, not make rows silently vanish. */}
+                  visibly toggle checkmarks, not make rows silently vanish.
+                  Positive sentiment only while the brand has sentiment on. */}
               <div className="mt-2 space-y-2">
-                {KPI_KEYS.map((key) => {
-                  const entry = draft[key];
-                  const isInvalid = entry.enabled && invalidKeys.has(key);
-                  return (
-                    <div key={key} className="flex items-center gap-3">
-                      <Checkbox
-                        id={`kpi-enable-${key}`}
-                        checked={entry.enabled}
-                        onCheckedChange={(checked) =>
-                          setDraft((prev) => ({
-                            ...prev,
-                            [key]: { ...prev[key], enabled: checked === true },
-                          }))
-                        }
-                      />
-                      <Label
-                        htmlFor={`kpi-enable-${key}`}
-                        className="min-w-0 flex-1 flex-col items-start gap-1 text-sm font-normal"
-                      >
-                        <span className="w-full truncate">{tRegistry(`${key}.name`)}</span>
-                        {/* Read from Google Analytics alone: without it the KPI isn't shown. */}
-                        {KPI_REGISTRY[key].source === 'ga' && (
-                          <span className="w-full truncate text-xs text-muted-foreground">
-                            {t('needsGa')}
-                          </span>
-                        )}
-                      </Label>
-                      <div className="relative w-28">
-                        <Input
-                          id={`kpi-target-${key}`}
-                          type="number"
-                          inputMode="decimal"
-                          value={entry.target}
-                          disabled={!entry.enabled}
-                          aria-label={t('targetAria', { name: tRegistry(`${key}.name`) })}
-                          aria-invalid={isInvalid || undefined}
-                          onChange={(e) =>
+                {KPI_KEYS.filter((key) => sentimentShown || key !== 'positive_sentiment').map(
+                  (key) => {
+                    const entry = draft[key];
+                    const isInvalid = entry.enabled && invalidKeys.has(key);
+                    return (
+                      <div key={key} className="flex items-center gap-3">
+                        <Checkbox
+                          id={`kpi-enable-${key}`}
+                          checked={entry.enabled}
+                          onCheckedChange={(checked) =>
                             setDraft((prev) => ({
                               ...prev,
-                              [key]: { ...prev[key], target: e.target.value },
+                              [key]: { ...prev[key], enabled: checked === true },
                             }))
                           }
-                          className={cn(
-                            'h-9 text-sm',
-                            KPI_REGISTRY[key].unit === 'points' ? 'pe-11' : 'pe-7',
-                            isInvalid && 'border-destructive',
-                          )}
                         />
-                        {/* The Visibility score is out of 100, never a % (D2). */}
-                        <span className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-xs text-muted-foreground">
-                          {KPI_REGISTRY[key].unit === 'points'
-                            ? t('scoreSuffix')
-                            : UNIT_SUFFIX[KPI_REGISTRY[key].unit]}
-                        </span>
+                        <Label
+                          htmlFor={`kpi-enable-${key}`}
+                          className="min-w-0 flex-1 flex-col items-start gap-1 text-sm font-normal"
+                        >
+                          <span className="w-full truncate">{tRegistry(`${key}.name`)}</span>
+                          {/* Read from Google Analytics alone: without it the KPI isn't shown. */}
+                          {KPI_REGISTRY[key].source === 'ga' && (
+                            <span className="w-full truncate text-xs text-muted-foreground">
+                              {t('needsGa')}
+                            </span>
+                          )}
+                        </Label>
+                        <div className="relative w-28">
+                          <Input
+                            id={`kpi-target-${key}`}
+                            type="number"
+                            inputMode="decimal"
+                            value={entry.target}
+                            disabled={!entry.enabled}
+                            aria-label={t('targetAria', { name: tRegistry(`${key}.name`) })}
+                            aria-invalid={isInvalid || undefined}
+                            onChange={(e) =>
+                              setDraft((prev) => ({
+                                ...prev,
+                                [key]: { ...prev[key], target: e.target.value },
+                              }))
+                            }
+                            className={cn(
+                              'h-9 text-sm',
+                              KPI_REGISTRY[key].unit === 'points' ? 'pe-11' : 'pe-7',
+                              isInvalid && 'border-destructive',
+                            )}
+                          />
+                          {/* The Visibility score is out of 100, never a % (D2). */}
+                          <span className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-xs text-muted-foreground">
+                            {KPI_REGISTRY[key].unit === 'points'
+                              ? t('scoreSuffix')
+                              : UNIT_SUFFIX[KPI_REGISTRY[key].unit]}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  },
+                )}
               </div>
               {invalidKeys.size > 0 && (
                 <p className="mt-2 text-xs text-destructive">{t('invalidTarget')}</p>

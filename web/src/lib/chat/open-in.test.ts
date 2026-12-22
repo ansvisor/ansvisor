@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { appModeOf, appModeOfPath, openInOf, startModeOf } from './open-in';
+import {
+  DEFAULT_OPEN_IN,
+  OPEN_IN_CHOICES,
+  appModeOf,
+  appModeOfPath,
+  openInOf,
+  startModeOf,
+} from './open-in';
 
 /**
  * Settings › Appearance › Open Ansvisor in (00572): the choice, the mode an
@@ -8,12 +15,17 @@ import { appModeOf, appModeOfPath, openInOf, startModeOf } from './open-in';
  */
 
 describe('openInOf and appModeOf', () => {
-  it('read a saved choice, Workspace for none or an unknown one', () => {
+  it('read a saved choice, Last used for none or an unknown one', () => {
     expect(openInOf('chat')).toBe('chat');
     expect(openInOf('last')).toBe('last');
     expect(openInOf('workspace')).toBe('workspace');
-    expect(openInOf(null)).toBe('workspace');
-    expect(openInOf('home')).toBe('workspace');
+    expect(openInOf(null)).toBe('last');
+    expect(openInOf('home')).toBe('last');
+  });
+
+  it('lists Last used, the default, first, then Workspace and Chat', () => {
+    expect(OPEN_IN_CHOICES).toEqual(['last', 'workspace', 'chat']);
+    expect(DEFAULT_OPEN_IN).toBe('last');
   });
 
   it('read a saved mode, null for none', () => {

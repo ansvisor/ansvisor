@@ -17,13 +17,16 @@ const messages: Record<string, string> = {
   behind: 'behind {name}',
   ahead: 'ahead of {name}',
   tied: 'tied with {name}',
-  upMost: 'Up most:',
-  downMost: 'Down most:',
+  upMost: 'You gained most on:',
+  downMost: 'You lost most on:',
   vs: 'vs {from} – {to}',
   lowSample: '(low sample · {count} answers)',
   newExcluded: '{count} new prompts excluded',
   newIncluded: 'includes {count} new prompts',
   firstMeasurement: 'First measurement · no earlier period to compare',
+  asOf: 'As of {date}',
+  stalePaused: 'Tracking is paused, so no change is shown.',
+  staleNoRun: 'No run since then, so no change is shown.',
 };
 const t = (key: string, values: Record<string, string | number> = {}) =>
   messages[key].replace(/\{(\w+)\}/g, (_, k) => String(values[k]));
@@ -62,8 +65,8 @@ describe('summary line', () => {
     const context = summaryContext(input(), t, t);
 
     expect(summaryText(facts, context)).toBe(
-      '17.4 visibility +1.5 · #3 of 3 · 0.9 pts behind Peec AI · Up most: Google AI Mode +16.1 · ' +
-        'Down most: ChatGPT −3.2 · vs Aug 14, 2026 – Sep 12, 2026 · 509 new prompts excluded',
+      '17.4 visibility +1.5 · #3 of 3 · 0.9 pts behind Peec AI · You gained most on: Google AI Mode +16.1 · ' +
+        'You lost most on: ChatGPT −3.2 · vs Aug 14, 2026 – Sep 12, 2026 · 509 new prompts excluded',
     );
     // The change and the movers carry their tone for the screen.
     expect(facts[0].parts[2]).toEqual({ text: '+1.5', tone: 'good' });
@@ -154,5 +157,60 @@ describe('a first measurement', () => {
       '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · ' +
         'First measurement · no earlier period to compare',
     );
+  });
+});
+
+/**
+ * A brand's first days (lib/insights-first-days, the owner's mockup of 17
+ * Dec 2026): on day 2 the period before has answers, but a day against a day
+ * says nothing yet, so no change, no "Up most / Down most", no "vs" dates.
+ */
+describe("a brand's first days", () => {
+  // insights.summary's own keys (the shared `t` above has compare's firstMeasurement).
+  const tSummary = (key: string, values: Record<string, string | number> = {}) =>
+    ({ firstMeasurement: 'First measurement', trendFromDay3: 'trend from day 3' })[key] ??
+    t(key, values);
+
+  it('drop the change, the movers and the compared dates, and say the trend comes from day 3', () => {
+    const day2 = input({ firstDays: true });
+    const facts = summaryFacts(day2, tSummary);
+    expect(summaryText(facts, summaryContext(day2, tSummary, t))).toBe(
+      '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · First measurement · trend from day 3',
+    );
+  });
+
+  it('leave old figures to say their day', () => {
+    const old = input({ firstDays: true, stale: { day: 'Oct 8', paused: false } });
+    expect(summaryContext(old, tSummary, t)).toBe(
+      'As of Oct 8 · No run since then, so no change is shown.',
+    );
+  });
+});
+
+/**
+ * A brand whose figures are old (paused, or no run in 36 hours): they stay,
+ * dated, with no change and no mover, since nothing new came in.
+ */
+describe('figures that are old', () => {
+  it('drop the change and the movers, and say the day they are as of', () => {
+    const paused = input({ stale: { day: 'Oct 8', paused: true } });
+    const facts = summaryFacts(paused, t);
+    expect(summaryText(facts, summaryContext(paused, t, t))).toBe(
+      '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · ' +
+        'As of Oct 8 · Tracking is paused, so no change is shown.',
+    );
+  });
+
+  it('say why when the day is not known, or when no run came in', () => {
+    expect(summaryContext(input({ stale: { day: null, paused: true } }), t, t)).toBe(
+      'Tracking is paused, so no change is shown.',
+    );
+    expect(summaryContext(input({ stale: { day: 'Oct 8', paused: false } }), t, t)).toBe(
+      'As of Oct 8 · No run since then, so no change is shown.',
+    );
+  });
+
+  it('leave current figures as they are', () => {
+    expect(summaryContext(input({ stale: null }), t, t)).toBe(summaryContext(input(), t, t));
   });
 });

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
+import { useHowMadeBlocks } from '@/hooks/use-how-made';
 import { toast } from 'sonner';
 import { Download } from 'lucide-react';
 import { ExportFormatIcon } from '@/components/content/export-format-icon';
@@ -21,6 +22,7 @@ import { getContentDraftPages, type DraftPage } from '@/lib/actions/content-draf
 import { publishableHtml } from '@/lib/content/clean-html';
 import {
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   libraryCsv,
   libraryDocx,
@@ -50,6 +52,7 @@ export function useLibraryExport(brandId: string | null) {
   const tTypes = useTranslations('contentEditor.pageTypes');
   const serverError = useServerErrorText();
   const [exporting, setExporting] = useState(false);
+  const howMadeFor = useHowMadeBlocks();
 
   const titleOf = (draft: ContentDraftListItem) => draft.title.trim() || t('untitled');
   const item = (draft: ContentDraftListItem, page: DraftPage): LibraryExportItem => ({
@@ -121,14 +124,19 @@ export function useLibraryExport(brandId: string | null) {
       } = await getContentDraftPages(brandId, [draft.id]);
       if (!page) throw new Error('not_found');
       const title = titleOf(draft);
+      const html = publishableHtml(page.bodyHtml);
       saveBlob(
         await draftExportBlob(
           format,
           title,
-          publishableHtml(page.bodyHtml),
+          html,
           undefined,
           page.sourceUrl,
           await exportAuthor(),
+          // Word and HTML end with the page on how it was made, as Export's dialog does.
+          format === 'docx' || format === 'html' ? await howMadeFor(draft.id) : undefined,
+          // Their images too, written into the file.
+          format === 'docx' || format === 'html' ? await exportImages(draft.id, html) : undefined,
         ),
         draftExportFileName(title, format, await exportFileWord()),
       );

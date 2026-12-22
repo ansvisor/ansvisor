@@ -17,8 +17,16 @@ import { classifyAiSource } from './ai-sources.js';
 /** Goals a conversion can be (00286), per site type in the Content Editor. */
 export const CONVERSION_GOALS = ['signup', 'demo', 'order', 'booking', 'newsletter', 'custom'];
 
-/** Where a conversion came from: the site's own call, a form it caught, Shopify's pixel. */
-export const CONVERSION_ORIGINS = ['call', 'form', 'shopify'];
+/**
+ * Where a conversion came from: the site's own call, a form it caught, Shopify's pixel, and
+ * (00619) the page's own analytics events (a GA4 purchase or generate_lead) and a form
+ * embedded from another site (site-events.js). A thank-you page's ('page', 00616) is counted
+ * by the server itself, never sent.
+ */
+export const CONVERSION_ORIGINS = ['call', 'form', 'shopify', 'analytics', 'embed'];
+
+/** Goals that are orders, as the Revenue ledger (00612) and ga_ai_value count them; the rest are forms. */
+export const ORDER_GOALS = ['order', 'booking'];
 
 /** How long after the first AI visit a journey is still credited to it (first touch). */
 export const ATTRIBUTION_DAYS = 30;
@@ -30,12 +38,15 @@ const CLOCK_SKEW_MS = DAY_MS;
 
 /**
  * The most one visitor id stores (routes/traffic.js), by kind: pageviews in
- * the attribution window, conversions in a day. Far above what a person
- * does, so a journey's reads stay bounded whatever a sender does.
+ * the attribution window, conversions in a day, and thank-you survey
+ * answers in a day (00613; a browser sees the card once in 90 days). Far
+ * above what a person does, so a journey's reads stay bounded whatever a
+ * sender does.
  */
 export const VISITOR_LIMITS = {
   page: { max: 300, windowMs: ATTRIBUTION_DAYS * DAY_MS },
   conversion: { max: 10, windowMs: DAY_MS },
+  survey: { max: 3, windowMs: DAY_MS },
 };
 
 const visitorId = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
@@ -59,6 +70,8 @@ const eventBody = z.object({
   cur: z.string().max(10).optional(),
   q: z.number().int().min(0).max(100000).optional(),
   ref: z.string().max(200).optional(),
+  // A test from the Settings card's Test link (00615): see testEvent.
+  test: z.literal(1).optional(),
 });
 
 /** What a path segment holding an email is stored as. */
@@ -128,15 +141,24 @@ export function orderKey(brandId, value) {
   return ref ? createHash('sha256').update(`${brandId}:${ref}`).digest('hex') : null;
 }
 
+/** An event's body as the schema reads it, or null when it is malformed. */
+export function readEvent(body) {
+  const parsed = eventBody.safeParse(body);
+  return parsed.success ? parsed.data : null;
+}
+
 /**
  * The row an event makes for the brand, or null when it makes none: not a
- * journey event, malformed, or not creditable to an AI visit (see above).
- * A conversion without its origin is the site's own call.
+ * journey event, malformed, a test from the Settings card's Test link
+ * (test: 1, conversion-tag-status.js), or not creditable to an AI visit
+ * (see above). A conversion without its origin is the site's own call. An
+ * order from the page's analytics counts only with its id (GA4's
+ * transaction_id, which GA4 requires too): without one, a reload of the
+ * confirmation page would count it again.
  */
 export function eventRow(brandId, body, now = Date.now()) {
-  const parsed = eventBody.safeParse(body);
-  if (!parsed.success) return null;
-  const event = parsed.data;
+  const event = readEvent(body);
+  if (!event || event.test === 1) return null;
   const firstSource = classifyAiSource(event.f.s);
   if (!firstSource) return null;
   if (event.f.at > now + CLOCK_SKEW_MS) return null;
@@ -157,6 +179,8 @@ export function eventRow(brandId, body, now = Date.now()) {
   if (event.k === 'pv') return row;
   if (!event.g) return null;
   const currency = typeof event.cur === 'string' ? event.cur.trim().toUpperCase() : '';
+  const orderRefKey = orderKey(brandId, event.ref);
+  if (event.o === 'analytics' && ORDER_GOALS.includes(event.g) && !orderRefKey) return null;
   return {
     ...row,
     goal: event.g,
@@ -166,6 +190,6 @@ export function eventRow(brandId, body, now = Date.now()) {
     // A currency only with an amount, and only a three-letter code.
     currency: event.val !== undefined && /^[A-Z]{3}$/.test(currency) ? currency : null,
     units: event.q ?? null,
-    order_ref: orderKey(brandId, event.ref),
+    order_ref: orderRefKey,
   };
 }

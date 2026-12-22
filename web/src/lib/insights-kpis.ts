@@ -65,6 +65,22 @@ export function shareOfVoice(brandMentions: number, competitorMentions: number):
   return all > 0 ? round1((brandMentions / all) * 100) : null;
 }
 
+/**
+ * Named first (00587): of the answers that place the brand in a list, the %
+ * that place it first, one decimal.
+ */
+export function firstPlaceRate(firstPlace: number, placed: number): number | null {
+  return placed > 0 ? round1((firstPlace / placed) * 100) : null;
+}
+
+/**
+ * Citation share (00587): of every link the answers cite, the % pointing at
+ * the brand's own domains, one decimal.
+ */
+export function citationShare(ownCitations: number, allLinks: number): number | null {
+  return allLinks > 0 ? round1((ownCitations / allLinks) * 100) : null;
+}
+
 /** % of the answered prompts where the brand appeared at least once, one decimal. */
 export function coverage(visiblePrompts: number, activePrompts: number): number | null {
   return activePrompts > 0 ? round1((visiblePrompts / activePrompts) * 100) : null;
@@ -80,6 +96,9 @@ export interface KpiSeriesDay {
   shareOfVoice: number | null;
   avgPosition: number | null;
   citationRate: number | null;
+  /** Null for every day while the rollups predate 00587 (`rank_complete`). */
+  firstPlace: number | null;
+  citationShare: number | null;
 }
 
 const num = (v: unknown): number => Number(v ?? 0);
@@ -87,11 +106,17 @@ const num = (v: unknown): number => Number(v ?? 0);
 /**
  * The insights_kpi_series payload as sparkline points, or null when it
  * can't be used: missing, or read from rollup rows not yet rewritten since
- * 00131 — the cards then show no sparkline rather than a partial one.
+ * 00131 — the cards then show no sparkline rather than a partial one. Rows
+ * not rewritten since 00587 leave only Named first and Citation share out.
  */
 export function parseKpiSeries(raw: unknown): KpiSeriesDay[] | null {
-  const r = raw as { complete?: boolean; days?: Record<string, unknown>[] } | null;
+  const r = raw as {
+    complete?: boolean;
+    rank_complete?: boolean;
+    days?: Record<string, unknown>[];
+  } | null;
   if (!r || r.complete !== true) return null;
+  const ranked = r.rank_complete === true;
   return (r.days ?? []).map((d) => {
     const rates = kpiRates({
       answers: num(d.answers),
@@ -113,6 +138,8 @@ export function parseKpiSeries(raw: unknown): KpiSeriesDay[] | null {
       shareOfVoice: shareOfVoice(num(d.total_mentions), num(d.competitor_mentions)),
       avgPosition: rates.avgPosition,
       citationRate: rates.citationRate,
+      firstPlace: ranked ? firstPlaceRate(num(d.first_place_answers), num(d.position_count)) : null,
+      citationShare: ranked ? citationShare(num(d.total_citations), num(d.citation_links)) : null,
     };
   });
 }

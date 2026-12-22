@@ -1,0 +1,73 @@
+---
+title: 'Observability & Prometheus Metrics'
+description: 'Expose opt-in Prometheus metrics from the self-hosted Ansvisor API server and visualize them in Grafana.'
+---
+
+Ansvisor's API server includes an opt-in Prometheus `/metrics` endpoint in standard text exposition format (`text/plain; version=0.0.4`). Metrics are **disabled by default** (`METRICS_ENABLED` unset or `false`).
+
+## Enabling `/metrics`
+
+Choose one of two access patterns depending on your network topology:
+
+### Option A: Dedicated internal port (recommended in Docker / Kubernetes)
+
+Bind `/metrics` to a separate internal-only port so Prometheus can scrape it inside your cluster or Compose network without exposing it through your public reverse proxy:
+
+```bash
+METRICS_ENABLED=true
+METRICS_PORT=9464
+# Defaults to 127.0.0.1; set to 0.0.0.0 inside a container if scraped over the private network
+METRICS_HOST=0.0.0.0
+```
+
+You may optionally also set `METRICS_BEARER_TOKEN` to require bearer auth on the internal port.
+
+### Option B: Public server port with bearer token
+
+Serve `/metrics` on the main Express port protected by a static bearer token (compared in constant time):
+
+```bash
+METRICS_ENABLED=true
+METRICS_BEARER_TOKEN=replace-with-openssl-rand-hex-32
+```
+
+<Note>
+If `METRICS_ENABLED=true` is set without either `METRICS_BEARER_TOKEN` or `METRICS_PORT`, `GET /metrics` fails closed with HTTP `503` on the main port so metrics are never accidentally exposed publicly.
+</Note>
+
+## Exported metrics
+
+| Metric | Type | Labels | Description |
+| --- | --- | --- | --- |
+| `ansvisor_http_requests_total` | Counter | `method`, `route`, `status` | Total HTTP requests using normalized, low-cardinality route templates |
+| `ansvisor_http_request_duration_seconds` | Histogram | `method`, `route` | HTTP request duration in seconds |
+| `ansvisor_jobs_total` | Counter | `type`, `outcome` | Background jobs by type (`tracking`, `content`) and outcome (`completed`, `failed`, `cancelled`, `retried`) |
+| `ansvisor_jobs_active` | Gauge | `type` | Currently active background jobs by type |
+| `ansvisor_tracking_slots` | Gauge | `state` | Tracking concurrency slots (`active`, `draining`, `waiting_to_drain`) |
+| `ansvisor_tracking_run_duration_seconds` | Histogram | `source`, `outcome` | Tracking job execution duration in seconds |
+| `process_resident_memory_bytes` | Gauge | — | Process RSS memory in bytes |
+| `nodejs_heap_size_used_bytes` | Gauge | — | V8 heap used in bytes |
+| `nodejs_heap_size_total_bytes` | Gauge | — | V8 heap total in bytes |
+| `nodejs_external_memory_bytes` | Gauge | — | Node.js external memory in bytes |
+| `process_cpu_user_seconds_total` | Counter | — | User CPU time in seconds |
+| `process_cpu_system_seconds_total` | Counter | — | System CPU time in seconds |
+| `process_uptime_seconds` | Gauge | — | Process uptime in seconds |
+
+## Sample Prometheus scrape configuration
+
+```yaml
+scrape_configs:
+  - job_name: 'ansvisor-server'
+    scrape_interval: 15s
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['ansvisor-server:9464']
+    # Uncomment if METRICS_BEARER_TOKEN is set:
+    # authorization:
+    #   type: Bearer
+    #   credentials: '<your-metrics-bearer-token>'
+```
+
+## Grafana dashboard
+
+Import [`docs/self-host/grafana-dashboard.json`](https://github.com/ansvisor/ansvisor/blob/main/docs/self-host/grafana-dashboard.json) in Grafana (**Dashboards → Import → Upload dashboard JSON file**) and select your Prometheus data source. The dashboard includes panels for HTTP request rate & 5xx errors, p95 HTTP latency, active/draining tracking slots, background job outcomes, p95 tracking run duration, and Node.js memory usage.

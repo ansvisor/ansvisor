@@ -1,0 +1,7 @@
+/**
+ * The mark the Checkout return page leaves on Billing's address when an
+ * agency plan's first payment isn't confirmed yet (a bank debit): Billing
+ * says the plan opens once Stripe confirms it. Plain module: the return page
+ * and the plan cards read it.
+ */
+export const AGENCY_PENDING_PARAM = 'agency_pending';

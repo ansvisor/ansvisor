@@ -39,6 +39,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,6 +48,9 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* The Content Editor's own colours (see --editor-page below). */
+  --color-editor-page: var(--editor-page);
+  --color-editor-agent-card: var(--editor-agent-card);
 }
 
 /* The light theme's tokens. `.light` also gives them to a part of a dark
@@ -53,25 +58,28 @@
    Appearance's theme previews show both themes in either. */
 :root,
 .light {
-  /* Page ground a shade lighter than the sidebar, so white cards stand out. */
-  --background: oklch(0.985 0.001 106.4);
-  --foreground: oklch(0.145 0 0);
+  /* Warm ink text and warm borders (ansvisor.com) at the same lightness as
+     the greys they replace, so contrast holds. The page ground is the site's
+     warm stone (ansvisor.com's body, owner's call 12-06), so white cards
+     stand out. `--ring` (focus) is the logo's gold, never blue. */
+  --background: #f0eeea;
+  --foreground: #1c1a17;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: #1c1a17;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: #1c1a17;
+  --primary: #1c1a17;
+  --primary-foreground: #faf8f4;
+  --secondary: #f2efe9;
+  --secondary-foreground: #1c1a17;
+  --muted: #f2efe9;
+  --muted-foreground: #6e685e;
+  --accent: #f2efe9;
+  --accent-foreground: #1c1a17;
   --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #e2ded6;
+  --input: #e2ded6;
+  --ring: #e3b66a;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -85,37 +93,65 @@
   --chart-competitor-4: #ef4444;
   --chart-competitor-5: #0d9488;
   --radius: 0.625rem;
-  /* A step darker than the page, so the navigation reads as its own column;
-     the hover tone sits below it so items still highlight. */
-  --sidebar: oklch(0.945 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.91 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* The menu is an off-white a step lighter than the stone page, so it reads
+     light in screenshots too (owner's call, 10 Dec 2026; before: the stone
+     #e9e4dc). The page you're on is a white card lifted off it (NAV_ACTIVE);
+     a hover inside it is --sidebar-hover, a cream deep enough to show on
+     the off-white (`menu-surface`). */
+  --sidebar: #f8f6f2;
+  --sidebar-foreground: #1c1a17;
+  --sidebar-primary: #1c1a17;
+  --sidebar-primary-foreground: #faf8f4;
+  --sidebar-accent: #f2efe9;
+  --sidebar-accent-foreground: #1c1a17;
+  --sidebar-border: #e6e1d9;
+  --sidebar-hover: #eeeae3;
+  --sidebar-ring: #e3b66a;
+  /* The landing's warm light (ansvisor.com): one accent for what is yours,
+     live or next. `--gold` fills (a dot, a ring, a bar): the gold of the
+     logo's dot, the same in both themes; `--gold-foreground`
+     is gold text, a shade darker on the light ground so it reads at 4.5:1;
+     `--gold-glow` is the soft light behind a card's corner or a shine. */
+  --gold: #e3b66a;
+  --gold-foreground: #8a6420;
+  --gold-glow: rgb(232 201 141 / 38%);
+  --gold-pulse: rgb(28 26 23 / 35%);
+  /* The light across your own brand (brand-shine): white in the middle,
+     the gold of what is yours at its edges, so it shows on a white card. */
+  --brand-shine-core: rgb(255 255 255 / 95%);
+  --brand-shine-edge: rgb(232 201 141 / 45%);
+  /* The Content Editor's column, white off the stone ground, and its agent
+     card, a neutral grey on it, so the writing and the agent read apart
+     (owner's call, 2026-12-08). Only the editor reads these, and they are
+     values of their own, so a change here moves no other page and a change
+     elsewhere doesn't move the editor. Muted text on the grey: 5:1. */
+  --editor-page: #ffffff;
+  --editor-agent-card: #f4f4f5;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.87 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  /* Dark mode B (owner, 5 Dec 2026): the page and the menu share one tone and
+     the work area, a card, sits darker than both, so the eye goes to it.
+     Menus that float (popovers) stay a shade lighter. */
+  /* Warm ink, like the landing's dark cards, in place of pure grey. */
+  --background: #1c1a17;
+  --foreground: #f4f1ea;
+  --card: #13120f;
+  --card-foreground: #f4f1ea;
+  --popover: #24221e;
+  --popover-foreground: #f4f1ea;
+  --primary: #e2ddd3;
+  --primary-foreground: #1c1a17;
+  --secondary: #262420;
+  --secondary-foreground: #f4f1ea;
+  --muted: #262420;
+  --muted-foreground: #a8a196;
+  --accent: #2e2b26;
+  --accent-foreground: #f4f1ea;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: rgb(244 241 234 / 8%);
+  --input: rgb(244 241 234 / 13%);
+  --ring: #e3b66a;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -126,14 +162,24 @@
      Every competitor line reads at 3:1 or more on the card. */
   --chart-competitor-1: #93c5fd;
   --chart-competitor-3: #fb923c;
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar: #1c1a17;
+  --sidebar-foreground: #f4f1ea;
   --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.371 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-primary-foreground: #f4f1ea;
+  --sidebar-accent: #2e2b26;
+  --sidebar-accent-foreground: #f4f1ea;
+  --sidebar-hover: #2e2b26;
+  --sidebar-border: rgb(244 241 234 / 10%);
+  --sidebar-ring: #e3b66a;
+  --gold: #e3b66a;
+  --gold-foreground: #e8c98d;
+  --gold-glow: rgb(242 214 168 / 22%);
+  --gold-pulse: rgb(232 201 141 / 45%);
+  --brand-shine-core: rgb(255 255 255 / 24%);
+  --brand-shine-edge: rgb(232 201 141 / 18%);
+  /* The Content Editor's, as the dark page and muted were before. */
+  --editor-page: #1c1a17;
+  --editor-agent-card: #262420;
 }
 
 @layer base {
@@ -145,6 +191,12 @@
   }
   html {
     @apply font-sans;
+  }
+  /* A sideways swipe on a trackpad scrolls what's under it, never the
+     browser back or forward to another page (the owner, 5 Dec 2026). */
+  html,
+  body {
+    overscroll-behavior-x: none;
   }
 }
 
@@ -167,6 +219,81 @@
   }
   &::-webkit-scrollbar-thumb:hover {
     background: color-mix(in oklab, var(--foreground) 30%, transparent);
+  }
+}
+
+/* The dashboard's main scroll (every page): a scrollbar that stays in view,
+   so a long page shows it goes on (the owner, 21 Dec 2026) — macOS hides its
+   own until you scroll. 8px, a quiet rounded thumb on a clear track, darker
+   on hover. Chrome, Edge and Safari draw a styled ::-webkit-scrollbar always,
+   but only while the standard properties are auto; other browsers get their
+   thin one. The gutter is kept on short pages too, so nothing shifts. */
+@utility page-scroll {
+  scrollbar-gutter: stable;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
+  }
+}
+
+/* The left menu's surface: inside it the cream of a hover, an open menu
+   and initials is --sidebar-hover, a step deeper than elsewhere, so it shows
+   on the off-white menu. Dark mode's is its usual accent. */
+@utility menu-surface {
+  --sidebar-accent: var(--sidebar-hover);
+}
+
+/* A table that scrolls sideways (Table's scrollHint): a thin scrollbar that
+   stays in view, as macOS hides its own until you scroll. Chrome, Edge and
+   Safari draw a styled ::-webkit-scrollbar always, but only while the
+   standard properties are auto (a Chat page above sets them, and they're
+   inherited); other browsers get their thin one. 6px: the fades stop above it.
+   A pinned header's table also scrolls down inside its own height: that
+   scrollbar is as thin, and the corner between the two stays clear. */
+@utility table-scroll {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-track {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--foreground) 38%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
   }
 }
 
@@ -608,5 +735,181 @@
     transition: none !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
+  }
+}
+
+/*
+ * The landing's light, for the product (ansvisor.com's buttons and cards):
+ * a band of light that crosses a button, a ring that pulses out of it, a
+ * warm light in a card's corner. Rules of use: one shining button a screen
+ * (Button's `hero`), gold only for what is the person's own, live or next,
+ * never on a number or a word's colour. Every motion stops with reduced
+ * motion; the colours stay.
+ */
+@utility glow-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: -45%;
+    width: 35%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 30%), transparent);
+    animation: glow-shine 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  &:where(.dark *)::after {
+    background: linear-gradient(100deg, transparent, rgb(28 26 23 / 14%), transparent);
+  }
+}
+
+/*
+ * The same band, once, when the pointer comes over it: every other dark
+ * button. The band is a gradient slid across the button itself (no
+ * overflow:hidden), so a badge or dot hanging off a button is never clipped. In
+ * the components layer, so a button's own `absolute` or `sticky` still wins.
+ */
+@layer components {
+  .glow-shine-hover {
+    position: relative;
+  }
+  .glow-shine-hover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        100deg,
+        transparent 42%,
+        rgb(255 255 255 / 30%) 50%,
+        transparent 58%
+      )
+      no-repeat 100% 0 / 250% 100%;
+    pointer-events: none;
+  }
+  .glow-shine-hover:where(.dark *)::after {
+    background-image: linear-gradient(
+      100deg,
+      transparent 42%,
+      rgb(28 26 23 / 14%) 50%,
+      transparent 58%
+    );
+  }
+  .glow-shine-hover:hover::after {
+    background-position: 0 0;
+    transition: background-position 0.7s ease;
+  }
+}
+
+/*
+ * The light that crosses the person's own brand (owner's mockup, 14 Dec
+ * 2026): the menu's brand switcher, your row on the Leaderboard, your card on
+ * Competitors and your brand in setup. It crosses once when the brand first
+ * shows in a session and each time the pointer comes onto it (useBrandShine
+ * sets `data-brand-shine`), behind the words; `brand-shine-over` lays it over
+ * a logo instead. In the components layer, so an element's own position wins.
+ */
+@layer components {
+  .brand-shine {
+    position: relative;
+    isolation: isolate;
+  }
+  .brand-shine[data-brand-shine='play']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(
+        100deg,
+        transparent 38%,
+        var(--brand-shine-edge) 45%,
+        var(--brand-shine-core) 50%,
+        var(--brand-shine-edge) 55%,
+        transparent 62%
+      )
+      no-repeat 100% 0 / 300% 100%;
+    animation: brand-shine 0.9s cubic-bezier(0.45, 0, 0.2, 1) both;
+    pointer-events: none;
+  }
+  .brand-shine-over[data-brand-shine='play']::after {
+    z-index: 1;
+  }
+}
+
+/* A ring that pulses out of the screen's one main button. */
+@utility glow-pulse {
+  animation: glow-pulse 2.6s ease-out infinite;
+}
+
+@keyframes glow-shine {
+  0%,
+  60% {
+    left: -45%;
+  }
+  100% {
+    left: 120%;
+  }
+}
+
+/* From off the left edge to off the right one (the band is 300% wide). */
+@keyframes brand-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes glow-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--gold-pulse);
+  }
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/*
+ * Motion's own rules (owner's mockup, idea 17, 5 Dec 2026): every light and
+ * move uses one of three speeds, so they feel like one product.
+ *   fast   150 ms   hover, focus, selection: felt, never waited for
+ *   medium 250 ms   a panel opening, a tab switch, a notice arriving
+ *   slow   2.6–3.2 s loops, only the main button's light, a pulse and "working"
+ * With reduced motion every animation and transition stops; the colours stay.
+ */
+:root {
+  --motion-fast: 150ms;
+  --motion-medium: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-shine::after,
+  .glow-pulse {
+    animation: none !important;
+  }
+  .glow-shine-hover:hover::after {
+    transition: none !important;
+    background-position: 100% 0;
+  }
+  .brand-shine[data-brand-shine]::after {
+    display: none;
   }
 }

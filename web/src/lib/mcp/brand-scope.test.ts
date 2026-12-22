@@ -138,6 +138,7 @@ describe("a Selected-brands key on a brand that wasn't shared", () => {
     ['listTopicsFor', () => data.listTopicsFor(SELECTED, 'b1')],
     ['listTopicSuggestionsFor', () => data.listTopicSuggestionsFor(SELECTED, 'b1')],
     ['listPromptSuggestionsFor', () => data.listPromptSuggestionsFor(SELECTED, 'b1')],
+    ['listPromptSuggestionsForAgents', () => data.listPromptSuggestionsForAgents(SELECTED, 'b1')],
     ['listPromptsFor', () => data.listPromptsFor(SELECTED, { brandId: 'b1' })],
     [
       'listContentOpportunitiesFor',

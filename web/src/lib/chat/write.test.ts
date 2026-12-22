@@ -69,6 +69,13 @@ vi.mock('@/lib/actions/content', () => ({ updateOpportunityStatus: vi.fn() }));
 vi.mock('@/lib/actions/prompt-suggestions', () => ({ dismissSuggestion: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => ({ addTopicPrompts: vi.fn(), pauseBrandPrompts: vi.fn() }));
 vi.mock('@/lib/actions/topic', () => ({ addBrandTopic: vi.fn(), renameBrandTopic: vi.fn() }));
+// Playbook's writes: the page's own server actions.
+vi.mock('@/lib/actions/playbooks', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  startPlaybook: async () => ({ ok: true }),
+  assignPlaybookStep: async () => ({ ok: true }),
+  skipPlaybookStep: async () => ({ ok: true }),
+}));
 vi.mock('@/lib/actions/competitor', () => ({
   addCompetitors: vi.fn(),
   removeBrandCompetitor: vi.fn(),
@@ -164,6 +171,9 @@ const INPUTS: Record<string, unknown> = {
     competitors: [{ name: 'Profound', domain: 'tryprofound.com' }],
   },
   remove_competitor: { brand_id: BRAND, competitor_id: COMPETITOR },
+  set_playbook_goal: { brand_id: BRAND, goal: 'compare' },
+  assign_playbook_step: { brand_id: BRAND, step: 'google', assignee_id: null },
+  skip_playbook_step: { brand_id: BRAND, step: 'google', skipped: true },
   // W2-10: Chat's Action Center changes (testing/action-center-fixtures.ts).
   create_action: {
     brand_id: BRAND,

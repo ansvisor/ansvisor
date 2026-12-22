@@ -17,6 +17,10 @@ import { logger } from '../logger.js';
 import { sendEmail } from '../email.js';
 import { chatgptFanoutMode } from '../chatgpt-fanout.js';
 import { unavailablePlatforms } from '../answer-providers/index.js';
+import { TALLY_HOURS, sentimentTally } from '../sentiment-failures.js';
+import { RESTART_REASON } from '../job-manager.js';
+import { isCloud } from '../../config/plans.js';
+import { lastDueStart, trackingZoneOf } from '../tracking-schedule.js';
 
 /** The page reads' statement timeout, and the share of it that warns. */
 export const READ_BUDGET_S = 8;
@@ -53,7 +57,6 @@ export const PROBES = [
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const STUCK_AFTER_MS = 2 * 60 * 60 * 1000;
-const RESTART_REASON = 'Server restarted during execution';
 
 /** green / yellow / red for one timed read. */
 export function probeStatus(seconds) {
@@ -90,6 +93,38 @@ async function runProbes() {
   return { results };
 }
 
+/**
+ * How long a brand's daily run has to finish before this report counts it:
+ * the 02:00 UTC batch has four hours before the 06:00 report, and a brand
+ * with a tracking time zone gets as long after its own start.
+ */
+export const NIGHTLY_GRACE_MS = 4 * 3600_000;
+
+/**
+ * From when each brand's completed nightly run counts (brand id → ISO): the
+ * last 24h, or, for a brand with a tracking time zone on the cloud (00627),
+ * from its latest daily start at least NIGHTLY_GRACE_MS ago when that's
+ * earlier. A brand that runs later in the day than this report (New York's
+ * 03:00 is 08:00 UTC) is judged by its run of the day before; one that ran
+ * shortly before it, by the run before that until the grace is over.
+ */
+async function nightlySince(ids, now, since) {
+  const out = new Map(ids.map((id) => [id, since]));
+  if (ids.length === 0 || !isCloud()) return out;
+  const { data, error } = await supabaseAdmin
+    .from('brands')
+    .select('id, tracking_time_zone')
+    .in('id', ids);
+  if (error) throw new Error(error.message);
+  for (const brand of data ?? []) {
+    const zone = trackingZoneOf(brand);
+    if (!zone) continue;
+    const due = lastDueStart(zone, now - NIGHTLY_GRACE_MS);
+    if (due && due.getTime() < Date.parse(since)) out.set(brand.id, due.toISOString());
+  }
+  return out;
+}
+
 async function brandNames(ids) {
   if (ids.length === 0) return new Map();
   const { data } = await supabaseAdmin.from('brands').select('id, name').in('id', ids);
@@ -98,7 +133,9 @@ async function brandNames(ids) {
 
 /**
  * The last 24h of nightly (non-manual) tracking jobs, and the brands that ran
- * nightly in the week before but have no completed run in the last 24h.
+ * nightly in the week before but have no completed run in the last 24h (for
+ * a brand with a tracking time zone, since its latest daily start that is
+ * due: nightlySince).
  */
 async function checkNightlyRuns(now) {
   const since = new Date(now - DAY_MS).toISOString();
@@ -124,10 +161,17 @@ async function checkNightlyRuns(now) {
   );
 
   const ranBefore = new Set(nightly.filter((j) => j.created_at < since).map((j) => j.brand_id));
-  const completedRecently = new Set(
-    recent.filter((j) => j.status === 'completed').map((j) => j.brand_id),
+  const sinceOf = await nightlySince([...ranBefore], now, since);
+  const completedSince = new Set(
+    nightly
+      .filter(
+        (j) =>
+          j.status === 'completed' &&
+          Date.parse(j.created_at) >= Date.parse(sinceOf.get(j.brand_id) ?? since),
+      )
+      .map((j) => j.brand_id),
   );
-  const missing = [...ranBefore].filter((id) => !completedRecently.has(id));
+  const missing = [...ranBefore].filter((id) => !completedSince.has(id));
 
   const names = await brandNames([
     ...new Set([...failed, ...stuck].map((j) => j.brand_id).concat(missing)),
@@ -308,6 +352,19 @@ export function fanoutDropped(p) {
   );
 }
 
+/**
+ * Sentiment analysis (sentiment-failures.js). A failed analysis saves the
+ * answer as neutral, and from 12 Dec 2026 every one failed for days: Net
+ * sentiment read 0 and nothing said so. Flagged from this share of the last
+ * day's analyses on this server; the odd failure isn't.
+ */
+export const SENTIMENT_FAILURE_RATIO = 0.05;
+
+/** Whether the tally's failures are worth a person's attention. */
+export function sentimentFailing(tally) {
+  return tally?.failed > 0 && tally.failed >= tally.analysed * SENTIMENT_FAILURE_RATIO;
+}
+
 /** A share as a whole percent; a small non-zero one says so rather than "0%". */
 const percent = (rate) =>
   rate == null ? '–' : rate > 0 && rate < 0.01 ? '<1%' : `${Math.round(rate * 100)}%`;
@@ -338,6 +395,7 @@ export async function collectHealthReport(now = Date.now()) {
   const cloro = await section('cloro', () => checkCloro(now));
   const fanout = await section('fanout', () => checkFanout(now));
   const actionCounts = await section('actionCounts', checkActionCounts);
+  const sentiment = await section('sentiment', () => sentimentTally(now));
   return {
     generatedAt: new Date(now).toISOString(),
     serverUptimeHours: Math.round((process.uptime() / 3600) * 10) / 10,
@@ -346,6 +404,7 @@ export async function collectHealthReport(now = Date.now()) {
     cloro,
     fanout,
     actionCounts,
+    sentiment,
   };
 }
 
@@ -434,6 +493,18 @@ export function findIssues(report) {
       );
     }
   }
+
+  // Reports from before the sentiment tally have none.
+  const sentiment = report.sentiment ?? {};
+  if (sentimentFailing(sentiment)) {
+    issues.push(
+      `${sentiment.failed} of ${sentiment.analysed} sentiment analyses failed in the last ` +
+        `${sentiment.hours}h, so those answers were saved as neutral — check the sentiment ` +
+        'models (DECIDER_PROVIDER, SENTIMENT_MODEL) and their keys, then repair the answers ' +
+        'on the staff Sentiment page (/dashboard/admin/sentiment)' +
+        (sentiment.lastError ? `. Last error: ${sentiment.lastError}` : ''),
+    );
+  }
   return issues;
 }
 
@@ -470,6 +541,16 @@ function fanoutTable(fanout) {
   return rows
     ? `<table cellpadding="4" style="border-collapse:collapse;"><tr><th align="left">Platform</th><th align="left">Last 24h</th><th align="left">${BASELINE_DAYS} days before</th></tr>${rows}</table>`
     : '<p>No answers.</p>';
+}
+
+function sentimentBlock(tally) {
+  if (!tally) return '<p>Not checked.</p>';
+  if (tally.error) return `<p>Could not check: ${escapeHtml(tally.error)}</p>`;
+  const style = sentimentFailing(tally) ? ' style="color:#dc2626;font-weight:600;"' : '';
+  const last = tally.lastError
+    ? `<p>Last error (${escapeHtml(tally.lastErrorAt)}): ${escapeHtml(tally.lastError)}</p>`
+    : '';
+  return `<p${style}>${tally.analysed} answers analysed, ${tally.failed} failed (saved as neutral).</p>${last}`;
 }
 
 function actionCountsBlock(counts) {
@@ -527,6 +608,8 @@ export function renderHealthEmail(report) {
   ${fanoutTable(report.fanout)}
   <h3>Action counts (one count per action)</h3>
   ${actionCountsBlock(report.actionCounts)}
+  <h3>Sentiment analysis (this server, last ${TALLY_HOURS}h)</h3>
+  ${sentimentBlock(report.sentiment)}
   <h3>Server</h3>
   <p>Uptime: ${report.serverUptimeHours}h. Cloro tasks pending over an hour: ${
     report.cloro.pendingOverAnHour ?? 'unknown'

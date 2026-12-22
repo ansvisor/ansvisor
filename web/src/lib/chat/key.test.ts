@@ -118,6 +118,12 @@ describe('ownKeyAllowed', () => {
     expect(at('growth', true, '2026-11-09T00:00:00Z')).toBe(false);
     expect(ownKeyAllowed(null)).toBe(false);
   });
+
+  it('keeps own keys from an agency contract plan, Enterprise with Growth features (00618)', () => {
+    const now = Date.parse('2026-11-10T00:00:00Z');
+    expect(ownKeyAllowed({ ...orgOn('enterprise'), contract_plan: 'agency_10' }, now)).toBe(false);
+    expect(ownKeyAllowed({ ...orgOn('enterprise'), contract_plan: null }, now)).toBe(true);
+  });
 });
 
 describe('ownKeyAccess', () => {

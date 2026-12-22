@@ -1,18 +1,20 @@
 ---
 title: "Prompts"
-description: "Manage tracked prompts, read their estimated AI search volume, and turn a prompt into content."
+description: "Manage tracked prompts, read how much demand each one has, and turn a prompt into content."
 ---
 
 ## Four tabs
 
-The **Prompts** page (`/dashboard/prompts`) has four tabs. The **Prompts** item in the sidebar opens onto the same views: Tracked Prompts, Prompt Suggestions, Topics, Query Fan-outs and Insights.
+The **Prompts** page (`/dashboard/prompts`) has four tabs, the same views the **Prompts** item in the sidebar opens:
 
-- **Prompts** — your prompt list. A switch above the filters picks **Tracked Prompts** (`/dashboard/prompts/tracked`) or **Prompt Suggestions** (`/dashboard/prompts/suggestions`)
+- **Tracked** (`/dashboard/prompts/tracked`) — your tracked prompts, each with its visibility, mentions, citations, position and [demand](#demand)
+- **Suggestions** (`/dashboard/prompts/suggestions`) — prompt ideas to track next (see [Prompt Suggestions](#prompt-suggestions))
 - **Topics** (`/dashboard/prompts/topics`) — your tracked prompts grouped by theme
-- **Query Fan-out** (`/dashboard/prompts/fan-outs`) — the searches AI engines ran behind their answers. ChatGPT's are sampled one day a week for each prompt (see [ChatGPT fan-out](#chatgpt-fan-out))
-- **Insights** (`/dashboard/prompts/insights`) — estimated AI search volume, intent and the highest-demand prompts
+- **Fan-outs** (`/dashboard/prompts/fan-outs`) — the searches AI engines ran behind their answers. ChatGPT's are sampled one day a week for each prompt (see [ChatGPT fan-out](#chatgpt-fan-out))
 
-The date range (24h, 7d, 30d, 90d or custom) applies to Prompts, Topics and Query Fan-out, and carries over when you switch tabs. Insights has no range: volume estimates aren't tied to a period.
+The date range (24h, 7d, 30d, 90d or custom) applies to Tracked, Topics and Fan-outs, and carries over when you switch tabs.
+
+The **Volumes** tab (named **Insights** before) and its **Similar Topics** page were removed on 14 December 2026. Their addresses, `/dashboard/prompts/insights` and `/dashboard/prompts/similar-topics`, open Tracked.
 
 ## Topics
 
@@ -64,7 +66,7 @@ Click a prompt's text to open its own page, with its visibility, mentions, citat
 
 **Columns**, beside the search box, picks the table's columns: tick one to show or hide it, and drag it (or use its arrows) to move it. **Prompt** always shows. Your columns are saved for you on this brand; nobody else's table changes.
 
-Admins and managers can tick **Share with everyone on <brand>**: their columns become the brand's view, which everyone without columns of their own sees. Anyone can still change their own, and **Reset** goes back to the brand's view, or to the default columns when the brand has none.
+Admins and managers can tick **Share with everyone on** the brand: their columns become the brand's view, which everyone without columns of their own sees. Anyone can still change their own, and **Reset** goes back to the brand's view, or to the default columns when the brand has none.
 
 ### Location columns and the Locations view
 
@@ -137,10 +139,12 @@ Late and Missing list the furthest behind first. A prompt with no answers in the
 
 Open **Prompts → Prompt Suggestions**. Each refresh writes up to 25 prompt ideas, each with a topic label and a one-line reason. They come from four sources, and the **Source** filter shows one at a time:
 
-- **Ansvisor Agents** — written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range (see [Estimated AI search volume](#estimated-ai-search-volume)).
+- **Ansvisor Agents** — written by AI from your brand and tracking data.
 - **Google Search Console** — queries people already search, with their impressions a month.
 - **Google Analytics (GA4)** — pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.
 - **Your catalog** — for an online shop with a product catalog, the questions a shopper asks before buying in its categories, using their price bands ("best hiking backpacks under $150"). Hover the badge for the category; the **Shopping** filter lists them.
+
+Each source's label has its own colour: Search Console green, Analytics orange, DataForSEO purple and Business Hub teal; your own topic and catalog labels are gold, and Ansvisor Agents stays plain.
 
 When Search Console or Analytics is connected, a share of each refresh is drawn from their data, and a few shopping questions from the catalog when the brand has one. Use **Search prompts…** to narrow the list, `+` to add a suggestion, `×` to dismiss it and **New** to generate a fresh list. **Clear All** dismisses the AI suggestions listed; Search Console and Analytics suggestions are kept, so dismiss those one by one.
 
@@ -155,6 +159,12 @@ When your plan's prompt limit stops it partway, an amber note sits above the lis
 
 On Growth and Enterprise the note says "Contact us to raise your limit" instead of "Upgrade your plan". **Go to Tracked Prompts** opens the list where you can pause prompts; the note's other buttons upgrade the plan or contact us. Pausing as many prompts as the note names frees enough room for the rest. Self-hosted installs have no prompt limit, so everything listed is added.
 
+### Discover new areas
+
+Above the list, admins and managers see **Discover new areas**: topics the brand doesn't track yet, ideas from its own data first (**From your catalog**, then **From AI searches**: searches AI engines made in at least two of its answers over 30 days), then **AI research**. A new brand's first ideas are written once its first answers are in. Two show, and **Show N more** shows the rest. The Topics tab's **Topic Suggestions** strip and Today's **Open a new area** (a brand's first two weeks) link here. **New topics**, beside **New prompts** in the toolbar, gets up to 10 fresh ideas and brings the card back after **×** hides it.
+
+**Get prompt ideas** writes five prompts for a topic, all ticked; on an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, the topic isn't either. **Cancel** saves nothing. A new topic is never needed to add prompts: the suggestions below go to the brand's existing topics.
+
 ### How AI suggestions are written
 
 The suggestion engine considers five signals:
@@ -163,71 +173,53 @@ The suggestion engine considers five signals:
 2. Existing tracked prompts (so it doesn't duplicate)
 3. Existing topics (so it reuses your topic labels when relevant)
 4. Top 12 competitors cited in your last 200 tracked AI responses
-5. The estimated volumes of your tracked prompts (so its own estimates stay in proportion)
+5. How much your tracked prompts are searched (so it can rank its own ideas against them)
 
 <Tip>
 Suggestions have a 48-hour TTL. Click **New** to regenerate when you've made content changes or want fresh ideas.
 </Tip>
 
-## Estimated AI search volume
+## Demand
 
-AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an **estimate**. It is shown as a range, such as **540–2k**, never as a single number, and carries a dashed **Estimate** badge.
+AI assistants don't publish how often people ask them something, so Ansvisor shows no number of AI searches. **Demand** shows instead how much each prompt is searched on Google, compared with your other prompts, as five green bars: more bars, more searches.
 
-### How it's estimated
+- A prompt's keywords, picked when it is [analyzed](#how-prompts-are-analyzed), come in two groups: its own, made of the prompt's words, and broader searches close to its topic that feed it.
+- A prompt's total is the monthly Google searches (Google Keyword Planner data, through DataForSEO) of its own keywords, added up. The broader searches don't count.
+- Your active prompts are ranked by that total in fifths: the most searched fifth gets 5 bars, the least searched 1. Equal totals get the same bars, and a paused prompt is placed among the active ones.
+- Own keywords with too few Google searches leave the bars empty: a niche question, often easier to win.
+- A prompt not analyzed yet says **Not enough data**.
+- Searches are read for the brand's country (its region in Brand settings), or worldwide when Ansvisor has no Google data for that region.
 
-The method note reads:
+Prompts analyzed before 15 December 2026 have one group of keywords, made for the prompt's category. The nightly analysis makes them again, a brand at a time; until all of a brand's active prompts have their own keywords, the brand's bars count every keyword and the card shows one list.
 
-> The median monthly Google searches for this prompt's related keywords × the share of Google searches that now get an AI answer (45%).
+Search Console and the other [real-demand signals](#real-demand) don't change Demand, so it's the same whether or not a brand connects Search Console.
 
-- When a prompt's volume is analyzed, Ansvisor picks five short Google keywords for its category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume (**Google Vol.**).
-- The share of Google searches that get an AI answer is 45% by default. The Insights tab shows it as **AI Adoption Rate**; a self-hosted server can change it with `AI_VOLUME_MULTIPLIER` (see [Environment variables](/self-host/env-variables)).
-- The range is the AI share of the middle half of the keywords, kept within half to twice the estimate and at least 25% either side of it. With only one keyword to go by, the range is half to twice the estimate.
+**The keyword card.** Point at the bars, or focus them, for a card with:
 
-### Confidence
+- the prompt, the words its own keywords are made of marked green;
+- **From your prompt** (*sets the bars*): its own keywords, each with its monthly searches, and **Your prompt's searches** a month;
+- **Broader searches that feed it** (*context*): the broader keywords, in gray, and their total;
+- a line on what the searches mean, or, when its own words are searched too little, how many searches feed its topic;
+- where the prompt stands among your prompts, and the country the searches were read for.
 
-| Confidence | When |
-|---|---|
-| **High** | At least 3 of the prompt's keywords have Google search data, and the middle half of them are within 4× of each other |
-| **Medium** | At least 2 have data, within 15× of each other |
-| **Low** | Anything else, including an estimate of 0 |
+Keywords Google returned no searches for show **—**. Close keywords can share searches, so a total can count some twice.
 
-Volumes fetched over six months ago count one level less; **Refresh Volumes** on the Insights tab gets newer ones.
+Where a word is needed (Chat, the MCP server and exports), the bars are named as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.
 
-A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own: **High Opportunity Prompts** leaves it out, and sorting Tracked Prompts by **Volume** puts it after the confident estimates, before prompts with no volume.
+### Where you see it
 
-### Reading a range
+- **Tracked Prompts** — the **Demand** column, with the keyword card. Click it to sort by the total: most searched first, prompts without data last. Its (i) says what it's based on. **Competition** starts hidden; **Columns** shows it.
+- **Tracked Prompts → Export CSV** — one `demand` column (`high`, `medium`, `low` or empty), beside `intent`.
+- **A prompt's page** — the **Demand** card in the KPI row: the same bars, with the prompt's Google searches a month and the keyword card.
+- **The Action Center** — an action's **Affected** tab shows each prompt's bars and keyword card, ranked among all the brand's prompts as Tracked ranks them. Its Copy Data, CSV and Excel exports give the level.
+- **Site Audit** — a page's suggested target prompts aren't tracked yet, so each gets a level ranked among the suggestions shown there.
+- **Chat and the [MCP server](/guides/mcp-server)** — the level, and no AI search numbers.
 
-Hover or focus a range or its badge (it is keyboard-reachable) to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.
-
-**Measured numbers never carry the badge** — for example your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. If a number has no Estimate badge, it was counted, not estimated.
-
-Some estimates are built differently, and their note says so:
-
-- **Totals and averages** (Insights' **Total Est. AI Volume** and **Avg. AI Volume**, Similar Topics' **Est. AI Volume**) — the sum of the lows to the sum of the highs. The total is high-confidence when at least 80% of its volume is high-confidence, low when more than half is low-confidence, and medium otherwise. The note gives the mix, such as "2 high, 3 medium, 1 low".
-- **One keyword** (each row of Similar Topics) — the keyword's Google volume is measured and only the AI share is assumed, so it is Medium with a ±25% range (Low without volume data, or over six months old).
-- **An AI's guess** (Prompt Suggestions from Ansvisor Agents, and the Visibility page's Opportunities) — no keyword behind it is measured yet, so it is always Low: grey, half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches.
-
-### Where you see estimates
-
-- **Tracked Prompts** — the **Volume** column
-- **A prompt's page** — an **AI searches a month** card, when the prompt has a volume. The **Demand** card beside it is measured, not estimated (see [Real demand](#real-demand))
-- **Insights** — **Total Est. AI Volume**, **Avg. AI Volume**, the **Prompt Volumes** table's **Est. AI Vol.** column, **High Opportunity Prompts**, and the Prompt Volumes chart's tooltip
-- **Similar Topics** — the Insights card's **See all** page (`/dashboard/prompts/similar-topics`)
-- **Prompt Suggestions** — each AI suggestion's `/mo` range
-- **Outside Prompts** — the Action Center's affected prompts and topic opportunities, the Visibility page's Opportunities, and a content opportunity's **Est. AI Volume**
-
-### Estimates in exports
-
-Exports mark estimated volumes, so a spreadsheet doesn't read them as counts:
-
-- **Tracked Prompts → Export CSV** adds `volume_type` (`estimate`), `volume_confidence`, `est_ai_volume_low`, `est_ai_volume_high` and `volume_date` after `est_ai_volume`. `est_ai_volume` stays the single point estimate that sorting and totals use.
-- **Action Center → Export CSV / Export Excel** gives the volume as a range, followed by `volume_type` and `volume_confidence`.
-- **A content opportunity's Copy All Data and exports** give **Est. AI volume** as a range, with **Volume type** and **Volume confidence**.
-- The [MCP server](/guides/mcp-server)'s `get_prompt_volumes` returns `est_ai_volume_low`, `est_ai_volume_high`, `volume_confidence` and `volume_type` with each row.
+Ansvisor still estimates AI searches behind the scenes, to order suggestions, opportunities and actions: the median of a prompt's keyword searches times the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it with `AI_VOLUME_MULTIPLIER`, see [Environment variables](/self-host/env-variables)). Demand doesn't use the estimate, and no page, export, e-mail, Chat answer or MCP tool shows it.
 
 ## Real demand
 
-The estimate says how many AI searches a prompt might get. A prompt's page also shows whether people really ask it, under **Demand · is this asked for real?**: four measured signals, each with its source and the day it was read.
+A prompt's page shows whether people really ask it, under **Demand · is this asked for real?**: four measured signals, each with its source and the day it was read. They feed the Action Center's [Priority Score](#the-signal-level-and-the-priority-score); they don't change the **Demand** bars.
 
 | Signal | What it shows | Read |
 |---|---|---|
@@ -236,19 +228,19 @@ The estimate says how many AI searches a prompt might get. A prompt's page also 
 | **People Also Ask** | The related questions Google shows for the keyword | About once a week |
 | **YouTube** | The views across YouTube's top videos for the keyword, and the most viewed one | About once a week |
 
-Google Trends, People Also Ask and YouTube are read for the keyword with the most Google searches in the prompt's [volume analysis](#volume-analysis-insights-tab), with its location and language, so a prompt needs its volume analyzed first. A query matches a prompt when most of its words are in the prompt, the same rule the Action Center uses for Search Console signals.
+Google Trends, People Also Ask and YouTube are read for the keyword with the most Google searches in the prompt's [analysis](#how-prompts-are-analyzed), with its location and language, so a prompt is analyzed first. A query matches a prompt when most of its words are in the prompt, the same rule the Action Center uses for Search Console signals.
 
 <Note>
 The weekly reads (Google Trends, People Also Ask and YouTube) are off by default: each one is a paid DataForSEO task. A self-hosted server turns them on with `DEMAND_SIGNALS` (see [Environment variables](/self-host/env-variables)). Until then their cards say **Weekly reads aren't turned on yet**. Search Console is read every night either way.
 </Note>
 
-When a signal isn't there, its card says why: **Connect Search Console to see real clicks** (with a **Connect** button for admins and managers), a Search Console property to pick for the brand, the first sync still running, **Analyze volume first**, a keyword Google has no searches for, being read, or not read yet.
+When a signal isn't there, its card says why: **Connect Search Console to see real clicks** (with a **Connect** button for admins and managers), a Search Console property to pick for the brand, the first sync still running, the keyword analysis still to run (it runs every night), a keyword Google has no searches for, being read, or not read yet.
 
 **Track a question.** Each People Also Ask question has a **+ Track** button: one click adds it as a tracked prompt in the prompt's topic, within your plan's prompt limit. A question your brand already tracks, however it's written (case, accents and punctuation aside), shows **Tracked** instead and isn't added twice.
 
-### Demand level
+### Signal level
 
-The signals read come to a **demand level**, shown in the prompt's KPI row as **Demand · High** with how many of the four signals were read, for example **3 of 4 signals**. It carries a **Measured** badge, never **Estimate**.
+The signals read come to a **signal level**, **High**, **Medium** or **Low**, named in the note under the signal cards, for example *Signal level High raises the Priority Score of Action Center actions about this prompt.* It is read from real searches, not estimated, and it is separate from the **Demand** bars in the KPI row.
 
 Each signal read gives 2 points when it's strong, 1 when there is some, 0 otherwise:
 
@@ -259,19 +251,19 @@ Each signal read gives 2 points when it's strong, 1 when there is some, 0 otherw
 
 The level is the share of the points the signals read could give: **High** at 60% or more with at least two signals read, **Medium** at 30% or more, **Low** below. A signal that was read and found nothing counts; one never read doesn't.
 
-### Demand and the Priority Score
+### The signal level and the Priority Score
 
-The level feeds the [Priority Score](/guides/action-center#the-priority-score) of the Action Center's actions about the prompt. **High** raises its demand to at least what about 2,500 monthly AI searches would give, **Medium** to about 160; **Low** leaves it as it is, because signals that found little don't prove nobody asks. When a prompt's level changes, the brand's open actions are scored again that night, and **Why this priority?** names a High or Medium level, for example *measured demand High*. Low isn't named, since it doesn't change the score.
+The signal level feeds the [Priority Score](/guides/action-center#the-priority-score) of the Action Center's actions about the prompt. **High** raises the score's demand part to at least that of a much-searched prompt, **Medium** to that of a moderately searched one; **Low** leaves it as it is, because signals that found little don't prove nobody asks. When a prompt's level changes, the brand's open actions are scored again that night, and **Why this priority?** names a High or Medium level, for example *measured demand High*. Low isn't named, since it doesn't change the score.
 
-## Volume Analysis (Insights tab)
+## How prompts are analyzed
 
-Volumes come from an analysis you run: **Analyze Volumes** the first time, **Analyze New Prompts** for prompts added since, **Refresh Volumes** for newer Google data, and **Re-analyze Keywords** to analyze every prompt again, keywords included. Each analysis counts against a monthly quota on cloud plans; the toolbar shows how many are left. Tracked Prompts also warns when some prompts haven't been analyzed yet.
+There is nothing to run by hand: every night, Ansvisor analyzes the tracked prompts that need it.
 
-For analyzed prompts you'll see:
+- A tracked prompt with no analysis yet gets one: Ansvisor picks two or three Google searches made of its own words and two or three broader ones close to its topic (a search with a word the prompt doesn't have is moved to the broader ones), reads their monthly Google searches, and sets its **Intent** (Comparison, How-to, What is, Best / Top, vs. / Review, Recommendation, Problem Solving or Other) and **Competition**.
+- When a brand's analyses are over six months old, their Google searches are read again.
+- A prompt analyzed before 15 December 2026 is analyzed again, so its own keywords are told apart. This shares the nightly limit with new prompts, so a large brand may take a few nights.
 
-- **Estimated monthly AI volume**, as a range with its confidence (above)
-- **Intent** — Comparison, How-to, What is, Best / Top, vs. / Review, Recommendation, Problem Solving or Other
-- **Similar Topics** — the most-searched keyword clusters across your prompts
+A prompt you add today usually has its **Demand** the next day; until then it says **Not enough data**. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed.
 
 ## Create content from a prompt
 
@@ -315,7 +307,7 @@ When the Action Center's **Analyze competitor content** has read the pages cited
 
 - Aim for **20–80 active prompts** per brand. Below 20 you miss coverage; above 80 noise drowns insights.
 - Mix prompt types: comparison, how-to, best-of, recommendation, alternative, problem-solving
-- Read volumes as ranges: compare prompts by their confidence as well as their size, and prefer high-confidence estimates when you prioritize
+- Prioritize by **Demand**, and check a prompt's real-demand signals before a big piece of work
 - Re-evaluate quarterly: archive prompts that consistently score 0 and bring nothing actionable
 
 <Card title="Continue: Citations" icon="arrow-right" href="/guides/citations">

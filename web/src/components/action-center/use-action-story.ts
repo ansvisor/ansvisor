@@ -6,13 +6,14 @@ import { getPromptDemand } from '@/lib/actions/action-center';
 import type { Signal } from '@/lib/signals/map';
 import {
   affectedOf,
+  affectedPromptIds,
   affectedSignals,
-  demandPromptIds,
   type Affected,
   type KeptEntity,
 } from '@/lib/action-center/affected';
 import { actionStory, type ActionStory } from '@/lib/action-center/story';
-import type { VolumeEstimate } from '@/lib/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
 
 /** What the story reads of an action. */
 export interface StoryAction {
@@ -24,21 +25,18 @@ export interface StoryAction {
 
 /**
  * What a drawer works out from an action's signals (AC-003): what the ones it
- * rests on affect item by item, each affected prompt's demand, and
- * the Why and Goal in the action's own terms. Shared by the Actions and the
- * History drawers, so an action reads the same in both. `signals` is null
- * until the caller has read them; `ready` once they and their demand are in,
- * so the Why is written once rather than one way and then another.
+ * rests on affect item by item, and the Why and Goal in the action's own
+ * terms. Shared by the Actions and the History drawers and Chat, so an action
+ * reads the same in each. `signals` is null until the caller has read them;
+ * `ready` once they are in.
  */
 export function useActionStory(
-  brandId: string,
   action: StoryAction | null,
   signals: Signal[] | null,
   /** What the action kept when it was created (00244): its Affected rows, when read. */
   kept: KeptEntity[] | null = null,
 ): {
   affected: Affected | null;
-  volumes: Map<string, VolumeEstimate> | null;
   story: ActionStory | null;
   ready: boolean;
 } {
@@ -54,45 +52,6 @@ export function useActionStory(
     [action, evidence, kept],
   );
 
-  // Each affected prompt's demand, and that of the prompts the Why names from
-  // the signals (some the action didn't keep). Best effort: without it the
-  // column is left out. Kept with the prompts it was read for, so a read
-  // still under way is told apart from one that failed.
-  const promptIdsKey = useMemo(
-    () =>
-      action && evidence && affected
-        ? demandPromptIds(affected, evidence, action.payload ?? {}).join(',')
-        : '',
-    [action, evidence, affected],
-  );
-  const demandKey = `${brandId}:${promptIdsKey}`;
-  const [demand, setDemand] = useState<{
-    key: string;
-    volumes: Map<string, VolumeEstimate> | null;
-  } | null>(null);
-  useEffect(() => {
-    if (!promptIdsKey) return;
-    let cancelled = false;
-    const key = `${brandId}:${promptIdsKey}`;
-    getPromptDemand(brandId, promptIdsKey.split(',')).then(
-      (read) => {
-        if (!cancelled) setDemand({ key, volumes: new Map(Object.entries(read)) });
-      },
-      () => {
-        if (!cancelled) setDemand({ key, volumes: null });
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [brandId, promptIdsKey]);
-  const demandRead = !promptIdsKey || demand?.key === demandKey;
-  const volumes = promptIdsKey && demand?.key === demandKey ? demand.volumes : null;
-
-  // The signals and their demand are both in: the Why names the prompts'
-  // demand, so it waits for it rather than reading one way and then another.
-  const ready = signals !== null && demandRead;
-
   // Why and Goal in the action's own terms; null for an action a person sent,
   // which carries its own.
   const story = useMemo(
@@ -101,11 +60,10 @@ export function useActionStory(
         ? actionStory(
             {
               signals: evidence,
-              volumes,
               createdAt: action.createdAt,
               dueDate: action.dueDate,
               payload: action.payload ?? {},
-              // The Affected tab's set: the counts, goal and demand match it (AC-20).
+              // The Affected tab's set: the counts and goal match it (AC-20).
               affected: affected ?? undefined,
             },
             tStory,
@@ -115,8 +73,54 @@ export function useActionStory(
             },
           )
         : null,
-    [action, evidence, affected, volumes, tStory, format],
+    [action, evidence, affected, tStory, format],
   );
 
-  return { affected, volumes, story, ready };
+  return { affected, story, ready: signals !== null };
+}
+
+/**
+ * Each Affected prompt's Demand level, High, Medium or Low, as Tracked
+ * Prompts shows it (AC-003): no estimated AI searches reach a user (owner,
+ * 2026-12-14). Best effort: without it the column is left out. Kept with the
+ * prompts it was read for, so a read still under way is told apart from one
+ * that failed; `read` once it is in, or has failed, so the exports wait for it.
+ */
+export function useAffectedDemand(
+  brandId: string,
+  affected: Affected | null,
+): {
+  demand: Map<string, DemandLevel> | null;
+  details: Map<string, PromptDemandDetail> | null;
+  read: boolean;
+} {
+  const idsKey = useMemo(() => (affected ? affectedPromptIds(affected).join(',') : ''), [affected]);
+  const key = `${brandId}:${idsKey}`;
+  const [levels, setLevels] = useState<{
+    key: string;
+    demand: Map<string, PromptDemandDetail> | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!idsKey) return;
+    let cancelled = false;
+    const readKey = `${brandId}:${idsKey}`;
+    getPromptDemand(brandId, idsKey.split(',')).then(
+      (read) => {
+        if (!cancelled) setLevels({ key: readKey, demand: new Map(Object.entries(read)) });
+      },
+      () => {
+        if (!cancelled) setLevels({ key: readKey, demand: null });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, idsKey]);
+  const here = levels?.key === key;
+  const details = idsKey && here ? levels.demand : null;
+  const demand = useMemo(
+    () => (details ? new Map([...details].map(([id, d]) => [id, d.level] as const)) : null),
+    [details],
+  );
+  return { demand, details, read: !idsKey || here };
 }

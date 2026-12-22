@@ -19,6 +19,18 @@ export function brandSettingsPath(brandId: string, tab?: string | null): string 
   return tab ? `${path}?tab=${encodeURIComponent(tab)}` : path;
 }
 
+/** The id of the brand's Conversions from AI visits card, on its Tracking tab. */
+export const CONVERSIONS_CARD_ID = 'conversions';
+
+/**
+ * The brand's Conversions from AI visits card, on its Tracking tab, where
+ * conversions are turned on, the tag and the Shopify pixel are copied and
+ * thank-you pages are listed: the card scrolls into view.
+ */
+export function conversionsSettingsPath(brandId: string): string {
+  return `${brandSettingsPath(brandId, 'tracking')}#${CONVERSIONS_CARD_ID}`;
+}
+
 /**
  * The same brand page for another brand: switching brands on
  * /dashboard/settings/brands/A opens /dashboard/settings/brands/B, and on

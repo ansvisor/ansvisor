@@ -9,14 +9,31 @@ import type { UserRole } from '@/types';
  * person can do there doesn't change.
  *
  * A section is named by its route under /dashboard ('content', 'audit',
- * 'insights'…), the name the database keeps (00374).
+ * 'insights'…), the name the database keeps (00374), or for a page that is a
+ * section of its own under an area's route, by OWN_SECTION_ROUTES.
  */
 
 /** On everyone's menu, always: where the work is. */
 export const ALWAYS_ON_SECTION = 'action-center';
 
-/** The section a route belongs to: '/dashboard/content/plan' → 'content'. */
-export function menuSectionOf(href: string): string | null {
+/**
+ * Pages under an area's route that are sections of their own. None now:
+ * Visibility's Lost prompts (/dashboard/insights/lost) was one from
+ * 2026-12-09 until it left the menu and the tabs (owner, 2026-12-21); it goes
+ * with Overview's section, insights, again, as Overview's Lost/Won card opens it.
+ */
+const OWN_SECTION_ROUTES: Record<string, string> = {};
+
+/**
+ * The section a route belongs to: '/dashboard/content/plan' → 'content', and
+ * '/dashboard/insights/lost' → 'insights' (Overview's).
+ */
+export function menuSectionOf(fullHref: string): string | null {
+  // A tab at its own query (Site Audit's ?tab=pages) is its page's section.
+  const href = fullHref.split('?')[0];
+  for (const [route, own] of Object.entries(OWN_SECTION_ROUTES)) {
+    if (href === route || href.startsWith(`${route}/`)) return own;
+  }
   const [, root, section] = href.split('/');
   return root === 'dashboard' && section ? section : null;
 }

@@ -71,8 +71,8 @@ const suggestion = (id: string, topic: string | null, estVolume: number) => ({
   relevance: 0.9,
 });
 
-describe('Opportunities — estimated volume (PROMPT-013)', () => {
-  it("shows the suggestions' AI-guessed volume as a grey range, never a bare number", async () => {
+describe('Opportunities — no guessed AI searches (owner, 2026-12-14)', () => {
+  it("ranks by the suggestions' guessed searches without showing them", async () => {
     await act(async () =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -92,14 +92,14 @@ describe('Opportunities — estimated volume (PROMPT-013)', () => {
         </NextIntlClientProvider>,
       ),
     );
-    const ranges = [
-      ...container.querySelectorAll<HTMLButtonElement>('button[aria-label*="a month, estimated"]'),
-    ];
-    // The topic's 1,200 and the lone prompt's 350, each half to twice, low.
-    expect(ranges.map((r) => r.textContent)).toEqual(['600–2.4k/mo', '170–700/mo']);
-    expect(ranges.every((r) => r.className.includes('text-muted-foreground'))).toBe(true);
-    expect(container.textContent).toContain('2 prompts\u00a0·\u00a0600–2.4k/mo');
+    expect(container.querySelector('button[aria-label*="a month, estimated"]')).toBeNull();
+    expect(container.textContent).toContain('2 prompts');
+    expect(container.textContent).not.toContain('/mo');
     expect(container.textContent).not.toContain('~');
+    // The topic, with the bigger guess, still comes first.
+    expect(container.textContent!.indexOf('Espresso')).toBeLessThan(
+      container.textContent!.indexOf('Prompt s3'),
+    );
   });
 });
 
@@ -344,9 +344,9 @@ describe('Opportunities — review a topic before tracking it', () => {
     expect(review.getAttribute('aria-expanded')).toBe('true');
     expect(title.getAttribute('aria-expanded')).toBe('true');
     expect(title.getAttribute('aria-controls')).toBe(panelId);
-    // Each prompt with its own volume range, as the card formats it.
+    // Each prompt by its text alone, with no guessed searches.
     expect(document.getElementById(panelId)!.textContent).toContain('Prompt s1');
-    expect(document.getElementById(panelId)!.textContent).toContain('400–1.6k/mo');
+    expect(document.getElementById(panelId)!.textContent).not.toContain('/mo');
 
     await act(async () => title.click());
     expect(document.getElementById(panelId)).toBeNull();
@@ -618,5 +618,92 @@ describe('Opportunities asked for an item by the first moves', () => {
     await act(async () => button('Review & track')!.click());
     await act(async () => button('Track 2 prompts')!.click());
     expect(onHandled).toHaveBeenCalledWith(['s1', 's2']);
+  });
+});
+
+/**
+ * A list of suggestions makes no topic: a topic its suggestions name that the
+ * brand doesn't have yet can still be sent, and sending makes it.
+ */
+describe('Opportunities with a topic not saved yet', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(sendTopicOpportunityToActionCenter).mockResolvedValue({
+      actionId: 'a1',
+      actionNo: 7,
+      created: true,
+    });
+  });
+
+  it('keeps Send action on, and sends it without a topic id', async () => {
+    const unsaved = (id: string, volume: number) => ({
+      ...suggestion(id, 'Espresso', volume),
+      topicId: null,
+    });
+    await act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <Opportunities
+            brandId="b1"
+            suggestions={[unsaved('s1', 800), unsaved('s2', 400)]}
+            trackedTopicIds={[]}
+            topics={null}
+            entities={null}
+            contentUsage={null}
+            onTracked={() => {}}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    const send = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === 'Send action',
+    );
+    expect(send?.disabled).toBe(false);
+    await act(async () => send!.click());
+    expect(sendTopicOpportunityToActionCenter).toHaveBeenCalledWith('b1', null, ['s1', 's2']);
+  });
+});
+
+describe("Opportunities while the brand's first suggestions are written", () => {
+  const render = (firstListPending: boolean, isLocked = false) =>
+    act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <UpgradeDialogContext.Provider
+            value={{ isLocked, reason: 'ended', adminName: null, openUpgrade: () => {} }}
+          >
+            <Opportunities
+              brandId="b1"
+              suggestions={[]}
+              trackedTopicIds={[]}
+              topics={null}
+              entities={null}
+              contentUsage={null}
+              onTracked={() => {}}
+              firstListPending={firstListPending}
+            />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      ),
+    );
+  const status = () => container.querySelector('[role="status"]');
+
+  it('says they are being written, with no link that would write them again', async () => {
+    await render(true);
+    expect(status()?.textContent).toContain('Writing your first suggestions');
+    expect(status()?.textContent).toContain('a few minutes after your first results come in');
+    expect(container.textContent).not.toContain('No prompt suggestions yet');
+    expect(container.querySelector('a')).toBeNull();
+  });
+
+  it('keeps the plain empty card for a brand that had a list, and where nothing runs', async () => {
+    await render(false);
+    expect(status()).toBeNull();
+    expect(container.textContent).toContain('No prompt suggestions yet');
+    expect(container.textContent).toContain('Open suggestions');
+    // A read-only workspace or the demo brand: no list is being written.
+    await render(true, true);
+    expect(status()).toBeNull();
+    expect(container.textContent).toContain('No prompt suggestions yet');
   });
 });

@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { ownKeyOffered } from './ai-usage-get-more';
 import { TopUpPicker } from './top-up-picker';
 import { GetMoreContext, type GetMoreTab } from './get-more-context';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /**
  * The "Get more" window (CHAT-18 §B item 6, §C; mockup `#s-limits` #more):
@@ -131,6 +132,7 @@ function GetMoreBody({
   const t = useTranslations('aiUsage.getMoreWindow');
   const tAdd = useTranslations('settings.addOns');
   const tFiles = useTranslations('chatFiles');
+  const tContract = useTranslations('contractPlans');
   const { usage, refresh } = useAiUsage();
   const [picked, setPicked] = useState<Record<GetMoreTab, string | null>>(() => ({
     ai: firstPick(addOns.packs, 'ai'),
@@ -153,12 +155,16 @@ function GetMoreBody({
   const canBuy = addOns.isAdmin && addOns.buy === 'open';
   const packs = addOns.packs.filter((p) => p.kind === tab);
   const chosen = packs.find((p) => p.id === picked[tab] && p.available) ?? null;
-  const planName = plan ? (plan.isTrial ? `${t('trial')} · ${plan.planName}` : plan.planName) : '';
-  // Own AI keys: Enterprise's while Chat draws on the AI budget (DECISIONS S), as everywhere.
+  // An agency contract plan (00618) by its name, not Enterprise.
+  const current = plan?.contractPlan ? tContract(plan.contractPlan) : (plan?.planName ?? '');
+  const planName = plan ? (plan.isTrial ? `${t('trial')} · ${current}` : current) : '';
+  // Own AI keys: Enterprise's while Chat draws on the AI budget (DECISIONS S), as everywhere;
+  // never an agency contract plan's.
   const ownKey =
     addOns.isAdmin &&
     ownKeyOffered({
       plan: plan?.planId ?? usage?.plan ?? '',
+      contractPlan: plan?.contractPlan,
       chatMetered: usage?.chatMetered ?? true,
     });
 
@@ -188,7 +194,7 @@ function GetMoreBody({
         <div
           role="group"
           aria-label={tAdd('tabs.label')}
-          className="inline-flex rounded-lg border bg-muted/40 p-0.5"
+          className="inline-flex rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
         >
           {(['ai', 'storage'] as const).map((kind) => (
             <button
@@ -200,9 +206,7 @@ function GetMoreBody({
               className={cn(
                 'rounded-md px-3 py-1 text-sm font-medium transition-colors',
                 // Picked: black in light, white in dark, as Billing's plan tabs (#1806).
-                tab === kind
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
+                tab === kind ? SEGMENT_ON : SEGMENT_OFF,
               )}
             >
               {tAdd(`tabs.${kind}`)}

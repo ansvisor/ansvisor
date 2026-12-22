@@ -19,7 +19,7 @@
  */
 
 import supabaseAdmin from '../../config/supabase.js';
-import { activeBrandFilter, isBrandActive } from '../active-subscriptions.js';
+import { isBrandTracked, trackedBrandFilter } from '../active-subscriptions.js';
 import { logger } from '../logger.js';
 import { recordSignalsForBrand } from './record.js';
 import { generateActionsForBrand } from '../action-center/generate.js';
@@ -128,11 +128,13 @@ async function syncBusinessHub(brandId, generated, now) {
  *   run this pass covers; omitted, the brand's most recent stamped run.
  */
 export async function runSignalPass(brandId, { runAt, now = new Date() } = {}) {
-  // Once the plan has ended, no signal is recorded and no action raised,
-  // whichever way the pass was started (a run's stamp, a late stamp, the
-  // first pass, the catch-up). No row either: should a plan be bought within
-  // the catch-up's window, the night is still there to catch up.
-  if (!(await isBrandActive(brandId))) return { skipped: 'subscription_inactive' };
+  // For a brand that isn't tracked (its plan has ended, it is a demo brand,
+  // or it was paused, even after its run was queued), no signal is recorded
+  // and no action raised, whichever way the pass was started (a run's stamp,
+  // a late stamp, the first pass, the catch-up). No row either: should a plan
+  // be bought, or the brand resumed, within the catch-up's window, the night
+  // is still there to catch up.
+  if (!(await isBrandTracked(brandId))) return { skipped: 'not_tracked' };
 
   const trackingRunAt = runAt ?? (await latestStampedRun(brandId));
   if (!trackingRunAt) {
@@ -234,9 +236,10 @@ export async function runSignalCatchUp({ now = new Date() } = {}) {
       .gte('tracking_run_at', since);
     if (passErr) throw new Error(passErr.message);
     const done = new Set((passes ?? []).map((row) => `${row.brand_id}|${row.tracking_run_at}`));
-    // Once the plan has ended, no pass is caught up: its actions, and the
-    // tasks written for them, are work the organization no longer pays for.
-    const isActive = await activeBrandFilter([...latestByBrand.keys()]);
+    // For a brand that isn't tracked, no pass is caught up: once the plan has
+    // ended, its actions, and the tasks written for them, are work the
+    // organization no longer pays for; a paused brand is the person's stop.
+    const isActive = await trackedBrandFilter([...latestByBrand.keys()]);
 
     let recovered = 0;
     let healthy = 0;

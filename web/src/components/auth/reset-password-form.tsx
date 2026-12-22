@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { AUTH_FIELD } from '@/components/auth/auth-field';
+import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
 
 export function ResetPasswordForm() {
   const t = useTranslations('auth');
@@ -59,6 +59,7 @@ export function ResetPasswordForm() {
           required
           autoComplete="new-password"
           disabled={isLoading}
+          className={AUTH_FIELD}
         />
       </div>
 
@@ -72,19 +73,17 @@ export function ResetPasswordForm() {
           required
           autoComplete="new-password"
           disabled={isLoading}
+          className={AUTH_FIELD}
         />
       </div>
 
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? (
-          <>
-            <Loader2 className="me-2 h-4 w-4 animate-spin" />
-            {t('updatingPassword')}
-          </>
-        ) : (
-          t('updatePassword')
-        )}
-      </Button>
+      <AuthSubmitButton
+        state={isLoading ? 'loading' : 'idle'}
+        filled={Boolean(password && confirm)}
+        loadingLabel={t('updatingPassword')}
+      >
+        {t('updatePassword')}
+      </AuthSubmitButton>
     </form>
   );
 }

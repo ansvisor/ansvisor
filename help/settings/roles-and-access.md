@@ -4,8 +4,8 @@ route: /dashboard/settings/roles-access
 keywords: [roles, who can do what, admin, manager, analyst, agency partner, permissions, roles and access, team and access, team, invite member, pending invitations, remove member, admin switches, requests]
 synonyms: [user roles, team permissions, why is a button missing, read-only role, access levels, change someone's role]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ Everyone in your workspace has one of four roles: **Admin**, **Manager**, **Anal
 
 ## Team & access
 
-The page has three tabs: **Members**, **Roles & permissions** and **Requests**. Admins invite people with **Invite member** at the top.
+The page has three tabs: **Members**, **Roles & permissions** and **Requests**. Admins invite people with **Invite member** at the top. The invite e-mail reaches existing accounts too; if none can be sent, you get a link.
 
 **Members** says how many seats are used and on which plan; point at its **(i)** for what the plan includes and how much of the AI limit is used. Each person's row shows their role, brands, what the role does through Chat (point at it for the full words) and when they last signed in. An admin changes someone's role from the picker in their row; **Remove**, the bin icon, shows when you point at a row. Nobody changes or removes themselves. Pending invitations are listed below.
 
@@ -42,7 +42,7 @@ Agency partners can do what Analysts can.
 Admins and Managers also:
 
 - add and change prompts, topics and competitors, and the prompts' locations;
-- run tracking now, and analyze search volumes;
+- run tracking now;
 - generate suggestions, opportunities, briefs, Improve and tasks, which use the plan's AI allowance;
 - send to your webhook and your CMS, and archive or delete;
 - approve brand facts, and change a brand's settings and connections.

@@ -7,8 +7,10 @@ import { periodEndIso } from '@/lib/billing/period-end';
 import { planChange, planRequestSchema, type BillingInterval } from '@/lib/billing/plan-purchase';
 import { planItemOf } from '@/lib/billing/add-ons';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
-import { resolveAddOnPrice, type ResolvableRow } from '@/lib/billing/add-on-prices';
-import { addOnsThroughPlanChange, type CartItem, type PeriodRow } from '@/lib/billing/add-on-cart';
+import { addOnItemChanges } from '@/lib/billing/add-on-plan-change';
+import type { CartItem } from '@/lib/billing/add-on-cart';
+import { contractPlanOf, endedContractPlanColumns } from '@/lib/agency-plans';
+import { agencyOffer, agencyPlanOfPrice } from '@/lib/billing/agency-purchase';
 
 type SubscriptionItem = {
   id: string;
@@ -16,6 +18,7 @@ type SubscriptionItem = {
   // A storage pack's item names its purchase here (lib/billing/add-ons.ts).
   metadata?: Record<string, string> | null;
   price: {
+    id?: string;
     unit_amount: number | null;
     recurring: { interval: string } | null;
     // A Growth add-on's price says so here (00546, lib/billing/add-ons.ts).
@@ -65,7 +68,7 @@ async function getOrgStripeIds() {
   const { data: org } = await supabase
     .from('organizations')
     .select(
-      'id, plan, subscription_status, stripe_customer_id, stripe_subscription_id, subscription_ends_at, add_on_prompts, add_on_brands',
+      'id, plan, contract_plan, agency_plans, subscription_status, stripe_customer_id, stripe_subscription_id, subscription_ends_at, add_on_prompts, add_on_brands, trial_without_card',
     )
     .eq('id', profile.organization_id)
     .single();
@@ -80,33 +83,23 @@ function addOnsOf(org: { add_on_prompts?: unknown; add_on_brands?: unknown }) {
 }
 
 /**
- * The add-on items through a plan change (00546): on Growth they move to
- * the new interval's prices in the same update (tracking slots on
- * Enterprise too, 00564); on any other plan they end, their unused time
- * credited. Null when one has no price on the new
- * interval: the change doesn't go ahead.
+ * The agency plans (agency PR 1) as Billing reads them: the workspace's
+ * contract plan, whether it was bought in Billing (its Stripe price is an
+ * agency price, so the customer changes or cancels it like Growth), and the
+ * agency plans and periods its Billing offers: only when staff turned them
+ * on (or it is on one already), and only those with a Stripe price.
  */
-async function addOnItemChanges(
-  sub: SubscriptionRaw,
-  target: { planId: string; interval: 'month' | 'year' },
-): Promise<Record<string, unknown>[] | null> {
-  const { data, error } = await supabaseAdmin
-    .from('add_on_products')
-    .select(
-      'id, kind, billing, active, price_cents, currency, grant_prompts, grant_brands, platform, grant_slots, stripe_price_id, stripe_lookup_key',
-    )
-    .in('kind', ['tracking', 'brand', 'slots']);
-  if (error) throw new Error(error.message);
-  const catalog = (data ?? []) as (PeriodRow & ResolvableRow)[];
-  const plan = addOnsThroughPlanChange(sub.items.data as unknown as CartItem[], catalog, target);
-  if (plan.missing.length) return null;
-  const changes: Record<string, unknown>[] = plan.removals.map((id) => ({ id, deleted: true }));
-  for (const swap of plan.swaps) {
-    const price = await resolveAddOnPrice(stripe, swap.row as PeriodRow & ResolvableRow);
-    if (!price) return null;
-    changes.push({ id: swap.itemId, price });
-  }
-  return changes;
+function agencyFields(
+  org: { plan?: unknown; contract_plan?: unknown; agency_plans?: unknown },
+  planPriceId: string | null | undefined,
+) {
+  const contractPlan = contractPlanOf(org);
+  const selfServe = contractPlan != null && agencyPlanOfPrice(planPriceId) != null;
+  return {
+    contractPlan,
+    selfServe,
+    agencyOffer: org.agency_plans === true || selfServe ? agencyOffer() : null,
+  };
 }
 
 /** A card the charge needs was declined, or its bank wants it confirmed. */
@@ -131,6 +124,7 @@ export async function GET() {
         cancelAtPeriodEnd: false,
         priceAmount: null,
         interval: null,
+        ...agencyFields(org, null),
       });
     }
 
@@ -140,15 +134,23 @@ export async function GET() {
 
     const item = planItemOf(sub.items.data);
     const price = item?.price;
+    // A free trial without a card (00582) whose card was saved for another
+    // plan: Stripe's price is that plan's, which starts when the trial ends,
+    // so it's named with its price. The trial keeps its own limits till then.
+    const savedFor =
+      org.trial_without_card === true && sub.status === 'trialing'
+        ? sub.metadata?.plan_id
+        : undefined;
 
     return NextResponse.json({
       addOns: addOnsOf(org),
-      planId: org.plan ?? 'starter',
+      planId: savedFor || (org.plan ?? 'starter'),
       status: sub.status,
       currentPeriodEnd: periodEndIso(sub),
       cancelAtPeriodEnd: sub.cancel_at_period_end,
       priceAmount: price?.unit_amount ? price.unit_amount / 100 : null,
       interval: price?.recurring?.interval ?? null,
+      ...agencyFields(org, price?.id),
     });
   } catch (err) {
     console.error('[stripe/subscription] GET error:', err);
@@ -206,6 +208,16 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
     }
     const body = parsed.data;
+
+    // A free trial without a card (00582) picks its plan with the card
+    // (api/stripe/add-card): with none to charge, starting or changing it here
+    // would leave nothing to pay with.
+    if (org.trial_without_card === true && !body.reactivate) {
+      return NextResponse.json(
+        { error: 'Add a card to choose your plan', code: 'add_card_first' },
+        { status: 409 },
+      );
+    }
 
     const subscriptionId = org.stripe_subscription_id as string;
 
@@ -293,7 +305,7 @@ export async function PATCH(req: NextRequest) {
       }
     } else {
       // Growth's add-ons move with the period, or end with Growth.
-      const addOnChanges = await addOnItemChanges(currentSub, {
+      const addOnChanges = await addOnItemChanges(currentSub.items.data as unknown as CartItem[], {
         planId: change.planId,
         interval: change.interval,
       });
@@ -312,7 +324,12 @@ export async function PATCH(req: NextRequest) {
         // was rather than on the new period and past due.
         updated = (await stripe.subscriptions.update(subscriptionId, {
           items: [{ id: itemId, price: priceId }, ...addOnChanges],
-          metadata: { plan_id: change.planId, organization_id: org.id },
+          metadata: {
+            plan_id: change.planId,
+            organization_id: org.id,
+            // Off an agency plan bought in Billing: its mark goes (an empty value removes it).
+            ...(org.contract_plan ? { contract_plan: '' } : {}),
+          },
           proration_behavior: 'create_prorations',
           payment_behavior: 'error_if_incomplete',
         })) as unknown as SubscriptionRaw;
@@ -335,6 +352,8 @@ export async function PATCH(req: NextRequest) {
       .from('organizations')
       .update({
         plan: change.planId,
+        // Off an agency plan (00618): its preset goes with it, as the webhook clears it.
+        ...endedContractPlanColumns(change.planId, org),
         subscription_status: updated.status,
         ...(endsAt ? { subscription_ends_at: endsAt } : {}),
         ...(change.kind === 'buy_now' ? { cancel_at_period_end: false } : {}),

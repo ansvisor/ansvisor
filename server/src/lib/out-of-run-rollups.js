@@ -124,6 +124,9 @@ export async function flushOutOfRunRollups(brandId) {
   return refreshNoted(brandId, state);
 }
 
+/** A full run's drain ceiling: an unstamped row older than this is a crashed run. */
+const STALE_RUN_MS = 2 * 3600_000;
+
 /** Whether the brand has a full run in progress (its ledger row not stamped yet). */
 async function fullRunInProgress(brandId) {
   const now = Date.now();
@@ -134,6 +137,10 @@ async function fullRunInProgress(brandId) {
     .select('id')
     .eq('brand_id', brandId)
     .is('completed_at', null)
+    // A row unstamped for longer than a run drains is a crashed run, not an
+    // active one (as getTrackingWindow reads it): it must not hold back every
+    // later answer's refresh.
+    .gte('started_at', new Date(now - STALE_RUN_MS).toISOString())
     .limit(1);
   // Unread: as if outside a run. A refresh too many costs a few calls; one
   // too few leaves the pages without the answer until the morning.

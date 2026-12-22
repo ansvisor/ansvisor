@@ -2,6 +2,22 @@ import { readFileSync } from 'node:fs';
 import express from 'express';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths sets LIVE to ['chatgpt'] (onlyChatGpt).
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+const onlyChatGpt = () => LIVE.splice(1);
+const allLive = () => LIVE.splice(0, LIVE.length, 'chatgpt', 'google', 'microsoft');
+vi.mock('../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 /**
  * /api/ads (ADS-01, in development): every path not found while the server's
  * ADS_ENABLED is off; on, the status for a signed-in person who can reach the
@@ -662,6 +678,7 @@ describe('POST /api/ads/opportunities/:promptId/drafts while ADS_ENABLED is on',
       opportunity: READ,
       userId: 'u1',
       idempotencyKey: KEY,
+      channels: ['chatgpt', 'google', 'microsoft'],
       source: 'drawer',
     });
     createAdDrafts.mockResolvedValue({ ...made, created: false });
@@ -762,6 +779,23 @@ describe('POST /api/ads/opportunities/:promptId/drafts while ADS_ENABLED is on',
       expect((await draft({ brandId: BRAND, drafts })).status, JSON.stringify(drafts)).toBe(400);
     }
   });
+
+  it('takes ChatGPT drafts only while Google isn’t live (ChatGPT Ads only)', async () => {
+    onlyChatGpt();
+    try {
+      createAdDrafts.mockResolvedValue(made);
+      const google = { channel: 'google', headlines: ['Pro'], descriptions: ['Plain.'] };
+      expect((await draft({ brandId: BRAND, drafts: [google] })).status).toBe(400);
+      const chatgpt = { ...google, channel: 'chatgpt' };
+      expect((await draft({ brandId: BRAND, drafts: [chatgpt] })).status).toBe(201);
+      expect(createAdDrafts.mock.calls.at(-1)[0]).toMatchObject({
+        channels: ['chatgpt'],
+        source: 'chat',
+      });
+    } finally {
+      allLive();
+    }
+  });
 });
 
 describe('GET /api/ads/export/* while ADS_ENABLED is on', () => {
@@ -772,6 +806,22 @@ describe('GET /api/ads/export/* while ADS_ENABLED is on', () => {
   beforeEach(() => {
     exporter.exportEditor.mockResolvedValue(FILE);
     exporter.exportOpportunity.mockResolvedValue(FILE);
+  });
+
+  it('is not found while Google Ads isn’t live (ChatGPT Ads only)', async () => {
+    onlyChatGpt();
+    try {
+      exporter.exportEditor.mockClear();
+      exporter.exportOpportunity.mockClear();
+      for (const res of [await editor(), await one()]) {
+        expect(res.status).toBe(404);
+        expect(await res.json()).toMatchObject({ code: 'off' });
+      }
+      expect(exporter.exportEditor).not.toHaveBeenCalled();
+      expect(exporter.exportOpportunity).not.toHaveBeenCalled();
+    } finally {
+      allLive();
+    }
   });
 
   it('gives admins and managers the file of the filter, or of one prompt, as JSON', async () => {

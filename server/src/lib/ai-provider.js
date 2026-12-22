@@ -97,12 +97,19 @@ if (process.env.OPENROUTER_API_KEY) {
 }
 
 /**
+ * The model resolveModel() gives without one named or DEFAULT_SUGGESTION_MODEL
+ * set: Gemini 3 Flash, as .env.example sets. It was openai/gpt-5-mini until
+ * OpenAI retired that model in Dec 2026, and every call to it answers 404.
+ */
+export const DEFAULT_MODEL = 'google/gemini-3-flash-preview';
+
+/**
  * Resolve a "provider/model" string into a Vercel AI SDK model instance
  * @param {string} modelString - e.g. "openai/gpt-4o-mini", "anthropic/claude-sonnet-4-20250514", "google/gemini-pro"
  * @returns AI SDK model instance
  */
 export function resolveModel(modelString, options) {
-  const defaultModel = process.env.DEFAULT_SUGGESTION_MODEL || 'openai/gpt-5-mini';
+  const defaultModel = process.env.DEFAULT_SUGGESTION_MODEL || DEFAULT_MODEL;
   const target = modelString || defaultModel;
 
   const [providerName, ...modelParts] = target.split('/');

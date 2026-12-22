@@ -65,8 +65,8 @@ export const LIBRARY_KINDS = Object.freeze({
   authority_citation_gap: meta('citation', 'medium', ['citations']),
   third_party_citation_gap: meta('citation', 'medium', ['citations']),
   third_party_presence_gap: meta('citation', 'medium', ['mentions', 'citations']),
-  competitor_cited_source: meta('competitor', 'medium', ['citations', 'share_of_voice']),
-  competitor_winning_source: meta('competitor', 'medium', ['mentions', 'share_of_voice']),
+  competitor_cited_source: meta('citation', 'medium', ['citations', 'share_of_voice']),
+  competitor_winning_source: meta('citation', 'medium', ['mentions', 'share_of_voice']),
 
   // ── Owned pages ───────────────────────────────────────────────────────────
   page_citation_slipping: meta('citation', 'medium', ['citations']),

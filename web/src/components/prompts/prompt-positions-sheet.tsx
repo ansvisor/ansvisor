@@ -33,6 +33,8 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
+import { WorkStatusBadge } from '@/components/prompts/work-status';
+import type { PromptWorkStatus } from '@/lib/actions/prompt-workflow';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -47,11 +49,15 @@ import {
 } from '@/components/ui/tooltip';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { PositionLabel } from '@/components/position-label';
+import { PanelSizeButtons, useSheetSize } from '@/components/ui/panel-size';
 import { cn } from '@/lib/utils';
 import { formatRegionDisplay } from '@/lib/region';
 import { intlLocaleOf } from '@/lib/format';
 import { positionTone } from '@/lib/position-tone';
 import { CONTACT_SALES_URL, type PlanId } from '@/config/plans';
+import { usePlanContext } from '@/components/providers/plan-provider';
+import { useUserRole } from '@/hooks/use-user-role';
+import { START_PLAN_EVENT } from '@/components/billing/start-plan-dialog';
 import { PROMPT_RANGE_PRESETS, type PromptRangePreset } from '@/config/prompt-options';
 import type { PositionsRange } from '@/lib/positions-range';
 import { DateRangeFilter } from '@/components/filters/date-range-filter';
@@ -68,9 +74,11 @@ import type {
   PositionsSummary,
 } from '@/lib/prompt-positions';
 import type { Sentiment } from '@/types';
+import type { MentionKind, TextSegment } from '@/lib/mention-match';
 import { actionCenterLink } from '@/lib/prompt-improve';
 import { promptAnswersHref } from '@/lib/prompt-answers-link';
 import { actionCode } from '@/lib/action-center/action-ref';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 export type { PositionsRange } from '@/lib/positions-range';
 
@@ -99,6 +107,10 @@ interface Props {
   onStartContent?: (preset: DialogPreset) => void;
   /** Bumped when Start sent a draft (Agent or Team): the content step looks for it again. */
   contentSent?: number;
+  /** The prompt's work status, shown in the header beside its topic. */
+  workStatus?: PromptWorkStatus | null;
+  /** Sets it from the header (admins and managers); without it the status only shows. */
+  onWorkStatusChange?: (status: PromptWorkStatus | null) => void;
 }
 
 const DAYS_PAGE = 10;
@@ -181,9 +193,12 @@ export function PromptPositionsSheet({
   brandId,
   onStartContent,
   contentSent = 0,
+  workStatus = null,
+  onWorkStatusChange,
 }: Props) {
   const locale = useLocale();
   const t = useTranslations('prompts.positionsSheet');
+  const sheetSize = useSheetSize('positions');
   const dates = useDateFormats();
   const preset = range.preset;
   // A range change asked for while the Improve tab has unsent edits waits here
@@ -266,8 +281,15 @@ export function PromptPositionsSheet({
 
   return (
     <Sheet open={prompt !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
-        <SheetHeader className="gap-2 border-b px-5 py-4 pe-12">
+      <SheetContent
+        style={sheetSize.style}
+        className={cn(
+          '@container flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl',
+          sheetSize.className,
+        )}
+      >
+        <PanelSizeButtons size={sheetSize.size} onResize={sheetSize.resize} />
+        <SheetHeader className="gap-2 border-b px-5 py-4 pe-12 min-[760px]:pe-36">
           <SheetTitle className="text-base leading-snug break-words">{prompt?.text}</SheetTitle>
           {data && (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -278,6 +300,11 @@ export function PromptPositionsSheet({
                 <Badge variant="outline" className="text-[11px] text-muted-foreground">
                   {data.prompt.topicName}
                 </Badge>
+              )}
+              {(onWorkStatusChange || workStatus) && (
+                <span data-work-status>
+                  <WorkStatusBadge status={workStatus} onChange={onWorkStatusChange} />
+                </span>
               )}
               {data.improving && (
                 // An Improve action sent for this prompt is still being
@@ -508,6 +535,8 @@ const SENTIMENT_CLASS: Record<Sentiment, string> = {
 
 function SentimentTag({ sentiment }: { sentiment: Sentiment | null }) {
   const t = useTranslations('prompts.positionsSheet');
+  // None when staff turned the brand's sentiment off (00622).
+  if (!useSentimentShown()) return null;
   if (!sentiment) return <span className="text-muted-foreground">{t('sentimentUnavailable')}</span>;
   return (
     <Badge
@@ -555,7 +584,7 @@ function AnswerLine({ answer, showTime }: { answer: AnswerView; showTime: boolea
   const locale = useLocale();
   const dates = useDateFormats();
   return (
-    <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-[6rem_1fr_1fr] sm:gap-3">
+    <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-[6rem_1fr_1fr] sm:items-center sm:gap-3">
       {showTime ? (
         <span className="tabular-nums text-muted-foreground">
           {/* The time keeps its zone on one line ("16:28 GMT+5:30"). */}
@@ -576,6 +605,9 @@ function AnswerLine({ answer, showTime }: { answer: AnswerView; showTime: boolea
 function LockedRow({ platform, planId }: { platform: PlatformPositions; planId: PlanId }) {
   const t = useTranslations('prompts.positionsSheet');
   const tSlots = useTranslations('prompts.positions.slots');
+  const tNoCard = useTranslations('noCardTrial');
+  const { noCardTrial } = usePlanContext();
+  const { canAdmin } = useUserRole();
   if (platform.access.state !== 'locked') return null;
   // A platform sold as tracking slots: bought in Billing, never a sales call (00564).
   if (platform.access.addSlots) {
@@ -603,6 +635,39 @@ function LockedRow({ platform, planId }: { platform: PlatformPositions; planId: 
     );
   }
   const growth = platform.access.requiredPlan === 'growth';
+  // A trial without a card (00582) tracks a few platforms; Growth's others
+  // open with the plan, started from the trial band's dialog (admins).
+  if (growth && noCardTrial) {
+    return (
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 px-3 py-3"
+        data-locked={platform.id}
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <AIProviderAvatar
+            plain
+            provider={resolveAIProvider('', platform.id)}
+            className="h-6 w-6"
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{platform.label}</p>
+            <p className="text-xs text-muted-foreground">
+              {t('locked.trialLine', { platform: platform.label, admin: canAdmin ? 'yes' : 'no' })}
+            </p>
+          </div>
+        </div>
+        {canAdmin && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.dispatchEvent(new Event(START_PLAN_EVENT))}
+          >
+            {tNoCard('startPlan')}
+          </Button>
+        )}
+      </div>
+    );
+  }
   const note = growth
     ? t('locked.growth')
     : planId === 'enterprise'
@@ -721,13 +786,14 @@ function LatestView({
           <ImproveTrigger improve={improve} />
           <ExtensionTabTriggers name="prompts.positions.tabs" />
         </TabsList>
-        <TabsContent value="platforms" className="mt-3">
+        <TabsContent value="platforms" className="mt-3 space-y-3">
+          <QuoteKey platforms={data.platforms} />
           <div className="divide-y rounded-lg border">
             {data.platforms.map((p) =>
               p.access.state === 'locked' ? (
                 <LockedRow key={p.id} platform={p} planId={data.planId} />
               ) : (
-                <LatestRow key={p.id} platform={p} />
+                <LatestRow key={p.id} platform={p} promptId={data.prompt.id} />
               ),
             )}
           </div>
@@ -753,9 +819,9 @@ function LatestView({
 
 /**
  * A platform's latest answer: its mention on the left and its citation on
- * the right, under the platform's name.
+ * the right, under the platform's name, then a quote from it.
  */
-function LatestRow({ platform: p }: { platform: PlatformPositions }) {
+function LatestRow({ platform: p, promptId }: { platform: PlatformPositions; promptId: string }) {
   const t = useTranslations('prompts.positionsSheet');
   const dates = useDateFormats();
   return (
@@ -794,7 +860,89 @@ function LatestRow({ platform: p }: { platform: PlatformPositions }) {
           </div>
         </dl>
       )}
+      <AnswerQuote platform={p} promptId={promptId} />
     </div>
+  );
+}
+
+// ─── Quotes from the latest answers ───────────────────────────────────────────
+
+/** Your brand green, competitors red, inside a quote and in its key. */
+const QUOTE_MARK_CLASS: Record<MentionKind, string> = {
+  brand:
+    'rounded-sm bg-emerald-500/15 px-0.5 font-semibold text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200',
+  competitor:
+    'rounded-sm bg-red-500/10 px-0.5 font-semibold text-red-800 dark:bg-red-400/15 dark:text-red-200',
+};
+
+const QUOTE_KEY_CLASS: Record<MentionKind, string> = {
+  brand: 'bg-emerald-500 dark:bg-emerald-400',
+  competitor: 'bg-red-500 dark:bg-red-400',
+};
+
+/** What a quote's marks mean, above the cards when any card has a quote. */
+function QuoteKey({ platforms }: { platforms: PlatformPositions[] }) {
+  const t = useTranslations('prompts.positionsSheet.quote');
+  if (!platforms.some((p) => p.latestQuote)) return null;
+  const kinds: [MentionKind, string][] = [
+    ['brand', t('key.brand')],
+    ['competitor', t('key.competitors')],
+  ];
+  return (
+    <div
+      data-slot="quote-key"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground"
+    >
+      {kinds.map(([kind, label]) => (
+        <span key={kind} className="inline-flex items-center gap-1.5">
+          <span className={cn('h-2.5 w-2.5 rounded-[3px]', QUOTE_KEY_CLASS[kind])} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function QuoteText({ segments }: { segments: TextSegment[] }) {
+  return (
+    <>
+      {segments.map((segment, i) =>
+        segment.kind ? (
+          <mark key={i} data-kind={segment.kind} className={QUOTE_MARK_CLASS[segment.kind]}>
+            {segment.text}
+          </mark>
+        ) : (
+          segment.text
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * A few lines of the engine's latest answer around your brand's first
+ * mention (its opening when it doesn't name you), cut on the server, with a
+ * link to the prompt's answers. Nothing when the answer's text is gone.
+ */
+function AnswerQuote({ platform: p, promptId }: { platform: PlatformPositions; promptId: string }) {
+  const t = useTranslations('prompts.positionsSheet.quote');
+  if (!p.latestQuote) return null;
+  return (
+    <figure data-slot="answer-quote" className="mt-3">
+      <blockquote className="rounded-e-md border-s-[3px] border-gold bg-muted px-3 py-2 text-xs leading-relaxed text-foreground">
+        <QuoteText segments={p.latestQuote} />
+      </blockquote>
+      <figcaption className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span className="text-muted-foreground">{t('label')}</span>
+        <Link
+          href={promptAnswersHref(promptId, p.latest?.id)}
+          aria-label={t('seeFullLabel', { platform: p.label })}
+          className="font-medium text-foreground underline underline-offset-2 hover:text-muted-foreground"
+        >
+          {t('seeFull')}
+        </Link>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -865,12 +1013,18 @@ function PeriodView({
         </TabsList>
         <TabsContent value="platforms" className="mt-3 space-y-3">
           <HeatmapLegend />
+          <QuoteKey platforms={data.platforms} />
           <div className="divide-y rounded-lg border">
             {data.platforms.map((p) =>
               p.access.state === 'locked' ? (
                 <LockedRow key={p.id} platform={p} planId={data.planId} />
               ) : (
-                <PlatformPeriodRow key={p.id} platform={p} days={s.days} />
+                <PlatformPeriodRow
+                  key={p.id}
+                  platform={p}
+                  days={s.days}
+                  promptId={data.prompt.id}
+                />
               ),
             )}
           </div>
@@ -979,6 +1133,16 @@ function dayTooltip(
   return `${dates.day(day)} · ${t('runs', { count: runs })}\n${mentionLine}\n${citationLine}`;
 }
 
+/** Up to a month of days fits as one row with dates under it in a wide panel. */
+const LABELLED_DAYS_MAX = 31;
+
+/** Every how many days a date is written under the row, so the dates never crowd. */
+function dayLabelStep(count: number): number {
+  if (count <= 10) return 1;
+  if (count <= 16) return 2;
+  return 7;
+}
+
 function Heatmap({ platform, days }: { platform: PlatformPositions; days: string[] }) {
   const byDay = useMemo(() => new Map(platform.days.map((d) => [d.day, d])), [platform.days]);
   // One tooltip for the row, showing whichever block is hovered: up to 90
@@ -988,40 +1152,64 @@ function Heatmap({ platform, days }: { platform: PlatformPositions; days: string
   const tooltip = useMemo(() => createTooltipHandle<string>(), []);
   const t = useTranslations('prompts.positionsSheet');
   const dates = useDateFormats();
+  // In a Wide or Full screen panel (the sheet is a container), up to a month
+  // of blocks stretch into one row with dates under them, so a bad day reads
+  // without hovering. Compact keeps the small blocks that wrap.
+  const labelled = days.length <= LABELLED_DAYS_MAX;
+  const step = dayLabelStep(days.length);
   return (
-    <div
-      role="img"
-      aria-label={t('heatmapLabel', {
-        platform: platform.label,
-        mentioned: platform.mentionedDays,
-        cited: platform.citedDays,
-        count: platform.trackedDays,
-      })}
-      className="mt-2 flex flex-wrap gap-[3px]"
-    >
-      {days.map((day) => {
-        const entry = byDay.get(day);
-        return (
-          <TooltipTrigger
-            key={day}
-            handle={tooltip}
-            payload={dayTooltip(day, entry, t, dates)}
-            delay={0}
-            closeDelay={0}
-            render={
-              <span
-                data-day={day}
-                className={cn('h-3 w-3 rounded-[3px]', CELL_CLASS[cellTone(entry)])}
-              />
-            }
-          />
-        );
-      })}
-      <Tooltip handle={tooltip}>
-        {({ payload }) => (
-          <TooltipContent className="whitespace-pre-line">{payload}</TooltipContent>
-        )}
-      </Tooltip>
+    <div className="mt-2">
+      <div
+        role="img"
+        aria-label={t('heatmapLabel', {
+          platform: platform.label,
+          mentioned: platform.mentionedDays,
+          cited: platform.citedDays,
+          count: platform.trackedDays,
+        })}
+        className={cn('flex flex-wrap gap-[3px]', labelled && '@4xl:flex-nowrap')}
+      >
+        {days.map((day) => {
+          const entry = byDay.get(day);
+          return (
+            <TooltipTrigger
+              key={day}
+              handle={tooltip}
+              payload={dayTooltip(day, entry, t, dates)}
+              delay={0}
+              closeDelay={0}
+              render={
+                <span
+                  data-day={day}
+                  className={cn(
+                    'h-3 w-3 rounded-[3px]',
+                    labelled && '@4xl:h-5 @4xl:w-auto @4xl:min-w-3 @4xl:flex-1',
+                    CELL_CLASS[cellTone(entry)],
+                  )}
+                />
+              }
+            />
+          );
+        })}
+        <Tooltip handle={tooltip}>
+          {({ payload }) => (
+            <TooltipContent className="whitespace-pre-line">{payload}</TooltipContent>
+          )}
+        </Tooltip>
+      </div>
+      {labelled && (
+        <div
+          aria-hidden
+          data-slot="heatmap-days"
+          className="mt-1 hidden gap-[3px] text-[10px] text-muted-foreground @4xl:flex"
+        >
+          {days.map((day, i) => (
+            <span key={day} className="min-w-3 flex-1 truncate text-center">
+              {i % step === 0 ? dates.shortDay(day) : ''}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -1068,11 +1256,21 @@ function runsNote(d: PlatformDay, t: SheetT): string {
   return t('runsNote', { runs, mentioned, cited });
 }
 
-function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions; days: string[] }) {
+function PlatformPeriodRow({
+  platform: p,
+  days,
+  promptId,
+}: {
+  platform: PlatformPositions;
+  days: string[];
+  promptId: string;
+}) {
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(DAYS_PAGE);
   const t = useTranslations('prompts.positionsSheet');
   const dates = useDateFormats();
+  // No sentiment line when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
 
   if (p.runs === 0) {
     return (
@@ -1113,12 +1311,14 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
         />
       </button>
       <Heatmap platform={p} days={days} />
+      <AnswerQuote platform={p} promptId={promptId} />
 
       {open && (
         <div className="mt-3 space-y-2">
           <p className="text-xs text-muted-foreground">
             {t('runsOnDays', { runs: p.runs, days: p.trackedDays })}
-            {s.positive + s.neutral + s.negative + s.unavailable > 0 &&
+            {sentimentShown &&
+              s.positive + s.neutral + s.negative + s.unavailable > 0 &&
               t('sentimentLine', {
                 positive: s.positive,
                 neutral: s.neutral,
@@ -1127,16 +1327,23 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
           </p>
           <ul className="space-y-2">
             {p.days.slice(0, shown).map((d) => (
-              <li key={d.day} className="rounded-md bg-muted/40 px-3 py-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium">{dates.day(d.day)}</span>
-                  <span className="text-muted-foreground">{runsNote(d, t)}</span>
-                </div>
-                <div className="mt-1.5 space-y-1.5">
+              // One row a day: the date, its answers' mention and citation
+              // columns, and the run count, all centred on one line and in
+              // the same columns from day to day. A narrow panel stacks them.
+              <li
+                key={d.day}
+                data-slot="day-row"
+                className="grid gap-1.5 rounded-md bg-muted/40 px-3 py-2 text-xs sm:grid-cols-[7rem_1fr_auto] sm:items-center sm:gap-3"
+              >
+                <span className="font-medium">{dates.day(d.day)}</span>
+                <div className="space-y-1.5">
                   {d.answers.map((a, i) => (
                     <AnswerLine key={`${a.at}-${i}`} answer={a} showTime={d.answers.length > 1} />
                   ))}
                 </div>
+                <span className="text-muted-foreground sm:text-end sm:whitespace-nowrap">
+                  {runsNote(d, t)}
+                </span>
               </li>
             ))}
           </ul>

@@ -23,6 +23,11 @@ export const PLANS = {
       maxBotEventsPerMonth: -1,
       maxBotRawRecordsPerMonth: -1,
       maxCatalogProducts: -1,
+      // Catalog prompt suggestions (scale PR 24, 00635): the categories a
+      // brand puts first (-1 = no cap), and how many of the others take a
+      // turn each refresh.
+      maxCatalogFocus: -1,
+      catalogRotationPerRefresh: 15,
       maxDailyOnDemand: -1,
       onDemandCooldownMinutes: 0,
       features: [
@@ -48,6 +53,12 @@ export const PLANS = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above. No route reads it yet.
         'ads_read',
+        // Answer exports (00633): every answer with its text, as a file. Growth and above.
+        'answer_export',
+        // Settings › Activity log (00602): the operator's own workspace.
+        'audit_log',
+        // Warehouse exports (00645): each brand's day in the operator's own bucket.
+        'warehouse_export',
       ],
     },
   },
@@ -85,6 +96,8 @@ export const PLANS = {
       // customer through plan_overrides; -1 = no cap. Products past it aren't
       // synced. Decided 2026-10-28.
       maxCatalogProducts: 5_000,
+      maxCatalogFocus: 3,
+      catalogRotationPerRefresh: 5,
       maxDailyOnDemand: 3,
       onDemandCooldownMinutes: 15,
       allowedScrapers: ['chatgpt-web', 'gemini-web'],
@@ -132,6 +145,8 @@ export const PLANS = {
       maxBotEventsPerMonth: 2_000_000,
       maxBotRawRecordsPerMonth: 20_000_000,
       maxCatalogProducts: 50_000,
+      maxCatalogFocus: 20,
+      catalogRotationPerRefresh: 10,
       maxDailyOnDemand: 10,
       onDemandCooldownMinutes: 5,
       // API-model tracking (Claude) is not part of Growth — scraper engines
@@ -160,6 +175,8 @@ export const PLANS = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Answer exports (00633): every answer with its text, as a file. Growth and above.
+        'answer_export',
       ],
     },
   },
@@ -192,6 +209,8 @@ export const PLANS = {
       maxBotEventsPerMonth: 20_000_000,
       maxBotRawRecordsPerMonth: 200_000_000,
       maxCatalogProducts: -1,
+      maxCatalogFocus: 100,
+      catalogRotationPerRefresh: 15,
       maxDailyOnDemand: -1,
       onDemandCooldownMinutes: 0,
       // API-model tracking (Claude) is a per-customer opt-in on Enterprise:
@@ -222,6 +241,13 @@ export const PLANS = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Answer exports (00633): every answer with its text, as a file. Growth and above.
+        'answer_export',
+        // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
+        'audit_log',
+        // Warehouse exports (00645): each brand's day in the customer's own
+        // S3 or GCS bucket every morning. Enterprise only (owner, 2026-12-17).
+        'warehouse_export',
       ],
     },
   },
@@ -233,6 +259,79 @@ export const PLANS = {
  * (was $1), when the Content Editor started writing with Claude Sonnet 5.5.
  */
 export const TRIAL_AI_BUDGET_USD = 2;
+
+/**
+ * Days of the free trial a first subscription starts with, card or not: a
+ * copy of web/src/lib/billing/trial.ts TRIAL_DAYS. While a subscription
+ * trials, its period ends when the trial does (subscription_ends_at).
+ */
+export const TRIAL_DAYS = 7;
+
+/**
+ * The plans' list prices in dollars, for the e-mails that name them (the
+ * trial's day-8 offer): a copy of web/src/config/plans.ts PLANS' `pricing`,
+ * where Billing reads them. `annual` is a year paid up front. plan-prices
+ * .test.js keeps the two in step.
+ */
+export const PLAN_PRICES = Object.freeze({
+  starter: Object.freeze({ monthly: 49, annual: 470 }),
+  growth: Object.freeze({ monthly: 249, annual: 2390 }),
+});
+
+/**
+ * The first-month offer's discount on a monthly plan, in percent: a copy of
+ * web/src/config/plans.ts FIRST_MONTH_OFFER.percentOff (the Stripe code
+ * Billing applies by itself). plan-prices.test.js keeps the two in step.
+ */
+export const FIRST_MONTH_PERCENT_OFF = 50;
+
+/**
+ * The free trial without a card (00582; the web's config/plans.ts
+ * NO_CARD_TRIAL holds the same numbers): until a card is added it tracks
+ * these prompt locations and brands at most, without the features that act
+ * outside the app (agents, the API and MCP). Owner, 2026-12-04.
+ */
+export const NO_CARD_TRIAL_LIMITS = {
+  maxPrompts: 25,
+  maxBrands: 1,
+  withheldFeatures: ['ai_agent', 'api_access'],
+  /** A trial started from Growth also tracks Google AI Overviews. */
+  growthScrapers: ['chatgpt-web', 'gemini-web', 'google-aio'],
+};
+
+/**
+ * The plan while a free trial runs without a card (organizations
+ * .trial_without_card, 00582): NO_CARD_TRIAL_LIMITS, never more than the
+ * plan's own; started from Growth, it also tracks Google AI Overviews. Any
+ * other organization keeps its plan.
+ */
+export function applyNoCardTrial(plan, org) {
+  // The flag decides, set back to false only once the plan is paid for: a
+  // trial without a card read active (a $0 invoice's event) is still one.
+  const status = org?.subscription_status;
+  if (org?.trial_without_card !== true || (status !== 'trialing' && status !== 'active')) {
+    return plan;
+  }
+  const cap = (own, most) => (own === -1 ? most : Math.min(own, most));
+  return {
+    ...plan,
+    noCardTrial: true,
+    limits: {
+      ...plan.limits,
+      maxPrompts: cap(plan.limits.maxPrompts, NO_CARD_TRIAL_LIMITS.maxPrompts),
+      maxBrands: cap(plan.limits.maxBrands, NO_CARD_TRIAL_LIMITS.maxBrands),
+      features: plan.limits.features.filter(
+        (f) => !NO_CARD_TRIAL_LIMITS.withheldFeatures.includes(f),
+      ),
+      ...(org.no_card_trial_plan === 'growth'
+        ? {
+            allowedScrapers: NO_CARD_TRIAL_LIMITS.growthScrapers,
+            maxPlatforms: NO_CARD_TRIAL_LIMITS.growthScrapers.length,
+          }
+        : {}),
+    },
+  };
+}
 
 export function isCloud() {
   return process.env.IS_CLOUD === 'true';
@@ -249,6 +348,17 @@ export function isCloud() {
 export function isSubscriptionActive(status) {
   if (!isCloud()) return true;
   return status === 'active' || status === 'trialing';
+}
+
+/**
+ * Whether an organization pays: an `active` subscription, not a free trial.
+ * The weekly report e-mails (Weekly Pulse, AI traffic summary, Monday
+ * summary) go to paying customers only (owner 2026-12-20). Self-hosted
+ * instances always return true.
+ */
+export function isSubscriptionPaid(status) {
+  if (!isCloud()) return true;
+  return status === 'active';
 }
 
 export function getPlan(planId) {

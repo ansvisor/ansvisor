@@ -6,13 +6,23 @@
 import { stripEntityMarkup } from './entity-markup.js';
 import { ownBrandNames } from './brand-aliases.js';
 
+const WORD_CHAR = /[\p{L}\p{N}_]/u;
+const WORD_END = /[\p{L}\p{N}_]$/u;
+const WORD_START = /^[\p{L}\p{N}_]/u;
+
 /**
  * Strip markdown link URLs so only display text remains.
  * "[label](https://example.com/path)" → "label"
+ * A link glued to a word keeps a space between them, so the word stays a
+ * whole word: "Acme[acme.com](https://acme.com)" → "Acme acme.com".
  * Also removes bare URLs (https://...) that aren't inside markdown links.
  */
 function stripUrls(text) {
-  let cleaned = text.replace(/\[([^\]]*)\]\([^)]+\)/g, '$1');
+  let cleaned = text.replace(/\[([^\]]*)\]\([^)]+\)/g, (link, label, at, whole) => {
+    const before = WORD_END.test(whole.slice(Math.max(0, at - 2), at)) ? ' ' : '';
+    const after = WORD_START.test(whole.slice(at + link.length, at + link.length + 2)) ? ' ' : '';
+    return `${before}${label}${after}`;
+  });
   cleaned = cleaned.replace(/https?:\/\/[^\s)>\]]+/g, '');
   return cleaned;
 }
@@ -26,7 +36,6 @@ function matchableText(text) {
   return stripUrls(stripEntityMarkup(text));
 }
 
-const WORD_CHAR = /[\p{L}\p{N}_]/u;
 // Scripts written without spaces between words (Chinese, Japanese, Thai…) and
 // Korean, whose particles attach to the noun: a name there is always flanked
 // by other letters, so a boundary check would never let it match.
@@ -192,6 +201,21 @@ export function countOwnDomainCitations(citations, brandDomains) {
  */
 export function countBrandMentions(text, brand) {
   return countOwnMentions(matchableText(text), brand);
+}
+
+/**
+ * The sentiment an answer is saved with when no model is asked, or null when
+ * one should be: neutral when the answer doesn't name the brand, or when
+ * Ansvisor staff turned sentiment off for the brand (`sentimentEnabled`
+ * false, from brands.sentiment_enabled, 00622).
+ */
+export function unanalysedSentiment(mentionCount, brand) {
+  if (mentionCount <= 0)
+    return { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+  if (brand?.sentimentEnabled === false) {
+    return { sentiment: 'neutral', confidence: 0, reason: 'Sentiment is off for this brand' };
+  }
+  return null;
 }
 
 /**
@@ -409,8 +433,30 @@ function computeVisibilityScore({ mentionCount, citationCount, totalCitations, s
   }
 
   // Sentiment bonus (max 15 pts)
-  if (sentiment === 'positive') score += 15;
-  else if (sentiment === 'neutral' && mentionCount > 0) score += 7;
+  score += sentimentBonus(sentiment, mentionCount);
 
   return Math.min(score, 100);
+}
+
+/**
+ * The part of an answer's visibility score its sentiment adds: 15 when
+ * positive, 7 when neutral and the brand is named, 0 otherwise. The database
+ * keeps the same rule for a person's correction (sentiment_visibility_bonus,
+ * 00160).
+ */
+export function sentimentBonus(sentiment, mentionCount) {
+  if (sentiment === 'positive') return 15;
+  if (sentiment === 'neutral' && mentionCount > 0) return 7;
+  return 0;
+}
+
+/**
+ * A stored visibility score with its sentiment bonus swapped from `from` to
+ * `to`, as a correction swaps it (00160). Exact: the other parts add up to at
+ * most 85, so the cap of 100 never cut the bonus.
+ */
+export function rescoreForSentiment(visibilityScore, mentionCount, from, to) {
+  const score =
+    (visibilityScore ?? 0) - sentimentBonus(from, mentionCount) + sentimentBonus(to, mentionCount);
+  return Math.max(0, Math.min(100, score));
 }

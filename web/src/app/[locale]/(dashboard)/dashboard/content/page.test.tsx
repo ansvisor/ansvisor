@@ -17,6 +17,7 @@ const content = vi.hoisted(() => ({
   getGenerationJobStatus: vi.fn(),
   getContentUsage: vi.fn(),
   getOpportunities: vi.fn(),
+  getOpportunityColumns: vi.fn(),
   getOpportunityAvailability: vi.fn(),
   getOpportunityPrompts: vi.fn(),
   getOpportunityTopics: vi.fn(),
@@ -31,14 +32,25 @@ const content = vi.hoisted(() => ({
   testWebhook: vi.fn(),
 }));
 vi.mock('@/lib/actions/content', () => content);
-vi.mock('@/lib/actions/content-drafts', () => ({
-  getOpportunityDrafts: vi.fn(async () => ({})),
-}));
+const drafts = vi.hoisted(() => ({ getOpportunityDrafts: vi.fn(async () => ({})) }));
+vi.mock('@/lib/actions/content-drafts', () => drafts);
 const plan = vi.hoisted(() => ({
   getPlanPriorities: vi.fn(async () => []),
   setPlanRowPriority: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/actions/content-plan', () => plan);
+// The page's reads go through a route (content-reads.ts): the same mocks answer them.
+vi.mock('@/lib/content-reads', () => ({
+  getContentUsage: content.getContentUsage,
+  getOpportunities: content.getOpportunities,
+  getOpportunityAvailability: content.getOpportunityAvailability,
+  getOpportunityColumns: content.getOpportunityColumns,
+  getOpportunityDrafts: drafts.getOpportunityDrafts,
+  getOpportunityPrompts: content.getOpportunityPrompts,
+  getOpportunityTopics: content.getOpportunityTopics,
+  getPlanPriorities: plan.getPlanPriorities,
+  getWorkflowDestination: content.getWorkflowDestination,
+}));
 // An admin or a manager unless a test says otherwise.
 const viewer = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({
@@ -187,6 +199,15 @@ beforeEach(() => {
     total: 1,
     aggregates: { avgScore: 74, highImpactCount: 1, sentCount: 0, signalCount: 0 },
   });
+  content.getOpportunityColumns.mockImplementation(
+    async (_brandId: string, _filters: unknown, columns: { status: string }[]) =>
+      columns.map(({ status }) => ({
+        status,
+        opportunities: status === 'new' ? [OPPORTUNITY] : [],
+        total: status === 'new' ? 1 : 0,
+      })),
+  );
+  content.updateOpportunityStatus.mockResolvedValue(undefined);
   content.getOpportunityPrompts.mockResolvedValue([]);
   content.getOpportunityTopics.mockResolvedValue([]);
   content.getContentUsage.mockResolvedValue(null);
@@ -217,26 +238,38 @@ afterEach(() => {
   container.remove();
 });
 
-describe('Content Opportunities loading order (Content test 2026-11-19, item 9)', () => {
-  it('reads the list before the filters’ options and the usage card', async () => {
+/** The text of the (i) beside the list's Available count. */
+const flowTip = () =>
+  document
+    .querySelector('[data-slot="info-tip"][aria-label="How new opportunities arrive"]')
+    ?.parentElement?.querySelector('[data-slot="info-tip-text"]')?.textContent;
+
+describe('Content Opportunities loading order (owner, 10 Dec 2026)', () => {
+  // The reads go side by side through a route; they ran one at a time as
+  // server actions, so the page took their sum (about 9 s on a big brand).
+  it('reads the filters’ options beside the list, and the usage card and what is left after it', async () => {
+    let release = () => {};
+    const list = await content.getOpportunities();
+    content.getOpportunities.mockImplementation(
+      () => new Promise((resolve) => (release = () => resolve(list))),
+    );
     await render(false);
-    const first = (fn: { mock: { invocationCallOrder: number[] } }) =>
-      fn.mock.invocationCallOrder[0] ?? Infinity;
-    const list = first(content.getOpportunities);
-    expect(list).toBeLessThan(Infinity);
-    for (const later of [
-      content.getOpportunityPrompts,
-      content.getOpportunityTopics,
-      content.getContentUsage,
-      content.getOpportunityAvailability,
-    ]) {
-      expect(first(later)).toBeGreaterThan(list);
-    }
+    expect(content.getOpportunities).toHaveBeenCalled();
+    expect(content.getOpportunityPrompts).toHaveBeenCalledWith('b1');
+    expect(content.getOpportunityTopics).toHaveBeenCalledWith('b1');
+    // Read again when the list's size changes, so they wait for its first read.
+    expect(content.getContentUsage).not.toHaveBeenCalled();
+    expect(content.getOpportunityAvailability).not.toHaveBeenCalled();
+
+    await act(async () => release());
+    await act(async () => {});
+    expect(content.getContentUsage).toHaveBeenCalledWith('b1');
+    expect(content.getOpportunityAvailability).toHaveBeenCalledWith('b1');
   });
 });
 
 describe('Content Opportunities counters (Content test 2026-11-19, item 10)', () => {
-  it('counts the open ones as Available, and says the cards hold every status', async () => {
+  it('counts the open ones as Available, and opens on the list without number cards', async () => {
     content.getOpportunities.mockResolvedValue({
       opportunities: [OPPORTUNITY],
       total: 265,
@@ -246,8 +279,10 @@ describe('Content Opportunities counters (Content test 2026-11-19, item 10)', ()
     await render(false);
     expect(container.textContent).toContain('60 Available');
     expect(container.textContent).not.toContain('265 Available');
-    expect(container.textContent).toContain('all statuses, done ones too');
-    expect(container.textContent).toContain('out of 100 · all statuses');
+    // Total, High impact and Avg. score are gone (owner, 9 Dec 2026).
+    expect(container.textContent).not.toContain('Total Opportunities');
+    expect(container.textContent).not.toContain('High Impact');
+    expect(container.textContent).not.toContain('Avg. Score');
   });
 });
 
@@ -452,15 +487,15 @@ describe('the usage card and New without an active plan', () => {
       "Unused allowance doesn't carry over. Both reset on Nov 1, when your subscription renews.",
     );
     expect(buttonNamed('New opportunities').disabled).toBe(true);
-    // The note says nightly runs stop too, until the renewal.
-    expect(container.querySelector('[role="status"]')?.textContent).toContain(
+    // The (i) beside Available says nightly runs stop too, until the renewal.
+    expect(flowTip()).toBe(
       "This month's new opportunities are used up. Nightly runs add more again from Nov 1.",
     );
   });
 });
 
-describe('Content Opportunities note on why none arrive overnight', () => {
-  it('says every need has an opportunity once none is left open', async () => {
+describe('Content Opportunities (i) on why none arrive overnight', () => {
+  it('says every need has an opportunity once none is left open, with no note above the list', async () => {
     content.getOpportunityAvailability.mockResolvedValue({
       needs: 3,
       open: 0,
@@ -471,14 +506,47 @@ describe('Content Opportunities note on why none arrive overnight', () => {
       promptOpportunity: {},
     });
     await render(false);
-    const note = container.querySelector('[role="status"]');
-    expect(note?.textContent).toContain('Every need you track already has an opportunity');
-    expect(note?.querySelector('a')?.getAttribute('href')).toBe('/dashboard/prompts');
+    expect(flowTip()).toContain('Every need you track already has an opportunity');
+    // Nothing pops in above the cards once the reads come in.
+    expect(container.querySelector('[role="status"]')).toBeNull();
   });
 
-  it('shows no note while needs are still open', async () => {
+  it('says how opportunities arrive while needs are still open', async () => {
     await render(false);
-    expect(container.textContent).not.toContain('already has an opportunity');
+    expect(flowTip()).toBe(
+      'Opportunities are generated automatically as your tracking data comes in.',
+    );
+  });
+});
+
+describe('the Impact column (owner, 10 Dec 2026)', () => {
+  // Impact read 'High' at 47 and 'Low' at 71: it was the model's own rating.
+  // It now follows the score (00605), and the (i) on the column says how.
+  it('says beside its header that impact comes from the score', async () => {
+    await render(false);
+    const tip = document
+      .querySelector('[data-slot="info-tip"][aria-label="How impact is set"]')
+      ?.parentElement?.querySelector('[data-slot="info-tip-text"]')?.textContent;
+    expect(tip).toBe(
+      'Impact comes from the score, so the two always agree. High is a score of 75 or more, Medium 50 to 74, Low below 50.',
+    );
+  });
+});
+
+describe('the search and filters stay in view (owner, 12 Dec 2026)', () => {
+  it('scrolls the rows inside the card under a header that stays, below the filters', async () => {
+    await render(false);
+    const scroller = container.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(scroller.className).toContain('max-h-[calc(100dvh-12rem)]');
+    expect(scroller.querySelector('table')!.className).toContain('[&_thead_th]:sticky');
+    // The search and the filters sit on the same card, above the rows.
+    const card = scroller.closest('[data-tour="content"]')!;
+    const search = card.querySelector('input[placeholder="Search opportunities"]')!;
+    expect(search).not.toBeNull();
+    expect(
+      search.compareDocumentPosition(scroller) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
 
@@ -833,5 +901,215 @@ describe('the header', () => {
     } finally {
       brandState.activeBrandId = 'b1';
     }
+  });
+});
+
+describe('Content Opportunities hide topics my site has (item 10)', () => {
+  const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
+  const box = () =>
+    Array.from(container.querySelectorAll('label')).find((l) =>
+      l.textContent?.includes('Hide topics my site has'),
+    )!;
+
+  it('lists them all until ticked, then asks without them and keeps it in the URL', async () => {
+    await render(false);
+    expect(lastFilters().hideOnSite).toBeUndefined();
+
+    await act(async () => {
+      box().querySelector('button')!.click();
+    });
+    expect(lastFilters().hideOnSite).toBe('1');
+    expect(new URL(window.location.href).searchParams.get('onSite')).toBe('hide');
+  });
+
+  it('reads it from the URL', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?onSite=hide');
+    await render(false);
+    expect(lastFilters().hideOnSite).toBe('1');
+  });
+});
+
+describe('the funnel stage (owner, 12 Dec 2026)', () => {
+  const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
+  const stageRow = () => container.querySelector<HTMLElement>('[data-slot="opportunity-stages"]');
+  const chips = () => [...stageRow()!.querySelectorAll<HTMLButtonElement>('button[data-stage]')];
+  const chip = (stage: string) =>
+    stageRow()!.querySelector<HTMLButtonElement>(`button[data-stage="${stage}"]`)!;
+  const listed = (stages: Record<string, number> | undefined, opportunities = [OPPORTUNITY]) =>
+    content.getOpportunities.mockResolvedValue({
+      opportunities,
+      total: opportunities.length,
+      aggregates: { avgScore: 74, highImpactCount: 1, sentCount: 0, signalCount: 0 },
+      ...(stages ? { stages } : {}),
+    });
+
+  it('leads the line under the title with its stage, and leaves it out without an intent', async () => {
+    listed(undefined, [
+      { ...OPPORTUNITY, sourceData: { intent: 'best-top' } },
+      { ...OPPORTUNITY, id: 'o2', title: 'Coffee machines compared', sourceData: {} },
+    ]);
+    await render(false);
+    const [first, second] = [...container.querySelectorAll('tbody tr')];
+    const line = [...first.querySelectorAll('p')].find((p) =>
+      p.textContent?.includes('A page AI answers lack.'),
+    )!;
+    expect(line.firstElementChild?.getAttribute('data-stage')).toBe('choose');
+    expect(line.firstElementChild?.textContent).toBe('Choose · BOFU');
+    // Not a column of its own: the title keeps the row's width at 1024px.
+    expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).not.toContain(
+      'Funnel stage',
+    );
+    expect(second.querySelector('[data-stage]')).toBeNull();
+  });
+
+  it('counts each stage with the list, and a chip narrows to its stage until clicked again', async () => {
+    listed({ learn: 14, compare: 6, choose: 4, none: 0 });
+    await render(false);
+    // Only the page's own read asks for the counts, without a stage at first.
+    expect(lastFilters()).toMatchObject({ withStages: '1' });
+    expect(lastFilters().stage).toBeUndefined();
+    expect(chips().map((c) => c.textContent)).toEqual(['Learn · 14', 'Compare · 6', 'Choose · 4']);
+    expect(stageRow()!.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
+      'Where the stage comes from',
+    );
+
+    await act(async () => chip('compare').click());
+    expect(lastFilters().stage).toBe('compare');
+    expect(chip('compare').getAttribute('aria-pressed')).toBe('true');
+    expect(new URL(window.location.href).searchParams.get('stage')).toBe('compare');
+
+    await act(async () => chip('compare').click());
+    expect(lastFilters().stage).toBeUndefined();
+    expect(new URL(window.location.href).searchParams.get('stage')).toBeNull();
+  });
+
+  it('shows No stage only when some have none, and leaves a stage at 0 unclickable', async () => {
+    listed({ learn: 3, compare: 0, choose: 1, none: 2 });
+    await render(false);
+    expect(chips().map((c) => c.textContent)).toEqual([
+      'Learn · 3',
+      'Compare · 0',
+      'Choose · 1',
+      'No stage · 2',
+    ]);
+    expect(chip('compare').disabled).toBe(true);
+    await act(async () => chip('none').click());
+    expect(lastFilters().stage).toBe('none');
+  });
+
+  it('leaves the row out when the counts are not read', async () => {
+    listed(undefined);
+    await render(false);
+    expect(stageRow()).toBeNull();
+  });
+
+  it('reads the stage from the URL, names it in the picker, and clears it with the filters', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?stage=learn');
+    listed({ learn: 0, compare: 0, choose: 0, none: 0 }, []);
+    await render(false);
+    expect(lastFilters().stage).toBe('learn');
+    const picker = container.querySelector<HTMLElement>('[aria-label="Funnel stage"]')!;
+    expect(picker.textContent).toContain('Learn');
+
+    await act(async () => buttonNamed('Clear filters').click());
+    expect(lastFilters().stage).toBeUndefined();
+  });
+
+  it('narrows the Board the same way', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board&stage=choose');
+    await render(false);
+    expect(content.getOpportunityColumns.mock.lastCall![1]).toMatchObject({ stage: 'choose' });
+    // The Board's columns don't ask for the counts: the list's read has them.
+    expect(content.getOpportunityColumns.mock.lastCall![1]).not.toHaveProperty('withStages');
+  });
+});
+
+describe('the Board (?view=board)', () => {
+  const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
+  const board = () => container.querySelector('[data-slot="opportunity-board"]');
+  // The trigger's text ends with its chevron.
+  const hasStatusFilter = () =>
+    [...container.querySelectorAll('[data-slot="select-trigger"]')].some((el) =>
+      el.textContent?.startsWith('All Statuses'),
+    );
+
+  it('switches to the Board and keeps it in the URL, without the status filter or the pager', async () => {
+    await render(false);
+    expect(board()).toBeNull();
+    expect(hasStatusFilter()).toBe(true);
+
+    await act(async () => buttonNamed('Board').click());
+    expect(new URL(window.location.href).searchParams.get('view')).toBe('board');
+    expect(board()).not.toBeNull();
+    expect(hasStatusFilter()).toBe(false);
+    expect(container.querySelector('table')).toBeNull();
+    // Each column read side by side, with the list's filters and no status.
+    const [brandId, filters, columns] = content.getOpportunityColumns.mock.lastCall!;
+    expect(brandId).toBe('b1');
+    expect(filters).not.toHaveProperty('status');
+    expect(columns).toEqual(
+      ['new', 'reviewed', 'sent', 'in_progress', 'done'].map((status) => ({ status, limit: 20 })),
+    );
+    expect(board()!.querySelector('[data-column="new"] h3')?.textContent).toBe('New1');
+  });
+
+  it('says how the cards move behind an (i) beside the switch, on the Board only (owner, 10 Dec 2026)', async () => {
+    // Its text is the button's description: the flow tip's sits beside it.
+    const boardTip = () => {
+      const tip = container.querySelector(
+        '[data-slot="info-tip"][aria-label="How the cards move"]',
+      );
+      return tip
+        ? document.getElementById(tip.getAttribute('aria-describedby')!)?.textContent
+        : undefined;
+    };
+    await render(false);
+    expect(boardTip()).toBeUndefined();
+
+    await act(async () => buttonNamed('Board').click());
+    expect(boardTip()).toBe(
+      'Cards move on by themselves as their work moves in the Action Center or your workflow. Open a card to write it or send it on.',
+    );
+  });
+
+  it('opens from the URL and reads the list without its status, which comes back on the list', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board&status=done');
+    await render(false);
+    expect(board()).not.toBeNull();
+    expect(lastFilters().status).toBeUndefined();
+
+    await act(async () => buttonNamed('List').click());
+    expect(board()).toBeNull();
+    expect(lastFilters().status).toBe('done');
+    expect(new URL(window.location.href).searchParams.get('view')).toBeNull();
+  });
+
+  it('opens a card in the panel, and marks a new one reviewed, then reads again', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board');
+    await render(false);
+    const card = board()!.querySelector('[data-opportunity-id="o1"]')!;
+    await act(async () =>
+      card.querySelector<HTMLElement>('[data-action="content.board.open"]')!.click(),
+    );
+    expect(detail.id).toBe('o1');
+
+    const reads = content.getOpportunityColumns.mock.calls.length;
+    await act(async () =>
+      card.querySelector<HTMLElement>('[data-action="content.board.reviewed"]')!.click(),
+    );
+    expect(content.updateOpportunityStatus).toHaveBeenCalledExactlyOnceWith('o1', 'reviewed');
+    expect(content.getOpportunityColumns.mock.calls.length).toBeGreaterThan(reads);
+  });
+
+  it('opens the upgrade dialog from Mark as reviewed on a read-only workspace', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board');
+    await render(true);
+    await act(async () =>
+      board()!.querySelector<HTMLElement>('[data-action="content.board.reviewed"]')!.click(),
+    );
+    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith(
+      'Marking an opportunity reviewed needs a plan',
+    );
+    expect(content.updateOpportunityStatus).not.toHaveBeenCalled();
   });
 });

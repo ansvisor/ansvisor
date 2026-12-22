@@ -9,6 +9,7 @@ import {
   eventUrl,
   orderKey,
   orderRef,
+  readEvent,
 } from './traffic-events.js';
 
 const NOW = Date.parse('2026-10-26T12:00:00Z');
@@ -240,5 +241,103 @@ describe('eventRow', () => {
     expect(
       eventRow('b1', { k: 'nf', id: ID, u: 'https://acme.example/', f: first }, NOW),
     ).toBeNull();
+  });
+
+  // 00615: the Settings card's Test link marks all a test sends.
+  // 00619: the page's own GA4 events and embedded forms.
+  it('makes an order from the site’s analytics only with its id, kept as the order’s hash', () => {
+    const purchase = (extra) =>
+      eventRow(
+        'b1',
+        {
+          k: 'cv',
+          id: ID,
+          u: 'https://shop.example/checkout/thanks?order=T1001',
+          f: first,
+          g: 'order',
+          o: 'analytics',
+          val: 129.5,
+          cur: 'EUR',
+          ...extra,
+        },
+        NOW,
+      );
+    const row = purchase({ ref: 'T1001' });
+    expect(row).toMatchObject({
+      kind: 'conversion',
+      goal: 'order',
+      origin: 'analytics',
+      url: 'https://shop.example/checkout/thanks',
+      value: 129.5,
+      currency: 'EUR',
+      units: null,
+      // The same hash a conversion call naming the order makes: one order.
+      order_ref: orderKey('b1', 'T1001'),
+    });
+    expect(row.order_ref).toBe(
+      eventRow(
+        'b1',
+        { k: 'cv', id: ID, u: 'https://shop.example/', f: first, g: 'order', ref: 'T1001' },
+        NOW,
+      ).order_ref,
+    );
+    expect(JSON.stringify(row)).not.toContain('T1001');
+    // Without an id a reload would count it again; an id the hash can't take is none.
+    expect(purchase({})).toBeNull();
+    expect(purchase({ ref: 'T 1001 ü' })).toBeNull();
+    // A lead from the analytics needs none.
+    expect(
+      eventRow(
+        'b1',
+        { k: 'cv', id: ID, u: 'https://acme.example/', f: first, g: 'signup', o: 'analytics' },
+        NOW,
+      ),
+    ).toMatchObject({ goal: 'signup', origin: 'analytics', order_ref: null });
+  });
+
+  it('makes an embedded form’s conversion with its vendor’s name, and nothing it wasn’t sent', () => {
+    const row = eventRow(
+      'b1',
+      {
+        k: 'cv',
+        id: ID,
+        u: 'https://acme.example/book',
+        f: first,
+        g: 'demo',
+        o: 'embed',
+        n: 'Calendly',
+        // What a page must never send: none of it is read.
+        email: 'ann@example.com',
+        payload: { invitee: { uri: 'https://api.calendly.com/invitees/X' } },
+      },
+      NOW,
+    );
+    expect(row).toMatchObject({ goal: 'demo', origin: 'embed', label: 'Calendly' });
+    expect(JSON.stringify(row)).not.toMatch(/ann@example|invitee/);
+    expect(
+      eventRow(
+        'b1',
+        { k: 'cv', id: ID, u: 'https://acme.example/', f: first, g: 'demo', o: 'iframe' },
+        NOW,
+      ),
+    ).toBeNull();
+  });
+
+  it('never makes a row for a test, whatever it carries', () => {
+    const body = { k: 'cv', id: ID, u: 'https://acme.example/thanks', f: first, g: 'demo' };
+    expect(eventRow('b1', body, NOW)).not.toBeNull();
+    expect(eventRow('b1', { ...body, test: 1 }, NOW)).toBeNull();
+    expect(eventRow('b1', { ...body, k: 'pv', g: undefined, test: 1 }, NOW)).toBeNull();
+  });
+});
+
+describe('readEvent', () => {
+  it('reads a test mark only as 1, and a body it can’t read as nothing', () => {
+    const body = { k: 'pv', id: ID, u: 'https://acme.example/', f: first };
+    expect(readEvent({ ...body, test: 1 })).toMatchObject({ k: 'pv', test: 1 });
+    expect(readEvent(body)).not.toHaveProperty('test');
+    expect(readEvent({ ...body, test: true })).toBeNull();
+    expect(readEvent({ ...body, test: 2 })).toBeNull();
+    expect(readEvent(null)).toBeNull();
   });
 });

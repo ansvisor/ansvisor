@@ -111,13 +111,23 @@ describe('ShoppingMarketSwitch', () => {
     expect(container.textContent).toContain('Google Shopping · via Merchant Center');
   });
 
-  it('shows no switch and makes no claim for a brand with no market', async () => {
+  it('shows no switch for a brand outside both markets, and says so', async () => {
     countriesByBrand.set('b1', ['TR', 'IN']);
     await render('b1');
 
     expect(state()).toMatchObject({ ready: 'true', market: '', filter: '' });
     expect(group()).toBeNull();
-    expect(container.textContent).not.toContain('product source');
+    expect(container.querySelector('[data-slot="shopping-market-outside"]')?.textContent).toBe(
+      'Outside the US and Europe, Ansvisor tracks the products ChatGPT shows, but there is no product source to connect for them yet: ChatGPT takes its products from OpenAI’s index in the US and from Google Shopping in Europe.',
+    );
+  });
+
+  it('shows nothing and makes no claim for a brand with no country known', async () => {
+    countriesByBrand.set('b1', []);
+    await render('b1');
+
+    expect(state()).toMatchObject({ ready: 'true', market: '' });
+    expect(container.textContent).toBe('');
   });
 
   it('switches the market and its source line, and remembers it per brand', async () => {

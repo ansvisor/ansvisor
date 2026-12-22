@@ -11,19 +11,24 @@ import { CHAT_AGENTIC_HREF } from '@/lib/dashboard-navigation';
  * recorder and the sign-in landing read these.
  */
 
-export const OPEN_IN_CHOICES = ['chat', 'workspace', 'last'] as const;
+/** In the order Settings shows them: the default, Last used, first (owner, 2026-12-09). */
+export const OPEN_IN_CHOICES = ['last', 'workspace', 'chat'] as const;
 export type OpenIn = (typeof OPEN_IN_CHOICES)[number];
 export const openInChoice = z.enum(OPEN_IN_CHOICES);
 
-/** Workspace: where everyone landed before the choice. */
-export const DEFAULT_OPEN_IN: OpenIn = 'workspace';
+/**
+ * Last used (owner, 2026-12-09; 00594): a new person lands in the Workspace
+ * until they have been in Chat, then where they were last. Before, the
+ * default was Workspace, which everyone who had a row by then keeps.
+ */
+export const DEFAULT_OPEN_IN: OpenIn = 'last';
 
 /** The two modes of the app (the sidebar's Chat and Workspace switch). */
 export const APP_MODES = ['chat', 'workspace'] as const;
 export type AppMode = (typeof APP_MODES)[number];
 export const appMode = z.enum(APP_MODES);
 
-/** A choice saved on the person; Workspace for none or one this build doesn't know. */
+/** A choice saved on the person; Last used for none or one this build doesn't know. */
 export function openInOf(value: unknown): OpenIn {
   const parsed = openInChoice.safeParse(value);
   return parsed.success ? parsed.data : DEFAULT_OPEN_IN;

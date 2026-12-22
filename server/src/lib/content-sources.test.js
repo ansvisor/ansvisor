@@ -244,6 +244,19 @@ describe('no number without a source', () => {
     );
   });
 
+  it("reads no figure in a model's code, unless a claim's unit follows it", () => {
+    expect(
+      placeholderNumbers('A classic A.12.34 shirt, a TX-400 and COVID-19 rules.', new Set()),
+    ).toBe('A classic A.12.34 shirt, a TX-400 and COVID-19 rules.');
+    expect(addedNumbers('Model X-5% faster', new Set()).map((n) => n.value)).toEqual(['5']);
+    // A figure next to a code is still one.
+    expect(placeholderNumbers('The A.12.34 shirt sold 40% more.', new Set())).toBe(
+      `The A.12.34 shirt sold ${NUMBER_PLACEHOLDER} more.`,
+    );
+    // Lower case before the point is no code: "Rs.500" is a price.
+    expect(addedNumbers('Rs.500 a month', new Set()).map((n) => n.value)).toEqual(['500']);
+  });
+
   it('reads no figure in words with digits, and matches a claim to its unit', () => {
     expect(addedNumbers('B2B software for H2 teams on Web3', new Set())).toEqual([]);
     expect(placeholderNumbers('B2B software, 2B users', new Set())).toBe(

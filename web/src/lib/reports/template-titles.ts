@@ -11,4 +11,5 @@ export const REPORT_TEMPLATE_TITLES: Record<ReportTemplateId, string> = {
   executive_summary: 'Monthly Executive Report',
   competitor_benchmark: 'Competitor Benchmark',
   citation_sources: 'Citation & Sources Report',
+  board_report: 'Board Report',
 };

@@ -286,13 +286,16 @@ describe('checkpointMarks', () => {
 });
 
 describe('impactSummary and outcomeCounts', () => {
-  const row = (outcome: ImpactRow['outcome'], confidence: ImpactRow['confidence']) =>
-    ({ ...impactRow(ship(), ME, names), outcome, confidence }) as ImpactRow;
+  const row = (
+    outcome: ImpactRow['outcome'],
+    confidence: ImpactRow['confidence'],
+    effect: number | null = null,
+  ) => ({ ...impactRow(ship(), ME, names), outcome, confidence, effect }) as ImpactRow;
   const rows = [
-    row('improved', 'high'),
-    row('improved', 'medium'),
-    // Low confidence is listed, not summed.
-    row('improved', 'low'),
+    row('improved', 'high', 6.2),
+    row('improved', 'medium', 4.1),
+    // Low confidence is listed, not summed, nor in the average.
+    row('improved', 'low', 20),
     row('no_meaningful_change', 'low'),
     row('declined', 'medium'),
     row('pending', null),
@@ -307,6 +310,7 @@ describe('impactSummary and outcomeCounts', () => {
       improved: 2,
       judged: 3,
       pending: 2,
+      averageEffect: 5.2,
     });
     expect(impactSummary([], null)).toEqual({
       shipped: 0,
@@ -314,6 +318,7 @@ describe('impactSummary and outcomeCounts', () => {
       improved: 0,
       judged: 0,
       pending: 0,
+      averageEffect: null,
     });
   });
 

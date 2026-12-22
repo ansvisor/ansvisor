@@ -242,7 +242,12 @@ export interface AuditedPage {
   runCount: number;
   /** The page's template on the primary domain ("/blog/*"), for Group by template (SA-007). */
   template?: string | null;
+  /** Where the team is with fixing the page (00597): null until someone sets it. */
+  workStatus?: AuditPageWorkStatus | null;
 }
+
+/** A page's work status in the Pages list, as Tracked Prompts has for prompts. */
+export type AuditPageWorkStatus = 'todo' | 'in_progress' | 'done';
 
 async function getSession() {
   const supabase = await createClient();
@@ -752,6 +757,33 @@ export async function setOpportunityPrefs(
   }
 }
 
+/**
+ * Set or (null) clear the work status of pages of the Pages list. Admins and
+ * managers only: the API refuses the rest.
+ */
+export async function setAuditPageWorkStatus(
+  brandId: string,
+  urls: string[],
+  workStatus: AuditPageWorkStatus | null,
+): Promise<void> {
+  await assertWritable({ brandId });
+  const session = await getSession();
+
+  const res = await fetch(`${AEO_SERVER_URL}/api/audits/pages/work-status`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ brandId, urls, workStatus }),
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message || `Server error: ${res.status}`);
+  }
+}
+
 export async function getAuditSettings(brandId: string): Promise<AuditSettings> {
   const session = await getSession();
 
@@ -824,16 +856,22 @@ export interface AuditedPages {
   running: { count: number; since: string | null };
 }
 
+/** The Pages list's work status filter: a status, or `none` for the pages without one. */
+export type AuditPageWorkFilter = AuditPageWorkStatus | 'none';
+
 /**
  * List a page of the brand's audited pages, most recently audited first.
  * With `since` (an ISO time), only the pages audited at or after it: a bulk
- * batch's pages, from the time its first audit started.
+ * batch's pages, from the time its first audit started. With `workStatus`,
+ * only the pages with that work status (`none`: with none), as the Board's
+ * columns read them.
  */
 export async function getAuditPages(
   brandId: string,
   offset = 0,
   limit = 50,
   since?: string,
+  workStatus?: AuditPageWorkFilter,
 ): Promise<AuditedPages> {
   const session = await getSession();
 
@@ -843,6 +881,7 @@ export async function getAuditPages(
     offset: String(offset),
   });
   if (since) params.set('since', since);
+  if (workStatus) params.set('workStatus', workStatus);
   const res = await fetch(`${AEO_SERVER_URL}/api/audits/pages?${params}`, {
     headers: { Authorization: `Bearer ${session.access_token}` },
   });
@@ -874,6 +913,24 @@ export interface AuditHub {
    * here, with the page, so its notice shows in place from the start.
    */
   latestRun: AutoAuditRun | null;
+}
+
+/**
+ * The Pages tab's Board: each work status's first pages and its count, read
+ * side by side in one call, since a page's server actions run one at a time.
+ * `since` is the list's This batch filter.
+ */
+export async function getAuditPageColumns(
+  brandId: string,
+  columns: { workStatus: AuditPageWorkFilter; limit: number }[],
+  since?: string,
+): Promise<{ workStatus: AuditPageWorkFilter; pages: AuditedPage[]; total: number }[]> {
+  return Promise.all(
+    columns.map(async ({ workStatus, limit }) => {
+      const data = await getAuditPages(brandId, 0, limit, since, workStatus);
+      return { workStatus, pages: data.pages, total: data.total };
+    }),
+  );
 }
 
 /**

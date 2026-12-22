@@ -37,19 +37,57 @@ export function namesAny(text: string, terms: string[]): boolean {
   return namesRegex(terms)?.test(text) ?? false;
 }
 
-/** "[label](https://…)" → "label"; bare URLs dropped. */
+/**
+ * "[label](https://…)" → "label"; bare URLs dropped; numbered source marks
+ * ("[1]", "[[1]](https://…)", "[2](https://…)") dropped with the space before.
+ */
 function stripUrls(text: string): string {
-  return text.replace(/\[([^\]]*)\]\([^)]+\)/g, '$1').replace(/https?:\/\/[^\s)>\]]+/g, '');
+  return text
+    .replace(/[ \t]*\[\[?\d+\]?\](?:\([^)]*\))?/g, '')
+    .replace(/\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/[^\s)>\]]+/g, '');
+}
+
+/** A table's line under its header: "| :--- | ---: |". */
+const TABLE_RULE = /^[ \t]*\|?(?:[ \t]*:?-{2,}:?[ \t]*\|)+[ \t]*(?::?-{2,}:?[ \t]*)?$/;
+
+/**
+ * A markdown table read as prose: its rule lines dropped and each row's cells
+ * joined, "| 7 | Acme | Tracking |" → "7 · Acme · Tracking.", so a quote from
+ * a table reads as words rather than pipes.
+ */
+function tablesAsProse(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => {
+      if (!/^[ \t]*\|.*\|[ \t]*$/.test(line)) return line;
+      if (TABLE_RULE.test(line)) return '';
+      const cells = line
+        .trim()
+        .replace(/^\||\|$/g, '')
+        .split('|')
+        .map((cell) => cell.trim())
+        .filter(Boolean);
+      if (cells.length === 0) return '';
+      const row = cells.join(' · ');
+      return /[.!?:;]$/.test(row) ? row : `${row}.`;
+    })
+    .join('\n');
 }
 
 /**
  * The answer as plain prose for a quote: names matched as tracking does, and
  * markdown's own marks dropped (headings, quote and bullet marks at a line
- * start, bold, code), whitespace collapsed. "#1 pick" or "A > B" stay.
+ * start, bold, code, tables' pipes and rules), whitespace collapsed. "#1
+ * pick" or "A > B" stay.
  */
 export function answerProse(response: string): string {
-  return stripUrls(stripEntityMarkup(response))
-    .replace(/^[ \t]*(?:#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+)/gm, '')
+  return tablesAsProse(
+    stripUrls(stripEntityMarkup(response)).replace(
+      /^[ \t]*(?:#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+)/gm,
+      '',
+    ),
+  )
     .replace(/\*\*|__|`/g, '')
     .replace(/\s+/g, ' ')
     .trim();

@@ -4,8 +4,9 @@ import express from 'express';
 /**
  * Route-level tests for GET /api/audits/pages: the brand's audits read in
  * full (past PostgREST's 1000-row page), grouped into one row per page,
- * paged, and the open issues counted for the rows returned; and the page
- * trend GET /api/audits/:id sends for the score's range.
+ * paged, and the open issues counted for the rows returned, with each page's
+ * work status (00597); PUT /api/audits/pages/work-status, which sets it; and
+ * the page trend GET /api/audits/:id sends for the score's range.
  */
 
 let audits;
@@ -16,6 +17,12 @@ let inserted;
 let updated;
 let enforce;
 let pagesFetched;
+// The brand's pages' work statuses (00597), the writes to them, the person's
+// role and the brand access check.
+let work;
+let workWrites;
+let role;
+let brandAccess;
 let auditsModule;
 let server;
 let baseUrl;
@@ -25,6 +32,7 @@ function query(table) {
   const filters = { eq: {}, in: {} };
   let range = null;
   let insertRows = null;
+  let writeOp = null;
   let one = false;
   const builder = {
     insert: (rows) => {
@@ -41,6 +49,14 @@ function query(table) {
     order: () => builder,
     update: (values) => {
       updated.push({ table, values });
+      return builder;
+    },
+    upsert: (rows, opts) => {
+      writeOp = { op: 'upsert', rows, opts };
+      return builder;
+    },
+    delete: () => {
+      writeOp = { op: 'delete' };
       return builder;
     },
     eq: (col, val) => {
@@ -60,6 +76,10 @@ function query(table) {
     },
     then: (resolve) => {
       let data = [];
+      if (writeOp) {
+        workWrites.push({ table, ...writeOp, eq: { ...filters.eq }, in: { ...filters.in } });
+        return resolve({ data: null, error: null });
+      }
       if (insertRows) {
         const rows = insertRows.map((r, i) => ({ id: `new-${inserted.length + i}`, ...r }));
         inserted.push(...rows);
@@ -81,6 +101,11 @@ function query(table) {
         if (range) data = data.slice(range[0], range[1] + 1);
       } else if (table === 'brand_domains') {
         data = domains;
+      } else if (table === 'site_audit_page_work') {
+        data = work.filter((w) => w.brand_id === filters.eq.brand_id);
+        if (range) data = data.slice(range[0], range[1] + 1);
+      } else if (table === 'profiles') {
+        data = { role };
       } else if (table === 'audit_signal_results') {
         signalQueries.push(filters.in.audit_id);
         data = signals.filter(
@@ -99,7 +124,7 @@ function query(table) {
 async function startApp() {
   vi.resetModules();
   vi.doMock('../config/supabase.js', () => ({ default: { from: (t) => query(t) } }));
-  vi.doMock('../lib/access.js', () => ({ assertBrandAccess: async () => ({ orgId: 'org-1' }) }));
+  vi.doMock('../lib/access.js', () => ({ assertBrandAccess: () => brandAccess() }));
   vi.doMock('../lib/plan-guard.js', () => ({
     requireFeature: () => (req, res, next) => next(),
     enforceSiteAuditQuota: (...args) => enforce(...args),
@@ -163,6 +188,10 @@ beforeEach(async () => {
   inserted = [];
   updated = [];
   pagesFetched = [];
+  work = [];
+  workWrites = [];
+  role = 'admin';
+  brandAccess = async () => ({ orgId: 'org-1' });
   enforce = vi.fn(async () => ({ remaining: 10 }));
   domains = [{ domain: 'https://www.Acme.com/', is_primary: true }];
   audits = [
@@ -268,9 +297,129 @@ describe('GET /api/audits/pages', () => {
     expect(signalQueries.map((ids) => ids.length)).toEqual([20, 20, 5]);
   });
 
+  it('gives each page its work status, and null to a page without one', async () => {
+    work = [
+      { brand_id: 'b1', page_key: 'acme.com/pricing', work_status: 'in_progress' },
+      // Another brand's row for a page this brand has too.
+      { brand_id: 'b2', page_key: 'other.com/', work_status: 'done' },
+    ];
+    const body = await (await fetch(`${baseUrl}/pages?brandId=b1`)).json();
+    expect(body.pages.map((p) => [p.path, p.workStatus])).toEqual([
+      ['/pricing', 'in_progress'],
+      ['/', null],
+      ['/broken', null],
+    ]);
+  });
+
+  it('lists only the pages with the work status asked for, or those without one', async () => {
+    work = [{ brand_id: 'b1', page_key: 'acme.com/pricing', work_status: 'todo' }];
+
+    let body = await (await fetch(`${baseUrl}/pages?brandId=b1&workStatus=todo`)).json();
+    expect(body.total).toBe(1);
+    expect(body.pages.map((p) => p.path)).toEqual(['/pricing']);
+
+    body = await (await fetch(`${baseUrl}/pages?brandId=b1&workStatus=none`)).json();
+    expect(body.total).toBe(2);
+    expect(body.pages.map((p) => p.path)).toEqual(['/', '/broken']);
+
+    body = await (await fetch(`${baseUrl}/pages?brandId=b1&workStatus=done`)).json();
+    expect(body).toMatchObject({ total: 0, pages: [] });
+    // Whatever the filter, the running summary covers every page.
+    expect(body.running).toEqual({ count: 0, since: null });
+  });
+
+  it('refuses a work status it does not know', async () => {
+    const res = await fetch(`${baseUrl}/pages?brandId=b1&workStatus=blocked`);
+    expect(res.status).toBe(400);
+  });
+
   it('needs a brand', async () => {
     const res = await fetch(`${baseUrl}/pages`);
     expect(res.status).toBe(400);
+  });
+});
+
+describe('PUT /api/audits/pages/work-status', () => {
+  const brandId = '33333333-3333-3333-3333-333333333333';
+  const put = (body) =>
+    fetch(`${baseUrl}/pages/work-status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  it("sets the pages' status once per page, by their page key", async () => {
+    const res = await put({
+      brandId,
+      urls: ['https://www.acme.com/Pricing/', 'https://acme.com/pricing', 'https://acme.com/blog'],
+      workStatus: 'in_progress',
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ pages: 2, workStatus: 'in_progress' });
+    const [write] = workWrites;
+    expect(write).toMatchObject({
+      table: 'site_audit_page_work',
+      op: 'upsert',
+      opts: { onConflict: 'brand_id,page_key' },
+    });
+    expect(write.rows.map((r) => [r.brand_id, r.page_key, r.work_status, r.updated_by])).toEqual([
+      [brandId, 'acme.com/pricing', 'in_progress', 'u1'],
+      [brandId, 'acme.com/blog', 'in_progress', 'u1'],
+    ]);
+  });
+
+  it("clears the brand's rows for the pages with a null status", async () => {
+    expect(
+      (await put({ brandId, urls: ['https://acme.com/blog/'], workStatus: null })).status,
+    ).toBe(200);
+    expect(workWrites).toEqual([
+      expect.objectContaining({
+        table: 'site_audit_page_work',
+        op: 'delete',
+        eq: { brand_id: brandId },
+        in: { page_key: ['acme.com/blog'] },
+      }),
+    ]);
+  });
+
+  it('lets a manager set it, and refuses an analyst or an agency partner before writing', async () => {
+    role = 'manager';
+    expect((await put({ brandId, urls: ['https://acme.com/'], workStatus: 'done' })).status).toBe(
+      200,
+    );
+    expect(workWrites).toHaveLength(1);
+
+    workWrites = [];
+    for (role of ['analyst', 'agency_partner']) {
+      const res = await put({ brandId, urls: ['https://acme.com/'], workStatus: 'todo' });
+      expect(res.status).toBe(403);
+      expect((await res.json()).message).toBe(
+        "Only admins and managers can set a page's work status.",
+      );
+    }
+    expect(workWrites).toEqual([]);
+  });
+
+  it('refuses a person without access to the brand', async () => {
+    brandAccess = async () => {
+      throw Object.assign(new Error("You don't have access to this brand"), { status: 403 });
+    };
+    const res = await put({ brandId, urls: ['https://acme.com/'], workStatus: 'todo' });
+    expect(res.status).toBe(403);
+    expect(workWrites).toEqual([]);
+  });
+
+  it('refuses an unknown status, a missing one, no URLs or something that is not a URL', async () => {
+    for (const body of [
+      { brandId, urls: ['https://acme.com/'], workStatus: 'blocked' },
+      { brandId, urls: ['https://acme.com/'] },
+      { brandId, urls: [], workStatus: 'todo' },
+      { brandId, urls: ['nope'], workStatus: 'todo' },
+      { brandId: 'b1', urls: ['https://acme.com/'], workStatus: 'todo' },
+    ]) {
+      expect((await put(body)).status, JSON.stringify(body)).toBe(400);
+    }
+    expect(workWrites).toEqual([]);
   });
 });
 

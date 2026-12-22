@@ -53,6 +53,10 @@ export default {
         revenue: target.revenue ?? null,
         currency: target.currency ?? null,
         itemRevenue: count(target.itemRevenue),
+        // The prompts it is asked in most, by text (AC queue 2).
+        askedIn: (Array.isArray(target.askedIn) ? target.askedIn : [])
+          .filter((text) => typeof text === 'string' && text.trim())
+          .slice(0, 3),
       }));
     const group = products.slice(0, DEFAULT_GROUP_SIZE);
     return {

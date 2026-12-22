@@ -14,6 +14,17 @@ describe('dataHealthArgs', () => {
     });
   });
 
+  it('passes the funnel stage on, when there is one', () => {
+    expect(dataHealthArgs({ ...base, stage: 'choose' }, NOW)).toMatchObject({ stage: 'choose' });
+    expect(dataHealthArgs({ ...base, stage: '' }, NOW)).not.toHaveProperty('stage');
+    expect(
+      dataHealthArgs({ ...base, datePreset: '24h', stage: 'learn' }, NOW, {
+        runDays: { dayFrom: '2026-11-28', dayTo: '2026-11-28' },
+        lastRunAt: '2026-11-28T03:19:38Z',
+      }),
+    ).toMatchObject({ stage: 'learn', completeTo: '2026-11-28' });
+  });
+
   // Owner (30 Nov 2026): 233 prompts read as 474 expected answers, two days' worth.
   it('reads 24h as the last finished run: its days, all due, from the prompts there were then', () => {
     expect(

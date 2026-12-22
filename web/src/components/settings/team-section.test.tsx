@@ -27,6 +27,12 @@ const team = vi.hoisted(() => ({
   setMemberBrands: vi.fn(),
 }));
 vi.mock('@/lib/actions/team', () => team);
+// Company sign-in (00639): its tab shows only when the plan has it.
+const ssoSettings = vi.hoisted(() => ({
+  getSsoSettings: vi.fn(async (): Promise<unknown> => null),
+  saveSsoSettings: vi.fn(async () => ({ ok: true })),
+}));
+vi.mock('@/lib/actions/sso-settings', () => ssoSettings);
 // The roles read Team, roles & access's one table adds (owner, 2026-11-09),
 // and the roles' facts the Roles & permissions tab and the plan line read.
 const access = vi.hoisted(() => ({ listRoleMembers: vi.fn(), getChatAccess: vi.fn() }));
@@ -662,5 +668,48 @@ describe('TeamSection: refusals in the person’s language (LOC-008)', () => {
     team.inviteMember.mockRejectedValueOnce(masked('1234567'));
     await click(byText('Send invitation'));
     expect(toast.error).toHaveBeenLastCalledWith(messages.settings.team_invitationSendFailed);
+  });
+});
+
+describe('TeamSection: company sign-in (00639)', () => {
+  const SSO = {
+    allowed: true,
+    connected: true,
+    domains: ['acme.test'],
+    enforce: false,
+    defaultRole: 'analyst',
+    brandScope: 'all',
+    brandIds: [],
+    brands: [{ id: 'b1', name: 'Acme' }],
+  };
+
+  it('shows Sign-in (SSO) to an Admin of a plan with it, and saves Only company sign-in', async () => {
+    ssoSettings.getSsoSettings.mockResolvedValue(SSO);
+    await render(false, true);
+    const tab = [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'Sign-in (SSO)',
+    )!;
+    await act(async () => {
+      tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      tab.click();
+    });
+    expect(document.body.textContent).toContain('Connected for acme.test.');
+    const toggle = document.querySelector<HTMLElement>('[role="switch"]')!;
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    await click(toggle);
+    await click(byText('Save'));
+    expect(ssoSettings.saveSsoSettings).toHaveBeenCalledWith({
+      enforce: true,
+      defaultRole: 'analyst',
+      brandScope: 'all',
+      brandIds: [],
+    });
+  });
+
+  it('has no tab without the plan', async () => {
+    ssoSettings.getSsoSettings.mockResolvedValue({ ...SSO, allowed: false });
+    await render(false, true);
+    const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
+    expect(tabs.some((text) => text?.includes('SSO'))).toBe(false);
   });
 });

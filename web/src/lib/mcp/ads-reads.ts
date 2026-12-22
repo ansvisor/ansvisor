@@ -5,6 +5,7 @@ import type {
   AdsOpportunityDetail,
   AdsOverview,
 } from '@/lib/ads/api';
+import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { DEFAULT_ADS_PERIOD, type AdsPeriod } from '@/lib/ads/tabs';
 import { actorOf } from '@/lib/chat/actor/access';
 import { actingOpen, actingRefusalOf, apiAs, type ApiAnswer } from '@/lib/chat/actor/api';
@@ -141,7 +142,8 @@ const bySpend = (a: { spend: { amount: number }[] }, b: { spend: { amount: numbe
  *
  * Until a Google Ads account is read, `measured` is false and nothing is a
  * number. ChatGPT Ads spend isn't matched to prompts. Null for a brand
- * outside their scope.
+ * outside their scope. While Google Ads isn't live (lib/ads/channels.ts:
+ * ChatGPT Ads only at launch), nothing is read and nothing is a number.
  */
 export function getAdsPaidOverlapFor(
   auth: McpAuthContext,
@@ -149,6 +151,13 @@ export function getAdsPaidOverlapFor(
 ) {
   return withAds(auth, params.brandId, async (get) => {
     const period = params.period ?? DEFAULT_ADS_PERIOD;
+    if (!GOOGLE_ADS_LIVE) {
+      return {
+        period,
+        measured: false,
+        note: 'Paid overlap reads Google Ads spend, and Ansvisor offers ChatGPT Ads only for now: Google Ads comes later. Never guess spend, cost per click or savings.',
+      };
+    }
     const query = new URLSearchParams({ brandId: params.brandId, period });
     const [overview, list] = await Promise.all([
       get<AdsOverview>(`overview?${query}`),
@@ -192,6 +201,18 @@ export function getAdsPaidOverlapFor(
   });
 }
 
+/**
+ * A row as Chat hands it on: its Google searches a month (`volume`, measured)
+ * stay, the AI prompts a month estimated from them don't (owner, 2026-12-14:
+ * no AI search volume reaches a user or an agent). The server stopped sending
+ * `estAiVolume` the same day; this drops it from one that still does.
+ */
+function withoutAiEstimate<T extends object>(row: T): T {
+  const rest: T & { estAiVolume?: unknown } = { ...row };
+  delete rest.estAiVolume;
+  return rest;
+}
+
 async function readAds(
   auth: McpAuthContext,
   params: { brandId: string; promptId?: string; period?: AdsPeriod },
@@ -204,7 +225,7 @@ async function readAds(
   const locked = list.locked
     ? { lockedNote: `${list.locked} more prompts are past what this plan shows: never guess them.` }
     : {};
-  if (!params.promptId) return { ...list, ...locked };
+  if (!params.promptId) return { ...list, rows: list.rows.map(withoutAiEstimate), ...locked };
   const row = list.rows.find((r) => r.promptId === params.promptId);
   if (!row) return { period, prompt: null, note: 'No Ads row this plan shows has that prompt.' };
   const [detail, facts] = await Promise.all([
@@ -223,5 +244,5 @@ async function readAds(
   const approvedFacts = factsForPage(facts.data ?? [], [row.text]).map(
     ({ id, kind, value, quote, scope }) => ({ id, kind, value, quote, scope }),
   );
-  return { period, ...row, ...detail, approvedFacts };
+  return { period, ...withoutAiEstimate(row), ...detail, approvedFacts };
 }

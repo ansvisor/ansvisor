@@ -5,6 +5,7 @@ import { unavailablePlatforms } from '../answer-providers/index.js';
 import { logger } from '../logger.js';
 import { readAllRpcRows } from '../rpc-pages.js';
 import { resolve } from '../../config/action-engine.js';
+import { standing } from './rivals.js';
 
 /**
  * Daily Pulse metric computation (#540).
@@ -58,6 +59,9 @@ const { detection, noise } = resolve();
 // threshold — it does not change what was found, only how much of it is
 // listed — so it stays here.
 const MOVER_LIMIT = 3;
+
+// Prompts a brand-wide fall names as its targets: what its action is about.
+const FALLEN_PROMPT_LIMIT = 50;
 
 // Cloro scraper platforms, as stored in prompt_results.platform. Keep in
 // sync with SCRAPER_TASK_TYPES in ../cloro-scraper.js (minus shopping,
@@ -186,7 +190,29 @@ async function visibilityRate(brandId, from, to, days = null) {
       citationAnswers: vis?.citation_answers ?? 0,
       positionFactor: vis?.position_factor ?? null,
     }) ?? 0;
-  return { visible, total, rate: score };
+  return { visible, total, rate: score, answers: vis?.answers ?? 0 };
+}
+
+/**
+ * The visibility score of each of the trailing `length` whole UTC days, oldest
+ * first, from the daily rollups (cheap: a day each). For the weekly e-mail's
+ * bar per day; a day without answers, or one that fails to read, is null.
+ * @returns {Promise<Array<{ day: string, rate: number | null }>>}
+ */
+export async function dailyScores(brandId, { now = new Date(), length = 7 } = {}) {
+  const { cur } = trailingDayWindows(now, length);
+  const days = Array.from({ length }, (_, i) => addDays(cur.from, i));
+  return series(
+    days.map((day) => async () => {
+      try {
+        const { rate, answers } = await visibilityRate(brandId, null, null, { from: day, to: day });
+        return { day, rate: answers > 0 ? rate : null };
+      } catch (err) {
+        logger.warn({ err, brandId, day }, '[pulse] a day of the weekly scores failed');
+        return { day, rate: null };
+      }
+    }),
+  );
 }
 
 /**
@@ -199,6 +225,16 @@ export function positiveSentimentPct(agg) {
   return named > 0 ? Math.round(((agg?.positive_count ?? 0) / named) * 100) : 0;
 }
 
+/**
+ * A pulse's metrics without sentiment, for a brand whose sentiment staff
+ * turned off (brands.sentiment_enabled, 00622): the e-mail and the Slack
+ * message leave the line out. No metrics, nothing to do.
+ */
+export function withoutSentiment(metrics) {
+  if (metrics) Object.assign(metrics.kpis, { sentimentPct: null, sentimentChange: null });
+  return metrics;
+}
+
 async function insightsWindow(brandId, from, to, days = null) {
   const agg = await rpc(daily('insights_aggregates', days), windowParams(brandId, from, to, days));
   return {
@@ -209,7 +245,13 @@ async function insightsWindow(brandId, from, to, days = null) {
   };
 }
 
-async function competitorRates(brandId, from, to, days = null) {
+/**
+ * The brand's visibility score and each competitor's over a window, on the
+ * same base as the web leaderboard, with the brand's answers in it. Exported
+ * for the monthly summary (notifications/monthly-summary-send.js), which
+ * reads a calendar month the same way.
+ */
+export async function competitorRates(brandId, from, to, days = null) {
   const agg = await rpc(
     daily('ai_visibility_aggregates', days),
     windowParams(brandId, from, to, days),
@@ -237,7 +279,7 @@ async function competitorRates(brandId, from, to, days = null) {
         }) ?? 0,
     });
   }
-  return { brandRate, competitors };
+  return { brandRate, competitors, answers };
 }
 
 /**
@@ -504,6 +546,45 @@ export function classifyVisibilityFall({ from, to, promptCount, outage = false }
   return null;
 }
 
+/**
+ * The prompts behind a brand-wide fall: those whose AI Visibility Score fell
+ * by at least `minFall` points week over week, the biggest fall first, as a
+ * signal's targets. A fall names them so its action is about named prompts,
+ * not "your visibility" (AC maturity plan, PR 3: an action without targets
+ * stays a signal). A prompt with no answers this week (paused, removed) isn't
+ * one: nothing says it fell.
+ *
+ * @param {Map<string, {score: number}>} cur
+ * @param {Map<string, {score: number}>} prev
+ * @param {Map<string, {text?: string}>} promptById
+ * @returns {{ id: string, label: string, before: number, now: number }[]}
+ */
+export function fallenPrompts(
+  cur,
+  prev,
+  promptById,
+  { minFall = detection.moverMinGain, limit = FALLEN_PROMPT_LIMIT } = {},
+) {
+  const fallen = [];
+  for (const [promptId, now] of cur) {
+    const before = prev.get(promptId);
+    if (!before) continue;
+    const fall = round1(before.score - now.score);
+    if (fall < minFall) continue;
+    fallen.push({
+      id: promptId,
+      label: promptById.get(promptId)?.text ?? '',
+      before: round1(before.score),
+      now: round1(now.score),
+      fall,
+    });
+  }
+  return fallen
+    .sort((a, b) => b.fall - a.fall || a.id.localeCompare(b.id))
+    .slice(0, limit)
+    .map(({ fall: _fall, ...target }) => target);
+}
+
 export async function computePulseMetrics(brandId, { windowDays = 1, now = new Date() } = {}) {
   // Daily KPI windows anchor to the tracking-run ledger — the exact same
   // windows the Insights 24h view resolves (getTrackingWindow) — so the
@@ -670,6 +751,7 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
       from: prevWeekRate.rate,
       to: weekRate.rate,
       drop: fall.drop,
+      targets: fallenPrompts(weekPromptAvg, prevWeekPromptAvg, promptById),
     });
   }
 
@@ -722,5 +804,7 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
     highlights,
     warnings,
     degradedPlatforms: degraded,
+    // A weekly pulse's place on the leaderboard, for its Rivals part (rivals.js).
+    ...(windowDays === 7 ? { leaderboard: standing(weekComp, prevWeekComp) } : {}),
   };
 }

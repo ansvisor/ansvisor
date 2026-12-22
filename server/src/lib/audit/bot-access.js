@@ -68,7 +68,7 @@ const NOT_A_BLOCK = new Set([408, 429]);
 
 /** The user agent a bot is asked as: its token, and who is asking. */
 export function botUserAgent(token) {
-  return `Mozilla/5.0 (compatible; ${token}/1.0; +https://ansvisor.com) AnsvisorBot/1.0 (AI bot access test)`;
+  return `Mozilla/5.0 (compatible; ${token}/1.0; +https://docs.ansvisor.com/guides/ansvisor-bot) AnsvisorBot/1.0 (AI bot access test)`;
 }
 
 /**
@@ -76,7 +76,7 @@ export function botUserAgent(token) {
  * match it, and who is asking.
  */
 export const GOOGLEBOT_USER_AGENT =
-  'Mozilla/5.0 (compatible; Googlebot/2.1; +https://ansvisor.com) AnsvisorBot/1.0 (Googlebot access test)';
+  'Mozilla/5.0 (compatible; Googlebot/2.1; +https://docs.ansvisor.com/guides/ansvisor-bot) AnsvisorBot/1.0 (Googlebot access test)';
 
 /** An answer's X-Robots-Tag lines, as a list (none: empty). */
 export function robotsTagOf(headers) {

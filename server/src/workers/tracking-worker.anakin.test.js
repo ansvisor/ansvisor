@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * A run with PLATFORM_PROVIDER=anakin: its platform tasks go to Anakin, all
- * at once, with Anakin's webhook URL, and wait as pending tasks for
- * /anakin/callback to drain them, the way a Cloro run waits for
- * /cloro/callback. Cloro is never asked.
+ * at once, with Anakin's webhook URL, each recorded as pending as soon as
+ * Anakin takes it, and wait for /anakin/callback to drain them, the way a
+ * Cloro run waits for /cloro/callback. Cloro is never asked.
  */
 
 const STARTED = '2026-10-29T10:00:00.000Z';
@@ -162,6 +162,41 @@ describe('processTrackingJob on Anakin', () => {
       ['job-2', 'copilot-web', 'anakin'],
     ]);
     expect(settleTrackingRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('records each task as pending the moment Anakin takes it, before the rest are sent', async () => {
+    // The second task waits its turn in Anakin's submit queue; the first
+    // one's answer can come back meanwhile and must find its pending row.
+    let sendSecond;
+    anakinSubmit.mockImplementation(async ({ scraperId }) => {
+      const taskId = `job-${++taskIds}`;
+      if (taskId === 'job-2') await new Promise((resolve) => (sendSecond = resolve));
+      return { taskId, scraperId, legacy: false };
+    });
+    db.pendingPolls = [[]];
+    const run = processTrackingJob({ brandId: 'b1', source: 'manual', job: { progress() {} } });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(db.pendingRows.map((row) => row.task_id)).toEqual(['job-1']);
+    sendSecond();
+    for (let i = 0; i < 4; i++) await vi.advanceTimersByTimeAsync(15_000);
+    await run;
+    expect(db.pendingRows.map((row) => row.task_id)).toEqual(['job-1', 'job-2']);
+  });
+
+  it("sends each task in the run's place in Anakin's submit queue", async () => {
+    db.pendingPolls = [[]];
+    const lane = { priority: true, key: 'job-first' };
+    const run = processTrackingJob({
+      brandId: 'b1',
+      source: 'manual',
+      job: { progress() {} },
+      lane,
+    });
+    for (let i = 0; i < 4; i++) await vi.advanceTimersByTimeAsync(15_000);
+    await run;
+
+    expect(anakinSubmit.mock.calls.map(([task]) => task.lane)).toEqual([lane, lane]);
   });
 
   it("never reads Cloro's country lists, so no country is skipped for Anakin", async () => {

@@ -7,6 +7,7 @@ import { ListProgress } from '@/components/agentic/list-dot';
 import type { ChatListItem } from '@/lib/chat/conversations';
 import { formatMonthDay, intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { MENU_ACTIVE_ROW } from '@/components/layout/nav-item-classes';
 import { useChatActions } from './chat-actions';
 import { ChatDot, chatDotOf } from './chat-dot';
 import { RenameField } from './chat-menus';
@@ -150,7 +151,7 @@ export function ChatRow({
     <div
       className={cn(
         'group/row relative rounded-[9px] hover:bg-sidebar-accent',
-        active && 'bg-sidebar-accent',
+        active && MENU_ACTIVE_ROW,
         className,
       )}
     >

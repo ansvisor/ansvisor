@@ -17,6 +17,9 @@ describe('trafficTabOf', () => {
   });
 
   it('opens the tab of the section a hash points at', () => {
+    // Revenue ledger, the tab whose address is still `conversions`.
+    expect(trafficTabOf('', '#revenue-ledger-title')).toBe('conversions');
+    expect(trafficTabOf('', '#change-revenue-title')).toBe('conversions');
     expect(trafficTabOf('', '#ai-conversions-title')).toBe('conversions');
     expect(trafficTabOf('', '#ai-pipeline-title')).toBe('conversions');
     expect(trafficTabOf('', '#google-search-console-title')).toBe('google');

@@ -1,23 +1,23 @@
 ---
 title: How estimated AI search volume works
-route: /dashboard/prompts/insights
-keywords: [ai search volume, estimate, confidence, volume range, estimate badge, head terms, opportunity volume]
+route: /dashboard/prompts/tracked
+keywords: [ai search volume, estimate, confidence, volume range, demand level, demand bars, google searches, why no ai search volume, head terms, ai adoption rate]
 synonyms: [how many people ask, monthly AI searches, AI volume, est. ai volume]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. Totals, averages, a prompt's own page, a content opportunity, the **Prompt Volumes** chart and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate.
+AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages, Chat and the MCP server show none. **Tracked Prompts**, the Action Center's **Affected** tab and each prompt's page show **Demand** instead: green bars from Google searches, with each keyword's monthly searches when you point at them. Site Audit shows a **High**, **Medium** or **Low** level. Ansvisor still estimates AI searches behind the scenes, to rank suggestions, opportunities and actions. This article explains how.
 
 ## How it's estimated
 
-The estimate is the median monthly Google searches for the prompt's related keywords, times the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).
+The estimate is the median monthly Google searches for the prompt's related keywords, times the AI adoption rate: the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).
 
-When a prompt's volume is analyzed, Ansvisor picks five short Google keywords for its category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's **Google Vol. (head terms)**. The **Volumes** tab of **Prompts** shows the AI share as **AI Adoption Rate**.
+Every night, Ansvisor analyzes the tracked prompts that have no volume yet: it picks two or three Google searches made of each prompt's own words and two or three broader ones close to its topic, and reads their monthly Google searches in the brand's country. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume.
 
 ## How the range is set
 
@@ -29,32 +29,16 @@ The range is the AI share of the middle half of the keywords, kept within half t
 - **Medium**: at least 2 have data, within 15× of each other.
 - **Low**: anything else, including an estimate of 0.
 
-Volumes fetched over six months ago count one level less; **Refresh Volumes** on the **Volumes** tab gets newer ones.
+Volumes fetched over six months ago count one level less until the nightly analysis reads them again.
 
-## Low-confidence estimates
+## How Demand is set
 
-A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. **High Opportunity Prompts** leaves it out, and sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume.
+Demand uses neither the AI estimate nor Search Console. It adds up the monthly Google searches of the prompt's own keywords, the ones made of its words, and ranks the brand's active prompts by that total in fifths, from 5 bars down to 1; equal totals get the same bars. The broader searches that feed it show beside them and don't count. A prompt whose keywords aren't analyzed yet shows **Not enough data**. Chat, the MCP server and exports name the bars as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.
 
-## Read a range
+Site Audit's suggestions aren't tracked yet, so each is ranked by its estimate among the suggestions shown there instead.
 
-Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.
+A low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them.
 
-Measured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated.
+## In Chat and the MCP server
 
-## Totals, single keywords and AI guesses
-
-Some estimates are built differently, and their note says so:
-
-- **Totals and averages** (**Total Est. AI Volume**, **Avg. AI Volume**, and Similar Topics' **Est. AI Volume**): the sum of the lows to the sum of the highs; an average divides both by the prompt count. A total is high-confidence when at least 80% of its volume is, low when more than half is low-confidence, and medium otherwise. The note gives the mix.
-- **One keyword** (each row of Similar Topics): only the AI share is assumed, so it is Medium with a ±25% range, or Low when it has no volume or is over six months old.
-- **An AI's guess** (suggestions from Ansvisor Agents, Opportunities on Visibility's Overview, and the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches.
-
-## A content opportunity's volume
-
-A content opportunity shows the estimate of its question, the prompt it is shown with, and says it is one of the prompts it answers; it isn't their sum. Its score still weighs all of them.
-
-A long question's estimate comes from short head terms for its category, not its own words, so it says **From head terms** and names the closest measured phrase with that phrase's own estimate, often far lower.
-
-## Compare prompts by their ranges
-
-Read volumes as ranges: compare prompts by their confidence as well as their size, and prefer high-confidence estimates when you decide what to work on first.
+Chat and AI tools connected through the MCP server get the same levels and no AI search numbers. Each tracked prompt carries its **Demand** level, from the same bars as **Tracked Prompts**. Prompt suggestions and Visibility's opportunities are each **High**, **Medium** or **Low** compared with the others. Playbook goals, content opportunities, and the Action Center's actions and signals come without the estimates that rank them. Ads still gives Google's own monthly searches.

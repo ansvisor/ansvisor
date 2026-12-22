@@ -154,6 +154,7 @@ describe('the sidebar on Settings', () => {
       ['/dashboard/settings/organization', 'Organization'],
       ['/dashboard/settings/roles-access', 'Team & access'],
       ['/dashboard/settings/menu-access', 'Menu accessNew'],
+      ['/dashboard/settings/activity-log', 'Activity log'],
       ['/dashboard/settings/billing', 'Plans & billing'],
       ['/dashboard/settings/brands', 'BrandsNew'],
       ['/dashboard/settings/integrations', 'Integrations'],
@@ -194,6 +195,13 @@ describe('the sidebar on Settings', () => {
     const selfHost = items().map(([href]) => href);
     expect(selfHost).not.toContain('/dashboard/settings/billing');
     expect(selfHost).not.toContain('/dashboard/settings/ai-providers');
+    // The activity log is the Admins' (00602), on every plan: the page shows the lock.
+    expect(selfHost).toContain('/dashboard/settings/activity-log');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render({ role: 'manager' });
+    expect(items().map(([href]) => href)).not.toContain('/dashboard/settings/activity-log');
   });
 
   it("marks Brands on a brand's own settings page (Settings › Brands › a brand)", async () => {
@@ -254,24 +262,24 @@ describe('the sidebar on Settings', () => {
     ).toBe('red');
   });
 
-  it('keeps the bottom row and the account, and shows neither mode as current', async () => {
+  it('keeps the account, with nothing to collapse, and shows neither mode as current', async () => {
     await render();
     expect(container.querySelector('[data-slot="user-profile"]')).not.toBeNull();
-    expect(container.querySelector('button[aria-label="Collapse sidebar"]')).not.toBeNull();
+    // Always open on Settings: no collapse button there.
+    expect(container.querySelector('button[aria-label="Collapse sidebar"]')).toBeNull();
     expect(container.querySelector('[data-mode="chat"]')?.getAttribute('aria-current')).toBeNull();
     expect(
       container.querySelector('[data-mode="workspace"]')?.getAttribute('aria-current'),
     ).toBeNull();
   });
 
-  it('shows icons alone when collapsed, each named, the back chevron first', async () => {
+  it('stays open with its sections named even when the sidebar is pinned closed', async () => {
     useSidebarStore.setState({ isCollapsed: true });
     await render();
     const back = container.querySelector('[data-slot="settings-back"]')!;
-    expect(back.textContent).toBe('');
-    expect(link('menu-access')?.getAttribute('aria-label')).toBe('Menu access · New');
-    expect(link('billing')?.getAttribute('aria-label')).toBe('Plans & billing');
-    expect(menu()!.textContent).toBe('');
+    expect(back.textContent).not.toBe('');
+    expect(link('billing')?.textContent).toContain('Plans & billing');
+    expect(menu()!.textContent).not.toBe('');
   });
 
   it('lists the areas again off Settings', async () => {

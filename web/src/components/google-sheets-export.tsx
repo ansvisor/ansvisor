@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { FileSpreadsheet } from 'lucide-react';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -12,7 +14,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Link } from '@/i18n/navigation';
-import { brandSettingsPath } from '@/lib/brand-path';
 import { spreadsheetCell } from '@/lib/csv';
 import { readSheetStatus, writeGoogleSheet } from '@/lib/integrations-client';
 
@@ -21,6 +22,12 @@ export interface ExportTable {
   rows: Record<string, unknown>[];
 }
 
+/** The reports that export to Sheets: each names its spreadsheet (sheets.titles). */
+export type SheetsView = 'prompts' | 'citations' | 'opportunities';
+
+/** Each person connects their own Google account there (no workspace-wide sign-in). */
+const SHEETS_SETTINGS_HREF = '/dashboard/settings?tab=integrations';
+
 export function GoogleSheetsExport({
   brandId,
   view,
@@ -28,7 +35,7 @@ export function GoogleSheetsExport({
   table,
 }: {
   brandId: string;
-  view: 'Prompts' | 'Citations' | 'Content Opportunities';
+  view: SheetsView;
   disabled: boolean;
   table: () => ExportTable | Promise<ExportTable>;
 }) {
@@ -84,7 +91,8 @@ export function GoogleSheetsExport({
       ];
       const result = await writeGoogleSheet(brandId, {
         accountId: status.accountId,
-        view,
+        // The new spreadsheet's name, in the person's language.
+        title: t(`titles.${view}`),
         values,
         spreadsheetId: id,
       });
@@ -104,9 +112,19 @@ export function GoogleSheetsExport({
   }
   return (
     <>
-      <Button variant="outline" disabled={disabled} onClick={show}>
-        {t('export')}
-      </Button>
+      <HeaderIconAction label={t('export')}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={t('export')}
+          className="text-muted-foreground"
+          disabled={disabled}
+          onClick={show}
+        >
+          <FileSpreadsheet className="h-4 w-4" />
+        </Button>
+      </HeaderIconAction>
       <Dialog
         open={open}
         onOpenChange={(value) => {
@@ -119,7 +137,7 @@ export function GoogleSheetsExport({
             <DialogDescription>{t('hint')}</DialogDescription>
           </DialogHeader>
           {!status.accountId ? (
-            <Link href={brandSettingsPath(brandId, 'integrations')}>{t('connect')}</Link>
+            <Link href={SHEETS_SETTINGS_HREF}>{t('connect')}</Link>
           ) : url ? (
             <a href={url} target="_blank" rel="noreferrer">
               {t('open')}

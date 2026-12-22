@@ -1,5 +1,5 @@
 ---
-title: "AI Traffic Analytics"
+title: "AI Traffic & Revenue"
 description: "Measure real visits to your site from AI answer engines, what they're worth, and which AI bots read your pages."
 ---
 
@@ -9,7 +9,7 @@ Most analytics platforms (Google Analytics, Plausible, etc.) lump AI traffic int
 
 ## Data sources
 
-The **AI Traffic Analytics** page (`/dashboard/traffic`, **AI Referral Traffic** in the sidebar) reads up to four sources. The **Data sources** strip at the top shows each one's state:
+The **AI Traffic & Revenue** page (`/dashboard/traffic`; called AI Referral Traffic in the sidebar until December 2026) reads up to four sources. The **Data sources** strip at the top shows each one's state:
 
 | Source | What it adds |
 |---|---|
@@ -100,9 +100,30 @@ Each fact appears only when the page can back it: the change needs 30 visits in 
 AI Overviews and AI Mode clicks are part of Google organic clicks, and Google doesn't let them be separated. The Google line counts them all.
 </Note>
 
+### Revenue ledger
+
+The **Revenue ledger** tab (its address keeps `?tab=conversions`) opens with what AI visitors brought in the range, on every plan:
+
+- **A sentence** that sums up the orders and their revenue against the period before, the forms, the deals won and the page with the most order revenue, with **Ask why in Chat**.
+- **Three cards**: **AI orders**, each currency on its own; **Forms**, by type, or Google Analytics key events (below); **Sales deals** from HubSpot (Growth plan or above, HubSpot connected).
+- **From visibility to revenue**: the AI visibility score (left out when it can't be read), AI visits, orders and forms, and order revenue.
+- **The ledger**: every order, form, deal and Google Analytics day, newest first, with its AI source, landing page, amount and source. **Change** is the last change shipped on that page before the record, with its action and its proof tag (**Proven**, **Measuring** or **No meaningful change**). Filter it by kind and AI source, or search it.
+
+<Note>
+Currencies are never added together, and orders are never added to deals. An order is counted once: Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the snippet and the Shopify pixel counted no order with a value in the range. A form is counted once too: Google Analytics' key events appear only when they counted no conversion at all. Open deals' amounts are gray: they aren't revenue yet.
+</Note>
+
+The tab lists the newest 500 records, and its counts cover them all; an export holds up to 2,000. With nothing in the range, it says what each source needs: [conversions](#conversions-from-ai-visits) turned on, Google Analytics connected, or HubSpot.
+
+#### Google Analytics key events
+
+With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount, under the **Forms** filter. The count is the day's key events minus its purchases: GA4 marks a purchase as a key event by default, and purchases have rows of their own. A day and platform with none left isn't listed.
+
+To count nothing twice, key events appear only when the tracking snippet and the Shopify pixel counted no conversion at all in the range (no order, form or call). The **Forms** card then counts them, against the period before when Google Analytics covers it, and says they're Google Analytics key events. Exports include them, with a **Key events** column.
+
 ### Where AI visitors convert
 
-Two tables from Google Analytics:
+Below the ledger, two tables from Google Analytics:
 
 - **Top converting pages from AI** — landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the rate (shown from 30 visits) and the best platform.
 - **Which answers bring buyers** — the topics of your tracked prompts whose answers cite those converting pages, by the AI platform the visitors came from. It shows which topics bring buyers, not just visits.
@@ -142,7 +163,7 @@ The suggested redirect is a working page: a **Similar page**, **The page above i
 
 ### AI bots reading your site
 
-From your own Cloudflare, Vercel, Fastly, Netlify or any server's logs. Only verified bots count: the user agent and the operator's published IP ranges must both match. Today that's OpenAI's GPTBot, OAI-SearchBot and ChatGPT-User, Anthropic's ClaudeBot, Claude-SearchBot and Claude-User, and Perplexity's PerplexityBot and Perplexity-User.
+From your own Cloudflare, Vercel, Fastly, Netlify, Akamai or any server's logs. Only verified bots count: the user agent and the operator's published IP ranges must both match. Today that's OpenAI's GPTBot, OAI-SearchBot and ChatGPT-User, Anthropic's ClaudeBot, Claude-SearchBot and Claude-User, and Perplexity's PerplexityBot and Perplexity-User.
 
 - **By bot type** — hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.
 - **Pages AI bots read** — hits per page, and when each type last read it.
@@ -207,6 +228,20 @@ Netlify log drains are available on Enterprise plans. Choose **Netlify log drain
 In your Netlify site, open **Log drains** and add a **General HTTP endpoint** drain. Set the endpoint URL, choose **JSON** as the format, and add the **Authorization** header with the bearer value. Netlify's [General HTTP endpoint supports Authorization headers](https://docs.netlify.com/manage/monitoring/log-drains/#general-http-endpoint).
 
 Netlify sends every request log; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
+
+#### Akamai DataStream 2
+
+Choose **Akamai DataStream 2** in the connection dialog. **Create connection** shows the endpoint, a username and a password to copy. The password is the connection's secret and is shown once; if it is lost, revoke the connection and create another.
+
+In Akamai Control Center, create a DataStream 2 stream for your site's property. In **Data sets**, tick `reqTimeSec`, `cliIP`, `UA`, `reqHost`, `reqPath`, `queryStr`, `statusCode` and `country`. Choose **JSON** as the log format, then **Custom HTTPS** as the destination, with the endpoint URL. Set **Authentication** to **Basic** with the username and password. DataStream 2 [does not accept a custom Authorization header](https://techdocs.akamai.com/datastream2/docs/stream-custom-https), so the secret travels as the Basic authentication password.
+
+DataStream sends every request log; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
+
+#### WordPress plugin
+
+On a WordPress site without Cloudflare, Vercel, Fastly or Netlify, and without access to its server logs, use the **Ansvisor AI Bots** plugin in [`integrations/wordpress`](https://github.com/ansvisor/ansvisor/tree/main/integrations/wordpress). Choose **Any server (webhook)** in the connection dialog and copy the endpoint and the secret. Install and activate the plugin, then paste both in **Settings › Ansvisor AI bots**. Behind a proxy or CDN, also pick the header that carries the visitor's IP.
+
+The plugin sends only requests whose user agent names an AI bot, in batches, after the page has been sent, so it doesn't slow the site. Requests served from a page cache or a CDN in front of WordPress never reach the plugin.
 
 #### Send logs from any server
 
@@ -291,7 +326,7 @@ Conversions are off by default. A brand that doesn't turn them on keeps the tag 
     ```
     The first line lets your site call `ansvisor()` before the snippet has loaded: the calls wait for it.
 
-    The tag carries your choices: `data-c="1"` turns following on, and `data-consent` is `wait` or `always`. The snippet reads them from the tag, so after you change **Consent**, copy the tag again. To turn conversions off, untick **Track conversions from AI visits** and put the tag without them back: until then the snippet still keeps the id in visitors' browsers, though Ansvisor stores none of their events.
+    The tag carries your choices: `data-c="1"` turns following on, `data-consent` is `wait` or `always`, and `data-s="1"` is there only with the [thank-you survey](#thank-you-survey) on. The snippet reads them from the tag, so after you change **Consent**, copy the tag again. To turn conversions off, untick **Track conversions from AI visits** and put the tag without them back: until then the snippet still keeps the id in visitors' browsers, though Ansvisor stores none of their events.
   </Step>
   <Step title="Say when the visitor agrees">
     With **Wait for the visitor's consent**, call this from your cookie banner once the visitor agrees, and on every page after:
@@ -301,7 +336,7 @@ Conversions are off by default. A brand that doesn't turn them on keeps the tag 
     When the visitor says no, or takes consent back, call `ansvisor('consent', 'denied');` in both modes, and with **Don't wait** on every page after, while they say no (a visitor who comes back from an AI assistant is otherwise given a new id at once): it deletes the id kept in their browser, and nothing more is sent. The snippet takes an id kept earlier as consent given, so without this call a visitor who changes their mind is still followed. Google Consent Mode set with `gtag()` needs no call; a banner set up in Google Tag Manager does: see [Consent](#consent).
   </Step>
   <Step title="Count your conversions">
-    Forms with an email field count on their own (see [Forms](#forms)). For anything else, such as a thank-you page or a purchase, call `ansvisor('conversion', …)` from your own code (see [Conversion calls](#conversion-calls)). On Shopify, add the [Shopify pixel](#shopify) for orders.
+    Forms with an email field count on their own (see [Forms](#forms)), and so do the pages you add under [Thank-you pages](#thank-you-pages), the purchases and leads your site already sends to Google Analytics (see [Your site's analytics events](#your-sites-analytics-events)) and Typeform, HubSpot and Calendly embeds (see [Embedded forms](#embedded-forms)), with no code. For anything else, such as a purchase with its amount on a site without Google Analytics events, call `ansvisor('conversion', …)` from your own code (see [Conversion calls](#conversion-calls)). On Shopify, add the [Shopify pixel](#shopify) for orders.
   </Step>
 </Steps>
 
@@ -328,6 +363,33 @@ When a visitor the snippet follows sends a form with an email field (an `<input 
 - `data-ansvisor-label="pricing-demo"` names the form; otherwise its `id` or `name` does.
 
 A form with a password field counts only when it also has a field with `autocomplete="new-password"` (a signup), so login forms don't count, unless the form names its goal. Nothing typed in a form is sent. Don't also call a conversion from your own code for the same form, or it counts twice.
+
+### Your site's analytics events
+
+A store that isn't on Shopify (WooCommerce and others) usually sends its orders to Google Analytics already. With conversions on, the snippet reads the page's own Google Analytics 4 events for visitors it follows, as your site pushes them to `dataLayer` (Google Tag Manager) or sends them with `gtag()`, those pushed before the snippet loaded too:
+
+- `purchase` counts as an **order**, with its `value` and `currency`, only when it has its `transaction_id` (Google Analytics requires one too), each id once per page. Only a hash of the id is kept, to count the order once;
+- `generate_lead` counts as a **signup** form, once per page.
+
+It reads only `transaction_id`, `value` and `currency`, from the event or its `ecommerce` object: never the items or anything about the customer. Other events are left alone, and your Google Analytics works as before.
+
+```js
+dataLayer.push({ event: 'purchase', ecommerce: { transaction_id: 'T1001', value: 129.5, currency: 'EUR' } });
+```
+
+An order is counted once: by its id, across reloads of the confirmation page, and against your conversion call, the Shopify pixel and thank-you pages. Your own conversion call, form or Shopify order wins: an analytics order or lead within 30 minutes of one of the same kind (an order, or a form) from the same visitor doesn't count, whichever comes first. An id in another form than the [`order` field](#conversion-calls) takes isn't counted.
+
+### Embedded forms
+
+A form embedded from another site lives in an iframe, where the snippet can't see it. For visitors it follows, the snippet counts the message the vendor's own embed sends to your page, checking where it came from, never the form's fields:
+
+| Embed | Counts as | When |
+|---|---|---|
+| Typeform (from typeform.com) | `signup` | a form is submitted |
+| HubSpot form (old and new form editor) | `signup` | a form is sent |
+| Calendly (inline or popup embed code) | `demo` | a meeting is booked |
+
+Each counts once per page load, named after the vendor. On the embed's `<iframe>` or an element around it, `data-ansvisor-goal="booking"` names another goal, `data-ansvisor-label` names it, and `data-ansvisor="off"` leaves it out. An embedded form and a `generate_lead` your site sends for it within 30 minutes count once, and your own conversion call or form wins over both. Typeforms on a custom domain and plain Calendly iframes (without Calendly's embed code) send nothing the snippet can count.
 
 ### Conversion calls
 
@@ -359,6 +421,38 @@ With **Wait for the visitor's consent**, also add the consent script (the second
 
 A headless store whose checkout is on another domain can't link its orders this way.
 
+### Thank-you pages
+
+A site that opens a page of its own after a form or an order can count it with no code. With conversions on, in **Brand settings → Tracking**, under **Conversions from AI visits**, **Thank-you pages** lists up to 20 per brand, each with:
+
+- **Address contains**: a part of the page's address, such as `/thank-you` or `/order/complete?status=paid`. It's matched against the path and query of the pages the snippet sends, ignoring case, never the domain. A full address pasted here keeps only its path and query;
+- **Goal**: `signup`, `demo`, `order`, `booking`, `newsletter` or `custom`;
+- **Fixed value** (optional): an amount and its currency, written as the conversion's value. A thank-you page can't read an order's amount, so an **order** page without one shows **No amount**: orders' amounts come from the Shopify pixel, Google Analytics purchases or a conversion call.
+
+When a visitor the snippet follows opens a matching page, Ansvisor counts a conversion of that goal, once a day per visitor and page, credited like any other. A conversion call, a form, a Shopify order, an [analytics event](#your-sites-analytics-events) or an [embedded form](#embedded-forms) of the same goal from the same visitor within 30 minutes, before or after, counts instead, so a site that has both never counts twice. A page two entries match counts for each.
+
+Adding or changing an entry also counts AI visitors' pages from the last 30 days, and deleting one removes its conversions. Ansvisor stores pages without their query string, so a query part counts only from the change on. **Last 30 days** shows each entry's count. In the [Revenue ledger](#revenue-ledger), their records say **Thank-you page**, with **fixed value** under an amount that came from the entry. Admins and managers change the list; a [test](#check-that-it-works) on a matching page shows its goal and page without counting it.
+
+### Check that it works
+
+With conversions on, three lines at the top of **Conversions from AI visits** say whether they work. The card reads them when it opens and again when you come back to its browser tab.
+
+- **Tag on your site**: when Ansvisor last received a page or a conversion from the tag with `data-c="1"`, to within about ten minutes. **Not seen yet** means your pages may still have the tag without conversions, or no visitor from an AI assistant has been followed yet: replace the tag, then run a test.
+- **Last conversion**: the latest conversion from an AI visit, with its goal, page and AI assistant, and how many came in the last 30 days.
+- **Test**: **Test** opens your primary domain in a new tab with `?ansvisor_test=1`. The snippet follows that tab as if an AI assistant had sent you, for as long as it stays open. Send a form or an embedded form, call `ansvisor('conversion', …)`, push a test `purchase` to `dataLayer` or open your thank-you page, then come back: the line shows the test conversion's time, goal and page for 24 hours.
+
+A test is never counted: it adds no AI visit, no journey and no conversion, and a thank-you survey answer given during a test isn't kept. Only the brand's latest test is stored. Consent works as on any visit, so with **Wait for the visitor's consent**, agree on your cookie banner first. The test needs the tag with `data-c="1"`: with the old tag, the page loads as usual. Orders from the Shopify pixel can't be tested this way, because the pixel only reads the 30-day id.
+
+### Thank-you survey
+
+Many people ask an AI assistant, then search for the brand or type its address: their visit counts as Google or Direct. The thank-you survey shows that effect. In **Brand settings → Tracking**, under **Conversions from AI visits**, tick **Thank-you survey**. It's off by default, and admins and managers change it. Then copy the tag under **Use this tag** again and put it on every page in place of the one you have: with the survey on, it says `data-s="1"` after `data-c="1"`. The snippet asks only on a tag that says so, so a site without it works exactly as before. After turning the survey off, put the tag without `data-s="1"` back.
+
+After a conversion, from a form the snippet caught or your own `ansvisor('conversion', …)` call, the snippet asks Ansvisor whether the survey is still on. If it is, a small card in the corner of the page asks "How did you hear about us?" in the language of the page's `<html lang>` (13 languages, English otherwise). The answers are ChatGPT, Gemini, Perplexity, Copilot, Google, Social media, Recommendation and Other, in a new order each time with Other last. One click answers; **Skip**, × and Esc close it. The card doesn't name Ansvisor and doesn't take the focus.
+
+A browser sees the card at most once in 90 days, whether it came from AI or not. When a form leaves the page, the card shows on the next page, within 10 minutes. Orders from the Shopify pixel get no card: the pixel runs apart from the store's pages.
+
+The [Revenue ledger](#revenue-ledger) tab ends with **By the survey**, the answers in the selected range: each answer's share, how many named an AI assistant, and how many of those came without a click (the browser had no AI visit the snippet knew of). There is no response rate, because the cards shown aren't counted.
+
 ### What it can't see
 
 - Visitors who refuse cookies, in the EU for example, and visitors who agree only after leaving the page the AI assistant sent them to.
@@ -366,7 +460,7 @@ A headless store whose checkout is on another domain can't link its orders this 
 - AI visits that arrive without a referrer or an AI `utm_source`: they count as Direct.
 - Google's AI Overviews and AI Mode, which stay an estimate.
 - Journeys from one subdomain to another, `www` to `app` for example: each keeps its own id.
-- Forms inside an iframe (a Typeform or Calendly embed) or a shadow root, forms sent from script with `form.submit()`, and posts without a form. Call `ansvisor('conversion', …)` for these.
+- Forms inside an iframe other than a [Typeform, HubSpot or Calendly embed](#embedded-forms) or in a shadow root, forms sent from script with `form.submit()`, and posts without a form. Call `ansvisor('conversion', …)` for these.
 - Conversions after Safari has cleared the id: it does so after seven days of Safari use without a visit to your site.
 
 ## Supported AI sources
@@ -386,9 +480,13 @@ Google Analytics also counts its own **AI Assistant** channel, so an assistant t
 
 ## Privacy
 
-The snippet sends nothing for a visitor who didn't come from an AI assistant on the list above. For an AI-referred visit it sends the page address, the referrer, the AI source, the browser's user agent, language and screen size, and the page's HTTP status as the browser saw it. Ansvisor adds the country the request came from. **The snippet sets no cookies. Without conversions, it stores nothing in the visitor's browser.**
+The snippet sends nothing for a visitor who didn't come from an AI assistant on the list above, apart from the survey question after a conversion on a site whose tag turns the survey on (below). For an AI-referred visit it sends the page address, the referrer, the AI source, the browser's user agent, language and screen size, and the page's HTTP status as the browser saw it. Ansvisor adds the country the request came from. **The snippet sets no cookies. Without conversions, it stores nothing in the visitor's browser.**
 
-With [conversions](#conversions-from-ai-visits) on, it stores one item, `ansvisor_v` in the browser's local storage, for visitors who came from an AI assistant and, unless you chose **Don't wait**, agreed: a random id with the source, page and time of their first AI visit. After 30 days it's no longer used, and the snippet deletes it on the visitor's next page on your site. It's also deleted when the visitor withdraws consent. For those visitors the snippet also sends the addresses of the pages they go on to (without their query string; a part of the path that holds an email is stored as `[email]`), the forms they send (the goal and the form's name, never what was typed in it) and your conversion calls, each with the random id and the first AI visit. No name, email or IP address is stored with a conversion.
+With [conversions](#conversions-from-ai-visits) on, it stores one item, `ansvisor_v` in the browser's local storage, for visitors who came from an AI assistant and, unless you chose **Don't wait**, agreed: a random id with the source, page and time of their first AI visit. After 30 days it's no longer used, and the snippet deletes it on the visitor's next page on your site. It's also deleted when the visitor withdraws consent. For those visitors the snippet also sends the addresses of the pages they go on to (without their query string; a part of the path that holds an email is stored as `[email]`), the forms they send (the goal and the form's name, never what was typed in it), your conversion calls, your Google Analytics `purchase` (its id, which Ansvisor keeps only as a hash, value and currency, never its items) and `generate_lead` events, and the embedded forms they send (their goal and the vendor's name only), each with the random id and the first AI visit. No name, email or IP address is stored with a conversion.
+
+A test from the card's [**Test**](#check-that-it-works) link keeps its own item instead, `ansvisor_t` in the browser's session storage: a test id and the test's first page, deleted when the tab is closed. It's never kept in local storage, and the visit it starts isn't sent as an AI visit.
+
+Only on a site that turned the [thank-you survey](#thank-you-survey) on and uses the tag with `data-s="1"`: after a conversion by any visitor, AI or not, the snippet asks Ansvisor whether the survey is on. Without `data-s="1"` it doesn't listen to the forms of a visitor it doesn't follow, and asks and stores nothing for the survey. It sends only your site's address and the page's language. Until the answer comes, it keeps a note in the browser's session storage, `ansvisor_sq`, with the conversion's goal, value, currency and page and no id. The note is deleted as soon as the survey turns out to be off or the card is answered or closed; after 10 minutes it's no longer used and goes on the next page. When the card shows, `ansvisor_s` in local storage keeps the time it showed, so the browser isn't asked again for 90 days. An answer is stored with the conversion's goal, value, currency and page (without its query string), whether the browser had an AI first visit and its source, and the visitor's random id, or a new random id for a visitor the snippet doesn't follow. Never a name, an email, an IP address or what was typed in a form.
 
 **The visitor's IP address is never stored.** To group a visit's pageviews into one visit, Ansvisor keeps a one-way key made from the IP address, your brand and a random salt that changes every day. Each day's salt is deleted after two days. From then on, nothing links a key to an address, and one visitor's days can't be joined. A visit that runs past midnight (UTC) counts as two.
 

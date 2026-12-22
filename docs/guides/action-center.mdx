@@ -7,10 +7,9 @@ description: "Turn what changed in AI search into a ranked list of work: actions
 
 The **Action Center** (`/dashboard/action-center`) is where Ansvisor turns signals into prioritized work. On Ansvisor Cloud you land on [Visibility](/guides/answer-engine-insights) when you sign in on a paid plan or from the second day of a free trial, and on Chat otherwise (a trial's first day, a payment due, an ended plan). Where Visibility isn't on your menu you land on Chat, and you land on the Action Center when Chat isn't on your menu either, or self-hosted. It has four tabs:
 
-- **Actions** (`/dashboard/action-center/actions`) — what to do now, ranked by Priority Score
+- **Actions** (`/dashboard/action-center/actions`) — what to do now, ranked by Priority Score; past actions under **Status: Completed**, and the month, results by kind and KPIs on **Summary**
 - **Signals** (`/dashboard/action-center/signals`) — what changed across your AI visibility data
 - **KPIs** (`/dashboard/action-center/kpis`) — the goals you track for the brand
-- **History** (`/dashboard/action-center/history`) — what was done, and what it moved
 
 Everything is per brand: switch brands to see another brand's actions. While a new brand's first tracking runs, a thin **First tracking running** line sits under the tabs, with its checks done, the time left and **Details**; actions, signals and KPIs fill in once it finishes.
 
@@ -139,7 +138,7 @@ Every action has a **Priority Score** from 0 to 100: how soon to work on it besi
 The score weighs seven things:
 
 - **Impact** — the action's impact grade: high, medium or low.
-- **Demand** — how much the prompts, search queries or pages it is about are searched or visited. Only the most demanded few count, so a long list of low-demand prompts doesn't outrank a handful that people actually search for. A prompt's measured [demand level](/guides/prompts#demand-level) raises it: High more, Medium a little, Low not at all.
+- **Demand** — how much the prompts, search queries or pages it is about are searched or visited. Only the most demanded few count, so a long list of low-demand prompts doesn't outrank a handful that people actually search for. A prompt's [signal level](/guides/prompts#signal-level), from its real-demand signals, raises it: High more, Medium a little, Low not at all.
 - **Severity** — what kind of change it is. A loss ranks above a sharp drop, a drop above a slip, and a slip above a gap or a site issue. Room to grow and gains rank lowest.
 - **Business value** — how commercial the searches are, or what a page is worth to the business (revenue, transactions or key events, from Google Analytics).
 - **Confidence** — how many independent kinds of finding and data sources agree. Ten signals repeating one finding count as one. A finding seen on 3 nights in a row or more (more again from 7), or across 5 prompts or more, counts for a little more.
@@ -224,7 +223,7 @@ Most actions are generated from signals each night. You can also send work to th
 | **Mentions** | Select answers on the Mentions tab, or open one, and click **Send to Action Center**. Sent with negative answers among them, the action is judged by Positive Sentiment: the positive share of its prompts' answers naming the brand, as on the Insights card (an answer that only cites the brand doesn't count); otherwise by how often the brand is named. An action sent before already listed Positive Sentiment among its metrics: it is still judged by mentions, but its result can now read **Mixed** when sentiment moved the other way. |
 | **Content** | **Send to Actions** on a content opportunity; **Assign to…** on a Content Plan row; or **Who does it → Team** when you start new content. See [Content Editor](/guides/content-editor). |
 | **Site Audit** | Audit results become signals with the Site Audit source, such as low AEO scores or missing structured data, and turn into Fix actions overnight. To send one page now, click **Send to Action Center** on its audit report: the page and the checks it fails go as one Fix action. |
-| **AI Traffic** | On the [AI Traffic Analytics](/guides/ai-traffic-analytics) pages list, select pages under *Cited, not clicked* or *No AI traffic* and click **Send to Action Center**. Traffic drops and strong or weak landing pages also arrive as signals. |
+| **AI Traffic** | On the [AI Traffic & Revenue](/guides/ai-traffic-analytics) pages list, select pages under *Cited, not clicked* or *No AI traffic* and click **Send to Action Center**. Traffic drops and strong or weak landing pages also arrive as signals. |
 | **Insights** | **Send action** on a topic in Insights' Opportunities opens a Growth action for it. |
 | **Prompts** | **Send Actions** on a prompt's Improve tab sends the selected suggestions as one action. |
 | **Product catalog** | After each catalog sync, a published page that links products that are sold out, refused by Merchant Center (when a Merchant Center account is connected) or gone from your catalog gets a Fix action with one task: swap them for products in stock. The next sync, or **Check now** on the task, closes it once the live page links none of them. See [Content Editor](/guides/content-editor). |

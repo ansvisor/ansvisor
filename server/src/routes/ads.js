@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { AD_CHANNELS } from '../config/ad-limits.js';
-import { ADS_THRESHOLDS, adsThresholds } from '../config/ads.js';
+import { offeredAdChannels } from '../config/ad-limits.js';
+import { ADS_THRESHOLDS, adsThresholds, googleAdsLive } from '../config/ads.js';
 import { MANAGER_ROLES, assertBrandAccess, assertRole, brandAccessOf } from '../lib/access.js';
 import { adsEnabled } from '../lib/ads-flag.js';
 import { logNotifyMe, readAdsActivity } from '../lib/ads/activity.js';
@@ -50,6 +50,10 @@ import { DEMO_BRAND } from '../middleware/demo-brand.js';
  * Action Center action, each logged (lib/ads/activity.js), and the Google
  * Ads Editor exports, logged too, which a person imports themselves. Notify
  * me is only logged, for any member on any plan.
+ *
+ * ChatGPT Ads only at launch (config/ads.js ADS_LIVE_CHANNELS): ad drafts
+ * are accepted for the offered channels only, and while Google Ads isn't
+ * live its Editor exports are not found (404 { code: 'off' }).
  */
 
 const router = Router();
@@ -267,23 +271,27 @@ router.post('/opportunities/:promptId/earn', async (req, res) => {
   }
 });
 
-/** A channel's copy given to gate (Chat's /ad-drafts): at most Ansvisor's draft size. */
-const givenDraft = z
-  .object({
-    channel: z.enum(AD_CHANNELS),
-    headlines: z.array(z.string().max(300)).min(1).max(SEARCH_HEADLINES),
-    descriptions: z.array(z.string().max(500)).min(1).max(SEARCH_DESCRIPTIONS),
-    contextHint: z.string().max(1000).nullable().default(null),
-    keywords: z.array(z.string().max(200)).max(20).default([]),
-    claims: z
-      .array(z.object({ text: z.string().max(200), factId: z.guid().nullable() }))
-      .max(20)
-      .default([]),
-  })
-  .refine(
-    // A ChatGPT ad is one headline and one description, as the model writes it.
-    (d) => d.channel !== 'chatgpt' || (d.headlines.length === 1 && d.descriptions.length === 1),
-  );
+/**
+ * A channel's copy given to gate (Chat's /ad-drafts): at most Ansvisor's
+ * draft size, for a channel offered now (config/ad-limits.js).
+ */
+const givenDraft = (channels) =>
+  z
+    .object({
+      channel: z.enum(channels),
+      headlines: z.array(z.string().max(300)).min(1).max(SEARCH_HEADLINES),
+      descriptions: z.array(z.string().max(500)).min(1).max(SEARCH_DESCRIPTIONS),
+      contextHint: z.string().max(1000).nullable().default(null),
+      keywords: z.array(z.string().max(200)).max(20).default([]),
+      claims: z
+        .array(z.object({ text: z.string().max(200), factId: z.guid().nullable() }))
+        .max(20)
+        .default([]),
+    })
+    .refine(
+      // A ChatGPT ad is one headline and one description, as the model writes it.
+      (d) => d.channel !== 'chatgpt' || (d.headlines.length === 1 && d.descriptions.length === 1),
+    );
 
 // POST /api/ads/opportunities/:promptId/drafts { brandId, idempotencyKey?, drafts? } —
 // the Pay card's ad drafts, one per channel (lib/ads/drafts.js): a model call
@@ -296,14 +304,15 @@ const givenDraft = z
 // same key again answers the drafts it saved. Logged.
 router.post('/opportunities/:promptId/drafts', async (req, res) => {
   const promptId = z.guid().safeParse(req.params.promptId);
+  const channels = offeredAdChannels();
   const body = z
     .object({
       brandId: z.guid(),
       idempotencyKey: z.string().trim().min(8).max(100).optional(),
       drafts: z
-        .array(givenDraft)
+        .array(givenDraft(channels))
         .min(1)
-        .max(AD_CHANNELS.length)
+        .max(channels.length)
         .refine((list) => new Set(list.map((d) => d.channel)).size === list.length)
         .optional(),
     })
@@ -333,6 +342,7 @@ router.post('/opportunities/:promptId/drafts', async (req, res) => {
       opportunity,
       userId: req.user.id,
       idempotencyKey: body.data.idempotencyKey ?? null,
+      channels,
       ...(body.data.drafts ? { given: body.data.drafts, source: 'chat' } : { source: 'drawer' }),
     });
     return res.status(made.created ? 201 : 200).json(made);
@@ -366,6 +376,9 @@ async function mayExport(req, res, brand, orgId, promptId = null) {
   planLimit(res);
   return false;
 }
+
+// The Google Ads Editor exports exist only while Google Ads is live.
+router.use('/export', (req, res, next) => (googleAdsLive() ? next() : off(res)));
 
 // GET /api/ads/export/editor?brandId=…&decision=all|earn_pay|pay|earn&period=… —
 // the Opportunities' rows under the decision filter as a Google Ads Editor

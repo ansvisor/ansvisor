@@ -7,17 +7,20 @@
  * prompt_results, so the action states the platforms, prompts and sentiment
  * as tracking stored them, not as a client says they are. Only the excerpts
  * come from the caller (the web cuts them from the same answers). The work
- * is F08's plan (fix_brand_inconsistency), the one written for how AI
- * describes a brand, measured afterwards on the answers' prompts like any
- * person-sent action (basket-metrics.js).
+ * is the plan F08 (fix_brand_inconsistency, retired 12-10 with no detector
+ * behind it) was written with, for how AI describes a brand, measured
+ * afterwards on the answers' prompts like any person-sent action
+ * (basket-metrics.js).
  */
 
 import { createHash } from 'node:crypto';
 import supabaseAdmin from '../../config/supabase.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 import { priorityOnCreate } from './priority-data.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const MENTION_ACTION_KIND = 'mention_review';
 
@@ -174,6 +177,7 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind: MENTION_ACTION_KIND,
@@ -210,10 +214,14 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: MENTION_ACTION_KIND, tasks: MENTION_REVIEW_TASKS },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({

@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_exports: {
+        Row: {
+          brand_ids: string[]
+          byte_size: number
+          created_at: string
+          error: string | null
+          expires_at: string | null
+          format: string
+          heartbeat_at: string | null
+          id: string
+          organization_id: string
+          ready_at: string | null
+          requested_by: string | null
+          row_count: number
+          scope: string
+          sections_done: number
+          sections_total: number | null
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          brand_ids?: string[]
+          byte_size?: number
+          created_at?: string
+          error?: string | null
+          expires_at?: string | null
+          format: string
+          heartbeat_at?: string | null
+          id?: string
+          organization_id: string
+          ready_at?: string | null
+          requested_by?: string | null
+          row_count?: number
+          scope: string
+          sections_done?: number
+          sections_total?: number | null
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          brand_ids?: string[]
+          byte_size?: number
+          created_at?: string
+          error?: string | null
+          expires_at?: string | null
+          format?: string
+          heartbeat_at?: string | null
+          id?: string
+          organization_id?: string
+          ready_at?: string | null
+          requested_by?: string | null
+          row_count?: number
+          scope?: string
+          sections_done?: number
+          sections_total?: number | null
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_exports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_exports_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       action_entities: {
         Row: {
           action_id: string
@@ -235,6 +310,8 @@ export type Database = {
       }
       actions: {
         Row: {
+          accepted_at: string | null
+          accepted_by: string | null
           action_no: number
           assignee_id: string | null
           baseline: Json
@@ -266,6 +343,8 @@ export type Database = {
           validation: Json | null
         }
         Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
           action_no?: never
           assignee_id?: string | null
           baseline?: Json
@@ -297,6 +376,8 @@ export type Database = {
           validation?: Json | null
         }
         Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
           action_no?: never
           assignee_id?: string | null
           baseline?: Json
@@ -328,6 +409,13 @@ export type Database = {
           validation?: Json | null
         }
         Relationships: [
+          {
+            foreignKeyName: "actions_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "actions_assignee_id_fkey"
             columns: ["assignee_id"]
@@ -678,6 +766,60 @@ export type Database = {
           },
         ]
       }
+      ai_survey_answers: {
+        Row: {
+          ai_source: string | null
+          ai_visit: boolean
+          answer: string
+          brand_id: string
+          currency: string | null
+          goal: string
+          id: string
+          occurred_at: string
+          origin: string
+          page_key: string | null
+          url: string
+          value: number | null
+          visitor_id: string
+        }
+        Insert: {
+          ai_source?: string | null
+          ai_visit?: boolean
+          answer: string
+          brand_id: string
+          currency?: string | null
+          goal: string
+          id?: string
+          occurred_at?: string
+          origin: string
+          url: string
+          value?: number | null
+          visitor_id: string
+        }
+        Update: {
+          ai_source?: string | null
+          ai_visit?: boolean
+          answer?: string
+          brand_id?: string
+          currency?: string | null
+          goal?: string
+          id?: string
+          occurred_at?: string
+          origin?: string
+          url?: string
+          value?: number | null
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_survey_answers_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_traffic_events: {
         Row: {
           brand_id: string
@@ -694,6 +836,7 @@ export type Database = {
           order_ref: string | null
           origin: string | null
           page_key: string | null
+          page_rule_id: string | null
           units: number | null
           url: string
           value: number | null
@@ -712,6 +855,7 @@ export type Database = {
           occurred_at?: string
           order_ref?: string | null
           origin?: string | null
+          page_rule_id?: string | null
           units?: number | null
           url: string
           value?: number | null
@@ -730,6 +874,7 @@ export type Database = {
           occurred_at?: string
           order_ref?: string | null
           origin?: string | null
+          page_rule_id?: string | null
           units?: number | null
           url?: string
           value?: number | null
@@ -801,6 +946,97 @@ export type Database = {
             columns: ["visit_of"]
             isOneToOne: false
             referencedRelation: "ai_traffic_logs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      answer_exports: {
+        Row: {
+          brand_id: string
+          byte_size: number
+          created_at: string
+          day_from: string
+          day_to: string
+          days_done: number
+          days_total: number | null
+          error: string | null
+          expires_at: string | null
+          filters: Json
+          format: string
+          heartbeat_at: string | null
+          id: string
+          layout: string
+          organization_id: string
+          ready_at: string | null
+          requested_by: string | null
+          row_count: number
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          brand_id: string
+          byte_size?: number
+          created_at?: string
+          day_from: string
+          day_to: string
+          days_done?: number
+          days_total?: never
+          error?: string | null
+          expires_at?: string | null
+          filters?: Json
+          format?: string
+          heartbeat_at?: string | null
+          id?: string
+          layout?: string
+          organization_id: string
+          ready_at?: string | null
+          requested_by?: string | null
+          row_count?: number
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          brand_id?: string
+          byte_size?: number
+          created_at?: string
+          day_from?: string
+          day_to?: string
+          days_done?: number
+          days_total?: never
+          error?: string | null
+          expires_at?: string | null
+          filters?: Json
+          format?: string
+          heartbeat_at?: string | null
+          id?: string
+          layout?: string
+          organization_id?: string
+          ready_at?: string | null
+          requested_by?: string | null
+          row_count?: number
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "answer_exports_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "answer_exports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "answer_exports_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1000,17 +1236,242 @@ export type Database = {
           },
         ]
       }
+      brand_playbook_steps: {
+        Row: {
+          assignee_id: string | null
+          brand_id: string
+          done_at: string | null
+          opened_at: string | null
+          skipped_at: string | null
+          step: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          brand_id: string
+          done_at?: string | null
+          opened_at?: string | null
+          skipped_at?: string | null
+          step: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_id?: string | null
+          brand_id?: string
+          done_at?: string | null
+          opened_at?: string | null
+          skipped_at?: string | null
+          step?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_playbook_steps_assignee_id_fkey"
+            columns: ["assignee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_playbook_steps_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_playbooks: {
+        Row: {
+          baseline: Json
+          brand_id: string
+          option: string
+          started_at: string
+          started_by: string | null
+          target_option: string | null
+          target_set_at: string | null
+          target_set_by: string | null
+          target_value: number | null
+          updated_at: string
+        }
+        Insert: {
+          baseline?: Json
+          brand_id: string
+          option: string
+          started_at?: string
+          started_by?: string | null
+          target_option?: string | null
+          target_set_at?: string | null
+          target_set_by?: string | null
+          target_value?: number | null
+          updated_at?: string
+        }
+        Update: {
+          baseline?: Json
+          brand_id?: string
+          option?: string
+          started_at?: string
+          started_by?: string | null
+          target_option?: string | null
+          target_set_at?: string | null
+          target_set_by?: string | null
+          target_value?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_playbooks_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_playbooks_started_by_fkey"
+            columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_playbooks_target_set_by_fkey"
+            columns: ["target_set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_thank_you_pages: {
+        Row: {
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          goal: string
+          id: string
+          match_key: string | null
+          matched_since: string
+          updated_at: string
+          url_contains: string
+          value: number | null
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          goal: string
+          id?: string
+          matched_since?: string
+          updated_at?: string
+          url_contains: string
+          value?: number | null
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          goal?: string
+          id?: string
+          matched_since?: string
+          updated_at?: string
+          url_contains?: string
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_thank_you_pages_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_thank_you_pages_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_visibility_alerts: {
+        Row: {
+          alerted_at: string | null
+          brand_id: string
+          checked_at: string | null
+          created_at: string
+          last_score: number | null
+          organization_id: string
+          threshold: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          alerted_at?: string | null
+          brand_id: string
+          checked_at?: string | null
+          created_at?: string
+          last_score?: number | null
+          organization_id: string
+          threshold: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          alerted_at?: string | null
+          brand_id?: string
+          checked_at?: string | null
+          created_at?: string
+          last_score?: number | null
+          organization_id?: string
+          threshold?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_visibility_alerts_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_visibility_alerts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_visibility_alerts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brands: {
         Row: {
           aliases: string[]
           brand_rules: string[]
+          client_group: string | null
           client_logo_path: string | null
           content_byline: boolean
           content_quality_handoff: boolean
           content_rules: Json | null
+          conversion_tag_seen_at: string | null
+          conversion_test_at: string | null
+          conversion_test_goal: string | null
+          conversion_test_path: string | null
           conversions_consent: string
           conversions_enabled: boolean
           created_at: string
+          daily_tracking_at: string | null
           demo_built_at: string | null
           demo_hidden_at: string | null
           demo_version: number | null
@@ -1035,7 +1496,9 @@ export type Database = {
           name: string
           openai_product_feed: boolean
           organization_id: string
+          owner_id: string | null
           region: string | null
+          sentiment_enabled: boolean
           shopping_mode_enabled: boolean
           site_type: string | null
           site_type_detected_at: string | null
@@ -1043,21 +1506,30 @@ export type Database = {
           slug: string
           snippet_checked_at: string | null
           snippet_found_at: string | null
+          staff_stopped_at: string | null
           state: string | null
+          survey_enabled: boolean
           tracking_code: string
+          tracking_time_zone: string | null
           trusted_sources: string[]
           updated_at: string
         }
         Insert: {
           aliases?: string[]
           brand_rules?: string[]
+          client_group?: string | null
           client_logo_path?: string | null
           content_byline?: boolean
           content_quality_handoff?: boolean
           content_rules?: Json | null
+          conversion_tag_seen_at?: string | null
+          conversion_test_at?: string | null
+          conversion_test_goal?: string | null
+          conversion_test_path?: string | null
           conversions_consent?: string
           conversions_enabled?: boolean
           created_at?: string
+          daily_tracking_at?: string | null
           demo_built_at?: string | null
           demo_hidden_at?: string | null
           demo_version?: number | null
@@ -1082,7 +1554,9 @@ export type Database = {
           name: string
           openai_product_feed?: boolean
           organization_id: string
+          owner_id?: string | null
           region?: string | null
+          sentiment_enabled?: boolean
           shopping_mode_enabled?: boolean
           site_type?: string | null
           site_type_detected_at?: string | null
@@ -1090,21 +1564,30 @@ export type Database = {
           slug: string
           snippet_checked_at?: string | null
           snippet_found_at?: string | null
+          staff_stopped_at?: string | null
           state?: string | null
+          survey_enabled?: boolean
           tracking_code?: string
+          tracking_time_zone?: string | null
           trusted_sources?: string[]
           updated_at?: string
         }
         Update: {
           aliases?: string[]
           brand_rules?: string[]
+          client_group?: string | null
           client_logo_path?: string | null
           content_byline?: boolean
           content_quality_handoff?: boolean
           content_rules?: Json | null
+          conversion_tag_seen_at?: string | null
+          conversion_test_at?: string | null
+          conversion_test_goal?: string | null
+          conversion_test_path?: string | null
           conversions_consent?: string
           conversions_enabled?: boolean
           created_at?: string
+          daily_tracking_at?: string | null
           demo_built_at?: string | null
           demo_hidden_at?: string | null
           demo_version?: number | null
@@ -1129,7 +1612,9 @@ export type Database = {
           name?: string
           openai_product_feed?: boolean
           organization_id?: string
+          owner_id?: string | null
           region?: string | null
+          sentiment_enabled?: boolean
           shopping_mode_enabled?: boolean
           site_type?: string | null
           site_type_detected_at?: string | null
@@ -1137,8 +1622,11 @@ export type Database = {
           slug?: string
           snippet_checked_at?: string | null
           snippet_found_at?: string | null
+          staff_stopped_at?: string | null
           state?: string | null
+          survey_enabled?: boolean
           tracking_code?: string
+          tracking_time_zone?: string | null
           trusted_sources?: string[]
           updated_at?: string
         }
@@ -1148,6 +1636,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brands_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -4629,6 +5124,122 @@ export type Database = {
           },
         ]
       }
+      content_client_reviews: {
+        Row: {
+          comment: string
+          created_at: string
+          decision: string
+          draft_id: string
+          id: string
+          link_id: string | null
+          reviewer_name: string | null
+        }
+        Insert: {
+          comment?: string
+          created_at?: string
+          decision: string
+          draft_id: string
+          id?: string
+          link_id?: string | null
+          reviewer_name?: string | null
+        }
+        Update: {
+          comment?: string
+          created_at?: string
+          decision?: string
+          draft_id?: string
+          id?: string
+          link_id?: string | null
+          reviewer_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_client_reviews_draft_id_fkey"
+            columns: ["draft_id"]
+            isOneToOne: false
+            referencedRelation: "content_drafts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_client_reviews_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "content_share_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_share_links: {
+        Row: {
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          draft_id: string
+          expires_at: string
+          hit_count: number
+          hit_window: string | null
+          id: string
+          organization_id: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          draft_id: string
+          expires_at: string
+          hit_count?: number
+          hit_window?: string | null
+          id?: string
+          organization_id: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          draft_id?: string
+          expires_at?: string
+          hit_count?: number
+          hit_window?: string | null
+          id?: string
+          organization_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_share_links_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_share_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_share_links_draft_id_fkey"
+            columns: ["draft_id"]
+            isOneToOne: false
+            referencedRelation: "content_drafts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_share_links_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_shopping_checks: {
         Row: {
           bad: Json
@@ -5650,6 +6261,32 @@ export type Database = {
         }
         Relationships: []
       }
+      ga4_purchases: {
+        Row: {
+          created_at: string
+          invoice_id: string
+          organization_id: string
+        }
+        Insert: {
+          created_at?: string
+          invoice_id: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          invoice_id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ga4_purchases_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ga_ai_traffic_stats: {
         Row: {
           brand_id: string
@@ -5866,6 +6503,105 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "getting_started_steps_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gsc_gen_ai_daily: {
+        Row: {
+          brand_id: string
+          clicks: number
+          date: string
+          impressions: number
+          updated_at: string
+        }
+        Insert: {
+          brand_id: string
+          clicks?: number
+          date: string
+          impressions?: number
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          clicks?: number
+          date?: string
+          impressions?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_daily_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gsc_gen_ai_imports: {
+        Row: {
+          brand_id: string
+          days: number
+          imported_at: string
+          imported_by: string | null
+          pages: number
+          period_end: string
+          period_start: string
+        }
+        Insert: {
+          brand_id: string
+          days?: number
+          imported_at?: string
+          imported_by?: string | null
+          pages?: number
+          period_end: string
+          period_start: string
+        }
+        Update: {
+          brand_id?: string
+          days?: number
+          imported_at?: string
+          imported_by?: string | null
+          pages?: number
+          period_end?: string
+          period_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_imports_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gsc_gen_ai_pages: {
+        Row: {
+          brand_id: string
+          clicks: number
+          impressions: number
+          page: string
+        }
+        Insert: {
+          brand_id: string
+          clicks?: number
+          impressions?: number
+          page: string
+        }
+        Update: {
+          brand_id?: string
+          clicks?: number
+          impressions?: number
+          page?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_pages_brand_id_fkey"
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "brands"
@@ -7060,15 +7796,21 @@ export type Database = {
           add_on_brands: number
           add_on_prompts: number
           add_on_slots: Json
+          agency_plans: boolean
           anthropic_api_key_encrypted: string | null
           anthropic_api_key_last4: string | null
           anthropic_api_key_set_at: string | null
           anthropic_api_key_set_by: string | null
           cancel_at_period_end: boolean
+          contract_plan: string | null
           created_at: string
           id: string
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
+          no_card_trial_card_at: string | null
+          no_card_trial_email: string | null
+          no_card_trial_plan: string | null
+          no_card_trial_started_at: string | null
           name: string
           plan: string
           plan_overrides: Json | null
@@ -7077,21 +7819,28 @@ export type Database = {
           stripe_subscription_id: string | null
           subscription_ends_at: string | null
           subscription_status: string
+          trial_without_card: boolean
           updated_at: string
         }
         Insert: {
           add_on_brands?: number
           add_on_prompts?: number
           add_on_slots?: Json
+          agency_plans?: boolean
           anthropic_api_key_encrypted?: string | null
           anthropic_api_key_last4?: string | null
           anthropic_api_key_set_at?: string | null
           anthropic_api_key_set_by?: string | null
           cancel_at_period_end?: boolean
+          contract_plan?: string | null
           created_at?: string
           id?: string
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
+          no_card_trial_card_at?: string | null
+          no_card_trial_email?: string | null
+          no_card_trial_plan?: string | null
+          no_card_trial_started_at?: string | null
           name: string
           plan?: string
           plan_overrides?: Json | null
@@ -7100,21 +7849,28 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
           subscription_status?: string
+          trial_without_card?: boolean
           updated_at?: string
         }
         Update: {
           add_on_brands?: number
           add_on_prompts?: number
           add_on_slots?: Json
+          agency_plans?: boolean
           anthropic_api_key_encrypted?: string | null
           anthropic_api_key_last4?: string | null
           anthropic_api_key_set_at?: string | null
           anthropic_api_key_set_by?: string | null
           cancel_at_period_end?: boolean
+          contract_plan?: string | null
           created_at?: string
           id?: string
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
+          no_card_trial_card_at?: string | null
+          no_card_trial_email?: string | null
+          no_card_trial_plan?: string | null
+          no_card_trial_started_at?: string | null
           name?: string
           plan?: string
           plan_overrides?: Json | null
@@ -7123,6 +7879,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
           subscription_status?: string
+          trial_without_card?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -7229,6 +7986,7 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          kpi_pins: string[] | null
           menu_hidden: string[]
           menu_shown: string[]
           onboarding_completed: boolean | null
@@ -7247,6 +8005,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          kpi_pins?: string[] | null
           menu_hidden?: string[]
           menu_shown?: string[]
           onboarding_completed?: boolean | null
@@ -7265,6 +8024,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          kpi_pins?: string[] | null
           menu_hidden?: string[]
           menu_shown?: string[]
           onboarding_completed?: boolean | null
@@ -7617,6 +8377,7 @@ export type Database = {
           created_at: string
           est_volume: number | null
           expires_at: string
+          funnel_stage: string | null
           generated_at: string
           id: string
           reason: string | null
@@ -7634,6 +8395,7 @@ export type Database = {
           created_at?: string
           est_volume?: number | null
           expires_at?: string
+          funnel_stage?: string | null
           generated_at?: string
           id?: string
           reason?: string | null
@@ -7651,6 +8413,7 @@ export type Database = {
           created_at?: string
           est_volume?: number | null
           expires_at?: string
+          funnel_stage?: string | null
           generated_at?: string
           id?: string
           reason?: string | null
@@ -7787,6 +8550,7 @@ export type Database = {
           language_code: string | null
           location_code: number | null
           prompt_id: string
+          prompt_keywords: string[] | null
           total_google_volume: number
         }
         Insert: {
@@ -7803,6 +8567,7 @@ export type Database = {
           language_code?: string | null
           location_code?: number | null
           prompt_id: string
+          prompt_keywords?: string[] | null
           total_google_volume: number
         }
         Update: {
@@ -7819,6 +8584,7 @@ export type Database = {
           language_code?: string | null
           location_code?: number | null
           prompt_id?: string
+          prompt_keywords?: string[] | null
           total_google_volume?: number
         }
         Relationships: [
@@ -7835,6 +8601,8 @@ export type Database = {
         Row: {
           category: string | null
           created_at: string
+          daily_runs: number
+          funnel_stage: string | null
           id: string
           is_active: boolean
           models: string[]
@@ -7852,6 +8620,8 @@ export type Database = {
         Insert: {
           category?: string | null
           created_at?: string
+          daily_runs?: number
+          funnel_stage?: string | null
           id?: string
           is_active?: boolean
           models?: string[]
@@ -7869,6 +8639,8 @@ export type Database = {
         Update: {
           category?: string | null
           created_at?: string
+          daily_runs?: number
+          funnel_stage?: string | null
           id?: string
           is_active?: boolean
           models?: string[]
@@ -7907,6 +8679,8 @@ export type Database = {
           frequency: string
           recipients: string[] | null
           traffic_digest: boolean
+          monthly_summary: boolean
+          monthly_summary_sent: string | null
           updated_at: string
         }
         Insert: {
@@ -7915,6 +8689,8 @@ export type Database = {
           frequency?: string
           recipients?: string[] | null
           traffic_digest?: boolean
+          monthly_summary?: boolean
+          monthly_summary_sent?: string | null
           updated_at?: string
         }
         Update: {
@@ -7923,6 +8699,8 @@ export type Database = {
           frequency?: string
           recipients?: string[] | null
           traffic_digest?: boolean
+          monthly_summary?: boolean
+          monthly_summary_sent?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -8574,6 +9352,41 @@ export type Database = {
           },
         ]
       }
+      staff_account_changes: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json
+          id: string
+          organization_id: string
+          staff_email: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json
+          id?: string
+          organization_id: string
+          staff_email: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          organization_id?: string
+          staff_email?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_account_changes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       storage_grants: {
         Row: {
           active_until: string
@@ -8929,6 +9742,147 @@ export type Database = {
           },
         ]
       }
+      warehouse_export_files: {
+        Row: {
+          attempts: number
+          brand_id: string
+          byte_size: number
+          claimed_at: string | null
+          day: string
+          error: string | null
+          export_id: string
+          id: string
+          row_count: number
+          status: string
+          updated_at: string
+          written_at: string | null
+          written_keys: string[]
+        }
+        Insert: {
+          attempts?: number
+          brand_id: string
+          byte_size?: number
+          claimed_at?: string | null
+          day: string
+          error?: string | null
+          export_id: string
+          id?: string
+          row_count?: number
+          status: string
+          updated_at?: string
+          written_at?: string | null
+          written_keys?: string[]
+        }
+        Update: {
+          attempts?: number
+          brand_id?: string
+          byte_size?: number
+          claimed_at?: string | null
+          day?: string
+          error?: string | null
+          export_id?: string
+          id?: string
+          row_count?: number
+          status?: string
+          updated_at?: string
+          written_at?: string | null
+          written_keys?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warehouse_export_files_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warehouse_export_files_export_id_fkey"
+            columns: ["export_id"]
+            isOneToOne: false
+            referencedRelation: "warehouse_exports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      warehouse_exports: {
+        Row: {
+          brand_ids: string[] | null
+          bucket: string
+          created_at: string
+          created_by: string | null
+          failing_since: string | null
+          format: string
+          id: string
+          last_error: string | null
+          last_written_at: string | null
+          organization_id: string
+          prefix: string
+          provider: string
+          region: string | null
+          retry_at: string | null
+          role_arn: string | null
+          start_day: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          brand_ids?: string[] | null
+          bucket: string
+          created_at?: string
+          created_by?: string | null
+          failing_since?: string | null
+          format?: string
+          id?: string
+          last_error?: string | null
+          last_written_at?: string | null
+          organization_id: string
+          prefix?: string
+          provider: string
+          region?: string | null
+          retry_at?: string | null
+          role_arn?: string | null
+          start_day: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_ids?: string[] | null
+          bucket?: string
+          created_at?: string
+          created_by?: string | null
+          failing_since?: string | null
+          format?: string
+          id?: string
+          last_error?: string | null
+          last_written_at?: string | null
+          organization_id?: string
+          prefix?: string
+          provider?: string
+          region?: string | null
+          retry_at?: string | null
+          role_arn?: string | null
+          start_day?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warehouse_exports_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warehouse_exports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webhook_configs: {
         Row: {
           brand_id: string
@@ -9014,6 +9968,64 @@ export type Database = {
           },
         ]
       }
+      workspace_activity_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          brand_id: string | null
+          created_at: string
+          details: Json
+          id: string
+          organization_id: string
+          target_id: string | null
+          target_type: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          brand_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          organization_id: string
+          target_id?: string | null
+          target_type?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          brand_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          organization_id?: string
+          target_id?: string | null
+          target_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_activity_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_activity_log_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_activity_log_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -9046,6 +10058,27 @@ export type Database = {
           not_measurable: number
           pending: number
         }[]
+      }
+      ai_revenue_by_change: {
+        Args: {
+          p_action_id?: string | null
+          p_brand_id: string
+          p_deals?: boolean
+          p_limit?: number
+          p_shipped_from?: string | null
+          p_shipped_until?: string | null
+        }
+        Returns: Json
+      }
+      ai_revenue_ledger: {
+        Args: {
+          p_brand_id: string
+          p_deals?: boolean
+          p_limit?: number
+          p_since: string | null
+          p_until: string | null
+        }
+        Returns: Json
       }
       ai_traffic_merged: {
         Args: {
@@ -9128,6 +10161,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_prompt_id?: string
@@ -9141,6 +10175,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -9157,6 +10192,10 @@ export type Database = {
           p_user_id?: string
         }
         Returns: string
+      }
+      apply_thank_you_page: {
+        Args: { p_brand_id: string; p_rule_id: string }
+        Returns: number
       }
       brand_ai_conversions: {
         Args: { p_brand_id: string; p_days?: number }
@@ -9177,6 +10216,7 @@ export type Database = {
           p_complete_to?: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_known_cities?: string[]
           p_platform_models?: Json
           p_region?: string
@@ -9189,6 +10229,18 @@ export type Database = {
           prompt_locations: number
           prompts: number
           received: number
+        }[]
+      }
+      brand_survey_answers: {
+        Args: {
+          p_brand_id: string
+          p_from?: string | null
+          p_to?: string | null
+        }
+        Returns: {
+          ai_visit: boolean
+          answer: string
+          answers: number
         }[]
       }
       can_access_brand: {
@@ -9325,6 +10377,32 @@ export type Database = {
           total_answers: number
         }[]
       }
+      citation_outreach: {
+        Args: {
+          p_brand_domains?: string[]
+          p_brand_id: string
+          p_competitor_domains?: string[]
+          p_day_from?: string
+          p_day_to?: string
+          p_limit?: number
+          p_min_answers?: number
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: {
+          answers: number
+          competitors: string[]
+          domain: string
+          last_seen: string
+          page_count: number
+          pages: Json
+          prompt_count: number
+          prompts: Json
+          total_domains: number
+        }[]
+      }
       citation_url_candidates: {
         Args: { p_brand_id: string; p_domain: string }
         Returns: {
@@ -9382,6 +10460,21 @@ export type Database = {
           results_citing: number
           total_citations: number
         }[]
+      }
+      citation_classes_by_day_daily: {
+        Args: {
+          p_brand_id: string
+          p_competitor?: string[]
+          p_day_from: string
+          p_day_to: string
+          p_gap?: string[]
+          p_models?: string[]
+          p_regions?: string[]
+          p_social?: string[]
+          p_topic_ids?: string[]
+          p_yours?: string[]
+        }
+        Returns: Json
       }
       citations_domains_daily: {
         Args: {
@@ -9530,6 +10623,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_prompt_id?: string
@@ -9543,6 +10637,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -9658,6 +10753,10 @@ export type Database = {
           prompts_in_common: number
           title: string | null
         }[]
+      }
+      conversion_setup_facts: {
+        Args: { p_brand_id: string }
+        Returns: Json
       }
       finish_agent_go_live: {
         Args: {
@@ -9835,11 +10934,16 @@ export type Database = {
         }
         Returns: Json
       }
+      import_gsc_gen_ai: {
+        Args: { p_brand_id: string; p_days: Json; p_pages: Json }
+        Returns: Json
+      }
       insights_aggregates: {
         Args: {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_prompt_id?: string
@@ -9853,6 +10957,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -9867,6 +10972,7 @@ export type Database = {
           p_date_to?: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_region?: string
           p_topic_id?: string
@@ -9878,6 +10984,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from: string
           p_cur_to: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from: string
           p_prev_to: string
@@ -9892,6 +10999,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from: string
           p_cur_to: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from: string
           p_prev_to: string
@@ -9908,11 +11016,23 @@ export type Database = {
           regions: string[]
         }[]
       }
+      insights_funnel_share_daily: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_models?: string[]
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: Json
+      }
       insights_kpi_series: {
         Args: {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_region?: string
           p_topic_id?: string
@@ -9924,6 +11044,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from?: string
           p_cur_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from?: string
           p_prev_to?: string
@@ -9938,6 +11059,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from?: string
           p_cur_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from?: string
           p_prev_to?: string
@@ -9947,11 +11069,20 @@ export type Database = {
         }
         Returns: Json
       }
+      insights_prompt_filter: {
+        Args: {
+          p_brand_id: string
+          p_intents?: string[]
+          p_topic_id?: string
+        }
+        Returns: string[]
+      }
       insights_same_prompt_compare: {
         Args: {
           p_brand_id: string
           p_cur_from: string
           p_cur_to: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from: string
           p_prev_to: string
@@ -9965,6 +11096,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from: string
           p_cur_to: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from: string
           p_prev_to: string
@@ -9978,6 +11110,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_region?: string
         }
@@ -9987,6 +11120,7 @@ export type Database = {
         Args: {
           p_brand_id: string
           p_from?: string
+          p_intents?: string[]
           p_to?: string
           p_topic_id?: string
         }
@@ -10125,6 +11259,24 @@ export type Database = {
           p_date_from?: string
           p_date_to?: string
           p_region?: string
+        }
+        Returns: Json
+      }
+      prompt_results_superseded: {
+        Args: { p_brand_id: string; p_day_from: string; p_day_to: string }
+        Returns: string[]
+      }
+      prompt_summaries_30d_read: {
+        Args: { p_brand_id: string }
+        Returns: Json
+      }
+      prompt_summaries_live: {
+        Args: {
+          p_brand_id: string
+          p_from: string
+          p_prev_from: string
+          p_prompt_ids: string[]
+          p_to: string
         }
         Returns: Json
       }
@@ -10279,11 +11431,24 @@ export type Database = {
         Args: { p_action_id: string; p_size: number }
         Returns: Json
       }
+      share_of_voice_leads_daily: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_intents?: string[]
+          p_models?: string[]
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: Json
+      }
       share_of_voice_aggregates: {
         Args: {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_prompt_id?: string
@@ -10297,6 +11462,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10403,6 +11569,27 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: number
       }
+      staff_account_usage: {
+        Args: { p_org_ids: string[]; p_since: string }
+        Returns: {
+          ai_cost_usd: number
+          ai_uses: number
+          answers: number
+          brand_id: string | null
+          content_drafts: number
+          opportunities: number
+          organization_id: string
+          site_audits: number
+        }[]
+      }
+      staff_organizations_by_email: { Args: { p_email: string }; Returns: string[] }
+      thank_you_page_counts: {
+        Args: { p_brand_id: string; p_days?: number }
+        Returns: {
+          conversions: number
+          rule_id: string
+        }[]
+      }
       topics_overview_aggregates: {
         Args: { p_brand_id: string }
         Returns: {
@@ -10461,6 +11648,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10473,6 +11661,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10482,11 +11671,20 @@ export type Database = {
       }
       url_decode_safe: { Args: { p_value: string }; Returns: string }
       user_brand_ids: { Args: never; Returns: string[] }
+      visibility_lost_period: {
+        Args: { p_brand_id: string; p_period?: string; p_region?: string; p_topic_id?: string }
+        Returns: Json
+      }
+      visibility_lost_prompts: {
+        Args: { p_brand_id: string; p_region?: string; p_to?: string; p_topic_id?: string }
+        Returns: Json
+      }
       visibility_rate_trend: {
         Args: {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10499,6 +11697,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10518,11 +11717,16 @@ export type Database = {
         }
         Returns: Json
       }
+      visibility_won_period: {
+        Args: { p_brand_id: string; p_period?: string; p_region?: string; p_topic_id?: string }
+        Returns: Json
+      }
       visible_prompt_stats: {
         Args: {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10535,6 +11739,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string

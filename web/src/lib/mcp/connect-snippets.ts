@@ -24,6 +24,27 @@ export function cursorKeySnippet(url: string): string {
   );
 }
 
+/**
+ * VS Code, signing in: the server with no header, so VS Code signs in to
+ * Ansvisor when it starts it (VS Code's sign-in returns to a loopback
+ * address, which Ansvisor accepts).
+ */
+export function vscodeSignInSnippet(url: string): string {
+  return JSON.stringify({ servers: { ansvisor: { type: 'http', url } } }, null, 2);
+}
+
+/**
+ * VS Code's one-click install link for the server above: vscode:mcp/install
+ * (or vscode-insiders:) with the server's name, type and address as URL-encoded
+ * JSON. Written from VS Code's install-link format; checked live before the
+ * button ships (draft until then).
+ */
+export function vscodeInstallLink(url: string, insiders = false): string {
+  const scheme = insiders ? 'vscode-insiders' : 'vscode';
+  const server = JSON.stringify({ name: 'ansvisor', type: 'http', url });
+  return `${scheme}:mcp/install?${encodeURIComponent(server)}`;
+}
+
 /** VS Code, .vscode/mcp.json: VS Code asks for the key and keeps it. */
 export function vscodeKeySnippet(url: string): string {
   return JSON.stringify(

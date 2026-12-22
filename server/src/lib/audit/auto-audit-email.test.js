@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const languages = [];
@@ -169,10 +168,7 @@ describe('sendAutoAuditEmail', () => {
 });
 
 describe('in each reader’s language (LOC-008)', () => {
-  const file = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    '../../../messages/de.json',
-  );
+  const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
   const run = {
     brands: [{ id: 'coffee', name: 'Acme Coffee', pages: 3, completed: 3, criticalIssues: 1 }],
     nextRunAt: '2026-11-01T00:00:00.000Z',

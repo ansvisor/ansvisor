@@ -14,10 +14,13 @@
  * And a full list when the plan renews (the owner, 2026-12-01): a brand that
  * never had suggestions, or whose last list came before the current billing
  * period began, gets a new one that night, in place of the undecided ones.
+ *
+ * A new brand doesn't wait for that night (2026-12-09): its first list is
+ * written once its first answers are in (firstSuggestPrompts).
  */
 
 import supabaseAdmin from '../config/supabase.js';
-import { hasFeature } from '../config/plans.js';
+import { hasFeature, isSubscriptionActive } from '../config/plans.js';
 import { BUSINESS_HUB_SOURCE } from './business-hub/topic-prompts.js';
 import { quotaPeriodStart } from './plan-guard.js';
 import { refreshBrandSuggestions } from './prompt-suggestion-refresh.js';
@@ -52,6 +55,13 @@ export function suggestionsDue({ waiting, lastGeneratedAt, now = Date.now() }) {
   const last = Date.parse(lastGeneratedAt);
   return !Number.isFinite(last) || now - last >= AUTO_SUGGEST_EVERY_DAYS * DAY_MS;
 }
+
+/**
+ * The funnel stage the lists written on their own are for: "balanced", a
+ * third of each stage, as Find New Prompts' recommended choice, so every new
+ * suggestion says its stage (owner, 11 Dec 2026).
+ */
+const AUTO_STAGE = 'balanced';
 
 /**
  * Whether the plan renewed since the brand's last list: it never had one, or
@@ -115,7 +125,12 @@ export async function autoSuggestPrompts(brandId, { orgId, plan, result, log, no
         : null;
     if (!reason) return { refreshed: false };
 
-    const suggestions = await refreshBrandSuggestions(brandId, { orgId, log, plan });
+    const suggestions = await refreshBrandSuggestions(brandId, {
+      orgId,
+      log,
+      plan,
+      stage: AUTO_STAGE,
+    });
     log.info(
       { brandId, count: suggestions.length, reason },
       reason === 'renewal'
@@ -126,5 +141,66 @@ export async function autoSuggestPrompts(brandId, { orgId, plan, result, log, no
   } catch (err) {
     log.error({ err, brandId }, '[auto-suggestions] refresh failed');
     return { refreshed: false };
+  }
+}
+
+/** Brands whose first list is being written in this process, so two runs don't both write it. */
+const writingFirst = new Set();
+
+/**
+ * Writes the brand's first list of prompt suggestions after a run that isn't
+ * the nightly one (a payment's or a trial's first run, Run All), so
+ * Visibility's Opportunities card and Prompts › Suggestions have suggestions
+ * on the first visit, not the morning after. Only for a brand that never had
+ * a list, decided or not: the nightly run would have written this same list
+ * (renewalDue), and finds it within the billing period. As the nightly run:
+ * the plan's prompt suggestions and a topic; and an active subscription, so
+ * a read-only workspace starts no cost. Never throws: the night tries again.
+ *
+ * @param {string} brandId
+ * @param {{ orgId: string, plan: object, subscriptionStatus?: string | null, log: import('pino').Logger }} opts
+ * @returns {Promise<{ refreshed: boolean, count?: number, reason?: 'first' }>}
+ */
+export async function firstSuggestPrompts(brandId, { orgId, plan, subscriptionStatus, log }) {
+  if (writingFirst.has(brandId)) return { refreshed: false };
+  writingFirst.add(brandId);
+  try {
+    if (!hasFeature(plan, 'prompt_suggestions') || !isSubscriptionActive(subscriptionStatus)) {
+      return { refreshed: false };
+    }
+    const [topicsRead, everRead] = await Promise.all([
+      supabaseAdmin
+        .from('topics')
+        .select('id')
+        .eq('brand_id', brandId)
+        .eq('is_active', true)
+        .limit(1),
+      supabaseAdmin
+        .from('prompt_suggestions')
+        .select('id', { count: 'exact', head: true })
+        .eq('brand_id', brandId)
+        .neq('source', BUSINESS_HUB_SOURCE),
+    ]);
+    for (const read of [topicsRead, everRead]) {
+      if (read.error) throw read.error;
+    }
+    if (!(topicsRead.data ?? []).length || (everRead.count ?? 0) > 0) return { refreshed: false };
+
+    const suggestions = await refreshBrandSuggestions(brandId, {
+      orgId,
+      log,
+      plan,
+      stage: AUTO_STAGE,
+    });
+    log.info(
+      { brandId, count: suggestions.length, reason: 'first' },
+      '[auto-suggestions] first answers in: first suggestions written',
+    );
+    return { refreshed: true, count: suggestions.length, reason: 'first' };
+  } catch (err) {
+    log.error({ err, brandId }, '[auto-suggestions] first list failed');
+    return { refreshed: false };
+  } finally {
+    writingFirst.delete(brandId);
   }
 }

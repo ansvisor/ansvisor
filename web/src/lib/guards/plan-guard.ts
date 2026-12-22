@@ -14,10 +14,14 @@ import { ORG_PLAN_COLUMNS, planFromOrgRow } from './plan-row';
 // import; kept here for the server callers that already read them from here.
 export { ORG_PLAN_COLUMNS, planFromOrgRow, usagePlanFromOrgRow } from './plan-row';
 
-export async function getOrgPlan(organizationId: string): Promise<Plan> {
+export async function getOrgPlan(
+  organizationId: string,
+  /** The client to read with: the caller's own (a loader run with the service role for Chat or MCP); the session's by default. */
+  client?: Awaited<ReturnType<typeof createClient>>,
+): Promise<Plan> {
   if (!isCloud()) return getPlan('self_hosted');
 
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   const { data } = await supabase
     .from('organizations')
     .select(ORG_PLAN_COLUMNS)

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import { NEXT_COOKIE, NEXT_COOKIE_MAX_AGE, safeNextPath } from '@/lib/auth-next';
 import { Button } from '@/components/ui/button';
+import { AUTH_OAUTH_BUTTON } from '@/components/auth/auth-field';
 import { Loader2 } from 'lucide-react';
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -37,7 +38,7 @@ const PROVIDERS = [
 }[];
 
 /** Keeps `next` for /auth/callback (10 minutes), or clears an old one when there is none. */
-function rememberNext(next: string | null | undefined) {
+export function rememberNext(next: string | null | undefined) {
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = next
     ? `${NEXT_COOKIE}=${encodeURIComponent(safeNextPath(next))}; Path=/; Max-Age=${NEXT_COOKIE_MAX_AGE}; SameSite=Lax${secure}`
@@ -82,7 +83,7 @@ export function OAuthButtons({
           variant="outline"
           type="button"
           data-provider={id}
-          className="h-11 gap-2.5 font-semibold"
+          className={AUTH_OAUTH_BUTTON}
           disabled={loadingProvider !== null}
           onClick={() => handleOAuth(id)}
         >

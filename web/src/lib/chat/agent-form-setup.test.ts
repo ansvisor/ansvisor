@@ -180,10 +180,11 @@ describe('agentFormSetupFor', () => {
     vi.stubEnv('BUSINESS_HUB_ENABLED', 'true');
     vi.stubEnv('ADS_ENABLED', 'true');
     vi.stubEnv('CHAT_OPERATOR', 'true');
-    expect((await setupOf(PEOPLE.manager)).offSkills).toEqual([]);
+    // /paid-overlap waits for Google Ads too (ChatGPT Ads only at launch, lib/ads/channels.ts).
+    expect((await setupOf(PEOPLE.manager)).offSkills).toEqual(['paid-overlap']);
     // CHAT_OPERATOR_ORGS names another workspace: off for this one.
     vi.stubEnv('CHAT_OPERATOR_ORGS', '99999999-9999-4999-8999-999999999999');
-    expect((await setupOf(PEOPLE.manager)).offSkills).toEqual(['operator']);
+    expect((await setupOf(PEOPLE.manager)).offSkills).toEqual(['paid-overlap', 'operator']);
     vi.unstubAllEnvs();
   });
 

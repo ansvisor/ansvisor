@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Sparkles } from 'lucide-react';
 import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
+import { GoalCard } from '@/components/ui/goal-card';
 import { numberFormat } from '@/lib/number-format';
 
 /** A fact of the line: its message and values. */
@@ -19,7 +20,8 @@ interface Fact {
  * and the top source within the source choice, as Unique Domains counts
  * them). At its end, "Ask why in Chat" opens Chat's side panel with the
  * question and this line in its box, unsent. Nothing while there are no
- * citations to sum up.
+ * citations to sum up. It sits on the dark goal card, as Mentions' and
+ * Visibility's summaries do (the owner's call, 5 Dec 2026).
  */
 export function CitationsSummaryLine({
   citations,
@@ -55,9 +57,10 @@ export function CitationsSummaryLine({
     .join(' · ');
 
   return (
-    <section
+    <GoalCard
       aria-label={t('label')}
-      className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-xl border bg-card px-3.5 py-2.5 text-[13.5px]"
+      data-slot="citations-summary"
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-3.5 py-2.5 text-[13.5px] sm:px-3.5 sm:py-2.5"
     >
       <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       <span className="min-w-0 flex-1 tabular-nums">
@@ -69,6 +72,6 @@ export function CitationsSummaryLine({
         ))}
       </span>
       <AskWhyInChat action="citations.askWhy" question={t('askWhyText', { summary: text })} />
-    </section>
+    </GoalCard>
   );
 }

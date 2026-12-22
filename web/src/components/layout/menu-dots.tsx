@@ -32,6 +32,7 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
 import { MenuDot, useDotLabel, useDotViewer } from './menu-dot';
+import { needsYouCount } from '@/lib/tab-signal';
 
 // The dot, its words and its viewer live in menu-dot.tsx; re-exported for the menu's callers.
 export { MenuDot, useDotLabel, useDotViewer };
@@ -52,6 +53,8 @@ export interface MenuDotsView {
   groupDot: (group: Pick<NavGroup, 'items'>) => Dot | null;
   /** A row with a dot was clicked (menu_dot_clicked). */
   clicked: (dot: Dot | null, collapsed: boolean) => void;
+  /** How many areas wait for you or broke: the browser tab's count (TabSignal). */
+  needsYou: number;
 }
 
 /**
@@ -160,6 +163,7 @@ export function useMenuDots(nav: NavGroup[], collapsed = false): MenuDotsView {
   }, [shownKey, collapsed]);
 
   return {
+    needsYou: needsYouCount(dots),
     dotOf: (href) => why(dotOf(dots, href)),
     itemDot: (item) => why(itemDot(dots, item)),
     groupDot: (group) => why(groupDot(dots, group)),

@@ -3,9 +3,15 @@ import type { Signal } from '@/lib/signals/map';
 import {
   asSentence,
   changeDirection,
+  changeSeen,
+  defaultPeriod,
   groupChanges,
+  isChangePeriod,
   largestRivalMove,
+  periodStart,
   pickChanges,
+  pickPeriodChanges,
+  rivalNames,
   sinceStart,
 } from './since';
 
@@ -147,5 +153,115 @@ describe('Since yesterday: the changes', () => {
     expect(asSentence('Cited again.')).toBe('Cited again.');
     expect(asSentence('A new rival!')).toBe('A new rival!');
     expect(asSentence('Why the drop?')).toBe('Why the drop?');
+  });
+});
+
+describe('Changes in the last 7 days: the period', () => {
+  it('opens on Yesterday in the first 7 days from the first run, then on 7 days', () => {
+    expect(defaultPeriod(null, now)).toBe('yesterday');
+    expect(defaultPeriod('2026-11-12T05:00:00Z', now)).toBe('yesterday');
+    expect(defaultPeriod('2026-11-10T05:00:00Z', now)).toBe('7d');
+    expect(defaultPeriod('not a date', now)).toBe('yesterday');
+  });
+
+  it('starts Yesterday as Since did, and 7 or 30 days back from now', () => {
+    const input = { seenAt: '2026-11-17T08:00:00Z', nightlyStart: '2026-11-17T03:00:00Z', now };
+    expect(periodStart('yesterday', input)).toBe(sinceStart(input));
+    expect(periodStart('7d', input)).toBe('2026-11-10T09:00:00.000Z');
+    expect(periodStart('30d', input)).toBe('2026-10-18T09:00:00.000Z');
+  });
+
+  it('knows its periods', () => {
+    expect(isChangePeriod('7d')).toBe(true);
+    expect(isChangePeriod('14d')).toBe(false);
+    expect(isChangePeriod(null)).toBe(false);
+  });
+});
+
+describe('Changes in the last 7 days: seen in N of M runs', () => {
+  // Five nightly runs, each completed at 04:00 UTC, Nov 13–17.
+  const runs = ['13', '14', '15', '16', '17'].map((day) => `2026-11-${day}T04:00:00Z`);
+  const week = '2026-11-10T09:00:00.000Z';
+
+  it('counts the runs from the one that raised it to its last detection', () => {
+    const held = signal('a', {
+      detectedAt: '2026-11-13T04:10:00Z',
+      lastDetectedAt: '2026-11-17T04:10:00Z',
+    });
+    expect(changeSeen(held, runs, week)).toEqual({ seen: 5, runs: 5, lasting: true });
+  });
+
+  it('is not lasting when seen in fewer than 3 runs, or not in the latest', () => {
+    const fresh = signal('b', {
+      detectedAt: '2026-11-16T04:10:00Z',
+      lastDetectedAt: '2026-11-17T04:10:00Z',
+    });
+    expect(changeSeen(fresh, runs, week)).toEqual({ seen: 2, runs: 5, lasting: false });
+    const gone = signal('c', {
+      detectedAt: '2026-11-13T04:10:00Z',
+      lastDetectedAt: '2026-11-15T04:10:00Z',
+    });
+    expect(changeSeen(gone, runs, week)).toEqual({ seen: 3, runs: 5, lasting: false });
+  });
+
+  it("counts only the period's runs, but lasting over the change's whole life", () => {
+    const yesterday = '2026-11-16T09:00:00.000Z';
+    const held = signal('d', {
+      detectedAt: '2026-11-13T04:10:00Z',
+      lastDetectedAt: '2026-11-17T04:10:00Z',
+    });
+    expect(changeSeen(held, runs, yesterday)).toEqual({ seen: 1, runs: 1, lasting: true });
+  });
+
+  it('counts the run that raised a change found before any run read', () => {
+    const early = signal('e', {
+      detectedAt: '2026-11-01T04:10:00Z',
+      lastDetectedAt: '2026-11-17T04:10:00Z',
+    });
+    expect(changeSeen(early, runs, week)).toEqual({ seen: 5, runs: 5, lasting: true });
+    expect(changeSeen(early, [], week)).toEqual({ seen: 0, runs: 0, lasting: false });
+  });
+});
+
+describe('Changes in the last 7 days: the order', () => {
+  const runs = ['13', '14', '15', '16', '17'].map((day) => `2026-11-${day}T04:00:00Z`);
+  const week = '2026-11-10T09:00:00.000Z';
+  const big = signal('big', {
+    kind: 'sharp_drop',
+    changeValue: -20,
+    detectedAt: '2026-11-17T04:10:00Z',
+    lastDetectedAt: '2026-11-17T04:10:00Z',
+  });
+  const held = signal('held', {
+    kind: 'visibility_slipping',
+    impact: 'medium',
+    changeValue: -3,
+    detectedAt: '2026-11-13T04:10:00Z',
+    lastDetectedAt: '2026-11-17T04:10:00Z',
+  });
+
+  it('puts lasting changes first over 7 or 30 days', () => {
+    const picked = pickPeriodChanges([big, held], new Set(), '7d', runs, week);
+    expect(picked.items.map((s) => s.id)).toEqual(['held', 'big']);
+    expect(picked.seen.held).toEqual({ seen: 5, runs: 5, lasting: true });
+    expect(picked.seen.big).toEqual({ seen: 1, runs: 5, lasting: false });
+  });
+
+  it('keeps the biggest first on Yesterday', () => {
+    const picked = pickPeriodChanges([held, big], new Set(), 'yesterday', runs, week);
+    expect(picked.items.map((s) => s.id)).toEqual(['big', 'held']);
+  });
+});
+
+describe('Changes in the last 7 days: rivals by name', () => {
+  it('names each rival once, in order, and nothing when one has no name', () => {
+    const rival = (id: string, name: unknown) =>
+      signal(id, { kind: 'competitor_crossed', payload: { competitorName: name } });
+    expect(rivalNames([rival('a', 'Acme'), rival('b', 'Bravo'), rival('c', 'Acme')])).toEqual([
+      'Acme',
+      'Bravo',
+    ]);
+    expect(rivalNames([rival('a', 'Acme'), rival('b', '')])).toBeNull();
+    expect(rivalNames([rival('a', 'Acme'), signal('b')])).toBeNull();
   });
 });

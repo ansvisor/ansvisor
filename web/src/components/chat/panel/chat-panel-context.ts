@@ -69,6 +69,12 @@ export interface ChatPanelState {
    * CHAT-21 §F item 29: the run it started, beside the action).
    */
   openChat: (chatId: string) => void;
+  /**
+   * Opens the panel as it opens on its own (Open with Chat from Chat's own
+   * page before a chat starts, 2026-12-05): kept while on Chat's routes, it
+   * shows once the next page has the panel.
+   */
+  show: () => void;
 }
 
 /** One hand-off to the panel's composer; `nonce` tells a new one from the last. */

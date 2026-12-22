@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { StageBadge } from '@/components/prompts/stage-badge';
 import type { TopicPromptPicks } from '@/lib/onboarding-prompt-picks';
 
 // A topic's suggested prompts, each ticked or not: a checklist.
@@ -116,11 +117,14 @@ export function TopicAccordion({
               data-slot="prompt-pick"
               className={cn(
                 'flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2',
-                p.picked ? 'bg-muted/30' : 'text-muted-foreground',
+                // A ticked prompt white with a darker edge, an unticked one faint.
+                p.picked ? 'border-foreground/25 bg-card' : 'text-muted-foreground',
               )}
             >
               <Checkbox checked={p.picked} onCheckedChange={() => onTogglePrompt(idx)} />
               <span className="text-sm flex-1">{p.text}</span>
+              {/* The funnel stage it was written for (owner, 11 Dec 2026). */}
+              {p.stage && <StageBadge stage={p.stage} />}
             </label>
           ))}
           <div className="flex items-center gap-2 mt-2">

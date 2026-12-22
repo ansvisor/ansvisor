@@ -1,3 +1,5 @@
+import type { ContractPlanId } from '@/lib/agency-plans';
+
 export const FEATURES = [
   'basic_insights',
   'advanced_analytics',
@@ -39,6 +41,20 @@ export const FEATURES = [
   // changing campaigns) comes later, on its own feature. Ads itself is in
   // development behind ADS_ENABLED (lib/ads/flag.ts).
   'ads_read',
+  // Settings › Activity log (00602): who changed what, and when. Enterprise
+  // (owner, 2026-12-10), and self-host as white label is; every plan's
+  // changes are logged, only the page is gated.
+  'audit_log',
+  // Visibility › Export › All answers (00633, scale plan PR 9): every AI
+  // answer of a range with its full text, written in the background and
+  // e-mailed when ready. Growth and above (owner, 2026-12-15); self-host too.
+  // Every plan keeps the quick CSV of the page.
+  'answer_export',
+  // Settings › Integrations › Data warehouse export (00645, scale plan PR 18):
+  // each brand's day as files in the customer's own S3 or GCS bucket every
+  // morning. Enterprise (owner, 2026-12-17), and self-host too; other plans
+  // see the card locked, with Contact sales.
+  'warehouse_export',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -110,6 +126,14 @@ export interface PlanLimits {
    */
   maxCatalogProducts: number;
   /**
+   * Catalog categories a brand puts first for prompt suggestions (scale PR
+   * 24, 00635): Starter 3, Growth 20, Enterprise 100; -1 = no cap (the API
+   * keeps 200 at most). The API refuses more.
+   */
+  maxCatalogFocus: number;
+  /** The brand's other catalog categories that take a turn each suggestion refresh. */
+  catalogRotationPerRefresh: number;
+  /**
    * GB of Files a workspace keeps (CHAT-06 item 26, STORAGE-COSTS.md):
    * Starter 5, Growth 25, Enterprise from the contract (1% of it at
    * $0.05 a GB: $499 → 99 GB), set per customer via
@@ -149,10 +173,88 @@ export interface Plan {
    * workspace's plan (plan-row.ts withSlots); absent: no per-platform limit.
    */
   slots?: Readonly<Record<string, number>>;
+  /**
+   * The free trial without a card (00582): set on a workspace's plan while it
+   * runs, with NO_CARD_TRIAL's smaller limits (applyNoCardTrial).
+   */
+  noCardTrial?: boolean;
+  /**
+   * An agency contract plan (00618, lib/agency-plans.ts): set on a
+   * workspace's Enterprise plan while its row names one. Its limits are
+   * already the preset's (plan_overrides).
+   */
+  contractPlan?: ContractPlanId;
 }
 
 /** GB of Files a workspace keeps in its free trial, whatever its plan (STORAGE-COSTS.md). */
 export const TRIAL_STORAGE_GB = 1;
+
+/**
+ * The free trial without a card (00582, lib/billing/no-card-trial.ts). It
+ * starts on Starter, and until a card is added it tracks less: these prompt
+ * locations and brands at most, without the features that act outside the
+ * app (agents, the API and MCP). The card added gives the chosen plan's own.
+ * Owner, 2026-12-04: 25 prompts on ChatGPT and Gemini, one brand.
+ *
+ * `enabled` turns it on for the plan step (NO_CARD_TRIAL=on|off overrides
+ * it); `dailyCap` is the most no-card trials a day starts, the others then
+ * start with a card (NO_CARD_TRIAL_DAILY_CAP overrides it). Changed by a
+ * pull request, or by the env where it's set.
+ */
+export const NO_CARD_TRIAL = {
+  enabled: true,
+  dailyCap: 20,
+  maxPrompts: 25,
+  maxBrands: 1,
+  withheldFeatures: ['ai_agent', 'api_access'] as readonly Feature[],
+  /**
+   * The engines a trial started from Growth tracks: Starter's two and Google
+   * AI Overviews, a reason to try Growth (owner, 2026-12-04).
+   */
+  growthScrapers: ['chatgpt-web', 'gemini-web', 'google-aio'] as readonly string[],
+  /**
+   * The plan the trial that starts by itself after sign-up is of (the
+   * onboarding's plan step); the public plan facts give its terms.
+   */
+  startPlan: 'growth' as 'starter' | 'growth',
+} as const;
+
+const isTrialOrActive = (status: unknown) => status === 'trialing' || status === 'active';
+
+/**
+ * The plan while a free trial runs without a card: NO_CARD_TRIAL's limits,
+ * never more than the plan's own; started from Growth, it also tracks
+ * Google AI Overviews. Any other workspace keeps its plan.
+ */
+export function applyNoCardTrial(
+  plan: Plan,
+  row: {
+    subscription_status?: unknown;
+    trial_without_card?: unknown;
+    no_card_trial_plan?: unknown;
+  } | null,
+): Plan {
+  // The flag decides, set back to false only once the plan is paid for: a
+  // trial without a card read active (a $0 invoice's event) is still one.
+  if (row?.trial_without_card !== true || !isTrialOrActive(row.subscription_status)) return plan;
+  const cap = (own: number, most: number) => (own === -1 ? most : Math.min(own, most));
+  return {
+    ...plan,
+    noCardTrial: true,
+    limits: {
+      ...plan.limits,
+      maxPrompts: cap(plan.limits.maxPrompts, NO_CARD_TRIAL.maxPrompts),
+      maxBrands: cap(plan.limits.maxBrands, NO_CARD_TRIAL.maxBrands),
+      features: plan.limits.features.filter((f) => !NO_CARD_TRIAL.withheldFeatures.includes(f)),
+      ...(row.no_card_trial_plan === 'growth'
+        ? {
+            allowedScrapers: NO_CARD_TRIAL.growthScrapers,
+            maxPlatforms: NO_CARD_TRIAL.growthScrapers.length,
+          }
+        : {}),
+    },
+  };
+}
 
 export const PLANS: Record<PlanId, Plan> = {
   self_hosted: {
@@ -176,6 +278,11 @@ export const PLANS: Record<PlanId, Plan> = {
       maxBotEventsPerMonth: -1,
       maxBotRawRecordsPerMonth: -1,
       maxCatalogProducts: -1,
+      // Catalog prompt suggestions (scale PR 24, 00635): the categories a
+      // brand puts first (-1 = no cap), and how many of the others take a
+      // turn each refresh.
+      maxCatalogFocus: -1,
+      catalogRotationPerRefresh: 15,
       maxStorageGb: -1,
       maxDailyOnDemand: -1,
       onDemandCooldownMinutes: 0,
@@ -202,6 +309,12 @@ export const PLANS: Record<PlanId, Plan> = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above.
         'ads_read',
+        // Answer exports (00633): Growth and above (owner, 2026-12-15).
+        'answer_export',
+        // Settings › Activity log (00602): the operator's own workspace.
+        'audit_log',
+        // Warehouse exports (00645): the operator's own bucket.
+        'warehouse_export',
       ],
       // Self-host runs against the operator's own infrastructure / API
       // keys — no platform quota to enforce.
@@ -232,6 +345,8 @@ export const PLANS: Record<PlanId, Plan> = {
       maxBotEventsPerMonth: 0,
       maxBotRawRecordsPerMonth: 0,
       maxCatalogProducts: 5_000,
+      maxCatalogFocus: 3,
+      catalogRotationPerRefresh: 5,
       maxStorageGb: 5,
       maxDailyOnDemand: 3,
       onDemandCooldownMinutes: 15,
@@ -288,6 +403,8 @@ export const PLANS: Record<PlanId, Plan> = {
       maxBotEventsPerMonth: 2_000_000,
       maxBotRawRecordsPerMonth: 20_000_000,
       maxCatalogProducts: 50_000,
+      maxCatalogFocus: 20,
+      catalogRotationPerRefresh: 10,
       maxStorageGb: 25,
       maxDailyOnDemand: 10,
       onDemandCooldownMinutes: 5,
@@ -317,6 +434,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Answer exports (00633): Growth and above (owner, 2026-12-15).
+        'answer_export',
       ],
     },
   },
@@ -351,6 +470,8 @@ export const PLANS: Record<PlanId, Plan> = {
       maxBotEventsPerMonth: 20_000_000,
       maxBotRawRecordsPerMonth: 200_000_000,
       maxCatalogProducts: -1,
+      maxCatalogFocus: 100,
+      catalogRotationPerRefresh: 15,
       maxStorageGb: 99,
       maxDailyOnDemand: -1,
       onDemandCooldownMinutes: 0,
@@ -384,6 +505,12 @@ export const PLANS: Record<PlanId, Plan> = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Answer exports (00633): Growth and above (owner, 2026-12-15).
+        'answer_export',
+        // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
+        'audit_log',
+        // Warehouse exports (00645): Enterprise only (owner, 2026-12-17).
+        'warehouse_export',
       ],
       // Enterprise — no platform quota; usage governed by contract.
     },

@@ -300,18 +300,39 @@ describe('conversions from AI visits', () => {
     expect(has(read.calls, 'lte', 'occurred_at', '2026-11-15T23:59:59.999Z')).toBe(true);
   });
 
-  it('says "not measured" with the step that turns conversions on, and no number, when they are off', async () => {
+  it('says "not measured" with the no-code ways first, then the step that turns conversions on, and no number, when they are off', async () => {
     brand.conversions_enabled = false;
     events = [];
+    const tracking = `/dashboard/settings/brands/${BRAND}?tab=tracking`;
     const result = await reads.getAiConversionsFor(ctx, { brandId: BRAND });
     expect(result).toEqual({
       measured: false,
       enabled: false,
       period: { from: null, to: '2026-11-16T12:00:00.000Z' },
       not_measured: expect.stringContaining('Not measured'),
-      next_step: expect.stringContaining('Track conversions from AI visits'),
-      where: `/dashboard/settings/brands/${BRAND}?tab=tracking`,
+      next_steps: [
+        {
+          next_step: expect.stringContaining('Connect Google Analytics'),
+          where: '/dashboard/settings?tab=integrations',
+          no_code: true,
+        },
+        {
+          next_step: expect.stringContaining('add a thank-you page under Thank-you pages'),
+          where: tracking,
+          no_code: true,
+        },
+        { next_step: expect.stringContaining('Track conversions from AI visits'), where: tracking },
+      ],
     });
+    // With Analytics connected, the thank-you page is the one no-code way left.
+    gaConnected = true;
+    const connected = (await reads.getAiConversionsFor(ctx, { brandId: BRAND })) as {
+      next_steps: { next_step: string; no_code?: true }[];
+    };
+    expect(connected.next_steps.map((step) => step.no_code ?? false)).toEqual([true, false]);
+    expect(connected.next_steps[0].next_step).toContain(
+      'add a thank-you page under Thank-you pages',
+    );
   });
 });
 
@@ -426,6 +447,37 @@ describe('the tracking setup: each missing piece with its next step', () => {
       facts({ consent: 'always', lastConversion: { form: null, call: null, shopify: null } }),
     );
     expect(item(always, 'conversion_events')!.next_step).not.toContain('consent');
+  });
+
+  // 00619: the site's own GA4 events and embedded forms are conversions arriving too.
+  it('counts the site’s own GA4 events and embedded forms as conversions arriving', () => {
+    const items = setup.setupItems(
+      facts({
+        lastConversion: {
+          form: null,
+          call: null,
+          shopify: null,
+          page: null,
+          analytics: '2026-11-16T10:00:00.000Z',
+          embed: '2026-11-15T10:00:00.000Z',
+        },
+      }),
+    );
+    const events = item(items, 'conversion_events')!;
+    expect(events.ok).toBe(true);
+    expect(events.detail).toBe(
+      "Last conversion on 2026-11-16: from a form never, a conversion call never, the Shopify pixel never, a thank-you page never, the site's GA4 events 2026-11-16, an embedded form 2026-11-15.",
+    );
+    // With none yet, the steps say they count with nothing more than the tag.
+    const none = setup.setupItems(
+      facts({ lastConversion: { form: null, call: null, shopify: null } }),
+    );
+    expect(item(none, 'conversion_events')!.next_step).toContain(
+      "Typeform, HubSpot and Calendly embeds and the site's own GA4 purchase and generate_lead events",
+    );
+    expect(
+      item(setup.setupItems(facts({ lastValuedOrderAt: null })), 'orders')!.next_step,
+    ).toContain('GA4 purchase event with its transaction_id');
   });
 
   it('reads the brand as the page does: snippet, conversions, Analytics and HubSpot behind its plan', async () => {
@@ -550,14 +602,24 @@ describe("AI Traffic's numbers, as the page reads them for the same period", () 
     });
   });
 
-  it('says Analytics is not measured, with its step, when it isn’t connected', async () => {
+  it('says Analytics is not measured, with the no-code ways, when it isn’t connected', async () => {
     gaConnected = false;
     expect(await reads.getAiConvertingPagesFor(ctx, { brandId: BRAND, ...WINDOW })).toEqual({
       measured: false,
       connected: false,
       not_measured: expect.stringContaining('Not measured'),
-      next_step: expect.stringContaining('Connect Google Analytics'),
-      where: '/dashboard/settings?tab=integrations',
+      next_steps: [
+        {
+          next_step: expect.stringContaining('Connect Google Analytics'),
+          where: '/dashboard/settings?tab=integrations',
+          no_code: true,
+        },
+        {
+          next_step: expect.stringContaining('add a thank-you page under Thank-you pages'),
+          where: `/dashboard/settings/brands/${BRAND}?tab=tracking`,
+          no_code: true,
+        },
+      ],
     });
     expect(db.rpcCalls).toEqual([]);
   });
@@ -727,7 +789,7 @@ describe('prompts cited on pages that converted: an association, always labelled
     events = [];
     const off = await reads.getPromptConversionsFor(ctx, { brandId: BRAND });
     expect(off).toMatchObject({ label: PROMPT_ASSOCIATION_LABEL, measured: false });
-    expect((off as { next_steps: unknown[] }).next_steps).toHaveLength(2);
+    expect((off as { next_steps: unknown[] }).next_steps).toHaveLength(3);
     brand.conversions_enabled = true;
     const none = await reads.getPromptConversionsFor(ctx, { brandId: BRAND });
     expect(none).toMatchObject({
@@ -984,20 +1046,34 @@ describe('the MCP Server’s tools of the same names', () => {
     const tracking = `${ORIGIN}/dashboard/settings/brands/${BRAND}?tab=tracking`;
     const integrations = `${ORIGIN}/dashboard/settings?tab=integrations`;
 
+    // The ways that need no code first (Analytics, a thank-you page), then the code way.
+    const noCode = [
+      {
+        next_step: expect.stringContaining('Connect Google Analytics'),
+        where: integrations,
+        no_code: true,
+      },
+      {
+        next_step: expect.stringContaining('add a thank-you page under Thank-you pages'),
+        where: tracking,
+        no_code: true,
+      },
+    ];
     expect((await callMcp('get_ai_conversions', { brand_id: BRAND })).json).toEqual({
       measured: false,
       enabled: false,
       period: { from: null, to: '2026-11-16T12:00:00.000Z' },
       not_measured: expect.stringContaining('Not measured'),
-      next_step: expect.stringContaining('Track conversions from AI visits'),
-      where: tracking,
+      next_steps: [
+        ...noCode,
+        { next_step: expect.stringContaining('Track conversions from AI visits'), where: tracking },
+      ],
     });
     expect((await callMcp('get_ai_converting_pages', { brand_id: BRAND })).json).toEqual({
       measured: false,
       connected: false,
       not_measured: expect.stringContaining('Not measured'),
-      next_step: expect.stringContaining('Connect Google Analytics'),
-      where: integrations,
+      next_steps: noCode,
     });
     const pipeline = (await callMcp('get_ai_pipeline', { brand_id: BRAND })).json;
     expect(pipeline).toMatchObject({
@@ -1013,8 +1089,8 @@ describe('the MCP Server’s tools of the same names', () => {
       measured: false,
       not_measured: expect.stringContaining('Not measured'),
       next_steps: [
-        { next_step: expect.any(String), where: tracking },
-        { next_step: expect.stringContaining('Connect Google Analytics'), where: integrations },
+        ...noCode,
+        { next_step: expect.stringContaining('Track conversions from AI visits'), where: tracking },
       ],
     });
     const setupResult = (await callMcp('get_tracking_setup', { brand_id: BRAND })).json;

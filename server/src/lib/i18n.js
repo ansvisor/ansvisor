@@ -25,7 +25,15 @@ const database = async () => (await import('../config/supabase.js')).default;
 
 export const DEFAULT_LOCALE = 'en';
 
-const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../messages');
+const REPO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../messages');
+
+/**
+ * Where the language files are read: server/messages, or the throwaway copy
+ * a test file works in (ANSVISOR_TEST_MESSAGES_DIR, set by
+ * src/test-messages-dir.js), so test files running side by side never
+ * overwrite or delete each other's language files.
+ */
+export const messagesDir = () => process.env.ANSVISOR_TEST_MESSAGES_DIR || REPO_DIR;
 
 const isTree = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -59,7 +67,7 @@ export function mergeMessages(base, over) {
 function availableCodes() {
   try {
     return fs
-      .readdirSync(DIR)
+      .readdirSync(messagesDir())
       .filter((name) => name.endsWith('.json'))
       .map((name) => name.slice(0, -'.json'.length));
   } catch {
@@ -88,7 +96,7 @@ const cache = new Map();
 
 function readFile(code) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(DIR, `${code}.json`), 'utf8'));
+    return JSON.parse(fs.readFileSync(path.join(messagesDir(), `${code}.json`), 'utf8'));
   } catch {
     return null;
   }

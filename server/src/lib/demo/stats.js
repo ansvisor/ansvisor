@@ -10,7 +10,7 @@
 
 import { computeAiVisibilityScore } from '../../config/visibility-score.js';
 import { PROMPTS } from './brewline.js';
-import { coreRows, latestRunStart, RUN_EVERY_DAYS, RUNS } from './core.js';
+import { ANSWERS_PER_RUN, coreRows, latestRunStart, RUN_EVERY_DAYS, RUNS } from './core.js';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const HOUR_MS = 60 * 60 * 1000;
@@ -73,10 +73,12 @@ export function afterRun(starts, run, hours = 1) {
   return new Date(starts[run].getTime() + hours * HOUR_MS);
 }
 
-/** The answers of the given runs (core writes 48 a run, in run order). */
+/**
+ * The answers of the given runs: core writes 48 a run, the runs' first and
+ * in run order, then the days between them (FILL_DAYS).
+ */
 export function runResults(results, runs) {
-  const perRun = results.length / RUNS;
-  return runs.flatMap((run) => results.slice(run * perRun, (run + 1) * perRun));
+  return runs.flatMap((run) => results.slice(run * ANSWERS_PER_RUN, (run + 1) * ANSWERS_PER_RUN));
 }
 
 /** The answers whose day falls in [from, to], both `YYYY-MM-DD`. */
@@ -85,6 +87,23 @@ export function between(results, from, to) {
     const day = utcDay(r.created_at);
     return day >= from && day <= to;
   });
+}
+
+/**
+ * What a read of the last `days` days, made at `at`, sees: the answers of
+ * those days (`at`'s own included) given by then, as the pages count them.
+ */
+export function lastDays(results, at, days) {
+  const until = at.toISOString();
+  return between(results, utcDay(new Date(at.getTime() - (days - 1) * DAY_MS)), utcDay(at)).filter(
+    (r) => r.created_at <= until,
+  );
+}
+
+/** The answers of one day, `daysAgo` days before `date`'s. */
+export function dayOf(results, date, daysAgo = 0) {
+  const day = utcDay(new Date(date.getTime() - daysAgo * DAY_MS));
+  return between(results, day, day);
 }
 
 /** The `days` whole days before `date`'s day (validate.js windowEndingBefore). */

@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 // The module imports the supabase admin client, whose config hard-exits when
 // SUPABASE_* env is absent (as in CI) — stub it before the import chain.
 const db = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn() }));
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on, nothing counted.
+vi.mock('./automation-jobs.js', () => ({
+  automationJobBlocked: async () => null,
+  recordJobUnits: async () => {},
+}));
 vi.mock('../config/supabase.js', () => ({ default: db }));
 const activeOrgFilter = vi.hoisted(() => vi.fn(async () => () => true));
 vi.mock('./active-subscriptions.js', () => ({ activeOrgFilter }));
@@ -501,5 +506,20 @@ describe('runPageOpportunityDetection', () => {
     expect(result.results.map((r) => r.brandId)).toEqual(['b-paying']);
     // Never a demo brand (00380).
     expect(brandFilters).toContainEqual(['is_demo', false]);
+  });
+
+  it('finds nothing for a workspace whose page opportunities staff turned off or capped', async () => {
+    const tables = brandsRead([{ id: 'b-off', organization_id: 'off' }]);
+    activeOrgFilter.mockResolvedValueOnce(() => true);
+    const skipOrg = vi.fn(async () => 'off');
+    const record = vi.fn(async () => {});
+
+    const result = await runPageOpportunityDetection({ skipOrg, record });
+
+    expect(result.results).toEqual([{ brandId: 'b-off', skipped: true }]);
+    expect(skipOrg).toHaveBeenCalledWith('off');
+    expect(tables).toEqual(['brands']);
+    expect(db.rpc).not.toHaveBeenCalled();
+    expect(record).not.toHaveBeenCalled();
   });
 });

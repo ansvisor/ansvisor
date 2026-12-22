@@ -22,15 +22,15 @@ export function newUserThemeScript(theme: string, storageKey: string): string {
 }
 
 /**
- * Starts a browser with no theme yet on the dark theme (NEW_USER_THEME), on
- * Ansvisor Cloud: on the sign-up, sign-in and password pages and in
+ * Starts a browser with no theme yet on NEW_USER_THEME (light since
+ * 2026-12-06), on Ansvisor Cloud: on the sign-up, sign-in and password pages and in
  * onboarding, the first pages a browser sees. The theme is stored as if the
- * person had picked it, so the rest of the app opens dark too, and the
+ * person had picked it, so the rest of the app opens in it too, and the
  * sun/moon button beside the logo switches it back. A browser that already
  * has a theme (picked, or given here before) keeps it.
  *
  * Sign-in can't tell new people from returning ones, so someone signing in
- * on a new browser or device starts dark too (the owner accepted this).
+ * on a new browser or device starts on it too (the owner accepted this).
  * Someone who already uses Ansvisor and never picked a theme keeps light:
  * KeepCurrentTheme saves it when they open a dashboard page signed in, so
  * this finds a theme on their next sign-in and leaves it.

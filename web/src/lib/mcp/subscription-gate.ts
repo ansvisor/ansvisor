@@ -15,7 +15,7 @@ import {
   failedCallResponse,
   subscriptionInactiveResponse,
 } from '@/lib/subscription-guard';
-import { callOnDemoBrand, demoBrandToolResult } from './demo-gate';
+import { blockedBrandCall, brandBlockToolResult } from './demo-gate';
 
 /**
  * Ansvisor Cloud's read-only mode on the API key surface (MCP tools, the
@@ -220,8 +220,8 @@ export function gateWriteTools(
         : isReadTool(name)
           ? cb
           : async (...args: unknown[]) => {
-              if (await callOnDemoBrand(name, organizationId, args[0]))
-                return demoBrandToolResult();
+              const block = await blockedBrandCall(name, organizationId, args[0]);
+              if (block) return brandBlockToolResult(block);
               access ??= mcpWriteAccess(organizationId);
               const allowed = await access;
               if (allowed === 'inactive') return subscriptionInactiveToolResult();

@@ -1,4 +1,3 @@
-import { ThemeChoice } from '@/components/onboarding/theme-choice';
 import { cn } from '@/lib/utils';
 
 /**
@@ -10,10 +9,21 @@ import { cn } from '@/lib/utils';
 export function OnboardingFrame({
   preview,
   width,
+  badge,
+  steps,
   children,
 }: {
   preview: React.ReactNode;
-  /** Sized to the step's own content column, so no step floats in empty card. */
+  /** The card's top right: the plan setup is on (OnboardingPlanBadge). */
+  badge?: React.ReactNode;
+  /** Setup's named steps, across the card's top (SetupSteps). */
+  steps?: React.ReactNode;
+  /**
+   * Sized to the step's own content column, so no step floats in empty card.
+   * 'wide' is setup's steps 1-5: one size on each, height too, so the card
+   * doesn't jump from step to step (owner, 12 Dec 2026); a longer step
+   * scrolls inside it.
+   */
   width: 'narrow' | 'medium' | 'wide';
   children: React.ReactNode;
 }) {
@@ -22,25 +32,39 @@ export function OnboardingFrame({
       <div
         aria-hidden
         inert
-        className="pointer-events-none fixed inset-0 hidden select-none overflow-hidden md:block"
+        className="pointer-events-none fixed inset-0 hidden select-none overflow-hidden bg-background md:block"
       >
-        <div className="h-full w-full scale-[1.02] blur-[3px]">{preview}</div>
+        {/* At the window's own size, never scaled up: a scale that hid the
+            blur's soft edge cut off the menu's left side, its headings with
+            it (owner, 12 Dec 2026). The edge blurs into the page's colour
+            under it, which the menu and the page are within a shade of. */}
+        <div className="h-full w-full blur-[3px]">{preview}</div>
         <div className="absolute inset-0 bg-background/50" />
       </div>
 
-      {/* Light or dark, in the corner on every step: never a step of its own. */}
-      <ThemeChoice className="relative z-10 px-4 pt-3 md:fixed md:end-4 md:top-4 md:p-0" />
-
-      <div className="relative flex min-h-svh flex-col md:p-8">
+      {/* The top corner (light or dark, Sign out: the layout's) sits above the
+          card: md:pt-16 keeps the card under it, never beneath it. */}
+      <div className="relative flex min-h-svh flex-col md:px-8 md:pt-16 md:pb-8">
         <div
+          data-slot="onboarding-card"
           className={cn(
             // The outline is stronger in dark, where the default one is lost on the backdrop.
-            'm-auto w-full bg-background md:rounded-2xl md:border md:shadow-2xl dark:border-white/20',
-            width === 'wide' && 'md:max-w-5xl',
+            'm-auto flex w-full flex-col bg-background md:rounded-2xl md:border md:shadow-2xl dark:border-white/20',
+            // One height on every step, kept inside the screen (6rem: the
+            // padding above and below). The step scrolls inside it (SetupStep),
+            // so its bar and main button always show (owner, 14 Dec 2026).
+            width === 'wide' &&
+              'md:h-[min(46rem,calc(100svh-6rem))] md:max-w-5xl md:overflow-hidden',
             width === 'medium' && 'md:max-w-3xl',
             width === 'narrow' && 'md:max-w-xl',
           )}
         >
+          {(badge || steps) && (
+            <div className="flex flex-col gap-3 px-6 pt-5 md:px-10 md:pt-7">
+              {badge && <div className="flex justify-end">{badge}</div>}
+              {steps}
+            </div>
+          )}
           {children}
         </div>
       </div>

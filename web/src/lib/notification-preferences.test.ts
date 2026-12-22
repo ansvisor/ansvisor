@@ -15,10 +15,12 @@ import {
 
 describe('legacyChoices', () => {
   it("gives everyone the brand's Pulse and digest while its list is empty", () => {
+    // Only when notable, the default, comes in the weekly e-mail.
     expect(legacyChoices(undefined, 'ana@acme.test')).toEqual({
-      daily_pulse: 'notable',
+      daily_pulse: 'weekly',
       traffic_digest: 'weekly',
     });
+    expect(legacyChoices({ frequency: 'notable' }, 'ana@acme.test').daily_pulse).toBe('weekly');
     expect(legacyChoices({ frequency: 'daily', recipients: [] }, 'ana@acme.test')).toEqual({
       daily_pulse: 'daily',
       traffic_digest: 'weekly',
@@ -83,7 +85,7 @@ describe('rows and choices', () => {
     expect(rows.filter((row) => row.brand_id !== null)).toEqual([
       { kind: 'daily_pulse', brand_id: 'b1', frequency: 'off', delivery: 'per_brand' },
     ]);
-    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(10);
+    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(13);
     expect(choicesFromRows(rows)).toEqual({
       ...choices,
       brands: { b1: { daily_pulse: 'off' } },
@@ -98,6 +100,28 @@ describe('rows and choices', () => {
     expect(rows.find((row) => row.kind === 'traffic_digest')?.frequency).toBe('weekly');
     expect(rows.some((row) => row.kind === 'ai_usage')).toBe(false);
     expect(rows.some((row) => row.brand_id === 'b1')).toBe(false);
+  });
+
+  it('keeps Trial tips on by default, for everyone, as a workspace choice', () => {
+    expect(defaultChoices().all.trial_tips).toBe('on');
+    const choices = defaultChoices();
+    choices.all.trial_tips = 'off';
+    (choices.brands as Record<string, Record<string, string>>).b1 = { trial_tips: 'on' };
+    const rows = rowsFromChoices(choices, { brandIds: ['b1'], isAdmin: false });
+    expect(rows.filter((row) => row.kind === 'trial_tips')).toEqual([
+      { kind: 'trial_tips', brand_id: null, frequency: 'off', delivery: 'per_brand' },
+    ]);
+  });
+
+  it('starts the Monthly summary on for Admins only, also beside choices saved before it', () => {
+    expect(defaultChoices().all.monthly_summary).toBe('off');
+    expect(defaultChoices(true).all.monthly_summary).toBe('on');
+    expect(carryOverChoices(['b1'], new Map(), 'a@b.test', true).all.monthly_summary).toBe('on');
+    const saved = [{ kind: 'daily_pulse', brand_id: null, frequency: 'weekly' }];
+    expect(choicesFromRows(saved, true).all.monthly_summary).toBe('on');
+    expect(choicesFromRows(saved).all.monthly_summary).toBe('off');
+    const rows = rowsFromChoices(choicesFromRows(saved, true), { brandIds: [], isAdmin: true });
+    expect(rows.find((row) => row.kind === 'monthly_summary')?.frequency).toBe('on');
   });
 
   it('reads saved rows, leaving out what no longer fits', () => {

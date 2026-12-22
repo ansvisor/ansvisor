@@ -13,7 +13,7 @@ let org: Record<string, unknown> | null;
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
+    auth: { getUser: async () => ({ data: { user: { id: 'u1', email: 'cal@acme.test' } } }) },
     from: (table: string) => {
       const query = {
         select: () => query,
@@ -21,7 +21,7 @@ vi.mock('@/lib/supabase/server', () => ({
         order: () => query,
         limit: () => query,
         single: async () => ({ data: table === 'profiles' ? profile : org }),
-        maybeSingle: async () => ({ data: null }),
+        maybeSingle: async () => ({ data: table === 'profiles' ? profile : null }),
       };
       return query;
     },
@@ -33,13 +33,26 @@ const redirect = vi.fn((url: string) => {
 });
 vi.mock('next/navigation', () => ({ redirect: (url: string) => redirect(url) }));
 vi.mock('@/components/providers/auth-provider', () => ({ AuthProvider: () => null }));
-vi.mock('@/components/auth/onboarding-sign-out-button', () => ({
-  OnboardingSignOutButton: () => null,
+vi.mock('@/components/onboarding/onboarding-corner', () => ({
+  OnboardingCorner: () => null,
 }));
 // Once per account, in the background: its own tests.
 const sendSignupEventOnce = vi.fn();
 vi.mock('@/lib/signup-event', () => ({
   sendSignupEventOnce: (u: unknown) => sendSignupEventOnce(u),
+  signupAttributionFrom: () => ({ adClick: null, gaClientId: null }),
+}));
+vi.mock('@/components/analytics/ga4-events', () => ({ Ga4Events: () => null }));
+// The sign-up's attribution is read from the request's cookies: none here.
+vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
+
+// A pending invitation to the person's address: its token, or none.
+let invitationToken: string | null;
+const pendingInvitationToken = vi.fn<(email: string | null | undefined) => Promise<string | null>>(
+  async () => invitationToken,
+);
+vi.mock('@/lib/pending-invitation', () => ({
+  pendingInvitationToken: (email: string | null | undefined) => pendingInvitationToken(email),
 }));
 
 const { default: OnboardingLayout } = await import('./layout');
@@ -61,10 +74,26 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
   profile = { organization_id: 'org1', onboarding_completed: true, role: 'admin' };
+  invitationToken = null;
   org = { subscription_status: 'canceled', stripe_subscription_id: 'sub_1' };
 });
 
 describe('the onboarding layout', () => {
+  it('sends someone invited, who has not finished onboarding, to the invitation', async () => {
+    profile = { organization_id: 'own-org', onboarding_completed: false, role: 'admin' };
+    org = { subscription_status: null, stripe_subscription_id: null };
+    invitationToken = 'tok123';
+    expect(await open()).toBe('/invite/tok123');
+    expect(pendingInvitationToken).toHaveBeenCalledWith('cal@acme.test');
+  });
+
+  it('leaves a member who finished onboarding alone, invited or not', async () => {
+    org = { subscription_status: 'active', stripe_subscription_id: 'sub_1' };
+    invitationToken = 'tok123';
+    expect(await open()).toBe(true);
+    expect(pendingInvitationToken).not.toHaveBeenCalled();
+  });
+
   it('sends a member whose plan ended to the read-only dashboard', async () => {
     profile = { ...profile, role: 'analyst' };
     expect(await open()).toBe('/dashboard');
@@ -114,11 +143,11 @@ describe('the onboarding layout', () => {
   it("hands the signed-in account to the sign-up event, for a new account's first page", async () => {
     profile = { organization_id: null, onboarding_completed: false, role: 'admin' };
     expect(await open()).toBe(true);
-    expect(sendSignupEventOnce).toHaveBeenCalledWith({ id: 'u1' });
+    expect(sendSignupEventOnce).toHaveBeenCalledWith({ id: 'u1', email: 'cal@acme.test' });
   });
 
   it('hands it over before a redirect too: Next runs after() work once that response closes', async () => {
     expect(await open()).toBe('/dashboard');
-    expect(sendSignupEventOnce).toHaveBeenCalledWith({ id: 'u1' });
+    expect(sendSignupEventOnce).toHaveBeenCalledWith({ id: 'u1', email: 'cal@acme.test' });
   });
 });

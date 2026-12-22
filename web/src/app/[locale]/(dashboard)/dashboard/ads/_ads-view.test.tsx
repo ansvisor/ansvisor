@@ -5,6 +5,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { PlanId } from '@/config/plans';
 
+// Google Ads live, as before the ChatGPT-only launch (lib/ads/channels.ts), for
+// the tests of what it does; a test of the launch's view sets live.google false.
+const live = vi.hoisted(() => ({ google: true }));
+vi.mock('@/lib/ads/channels', async (original) => {
+  const actual = await original<typeof import('@/lib/ads/channels')>();
+  const channels = () => (live.google ? ['chatgpt', 'google', 'microsoft'] : ['chatgpt']);
+  return {
+    ...actual,
+    get GOOGLE_ADS_LIVE() {
+      return live.google;
+    },
+    get ADS_LIVE_CHANNELS() {
+      return channels();
+    },
+    get OFFERED_AD_CHANNELS() {
+      return channels();
+    },
+    adsChannelLive: (channel: string) => channels().includes(channel),
+  };
+});
+afterEach(() => {
+  live.google = true;
+});
+
 /**
  * Ads' page (ADS-01 §3, mockup): the header every app page has, the five
  * tabs kept in the hash, the Overview and Opportunities with their period,
@@ -899,44 +923,15 @@ describe('AdsView', () => {
       });
     });
 
-    it('shows Microsoft Advertising coming later, with Notify me', async () => {
+    it('shows Microsoft Advertising, Meta and LinkedIn coming later: a badge, nothing to ask for', async () => {
       await render();
-      api.notifyAdsPlatform.mockResolvedValueOnce({ platform: 'microsoft', logged: true });
       expect(card('microsoft').textContent).toContain('Microsoft Advertising');
-      expect(card('microsoft').textContent).toContain('Coming later');
+      for (const id of ['microsoft', 'meta', 'linkedin']) {
+        expect(card(id).querySelector('[data-slot="ads-later"]')?.textContent).toBe('Coming later');
+        expect(card(id).querySelectorAll('a, button')).toHaveLength(0);
+      }
       expect(card('microsoft').textContent).not.toContain('Coming soon');
-      await act(async () => action('conn.notify', card('microsoft'))!.click());
-      expect(api.notifyAdsPlatform).toHaveBeenCalledWith('b1', 'microsoft');
-      expect(card('microsoft').textContent).toContain("We'll tell you");
-    });
-
-    it('logs Notify me once for Meta or LinkedIn, then says "We\'ll tell you"', async () => {
-      api.notifyAdsPlatform.mockResolvedValueOnce({ platform: 'meta', logged: true });
-      await render();
-      expect(card('meta').textContent).toContain('Coming later');
-      await act(async () => action('conn.notify', card('meta'))!.click());
-      expect(api.notifyAdsPlatform).toHaveBeenCalledWith('b1', 'meta');
-      expect(toast.success).toHaveBeenCalledWith("We'll tell you when Meta Ads is ready.");
-      expect(action('conn.notify', card('meta'))).toBeNull();
-      expect(card('meta').textContent).toContain("We'll tell you");
-      // Asked on an earlier visit: the server logs nothing more, and nothing more is said.
-      api.notifyAdsPlatform.mockResolvedValueOnce({ platform: 'linkedin', logged: false });
-      await act(async () => action('conn.notify', card('linkedin'))!.click());
-      expect(card('linkedin').textContent).toContain("We'll tell you");
-      expect(toast.success).toHaveBeenCalledTimes(1);
-    });
-
-    it('opens the plan dialog on the demo brand, and says so when the ask fails', async () => {
-      api.notifyAdsPlatform.mockRejectedValueOnce(
-        new AdsApiError('x', 402, { code: 'demo_brand' }),
-      );
-      await render();
-      await act(async () => action('conn.notify', card('meta'))!.click());
-      expect(openUpgrade).toHaveBeenCalledTimes(1);
-      api.notifyAdsPlatform.mockRejectedValueOnce(new Error('offline'));
-      await act(async () => action('conn.notify', card('meta'))!.click());
-      expect(toast.error).toHaveBeenCalledWith("Couldn't save that. Try again.");
-      expect(toast.success).not.toHaveBeenCalled();
+      expect(api.notifyAdsPlatform).not.toHaveBeenCalled();
     });
 
     it('shows Google Analytics as the app has it, managed in Settings › Integrations', async () => {
@@ -960,11 +955,54 @@ describe('AdsView', () => {
       expect(controls.map((c) => c.getAttribute('data-action'))).toEqual([
         'conn.chatgpt.connect',
         'conn.google.connect',
-        'conn.notify',
-        'conn.notify',
-        'conn.notify',
         'conn.manage',
       ]);
+    });
+  });
+
+  describe('ChatGPT Ads only (lib/ads/channels.ts, owner 2026-12-05)', () => {
+    beforeEach(() => {
+      live.google = false;
+      useBrandStore.setState({ activeBrandId: 'b1' });
+    });
+
+    it('has no Paid SoV tab, and a #sov link opens the Overview', async () => {
+      window.history.replaceState(null, '', '/dashboard/ads#sov');
+      await render();
+      expect(tabs().map((t) => t.dataset.tab)).toEqual(['ov', 'op', 'cmp', 'con']);
+      expect(panel().dataset.tab).toBe('ov');
+      expect(container.querySelector('#ads-tab-sov-tip')).toBeNull();
+    });
+
+    it('shows Google Ads coming later like the others, with only ChatGPT Ads to connect', async () => {
+      window.history.replaceState(null, '', '/dashboard/ads#con');
+      await render();
+      const card = (id: string) => container.querySelector<HTMLElement>(`[data-platform="${id}"]`)!;
+      const ids = [...container.querySelectorAll<HTMLElement>('[data-slot="ads-connection"]')].map(
+        (c) => c.dataset.platform,
+      );
+      expect(ids).toEqual(['chatgpt', 'google', 'microsoft', 'meta', 'linkedin', 'analytics']);
+      for (const id of ['google', 'microsoft', 'meta', 'linkedin']) {
+        expect(card(id).querySelector('[data-slot="ads-later"]')?.textContent).toBe('Coming later');
+        expect(card(id).querySelectorAll('a, button')).toHaveLength(0);
+      }
+      const controls = [...slot('connections')!.querySelectorAll('a, button')];
+      expect(controls.map((c) => c.getAttribute('data-action'))).toEqual([
+        'conn.chatgpt.connect',
+        'conn.manage',
+      ]);
+    });
+
+    it('names ChatGPT Ads alone on Campaigns: how to connect, and who is paid', async () => {
+      window.history.replaceState(null, '', '/dashboard/ads#cmp');
+      await render();
+      expect(slot('campaigns')?.textContent).toContain(
+        'Connect ChatGPT Ads to see your campaigns here, read-only.',
+      );
+      expect(slot('safety')?.textContent).toContain(
+        'Ad spend is paid to OpenAI from your own ChatGPT Ads account.',
+      );
+      expect(slot('safety')?.textContent).not.toMatch(/Google|Microsoft/);
     });
   });
 });

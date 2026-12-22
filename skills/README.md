@@ -67,7 +67,7 @@ start a message with its `/name`.
 | [`ad-drafts`](./ad-drafts) | Ad drafts |
 | [`paid-overlap`](./paid-overlap) | Paid overlap |
 
-`chatgpt-profile` waits on `BUSINESS_HUB_ENABLED`, and `earn-or-pay`, `ad-drafts` and `paid-overlap` on `ADS_ENABLED`: Chat offers each only on an install where its variable is `true`.
+`chatgpt-profile` waits on `BUSINESS_HUB_ENABLED`, and `earn-or-pay`, `ad-drafts` and `paid-overlap` on `ADS_ENABLED`: Chat offers each only on an install where its variable is `true`. `paid-overlap` reads Google Ads spend, so it also waits until Google Ads is live (`web/src/lib/ads/channels.ts`; Ads launches with ChatGPT Ads only).
 
 ### Agent-only skills
 

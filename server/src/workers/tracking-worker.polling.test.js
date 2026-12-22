@@ -7,7 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const STARTED = '2026-10-29T10:00:00.000Z';
-const db = vi.hoisted(() => ({ stampedRuns: [], pendingPolls: [], inserted: [], rows: [] }));
+const db = vi.hoisted(() => ({
+  stampedRuns: [],
+  pendingPolls: [],
+  inserted: [],
+  rows: [],
+  sentimentEnabled: true,
+}));
 
 vi.mock('../config/supabase.js', () => {
   const answer = (table, ops) => {
@@ -15,7 +21,13 @@ vi.mock('../config/supabase.js', () => {
     switch (table) {
       case 'brands':
         return {
-          data: { id: 'b1', name: 'Acme', organization_id: 'o1', shopping_mode_enabled: false },
+          data: {
+            id: 'b1',
+            name: 'Acme',
+            organization_id: 'o1',
+            shopping_mode_enabled: false,
+            sentiment_enabled: db.sentimentEnabled,
+          },
         };
       case 'brand_domains':
         return { data: [{ domain: 'acme.example' }] };
@@ -105,6 +117,7 @@ vi.mock('../lib/target-url-stats.js', () => ({ updateTargetUrlStats: vi.fn() }))
 vi.mock('../lib/citation-rows.js', () => ({ persistCitationRows: vi.fn() }));
 
 const { processTrackingJob } = await import('./tracking-worker.js');
+const { analyzeSentimentAI } = await import('../lib/ai-tracker.js');
 const scraper = await import('../lib/cloro-scraper.js');
 const { default: logger } = await import('../lib/logger.js');
 
@@ -115,6 +128,8 @@ beforeEach(() => {
   db.stampedRuns = [{ id: 'yesterday' }];
   db.inserted = [];
   db.rows = [];
+  db.sentimentEnabled = true;
+  analyzeSentimentAI.mockClear();
   persistShoppingCards.mockClear();
   settleTrackingRun.mockReset().mockResolvedValue({ stamped: true, lateStamp: null });
   Object.assign(answer, {
@@ -163,6 +178,19 @@ describe('processTrackingJob, polling (no webhook)', () => {
         search_queries: [{ query: 'best x', source_platform: 'chatgpt' }],
       }),
     ]);
+  });
+
+  it('asks a model for the sentiment, unless staff turned it off for the brand (00622)', async () => {
+    await processTrackingJob({ brandId: 'b1', source: 'manual', job: { progress() {} } });
+    expect(analyzeSentimentAI).toHaveBeenCalledTimes(1);
+    expect(db.rows[0].sentiment).toBe('positive');
+
+    analyzeSentimentAI.mockClear();
+    db.rows = [];
+    db.sentimentEnabled = false;
+    await processTrackingJob({ brandId: 'b1', source: 'manual', job: { progress() {} } });
+    expect(analyzeSentimentAI).not.toHaveBeenCalled();
+    expect(db.rows[0].sentiment).toBe('neutral');
   });
 
   // Logged out, Meta AI ends some "best X" prompts without an answer, and a

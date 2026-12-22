@@ -10,6 +10,12 @@
  * LLM handoff is deterministic. Any failure returns [] so the base
  * suggestion flow never degrades; a brand without a catalog gets no rows.
  *
+ * Scale PR 24 (00635): the categories are no longer the 8 largest every
+ * time. A person's focus categories come first, and the others take turns
+ * refresh after refresh, best-selling or largest first
+ * (catalog/suggestion-focus.js); each candidate says which (`slot`). Before
+ * that migration, the 8 largest, as before.
+ *
  * Extended for AC plan P-8 (spec §6.3), still with no call of its own:
  *  - each category keeps its id, so a prompt accepted from it remembers it
  *    (prompts.source_data, 00525);
@@ -18,17 +24,22 @@
  *    same model call for product-level buyer prompts;
  *  - a category with products in stock that no topic covers is suggested as
  *    a topic, on the Topics tab's refresh.
+ *
+ * Scale PR 23: two of those top products from one category, both selling or
+ * both shown on AI shopping cards, are paired for the head-to-head question a
+ * shopper asks before choosing ("X or Y?"), in the same call (productPairs).
  */
 
 import supabaseAdmin from '../config/supabase.js';
 import { chooseProductPages } from './action-center/product-page-groups.js';
 import { boundedTopicName } from './brand-setup-input.js';
 import { leafName } from './catalog/category-pages.js';
+import { advanceRotation, refreshCategories } from './catalog/suggestion-focus.js';
 import { topicCategories } from './catalog/topic-categories.js';
 import { foldLetters } from './letters.js';
 import { logger } from './logger.js';
 
-/** Categories offered to the model at most, those with the most products first. */
+/** Categories offered to the model before 00635, those with the most products first. */
 export const MAX_CANDIDATES = 8;
 /** A category with fewer live products than this isn't offered. */
 export const MIN_PRODUCTS = 2;
@@ -43,24 +54,69 @@ export function roundPrice(value) {
   return 10 * scale;
 }
 
+/** Budgets offered per category at most. */
+export const MAX_PRICE_TIERS = 4;
+/** A budget is offered only when it is this many times the one below it. */
+export const TIER_STEP = 1.5;
+
+/**
+ * Round budgets a shopper names for a category, lowest first: its 25th,
+ * 50th, 75th and 90th-percentile prices, each rounded up (roundPrice), kept
+ * only when it is TIER_STEP times the budget below it, so a narrow category
+ * gets one budget and a wide one ("phones, 8,000–120,000") gets several:
+ * 20,000, 50,000, 100,000. A read without the percentiles (before 00628)
+ * gives the one budget it has, `under`.
+ *
+ * @param {{ p25?: number|null, p50?: number|null, p75?: number|null, p90?: number|null }} percentiles
+ * @param {number|null} under
+ * @returns {number[]}
+ */
+export function priceTiers({ p25, p50, p75, p90 } = {}, under = null) {
+  const tiers = [];
+  for (const value of [p25, p50, p75, p90]) {
+    const price = roundPrice(Number(value));
+    if (price === null) continue;
+    const last = tiers[tiers.length - 1];
+    if (last !== undefined && price < last * TIER_STEP) continue;
+    tiers.push(price);
+  }
+  if (tiers.length === 0) return under === null ? [] : [under];
+  return tiers.slice(0, MAX_PRICE_TIERS);
+}
+
 /**
  * The database's categories as candidates, in its order: each one's live
  * products and, when its priced products share a currency, their lowest
  * and highest price and the round price most of them sell under (the 75th
- * percentile, rounded up).
+ * percentile, rounded up), with the round budgets shoppers name in it
+ * (priceTiers).
  *
- * @param {{ category: string, products: number, price_low: number|string|null, price_high: number|string|null, price_p75: number|string|null, currency: string|null }[]} rows
+ * catalog_focus_categories' rows (00635) also carry their id and `slot`
+ * ("focus" or "rotation"), which the candidates keep.
+ *
+ * @param {{ category: string, products: number, price_low: number|string|null, price_high: number|string|null, price_p75: number|string|null, currency: string|null,
+ *   price_p25?: number|string|null, price_p50?: number|string|null, price_p90?: number|string|null,
+ *   category_id?: string, slot?: 'focus'|'rotation' }[]} rows
+ * @param {number} [limit] categories kept at most
  */
-export function catalogCandidates(rows) {
-  return rows.slice(0, MAX_CANDIDATES).map((row) => {
+export function catalogCandidates(rows, limit = MAX_CANDIDATES) {
+  return rows.slice(0, limit).map((row) => {
     const under = roundPrice(Number(row.price_p75));
     const band = Boolean(row.currency) && under !== null;
     return {
+      ...(row.category_id ? { categoryId: row.category_id } : {}),
+      ...(row.slot ? { slot: row.slot } : {}),
       category: row.category,
       products: Number(row.products),
       priceLow: band ? Number(row.price_low) : null,
       priceHigh: band ? Number(row.price_high) : null,
       priceUnder: band ? under : null,
+      priceTiers: band
+        ? priceTiers(
+            { p25: row.price_p25, p50: row.price_p50, p75: row.price_p75, p90: row.price_p90 },
+            under,
+          )
+        : [],
       currency: band ? row.currency : null,
     };
   });
@@ -68,10 +124,37 @@ export function catalogCandidates(rows) {
 
 /**
  * The brand's catalog categories as shopping-question candidates, each with
- * its id (`categoryId`, null when it can't be read); [] for a brand without
- * a catalog, or when it can't be read.
+ * its id (`categoryId`, null when it can't be read) and, from 00635, its
+ * `slot`; [] for a brand without a catalog, or when it can't be read. The
+ * list carries the turn to record once the refresh is written
+ * (`candidates.rotation`, not enumerable: advanceCatalogRotation).
+ *
+ * @param {string} brandId
+ * @param {{ db?: object, plan?: object|null, now?: Date }} [options]
  */
-export async function getCatalogSuggestionCandidates(brandId, { db = supabaseAdmin } = {}) {
+export async function getCatalogSuggestionCandidates(
+  brandId,
+  { db = supabaseAdmin, plan = null, now = new Date() } = {},
+) {
+  try {
+    const { rows, rotation } = await refreshCategories(brandId, { plan, db, now });
+    const candidates = catalogCandidates(rows, rows.length);
+    Object.defineProperty(candidates, 'rotation', { value: rotation, enumerable: false });
+    return candidates;
+  } catch (err) {
+    // Before 00635, or when its read fails: the largest, as before.
+    logger.warn({ err, brandId }, '[catalog-suggestions] focus read failed, largest categories');
+    return largestCandidates(brandId, db);
+  }
+}
+
+/** The turn a refresh's categories took, recorded once its list is written. Never throws. */
+export async function advanceCatalogRotation(brandId, candidates, { db = supabaseAdmin } = {}) {
+  await advanceRotation(brandId, candidates?.rotation, { db });
+}
+
+/** The 8 largest categories (catalog_suggestion_categories, 00371/00628). */
+async function largestCandidates(brandId, db) {
   try {
     const { data, error } = await db.rpc('catalog_suggestion_categories', {
       p_brand_id: brandId,
@@ -135,13 +218,21 @@ const depthOf = (name) =>
  */
 export function catalogProducts({ candidates = [], trackedIds = new Set(), trackedTexts = [] }) {
   const texts = trackedTexts.map(spaced);
-  const named = (title) => {
-    const words = spaced(title);
-    return words.trim().length > 2 && texts.some((text) => text.includes(words));
-  };
+  return rankedProducts(candidates)
+    .filter((p) => !trackedIds.has(p.productId) && !texts.some((text) => names(text, p.product)))
+    .slice(0, MAX_PRODUCTS);
+}
+
+/** Whether a text (spaced) names a product's title: its words, in order. */
+function names(text, title) {
+  const words = spaced(title);
+  return words.trim().length > 2 && text.includes(words);
+}
+
+/** product_page_candidates' rows ranked as the product page groups rank them, best first. */
+function rankedProducts(candidates) {
   return chooseProductPages({ candidates })
-    .filter((p) => p.productId && !trackedIds.has(p.productId) && !named(p.title))
-    .slice(0, MAX_PRODUCTS)
+    .filter((p) => p.productId)
     .map((p) => ({
       productId: p.productId,
       product: p.title,
@@ -178,11 +269,12 @@ export function withCategories(
 }
 
 /**
- * Products a tracked prompt was accepted for (prompts.source_data, 00525).
- * Empty before that migration, or when it can't be read: the names in the
- * prompts' texts still count.
+ * Products a tracked prompt was accepted for (prompts.source_data, 00525):
+ * `ids`, those of a question about one product, and `pairs`, the pairKeys of
+ * a comparison of two (scale PR 23). Empty before that migration, or when it
+ * can't be read: the names in the prompts' texts still count.
  */
-async function trackedProductIds(db, brandId) {
+async function trackedProducts(db, brandId) {
   const { data, error } = await db
     .from('prompts')
     .select('source_data, prompt_sets!inner(brand_id)')
@@ -191,12 +283,43 @@ async function trackedProductIds(db, brandId) {
     .limit(TRACKED_READ);
   if (error) {
     logger.warn({ err: error, brandId }, '[catalog-suggestions] tracked products not read');
+    return { ids: new Set(), pairs: new Set() };
+  }
+  const lists = (data ?? [])
+    .map((row) => row.source_data?.product_ids)
+    .filter((ids) => Array.isArray(ids));
+  return {
+    ids: new Set(lists.filter((ids) => ids.length === 1).flat()),
+    pairs: new Set(lists.filter((ids) => ids.length === 2).map(([a, b]) => pairKey(a, b))),
+  };
+}
+
+/** Suggestions read to tell which comparisons the brand already has. */
+const SUGGESTED_READ = 1000;
+
+/**
+ * The pairKeys of the comparisons the brand dismissed (prompt_suggestions,
+ * source 'catalog', with `pairWith`), and on a top-up (`waiting`) those still
+ * waiting too, which stay: none is suggested again. Empty when they can't be
+ * read.
+ */
+async function suggestedPairs(db, brandId, { waiting = false } = {}) {
+  const { data, error } = await db
+    .from('prompt_suggestions')
+    .select('source_data')
+    .eq('brand_id', brandId)
+    .in('status', waiting ? ['dismissed', 'new'] : ['dismissed'])
+    .eq('source', 'catalog')
+    .limit(SUGGESTED_READ);
+  if (error) {
+    logger.warn({ err: error, brandId }, '[catalog-suggestions] suggested pairs not read');
     return new Set();
   }
   return new Set(
-    (data ?? []).flatMap((row) =>
-      Array.isArray(row.source_data?.product_ids) ? row.source_data.product_ids : [],
-    ),
+    (data ?? [])
+      .map((row) => row.source_data)
+      .filter((d) => typeof d?.productId === 'string' && typeof d?.pairWith?.productId === 'string')
+      .map((d) => pairKey(d.productId, d.pairWith.productId)),
   );
 }
 
@@ -204,14 +327,20 @@ async function trackedProductIds(db, brandId) {
  * The brand's top products as buyer-question candidates (spec §6.3: the
  * top-selling or most-carded), each with its type and category; [] for a
  * brand without a catalog or any sign a product sells or shows, or when it
- * can't be read.
+ * can't be read. The list carries the comparisons to ask about
+ * (`candidates.pairs`, not enumerable: productPairs), drawn from the same
+ * ranking before the tracked products are left out: a product with a
+ * question of its own can still be compared.
+ *
+ * `waiting`: a top-up, whose waiting suggestions stay; a comparison one of
+ * them asks isn't suggested again.
  *
  * @param {string} brandId
- * @param {{ db?: object, now?: Date, trackedTexts?: string[] }} [options]
+ * @param {{ db?: object, now?: Date, trackedTexts?: string[], waiting?: boolean }} [options]
  */
 export async function getCatalogProductCandidates(
   brandId,
-  { db = supabaseAdmin, now = new Date(), trackedTexts = [] } = {},
+  { db = supabaseAdmin, now = new Date(), trackedTexts = [], waiting = false } = {},
 ) {
   try {
     const { data, error } = await db.rpc('product_page_candidates', {
@@ -219,15 +348,14 @@ export async function getCatalogProductCandidates(
       p_from: new Date(now.getTime() - PRODUCT_DAYS * DAY_MS).toISOString(),
     });
     if (error) throw new Error(error.message);
-    if (!data?.length) return [];
-    const products = catalogProducts({
-      candidates: data,
-      trackedIds: await trackedProductIds(db, brandId),
-      trackedTexts,
-    });
-    if (products.length === 0) return [];
+    const ranked = rankedProducts(data ?? []);
+    if (ranked.length === 0) return withPairs([], []);
+    const tracked = await trackedProducts(db, brandId);
+    const products = catalogProducts({ candidates: data, trackedIds: tracked.ids, trackedTexts });
+    // A pair needs two products; a single question, one not tracked yet.
+    if (ranked.length < 2 && products.length === 0) return withPairs([], []);
 
-    const ids = products.map((p) => p.productId);
+    const ids = ranked.map((p) => p.productId);
     const [types, links] = await Promise.all([
       db.from('catalog_products').select('id, product_type').eq('brand_id', brandId).in('id', ids),
       db
@@ -248,15 +376,115 @@ export async function getCatalogProductCandidates(
       : { data: [], error: null };
     if (names.error) throw new Error(names.error.message);
 
-    return withCategories(products, {
+    const catalog = {
       types: new Map((types.data ?? []).map((row) => [row.id, row.product_type])),
       links: links.data ?? [],
       categories: new Map((names.data ?? []).map((row) => [row.id, row.name])),
+    };
+    const pairs = productPairs({
+      products: withCategories(ranked, catalog),
+      trackedPairs: tracked.pairs,
+      suggested: await suggestedPairs(db, brandId, { waiting }),
+      trackedTexts,
     });
+    return withPairs(withCategories(products, catalog), pairs);
   } catch (err) {
     logger.error({ err, brandId }, '[catalog-suggestions] product read failed');
-    return [];
+    return withPairs([], []);
   }
+}
+
+/** The products with their comparisons, as `pairs`, kept out of their equality and JSON. */
+function withPairs(products, pairs) {
+  Object.defineProperty(products, 'pairs', { value: pairs, enumerable: false });
+  return products;
+}
+
+// ─── Model comparisons (scale PR 23) ────────────────────────────────────────
+
+/** Comparisons offered per category at most. */
+export const MAX_PAIRS_PER_CATEGORY = 2;
+/** Comparisons offered per refresh at most. */
+export const MAX_PAIRS = 6;
+
+/** A pair's key, the same whichever product comes first: A vs B is B vs A. */
+export const pairKey = (a, b) => [String(a), String(b)].sort().join('|');
+
+/**
+ * Pairs of the brand's top products to compare ("X or Y?"), best first: two
+ * products of the same most specific category (withCategories), both selling
+ * (`basis` 'orders') or else both shown on AI shopping cards ('cards'). Each
+ * pair once, whichever comes first; none the brand tracks (`trackedPairs`,
+ * or a prompt naming both) or already suggested (`suggested`), none of two products
+ * with the same name. A category gives MAX_PAIRS_PER_CATEGORY at most, pairs
+ * of four different products first; MAX_PAIRS in all, each with a key the
+ * model names it by (M1, M2…).
+ *
+ * @param {{ products: ReturnType<typeof withCategories>, trackedPairs?: Set<string>,
+ *   suggested?: Set<string>, trackedTexts?: string[] }} input
+ * @returns {{ key: string, pairKey: string, basis: 'orders'|'cards', category: string,
+ *   categoryId: string, products: ReturnType<typeof withCategories> }[]}
+ */
+export function productPairs({
+  products = [],
+  trackedPairs = new Set(),
+  suggested = new Set(),
+  trackedTexts = [],
+}) {
+  const texts = trackedTexts.map(spaced);
+  const byCategory = new Map();
+  for (const p of products) {
+    if (!p.productId || !p.categoryId) continue;
+    const group = byCategory.get(p.categoryId) ?? [];
+    if (!group.some((q) => q.productId === p.productId)) group.push(p);
+    byCategory.set(p.categoryId, group);
+  }
+
+  const out = [];
+  for (const group of byCategory.values()) {
+    const pairs = [];
+    for (let i = 0; i < group.length; i += 1) {
+      for (let j = i + 1; j < group.length; j += 1) {
+        const [a, b] = [group[i], group[j]];
+        const key = pairKey(a.productId, b.productId);
+        if (trackedPairs.has(key) || suggested.has(key)) continue;
+        if (spaced(a.product) === spaced(b.product)) continue;
+        if (texts.some((text) => names(text, a.product) && names(text, b.product))) continue;
+        const basis =
+          a.orders > 0 && b.orders > 0
+            ? 'orders'
+            : a.cardPrompts > 0 && b.cardPrompts > 0
+              ? 'cards'
+              : null;
+        if (basis) pairs.push({ pairKey: key, basis, a, b });
+      }
+    }
+    // Pairs of products not compared yet first, then the rest, in rank order.
+    const chosen = [];
+    const used = new Set();
+    for (const pair of pairs) {
+      if (chosen.length === MAX_PAIRS_PER_CATEGORY) break;
+      if (used.has(pair.a.productId) || used.has(pair.b.productId)) continue;
+      chosen.push(pair);
+      used.add(pair.a.productId).add(pair.b.productId);
+    }
+    for (const pair of pairs) {
+      if (chosen.length === MAX_PAIRS_PER_CATEGORY) break;
+      if (!chosen.includes(pair)) chosen.push(pair);
+    }
+    for (const { pairKey: key, basis, a, b } of chosen) {
+      out.push({
+        key: `M${out.length + 1}`,
+        pairKey: key,
+        basis,
+        category: a.category,
+        categoryId: a.categoryId,
+        products: [a, b],
+      });
+      if (out.length === MAX_PAIRS) return out;
+    }
+  }
+  return out;
 }
 
 // ─── Category → topic (P-8) ─────────────────────────────────────────────────

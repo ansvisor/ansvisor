@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionItem } from '@/lib/actions/action-center';
 import type { Signal } from '@/lib/signals/map';
 import { parseTaskDetails } from '@/lib/action-center/task-details';
-import { promptVolumeEstimate } from '@/lib/volume-estimate';
+import { proofOf } from '@/lib/impact/proof';
+import { parseChangeRevenue } from '@/lib/ai-ledger-changes';
+import { rawChange, rawChangeRevenue, rawWindow } from '@/lib/__fixtures__/ai-ledger-changes';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { RoleContext, type TeamRole } from '@/components/providers/role-provider';
@@ -24,10 +26,16 @@ const server = vi.hoisted(() => ({
   getPromptDemand: vi.fn(),
   setActionDueDate: vi.fn(),
   updateActionStatus: vi.fn(),
+  markActionLive: vi.fn(),
   updateTaskStatus: vi.fn(),
   updateTaskTitle: vi.fn(),
 }));
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() }));
+const toast = vi.hoisted(() => ({
+  success: vi.fn(),
+  error: vi.fn(),
+  warning: vi.fn(),
+  info: vi.fn(),
+}));
 const push = vi.hoisted(() => vi.fn());
 const drafts = vi.hoisted(() => ({ getActionDrafts: vi.fn(), startDraftFromAction: vi.fn() }));
 const taskCheck = vi.hoisted(() => ({ checkActionTask: vi.fn() }));
@@ -45,12 +53,18 @@ vi.mock('@/lib/actions/action-center', () => server);
 vi.mock('@/lib/actions/content-drafts', () => drafts);
 vi.mock('@/lib/actions/action-task-check', () => taskCheck);
 vi.mock('sonner', () => ({ toast }));
-// The brand has an active webhook (AC-004).
+// The brand has an active webhook (AC-004), at hooks.zapier.com.
 const taskSend = vi.hoisted(() => ({
-  hasActiveWebhook: vi.fn(async () => true),
+  getTaskWebhook: vi.fn(async () => ({ ready: true, host: 'hooks.zapier.com' })),
   sendActionTask: vi.fn(),
 }));
 vi.mock('@/lib/actions/action-task-send', () => taskSend);
+// A topic action's prompts and pages (AC maturity PR 1); none for other actions.
+const targetsServer = vi.hoisted(() => ({ getActionTargets: vi.fn() }));
+vi.mock('@/lib/actions/action-targets', () => targetsServer);
+// A closed action's result (History's drawer detail, moved here); none by default.
+const historyServer = vi.hoisted(() => ({ getActionResult: vi.fn(async () => null) }));
+vi.mock('@/lib/actions/action-history', () => historyServer);
 
 const { ActionDrawer } = await import('./action-drawer');
 const { BUSINESS_HUB_URL } = await import('@/lib/business-hub/links');
@@ -90,6 +104,7 @@ const emptyDetail = { tasks: [], signals: [], events: [], kpis: [], positionOutc
 beforeEach(() => {
   vi.clearAllMocks();
   server.getActionDetail.mockResolvedValue(emptyDetail);
+  targetsServer.getActionTargets.mockResolvedValue(null);
   drafts.getActionDrafts.mockResolvedValue([]);
   for (const fn of [server.addTask, server.setActionDueDate]) fn.mockResolvedValue(undefined);
   container = document.createElement('div');
@@ -204,13 +219,6 @@ describe('ActionDrawer', () => {
         actionId: 'a1',
         where: { platforms: ['chatgpt-web'], regions: [], topics: [] },
       }) as Signal;
-    const estimate = promptVolumeEstimate({
-      estAiVolume: 5500,
-      googleVolumes: { a: 10_000, b: 12_200, c: 14_000 },
-      aiVolumeMultiplier: 0.45,
-      keywords: ['a', 'b', 'c'],
-      fetchedAt: new Date().toISOString(),
-    });
     server.getActionDetail.mockResolvedValue({
       ...emptyDetail,
       // p2 is named by a signal the nightly pass added, never kept by the action.
@@ -222,17 +230,17 @@ describe('ActionDrawer', () => {
         { type: 'prompts', key: 'p1', label: 'Best coffee subscription?', removed: false },
       ],
     });
-    server.getPromptDemand.mockResolvedValue({ p1: estimate, p2: estimate });
+    server.getPromptDemand.mockResolvedValue({ p1: 'high' });
 
     await renderDrawer({ ...action, payload: { targetEntity: 'prompts', targetCount: 1 } });
 
-    expect(server.getPromptDemand).toHaveBeenCalledWith('b1', ['p1', 'p2']);
+    // Levels are read for the Affected rows alone: the kept prompt.
+    expect(server.getPromptDemand).toHaveBeenCalledWith('b1', ['p1']);
     // The kept prompt alone, as the title (1 prompt) and the Affected tab
-    // list it, with its own demand: the sum of the rows below (4.1–6.9k).
+    // list it, with no estimated AI searches (owner, 2026-12-14).
     const text = document.body.querySelector('[role="dialog"]')!.textContent;
-    expect(text).toContain(
-      '“Best coffee subscription?” (4.1–6.9k AI searches a month, estimated) lost its citations',
-    );
+    expect(text).toContain('“Best coffee subscription?” lost its citations');
+    expect(text).not.toContain('AI searches');
     expect(text).not.toContain('2 prompts');
   });
 
@@ -673,11 +681,10 @@ describe('ActionDrawer', () => {
         'section[aria-label="What to do for an online store"]',
       )!;
       expect(section.textContent).toContain('Write a best-of list');
-      expect(section.textContent).toContain(
-        '6 of 14 prompts ask for the best options: 52% of their estimated AI searches.',
-      );
+      expect(section.textContent).toContain('6 of 14 prompts ask for the best options.');
       expect(section.textContent).toContain('Also worth doing here');
-      expect(section.textContent).toContain('Write a how-to guide · 20% of the AI searches');
+      expect(section.textContent).toContain('Write a how-to guide · 3 of 14 prompts');
+      expect(section.textContent).not.toContain('%');
       // Start now writes the play's page, inside it.
       expect(section.querySelector('section[aria-label="Start now"]')).not.toBeNull();
     });
@@ -813,5 +820,483 @@ describe('ActionDrawer Check now (AC-010)', () => {
     await openTask();
     expect(button('Check now')).toBeDefined();
     expect(button('Send to webhook')).toBeUndefined();
+  });
+
+  // It sets off an outside workflow Ansvisor can't call back: it asks first (UX-02).
+  describe('Send to webhook asks first', () => {
+    // The drawer is a dialog too: the question is the one that asks.
+    const dialog = () =>
+      [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].find((d) =>
+        d.textContent?.includes('Send this task to your workflow?'),
+      ) ?? null;
+    const dialogButton = (name: string) =>
+      [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
+        (b) => b.textContent?.trim() === name,
+      );
+    const ask = async () => {
+      server.getActionDetail.mockResolvedValue({ ...emptyDetail, tasks: [checked] });
+      await renderDrawer(action, false, 'manager');
+      await openTask();
+      await act(async () => button('Send to webhook')!.click());
+    };
+
+    it("names the webhook's host and sends only on Send", async () => {
+      taskSend.sendActionTask.mockResolvedValue({ to: 'webhook', delivered: 1, failed: 0 });
+      await ask();
+      expect(dialog()?.textContent).toContain('Send this task to your workflow?');
+      expect(dialog()?.textContent).toContain('hooks.zapier.com');
+      expect(dialog()?.textContent).toContain("Ansvisor can't undo the send.");
+      expect(taskSend.sendActionTask).not.toHaveBeenCalled();
+
+      await act(async () => dialogButton('Send')!.click());
+      expect(taskSend.sendActionTask).toHaveBeenCalledExactlyOnceWith(
+        't1',
+        'webhook',
+        'Let AI crawlers in',
+      );
+      expect(toast.success).toHaveBeenCalledWith('Sent to the webhook');
+    });
+
+    it('sends nothing on Cancel', async () => {
+      await ask();
+      await act(async () => dialogButton('Cancel')!.click());
+      expect(taskSend.sendActionTask).not.toHaveBeenCalled();
+      expect(dialog()).toBeNull();
+    });
+
+    it('opens the upgrade dialog on a read-only workspace, not the question', async () => {
+      server.getActionDetail.mockResolvedValue({ ...emptyDetail, tasks: [checked] });
+      await renderDrawer(action, true, 'manager');
+      await openTask();
+      await act(async () => button('Send to webhook')!.click());
+      expect(openUpgrade).toHaveBeenCalledOnce();
+      expect(dialog()).toBeNull();
+      expect(taskSend.sendActionTask).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('ActionDrawer in Full screen', () => {
+  const task = {
+    id: 't1',
+    position: 1,
+    status: 'todo',
+    taskKey: null,
+    title: 'Write the comparison page',
+    titleParams: {},
+    dependsOn: [],
+    details: null,
+  };
+  const wideWindow = (matches: boolean) =>
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches, addEventListener: () => {}, removeEventListener: () => {} })),
+    );
+  const tabNames = () =>
+    [...document.querySelectorAll('nav button')].map((b) => b.textContent?.trim());
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
+  });
+
+  it('keeps the tasks beside the Overview, with no Tasks tab, and every task control', async () => {
+    wideWindow(true);
+    window.localStorage.setItem('ansvisor.sheetSize.action', 'full');
+    server.getActionDetail.mockResolvedValue({ ...emptyDetail, tasks: [task] });
+    await renderDrawer();
+    const aside = document.querySelector('[data-slot="tasks-beside"]')!;
+    expect(aside.textContent).toContain('Write the comparison page');
+    expect(tabNames().some((name) => name?.startsWith('Tasks'))).toBe(false);
+    expect(tabNames()).toContain('Overview');
+    // The status, assignee and due date chips stay in the header.
+    expect(document.body.textContent).toContain('In Progress');
+    expect(document.body.textContent).toContain('Everyone');
+  });
+
+  it('keeps the Tasks tab at Compact and Wide, and on a narrow window', async () => {
+    wideWindow(false);
+    window.localStorage.setItem('ansvisor.sheetSize.action', 'full');
+    server.getActionDetail.mockResolvedValue({ ...emptyDetail, tasks: [task] });
+    await renderDrawer();
+    expect(document.querySelector('[data-slot="tasks-beside"]')).toBeNull();
+    expect(tabNames().some((name) => name?.startsWith('Tasks'))).toBe(true);
+  });
+});
+
+describe("a topic action's prompts and pages", () => {
+  const topicAction: ActionItem = {
+    ...action,
+    id: 'a-topics',
+    category: 'growth',
+    kind: 'create_content_for_topics',
+    payload: {
+      targetEntity: 'topics',
+      targets: [{ id: '11111111-1111-4111-8111-111111111111', label: 'A topic' }],
+    },
+  };
+  const dialog = () => document.body.querySelector('[role="dialog"]')!;
+  const targets = {
+    from: '2026-12-04',
+    to: '2026-12-10',
+    platforms: ['chatgpt-web'],
+    topics: [
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        name: 'A topic',
+        prompts: [
+          {
+            id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+            text: 'Which one is best?',
+            platforms: [{ platform: 'chatgpt-web', seen: 0, days: 7 }],
+            answers: 7,
+            seen: 0,
+            citedInstead: ['rival.example'],
+            pages: [],
+          },
+        ],
+        answers: 7,
+        seen: 0,
+        pages: [],
+      },
+    ],
+    promptCount: 1,
+    answers: 7,
+    seen: 0,
+    otherPages: [],
+  };
+
+  it('sums them up on Overview and lists them on Affected', async () => {
+    targetsServer.getActionTargets.mockResolvedValue(targets);
+    await renderDrawer(topicAction);
+    expect(targetsServer.getActionTargets).toHaveBeenCalledWith('b1', 'a-topics');
+    const text = dialog().textContent ?? '';
+    expect(text).toContain('Prompts and pages');
+    expect(text).toContain("1 prompt · 7 answers · you're in 0 · no page yet");
+    const seeAll = [...dialog().querySelectorAll('button')].find(
+      (b) => b.textContent === 'See every prompt',
+    );
+    await act(async () => seeAll!.click());
+    expect(dialog().textContent).toContain('1 · A topic');
+    expect(dialog().textContent).toContain('Which one is best?');
+    expect(dialog().textContent).toContain('rival.example');
+  });
+
+  it("isn't read for an action that isn't about topics", async () => {
+    await renderDrawer();
+    expect(targetsServer.getActionTargets).not.toHaveBeenCalled();
+    expect(dialog().textContent).not.toContain('Prompts and pages');
+  });
+});
+
+describe('completing: when did the change go live (Proof Engine PR 2)', () => {
+  const press = async (el: Element | undefined) => {
+    await act(async () => {
+      el!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      (el as HTMLElement).click();
+    });
+  };
+  const chooseCompleted = async () => {
+    await press(document.getElementById('action-drawer-status')!);
+    const completed = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent === 'Completed',
+    )!;
+    await act(async () => {
+      completed.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await press(completed);
+  };
+  const liveDialog = () => document.querySelector<HTMLElement>('[data-dialog="went-live"]');
+  const liveButton = (action: string) =>
+    liveDialog()!.querySelector<HTMLElement>(`[data-action="actionCenter.wentLive.${action}"]`)!;
+
+  beforeEach(() => {
+    server.updateActionStatus.mockResolvedValue(undefined);
+    server.markActionLive.mockResolvedValue({
+      ok: true,
+      created: true,
+      shippedAt: '2026-12-10T10:00:00.000Z',
+      targetPrompts: 4,
+    });
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      entities: [
+        { type: 'prompts', key: 'p1', label: 'A', removed: false },
+        { type: 'prompts', key: 'p2', label: 'B', removed: false },
+        { type: 'pages', key: 'https://acme.example/pricing', label: null, removed: false },
+      ],
+    });
+  });
+
+  it('asks before completing, with the action’s page and how many prompts it has', async () => {
+    await renderDrawer();
+    await chooseCompleted();
+    expect(liveDialog()).not.toBeNull();
+    expect(server.updateActionStatus).not.toHaveBeenCalled();
+    expect(liveDialog()!.querySelector<HTMLInputElement>('#went-live-url')!.value).toBe(
+      'https://acme.example/pricing',
+    );
+    // Two prompts: too few for a verdict, and it says so.
+    expect(liveDialog()!.textContent).toContain('This action has 2 target prompts');
+  });
+
+  it('marks the change live, then completes the action', async () => {
+    await renderDrawer();
+    await chooseCompleted();
+    await press(liveButton('start'));
+    expect(server.markActionLive).toHaveBeenCalledWith('b1', 'a1', {
+      day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      changeType: 'content',
+      url: 'https://acme.example/pricing',
+    });
+    expect(server.updateActionStatus).toHaveBeenCalledWith('b1', 'a1', 'completed');
+    expect(toast.success).toHaveBeenCalledWith(
+      'Measuring started: an early direction at day 7, a verdict at day 14.',
+    );
+    expect(liveDialog()).toBeNull();
+  });
+
+  it('leaves the action as it was when marking fails, and says why', async () => {
+    server.markActionLive.mockResolvedValue({ ok: false, failure: 'invalid_day' });
+    await renderDrawer();
+    await chooseCompleted();
+    await press(liveButton('start'));
+    expect(server.updateActionStatus).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('Pick today or a day in the last 30 days.');
+    expect(liveDialog()).not.toBeNull();
+  });
+
+  it('only completes on “I made no change”, measuring nothing', async () => {
+    await renderDrawer();
+    await chooseCompleted();
+    await press(liveButton('skip'));
+    expect(server.markActionLive).not.toHaveBeenCalled();
+    expect(server.updateActionStatus).toHaveBeenCalledWith('b1', 'a1', 'completed');
+  });
+});
+
+describe('the Proof card (Proof Engine PR 3)', () => {
+  const card = () => document.querySelector<HTMLElement>('[data-slot="action-proof"]');
+  const prompts = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ type: 'prompt', id: `p${i}`, label: `P${i}` }));
+  const proof = (measurement: Record<string, unknown>) =>
+    proofOf({
+      key: 's1',
+      title: 'Pricing page',
+      kind: 'manual',
+      source: 'action_center',
+      shipped_at: '2026-12-01T12:00:00.000Z',
+      shipped_by: 'u1',
+      execution_mode: 'manual',
+      url: null,
+      actionNo: 7,
+      measurement,
+    });
+
+  it('leads the Overview with what the change did, and the numbers behind it', async () => {
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proof({
+        targets: prompts(6),
+        outcome: 'improved',
+        confidence: 'medium',
+        checkpoint: 'd14',
+        metrics: [
+          {
+            metric: 'visibility',
+            before: 18,
+            after: 26,
+            control_before: 21,
+            control_after: 23,
+            effect: 6.2,
+            interval_low: 3.1,
+            interval_high: 9,
+            control_prompts: 34,
+          },
+        ],
+        checkpoints_json: [{ checkpoint: 'd14', outcome: 'improved', effect: 6.2 }],
+      }),
+    });
+    await renderDrawer();
+    const text = card()!.textContent ?? '';
+    expect(text).toContain('Improved · Medium confidence');
+    expect(text).toContain('This change raised visibility by 6.2 points.');
+    expect(text).toContain('90% interval: +3.1 to +9 pts');
+    expect(text).toContain('18% → 26%');
+    expect(text).toContain('6 prompts');
+    expect(text).toContain('21% → 23%');
+    expect(text).toContain('34 prompts');
+    expect(text).toContain('+6.2 pts');
+    expect(text).toContain('High confidence needs at least 10 target prompts.');
+    expect(card()!.querySelector('a[href$="/concepts/measuring-impact"]')).not.toBeNull();
+    expect(card()!.querySelector('a[href="/dashboard/reports/impact"]')).not.toBeNull();
+    // The card comes first on Overview.
+    const overview = card()!.parentElement!;
+    expect(overview.firstElementChild).toBe(card());
+  });
+
+  it('says why a change couldn’t be measured, and how the next one can', async () => {
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proof({
+        targets: prompts(2),
+        outcome: 'not_measurable',
+        checkpoint: 'd14',
+        not_measurable_reason: 'too_few_prompts',
+      }),
+    });
+    await renderDrawer();
+    const text = card()!.textContent ?? '';
+    expect(text).toContain('Not measurable');
+    expect(text).toContain('Too few target prompts for a verdict.');
+    expect(text).toContain(
+      'Add 1 more prompt on this topic so your next change can be measured: a verdict needs at least 3.',
+    );
+    expect(card()!.querySelector('a[href="/dashboard/prompts/suggestions"]')?.textContent).toBe(
+      'Prompt ideas',
+    );
+  });
+
+  it('says when the direction and verdict come while it is measured', async () => {
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proof({ targets: prompts(4), outcome: 'pending' }),
+    });
+    await renderDrawer();
+    expect(card()!.textContent).toContain(
+      'Measuring: an early direction on Dec 8, 2026, a verdict on Dec 15, 2026.',
+    );
+  });
+
+  it('isn’t there for an action that shipped nothing', async () => {
+    await renderDrawer();
+    expect(card()).toBeNull();
+  });
+
+  const proven = () =>
+    proof({
+      targets: prompts(12),
+      outcome: 'improved',
+      confidence: 'high',
+      checkpoint: 'd30',
+      metrics: [{ metric: 'visibility', before: 20, after: 30, effect: 7.3 }],
+    });
+  const revenueLine = () =>
+    card()!.querySelector<HTMLElement>('[data-slot="action-proof-revenue"]');
+  const plain = (el: HTMLElement | null) => el?.textContent?.replace(/\u00a0/g, ' ') ?? '';
+
+  it('adds the page’s AI revenue after the change, against before, with a link to the ledger', async () => {
+    const [, change] = parseChangeRevenue(rawChangeRevenue())!.changes;
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proven(),
+      proofRevenue: { via: 'snippet', change },
+    });
+    await renderDrawer();
+    expect(plain(revenueLine())).toBe(
+      'AI visits to this page brought 17 orders (TRY 33,700) in the 30 days after the change (previous 30 days: 9 orders (TRY 18,400)). See in Revenue ledger',
+    );
+    expect(revenueLine()!.querySelector('a')?.getAttribute('href')).toBe(
+      '/dashboard/traffic?tab=conversions#change-revenue-title',
+    );
+  });
+
+  it('says the days so far, and every kind on its own, never summed', async () => {
+    const [change] = parseChangeRevenue({
+      via: 'snippet',
+      as_of: '2026-12-13T12:00:00.000Z',
+      changes: [
+        rawChange({
+          shipped_at: '2026-12-02T00:00:00.000Z',
+          before: rawWindow(),
+          after: rawWindow({
+            orders: 2,
+            revenue: [
+              { currency: 'EUR', count: 1, amount: 400 },
+              { currency: 'USD', count: 1, amount: 150 },
+            ],
+            forms: 3,
+            deals: { won_count: 1, won: [{ currency: 'EUR', count: 1, amount: 9000 }] },
+          }),
+        }),
+      ],
+    })!.changes;
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proven(),
+      proofRevenue: { via: 'snippet', change },
+    });
+    await renderDrawer();
+    expect(plain(revenueLine())).toContain(
+      'brought 2 orders (€400, $150), 3 forms, and 1 won deal (€9,000) in the 12 days after the change (previous 30 days: nothing).',
+    );
+  });
+
+  it('stays as it was without AI orders or deals on the page', async () => {
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proven(),
+      proofRevenue: null,
+    });
+    await renderDrawer();
+    expect(card()).not.toBeNull();
+    expect(revenueLine()).toBeNull();
+  });
+});
+
+describe("a closed action's Result (History's drawer detail)", () => {
+  const section = () => document.querySelector<HTMLElement>('[data-slot="action-result"]');
+
+  it('shows the readings, the metrics and the net of untouched prompts', async () => {
+    server.getActionDetail.mockResolvedValue(emptyDetail);
+    historyServer.getActionResult.mockResolvedValueOnce({
+      status: 'completed',
+      outcome: 'improved',
+      results: [
+        {
+          id: 'm1',
+          label: 'Citations',
+          metric: 'citations',
+          before: 18,
+          after: 26,
+          delta: 8,
+          unit: 'points',
+        },
+      ],
+      readings: [
+        { day: 7, outcome: 'improved' },
+        { day: 14, outcome: 'improved' },
+      ],
+      outcomeFinal: false,
+      dismissReason: null,
+      signalsAfter: null,
+      measuredOn: null,
+      dataGaps: null,
+      primaryMetric: null,
+      auditAfter: null,
+      brandWideResults: [],
+      controlNet: {
+        basis: 'topics',
+        prompts: 12,
+        net: [{ metric: 'citations', net: 4, unit: 'percent' }],
+      },
+      timeToCloseDays: 5,
+    } as never);
+    await renderDrawer({ ...action, status: 'completed' });
+    expect(historyServer.getActionResult).toHaveBeenCalledWith('b1', 'a1');
+    const text = section()!.textContent ?? '';
+    expect(text).toContain('Result');
+    expect(text).toMatch(/7/);
+    expect(text).toContain('18 → 26');
+    expect(section()!.querySelector('[data-slot="action-result-readings"]')).not.toBeNull();
+    expect(section()!.querySelector('[data-slot="action-result-net"]')).not.toBeNull();
+  });
+
+  it('is not shown, nor read, on an open action', async () => {
+    server.getActionDetail.mockResolvedValue(emptyDetail);
+    historyServer.getActionResult.mockClear();
+    await renderDrawer(action);
+    expect(historyServer.getActionResult).not.toHaveBeenCalled();
+    expect(section()).toBeNull();
   });
 });

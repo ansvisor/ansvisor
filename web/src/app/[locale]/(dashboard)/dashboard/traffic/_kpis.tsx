@@ -319,6 +319,7 @@ export function TrafficKpis({
             many instead of a pageview count that would cover only part of
             the range. */}
         <MetricCard
+          main
           label={t('visits')}
           tooltip={t('visitsTip')}
           icon={Users}

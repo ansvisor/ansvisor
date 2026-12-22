@@ -9,6 +9,7 @@ import {
   childLinkHref,
   dashboardNavBadge,
   dashboardNavLabelKeys,
+  getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
   getDashboardNavLabel,
   isNavItemActive,
@@ -50,7 +51,6 @@ describe('getDashboardNavLabel', () => {
       'Prompt Suggestions',
       'Topics',
       'Query Fan-outs',
-      'Prompts Insights',
     ]);
     expect(prompts.children?.[2].href).toBe('/dashboard/prompts/topics');
     expect(items.some((item) => item.href === '/dashboard/topics')).toBe(false);
@@ -132,8 +132,8 @@ describe('the Ads item', () => {
 
   it('closes Analytics, right after AI Referral Traffic, before Execution', () => {
     expect(analytics.map((item) => item.title)).toEqual([
-      'Prompts',
       'Visibility',
+      'Prompts',
       'Competitors',
       'AI Referral Traffic',
       'Ads',
@@ -167,7 +167,7 @@ describe('the Visibility group', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
   const brandVisibility = analytics.find((item) => item.title === 'Visibility')!;
 
-  it('gathers Overview, Mentions and Citations, on their old routes', () => {
+  it('gathers Overview, Mentions and Citations, on their own routes', () => {
     expect(brandVisibility).toMatchObject({
       href: '/dashboard/insights',
       requiredFeature: 'basic_insights',
@@ -191,18 +191,15 @@ describe('the Visibility group', () => {
         canUse: (feature) => plan && feature === 'shopping_analytics',
       }).map((child) => child.title);
 
-    expect(titles(true, true)).toEqual(['Overview', 'Mentions', 'Citations', 'Products']);
+    const free = ['Overview', 'Mentions', 'Citations'];
+    expect(titles(true, true)).toEqual([...free, 'Products']);
     // Off the menu, not locked, for any other brand or plan.
-    expect(titles(false, true)).toEqual(['Overview', 'Mentions', 'Citations']);
-    expect(titles(true, false)).toEqual(['Overview', 'Mentions', 'Citations']);
+    expect(titles(false, true)).toEqual(free);
+    expect(titles(true, false)).toEqual(free);
     // Its own section (menu access), as when it was an item.
-    expect(titles(true, true, ['shopping'])).toEqual(['Overview', 'Mentions', 'Citations']);
+    expect(titles(true, true, ['shopping'])).toEqual(free);
     // Without the gates, a gated entry is left out.
-    expect(visibleNavChildren(brandVisibility).map((child) => child.title)).toEqual([
-      'Overview',
-      'Mentions',
-      'Citations',
-    ]);
+    expect(visibleNavChildren(brandVisibility).map((child) => child.title)).toEqual(free);
     expect(getDashboardNavLabel('Products', translateNav)).toBe('nav.products');
     expect(messages.nav.products).toBe('Products');
   });
@@ -240,6 +237,10 @@ describe('the Visibility group', () => {
     expect(activeChildHref(brandVisibility.children!, '/dashboard/mentions')).toBe(
       '/dashboard/mentions',
     );
+    // Lost prompts, off the menu (owner, 2026-12-21), sits under Overview's tab.
+    expect(activeChildHref(brandVisibility.children!, '/dashboard/insights/lost')).toBe(
+      '/dashboard/insights',
+    );
     expect(activeChildHref(brandVisibility.children!, '/dashboard/citations')).toBe(
       '/dashboard/citations',
     );
@@ -262,6 +263,9 @@ describe('the Visibility group', () => {
     expect(titles(['insights', 'mentions'])).toEqual(['Citations']);
     expect(shouldShowDashboardNavItem(brandVisibility, prefs, new Set(['insights']))).toBe(true);
     expect(
+      shouldShowDashboardNavItem(brandVisibility, prefs, new Set(['insights', 'mentions'])),
+    ).toBe(true);
+    expect(
       shouldShowDashboardNavItem(
         brandVisibility,
         prefs,
@@ -273,14 +277,15 @@ describe('the Visibility group', () => {
 
 // Off the menu since #506 (only Brand Visibility's Leaderboard and Getting
 // started opened it), back on it under Brand Visibility, then under Reports;
-// back in Analytics, right after Visibility (the owner's mockup, 2026-11-17).
+// back in Analytics, right after Visibility (the owner's mockup, 2026-11-17),
+// then after Prompts once Visibility led Analytics (owner, 2026-12-06).
 describe('the Competitors item', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
   const execution = dashboardNav.find((group) => group.title === 'Execution')!.items;
   const index = (title: string) => analytics.findIndex((item) => item.title === title);
 
-  it('sits right after Visibility in Analytics, gated by competitor tracking, with no badge', () => {
-    expect(index('Competitors')).toBe(index('Visibility') + 1);
+  it('sits right after Prompts in Analytics, gated by competitor tracking, with no badge', () => {
+    expect(index('Competitors')).toBe(index('Prompts') + 1);
     expect(execution.map((item) => item.title)).not.toContain('Competitors');
     const item = analytics[index('Competitors')];
     expect(item).toMatchObject({
@@ -291,8 +296,9 @@ describe('the Competitors item', () => {
     expect(item.children).toBeUndefined();
   });
 
-  it('puts Prompts first, right above Visibility', () => {
-    expect(index('Visibility')).toBe(index('Prompts') + 1);
+  it('puts Visibility first, right above Prompts (owner, 2026-12-06)', () => {
+    expect(index('Visibility')).toBe(0);
+    expect(index('Prompts')).toBe(index('Visibility') + 1);
   });
 
   it('reads Competitors from the nav namespace', () => {
@@ -353,6 +359,23 @@ describe('activeChildHref', () => {
     );
     expect(activeChildHref(prompts, '/dashboard/prompts/topicsx')).toBeNull();
     expect(activeChildHref(content, '/dashboard/audit')).toBeNull();
+  });
+
+  it('marks Site Audit’s tab by the address’s query: Overview plain', () => {
+    const items = dashboardNav.flatMap((group) => group.items);
+    const children = items.find((item) => item.title === 'Site Audit')!.children!;
+    expect(activeChildHref(children, '/dashboard/audit')).toBe('/dashboard/audit');
+    expect(activeChildHref(children, '/dashboard/audit', 'tab=pages&view=board')).toBe(
+      '/dashboard/audit?tab=pages',
+    );
+    expect(activeChildHref(children, '/dashboard/audit', 'tab=issues')).toBe(
+      '/dashboard/audit?tab=issues',
+    );
+    // Issues' old address.
+    expect(activeChildHref(children, '/dashboard/audit', 'tab=opportunities')).toBe(
+      '/dashboard/audit?tab=issues',
+    );
+    expect(activeChildHref(children, '/dashboard/content', 'tab=pages')).toBeNull();
   });
 });
 
@@ -448,8 +471,8 @@ describe('the simplified menu', () => {
     expect(dashboardNav.map((group) => group.items.map((item) => item.href))).toEqual([
       ['/dashboard/agent'],
       [
-        '/dashboard/prompts',
         '/dashboard/insights',
+        '/dashboard/prompts',
         '/dashboard/competitors',
         '/dashboard/traffic',
         '/dashboard/ads',
@@ -458,18 +481,18 @@ describe('the simplified menu', () => {
     ]);
   });
 
-  it('opens the Action Center on Today, Actions, Signals, Agents and History', () => {
+  it('opens the Action Center on Playbook, Today, Actions, Signals and Agents', () => {
     expect(actionCenter).toMatchObject({ title: 'Action Center', icon: Target });
     expect(actionCenter.requiredFeature).toBeUndefined();
     expect(tabs.map((tab) => [tab.title, tab.href])).toEqual([
+      ['Playbook', '/dashboard/action-center/playbook'],
       ['Today', '/dashboard/action-center/today'],
       ['Actions', '/dashboard/action-center/actions'],
       ['Signals', '/dashboard/action-center/signals'],
       ['Agents', '/dashboard/agents'],
-      ['History', '/dashboard/action-center/history'],
     ]);
     // Agent Center, moved in at its own address, gated as it was.
-    expect(tabs[3]).toEqual({
+    expect(tabs[4]).toEqual({
       title: 'Agents',
       href: '/dashboard/agents',
       icon: Bot,
@@ -499,24 +522,24 @@ describe('the simplified menu', () => {
         chatAgentic: gates.chatAgentic,
       }).map((child) => child.title);
     expect(shown({ chatAgentic: true })).toEqual([
+      'Playbook',
       'Today',
       'Actions',
       'Signals',
       'Agents',
-      'History',
     ]);
-    expect(shown({ chatAgentic: false })).toEqual(['Today', 'Actions', 'Signals', 'History']);
+    expect(shown({ chatAgentic: false })).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
     expect(shown({ chatAgentic: true, agents: false })).toEqual([
+      'Playbook',
       'Today',
       'Actions',
       'Signals',
-      'History',
     ]);
     expect(shown({ chatAgentic: true }, ['agents'])).toEqual([
+      'Playbook',
       'Today',
       'Actions',
       'Signals',
-      'History',
     ]);
     // Without gates (no plan to go by), an entry for some plans only is left out.
     expect(visibleNavChildren(actionCenter).map((child) => child.title)).not.toContain('Agents');
@@ -538,9 +561,9 @@ describe('the simplified menu', () => {
     expect(isNavItemActive(actionCenter, '/dashboard/action-center/today')).toBe(true);
     expect(isNavItemActive(actionCenter, '/dashboard/agents/abc')).toBe(true);
     expect(activeChildHref(tabs, '/dashboard/agents/abc/edit')).toBe('/dashboard/agents');
-    // KPIs is one of History's views: History is its current entry.
+    // KPIs opens from Actions › Summary: Actions is its current entry.
     expect(activeChildHref(tabs, '/dashboard/action-center/kpis')).toBe(
-      '/dashboard/action-center/history',
+      '/dashboard/action-center/actions',
     );
     expect(isNavItemActive(actionCenter, '/dashboard/action-center/kpis')).toBe(true);
     expect(activeChildHref(tabs, '/dashboard/action-center/review')).toBeNull();
@@ -548,14 +571,20 @@ describe('the simplified menu', () => {
   });
 
   it('names its tabs, ANALYTICS and EXECUTION from the nav namespace', () => {
-    for (const title of ['Today', 'Actions', 'Signals', 'Agents', 'History']) {
+    for (const title of ['Playbook', 'Today', 'Actions', 'Signals', 'Agents']) {
       const key = dashboardNavLabelKeys[title];
       expect(messages.nav[key as keyof typeof messages.nav]).toBe(title);
     }
     expect(getDashboardNavGroupLabel('Analytics', translateNav)).toBe('nav.analytics');
-    expect(messages.nav.analytics).toBe('Analytics');
+    expect(messages.nav.analytics).toBe('Analytics & Data');
     expect(getDashboardNavGroupLabel('Execution', translateNav)).toBe('nav.execution');
     expect(messages.nav.execution).toBe('Execution');
+    // The line under each title, and none for a group without one.
+    expect(getDashboardNavGroupHint('Analytics', translateNav)).toBe('nav.analyticsHint');
+    expect(messages.nav.analyticsHint).toBe('Track · measure · discover');
+    expect(getDashboardNavGroupHint('Execution', translateNav)).toBe('nav.executionHint');
+    expect(messages.nav.executionHint).toBe('Act · improve · win');
+    expect(getDashboardNavGroupHint('More', translateNav)).toBeNull();
     // "More" is no group any more.
     expect(getDashboardNavGroupLabel('More', translateNav)).toBe('More');
     expect('more' in messages.nav).toBe(false);

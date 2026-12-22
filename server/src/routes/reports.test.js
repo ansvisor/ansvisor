@@ -9,6 +9,7 @@ import express from 'express';
 
 const generateText = vi.fn();
 const assertBrandAccess = vi.fn();
+const resolveModel = vi.fn(() => 'model');
 
 function from() {
   const chain = {
@@ -28,7 +29,7 @@ beforeEach(async () => {
   generateText.mockResolvedValue({ text: '  The summary.  ' });
   assertBrandAccess.mockResolvedValue(undefined);
   vi.doMock('ai', () => ({ generateText }));
-  vi.doMock('../lib/ai-provider.js', () => ({ resolveModel: vi.fn(() => 'model') }));
+  vi.doMock('../lib/ai-provider.js', () => ({ resolveModel }));
   vi.doMock('../lib/access.js', () => ({ assertBrandAccess }));
   vi.doMock('../config/supabase.js', () => ({ default: { from } }));
 
@@ -105,6 +106,21 @@ describe('POST /summary', () => {
     expect(sent.aiTraffic.platformBreakdown[0].platform).toBe('ChatGPT');
     // The figures themselves go as they are.
     expect(sent.visibilityRate).toEqual(snapshot.visibilityRate);
+  });
+
+  it('writes the board report short, and AI revenue without a currency (growth plan item 17)', async () => {
+    const { status } = await summarize({ brandId: 'b1', snapshot, template: 'board_report' });
+    expect(status).toBe(200);
+    const { system } = generateText.mock.calls[0][0];
+    expect(system).toContain('one-page BOARD report');
+    expect(system).toContain('no currency symbol or code');
+  });
+
+  it("writes with the server's model, not one named in the request", async () => {
+    // The summary isn't on the workspace's AI budget: a caller can't pick the model.
+    const { status } = await summarize({ brandId: 'b1', snapshot, model: 'openai/gpt-5' });
+    expect(status).toBe(200);
+    expect(resolveModel.mock.calls).toEqual([[]]);
   });
 
   it('refuses a request without a snapshot', async () => {

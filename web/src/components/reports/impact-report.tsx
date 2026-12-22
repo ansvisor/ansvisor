@@ -18,7 +18,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Skeleton } from '@/components/ui/skeleton';
 import { readImpactReport, type ImpactRange, type ImpactReport } from '@/lib/actions/impact-report';
 import { saveBlob } from '@/lib/download';
-import { intlLocaleOf } from '@/lib/format';
+import { formatMoney, intlLocaleOf } from '@/lib/format';
 import {
   CHECKPOINT_DAYS,
   baselineDays,
@@ -26,14 +26,17 @@ import {
   impactCsv,
   localDay,
   outcomeCounts,
-  type CheckpointMark,
+  reportsRevenue,
   type ImpactOutcome,
   type ImpactRow,
 } from '@/lib/impact/report';
+import { formatAmount } from '@/lib/traffic-ai-value';
+import { InfoTip } from '@/components/settings/info-tip';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { ACTION_CENTER_TODAY } from '@/lib/action-center/tabs';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { ARROW, CheckpointStrip } from './checkpoint-strip';
 import { OUTCOME_PILL, PILL, outcomeLabel, signed, type ImpactWords } from './impact-parts';
 
 /** A month the page shows: its year and month (0–11), in the browser's time. */
@@ -381,11 +384,21 @@ function normalize(month: Month, shift: number): Month {
   return { year: at.getFullYear(), month: at.getMonth() };
 }
 
-/** The headline (item 5): changes shipped, Improved X of Y (Medium and High only), AI traffic. */
+/**
+ * The headline (item 5): changes shipped, Improved X of Y (Medium and High
+ * only), AI traffic, and, when Google Analytics reports purchases, the AI
+ * revenue those pages brought (growth plan item 11). When a change with
+ * proven lift had AI orders or won deals on its page (00620, the owner's
+ * ledger mockup, section 4), the revenue card says so in a sentence, and
+ * takes a row of its own to say it: the lift is proven, the revenue only
+ * shown beside the 30 days before.
+ */
 function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
   const t = useTranslations('reports.impact');
   const locale = intlLocaleOf(useLocale());
   const { summary, traffic } = report;
+  const revenue = traffic && reportsRevenue(traffic) ? traffic : null;
+  const proofRevenue = report.proofRevenue ?? null;
   const card = 'rounded-xl border bg-card p-3.5';
   const label = 'text-xs text-muted-foreground';
   const value = 'mt-1 block text-2xl font-semibold tabular-nums';
@@ -395,7 +408,13 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
       ? Math.round(((traffic.current - traffic.previous) / traffic.previous) * 100)
       : null;
   return (
-    <div className="grid gap-3 sm:grid-cols-3" data-slot="impact-kpis">
+    <div
+      className={cn(
+        'grid gap-3',
+        revenue && !proofRevenue ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3',
+      )}
+      data-slot="impact-kpis"
+    >
       <div className={card}>
         <small className={label}>{t('kpi.shipped')}</small>
         <b className={value}>{summary.shipped}</b>
@@ -414,7 +433,12 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
           {t('kpi.improvedValue', { improved: summary.improved, judged: summary.judged })}
         </b>
         <em className={cn(sub, 'not-italic')}>
-          {t('kpi.improvedSub', { pending: summary.pending })}
+          {typeof summary.averageEffect === 'number'
+            ? t('kpi.improvedSubAverage', {
+                value: summary.averageEffect,
+                pending: summary.pending,
+              })
+            : t('kpi.improvedSub', { pending: summary.pending })}
         </em>
       </div>
       <div className={card}>
@@ -445,6 +469,48 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
           </span>
         )}
       </div>
+      {(revenue || proofRevenue) && (
+        <div className={cn(card, proofRevenue && 'sm:col-span-3')} data-slot="impact-revenue">
+          <small className={cn(label, 'flex items-center gap-1')}>
+            {t('kpi.revenue')}
+            <InfoTip
+              label={t('kpi.revenueAbout')}
+              text={[
+                ...(revenue ? [t('kpi.revenueTip')] : []),
+                ...(proofRevenue ? [t('kpi.revenueProofTip')] : []),
+              ]}
+            />
+          </small>
+          {revenue && (
+            <>
+              <b className={value}>{formatAmount(revenue.revenue.current, 0, locale)}</b>
+              <em className={cn(sub, 'not-italic')}>
+                {t('kpi.revenueSub', {
+                  purchases: revenue.purchases.current,
+                  month: monthName(month, locale, -1, 'short'),
+                  before: formatAmount(revenue.revenue.previous, 0, locale),
+                })}
+              </em>
+            </>
+          )}
+          {proofRevenue && (
+            <p data-slot="impact-revenue-proof" className="mt-1.5 text-sm">
+              {t.rich('kpi.revenueProof', {
+                page: proofRevenue.page,
+                kind: proofRevenue.kind,
+                amount: formatMoney(
+                  proofRevenue.amount.amount,
+                  proofRevenue.amount.currency,
+                  locale,
+                ),
+                before: formatMoney(proofRevenue.before, proofRevenue.amount.currency, locale),
+                days: proofRevenue.days,
+                b: (chunks) => <b className="font-semibold">{chunks}</b>,
+              })}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -582,85 +648,6 @@ function sourceLine(row: ImpactRow, t: T): string {
 }
 
 /** Day 7's direction, its only reading (an early signal, no points). */
-const ARROW = { up: '▲', flat: '–', down: '▼' } as const;
-
-/** One checkpoint's box, as wide as "Nov 30" (the mockup's 38px). */
-const CHECKPOINT =
-  'flex h-7 items-center justify-center rounded-md text-[10.5px] whitespace-nowrap tabular-nums';
-
-/** The 7d · 14d · 30d · 90d strip: each checkpoint's effect, its due day, or none. */
-function CheckpointStrip({ marks }: { marks: readonly CheckpointMark[] }) {
-  const t = useTranslations('reports.impact');
-  const locale = intlLocaleOf(useLocale());
-  return (
-    <span
-      role="group"
-      aria-label={t('columns.checkpoints')}
-      className="grid grid-cols-[repeat(4,38px)] gap-1"
-    >
-      {marks.map((mark) => {
-        const day = CHECKPOINT_DAYS[mark.checkpoint];
-        if (mark.state === 'due') {
-          const label = t('checkpoint.due', { day, date: dayOf(mark.dueOn, locale) });
-          return (
-            <span
-              key={mark.checkpoint}
-              data-checkpoint={mark.checkpoint}
-              data-state="due"
-              title={label}
-              role="img"
-              aria-label={label}
-              className={cn(CHECKPOINT, 'border border-dashed text-muted-foreground')}
-            >
-              {dayOf(mark.dueOn, locale)}
-            </span>
-          );
-        }
-        if (mark.state === 'none') {
-          const label = t('checkpoint.none', { day });
-          return (
-            <span
-              key={mark.checkpoint}
-              data-checkpoint={mark.checkpoint}
-              data-state="none"
-              title={label}
-              role="img"
-              aria-label={label}
-              className={cn(CHECKPOINT, 'text-muted-foreground')}
-            >
-              –
-            </span>
-          );
-        }
-        const label = mark.lasting
-          ? t('checkpoint.measuredLasting', {
-              day,
-              outcome: t(`outcome.${mark.outcome}`),
-              lasting: t(`lasting.${mark.lasting}`),
-            })
-          : t('checkpoint.measured', { day, outcome: t(`outcome.${mark.outcome}`) });
-        return (
-          <span
-            key={mark.checkpoint}
-            data-checkpoint={mark.checkpoint}
-            data-state="measured"
-            title={label}
-            role="img"
-            aria-label={label}
-            className={cn(CHECKPOINT, 'border', OUTCOME_PILL[mark.outcome])}
-          >
-            {mark.checkpoint === 'd7' && mark.direction
-              ? ARROW[mark.direction]
-              : mark.effect !== null
-                ? signed(mark.effect)
-                : '–'}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 /** A row's evidence (item 5's row detail): its windows, numbers, outcome, other changes and checkpoints. */
 function Evidence({ row }: { row: ImpactRow }) {
   const t = useTranslations('reports.impact');

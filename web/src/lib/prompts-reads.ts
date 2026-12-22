@@ -1,6 +1,8 @@
 import type * as prompt from '@/lib/actions/prompt';
+import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as volumes from '@/lib/actions/volumes';
 import type { VolumeAnalysisStatus } from '@/lib/actions/volumes';
+import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page';
 
 /**
  * Tracked Prompts' reads, from the browser, through one route
@@ -17,7 +19,7 @@ import type { VolumeAnalysisStatus } from '@/lib/actions/volumes';
  */
 
 /** The reads, by name: /api/prompts/read takes these. */
-type PromptsRead = 'pageData' | 'volumes';
+type PromptsRead = 'pageData' | 'volumes' | 'tablePage' | 'moves';
 
 async function read<T>(name: PromptsRead, args: unknown[]): Promise<T> {
   const res = await fetch('/api/prompts/read', {
@@ -30,9 +32,39 @@ async function read<T>(name: PromptsRead, args: unknown[]): Promise<T> {
   return body.data as T;
 }
 
+/** The page read's options (getPromptsPageData's), with the route's own. */
+export type PromptsReadOptions = NonNullable<Parameters<typeof prompt.getPromptsPageData>[1]> & {
+  /** A brand with more prompts answers a summary; its table pages on the server. */
+  serverOver?: number;
+  /** Not from the server's minute of cache: after a change. */
+  fresh?: boolean;
+  /** With serverOver: the table's first page, read in the same request. */
+  table?: PromptTableQuery & { volumes: boolean };
+};
+
 export const readPromptsPageData = (
-  ...args: Parameters<typeof prompt.getPromptsPageData>
-): ReturnType<typeof prompt.getPromptsPageData> => read('pageData', args);
+  brandId: string,
+  options?: PromptsReadOptions,
+): ReturnType<typeof prompt.getPromptsPageData> =>
+  read('pageData', options ? [brandId, options] : [brandId]);
+
+/** One page of a large brand's table, searched, filtered and sorted on the server. */
+export const readPromptTablePage = (
+  brandId: string,
+  options: PromptsReadOptions,
+  query: PromptTableQuery & { volumes: boolean },
+): Promise<PromptTablePage> => read('tablePage', [brandId, options, query]);
+
+/**
+ * Above this many prompts a brand's table pages on the server (Scale PR 5);
+ * undefined: never, every brand reads its whole roster, as before. Set by
+ * NEXT_PUBLIC_PROMPTS_SERVER_OVER once both ways were measured on live
+ * brands; `?paging=server` on the page forces it on one brand to measure.
+ */
+export const SERVER_PAGING_OVER: number | undefined =
+  Number(process.env.NEXT_PUBLIC_PROMPTS_SERVER_OVER) > 0
+    ? Number(process.env.NEXT_PUBLIC_PROMPTS_SERVER_OVER)
+    : undefined;
 
 /** The brand's volumes and quota, and whether an analysis is running (null when unread). */
 export type PromptVolumesRead = Awaited<ReturnType<typeof volumes.getPromptVolumes>> & {
@@ -43,10 +75,15 @@ export const readPromptVolumes = (
   ...args: Parameters<typeof volumes.getPromptVolumes>
 ): Promise<PromptVolumesRead> => read('volumes', args);
 
+/** Performance › Lost and Won: the prompts lost and won over the period. */
+export const readPromptMoves = (
+  ...args: Parameters<typeof lostPrompts.getPromptMoves>
+): ReturnType<typeof lostPrompts.getPromptMoves> => read('moves', args);
+
 /**
  * How many times a failed volumes read is tried again, at once, before the
  * page says the volumes are unavailable: a first read that hits a blip
- * otherwise left every Volume cell empty and every prompt "not analyzed"
- * until the range was changed. Tracked Prompts, Insights and Similar Topics.
+ * otherwise left every Demand cell empty until the range was changed.
+ * Tracked Prompts.
  */
 export const VOLUME_READ_RETRIES = 1;

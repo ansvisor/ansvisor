@@ -8,7 +8,10 @@ const generateObject = vi.fn();
 const resolveModel = vi.fn();
 
 vi.mock('ai', () => ({ generateObject: (...args) => generateObject(...args) }));
-vi.mock('./ai-provider.js', () => ({ resolveModel: (...args) => resolveModel(...args) }));
+vi.mock('./ai-provider.js', () => ({
+  resolveModel: (...args) => resolveModel(...args),
+  getAvailableProviders: () => ['openai', 'openrouter'],
+}));
 vi.mock('./logger.js', () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
   default: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },

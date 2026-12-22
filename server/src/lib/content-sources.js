@@ -157,11 +157,27 @@ const BRACKETS = /\[[^[\]]*\]/g;
  */
 const valueOf = (token) => token.replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.');
 
+/**
+ * A model's code: capitals, a point or a hyphen, then digits ("A.12.34",
+ * "TX-400", "COVID-19"). A name, never a figure: a product the agent names
+ * from the brand's standards isn't left as "A.[figure, source]". One a claim's
+ * unit follows ("X-5%") is read as a number still.
+ */
+const MODEL_CODE = /(?<![\p{L}\p{N}])\p{Lu}{1,6}[.-]\d+(?:[.-]\d+)*(?![\p{L}\p{N}])/gu;
+
+/** The text with each model's code (MODEL_CODE) blanked, its length kept. */
+function withoutModelCodes(s) {
+  return s.replace(MODEL_CODE, (code, at) => {
+    UNIT_AT.lastIndex = at + code.length;
+    return UNIT_AT.test(s) ? code : ' '.repeat(code.length);
+  });
+}
+
 /** The numbers a text holds, each with where it is and its unit ('' for none). */
 export function numbersIn(text) {
   const s = String(text ?? '');
   const found = [];
-  for (const m of s.matchAll(NUMBER)) {
+  for (const m of withoutModelCodes(s).matchAll(NUMBER)) {
     const end = m.index + m[0].length;
     found.push({ value: valueOf(m[0]), unit: unitOf(s, m.index, end), start: m.index, end });
   }

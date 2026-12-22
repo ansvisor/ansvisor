@@ -111,6 +111,7 @@ vi.mock('../lib/ga-suggestions.js', () => ({ getGaSuggestionCandidates: async ()
 const getCatalogSuggestionCandidates = vi.fn();
 const getCatalogProductCandidates = vi.fn();
 vi.mock('../lib/catalog-suggestions.js', () => ({
+  advanceCatalogRotation: async () => {},
   getCatalogSuggestionCandidates,
   getCatalogProductCandidates,
 }));
@@ -130,6 +131,7 @@ vi.mock('../lib/retry.js', () => ({
 }));
 
 const { ratingCostUsd } = await import('../lib/suggestion-relevance.js');
+const { resetTopUps } = await import('../lib/suggestion-top-up.js');
 const { default: router } = await import('./prompts.js');
 
 const MODEL = 'google/gemini-3-flash-preview';
@@ -151,6 +153,7 @@ const modelEnv = process.env.PROMPT_SUGGESTION_MODEL;
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  resetTopUps();
   delete process.env.PROMPT_SUGGESTION_MODEL;
   db = {
     inserts: [],
@@ -392,6 +395,8 @@ describe('suggestion refresh from the top products (AC plan P-8)', () => {
     expect((await refresh()).status).toBe(200);
     expect(getCatalogProductCandidates).toHaveBeenCalledWith('b1', {
       trackedTexts: ['Is the Atmos AG 65 good for long hikes?'],
+      // A full refresh replaces the waiting suggestions: their comparisons may come again.
+      waiting: false,
     });
   });
 });
@@ -554,5 +559,130 @@ describe('the suggestions list', () => {
     // Every suggestion decided: no list now, but the brand had one.
     db.everCount = 12;
     expect((await (await fetch(`${baseUrl}/suggestions/b1`)).json()).everGenerated).toBe(true);
+  });
+});
+
+describe('suggestion refresh language', () => {
+  const post = (body) =>
+    fetch(`${baseUrl}/suggestions/b1/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const asked = () => generateObject.mock.calls.map((c) => c[0].system).join('\n');
+
+  it("writes in the brand's language when none is picked", async () => {
+    expect((await refresh()).status).toBe(200);
+    expect(asked()).toContain('written in English');
+  });
+
+  it('writes in the language picked for this refresh', async () => {
+    expect((await post({ language: 'tr' })).status).toBe(200);
+    expect(asked()).toContain('written in Turkish');
+    expect(asked()).not.toContain('written in English');
+  });
+
+  it('refuses a language it does not know, before anything is generated', async () => {
+    for (const language of ['xx', 'constructor']) {
+      expect((await post({ language })).status).toBe(400);
+    }
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+});
+
+describe('the suggestion list filled up as it runs low (owner, 2026-12-14)', () => {
+  const old = (id, text) => ({ id, brand_id: 'b1', suggested_text: text, status: 'new' });
+  const topUp = (body = {}) =>
+    fetch(`${baseUrl}/suggestions/b1/top-up`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  // Each part writes its own 25, so the list's size decides how many are kept.
+  const distinctParts = () => {
+    let call = 0;
+    generateObject.mockImplementation(async () => {
+      const part = call++;
+      return {
+        object: {
+          suggestions: Array.from({ length: 25 }, (_, i) => suggestion(part * 100 + i)),
+        },
+        usage: { inputTokens: 5000, outputTokens: 2400 },
+      };
+    });
+  };
+
+  it('fills the list back to the plan’s size around the ones waiting, removing none', async () => {
+    distinctParts();
+    db.current = [old('o1', 'an old question'), old('o2', 'another old question')];
+    // The ones waiting, as the count reads them.
+    db.everCount = 2;
+
+    const res = await topUp();
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.refreshed).toBe(true);
+    // A plan of 50 prompts: 48 new beside the 2 waiting.
+    const [rows] = insertsInto('prompt_suggestions');
+    expect(rows).toHaveLength(48);
+    // Written for "balanced": each row keeps the stage its suggestion says.
+    expect(rows.every((r) => r.status === 'new' && 'funnel_stage' in r)).toBe(true);
+    expect(db.deletes).toEqual([]);
+    expect(body.suggestions).toHaveLength(50);
+    expect(body.suggestions.slice(-2).map((r) => r.id)).toEqual(['o1', 'o2']);
+  });
+
+  it('leaves a list of 20 or more as it is', async () => {
+    db.everCount = 20;
+
+    const res = await topUp();
+
+    expect(await res.json()).toEqual({ refreshed: false });
+    expect(generateObject).not.toHaveBeenCalled();
+    expect(db.inserts).toEqual([]);
+  });
+
+  it('fills a brand’s list once a day', async () => {
+    db.everCount = 3;
+
+    expect((await (await topUp()).json()).refreshed).toBe(true);
+    generateObject.mockClear();
+    expect(await (await topUp()).json()).toEqual({ refreshed: false });
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  it('asks nothing of a brand without topics, and refuses nothing either', async () => {
+    db.noTopics = true;
+    db.everCount = 0;
+
+    const res = await topUp();
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ refreshed: false });
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  it('writes in the language picked on the page, and refuses one it does not know', async () => {
+    db.everCount = 0;
+    expect((await topUp({ language: 'xx' })).status).toBe(400);
+    expect(generateObject).not.toHaveBeenCalled();
+
+    expect((await topUp({ language: 'tr' })).status).toBe(200);
+    const asked = generateObject.mock.calls.map((c) => c[0].system).join('\n');
+    expect(asked).toContain('written in Turkish');
+  });
+
+  it('writes for the stage last picked in New prompts, and refuses one it does not know', async () => {
+    db.everCount = 0;
+    expect((await topUp({ stage: 'later' })).status).toBe(400);
+    expect(generateObject).not.toHaveBeenCalled();
+
+    const res = await topUp({ stage: 'choose' });
+
+    expect((await res.json()).refreshed).toBe(true);
+    const [rows] = insertsInto('prompt_suggestions');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.funnel_stage === 'choose')).toBe(true);
   });
 });

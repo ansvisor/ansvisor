@@ -8,6 +8,7 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useUserRole } from '@/hooks/use-user-role';
+import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
   getCompetitors,
@@ -19,7 +20,7 @@ import {
 import type { CompetitorTimeline } from '@/lib/competitor-timeline';
 import { CompetitorTimelineCard } from './_timeline-card';
 import type { SuggestedCompetitor } from '@/lib/ai-brand-setup';
-import { SuggestCompetitorsDialog } from './_suggest-competitors-dialog';
+import { SuggestCompetitorsDialog } from '@/components/competitors/suggest-competitors-dialog';
 import {
   getCompetitorComparison,
   getHeadToHeadComparison,
@@ -63,6 +64,11 @@ import { viewRows } from '@/lib/chat/page-view';
 import { MODEL_LABELS } from '@/config/platform-labels';
 import { PLANS } from '@/config/plans';
 import { usePlanContext } from '@/components/providers/plan-provider';
+import {
+  useBrandFreshness,
+  useStaleDay,
+  useStaleRangeLabel,
+} from '@/components/providers/brand-freshness-provider';
 import { breakdownForPlan, planEngineKeys } from '@/lib/competitors/plan-engines';
 import type { Brand, Competitor } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -87,6 +93,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -103,6 +110,7 @@ import {
   promptCategories,
   type PromptSort,
 } from '@/lib/competitors/prompt-list';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import {
   Plus,
   Sparkles,
@@ -537,10 +545,13 @@ function YouCard({
   const t = useTranslations('competitors');
   const f = numberFormat(intlLocaleOf(useLocale()));
   const domain = getPrimaryDomain(brand.domains) ?? brand.domains[0]?.domain;
+  // The light across your card: once a session, and when the pointer comes on it.
+  const shine = useBrandShine('competitors');
   return (
     <div
       data-slot="you-card"
-      className="flex min-w-0 items-center gap-3 rounded-lg border-2 border-primary bg-primary/5 p-3 dark:bg-primary/10"
+      className="brand-shine flex min-w-0 items-center gap-3 rounded-lg border-2 border-primary bg-primary/5 p-3 dark:bg-primary/10"
+      {...shine}
     >
       <RankNumber rank={rank} className="font-semibold text-foreground" />
       <BrandAvatar
@@ -909,6 +920,8 @@ function ModelSubGroup({
   showModel?: boolean;
 }) {
   const t = useTranslations('competitors');
+  // No sentiment column when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
   const locale = intlLocaleOf(useLocale());
   const hasHistory = group.runs > 1;
   const model = MODEL_LABELS[group.modelUsed] ?? group.modelUsed;
@@ -1033,9 +1046,11 @@ function ModelSubGroup({
                   <TableHead className="text-[10px] h-7 text-center">{brandName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{competitorName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{t('h2h.diff')}</TableHead>
-                  <TableHead className="text-[10px] h-7 text-center">
-                    {t('h2h.sentiment')}
-                  </TableHead>
+                  {sentimentShown && (
+                    <TableHead className="text-[10px] h-7 text-center">
+                      {t('h2h.sentiment')}
+                    </TableHead>
+                  )}
                   <TableHead className="text-[10px] h-7 w-[60px]" />
                 </TableRow>
               </TableHeader>
@@ -1056,9 +1071,11 @@ function ModelSubGroup({
                         diff={Math.round((row.brandScore - row.competitorScore) * 10) / 10}
                       />
                     </TableCell>
-                    <TableCell className="text-center py-1.5">
-                      <SentimentBadge sentiment={row.sentiment} />
-                    </TableCell>
+                    {sentimentShown && (
+                      <TableCell className="text-center py-1.5">
+                        <SentimentBadge sentiment={row.sentiment} />
+                      </TableCell>
+                    )}
                     <TableCell className="text-center py-1.5">
                       <Button
                         variant="ghost"
@@ -1463,7 +1480,7 @@ function GapStrengthList({
   if (groups.length === 0) {
     return (
       <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
-        {isGap ? t('h2h.noGaps') : t('h2h.noStrengths')}
+        {isGap ? t('h2h.noGaps') : t('h2h.noStrengths', { competitor: competitorName })}
       </div>
     );
   }
@@ -1677,7 +1694,11 @@ function HeadToHeadSection({
               ) : (
                 <TrendingDown className="h-3.5 w-3.5" />
               )}
-              {t('h2h.overallDiff')}
+              {overallDiff > 0
+                ? t('h2h.leadBy')
+                : overallDiff < 0
+                  ? t('h2h.trailBy')
+                  : t('h2h.level')}
             </div>
             <div
               className={cn(
@@ -1686,8 +1707,7 @@ function HeadToHeadSection({
                 overallDiff < 0 && 'text-red-600 dark:text-red-400',
               )}
             >
-              {overallDiff > 0 ? '+' : ''}
-              {t('h2h.points', { value: overallDiff })}
+              {t('h2h.points', { value: Math.abs(overallDiff) })}
             </div>
           </CardContent>
         </Card>
@@ -1704,7 +1724,7 @@ function HeadToHeadSection({
               <TabsList className="mb-3">
                 <TabsTrigger value="gaps" className="gap-1.5 text-xs">
                   <ShieldAlert className="h-3.5 w-3.5" />
-                  {t('h2h.gaps')} ({data.gaps.length})
+                  {t('h2h.gaps', { competitor: competitorName })} ({data.gaps.length})
                 </TabsTrigger>
                 <TabsTrigger value="strengths" className="gap-1.5 text-xs">
                   <TrendingUp className="h-3.5 w-3.5" />
@@ -1797,11 +1817,19 @@ export default function CompetitorsPage() {
   // The brand's first run while it goes on: the cards' "No data" and an
   // empty head-to-head are answers on their way, and the page says so.
   const firstRun = useFirstRun();
+  // A brand whose figures are old (paused, or no run for 36 hours): the
+  // scores say their day, and no change or next goal shows (lib/brand-freshness).
+  const freshness = useBrandFreshness();
+  const staleDay = useStaleDay();
+  const staleRangeLabel = useStaleRangeLabel();
 
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [comparisonData, setComparisonData] = useState<CompetitorComparisonData | null>(null);
   const [loading, setLoading] = useState(true);
   const [comparisonLoading, setComparisonLoading] = useState(false);
+  // Whether the scores were read once: until then the cards would say "No
+  // data", unranked, and jump into place when they come.
+  const [comparisonRead, setComparisonRead] = useState(false);
   // The Overview's presets and default (lib/competitors/range.ts): the same
   // period sets the same next goal on both pages.
   const [datePreset, setDatePreset] = useState<DateRangePreset>(COMPETITORS_DEFAULT_RANGE);
@@ -1843,6 +1871,19 @@ export default function CompetitorsPage() {
   // Admins and managers add and remove competitors; others only read them.
   const { canManage } = useUserRole();
   const openAdd = guard(() => setDialogOpen(true), { action: tActions('addCompetitors') });
+  // ?add=1 (the trial's day-3 e-mail, "+ Add competitors") opens the Add
+  // dialog once, for someone who may add; the parameter is then dropped.
+  const [addFromLink, setAddFromLink] = useState(false);
+  useEffect(() => {
+    if (readUrlParam('add') !== '1') return;
+    writeUrlParams({ add: null });
+    setAddFromLink(true);
+  }, []);
+  useEffect(() => {
+    if (!addFromLink || !canManage) return;
+    setAddFromLink(false);
+    openAdd();
+  }, [addFromLink, canManage, openAdd]);
   const openSuggest = guard(() => setSuggestDialogOpen(true), {
     action: tActions('suggestCompetitors'),
   });
@@ -1993,6 +2034,7 @@ export default function CompetitorsPage() {
     // into an unbounded all-time read.
     if (datePreset === 'custom' && (!dateFrom || !dateTo)) {
       setComparisonLoading(false);
+      setComparisonRead(true);
       return;
     }
 
@@ -2004,7 +2046,10 @@ export default function CompetitorsPage() {
     } catch {
       if (requestId === comparisonRequestId.current) toast.error(t('loadError'));
     } finally {
-      if (requestId === comparisonRequestId.current) setComparisonLoading(false);
+      if (requestId === comparisonRequestId.current) {
+        setComparisonLoading(false);
+        setComparisonRead(true);
+      }
     }
   }, [brand, dateFrom, dateParamsReady, datePreset, dateTo, readComparison, t]);
 
@@ -2458,8 +2503,8 @@ export default function CompetitorsPage() {
     <div className="space-y-6">
       {/* Header as on Visibility (UX audit CP-11): the title, the meter and Ask Chat
           at its end. Under it the date range, and at that row's right the page's
-          buttons (the redesign's header): Suggest as an icon named on hover, Add
-          the one word button. */}
+          buttons: Suggest with its icon and name, as Ask Chat is (the user, 9 Dec
+          2026), and Add the one word button. */}
       <HeaderWithAiUsage>
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
@@ -2476,6 +2521,7 @@ export default function CompetitorsPage() {
             to={dateTo}
             onFromChange={setDateFrom}
             onToChange={setDateTo}
+            latestRunLabel={staleRangeLabel}
           />
           {comparisonLoading && (
             <Loader2
@@ -2501,18 +2547,13 @@ export default function CompetitorsPage() {
           </Link>
         </div>
         {canManage && (
-          <div data-slot="competitors-actions" className="flex shrink-0 items-center gap-1">
-            <HeaderIconAction label={t('suggestCompetitors')}>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t('suggestCompetitors')}
-                className="text-muted-foreground"
-                onClick={openSuggest}
-              >
-                <Sparkles className="h-4 w-4" />
-              </Button>
-            </HeaderIconAction>
+          // ms-auto: where a long name wraps them under the date range (English or
+          // German at 1024px), they stay at the right, under Ask Chat.
+          <div data-slot="competitors-actions" className="ms-auto flex shrink-0 items-center gap-1">
+            <Button variant="outline" onClick={openSuggest}>
+              <Sparkles aria-hidden />
+              {t('suggestCompetitors')}
+            </Button>
             {/* "Add" on the button; its full name for screen readers. */}
             <Button className="ms-1 gap-2" aria-label={t('addCompetitor')} onClick={openAdd}>
               <Plus className="h-4 w-4" />
@@ -2530,20 +2571,27 @@ export default function CompetitorsPage() {
       ) : (
         <>
           {firstRun && <FirstRunEmptyState run={firstRun} />}
-          {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026). */}
-          {(goal || road) && (
-            <div className="space-y-3">
-              {goal && (
-                <NextGoalCard
-                  goal={goal}
-                  period={rangePresetPhrase(datePreset, common)}
-                  platform={goalPlatform}
-                  topics={goalTopics}
-                  onCompare={showCompetitor}
-                />
-              )}
-              {road && <RoadToTop {...road} passed={passed} periodKind={periodKind} />}
-            </div>
+          {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026).
+              Old figures have none: nothing came in to aim from, and the page says when it will. */}
+          {freshness.stale && (goal || road) ? (
+            <p data-slot="goal-waits" className="text-sm text-muted-foreground">
+              {t(freshness.paused ? 'goal.waitsForResume' : 'goal.waitsForRun')}
+            </p>
+          ) : (
+            (goal || road) && (
+              <div className="space-y-3">
+                {goal && (
+                  <NextGoalCard
+                    goal={goal}
+                    period={rangePresetPhrase(datePreset, common)}
+                    platform={goalPlatform}
+                    topics={goalTopics}
+                    onCompare={showCompetitor}
+                  />
+                )}
+                {road && <RoadToTop {...road} passed={passed} periodKind={periodKind} />}
+              </div>
+            )
           )}
 
           {/* Competitor List */}
@@ -2594,7 +2642,11 @@ export default function CompetitorsPage() {
                   : datePreset === 'custom'
                     ? t('windowSelectedRange')
                     : datePreset === '24h'
-                      ? t('windowLatestRun')
+                      ? staleDay
+                        ? t(freshness.paused ? 'windowLastRunPaused' : 'windowLastRun', {
+                            date: staleDay,
+                          })
+                        : t('windowLatestRun')
                       : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
               </p>
               {hint && (
@@ -2642,7 +2694,18 @@ export default function CompetitorsPage() {
               )}
             </CardHeader>
             <CardContent>
-              {listedCompetitors.length === 0 ? (
+              {!comparisonRead || (comparisonLoading && !comparisonData) ? (
+                // The scores on their way: a card's place for each, not "No data".
+                <div
+                  data-slot="competitor-grid-loading"
+                  aria-busy="true"
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  {Array.from({ length: Math.min(listedCompetitors.length + 1, 9) }, (_, i) => (
+                    <Skeleton key={i} className="h-16 rounded-lg" />
+                  ))}
+                </div>
+              ) : listedCompetitors.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   {t('type.noneOfType')}
                 </p>
@@ -2676,7 +2739,7 @@ export default function CompetitorsPage() {
                               rank={rank}
                               lowSample={lowSample}
                               period={periodWords}
-                              change={ownEntry?.scoreChange ?? null}
+                              change={freshness.stale ? null : (ownEntry?.scoreChange ?? null)}
                               periodKind={periodKind}
                             />
                           ) : (

@@ -5,9 +5,12 @@ import { proxyRequest } from './composio.js';
 const spreadsheetId = z.string().regex(/^[a-zA-Z0-9_-]{1,200}$/);
 export const sheetExportBody = z
   .object({
-    accountId: z.guid(),
+    // The caller's own Composio connected account (routes/integrations.js checks it).
+    accountId: z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),
     spreadsheetId: spreadsheetId.optional(),
-    view: z.enum(['Prompts', 'Citations', 'Content Opportunities']),
+    // The new spreadsheet's name, in the person's language (web/messages: sheets.titles).
+    // Google caps a tab's name at 100 characters; the first tab takes it too.
+    title: z.string().trim().min(1).max(100),
     values: z
       .array(
         z
@@ -28,7 +31,7 @@ function cell(value) {
   return { userEnteredValue: { stringValue: value } };
 }
 
-export async function exportSheet(accountId, { view, values, spreadsheetId: existing }) {
+export async function exportSheet(accountId, { title, values, spreadsheetId: existing }) {
   const sheetId = randomInt(1, 2147483647);
   const properties = {
     sheetId,
@@ -51,8 +54,8 @@ export async function exportSheet(accountId, { view, values, spreadsheetId: exis
         ],
       }
     : {
-        properties: { title: 'Ansvisor - ' + view },
-        sheets: [{ properties: { ...properties, title: view }, data: [{ rowData: rows }] }],
+        properties: { title },
+        sheets: [{ properties: { ...properties, title }, data: [{ rowData: rows }] }],
       };
   const result = await proxyRequest(accountId, {
     method: 'POST',

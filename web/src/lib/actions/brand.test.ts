@@ -14,6 +14,9 @@ let readBackFilters: unknown[][][] = [];
 let returningRequested = false;
 let updates: Record<string, unknown>[] = [];
 let plan: Plan;
+// The creator and their pick in Settings › Account (00468), for a new brand's tracking zone.
+let authUser: { id: string } | null = null;
+let profileZone: string | null = null;
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
@@ -34,6 +37,7 @@ vi.mock('@/lib/guards/plan-guard', () => ({
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
+    auth: { getUser: async () => ({ data: { user: authUser } }) },
     rpc: async (...call: unknown[]) => {
       countCalls.push(call);
       return { data: brandCount, error: null };
@@ -46,6 +50,11 @@ vi.mock('@/lib/supabase/server', () => ({
             filters.push(filter);
             return chain;
           },
+          // The creator's own row: their time zone.
+          maybeSingle: async () => ({
+            data: table === 'profiles' ? { time_zone: profileZone } : null,
+            error: null,
+          }),
           // The read-back after the insert (by the id createBrand chose).
           single: async () => {
             readBackFilters.push(filters);
@@ -186,6 +195,66 @@ describe('createBrand plan limit', () => {
   });
 });
 
+describe('a brand’s daily tracking time zone (00627)', () => {
+  const brandRow = () =>
+    (
+      inserted.find((entry) => (entry as { table: string }).table === 'brands') as {
+        row: Record<string, unknown>;
+      }
+    ).row;
+
+  beforeEach(() => {
+    inserted = [];
+    updates = [];
+    brandCount = 0;
+    plan = capped(5);
+    authUser = { id: 'user-1' };
+    profileZone = null;
+  });
+
+  it('gives a new brand its creator’s pick in Settings › Account first', async () => {
+    profileZone = 'Europe/Istanbul';
+    await createBrand({ ...input, browserTimeZone: 'America/New_York' });
+    expect(brandRow().tracking_time_zone).toBe('Europe/Istanbul');
+  });
+
+  it('else the creator’s browser zone, else UTC', async () => {
+    await createBrand({ ...input, browserTimeZone: 'America/New_York' });
+    expect(brandRow().tracking_time_zone).toBe('America/New_York');
+
+    inserted = [];
+    await createBrand({ ...input, browserTimeZone: 'Not/AZone' });
+    expect(brandRow().tracking_time_zone).toBe('UTC');
+  });
+
+  it('uses the browser zone when the creator can’t be read', async () => {
+    authUser = null;
+    await createBrand({ ...input, browserTimeZone: 'Asia/Tokyo' });
+    expect(brandRow().tracking_time_zone).toBe('Asia/Tokyo');
+  });
+
+  it('saves a zone picked in the settings, or Not set as null', async () => {
+    await updateBrand('b1', { trackingTimeZone: 'America/Los_Angeles' });
+    await updateBrand('b1', { trackingTimeZone: null });
+    expect(updates).toEqual([
+      { tracking_time_zone: 'America/Los_Angeles' },
+      { tracking_time_zone: null },
+    ]);
+  });
+
+  it('refuses a zone it doesn’t know, before writing', async () => {
+    await expect(updateBrand('b1', { trackingTimeZone: 'Europe/Nowhere' })).rejects.toThrow(
+      'Unknown time zone',
+    );
+    expect(updates).toEqual([]);
+  });
+
+  it('leaves the zone alone on a save without it', async () => {
+    await updateBrand('b1', { surveyEnabled: true });
+    expect(updates).toEqual([{ survey_enabled: true }]);
+  });
+});
+
 describe('updateBrand site type (Content Editor CE-023)', () => {
   beforeEach(() => {
     updates = [];
@@ -219,6 +288,12 @@ describe('updateBrand conversions (CE-017)', () => {
     await updateBrand('b1', { conversionsEnabled: true });
     await updateBrand('b1', { conversionsConsent: 'always' });
     expect(updates).toEqual([{ conversions_enabled: true }, { conversions_consent: 'always' }]);
+  });
+
+  it('saves the thank-you survey on or off (00613)', async () => {
+    await updateBrand('b1', { surveyEnabled: true });
+    await updateBrand('b1', { surveyEnabled: false });
+    expect(updates).toEqual([{ survey_enabled: true }, { survey_enabled: false }]);
   });
 
   it('refuses a consent mode it doesn’t know, before writing', async () => {

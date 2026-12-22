@@ -10,7 +10,9 @@ import type { LocationMetric } from '@/lib/prompt-location-matrix';
 /** Today's columns, in today's order: the default view. */
 export const PROMPT_COLUMNS = [
   'topic',
+  'stage',
   'status',
+  'platforms',
   'work',
   'visibility',
   'mentions',
@@ -19,6 +21,8 @@ export const PROMPT_COLUMNS = [
   'volume',
   'competition',
   'runs',
+  // Runs a day (00638): shown only where the workspace may have more than one.
+  'perDay',
   'added',
   'lastRun',
 ] as const;
@@ -54,7 +58,29 @@ export function isLocationColumn(id: string): id is LocationColumnId {
   return LOCATION_COLUMN.test(id);
 }
 
-export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = { order: [...PROMPT_COLUMNS], hidden: [] };
+/**
+ * Work starts hidden (owner, 2026-12-11): few teams track content work in the
+ * table, so Platforms takes its place; the row menu and the positions panel
+ * set the work status, and Columns shows Work again. Demand and Competition
+ * (Google Ads competition for the prompt's keywords) show from the start, so
+ * no one has to look for them in Columns (owner, 2026-12-14).
+ */
+export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = {
+  order: [...PROMPT_COLUMNS],
+  hidden: ['work'],
+};
+
+/**
+ * A brand's first days (owner, 2026-12-17): four columns, so someone new reads
+ * the table at a glance: Prompt, Platforms, Visibility and Positions. + Add
+ * column and Columns bring the others back, and a view the person or the
+ * brand saved wins.
+ */
+const SIMPLE_SHOWN: readonly PromptColumnId[] = ['platforms', 'visibility', 'positions'];
+export const SIMPLE_COLUMNS_VIEW: PromptColumnsView = {
+  order: [...PROMPT_COLUMNS],
+  hidden: PROMPT_COLUMNS.filter((id) => !SIMPLE_SHOWN.includes(id)),
+};
 
 const KNOWN = new Set<string>(PROMPT_COLUMNS);
 const isColumn = (id: unknown): id is TableColumnId =>
@@ -189,10 +215,20 @@ export function pendingColumn(
   );
 }
 
-/** The view a person sees: theirs, else the brand's, else the default. */
+/**
+ * The view a person sees: theirs, else the brand's, else the default; the
+ * four-column one in a brand's first days (`simple`).
+ */
 export function effectiveView(
   mine: PromptColumnsView | null,
   brand: PromptColumnsView | null,
+  simple = false,
 ): PromptColumnsView {
-  return mine ?? brand ?? DEFAULT_COLUMNS_VIEW;
+  return mine ?? brand ?? (simple ? SIMPLE_COLUMNS_VIEW : DEFAULT_COLUMNS_VIEW);
+}
+
+/** The table's own columns a view hides, in order: what + Add column offers. */
+export function addableColumns(view: PromptColumnsView, runsShown: boolean): PromptColumnId[] {
+  const hidden = new Set<TableColumnId>(view.hidden);
+  return PROMPT_COLUMNS.filter((id) => hidden.has(id) && (runsShown || id !== 'perDay'));
 }

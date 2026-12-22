@@ -1,11 +1,11 @@
 ---
 title: Open an opportunity and act on it
 route: /dashboard/content
-keywords: [opportunity details, source data, why this score, pages considered, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this]
+keywords: [opportunity details, source data, est. ai volume, ai searches, why this score, pages considered, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this, page couldn't be read, new page on the topic]
 synonyms: [opportunity panel, opportunity page, act on an opportunity, follow an opportunity]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ On **Opportunities**, click an opportunity's title to open it in a panel beside 
 
 ## What it rests on
 
-**Source Data** shows the related prompt, **Est. AI Volume**, your **Current Visibility**, the **Competitor Gap** in points (the strongest competitor's visibility minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here.
+**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** in points (the strongest competitor's visibility minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.
 
 An opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.
 
@@ -27,7 +27,7 @@ An opportunity on one of your pages (optimize, expand, refresh and the like) sho
 
 An opportunity built for a group of prompts also shows:
 
-- **Your Site**: which of your pages to work on, with their AI citations and sessions over 30 days. On a create, expand or refresh, **Pages considered** opens the pages of yours that were weighed and set aside, each with a one-line reason. Older opportunities don't have it.
+- **Your Site**: which of your pages to work on, with their AI citations and sessions over 30 days. On a create, expand or refresh, **Pages considered** opens the pages of yours that were weighed and set aside, each with a one-line reason. Pages are found by their words in any language, accents and word endings aside. Older opportunities don't have it.
 - **Recommended Assets**: the main piece of work and any supporting ones. Each can go to the Action Center on its own.
 - **Opportunity Basket**: its prompts, and the searches AI engines ran for them.
 - **Why This Score**: demand counts 40%, the visibility gap 30%, the competitor gap 20% and intent 10%, measured over the last 30 days.
@@ -42,13 +42,23 @@ An opportunity built for a group of prompts also shows:
 
 ## Write this
 
-**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what will happen and about how much of your monthly AI usage it takes. Then:
+**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what happens and how much monthly AI usage it takes. Then:
 
 1. The Content Agent builds a brief from the opportunity's prompts, their fan-outs and the pages AI cites for them.
-2. It writes the page from the brief, by your rules and the page type's. For an opportunity on a page you have, it suggests changes to that page instead.
-3. The editor opens and shows the agent at work. You review the page there; when you mark it ready, **Before you publish** shows a free estimate of its Site Audit score. Nothing is published.
+2. It writes the page from the brief, by your rules and the page type's. On a page you have, it suggests changes instead.
+3. The editor opens and shows the agent at work. When you mark the page ready, **Before you publish** estimates its Site Audit score for free. Nothing is published.
 
-You can stop it from the editor. If the brief can't be built, the agent writes from what there is.
+You can stop it from the editor.
+
+## Improve a page, or write a new one
+
+If your site has pages like a new page's topic, it lists up to three, with why, and asks: **Write a new page** (the default) or **Expand** one. The opportunity stays either way.
+
+On an opportunity about one of your pages, it asks too: **Improve** that page (the default), or **Write a new page on this topic**, from the brief, leaving your page as it is.
+
+## When your page can't be read
+
+If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor. A very long page isn't refused: its start is read, and the agent suggests changes to that part.
 
 ## The … menu
 

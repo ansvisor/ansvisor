@@ -549,6 +549,21 @@ describe('topKeyword', () => {
     ).toEqual({ keyword: 'ai search monitoring', locationCode: 2840, languageCode: 'en' });
   });
 
+  // 00626: a broader search that feeds the prompt isn't read in its place.
+  it("takes the prompt's own keyword first, any keyword when none of them has searches", () => {
+    const row = (ownSearches) =>
+      volume(
+        'p1',
+        { 'ai search monitoring': ownSearches, 'ai monitoring tools': 90, 'ai seo': 8100 },
+        { prompt_keywords: ['ai search monitoring', 'ai monitoring tools'] },
+      );
+    expect(topKeyword(row(1900))?.keyword).toBe('ai search monitoring');
+    expect(topKeyword(row(40))?.keyword).toBe('ai monitoring tools');
+    expect(
+      topKeyword(volume('p1', { 'ai seo': 8100, own: 0 }, { prompt_keywords: ['own'] }))?.keyword,
+    ).toBe('ai seo');
+  });
+
   it('has none without an analysis or a keyword Google has searches for', () => {
     expect(topKeyword(null)).toBeNull();
     expect(topKeyword(volume('p1', { 'ai monitoring': 0 }))).toBeNull();

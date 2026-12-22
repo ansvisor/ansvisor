@@ -12,6 +12,7 @@ import { CONTACT_SALES_URL, PLANS, type PlanId } from '@/config/plans';
 import type { LocationQuota } from '@/lib/actions/prompt';
 import { getPromptUsage } from '@/lib/prompt-usage';
 import type { PromptUsageSummary, SlotMeter } from '@/lib/prompt-usage-summary';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { cn } from '@/lib/utils';
 
 /**
@@ -27,74 +28,16 @@ import { cn } from '@/lib/utils';
  * locations are nearly or fully used.
  */
 
-/** How long a tracked prompt reads as New after it is added. */
-export const NEW_PROMPT_MS = 24 * 60 * 60 * 1000;
-
-/**
- * A row's Status: paused, new (tracked and added within the last day),
- * active, or waiting for a spot (saved past the plan's limit, not tracked;
- * 00535).
- */
-export type PromptStatus = 'active' | 'new' | 'paused' | 'waiting';
-
-/** What a row's Status is read from. `waitingSince` is set while it waits for a spot. */
-type StatusFields = { isActive: boolean; createdAt: string; waitingSince?: string | null };
-
-/**
- * Which rows the table shows; set by the This brand cards or the Status
- * filter. It opens on Tracked: every prompt being tracked, Active and New.
- */
-export type PromptStatusFilter = 'tracked' | PromptStatus | 'all';
-
-export function promptStatus(prompt: StatusFields, now: number): PromptStatus {
-  if (!prompt.isActive) return prompt.waitingSince ? 'waiting' : 'paused';
-  return now - Date.parse(prompt.createdAt) < NEW_PROMPT_MS ? 'new' : 'active';
-}
-
-export function matchesStatusFilter(
-  prompt: StatusFields,
-  filter: PromptStatusFilter,
-  now: number,
-): boolean {
-  if (filter === 'all') return true;
-  const status = promptStatus(prompt, now);
-  return filter === 'tracked' ? status === 'active' || status === 'new' : status === filter;
-}
-
-/**
- * The table's default order: prompts added within the last day lead, newest
- * first, then the rest as sorted. New prompts have no answers yet, so a
- * performance sort alone would sink them to the bottom.
- */
-export function newFirst<T extends { isActive: boolean; createdAt: string }>(
-  sorted: T[],
-  now: number,
-): T[] {
-  const isNew = (p: T) => promptStatus(p, now) === 'new';
-  const added = (p: T) => Date.parse(p.createdAt);
-  return [
-    ...sorted.filter(isNew).sort((a, b) => added(b) - added(a)),
-    ...sorted.filter((p) => !isNew(p)),
-  ];
-}
-
-/** How many rows each filter shows, for the table's title. */
-export function countByStatus(
-  prompts: StatusFields[],
-  now: number,
-): Record<PromptStatusFilter, number> {
-  const counts: Record<PromptStatusFilter, number> = {
-    tracked: 0,
-    active: 0,
-    new: 0,
-    paused: 0,
-    waiting: 0,
-    all: prompts.length,
-  };
-  for (const p of prompts) counts[promptStatus(p, now)] += 1;
-  counts.tracked = counts.active + counts.new;
-  return counts;
-}
+export {
+  NEW_PROMPT_MS,
+  countByStatus,
+  matchesStatusFilter,
+  newFirst,
+  promptStatus,
+  type PromptStatus,
+  type PromptStatusFilter,
+} from '@/lib/prompt-status';
+import { countByStatus, type PromptStatusFilter, type StatusFields } from '@/lib/prompt-status';
 
 /** Plan keys this bundle has labels for; any other shows the server's name. */
 function isKnownPlan(key: string): key is PlanId {
@@ -121,7 +64,13 @@ export function usePromptUsage(
   brandId: string | null,
   version: number,
 ): { state: PromptUsageState; retry: () => void } {
-  const [load, setLoad] = useState<UsageLoad | null>(null);
+  // The brand's last numbers show at once on a visit back; the read below replaces them.
+  const [load, setLoad] = useState<UsageLoad | null>(() => {
+    const usage = brandId
+      ? peekRead<PromptUsageSummary>(readKey(brandId, 'promptUsage'))
+      : undefined;
+    return brandId && usage ? { brandId, status: 'ready', usage } : null;
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -135,9 +84,18 @@ export function usePromptUsage(
         if (!res.ok) throw new Error(`usage ${res.status}`);
         return (await res.json()) as PromptUsageSummary;
       })
-      .then((usage) => setLoad({ brandId, status: 'ready', usage }))
+      .then((usage) => {
+        rememberRead(readKey(brandId, 'promptUsage'), usage);
+        setLoad({ brandId, status: 'ready', usage });
+      })
       .catch(() => {
-        if (!controller.signal.aborted) setLoad({ brandId, status: 'error' });
+        // Numbers already up (kept from the last visit) stay up.
+        if (!controller.signal.aborted)
+          setLoad((prev) =>
+            prev?.brandId === brandId && prev.status === 'ready'
+              ? prev
+              : { brandId, status: 'error' },
+          );
       });
     return () => controller.abort();
   }, [brandId, version, attempt]);
@@ -148,8 +106,13 @@ export function usePromptUsage(
     setAttempt((a) => a + 1);
   }, []);
   // Another brand's numbers never show while the new brand's load.
-  const state: PromptUsageState =
-    !load || load.brandId !== brandId
+  const kept =
+    brandId && load?.brandId !== brandId
+      ? peekRead<PromptUsageSummary>(readKey(brandId, 'promptUsage'))
+      : undefined;
+  const state: PromptUsageState = kept
+    ? { status: 'ready', usage: kept }
+    : !load || load.brandId !== brandId
       ? { status: 'loading' }
       : load.status === 'ready'
         ? { status: 'ready', usage: load.usage }
@@ -167,6 +130,7 @@ export function locationQuotaFromUsage(usage: PromptUsageSummary): LocationQuota
     used,
     planId: usage.plan.key,
     planName: isKnownPlan(usage.plan.key) ? PLANS[usage.plan.key].name : usage.plan.name,
+    maxDailyRuns: usage.plan.maxDailyRuns ?? 1,
   };
 }
 
@@ -264,6 +228,7 @@ export function PromptUsageCards({
   onHide: () => void;
 }) {
   const t = useTranslations('prompts.usage');
+  const tContract = useTranslations('contractPlans');
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
   const n = (value: number) => format.number(value);
@@ -272,7 +237,14 @@ export function PromptUsageCards({
 
   const usage = state.status === 'ready' ? state.usage : null;
   const plan = usage?.plan;
-  const planShort = !plan ? '' : isKnownPlan(plan.key) ? t(`planLabel.${plan.key}`) : plan.name;
+  // An agency contract plan (00618) by its name, not Enterprise.
+  const planShort = !plan
+    ? ''
+    : plan.contractPlan
+      ? tContract(plan.contractPlan)
+      : isKnownPlan(plan.key)
+        ? t(`planLabel.${plan.key}`)
+        : plan.name;
   const planPill = plan?.ended
     ? t('planPillEnded', { plan: planShort })
     : plan && isKnownPlan(plan.key)

@@ -62,7 +62,7 @@ export async function markDeliveryPublished(delivery, url, { externalId = null }
     .eq('id', delivery.id);
   if (deliveryError) throw new Error(deliveryError.message);
   // A shipped change for the impact ledger (CHAT-22 §2), measured at 7, 14,
-  // 30 and 90 days: behind CHAT_AGENTIC, once per send, and never throws.
+  // 30 and 90 days: once per send, and never throws.
   await shipCmsPublish({ deliveryId: delivery.id, url, publishedAt: now });
   // IndexNow, once per page, when the brand turned it on (#2142). Never throws.
   if (pagePublished) await announcePublishedPage({ draftId: delivery.draft_id, url });

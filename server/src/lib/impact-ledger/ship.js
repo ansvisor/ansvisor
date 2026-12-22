@@ -1,6 +1,6 @@
 /**
  * Shipped changes into the impact ledger (CHAT-22 §2 items 1–2, 00421),
- * behind CHAT_AGENTIC: a ship event and its measurement, Pending, with the
+ * for every workspace, Chat on or not: a ship event and its measurement, Pending, with the
  * targets it is measured on frozen as it ships.
  *
  *   * resolveTargets: the prompts (at most MAX_TARGET_PROMPTS) and pages a
@@ -20,7 +20,6 @@
  */
 
 import supabaseAdmin from '../../config/supabase.js';
-import { chatAgenticDeployed, chatAgenticEnabled } from '../chat-flag.js';
 import { chunkIds } from '../chunked-in.js';
 import { basketScope } from '../action-center/basket-metrics.js';
 import { targetScope } from '../action-center/validate.js';
@@ -350,9 +349,8 @@ async function markRunPending(db, organizationId, agentRunId) {
  *     reason (republishOf). A ship event of another kind on the same draft
  *     (Mark as shipped, Chat) takes no send.
  *
- * Off with CHAT_AGENTIC, or for a workspace it isn't on for, it writes
- * nothing, and with it off reads nothing either. Never throws: a ship event
- * that fails is logged, and the page stays published.
+ * Never throws: a ship event that fails is logged, and the page stays
+ * published.
  *
  * @returns {Promise<{ id: string|null, created: boolean, failed: boolean }>} the ship
  *   event's id, whether this call wrote it (not one written before, nor a
@@ -361,7 +359,6 @@ async function markRunPending(db, organizationId, agentRunId) {
  */
 export async function shipCmsPublish({ deliveryId, url, publishedAt, db = supabaseAdmin }) {
   const none = { id: null, created: false, failed: false };
-  if (!chatAgenticDeployed()) return none;
   try {
     const { data: delivery, error } = await db
       .from('content_draft_deliveries')
@@ -371,7 +368,7 @@ export async function shipCmsPublish({ deliveryId, url, publishedAt, db = supaba
       .eq('id', deliveryId)
       .maybeSingle();
     if (error) throw new ImpactDbError('delivery read', error);
-    if (!delivery || !chatAgenticEnabled(delivery.organization_id)) return none;
+    if (!delivery) return none;
     const origin = await agentOrigin(db, delivery);
 
     let draft = null;

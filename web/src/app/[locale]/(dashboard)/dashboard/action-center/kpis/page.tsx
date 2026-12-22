@@ -32,7 +32,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
-import { HistoryViews } from '@/components/action-center/history-views';
+import { KpisBackLink } from '@/components/action-center/kpis-back-link';
 import { KpiFrameworkDrawer } from '@/components/action-center/kpi-framework-drawer';
 import { KpiTable } from '@/components/action-center/kpi-table';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
@@ -60,20 +60,19 @@ function utcDay(offset = 0): string {
 export default function ActionCenterKpisPage() {
   const brand = useBrandStore((s) => s.getActiveBrand());
   const t = useTranslations('actionCenter.kpis');
-  const tHistory = useTranslations('actionCenter.historyPage');
-  // KPIs is one of History's views: the tab shown above it is History's, and so is
-  // the line under the Action Center's title; the KPIs view is picked below it (AC-64).
+  // KPIs opens from Actions › Summary (History moved into Actions, PR 6b): the
+  // tab shown above it is Actions, and a link leads back to the Summary.
 
   return (
     <div className="space-y-6">
-      <ActionCenterHeader page={tHistory('title')} subtitle={tHistory('subtitle')} />
+      <ActionCenterHeader page={t('title')} subtitle={t('subtitle')} />
       {brand ? (
         // The tabs and views come with the content: the range and KPI actions sit at the tabs' right.
         <KpisContent key={brand.id} brand={brand} />
       ) : (
         <>
           <ActionCenterTabs />
-          <HistoryViews current="kpis" />
+          <KpisBackLink />
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <h2 className="text-lg font-semibold">{t('noBrand.title')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('noBrand.description')}</p>
@@ -171,10 +170,13 @@ function KpisContent({ brand }: { brand: Brand }) {
   }, [load]);
 
   const previewing = !result?.configured && (preview?.length ?? 0) > 0;
-  const kpis = useMemo(
-    () => (result?.configured ? result.kpis : (preview ?? [])),
-    [result, preview],
-  );
+  // Without sentiment (staff turned it off for the brand, 00622) there is no
+  // Positive sentiment row: its answers are saved neutral.
+  const sentimentOff = brand.sentimentEnabled === false;
+  const kpis = useMemo(() => {
+    const all = result?.configured ? result.kpis : (preview ?? []);
+    return sentimentOff ? all.filter((k) => k.key !== 'positive_sentiment') : all;
+  }, [result, preview, sentimentOff]);
   const categories = useMemo(() => {
     const counts = new Map<KpiCategory, number>();
     for (const kpi of kpis) counts.set(kpi.category, (counts.get(kpi.category) ?? 0) + 1);
@@ -321,7 +323,7 @@ function KpisContent({ brand }: { brand: Brand }) {
   const frame = (body: React.ReactNode) => (
     <>
       <ActionCenterTabs actions={headerActions} />
-      <HistoryViews current="kpis" />
+      <KpisBackLink />
       {body}
     </>
   );

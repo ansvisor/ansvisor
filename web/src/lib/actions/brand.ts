@@ -11,11 +11,13 @@ import type { Brand, BrandDomain, Industry } from '@/types';
 import { MAX_PINNED_COMPETITORS } from '@/lib/insights-trend';
 import { isSiteType, type SiteType } from '@/lib/content/page-types';
 import { isConversionsConsent, type ConversionsConsent } from '@/lib/conversion-tracking';
-import { assertWritable } from '@/lib/subscription-guard';
+import { BrandStoppedError, assertWritable } from '@/lib/subscription-guard';
+import { recordActivity, sessionActorId } from '@/lib/activity-log/record';
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
 import { cleanBrandAliases } from '@/lib/brand-aliases';
 import { scheduleShoppingCardRematch } from '@/lib/shopping-card-rematch';
+import { effectiveTimeZone, isTimeZone } from '@/lib/time-zone';
 
 function mapDomainRow(d: Record<string, unknown>): BrandDomain {
   return {
@@ -42,6 +44,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
     language: (brand.language as string | null) ?? undefined,
     trackingCode: (brand.tracking_code as string | null) ?? undefined,
     shoppingModeEnabled: !!brand.shopping_mode_enabled,
+    sentimentEnabled: brand.sentiment_enabled !== false,
     siteType: (brand.site_type as string | null) ?? undefined,
     siteTypeSource:
       brand.site_type_source === 'auto' || brand.site_type_source === 'manual'
@@ -49,7 +52,10 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
         : undefined,
     conversionsEnabled: brand.conversions_enabled === true,
     conversionsConsent: brand.conversions_consent === 'always' ? 'always' : 'wait',
+    surveyEnabled: brand.survey_enabled === true,
+    trackingTimeZone: (brand.tracking_time_zone as string | null | undefined) ?? null,
     isActive: brand.is_active === undefined ? true : !!brand.is_active,
+    staffStoppedAt: (brand.staff_stopped_at as string | null | undefined) ?? null,
     isDemo: brand.is_demo === true,
     demoHiddenAt: (brand.demo_hidden_at as string | null | undefined) ?? null,
     domains: domains.map(mapDomainRow),
@@ -101,6 +107,11 @@ interface CreateBrandInput {
   state?: string;
   language?: string;
   domains: { domain: string; country?: string; isPrimary: boolean }[];
+  /**
+   * The creator's browser zone (viewerTimeZone): with their own pick in
+   * Settings › Account first, it sets the brand's daily tracking time zone.
+   */
+  browserTimeZone?: string | null;
 }
 
 export type CreateBrandResult =
@@ -148,6 +159,34 @@ export async function getBrandRoom(): Promise<BrandRoom> {
 }
 
 /**
+ * The time zone a new brand's daily tracking follows (00627): its creator's,
+ * read as their times are (Settings › Account, else their browser's, else
+ * UTC: effectiveTimeZone). Their row unreadable, their browser's.
+ */
+async function creatorTrackingZone(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  browserZone: string | null | undefined,
+): Promise<string> {
+  let chosen: string | null = null;
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const { data } = await supabase
+        .from('profiles')
+        .select('time_zone')
+        .eq('id', user.id)
+        .maybeSingle();
+      chosen = (data?.time_zone as string | null | undefined) ?? null;
+    }
+  } catch {
+    chosen = null;
+  }
+  return effectiveTimeZone(chosen, browserZone);
+}
+
+/**
  * The plan limit comes back as a VALUE: production masks every error thrown
  * from a server action, so a thrown PlanLimitError reached users as the
  * meaningless digest message (same as #427 for prompts).
@@ -171,6 +210,7 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
   }
 
   const slug = slugify(input.name) || `brand-${Date.now()}`;
+  const trackingTimeZone = await creatorTrackingZone(supabase, input.browserTimeZone);
 
   // The id is chosen here and the row is read back after the insert, never
   // with `insert … returning`: that checks the select policy before the row
@@ -190,6 +230,9 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
     // a stale value from a region switch can't leak into the row.
     state: (input.region || 'US') === 'US' ? input.state || null : null,
     language: input.language || 'en',
+    // Its daily run at about 03:00 in its creator's zone (00627); changed
+    // in the brand's settings.
+    tracking_time_zone: trackingTimeZone,
   });
 
   if (insertError) throw new Error(insertError.message);
@@ -221,6 +264,16 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
     insertedDomains = (domains as Record<string, unknown>[]) ?? [];
   }
 
+  // The activity log (00602), in the workspace the brand was stored in.
+  await recordActivity({
+    organizationId: brand.organization_id as string,
+    brandId,
+    actorId: await sessionActorId(supabase),
+    action: 'brand.created',
+    target: { type: 'brand', id: brandId },
+    details: { name: brand.name as string },
+  });
+
   fireBrandAddedLater(brandId);
   revalidatePath('/dashboard/brands');
   return { brand: mapBrandRow(brand as Record<string, unknown>, insertedDomains) };
@@ -241,6 +294,10 @@ interface UpdateBrandInput {
   /** Conversions from AI visits (CE-017): on or off, and the snippet's consent mode. */
   conversionsEnabled?: boolean;
   conversionsConsent?: ConversionsConsent;
+  /** The thank-you survey after a conversion (00613): on or off. */
+  surveyEnabled?: boolean;
+  /** The IANA zone the brand's daily tracking follows (00627); null = the 02:00 UTC batch. */
+  trackingTimeZone?: string | null;
 }
 
 export async function updateBrand(id: string, updates: UpdateBrandInput): Promise<Brand> {
@@ -274,6 +331,12 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
     if (!isConversionsConsent(updates.conversionsConsent)) throw new Error('Unknown consent mode');
     payload.conversions_consent = updates.conversionsConsent;
   }
+  if (updates.surveyEnabled !== undefined) payload.survey_enabled = updates.surveyEnabled === true;
+  if ('trackingTimeZone' in updates) {
+    const zone = updates.trackingTimeZone ?? null;
+    if (zone !== null && !isTimeZone(zone)) throw new Error('Unknown time zone');
+    payload.tracking_time_zone = zone;
+  }
 
   const { data, error } = await supabase
     .from('brands')
@@ -283,6 +346,16 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
     .single();
 
   if (error || !data) throw new Error(error?.message ?? 'Failed to update brand');
+
+  // The activity log (00602): which settings were saved, not their values.
+  await recordActivity({
+    organizationId: data.organization_id as string,
+    brandId: id,
+    actorId: await sessionActorId(supabase),
+    action: 'brand.settings_saved',
+    target: { type: 'brand', id },
+    details: { fields: Object.keys(payload).filter((key) => key !== 'slug') },
+  });
 
   revalidatePath('/dashboard/brands');
   // Saved names (Settings › General sends the name with every save): the
@@ -542,11 +615,25 @@ export async function recountBrandMentions(
  * the next cron run picks tracking up again.
  *
  * RLS gates this — the calling user must already have write access to the
- * brand via their org membership.
+ * brand via their org membership. A brand Ansvisor staff stopped can't be
+ * resumed here (BrandStoppedError).
  */
 export async function setBrandActive(brandId: string, isActive: boolean): Promise<void> {
   await assertWritable({ brandId });
   const supabase = await createClient();
+
+  // A brand Ansvisor staff stopped (00624) stays paused: only staff start it
+  // again. The database refuses the write too (brands_staff_stopped_paused);
+  // this says why first.
+  if (isActive) {
+    const { data: stopped, error: stoppedError } = await supabase
+      .from('brands')
+      .select('staff_stopped_at')
+      .eq('id', brandId)
+      .maybeSingle();
+    if (stoppedError) throw new Error(stoppedError.message);
+    if (stopped?.staff_stopped_at) throw new BrandStoppedError();
+  }
 
   // Return the updated row so a no-op (invalid id, or RLS silently denying the
   // write) surfaces as an error instead of a false success — `update().eq()`
@@ -555,11 +642,19 @@ export async function setBrandActive(brandId: string, isActive: boolean): Promis
     .from('brands')
     .update({ is_active: isActive })
     .eq('id', brandId)
-    .select('id');
+    .select('id, organization_id');
   if (error) throw new Error(error.message);
   if (!data || data.length === 0) {
     throw new Error('Brand not found or you do not have permission to update it.');
   }
+
+  await recordActivity({
+    organizationId: data[0].organization_id as string,
+    brandId,
+    actorId: await sessionActorId(supabase),
+    action: isActive ? 'brand.resumed' : 'brand.paused',
+    target: { type: 'brand', id: brandId },
+  });
 
   revalidatePath('/dashboard/brands');
 }

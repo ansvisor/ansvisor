@@ -30,7 +30,7 @@ export const COMPETITOR_TOOLS = [
     costClass: 'C0',
     labelKey: 'trackCompetitors',
     route: '/dashboard/competitors',
-    mcpTool: null,
+    mcpTool: 'add_competitors',
     specRow: '30',
     batch: { field: 'competitors' },
     inputSchema: z.object({
@@ -67,7 +67,7 @@ export const COMPETITOR_TOOLS = [
     costClass: 'C0',
     labelKey: 'dropCompetitor',
     route: '/dashboard/competitors',
-    mcpTool: null,
+    mcpTool: 'remove_competitor',
     specRow: '32',
     inputSchema: z.object({
       brand_id: contentUuid.describe('Brand id, from list_brands.'),

@@ -743,3 +743,69 @@ export async function getPromptFanout(
     truncated,
   };
 }
+
+/** The audited pages read for "On your site": the newest, one per page. */
+const SITE_WORD_AUDITS = 300;
+
+export interface SiteWordPages {
+  /** Distinct pages with an outline (00604), from the brand's newest audits. */
+  audited: number;
+  /** For each stem asked: the audited pages whose outline carries it (count and a few addresses). */
+  pages: Record<string, { count: number; urls: string[] }>;
+}
+
+/**
+ * "On your site" on Fan-outs' Words AI adds to your prompts: which of the
+ * brand's audited pages carry each word, read from the outline each Site
+ * Audit keeps (site_audits.page_outline, 00604: stems of its headings and
+ * text, menus and footer in `rest`). The newest audit of each page counts.
+ * Reads with the person's own client, so the members' policies decide the
+ * brand. Null when the audits can't be read.
+ */
+export async function getSiteWordPages(
+  brandId: string,
+  stems: string[],
+): Promise<SiteWordPages | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('site_audits')
+    .select('url, final_url, page_key, page_outline')
+    .eq('brand_id', brandId)
+    .eq('status', 'completed')
+    .not('page_outline', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(SITE_WORD_AUDITS);
+  if (error) return null;
+
+  const asked = [...new Set(stems.filter((s) => typeof s === 'string' && s))].slice(0, 200);
+  const pages: SiteWordPages['pages'] = Object.fromEntries(
+    asked.map((s) => [s, { count: 0, urls: [] as string[] }]),
+  );
+  const seen = new Set<string>();
+  for (const row of (data ?? []) as unknown as {
+    url: string;
+    final_url: string | null;
+    page_key: string | null;
+    page_outline: { sections?: { terms?: unknown }[]; rest?: unknown } | null;
+  }[]) {
+    const key = row.page_key ?? row.final_url ?? row.url;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const outline = row.page_outline;
+    const terms = new Set<string>();
+    for (const section of Array.isArray(outline?.sections) ? outline.sections : []) {
+      for (const term of Array.isArray(section?.terms) ? section.terms : []) {
+        if (typeof term === 'string') terms.add(term);
+      }
+    }
+    for (const term of Array.isArray(outline?.rest) ? outline.rest : []) {
+      if (typeof term === 'string') terms.add(term);
+    }
+    for (const stem of asked) {
+      if (!terms.has(stem)) continue;
+      pages[stem].count += 1;
+      if (pages[stem].urls.length < 3) pages[stem].urls.push(row.final_url ?? row.url);
+    }
+  }
+  return { audited: seen.size, pages };
+}

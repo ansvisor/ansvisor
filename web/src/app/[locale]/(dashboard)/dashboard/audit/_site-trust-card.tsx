@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getSiteTrust } from '@/lib/actions/audits';
+import { ANSVISOR_BOT_GUIDE } from '@/lib/audit/failure';
 import {
   SITE_TRUST_AUTHORS_PATH,
   SITE_TRUST_CHECKS,
@@ -187,6 +188,8 @@ function CheckRow({ check, trust }: { check: SiteTrustCheck; trust: SiteTrust })
   // With a partial read, a check that fails may only not have been read: no
   // advice to add what the site may already have.
   const unread = !ok && !notCounted && trust.complete === false;
+  // Not read because a bot wall turned AnsvisorBot away: the site's to fix.
+  const walled = unread && result?.walled === true;
   // Where to add a missing page: the address the site's language uses
   // ("/hakkimizda"), or English on a read from before the API said.
   const path =
@@ -195,7 +198,21 @@ function CheckRow({ check, trust }: { check: SiteTrustCheck; trust: SiteTrust })
       : (trust.checks[check].suggest ?? SITE_TRUST_DEFAULT_PATHS[check]);
 
   let detail: React.ReactNode;
-  if (unread) {
+  if (walled) {
+    detail = t.rich('walled', {
+      link: (chunks) => (
+        <a
+          href={`${ANSVISOR_BOT_GUIDE}#allow-ansvisorbot`}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-action="siteTrust.letAnsvisorIn"
+          className="font-medium text-foreground underline-offset-2 hover:underline"
+        >
+          {chunks}
+        </a>
+      ),
+    });
+  } else if (unread) {
     detail = t('notAnswered');
   } else if (notCounted) {
     detail = t.rich('checks.authorPages.noAuthors', {
@@ -250,9 +267,11 @@ function CheckRow({ check, trust }: { check: SiteTrustCheck; trust: SiteTrust })
               ? t('passes')
               : notCounted
                 ? t('notCountedLabel')
-                : unread
-                  ? t('notAnsweredLabel')
-                  : t('missingLabel')}
+                : walled
+                  ? t('walledLabel')
+                  : unread
+                    ? t('notAnsweredLabel')
+                    : t('missingLabel')}
           </span>
         </p>
         <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{detail}</p>

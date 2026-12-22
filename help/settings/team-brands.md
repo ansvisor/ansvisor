@@ -22,7 +22,7 @@ Admins always have **All brands**. The sample brand stays visible to everyone. S
 
 ## Invite someone to some brands
 
-In **Settings › Team & access**, click **Invite member**, enter their e-mail and role, then choose **All brands** or **Selected brands** and tick their brands. Pick at least one. The invitation keeps the choice until it's accepted; a brand deleted in the meantime is left out.
+In **Settings › Team & access**, click **Invite member**, enter their e-mail and role, then choose **All brands** or **Selected brands** and tick their brands. Pick at least one. The invitation keeps the choice until it's accepted; a brand deleted in the meantime is left out. Someone invited who signs in without opening the link is taken to the invitation, not to setting up a brand of their own. Only someone new to Ansvisor with a company address sets a password when accepting; a Gmail address, anyone signed in with Google or an account of their own just accepts.
 
 ## Change someone's brands
 

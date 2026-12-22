@@ -68,8 +68,8 @@ const css = readFileSync(join(__dirname, '../../app/globals.css'), 'utf8');
 /** The menu's main items, in order, and their icons' motions. */
 const MAIN_ITEMS = [
   ['Chat', 'twinkle'],
-  ['Prompts', 'turn'],
   ['Visibility', 'bars'],
+  ['Prompts', 'turn'],
   ['Competitors', 'nudge'],
   ['AI Referral Traffic', 'draw'],
   ['Ads', 'call'],

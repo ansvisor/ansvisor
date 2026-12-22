@@ -20,6 +20,8 @@ export const SERVER_ERROR_CODES = [
   'server_error',
   // The demo brand's sample data can't be changed (DEMO_BRAND, lib/subscription-guard.ts).
   'demo_brand',
+  // A brand Ansvisor staff stopped can't be resumed (BRAND_STOPPED, lib/subscription-guard.ts).
+  'brand_stopped',
   // An Admin-only change by someone else (requireAdmin in the team and organization actions).
   'admin_required',
   // The prompt actions' refusals (lib/actions/prompt.ts PromptErrorCode, UX-17).
@@ -32,6 +34,8 @@ export const SERVER_ERROR_CODES = [
   'text_required',
   'limit_check_failed',
   'too_many_prompts',
+  // More runs a day than the workspace may have (setPromptsDailyRuns, 00638).
+  'daily_runs_not_allowed',
 ] as const;
 export type ServerErrorCode = (typeof SERVER_ERROR_CODES)[number];
 

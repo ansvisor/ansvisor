@@ -70,10 +70,19 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  *   topic:<key>    "New area to track", Not now; the key names the topic:
  *                  1–120 characters, no control characters, trimmed
  *   skip:<id>      a focus card's "Skip for now"; the id is the action's
- *   first-moves    Brand Visibility › Overview's "What to do first" band
+ *   first-moves-open
+ *                  Brand Visibility › Overview's goal band, opened with Show
+ *                  suggestions: kept the other way round (FIRST_MOVES_OPEN)
+ *   first-moves    the key the band hid under before it started as one line:
+ *                  still accepted, so a page loaded before a release still
+ *                  saves and a rollback finds it, but no longer read
+ *   new-areas      Today's "Open a new area", a brand's first days, Not now
+ *   this-month-card
+ *                  Brand Visibility › Overview's "Ansvisor this month for you"
+ *   earned-card    Brand Visibility › Overview's "What we earned you"
  */
 const HIDDEN_KEY =
-  /^(?:setup|prompts_check|first-moves|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
+  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|this-month-card-open|earned-card-open|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
 
 export function isNavArea(value: unknown): value is NavArea {
   return typeof value === 'string' && (NAV_AREAS as readonly string[]).includes(value);
@@ -89,8 +98,35 @@ export const isUuid = (value: unknown): value is string =>
 /** The key a focus card's "Skip for now" hides. */
 export const skipKey = (actionId: string) => `skip:${actionId.toLowerCase()}`;
 
-/** The key the Overview's "What to do first" band hides under, for good until shown again. */
-export const FIRST_MOVES_CARD = 'first-moves';
+/**
+ * The key the Overview's goal band is kept open under, for good until hidden
+ * again. The band starts as one line (the owner, 12 Dec 2026), so what is
+ * kept is the opening, not the hiding: Show suggestions keeps the key
+ * (hideCard) and Hide drops it (showCard). No key is one line, for someone
+ * who never chose and someone who hid it alike. A key of its own, not a
+ * value: a value in `hidden` is when a card shows again, and a new key needs
+ * no migration (a few bytes of STATE_MAX_BYTES). The key the band hid under
+ * before, `first-moves`, is still accepted (see HIDDEN_KEY) but no longer
+ * read: whoever hid the band sees it as one line anyway.
+ */
+export const FIRST_MOVES_OPEN = 'first-moves-open';
+
+/** The key Today's "Open a new area" (a brand's first days) hides under when Not now is clicked. */
+export const NEW_AREAS_CARD = 'new-areas';
+
+/** The keys the Overview's value cards hide under, for good until shown again. */
+export const VALUE_CARD_KEYS = { thisMonth: 'this-month-card', earned: 'earned-card' } as const;
+
+/**
+ * The keys the Overview's value cards are kept open under, past a brand's
+ * first days, where they start as one hidden line (the owner, 21 Dec 2026):
+ * Show keeps the key (hideCard) and Hide drops it, as FIRST_MOVES_OPEN does.
+ * A card hidden under VALUE_CARD_KEYS stays hidden either way.
+ */
+export const VALUE_CARD_OPEN_KEYS = {
+  thisMonth: 'this-month-card-open',
+  earned: 'earned-card-open',
+} as const;
 
 /** The key "New area to track"'s Not now snoozes. */
 export const topicKey = (key: string) => `topic:${key.trim()}`;

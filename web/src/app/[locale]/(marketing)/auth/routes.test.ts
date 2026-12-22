@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
  */
 
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn() }));
+vi.mock('@/lib/sso-join', () => ({ joinSsoWorkspace: vi.fn() }));
 
 describe('locale auth routes', () => {
   it('serve the root callback and confirm handlers', async () => {

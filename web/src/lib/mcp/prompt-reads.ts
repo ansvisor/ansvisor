@@ -3,6 +3,7 @@ import { getQueryFanout } from '@/lib/actions/fanout';
 import { getPromptResults } from '@/lib/actions/tracking';
 import { brandAllowed, getPromptVolumesFor } from './data';
 import { asService, latestAnswerAt, newestOf, planPlatforms } from './chat-facts';
+import { SENTIMENT_OFF_NOTE, brandSentimentOn } from './mentions';
 
 /**
  * Chat's Prompts reads (CHAT-20 §9 rows 14, 16, 18): the Query Fan-outs
@@ -118,7 +119,7 @@ export async function listAiAnswersFor(
 ) {
   if (!(await brandAllowed(auth, params.brandId))) return null;
   const limit = params.limit ?? 5;
-  const [read, platforms] = await Promise.all([
+  const [read, platforms, sentimentOn] = await Promise.all([
     // The brand's own answers only: the read filters by brand, so another brand's prompt has none.
     // More than asked, so the plan's platforms still fill the page once the rest are left out.
     asService(() =>
@@ -131,11 +132,14 @@ export async function listAiAnswersFor(
       }),
     ),
     planPlatforms(auth.organizationId!),
+    brandSentimentOn(params.brandId),
   ]);
   const answers = read.results
     .filter((r) => !platforms || platforms.includes(r.platform))
     .slice(0, limit);
   return {
+    // Staff turned the brand's sentiment off (00622): no answer has a tone.
+    ...(sentimentOn ? {} : { sentiment_off: true, sentiment_note: SENTIMENT_OFF_NOTE }),
     answers: answers.map((r) => ({
       id: r.id,
       platform: r.platform,
@@ -143,7 +147,7 @@ export async function listAiAnswersFor(
       region: r.region ?? null,
       mention_count: r.mentionCount,
       citation_count: r.citationCount,
-      sentiment: r.sentiment,
+      sentiment: sentimentOn ? r.sentiment : null,
       visibility_score: r.visibilityScore,
       answer:
         r.response.length > ANSWER_CHARS ? `${r.response.slice(0, ANSWER_CHARS)}…` : r.response,
@@ -152,11 +156,17 @@ export async function listAiAnswersFor(
   };
 }
 
-/** Prompts the volume read takes at most (getPromptVolumesFor's ceiling). */
+/** Prompts the demand read takes at most (getPromptVolumesFor's ceiling). */
 const VOLUMES_READ = 500;
-/** Prompts listed by estimated AI volume. */
+/** Prompts listed, most demand first. */
 const TOP_PROMPTS = 10;
 
+/**
+ * The brand's prompts by demand, for Chat's get_prompt_insights: how many
+ * are High, Medium or Low (as Tracked Prompts shows them), how they split by
+ * intent, and the most searched. No AI search counts (owner, 2026-12-14):
+ * the estimates behind the levels only order the prompts.
+ */
 export async function getPromptInsightsFor(
   auth: McpAuthContext,
   params: { brandId: string; limit?: number },
@@ -164,26 +174,25 @@ export async function getPromptInsightsFor(
   const rows = await getPromptVolumesFor(auth, { brandId: params.brandId, limit: VOLUMES_READ });
   if (!rows) return null;
   const byIntent: Record<string, number> = {};
-  for (const row of rows) byIntent[row.intent] = (byIntent[row.intent] ?? 0) + 1;
+  const byDemand = { high: 0, medium: 0, low: 0, not_enough_data: 0 };
+  for (const row of rows) {
+    byIntent[row.intent] = (byIntent[row.intent] ?? 0) + 1;
+    byDemand[row.demand ?? 'not_enough_data'] += 1;
+  }
   return {
-    prompts_with_volume: rows.length,
-    // The volume read stops at VOLUMES_READ prompts: the sums cover those.
+    prompts_analyzed: rows.length,
+    // The read stops at VOLUMES_READ prompts: the counts cover those.
     truncated: rows.length === VOLUMES_READ,
-    total_est_ai_volume: rows.reduce((sum, row) => sum + (row.est_ai_volume || 0), 0),
+    by_demand: byDemand,
     by_intent: byIntent,
-    top: [...rows]
-      .sort((a, b) => (b.est_ai_volume || 0) - (a.est_ai_volume || 0))
-      .slice(0, params.limit ?? TOP_PROMPTS)
-      .map((row) => ({
-        prompt_id: row.prompt_id,
-        prompt_text: row.prompt_text,
-        intent: row.intent,
-        est_ai_volume: row.est_ai_volume,
-        est_ai_volume_low: row.est_ai_volume_low,
-        est_ai_volume_high: row.est_ai_volume_high,
-        total_google_volume: row.total_google_volume,
-        volume_confidence: row.volume_confidence,
-      })),
+    // The read comes most searched first.
+    top: rows.slice(0, params.limit ?? TOP_PROMPTS).map((row) => ({
+      prompt_id: row.prompt_id,
+      prompt_text: row.prompt_text,
+      intent: row.intent,
+      demand: row.demand,
+      competition: row.competition,
+    })),
     data_as_of: newestOf(rows.map((row) => row.fetched_at)),
   };
 }

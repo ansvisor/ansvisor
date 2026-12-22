@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { ArrowLeft, History, MessageSquareOff, Plus, X } from 'lucide-react';
 import { AgentAvatar } from '@/components/agentic/agent-avatar';
 import { Button } from '@/components/ui/button';
+import { PanelSizeIcon } from '@/components/ui/panel-size';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import type { ChatListItem } from '@/lib/chat/conversations';
@@ -17,12 +18,12 @@ import {
   PANEL_SIZES,
   PANEL_WIDTHS,
   reopenChatId,
-  type PanelSize,
 } from '@/lib/chat/panel';
 import type { ChatThread } from '@/lib/chat/thread';
 import { getDashboardNavLabel } from '@/lib/dashboard-navigation';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { ChatBrandScopeToggle, OtherBrandChatNote, useChatBrandScope } from '../chat-brand-scope';
 import { ChatActionsProvider, useChatActions } from '../chat-actions';
 import { ChatPanelMenu, RenameField } from '../chat-menus';
 import { ChatThreadView } from '../chat-thread-view';
@@ -94,29 +95,6 @@ function PanelTitle({ row }: { row: ChatListItem | null }) {
   return <h2 className="text-sm font-semibold">{t('title')}</h2>;
 }
 
-/** The size group's icons (mockup `.szg`): the panel's share of a window. */
-function SizeIcon({ size }: { size: PanelSize }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden
-      className="size-4 fill-none stroke-current"
-      strokeWidth={1.4}
-    >
-      <rect
-        x="1.5"
-        y="2.5"
-        width="13"
-        height="11"
-        rx="2"
-        fill={size === 'full' ? 'currentColor' : 'none'}
-      />
-      {size === 'compact' && <rect x="10.5" y="2.5" width="4" height="11" fill="currentColor" />}
-      {size === 'wide' && <rect x="7.5" y="2.5" width="7" height="11" fill="currentColor" />}
-    </svg>
-  );
-}
-
 /**
  * Chat's side panel (CHAT-01 items 15–26, mockup `#s-panel-app`): it slides
  * in from the right with the page's chat in it. The header has New chat,
@@ -148,6 +126,7 @@ export function ChatSidePanel() {
   const [started, setStarted] = useState(false);
   const [view, setView] = useState<PanelView>({ kind: 'chat', key: 0, thread: null });
   const [history, setHistory] = useState<HistoryState | null>(null);
+  const { query: scopeQuery } = useChatBrandScope();
   /** The chat in the panel, once it has one: its ⋯ menu, and New chat says it stays in the list. */
   const [row, setRow] = useState<ChatListItem | null>(null);
   /** The panel was off (Chat's page, the editor) with a chat in it: read it again when back. */
@@ -300,7 +279,8 @@ export function ChatSidePanel() {
       return;
     }
     setHistory({ status: 'loading' });
-    const res = await fetch(`/api/chat/conversations?limit=${HISTORY_LIMIT}`, {
+    const scope = scopeQuery ? `&${scopeQuery}` : '';
+    const res = await fetch(`/api/chat/conversations?limit=${HISTORY_LIMIT}${scope}`, {
       cache: 'no-store',
     }).catch(() => null);
     const body = (await res?.json().catch(() => null)) as
@@ -449,7 +429,7 @@ export function ChatSidePanel() {
                     size === option && 'bg-muted text-foreground',
                   )}
                 >
-                  <SizeIcon size={option} />
+                  <PanelSizeIcon size={option} />
                 </button>
               ))}
             </div>
@@ -471,7 +451,10 @@ export function ChatSidePanel() {
         <div data-slot="panel-scroll" className="relative min-h-0 flex-1 overflow-y-auto">
           {history && (
             <nav aria-label={t('history')} className="flex flex-col gap-1 p-3">
-              <h3 className="px-2 pb-1 text-xs font-medium text-muted-foreground">{t('recent')}</h3>
+              <div className="flex items-center justify-between gap-2 px-2 pb-1 text-xs text-muted-foreground">
+                <h3 className="font-medium">{t('recent')}</h3>
+                <ChatBrandScopeToggle />
+              </div>
               {history.status === 'loading' &&
                 [0, 1, 2].map((row) => <Skeleton key={row} className="h-9 w-full" />)}
               {history.status === 'error' && (
@@ -513,6 +496,11 @@ export function ChatSidePanel() {
           )}
           <div className={cn('flex min-h-full flex-col', history && 'hidden')}>
             {tourFocus && <TourLabel topic={tourFocus.topic} />}
+            {row && view.kind === 'chat' && (
+              <div className="px-3 pt-3">
+                <OtherBrandChatNote chatBrandId={row.brandId} onNewChat={newChat} />
+              </div>
+            )}
             {view.kind === 'loading' ? (
               <div role="status" aria-label={t('loading')} className="flex flex-col gap-3 p-4">
                 <Skeleton className="ms-auto h-9 w-3/5" />

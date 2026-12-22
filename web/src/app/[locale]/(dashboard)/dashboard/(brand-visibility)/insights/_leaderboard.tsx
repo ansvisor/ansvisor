@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUp } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { useBrandShine } from '@/hooks/use-brand-shine';
 import type { CompetitorComparisonEntry, ProviderComparisonRow } from '@/lib/actions/tracking';
 import { coverage } from '@/lib/insights-kpis';
 import { numberFormat } from '@/lib/number-format';
@@ -24,7 +25,10 @@ import { arrowChange, TONE_TEXT } from './kpi-format';
  * The leaderboard (VIS-004), as in the v2 mockup: ranks 1 and 2, the brands
  * around yours and "Show all"; each brand's score, change, Coverage and share
  * of voice; and under your row, the gap to the brand ahead and the platform
- * where it leads you most.
+ * where it leads you most. Each brand's line counts the prompts it shows up
+ * in, mentioned or cited, out of the prompts with answers (20/200 prompts).
+ * A brand whose figures are old (`stale`, lib/brand-freshness) shows no change,
+ * nor does a brand in its first days (`firstDays`, lib/insights-first-days).
  */
 export function Leaderboard({
   brands,
@@ -33,6 +37,8 @@ export function Leaderboard({
   answers,
   competitorsHref = (competitorId) =>
     competitorId ? `/dashboard/competitors?competitor=${competitorId}` : '/dashboard/competitors',
+  stale = false,
+  firstDays = false,
   className,
 }: {
   /** Brands in rank order, yours included. */
@@ -50,6 +56,10 @@ export function Leaderboard({
    * range, so Competitors shows the same period and the same goal.
    */
   competitorsHref?: (competitorId?: string) => string;
+  /** The brand's figures are old: nothing came in to move them, so no change shows. */
+  stale?: boolean;
+  /** The brand's first days: a day or two compare next to nothing, so no change shows. */
+  firstDays?: boolean;
   className?: string;
 }) {
   const t = useTranslations('insights.leaderboard');
@@ -60,10 +70,10 @@ export function Leaderboard({
   const [expandedFor, setExpandedFor] = useState<CompetitorComparisonEntry[] | null>(null);
   const expanded = expandedFor === brands;
 
-  const { items, hidden } = leaderboardLines(
-    brands.length,
-    brands.findIndex((b) => b.isOwnBrand),
-  );
+  const ownIndex = brands.findIndex((b) => b.isOwnBrand);
+  const { items, hidden } = leaderboardLines(brands.length, ownIndex);
+  // The light across your row: once a session, and when the pointer comes on it.
+  const shine = useBrandShine('leaderboard', ownIndex >= 0);
   const lines: LeaderboardItem[] = expanded
     ? brands.map((_, index) => ({ kind: 'brand', index }))
     : items;
@@ -114,14 +124,16 @@ export function Leaderboard({
             }
 
             const entry = brands[line.index];
-            const change = lowSample ? null : arrowChange(entry.scoreChange, locale);
+            const change =
+              lowSample || stale || firstDays ? null : arrowChange(entry.scoreChange, locale);
             return (
               <li key={`${line.index}-${entry.competitorId ?? entry.name}`}>
                 <div
                   className={cn(
                     'flex items-center gap-2.5 rounded-lg border px-3 py-2',
-                    entry.isOwnBrand && 'border-foreground/20 bg-muted',
+                    entry.isOwnBrand && 'brand-shine border-foreground/20 bg-muted',
                   )}
+                  {...(entry.isOwnBrand ? shine : {})}
                 >
                   <span className="w-5 shrink-0 text-center text-xs font-semibold tabular-nums text-muted-foreground">
                     {f.number(line.index + 1)}
@@ -146,6 +158,8 @@ export function Leaderboard({
                     </span>
                     <span className="block truncate text-xs tabular-nums text-muted-foreground">
                       {t('coverageSov', {
+                        visible: f.number(entry.visiblePrompts),
+                        prompts: f.number(entry.promptCount),
                         coverage: percent(coverage(entry.visiblePrompts, entry.promptCount)),
                         sov: percent(shares[line.index]),
                       })}

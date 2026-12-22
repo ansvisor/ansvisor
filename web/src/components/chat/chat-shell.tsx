@@ -595,7 +595,7 @@ function ChatShellFrame({ menuOpen, children }: { menuOpen: boolean; children: R
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="w-64 bg-sidebar p-0 sm:max-w-64"
+          className="menu-surface w-64 bg-sidebar p-0 sm:max-w-64"
         >
           <SheetTitle className="sr-only">{t('label')}</SheetTitle>
           <ChatMenu

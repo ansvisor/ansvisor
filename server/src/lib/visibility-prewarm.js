@@ -192,11 +192,12 @@ export const CACHE_DROP_TIMEOUT_MS = 15_000;
  * /api/internal/visibility-invalidate, the web's
  * lib/visibility-cache/invalidate.ts), after a change the cache's data
  * version doesn't see: a recount (brand-recount.js) rewrites the counts of
- * answers already stored, not the answers. Asked whenever the web can be
- * reached (PUBLIC_APP_URL and CRON_SECRET), the pre-warm flag aside: a web
- * app with its cache off has nothing to drop and says so. Fire-and-forget:
- * the promise it returns (for tests) settles once the web answered or
- * didn't, and never rejects.
+ * answers already stored, not the answers, and a demo rebuild
+ * (demo/index.js) writes its answers again with the same ids and times.
+ * Asked whenever the web can be reached (PUBLIC_APP_URL and CRON_SECRET),
+ * the pre-warm flag aside: a web app with its cache off has nothing to drop
+ * and says so. Fire-and-forget: the promise it returns (for tests) settles
+ * once the web answered or didn't, and never rejects.
  *
  * @param {string} brandId
  * @param {{ env?: NodeJS.ProcessEnv, fetchImpl?: typeof fetch, timeoutMs?: number }} [options]

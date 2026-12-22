@@ -39,6 +39,9 @@ import {
 import { PagesCard } from './_pages-card';
 import { ConversionsSection } from './_conversions';
 import { AiPipelineSection } from './_ai-pipeline';
+import { RevenueLedgerSection } from './_revenue-ledger';
+import { ChangeRevenueCard } from './_change-revenue';
+import { SurveyCard } from './_survey-card';
 import { TrafficKpis } from './_kpis';
 import { VisitListSourceNote } from './_visit-list-note';
 import { EngagedCell, KeyEventsCell, PlatformValueNote } from './_platform-value';
@@ -711,6 +714,22 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     />
   );
 
+  // The Revenue ledger (00612): what AI visitors brought, at the top of its
+  // tab, above the two cards the tab held before, which stay as they were.
+  const ledgerSection = (
+    <RevenueLedgerSection
+      brandId={brand.id}
+      dateWindow={dateWindow}
+      rangeLabel={rangeSubLabel}
+      summary={summary}
+      ga={sourcesFailed ? null : (sources?.ga ?? null)}
+      canConnect={canManage}
+      onConnected={refreshSources}
+      conversionsEnabled={conversions !== null}
+      exportActions={<TableExport exporter={exporter} section="ledger" />}
+    />
+  );
+
   // HubSpot's AI-sourced contacts, deals and revenue (#2140), after the conversions.
   const pipelineSection = (
     <AiPipelineSection
@@ -892,6 +911,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
           <SnippetDialog
             trackingCode={brand.trackingCode}
             conversions={conversions}
+            survey={brand.surveyEnabled}
             domain={primaryDomain}
             open={codeOpen}
             onOpenChange={setCodeOpen}
@@ -918,6 +938,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                 <SnippetBanner
                   trackingCode={brand.trackingCode}
                   conversions={conversions}
+                  survey={brand.surveyEnabled}
                   check={
                     sources
                       ? {
@@ -961,7 +982,13 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                           <div className="flex items-center gap-2">
                             <CardTitle className="font-medium text-sm">{trendTitle}</CardTitle>
                             {trendView === 'google' && (
-                              <NeedsTag provider="google-search-console" />
+                              <NeedsTag
+                                provider="google-search-console"
+                                connected={
+                                  sources !== null &&
+                                  googleSourceStatus(sources.gsc) === 'connected'
+                                }
+                              />
                             )}
                           </div>
                           {/* By platform, or AI visits against Google clicks (AT-008, spec §3.3). */}
@@ -1171,8 +1198,12 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
 
           {tab === 'conversions' && (
             <TrafficTabPanel id="conversions">
+              {ledgerSection}
+              {/* Under the ledger: each changed page's AI revenue, 30 days before and after (00620). */}
+              <ChangeRevenueCard brandId={brand.id} />
               {conversionsSection}
               {pipelineSection}
+              <SurveyCard brand={brand} dateWindow={dateWindow} rangeLabel={rangeSubLabel} />
             </TrafficTabPanel>
           )}
 

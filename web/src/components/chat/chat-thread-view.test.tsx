@@ -69,8 +69,39 @@ vi.mock('@/components/providers/ai-usage-provider', () => ({
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
+// "Add workspace page" (2026-12-05): its list is the menu's (workspace-pages.test.ts); here, one page.
+const TRACKED = vi.hoisted(() => ({
+  href: '/dashboard/prompts/tracked',
+  label: 'Tracked Prompts',
+}));
+vi.mock('./composer/workspace-page-picker', () => ({
+  WorkspacePagePicker: ({
+    onPick,
+    onOpen,
+  }: {
+    onPick: (page: typeof TRACKED) => void;
+    onOpen?: (page: typeof TRACKED) => void;
+  }) => (
+    <>
+      <button type="button" data-action="composer.addWorkspacePage" onClick={() => onPick(TRACKED)}>
+        Add workspace page
+      </button>
+      {onOpen && (
+        <button
+          type="button"
+          data-action="composer.openWorkspacePage"
+          onClick={() => onOpen(TRACKED)}
+        >
+          Open with Chat
+        </button>
+      )}
+    </>
+  ),
+}));
+
 const { ChatThreadView } = await import('./chat-thread-view');
 const { PageChipContext } = await import('./page-chip');
+const { ChatPanelContext } = await import('./panel/chat-panel-context');
 const { uploadChatFile } = await import('@/lib/chat/upload-client');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -416,6 +447,126 @@ describe('ChatThreadView', () => {
       },
       references: [chart],
     });
+  });
+
+  it('on Chat, sends the page picked with Add workspace page as its context; × takes it out', async () => {
+    await render();
+    const add = () => container.querySelector('[data-action="composer.addWorkspacePage"]');
+    expect(add()).not.toBeNull();
+    await act(async () => (add() as HTMLButtonElement).click());
+    // The pick is a chip, the box asks about it, and the picker steps aside.
+    expect(container.querySelector('[data-slot="composer-context"]')!.textContent).toContain(
+      'Tracked Prompts',
+    );
+    expect(box().placeholder).toContain('Ask about Tracked Prompts');
+    expect(add()).toBeNull();
+    await type('Which lost visibility?');
+    await enter();
+    const sent = calls.find((c) => c.url === '/api/chat/runs')!;
+    const body = JSON.parse(String(sent.init!.body));
+    expect(body.context).toEqual({
+      route: '/dashboard/prompts/tracked',
+      chips: [{ key: 'page', label: 'Tracked Prompts' }],
+    });
+    expect(body.origin).toBeUndefined();
+    await act(async () =>
+      (container.querySelector('[data-action="composer.removeChip"]') as HTMLButtonElement).click(),
+    );
+    expect(add()).not.toBeNull();
+  });
+
+  describe('Open with Chat (2026-12-05)', () => {
+    const panel = { setup: { enabled: true }, openChat: vi.fn(), show: vi.fn() };
+    async function renderInPanelProvider(enabled = true) {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <RoleProvider role="admin">
+              <ChatPanelContext.Provider value={{ ...panel, setup: { enabled } } as never}>
+                <ChatThreadView
+                  thread={null}
+                  variant="home"
+                  defaultMode="ask_first"
+                  fullAutoOpen={false}
+                />
+              </ChatPanelContext.Provider>
+            </RoleProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    }
+    const open = () =>
+      container.querySelector<HTMLButtonElement>('[data-action="composer.openWorkspacePage"]');
+    beforeEach(() => {
+      panel.openChat.mockClear();
+      panel.show.mockClear();
+      nav.push.mockClear();
+    });
+
+    it('before a chat starts, opens the page with the panel as it opens there', async () => {
+      await renderInPanelProvider();
+      await act(async () => open()!.click());
+      expect(panel.show).toHaveBeenCalledOnce();
+      expect(panel.openChat).not.toHaveBeenCalled();
+      expect(nav.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
+    });
+
+    it('once the chat has started, opens the page with this chat in the panel', async () => {
+      await renderInPanelProvider();
+      await type('Why did citations drop?');
+      await enter();
+      await act(async () => open()!.click());
+      expect(panel.openChat).toHaveBeenCalledWith(CHAT);
+      expect(panel.show).not.toHaveBeenCalled();
+      expect(nav.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
+    });
+
+    it('after an answer about the picked page, offers to open it; Keep chatting here puts it away', async () => {
+      await renderInPanelProvider();
+      const card = () => container.querySelector('[data-slot="open-workspace-page-card"]');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="composer.addWorkspacePage"]')!
+          .click(),
+      );
+      await type('Which lost visibility?');
+      await enter();
+      expect(card()!.textContent).toContain('Open Tracked Prompts with Chat beside it?');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="openWorkspacePage.open"]')!
+          .click(),
+      );
+      expect(panel.openChat).toHaveBeenCalledWith(CHAT);
+      expect(nav.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="openWorkspacePage.keep"]')!
+          .click(),
+      );
+      expect(card()).toBeNull();
+    });
+
+    it('offers nothing under an answer to a question sent without a page', async () => {
+      await renderInPanelProvider();
+      await type('Why did citations drop?');
+      await enter();
+      expect(container.querySelector('[data-slot="open-workspace-page-card"]')).toBeNull();
+    });
+
+    it('is not offered with the side panel off for this person', async () => {
+      await renderInPanelProvider(false);
+      expect(open()).toBeNull();
+      await render();
+      expect(open()).toBeNull();
+    });
+  });
+
+  it('offers no workspace page in the side panel, nor where a page gives its own chips', async () => {
+    await render({ variant: 'panel', onConversation: vi.fn() });
+    expect(container.querySelector('[data-action="composer.addWorkspacePage"]')).toBeNull();
+    await render({ variant: 'dock', chips: [{ key: 'page', label: 'Suggestion' }] });
+    expect(container.querySelector('[data-action="composer.addWorkspacePage"]')).toBeNull();
   });
 
   it("sends the page's view with its chips, read as the message goes (the owner's plan, item 8)", async () => {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { BarChart3, CreditCard, Download, Loader2, MoreHorizontal, Plug } from 'lucide-react';
+import { BarChart3, CreditCard, Download, MoreHorizontal, Plug } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +27,8 @@ import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import type { LocationsWarning } from './_usage-cards';
 import { useDataSourcesDismissed } from './_data-sources-panel';
+import { InfoTip } from '@/components/settings/info-tip';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 
 /**
  * The Prompts page's header pieces (the owner's one-row mockup, 2026-11-30,
@@ -38,25 +40,37 @@ import { useDataSourcesDismissed } from './_data-sources-panel';
  */
 
 /**
- * "233 tracked · 709 prompt locations left on your plan", under the Prompts
- * title: the tracked prompts (Tracked's count), and the prompt locations the
- * plan has free. Each part shows once it is known; the second is left out
+ * "233 tracked · 709 left on your plan (i)", under the Prompts title: the
+ * tracked prompts (Tracked's count), and the prompt locations the plan has
+ * free, said short with what they count behind the (i) (owner, 12 Dec 2026:
+ * "prompt locations" read as jargon there). Each part shows once it is
+ * known; the second is left out
  * with no limit (self-hosted) and once the plan ended, which the table's
  * status line says. The line keeps its height while they load, so the
- * header doesn't move.
+ * header doesn't move. A paused brand tracks none of its prompts: "49
+ * prompts · tracking paused", every prompt counted, paused ones too, as
+ * Visibility's Overview counts them (the owner's mockup of 11 Dec 2026),
+ * never "0 tracked" beside its 49.
  */
 export function PromptsSummaryLine({
   tracked,
+  pausedBrandPrompts,
   locationsLeft,
 }: {
   /** Tracked prompts (Active + New); undefined until the prompts are read. */
   tracked?: number;
+  /** The brand is paused: all its prompts, once read; undefined otherwise. */
+  pausedBrandPrompts?: number;
   /** The plan's free prompt locations; null when there is none to say. */
   locationsLeft: number | null;
 }) {
   const t = useTranslations('prompts.header.summary');
   const parts = [
-    tracked !== undefined ? t('tracked', { count: tracked }) : null,
+    pausedBrandPrompts !== undefined
+      ? t('pausedBrand', { count: pausedBrandPrompts })
+      : tracked !== undefined
+        ? t('tracked', { count: tracked })
+        : null,
     locationsLeft !== null ? t('locationsLeft', { count: locationsLeft }) : null,
   ].filter((part): part is string => part !== null);
   return (
@@ -70,6 +84,9 @@ export function PromptsSummaryLine({
           {part}
         </span>
       ))}
+      {locationsLeft !== null && (
+        <InfoTip label={t('locationsLeftLabel')} text={t('locationsLeftTip')} />
+      )}
     </p>
   );
 }
@@ -206,14 +223,14 @@ export interface PromptsTabCounts {
 
 /**
  * The Prompts page's tabs, one row (the owner's mockup, 2026-11-30): Tracked,
- * Suggestions, Topics, Fan-outs and Volumes, each its own route
- * (PROMPT-001), in the menu's order (PROMPTS_SECTIONS). Volumes was named
- * Insights; its address stays /dashboard/prompts/insights, so every link to
- * it still opens it. A click moves the page in place, as the tabs it replaces
- * did; the links' addresses let a new tab open on the same view. Tracked,
+ * Suggestions, Topics and Fan-outs, each its own route (PROMPT-001), in the
+ * menu's order (PROMPTS_SECTIONS). Volumes is gone (2026-12-14): its address,
+ * /dashboard/prompts/insights, opens Tracked. A click moves the page in place,
+ * as the tabs it replaces did; the links' addresses let a new tab open on the
+ * same view. Tracked,
  * Suggestions and Topics carry their counts once known, and each tab the
  * menu's dot for its page (Tracked's green or yellow, Suggestions' yellow).
- * All five are the menu's one Prompts section, so menu access shows or
+ * All four are the menu's one Prompts section, so menu access shows or
  * hides them together, with the Prompts line.
  */
 export function PromptsTabs({
@@ -234,7 +251,6 @@ export function PromptsTabs({
     suggestions: t('view.suggestions'),
     topics: tNav('topics'),
     'fan-outs': t('tabs.fanouts'),
-    insights: t('tabs.volumes'),
   };
   const countOf: Partial<Record<PromptsSection['slug'], number | undefined>> = {
     tracked: counts.tracked,
@@ -292,7 +308,13 @@ type ListCounts = { brandId: string; suggestions?: number; topics?: number };
  * leaves the tabs without their counts: nothing else waits on them.
  */
 export function usePromptListCounts(brandId: string | null, version: number) {
-  const [counts, setCounts] = useState<ListCounts | null>(null);
+  // The brand's last counts show at once on a visit back; the read below replaces them.
+  const [counts, setCounts] = useState<ListCounts | null>(() =>
+    brandId ? (peekRead<ListCounts>(readKey(brandId, 'promptListCounts')) ?? null) : null,
+  );
+  useEffect(() => {
+    if (counts?.brandId) rememberRead(readKey(counts.brandId, 'promptListCounts'), counts);
+  }, [counts]);
 
   useEffect(() => {
     if (!brandId) return;
@@ -328,7 +350,12 @@ export function usePromptListCounts(brandId: string | null, version: number) {
   );
 
   // Another brand's counts never show while the new brand's load.
-  const current = counts?.brandId === brandId ? counts : null;
+  const current =
+    counts?.brandId === brandId
+      ? counts
+      : brandId
+        ? (peekRead<ListCounts>(readKey(brandId, 'promptListCounts')) ?? null)
+        : null;
   return { suggestions: current?.suggestions, topics: current?.topics, report };
 }
 
@@ -357,7 +384,7 @@ export function LocationFilter({
       onValueChange={(v) => onChange(!v || v === '__all__' ? '' : String(v))}
       items={items}
     >
-      <SelectTrigger className="h-8 w-44 text-xs" aria-label={t('label')}>
+      <SelectTrigger className="h-8 text-xs" aria-label={t('label')}>
         <SelectValue placeholder={t('all')}>
           {(v) => (v && v !== '__all__' ? formatRegionDisplay(String(v), locale) : t('all'))}
         </SelectValue>
@@ -449,76 +476,6 @@ export function PlanEndedLine({ planHref }: { planHref?: string }) {
           </Link>
         </>
       )}
-    </p>
-  );
-}
-
-/**
- * "● Volume and competition missing for 2 prompts · Analyze": active prompts
- * without a volume, whose Volume and Competition stay empty until their
- * volume is analyzed. The prompts themselves are tracked (visibility,
- * mentions, citations, positions): only these two columns are missing.
- * Analyze runs the volume analysis for them, as the banner's button did, and
- * says so to a screen reader; it is left out for members, and says so when
- * the month's analyses are used up.
- */
-export function NotAnalyzedLine({
-  count,
-  onAnalyze,
-  analyzing = false,
-  progress = null,
-  limitReached = false,
-}: {
-  count: number;
-  /** Undefined for members, who can't analyze. */
-  onAnalyze?: () => void;
-  analyzing?: boolean;
-  /** The run's own count, once it reports one. */
-  progress?: { done: number; total: number } | null;
-  /** The month's volume analyses are used up. */
-  limitReached?: boolean;
-}) {
-  const t = useTranslations('prompts.header.notAnalyzed');
-  const format = useFormatter();
-  return (
-    <p
-      data-not-analyzed
-      className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
-      title={limitReached ? t('limitHint') : t('hint')}
-    >
-      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-      <span>{t('count', { count })}</span>
-      {onAnalyze && analyzing ? (
-        <>
-          <span aria-hidden>·</span>
-          <span role="status" className="inline-flex items-center gap-1">
-            <Loader2 aria-hidden className="h-3 w-3 animate-spin" />
-            {progress
-              ? t('analyzingProgress', {
-                  done: format.number(progress.done),
-                  total: format.number(progress.total),
-                })
-              : t('analyzing')}
-          </span>
-        </>
-      ) : limitReached ? (
-        <>
-          <span aria-hidden>·</span>
-          <span>{t('limitReached')}</span>
-        </>
-      ) : onAnalyze ? (
-        <>
-          <span aria-hidden>·</span>
-          <button
-            type="button"
-            onClick={onAnalyze}
-            aria-label={t('analyzeLabel', { count })}
-            className="rounded-sm font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            {t('analyze')}
-          </button>
-        </>
-      ) : null}
     </p>
   );
 }

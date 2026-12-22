@@ -3,6 +3,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { journeyEventLimiter, trafficLimiter } from '../middleware/rate-limiter.js';
 import logger from '../lib/logger.js';
 import { isOrgActiveCached } from '../lib/active-subscriptions.js';
+import { noteConversionTag, testEvent } from '../lib/conversion-tag-status.js';
 import { findVisitOf } from '../lib/traffic-visits.js';
 import { visitorKey as anonymousVisitorKey } from '../lib/visitor-key.js';
 import {
@@ -13,6 +14,9 @@ import {
 } from '../lib/ai-sources.js';
 import { buildTrackingScript } from '../lib/tracking-script.js';
 import { VISITOR_LIMITS, eventRow } from '../lib/traffic-events.js';
+import { surveyCopy, surveyRow } from '../lib/traffic-survey.js';
+import { countThankYouPages, dropThankYouPages, thankYouTest } from '../lib/thank-you-pages.js';
+import { SITE_EVENT_ORIGINS, dropSiteEvents, recordSiteEvent } from '../lib/site-events.js';
 
 const router = Router();
 
@@ -116,9 +120,25 @@ router.post('/track/:trackingCode', trafficLimiter, trackBody, async (req, res) 
     if (!(await storesFor(brand.organization_id))) return res.status(204).end();
 
     // A journey's pageview or conversion (CE-017), from a snippet installed
-    // with conversions on: stored only while the brand has them on.
+    // with conversions on: stored only while the brand has them on. A test
+    // (00615) is noted on the brand, never stored, and never a visit.
     if (body.k === 'pv' || body.k === 'cv') {
       await storeEvent(brand.id, body);
+      return res.status(204).end();
+    }
+    // The snippet sends no visit for a test; one marked as a test isn't
+    // counted, and a survey answer from a test isn't kept.
+    if (body.test === 1) return res.status(204).end();
+
+    // The thank-you survey (00613): after a conversion the snippet asks
+    // whether to show the card (k: "sq"), and the yes brings its words in
+    // the page's language; a visitor's answer comes as k: "sv".
+    if (body.k === 'sq') {
+      if (!(await surveyOn(brand.id))) return res.status(204).end();
+      return res.status(200).json({ survey: true, copy: surveyCopy(body.l) });
+    }
+    if (body.k === 'sv') {
+      await storeSurveyAnswer(brand.id, body);
       return res.status(204).end();
     }
 
@@ -253,11 +273,30 @@ async function storesFor(orgId) {
  * (VISITOR_LIMITS) stores no more, so whatever a sender does, a journey's
  * reads (00287, 00288) stay bounded. Best effort: an order sent again
  * counts once (its unique ref), anything else that fails is logged.
+ *
+ * An event the tag sent (not the Shopify pixel's order) also notes that the
+ * tag works (conversion-tag-status.js, 00615). A test from the Settings
+ * card's Test link (testEvent) is never stored as a journey's event: it
+ * notes only that, and its conversion; a test pageview on one of the
+ * brand's thank-you pages is a test conversion of its goal (00616).
+ *
+ * A pageview stored on a thank-you page counts as its conversion, and a
+ * call, a form or a Shopify order stored takes the visitor's thank-you page
+ * conversions of its goal from just before away (thank-you-pages.js).
+ *
+ * The page's own analytics events and embedded forms (00619) are stored
+ * only when they aren't one already counted (site-events.js), then take a
+ * thank-you page's conversion of their goal away. A call, a form or a
+ * Shopify order stored takes the visitor's analytics and embedded
+ * conversions of its class from just before away, and one that names the
+ * order an analytics event named first takes its place: the site's own
+ * count wins.
  */
 async function storeEvent(brandId, body) {
   // What can't be stored needs no look at the brand.
-  const row = eventRow(brandId, body);
-  if (!row) return;
+  let test = testEvent(body);
+  const row = test ? null : eventRow(brandId, body);
+  if (!test && !row) return;
   try {
     const { data: brand, error } = await supabaseAdmin
       .from('brands')
@@ -266,6 +305,15 @@ async function storeEvent(brandId, body) {
       .single();
     if (error) throw new Error(error.message);
     if (!brand?.conversions_enabled) return;
+    test = await thankYouTest(brandId, test, body.u);
+    if (test || row.origin !== 'shopify') await noteConversionTag(brandId, test);
+    if (!row) return;
+    // The page's analytics or an embedded form: the database decides, the
+    // visitor's day limit too.
+    if (SITE_EVENT_ORIGINS.includes(row.origin)) {
+      if (await recordSiteEvent(brandId, row)) await dropThankYouPages(brandId, row);
+      return;
+    }
     // Its pageviews in the attribution window, or its conversions in a day,
     // read up to the limit through the journey index.
     const limit = VISITOR_LIMITS[row.kind];
@@ -279,10 +327,82 @@ async function storeEvent(brandId, body) {
       .limit(limit.max);
     if (countError) throw new Error(countError.message);
     if ((earlier?.length ?? 0) >= limit.max) return;
-    const { error: insertError } = await supabaseAdmin.from('ai_traffic_events').insert(row);
-    if (insertError && insertError.code !== '23505') throw new Error(insertError.message);
+    if (!(await insertEvent(brandId, row))) return;
+    if (row.kind === 'page') await countThankYouPages(brandId, row, body.u);
+    else {
+      await dropThankYouPages(brandId, row);
+      await dropSiteEvents(brandId, row);
+    }
   } catch (err) {
     logger.error({ err }, 'traffic event store failed');
+  }
+}
+
+/**
+ * Inserts a journey's row; true when stored. An order sent again counts
+ * once (its unique ref): nothing new follows, unless the page's analytics
+ * told the same order in the 30 minutes before, when the site's own call
+ * or Shopify order takes its place.
+ */
+async function insertEvent(brandId, row) {
+  const insert = () => supabaseAdmin.from('ai_traffic_events').insert(row);
+  let { error } = await insert();
+  if (error?.code === '23505' && row.order_ref && (await dropSiteEvents(brandId, row)) > 0) {
+    ({ error } = await insert());
+  }
+  if (!error) return true;
+  if (error.code !== '23505') throw new Error(error.message);
+  return false;
+}
+
+/**
+ * Whether the brand asks the thank-you survey (00613): it has the survey on,
+ * and conversions too, whose tag (data-c) the card needs. Read here, not
+ * with the brand above, as the conversions setting is: a server deployed
+ * before 00613 then fails only the survey, never the visits. A read that
+ * fails shows no card.
+ */
+async function surveyOn(brandId) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('brands')
+      .select('conversions_enabled, survey_enabled')
+      .eq('id', brandId)
+      .single();
+    if (error) throw new Error(error.message);
+    return data?.conversions_enabled === true && data?.survey_enabled === true;
+  } catch (err) {
+    logger.warn({ err }, 'traffic survey setting read failed; no card shown');
+    return false;
+  }
+}
+
+/**
+ * Stores a thank-you survey answer (traffic-survey.js) for a brand that has
+ * the survey on. A visitor id past its day's limit (VISITOR_LIMITS.survey)
+ * stores no more. Best effort: the answer's beacon can't be sent again, so
+ * a failure is logged.
+ */
+async function storeSurveyAnswer(brandId, body) {
+  // What can't be stored needs no look at the brand.
+  const row = surveyRow(brandId, body);
+  if (!row) return;
+  try {
+    if (!(await surveyOn(brandId))) return;
+    const limit = VISITOR_LIMITS.survey;
+    const { data: earlier, error: countError } = await supabaseAdmin
+      .from('ai_survey_answers')
+      .select('id')
+      .eq('brand_id', brandId)
+      .eq('visitor_id', row.visitor_id)
+      .gte('occurred_at', new Date(Date.now() - limit.windowMs).toISOString())
+      .limit(limit.max);
+    if (countError) throw new Error(countError.message);
+    if ((earlier?.length ?? 0) >= limit.max) return;
+    const { error: insertError } = await supabaseAdmin.from('ai_survey_answers').insert(row);
+    if (insertError) throw new Error(insertError.message);
+  } catch (err) {
+    logger.error({ err }, 'traffic survey answer store failed');
   }
 }
 

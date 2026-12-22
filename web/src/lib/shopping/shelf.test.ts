@@ -104,6 +104,61 @@ describe('buildShelf', () => {
     ]);
   });
 
+  it("says when other shops sell every one of the brand's products on a shelf", () => {
+    const own = (over: Partial<ShelfCardRow>) => card({ matched_brand_role: 'own', ...over });
+    const rows = buildShelf(
+      [
+        // Only a marketplace and a reseller sell the brand's products.
+        own({ prompt_id: 'pe', prompt_result_id: 're', merchant_kind: 'marketplace' }),
+        own({ prompt_id: 'pe', prompt_result_id: 're', position: 1, merchant_kind: 'reseller' }),
+        // One of them on its own site.
+        own({ prompt_id: 'ps', prompt_result_id: 'rs', merchant_kind: 'marketplace' }),
+        own({ prompt_id: 'ps', prompt_result_id: 'rs', position: 1, merchant_kind: 'own' }),
+        // A shop not yet classified isn't taken for someone else's.
+        own({ prompt_id: 'pu', prompt_result_id: 'ru', merchant_kind: null }),
+        // Not on the shelf at all.
+        card({ prompt_id: 'pa', prompt_result_id: 'ra' }),
+      ],
+      NOW,
+    );
+    const byPrompt = Object.fromEntries(rows.map((row) => [row.promptId, row]));
+    expect(byPrompt.pe.siteMissing).toBe(true);
+    expect(byPrompt.pe.cards.map((c) => c.elsewhere)).toEqual([true, true]);
+    expect(byPrompt.ps.siteMissing).toBe(false);
+    expect(byPrompt.ps.cards.map((c) => c.elsewhere)).toEqual([true, false]);
+    expect(byPrompt.pu.siteMissing).toBe(false);
+    expect(byPrompt.pa.siteMissing).toBe(false);
+    // A competitor's card is never "elsewhere".
+    expect(byPrompt.pa.cards[0].elsewhere).toBe(false);
+  });
+
+  it("marks a shelf the brand isn't on when its answer names the brand", () => {
+    const rows = buildShelf(
+      [
+        card({ prompt_id: 'pm', prompt_result_id: 'rm', mention_count: 2 }),
+        card({ prompt_id: 'pn', prompt_result_id: 'rn', mention_count: 0 }),
+        card({ prompt_id: 'pu', prompt_result_id: 'ru' }),
+        card({
+          prompt_id: 'po',
+          prompt_result_id: 'ro',
+          matched_brand_role: 'own',
+          mention_count: 3,
+        }),
+        // An older answer named it; the latest didn't.
+        card({ prompt_id: 'pl', prompt_result_id: 'rl', mention_count: 0 }),
+        card({
+          prompt_id: 'pl',
+          prompt_result_id: 'rl0',
+          created_at: '2026-10-26T08:00:00Z',
+          mention_count: 1,
+        }),
+      ],
+      NOW,
+    );
+    const mentioned = Object.fromEntries(rows.map((row) => [row.promptId, row.mentioned]));
+    expect(mentioned).toEqual({ pm: true, pn: false, pu: false, po: false, pl: false });
+  });
+
   it('shows a few products a shelf, and leaves out cards without a question', () => {
     const rows = buildShelf(
       [
@@ -358,6 +413,25 @@ describe('isIdeasShelf', () => {
     expect(isIdeasShelf([])).toBe(false);
   });
 
+  it('leaves ideas off a shelf of products, and out of its slots', () => {
+    const cards = [
+      idea({ position: 0, product_title: 'Classic trench coat' }),
+      idea({ position: 1, product_title: 'Softshell jacket' }),
+      card({ position: 2, product_title: 'Rain Shell 2' }),
+      card({ position: 3, product_title: 'Field Parka', matched_brand_role: 'own' }),
+    ];
+    const [row] = buildShelf(cards, NOW);
+    expect(row.ideas).toBe(false);
+    expect(row.cards.map((c) => [c.rank, c.title])).toEqual([
+      [1, 'Rain Shell 2'],
+      [2, 'Field Parka'],
+    ]);
+    expect(row.ownRank).toBe(2);
+    expect(shelfStats(cards)).toMatchObject({ slots: 2, ownSlots: 1 });
+    // A shelf of ideas only still shows them.
+    expect(buildShelf([idea({})], NOW)[0].cards).toHaveLength(1);
+  });
+
   it('marks the row from its latest shelf, and lists such rows after the product shelves', () => {
     const rows = buildShelf(
       [
@@ -376,6 +450,10 @@ describe('isIdeasShelf', () => {
       ['pp', false, null],
       ['po', false, 1],
       ['pi', true, null],
+    ]);
+    // A shelf of ideas is never "named, not on the shelf".
+    expect(buildShelf([idea({ mention_count: 2 })], NOW).map((row) => row.mentioned)).toEqual([
+      false,
     ]);
   });
 });

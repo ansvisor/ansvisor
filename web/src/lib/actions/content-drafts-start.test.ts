@@ -772,6 +772,21 @@ describe('importContentPage', () => {
     vi.unstubAllGlobals();
   });
 
+  it('says when only the start of a long page was read', async () => {
+    vi.stubGlobal(
+      'fetch',
+      answer(200, {
+        url: 'https://northwind.example/all',
+        title: 'All',
+        html: '<h1>All</h1>',
+        partial: true,
+      }),
+    );
+    const read = await importContentPage(BRAND, 'https://northwind.example/all');
+    expect('page' in read && read.page.partial).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
   it('names why the page couldn’t be read, and an unknown answer as failed', async () => {
     vi.stubGlobal('fetch', answer(422, { code: 'http_error', status: 404 }));
     await expect(importContentPage(BRAND, 'https://northwind.example/x')).resolves.toEqual({

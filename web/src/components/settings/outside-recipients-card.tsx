@@ -25,8 +25,8 @@ import { parseRecipients } from '@/lib/pulse-recipients';
  * Settings › Notifications, "Send to people outside the workspace" (Admins):
  * each brand's Pulse settings (pulse_settings, 00036 and 00187), saved
  * through /api/settings/pulse as before. The addresses get the brand's
- * Daily Pulse at its frequency, and the AI Traffic weekly digest unless it
- * is off. The same settings still reach the teammates who haven't saved
+ * Daily Pulse at its frequency, the AI Traffic weekly digest unless it
+ * is off, and the monthly summary when it is ticked. The same settings still reach the teammates who haven't saved
  * their own e-mail choices, and the brand's Slack channel and webhooks.
  */
 
@@ -36,6 +36,8 @@ interface BrandPulseSettings {
   frequency: string;
   recipients: string[];
   trafficDigest: boolean;
+  /** The brand's monthly summary, without its button (00648). */
+  monthlySummary: boolean;
 }
 
 const FREQUENCIES = ['daily', 'weekly', 'notable', 'off'] as const;
@@ -96,6 +98,7 @@ export function OutsideRecipientsCard() {
           frequency: brand.frequency,
           recipients,
           trafficDigest: brand.trafficDigest,
+          monthlySummary: brand.monthlySummary,
         }),
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; invalid?: string[] };
@@ -215,6 +218,16 @@ export function OutsideRecipientsCard() {
                       }
                     />
                     <Label htmlFor={`outside-digest-${brand.brandId}`}>{tOut('digest')}</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id={`outside-monthly-${brand.brandId}`}
+                      checked={brand.monthlySummary}
+                      onCheckedChange={(on: boolean | 'indeterminate') =>
+                        update(brand.brandId, { monthlySummary: on === true })
+                      }
+                    />
+                    <Label htmlFor={`outside-monthly-${brand.brandId}`}>{tOut('monthly')}</Label>
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">

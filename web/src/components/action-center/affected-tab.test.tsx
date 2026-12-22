@@ -4,8 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { Affected } from '@/lib/action-center/affected';
+import type { ActionTargets } from '@/lib/action-center/topic-targets';
 import { AffectedTab } from './affected-tab';
-import { promptVolumeEstimate } from '@/lib/volume-estimate';
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -77,33 +77,36 @@ describe('AffectedTab', () => {
             },
           ],
         }}
-        volumes={
+        demand={
           new Map([
             [
               'p1',
-              promptVolumeEstimate({
-                estAiVolume: 25_100,
-                googleVolumes: { a: 40_000, b: 55_800, c: 70_000 },
-                aiVolumeMultiplier: 0.45,
-                keywords: ['a', 'b', 'c'],
-                fetchedAt: new Date(Date.now() - 12 * 86_400_000).toISOString(),
-              }),
+              {
+                bars: 4,
+                level: 'high',
+                total: 5300,
+                keywords: [{ keyword: 'ai search tracking', searches: 5300 }],
+                split: false,
+                feeds: [],
+                feedsTotal: 0,
+                locationCode: null,
+              },
             ],
           ])
         }
       />,
     );
-    // The Volume column says its figures are estimates, with their note (2026-11-01).
-    expect(headers()).toEqual([
-      'Prompt',
-      'VolumeEstimate',
-      'Lost on',
-      'Your lost page',
-      'Cited instead',
-    ]);
+    // Its Demand bars, as on Tracked Prompts, not estimated AI searches
+    // (owner, 2026-12-14): the Google searches wait in the card they open.
+    expect(headers()).toEqual(['Prompt', 'Demand', 'Lost on', 'Your lost page', 'Cited instead']);
     const cells = [...container.querySelectorAll('td')].map((td) => td.textContent);
-    // An estimate: its range (PROMPT-013).
-    expect(cells[1]).toBe('18–32k');
+    expect(cells[1]).toBe('');
+    expect(
+      container
+        .querySelector('td[data-demand="high"] [data-demand-bars="4"]')
+        ?.getAttribute('aria-label'),
+    ).toBe('Demand: 4 of 5');
+    expect(container.textContent).not.toMatch(/\d+[,–]\d+|AI searches|Estimate/);
     expect(cells[3]).toContain('/blog/best-tools');
     expect(cells[4]).toContain('profound.com');
     // The prompt opens its page; its chart icon, the Positions panel.
@@ -130,7 +133,7 @@ describe('AffectedTab', () => {
             },
           ],
         }}
-        volumes={null}
+        demand={null}
       />,
     );
     expect(headers()).toEqual(['Prompt']);
@@ -154,10 +157,93 @@ describe('AffectedTab', () => {
             },
           ],
         }}
-        volumes={null}
+        demand={null}
       />,
     );
     expect(container.textContent).toContain('60 prompts');
     expect(container.textContent).toContain('Showing 1 of 60');
+  });
+});
+
+describe("a topic action's targets", () => {
+  const prompt = (id: string, text: string, seen: number) => ({
+    id: `aaaaaaaa-aaaa-4aaa-8aaa-${id.padStart(12, '0')}`,
+    text,
+    platforms: [
+      { platform: 'chatgpt-web', seen, days: 7 },
+      { platform: 'gemini-web', seen: 0, days: 6 },
+    ],
+    answers: 13,
+    seen,
+    citedInstead: seen ? [] : ['rival.example'],
+    pages: [],
+  });
+  const targets: ActionTargets = {
+    from: '2026-12-04',
+    to: '2026-12-10',
+    platforms: ['chatgpt-web', 'gemini-web'],
+    topics: [
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        name: 'First topic',
+        prompts: ['1', '2', '3', '4', '5', '6', '7'].map((n) => prompt(n, `Question ${n}`, 0)),
+        answers: 91,
+        seen: 0,
+        pages: [],
+      },
+      {
+        id: '22222222-2222-4222-8222-222222222222',
+        name: 'Second topic',
+        prompts: [prompt('8', 'Question 8', 2)],
+        answers: 13,
+        seen: 2,
+        pages: ['https://site.example/guide/flat'],
+      },
+    ],
+    promptCount: 8,
+    answers: 104,
+    seen: 2,
+    otherPages: ['https://site.example/compare'],
+  };
+
+  it('opens each topic into its prompts, days seen per platform, who is cited and its pages', () => {
+    render(
+      <AffectedTab
+        affected={{ ...base, topics: ['First topic', 'Second topic'] }}
+        demand={null}
+        targets={targets}
+      />,
+    );
+    const text = container.textContent ?? '';
+    expect(text).toContain('Last 7 days (Dec 4–Dec 10)');
+    expect(text).toContain("2 platforms · 8 prompts · 104 answers · you're in 2");
+    expect(text).toContain('1 · First topic');
+    expect(text).toContain('2 · Second topic');
+    expect(headers()).toContain('ChatGPT');
+    expect(headers()).toContain('Cited in your place');
+    // Five prompts a topic, then the rest on request.
+    expect(text).toContain('Question 5');
+    expect(text).not.toContain('Question 6');
+    const more = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === '+2 prompts',
+    );
+    act(() => more!.click());
+    expect(container.textContent).toContain('Question 7');
+    expect(text).toContain('0/7');
+    expect(text).toContain('rival.example');
+    expect(text).toContain('No page is linked to these prompts yet.');
+    expect(container.querySelector('a[href="https://site.example/guide/flat"]')?.textContent).toBe(
+      '/guide/flat',
+    );
+    expect(text).toContain('Other pages this action names');
+    // The topic names aren't listed a second time.
+    expect(text).not.toContain('Topics');
+  });
+
+  it('lists the topic names alone until the targets are read', () => {
+    render(<AffectedTab affected={{ ...base, topics: ['First topic'] }} demand={null} />);
+    expect(container.textContent).toContain('Topics');
+    expect(container.textContent).toContain('First topic');
+    expect(container.querySelector('table')).toBeNull();
   });
 });

@@ -10,18 +10,15 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { MANAGER_ROLES } from '@/lib/mcp/role-gate';
 import { isManager } from '@/lib/session-role';
 import { TOPIC_NAME_CHARS, topicNameFits } from '@/lib/topic-names';
+import { topicOfSuggestions } from '@/lib/topics/suggested-topics';
+import {
+  addTopicWith,
+  mapTopicRow,
+  renameTopicWith,
+  type BrandTopicResult,
+} from '@/lib/topics/store';
 
 export type { TopicsWindow } from '@/lib/topic-trend';
-
-function mapTopicRow(row: Record<string, unknown>): Topic {
-  return {
-    id: row.id as string,
-    brandId: row.brand_id as string,
-    name: row.name as string,
-    isActive: row.is_active as boolean,
-    createdAt: row.created_at as string,
-  };
-}
 
 /** Refuses a topic name past TOPIC_NAME_CHARS, before anything is written. */
 function assertTopicNames(names: string[]) {
@@ -101,47 +98,7 @@ export async function createTopic(brandId: string, name: string): Promise<Topic>
   return mapTopicRow(data as Record<string, unknown>);
 }
 
-export type BrandTopicResult =
-  | { ok: true; topic: Topic }
-  | {
-      ok: false;
-      reason: 'forbidden_role' | 'not_found' | 'duplicate' | 'invalid' | 'failed';
-      message: string;
-    };
-
-/** A topic name as two are compared: case and spacing aside (the natural key, CHAT-20 §11c). */
-const topicKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
-
-/** A name a topic may take: 1 to TOPIC_NAME_CHARS characters, trimmed; else the refusal. */
-function topicNameOf(name: string): { name: string } | BrandTopicResult {
-  const trimmed = name.trim().replace(/\s+/g, ' ');
-  return trimmed && topicNameFits(trimmed)
-    ? { name: trimmed }
-    : {
-        ok: false,
-        reason: 'invalid',
-        message: `Topic names are 1 to ${TOPIC_NAME_CHARS} characters.`,
-      };
-}
-
-/** The brand's active topic by that name, but `except`; null when it has none. */
-async function sameNamedTopic(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  brandId: string,
-  name: string,
-  except?: string,
-): Promise<{ name: string } | null> {
-  const { data, error } = await supabase
-    .from('topics')
-    .select('id, name')
-    .eq('brand_id', brandId)
-    .eq('is_active', true);
-  if (error) throw new Error(error.message);
-  const same = (data ?? []).find(
-    (row) => row.id !== except && topicKey(row.name as string) === topicKey(name),
-  );
-  return same ? { name: same.name as string } : null;
-}
+export type { BrandTopicResult } from '@/lib/topics/store';
 
 const forbidden = (what: string): BrandTopicResult => ({
   ok: false,
@@ -153,7 +110,7 @@ const forbidden = (what: string): BrandTopicResult => ({
  * Add a topic to a brand unless it has an active one by that name, case and
  * spacing aside: Chat's add_topic (CHAT-20 §9 row 25, its natural key).
  * Admins and Managers, checked here as the policy does (00382). Through
- * createTopic, as the Topics tab adds one. Errors come back as values (#427).
+ * lib/topics/store, as the MCP tool adds one. Errors come back as values (#427).
  */
 export async function addBrandTopic(brandId: string, name: string): Promise<BrandTopicResult> {
   try {
@@ -168,32 +125,14 @@ export async function addBrandTopic(brandId: string, name: string): Promise<Bran
 async function addOneTopic(brandId: string, name: string): Promise<BrandTopicResult> {
   const supabase = await createClient();
   if (!(await isManager(supabase))) return forbidden('add');
-  const named = topicNameOf(name);
-  if (!('name' in named)) return named;
-  try {
-    const same = await sameNamedTopic(supabase, brandId, named.name);
-    if (same) {
-      return {
-        ok: false,
-        reason: 'duplicate',
-        message: `The brand already has the topic “${same.name}”.`,
-      };
-    }
-    return { ok: true, topic: await createTopic(brandId, named.name) };
-  } catch (err) {
-    return {
-      ok: false,
-      reason: 'failed',
-      message: err instanceof Error ? err.message : String(err),
-    };
-  }
+  return addTopicWith(supabase, brandId, name);
 }
 
 /**
  * Rename one of a brand's active topics: Chat's rename_topic (CHAT-20 §9
  * row 25). Admins and Managers, checked here; a name another of the brand's
- * active topics has is refused, as is its own name. Through updateTopic, as
- * the Topics tab renames one. Errors come back as values (#427).
+ * active topics has is refused, as is its own name. Through
+ * lib/topics/store, as the MCP tool renames one. Errors come back as values (#427).
  */
 export async function renameBrandTopic(topicId: string, name: string): Promise<BrandTopicResult> {
   try {
@@ -208,42 +147,7 @@ export async function renameBrandTopic(topicId: string, name: string): Promise<B
 async function renameOneTopic(topicId: string, name: string): Promise<BrandTopicResult> {
   const supabase = await createClient();
   if (!(await isManager(supabase))) return forbidden('rename');
-  const named = topicNameOf(name);
-  if (!('name' in named)) return named;
-  try {
-    const { data: topic, error } = await supabase
-      .from('topics')
-      .select('id, brand_id, name')
-      .eq('id', topicId)
-      .eq('is_active', true)
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!topic) {
-      return { ok: false, reason: 'not_found', message: "That topic isn't one of this brand's." };
-    }
-    if (topic.name === named.name) {
-      return {
-        ok: false,
-        reason: 'invalid',
-        message: `The topic is already called “${named.name}”.`,
-      };
-    }
-    const same = await sameNamedTopic(supabase, topic.brand_id as string, named.name, topicId);
-    if (same) {
-      return {
-        ok: false,
-        reason: 'duplicate',
-        message: `The brand already has the topic “${same.name}”.`,
-      };
-    }
-    return { ok: true, topic: await updateTopic(topicId, named.name) };
-  } catch (err) {
-    return {
-      ok: false,
-      reason: 'failed',
-      message: err instanceof Error ? err.message : String(err),
-    };
-  }
+  return renameTopicWith(supabase, topicId, name);
 }
 
 export async function updateTopic(topicId: string, name: string): Promise<Topic> {
@@ -647,10 +551,13 @@ export async function deleteTopic(topicId: string): Promise<void> {
  * "Send action" on an Insights Opportunities topic (VIS-011): a Growth
  * action to capture the demand of the topic's suggested prompts. The server
  * reads the suggestions again; the same topic sent again returns the open
- * action.
+ * action. `topicId` null: the suggestions name a topic the brand doesn't have
+ * yet (a list of suggestions makes none), so it is made now, as adding one of
+ * them would, and taken back if the send fails.
  */
 export async function sendTopicOpportunityToActionCenter(
-  topicId: string,
+  brandId: string,
+  topicId: string | null,
   suggestionIds: string[],
 ): Promise<
   | { actionId: string; actionNo: number; brandNo?: number | null; created: boolean }
@@ -658,23 +565,44 @@ export async function sendTopicOpportunityToActionCenter(
   // Else the API's stable code, if any, for the browser's words (LOC-008).
   | { error: string; code?: string; status?: number }
 > {
+  await assertWritable({ brandId });
   const supabase = await createClient();
   const {
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) return { error: 'Not authenticated' };
 
-  const res = await fetch(`${API_BASE_URL}/api/topics/${topicId}/opportunity-action`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ suggestionIds }),
-  });
+  let id = topicId;
+  let madeTopicId: string | null = null;
+  if (!id) {
+    const topic = await topicOfSuggestions(supabase, brandId, suggestionIds);
+    // None still open: as the server says when the suggestions changed meanwhile.
+    if (!topic) return { error: 'No open suggestions for this topic', code: 'stale' };
+    ({ topicId: id, madeTopicId } = topic);
+  }
+
+  // A topic made for an action that wasn't sent would sit empty.
+  const takeBack = async () => {
+    if (madeTopicId) await supabase.from('topics').delete().eq('id', madeTopicId);
+  };
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/api/topics/${id}/opportunity-action`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ suggestionIds }),
+    });
+  } catch (err) {
+    await takeBack();
+    throw err;
+  }
 
   // Returned, not thrown: a thrown error's message is masked in production.
   if (!res.ok) {
+    await takeBack();
     const body = await res.json().catch(() => ({}));
     const error = body.details || body.error || `Server error: ${res.status}`;
     if (res.status === 409) return { error, code: 'stale' };

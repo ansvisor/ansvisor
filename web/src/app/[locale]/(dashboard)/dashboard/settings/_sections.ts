@@ -28,6 +28,9 @@ export const SETTINGS_SECTIONS = [
   // Team, roles & access: the team, its invitations, the roles and access.
   'roles-access',
   'menu-access',
+  // Activity log (00602): who changed what, for Admins; Enterprise and self-host
+  // have it, other plans see it locked (settings-nav lists it to Admins only).
+  'activity-log',
   // Settings › Chat (CHAT-20 §5): listed only while the new Chat is on.
   'chat',
   // Brands (2026-12-01): every brand the person can see, each opening its own

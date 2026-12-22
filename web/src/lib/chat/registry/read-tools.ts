@@ -26,7 +26,7 @@ import {
   listBrandsFor,
   listCitationsFor,
   listCompetitorsFor,
-  listPromptSuggestionsFor,
+  listPromptSuggestionsForAgents,
   listTopicsFor,
   lookUpCitationsFor,
   lookUpOpportunitiesFor,
@@ -450,7 +450,7 @@ export const READ_TOOLS = [
     name: 'list_prompt_suggestions',
     class: 'read',
     area: 'prompts',
-    description: `The brand's pending prompt suggestions with topic, reason and an estimated volume. The volume is an AI guess, low confidence: say so when quoting it.${PAGED}`,
+    description: `The brand's pending prompt suggestions with topic, reason and demand: High, Medium or Low among them, from a rough AI guess (null without one). No AI search counts: AI assistants publish none, so never state or guess one.${PAGED}`,
     minRole: 'analyst',
     planGate: null,
     brandOf: { input: 'brand_id' },
@@ -461,7 +461,7 @@ export const READ_TOOLS = [
     specRow: '15',
     inputSchema: z.object({ brand_id: brandId, ...pageInput }),
     run: async (ctx, input) => {
-      const read = await listPromptSuggestionsFor(ctx, input.brand_id);
+      const read = await listPromptSuggestionsForAgents(ctx, input.brand_id);
       if (!read) return null;
       const page = listPage(read.suggestions, 'suggestions', input, {
         what: 'pending suggestions',
@@ -475,7 +475,7 @@ export const READ_TOOLS = [
     name: 'get_prompt_volumes',
     class: 'read',
     area: 'prompts',
-    description: `Each tracked prompt's estimated AI searches a month, with its range and confidence, most first. An estimate, not a measurement.${PAGED}`,
+    description: `Each tracked prompt's demand, as Tracked Prompts shows it: High, Medium or Low (null without data yet), with its intent, keywords, competition and the measured signs people ask it (Search Console, Google Trends, People Also Ask, YouTube), most demand first. No AI search counts: AI assistants publish none, so never state or guess one.${PAGED}`,
     minRole: 'analyst',
     planGate: { feature: 'prompt_volumes' },
     brandOf: { input: 'brand_id' },
@@ -490,7 +490,7 @@ export const READ_TOOLS = [
         await promptVolumesPageFor(ctx, { brandId: input.brand_id, ...pageWindow(input) }),
         'volumes',
         input,
-        { what: 'prompts with volumes', order: 'most AI searches first' },
+        { what: 'prompts with demand', order: 'most demand first' },
       ),
     fixture: { input: { brand_id: BRAND } },
   }),
@@ -519,7 +519,7 @@ export const READ_TOOLS = [
     class: 'read',
     area: 'mentions',
     description:
-      'How often AI answers name the brand and how they speak of it, against the period before: mention rate, net sentiment (−100…+100) and the sentiment split. Mentions, as the app counts them, are timesNamed: quote it for "how many mentions". mentions is the answers naming the brand at least once, the rate\'s base. Under 20 of those it is a low sample: say so.',
+      'How often AI answers name the brand and how they speak of it, against the period before: mention rate, net sentiment (−100…+100) and the sentiment split. Mentions, as the app counts them, are timesNamed: quote it for "how many mentions". mentions is the answers naming the brand at least once, the rate\'s base. Under 20 of those it is a low sample: say so. With sentimentOff: true, sentiment analysis is off for the brand: give no tone and say it is off.',
     minRole: 'analyst',
     planGate: null,
     brandOf: { input: 'brand_id' },
@@ -985,13 +985,13 @@ export const READ_TOOLS = [
     name: 'get_action_history',
     class: 'read',
     area: 'action_center',
-    description: `Action Center › History as the page lists it: the actions raised in the period (In progress, On hold, Completed, Dismissed; up to 500, as the page reads them), newest first (by when each closed, else was raised), with the page's filters and its summary cards over the rows that match. Each: ref (as ${actionRef(12)}), title, category, status, outcome (final, or a reading so far until day 30), priority level, sources, when raised and closed, the results it measured (before and after) and net of its control. A change is never claimed as caused by the action. Filters as the page's: status, category (its Type), priority level, source and search (words of the title, or a code).${PAGED}`,
+    description: `An Action Center brand's past actions, as History listed them (now Action Center › Actions with Status Completed or Dismissed): the actions raised in the period (In progress, On hold, Completed, Dismissed; up to 500, as the page reads them), newest first (by when each closed, else was raised), with the page's filters and its summary cards over the rows that match. Each: ref (as ${actionRef(12)}), title, category, status, outcome (final, or a reading so far until day 30), priority level, sources, when raised and closed, the results it measured (before and after) and net of its control. A change is never claimed as caused by the action. Filters as the page's: status, category (its Type), priority level, source and search (words of the title, or a code).${PAGED}`,
     minRole: 'analyst',
     planGate: null,
     brandOf: { input: 'brand_id' },
     costClass: 'C1',
     labelKey: 'actionHistory',
-    route: '/dashboard/action-center/history',
+    route: '/dashboard/action-center/actions',
     mcpTool: 'list_action_history',
     specRow: '42',
     inputSchema: z.object({

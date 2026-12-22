@@ -41,6 +41,25 @@ vi.mock('@/lib/actions/notification-preferences', () => ({
   },
 }));
 
+vi.mock('@/lib/actions/visibility-alerts', () => ({
+  getVisibilityAlerts: async () => ({
+    canEdit: true,
+    alerts: [
+      {
+        brandId: 'b1',
+        brandName: 'Acme',
+        threshold: null,
+        alertedAt: null,
+        lastScore: null,
+        checkedAt: null,
+      },
+    ],
+  }),
+  saveVisibilityAlert: async () => {
+    throw new Error('not in these tests');
+  },
+}));
+
 const { NotificationsSection } = await import('./notifications-section');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -130,10 +149,16 @@ describe('NotificationsSection', () => {
       'Agents and Chat',
       'Site Audit',
       'Content',
+      'Free trial',
       'Account · Admins',
     ]);
     expect(container.textContent).toContain('Your e-mails');
+    expect(container.textContent).toContain('Visibility score alerts');
     expect(container.textContent).toContain('Send to people outside the workspace');
+    // The alert's own e-mail sits under Brand Visibility, on until turned off.
+    expect(container.querySelector('[aria-label="Visibility score alert"]')?.textContent).toContain(
+      'On',
+    );
     expect(container.textContent).toContain('Always on');
     // Approvals and scheduled jobs link to where they're set.
     const links = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
@@ -148,8 +173,18 @@ describe('NotificationsSection', () => {
     role = 'analyst';
     await render();
     expect(groupHeadings()).not.toContain('Account · Admins');
+    // Trial tips are everyone's.
+    expect(groupHeadings()).toContain('Free trial');
     expect(container.textContent).not.toContain('Send to people outside the workspace');
+    expect(container.textContent).not.toContain('Visibility score alerts');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('shows a Manager the Visibility score alerts but not the outside recipients', async () => {
+    role = 'manager';
+    await render();
+    expect(container.textContent).toContain('Visibility score alerts');
+    expect(container.textContent).not.toContain('Send to people outside the workspace');
   });
 
   it('leaves out Agents and Chat while Chat is off', async () => {
@@ -166,9 +201,8 @@ describe('NotificationsSection', () => {
     };
     await render();
     expect(container.textContent).toContain('These are the e-mails you get today.');
-    expect(container.querySelector('[aria-label="Daily Pulse"]')?.textContent).toContain(
-      'Only when notable',
-    );
+    // A brand's default, Only when notable, comes in the weekly e-mail.
+    expect(container.querySelector('[aria-label="Daily Pulse"]')?.textContent).toContain('Weekly');
   });
 
   it('saves the choices, Turn off all optional e-mails included', async () => {

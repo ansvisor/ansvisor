@@ -36,9 +36,12 @@ import { WorkingDots } from './_working-dots';
 
 /** A ghost button on the card's grey: its hover shows. */
 const GHOST = 'hover:bg-foreground/5 dark:hover:bg-foreground/10';
-/** The card's box: one line, about 56 px, with its tile (the owner's layout, 2026-11-14). */
+/**
+ * The card's box: one line, about 56 px, with its tile (the owner's layout,
+ * 2026-11-14), in the editor's own grey (globals.css --editor-agent-card).
+ */
 const CARD =
-  'mx-4 mt-3 mb-1 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl border bg-muted px-3.5 py-2 shadow-xs';
+  'mx-4 mt-3 mb-1 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl border bg-editor-agent-card px-3.5 py-2 shadow-xs';
 /** The skeleton's grey. */
 const BONE = 'block rounded-md bg-foreground/10';
 
@@ -176,7 +179,7 @@ export function AgentTile({
       )}
       <AgentIcon working={tone === 'working'} slow={tone === 'done'} />
       {count > 0 && (
-        <span className="absolute -top-1.5 -end-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-muted bg-amber-700 px-1 text-[11px] font-semibold text-white dark:bg-amber-500 dark:text-amber-950">
+        <span className="absolute -top-1.5 -end-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-editor-agent-card bg-amber-700 px-1 text-[11px] font-semibold text-white dark:bg-amber-500 dark:text-amber-950">
           {count}
         </span>
       )}
@@ -189,7 +192,7 @@ function PersonTile() {
   return (
     <span
       aria-hidden
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-background text-foreground"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-editor-page text-foreground"
     >
       <User className="h-[18px] w-[18px]" />
     </span>

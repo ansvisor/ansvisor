@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   ArrowLeft,
-  TrendingUp,
   Eye,
   Users,
   Search,
@@ -21,6 +20,7 @@ import {
   ListOrdered,
   Crown,
   Info,
+  Funnel,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
@@ -37,8 +37,6 @@ import {
   getGenerationJobStatus,
   type BriefQuota,
 } from '@/lib/actions/content';
-import { EstimateBadge, EstimateRange } from '@/components/prompts/volume-estimate';
-import { Skeleton } from '@/components/ui/skeleton';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import {
   AlternativeDialog,
@@ -55,8 +53,7 @@ import {
   TargetPagesCard,
 } from '@/components/content/opportunity-basket';
 import { opportunityDocument, opportunityToMarkdown } from '@/lib/content/opportunity-markdown';
-import { useOpportunityVolume } from '@/hooks/use-opportunity-volume';
-import type { QuestionVolume } from '@/lib/content/question-volume';
+import { useOpportunityBasket } from '@/hooks/use-opportunity-basket';
 import {
   opportunityCsv,
   opportunityDocx,
@@ -91,22 +88,10 @@ import { toast } from 'sonner';
 import { suggestedDate } from '@/lib/suggested-date';
 import { formatNumber } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
-
-export const IMPACT_COLORS: Record<string, string> = {
-  high: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
-  medium: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  low: 'border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400',
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  new: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  reviewed: 'border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400',
-  sent: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-  in_progress: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400',
-  done: 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400',
-  dismissed: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-500 dark:text-zinc-400',
-  archived: 'border-zinc-500/30 bg-zinc-500/5 text-zinc-500 dark:text-zinc-400',
-};
+import { DotBadge } from '@/components/ui/dot-badge';
+import { IMPACT_DOT, STATUS_DOT } from './opportunity-badges';
+import { OpportunityStageBadge } from './opportunity-stages';
+import { opportunityStage } from '@/lib/content/opportunity-stage';
 
 /** A search intent's label, as its key under content.detail.intents. */
 const INTENT_KEYS: Record<string, string> = {
@@ -119,40 +104,6 @@ const INTENT_KEYS: Record<string, string> = {
   'problem-solving': 'problemSolving',
   other: 'other',
 };
-
-/**
- * What the volume is of: the question the opportunity is shown with, one of
- * its prompts, and for a long question, that it is read from head terms, with
- * the measured phrase closest to its words.
- */
-function QuestionVolumeNote({
-  question,
-  prompts,
-}: {
-  question: QuestionVolume | null;
-  prompts: number;
-}) {
-  const t = useTranslations('content.detail');
-  return (
-    <span className="block max-w-72 space-y-0.5 text-xs font-normal text-muted-foreground">
-      <span className="block">
-        {question
-          ? t('volumeOfQuestion', { question: question.question, count: prompts })
-          : t('volumeOfPrompts', { count: prompts })}
-      </span>
-      {question?.fromHeadTerms && (
-        <span className="block">
-          {question.closest
-            ? t.rich('volumeHeadTerms', {
-                phrase: question.closest.phrase,
-                range: () => <EstimateRange estimate={question.closest!.estimate} perMonth />,
-              })
-            : t('volumeHeadTermsOnly')}
-        </span>
-      )}
-    </span>
-  );
-}
 
 function StatCard({
   icon: Icon,
@@ -241,7 +192,7 @@ export function OpportunityDetail({
   const [brief, setBrief] = useState<ContentBrief | null>(null);
   const [quota, setQuota] = useState<BriefQuota | null>(null);
   const [fanoutQueries, setFanoutQueries] = useState<FanoutSubQuery[]>([]);
-  const { basket, basketFailed, volume, question, prompts } = useOpportunityVolume(opportunity);
+  const { basket, basketFailed } = useOpportunityBasket(opportunity);
   const router = useRouter();
   // Start's page types are the opportunity's brand's, which may not be the
   // active one (/dashboard/content/[id] opens any of the org's brands).
@@ -359,12 +310,17 @@ export function OpportunityDetail({
     }
   };
 
+  // Reviewed shows at once; the saved copy the server sends back replaces it
+  // (no second read), and the panel goes back if it isn't saved.
   const handleReviewed = async () => {
+    const before = opportunity;
+    if (!before) return;
+    setOpportunity({ ...before, status: 'reviewed' });
     try {
-      await updateOpportunityStatus(id, 'reviewed');
-      setOpportunity(await getOpportunity(id));
+      setOpportunity(await updateOpportunityStatus(id, 'reviewed'));
       onChanged?.();
     } catch (err) {
+      setOpportunity(before);
       toast.error(serverError(err, t('reviewedError')));
     }
   };
@@ -555,7 +511,7 @@ export function OpportunityDetail({
 
   // Export (the user's spec): what Copy All Data copies, as a file.
   const handleExport = async (format: OpportunityExportFormat) => {
-    const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel, volume);
+    const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel);
     try {
       const fileName = opportunityExportFileName(doc, format, await exportFileWord());
       if (format === 'csv') {
@@ -578,7 +534,7 @@ export function OpportunityDetail({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(
-        opportunityToMarkdown(opportunity, brief, fanoutQueries, assetTypeLabel, volume),
+        opportunityToMarkdown(opportunity, brief, fanoutQueries, assetTypeLabel),
       );
       toast.success(t('copiedToast'));
     } catch {
@@ -648,12 +604,14 @@ export function OpportunityDetail({
               {primaryType}
             </Badge>
           )}
-          <Badge variant="outline" className={cn('text-xs', IMPACT_COLORS[opportunity.impact])}>
+          <DotBadge tone={IMPACT_DOT[opportunity.impact] ?? 'muted'}>
             {t(`impact.${opportunity.impact}` as 'impact.high' | 'impact.medium' | 'impact.low')}
-          </Badge>
-          <Badge variant="outline" className={cn('text-xs', STATUS_COLORS[opportunity.status])}>
+          </DotBadge>
+          {/* The funnel stage of its question (owner, 12 Dec 2026). */}
+          <OpportunityStageBadge opportunity={opportunity} />
+          <DotBadge tone={STATUS_DOT[opportunity.status] ?? 'muted'}>
             {t(`status.${opportunity.status}` as `status.${typeof opportunity.status}`)}
-          </Badge>
+          </DotBadge>
           <Badge variant="outline" className="text-xs tabular-nums">
             {t('detail.scoreBadge', { score: Math.round(opportunity.opportunityScore) })}
           </Badge>
@@ -670,6 +628,22 @@ export function OpportunityDetail({
             })}
           </span>
         </div>
+      </div>
+      {/* Out of the header block, so in the drawer it can stay at the top
+          of the whole panel (a sticky element only sticks inside its parent).
+          In the drawer the bar stays at the top while the basket and
+          the score scroll under it (mockup panel-sizes 7), clear of the
+          close and size buttons; on the page it scrolls as before. */}
+      <div
+        data-slot="opportunity-actions"
+        className={cn(
+          '-mt-3',
+          // Its top is the panel's own top padding pulled back (p-6, then
+          // pt-12 from 760px), so nothing scrolls into view above it.
+          inDrawer &&
+            'sticky -top-6 z-[5] -mx-6 bg-card px-6 py-2 pe-14 min-[760px]:-top-12 min-[760px]:pe-40',
+        )}
+      >
         <OpportunityActions
           actionId={actionId ?? null}
           sendToActions={
@@ -734,7 +708,9 @@ export function OpportunityDetail({
           onExport={(format) => void handleExport(format)}
           onReviewed={
             opportunity.status === 'new'
-              ? guard(() => void handleReviewed(), { action: tActions('markOpportunityReviewed') })
+              ? guard(() => void handleReviewed(), {
+                  action: tActions('markOpportunityReviewed'),
+                })
               : undefined
           }
           // A dismissed one comes back too: the bulk Dismiss says it can (UX-08),
@@ -864,26 +840,6 @@ export function OpportunityDetail({
               )}
 
               <div className="grid grid-cols-2 gap-3">
-                {(sd.estAiVolume !== undefined || volume !== null) && (
-                  <StatCard
-                    icon={TrendingUp}
-                    label={t('detail.estAiVolume')}
-                    value={
-                      volume === undefined ? (
-                        <Skeleton className="h-6 w-24" />
-                      ) : volume === null ? (
-                        '—'
-                      ) : (
-                        // Its question's estimate, one of its prompts (question-volume.ts).
-                        <span className="flex flex-col items-start gap-1">
-                          <EstimateRange estimate={volume} perMonth />
-                          <EstimateBadge estimate={volume} />
-                          <QuestionVolumeNote question={question} prompts={prompts} />
-                        </span>
-                      )
-                    }
-                  />
-                )}
                 {sd.visibilityScore !== undefined && (
                   <StatCard
                     icon={Eye}
@@ -906,6 +862,13 @@ export function OpportunityDetail({
                     icon={Users}
                     label={t('detail.topCompetitor')}
                     value={`${Math.round(sd.topCompetitorVisibility)}%`}
+                  />
+                )}
+                {opportunityStage(opportunity) && (
+                  <StatCard
+                    icon={Funnel}
+                    label={t('detail.funnelStage')}
+                    value={<OpportunityStageBadge opportunity={opportunity} />}
                   />
                 )}
                 {sd.intent && (

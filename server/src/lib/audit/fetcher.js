@@ -144,7 +144,9 @@ async function fetchTextDirect(url, { timeoutMs = 8000 } = {}) {
   try {
     const res = await fetch(url, {
       signal: controller.signal,
-      headers: { 'user-agent': 'AnsvisorSiteAudit/1.0 (+https://ansvisor.com)' },
+      headers: {
+        'user-agent': 'AnsvisorSiteAudit/1.0 (+https://docs.ansvisor.com/guides/ansvisor-bot)',
+      },
       redirect: 'follow',
     });
     if (res.ok) return { body: await res.text(), blocked: false };

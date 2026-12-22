@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { SITE_PAGE_TYPES, SITE_TYPE_MEANINGS, SITE_TYPE_NAMES } from '../../content-page-types.js';
 import { MAX_TASKS } from './quality.js';
+import { taskLanguageName } from '../tasks/language.js';
 
 /**
  * Looser than the quality rule on purpose: a schema miss throws and costs a
@@ -36,7 +37,19 @@ export const taskWriterSchema = z.object({
   tasks: z.array(writtenTaskSchema).max(MAX_TASKS + 2),
 });
 
-const SYSTEM = `You turn an AI-visibility action into a short list of concrete tasks a person can do this week.
+/**
+ * The model's instructions, in the brand's language by name ("Turkish"):
+ * tasks are stored as written. In another language than English it also
+ * keeps the evidence's own words (a quoted prompt, a URL, a name) as they
+ * are, so the quality rule still finds the target they name, and the codes
+ * (check, type, refs) as given.
+ */
+function systemFor(language) {
+  const verbatim =
+    language === 'English'
+      ? ''
+      : ' Quote prompts, URLs, domains, brand and competitor names exactly as the evidence gives them, untranslated. Keep check, type and refs as the codes given.';
+  return `You turn an AI-visibility action into a short list of concrete tasks a person can do this week.
 
 Every task answers these questions:
 - title (What): an imperative sentence naming its target, e.g. "Add a 2026 comparison table to /blog/best-tools". Never "… for 7 prompts" or "across 3 pages": one task, one target.
@@ -55,7 +68,8 @@ Rules:
 - refs lists the evidence refs the task rests on (e.g. "page:1", "domain:2"). Use only refs that exist. The title, Where or url must name the target itself: a page by its URL or path, a domain or competitor by name, a prompt by quoting it.
 - Use only facts from the evidence. No placeholders, no generic SEO advice.
 - Name pages and content the way the brand's kind of site does (its site type and page types below): a category page or a buying guide for an online shop, a feature or comparison page for B2B software, a destination or help page for a consumer service.
-- Write in English. At most ${MAX_TASKS} tasks.`;
+- Write in ${language}.${verbatim} At most ${MAX_TASKS} tasks.`;
+}
 
 /**
  * The brand's kind of site and the pages it writes, for the prompt; null for
@@ -70,10 +84,13 @@ function siteTypeLine(siteType) {
 /**
  * @param {{
  *   action: { name: string, category: string, title?: string },
- *   brand: { name: string, description?: string | null, domains: string[], siteType?: string },
+ *   brand: { name: string, description?: string | null, domains: string[], siteType?: string,
+ *     language?: string | null },
  *   evidence: object,
  *   history?: object[],
- * }} input evidence as `evidenceForPrompt` gives it; history as `loadPastRounds` does
+ * }} input evidence as `evidenceForPrompt` gives it; history as `loadPastRounds` does;
+ *   the brand's language (`brands.language`) the tasks are written in, English
+ *   for none or one the app doesn't have (tasks/language.js)
  */
 export function buildTaskWriterPrompt({ action, brand, evidence, history = [] }) {
   const prompt = [
@@ -99,7 +116,7 @@ export function buildTaskWriterPrompt({ action, brand, evidence, history = [] })
   ]
     .filter((line) => line !== null)
     .join('\n');
-  return { system: SYSTEM, prompt };
+  return { system: systemFor(taskLanguageName(brand.language)), prompt };
 }
 
 /**

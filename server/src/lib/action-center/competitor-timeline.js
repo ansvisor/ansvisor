@@ -25,7 +25,9 @@ import supabaseAdmin from '../../config/supabase.js';
 import { resolve } from '../../config/action-engine.js';
 import { isCloud, isSubscriptionActive } from '../../config/plans.js';
 import { fetchPage } from '../safe-fetch.js';
+import { recordJobUnits } from '../automation-jobs.js';
 import { logger } from '../logger.js';
+import { sweepBudgetCheck } from '../sweep-ai-budget.js';
 import { selectInChunks } from '../chunked-in.js';
 import { opportunityKey } from '../audit/opportunities.js';
 import { describeSignal } from '../audit/rubric.js';
@@ -287,6 +289,14 @@ export async function sweepCompetitorTimeline({
   now = new Date(),
   limit = T.brandsPerNight,
   read = fetchPage,
+  // A workspace whose competitor timeline staff turned off or capped a
+  // month (scale plan PR 6) is passed over; each brand read counts one
+  // toward the cap. No AI budget check: the pass asks no model.
+  skipOrg = sweepBudgetCheck('[competitor-timeline]', {
+    job: 'competitor_timeline',
+    budget: false,
+  }),
+  record = recordJobUnits,
 } = {}) {
   // Every brand's competitors and reads, past the read's row cap.
   const rows = await allRows(() =>
@@ -336,10 +346,12 @@ export async function sweepCompetitorTimeline({
     const orgId = brands.get(brandId);
     if (outcome.brands >= limit || Date.now() - started > SWEEP_DEADLINE_MS) break;
     if (!active(orgId)) continue;
+    if (await skipOrg(orgId)) continue;
     outcome.brands += 1;
     try {
       outcome.firstCited += await recordFirstCitations(brandId, now);
       outcome.changed += await recordPageChanges(brandId, { now, read });
+      await record(orgId, 'competitor_timeline', 1);
     } catch (err) {
       outcome.failed += 1;
       logger.warn({ err, brandId }, '[competitor-timeline] brand failed');

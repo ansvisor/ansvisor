@@ -39,6 +39,7 @@
 import { createHash } from 'crypto';
 import * as cheerio from 'cheerio';
 import supabaseAdmin from '../../config/supabase.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../active-subscriptions.js';
 import { logger } from '../logger.js';
 import { fetchPage } from '../safe-fetch.js';
 import { checkShoppingDraft } from '../shopping-check.js';
@@ -899,11 +900,12 @@ export async function runTaskCheck(read, action, { fetch = fetchPage, now = new 
 /**
  * The nightly sweep: open tasks checked `auto` that can be checked here (a
  * library task with a check, or a written one with its new text) and have a
- * page (a bridge links task, its pairs), of open actions, not held
- * (reopened after they passed), the least recently tried first, none tried
- * in the last day, one task at a time, at most SWEEP_LIMIT and
- * SWEEP_PER_BRAND of one brand's. A failure on one task is logged and the
- * rest go on.
+ * page (a bridge links task, its pairs), of open actions of tracked brands
+ * (onlyTrackedBrands: on the cloud, on a plan; not a demo brand, whose
+ * tasks are sample data, 00380; not paused), not held (reopened after they
+ * passed), the least recently tried first, none tried in the last day, one
+ * task at a time, at most SWEEP_LIMIT and SWEEP_PER_BRAND of one brand's. A
+ * failure on one task is logged and the rest go on.
  *
  * @returns {Promise<{ checked: number, passed: number }>}
  */
@@ -916,13 +918,14 @@ export async function sweepTaskChecks({
   const due = [];
   const perBrand = new Map();
   for (let page = 0; page < SWEEP_PAGES && due.length < limit; page += 1) {
-    const { data: rows, error } = await supabaseAdmin
-      .from('action_tasks')
-      .select(
-        'id, action_id, task_key, title, status, details, updated_at, actions!inner(brand_id, status, deleted_at, brands!inner(is_demo))',
-      )
-      // A demo brand's tasks (00380) are sample data: their pages aren't read.
-      .eq('actions.brands.is_demo', false)
+    const { data: rows, error } = await onlyTrackedBrands(
+      supabaseAdmin
+        .from('action_tasks')
+        .select(
+          `id, action_id, task_key, title, status, details, updated_at, actions!inner(brand_id, status, deleted_at, brands!inner(${trackedBrandColumns()}))`,
+        ),
+      'actions.brands',
+    )
       .in('status', OPEN)
       .eq('details->>check', 'auto')
       // A library task with a check, or a written one with its new text, on

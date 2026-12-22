@@ -205,6 +205,24 @@ describe('presentationSlides', () => {
     });
   });
 
+  it('has no Positive sentiment cell for a report made with the brand’s sentiment off (00622)', () => {
+    const insights = {
+      totalMentions: 120,
+      totalCitations: 34,
+      positiveSentimentPct: 61.2,
+    } as ReportPayload['insights'];
+    const labels = (payload: Partial<ReportPayload>) => {
+      const kpis = presentationSlides(report(payload)).find((slide) => slide.kind === 'kpis');
+      return kpis?.kind === 'kpis' ? kpis.cells.map((c) => c.label) : [];
+    };
+    expect(labels({ insights })).toContain('Positive sentiment');
+    expect(labels({ insights, sentimentOff: true })).toEqual([
+      'AI Visibility Score',
+      'Mentions',
+      'Citations',
+    ]);
+  });
+
   it('marks a short summary as complete, not an excerpt', () => {
     const slides = presentationSlides(report({ summaryText: 'A steady month.' }));
     const summary = slides.find((slide) => slide.kind === 'summary');

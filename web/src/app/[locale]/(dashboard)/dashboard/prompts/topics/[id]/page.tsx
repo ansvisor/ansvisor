@@ -38,6 +38,7 @@ import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 const DynamicVisibilityTrendChart = dynamic(
   () => import('./topic_charts').then((m) => m.VisibilityTrendChartView),
   {
@@ -158,6 +159,8 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const t = useTranslations('topics.detail');
   const tTopics = useTranslations('topics');
+  // No Positive sentiment card when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
 
   const [topic, setTopic] = useState<Topic | null>(null);
   const [summary, setSummary] = useState<InsightsSummary | null>(null);
@@ -318,7 +321,12 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
           ))}
         </div>
       ) : summary ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          className={cn(
+            'grid gap-3 sm:grid-cols-2',
+            sentimentShown ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+          )}
+        >
           <KpiCard
             icon={Eye}
             label={tTopics('columns.visibility')}
@@ -347,13 +355,15 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
             value={formatNumber(summary.totalCitations)}
             change={summary.citationsChange}
           />
-          <KpiCard
-            icon={BarChart3}
-            label={t('positiveSentiment')}
-            value={summary.positiveSentimentPct}
-            change={summary.sentimentChange}
-            suffix="%"
-          />
+          {sentimentShown && (
+            <KpiCard
+              icon={BarChart3}
+              label={t('positiveSentiment')}
+              value={summary.positiveSentimentPct}
+              change={summary.sentimentChange}
+              suffix="%"
+            />
+          )}
         </div>
       ) : null}
 

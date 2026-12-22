@@ -1,13 +1,13 @@
 ---
 title: Add prompts to track
 route: /dashboard/prompts/tracked
-keywords: [add prompt, bulk import, paste prompts, track prompts, new prompt, generate by topic, track now]
+keywords: [add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-16
+last_checked: 2026-12-16
 owner: Cihan
-app_version: 0.3.0
+app_version: 0.4.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
@@ -23,11 +23,11 @@ On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab,
 
 ## Add many at once
 
-In the same dialog, open the **Bulk import** tab. Upload a one-column Excel or CSV file of prompts, or paste them in the **Paste prompts** box, one per line; either takes up to 1,000. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog, the **Topic** picked for the batch (**No topic** unless you pick one) and the brand's location. Change a prompt's topic later from its **Edit**, and add locations with **Track in more locations**.
+In the same dialog, open the **Bulk import** tab. Upload an Excel or CSV file with a **Prompt** column, or paste prompts in the **Paste prompts** box, one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each prompt (separate tags with commas), and **Download template** has all three. A preview marks each row **Valid**, **Duplicate** or **Error**; a prompt the brand tracks or the file repeats, case and spacing aside, is skipped. Valid rows go in 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, the prompts before it stay saved: import the same file again to add the rest. Past your plan's limit, prompts are saved as **Waiting · plan full**. Each gets the dialog's platforms and models and the brand's location; a row without a topic gets the batch's **Topic**.
 
 ## Add from suggestions
 
-Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Add All**. Click the pencil beside a suggestion to edit its words first.
+Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.
 
 To get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**.
 

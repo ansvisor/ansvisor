@@ -39,7 +39,7 @@ vi.mock('next-intl', () => {
   const t = Object.assign((key: string) => translations[key] ?? key, {
     rich: (key: string) => translations[key] ?? key,
   });
-  return { useTranslations: () => t };
+  return { useTranslations: () => t, useLocale: () => 'en' };
 });
 
 vi.mock('@/i18n/navigation', () => ({
@@ -118,7 +118,9 @@ vi.mock('./_people-tab', () => ({ PeopleTab: () => null }));
 vi.mock('./_brand-settings-header', () => ({
   BrandSettingsHeader: ({ brand }: { brand: Brand }) => <h1 data-slot="header">{brand.name}</h1>,
 }));
-vi.mock('./_integrations-tab', () => ({ IntegrationsTab: () => null }));
+vi.mock('@/components/integrations/brand-google-integrations', () => ({
+  IntegrationsTab: () => null,
+}));
 
 import { toast } from 'sonner';
 import BrandSettingsPage from './page';
@@ -157,9 +159,15 @@ describe('brand settings location selects', () => {
     expect(values.map((value) => value.textContent)).toEqual([
       'Technology',
       'siteTypes.b2b',
-      'United States',
       'California',
     ]);
+    // The market and the language are searchable pickers, every country and language.
+    expect(container.querySelector('[aria-label="Translated Region"]')?.textContent).toContain(
+      'United States',
+    );
+    expect(container.querySelector('[data-slot="brand-language"]')?.textContent).toContain(
+      'English (en)',
+    );
     expect(container.textContent).toContain('Translated Region');
     expect(container.textContent).toContain('Translated State');
     expect(container.textContent).toContain('Translated state hint');
@@ -184,8 +192,37 @@ describe('brand settings location selects', () => {
 
     const values = Array.from(container.querySelectorAll('[data-slot="select-value"]'));
 
-    expect(values[3]?.textContent).toBe('Translated Nationwide');
+    expect(values[2]?.textContent).toBe('Translated Nationwide');
 
+    await act(async () => root.unmount());
+  });
+});
+
+describe('brand settings content language', () => {
+  it("shows the brand's language and saves the one picked with the rest", async () => {
+    brand.language = 'tr';
+    updateBrand.mockResolvedValue({ ...brand });
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <Suspense>
+          <BrandSettingsPage params={Promise.resolve({ id: brand.id })} />
+        </Suspense>,
+      );
+    });
+    expect(container.querySelector('[data-slot="brand-language"]')?.textContent).toContain(
+      'Turkish (tr)',
+    );
+    expect(container.textContent).toContain('settings.contentLanguageHint');
+
+    const save = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'settings.saveChanges',
+    )!;
+    await act(async () => save.click());
+    expect(updateBrand).toHaveBeenCalledWith(brand.id, expect.objectContaining({ language: 'tr' }));
+    brand.language = undefined;
     await act(async () => root.unmount());
   });
 });
@@ -605,6 +642,21 @@ describe('brand settings on a read-only workspace', () => {
     expect(setBrandActive).not.toHaveBeenCalled();
     expect(addCompetitor).not.toHaveBeenCalled();
     await act(async () => root.unmount());
+  });
+
+  it('says Ansvisor stopped the brand, with no Pause or Resume (00624)', async () => {
+    Object.assign(brand, { isActive: false, staffStoppedAt: '2026-12-14T10:00:00Z' });
+    try {
+      const { root, button } = await render(false);
+      const card = document.getElementById('pause-tracking')!;
+      expect(card.querySelector('[data-slot="brand-stopped"]')?.textContent).toBe('stopped');
+      expect(card.textContent).toContain('stoppedDescription');
+      expect(button('resume')).toBeUndefined();
+      expect(button('pause')).toBeUndefined();
+      await act(async () => root.unmount());
+    } finally {
+      Object.assign(brand, { isActive: true, staffStoppedAt: null });
+    }
   });
 
   it('pauses the brand on an active plan', async () => {

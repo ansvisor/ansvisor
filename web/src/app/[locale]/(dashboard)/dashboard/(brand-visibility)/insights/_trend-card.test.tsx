@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { VisibilityRateTrendData } from '@/lib/actions/tracking';
 import { TREND_VIEW_KEY } from '@/lib/insights-trend-daily';
+import type { CompletedAction, TrendMarkerData } from '@/lib/insights-trend';
 
 /**
  * The trend card's Rolling / Daily switch (#2371): Rolling by default, the
@@ -26,6 +27,15 @@ vi.mock('@/components/providers/upgrade-gate', () => ({
 }));
 vi.mock('@/lib/actions/brand', () => ({ setPinnedCompetitors: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+  useRouter: () => router,
+}));
 
 const { TrendCard } = await import('./_trend-card');
 
@@ -62,14 +72,14 @@ afterEach(() => {
   container.remove();
 });
 
-const render = (lowSample = true) =>
+const render = (lowSample = true, markers: TrendMarkerData | null = null) =>
   act(() =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <TrendCard
           brandId="b1"
           data={data(lowSample)}
-          markers={null}
+          markers={markers}
           rangeLabel="last 30 days"
           answers={640}
           onPinnedChange={() => {}}
@@ -130,5 +140,52 @@ describe('TrendCard view switch', () => {
 
     act(() => button('Rolling').click());
     expect(window.localStorage.getItem(TREND_VIEW_KEY)).toBe('rolling');
+  });
+});
+
+// Development plan 03: the days actions were completed, on the chart and under it.
+describe('TrendCard completed-action markers', () => {
+  const done = (id: string, actionNo: number, title: string): CompletedAction => ({
+    id,
+    actionNo,
+    kind: 'content_draft',
+    payload: { title },
+    day: '2026-10-14',
+  });
+  type Placed = { kind: string; glyph: string; title: string; onOpen?: () => void };
+  const chartMarkers = () => lastChart().markers as Placed[];
+  const listed = () => container.querySelector('[data-slot="trend-marker-actions"]');
+
+  beforeEach(() => router.push.mockReset());
+
+  it('names a completed action, links it under the chart and opens it from its badge', () => {
+    render(false, {
+      promptsAdded: [],
+      actionsCompleted: [done('a1', 7, 'Espresso guide')],
+      goal: null,
+    });
+    const link = listed()!.querySelector('a')!;
+    expect(link.textContent).toBe('Completed: Write: Espresso guide · Oct 14');
+    expect(link.getAttribute('href')).toBe('/dashboard/action-center/actions/a1');
+    const [badge] = chartMarkers();
+    expect(badge).toMatchObject({ kind: 'actions', glyph: '✓' });
+    badge.onOpen!();
+    expect(router.push).toHaveBeenCalledWith('/dashboard/action-center/actions/a1');
+  });
+
+  it('counts a day of several and opens the completed actions', () => {
+    render(false, {
+      promptsAdded: [{ day: '2026-10-14', count: 2 }],
+      actionsCompleted: [done('a1', 7, 'One'), done('a2', 8, 'Two')],
+      goal: null,
+    });
+    const link = listed()!.querySelector('a')!;
+    expect(link.textContent).toBe('2 actions completed · Oct 14');
+    expect(link.getAttribute('href')).toBe('/dashboard/action-center/actions?status=completed');
+    // The prompts' badge has nothing to open.
+    expect(chartMarkers().map((m) => [m.kind, Boolean(m.onOpen)])).toEqual([
+      ['prompts', false],
+      ['actions', true],
+    ]);
   });
 });

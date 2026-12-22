@@ -67,12 +67,23 @@ describe('the definition registry', () => {
    * 11 Recover, 13 Fix, 9 Compete; and the AC plan's canonical tags (F14,
    * P-11), bridge links (G20, P-10) and product pages (G21, P-6), and Ads'
    * paid overlap (F15, Ads Phase 1 P4). Anything else is not the library.
+   *
+   * Less ten since AC queue 0 (12-10): seven merged into the definition that
+   * plans the same work (C03 and C08 → G18, G07 → G19, C06 → G06, P04 → C07,
+   * P09 and R11 → R03), and three retired that no detector ever fed (F08, G11,
+   * G13).
    */
-  it('registers the specification’s sixty-two definitions, the AC plan’s and Ads’', () => {
+  it('registers the specification’s library, the AC plan’s and Ads’, less the merged and retired', () => {
     const byFamily = {};
     for (const d of definitions) byFamily[d.category] = (byFamily[d.category] ?? 0) + 1;
-    expect(definitions).toHaveLength(66);
-    expect(byFamily).toEqual({ growth: 21, protect: 10, recover: 11, fix: 15, compete: 9 });
+    expect(definitions).toHaveLength(56);
+    expect(byFamily).toEqual({ growth: 18, protect: 8, recover: 10, fix: 14, compete: 6 });
+  });
+
+  /** Merged and retired codes are not reused: an old action keeps its meaning. */
+  it('registers none of the merged or retired definitions', () => {
+    const gone = ['C03', 'C06', 'C08', 'F08', 'G07', 'G11', 'G13', 'P04', 'P09', 'R11'];
+    expect(definitions.filter((d) => gone.includes(d.code))).toEqual([]);
   });
 
   /**
@@ -88,7 +99,7 @@ describe('the definition registry', () => {
   });
 
   it('gives every definition its own specification code', () => {
-    expect(new Set(definitions.map((d) => d.code)).size).toBe(66);
+    expect(new Set(definitions.map((d) => d.code)).size).toBe(definitions.length);
   });
 
   /** A disabled definition is a promise with nothing behind it; it has to

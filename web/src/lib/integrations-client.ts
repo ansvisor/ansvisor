@@ -170,7 +170,7 @@ export function withReadTimeout<T>(
 // ─── A brand's own Google sign-in (BRAND-ACCESS PR 15) ──────────────────────
 
 /** The Google products a brand connects on its own. */
-export type BrandGoogleProvider = 'google-search-console' | 'google-analytics' | 'google-sheets';
+export type BrandGoogleProvider = 'google-search-console' | 'google-analytics';
 
 /** A sign-in as Brand settings › Integrations shows it: no token, entity or Composio id. */
 export interface BrandSignIn {
@@ -278,9 +278,18 @@ export function readBrandGaProperties(brandId: string): Promise<IntegrationResul
   );
 }
 
+/** What an export sends: the caller's own account, the spreadsheet's name and the rows. */
+export interface SheetExportBody {
+  accountId: string;
+  title: string;
+  values: (string | number | boolean)[][];
+  spreadsheetId?: string;
+}
+
+/** Writes a report to a new spreadsheet, or a new tab of one, in the caller's own Drive. */
 export function writeGoogleSheet(
   brandId: string,
-  body: object,
+  body: SheetExportBody,
 ): Promise<IntegrationResult<string>> {
   return call(
     '/google-sheets/brands/' + brandId + '/export',
@@ -290,6 +299,7 @@ export function writeGoogleSheet(
   );
 }
 
+/** Whether this brand's reports can go to Sheets, and the caller's own account, if connected. */
 export function readSheetStatus(brandId: string) {
   return call(
     '/google-sheets/brands/' + brandId + '/status',

@@ -109,6 +109,36 @@ describe('TopicAccordion', () => {
     act(() => root.unmount());
   });
 
+  it('labels a prompt written for a funnel stage, and none typed in', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <TopicAccordion
+            data={{
+              topic: 'Coffee',
+              prompts: [
+                { text: 'best coffee beans online', picked: true, stage: 'choose' },
+                { text: 'my own coffee question', picked: true },
+              ],
+            }}
+            defaultOpen
+            onRemoveTopic={vi.fn()}
+            onAddPrompt={vi.fn()}
+            onTogglePrompt={vi.fn()}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    const rows = [...container.querySelectorAll('[data-slot="prompt-pick"]')];
+    expect(rows[0].querySelector('[data-stage="choose"]')?.textContent).toBe('Choose · BOFU');
+    expect(rows[1].querySelector('[data-stage]')).toBeNull();
+    act(() => root.unmount());
+    container.remove();
+  });
+
   it('has no header buttons where the page offers none', async () => {
     const { container, root } = await render();
     expect(container.textContent).not.toContain('Select all');

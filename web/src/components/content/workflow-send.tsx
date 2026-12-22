@@ -12,7 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { getWorkflowDestination } from '@/lib/actions/content';
+// Side by side with the page's other reads (content-reads.ts).
+import { getWorkflowDestination } from '@/lib/content-reads';
 import type { WorkflowDestination } from '@/lib/content/workflow-destination';
 
 /**

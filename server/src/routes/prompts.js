@@ -6,8 +6,7 @@ import { MANAGER_ROLES, allowRole, assertBrandAccess, assertRole } from '../lib/
 import { resolveModel } from '../lib/ai-provider.js';
 import { normalizeIntentQuery } from '../lib/intent-extraction.js';
 import { classifyAndCache } from '../lib/fanout-intent-cache.js';
-import { promptsFromTopicsSchema } from '../lib/brand-setup-input.js';
-import { getLanguageName } from '../lib/languages.js';
+import { getLanguageName, isLanguageCode } from '../lib/languages.js';
 import {
   PlanLimitError,
   enforceFeature,
@@ -22,6 +21,12 @@ import {
   loadSuggestionContext,
   refreshBrandSuggestions,
 } from '../lib/prompt-suggestion-refresh.js';
+import {
+  insertSuggestionRows,
+  keepTopicPrompts,
+  keepTopicPromptsBody,
+} from '../lib/kept-topic-prompts.js';
+import { topUpBrandSuggestions } from '../lib/suggestion-top-up.js';
 import { UNTRACKED_QUERY_SCAN, untrackedGoogleQueries } from '../lib/untracked-queries.js';
 import {
   ACTIONABLE_STATES,
@@ -44,6 +49,22 @@ import {
 import { brandPromptKeys, demandResponse } from '../lib/prompt-demand.js';
 import { yearRule } from '../lib/current-year.js';
 import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
+import {
+  STAGE_NEW_ANGLES_RULE,
+  suggestionStageSchema,
+  topicPromptStages,
+  topicStageRule,
+} from '../lib/suggestion-funnel-stage.js';
+import {
+  DEFAULT_TOPIC_PROMPT_COUNT,
+  NEW_ANGLES_RULE,
+  buyingPositions,
+  dropRepeats,
+  readTrackedPrompts,
+  topicPromptSchema,
+  topicPromptsBodySchema,
+  trackedPromptsPart,
+} from '../lib/topic-prompts-scale.js';
 import { businessHubEnabled } from '../lib/business-hub/flag.js';
 import {
   BUSINESS_HUB_ATTEMPTS,
@@ -92,6 +113,18 @@ function refuseNoTopics(res) {
   return res.status(409).json({ error: NO_TOPICS_REFUSAL, code: 'no_topics' });
 }
 
+/**
+ * A refresh's body: the language to write in, and the funnel stage to write
+ * for (lib/suggestion-funnel-stage.js), when the person picked them.
+ */
+const refreshBodySchema = z.object({
+  language: z
+    .string()
+    .refine((code) => isLanguageCode(code))
+    .optional(),
+  stage: suggestionStageSchema.optional(),
+});
+
 router.post(
   '/suggestions/:brandId/refresh',
   requireFeature('prompt_suggestions'),
@@ -99,10 +132,14 @@ router.post(
     try {
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
       await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      const body = refreshBodySchema.safeParse(req.body ?? {});
+      if (!body.success) return res.status(400).json({ error: 'Unknown language or stage' });
       if (!(await brandHasTopics(req.params.brandId))) return refuseNoTopics(res);
       const suggestionsNow = await refreshBrandSuggestions(req.params.brandId, {
         orgId: brand.organization_id,
         log: req.log,
+        language: body.data.language,
+        stage: body.data.stage,
       });
       return res.json({ suggestions: suggestionsNow });
     } catch (error) {
@@ -111,6 +148,77 @@ router.post(
       return res
         .status(status)
         .json({ error: error.message || 'Failed to generate suggestions', code: error.code });
+    }
+  },
+);
+
+/**
+ * POST /api/prompts/suggestions/:brandId/top-up
+ * Body: { language?, stage? }
+ *
+ * Asked by the Suggestions tab once adding leaves the list short: fewer than
+ * TOP_UP_BELOW waiting, and not filled today, a new batch fills it back to
+ * the plan's size around the ones waiting (lib/suggestion-top-up.js).
+ * `stage` is the one last picked in New prompts' menu; without it the batch
+ * is "balanced".
+ * `{ refreshed: false }` when it isn't due, or the brand has no topic: the
+ * person asked for nothing, so nothing is refused.
+ */
+router.post(
+  '/suggestions/:brandId/top-up',
+  requireFeature('prompt_suggestions'),
+  async (req, res) => {
+    try {
+      const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      const body = refreshBodySchema.safeParse(req.body ?? {});
+      if (!body.success) return res.status(400).json({ error: 'Unknown language or stage' });
+      if (!(await brandHasTopics(req.params.brandId))) return res.json({ refreshed: false });
+      const result = await topUpBrandSuggestions(req.params.brandId, {
+        orgId: brand.organization_id,
+        log: req.log,
+        language: body.data.language,
+        stage: body.data.stage,
+      });
+      return res.json(result);
+    } catch (error) {
+      const status = error.status || 500;
+      req.log.error({ err: error }, 'prompt-suggestions top-up error');
+      return res
+        .status(status)
+        .json({ error: error.message || 'Failed to generate suggestions', code: error.code });
+    }
+  },
+);
+
+/**
+ * POST /api/prompts/suggestions/:brandId/keep
+ * Body: { prompts: { text, topicId?, topic?, stage? }[1..200] }
+ *
+ * The prompts By topic wrote that weren't ticked, kept as suggestions once
+ * Add selected added the rest (lib/kept-topic-prompts.js). A prompt the
+ * brand tracks, or one suggested already, is left out and counted.
+ */
+router.post(
+  '/suggestions/:brandId/keep',
+  requireFeature('prompt_suggestions'),
+  async (req, res) => {
+    try {
+      const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      const body = keepTopicPromptsBody.safeParse(req.body ?? {});
+      if (!body.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+      const result = await keepTopicPrompts(req.params.brandId, {
+        orgId: brand.organization_id,
+        prompts: body.data.prompts,
+      });
+      return res.json(result);
+    } catch (error) {
+      const status = error.status || 500;
+      req.log.error({ err: error }, 'prompt-suggestions keep error');
+      return res
+        .status(status)
+        .json({ error: error.message || 'Failed to keep suggestions', code: error.code });
     }
   },
 );
@@ -182,21 +290,6 @@ async function writeTopicPrompts({ brand, topicNames, trackedTexts, topics }) {
     { attempts: BUSINESS_HUB_ATTEMPTS, baseDelayMs: 500, label: 'business-hub-topics' },
   );
   return object;
-}
-
-/** Inserts the rows; a text written meanwhile by a refresh (23505) leaves only that one out. */
-async function insertBusinessHubRows(rows) {
-  if (rows.length === 0) return [];
-  const { data, error } = await supabaseAdmin.from('prompt_suggestions').insert(rows).select();
-  if (!error) return data ?? [];
-  if (error.code !== '23505') throw error;
-  const inserted = [];
-  for (const row of rows) {
-    const one = await supabaseAdmin.from('prompt_suggestions').insert(row).select().maybeSingle();
-    if (one.error && one.error.code !== '23505') throw one.error;
-    if (one.data) inserted.push(one.data);
-  }
-  return inserted;
 }
 
 /**
@@ -284,7 +377,7 @@ router.post(
         periodEnd: parsed.data.periodEnd ?? null,
         now,
       });
-      const suggestions = await insertBusinessHubRows(result.rows);
+      const suggestions = await insertSuggestionRows(result.rows);
       // Fewer only when a refresh wrote one of the texts meanwhile: suggested already.
       const addedTo = (topic) => suggestions.filter((r) => r.source_data?.topic === topic).length;
       return res.json({
@@ -513,12 +606,13 @@ IMPORTANT: All prompts MUST be written in ${langName}.`;
 
 /**
  * POST /api/prompts/suggest
- * Body: { brandName, industry, description?, model? }
+ * Body: { brandName, industry, description?, language? }. Any `model` is ignored:
+ * this call isn't on the workspace's AI budget, so the server picks the model.
  * Returns: { prompts: [{ text, category }] }
  */
 router.post('/suggest', requireFeature('prompt_suggestions'), async (req, res) => {
   try {
-    const { brandName, industry, description, model, language } = req.body;
+    const { brandName, industry, description, language } = req.body;
     const langName = getLanguageName(language);
 
     if (!brandName) {
@@ -534,7 +628,7 @@ Language: ${langName} — write ALL prompts in this language.
 Based on this brand's industry and context, generate 10 short, generic search prompts (each 30-100 characters, aim for 40-80) that potential customers would type into AI search engines. These prompts should be queries where this brand COULD naturally appear in AI responses — but the prompts themselves must NOT contain any brand names.`;
 
     const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
-    const aiModel = resolveModel(model || promptModel);
+    const aiModel = resolveModel(promptModel);
 
     // #379 — bounded retry so one transient failure or schema miss doesn't
     // drop the whole suggestion step.
@@ -562,35 +656,56 @@ Based on this brand's industry and context, generate 10 short, generic search pr
   }
 });
 
-const topicPromptSchema = z.object({
-  topicPrompts: z.array(
-    z.object({
-      topic: z.string(),
-      prompts: z.array(z.string().min(30).max(100)).length(5),
-    }),
-  ),
-});
-
 /**
  * POST /api/prompts/from-topics
- * Body: { brandName, industry, description?, topics: string[], siteType? }
- * Returns: { topicPrompts: [{ topic, prompts: string[] }] }
+ * Body: { brandName, industry, description?, topics: string[], siteType?, count?, brandId? }
+ * Returns: { topicPrompts: [{ topic, prompts: string[], buying? }] }
  *
- * For an online store (siteType 'ecommerce'), at least 2 of each topic's 5
- * prompts are buying questions (setup-buying-questions.js).
+ * `count` prompts a topic: 5, 10 or 25 (5 when left out), at most
+ * PROMPTS_PER_CALL a call (lib/topic-prompts-scale.js). With `brandId`
+ * ("By topic" on Prompt Suggestions), the topics' tracked prompts are read
+ * here, within the caller's organization, and given to the model to write
+ * other angles; one repeating a prompt the brand tracks is dropped, so a
+ * topic may come back with fewer. Setup sends neither, and its prompts are
+ * written as before.
+ *
+ * For an online store (siteType 'ecommerce'), at least 2 of every 5
+ * prompts are buying questions (setup-buying-questions.js), and `buying`
+ * lists their 0-based positions in `prompts`.
+ *
+ * `stage` ("By topic"): the funnel stage the prompts are written for, or
+ * "balanced", a third of each in stage order (lib/suggestion-funnel-stage.js);
+ * each topic then comes back with `stages`, one a prompt. A store's buying
+ * questions go at Learn, and are 4 of every 5 at Choose. Without it, as
+ * before.
  */
 router.post('/from-topics', async (req, res) => {
   try {
-    const parsed = promptsFromTopicsSchema.safeParse(req.body ?? {});
+    const parsed = topicPromptsBodySchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return res.status(400).json({ error: 'Invalid request', details: parsed.error.message });
     }
     // A model writing prompts: admins and managers, who set brands up (2026-11-03).
     if (!(await allowRole(res, req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL))) return;
-    const { brandName, industry, description, topics, language, siteType } = parsed.data;
+    const { brandName, industry, description, topics, language, siteType, brandId, stage } =
+      parsed.data;
+    const count = parsed.data.count ?? DEFAULT_TOPIC_PROMPT_COUNT;
     const langName = getLanguageName(language);
-    const buyingRule =
-      siteType === 'ecommerce' ? `\n${buyingPromptsRule({ brandName, langName })}` : '';
+    // A Learn question is asked before shopping: no buying ones at that stage.
+    const store = siteType === 'ecommerce' && stage !== 'learn';
+    const buyingRule = store
+      ? `\n${buyingPromptsRule({ brandName, langName, perTopic: count, fifths: stage === 'choose' ? 4 : 2 })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
+      : '';
+
+    // The brand's id came from the request: its access first (404 / 403),
+    // and the reads are held to the caller's organization as well.
+    let tracked = null;
+    if (brandId) {
+      const { orgId } = await assertBrandAccess(brandId, req.user.id);
+      tracked = await readTrackedPrompts({ brandId, orgId, topics });
+    }
+    const trackedPart = tracked ? trackedPromptsPart(tracked.byTopic) : '';
+    const anglesRule = trackedPart ? `\n${stage ? STAGE_NEW_ANGLES_RULE : NEW_ANGLES_RULE}` : '';
 
     const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
     const aiModel = resolveModel(promptModel);
@@ -603,8 +718,8 @@ router.post('/from-topics', async (req, res) => {
       () =>
         generateObject({
           model: aiModel,
-          schema: topicPromptSchema,
-          system: `You are an AEO (Answer Engine Optimization) expert. Generate exactly 5 search prompts per topic that real users would type into AI search engines.
+          schema: topicPromptSchema(count, { store }),
+          system: `You are an AEO (Answer Engine Optimization) expert. Generate exactly ${count} search prompts per topic that real users would type into AI search engines.
 
 RULES:
 - Keep prompts SHORT and concise — between 30 and 100 characters. Aim for 40-80 characters.
@@ -613,23 +728,39 @@ ${yearRule()}
 - Do NOT use the brand name "${brandName}" in the prompts.
 - Each prompt should be relevant to the specific topic it belongs to.
 - Focus on queries where the brand could organically appear in AI-generated answers.
-- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.${buyingRule}
+${
+  stage
+    ? topicStageRule(stage, count)
+    : '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.'
+}${anglesRule}${buyingRule}
 IMPORTANT: All prompts MUST be written in ${langName}.`,
           prompt: `Brand: ${brandName}
 Industry: ${industry || 'Not specified'}
 Description: ${description || 'Not specified'}
 Language: ${langName} — write ALL prompts in this language.
 
-Generate 5 search prompts for each of these topics:
-${topicList}
+Generate ${count} search prompts for each of these topics:
+${topicList}${trackedPart}
 
 Return the exact topic names as provided above.`,
         }),
       { attempts: 3, baseDelayMs: 500, label: 'prompts-from-topics' },
     );
 
-    return res.json({ topicPrompts: object.topicPrompts });
+    const written = object.topicPrompts.map((t) => ({
+      ...t,
+      ...(store ? { buying: buyingPositions(t.buying, t.prompts.length) } : {}),
+      ...(stage ? { stages: topicPromptStages(stage, t.prompts.length) } : {}),
+    }));
+    if (!tracked) return res.json({ topicPrompts: written });
+    // A store's buying positions move with their prompts as repeats go.
+    const { topicPrompts, dropped } = dropRepeats(written, tracked.texts);
+    if (dropped > 0) req.log.info({ dropped, count }, 'prompts-from-topics: repeats dropped');
+    return res.json({ topicPrompts });
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ error: error.message, code: error.code });
+    }
     req.log.error({ err: error }, 'topic prompt generation error');
     return res.status(500).json({
       error: 'Failed to generate prompts from topics',
@@ -844,7 +975,7 @@ router.get('/:promptId/demand', async (req, res) => {
       supabaseAdmin.from('prompt_demand').select('*').eq('prompt_id', promptId).maybeSingle(),
       supabaseAdmin
         .from('prompt_volumes')
-        .select('google_volumes, location_code, language_code, fetched_at')
+        .select('google_volumes, prompt_keywords, location_code, language_code, fetched_at')
         .eq('prompt_id', promptId)
         .order('fetched_at', { ascending: false })
         .limit(1)

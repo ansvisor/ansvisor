@@ -103,11 +103,18 @@ vi.mock('@/lib/supabase/admin', () => ({
     auth: {
       admin: {
         listUsers: async () => ({ data: { users: [] } }),
-        inviteUserByEmail: async () => ({}),
+        inviteUserByEmail: (...args: unknown[]) => inviteUserByEmail(...args),
       },
     },
   },
 }));
+// The invite email Supabase sends: who to, and where its link leads.
+const inviteUserByEmail = vi.hoisted(() =>
+  vi.fn<(...args: unknown[]) => Promise<object>>(async () => ({})),
+);
+// Our own invite e-mail, for an address Supabase sends none (already registered).
+const sendInviteEmail = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('@/lib/invite-email', () => ({ sendInviteEmail }));
 vi.mock('@/lib/member-emails', () => ({
   readMemberEmails: async () =>
     new Map([
@@ -179,6 +186,42 @@ describe('inviteMember', () => {
     db.calls = [];
     await inviteMember('dee@acme.test', 'admin', { scope: 'selected', brandIds: [ACME] });
     expect(inserted('invitations')).toMatchObject({ brand_scope: 'all', brand_ids: [] });
+  });
+
+  it('sends the invite email through /auth/confirm on to the invitation page it shares', async () => {
+    const result = await inviteMember('cal@acme.test', 'analyst');
+    if (!('inviteLink' in result)) throw new Error('no invite link');
+    // The live template appends `&token_hash=…&type=invite` to redirectTo, so
+    // it must carry a query string: a bare /invite/{token} became an
+    // invitation that doesn't exist.
+    expect(result.inviteLink).toMatch(/\/invite\/[0-9a-f]{64}$/);
+    const token = result.inviteLink.split('/invite/')[1];
+    expect(inviteUserByEmail).toHaveBeenLastCalledWith('cal@acme.test', {
+      redirectTo: `http://localhost:3000/auth/confirm?next=${encodeURIComponent(`/invite/${token}`)}`,
+      data: { invitation_token: token },
+    });
+  });
+
+  it('sends our own invite e-mail when Supabase sends none (an existing account)', async () => {
+    sendInviteEmail.mockClear();
+    inviteUserByEmail.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'A user with this email address has already been registered' },
+    });
+    const result = await inviteMember('cal@acme.test', 'analyst');
+    expect(result).toMatchObject({ emailSent: true });
+    expect(sendInviteEmail).toHaveBeenCalledTimes(1);
+
+    // Neither went out: the inviter is told to share the link.
+    inviteUserByEmail.mockRejectedValueOnce(new Error('smtp down'));
+    sendInviteEmail.mockResolvedValueOnce(false);
+    expect(await inviteMember('dee@acme.test', 'analyst')).toMatchObject({ emailSent: false });
+  });
+
+  it('does not ask for our e-mail when Supabase sent its own', async () => {
+    sendInviteEmail.mockClear();
+    await inviteMember('cal@acme.test', 'analyst');
+    expect(sendInviteEmail).not.toHaveBeenCalled();
   });
 
   it('refuses Selected brands with none of the organization’s', async () => {

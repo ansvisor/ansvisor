@@ -49,6 +49,7 @@ describe('the step list', () => {
   it('has the 7 set-up steps in order, the AI Traffic snippet first, with no Ready step', () => {
     expect(GETTING_STARTED_STEPS.map((s) => `${s.stage}:${s.key}`)).toEqual([
       'setup:snippet',
+      'setup:conversions',
       'setup:feed',
       'setup:kpis',
       'setup:competitors',
@@ -62,6 +63,9 @@ describe('the step list', () => {
       'ga',
     ]);
     expect(GETTING_STARTED_STEPS.filter((s) => s.storesOnly).map((s) => s.key)).toEqual(['feed']);
+    expect(GETTING_STARTED_STEPS.filter((s) => s.conversionsOnly).map((s) => s.key)).toEqual([
+      'conversions',
+    ]);
   });
 
   it('opens topics and prompts on the Prompts page, and no step on a brand’s own pages', () => {
@@ -153,6 +157,16 @@ describe('buildGettingStarted', () => {
   it('marks the snippet done on the first AI visit', () => {
     expect(step(facts(), 'snippet').state).toBe('new');
     expect(step(facts({ firstVisit: true }), 'snippet').state).toBe('done');
+  });
+
+  it('dates the snippet’s first AI visit when it is known', () => {
+    const at = '2026-12-02T08:00:00Z';
+    expect(step(facts({ firstVisit: true, firstVisitAt: at }), 'snippet').detail).toEqual({
+      kind: 'first_visit',
+      at,
+    });
+    expect(step(facts({ firstVisit: true }), 'snippet').detail).toBeUndefined();
+    expect(step(facts({ firstVisitAt: at }), 'snippet').detail).toBeUndefined();
   });
 
   it("puts the snippet among a new brand's first two open steps, and the next one once it's done", () => {
@@ -260,6 +274,38 @@ describe('the 7 set-up steps', () => {
     expect(setup(facts({ catalogSynced: true })).total).toBe(7);
   });
 
+  it('adds Turn on conversions after the snippet where it is given, done once a source is ready', () => {
+    expect(setup(facts({ firstVisit: true })).steps.map((s) => s.key)).not.toContain('conversions');
+    const open = setup(facts({ firstVisit: true, conversionStep: { ready: false, visits7d: 31 } }));
+    expect(open).toMatchObject({ done: 1, total: 8 });
+    expect(open.steps.map((s) => s.key).slice(0, 3)).toEqual(['snippet', 'conversions', 'kpis']);
+    expect(open.steps[1]).toMatchObject({
+      state: 'new',
+      progress: null,
+      href: '/dashboard/traffic?tab=conversions',
+      detail: { kind: 'recent_visits', count: 31 },
+    });
+    // Next on Today's card once the snippet is done.
+    expect(
+      open.steps
+        .filter((s) => s.state === 'new')
+        .slice(0, 2)
+        .map((s) => s.key),
+    ).toEqual(['conversions', 'kpis']);
+    const ready = setup(facts({ firstVisit: true, conversionStep: { ready: true, visits7d: 31 } }));
+    expect(ready.steps[1].state).toBe('done');
+    expect(ready.steps[1].detail).toBeUndefined();
+    expect(ready.done).toBe(2);
+    // No visit this week: no line under it.
+    const quiet = setup(facts({ firstVisit: true, conversionStep: { ready: false, visits7d: 0 } }));
+    expect(quiet.steps[1].detail).toBeUndefined();
+    // With a store's feed too, the feed follows it.
+    const store = setup(
+      facts({ sellsOnline: true, conversionStep: { ready: false, visits7d: 3 } }),
+    );
+    expect(store.steps.map((s) => s.key).slice(0, 3)).toEqual(['snippet', 'conversions', 'feed']);
+  });
+
   it('counts a skipped optional step as complete, and leaves the rest to do', () => {
     const status = setup(facts({ competitors: 3, records: { gsc: 'skipped' } }));
     expect(status.done).toBe(2);
@@ -357,6 +403,9 @@ describe('pageOpenedStep', () => {
     expect(pageOpenedStep('/dashboard/mentions')).toBe('mentions');
     expect(pageOpenedStep('/dashboard/citations/domains')).toBe('citations');
     expect(pageOpenedStep('/dashboard/traffic')).toBe('traffic');
+    // The playbooks' pages (lib/playbooks), not Getting started's steps.
+    expect(pageOpenedStep('/dashboard/shopping')).toBe('shopping');
+    expect(pageOpenedStep('/dashboard/competitors/compare')).toBe('competitors_page');
   });
 
   it('leaves every other page alone', () => {

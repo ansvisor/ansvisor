@@ -136,8 +136,14 @@ const report = (more: Partial<ImpactReport> = {}): ImpactReport => ({
     }),
   ],
   capped: false,
-  summary: { shipped: 3, previous: 10, improved: 1, judged: 1, pending: 1 },
-  traffic: { current: 120, previous: 100, pages: 2 },
+  summary: { shipped: 3, previous: 10, improved: 1, judged: 1, pending: 1, averageEffect: 6.2 },
+  traffic: {
+    current: 120,
+    previous: 100,
+    pages: 2,
+    revenue: { current: 0, previous: 0 },
+    purchases: { current: 0, previous: 0 },
+  },
   generatedAt: '2026-10-31T09:14:00.000Z',
   dataAsOf: '2026-10-31T08:00:00.000Z',
   everShipped: true,
@@ -201,8 +207,11 @@ describe('ImpactReportView', () => {
     expect($('[data-slot="month"]')?.textContent).toBe('October 2026');
     const kpis = $('[data-slot="impact-kpis"]')!.textContent;
     expect(kpis).toContain('Actions shipped3Sep: 10');
-    expect(kpis).toContain('Improved1 of 1verdict at 14 days · 1 pending');
+    // The proven changes' average net effect (Proof Engine PR 5).
+    expect(kpis).toContain('Improved1 of 1+6.2 pts on average vs untouched prompts · 1 pending');
     expect(kpis).toContain('AI traffic to changed pages+20%Google Analytics · vs September');
+    // Without purchases in Google Analytics there's no revenue card: three cards, as before.
+    expect($('[data-slot="impact-revenue"]')).toBeNull();
     // The method sits in How we measure, not in a row of chips (UX audit RP-15).
     expect(text()).not.toContain('Correlation, not causation');
     expect(
@@ -391,12 +400,124 @@ describe('ImpactReportView', () => {
     );
   });
 
+  it('adds the AI revenue the changed pages brought when Google Analytics reports purchases', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        traffic: {
+          current: 120,
+          previous: 100,
+          pages: 2,
+          revenue: { current: 4210.4, previous: 3100 },
+          purchases: { current: 37, previous: 30 },
+        },
+      }),
+    });
+    await render();
+    const card = $('[data-slot="impact-revenue"]')!;
+    // In the property's currency, as a plain number: the sync keeps no currency code.
+    expect(card.querySelector('small')?.textContent).toContain('AI revenue from changed pages');
+    expect(card.querySelector('b')?.textContent).toBe('4,210');
+    expect(card.querySelector('em')?.textContent).toBe('37 purchases · Sep: 3,100');
+    expect(card.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
+      'About AI revenue',
+    );
+    expect($('[data-slot="impact-kpis"]')!.className).toContain('lg:grid-cols-4');
+  });
+
+  it('ties a change with proven lift to the AI revenue on its page, beside the 30 days before', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        traffic: {
+          current: 120,
+          previous: 100,
+          pages: 2,
+          revenue: { current: 4210.4, previous: 3100 },
+          purchases: { current: 37, previous: 30 },
+        },
+        proofRevenue: {
+          page: '/gift-guide',
+          kind: 'orders',
+          amount: { currency: 'TRY', amount: 33700, count: 17 },
+          before: 18400,
+          days: 30,
+        },
+      }),
+    });
+    await render();
+    const card = $('[data-slot="impact-revenue"]')!;
+    expect(card.querySelector('b')?.textContent).toBe('4,210');
+    expect($('[data-slot="impact-revenue-proof"]')?.textContent?.replace(/\u00a0/g, ' ')).toBe(
+      'Visibility rose with proof on /gift-guide; AI brought TRY 33,700 (previous 30 days: TRY 18,400).',
+    );
+    // The sentence takes a row of its own under the three cards.
+    expect(card.className).toContain('sm:col-span-3');
+    expect($('[data-slot="impact-kpis"]')!.className).toContain('sm:grid-cols-3');
+    expect($('[data-slot="impact-kpis"]')!.className).not.toContain('lg:grid-cols-4');
+  });
+
+  it('shows the tie-in without Analytics’ purchases, with the days so far and won deals', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        proofRevenue: {
+          page: '/pricing',
+          kind: 'deals',
+          amount: { currency: 'USD', amount: 12000, count: 2 },
+          before: 0,
+          days: 12,
+        },
+      }),
+    });
+    await render();
+    const card = $('[data-slot="impact-revenue"]')!;
+    // No Analytics revenue: no number of its own, only the sentence.
+    expect(card.querySelector(':scope > b')).toBeNull();
+    expect($('[data-slot="impact-revenue-proof"]')?.textContent).toBe(
+      'Visibility rose with proof on /pricing; AI-sourced deals won $12,000 in 12 days (previous 30 days: $0).',
+    );
+  });
+
+  it('says no tie-in without a proven change with AI revenue', async () => {
+    read.mockResolvedValue({ ok: true, report: report({ proofRevenue: null }) });
+    await render();
+    expect($('[data-slot="impact-revenue-proof"]')).toBeNull();
+    expect($('[data-slot="impact-revenue"]')).toBeNull();
+  });
+
+  it('writes the revenue in the interface language’s number format', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        traffic: {
+          current: 10,
+          previous: 0,
+          pages: 1,
+          revenue: { current: 0, previous: 1250 },
+          purchases: { current: 0, previous: 4 },
+        },
+      }),
+    });
+    await render('tr');
+    // A month with none after one with some still shows: the drop is the news.
+    const card = $('[data-slot="impact-revenue"]')!;
+    expect(card.querySelector('b')?.textContent).toBe('0');
+    expect(card.querySelector('em')?.textContent).toBe('0 purchases · Eyl: 1.250');
+  });
+
   it('shows no sign on a lift or a traffic change of zero', async () => {
     read.mockResolvedValue({
       ok: true,
       report: report({
         rows: [row('r1', { outcome: 'no_meaningful_change', effect: 0 })],
-        traffic: { current: 100, previous: 100, pages: 1 },
+        traffic: {
+          current: 100,
+          previous: 100,
+          pages: 1,
+          revenue: { current: 0, previous: 0 },
+          purchases: { current: 0, previous: 0 },
+        },
       }),
     });
     await render();

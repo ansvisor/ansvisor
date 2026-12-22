@@ -42,7 +42,7 @@ const chatUrlOf = (chatId) => `${appOrigin()}/dashboard/chat/${chatId}`;
 const summaryUrlOf = (chatId, agentId) =>
   chatId ? chatUrlOf(chatId) : `${appOrigin()}/dashboard/agents/${agentId}`;
 
-const LINK = 'color:#111827;';
+const LINK = 'color:#1C1A17;';
 
 /**
  * The e-mail of an Operator's summary.

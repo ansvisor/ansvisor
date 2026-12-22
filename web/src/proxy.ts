@@ -64,8 +64,10 @@ export async function proxy(request: NextRequest) {
 
   // Signed in, the app's own address and the sign-in pages open the landing
   // the person chose in Settings › Appearance (START_PATH; Open Ansvisor in).
+  // Signed out, to sign-in with the query kept: an ad's gclid, Google's _gl
+  // and www's ft_* reach the page that keeps them (AdClickCapture).
   if (pathnameWithoutLocale === '/') {
-    const target = user ? START_PATH : '/sign-in';
+    const target = user ? START_PATH : `/sign-in${request.nextUrl.search}`;
     return NextResponse.redirect(new URL(target, request.url));
   }
 

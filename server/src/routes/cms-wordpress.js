@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { logCmsConnection } from '../lib/activity-log.js';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { assertBrandAccess } from '../lib/access.js';
@@ -123,7 +124,7 @@ router.post('/brands/:brandId/wordpress', cmsLimiter, async (req, res) => {
     });
   }
   try {
-    await assertWriter(id, req.user.id);
+    const writer = await assertWriter(id, req.user.id);
     if (!credentialsConfigured()) return notConfigured(res);
     const site = siteAddress(parsed.data.siteUrl);
     const credentials = { username: parsed.data.username, password: parsed.data.password };
@@ -162,6 +163,14 @@ router.post('/brands/:brandId/wordpress', cmsLimiter, async (req, res) => {
     if (old && replaced(before, old, site, credentials)) {
       await revokePassword(before.site_url, old);
     }
+    await logCmsConnection({
+      orgId: writer?.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: PROVIDER,
+      connected: true,
+      site: row?.site_name ?? siteName,
+    });
     return res.json({ connection: shape(row) });
   } catch (err) {
     return fail(req, res, err, 'cms wordpress connect error');
@@ -173,7 +182,7 @@ router.delete('/brands/:brandId/wordpress', cmsLimiter, async (req, res) => {
   const id = brandOf(req, res);
   if (!id) return;
   try {
-    await assertWriter(id, req.user.id);
+    const writer = await assertWriter(id, req.user.id);
     const row = await connectionOf(id);
     if (!row) return res.json({ success: true, revoked: false });
     let revoked = false;
@@ -183,6 +192,14 @@ router.delete('/brands/:brandId/wordpress', cmsLimiter, async (req, res) => {
     }
     const { error } = await supabaseAdmin.from('brand_cms_connections').delete().eq('id', row.id);
     if (error) throw new Error(error.message);
+    await logCmsConnection({
+      orgId: writer?.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: PROVIDER,
+      connected: false,
+      site: row.site_name,
+    });
     // Not revoked: the person deletes the password under Users › Profile in WordPress.
     return res.json({ success: true, revoked });
   } catch (err) {

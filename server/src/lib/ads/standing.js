@@ -20,9 +20,10 @@ import { readPaid } from './paid.js';
  * - Leader: the competitor named before us, or without us, at the best
  *   position; else us when AI names us; else the competitor named in the
  *   most answers; else none.
- * - Volume: the largest total_google_volume of the prompt's rows, with that
- *   row's est_ai_volume (AI prompts a month, estimated from it); the intent
- *   is the newest row's.
+ * - Volume: the largest total_google_volume of the prompt's rows (Google
+ *   searches a month, measured); the intent is the newest row's. No AI
+ *   prompts a month estimated from it: no AI search volume reaches a user
+ *   (owner, 2026-12-14).
  * - We pay: Google spend on the search terms matched to the prompt in the
  *   period (paid.js), true or false once a Google account has been read;
  *   null (not measured) before. A rival's ads aren't captured yet (null),
@@ -113,18 +114,17 @@ export async function readStanding({
     (ids) =>
       supabaseAdmin
         .from('prompt_volumes')
-        .select('prompt_id, intent, keywords, total_google_volume, est_ai_volume')
+        .select('prompt_id, intent, keywords, total_google_volume')
         .in('prompt_id', ids)
         .order('fetched_at', { ascending: false }),
   );
   const demand = new Map();
   for (const v of must(volumes, 'prompt_volumes')) {
     const volume = v.total_google_volume == null ? null : Number(v.total_google_volume);
-    const estAi = volume === null || v.est_ai_volume == null ? null : Number(v.est_ai_volume);
     const keywords = Array.isArray(v.keywords) ? v.keywords : [];
-    const known = demand.get(v.prompt_id) ?? { intent: v.intent, volume, estAi, keywords };
+    const known = demand.get(v.prompt_id) ?? { intent: v.intent, volume, keywords };
     if (volume !== null && !(known.volume >= volume)) {
-      Object.assign(known, { volume, estAi, keywords });
+      Object.assign(known, { volume, keywords });
     }
     demand.set(v.prompt_id, known);
   }
@@ -218,7 +218,6 @@ export async function readStanding({
       platforms: p.platforms ?? [],
       regions: p.regions ?? [],
       answers: Number(s.cur_answers) || 0,
-      estAiVolume: demand.get(p.id).estAi,
       weNamed,
       leaderName: competitorName.get(leader) ?? null,
       paid: paid.byPrompt.get(p.id) ?? null,

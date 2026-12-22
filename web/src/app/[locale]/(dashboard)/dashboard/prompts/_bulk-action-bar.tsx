@@ -3,6 +3,7 @@
 import {
   ChevronDown,
   Lightbulb,
+  Repeat,
   Loader2,
   MapPin,
   Pause,
@@ -50,6 +51,7 @@ export function BulkActionBar({
   resumeQuota = null,
   resumeUpgrade,
   onSuggestContent,
+  onDailyRuns,
   onAddLocations,
   onRemoveLocations,
   onAddTags,
@@ -83,6 +85,8 @@ export function BulkActionBar({
   resumeUpgrade?: ReactNode;
   onSuggestContent: () => void;
   /** Open the locations dialog on the selection, to add or to stop some. */
+  /** Runs a day (00638); absent where the workspace may have only one. */
+  onDailyRuns?: () => void;
   onAddLocations: () => void;
   onRemoveLocations: () => void;
   /** Open the tags dialog on the selection, to add or to remove some. */
@@ -125,9 +129,9 @@ export function BulkActionBar({
       </span>
       {progress}
       <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
+        {/* The bar's main action, dark like Add prompt: asking now is what selecting new prompts is for. */}
         {onTrackNow && trackNowCount > 0 && (
           <Button
-            variant="outline"
             size="sm"
             className="h-7 gap-1.5 text-xs"
             onClick={onTrackNow}
@@ -179,6 +183,19 @@ export function BulkActionBar({
           >
             <Play className="h-3 w-3" />
             {activeCount > 0 ? tBar('resumeCount', { count: pausedCount }) : tBar('resume')}
+          </Button>
+        )}
+        {/* Runs a day (00638): only where the workspace may have more than one. */}
+        {onDailyRuns && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 gap-1.5 text-xs"
+            onClick={onDailyRuns}
+            disabled={busy}
+          >
+            <Repeat className="h-3 w-3" />
+            {tPrompts('dailyRuns.bulkButton')}
           </Button>
         )}
         <DropdownMenu>

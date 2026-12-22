@@ -158,6 +158,22 @@ describe('the ready-made KPIs', () => {
     await act(async () => root.unmount());
   });
 
+  it('lists no Positive sentiment when staff turned the brand’s sentiment off (00622)', async () => {
+    brand.sentimentEnabled = false;
+    try {
+      getKpiSnapshots.mockResolvedValue({
+        configured: true,
+        kpis: [snapshot('mentions'), snapshot('positive_sentiment')],
+      });
+      const { root } = await renderPage();
+      const props = KpiTable.mock.calls.at(-1)?.[0] as { kpis: { key: string }[] };
+      expect(props.kpis.map((k) => k.key)).toEqual(['mentions']);
+      await act(async () => root.unmount());
+    } finally {
+      delete brand.sentimentEnabled;
+    }
+  });
+
   it('shows them unsaved, without editing, to a member who cannot set KPIs', async () => {
     canManage = false;
     getKpiSnapshots.mockResolvedValue({ configured: false, kpis: [], everSetUp: false });
@@ -283,20 +299,12 @@ describe('KPIs status filter', () => {
   });
 });
 
-describe('KPIs, one of History’s views', () => {
-  it('shows KPIs current, the others linking back to History', async () => {
+describe('KPIs, opened from Actions › Summary', () => {
+  it('leads back to the Summary', async () => {
     const { container, root } = await renderPage();
-    const group = container.querySelector('[role="group"][aria-label="view.label"]')!;
-    const views = [...group.children].map((v) => [
-      v.textContent,
-      v.getAttribute('href'),
-      v.getAttribute('aria-current'),
-    ]);
-    expect(views).toEqual([
-      ['view.kpis', null, 'page'],
-      ['view.actions', '/dashboard/action-center/history', null],
-      ['view.scorecard', '/dashboard/action-center/history?view=scorecard', null],
-    ]);
+    const back = container.querySelector('a[data-action="kpis.back.summary"]');
+    expect(back?.getAttribute('href')).toBe('/dashboard/action-center/actions?view=summary');
+    expect(container.querySelector('[role="group"][aria-label="view.label"]')).toBeNull();
     await act(async () => root.unmount());
   });
 });

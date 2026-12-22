@@ -27,12 +27,14 @@ export const NOTIFICATION_GROUPS = [
   'agents',
   'audit',
   'content',
+  'trial',
   'account',
 ] as const;
 export type NotificationGroup = (typeof NOTIFICATION_GROUPS)[number];
 
 export const NOTIFICATION_KINDS = [
   'daily_pulse',
+  'visibility_threshold',
   'traffic_digest',
   'critical_action',
   'due_actions',
@@ -42,6 +44,8 @@ export const NOTIFICATION_KINDS = [
   'score_dropped',
   'drafts_review',
   'ai_usage',
+  'trial_tips',
+  'monthly_summary',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -54,6 +58,8 @@ export interface NotificationKindSpec {
   labels: 'pulse' | 'instant' | 'digest' | 'weekly' | 'onoff';
   /** A new person's choice. */
   fallback: NotificationFrequency;
+  /** An Admin's (and so an Owner's) starting choice, where it differs from `fallback`. */
+  adminFallback?: NotificationFrequency;
   /** Set per brand (All my brands, or one brand); else the workspace's, Account e-mails. */
   brandScoped: boolean;
   /** No sender yet: saved, and sent once a later release adds it. */
@@ -71,7 +77,32 @@ export const NOTIFICATION_KIND_SPECS: readonly NotificationKindSpec[] = [
     group: 'visibility',
     options: ['daily', 'weekly', 'notable', 'off'],
     labels: 'pulse',
-    fallback: 'notable',
+    // In the brand's weekly e-mail, with the other Weekly ones.
+    fallback: 'weekly',
+    brandScoped: true,
+    comingSoon: false,
+  },
+  {
+    // The brand's Visibility score fell below the line its Admins and
+    // Managers set (00607, Visibility score alerts). On: the line is the
+    // team's own choice; each person may still turn it off.
+    kind: 'visibility_threshold',
+    group: 'visibility',
+    options: ['on', 'off'],
+    labels: 'onoff',
+    fallback: 'on',
+    brandScoped: true,
+    comingSoon: false,
+  },
+  {
+    // Last month on one screen, for each brand, on the 1st (server
+    // notifications/monthly-summary-send.js). On for Admins, off for others.
+    kind: 'monthly_summary',
+    group: 'visibility',
+    options: ['on', 'off'],
+    labels: 'onoff',
+    fallback: 'off',
+    adminFallback: 'on',
     brandScoped: true,
     comingSoon: false,
   },
@@ -156,6 +187,16 @@ export const NOTIFICATION_KIND_SPECS: readonly NotificationKindSpec[] = [
     brandScoped: false,
     comingSoon: false,
   },
+  {
+    // The free trial's few e-mails (server lifecycle-emails), for everyone.
+    kind: 'trial_tips',
+    group: 'trial',
+    options: ['on', 'off'],
+    labels: 'onoff',
+    fallback: 'on',
+    brandScoped: false,
+    comingSoon: false,
+  },
 ];
 
 const SPEC_BY_KIND = new Map(NOTIFICATION_KIND_SPECS.map((spec) => [spec.kind, spec]));
@@ -202,10 +243,15 @@ export function fitsKind(
   return kindSpec(kind).options.includes(frequency as NotificationFrequency);
 }
 
-export function defaultChoices(): NotificationChoices {
+/** A kind's starting choice for a person: an Admin's where it has one, else the default. */
+export function startingChoice(spec: NotificationKindSpec, isAdmin = false): NotificationFrequency {
+  return (isAdmin && spec.adminFallback) || spec.fallback;
+}
+
+export function defaultChoices(isAdmin = false): NotificationChoices {
   return {
     all: Object.fromEntries(
-      NOTIFICATION_KIND_SPECS.map((spec) => [spec.kind, spec.fallback]),
+      NOTIFICATION_KIND_SPECS.map((spec) => [spec.kind, startingChoice(spec, isAdmin)]),
     ) as NotificationChoices['all'],
     brands: {},
     delivery: 'per_brand',
@@ -217,8 +263,10 @@ const sameAddress = (address: string) => address.trim().toLowerCase();
 /**
  * What a brand's Pulse settings give a member today, by the rule the senders
  * used before 00554: an empty list is everyone who can see the brand, else
- * only the addresses on it; at the brand's frequency ('notable' with no
- * settings); the digest too, unless it or the Pulse is off.
+ * only the addresses on it; at the brand's frequency; the digest too, unless
+ * it or the Pulse is off. "Only when notable", the brand's default, counts as
+ * Weekly: the team gets it in the brand's weekly e-mail (the server's
+ * carriedOverChoices, pulse/audience.js, reads it the same way).
  */
 export function legacyChoices(
   settings: LegacyPulseSettings | null | undefined,
@@ -228,7 +276,8 @@ export function legacyChoices(
   const listed =
     list.length === 0 ||
     (!!email && list.some((address) => sameAddress(address) === sameAddress(email)));
-  const frequency = (settings?.frequency ?? 'notable') as NotificationFrequency;
+  const saved = (settings?.frequency ?? 'notable') as NotificationFrequency;
+  const frequency: NotificationFrequency = saved === 'notable' ? 'weekly' : saved;
   const pulse: NotificationFrequency =
     listed && fitsKind('daily_pulse', frequency) ? frequency : 'off';
   const digest: NotificationFrequency =
@@ -255,8 +304,9 @@ export function carryOverChoices(
   brandIds: string[],
   settingsByBrand: Map<string, LegacyPulseSettings>,
   email: string | null | undefined,
+  isAdmin = false,
 ): NotificationChoices {
-  const choices = defaultChoices();
+  const choices = defaultChoices(isAdmin);
   if (brandIds.length === 0) return choices;
   const perBrand = brandIds.map(
     (id) => [id, legacyChoices(settingsByBrand.get(id), email)] as const,
@@ -272,9 +322,12 @@ export function carryOverChoices(
   return choices;
 }
 
-/** Saved rows as choices: kinds a row doesn't name keep their default. */
-export function choicesFromRows(rows: NotificationPreferenceRow[]): NotificationChoices {
-  const choices = defaultChoices();
+/** Saved rows as choices: kinds a row doesn't name keep their default (an Admin's, for Admins). */
+export function choicesFromRows(
+  rows: NotificationPreferenceRow[],
+  isAdmin = false,
+): NotificationChoices {
+  const choices = defaultChoices(isAdmin);
   for (const row of rows) {
     if (!isNotificationKind(row.kind) || !fitsKind(row.kind, row.frequency)) continue;
     if (row.delivery === 'combined' || row.delivery === 'per_brand')
@@ -313,7 +366,7 @@ export function rowsFromChoices(
   for (const spec of NOTIFICATION_KIND_SPECS) {
     if (!isAdmin && ADMIN_ONLY_KINDS.includes(spec.kind)) continue;
     const all = choices.all?.[spec.kind];
-    const frequency = fitsKind(spec.kind, all) ? all : spec.fallback;
+    const frequency = fitsKind(spec.kind, all) ? all : startingChoice(spec, isAdmin);
     rows.push({ kind: spec.kind, brand_id: null, frequency, delivery });
     if (!spec.brandScoped) continue;
     for (const [brandId, own] of Object.entries(choices.brands ?? {})) {

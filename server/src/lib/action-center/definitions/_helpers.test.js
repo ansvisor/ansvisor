@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { collectTargets, targetPayload } from './_helpers.js';
 import f01 from './f01-fix-low-scores.js';
 import g02 from './g02-convert-mentions.js';
+import r03 from './r03-recover-ai-traffic.js';
 
 /**
  * An action counts the whole group its signals found and keeps that list
@@ -95,6 +96,52 @@ describe('f01 (low audit scores)', () => {
     };
     const payload = f01.payload(new Map([['audit_low_score', [audit]]]));
     expect(payload).toMatchObject({ targetCount: 1, pageCount: 1 });
+  });
+
+  /** The fallback among the fixes (AC queue 0): a page another fix names is that fix's. */
+  it('leaves out the pages other fixes cover, with or without a trailing slash', () => {
+    const audit = {
+      payload: {
+        urls: [
+          { url: 'https://a.example/x', score: 0.31 },
+          { url: 'https://a.example/y', score: 0.4 },
+        ],
+      },
+    };
+    const byKind = new Map([['audit_low_score', [audit]]]);
+    expect(f01.payload(byKind, { covered: new Set(['https://a.example/x']) })).toMatchObject({
+      targets: [{ id: 'https://a.example/y' }],
+      targetCount: 1,
+      pageCount: 1,
+    });
+    // Every page covered: it names none, and the net action rule holds it.
+    const all = new Set(['https://a.example/x', 'https://a.example/y']);
+    expect(f01.payload(byKind, { covered: all })).toMatchObject({ targets: [], pageCount: 0 });
+    // Nothing covered, or no word on it: every page.
+    expect(f01.payload(byKind)).toMatchObject({ targetCount: 2 });
+  });
+});
+
+describe('r03 (AI traffic, with the site-wide falls folded in)', () => {
+  const page = { payload: { targets: [{ id: '/pricing', label: '/pricing' }] } };
+  const siteWide = { payload: { targets: [{ id: 'site', label: '' }] } };
+
+  it('works on the pages that lost traffic, never on "the site"', () => {
+    const payload = r03.payload(
+      new Map([
+        ['ai_traffic_drop', [page]],
+        ['cross_channel_risk', [siteWide]],
+        ['visibility_traffic_loss', [siteWide]],
+      ]),
+    );
+    expect(payload).toMatchObject({ targets: [{ id: '/pricing' }], targetCount: 1 });
+  });
+
+  it('names no page from site-wide falls alone', () => {
+    expect(r03.payload(new Map([['cross_channel_risk', [siteWide]]]))).toMatchObject({
+      targetCount: 0,
+      targets: [],
+    });
   });
 });
 

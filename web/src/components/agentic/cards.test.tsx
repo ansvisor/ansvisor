@@ -1046,8 +1046,15 @@ describe('QuestionCard as the range card (owner request 2026-11-11)', () => {
       $$('[data-slot="range-custom"] [data-slot="date-picker"]') as HTMLElement[];
     expect(action('question.useDates')!.disabled).toBe(true);
     await pickDate(pickers()[0], day(-5));
-    // The app's date picker (AC-25) won't take a last day before the first: nothing is picked.
-    await pickDate(pickers()[1], day(-10));
+    // The app's date picker (AC-25) won't take a last day before the first: the
+    // day is off or not shown (in the month before, early in a month), so
+    // nothing is picked.
+    await act(async () => pickers()[1].click());
+    const early = document.querySelector<HTMLButtonElement>(`[data-day="${day(-10)}"]`);
+    if (early) {
+      expect(early.getAttribute('aria-disabled')).toBe('true');
+      await act(async () => early.click());
+    }
     expect(pickers()[1].dataset.value).toBe('');
     expect(action('question.useDates')!.disabled).toBe(true);
     await act(async () => pickers()[1].click());

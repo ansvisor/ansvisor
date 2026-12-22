@@ -342,6 +342,24 @@ function functionState(all: Statement[]): Map<string, Fn> {
     [...fns.entries()].filter(
       ([key, fn]) => fn.name === name && (types === null || key === `${name}(${types.join(', ')})`),
     );
+  // Dropped in a migration, by name: a function created again in the same
+  // migration with the same arguments and more after them, each with a
+  // default (00592's p_intents), is the same function, every call made
+  // before still resolving to it, and keeps its history.
+  const dropped = new Map<string, { migration: string; fn: Fn }[]>();
+  const successor = (name: string, args: string, migration: string): Fn | undefined => {
+    const types = argumentTypes(args);
+    const parts = topLevel(uncommented(args));
+    return dropped.get(name)?.find(({ migration: at, fn }) => {
+      const before = argumentTypes(fn.args);
+      return (
+        at === migration &&
+        types.length > before.length &&
+        before.every((type, i) => types[i] === type) &&
+        parts.slice(before.length).every((arg) => /\s(?:default\b|=)/i.test(arg))
+      );
+    })?.fn;
+  };
   for (const { text, migration } of all) {
     const create = text.match(
       /^create\s+(?:or\s+replace\s+)?function\s+(?:"?public"?\s*\.\s*)?"?(\w+)"?\s*\(/i,
@@ -365,10 +383,11 @@ function functionState(all: Statement[]): Map<string, Fn> {
       }
       header = oneLine(uncommented(header)).toLowerCase();
       const key = `${name}(${argumentTypes(args).join(', ')})`;
+      const before = fns.has(key) ? undefined : successor(name, args, migration);
       const fn = fns.get(key) ?? {
         name,
         args,
-        definitions: [],
+        definitions: before ? [...before.definitions] : [],
         securityDefiner: false,
         authenticated: true,
       };
@@ -382,7 +401,10 @@ function functionState(all: Statement[]): Map<string, Fn> {
     let m: RegExpMatchArray | null;
     if ((m = line.match(/^drop function (?:if exists )?(.+?)(?: cascade| restrict)?$/i))) {
       for (const ref of functionRefs(m[1])) {
-        for (const [key] of matching(ref.name, ref.types)) fns.delete(key);
+        for (const [key, fn] of matching(ref.name, ref.types)) {
+          dropped.set(ref.name, [...(dropped.get(ref.name) ?? []), { migration, fn }]);
+          fns.delete(key);
+        }
       }
     } else if ((m = line.match(/^alter function (.+?\)|[\w."]+) security (definer|invoker)$/i))) {
       for (const ref of functionRefs(m[1])) {

@@ -82,7 +82,7 @@ const push = vi.fn();
 const onSent = vi.fn();
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
 const toast = vi.hoisted(() =>
-  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
+  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }),
 );
 vi.mock('sonner', () => ({ toast }));
 const analytics = vi.hoisted(() => ({ track: vi.fn() }));
@@ -283,7 +283,7 @@ describe('New content', () => {
     expect(value?.closest('[data-slot="combobox-trigger"]')).not.toBeNull();
   });
 
-  it('lists the prompts AI doesn’t name or cite the brand for yet, and says how many are left out', async () => {
+  it('lists the prompts AI doesn’t name or cite the brand for yet first, then the rest, marked', async () => {
     getContentStartOptions.mockResolvedValue({
       ...OPTIONS,
       prompts: [
@@ -296,15 +296,17 @@ describe('New content', () => {
     await render();
     await click(tab('Prompt'));
     expect(document.body.textContent).toContain(
-      "2 prompts where AI already names or cites you in the last 30 days aren't listed: they need no new page.",
+      '2 prompts where AI already names or cites you in the last 30 days are listed last.',
     );
     await click(button('Pick a tracked prompt'));
     expect([...document.querySelectorAll('[role="option"]')].map((o) => o.textContent)).toEqual([
       'best crm for realtors',
+      'crm pricingAlready in AI answers',
+      'crm for teamsAlready in AI answers',
     ]);
   });
 
-  it('says so when AI already names or cites the brand for every prompt', async () => {
+  it('still lists the prompts when AI already names or cites the brand for every one', async () => {
     getContentStartOptions.mockResolvedValue({
       ...OPTIONS,
       prompts: [{ id: 'p2', text: 'crm pricing', seen: true }],
@@ -313,10 +315,9 @@ describe('New content', () => {
     await render();
     await click(tab('Prompt'));
     await click(button('Pick a tracked prompt'));
-    expect(document.querySelectorAll('[role="option"]')).toHaveLength(0);
-    expect(document.body.textContent).toContain(
-      'AI already names or cites you for every tracked prompt in the last 30 days.',
-    );
+    expect([...document.querySelectorAll('[role="option"]')].map((o) => o.textContent)).toEqual([
+      'crm pricingAlready in AI answers',
+    ]);
   });
 
   it('says no prompt matches on a search miss, not that every prompt is seen', async () => {
@@ -465,6 +466,41 @@ describe('New content', () => {
     await click(button('Try again'));
     expect(getContentStartOptions).toHaveBeenCalledTimes(2);
     expect(button('Pick a content opportunity')).toBeDefined();
+  });
+
+  describe('opened from a playbook step', () => {
+    it('starts on the step’s page type, kept over the title’s', async () => {
+      await render('b2b', { kind: 'start', method: 'create', pageType: 'alternatives' });
+      await click(button('Pick a content opportunity'));
+      const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        (o) => o.textContent === 'Northwind vs HubSpot',
+      );
+      await click(option);
+      await click(button('Continue'));
+      expect(checkedType()).toBe('Alternatives page');
+      await click(button('Open editor'));
+      expect(createContentDraft).toHaveBeenCalledWith(
+        'b1',
+        expect.objectContaining({ method: 'create', pageType: 'alternatives', typePicked: true }),
+      );
+    });
+
+    it('opens on Optimize content, and leaves a type the site type hasn’t to the content', async () => {
+      await render('ecommerce', { kind: 'start', method: 'optimize', pageType: 'pricing' });
+      expect(radio('Optimize content').getAttribute('aria-checked')).toBe('true');
+      await click(tab('Paste text'));
+      const box = document.querySelector('textarea')!;
+      const paste = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(paste, 'clipboardData', {
+        value: {
+          getData: (type: string) =>
+            type === 'text/html' ? '<h2>Returns policy</h2><p>30 days.</p>' : '',
+        },
+      });
+      await act(async () => box.dispatchEvent(paste));
+      await click(button('Continue'));
+      expect(checkedType()).toBe('Policy');
+    });
   });
 
   describe('opened from Tracked Prompts', () => {
@@ -819,6 +855,23 @@ describe('New content', () => {
       });
     });
 
+    it('says when only the start of a long page came in', async () => {
+      importContentPage.mockResolvedValue({
+        page: {
+          url: 'https://northwind.example/shirts',
+          title: 'Shirts',
+          html: '<h1>Shirts</h1><p>Our range</p>',
+          author: null,
+          partial: true,
+        },
+      });
+      await importUrl('northwind.example/shirts');
+      expect(toast.warning).toHaveBeenCalledWith(
+        "Only the start of /shirts was read: the page is too long. The rest of the page isn't in the draft, so keep it when you publish.",
+        expect.anything(),
+      );
+    });
+
     it('says why a page couldn’t be read', async () => {
       importContentPage.mockResolvedValue({ error: 'off_site' });
       await importUrl('https://competitor.example/pricing');
@@ -928,6 +981,33 @@ describe('New content', () => {
         bodyHtml: undefined,
         sourceUrl: GUIDE.url,
       });
+    });
+
+    it('has the agent write a new version of an existing page it can’t read, and says why', async () => {
+      getContentOverlap.mockResolvedValue({ totalPrompts: 4, pages: [GUIDE] });
+      importContentPage.mockResolvedValue({ error: 'timeout' });
+      await startFromOpportunity();
+      await click(overlapOption('Optimize /guides/espresso-machines-for-beginners instead'));
+      const agent = [
+        ...document.querySelectorAll<HTMLElement>('[aria-labelledby="start-who"] [role="radio"]'),
+      ].find((r) => r.textContent?.startsWith('Agent'))!;
+      await click(agent);
+      await click(button('Start the agent'));
+      expect(toast.info).toHaveBeenCalledWith(
+        "Couldn't read /guides/espresso-machines-for-beginners: it answered too slowly. The agent is writing a new version of it from the brief. To optimize the live page instead, paste its text in the editor.",
+        expect.anything(),
+      );
+      expect(toast.warning).not.toHaveBeenCalled();
+      // Nothing to suggest changes to: a new page, for the same address.
+      expect(createContentDraft.mock.calls[0][1]).toMatchObject({
+        method: 'create',
+        bodyHtml: undefined,
+        sourceUrl: GUIDE.url,
+      });
+      expect(agentWriteRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ method: 'create', sourceUrl: GUIDE.url, bodyHtml: '' }),
+        describeRule,
+      );
     });
 
     it('goes back to the new page after picking an existing one', async () => {

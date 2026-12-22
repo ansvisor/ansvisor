@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLeastCount,
   rateSamples,
   arrowChange,
   formatWindowBound,
@@ -62,5 +63,22 @@ describe('KPI card formatting', () => {
   it('labels whole-day windows by their UTC days', () => {
     // A day-only bound is the UTC day itself, whatever the viewer's zone.
     expect(formatWindowBound('2026-08-16')).toBe('Aug 16, 2026');
+  });
+
+  /** Tracked AI answers is never an exact number (owner, 14 Dec 2026). */
+  it('writes a count rounded down to two figures, with "+" when anything was cut', () => {
+    expect(atLeastCount(19_200)).toBe('19K+');
+    expect(atLeastCount(19_999)).toBe('19K+');
+    expect(atLeastCount(1_672)).toBe('1.6K+');
+    expect(atLeastCount(24_310)).toBe('24K+');
+    expect(atLeastCount(250_412)).toBe('250K+');
+    expect(atLeastCount(1_234_567)).toBe('1.2M+');
+    expect(atLeastCount(337)).toBe('330+');
+    // Already round, or under 100: as it is.
+    expect(atLeastCount(19_000)).toBe('19K');
+    expect(atLeastCount(99)).toBe('99');
+    expect(atLeastCount(0)).toBe('0');
+    // In the UI's language.
+    expect(atLeastCount(19_200, 'tr')).toBe('19\u00a0B+');
   });
 });

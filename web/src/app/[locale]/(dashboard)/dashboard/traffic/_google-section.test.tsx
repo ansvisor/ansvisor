@@ -35,6 +35,7 @@ vi.mock('./_page-prompts-dialog', () => ({
 
 // The untracked queries card has its own tests.
 vi.mock('./_untracked-queries', () => ({ UntrackedQueriesCard: () => null }));
+vi.mock('./_google-gen-ai', () => ({ GoogleGenAiCard: () => null }));
 // The viewer: a manager unless a test says otherwise.
 const viewer = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({
@@ -139,7 +140,7 @@ describe('GoogleSection', () => {
     await render();
     expect(getTrafficGooglePages).toHaveBeenCalledWith('b1', WEEK);
     expect(text()).toContain('Google Search Console');
-    expect(text()).toContain('Needs Google Search Console');
+    expect(text()).toContain('From Google Search Console');
     expect(text()).toContain('data until Oct 17 (Google reports about two days late)');
     expect(text()).toContain('Oct 11 – Oct 17 vs Oct 4 – Oct 10');
     const rows = [...container.querySelectorAll('tbody tr')].map((r) =>

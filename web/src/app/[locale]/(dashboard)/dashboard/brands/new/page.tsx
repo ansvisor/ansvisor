@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { createBrand, markBrandAsEcommerce, updateBrand } from '@/lib/actions/brand';
+import { viewerTimeZone } from '@/lib/time-zone';
 import { TopicAccordion } from '@/components/onboarding/topic-accordion';
 import { EcommerceNote } from '@/components/onboarding/ecommerce-note';
+import { PromptStagesLine } from '@/components/onboarding/prompt-stages-line';
 import { syncDomains } from '@/lib/actions/brand-domain';
 import { createTopics } from '@/lib/actions/topic';
 import { getPromptCapacity, savePromptSet } from '@/lib/actions/prompt';
@@ -22,25 +24,23 @@ import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
   canPickMore,
   clearPicks,
-  defaultPickCount,
+  keepTopicPrompts,
   pickAll,
   pickedCount,
   promptRoom,
-  withDefaultPicks,
+  sameTopics,
+  tipLimit,
+  topicsWithoutPrompts,
   type TopicPromptPicks,
+  type WrittenTopicPrompts,
 } from '@/lib/onboarding-prompt-picks';
 import { getFaviconUrl } from '@/lib/favicon';
 import { DEFAULT_MARKET, marketFromDomain } from '@/lib/market-from-domain';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
-import {
-  REGIONS,
-  US_STATES,
-  LANGUAGES,
-  REGION_ITEMS,
-  US_STATE_ITEMS,
-  LANGUAGE_ITEMS,
-} from '@/config/prompt-options';
+import { US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
+import { countryOptions, languageOptions } from '@/lib/market-options';
+import { SearchSelect } from '@/components/dashboard/search-select';
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import { withJobId } from '@/config/home';
 import { getPlan, toPlanId, type PlanId } from '@/config/plans';
@@ -145,6 +145,8 @@ export default function NewBrandPage() {
   // Prompts past the plan's limit are saved waiting for a spot, not held back.
   const tWaiting = useTranslations('prompts.waiting');
   const t = useTranslations('brands.new');
+  const tMarket = useTranslations('marketPicker');
+  const locale = useLocale();
   const serverError = useServerErrorText();
   const caughtError = useCaughtErrorText();
   const tPrompts = useTranslations('onboarding.prompts');
@@ -200,6 +202,9 @@ export default function NewBrandPage() {
   // Step 4
   const [topicPrompts, setTopicPrompts] = useState<TopicPromptPicks[]>([]);
   const [loadingPrompts, setLoadingPrompts] = useState(false);
+  // The topics last saved (createTopics), so Back → Continue with the same
+  // ones saves nothing again; null until saved, or after a save failed.
+  const savedTopics = useRef<string[] | null>(null);
   const [promptCapacity, setPromptCapacity] = useState<{
     maxPrompts: number;
     used: number;
@@ -270,7 +275,7 @@ export default function NewBrandPage() {
   // Know the plan's prompt cap while reviewing, so the step can warn and
   // disable Continue instead of failing the save afterwards.
   useEffect(() => {
-    if (step === 4 && createdBrand && !promptCapacity) {
+    if ((step === 3 || step === 4) && createdBrand && !promptCapacity) {
       getPromptCapacity(createdBrand.id)
         .then(setPromptCapacity)
         .catch(() => {});
@@ -353,6 +358,8 @@ export default function NewBrandPage() {
           );
           brand = { ...brand, domains };
         }
+        // The prompts made already are written again, in the new language.
+        if (language !== createdBrand.language) setTopicPrompts([]);
 
         setCreatedBrand(brand);
         updateBrandInStore(brand.id, brand);
@@ -379,6 +386,7 @@ export default function NewBrandPage() {
           state: region === 'US' ? usState || undefined : undefined,
           language,
           domains: domain ? [{ domain, isPrimary: true }] : [],
+          browserTimeZone: viewerTimeZone(),
         });
         if ('error' in result) {
           BRAND_ADD.failed(result.code);
@@ -421,7 +429,8 @@ export default function NewBrandPage() {
         siteType: setupSiteType(createdBrand?.siteType),
       });
       setSuggestedTopics(topics);
-      setSelectedTopics(new Set(topics.slice(0, 7)));
+      // All six come ticked: untick the ones you don't want.
+      setSelectedTopics(new Set(topics));
     } catch (err) {
       // Inline banner + Try again instead of a transient toast (#447) — a
       // toast leaves the user stranded on an empty step with no way forward.
@@ -467,24 +476,42 @@ export default function NewBrandPage() {
     setLoadingPrompts(true);
     try {
       const topicNames = Array.from(selectedTopics);
-      await createTopics(createdBrand.id, topicNames);
+      // Back on Topics, then Continue (owner, 12 Dec 2026): as on sign-up,
+      // the prompts made already stay, ticks and prompts typed in with them,
+      // and only topics with none yet get new ones; the same topics saved
+      // already aren't saved again.
+      const toWrite = topicsWithoutPrompts(topicPrompts, topicNames);
+      if (!sameTopics(savedTopics.current, topicNames)) {
+        // Until saved: a failure may have deleted the old ones.
+        savedTopics.current = null;
+        await createTopics(createdBrand.id, topicNames);
+        savedTopics.current = topicNames;
+      }
 
-      const [{ topicPrompts: generated }, capacity] = await Promise.all([
-        generatePromptsFromTopics(
-          {
-            brandName: brandName.trim(),
-            description: description.trim(),
-            website: domain,
-            language,
-            // Read from its home page by now: an online store gets buying questions.
-            siteType: setupSiteType(createdBrand.siteType),
-          },
-          topicNames,
-        ),
-        getPromptCapacity(createdBrand.id).catch(() => null),
-      ]);
-      if (capacity) setPromptCapacity(capacity);
-      setTopicPrompts(withDefaultPicks(generated, defaultPickCount(promptRoom(capacity))));
+      let written: WrittenTopicPrompts[] = [];
+      let capacity = promptCapacity;
+      if (toWrite.length > 0) {
+        const [{ topicPrompts: generated }, read] = await Promise.all([
+          generatePromptsFromTopics(
+            {
+              brandName: brandName.trim(),
+              description: description.trim(),
+              website: domain,
+              language,
+              // Read from its home page by now: an online store gets buying questions.
+              siteType: setupSiteType(createdBrand.siteType),
+            },
+            toWrite,
+            // Mixed, as on sign-up: a third of each funnel stage, each labelled.
+            { stage: 'balanced' },
+          ),
+          getPromptCapacity(createdBrand.id).catch(() => null),
+        ]);
+        written = generated;
+        capacity = read;
+        if (read) setPromptCapacity(read);
+      }
+      setTopicPrompts(keepTopicPrompts(topicPrompts, topicNames, written, promptRoom(capacity)));
       setStep(4);
     } catch (err) {
       console.error('Prompt generation error:', err);
@@ -505,12 +532,14 @@ export default function NewBrandPage() {
       const allPrompts = topicPrompts.flatMap((tp) =>
         tp.prompts
           .filter((p) => p.picked)
-          .map(({ text }) => ({
+          .map(({ text, stage }) => ({
             text,
             category: tp.topic,
             platforms: activeScrapers.map((s) => s.id),
             models: activeModels.map((m) => m.id),
             isActive: true,
+            // The stage it was written for, kept on the prompt (00610).
+            funnelStage: stage ?? null,
           })),
       );
 
@@ -876,27 +905,18 @@ export default function NewBrandPage() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>{t('step2.region')}</Label>
-              <Select
-                items={REGION_ITEMS}
+              <SearchSelect
+                options={countryOptions(locale, region)}
                 value={region}
-                onValueChange={(v) => {
-                  if (!v) return;
+                onChange={(v) => {
                   marketChosen.current = true;
                   setRegion(v);
                   if (v !== 'US') setUsState('');
                 }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {REGIONS.map((r) => (
-                    <SelectItem key={r.code} value={r.code}>
-                      {r.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                searchPlaceholder={tMarket('searchCountries')}
+                emptyText={tMarket('empty')}
+                aria-label={t('step2.region')}
+              />
             </div>
 
             {region === 'US' && (
@@ -925,26 +945,19 @@ export default function NewBrandPage() {
 
             <div className="space-y-2">
               <Label>{t('step2.language')}</Label>
-              <Select
-                items={LANGUAGE_ITEMS}
+              <SearchSelect
+                options={languageOptions(locale, language)}
                 value={language}
-                onValueChange={(v) => {
-                  if (!v) return;
+                onChange={(v) => {
                   marketChosen.current = true;
                   setLanguage(v);
                 }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {LANGUAGES.map((l) => (
-                    <SelectItem key={l.code} value={l.code}>
-                      {l.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                searchPlaceholder={tMarket('searchLanguages')}
+                emptyText={tMarket('empty')}
+                aria-label={t('step2.language')}
+              />
+              {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
+              <p className="text-xs text-muted-foreground">{t('step2.languageHint')}</p>
             </div>
 
             <Button
@@ -1094,7 +1107,9 @@ export default function NewBrandPage() {
                     <Check className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
                     <div>
                       <p className="text-sm font-medium">{t('step3.tip1Title')}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{t('step3.tip1Body')}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {t('step3.tip1Body', tipLimit(promptCapacity))}
+                      </p>
                     </div>
                   </div>
                   <div className="flex gap-3">
@@ -1188,6 +1203,8 @@ export default function NewBrandPage() {
               </Button>
             </div>
           </div>
+
+          <PromptStagesLine groups={topicPrompts} />
 
           <div className="rounded-lg border">
             <div className="flex items-center gap-4 px-4 py-2.5 border-b bg-muted/50 text-xs font-medium text-muted-foreground">

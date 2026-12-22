@@ -8,6 +8,8 @@
 export const TRAFFIC_TABS = [
   'overview',
   'pages',
+  // Named Revenue ledger since the ledger came to its top (00612); the
+  // address keeps `conversions`, so every link to it still opens it.
   'conversions',
   'google',
   'bots',
@@ -23,6 +25,8 @@ export const DEFAULT_TRAFFIC_TAB: TrafficTab = 'overview';
  * holds it, so a link to `#ai-bots-title` opens AI bots.
  */
 const ANCHOR_TABS = new Map<string, TrafficTab>([
+  ['revenue-ledger-title', 'conversions'],
+  ['change-revenue-title', 'conversions'],
   ['ai-conversions-title', 'conversions'],
   ['ai-pipeline-title', 'conversions'],
   ['google-search-console-title', 'google'],

@@ -21,7 +21,7 @@ const rows = [
 ];
 const table = () => ({ rows, headers: ['count', 'title'] });
 const url = 'https://docs.google.com/spreadsheets/d/fixture/edit#gid=7';
-const view = 'Content Opportunities';
+const view = 'opportunities';
 async function render(disabled = false) {
   await act(async () =>
     root.render(
@@ -32,7 +32,9 @@ async function render(disabled = false) {
   );
 }
 function button(label: string) {
-  const result = [...document.querySelectorAll('button')].find((b) => b.textContent === label);
+  const result = [...document.querySelectorAll('button')].find(
+    (b) => b.textContent === label || b.getAttribute('aria-label') === label,
+  );
   if (!result) throw new Error(label);
   return result;
 }
@@ -61,7 +63,7 @@ it('hides export when this installation has no Sheets config', async () => {
   await render();
   expect(container.textContent).toBe('');
 });
-it('routes a disconnected brand to its own settings', async () => {
+it('sends a person without their own sign-in to Settings › Integrations', async () => {
   vi.mocked(readSheetStatus).mockResolvedValue({
     ok: true,
     value: { configured: true, accountId: null },
@@ -69,7 +71,7 @@ it('routes a disconnected brand to its own settings', async () => {
   await render();
   await act(async () => button(messages.sheets.export).click());
   expect(document.querySelector('[role="dialog"] a')?.getAttribute('href')).toBe(
-    '/dashboard/settings/brands/brand-A?tab=integrations',
+    '/dashboard/settings?tab=integrations',
   );
   expect(writeGoogleSheet).not.toHaveBeenCalled();
 });
@@ -83,7 +85,7 @@ it.each([false, true])(
     await act(async () => button(messages.sheets.send).click());
     expect(writeGoogleSheet).toHaveBeenCalledWith('brand-A', {
       accountId: 'account-A',
-      view,
+      title: messages.sheets.titles.opportunities,
       spreadsheetId: reuse ? 'fixture' : undefined,
       values: [
         ['count', 'title'],

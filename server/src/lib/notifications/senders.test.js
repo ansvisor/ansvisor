@@ -143,7 +143,7 @@ describe('drafts waiting for your review (drafts_review)', () => {
     expect(html).toContain('/dashboard/content/library?tab=in_review');
   });
 
-  it('sends Daily every day and Weekly on Mondays, once each, and nothing with no draft waiting', async () => {
+  it('sends Daily every day, once, and nothing with no draft waiting (Weekly goes in the weekly e-mail)', async () => {
     audience.map = new Map([
       ['ana', 'daily'],
       ['bo', 'weekly'],
@@ -154,8 +154,9 @@ describe('drafts waiting for your review (drafts_review)', () => {
     // Tuesday: Daily only.
     expect(await sendDraftsReview(new Date('2026-11-17T08:00:00Z'))).toBe(1);
     expect(sendEmail.mock.calls.at(-1)[0].to).toEqual(['ana@acme.test']);
-    // Monday: both, once.
-    expect(await sendDraftsReview(new Date('2026-11-23T08:00:00Z'))).toBe(2);
+    // Monday: Daily only too; Weekly is a section of the brand's weekly e-mail.
+    expect(await sendDraftsReview(new Date('2026-11-23T08:00:00Z'))).toBe(1);
+    expect(sendEmail.mock.calls.at(-1)[0].to).toEqual(['ana@acme.test']);
     expect(await sendDraftsReview(new Date('2026-11-23T20:00:00Z'))).toBe(0);
   });
 });

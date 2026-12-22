@@ -29,7 +29,7 @@ vi.mock('@/components/providers/ai-usage-provider', () => ({
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
 const toast = vi.hoisted(() =>
-  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
+  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }),
 );
 vi.mock('sonner', () => ({ toast }));
 const analytics = vi.hoisted(() => ({ track: vi.fn() }));
@@ -216,8 +216,124 @@ describe('WriteThisDialog', () => {
     );
   });
 
-  it('starts nothing when the existing page can’t be read', async () => {
-    importContentPage.mockResolvedValue({ error: 'failed' });
+  it('offers to expand a similar page of the site, a new page by default', async () => {
+    importContentPage.mockResolvedValue({
+      page: { html: '<h1>Office coffee</h1><p>Old.</p>', title: 'Office coffee', author: null },
+    });
+    await render(
+      opportunity({
+        sourceData: {
+          prompts: [{ id: 'p1' }],
+          consideredPages: [
+            {
+              url: 'https://acme.example/guides/office-coffee',
+              title: 'Office coffee',
+              reason: 'Covers office coffee, not teams',
+            },
+          ],
+        } as never,
+      }),
+    );
+    const text = dialog()!.textContent;
+    expect(text).toContain('Your site has a similar page');
+    expect(text).toContain('Covers office coffee, not teams');
+    const radios = [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    await click(radios[1]);
+    expect(dialog()!.textContent).toContain(
+      'The Content Agent suggests changes to /guides/office-coffee from the brief',
+    );
+    await click(button('Write this'));
+    expect(importContentPage).toHaveBeenCalledWith(
+      'b1',
+      'https://acme.example/guides/office-coffee',
+    );
+    expect(createContentDraft).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({
+        method: 'optimize',
+        sourceUrl: 'https://acme.example/guides/office-coffee',
+      }),
+    );
+  });
+
+  describe('on a page of the brand’s', () => {
+    const onPage = () =>
+      opportunity({
+        decision: 'optimize',
+        sourceData: {
+          targetPages: [{ url: 'https://acme.example/espresso', title: null }],
+        } as never,
+      });
+    const own = () => [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="write-this-own"] [role="radio"]',
+      ),
+    ];
+
+    it('improves the page by default, reading it first', async () => {
+      importContentPage.mockResolvedValue({
+        page: {
+          url: 'https://acme.example/espresso',
+          title: 'Espresso',
+          html: '<h1>E</h1>',
+          author: null,
+        },
+      });
+      await render(onPage());
+      expect(own().map((r) => [r.textContent, r.getAttribute('aria-checked')])).toEqual([
+        ['Improve /espressoSuggests changes to your live page', 'true'],
+        [
+          'Write a new page on this topicFrom the brief, as a new page. Your page stays as it is.',
+          'false',
+        ],
+      ]);
+      await click(button('Write this'));
+      expect(importContentPage).toHaveBeenCalled();
+      expect(createContentDraft).toHaveBeenCalledWith(
+        'b1',
+        expect.objectContaining({ method: 'optimize', sourceUrl: 'https://acme.example/espresso' }),
+      );
+    });
+
+    it('writes a new page on the topic instead, leaving the page alone', async () => {
+      await render(onPage());
+      await click(own()[1]);
+      expect(dialog()!.textContent).toContain('The Content Agent writes the page from the brief');
+      await click(button('Write this'));
+      expect(importContentPage).not.toHaveBeenCalled();
+      expect(createContentDraft).toHaveBeenCalledWith(
+        'b1',
+        expect.objectContaining({ method: 'create', sourceUrl: undefined }),
+      );
+      expect(startAgentWriting).toHaveBeenCalledWith(
+        expect.any(String),
+        'b1',
+        expect.objectContaining({ buildBrief: true }),
+      );
+    });
+
+    it('offers no such choice for a new page', async () => {
+      await render(opportunity());
+      expect(own()).toEqual([]);
+    });
+  });
+
+  it('shows no choice where the site has no similar page', async () => {
+    await render(opportunity());
+    expect(document.querySelector('[data-slot="write-this-similar"]')).toBeNull();
+  });
+
+  it('suggests changes to the start of a long page, and says the rest is not in the draft', async () => {
+    importContentPage.mockResolvedValue({
+      page: {
+        url: 'https://acme.example/espresso',
+        title: 'Espresso',
+        html: '<h1>Espresso</h1><p>Start</p>',
+        author: null,
+        partial: true,
+      },
+    });
     await render(
       opportunity({
         decision: 'optimize',
@@ -227,12 +343,63 @@ describe('WriteThisDialog', () => {
       }),
     );
     await click(button('Write this'));
-    expect(createContentDraft).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith(
-      "/espresso couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title.",
+    expect(createContentDraft).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ method: 'optimize', sourceUrl: 'https://acme.example/espresso' }),
     );
-    expect(button('Write this').disabled).toBe(false);
-    expect(flows()).toEqual([STARTED, failed('page_unread')]);
+    expect(toast.warning).toHaveBeenCalledWith(
+      "Only the start of /espresso was read: the page is too long. The agent suggests changes to that part. The rest of the page isn't in the draft, so keep it when you publish.",
+      expect.anything(),
+    );
+  });
+
+  it('names a page too large to read in its note', async () => {
+    importContentPage.mockResolvedValue({ error: 'too_large' });
+    await render(
+      opportunity({
+        decision: 'optimize',
+        sourceData: {
+          targetPages: [{ url: 'https://acme.example/espresso', title: null }],
+        } as never,
+      }),
+    );
+    await click(button('Write this'));
+    expect(toast.info.mock.calls[0][0]).toContain(
+      "Couldn't read /espresso: it's too large to read.",
+    );
+  });
+
+  it('writes a new version from the brief when the existing page can’t be read, and says why', async () => {
+    importContentPage.mockResolvedValue({ error: 'http_error', status: 403 });
+    await render(
+      opportunity({
+        decision: 'optimize',
+        sourceData: {
+          targetPages: [{ url: 'https://acme.example/espresso', title: null }],
+        } as never,
+      }),
+    );
+    await click(button('Write this'));
+    expect(createContentDraft).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({
+        method: 'create',
+        sourceUrl: 'https://acme.example/espresso',
+        bodyHtml: undefined,
+      }),
+    );
+    expect(startAgentWriting).toHaveBeenCalledWith(
+      expect.any(String),
+      'b1',
+      expect.objectContaining({ buildBrief: true }),
+    );
+    expect(toast.info).toHaveBeenCalledWith(
+      "Couldn't read /espresso: its site turned the read away. The agent is writing a new version of it from the brief. To optimize the live page instead, paste its text in the editor.",
+      expect.anything(),
+    );
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalled();
+    expect(flows()).toEqual([STARTED, ['flow_completed', { flow: 'content_generate' }]]);
   });
 
   it('keeps the draft in the Library, to open, when the agent can’t start', async () => {

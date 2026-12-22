@@ -29,7 +29,7 @@ vi.mock('sonner', () => ({ toast }));
 // Adding a topic is for admins and managers.
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage: true }) }));
 
-const { DemandLevelValue, DemandSection } = await import('./demand-card');
+const { DemandSection } = await import('./demand-card');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -167,7 +167,7 @@ describe('DemandSection with every signal read', () => {
     expect(t).toContain('YouTube lists about 214 results.');
     // The level's effect.
     expect(t).toContain(
-      'Demand level High raises the Priority Score of Action Center actions about this prompt.',
+      'Signal level High raises the Priority Score of Action Center actions about this prompt.',
     );
   });
 
@@ -198,7 +198,7 @@ describe('DemandSection with every signal read', () => {
     expect(t).toContain('Google shows no People Also Ask questions for this keyword.');
     expect(t).toContain('YouTube shows no videos for this keyword.');
     expect(t).toContain(
-      'Demand level Low leaves the Priority Score of Action Center actions about this prompt as it is.',
+      'Signal level Low leaves the Priority Score of Action Center actions about this prompt as it is.',
     );
   });
 
@@ -247,10 +247,10 @@ describe('DemandSection without a source', () => {
     expect(text()).toContain('Not read yet. Matching queries are read every night.');
   });
 
-  it('asks for a volume analysis first, with the way there', () => {
+  it('waits for the nightly keyword analysis, with nothing to press', () => {
     render(empty({ hasVolume: false, hasKeyword: false, keyword: null }));
-    expect(text()).toContain('Analyze volume first.');
-    expect(container.querySelectorAll('a[href="/dashboard/prompts/insights"]')).toHaveLength(3);
+    expect(text()).toContain('Waiting for the keyword analysis, which runs every night.');
+    expect(container.querySelector('a[href="/dashboard/prompts/insights"]')).toBeNull();
     expect(text()).not.toContain('Read for');
   });
 
@@ -262,7 +262,7 @@ describe('DemandSection without a source', () => {
     render(empty({ pending: { trends: true, paa: false, youtube: false } }));
     expect(text()).toContain('Being read. Ready within a day.');
     expect(text()).toContain("Not read yet. It's read about once a week.");
-    expect(text()).toContain('Once a signal is read, the demand level feeds');
+    expect(text()).toContain('Once a signal is read, the signal level feeds');
   });
 
   it('shows Search Console alone while this server does not read the other three', () => {
@@ -362,19 +362,5 @@ describe('+ Track on a People Also Ask question', () => {
   it("is off for a person who can't add prompts", () => {
     render(full(), { canManage: false });
     expect(buttons('+ Track').every((b) => b.disabled)).toBe(true);
-  });
-});
-
-describe('DemandLevelValue', () => {
-  it('reads the level, measured: never an Estimate', () => {
-    act(() => {
-      root.render(
-        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-          <DemandLevelValue demand={full({ level: 'medium', signals: 3 })} />
-        </NextIntlClientProvider>,
-      );
-    });
-    expect(text()).toBe('MediumMeasured');
-    expect(text()).not.toContain('Estimate');
   });
 });

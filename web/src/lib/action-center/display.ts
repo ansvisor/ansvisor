@@ -1,7 +1,6 @@
 import type { ActionEvent, ActionItem } from '@/lib/actions/action-center';
 import { OPEN_ACTION_STATUSES, isActionKind } from '@/lib/action-center/registry';
 import { pagePath } from '@/lib/content/overlap';
-import { formatEstimateRange, guessedVolumeEstimate } from '@/lib/volume-estimate';
 import { refreshYears } from '@/lib/content/current-year';
 
 /**
@@ -57,7 +56,7 @@ export function actionKindName(kind: string, t: Translator): string {
 const MAX_NAME = 80;
 
 /** Entities a title can name by their first target (en.json actionTexts.namedTargets). */
-const NAMEABLE = new Set(['prompts', 'competitors', 'topics']);
+const NAMEABLE = new Set(['prompts', 'competitors', 'topics', 'sources', 'regions', 'queries']);
 
 /**
  * The action's targets by name: its first, and how many more (“best decaf
@@ -91,7 +90,35 @@ const NAMED_TITLES: Record<string, string> = {
   protect_visibility: 'namedTitle',
   recover_lost_mentions: 'namedTitle',
   strengthen_emerging_content: 'namedTitle',
+  // A cited source's title ends with its site, or its count: "…: reddit.com".
+  increase_authority_citations: 'title',
+  earn_third_party_presence: 'title',
+  earn_third_party_citations: 'title',
+  capture_competitor_cited_sources: 'title',
+  earn_competitor_source_presence: 'title',
+  // A region by its name, "…in United Kingdom"; fan-out queries by the first.
+  expand_country_visibility: 'title',
+  capture_fanout_opportunities: 'title',
+  capture_competitor_fanouts: 'title',
 };
+
+/**
+ * The name of an action's only target, for its tasks: "Compare visibility
+ * across United Kingdom" rather than "across 1 region". Empty when it has
+ * more than one, or its one can't be named (see namedTargets).
+ */
+export function singleTargetName(payload: Record<string, unknown> | null | undefined): string {
+  const p = payload ?? {};
+  if (num(p, 'targetCount') !== 1 || !NAMEABLE.has(str(p, 'targetEntity'))) return '';
+  if (!Array.isArray(p.targets)) return '';
+  const first = p.targets[0] as unknown;
+  const target =
+    first && typeof first === 'object' ? (first as Record<string, unknown>) : { label: first };
+  const name = (str(target, 'label') || str(target, 'text')).trim();
+  const key = String(target.id ?? name);
+  if (!name || (Array.isArray(p.removedKeys) && p.removedKeys.includes(key))) return '';
+  return name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).trimEnd()}…` : name;
+}
 
 /**
  * A content opportunity's why, from what it was sent with: the page it
@@ -245,19 +272,11 @@ export function actionTexts(
       description: t(`${action.kind}.description`),
     };
   }
-  // An Opportunities topic sent from Insights (VIS-011) names the topic and
-  // the demand it was sent with.
-  if (
-    action.kind === 'topic_opportunity' &&
-    typeof p.topicName === 'string' &&
-    typeof p.demand === 'number'
-  ) {
+  // An Opportunities topic sent from Insights (VIS-011) names the topic. Not
+  // the AI searches it was sent with (owner, 2026-12-14): only a guess.
+  if (action.kind === 'topic_opportunity' && typeof p.topicName === 'string') {
     return {
-      title: t(`${action.kind}.title`, {
-        // The suggestions' AI-guessed demand: a range, not a count (PROMPT-013).
-        demand: formatEstimateRange(guessedVolumeEstimate(p.demand, null)),
-        topic: p.topicName,
-      }),
+      title: t(`${action.kind}.title`, { topic: p.topicName }),
       description: t(`${action.kind}.description`),
     };
   }
@@ -506,6 +525,11 @@ const PERSON_SENT_KINDS: string[] = [
   'business_hub_numbers',
 ];
 
+/** An action a person added from the Actions list's New action (server from-manual.js). */
+export function isManualAction(action: { kind: string; payload?: Record<string, unknown> | null }) {
+  return action.kind === 'chat_finding' && action.payload?.source === 'manual';
+}
+
 /** Compact evidence chips under the title: signal count plus the kind's own
  *  count (pages, prompts, competitors). */
 export function actionContextTags(action: ActionItem, t: Translator): string[] {
@@ -519,6 +543,8 @@ export function actionContextTags(action: ActionItem, t: Translator): string[] {
     : action.signalCount === 0 && OPEN_ACTION_STATUSES.includes(action.status)
       ? [t('tags.signalResolved')]
       : [t('tags.signals', { count: action.signalCount })];
+  // Added from the Actions list's New action, in the person's own words.
+  if (isManualAction(action)) tags.push(t('tags.manual'));
   const count = num(action.payload ?? {}, 'targetCount');
   const entity = str(action.payload ?? {}, 'targetEntity');
   if (count > 0 && entity) tags.push(t(`tags.${entity}`, { count }));
@@ -594,6 +620,8 @@ export function taskText(
     titleParams?: Record<string, string | number>;
   },
   t: Translator,
+  /** The action's only target by name (singleTargetName), said in place of "1 region". */
+  targetName = '',
 ): string {
   const title = task.title?.trim();
   if (title) return title;
@@ -606,7 +634,10 @@ export function taskText(
   // language; the original tasks name their own fields.
   const params = { ...(task.titleParams ?? {}) };
   if (params.count && params.entity) {
-    params.targets = t(`targets.${params.entity}`, { count: Number(params.count) });
+    params.targets =
+      Number(params.count) === 1 && targetName
+        ? targetName
+        : t(`targets.${params.entity}`, { count: Number(params.count) });
   }
   return Object.keys(params).length > 0 ? t(`${task.taskKey}_target`, params) : t(task.taskKey);
 }

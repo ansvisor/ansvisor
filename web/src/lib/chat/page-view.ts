@@ -145,7 +145,6 @@ export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
   '/dashboard/prompts/suggestions': PROMPTS_KEYS,
   '/dashboard/prompts/topics': PROMPTS_KEYS,
   '/dashboard/prompts/fan-outs': PROMPTS_KEYS,
-  '/dashboard/prompts/insights': PROMPTS_KEYS,
   '/dashboard/mentions': [
     'tab',
     'range',
@@ -163,7 +162,7 @@ export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
   '/dashboard/citations': [...CITATION_FILTERS, 'scope'],
   // One cited page: its address (`u`) and the filters it opened with.
   '/dashboard/citations/url': ['u', ...CITATION_FILTERS],
-  '/dashboard/insights': ['range', 'from', 'to', 'region', 'model', 'topic'],
+  '/dashboard/insights': ['range', 'from', 'to', 'region', 'model', 'topic', 'stage'],
   // The pages that send their context since step 9 (the owner's plan of 2026-11-16).
   '/dashboard/action-center/signals': [
     'range',
@@ -175,17 +174,6 @@ export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
     'q',
     // The open drawer.
     'signal',
-  ],
-  '/dashboard/action-center/history': [
-    'view',
-    'range',
-    'status',
-    'type',
-    'priority',
-    'source',
-    'sort',
-    'by',
-    'q',
   ],
   // The open competitor (?competitor=) and the period.
   '/dashboard/competitors': ['preset', 'from', 'to', 'competitor'],

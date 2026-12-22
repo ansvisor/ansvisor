@@ -22,9 +22,9 @@ import { PLANS, hasFeature } from '@/config/plans';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import {
   ADS_PERIODS,
-  ADS_TABS,
   DEFAULT_ADS_PERIOD,
   adsTabOf,
+  adsTabsShown,
   type AdsPeriod,
   type AdsTab,
 } from '@/lib/ads/tabs';
@@ -127,6 +127,8 @@ export function AdsView() {
   const { readable, trial, demo, thresholds } = useAdsAccess();
   const { requiredPlanFor } = useFeatureGate();
   const Icon = TAB_ICONS[tab];
+  // Paid SoV only once Google Ads is live (lib/ads/tabs.ts).
+  const tabs = adsTabsShown();
   const periodOff = tab !== 'ov' && tab !== 'op' && tab !== 'cmp';
 
   // What Chat's side panel sees of Opportunities' list, which keeps its own filter.
@@ -157,7 +159,7 @@ export function AdsView() {
           className="flex gap-6 overflow-x-auto"
           data-slot="ads-tabs"
         >
-          {ADS_TABS.map((id) => {
+          {tabs.map((id) => {
             // The tab row's look is Brand Visibility's (components/brand-visibility/tabs.tsx).
             const tabProps = {
               type: 'button' as const,
@@ -198,9 +200,12 @@ export function AdsView() {
             );
           })}
         </div>
-        <span id="ads-tab-sov-tip" className="sr-only">
-          {t('tabs.sovTip')}
-        </span>
+        {/* Paid SoV is shown once Google Ads is live (lib/ads/tabs.ts). */}
+        {tabs.includes('sov') && (
+          <span id="ads-tab-sov-tip" className="sr-only">
+            {t('tabs.sovTip')}
+          </span>
+        )}
 
         {/* The period and Export, as AI Referral Traffic has them: the period
             for the tab's data, Export off until Ads has data to export.

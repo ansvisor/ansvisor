@@ -16,6 +16,16 @@ vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 vi.mock('@/config/api', () => ({ getPublicApiBaseUrl: () => 'https://api.ansvisor.test' }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
+const getConversionStatus = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/conversion-status', () => ({
+  getConversionStatus: (...args: unknown[]) => getConversionStatus(...args),
+}));
+const getThankYouPages = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/thank-you-pages', () => ({
+  getThankYouPages: (...args: unknown[]) => getThankYouPages(...args),
+  saveThankYouPage: vi.fn(),
+  deleteThankYouPage: vi.fn(),
+}));
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -53,6 +63,10 @@ beforeEach(() => {
   onUpdate.mockReset();
   toast.error.mockReset();
   toast.success.mockReset();
+  getConversionStatus
+    .mockReset()
+    .mockResolvedValue({ tagSeenAt: null, lastConversion: null, conversionCount: 0, test: null });
+  getThankYouPages.mockReset().mockResolvedValue([]);
   role.canManage = true;
 });
 
@@ -123,6 +137,24 @@ describe('ConversionsCard', () => {
     expect(container.textContent).toContain("What it can't see");
   });
 
+  // 00619: what the tag counts with nothing added.
+  it('says the site’s own purchase and lead events and embedded forms count with no code', async () => {
+    await render({ conversionsEnabled: true });
+    const text = container.textContent ?? '';
+    expect(text).toContain('Store events and embedded forms');
+    expect(text).toContain('Nothing to add.');
+    expect(text).toContain('transaction_id');
+    expect(text).toContain('generate_lead');
+    // How an embed names its goal or stays out, as code; no code to copy for it.
+    const inline = [...container.querySelectorAll('code')].map((c) => c.textContent);
+    expect(inline).toEqual(
+      expect.arrayContaining(['data-ansvisor-goal="booking"', 'data-ansvisor="off"']),
+    );
+    expect(codes()).not.toContainEqual(expect.stringContaining('dataLayer'));
+    // Typeform, HubSpot and Calendly are no longer a limit.
+    expect(text).toContain('Forms in an iframe other than a Typeform, HubSpot or Calendly embed.');
+  });
+
   it('turns nothing on on a read-only workspace: the box opens the upgrade dialog', async () => {
     openUpgrade.mockReset();
     await render({}, true);
@@ -163,6 +195,43 @@ describe('ConversionsCard', () => {
     expect(codes()).not.toContain("ansvisor('consent', 'granted');");
     expect(codes()).toContain("ansvisor('consent', 'denied');");
     expect(container.textContent).toContain('When the visitor refuses');
+  });
+
+  it('says on top whether they work, only while they’re on (00615)', async () => {
+    const status = () => container.querySelector('[data-slot="conversion-status"]');
+    await render();
+    expect(status()).toBeNull();
+    expect(getConversionStatus).not.toHaveBeenCalled();
+    await render({ conversionsEnabled: true });
+    expect(getConversionStatus).toHaveBeenCalledWith('b1');
+    expect(status()?.textContent).toContain('Tag on your site');
+    // Before the consent mode and the tag.
+    const consent = container.querySelector('#conversions-consent')!;
+    expect(status()!.compareDocumentPosition(consent) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('lists the thank-you pages under the status rows, only while they’re on (00616)', async () => {
+    const pages = () => container.querySelector('[data-slot="thank-you-pages"]');
+    await render();
+    expect(pages()).toBeNull();
+    expect(getThankYouPages).not.toHaveBeenCalled();
+    await render({ conversionsEnabled: true });
+    expect(getThankYouPages).toHaveBeenCalledWith('b1');
+    expect(pages()?.textContent).toContain('Thank-you pages');
+    const status = container.querySelector('[data-slot="conversion-status"]')!;
+    expect(status.compareDocumentPosition(pages()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('gives the tag data-s="1" only while the thank-you survey is on (00613)', async () => {
+    await render({ conversionsEnabled: true });
+    expect(codes()[0]).not.toContain('data-s');
+    await render({ conversionsEnabled: true, surveyEnabled: true });
+    expect(codes()[0]).toContain('data-c="1" data-s="1" data-consent="wait"');
+    expect(container.textContent).toContain('For the survey, copy the tag below again');
   });
 
   it('turns the consent mode back when it couldn’t save it', async () => {
@@ -211,5 +280,39 @@ describe('ConversionsCard', () => {
     expect(container.textContent).toContain('Only admins and managers can change this.');
     await click(checkbox());
     expect(updateBrand).not.toHaveBeenCalled();
+  });
+
+  it('scrolls into view once when the Revenue ledger’s set-up list links to it (#conversions)', async () => {
+    const scrolled = vi.fn();
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled(this.id);
+    };
+    const frame = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb: FrameRequestCallback) => {
+        cb(0);
+        return 0;
+      });
+    try {
+      await render();
+      expect(scrolled).not.toHaveBeenCalled();
+      expect(container.querySelector('#conversions')).not.toBeNull();
+
+      act(() => root.unmount());
+      root = createRoot(container);
+      window.history.replaceState(
+        null,
+        '',
+        '/dashboard/settings/brands/b1?tab=tracking#conversions',
+      );
+      await render();
+      expect(scrolled).toHaveBeenCalledTimes(1);
+      expect(scrolled).toHaveBeenCalledWith('conversions');
+    } finally {
+      window.history.replaceState(null, '', '/');
+      Element.prototype.scrollIntoView = scrollIntoView;
+      frame.mockRestore();
+    }
   });
 });

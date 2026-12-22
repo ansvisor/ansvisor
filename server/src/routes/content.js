@@ -30,10 +30,17 @@ import {
 } from '../lib/access.js';
 import { loadClusters } from '../lib/prompt-clusters.js';
 import { loadNeedAvailability } from '../lib/opportunity-availability.js';
+import { loadOpportunityMaturity } from '../lib/opportunity-preview.js';
 import { sendToActionCenter } from '../lib/action-center/from-opportunity.js';
 import { IDEA_MAX_LENGTH } from '../lib/opportunity-generator.js';
 import { cleanStoredOpportunity } from '../lib/opportunity-text.js';
 import { sourceDataForStatus, VALID_OPPORTUNITY_STATUSES } from '../lib/opportunity-status.js';
+import {
+  OPPORTUNITY_STAGES,
+  opportunityStageOf,
+  withOpportunityStage,
+} from '../lib/opportunity-stage.js';
+import { FUNNEL_STAGES } from '../lib/suggestion-funnel-stage.js';
 import {
   openOpportunityForPrompt,
   promptClusterId,
@@ -125,7 +132,9 @@ const GENERATE_BRIEF_REFUSAL = 'Only admins and managers can generate briefs.';
  */
 router.post('/generate', requireFeature('content_optimization'), async (req, res) => {
   try {
-    const { brandId, model } = req.body;
+    // No model from the request: a caller could pick any configured model, and
+    // generating isn't on the workspace's AI budget, so the server's default runs.
+    const { brandId } = req.body;
 
     if (!brandId) {
       return res.status(400).json({ error: 'brandId is required' });
@@ -137,7 +146,7 @@ router.post('/generate', requireFeature('content_optimization'), async (req, res
     const job = await createJob({
       type: 'content',
       brandId,
-      data: { brandId, model: model || null },
+      data: { brandId, model: null },
       maxAttempts: 2,
     });
 
@@ -166,6 +175,8 @@ const onDemandSchema = z.object({
   idea: z.string().trim().max(IDEA_MAX_LENGTH).nullish(),
   // One page of the AI Traffic page's Pages section (AT-006 part B3), as a path.
   pagePath: z.string().min(1).max(2048).startsWith('/').nullish(),
+  // One funnel stage's needs (owner, 2026-12-13); none for every stage.
+  stage: z.enum(FUNNEL_STAGES).nullish(),
   idempotencyKey: z.string().min(8).max(100),
 });
 
@@ -178,7 +189,9 @@ const IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000;
  * the nightly run, optionally around a topic, a prompt or a free-text idea,
  * or for one page ("Suggest content" on AI Traffic's Pages, AT-006 part B3:
  * one opportunity, from the clusters about the page).
- * Body: { brandId, count, topicId?, promptId?, idea?, pagePath?, idempotencyKey }.
+ * Body: { brandId, count, topicId?, promptId?, idea?, pagePath?, stage?, idempotencyKey }.
+ * A stage keeps the request to that stage's needs; a prompt or a page is
+ * one need, asked for by name, so it ignores one.
  *
  * The count is capped by the plan (Starter 3, Growth 5 per request) and by
  * what is left of the month; the generation claims its quota slots
@@ -192,7 +205,7 @@ router.post('/opportunities/generate', requireFeature('content_optimization'), a
   if (!parsed.success) {
     return res.status(400).json({ error: 'Invalid request', details: parsed.error.issues });
   }
-  const { brandId, count, topicId, promptId, idea, pagePath, idempotencyKey } = parsed.data;
+  const { brandId, count, topicId, promptId, idea, pagePath, stage, idempotencyKey } = parsed.data;
 
   try {
     const { orgId } = await assertBrandAccess(brandId, req.user.id);
@@ -217,6 +230,7 @@ router.post('/opportunities/generate', requireFeature('content_optimization'), a
       explicit: !!promptId,
       idea: idea || null,
       pagePath: pagePath ?? null,
+      stage: promptId || pagePath ? null : (stage ?? null),
       idempotencyKey,
     };
     const job = await createJob({
@@ -507,6 +521,9 @@ router.get('/brand/:brandId', async (req, res) => {
       source,
       created_from: createdFrom,
       created_to: createdTo,
+      hide_on_site: hideOnSite,
+      stage,
+      with_stages: withStages,
       limit = 50,
       offset = 0,
       sort = 'score',
@@ -516,12 +533,15 @@ router.get('/brand/:brandId', async (req, res) => {
     const isoOrNull = (v) => (v && Number.isFinite(Date.parse(String(v))) ? String(v) : null);
     const fromBound = isoOrNull(createdFrom);
     const toBound = isoOrNull(createdTo);
+    // The funnel stage of its question (opportunity-stage.js), or none.
+    const stageFilter = opportunityStageOf(stage ? String(stage) : null);
     const { promptCluster, topicClusters } = await clusterScope(
       brandId,
       promptId ? String(promptId) : null,
       topicId ? String(topicId) : null,
     );
-    const applyFilters = (query) => {
+    // `staged: false` leaves the stage out, for the stage counts.
+    const applyFilters = (query, { staged = true } = {}) => {
       let filteredQuery = query.eq('brand_id', brandId);
 
       // Archived opportunities (the per-prompt backlog, #857) show only when asked for.
@@ -546,6 +566,15 @@ router.get('/brand/:brandId', async (req, res) => {
       if (fromBound) filteredQuery = filteredQuery.gte('created_at', fromBound);
       if (toBound) filteredQuery = filteredQuery.lte('created_at', toBound);
 
+      // "Hide topics my site has": a new page whose topic the site already
+      // has pages like (the ones Write this offers to expand, item 10). Work
+      // on an existing page stays listed.
+      if (hideOnSite === '1') {
+        filteredQuery = filteredQuery.or(
+          'source_data->consideredPages.is.null,decision.neq.create',
+        );
+      }
+
       // A prompt matches its cluster's opportunities, own or merged, and any
       // older opportunity written for the prompt itself.
       if (promptId) {
@@ -566,6 +595,10 @@ router.get('/brand/:brandId', async (req, res) => {
 
       if (q) {
         filteredQuery = filteredQuery.or(`title.ilike.%${search}%,description.ilike.%${search}%`);
+      }
+
+      if (staged && stageFilter) {
+        filteredQuery = withOpportunityStage(filteredQuery, stageFilter);
       }
 
       return filteredQuery;
@@ -590,6 +623,7 @@ router.get('/brand/:brandId', async (req, res) => {
 
     dataQuery = dataQuery.range(Number(offset), Number(offset) + Number(limit) - 1);
 
+    // The aggregates leave the stage out: the page shows none of them.
     const aggregateQuery = supabaseAdmin.rpc('content_opportunity_aggregates', {
       p_brand_id: brandId,
       p_status: status ? String(status) : null,
@@ -612,12 +646,46 @@ router.get('/brand/:brandId', async (req, res) => {
           supabaseAdmin.from('content_opportunities').select('id', { count: 'exact', head: true }),
         ).in('status', OPEN_OPPORTUNITY_STATUSES);
 
+    // How many each stage holds under the other filters, for the page's
+    // stage row: one count each, asked for by the page's own read only
+    // (with_stages=1), not by the Board's columns or the export.
+    const stagesQuery =
+      withStages === '1'
+        ? Promise.all(
+            OPPORTUNITY_STAGES.map((s) =>
+              withOpportunityStage(
+                applyFilters(
+                  supabaseAdmin
+                    .from('content_opportunities')
+                    .select('id', { count: 'exact', head: true }),
+                  { staged: false },
+                ),
+                s,
+              ),
+            ),
+          )
+        : Promise.resolve(null);
+
     const [
       { data, error: dataError, count },
       { data: aggregateData, error: aggregateError },
       competitors,
       { count: openCount, error: openError },
-    ] = await Promise.all([dataQuery, aggregateQuery, competitorNames(brandId), openQuery]);
+      maturity,
+      stageCounts,
+    ] = await Promise.all([
+      dataQuery,
+      aggregateQuery,
+      competitorNames(brandId),
+      openQuery,
+      // Preview → Firm (opportunity-preview.js), read with the list so its
+      // notice comes in with the rows. An aside: unread, it says nothing.
+      loadOpportunityMaturity(brandId).catch((err) => {
+        req.log.warn({ err }, 'opportunity maturity unread');
+        return null;
+      }),
+      stagesQuery,
+    ]);
 
     if (dataError) {
       throw new Error(dataError.message);
@@ -630,6 +698,14 @@ router.get('/brand/:brandId', async (req, res) => {
     if (openError) {
       throw new Error(openError.message);
     }
+
+    // An aside, like the maturity: unread, the page leaves its stage row out.
+    const stageError = stageCounts?.find((r) => r.error)?.error;
+    if (stageError) req.log.warn({ err: stageError }, 'opportunity stage counts unread');
+    const stages =
+      stageCounts && !stageError
+        ? Object.fromEntries(OPPORTUNITY_STAGES.map((s, i) => [s, stageCounts[i].count || 0]))
+        : null;
 
     const aggregates = aggregateData?.[0] ?? {
       avg_score: 0,
@@ -644,6 +720,8 @@ router.get('/brand/:brandId', async (req, res) => {
       total: count || 0,
       // With a status picked, its own count is the list's.
       open: status ? count || 0 : openCount || 0,
+      maturity,
+      ...(withStages === '1' ? { stages } : {}),
 
       aggregates: {
         avgScore: Math.round(Number(aggregates.avg_score) || 0),
@@ -794,6 +872,30 @@ router.get(
       }
       req.log.error({ err: error }, 'opportunity availability error');
       return res.status(500).json({ error: 'Failed to read what New can write for' });
+    }
+  },
+);
+
+/**
+ * GET /api/content/brand/:brandId/maturity
+ * Whether the brand's opportunities are a preview, ranked on demand while its
+ * first week of answers comes in, or were firmed up lately and what moved
+ * (opportunity-preview.js). `notice` is null when there is nothing to say.
+ */
+router.get(
+  '/brand/:brandId/maturity',
+  requireFeature('content_optimization', { readOnly: true }),
+  async (req, res) => {
+    try {
+      const { brandId } = req.params;
+      await assertBrandAccess(brandId, req.user.id);
+      return res.json({ notice: await loadOpportunityMaturity(brandId) });
+    } catch (error) {
+      if (error.status) {
+        return res.status(error.status).json({ error: error.message, code: error.code });
+      }
+      req.log.error({ err: error }, 'opportunity maturity error');
+      return res.status(500).json({ error: 'Failed to read whether opportunities are a preview' });
     }
   },
 );
@@ -1656,7 +1758,6 @@ router.get('/usage', async (req, res) => {
 router.post('/:id/brief', async (req, res) => {
   try {
     const { id } = req.params;
-    const { model } = req.body;
 
     // Ownership check — the quota is charged to the opportunity's org, so
     // only members of that org may trigger generation.
@@ -1675,7 +1776,9 @@ router.post('/:id/brief', async (req, res) => {
     const { orgId: userOrgId } = await assertBrandAccess(opp.brand_id, req.user.id);
     await assertRole(req.user.id, MANAGER_ROLES, GENERATE_BRIEF_REFUSAL);
 
-    const result = await generateBriefForOpportunity(id, { model });
+    // No model from the request: a brief isn't on the workspace's AI budget
+    // (its count is), so the server's default runs, whatever a caller sends.
+    const result = await generateBriefForOpportunity(id);
     const quota = await getBriefQuotaStatus(userOrgId);
     return res.json({ brief: result.brief, quota, regenerated: result.regenerated });
   } catch (error) {

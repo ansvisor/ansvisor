@@ -8,10 +8,12 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogEyebrow,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { goalMainButton } from '@/components/ui/goal-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LoadingDots } from '@/components/ui/loading-dots';
@@ -114,8 +116,9 @@ export function PublishDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent important className="sm:max-w-md">
         <DialogHeader>
+          <DialogEyebrow>{t('eyebrow')}</DialogEyebrow>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
@@ -160,7 +163,11 @@ export function PublishDialog({
           <Button variant="outline" disabled={saving} onClick={onClose}>
             {t('cancel')}
           </Button>
-          <Button disabled={saving || !url?.trim()} onClick={() => void save()}>
+          <Button
+            className={goalMainButton}
+            disabled={saving || !url?.trim()}
+            onClick={() => void save()}
+          >
             {saving && <LoadingDots className="me-1" />}
             {t('save')}
           </Button>

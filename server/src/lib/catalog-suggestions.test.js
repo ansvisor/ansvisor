@@ -12,6 +12,8 @@ vi.mock('./catalog/topic-categories.js', () => ({ topicCategories }));
 import {
   MAX_CANDIDATES,
   MAX_CATALOG_TOPICS,
+  MAX_PAIRS,
+  MAX_PAIRS_PER_CATEGORY,
   MAX_PRODUCTS,
   MIN_PRODUCTS,
   MIN_TOPIC_IN_STOCK,
@@ -22,7 +24,11 @@ import {
   getCatalogProductCandidates,
   getCatalogSuggestionCandidates,
   getCatalogTopicCandidates,
+  pairKey,
+  productPairs,
   roundPrice,
+  priceTiers,
+  MAX_PRICE_TIERS,
   withCategories,
 } from './catalog-suggestions.js';
 
@@ -57,6 +63,14 @@ function fakeDb({ rpcs = {}, tables = {} } = {}) {
           return chain;
         },
         limit: () => chain,
+        maybeSingle: () => {
+          const answer = tables[table] ?? [];
+          return Promise.resolve(
+            answer instanceof Error
+              ? { data: null, error: { message: answer.message } }
+              : { data: answer[0] ?? null, error: null },
+          );
+        },
         then: (resolve, reject) => {
           const answer = tables[table] ?? [];
           return Promise.resolve(
@@ -80,6 +94,45 @@ describe('roundPrice', () => {
     ]);
     expect(roundPrice(0)).toBeNull();
     expect(roundPrice(null)).toBeNull();
+  });
+});
+
+describe('priceTiers', () => {
+  it('reads the percentiles the database sends, numbers or strings', () => {
+    const [candidate] = catalogCandidates([
+      {
+        category: 'Phones',
+        products: 40,
+        price_low: 7_999,
+        price_high: 129_999,
+        price_p25: '17499',
+        price_p50: 32_000,
+        price_p75: 48_900,
+        price_p90: 96_000,
+        currency: 'TRY',
+      },
+    ]);
+    expect(candidate.priceUnder).toBe(50_000);
+    expect(candidate.priceTiers).toEqual([20_000, 40_000, 100_000]);
+  });
+
+  it('gives a wide category several round budgets, lowest first', () => {
+    expect(priceTiers({ p25: 17_499, p50: 32_000, p75: 48_900, p90: 96_000 })).toEqual([
+      20_000, 40_000, 100_000,
+    ]);
+  });
+
+  it('gives a narrow category one budget', () => {
+    expect(priceTiers({ p25: 118, p50: 125, p75: 139, p90: 149 })).toEqual([150]);
+  });
+
+  it(`keeps ${MAX_PRICE_TIERS} budgets at most`, () => {
+    expect(priceTiers({ p25: 9, p50: 90, p75: 900, p90: 9000 })).toHaveLength(MAX_PRICE_TIERS);
+  });
+
+  it('falls back to the one budget a read without percentiles has', () => {
+    expect(priceTiers({ p75: null }, 150)).toEqual([150]);
+    expect(priceTiers({}, null)).toEqual([]);
   });
 });
 
@@ -121,6 +174,7 @@ describe('catalogCandidates', () => {
         priceLow: 60,
         priceHigh: 180,
         priceUnder: 150,
+        priceTiers: [150],
         currency: 'USD',
       },
       {
@@ -129,6 +183,7 @@ describe('catalogCandidates', () => {
         priceLow: null,
         priceHigh: null,
         priceUnder: null,
+        priceTiers: [],
         currency: null,
       },
       {
@@ -137,6 +192,7 @@ describe('catalogCandidates', () => {
         priceLow: null,
         priceHigh: null,
         priceUnder: null,
+        priceTiers: [],
         currency: null,
       },
     ]);
@@ -165,9 +221,67 @@ describe('getCatalogSuggestionCandidates', () => {
     currency: 'USD',
   };
 
-  it('asks the database for the categories offered only, then their ids by name', async () => {
+  it('offers the focus categories, then the next in turn (00635), round the end, and keeps the turn', async () => {
+    const row = (name, slotless = {}) => ({
+      category_id: `cat-${name}`,
+      category: name,
+      products: 3,
+      sales: 0,
+      cards: 0,
+      price_low: 10,
+      price_high: 40,
+      price_p75: 30,
+      currency: 'USD',
+      total: 5,
+      ...slotless,
+    });
     const db = fakeDb({
-      rpcs: { catalog_suggestion_categories: [boots] },
+      rpcs: { catalog_focus_categories: [row('Boots')] },
+      tables: {
+        brand_catalog_focus: [
+          {
+            category_ids: ['cat-Boots'],
+            rotation_order: 'largest',
+            rotation_cursor: 4,
+            rotation_round: 1,
+            focus_cursor: 0,
+          },
+        ],
+      },
+    });
+    const candidates = await getCatalogSuggestionCandidates('brand-1', { db });
+    expect(candidates.map((c) => [c.category, c.categoryId, c.slot])).toEqual([
+      ['Boots', 'cat-Boots', 'focus'],
+      ['Boots', 'cat-Boots', 'rotation'],
+      ['Boots', 'cat-Boots', 'rotation'],
+    ]);
+    // The focus first, alone; then the turn from where it is, without the
+    // focus and leaves only; past the last of 5, on from the start.
+    expect(
+      db.rpc.mock.calls.map(([, args]) => [args.p_only_ids, args.p_offset, args.p_limit]),
+    ).toEqual([
+      [['cat-Boots'], 0, 1],
+      [null, 4, 7],
+      [null, 0, 4],
+    ]);
+    expect(db.rpc.mock.calls[1][1]).toMatchObject({
+      p_order: 'largest',
+      p_exclude_ids: ['cat-Boots'],
+      p_first_under: ['cat-Boots'],
+      p_leaf_only: true,
+      p_min_products: 2,
+    });
+    // Not part of the list: the turn, recorded once the refresh is written.
+    expect(Object.keys(candidates)).toEqual(['0', '1', '2']);
+    expect(candidates.rotation).toMatchObject({ exists: true, from: 4, to: 1, round: 2 });
+  });
+
+  it('asks for the largest categories before 00635, then their ids by name', async () => {
+    const db = fakeDb({
+      rpcs: {
+        catalog_focus_categories: new Error('Could not find the function'),
+        catalog_suggestion_categories: [boots],
+      },
       tables: { catalog_categories: [{ id: 'cat-boots', name: 'Boots' }] },
     });
     expect(await getCatalogSuggestionCandidates('brand-1', { db })).toEqual([
@@ -178,16 +292,17 @@ describe('getCatalogSuggestionCandidates', () => {
         priceLow: 99,
         priceHigh: 129,
         priceUnder: 150,
+        priceTiers: [150],
         currency: 'USD',
       },
     ]);
-    expect(db.rpc).toHaveBeenCalledExactlyOnceWith('catalog_suggestion_categories', {
+    expect(db.rpc).toHaveBeenLastCalledWith('catalog_suggestion_categories', {
       p_brand_id: 'brand-1',
       p_limit: MAX_CANDIDATES,
       p_min_products: MIN_PRODUCTS,
     });
     // Only the offered categories' ids, not the whole catalog.
-    expect(db.reads).toEqual([
+    expect(db.reads.filter((read) => read.table === 'catalog_categories')).toEqual([
       expect.objectContaining({
         table: 'catalog_categories',
         filters: [
@@ -200,7 +315,10 @@ describe('getCatalogSuggestionCandidates', () => {
 
   it('keeps the categories when their ids cannot be read', async () => {
     const db = fakeDb({
-      rpcs: { catalog_suggestion_categories: [boots] },
+      rpcs: {
+        catalog_focus_categories: new Error('Could not find the function'),
+        catalog_suggestion_categories: [boots],
+      },
       tables: { catalog_categories: new Error('down') },
     });
     expect(await getCatalogSuggestionCandidates('brand-1', { db })).toEqual([
@@ -392,6 +510,175 @@ describe('getCatalogProductCandidates', () => {
     expect(empty.from).not.toHaveBeenCalled();
     const down = fakeDb({ rpcs: { product_page_candidates: new Error('down') } });
     expect(await getCatalogProductCandidates('brand-1', { db: down, now })).toEqual([]);
+  });
+});
+
+describe('getCatalogProductCandidates: comparisons', () => {
+  const now = new Date('2026-11-09T12:00:00Z');
+  const catalogTables = (extra = {}) => ({
+    catalog_products: [],
+    catalog_product_categories: [
+      { product_id: 'p-1', category_id: 'c-packs' },
+      { product_id: 'p-2', category_id: 'c-packs' },
+    ],
+    catalog_categories: [{ id: 'c-packs', name: 'Hiking backpacks' }],
+    ...extra,
+  });
+
+  it('pairs two top products of a category, even one a tracked prompt already asks about', async () => {
+    const db = fakeDb({
+      rpcs: {
+        product_page_candidates: [
+          productRow('p-1', { title: 'Atmos AG 65', orders: 9 }),
+          productRow('p-2', { title: 'Exos 48', orders: 8 }),
+        ],
+      },
+      tables: catalogTables({
+        prompts: [{ source_data: { kind: 'catalog_product', product_ids: ['p-2'] } }],
+      }),
+    });
+    const products = await getCatalogProductCandidates('brand-1', { db, now });
+    expect(products.map((p) => p.productId)).toEqual(['p-1']);
+    expect(products.pairs).toHaveLength(1);
+    expect(products.pairs[0]).toMatchObject({
+      key: 'M1',
+      pairKey: pairKey('p-1', 'p-2'),
+      basis: 'orders',
+      category: 'Hiking backpacks',
+      categoryId: 'c-packs',
+    });
+    expect(products.pairs[0].products.map((p) => p.product)).toEqual(['Atmos AG 65', 'Exos 48']);
+    // The comparisons the brand dismissed, read by its id.
+    expect(db.reads.find((r) => r.table === 'prompt_suggestions')).toMatchObject({
+      filters: [
+        ['eq', 'brand_id', 'brand-1'],
+        ['in', 'status', ['dismissed']],
+        ['eq', 'source', 'catalog'],
+      ],
+    });
+  });
+
+  it('leaves out a pair the brand tracks or dismissed, and on a top-up one still waiting', async () => {
+    const rows = [
+      productRow('p-1', { title: 'Atmos AG 65', orders: 9 }),
+      productRow('p-2', { title: 'Exos 48', orders: 8 }),
+    ];
+    const tracked = fakeDb({
+      rpcs: { product_page_candidates: rows },
+      tables: catalogTables({
+        prompts: [{ source_data: { kind: 'catalog_product', product_ids: ['p-2', 'p-1'] } }],
+      }),
+    });
+    const fromTracked = await getCatalogProductCandidates('brand-1', { db: tracked, now });
+    expect(fromTracked.pairs).toEqual([]);
+    // A comparison accepted marks neither product as asked about alone.
+    expect(fromTracked.map((p) => p.productId)).toEqual(['p-1', 'p-2']);
+
+    const dismissed = fakeDb({
+      rpcs: { product_page_candidates: rows },
+      tables: catalogTables({
+        prompt_suggestions: [
+          { source_data: { productId: 'p-2', pairWith: { productId: 'p-1' } } },
+          { source_data: { productId: 'p-1' } },
+        ],
+      }),
+    });
+    expect((await getCatalogProductCandidates('brand-1', { db: dismissed, now })).pairs).toEqual(
+      [],
+    );
+
+    const topUp = fakeDb({ rpcs: { product_page_candidates: rows }, tables: catalogTables() });
+    await getCatalogProductCandidates('brand-1', { db: topUp, now, waiting: true });
+    expect(topUp.reads.find((r) => r.table === 'prompt_suggestions').filters).toContainEqual([
+      'in',
+      'status',
+      ['dismissed', 'new'],
+    ]);
+  });
+
+  it('carries no comparisons when the products cannot be read', async () => {
+    const down = fakeDb({ rpcs: { product_page_candidates: new Error('down') } });
+    expect((await getCatalogProductCandidates('brand-1', { db: down, now })).pairs).toEqual([]);
+    expect((await getCatalogProductCandidates('brand-1', { db: fakeDb(), now })).pairs).toEqual([]);
+  });
+});
+
+describe('productPairs', () => {
+  const product = (id, category, extra = {}) => ({
+    productId: id,
+    product: `Model ${id}`,
+    productType: 'Backpack',
+    category: category ? `Category ${category}` : null,
+    categoryId: category,
+    cardPrompts: 0,
+    orders: 0,
+    aiVisits: 0,
+    ...extra,
+  });
+
+  it('pairs two products of the same category that both sell, or both show on shopping cards', () => {
+    const pairs = productPairs({
+      products: [
+        product('a', 'c1', { orders: 5 }),
+        product('b', 'c2', { orders: 4 }),
+        product('c', 'c1', { orders: 3 }),
+        product('d', 'c2', { cardPrompts: 2 }),
+        product('e', 'c3', { cardPrompts: 2 }),
+        product('f', 'c3', { cardPrompts: 1 }),
+        product('g', null, { orders: 9 }),
+      ],
+    });
+    expect(pairs.map((p) => [p.key, p.products.map((x) => x.productId), p.basis])).toEqual([
+      ['M1', ['a', 'c'], 'orders'],
+      ['M2', ['e', 'f'], 'cards'],
+    ]);
+  });
+
+  it('asks each pair once, whichever product comes first', () => {
+    const pairs = productPairs({
+      products: [
+        product('a', 'c1', { orders: 5 }),
+        product('b', 'c1', { orders: 4 }),
+        product('a', 'c1', { orders: 5 }),
+      ],
+    });
+    expect(pairs).toHaveLength(1);
+    expect(pairKey('a', 'b')).toBe(pairKey('b', 'a'));
+  });
+
+  it('skips pairs tracked, suggested, named together in a prompt, or of the same name', () => {
+    const products = [
+      product('a', 'c1', { orders: 5, product: 'Atmos AG 65' }),
+      product('b', 'c1', { orders: 4, product: 'Exos 48' }),
+      product('c', 'c1', { orders: 3, product: 'Talon 22' }),
+      product('d', 'c1', { orders: 2, product: 'Talon-22' }),
+    ];
+    const pairs = productPairs({
+      products,
+      trackedPairs: new Set([pairKey('b', 'a')]),
+      suggested: new Set([pairKey('a', 'c')]),
+      trackedTexts: ['Exos 48 or Talon 22 for a day hike?'],
+    });
+    // a–b tracked, a–c suggested, b–c and b–d named ("Talon-22" reads as "Talon 22"),
+    // c–d the same name.
+    expect(pairs.map((p) => p.pairKey)).toEqual([pairKey('a', 'd')]);
+  });
+
+  it(`gives ${MAX_PAIRS_PER_CATEGORY} pairs per category, different products first, ${MAX_PAIRS} in all`, () => {
+    const one = productPairs({
+      products: ['a', 'b', 'c', 'd'].map((id, i) => product(id, 'c1', { orders: 9 - i })),
+    });
+    expect(one.map((p) => p.products.map((x) => x.productId))).toEqual([
+      ['a', 'b'],
+      ['c', 'd'],
+    ]);
+
+    const many = productPairs({
+      products: Array.from({ length: 30 }, (_, i) => product(`p${i}`, `c${i % 6}`, { orders: 1 })),
+    });
+    expect(many).toHaveLength(MAX_PAIRS);
+    expect(many.map((p) => p.key)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6']);
+    expect(new Set(many.map((p) => p.categoryId)).size).toBe(3);
   });
 });
 

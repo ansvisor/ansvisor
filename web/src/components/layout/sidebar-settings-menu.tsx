@@ -10,6 +10,7 @@ import { ICON_DOT } from '@/components/layout/menu-dots';
 import { useSettingsNav } from '@/components/settings/settings-nav';
 import { useSettingsNavStore } from '@/stores/use-settings-nav-store';
 import { cn } from '@/lib/utils';
+import { NAV_ACTIVE } from './nav-item-classes';
 
 /** Settings' addresses: /dashboard/settings and its sections. */
 export function isSettingsPath(pathname: string): boolean {
@@ -108,7 +109,7 @@ export function SidebarSettingsMenu({
                     className={cn(
                       'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors',
                       isActive
-                        ? 'bg-primary/10 text-primary'
+                        ? NAV_ACTIVE
                         : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                       compact && 'relative justify-center',
                     )}

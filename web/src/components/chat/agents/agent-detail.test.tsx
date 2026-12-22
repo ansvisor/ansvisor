@@ -394,6 +394,8 @@ describe('AgentDetail', () => {
       expect(dialog()?.textContent).toContain(
         'Its runs used about 0.9% each over the last 30 days.',
       );
+      // Its 30-day average times its 2 runs, one a brand.
+      expect(dialog()?.textContent).toContain('Estimate: about 1.7% of your monthly AI limit');
       expect(posts()).toEqual([]);
 
       await click(confirm());

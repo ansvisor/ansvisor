@@ -175,6 +175,7 @@ export function AuditOverviewCards({
     <div className="space-y-2.5">
       <div className={GRID}>
         <MetricCard
+          main
           label={t('siteScore')}
           tooltip={t('siteScoreTip', { domain })}
           icon={Gauge}

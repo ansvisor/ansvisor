@@ -9,8 +9,19 @@ import { Server as SocketIOServer } from 'socket.io';
 import cron from 'node-cron';
 
 import logger from './lib/logger.js';
+import {
+  createHttpMetricsMiddleware,
+  createMetricsHandler,
+  isMetricsEnabled,
+  metricsHost,
+  metricsPort,
+  startInternalMetricsServer,
+} from './lib/metrics.js';
+import { webhookSecretsMatch } from './lib/webhook-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
+import { pruneWorkspaceActivity } from './lib/activity-log.js';
+import { clearOldAnswerText } from './lib/answer-retention.js';
 import Middleware from './middleware/index.js';
 import { apiLimiter } from './middleware/rate-limiter.js';
 import requestIdMiddleware from './middleware/request-id.js';
@@ -29,6 +40,10 @@ import botIngestRoutes from './routes/bot-ingest.js';
 import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
+import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import internalInviteEmailRoutes from './routes/internal-invite-email.js';
+import accountExportsRoutes from './routes/account-exports.js';
+import answerExportsRoutes from './routes/answer-exports.js';
 import internalChatBudgetRoutes from './routes/internal-chat-budget.js';
 import internalChatNoticesRoutes from './routes/internal-chat-notices.js';
 import internalChatSchedulesRoutes from './routes/internal-chat-schedules.js';
@@ -37,6 +52,9 @@ import internalChatModelsRoutes from './routes/internal-chat-models.js';
 import internalChatGoLiveRoutes from './routes/internal-chat-go-live.js';
 import internalChatQualityRoutes from './routes/internal-chat-quality.js';
 import internalActionCenterRoutes from './routes/internal-action-center.js';
+import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js';
+import internalTrackingHealthRoutes from './routes/internal-tracking-health.js';
+import internalWarehouseExportsRoutes from './routes/internal-warehouse-exports.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
 import { pruneLlmVerdicts } from './lib/audit/llm-verdicts.js';
@@ -46,14 +64,24 @@ import {
   cleanupOldJobs,
   cleanupStalePendingTasks,
 } from './lib/job-manager.js';
-import { runTrackingJob, recoverWaitingJobs } from './lib/job-runner.js';
+import { runTrackingJob, recoverWaitingJobs, trackingSlotCounts } from './lib/job-runner.js';
 import { joinPersonRoom } from './lib/socket-rooms.js';
-import { listDailyTrackingBrands } from './lib/tracking-brands.js';
+import { dailyRunEligible, listDailyTrackingBrands } from './lib/tracking-brands.js';
+import { runLocalTracking, startLocalTracking } from './lib/local-tracking.js';
+import { runExtraRuns } from './lib/extra-runs.js';
+import { trackingZoneOf } from './lib/tracking-schedule.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
+import { fillInsightsRollupsOnStart } from './lib/insights-backfill.js';
+import { fillOpportunityImpactOnStart } from './lib/opportunity-impact-fill.js';
 import { rebuildQueuedCitationRollups, REBUILD_QUEUE_SCHEDULE } from './lib/citations-rollups.js';
 import { sweepActionValidation } from './lib/action-center/validate.js';
 import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
 import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
+import { sweepPromptVolumes } from './lib/volume-sweep.js';
+import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
+import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
+import { runWarehouseExports } from './lib/warehouse-export-worker.js';
+import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
 import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
@@ -81,8 +109,7 @@ import { sweepAutoAudits } from './lib/audit/auto-audit-sweep.js';
 import { PlanLimitError, getAiUsage, getSiteAuditQuotaStatus } from './lib/plan-guard.js';
 import { recountBrandCitations } from './lib/citation-recount.js';
 import { startShoppingCardRematch } from './lib/shopping-card-rematch.js';
-import supabaseAdmin from './config/supabase.js';
-import { getPlan, hasFeature, isCloud, isSubscriptionActive } from './config/plans.js';
+import { isCloud } from './config/plans.js';
 import { runGscSync } from './lib/gsc-sync.js';
 import { scheduleDemandCollect, sweepPromptDemand } from './lib/prompt-demand.js';
 import { runGaSync } from './lib/ga-sync.js';
@@ -93,13 +120,17 @@ import {
   sendCriticalActionSummaries,
 } from './lib/notifications/critical-action.js';
 import { sendDraftsReview } from './lib/notifications/drafts-review.js';
-import { sendDueActions, sendWeeklyActions } from './lib/notifications/actions-digest.js';
+import { sendDueActions } from './lib/notifications/actions-digest.js';
+import { sendWeeklySummaries } from './lib/notifications/weekly-summary.js';
+import { sendMonthlySummaries } from './lib/notifications/monthly-summary-send.js';
 import { sendAuditAlerts, sendAuditSummaries } from './lib/notifications/audits.js';
+import { sendVisibilityThresholdAlerts } from './lib/notifications/visibility-threshold.js';
 import {
   sendRunAlerts,
   sendRunSummaries,
   sendUsageAlerts,
 } from './lib/notifications/runs-usage.js';
+import { sendLifecycleEmails } from './lib/lifecycle-emails/index.js';
 import { runPageOpportunityDetection } from './lib/page-opportunities.js';
 import { runPulseCatchUp } from './lib/pulse/engine.js';
 import { runSignalCatchUp } from './lib/signals/pass.js';
@@ -109,6 +140,8 @@ import { sweepCompetitorTimeline } from './lib/action-center/competitor-timeline
 import { sweepActionTasks } from './lib/action-center/task-writer/index.js';
 import { sweepTaskChecks } from './lib/action-center/task-checks.js';
 import { sendHealthReport } from './lib/health/report.js';
+import { alertCreditRefusal, sendTrackingAlerts } from './lib/health/tracking-health.js';
+import { onCreditRefusal, startProviderUsageFlush } from './lib/provider-usage.js';
 import { checkPromptUsageCounters } from './lib/prompt-usage-counters.js';
 import { refreshCloroCountries } from './lib/cloro-countries.js';
 import { chatAgenticDeployed } from './lib/chat-flag.js';
@@ -159,6 +192,9 @@ app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 
 // --- Request logger (before everything to catch all requests) ---
 app.use(requestIdMiddleware);
+if (isMetricsEnabled()) {
+  app.use(createHttpMetricsMiddleware());
+}
 app.use((req, res, next) => {
   req.log.debug(
     { method: req.method, path: req.path, origin: req.headers.origin, ip: req.ip },
@@ -218,6 +254,32 @@ io.on('connection', (socket) => {
 app.set('io', io);
 
 // --- Daily tracking logic (shared by internal endpoint and self-hosted cron) ---
+
+/** The brand's daily (scheduled, not on-demand) tracking job, created and started. */
+async function queueDailyRun(brandId) {
+  const job = await createJob({
+    type: 'tracking',
+    brandId,
+    data: { brandId, immediate: false },
+    maxAttempts: 3,
+  });
+  runTrackingJob(job.id, io);
+}
+
+/**
+ * A run of a brand's prompts on more than one run a day whose run hour this
+ * is (extra-runs.js). Not a full run: it stamps no tracking_runs row.
+ */
+async function queueExtraRun(brandId, promptIds) {
+  const job = await createJob({
+    type: 'tracking',
+    brandId,
+    data: { brandId, promptIds, immediate: false },
+    maxAttempts: 3,
+  });
+  runTrackingJob(job.id, io);
+}
+
 async function runDailyTracking() {
   const isCloudMode = isCloud();
 
@@ -320,6 +382,15 @@ async function runDailyTracking() {
     logger.error({ err }, '[brand-facts] weekly sweep crashed');
   });
 
+  // Each tracked prompt's keyword analysis (2026-12-14): the prompts added
+  // since last night get theirs, and a brand's Google volumes are read again
+  // once they are half a year old, with no one pressing Analyze. Bounded per
+  // night; fire-and-forget: a prompt without one shows "Not enough data"
+  // until the next run, not a reason to hold up tracking.
+  sweepPromptVolumes().catch((err) => {
+    logger.error({ err }, '[volumes] nightly sweep crashed');
+  });
+
   // Skip paused brands (the user's own stop) and demo brands (sample data).
   const { data: brands, error } = await listDailyTrackingBrands();
 
@@ -331,46 +402,13 @@ async function runDailyTracking() {
   let triggered = 0;
 
   for (const brand of brands) {
-    if (!orgPlanCache[brand.organization_id]) {
-      if (!isCloudMode) {
-        orgPlanCache[brand.organization_id] = getPlan('self_hosted');
-      } else {
-        const { data: org } = await supabaseAdmin
-          .from('organizations')
-          .select('plan, subscription_status')
-          .eq('id', brand.organization_id)
-          .single();
-        // Skip orgs without an active or trialing Stripe subscription.
-        // Previously this fell back to starter limits, which silently kept
-        // running daily monitoring (and Cloro / AI provider spend) for
-        // unsubscribed signups.
-        if (!isSubscriptionActive(org?.subscription_status)) {
-          orgPlanCache[brand.organization_id] = null;
-        } else {
-          orgPlanCache[brand.organization_id] = getPlan(org.plan);
-        }
-      }
-    }
+    // On the cloud a brand with a tracking time zone (00627) runs at about
+    // 03:00 there, from the hourly scheduler (lib/local-tracking.js), not in
+    // this batch. Self-hosted installs run every brand here, as before.
+    if (isCloudMode && trackingZoneOf(brand)) continue;
+    if (!(await dailyRunEligible(brand, orgPlanCache))) continue;
 
-    const plan = orgPlanCache[brand.organization_id];
-    if (!plan) continue; // unsubscribed → skip silently
-    if (!hasFeature(plan, 'daily_monitoring')) continue;
-
-    const { count } = await supabaseAdmin
-      .from('prompts')
-      .select('id, prompt_sets!inner(brand_id)', { count: 'exact', head: true })
-      .eq('prompt_sets.brand_id', brand.id)
-      .eq('is_active', true);
-
-    if ((count || 0) === 0) continue;
-
-    const job = await createJob({
-      type: 'tracking',
-      brandId: brand.id,
-      data: { brandId: brand.id, immediate: false },
-      maxAttempts: 3,
-    });
-    runTrackingJob(job.id, io);
+    await queueDailyRun(brand.id);
     triggered++;
   }
 
@@ -407,6 +445,19 @@ async function runDailyTracking() {
   pruneLlmVerdicts().catch((err) => {
     logger.error({ err }, '[audit] daily AI verdicts prune failed');
   });
+
+  // The workspace activity log's rows past their 18 months (00602).
+  pruneWorkspaceActivity().catch((err) => {
+    logger.error({ err }, '[activity-log] daily prune failed');
+  });
+
+  // AI answers' full text past its 13 months (00641), on Cloud only: the
+  // rows, scores and citations stay.
+  if (isCloud()) {
+    clearOldAnswerText().catch((err) => {
+      logger.error({ err }, '[answer-retention] daily run failed');
+    });
+  }
 
   // Chat's attachments past their 90 days (00409): each file, then its row.
   sweepExpiredChatUploads().catch((err) => {
@@ -501,20 +552,22 @@ async function runDailyTracking() {
         logger.error({ err }, '[traffic-digest] weekly sweep crashed');
       });
       // The notification e-mails people chose (Settings › Notifications):
-      // the day's Critical actions, and drafts waiting for review (daily, or
-      // Mondays for Weekly). Each goes once (notification_sends, 00556).
+      // the day's Critical actions, and drafts waiting for review (Daily
+      // summary). Each goes once (notification_sends, 00556).
       sendCriticalActionSummaries().catch((err) => {
         logger.error({ err }, '[notifications] critical summaries crashed');
       });
       sendDraftsReview().catch((err) => {
         logger.error({ err }, '[notifications] drafts review crashed');
       });
-      // Actions due or late for their assignee, and Mondays' action summary.
+      // Actions due or late for their assignee (Daily summary).
       sendDueActions().catch((err) => {
         logger.error({ err }, '[notifications] due actions crashed');
       });
-      sendWeeklyActions().catch((err) => {
-        logger.error({ err }, '[notifications] weekly actions crashed');
+      // Mondays: each person's one weekly summary, every choice set to
+      // Weekly for any of their brands.
+      sendWeeklySummaries().catch((err) => {
+        logger.error({ err }, '[notifications] weekly summaries crashed');
       });
       // The day's finished audits and dropped scores, for Daily summary.
       sendAuditSummaries().catch((err) => {
@@ -523,6 +576,11 @@ async function runDailyTracking() {
       // The day's ended agent runs, for Daily summary.
       sendRunSummaries().catch((err) => {
         logger.error({ err }, '[notifications] run summaries crashed');
+      });
+      // Brands whose Visibility score fell below the line an Admin or a
+      // Manager set (00607): one e-mail per fall, re-armed once it's back.
+      sendVisibilityThresholdAlerts().catch((err) => {
+        logger.error({ err }, '[notifications] Visibility score alerts crashed');
       });
       return sweepAutoAudits({
         readInbox: readOpportunityInbox,
@@ -540,7 +598,7 @@ async function runDailyTracking() {
 // take longer than a cron request may stay open.
 app.post('/api/internal/health-report', (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -551,7 +609,7 @@ app.post('/api/internal/health-report', (req, res) => {
 // --- Internal cron endpoint (CRON_SECRET auth, used by Vercel Cron in cloud mode) ---
 app.post('/api/internal/daily-tracking', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -574,7 +632,7 @@ app.post('/api/internal/daily-tracking', async (req, res) => {
 // a demo brand (00380): 402 demo_brand, as the API answers.
 app.post('/api/internal/content/:id/brief', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -583,11 +641,9 @@ app.post('/api/internal/content/:id/brief', async (req, res) => {
     if (await isDemoBrandRow('content_opportunities', id)) {
       return res.status(402).json(DEMO_BRAND);
     }
-    const { force, model } = req.body || {};
-    const result = await generateBriefForOpportunity(id, {
-      force: Boolean(force),
-      model,
-    });
+    // The server's default model, never one from the request (routes/content.js).
+    const { force } = req.body || {};
+    const result = await generateBriefForOpportunity(id, { force: Boolean(force) });
     return res.json({
       success: true,
       brief: result.brief,
@@ -620,7 +676,7 @@ app.post('/api/internal/content/:id/brief', async (req, res) => {
 // Never on a demo brand (00380).
 app.post('/api/internal/site-audits', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -661,7 +717,7 @@ app.post('/api/internal/site-audits', async (req, res) => {
 // MCP layer passes its authenticated org id.
 app.get('/api/internal/site-audit-quota', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -694,7 +750,7 @@ app.get('/api/internal/site-audit-quota', async (req, res) => {
 // id. Without an active plan there is no allowance to meter: 402 plan_limit.
 app.get('/api/internal/ai-usage', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -723,7 +779,7 @@ app.get('/api/internal/ai-usage', async (req, res) => {
 // only where it is offered). Booleans only.
 app.get('/api/internal/integrations-config', (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
   return res.json({ success: true, config: integrationsConfig() });
@@ -771,6 +827,17 @@ app.use('/api/internal/chat/quality', internalChatQualityRoutes);
 // Operator's plan, which runs with no session (routes/internal-action-center.js).
 app.use('/api/internal/action-center', internalActionCenterRoutes);
 
+// --- Internal sentiment repair (CRON_SECRET auth, called by the web's staff Sentiment page) ---
+// Why the sentiment analysis fails on this server, and the repair of the
+// answers it saved as neutral, as a job here (routes/internal-sentiment-repair.js).
+app.use('/api/internal/sentiment-repair', internalSentimentRepairRoutes);
+// Staff's Tracking health page: runs, provider credits, database size
+// (routes/internal-tracking-health.js).
+app.use('/api/internal/tracking-health', internalTrackingHealthRoutes);
+// Settings › Integrations › Data warehouse export: who customers give write
+// access to, the test file and a pass now (routes/internal-warehouse-exports.js).
+app.use('/api/internal/warehouse-exports', internalWarehouseExportsRoutes);
+
 // --- Internal Improve send endpoint (CRON_SECRET auth, called by web MCP layer) ---
 // The web MCP layer verifies the caller's `ans_` API key org owns the prompt
 // before reaching here and passes the key's user, so this endpoint trusts the
@@ -779,7 +846,7 @@ app.use('/api/internal/action-center', internalActionCenterRoutes);
 // Never on a demo brand's prompt (00380).
 app.post('/api/internal/prompts/:promptId/improve/action', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -829,7 +896,7 @@ const internalPublishBody = z.object({
 
 app.post('/api/internal/content-drafts/:draftId/publish', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -877,7 +944,7 @@ app.post('/api/internal/content-drafts/:draftId/publish', async (req, res) => {
 // live classification. See lib/citation-recount.js.
 app.post('/api/internal/recount-citations', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -906,7 +973,7 @@ app.post('/api/internal/recount-citations', async (req, res) => {
 // otherwise. Answers 202 at once.
 app.post('/api/internal/rematch-shopping-cards', (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
   const { brandId } = req.body || {};
@@ -920,6 +987,27 @@ app.post('/api/internal/rematch-shopping-cards', (req, res) => {
 // --- Internal trigger-tracking endpoint (routes/internal-trigger-tracking.js) ---
 // The first run after a payment, and the brand's volume analysis with it.
 app.use('/api/internal/trigger-tracking', internalTriggerTrackingRoutes);
+
+// --- Internal new-prompt-volumes endpoint (routes/internal-new-prompt-volumes.js) ---
+// Prompts the web app saved: their keyword analysis (funnel stage, Demand)
+// within minutes, not at the nightly sweep.
+app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
+
+// --- Internal invite-email endpoint (routes/internal-invite-email.js) ---
+// An invited address that already has an account: Supabase sends it no
+// invite mail, so the web app asks for ours.
+app.use('/api/internal/invite-email', internalInviteEmailRoutes);
+
+// --- Answer exports' download (routes/answer-exports.js, 00633) ---
+// A ready export as one .gz file, for a link the app signed (CRON_SECRET)
+// after checking the person reaches its brand. No session header: the
+// browser opens the link itself.
+app.use('/api/answer-exports', answerExportsRoutes);
+
+// --- Account exports' download (routes/account-exports.js, 00642) ---
+// A ready package as one .zip, for a link the app signed (CRON_SECRET) for
+// one of the workspace's Admins. No session header: the browser opens it.
+app.use('/api/account-exports', accountExportsRoutes);
 
 // --- Answer providers' webhook callbacks (routes/cloro-callback.js,
 // routes/anakin-callback.js) ---
@@ -952,6 +1040,9 @@ app.use(
   routes,
 );
 
+// Opt-in Prometheus metrics endpoint (disabled by default; see docs/self-host/observability.mdx)
+app.get('/metrics', createMetricsHandler({ slotCounts: trackingSlotCounts }));
+
 // Health check
 app.get('/', (req, res) => {
   res.json({
@@ -982,6 +1073,19 @@ const PORT = process.env.PORT || 80;
 server.listen(PORT, async () => {
   logger.info({ port: PORT, env: process.env.NODE_ENV }, 'server running');
 
+  const internalMetricsPort = isMetricsEnabled() ? metricsPort() : null;
+  if (internalMetricsPort) {
+    startInternalMetricsServer({
+      port: internalMetricsPort,
+      host: metricsHost(),
+      handler: createMetricsHandler({
+        slotCounts: trackingSlotCounts,
+        requireTokenWhenUnbound: false,
+      }),
+      log: logger,
+    });
+  }
+
   // Startup job maintenance acts on every job in the database: it fails all
   // 'active' jobs as interrupted, deletes old Cloro tasks and takes over
   // 'waiting' jobs. Only the deployed server owns those. A development
@@ -1004,6 +1108,17 @@ server.listen(PORT, async () => {
   await recover();
   setInterval(recover, 60_000);
 
+  // Fill the Insights rollups' history where a migration's new columns left
+  // it empty (00587: Overview's Named first and Citation share cards), in the
+  // background and brand by brand, so no one has to run the backfill script.
+  // Once every brand is filled it only reads; never blocks the start.
+  fillInsightsRollupsOnStart();
+
+  // Content opportunities written before 00605 get the impact their score
+  // gives, the same way: in the background, brand by brand, one read once
+  // every row is in step.
+  fillOpportunityImpactOnStart();
+
   // Rebuild the citation rollups of brands whose prompts changed topic
   // (00118), and the Insights days of deleted prompts (00192), within
   // minutes, not at the nightly sweep. An empty queue costs one select, and
@@ -1018,11 +1133,56 @@ server.listen(PORT, async () => {
     sendAuditAlerts().catch((err) => logger.error({ err }, '[notifications] audit alerts crashed'));
     // Ended agent runs, Right away.
     sendRunAlerts().catch((err) => logger.error({ err }, '[notifications] run alerts crashed'));
+    // Prompts added lately with no keyword analysis (their funnel stage and
+    // Demand), for any way in that didn't ask for one (lib/new-prompt-volumes.js).
+    sweepNewPromptVolumes().catch((err) =>
+      logger.error({ err }, '[volumes] new prompts sweep crashed'),
+    );
+  });
+
+  // Answer exports (00633, scale plan PR 9): the next queued export, every
+  // minute, one at a time in this process; an hour's sweep removes the files
+  // past their days.
+  cron.schedule('* * * * *', () => {
+    runAnswerExports().catch((err) => logger.error({ err }, '[answer-export] tick crashed'));
+  });
+  cron.schedule('20 * * * *', () => {
+    expireAnswerExports().catch((err) => logger.error({ err }, '[answer-export] sweep crashed'));
+  });
+  // Account exports (00642, scale plan PR 20): a workspace's whole package,
+  // the same way: the next queued one every minute, one at a time in this
+  // process; the hour's sweep removes the files past their days.
+  cron.schedule('* * * * *', () => {
+    runAccountExports().catch((err) => logger.error({ err }, '[account-export] tick crashed'));
+  });
+  cron.schedule('25 * * * *', () => {
+    expireAccountExports().catch((err) => logger.error({ err }, '[account-export] sweep crashed'));
+  });
+  // Warehouse exports (00645, scale plan PR 18, Enterprise): every five
+  // minutes, each brand's days that are due go to the workspace's own bucket.
+  cron.schedule('*/5 * * * *', () => {
+    runWarehouseExports().catch((err) => logger.error({ err }, '[warehouse-export] pass crashed'));
+  });
+  // What the scraping provider used and refused, written once a minute; a
+  // refusal for credits e-mails staff at once, and every hour the runs,
+  // credits and database are checked (lib/health/tracking-health.js). Each
+  // kind of alert goes out at most once an hour.
+  startProviderUsageFlush();
+  onCreditRefusal(({ now }) => alertCreditRefusal(now));
+  cron.schedule('20 * * * *', () => {
+    sendTrackingAlerts().catch((err) => logger.error({ err }, '[tracking-health] alerts crashed'));
   });
 
   // AI usage at 80% and 100% of the month's limit, for Admins: hourly.
   cron.schedule('5 * * * *', () => {
     sendUsageAlerts().catch((err) => logger.error({ err }, '[notifications] usage alerts crashed'));
+    // The free trial's e-mails (Trial tips), each person in their own
+    // daytime: hourly, cloud only (lifecycle-emails).
+    sendLifecycleEmails().catch((err) => logger.error({ err }, '[lifecycle] sweep crashed'));
+    // The monthly summary: on the 1st, each brand's last month, from 09:00 in its time zone.
+    sendMonthlySummaries().catch((err) =>
+      logger.error({ err }, '[notifications] monthly summaries crashed'),
+    );
   });
 
   cron.schedule(REBUILD_QUEUE_SCHEDULE, () => {
@@ -1045,14 +1205,15 @@ server.listen(PORT, async () => {
     startDailySuggestions();
     // Chat's agents (W2-16): every minute the web fires due schedules and sweeps.
     startChatAgentTicks();
-    // The impact ledger (CHAT-22 §2): each shipped change measured at 7,
-    // 14, 30 and 90 days against a control set, nightly, from the Insights
-    // rollups only (no engine query, no model call).
-    startImpactLedger();
     // Follow-up checks (CHAT-20 §13): hourly, from scheduled tracking data and the
     // impact ledger only (no engine query, no model call).
     startFollowUpChecks();
   }
+
+  // The impact ledger (CHAT-22 §2): each shipped change measured at 7, 14,
+  // 30 and 90 days against a control set, nightly, from the Insights rollups
+  // only (no engine query, no model call). Every workspace, Chat on or not.
+  startImpactLedger();
 
   // The free report cards from www.ansvisor.com's form (lib/report-card):
   // Ansvisor's own marketing, so the cloud server's only. Every minute the
@@ -1062,6 +1223,23 @@ server.listen(PORT, async () => {
   // Ads' connected ad accounts (Ads Phase 1, lib/ads/sync.js): daily, with
   // ADS_ENABLED on, each account's campaign days from its platform.
   startAdsSync({ syncers: adsSyncers() });
+
+  // Each brand with a tracking time zone (00627): its daily run at about
+  // 03:00 there, checked every hour. And in the same pass, prompts on more
+  // than one run a day whose run hour this is (00638). Cloud only: a
+  // self-hosted install runs every brand in its one daily cron below.
+  if (isCloud()) {
+    startLocalTracking({
+      run: async () => {
+        const daily = await runLocalTracking({ eligible: dailyRunEligible, queue: queueDailyRun });
+        const extra = await runExtraRuns({ queue: queueExtraRun }).catch((err) => {
+          logger.error({ err }, '[extra-runs] hourly pass crashed');
+          return null;
+        });
+        return { ...daily, extra };
+      },
+    });
+  }
 
   registerSelfHostedCron({
     cronLib: cron,

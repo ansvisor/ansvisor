@@ -1,6 +1,7 @@
 import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
 import type * as dataHealth from '@/lib/actions/data-health';
+import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as mentions from '@/lib/actions/mentions';
 import type * as shopping from '@/lib/actions/shopping';
 import type * as shoppingMarket from '@/lib/actions/shopping-market';
@@ -27,6 +28,9 @@ export const VISIBILITY_READS = [
   // Overview's retry of the sections whose read failed.
   'insightsSections',
   'insightsOpportunities',
+  // Lost this week.
+  'lostPrompts',
+  'lostAnswers',
   'dataHealth',
   'filterOptions',
   'trackingWindow',
@@ -38,6 +42,10 @@ export const VISIBILITY_READS = [
   'mentionsPerception',
   'citationsOverview',
   'citationGaps',
+  // Citations › Source classes over time (00651).
+  'citationClassTrend',
+  // Citations › Outreach list.
+  'citationOutreach',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -81,6 +89,8 @@ export const getInsightsData = via<typeof tracking.getInsightsData>('insights');
 export const getInsightsSections = via<typeof tracking.getInsightsSections>('insightsSections');
 export const getInsightsOpportunities =
   via<typeof tracking.getInsightsOpportunities>('insightsOpportunities');
+export const getLostPrompts = via<typeof lostPrompts.getLostPrompts>('lostPrompts');
+export const getLostAnswers = via<typeof lostPrompts.getLostAnswers>('lostAnswers');
 export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
@@ -93,6 +103,9 @@ export const getMentionsPerception =
   via<typeof mentions.getMentionsPerception>('mentionsPerception');
 export const getCitationsOverview = via<typeof citations.getCitationsOverview>('citationsOverview');
 export const getCitationGaps = via<typeof citations.getCitationGaps>('citationGaps');
+export const getCitationClassTrend =
+  via<typeof citations.getCitationClassTrend>('citationClassTrend');
+export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

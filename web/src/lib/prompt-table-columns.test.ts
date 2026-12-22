@@ -8,6 +8,8 @@ import {
   pendingColumn,
   removeColumn,
   effectiveView,
+  addableColumns,
+  SIMPLE_COLUMNS_VIEW,
   moveColumn,
   readColumnsView,
   sameView,
@@ -23,7 +25,16 @@ describe('readColumnsView', () => {
       order: ['visibility', 'gone', 'topic', 'status', 'mentions', 'visibility'],
       hidden: ['runs', 'nope'],
     });
-    expect(view?.order.slice(0, 5)).toEqual(['visibility', 'topic', 'status', 'work', 'mentions']);
+    // Stage and Platforms, added after the view was saved, go back to their places.
+    expect(view?.order.slice(0, 7)).toEqual([
+      'visibility',
+      'topic',
+      'stage',
+      'status',
+      'platforms',
+      'work',
+      'mentions',
+    ]);
     expect(view?.order).toHaveLength(PROMPT_COLUMNS.length);
     expect(new Set(view?.order)).toEqual(new Set(PROMPT_COLUMNS));
     expect(view?.hidden).toEqual(['runs']);
@@ -37,30 +48,58 @@ describe('readColumnsView', () => {
 });
 
 describe('a view', () => {
-  it('shows every column, in order, by default', () => {
-    expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual([...PROMPT_COLUMNS]);
+  it('shows every column but Work, in order, by default, Platforms in its place', () => {
+    expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
+      PROMPT_COLUMNS.filter((id) => id !== 'work'),
+    );
+    // Demand and Competition show without looking for them (owner, 2026-12-14).
+    expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
+      expect.arrayContaining(['volume', 'competition']),
+    );
+    expect(visibleColumns(DEFAULT_COLUMNS_VIEW).slice(0, 5)).toEqual([
+      'topic',
+      'stage',
+      'status',
+      'platforms',
+      'visibility',
+    ]);
+  });
+
+  it('keeps Work shown in a view saved before Platforms, and adds Platforms after Status', () => {
+    const saved = readColumnsView({
+      order: PROMPT_COLUMNS.filter((id) => id !== 'platforms'),
+      hidden: [],
+    });
+    expect(visibleColumns(saved!).slice(0, 5)).toEqual([
+      'topic',
+      'stage',
+      'status',
+      'platforms',
+      'work',
+    ]);
   });
 
   it('hides and shows a column', () => {
-    const hidden = toggleColumn(DEFAULT_COLUMNS_VIEW, 'competition', false);
-    expect(visibleColumns(hidden)).not.toContain('competition');
-    expect(sameView(toggleColumn(hidden, 'competition', true), DEFAULT_COLUMNS_VIEW)).toBe(true);
+    const hidden = toggleColumn(DEFAULT_COLUMNS_VIEW, 'runs', false);
+    expect(visibleColumns(hidden)).not.toContain('runs');
+    expect(sameView(toggleColumn(hidden, 'runs', true), DEFAULT_COLUMNS_VIEW)).toBe(true);
   });
 
   it('moves a column a step, or to where it was dropped', () => {
-    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'status', -1).order.slice(0, 2)).toEqual([
-      'status',
+    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'stage', -1).order.slice(0, 2)).toEqual([
+      'stage',
       'topic',
     ]);
     expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'topic', -1).order[0]).toBe('topic');
     expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'lastRun', 1).order.at(-1)).toBe('lastRun');
     // Dropped on a later column: after it. On an earlier one: before it.
-    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'topic', 'work').order.slice(0, 3)).toEqual([
+    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'topic', 'platforms').order.slice(0, 4)).toEqual([
+      'stage',
       'status',
-      'work',
+      'platforms',
       'topic',
     ]);
-    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'volume', 'visibility').order.slice(3, 5)).toEqual([
+    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'volume', 'visibility').order.slice(5, 7)).toEqual([
       'volume',
       'visibility',
     ]);
@@ -72,6 +111,24 @@ describe('a view', () => {
     expect(effectiveView(mine, brand)).toBe(mine);
     expect(effectiveView(null, brand)).toBe(brand);
     expect(effectiveView(null, null)).toBe(DEFAULT_COLUMNS_VIEW);
+    expect(effectiveView(null, null, true)).toBe(SIMPLE_COLUMNS_VIEW);
+    expect(effectiveView(mine, null, true)).toBe(mine);
+    expect(effectiveView(null, brand, true)).toBe(brand);
+  });
+});
+
+describe("a brand's first days", () => {
+  it('shows four columns: Prompt, Platforms, Visibility and Positions', () => {
+    expect(visibleColumns(SIMPLE_COLUMNS_VIEW)).toEqual(['platforms', 'visibility', 'positions']);
+  });
+
+  it('offers the hidden columns in the table order to + Add column', () => {
+    const offered = addableColumns(SIMPLE_COLUMNS_VIEW, false);
+    expect(offered[0]).toBe('topic');
+    expect(offered).not.toContain('visibility');
+    expect(offered).not.toContain('perDay');
+    expect(addableColumns(SIMPLE_COLUMNS_VIEW, true)).toContain('perDay');
+    expect(addableColumns({ order: ['visibility'], hidden: [] }, true)).toEqual([]);
   });
 });
 

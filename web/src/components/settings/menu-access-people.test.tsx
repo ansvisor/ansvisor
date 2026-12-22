@@ -286,7 +286,7 @@ describe('MenuPeopleCard and Agents', () => {
     expect(boxes[0]).toBe('Chat');
     // The Action Center first in Execution, Agents right under it.
     const at = boxes.indexOf('Action Centeralways on');
-    expect(boxes[at - 1]).toBe('AI Referral Traffic');
+    expect(boxes[at - 1]).toBe('AI Traffic & Revenue');
     expect(boxes.slice(at, at + 2)).toEqual([
       'Action Centeralways on',
       'Agents · in Action Center',

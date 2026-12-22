@@ -15,6 +15,7 @@ import {
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { getDataHealth } from '@/lib/visibility-reads';
+import { useBrandStore } from '@/stores/use-brand-store';
 
 /** "Nov 10", read as the UTC day it is. */
 function dayLabel(day: string, locale: string): string {
@@ -37,8 +38,8 @@ function timeLabel(iso: string, locale: string): string {
 
 /**
  * Data health (00568), under "By AI platform": per platform, the answers
- * the tracked prompts should have brought in over the page's window, region
- * and topic, how many came in, how many are missing and the last answer.
+ * the tracked prompts should have brought in over the page's window, region,
+ * topic and funnel stage, how many came in, how many are missing and the last answer.
  * It shows buyers the data is complete, and says a day with no answer is a
  * day not tracked, never a day the brand wasn't named. Its own read, so a
  * failed one shows Retry here and never hides the page. On the 24-hour view
@@ -60,6 +61,10 @@ export function DataHealthCard({
   read?: typeof getDataHealth;
 }) {
   const t = useTranslations('insights.dataHealth');
+  // A paused brand expects no answers: its empty window says so (the band above says why).
+  const brandPaused = useBrandStore(
+    (s) => s.brands.find((b) => b.id === brandId)?.isActive === false,
+  );
   const locale = useLocale();
   const f = numberFormat(locale);
   // What came back, for the read it answers: a new window or a Retry is a
@@ -70,7 +75,7 @@ export function DataHealthCard({
     failed: boolean;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const { datePreset, dateFrom, dateTo, region, topic } = filters;
+  const { datePreset, dateFrom, dateTo, region, topic, stage } = filters;
   // The 24-hour view counts the last run: no read until the page knows it.
   const waiting = datePreset === '24h' && run === undefined;
   const runFrom = run?.runDays?.dayFrom;
@@ -78,11 +83,11 @@ export function DataHealthCard({
   const lastRunAt = run?.lastRunAt ?? null;
   const args = useMemo(
     () =>
-      dataHealthArgs({ datePreset, dateFrom, dateTo, region, topic }, new Date(), {
+      dataHealthArgs({ datePreset, dateFrom, dateTo, region, topic, stage }, new Date(), {
         runDays: runFrom && runTo ? { dayFrom: runFrom, dayTo: runTo } : null,
         lastRunAt,
       }),
-    [datePreset, dateFrom, dateTo, region, topic, runFrom, runTo, lastRunAt],
+    [datePreset, dateFrom, dateTo, region, topic, stage, runFrom, runTo, lastRunAt],
   );
   const key = `${brandId}|${JSON.stringify(args)}|${attempt}`;
 
@@ -148,7 +153,9 @@ export function DataHealthCard({
             <Skeleton className="h-4 w-2/3" />
           </div>
         ) : data.rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t(brandPaused ? 'emptyPaused' : 'empty')}
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm" aria-label={t('tableLabel')}>

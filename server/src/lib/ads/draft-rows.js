@@ -1,5 +1,5 @@
 import supabaseAdmin from '../../config/supabase.js';
-import { AD_CHANNELS } from '../../config/ad-limits.js';
+import { AD_CHANNELS, offeredAdChannels } from '../../config/ad-limits.js';
 
 /**
  * Ads' saved ad drafts (00532) as the API answers them, read with the service
@@ -37,15 +37,21 @@ const drafts = (orgId, brandId, promptId) =>
     .eq('brand_id', brandId)
     .eq('prompt_id', promptId);
 
-/** The prompt's latest draft of each channel (not one set aside), ChatGPT first. */
-export async function readAdDrafts({ orgId, brandId, promptId }) {
+/**
+ * The prompt's latest draft of each channel offered now (not one set aside),
+ * ChatGPT first: a draft saved for a channel that isn't offered (Google or
+ * Microsoft, before ChatGPT-only) isn't shown.
+ */
+export async function readAdDrafts({ orgId, brandId, promptId, channels = offeredAdChannels() }) {
   const { data, error } = await drafts(orgId, brandId, promptId)
     .neq('status', 'archived')
     .order('created_at', { ascending: false })
     .limit(AD_CHANNELS.length * 10);
   if (error) throw new Error(`ads_ad_drafts: ${error.message}`);
   const latest = new Map();
-  for (const row of data ?? []) if (!latest.has(row.channel)) latest.set(row.channel, row);
+  for (const row of data ?? []) {
+    if (channels.includes(row.channel) && !latest.has(row.channel)) latest.set(row.channel, row);
+  }
   return [...latest.values()].map(draftOf).sort(byChannel);
 }
 

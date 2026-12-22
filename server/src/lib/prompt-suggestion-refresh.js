@@ -14,12 +14,20 @@ import { withRetry } from './retry.js';
 import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
 import {
+  advanceCatalogRotation,
   getCatalogProductCandidates,
   getCatalogSuggestionCandidates,
 } from './catalog-suggestions.js';
+import { storeChoiceRule } from './setup-buying-questions.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { yearRule } from './current-year.js';
 import { isLiveBusinessHubRow } from './business-hub/topic-prompts.js';
+import {
+  FUNNEL_STAGES,
+  funnelStageOf,
+  stagePartLine,
+  stageRule,
+} from './suggestion-funnel-stage.js';
 
 export async function loadSuggestionContext(brandId) {
   const [
@@ -30,7 +38,7 @@ export async function loadSuggestionContext(brandId) {
   ] = await Promise.all([
     supabaseAdmin
       .from('brands')
-      .select('name, description, language, region')
+      .select('name, description, language, region, site_type')
       .eq('id', brandId)
       .single(),
     supabaseAdmin
@@ -156,8 +164,15 @@ const MIN_SUGGESTIONS = 15;
 export const SUGGESTIONS_PER_REFRESH = 100;
 export const SUGGESTIONS_ON_SMALL_PLANS = 50;
 
-/** How many suggestions a refresh writes on the plan (SUGGESTIONS_PER_REFRESH). */
+/**
+ * How many suggestions a refresh writes on the plan (SUGGESTIONS_PER_REFRESH).
+ * A free trial, with a card or without (plan-guard's `trial` and
+ * `noCardTrial` marks), gets the full list whatever it tracks: the trial's
+ * day-3 e-mail (lifecycle-emails/day-3-first-look.js) shows the 100 ideas
+ * (owner, 2026-12-08).
+ */
 export function suggestionTarget(plan) {
+  if (plan?.trial === true || plan?.noCardTrial === true) return SUGGESTIONS_PER_REFRESH;
   const max = plan?.limits?.maxPrompts;
   return typeof max === 'number' && max > 0 && max <= SUGGESTIONS_ON_SMALL_PLANS
     ? SUGGESTIONS_ON_SMALL_PLANS
@@ -267,6 +282,13 @@ const newSuggestionSchema = z.object({
           .describe(
             'ONLY when this suggestion was derived from one of the provided top products: the EXACT product title, verbatim. Omit for all other suggestions.',
           ),
+        sourcePair: z
+          .string()
+          .max(10)
+          .optional()
+          .describe(
+            'ONLY when this suggestion compares one of the provided pairs of products: the pair\'s key, verbatim (e.g. "M1"). Omit for all other suggestions.',
+          ),
       }),
     )
     .min(MIN_SUGGESTIONS)
@@ -289,6 +311,33 @@ const ratedSuggestionSchema = z.object({
     .min(MIN_SUGGESTIONS)
     .max(SUGGESTIONS_PER_CALL),
 });
+
+/**
+ * A "balanced" refresh's suggestions (suggestion-funnel-stage.js) also say
+ * the funnel stage each was written for.
+ */
+function withStage(schema) {
+  return z.object({
+    suggestions: z
+      .array(
+        schema.shape.suggestions.element.extend({
+          stage: z
+            .enum(FUNNEL_STAGES)
+            .describe('The funnel stage this prompt was written for: learn, compare or choose'),
+        }),
+      )
+      .min(MIN_SUGGESTIONS)
+      .max(SUGGESTIONS_PER_CALL),
+  });
+}
+const stagedNewSuggestionSchema = withStage(newSuggestionSchema);
+const stagedRatedSuggestionSchema = withStage(ratedSuggestionSchema);
+
+/** The schema a part's answer takes: with relevance when it is rated, a stage when balanced. */
+function suggestionSchema({ rate, stage }) {
+  if (stage === 'balanced') return rate ? stagedRatedSuggestionSchema : stagedNewSuggestionSchema;
+  return rate ? ratedSuggestionSchema : newSuggestionSchema;
+}
 
 const SUGGESTION_TTL_HOURS = 48;
 
@@ -341,11 +390,19 @@ async function settleRating(log, reservation, { modelId, attempts, usage }) {
  * then `target` suggestions are asked for in parts of SUGGESTIONS_PER_CALL,
  * side by side (generatePart), each with its share of the data and its own
  * lean (PART_FOCUS). A part that fails is left out as long as one wrote a
- * list; with none, the first failure is thrown.
+ * list; with none, the first failure is thrown. `language`, a code the
+ * person picked for this refresh, is the one they are written in; without
+ * it, the brand's. `stage`, a funnel stage or "balanced" the person picked
+ * (suggestion-funnel-stage.js), shapes how they are asked; without it, the
+ * parts mix every intent, as before. `keep`: a top-up, whose waiting
+ * suggestions stay (no comparison they ask is asked again).
  */
-async function generateSuggestions(brandId, { orgId, log, target = SUGGESTIONS_PER_REFRESH }) {
+async function generateSuggestions(
+  brandId,
+  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language, stage, plan = null, keep = false },
+) {
   const ctx = await loadSuggestionContext(brandId);
-  const langName = getLanguageName(ctx.brand.language);
+  const langName = getLanguageName(language || ctx.brand.language);
 
   // Real Search Console demand (#648) — [] for brands without GSC, which
   // keeps every prompt block below byte-identical to the pre-GSC behavior.
@@ -362,13 +419,25 @@ async function generateSuggestions(brandId, { orgId, log, target = SUGGESTIONS_P
 
   // What the brand sells (ECOM-003): its catalog's categories and price bands
   // — [] without a catalog, which keeps every prompt block below unchanged.
+  // Its focus categories first, then the others in turn (scale PR 24), as
+  // many as the plan takes.
   // Its top products (AC plan P-8) ride in the same call: best-selling or
   // most shown on AI shopping cards, none a prompt of the brand already names.
   const trackedTexts = await brandPromptTexts(brandId, log);
   const [catalogCandidates, productCandidates] = await Promise.all([
-    getCatalogSuggestionCandidates(brandId),
-    getCatalogProductCandidates(brandId, { trackedTexts }),
+    getCatalogSuggestionCandidates(brandId, { plan }),
+    getCatalogProductCandidates(brandId, { trackedTexts, waiting: keep }),
   ]);
+
+  // Two of those products, one category, compared (scale PR 23).
+  const pairCandidates = productCandidates.pairs ?? [];
+
+  // An online store, by its site type or its catalog, also gets questions
+  // where the answer picks a store (setup-buying-questions.js).
+  const store =
+    ctx.brand?.site_type === 'ecommerce' ||
+    catalogCandidates.length > 0 ||
+    productCandidates.length > 0;
 
   const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const aiModel = resolveModel(promptModel);
@@ -385,10 +454,13 @@ async function generateSuggestions(brandId, { orgId, log, target = SUGGESTIONS_P
         aiModel,
         part,
         parts,
+        stage,
+        store,
         gscCandidates: partOf(gscCandidates, part, parts),
         gaCandidates: partOf(gaCandidates, part, parts),
         catalogCandidates: partOf(catalogCandidates, part, parts),
         productCandidates: partOf(productCandidates, part, parts),
+        pairCandidates: partOf(pairCandidates, part, parts),
       }),
     ),
   );
@@ -407,6 +479,7 @@ async function generateSuggestions(brandId, { orgId, log, target = SUGGESTIONS_P
     gaCandidates,
     catalogCandidates,
     productCandidates,
+    pairCandidates,
     trackedTexts,
   };
 }
@@ -426,10 +499,13 @@ async function generatePart({
   aiModel,
   part,
   parts,
+  stage,
+  store = false,
   gscCandidates,
   gaCandidates,
   catalogCandidates,
   productCandidates,
+  pairCandidates = [],
 }) {
   const reservation = await reserveRating(orgId, brandId, promptModel, log);
   const rate = reservation !== null;
@@ -442,6 +518,7 @@ ${yearRule()}
 - Every suggestion must be distinct: no two may be rephrasings of the same question.
 - Each prompt: 30-100 chars, generic, no brand names, written in ${langName}.
 - Group each prompt under a short topic label (2-4 words). Reuse existing topic labels when they fit; otherwise create a clean new one.
+- Write each new topic label and each reason in ${langName} too, like the prompt, even though these instructions are in English. Reuse an existing topic label as it is written.
 - Pick prompts where the brand could realistically appear AND where its competitors are already getting cited.
 - Volume bias: prioritize prompt ideas that resemble (in topic and intent) the HIGH-volume prompts already tracked. Avoid suggesting prompts close in topic to LOW-volume ones unless there is a strong competitor gap.
 - estVolume must be a realistic monthly AI search volume; calibrate it against the volume samples shown — do not output flat round numbers like 1000 for everything.
@@ -451,30 +528,47 @@ ${yearRule()}
 - relevance: a whole number 0-${RELEVANCE_SCALE}. ${RELEVANCE_SCALE} = the brand's core offering, 6 = adjacent but a realistic fit, below 6 = off its business. Be strict.`
       : ''
   }
-- Diversity: mix comparison, how-to, best-of, recommendation, and problem-solving intents.${
+${
+  stage
+    ? stageRule(stage)
+    : '- Diversity: mix comparison, how-to, best-of, recommendation, and problem-solving intents.'
+}${
     parts > 1
       ? `
-- This is part ${part + 1} of ${parts} of one list, written side by side. Most of this part's prompts are ${PART_FOCUS[part % PART_FOCUS.length]}; the other parts cover the other kinds.`
+${
+  stage
+    ? stagePartLine(stage, part, parts)
+    : `- This is part ${part + 1} of ${parts} of one list, written side by side. Most of this part's prompts are ${PART_FOCUS[part % PART_FOCUS.length]}; the other parts cover the other kinds.`
+}`
       : ''
   }${
     gscCandidates.length
       ? `
-- REAL SEARCH DEMAND: a list of actual Google Search Console queries for this brand is provided — proven demand the brand does not track yet. Derive at least ${Math.min(MIN_FROM_SEARCH_CONSOLE, gscCandidates.length)} suggestions from those queries: rephrase each raw query as a natural question a user would ask an AI assistant, preserving its intent exactly (never invent a different topic). For each such suggestion set sourceQuery to the EXACT original query string, verbatim. Never set sourceQuery on suggestions that did not come from that list.`
+- REAL SEARCH DEMAND: a list of actual Google Search Console queries for this brand is provided — proven demand the brand does not track yet. Derive at least ${Math.min(MIN_FROM_SEARCH_CONSOLE, gscCandidates.length)} suggestions from those queries: rephrase each raw query as a natural question a user would ask an AI assistant, preserving its ${stage ? 'subject exactly, asked for the funnel stage' : 'intent exactly'} (never invent a different topic). For each such suggestion set sourceQuery to the EXACT original query string, verbatim. Never set sourceQuery on suggestions that did not come from that list.`
       : ''
   }${
     gaCandidates.length
       ? `
 - THE BRAND'S OWN ANALYTICS: a list of pages from this brand's Google Analytics is provided, each with what the page itself says it is about. Derive at least ${Math.min(MIN_FROM_ANALYTICS, gaCandidates.length)} suggestions from those pages. Write the prompt at the level of the need the page serves, NOT the page's product name or URL — a model number nobody types into an AI assistant becomes the category question that leads to it ("best noise-cancelling headphones", not "ANS-2400 Pro Black"). For each such suggestion set sourcePage to the EXACT landing page path, verbatim. Never set sourcePage on suggestions that did not come from that list, and never set both sourceQuery and sourcePage on the same suggestion.`
       : ''
-  }${
+  }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogCandidates.length
       ? `
-- WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${Math.min(MIN_FROM_CATALOG, catalogCandidates.length)} shopping suggestions from those categories: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
+- WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${Math.min(MIN_FROM_CATALOG, catalogCandidates.length)} shopping suggestions from those categories: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it; when a category lists several shoppers' budgets, ask a separate budget question at each of them, e.g. "best phones under 50,000 TL" and "which phone should I buy for 100,000 TL"), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.${
+          catalogCandidates.some((c) => c.slot === 'focus')
+            ? ' Categories marked [focus] are the ones the brand put first: derive at least one suggestion from each of them before the others.'
+            : ''
+        }`
       : ''
   }${
     productCandidates.length
       ? `
 - THE BRAND'S TOP PRODUCTS: a list of its best-selling products, or those AI shopping answers show most, is provided, each with its type and category. Derive at least ${Math.min(MIN_FROM_PRODUCTS, productCandidates.length)} buyer suggestions from those products: what a shopper asks an AI assistant before buying a product like it — the best product of its type for a use or a person ("best {product type} for {use}"), or, when shoppers know it by its model name, how it compares with a named rival ("{product} vs {rival product}"). Never use the brand's own name. For each such suggestion set sourceProduct to the EXACT product title as listed, verbatim. Never set sourceProduct on suggestions that did not come from that list, and never set it together with sourceQuery, sourcePage or sourceCategory.`
+      : ''
+  }${
+    pairCandidates.length
+      ? `
+- MODEL COMPARISONS: pairs of the brand's own top products are provided, each pair from one category and keyed M1, M2…; both sell, or both show on AI shopping cards. Write one suggestion for each pair: the head-to-head question a shopper asks an AI assistant when choosing between the two, such as "{product A} or {product B}?" or "{product A} vs {product B}: which is better for {use}?". Name both products as shoppers know them, by their model names, without the brand's own name. For each such suggestion set sourcePair to the pair's key, verbatim (e.g. "M1"), and never set it together with sourceQuery, sourcePage, sourceCategory or sourceProduct.`
       : ''
   }`;
 
@@ -540,7 +634,7 @@ The brand's product catalog categories (live products, price band):
 ${catalogCandidates
   .map(
     (c) =>
-      `  • "${c.category}" — ${c.products.toLocaleString('en-US')} products${c.currency ? `, ${c.priceLow}–${c.priceHigh} ${c.currency} (most under ${c.priceUnder} ${c.currency})` : ''}`,
+      `  • "${c.category}"${c.slot === 'focus' ? ' [focus]' : ''} — ${c.products.toLocaleString('en-US')} products${c.currency ? `, ${c.priceLow}–${c.priceHigh} ${c.currency} (most under ${c.priceUnder} ${c.currency})${c.priceTiers?.length > 1 ? `; shoppers' budgets: ${c.priceTiers.map((t) => t.toLocaleString('en-US')).join(', ')} ${c.currency}` : ''}` : ''}`,
   )
   .join('\n')}`
     : ''
@@ -562,6 +656,22 @@ ${productCandidates
   })
   .join('\n')}`
       : ''
+  }${
+    pairCandidates.length
+      ? `
+
+Pairs of the brand's top products to compare (each from one category):
+${pairCandidates
+  .map((pair) => {
+    const [a, b] = pair.products;
+    const evidence =
+      pair.basis === 'orders'
+        ? `both sell (${a.orders.toLocaleString('en-US')} and ${b.orders.toLocaleString('en-US')} orders)`
+        : `both shown on AI shopping cards (for ${a.cardPrompts} and ${b.cardPrompts} tracked prompts)`;
+    return `  • ${pair.key}: "${a.product}" vs "${b.product}" — in "${pair.category}"${a.productType ? `, type: ${a.productType}` : ''}; ${evidence}`;
+  })
+  .join('\n')}`
+      : ''
   }
 
 Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start tracking, with topic, reason and a calibrated monthly AI search volume (estVolume).`;
@@ -578,7 +688,7 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
         attempts += 1;
         return generateObject({
           model: aiModel,
-          schema: rate ? ratedSuggestionSchema : newSuggestionSchema,
+          schema: suggestionSchema({ rate, stage }),
           system,
           prompt: userPrompt,
         });
@@ -592,23 +702,65 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
   }
 }
 
-async function findOrCreateTopic(brandId, topicName) {
-  if (!topicName) return null;
-  const { data: existing } = await supabaseAdmin
+/**
+ * A comparison's evidence, in the shape of a product's (its first product)
+ * with the product it is compared with (`pairWith`), so a list that knows
+ * only products still names the first, and a prompt accepted from it keeps
+ * both (prompts.source_data's product_ids).
+ */
+export function pairSourceData(pair) {
+  const [a, b] = pair.products;
+  return {
+    product: a.product,
+    productId: a.productId,
+    productType: a.productType ?? null,
+    category: pair.category ?? null,
+    categoryId: pair.categoryId ?? null,
+    cardPrompts: a.cardPrompts,
+    orders: a.orders,
+    pairWith: {
+      product: b.product,
+      productId: b.productId,
+      cardPrompts: b.cardPrompts,
+      orders: b.orders,
+    },
+    basis: pair.basis,
+  };
+}
+
+/** A topic's name as two are compared: case and spacing aside. */
+const topicKey = (name) =>
+  String(name ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
+/** Topics read to find the one a suggestion names. */
+const BRAND_TOPICS_READ = 1000;
+
+/**
+ * The brand's topics' ids by name (topicKey), paused ones too. Read only: a
+ * suggestion naming none of them keeps its topic name alone, and that topic
+ * is made only when one of its prompts is added or its opportunity is sent
+ * to the Action Center. Making every topic a list named left brands with
+ * empty topics for suggestions nobody added. A failed read: no ids.
+ */
+async function brandTopicIds(brandId, log) {
+  const { data, error } = await supabaseAdmin
     .from('topics')
-    .select('id')
+    .select('id, name')
     .eq('brand_id', brandId)
-    .ilike('name', topicName)
-    .limit(1)
-    .maybeSingle();
-  if (existing?.id) return existing.id;
-  const { data: created, error } = await supabaseAdmin
-    .from('topics')
-    .insert({ brand_id: brandId, name: topicName, is_active: true })
-    .select('id')
-    .single();
-  if (error) return null;
-  return created?.id ?? null;
+    .limit(BRAND_TOPICS_READ);
+  if (error) {
+    log.warn({ err: error }, 'prompt-suggestions refresh: topics not read');
+    return new Map();
+  }
+  const ids = new Map();
+  for (const topic of data ?? []) {
+    const key = topicKey(topic.name);
+    if (key && !ids.has(key)) ids.set(key, topic.id);
+  }
+  return ids;
 }
 
 /**
@@ -624,8 +776,11 @@ async function findOrCreateTopic(brandId, topicName) {
  * a refresh never removes or rewrites one, a refreshed text one of them has
  * is left out, and they are listed after the batch. One past its 30 days
  * goes with the old batch.
+ *
+ * `keep`: a top-up (suggestion-top-up.js). The old batch stays, listed
+ * after the new rows; a text it has is still refreshed in its row.
  */
-async function replaceNewSuggestions(brandId, generated, log) {
+async function replaceNewSuggestions(brandId, generated, log, { keep = false } = {}) {
   const { data: current, error: currentError } = await supabaseAdmin
     .from('prompt_suggestions')
     .select('*')
@@ -669,7 +824,15 @@ async function replaceNewSuggestions(brandId, generated, log) {
 
   // Only then the rest of the old batch goes; one decided meanwhile stays.
   const refreshed = new Set([...byText.values()].map((row) => row.id));
-  const stale = replaceable.filter((row) => !refreshed.has(row.id)).map((row) => row.id);
+  const rest = replaceable.filter((row) => !refreshed.has(row.id));
+  if (keep) {
+    return [
+      ...new Set(rows.map((row) => byText.get(textKey(row.suggested_text))).filter(Boolean)),
+      ...rest,
+      ...kept,
+    ];
+  }
+  const stale = rest.map((row) => row.id);
   if (stale.length) {
     const { error } = await supabaseAdmin
       .from('prompt_suggestions')
@@ -692,24 +855,41 @@ async function replaceNewSuggestions(brandId, generated, log) {
  * an opportunity (auto-prompt-suggestions.js).
  *
  * @param {string} brandId
- * @param {{ orgId: string, log: import('pino').Logger, plan?: object }} opts
+ * @param {{ orgId: string, log: import('pino').Logger, plan?: object, language?: string, stage?: string }} opts
  *   `plan`: the organization's, when the caller has it; else it is read.
+ *   `language`: the code the suggestions are written in; else the brand's.
+ *   `stage`: the funnel stage they are written for, or "balanced"
+ *   (suggestion-funnel-stage.js); each row then keeps its stage. Without
+ *   it, as before: no stage asked, none kept.
+ *   `keeping`: a top-up (suggestion-top-up.js), the undecided suggestions
+ *   the brand has. They all stay, and the batch writes only the rest of
+ *   the plan's list.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
-export async function refreshBrandSuggestions(brandId, { orgId, log, plan }) {
+export async function refreshBrandSuggestions(
+  brandId,
+  { orgId, log, plan, language, stage, keeping },
+) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
+  const keep = typeof keeping === 'number';
+  const fullList = suggestionTarget(orgPlan);
   const {
     suggestions,
     gscCandidates,
     gaCandidates,
     catalogCandidates,
     productCandidates,
+    pairCandidates,
     trackedTexts,
   } = await generateSuggestions(brandId, {
     orgId,
     log,
-    target: suggestionTarget(orgPlan),
+    target: keep ? Math.max(1, fullList - keeping) : fullList,
+    language,
+    stage,
+    plan: orgPlan,
+    keep,
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
@@ -726,13 +906,15 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan }) {
     catalogCandidates.map((c) => [normalizeQuery(c.category), c]),
   );
   const candidateByProduct = new Map(productCandidates.map((c) => [normalizeQuery(c.product), c]));
+  const candidateByPair = new Map(pairCandidates.map((c) => [normalizeQuery(c.key), c]));
   // A suggestion repeating a prompt the brand has is no suggestion.
   const tracked = new Set(trackedTexts.map(promptKey));
+  const topicIds = await brandTopicIds(brandId, log);
 
   const rows = [];
   for (const s of suggestions) {
     if (tracked.has(promptKey(s.text))) continue;
-    const topicId = await findOrCreateTopic(brandId, s.topic);
+    const topicId = topicIds.get(topicKey(s.topic)) ?? null;
     const candidate = s.sourceQuery
       ? candidateByQuery.get(normalizeQuery(s.sourceQuery))
       : undefined;
@@ -743,13 +925,18 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan }) {
       !candidate && s.sourcePage ? candidateByPage.get(normalizeQuery(s.sourcePage)) : undefined;
     // The catalog only when neither Google source claims it: both are
     // measured demand, the catalog is what the brand sells. A product
-    // before its category: it says more of what the prompt is about.
+    // before its category: it says more of what the prompt is about, and a
+    // comparison of two before either.
+    const pairCandidate =
+      !candidate && !gaCandidate && s.sourcePair
+        ? candidateByPair.get(normalizeQuery(s.sourcePair))
+        : undefined;
     const productCandidate =
-      !candidate && !gaCandidate && s.sourceProduct
+      !candidate && !gaCandidate && !pairCandidate && s.sourceProduct
         ? candidateByProduct.get(normalizeQuery(s.sourceProduct))
         : undefined;
     const catalogCandidate =
-      !candidate && !gaCandidate && !productCandidate && s.sourceCategory
+      !candidate && !gaCandidate && !pairCandidate && !productCandidate && s.sourceCategory
         ? candidateByCategory.get(normalizeQuery(s.sourceCategory))
         : undefined;
     rows.push({
@@ -766,7 +953,7 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan }) {
         ? 'gsc'
         : gaCandidate
           ? 'ga'
-          : catalogCandidate || productCandidate
+          : catalogCandidate || productCandidate || pairCandidate
             ? 'catalog'
             : 'llm',
       source_data: candidate
@@ -791,31 +978,42 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan }) {
               aiPlatforms: gaCandidate.aiPlatforms,
               pageTitle: gaCandidate.page?.title ?? null,
             }
-          : productCandidate
-            ? {
-                product: productCandidate.product,
-                productId: productCandidate.productId,
-                productType: productCandidate.productType,
-                category: productCandidate.category,
-                categoryId: productCandidate.categoryId,
-                cardPrompts: productCandidate.cardPrompts,
-                orders: productCandidate.orders,
-              }
-            : catalogCandidate
+          : pairCandidate
+            ? pairSourceData(pairCandidate)
+            : productCandidate
               ? {
-                  category: catalogCandidate.category,
-                  categoryId: catalogCandidate.categoryId ?? null,
-                  products: catalogCandidate.products,
-                  priceLow: catalogCandidate.priceLow,
-                  priceHigh: catalogCandidate.priceHigh,
-                  priceUnder: catalogCandidate.priceUnder,
-                  currency: catalogCandidate.currency,
+                  product: productCandidate.product,
+                  productId: productCandidate.productId,
+                  productType: productCandidate.productType,
+                  category: productCandidate.category,
+                  categoryId: productCandidate.categoryId,
+                  cardPrompts: productCandidate.cardPrompts,
+                  orders: productCandidate.orders,
                 }
-              : null,
+              : catalogCandidate
+                ? {
+                    category: catalogCandidate.category,
+                    categoryId: catalogCandidate.categoryId ?? null,
+                    products: catalogCandidate.products,
+                    priceLow: catalogCandidate.priceLow,
+                    priceHigh: catalogCandidate.priceHigh,
+                    priceUnder: catalogCandidate.priceUnder,
+                    priceTiers: catalogCandidate.priceTiers ?? [],
+                    currency: catalogCandidate.currency,
+                    // A focus category's, or one whose turn it was (scale PR 24).
+                    ...(catalogCandidate.slot ? { slot: catalogCandidate.slot } : {}),
+                  }
+                : null,
       status: 'new',
       expires_at: expiresAt,
+      // Only when a stage was asked: a refresh without one writes its rows
+      // as before. "Balanced" keeps the stage the model gave each.
+      ...(stage ? { funnel_stage: stage === 'balanced' ? funnelStageOf(s.stage) : stage } : {}),
     });
   }
 
-  return replaceNewSuggestions(brandId, rows, log);
+  const written = await replaceNewSuggestions(brandId, rows, log, { keep });
+  // The list is written: the catalog's next categories take the next turn.
+  await advanceCatalogRotation(brandId, catalogCandidates);
+  return written;
 }

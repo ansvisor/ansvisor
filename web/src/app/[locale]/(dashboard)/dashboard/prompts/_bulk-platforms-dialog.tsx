@@ -97,6 +97,7 @@ export function BulkPlatformsDialog({
       platforms: p.platforms,
       models: p.models,
       regions: p.regions,
+      daily_runs: p.dailyRuns,
       is_active: p.isActive,
     })),
     mode,

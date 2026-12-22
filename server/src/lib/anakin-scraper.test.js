@@ -9,8 +9,10 @@ const {
   buildTaskBody,
   parseScraperResponse,
   pollScraperResult,
+  pollsPerMinute,
   rateLimiter,
   submitPromptTask,
+  submitsPerMinute,
   wrongCountry,
 } = await import('./anakin-scraper.js');
 
@@ -424,6 +426,20 @@ describe('parseScraperResponse', () => {
   });
 });
 
+describe('the limits a minute', () => {
+  it("send 100 tasks and 600 polls a minute when unset: room below Anakin's 200 and 1,000", () => {
+    vi.stubEnv('ANAKIN_SUBMIT_PER_MIN', '');
+    vi.stubEnv('ANAKIN_POLL_PER_MIN', '');
+    expect([submitsPerMinute(), pollsPerMinute()]).toEqual([100, 600]);
+  });
+
+  it("follow the account's own limits when set, and ignore a value that isn't one", () => {
+    vi.stubEnv('ANAKIN_SUBMIT_PER_MIN', '20');
+    vi.stubEnv('ANAKIN_POLL_PER_MIN', 'lots');
+    expect([submitsPerMinute(), pollsPerMinute()]).toEqual([20, 600]);
+  });
+});
+
 describe('rateLimiter', () => {
   it('lets `limit` calls a minute through and holds the next until a slot frees', async () => {
     let now = 0;
@@ -441,5 +457,53 @@ describe('rateLimiter', () => {
     await turn();
     expect(waits).toEqual([50_000]);
     expect(now).toBe(60_000);
+  });
+
+  /** One call a minute; `calls` are asked at once while the minute is used. */
+  async function order(calls) {
+    let now = 0;
+    const turn = rateLimiter(() => 1, {
+      now: () => now,
+      wait: async (ms) => {
+        now += ms;
+      },
+    });
+    await turn();
+    const served = [];
+    await Promise.all(calls.map(([name, lane]) => turn(lane).then(() => served.push(name))));
+    return served;
+  }
+
+  it("lets runs take turns, so one that queued many tasks doesn't hold back the next", async () => {
+    const big = { key: 'big-run' };
+    const small = { key: 'new-run' };
+    expect(
+      await order([
+        ['big 1', big],
+        ['big 2', big],
+        ['big 3', big],
+        ['big 4', big],
+        ['small 1', small],
+        ['small 2', small],
+      ]),
+    ).toEqual(['big 1', 'small 1', 'big 2', 'small 2', 'big 3', 'big 4']);
+  });
+
+  it('sends the first run after a payment before every other waiting task', async () => {
+    const night = { key: 'night' };
+    const first = { priority: true, key: 'first' };
+    expect(
+      await order([
+        ['night 1', night],
+        ['night 2', night],
+        ['first 1', first],
+        ['first 2', first],
+        ['night 3', night],
+      ]),
+    ).toEqual(['first 1', 'first 2', 'night 1', 'night 2', 'night 3']);
+  });
+
+  it('keeps the order asked for calls with no lane', async () => {
+    expect(await order([['a'], ['b'], ['c']])).toEqual(['a', 'b', 'c']);
   });
 });

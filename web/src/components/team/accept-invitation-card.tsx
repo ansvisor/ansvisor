@@ -19,6 +19,11 @@ interface Props {
   role: TeamRole;
   currentUserEmail: string;
   emailMatches: boolean;
+  /**
+   * Only an account the invite e-mail created sets its name and password
+   * here (lib/invite-password.ts); anyone else just accepts.
+   */
+  needsPassword: boolean;
 }
 
 export function AcceptInvitationCard({
@@ -28,6 +33,7 @@ export function AcceptInvitationCard({
   role,
   currentUserEmail,
   emailMatches,
+  needsPassword,
 }: Props) {
   const router = useRouter();
   const t = useTranslations('invite.card');
@@ -43,30 +49,32 @@ export function AcceptInvitationCard({
     e.preventDefault();
     setAcceptError(null);
 
-    if (password.length < 8) {
+    if (needsPassword && password.length < 8) {
       toast.error(t('passwordTooShort'));
       return;
     }
-    if (password !== confirmPassword) {
+    if (needsPassword && password !== confirmPassword) {
       toast.error(t('passwordsDiffer'));
       return;
     }
 
     setIsAccepting(true);
     try {
-      const supabase = createClient();
+      if (needsPassword) {
+        const supabase = createClient();
 
-      // Order matters: set the password + name first so the moment the
-      // invitation row flips to "accepted" the credentials are already
-      // good. If updateUser fails we abort before mutating the invite —
-      // otherwise the user lands in the same broken state we just fixed
-      // (joined the org but can't sign back in).
-      const { error: updateErr } = await supabase.auth.updateUser({
-        password,
-        data: fullName.trim() ? { full_name: fullName.trim() } : undefined,
-      });
-      if (updateErr) {
-        throw new Error(updateErr.message);
+        // Order matters: set the password + name first so the moment the
+        // invitation row flips to "accepted" the credentials are already
+        // good. If updateUser fails we abort before mutating the invite —
+        // otherwise the user lands in the same broken state we just fixed
+        // (joined the org but can't sign back in).
+        const { error: updateErr } = await supabase.auth.updateUser({
+          password,
+          data: fullName.trim() ? { full_name: fullName.trim() } : undefined,
+        });
+        if (updateErr) {
+          throw new Error(updateErr.message);
+        }
       }
 
       const result = await acceptInvitation(token);
@@ -151,46 +159,50 @@ export function AcceptInvitationCard({
       ) : (
         <form onSubmit={handleAccept} className="mt-6 space-y-4">
           {acceptError && <p className="text-sm text-destructive">{acceptError}</p>}
-          <div className="space-y-2">
-            <Label htmlFor="invite-fullname">{t('fullName')}</Label>
-            <Input
-              id="invite-fullname"
-              type="text"
-              placeholder={t('namePlaceholder')}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              autoComplete="name"
-              disabled={isAccepting}
-            />
-          </div>
+          {needsPassword && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="invite-fullname">{t('fullName')}</Label>
+                <Input
+                  id="invite-fullname"
+                  type="text"
+                  placeholder={t('namePlaceholder')}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  autoComplete="name"
+                  disabled={isAccepting}
+                />
+              </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="invite-password">{t('password')}</Label>
-            <PasswordInput
-              id="invite-password"
-              placeholder={t('passwordPlaceholder')}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password"
-              required
-              minLength={8}
-              disabled={isAccepting}
-            />
-          </div>
+              <div className="space-y-2">
+                <Label htmlFor="invite-password">{t('password')}</Label>
+                <PasswordInput
+                  id="invite-password"
+                  placeholder={t('passwordPlaceholder')}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  disabled={isAccepting}
+                />
+              </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="invite-confirm-password">{t('confirmPassword')}</Label>
-            <PasswordInput
-              id="invite-confirm-password"
-              placeholder={t('confirmPlaceholder')}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              autoComplete="new-password"
-              required
-              minLength={8}
-              disabled={isAccepting}
-            />
-          </div>
+              <div className="space-y-2">
+                <Label htmlFor="invite-confirm-password">{t('confirmPassword')}</Label>
+                <PasswordInput
+                  id="invite-confirm-password"
+                  placeholder={t('confirmPlaceholder')}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  disabled={isAccepting}
+                />
+              </div>
+            </>
+          )}
 
           <Button type="submit" disabled={isAccepting} className="w-full">
             {isAccepting ? (
@@ -202,7 +214,9 @@ export function AcceptInvitationCard({
               t('accept', { organization: organizationName })
             )}
           </Button>
-          <p className="text-xs text-muted-foreground text-center">{t('passwordNote')}</p>
+          {needsPassword && (
+            <p className="text-xs text-muted-foreground text-center">{t('passwordNote')}</p>
+          )}
         </form>
       )}
     </div>

@@ -9,6 +9,7 @@ import {
   getTrafficConversions,
   getTrafficGooglePages,
   getTrafficGoogleTotals,
+  getTrafficLedger,
   getTrafficPages,
   getTrafficSources,
   getTrafficBots,
@@ -18,6 +19,7 @@ import {
   getUntrackedGoogleQueries,
 } from '@/lib/actions/traffic';
 import { getExportBranding } from '@/lib/actions/white-label';
+import { LEDGER_EXPORT_LIMIT } from '@/lib/ai-ledger';
 import { utcDay } from '@/lib/dates';
 import { UNTRACKED_QUERY_SCAN } from '@/lib/traffic-google-pages';
 import {
@@ -121,6 +123,7 @@ export async function GET(req: Request) {
       bots,
       brokenLinks,
       aiValue,
+      ledger,
     ] = await Promise.all([
       needs('kpis', 'platforms', 'pages')
         ? getTrafficSummary(q.brandId, window, { topPages: Number.MAX_SAFE_INTEGER })
@@ -179,6 +182,13 @@ export async function GET(req: Request) {
             // Left out when it fails, so the rest still exports.
             .catch(leftOut('aiValue'))
         : undefined,
+      // The Revenue ledger's records, the newest first (00612). Left out when
+      // it fails, so the rest still exports.
+      needs('ledger')
+        ? getTrafficLedger(q.brandId, window, { limit: LEDGER_EXPORT_LIMIT }).catch(
+            leftOut('ledger'),
+          )
+        : undefined,
     ]);
     // Larger than an export built on request should be (spec §3.9).
     if (visits === null) return Response.json({ error: 'too_large' }, { status: 413 });
@@ -204,6 +214,7 @@ export async function GET(req: Request) {
       bots,
       brokenLinks,
       aiValue,
+      ledger,
       sources,
       unread,
     };

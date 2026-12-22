@@ -653,10 +653,15 @@ describe("Visibility › Overview's Topics vs competitors and Opportunities", ()
     expect(read!.opportunities).not.toContainEqual(
       expect.objectContaining({ title: 'crm from the hub' }),
     );
+    // A Demand level among the two, never the AI's guess of the searches.
     expect(read!.opportunities.find((o) => o.title === 'crm for agencies')).toMatchObject({
       leader: 'Acme CRM',
-      monthly_ai_searches: 900,
+      demand: 'medium',
     });
+    expect(read!.opportunities.find((o) => o.title === 'crm with invoicing')).toMatchObject({
+      demand: 'high',
+    });
+    expect(JSON.stringify(read)).not.toMatch(/monthly_ai_searches|estVolume|est_volume/);
   });
 });
 

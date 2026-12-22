@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { forgetMessages } from '../i18n.js';
@@ -123,8 +122,8 @@ describe('renderPulseEmail', () => {
       settingsUrl: 'https://example.com/settings',
     });
 
-    expect(html).toContain('color:#059669;">▲ 0 pts vs the 7 days before</div>');
-    expect(html).not.toContain('color:#dc2626;">▼ 0');
+    expect(html).toContain('color:#067647;">▲ 0 pts vs the 7 days before</div>');
+    expect(html).not.toContain('color:#B42318;">▼ 0');
   });
 
   // D1/D2/D4 (metric dictionary): the score is points out of 100, the trend
@@ -166,6 +165,21 @@ describe('renderPulseEmail', () => {
       settingsUrl: 'https://example.com/settings',
     }).html;
     expect(one).toContain('>1 prompt with answers in the last 7 days</div>');
+  });
+
+  it('leaves Positive sentiment out when staff turned the brand’s sentiment off', () => {
+    const render = (kpis) =>
+      renderPulseEmail({
+        brandName: 'Acme',
+        metrics: { ...metrics, kpis: { ...metrics.kpis, ...kpis } },
+        insightsUrl: 'https://example.com/insights',
+        settingsUrl: 'https://example.com/settings',
+      }).html;
+
+    expect(render({})).toContain('>Positive sentiment</div>');
+    const off = render({ sentimentPct: null, sentimentChange: null });
+    expect(off).not.toContain('Positive sentiment');
+    expect(off).toContain('>Prompts with a mention</div>');
   });
 
   it('says the period of every week-on-week highlight and warning', () => {
@@ -230,6 +244,77 @@ describe('renderPulseEmail', () => {
     expect(html).not.toContain('Open Insights');
     expect(html).not.toContain('Brand Visibility');
   });
+
+  const LOST = {
+    asOf: '2026-12-07',
+    losses: 5,
+    prompts: 4,
+    lastWeekLost: 3,
+    regained: 1,
+    rival: { name: 'North<bound>', count: 2 },
+    top: [
+      {
+        text: 'best <cold> brew',
+        platform: 'chatgpt-web',
+        kind: 'gone',
+        before: 2,
+        now: null,
+        rival: 'North<bound>',
+      },
+      {
+        text: 'oat latte',
+        platform: 'gemini-web',
+        kind: 'dropped',
+        before: 1,
+        now: 3,
+        rival: null,
+      },
+      {
+        text: 'decaf',
+        platform: 'perplexity-web',
+        kind: 'dropped',
+        before: null,
+        now: null,
+        rival: null,
+      },
+    ],
+  };
+
+  it('lists the week’s lost spots in a weekly pulse, with who took them and a link', () => {
+    const { html } = renderPulseEmail({
+      brandName: 'Acme',
+      metrics: { ...metrics, lost: LOST },
+      insightsUrl: 'https://app.example.com/dashboard/insights',
+      settingsUrl: 'https://example.com/settings',
+    });
+    const text = html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+
+    expect(text).toContain('↘ Lost this week');
+    expect(text).toContain('You lost 5 spots in AI answers, on 4 prompts.');
+    expect(text).toContain('North&lt;bound&gt; took the most: 2 spots.');
+    expect(text).toContain('1 of the 3 spots lost the week before are back.');
+    expect(text).toContain(
+      '“best &lt;cold&gt; brew” on ChatGPT: no longer names you · North&lt;bound&gt; took your place',
+    );
+    expect(text).toContain('“oat latte” on Gemini: from #1 to #3');
+    expect(text).toContain('“decaf” on Perplexity: names you lower');
+    expect(text).toContain('…and 2 more');
+    expect(html).toContain('href="https://app.example.com/dashboard/insights/lost"');
+    expect(html).not.toContain('<cold>');
+  });
+
+  it('leaves Lost this week out of a daily pulse, and out when nothing was lost', () => {
+    const render = (extra) =>
+      renderPulseEmail({
+        brandName: 'Acme',
+        metrics: { ...metrics, ...extra },
+        insightsUrl: 'https://app.example.com/dashboard/insights',
+        settingsUrl: 'https://example.com/settings',
+      }).html;
+    expect(render({ windowDays: 1, lost: LOST })).not.toContain('Lost this week');
+    expect(render({ lost: null })).not.toContain('Lost this week');
+    expect(render({})).not.toContain('Lost this week');
+  });
 });
 
 describe('campaign tags', () => {
@@ -288,10 +373,7 @@ describe('the Pulse in the reader’s language (LOC-008)', () => {
   });
 
   it('writes the words and numbers in German, English where German has no text', () => {
-    const file = path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../../../messages/de.json',
-    );
+    const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
     fs.writeFileSync(
       file,
       JSON.stringify({
@@ -322,5 +404,82 @@ describe('the Pulse in the reader’s language (LOC-008)', () => {
       fs.rmSync(file, { force: true });
       forgetMessages();
     }
+  });
+});
+
+describe('Rivals this week', () => {
+  const rivals = {
+    passedYou: [{ id: 'c1', name: 'Acme & Co', theirs: 58, yours: 56 }],
+    youPassed: [{ id: 'c3', name: 'Bravo', theirs: 51, yours: 56 }],
+    recoverActionId: 'a1',
+  };
+  const leaderboard = {
+    rank: 3,
+    of: 6,
+    prevRank: 4,
+    next: { id: 'c2', name: 'Cedar', rank: 2, gap: 2.1 },
+    behind: null,
+  };
+  const passes = {
+    highlights: [
+      { type: 'competitor_overtaken', competitorName: 'Bravo', brandRate: 56, competitorRate: 51 },
+      { type: 'prompt_gain', promptText: 'cold brew', gain: 12 },
+    ],
+    warnings: [
+      {
+        type: 'competitor_crossed',
+        competitorName: 'Acme & Co',
+        competitorRate: 58,
+        brandRate: 56,
+      },
+      { type: 'competitor_surge', competitorName: 'Cedar', from: 41, to: 58 },
+    ],
+  };
+  const render = (over) =>
+    renderPulseEmail({
+      brandName: 'Brewline',
+      metrics: { ...metrics, ...passes, ...over },
+      insightsUrl: 'https://app.test/dashboard/insights',
+      settingsUrl: 'https://app.test/dashboard/settings',
+    }).html;
+
+  it('says the place, who passed whom, whom to pass next and Recover, once', () => {
+    const html = render({ rivals, leaderboard });
+    expect(html).toContain('⇄ Rivals this week');
+    expect(html).toContain("You're #3 of 6 on the leaderboard (#4 the week before).");
+    expect(html).toContain('Passed you: <strong>Acme &amp; Co</strong>, 58 vs your 56');
+    expect(html).toContain('You passed: <strong>Bravo</strong>, your 56 vs their 51');
+    expect(html).toContain('Next to pass: <strong>Cedar</strong> (#2), 2.1 pts ahead');
+    expect(html).toContain('/dashboard/action-center/actions?action=a1');
+    expect(html).toContain('Recover ground lost to Acme &amp; Co →');
+    // Worded once: not again under Highlights or Needs attention; the surge stays.
+    expect(html).not.toContain('crossed above your visibility score');
+    expect(html).not.toContain('You overtook');
+    expect(html).toContain('surged');
+  });
+
+  it('says the lead at #1 with See, and keeps the old lines without a Rivals part', () => {
+    const lead = render({
+      rivals: { passedYou: [], youPassed: [], recoverActionId: null },
+      leaderboard: {
+        rank: 1,
+        of: 2,
+        prevRank: 1,
+        next: null,
+        behind: { id: 'c3', name: 'Bravo', gap: 3.4 },
+      },
+      highlights: [],
+      warnings: [],
+    });
+    expect(lead).toContain("You're #1 of 2 on the leaderboard, as the week before.");
+    expect(lead).toContain('You lead the leaderboard. <strong>Bravo</strong> is 3.4 pts behind.');
+    expect(lead).toContain('See the head-to-head →');
+
+    const daily = render({ windowDays: 1, rivals, leaderboard });
+    expect(daily).not.toContain('Rivals this week');
+    expect(daily).toContain('crossed above your visibility score');
+    const none = render({});
+    expect(none).not.toContain('Rivals this week');
+    expect(none).toContain('You overtook');
   });
 });

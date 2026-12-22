@@ -20,6 +20,8 @@ import { isTimeZone } from '@/lib/time-zone';
 import type { Sentiment } from '@/types';
 import type { ImprovingAction } from '@/lib/improve-outcome';
 import { MAX_IMPROVING_PROMPTS, readImprovingActions } from '@/lib/improving-actions';
+import { answerQuote, brandQuoteNames, competitorQuoteNames } from '@/lib/answer-quote';
+import type { TextSegment } from '@/lib/mention-match';
 
 export interface PromptPositionsData {
   prompt: { id: string; text: string; topicName: string | null; isActive: boolean };
@@ -41,6 +43,60 @@ const ID_CHUNK = 100;
 
 const SENTIMENTS: readonly string[] = ['positive', 'neutral', 'negative'];
 
+type Supabase = Awaited<ReturnType<typeof dbClient>>;
+
+/**
+ * A short quote from each engine's latest answer, by platform, with the
+ * brand's and its competitors' names marked (answerQuote). Each answer's text
+ * is read here and cut here: only the quote reaches the panel. Read through
+ * the caller's RLS-scoped client and limited to the brand, as the answers
+ * are. A failed read leaves the cards without quotes rather than failing the
+ * panel.
+ */
+async function readLatestQuotes(
+  supabase: Supabase,
+  brandId: string,
+  latestIds: Map<string, string>,
+  brandDomains: string[],
+): Promise<Map<string, TextSegment[]>> {
+  const quotes = new Map<string, TextSegment[]>();
+  if (latestIds.size === 0) return quotes;
+  const [answers, brand, competitors, merged] = await Promise.all([
+    supabase
+      .from('prompt_results')
+      .select('id, response')
+      .eq('brand_id', brandId)
+      .in('id', [...latestIds.values()]),
+    supabase.from('brands').select('name, aliases').eq('id', brandId).maybeSingle(),
+    supabase.from('competitors').select('name, domain').eq('brand_id', brandId),
+    // Merged competitors' names count as the kept one's (00543).
+    supabase.from('merged_competitors').select('name, domain').eq('brand_id', brandId),
+  ]);
+  if (answers.error) throw new Error(answers.error.message);
+  if (competitors.error) throw new Error(competitors.error.message);
+  const names = {
+    brand: brandQuoteNames({
+      name: brand.data?.name as string | undefined,
+      aliases: brand.data?.aliases as unknown[] | undefined,
+      domains: brandDomains,
+    }),
+    competitors: competitorQuoteNames([
+      ...((competitors.data ?? []) as { name: string | null; domain: string | null }[]),
+      ...(merged.error
+        ? []
+        : ((merged.data ?? []) as { name: string | null; domain: string | null }[])),
+    ]),
+  };
+  const responseById = new Map(
+    (answers.data ?? []).map((r) => [r.id as string, r.response as string | null]),
+  );
+  for (const [platform, id] of latestIds) {
+    const quote = answerQuote(responseById.get(id), names);
+    if (quote) quotes.set(platform, quote);
+  }
+  return quotes;
+}
+
 /**
  * One prompt's per-engine positions over the Prompts table's window and
  * location, for the Positions panel.
@@ -50,7 +106,7 @@ const SENTIMENTS: readonly string[] = ['positive', 'neutral', 'negative'];
  * org's, Growth's on the demo brand) doesn't include are never queried:
  * their rows carry only the upgrade state.
  * Answer text and source lists stay on the server; the panel gets the
- * folded numbers. Answers are filed under the viewer's days (`timeZone`, an
+ * folded numbers and a short quote from each engine's latest answer. Answers are filed under the viewer's days (`timeZone`, an
  * IANA zone from the browser; UTC when missing or unknown).
  */
 export async function getPromptPositions(
@@ -122,6 +178,19 @@ export async function getPromptPositions(
     if ((data ?? []).length < PAGE_SIZE) break;
   }
 
+  // Each engine's latest answer, for its quote: the rows come newest first.
+  const latestIds = new Map<string, string>();
+  for (const row of rows) {
+    const platform = row.platform as string;
+    if (!latestIds.has(platform)) latestIds.set(platform, row.id as string);
+  }
+  const quotesRead = readLatestQuotes(supabase, brandId, latestIds, brandDomains).catch(
+    (err: unknown) => {
+      console.error('[prompt-positions] could not read the latest answers for quotes:', err);
+      return new Map<string, TextSegment[]>();
+    },
+  );
+
   // Source lists are the heavy column and only cited answers need theirs, so
   // they are fetched for those answers alone.
   const citedIds = rows.filter((r) => Number(r.citation_count ?? 0) > 0).map((r) => r.id as string);
@@ -140,11 +209,14 @@ export async function getPromptPositions(
     }),
   );
 
+  const quotes = await quotesRead;
+
   const answers: PositionAnswer[] = rows.map((row) => {
     const mentioned = Number(row.mention_count ?? 0) > 0;
     const cited = Number(row.citation_count ?? 0) > 0;
     const sentiment = row.sentiment as string | null;
     return {
+      id: row.id as string,
       platform: row.platform as string,
       createdAt: row.created_at as string,
       region: (row.region as string | null) ?? null,
@@ -179,7 +251,10 @@ export async function getPromptPositions(
     planId: plan.id,
     window,
     summary,
-    platforms: rowsByPlatform,
+    platforms: rowsByPlatform.map((p) => ({
+      ...p,
+      latestQuote: p.latest ? (quotes.get(p.id) ?? null) : null,
+    })),
     improving: improving.get(promptId) ?? null,
     // Newest answer first, so a tie goes to the page cited most recently.
     citedPage: brandCitedPage(

@@ -1,9 +1,10 @@
 'use client';
 
-import { AlertTriangle, Loader2, PlayCircle } from 'lucide-react';
+import { AlertTriangle, Ban, Loader2, PlayCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { DemoSetupDialog } from '@/components/demo/demo-setup-dialog';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { Button } from '@/components/ui/button';
 import {
   CHOOSE_PLAN_HREF,
@@ -17,6 +18,7 @@ import { useExploreDemo, usePreloadDemo } from '@/hooks/use-explore-demo';
 import type { ReadOnlyReason } from '@/lib/billing/subscription-access';
 import { offerChoice } from '@/lib/billing/plan-purchase';
 import { TRIAL_DAYS } from '@/lib/billing/trial';
+import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 
 /**
@@ -25,9 +27,13 @@ import { useBrandStore } from '@/stores/use-brand-store';
  * on Billing, which has them) or, for a payment being retried, Update payment
  * method for admins and an admin to ask for everyone else. A workspace that
  * never had a plan reads its brand isn't tracked yet, with the free trial
- * and the first-month offer behind See plans. Once the plan ended or before it started, See the demo opens the
- * demo brand (sample data) beside it, for an admin or a manager, or anyone
- * once the demo brand is listed. Nothing while the plan is active.
+ * and the first-month offer behind See plans. Once the plan or the free
+ * trial ended, the band is red and says tracking stopped (the owner's mockup
+ * of 11 Dec 2026): the data pages show one card instead of their figures
+ * (TrackingStoppedGate). Once the plan ended or before it started, See the
+ * demo opens the demo brand (sample data) beside it, for an admin or a
+ * manager, or anyone once the demo brand is listed. Nothing while the plan is
+ * active.
  */
 export function ReadOnlyBanner() {
   const state = useUpgradeDialog();
@@ -52,7 +58,10 @@ function Band({
   const { canAdmin, canManage } = useUserRole();
   const pathname = usePathname();
   const ask = useAskAdmin(reason, adminName);
+  const { planEnd } = usePlanContext();
   const payment = reason === 'payment_failed';
+  // The plan or the free trial ended: nothing is tracked, and the band says so in red.
+  const stopped = reason === 'ended';
   const { demoBrand } = useDemoBrand();
   const { explore, opening, setupDialog } = useExploreDemo();
   const seeTheDemo = !payment && (canManage || (demoBrand !== null && !demoBrand.hidden));
@@ -62,11 +71,29 @@ function Band({
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm dark:border-amber-900/50 dark:bg-amber-950/30"
+      data-slot="read-only-band"
+      data-tone={stopped ? 'stopped' : 'read-only'}
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2 text-sm',
+        stopped
+          ? 'border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-950/30'
+          : 'border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30',
+      )}
     >
-      <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
-      <p className="min-w-0 flex-1 text-amber-900 dark:text-amber-200">
-        {t(`banner.${reason}`, { days: TRIAL_DAYS, offer: offerChoice(true) })}
+      {stopped ? (
+        <Ban className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
+      ) : (
+        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
+      )}
+      <p
+        className={cn(
+          'min-w-0 flex-1',
+          stopped ? 'text-red-900 dark:text-red-200' : 'text-amber-900 dark:text-amber-200',
+        )}
+      >
+        {stopped
+          ? t(planEnd?.trial ? 'banner.stoppedTrial' : 'banner.stoppedPlan')
+          : t(`banner.${reason}`, { days: TRIAL_DAYS, offer: offerChoice(true) })}
         {payment && !canAdmin && <> {ask}</>}
       </p>
       {payment ? (

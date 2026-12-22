@@ -49,9 +49,9 @@ const args = (input: Period) => ({
   limit: input.limit,
   offset: input.offset,
 });
-/** What every read of customers from AI says when its source isn't set up. */
+/** What every read of customers from AI says when its source isn't set up: the no-code ways first. */
 const NOT_MEASURED =
-  ' When measured is false, say "Not measured", give its next_step with where, and no number for it: never 0.';
+  ' When measured is false, say "Not measured" and no number for it (never 0), then its next_step, or each of its next_steps in order, with where: the no_code ones first.';
 
 export const AI_TRAFFIC_READS = [
   defineTool({
@@ -150,7 +150,7 @@ export const AI_TRAFFIC_READS = [
     name: 'get_ai_converting_pages',
     class: 'read',
     area: 'ai_traffic',
-    description: `AI Traffic's Where AI visitors convert, from Google Analytics: Top converting pages from AI, ranked as the page ranks them (by revenue when the property reports purchases, else by key events), each with its AI visits, key events, revenue, rate and the assistant whose visitors converted most; on the first page, which topics' answers bring buyers. The rate shows from 30 AI visits (rate_note says why there is none); a period with fewer than 30 AI visits reads the last 30 days, as the page does (widened). Revenue is in the Analytics property's own currency: never add it to another source's.${NOT_MEASURED}${PAGED}`,
+    description: `AI Traffic's Where AI visitors convert, from Google Analytics: Top converting pages from AI, ranked as the page ranks them (by revenue when the property reports purchases, else by key events), each with its AI visits, key events, revenue, rate and the assistant whose visitors converted most; on the first page, the topics whose answers cite the converting pages (an association: a page's key events count in every topic citing it, so the rows never add up). The rate shows from 30 AI visits (rate_note says why there is none); a period with fewer than 30 AI visits reads the last 30 days, as the page does (widened). Revenue is in the Analytics property's own currency: never add it to another source's.${NOT_MEASURED}${PAGED}`,
     minRole: 'analyst',
     planGate: null,
     brandOf: { input: 'brand_id' },

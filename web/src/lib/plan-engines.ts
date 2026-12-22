@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { getPlan, type PlanId } from '@/config/plans';
+import { NO_CARD_TRIAL, getPlan, type PlanId } from '@/config/plans';
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import { boughtSlots, promptPlatformsAllowed, sellsSlots, withSlots } from '@/lib/guards/plan-row';
 import { stillWaiting } from '@/lib/prompt-slots';
@@ -70,7 +70,12 @@ export async function alignPromptsToPlanForOrg(
   models: string[];
   promptCount: number;
 }> {
-  const { platforms, models: baseModels } = getActiveEngineIdsForPlan(planId);
+  const { platforms: planPlatforms, models: baseModels } = getActiveEngineIdsForPlan(planId);
+  // A free trial without a card started from Growth also tracks Google AI
+  // Overviews (00582), whichever route aligns its prompts.
+  const platforms = (await growthNoCardTrial(orgId, planId))
+    ? ALL_SCRAPERS.filter((s) => NO_CARD_TRIAL.growthScrapers.includes(s.id)).map((s) => s.id)
+    : planPlatforms;
 
   // Enterprise: API-model tracking (Claude) is a per-customer opt-in via
   // organizations.plan_overrides.allowedModels — without this check, an
@@ -154,6 +159,28 @@ export async function alignPromptsToPlanForOrg(
   }
 
   return { platforms, models, promptCount };
+}
+
+/**
+ * Whether the organization runs a free trial without a card that was
+ * started from Growth (00582): on Starter, trialing, no card yet. An
+ * unreadable row reads as no.
+ */
+async function growthNoCardTrial(
+  orgId: string,
+  planId: PlanId | string | null | undefined,
+): Promise<boolean> {
+  if ((planId ?? 'starter') !== 'starter') return false;
+  const { data } = await supabaseAdmin
+    .from('organizations')
+    .select('subscription_status, trial_without_card, no_card_trial_plan')
+    .eq('id', orgId)
+    .maybeSingle();
+  return (
+    (data?.subscription_status === 'trialing' || data?.subscription_status === 'active') &&
+    data.trial_without_card === true &&
+    data.no_card_trial_plan === 'growth'
+  );
 }
 
 const PAGE = 1000;

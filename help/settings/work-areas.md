@@ -15,15 +15,15 @@ Everyone starts on **Everything**: every section of the left menu their role sho
 
 ## The work areas
 
-- **Founders & leaders**: Action Center, Agents, Chat, Visibility, Mentions, AI Referral Traffic, Reports, Competitors.
-- **AEO/GEO & Audit**: Action Center, Agents, Content, Audit, Citations, AI Referral Traffic, Reports.
+- **Founders & leaders**: Action Center, Agents, Chat, Visibility, Mentions, AI Traffic & Revenue, Reports, Competitors.
+- **AEO/GEO & Audit**: Action Center, Agents, Content, Audit, Citations, AI Traffic & Revenue, Reports.
 - **Content**: Action Center, Agents, Chat, Content, Prompts, Citations, Reports.
 - **Brand & PR**: Action Center, Agents, Chat, Visibility, Mentions, Citations, Reports, Competitors.
-- **Growth**: Action Center, Agents, Chat, Visibility, Prompts, Citations, AI Referral Traffic, Reports, Competitors.
+- **Growth**: Action Center, Agents, Chat, Visibility, Prompts, Citations, AI Traffic & Revenue, Reports, Competitors.
 - **Product Development**: Action Center, Agents, Chat, Visibility, Prompts, Mentions, Product Visibility, Reports.
 - **Business Development**: Action Center, Agents, Chat, Visibility, Prompts, Mentions, Citations, Reports, Competitors.
-- **Developers**: Action Center, Agents, Audit, Prompts, Citations, AI Referral Traffic, Reports.
-- **Analytics**: Action Center, Agents, Visibility, Prompts, Mentions, Citations, Product Visibility, AI Referral Traffic, Reports, Competitors.
+- **Developers**: Action Center, Agents, Audit, Prompts, Citations, AI Traffic & Revenue, Reports.
+- **Analytics**: Action Center, Agents, Visibility, Prompts, Mentions, Citations, Product Visibility, AI Traffic & Revenue, Reports, Competitors.
 
 ## Where you pick them
 

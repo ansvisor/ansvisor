@@ -288,7 +288,7 @@ export interface CompatibleAgents {
 const USE_ROWS = 500;
 
 /** Whether an agent's scope covers a brand. */
-const covers = (agent: LoadedAgent, brandId: string) =>
+export const coversBrand = (agent: LoadedAgent, brandId: string) =>
   !!agent.version &&
   (agent.version.scope.all_brands === true ||
     (agent.version.scope.brand_ids ?? []).includes(brandId));
@@ -308,7 +308,7 @@ export async function compatibleAgents(
   const action = await readActionForRun(ctx, actionId, now);
   if (!action.ok) return action;
   const { snapshot, brand } = action.value;
-  const agents = (await runnableAgents(ctx)).filter((agent) => covers(agent, brand.id));
+  const agents = (await runnableAgents(ctx)).filter((agent) => coversBrand(agent, brand.id));
 
   // Each agent's last run on an action of this category.
   const usedAt = new Map<string, string>();

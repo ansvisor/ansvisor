@@ -129,6 +129,17 @@
       "evidenceLevel": "hygiene"
     },
     {
+      "key": "product-structured-data",
+      "category": "structure",
+      "label": "Product structured data",
+      "what": "Product or ProductGroup JSON-LD includes name, image, description, brand, identifier (gtin, mpn, or sku), and complete offers (price, priceCurrency, availability), plus valid aggregateRating/review when present.",
+      "why": "AI shopping answers and product rich results rely on complete, valid Product schema to quote price, availability, and ratings accurately.",
+      "howToFix": "Fill in the missing or invalid Product JSON-LD fields (including Offer, AggregateOffer, or ProductGroup variant fields).",
+      "source": "Google Product structured data documentation",
+      "impactTier": "medium",
+      "evidenceLevel": "hygiene"
+    },
+    {
       "key": "h1-quality",
       "category": "structure",
       "label": "H1 quality",

@@ -507,11 +507,15 @@ describe('signals', () => {
     });
   });
 
-  it('fires nothing for a brand outside its scope, the demo brand, or with Chat off', async () => {
+  it('fires nothing for a brand outside its scope, the demo brand, a stopped brand, or with Chat off', async () => {
     expect((await fire(1, T0, BRAND_2)).fired).toBe(0);
     db.tables.brands[0].is_demo = true;
     expect((await fire(1, T0)).fired).toBe(0);
     db.tables.brands[0].is_demo = false;
+    // Nor a brand Ansvisor staff stopped (00624).
+    db.tables.brands[0].staff_stopped_at = '2026-12-14T10:00:00Z';
+    expect((await fire(1, T0)).fired).toBe(0);
+    db.tables.brands[0].staff_stopped_at = null;
     vi.stubEnv('CHAT_AGENTIC_ORGS', 'ffffffff-0000-4000-8000-000000000000');
     expect((await fire(1, T0)).fired).toBe(0);
     expect(runs()).toEqual([]);

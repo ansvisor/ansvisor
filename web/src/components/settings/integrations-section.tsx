@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/select';
 import {
   BarChart3,
+  Database,
   Globe,
   LayoutTemplate,
   Loader2,
@@ -102,6 +103,7 @@ import { SampleDataBadge } from './sample-data-badge';
 import { SlackCard } from './slack-card';
 import { WixCard } from './wix-card';
 import { WordPressCard } from './wordpress-card';
+import { WAREHOUSE_EXPORT_KEY, WarehouseExportCard } from './warehouse-export-card';
 import { InfoTip } from './info-tip';
 import {
   IntegrationReportContext,
@@ -263,6 +265,7 @@ export function IntegrationsSection() {
   const t = useTranslations('settings');
   const tCards = useTranslations('settings.integrationCards');
   const sheets = useTranslations('sheets');
+  const tWarehouse = useTranslations('settings.warehouseExport');
   const tCatalog = useTranslations('settings.catalog');
   const { isDemo } = useDemoBrand();
   const { isCloud } = usePlanContext();
@@ -391,6 +394,14 @@ export function IntegrationsSection() {
 
   const storeConnectors = stores.value?.connectors ?? [];
   const live: LiveIntegration[] = [
+    {
+      // Each brand's day in the workspace's own bucket (00645, Enterprise; others see it locked).
+      key: WAREHOUSE_EXPORT_KEY,
+      name: tWarehouse('name'),
+      category: 'data',
+      description: tCards('items.warehouse-export'),
+      mark: <IntegrationMark icon={<Database className={ICON} />} name={tWarehouse('name')} />,
+    },
     {
       key: 'google-search-console',
       name: 'Google Search Console',
@@ -851,6 +862,11 @@ export function IntegrationsSection() {
               </p>
             )}
 
+            {/* Data warehouse export (00645): daily files in the workspace's own bucket. */}
+            <Panel keys={[WAREHOUSE_EXPORT_KEY]} showing={showing}>
+              <WarehouseExportCard />
+            </Panel>
+
             <Panel keys={['google-search-console']} showing={showing}>
               <IntegrationCard
                 reportKey="google-search-console"
@@ -887,6 +903,7 @@ export function IntegrationsSection() {
                   <IntegrationMark name={sheets('name')} {...integrationLogo('google-sheets')} />
                 }
                 authConfigEnv="COMPOSIO_SHEETS_AUTH_CONFIG_ID"
+                disconnectDescription={sheets('disconnectDescription')}
               />
             </Panel>
 
@@ -1040,6 +1057,7 @@ function IntegrationCard({
   description,
   icon,
   authConfigEnv,
+  disconnectDescription,
   children,
 }: {
   /** Its card's key on the page (google-analytics), which Chat's Connections opens it by. */
@@ -1049,6 +1067,8 @@ function IntegrationCard({
   description: string;
   icon: ReactNode;
   authConfigEnv: string;
+  /** What Disconnect removes, when it isn't the workspace's connection (Sheets: the person's own). */
+  disconnectDescription?: string;
   children?: ReactNode;
 }) {
   const t = useTranslations('settings');
@@ -1175,7 +1195,9 @@ function IntegrationCard({
                 <DialogTitle>
                   {t('integrations_disconnect')} {label}
                 </DialogTitle>
-                <DialogDescription>{t('integrations_disconnectDescription')}</DialogDescription>
+                <DialogDescription>
+                  {disconnectDescription ?? t('integrations_disconnectDescription')}
+                </DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <DialogClose render={<Button variant="outline" />}>

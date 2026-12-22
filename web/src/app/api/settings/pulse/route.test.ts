@@ -104,6 +104,7 @@ describe('GET /api/settings/pulse', () => {
         frequency: 'notable',
         recipients: [],
         trafficDigest: true,
+        monthlySummary: false,
       },
       {
         brandId: 'b2',
@@ -111,6 +112,7 @@ describe('GET /api/settings/pulse', () => {
         frequency: 'notable',
         recipients: [],
         trafficDigest: true,
+        monthlySummary: false,
       },
     ]);
     state.settings = [
@@ -119,11 +121,13 @@ describe('GET /api/settings/pulse', () => {
         frequency: 'weekly',
         recipients: ['a@acme.example'],
         traffic_digest: false,
+        monthly_summary: true,
       },
     ];
     expect((await (await GET()).json()).brands[0]).toMatchObject({
       frequency: 'weekly',
       trafficDigest: false,
+      monthlySummary: true,
     });
   });
 });
@@ -154,6 +158,16 @@ describe('PUT /api/settings/pulse', () => {
 
     await put({ brandId: 'b1', frequency: 'daily' });
     expect(state.upserts[1]).not.toHaveProperty('traffic_digest');
+  });
+
+  it('saves the monthly summary tick, and leaves it alone when not sent', async () => {
+    await put({ brandId: 'b1', frequency: 'weekly', monthlySummary: true });
+    expect(state.upserts[0]).toMatchObject({ brand_id: 'b1', monthly_summary: true });
+    await put({ brandId: 'b1', frequency: 'weekly' });
+    expect(state.upserts[1]).not.toHaveProperty('monthly_summary');
+    expect((await put({ brandId: 'b1', frequency: 'weekly', monthlySummary: 'yes' })).status).toBe(
+      400,
+    );
   });
 
   it('refuses a switch that is not true or false, and members who are not admins or managers', async () => {

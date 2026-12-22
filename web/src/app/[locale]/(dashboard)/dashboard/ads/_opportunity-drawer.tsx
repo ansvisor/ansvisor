@@ -16,6 +16,7 @@ import {
   type AdsOpportunityDetail,
   type AdsReason,
 } from '@/lib/ads/api';
+import { GOOGLE_ADS_LIVE, adsChannelLive } from '@/lib/ads/channels';
 import type { AdsPeriod } from '@/lib/ads/tabs';
 import { formatDate, formatNumber } from '@/lib/format';
 import { spendAmount, spendText } from '@/lib/ads/spend';
@@ -39,11 +40,12 @@ function Heading({ children }: { children: ReactNode }) {
 /**
  * What the brand paid on Google for the prompt's matched search terms in the
  * period (server lib/ads/paid.js): the spend, clicks and costliest terms, or
- * that nothing matched. Nothing while Google isn't read (wePay null).
+ * that nothing matched. Nothing while Google isn't read (wePay null), or
+ * while Google Ads isn't live (lib/ads/channels.ts: ChatGPT Ads only).
  */
 function AdsPaidOnGoogle({ row }: { row: AdsOpportunity }) {
   const t = useTranslations('ads.drawer.paid');
-  if (row.wePay === null || row.wePay === undefined) return null;
+  if (!GOOGLE_ADS_LIVE || row.wePay === null || row.wePay === undefined) return null;
   const paid = row.paid;
   return (
     <section data-slot="ads-paid">
@@ -144,7 +146,10 @@ export function AdsOpportunityDrawer({
       : null;
   const reasons = (row.reasons ?? []).map(reason).filter((r) => r !== null);
   const detail = read?.key === key ? read.detail : undefined;
-  const drafts = pay.done?.drafts ?? detail?.drafts ?? [];
+  // Only the channels offered now: a Google or Microsoft draft saved before isn't shown.
+  const drafts = (pay.done?.drafts ?? detail?.drafts ?? []).filter((d) =>
+    adsChannelLive(d.channel),
+  );
 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -265,7 +270,10 @@ export function AdsOpportunityDrawer({
               className="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3"
             >
               <AdsCopyBrief row={row} detail={detail} reasons={reasons} drafts={drafts} />
-              {canSend && <AdsExportOne brandId={brandId} promptId={promptId} period={period} />}
+              {/* A Google Ads Editor file: only once Google Ads is live. */}
+              {canSend && GOOGLE_ADS_LIVE && (
+                <AdsExportOne brandId={brandId} promptId={promptId} period={period} />
+              )}
               {canSend && (
                 <AdsDoBoth
                   decision={row.decision}

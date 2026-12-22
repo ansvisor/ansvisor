@@ -141,6 +141,7 @@ describe('BotsSource', () => {
       },
       fastlyLogFormat: null,
       netlifyDrain: null,
+      akamaiStream: null,
     };
     createBotConnection.mockResolvedValue(created);
     const vercel = [...document.querySelectorAll('[role="radio"]')].find((r) =>
@@ -218,6 +219,7 @@ describe('BotsSource', () => {
       vercelDrain: null,
       fastlyLogFormat: null,
       netlifyDrain: null,
+      akamaiStream: null,
     } satisfies NewBotConnection);
     getBotConnections.mockResolvedValue({ error: 'Server error: 502' });
     await act(async () => button('Create connection')!.click());
@@ -243,6 +245,7 @@ describe('BotsSource', () => {
       vercelDrain: null,
       fastlyLogFormat: null,
       netlifyDrain: null,
+      akamaiStream: null,
     } satisfies NewBotConnection);
     await act(async () => button('Create connection')!.click());
     expect(createBotConnection).toHaveBeenCalledWith('b1', 'cloudflare_worker');
@@ -268,6 +271,7 @@ describe('BotsSource', () => {
       vercelDrain: null,
       fastlyLogFormat: null,
       netlifyDrain: null,
+      akamaiStream: null,
     } satisfies NewBotConnection);
     const logpush = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('Cloudflare Logpush'),
@@ -383,6 +387,7 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
       vercelDrain: null,
       fastlyLogFormat: null,
       netlifyDrain: null,
+      akamaiStream: null,
     } satisfies NewBotConnection);
     const webhook = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('Any server (webhook)'),
@@ -421,6 +426,7 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
         format: 'json',
         headers: ['Authorization: Bearer abot_s3cret'],
       },
+      akamaiStream: null,
     } satisfies NewBotConnection);
     await act(async () => {
       root.render(

@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLANS } from '@/config/plans';
-import { planFactsFromOrgRow, planGateLock } from './plan-facts';
+import { contractPlanOverrides } from '@/lib/agency-plans';
+import { capsPlanId, planFactsFromOrgRow, planGateLock } from './plan-facts';
 
 /** The plan facts Chat's precedence and denials read (CHAT-20 §7, §20), from config/plans.ts. */
 
@@ -78,6 +79,38 @@ describe('planFactsFromOrgRow on the cloud', () => {
       expect(facts).toMatchObject({ planId: 'growth', writable: false, fullAuto: false });
       expect(facts.features).toEqual(PLANS.starter.limits.features);
     }
+  });
+
+  it("gives an agency contract plan (00618) Growth's features and Chat caps, no step up", () => {
+    const agency = planFactsFromOrgRow({
+      plan: 'enterprise',
+      subscription_status: 'active',
+      plan_overrides: contractPlanOverrides('agency_25'),
+      contract_plan: 'agency_25',
+    });
+    const growth = planFactsFromOrgRow({ plan: 'growth', subscription_status: 'active' });
+    expect(agency).toMatchObject({
+      planId: 'enterprise',
+      contractPlan: 'agency_25',
+      nextPlan: null,
+    });
+    expect(agency.features).toEqual(PLANS.growth.limits.features);
+    expect(agency.limits.maxBrands).toBe(25);
+    expect(capsPlanId(agency)).toBe('growth');
+    expect(capsPlanId(growth)).toBe('growth');
+
+    // A hand-made Enterprise contract keeps Enterprise's.
+    const enterprise = planFactsFromOrgRow({ plan: 'enterprise', subscription_status: 'active' });
+    expect(enterprise.contractPlan).toBeNull();
+    expect(capsPlanId(enterprise)).toBe('enterprise');
+
+    // The column left behind once the subscription ended (plan back to Starter) names nothing.
+    const ended = planFactsFromOrgRow({
+      plan: 'starter',
+      subscription_status: 'canceled',
+      contract_plan: 'agency_10',
+    });
+    expect(ended.contractPlan).toBeNull();
   });
 
   it('reads an unknown plan as Starter', () => {

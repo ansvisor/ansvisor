@@ -16,7 +16,7 @@ import {
   registerActiveJob,
   unregisterActiveJob,
 } from './job-manager.js';
-import { brandStopReason, brandStopReasons } from './active-subscriptions.js';
+import { PAUSED_BRAND_REASON, brandStopReason, brandStopReasons } from './active-subscriptions.js';
 import { processTrackingJob } from '../workers/tracking-worker.js';
 import { processContentJob } from '../workers/content-worker.js';
 import { generatePulseForBrand } from './pulse/engine.js';
@@ -26,6 +26,7 @@ import { sendFirstResultsEmail } from './first-results-email.js';
 import { captureWorkspaceEvent } from './core-loop-events.js';
 import { emitToBrand } from './socket-rooms.js';
 import logger from './logger.js';
+import { metricsRegistry } from './metrics.js';
 
 // Concurrency counters (the default of 2 per queue is inherited from the Bull
 // setup this replaced). Tracking jobs spend almost all of their time waiting on
@@ -35,12 +36,28 @@ import logger from './logger.js';
 let activeTrackingCount = 0;
 const MAX_CONCURRENT_TRACKING = Number(process.env.TRACKING_CONCURRENCY) || 2;
 
+// A run in webhook mode gives its slot back once it has sent every task and
+// asked the API models (2026-12-15): what is left is waiting for the
+// providers' callbacks, a DB poll every 15 s, which held a slot for 30–50
+// minutes while the next brand could not start sending. It then waits outside
+// the slots, as one of at most this many draining runs, which bounds the
+// memory and the polls they take. With every place taken, a run keeps its
+// slot until one frees. 0 turns it off: every run keeps its slot to the end.
+let drainingTrackingCount = 0;
+const MAX_DRAINING_TRACKING = /^\d+$/.test(process.env.TRACKING_DRAINING_MAX ?? '')
+  ? Number(process.env.TRACKING_DRAINING_MAX)
+  : 50;
+// Runs ready to give their slot back while every draining place is taken,
+// oldest first.
+const drainQueue = [];
+
 // The first run after a payment is the person's first look at the product, and
 // they are watching it. It goes ahead of the queue: it may take this many
 // slots beyond the limit, so it never waits behind the nightly runs, each of
-// which holds its slot through a Cloro drain that can last an hour; and while
-// one still waits for a slot, the others step aside. 0 turns the extra slot
-// off, leaving only the place in the queue.
+// which holds its slot through its sends (and, polling or with every draining
+// place taken, through a drain that can last an hour); and while one still
+// waits for a slot, the others step aside. 0 turns the extra slot off,
+// leaving only the place in the queue.
 const PRIORITY_EXTRA_SLOTS = /^\d+$/.test(process.env.TRACKING_PRIORITY_SLOTS ?? '')
   ? Number(process.env.TRACKING_PRIORITY_SLOTS)
   : 1;
@@ -67,27 +84,106 @@ const RECOVERABLE_TYPES = new Set(['tracking', 'content']);
 
 /**
  * Create a mock job object that mirrors the Bull job interface
- * used by processTrackingJob / processContentJob.
+ * used by processTrackingJob / processContentJob. A tracking job's also
+ * carries `releaseSlot` (takeTrackingSlot).
  */
-function createJobProxy(jobId, signal) {
+function createJobProxy(jobId, signal, { releaseSlot } = {}) {
   return {
     progress: (data) => updateJobProgress(jobId, data),
     signal,
+    ...(releaseSlot ? { releaseSlot } : {}),
+  };
+}
+
+/**
+ * Take one of the MAX_CONCURRENT_TRACKING slots for a run. The handle hands
+ * it back exactly once, however the run ends:
+ *
+ * - `release()`: the run has only its answers left to wait for. It leaves the
+ *   slot for a draining place, or, with every place taken, keeps the slot
+ *   and moves to one as soon as one frees.
+ * - `end()`: the run is over (done, failed, retrying or cancelled). It gives
+ *   back whatever it holds, the slot or the draining place, and a draining
+ *   place it frees goes to the run that waited longest for one.
+ *
+ * Both may be called again, in any order: only the first call that changes
+ * something counts. A restart loses all of this with the process, and every
+ * run it cut off takes a new slot when it runs again (cleanupStaleJobs).
+ */
+function takeTrackingSlot(jobId) {
+  activeTrackingCount++;
+  // 'held' → ('queued' →) 'draining' → 'ended'; 'held' → 'ended'.
+  let state = 'held';
+
+  function startDraining() {
+    state = 'draining';
+    activeTrackingCount--;
+    drainingTrackingCount++;
+    logger.info(
+      { jobId, active: activeTrackingCount, draining: drainingTrackingCount },
+      'tracking run gave its slot back; waiting for its answers outside it',
+    );
+  }
+
+  const handle = {
+    release() {
+      if (state !== 'held' || MAX_DRAINING_TRACKING === 0) return;
+      if (drainingTrackingCount < MAX_DRAINING_TRACKING) {
+        startDraining();
+        return;
+      }
+      state = 'queued';
+      drainQueue.push(handle);
+      logger.info(
+        { jobId, draining: drainingTrackingCount, max: MAX_DRAINING_TRACKING },
+        'every draining place is taken; the run keeps its slot until one frees',
+      );
+    },
+    end() {
+      if (state === 'ended') return;
+      const was = state;
+      state = 'ended';
+      if (was === 'draining') {
+        drainingTrackingCount--;
+        while (drainingTrackingCount < MAX_DRAINING_TRACKING && drainQueue.length > 0) {
+          drainQueue.shift().startDraining();
+        }
+        return;
+      }
+      activeTrackingCount--;
+      if (was === 'queued') drainQueue.splice(drainQueue.indexOf(handle), 1);
+    },
+    startDraining,
+  };
+  return handle;
+}
+
+/**
+ * The tracking runs holding a slot, waiting for their answers outside one,
+ * and ready to but waiting for a draining place. Read by the tests.
+ */
+export function trackingSlotCounts() {
+  return {
+    active: activeTrackingCount,
+    draining: drainingTrackingCount,
+    waitingToDrain: drainQueue.length,
   };
 }
 
 /**
  * Whether a claimed job may not run, cancelling it if so: its organization
  * has no active plan (2026-10-27), or its brand is a demo brand (00380),
- * whose data is sample data. Every way a job starts (the nightly run, "Run
- * now", the internal trigger, a retry, the recovery) ends in a claim, so
- * this is where tracking and content generation stop, with no Cloro, AI or
- * scraping spent and nothing counted: the job's own row is all that is left
- * (failed_reason says why). A read that fails throws, and the job retries as
- * after any failure.
+ * whose data is sample data; or, with `paused` (a tracking job), its brand
+ * was paused (2026-12-12), as after the night's run was queued: "Run now"
+ * already refuses a paused brand. Every way a job starts (the nightly run,
+ * "Run now", the internal trigger, a retry, the recovery) ends in a claim,
+ * so this is where tracking and content generation stop, with no Cloro, AI
+ * or scraping spent and nothing counted: the job's own row is all that is
+ * left (failed_reason says why). A read that fails throws, and the job
+ * retries as after any failure.
  */
-async function skipStopped(jobId, brandId) {
-  const reason = await brandStopReason(brandId);
+async function skipStopped(jobId, brandId, { paused = false } = {}) {
+  const reason = await brandStopReason(brandId, { paused });
   if (!reason) return false;
   if (await cancelClaimedJob(jobId, reason)) {
     logger.info({ jobId, brandId, reason }, 'cancelled a job that may not run');
@@ -138,10 +234,10 @@ async function attemptTrackingJob(jobId, io, priority = false) {
   // Take the slot before the first await. Otherwise every timer that fires
   // while the claim is in flight sees the same free slot, and a night once
   // ran nine jobs against a limit of three.
-  activeTrackingCount++;
+  const slot = takeTrackingSlot(jobId);
   const jobRow = await claimWaitingJob(jobId);
   if (!jobRow) {
-    activeTrackingCount--;
+    slot.end();
     queuedJobs.delete(jobId);
     return;
   }
@@ -149,11 +245,19 @@ async function attemptTrackingJob(jobId, io, priority = false) {
   const abortController = new AbortController();
   registerActiveJob(jobId, abortController);
   let retrying = false;
+  const startedAtNs = process.hrtime.bigint();
+  let trackingSource = 'cron';
 
   try {
     const { brandId, promptId, promptIds, immediate } = jobRow.data;
-    if (await skipStopped(jobId, brandId)) return;
-    const proxy = createJobProxy(jobId, abortController.signal);
+    trackingSource = immediate ? 'manual' : 'cron';
+    if (await skipStopped(jobId, brandId, { paused: true })) {
+      metricsRegistry.recordJobOutcome('tracking', 'cancelled');
+      return;
+    }
+    // The run gives its slot back itself, once only answers are left to wait
+    // for (tracking-worker.js); the job stays active until they are in.
+    const proxy = createJobProxy(jobId, abortController.signal, { releaseSlot: slot.release });
 
     const result = await processTrackingJob({
       brandId,
@@ -162,11 +266,20 @@ async function attemptTrackingJob(jobId, io, priority = false) {
       source: immediate ? 'manual' : 'cron',
       attempt: jobRow.attempts,
       job: proxy,
+      // The run's place in the provider's submit queue: the first run after
+      // a sign-up or a payment goes first there too, not only for its slot.
+      lane: { priority: jobRow.data.afterPayment === true, key: jobId },
     });
 
     // The late-stamp promise is not job state; only the counts are stored.
     const { lateStamp, ...stored } = result;
     await completeJob(jobId, stored);
+    metricsRegistry.recordJobOutcome('tracking', 'completed');
+    metricsRegistry.observeTrackingRunDuration(
+      trackingSource,
+      'completed',
+      Number(process.hrtime.bigint() - startedAtNs) / 1e9,
+    );
 
     notifyBrand(io, brandId, 'tracking:complete', {
       brandId,
@@ -257,10 +370,16 @@ async function attemptTrackingJob(jobId, io, priority = false) {
   } catch (err) {
     if (abortController.signal.aborted) {
       logger.info({ jobId }, 'tracking job was cancelled');
+      metricsRegistry.recordJobOutcome('tracking', 'cancelled');
       return;
     }
 
     logger.error({ err, jobId }, 'tracking job failed');
+    metricsRegistry.observeTrackingRunDuration(
+      trackingSource,
+      'failed',
+      Number(process.hrtime.bigint() - startedAtNs) / 1e9,
+    );
 
     // Re-fetch to get latest attempts count
     const latest = await getJob(jobId);
@@ -272,6 +391,7 @@ async function attemptTrackingJob(jobId, io, priority = false) {
       );
 
       await failJob(jobId, err.message);
+      metricsRegistry.recordJobOutcome('tracking', 'retried');
       // Reset to waiting for retry
       const supabaseAdmin = (await import('../config/supabase.js')).default;
       await supabaseAdmin
@@ -283,10 +403,12 @@ async function attemptTrackingJob(jobId, io, priority = false) {
       setTimeout(() => attemptTrackingJob(jobId, io, priority), delay);
     } else {
       await failJob(jobId, err.message);
+      metricsRegistry.recordJobOutcome('tracking', 'failed');
     }
   } finally {
     unregisterActiveJob(jobId);
-    activeTrackingCount--;
+    // The slot, or the draining place the run moved to: whichever it holds.
+    slot.end();
     if (!retrying) queuedJobs.delete(jobId);
   }
 }
@@ -308,9 +430,11 @@ async function attemptContentJob(jobId, io) {
 
   // Slot before the first await — see attemptTrackingJob.
   activeContentCount++;
+  metricsRegistry.setActiveJobs('content', activeContentCount);
   const jobRow = await claimWaitingJob(jobId);
   if (!jobRow) {
     activeContentCount--;
+    metricsRegistry.setActiveJobs('content', activeContentCount);
     queuedJobs.delete(jobId);
     return;
   }
@@ -321,12 +445,16 @@ async function attemptContentJob(jobId, io) {
 
   try {
     const { brandId, model, request } = jobRow.data;
-    if (await skipStopped(jobId, brandId)) return;
+    if (await skipStopped(jobId, brandId)) {
+      metricsRegistry.recordJobOutcome('content', 'cancelled');
+      return;
+    }
     const proxy = createJobProxy(jobId, abortController.signal);
 
     const result = await processContentJob({ brandId, model, job: proxy, request });
 
     await completeJob(jobId, result);
+    metricsRegistry.recordJobOutcome('content', 'completed');
 
     notifyBrand(io, brandId, 'content:generated', {
       brandId,
@@ -335,6 +463,7 @@ async function attemptContentJob(jobId, io) {
   } catch (err) {
     if (abortController.signal.aborted) {
       logger.info({ jobId }, 'content job was cancelled');
+      metricsRegistry.recordJobOutcome('content', 'cancelled');
       return;
     }
 
@@ -349,6 +478,7 @@ async function attemptContentJob(jobId, io) {
       );
 
       await failJob(jobId, err.message);
+      metricsRegistry.recordJobOutcome('content', 'retried');
       const supabaseAdmin = (await import('../config/supabase.js')).default;
       await supabaseAdmin
         .from('jobs')
@@ -359,10 +489,12 @@ async function attemptContentJob(jobId, io) {
       setTimeout(() => attemptContentJob(jobId, io), delay);
     } else {
       await failJob(jobId, err.message);
+      metricsRegistry.recordJobOutcome('content', 'failed');
     }
   } finally {
     unregisterActiveJob(jobId);
     activeContentCount--;
+    metricsRegistry.setActiveJobs('content', activeContentCount);
     if (!retrying) queuedJobs.delete(jobId);
   }
 }
@@ -373,8 +505,9 @@ async function attemptContentJob(jobId, io) {
  *
  * A job that may not run is cancelled instead, saying why: its
  * organization's plan has ended (it would track, scrape or write for an
- * organization that no longer pays for it), or its brand is a demo brand.
- * Left waiting, it would only be found again the next minute.
+ * organization that no longer pays for it), its brand is a demo brand, or,
+ * for a tracking job, its brand was paused. Left waiting, it would only be
+ * found again the next minute.
  */
 export async function recoverWaitingJobs(io) {
   const jobs = (
@@ -384,13 +517,17 @@ export async function recoverWaitingJobs(io) {
     })
   ).filter((job) => !queuedJobs.has(job.id) && RECOVERABLE_TYPES.has(job.type));
   if (jobs.length === 0) return 0;
-  const reasonFor = await brandStopReasons(jobs.map((job) => job.brand_id));
+  const reasonFor = await brandStopReasons(
+    jobs.map((job) => job.brand_id),
+    { paused: true },
+  );
 
   let recovered = 0;
   let cancelled = 0;
   for (const job of jobs) {
     const reason = reasonFor(job.brand_id);
-    if (reason) {
+    // A pause stops the brand's tracking, not the writing someone asked for.
+    if (reason && (job.type === 'tracking' || reason !== PAUSED_BRAND_REASON)) {
       if (await cancelWaitingJob(job.id, reason)) cancelled++;
       continue;
     }

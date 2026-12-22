@@ -56,6 +56,7 @@
  */
 import 'dotenv/config';
 import supabaseAdmin from '../config/supabase.js';
+import { brandsOfPayingOrgs } from '../lib/paying-org-brands.js';
 import { IN_FILTER_CHUNK, selectInChunks } from '../lib/chunked-in.js';
 import { addDays, dayChunks, resultDayBound } from '../lib/citations-rollups.js';
 import { recountRow } from '../lib/mention-recount.js';
@@ -99,23 +100,15 @@ async function withRetry(fn, label) {
 const isAffectedName = (name) => Boolean(name) && !/^\w[\s\S]*\w$|^\w$/.test(name);
 
 async function brandsInScope() {
-  let query = supabaseAdmin.from('brands').select('id, name, organization_id, aliases');
   if (brandArg) {
-    query = query.eq('id', brandArg);
-  } else {
-    const { data: orgs, error: orgErr } = await supabaseAdmin
-      .from('organizations')
-      .select('id')
-      .in('subscription_status', ['active', 'trialing']);
-    if (orgErr) throw new Error(orgErr.message);
-    query = query.in(
-      'organization_id',
-      (orgs ?? []).map((o) => o.id),
-    );
+    const { data, error } = await supabaseAdmin
+      .from('brands')
+      .select('id, name, organization_id, aliases')
+      .eq('id', brandArg);
+    if (error) throw new Error(error.message);
+    return data ?? [];
   }
-  const { data: brands, error } = await query;
-  if (error) throw new Error(error.message);
-  return brands ?? [];
+  return brandsOfPayingOrgs(supabaseAdmin, 'id, name, organization_id, aliases');
 }
 
 /**

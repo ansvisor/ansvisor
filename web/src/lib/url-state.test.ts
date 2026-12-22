@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { readUrlChoice, readUrlParam, writeUrlParams } from './url-state';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readUrlChoice, readUrlParam, URL_PARAMS_EVENT, writeUrlParams } from './url-state';
 
 beforeEach(() => {
   window.history.replaceState({ router: 'state' }, '', '/dashboard/list');
@@ -42,5 +42,15 @@ describe('writeUrlParams', () => {
   it("keeps the router's history state", () => {
     writeUrlParams({ status: 'open' });
     expect(window.history.state).toEqual({ router: 'state' });
+  });
+
+  it('says so on window when it changes the address, and only then', () => {
+    const changed = vi.fn();
+    window.addEventListener(URL_PARAMS_EVENT, changed);
+    writeUrlParams({ status: 'open' });
+    expect(changed).toHaveBeenCalledTimes(1);
+    writeUrlParams({ status: 'open' });
+    expect(changed).toHaveBeenCalledTimes(1);
+    window.removeEventListener(URL_PARAMS_EVENT, changed);
   });
 });

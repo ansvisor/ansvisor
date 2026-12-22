@@ -42,6 +42,11 @@ export interface DateRangeFilterProps<P extends string = DateRangePreset> {
   labelHidden?: boolean;
   /** Each preset button's `data-action` id, for a page that names its controls (Ads). */
   action?: string;
+  /**
+   * The 24h preset's label in place of "24h", where it is the latest run's
+   * figures and they are old (lib/brand-freshness): "Last data: Oct 8".
+   */
+  latestRunLabel?: string;
   className?: string;
 }
 
@@ -62,6 +67,7 @@ export function DateRangeFilter<P extends string = DateRangePreset>({
   disabled = false,
   labelHidden = false,
   action,
+  latestRunLabel,
   className,
 }: DateRangeFilterProps<P>) {
   const t = useTranslations('common');
@@ -90,6 +96,7 @@ export function DateRangeFilter<P extends string = DateRangePreset>({
               disabled={disabled}
               aria-pressed={value === preset}
               data-action={action}
+              data-preset={preset}
               className={cn(
                 'px-3 py-1.5 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
                 value === preset
@@ -97,7 +104,9 @@ export function DateRangeFilter<P extends string = DateRangePreset>({
                   : 'bg-card hover:bg-muted text-foreground',
               )}
             >
-              {rangePresetShortLabel(preset, t)}
+              {preset === '24h' && latestRunLabel
+                ? latestRunLabel
+                : rangePresetShortLabel(preset, t)}
             </button>
           ))}
         </div>

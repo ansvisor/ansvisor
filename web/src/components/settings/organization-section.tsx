@@ -18,6 +18,7 @@ import {
   updateOrganizationName,
   type OrganizationInfo,
 } from '@/lib/actions/organization';
+import { AccountExportSection } from '@/components/settings/account-export-section';
 
 /**
  * Settings → Organization.
@@ -32,6 +33,8 @@ import {
  *   - Skeleton while loading
  *   - admin-gate via useUserRole().canAdmin
  *   - toast on success / error, saving spinner on the button
+ *
+ * Under it, for Admins, Export your data (account-export-section.tsx).
  */
 export function OrganizationSection() {
   const t = useTranslations('settings');
@@ -146,6 +149,8 @@ export function OrganizationSection() {
           )}
         </CardContent>
       </Card>
+      {/* Export your data (00642): Admins only, open while read-only too. */}
+      {canAdmin && <AccountExportSection />}
     </div>
   );
 }

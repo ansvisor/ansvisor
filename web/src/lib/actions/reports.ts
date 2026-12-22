@@ -38,6 +38,8 @@ import {
   type ReportTemplateId,
 } from '@/lib/reports/templates';
 import { gatherSection } from '@/lib/reports/gather';
+import { aiRevenueSection, revenueDays, type ReportAiRevenue } from '@/lib/reports/ai-revenue';
+import { onePage } from '@/lib/reports/board';
 import { assertWritable } from '@/lib/subscription-guard';
 
 /**
@@ -262,6 +264,12 @@ export interface ReportPayload {
    * on its page, outside what the PDF draws.
    */
   missingSections?: ReportSection[];
+  /**
+   * Set when staff had turned the brand's sentiment analysis off (00622): the
+   * page and the PDF show no Positive Sentiment, and the summary is written
+   * without it. Absent on every other report.
+   */
+  sentimentOff?: true;
   insights?: InsightsSummary;
   /** Prompt-level Visibility Rate — leads the KPI row (#492); absent on reports generated before this shipped. */
   visibilityRate?: ReportVisibilityRate;
@@ -284,6 +292,11 @@ export interface ReportPayload {
   topicPerformance?: ReportTopicPerf[];
   /** Real AI-referred visits in the period. */
   aiTraffic?: ReportAiTraffic;
+  /**
+   * What AI visits bought (Google Analytics), growth plan item 17: only for a
+   * brand whose Analytics records purchases from AI.
+   */
+  aiRevenue?: ReportAiRevenue;
   /** HubSpot's AI-sourced pipeline (#2140): only for a brand with HubSpot read. */
   aiPipeline?: ReportAiPipeline;
   /** Shopping card presence (only gathered when the brand's shopping mode is on). */
@@ -602,6 +615,42 @@ async function getTrafficSnapshot(
 }
 
 /**
+ * What AI visits bought in the period and the one before (growth plan item
+ * 17), from Google Analytics' daily rows as AI Traffic sums them
+ * (ga_traffic_totals). Null without Analytics data, or with no purchases
+ * from AI in either period: the section is left out.
+ */
+async function getRevenueSnapshot(
+  brandId: string,
+  dateFrom: string,
+  dateTo: string,
+): Promise<ReportAiRevenue | null> {
+  const supabase = await createClient();
+  const { data: seen, error: seenError } = await supabase
+    .from('ga_ai_traffic_stats')
+    .select('id')
+    .eq('brand_id', brandId)
+    .limit(1);
+  if (seenError) throw new Error(seenError.message);
+  if (!seen?.length) return null;
+  const days = revenueDays(dateFrom, dateTo);
+  const totals = async (window: { since: string; until: string }) => {
+    const { data, error } = await supabase
+      .rpc('ga_traffic_totals', {
+        p_brand_id: brandId,
+        p_since: window.since,
+        p_until: window.until,
+      })
+      .single();
+    if (error) throw new Error(error.message);
+    const row = data as { ai_revenue?: number | null; ai_sessions?: number | null } | null;
+    return { revenue: Number(row?.ai_revenue) || 0, sessions: Number(row?.ai_sessions) || 0 };
+  };
+  const [current, previous] = await Promise.all([totals(days.current), totals(days.previous)]);
+  return aiRevenueSection(current, previous);
+}
+
+/**
  * Shopping card presence WITHIN the report period (reuses getShoppingKpis
  * with an explicit window), plus a points delta on shopping SoV vs the
  * previous window. Callers gate on the brand's shopping mode.
@@ -846,10 +895,12 @@ export async function createReport(
   // it (mirrors the sidebar's requiresBrandPref rule).
   const { data: brand } = await supabase
     .from('brands')
-    .select('name, shopping_mode_enabled, organization_id')
+    .select('name, shopping_mode_enabled, organization_id, sentiment_enabled')
     .eq('id', brandId)
     .single();
   const brandName = (brand?.name as string) ?? 'Brand';
+  // Staff turned its sentiment off (00622): its answers are saved neutral.
+  const sentimentOff = brand?.sentiment_enabled === false;
 
   const picked = (opts.sections ?? template.sections).filter((s) =>
     ALL_REPORT_SECTIONS.includes(s),
@@ -907,6 +958,7 @@ export async function createReport(
     queryFanout,
     topicPerformance,
     aiTraffic,
+    aiRevenue,
     aiPipeline,
     shoppingVisibility,
     auditScore,
@@ -920,6 +972,7 @@ export async function createReport(
     pick('queryFanout', () => getFanoutSnapshot(brandId, dateFrom, dateTo)),
     pick('topicPerformance', () => getTopicPerformance(brandId, dateFrom, dateTo)),
     pick('aiTraffic', () => getTrafficSnapshot(brandId, dateFrom, dateTo)),
+    pick('aiRevenue', () => getRevenueSnapshot(brandId, dateFrom, dateTo)),
     pick('aiPipeline', () => getPipelineSnapshot(brandId, dateFrom, dateTo)),
     pick('shoppingVisibility', () => getShoppingSnapshot(brandId, dateFrom, dateTo)),
     pick('auditScore', () => getAuditSnapshot(brandId, dateTo)),
@@ -947,9 +1000,10 @@ export async function createReport(
       })()
     : null;
 
-  const snapshot: Omit<ReportPayload, 'summaryText'> = {
+  const gathered: Omit<ReportPayload, 'summaryText'> = {
     brandName,
     ...(failed.size > 0 ? { missingSections: [...failed] } : {}),
+    ...(sentimentOff ? { sentimentOff: true as const } : {}),
     ...(insights ? { insights } : {}),
     ...(visibilityRate ? { visibilityRate } : {}),
     ...(visibilityTrend ? { visibilityTrend } : {}),
@@ -964,6 +1018,7 @@ export async function createReport(
       : {}),
     ...(topicPerformance && topicPerformance.length > 0 ? { topicPerformance } : {}),
     ...(aiTraffic ? { aiTraffic } : {}),
+    ...(aiRevenue ? { aiRevenue } : {}),
     ...(aiPipeline ? { aiPipeline } : {}),
     ...(shoppingVisibility ? { shoppingVisibility } : {}),
     ...(auditScore ? { auditScore } : {}),
@@ -994,6 +1049,10 @@ export async function createReport(
       : {}),
   };
 
+  // The board report is one page: its lists are cut before the summary is
+  // written from them and before it is saved, so its page and PDF agree.
+  const snapshot = template.id === 'board_report' ? onePage(gathered) : gathered;
+
   // 2. AI executive summary from the server (content.js-style single call).
   //    The template id lets the server flavor the prose for the report type.
   const res = await fetch(`${API_BASE_URL}/api/reports/summary`, {
@@ -1004,9 +1063,18 @@ export async function createReport(
     },
     // The gaps stay out of what the summary is written from: its prose must
     // not tell a client what could not be gathered (RP-06).
+    // Without sentiment, the summary isn't given the brand's neutral share.
     body: JSON.stringify({
       brandId,
-      snapshot: { ...snapshot, missingSections: undefined },
+      snapshot: {
+        ...snapshot,
+        missingSections: undefined,
+        sentimentOff: undefined,
+        insights:
+          sentimentOff && snapshot.insights
+            ? { ...snapshot.insights, positiveSentimentPct: undefined, sentimentChange: undefined }
+            : snapshot.insights,
+      },
       dateFrom,
       dateTo,
       template: template.id,

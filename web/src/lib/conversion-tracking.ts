@@ -1,7 +1,9 @@
 /**
  * What a brand installs to see conversions from AI visits (CE-017): the
  * tracking snippet's tag, with conversions on (data-c, data-consent), the
- * lines the site adds, and the Shopify Customer events pixel. Built here, as
+ * lines the site adds, and the Shopify Customer events pixel. The site's own
+ * GA4 purchase and generate_lead events and its embedded forms need nothing
+ * more than the tag (00619). Built here, as
  * the snippet's tag always was, from the public API URL and the brand's
  * tracking code; the snippet itself is the server's (tracking-script.js).
  */
@@ -26,16 +28,20 @@ export const QUEUE_STUB =
  * The snippet's tag for a brand, or null without an API URL or a tracking
  * code. With conversions (the brand's consent mode), it follows AI visitors
  * to conversions, the queue stub on the line above it; without, it is the
- * tag as it always was.
+ * tag as it always was. With the thank-you survey on too (00613), it says
+ * data-s="1": the snippet asks after a conversion only on a tag that says
+ * so, and the survey needs conversions.
  */
 export function trackingSnippetTag(
   apiUrl: string | null | undefined,
   trackingCode: string | null | undefined,
   conversions: ConversionsConsent | null = null,
+  survey = false,
 ): string | null {
   if (!apiUrl || !trackingCode) return null;
   if (!conversions) return `<script src="${apiUrl}/t.js" data-t="${trackingCode}" defer></script>`;
-  return `${QUEUE_STUB}\n<script src="${apiUrl}/t.js" data-t="${trackingCode}" data-c="1" data-consent="${conversions}" defer></script>`;
+  const asks = survey ? ' data-s="1"' : '';
+  return `${QUEUE_STUB}\n<script src="${apiUrl}/t.js" data-t="${trackingCode}" data-c="1"${asks} data-consent="${conversions}" defer></script>`;
 }
 
 /** What the site calls once the visitor agrees (its cookie banner), on every page. */
@@ -73,6 +79,13 @@ export const ORDER_CALL =
 /** What a form adds to say its goal, or to stay out. */
 export const FORM_GOAL_ATTRIBUTE = 'data-ansvisor-goal="demo"';
 export const FORM_OFF_ATTRIBUTE = 'data-ansvisor="off"';
+
+/**
+ * What an embedded form (a Typeform, a HubSpot form, a Calendly booking,
+ * 00619) says its goal with, on its frame or an element around it; it
+ * stays out with FORM_OFF_ATTRIBUTE, as a form does.
+ */
+export const EMBED_GOAL_ATTRIBUTE = 'data-ansvisor-goal="booking"';
 
 /**
  * The Shopify Customer events custom pixel (Web Pixels API): Shopify runs no

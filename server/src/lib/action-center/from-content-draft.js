@@ -15,7 +15,9 @@ import { assetTasks } from './from-opportunity.js';
 import { priorityOnCreate } from './priority-data.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const CONTENT_DRAFT_ACTION_KIND = 'content_draft';
 
@@ -108,6 +110,7 @@ export async function sendContentDraftToActionCenter(brandId, { draftId, userId 
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind: CONTENT_DRAFT_ACTION_KIND,
@@ -143,10 +146,14 @@ export async function sendContentDraftToActionCenter(brandId, { draftId, userId 
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: CONTENT_DRAFT_ACTION_KIND, tasks: contentDraftTasks(draft.method) },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({

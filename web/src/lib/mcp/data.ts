@@ -34,7 +34,7 @@ import { API_BASE_URL } from '@/config/api';
 import { ORG_PLAN_COLUMNS, planFromOrgRow, usagePlanFromOrgRow } from '@/lib/guards/plan-guard';
 import { PLANS, type Feature, getMinimumPlanForFeature, hasFeature, isCloud } from '@/config/plans';
 import { assertSubscriptionActive } from '@/lib/mcp/subscription-gate';
-import { DemoBrandError, assertNotDemoBrand, callOnDemoBrand } from '@/lib/mcp/demo-gate';
+import { assertBrandWritable, blockedBrandCall, brandBlockError } from '@/lib/mcp/demo-gate';
 import { MEMBER_ROLES, requireManager, requireRole } from '@/lib/mcp/role-gate';
 import {
   fetchPromptUsageRow,
@@ -70,7 +70,10 @@ import {
   type ActionDismissReason,
 } from '@/lib/action-center/registry';
 import { locationCode, isValidLocation } from '@/lib/region';
-import { promptVolumeEstimate, type EstimateConfidence } from '@/lib/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import { demandThirds } from '@/lib/prompt-demand-level';
+import { readPromptDemandRanking } from '@/lib/action-center/prompt-demand';
+import { withoutAiVolumes } from './without-ai-volumes';
 import { readPromptDemand, type PromptDemand } from './prompt-demand';
 import { PAGE_ROWS, pageRows } from './list-page';
 import {
@@ -98,6 +101,11 @@ import {
   type LookupWords,
 } from './lookup';
 import { getOrgLocationUsage, placeNewPrompt, waitingPromptColumns } from '@/lib/prompt-locations';
+import {
+  linkSuggestionsToTopic,
+  readBrandTopics,
+  topicForSuggestion,
+} from '@/lib/topics/suggested-topics';
 import { NO_TOPICS, brandHasTopics } from '@/lib/topics-required';
 import {
   promptSourceData,
@@ -109,11 +117,6 @@ import {
   filterPromptSuggestionEngines,
   promptSuggestionsAreStale,
 } from './prompt-suggestions-utils';
-import { readQuestionVolume } from '@/lib/content/question-volume-read';
-import {
-  opportunityVolumeForMcp,
-  type OpportunityVolumeForMcp,
-} from '@/lib/content/question-volume';
 import { refreshYears } from '@/lib/content/current-year';
 import type { OpportunitySort } from '@/lib/content/opportunity-list';
 import {
@@ -124,6 +127,7 @@ import { readPageComparison, type RangedAuditRow } from '@/lib/audit/page-trend'
 import type { ScoreRange } from '@/lib/audit/score-range';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { signalCode } from '@/lib/signals/signal-code';
+import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
 
 /**
  * Pure data-fetch functions shared by the MCP route and the parallel REST
@@ -782,6 +786,37 @@ export async function listPromptSuggestionsFor(
   return { suggestions, stale: promptSuggestionsAreStale(suggestions) };
 }
 
+/** A pending suggestion as Chat and the MCP hand it on: its Demand level, not a number. */
+export type PromptSuggestionForAgents = Omit<PromptSuggestionRow, 'est_volume'> & {
+  /**
+   * High, Medium or Low among the brand's pending suggestions, from the AI's
+   * guess of their searches; null without a guess. A rough guess until the
+   * prompt is tracked, and never a count of AI searches (owner, 2026-12-14).
+   */
+  demand: DemandLevel | null;
+};
+
+/**
+ * listPromptSuggestionsFor as list_prompt_suggestions returns it: each
+ * suggestion's Demand level among the others in place of its guessed AI
+ * searches, which only rank them.
+ */
+export async function listPromptSuggestionsForAgents(
+  auth: McpAuthContext,
+  brandId: string,
+): Promise<{ suggestions: PromptSuggestionForAgents[]; stale: boolean } | null> {
+  const read = await listPromptSuggestionsFor(auth, brandId);
+  if (!read) return null;
+  const levelOf = demandThirds(read.suggestions.map((s) => s.est_volume ?? 0));
+  return {
+    stale: read.stale,
+    suggestions: read.suggestions.map(({ est_volume, ...s }) => ({
+      ...s,
+      demand: levelOf(est_volume ?? 0),
+    })),
+  };
+}
+
 export interface DismissedPromptSuggestion {
   id: string;
   status: 'dismissed';
@@ -864,7 +899,7 @@ export async function acceptPromptSuggestionFor(
   const { data: suggestion, error: suggestionError } = await supabaseAdmin
     .from('prompt_suggestions')
     .select(
-      'id, brand_id, suggested_text, topic_name, source, source_data, generated_at, brands!inner(organization_id)',
+      'id, brand_id, suggested_text, topic_id, topic_name, source, source_data, generated_at, brands!inner(organization_id)',
     )
     .eq('id', suggestionId)
     .eq('brands.organization_id', auth.organizationId)
@@ -944,34 +979,20 @@ export async function acceptPromptSuggestionFor(
   const candidateRegion = locationCode(country, brand.state as string | null);
   const region = isValidLocation(candidateRegion) ? candidateRegion : country;
 
-  let topicId: string | null = null;
-  // A ChatGPT Business Hub suggestion (00527) whose discovery topic fit none
-  // of the brand's names it, and it is made now, as on the dashboard; taken
-  // back below if the prompt isn't added.
-  let madeTopicId: string | null = null;
-  if (suggestion.topic_name) {
-    const { data: topic, error: topicError } = await supabaseAdmin
-      .from('topics')
-      .select('id')
-      .eq('brand_id', brand.id)
-      .eq('name', suggestion.topic_name)
-      .limit(1)
-      .maybeSingle();
-    if (topicError) throw new Error(topicError.message);
-    topicId = topic?.id ?? null;
-    if (!topicId && suggestion.source === 'business_hub') {
-      const { data: made, error: madeError } = await supabaseAdmin
-        .from('topics')
-        .insert({ brand_id: brand.id, name: suggestion.topic_name, is_active: true })
-        .select('id')
-        .single();
-      if (madeError) throw new Error(madeError.message);
-      topicId = made?.id ?? null;
-      madeTopicId = topicId;
-    }
-  }
+  // The suggestion's topic, among this brand's own (checked above against
+  // the organization): a list of suggestions makes none, so one the brand
+  // lacks is made only now, as on the dashboard; taken back below if the
+  // prompt isn't added.
+  const topic = await topicForSuggestion(
+    supabaseAdmin,
+    brand.id,
+    suggestion,
+    await readBrandTopics(supabaseAdmin, brand.id),
+  );
   const takeBackTopic = async () => {
-    if (madeTopicId) await supabaseAdmin.from('topics').delete().eq('id', madeTopicId);
+    if (topic.madeTopicId) {
+      await supabaseAdmin.from('topics').delete().eq('id', topic.madeTopicId);
+    }
   };
 
   // A catalog suggestion's prompt keeps the category or product it came
@@ -984,8 +1005,8 @@ export async function acceptPromptSuggestionFor(
   const promptRow = {
     prompt_set_id: promptSet.id,
     text: suggestion.suggested_text,
-    category: suggestion.topic_name ?? null,
-    topic_id: topicId,
+    category: topic.category ?? null,
+    topic_id: topic.topicId,
     platforms,
     regions: [region],
     models: filtered.models,
@@ -1035,6 +1056,15 @@ export async function acceptPromptSuggestionFor(
     if (updateError) throw new Error(updateError.message);
     return null;
   }
+  // The brand's other suggestions of a topic made or found now go under it.
+  if (topic.topicId && topic.category && suggestion.topic_id !== topic.topicId) {
+    await linkSuggestionsToTopic(supabaseAdmin, brand.id, {
+      id: topic.topicId,
+      name: topic.category,
+    });
+  }
+  // Its keyword analysis (funnel stage, Demand) within minutes.
+  await askNewPromptVolumes(brand.id);
 
   return {
     suggestion_id: suggestionId,
@@ -1457,12 +1487,7 @@ export interface ContentOpportunityDetail {
   status: string;
   prompt_id: string | null;
   prompt_text: string | null;
-  /**
-   * Its estimated AI searches a month, as the Content page shows it: its
-   * question's (prompt_text), one of `of_prompts` it answers
-   * (question-volume.ts). Null when its prompt has no volume.
-   */
-  volume: OpportunityVolumeForMcp | null;
+  /** Without its estimated AI searches (estAiVolume, questionVolume): see withoutAiVolumes. */
   source_data: Record<string, unknown> | null;
   brief: Record<string, unknown> | null;
   created_at: string;
@@ -1508,15 +1533,12 @@ export async function generateBriefFor(
     .eq('brands.organization_id', auth.organizationId)
     .maybeSingle();
   if (!ownership || !(await mayUseBrand(auth, ownership.brand_id))) return null;
-  // No brief (an LLM call) on the demo brand, nor for a read-only workspace, whoever asks.
-  // Only Ansvisor Cloud has demo brands: self-hosted reads nothing for it.
-  if (
-    await callOnDemoBrand('generate_content_brief', auth.organizationId, {
-      opportunity_id: opportunityId,
-    })
-  ) {
-    throw new DemoBrandError();
-  }
+  // No brief (an LLM call) on the demo brand, a brand Ansvisor stopped, nor for a read-only
+  // workspace, whoever asks. Only Ansvisor Cloud has them: self-hosted reads nothing for it.
+  const briefBlock = await blockedBrandCall('generate_content_brief', auth.organizationId, {
+    opportunity_id: opportunityId,
+  });
+  if (briefBlock) throw brandBlockError(briefBlock);
   await assertSubscriptionActive(auth.organizationId);
 
   const apiUrl = API_BASE_URL;
@@ -1729,8 +1751,9 @@ export async function runSiteAuditFor(
     .eq('organization_id', auth.organizationId)
     .maybeSingle();
   if (!brand || !(await mayUseBrand(auth, brand.id))) return null;
-  // No audit (quota and crawling) on the demo brand, nor for a read-only workspace, whoever asks.
-  await assertNotDemoBrand(auth.organizationId, brandId);
+  // No audit (quota and crawling) on the demo brand, a brand Ansvisor stopped, nor for a
+  // read-only workspace, whoever asks.
+  await assertBrandWritable(auth.organizationId, brandId);
   await assertSubscriptionActive(auth.organizationId);
 
   const cronSecret = process.env.CRON_SECRET;
@@ -1955,12 +1978,6 @@ export async function getContentOpportunityFor(
   };
 
   const prompt = Array.isArray(r.prompts) ? (r.prompts[0] ?? null) : r.prompts;
-  // The organization is checked above: its prompt is read as the brand's.
-  const question = r.prompt_id
-    ? await readQuestionVolume(supabaseAdmin, r.brand_id, r.prompt_id)
-    : null;
-  const kept = r.source_data?.prompts;
-  const prompts = Array.isArray(kept) ? kept.length : 1;
 
   return {
     id: r.id,
@@ -1973,8 +1990,7 @@ export async function getContentOpportunityFor(
     prompt_id: r.prompt_id,
     // The tracked prompt's own text, as it is tracked.
     prompt_text: prompt?.text ?? null,
-    volume: opportunityVolumeForMcp(question, prompts),
-    source_data: withCurrentYear(r.source_data),
+    source_data: withoutAiVolumes(withCurrentYear(r.source_data)),
     brief: r.brief ?? null,
     created_at: r.created_at ?? '',
     updated_at: r.updated_at ?? '',
@@ -3327,22 +3343,26 @@ export interface PromptVolumeRow {
   prompt_id: string;
   prompt_text: string | null;
   intent: string;
-  keywords: string[];
-  /** `{ keyword: monthly_google_volume }` map. */
-  google_volumes: Record<string, number>;
-  total_google_volume: number;
-  est_ai_volume: number;
   /**
-   * The estimate's likely range (PROMPT-013): from the spread of the measured
-   * keyword volumes, never under half or over twice est_ai_volume.
+   * Every Google keyword its demand and competition were read for: its own
+   * first, then broader searches close to its topic that feed it.
    */
-  est_ai_volume_low: number;
-  est_ai_volume_high: number;
-  /** How far the measured keywords agree; one level less after six months. */
-  volume_confidence: EstimateConfidence;
-  /** Always 'estimate': AI engines publish no search volumes. */
-  volume_type: 'estimate';
-  ai_volume_multiplier: number;
+  keywords: string[];
+  /**
+   * Its own keywords, made of its words: the ones `demand` counts (00626).
+   * Null until the brand's prompts are analyzed with them; until then
+   * `demand` counts every keyword.
+   */
+  prompt_keywords: string[] | null;
+  /**
+   * High, Medium or Low, from the bars Tracked Prompts shows: its own
+   * keywords' monthly Google searches added up and ranked among the brand's
+   * active prompts (lib/prompt-demand-level.ts). The broader searches that
+   * feed it don't move it, and neither does Search Console.
+   * Null without data yet. Never a count of AI searches: no AI search volume
+   * reaches a user or an agent (owner, 2026-12-14).
+   */
+  demand: DemandLevel | null;
   /** Volume-weighted competition index 0-100, or null if unknown. */
   competition_index: number | null;
   /** Bucketed competition label ("LOW" | "MEDIUM" | "HIGH"), or null. */
@@ -3358,14 +3378,16 @@ export interface PromptVolumeRow {
 
 const PROMPT_VOLUMES_DEFAULT_LIMIT = 100;
 const PROMPT_VOLUMES_MAX_LIMIT = 500;
+/** Prompt ids per request, so the filter stays well inside a URL's length. */
+const PROMPT_VOLUMES_CHUNK = 150;
 
 /**
- * Return per-prompt search-volume + competition rows for a brand, scoped
- * `brand → prompt_sets → prompts → prompt_volumes`. Surfaces the demand
- * (`total_google_volume`, the median of the keywords' volumes, and
- * `est_ai_volume`) and competition meter
- * (`competition_index` / `competition`, see #44) so callers can answer
- * "which prompts have the most demand / the least competition?".
+ * Return per-prompt demand + competition rows for a brand, scoped
+ * `brand → prompt_sets → prompts → prompt_volumes`. Surfaces the Demand level
+ * (as Tracked Prompts shows it), the measured demand and the competition
+ * meter (`competition_index` / `competition`, see #44) so callers can answer
+ * "which prompts have the most demand / the least competition?". The rows
+ * come in the order the Demand bars rank them, most searched first.
  *
  * Ownership-check first; wrong-org or missing brand returns null (→ 404
  * upstream) before any volume rows are read. Triggering a fresh volume
@@ -3379,7 +3401,7 @@ export async function getPromptVolumesFor(
   return (await promptVolumesPageFor(auth, params))?.rows ?? null;
 }
 
-/** Per-prompt volumes from `offset`, most AI demand first, with how many there are in all. */
+/** Per-prompt demand from `offset`, most demand first, with how many there are in all. */
 export async function promptVolumesPageFor(
   auth: McpAuthContext,
   params: PromptVolumesParams,
@@ -3400,77 +3422,65 @@ export async function promptVolumesPageFor(
   );
 
   const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
-  // prompt_volumes → prompts (1:1) → prompt_sets, filtered to this brand via
-  // the nested inner joins. Sorted by AI demand so the highest-opportunity
-  // prompts come first.
-  const matching = (head = false) =>
-    supabaseAdmin
-      .from('prompt_volumes')
-      .select(
-        'prompt_id, intent, keywords, google_volumes, total_google_volume, est_ai_volume, ai_volume_multiplier, competition_index, competition, fetched_at, prompts!inner(text, prompt_sets!inner(brand_id))',
-        { count: 'exact', head },
-      )
-      .eq('prompts.prompt_sets.brand_id', params.brandId);
-  const { rows: data, total } = await pageRows(
-    await matching()
-      .order('est_ai_volume', { ascending: false })
-      .order('prompt_id')
-      .range(offset, offset + limit - 1),
-    () => matching(true),
-  );
+  // The brand's analyzed prompts in the order their Demand bars rank them
+  // (their own keywords' Google searches added up), so "most demand first" agrees
+  // with the levels. The organization and the brand are checked above.
+  const ranking = await readPromptDemandRanking(supabaseAdmin, params.brandId);
+  const pageRanking = ranking.slice(offset, offset + limit);
+  const ids = pageRanking.map((r) => r.promptId);
 
-  const rows =
-    (data as unknown as Array<{
-      prompt_id: string;
-      intent: string;
-      keywords: string[] | null;
-      google_volumes: Record<string, number> | null;
-      total_google_volume: number | null;
-      est_ai_volume: number | null;
-      ai_volume_multiplier: number | string | null;
-      competition_index: number | null;
-      competition: string | null;
-      fetched_at: string | null;
-      prompts: { text: string } | Array<{ text: string }> | null;
-    }> | null) ?? [];
+  // This page's rows: prompt_volumes → prompts (1:1) → prompt_sets, kept to
+  // this brand through the nested inner joins.
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += PROMPT_VOLUMES_CHUNK) {
+    chunks.push(ids.slice(i, i + PROMPT_VOLUMES_CHUNK));
+  }
+  const [reads, demand] = await Promise.all([
+    Promise.all(
+      chunks.map(async (chunk) => {
+        const { data, error } = await supabaseAdmin
+          .from('prompt_volumes')
+          .select(
+            'prompt_id, intent, keywords, competition_index, competition, fetched_at, prompts!inner(text, prompt_sets!inner(brand_id))',
+          )
+          .eq('prompts.prompt_sets.brand_id', params.brandId)
+          .in('prompt_id', chunk);
+        if (error) throw new Error(error.message);
+        return (data ?? []) as unknown as Array<{
+          prompt_id: string;
+          intent: string;
+          keywords: string[] | null;
+          competition_index: number | null;
+          competition: string | null;
+          fetched_at: string | null;
+          prompts: { text: string } | Array<{ text: string }> | null;
+        }>;
+      }),
+    ),
+    readPromptDemand(params.brandId, ids),
+  ]);
+  const rowById = new Map(reads.flat().map((r) => [r.prompt_id, r]));
 
-  const demand = await readPromptDemand(
-    params.brandId,
-    rows.map((r) => r.prompt_id),
-  );
-  const now = new Date();
-  const page = rows.map((r) => {
+  const page = pageRanking.flatMap(({ promptId, detail }) => {
+    const r = rowById.get(promptId);
+    if (!r) return [];
     const prompt = Array.isArray(r.prompts) ? (r.prompts[0] ?? null) : r.prompts;
-    const estimate = promptVolumeEstimate(
+    return [
       {
-        estAiVolume: Number(r.est_ai_volume ?? 0),
-        googleVolumes: r.google_volumes ?? {},
-        aiVolumeMultiplier: Number(r.ai_volume_multiplier ?? 0),
+        prompt_id: r.prompt_id,
+        prompt_text: prompt?.text ?? null,
+        intent: r.intent,
         keywords: r.keywords ?? [],
-        fetchedAt: r.fetched_at as string,
+        prompt_keywords: detail?.split ? detail.keywords.map((k) => k.keyword) : null,
+        demand: detail?.level ?? null,
+        competition_index: r.competition_index,
+        competition: r.competition,
+        fetched_at: r.fetched_at,
+        measured_demand: demand.get(r.prompt_id) ?? null,
       },
-      now,
-    );
-    return {
-      prompt_id: r.prompt_id,
-      prompt_text: prompt?.text ?? null,
-      intent: r.intent,
-      keywords: r.keywords ?? [],
-      google_volumes: r.google_volumes ?? {},
-      total_google_volume: Number(r.total_google_volume ?? 0),
-      est_ai_volume: Number(r.est_ai_volume ?? 0),
-      est_ai_volume_low: estimate.low,
-      est_ai_volume_high: estimate.high,
-      volume_confidence: estimate.confidence,
-      volume_type: 'estimate' as const,
-      ai_volume_multiplier: Number(r.ai_volume_multiplier ?? 0),
-      competition_index: r.competition_index,
-      competition: r.competition,
-      fetched_at: r.fetched_at,
-      measured_demand: demand.get(r.prompt_id) ?? null,
-    };
+    ];
   });
-  return { rows: page, total };
+  return { rows: page, total: ranking.length };
 }
 
 // ── Shopping Cards ────────────────────────────────────────────────────────────
@@ -4471,7 +4481,8 @@ export async function getActionFor(
     // Only while it is dismissed: another status leaves an earlier reason in place.
     dismiss_reason: action.status === 'dismissed' ? dismissReasonOf(action.dismiss_reason) : null,
     // Without the up to a thousand ids a group keeps for its count: `affected` lists them.
-    payload: withoutTargetIds({ payload }).payload,
+    // Nor the estimated AI searches it keeps for ranking (withoutAiVolumes).
+    payload: withoutAiVolumes(withoutTargetIds({ payload }).payload),
     kpi_keys: action.kpi_keys ?? [],
     assignee: action.assignee_id
       ? { id: action.assignee_id, full_name: names.get(action.assignee_id) ?? null }
@@ -4508,8 +4519,10 @@ export async function getActionFor(
     affected: mcpAffected(affected),
     // The join that found them is not part of a signal.
     signals: signalRows.map((row) =>
-      withoutTargetIds(
-        Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'action_signals')),
+      withoutAiVolumes(
+        withoutTargetIds(
+          Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'action_signals')),
+        ),
       ),
     ),
     events: (eventsRes.data ?? []).map((e) => ({
@@ -4631,7 +4644,8 @@ export async function listSignalsFor(
     const used = currentActionFirst(actions.get(row.id) ?? [], row.action_id);
     const signal = known.get(row.id);
     const lean = {
-      ...withoutTargetIds(row as unknown as Record<string, unknown>),
+      // Without the estimated AI searches its targets keep for ranking (withoutAiVolumes).
+      ...withoutAiVolumes(withoutTargetIds(row as unknown as Record<string, unknown>)),
       // "S-03", as the app shows it (00534); null until its brand is numbered.
       code: signalCode({ brandNo: row.brand_no }),
     };
@@ -4925,15 +4939,12 @@ export async function createImproveActionFor(
     ? (ownership.prompt_sets[0] ?? null)
     : ownership.prompt_sets;
   if (!(await mayUseBrand(auth, promptSet?.brand_id))) return null;
-  // No Improve action (an LLM call) on the demo brand, nor for a read-only workspace, whoever asks.
-  // Only Ansvisor Cloud has demo brands: self-hosted reads nothing for it.
-  if (
-    await callOnDemoBrand('create_improve_action', auth.organizationId, {
-      prompt_id: input.promptId,
-    })
-  ) {
-    throw new DemoBrandError();
-  }
+  // No Improve action (an LLM call) on the demo brand, a brand Ansvisor stopped, nor for a
+  // read-only workspace, whoever asks. Only Ansvisor Cloud has them: self-hosted reads nothing.
+  const improveBlock = await blockedBrandCall('create_improve_action', auth.organizationId, {
+    prompt_id: input.promptId,
+  });
+  if (improveBlock) throw brandBlockError(improveBlock);
   await assertSubscriptionActive(auth.organizationId);
 
   const cronSecret = process.env.CRON_SECRET;

@@ -40,7 +40,16 @@ const rec = (over: Partial<AuditRecommendation> = {}): AuditRecommendation => ({
 const audit = (
   recommendations: AuditRecommendation[],
   previous: Partial<
-    Pick<AuditResult, 'previousScore' | 'previousCreatedAt' | 'signals' | 'partial' | 'pageTrend'>
+    Pick<
+      AuditResult,
+      | 'previousScore'
+      | 'previousCreatedAt'
+      | 'signals'
+      | 'partial'
+      | 'pageTrend'
+      | 'categoryScores'
+      | 'totalScore'
+    >
   > = {},
 ): AuditResult => ({
   id: 'a1',
@@ -81,7 +90,16 @@ let root: Root;
 function render(
   recommendations: AuditRecommendation[],
   previous: Partial<
-    Pick<AuditResult, 'previousScore' | 'previousCreatedAt' | 'signals' | 'partial' | 'pageTrend'>
+    Pick<
+      AuditResult,
+      | 'previousScore'
+      | 'previousCreatedAt'
+      | 'signals'
+      | 'partial'
+      | 'pageTrend'
+      | 'categoryScores'
+      | 'totalScore'
+    >
   > = {},
 ) {
   act(() => {
@@ -660,6 +678,52 @@ describe('a score’s band', () => {
     expect(scoreBand(0.394)).toBe('poor');
     expect(scoreBand(null)).toBeNull();
     expect(scoreColor(0.696)).toBe(scoreColor(0.704));
-    expect(barColor(0.696)).toBe('bg-green-600');
+    expect(barColor(0.696)).toBe('bg-foreground');
+  });
+
+  it('draws scores and bars in one ink tone, red only under 40', () => {
+    expect(barColor(0.95)).toBe('bg-foreground');
+    expect(barColor(0.48)).toBe('bg-foreground');
+    expect(barColor(0.22)).toBe('bg-destructive');
+    expect(scoreColor(0.46)).toBe('text-foreground');
+    expect(scoreColor(0.22)).toBe('text-destructive');
+    expect(barColor(null)).toBe('bg-muted');
+  });
+});
+
+describe('the next goal under the category bars (mockup idea 8)', () => {
+  const issues = {
+    totalScore: 0.5,
+    categoryScores: { eeat: { score: 0.25, evaluated: 4, total: 4 } },
+    signals: [
+      signal({ key: 'a', category: 'eeat', status: 'fail', score: 0 }),
+      signal({ key: 'b', category: 'eeat', status: 'fail', score: 0 }),
+      signal({ key: 'c', category: 'eeat', status: 'fail', score: 0 }),
+      signal({ key: 'd', category: 'eeat', status: 'pass', score: 1 }),
+    ],
+  };
+
+  it('says how many issues of which category to fix, and the score that reaches', () => {
+    render([], issues);
+    const goal = container.querySelector('[data-slot="audit-next-goal"]')!;
+    // eeat alone is scored: fixing three lifts it, and the total, by 3/4.
+    expect(goal.textContent).toContain('Fix 3 E-E-A-T issues to reach 100');
+    expect(goal.hasAttribute('data-goal-card')).toBe(true);
+  });
+
+  it('See the fixes shows only the issues', () => {
+    render([], issues);
+    const button = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'See the fixes',
+    )!;
+    act(() => button.click());
+    expect(container.textContent).toContain('All signals');
+  });
+
+  it('has no goal without an issue, or on a partial audit', () => {
+    render([], { ...issues, signals: [signal({ category: 'eeat' })] });
+    expect(container.querySelector('[data-slot="audit-next-goal"]')).toBeNull();
+    render([], { ...issues, partial: true });
+    expect(container.querySelector('[data-slot="audit-next-goal"]')).toBeNull();
   });
 });

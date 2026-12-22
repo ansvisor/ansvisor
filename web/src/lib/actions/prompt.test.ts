@@ -28,6 +28,11 @@ let positionsNull = false;
 let jsonRpcMissing = false;
 /** The brand read is the organization's demo brand (00380). */
 let brandIsDemo = false;
+// Tracked Prompts' stored 30 days (00630): what prompt_summaries_30d_read and
+// prompt_summaries_live return, and how each was called.
+let storedSummaries: Record<string, unknown> | null = null;
+let liveSummaryRows: Record<string, unknown>[] = [];
+let summaryCalls: { fn: string; args?: Record<string, unknown> }[] = [];
 /** The position RPC calls, and whether any asked for a slice. */
 let positionCalls: { fn: string; ranged: boolean }[] = [];
 /** The brand's organization, as its row embeds it for the Positions column's plan. */
@@ -95,7 +100,10 @@ vi.mock('@/lib/supabase/server', () => ({
     rpc: (fn: string, args?: { p_date_to?: string; p_updates?: unknown[] }) => {
       const call = { fn, ranged: false };
       if (fn.startsWith('prompt_position_summaries')) positionCalls.push(call);
+      if (fn.startsWith('prompt_summaries_')) summaryCalls.push({ fn, args });
       const result = () => {
+        if (fn === 'prompt_summaries_30d_read') return { data: storedSummaries, error: null };
+        if (fn === 'prompt_summaries_live') return { data: liveSummaryRows, error: null };
         if (fn === 'prompt_position_summaries_json' && jsonRpcMissing) {
           return {
             data: null,
@@ -559,6 +567,9 @@ describe('getPromptsPageData', () => {
     positionsNull = false;
     jsonRpcMissing = false;
     positionCalls = [];
+    storedSummaries = null;
+    liveSummaryRows = [];
+    summaryCalls = [];
     vi.mocked(getPromptVolumes).mockResolvedValue({ volumes: [], quota: {} as VolumeQuota });
     vi.mocked(getPromptVisibilitySummaries).mockResolvedValue({});
     extras.readBrandImprovingActions.mockReset().mockResolvedValue(new Map());
@@ -593,6 +604,18 @@ describe('getPromptsPageData', () => {
     expect(page.withoutAnswers).toEqual(['p1']);
     expect(page.tableViews).toEqual({ mine: VIEW, brand: null });
     expect(extras.getPromptTableViews).toHaveBeenCalledWith('b1');
+  });
+
+  it('reads the stage a prompt was written for, and no other value (00610)', async () => {
+    const [p1] = promptSetRows[0].prompts as Record<string, unknown>[];
+    (promptSetRows[0].prompts as Record<string, unknown>[]).push(
+      { ...p1, id: 'p2', funnel_stage: 'choose' },
+      { ...p1, id: 'p3', funnel_stage: 'bogus' },
+    );
+    const page = await getPromptsPageData('b1');
+    const prompts = page.promptSets[0].prompts;
+    // p1: a database before 00610 has no column at all.
+    expect(prompts.map((p) => p.funnelStage)).toEqual([undefined, 'choose', undefined]);
   });
 
   it('leaves the volumes out with volumes: false, without calling the volumes API', async () => {
@@ -728,6 +751,93 @@ describe('getPromptsPageData', () => {
       expect.stringContaining('position summaries'),
       expect.any(Error),
     );
+  });
+
+  /** One prompt and engine's stored sums (00630): 4 answers, named #2 each time. */
+  const summaryRow = (promptId: string, extra: Record<string, unknown> = {}) => ({
+    prompt_id: promptId,
+    platform: 'chatgpt-web',
+    runs: 4,
+    visible_runs: 4,
+    mention_answers: 4,
+    citation_answers: 0,
+    sum_visibility: 200,
+    sum_visibility_visible: 200,
+    total_mentions: 6,
+    total_citations: 0,
+    sum_inv_position: 2,
+    inv_position_count: 4,
+    last_run_at: '2026-12-14T03:00:00+00:00',
+    position_sum: 8,
+    position_count: 4,
+    entity_sum: 20,
+    entity_count: 4,
+    prev_runs: 4,
+    prev_position_sum: 12,
+    prev_position_count: 4,
+    ...extra,
+  });
+  const stored = (rows: Record<string, unknown>[]) => ({
+    computed_at: '2026-12-14T04:00:00+00:00',
+    window_from: '2026-11-14T04:00:00+00:00',
+    window_to: '2026-12-14T04:00:00+00:00',
+    rows,
+  });
+
+  it("reads a large brand's stored 30 days instead of its answers (00630)", async () => {
+    storedSummaries = stored([summaryRow('p1')]);
+
+    const page = await getPromptsPageData('b1');
+
+    expect(page.visibility.p1).toMatchObject({
+      runs: 4,
+      mentionAnswers: 4,
+      totalMentions: 6,
+      avgVisibility: 50,
+      positionFactor: 0.5,
+    });
+    expect(page.visibilityDegraded).toBe(false);
+    // #2 now, #3 in the 30 days before: up 1, as the live reads give it.
+    expect(page.positions.p1).toMatchObject({ avg: 2, delta: 1 });
+    expect(getPromptVisibilitySummaries).not.toHaveBeenCalled();
+    expect(positionCalls).toEqual([]);
+    expect(summaryCalls.map((c) => c.fn)).toEqual(['prompt_summaries_30d_read']);
+  });
+
+  it('reads the answers of the prompts added since, and only theirs', async () => {
+    const [p1] = promptSetRows[0].prompts as Record<string, unknown>[];
+    (promptSetRows[0].prompts as Record<string, unknown>[]).push({
+      ...p1,
+      id: 'p2',
+      created_at: '2026-12-14T09:00:00.000Z',
+    });
+    storedSummaries = stored([summaryRow('p1')]);
+    liveSummaryRows = [summaryRow('p2', { position_sum: 4, prev_runs: 0 })];
+
+    const page = await getPromptsPageData('b1');
+
+    expect(summaryCalls[1]).toMatchObject({
+      fn: 'prompt_summaries_live',
+      args: { p_brand_id: 'b1', p_prompt_ids: ['p2'] },
+    });
+    expect(page.positions.p1.avg).toBe(2);
+    expect(page.positions.p2).toMatchObject({ avg: 1, delta: null });
+    expect(page.visibility.p2.runs).toBe(4);
+  });
+
+  it('reads the answers for any other window or a location, and without fresh rows', async () => {
+    storedSummaries = stored([summaryRow('p1')]);
+    await getPromptsPageData('b1', { days: 7 });
+    await getPromptsPageData('b1', { region: 'US' });
+    await getPromptsPageData('b1', { from: '2026-11-01T00:00:00Z' });
+    expect(summaryCalls).toEqual([]);
+    expect(getPromptVisibilitySummaries).toHaveBeenCalledTimes(3);
+
+    storedSummaries = null;
+    const page = await getPromptsPageData('b1');
+    expect(summaryCalls.map((c) => c.fn)).toEqual(['prompt_summaries_30d_read']);
+    expect(getPromptVisibilitySummaries).toHaveBeenCalledTimes(4);
+    expect(page.positions.p1.avg).toBe(2);
   });
 
   it('shows the prompts without their visibility when that read times out, and says so', async () => {

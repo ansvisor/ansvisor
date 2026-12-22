@@ -10,14 +10,17 @@ import {
   unavailablePlatforms,
 } from '../lib/answer-providers/index.js';
 import { chatgptFanoutDue, chatgptFanoutMode } from '../lib/chatgpt-fanout.js';
-import { parseResponse, countBrandMentions } from '../lib/response-parser.js';
+import { parseResponse, countBrandMentions, unanalysedSentiment } from '../lib/response-parser.js';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
 import { readBrandAliases } from '../lib/brand-aliases-read.js';
-import { hasFeature, getPlan, isCloud } from '../config/plans.js';
-import { applyPlanOverrides } from '../lib/plan-guard.js';
+import { hasFeature, getPlan, isCloud, applyNoCardTrial } from '../config/plans.js';
+import { applyPlanOverrides, applyTrialAiBudget } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
-import { autoSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
+import { autoSuggestPrompts, firstSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
+import { firstTopicIdeas } from '../lib/topic-ideas.js';
+import { sweepBudgetCheck } from '../lib/sweep-ai-budget.js';
+import { recordJobUnits } from '../lib/automation-jobs.js';
 import { refreshPromptClusters } from '../lib/prompt-clusters.js';
 import { refreshSitePages } from '../lib/site-pages.js';
 import { updateTargetUrlStats } from '../lib/target-url-stats.js';
@@ -26,6 +29,7 @@ import { persistShoppingCards, resultRow } from '../lib/cloro-result-handler.js'
 import { isUnknownCity, locationsForModels, locationsForScraper } from '../lib/locations.js';
 import { supportedLocations } from '../lib/cloro-countries.js';
 import { settleTrackingRun } from '../lib/run-settlement.js';
+import { noteSentimentResult } from '../lib/sentiment-failures.js';
 import {
   FIRST_RUN_LATE_POLL_MS,
   isFirstDay,
@@ -33,9 +37,20 @@ import {
   progressiveRollups,
 } from '../lib/first-run-rollups.js';
 import { flushOutOfRunRollups, noteOutOfRunAnswer } from '../lib/out-of-run-rollups.js';
+import { effectiveMaxDailyRuns, promptRuns, runZoneOf, runsDueNow } from '../lib/daily-runs.js';
 import { slottedPlatforms } from '../config/tracking-slots.js';
+import { answerKey, answeredTodayKeys } from '../lib/answered-today.js';
+import { claimAnswers } from '../lib/answer-claims.js';
+import { readActivePrompts } from '../lib/active-prompts.js';
+import { modelConcurrency, settlePool } from '../lib/concurrency.js';
 import logger from '../lib/logger.js';
+import { noteProviderRefusal } from '../lib/provider-usage.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
+
+/** The platforms the API models' answers are stored under (resolveModelPlatform). */
+const API_MODEL_PLATFORMS = new Set(['claude', 'gemini', 'chatgpt']);
+/** The same, as a PostgREST list for `.not('platform', 'in', …)`. */
+const API_MODEL_PLATFORM_LIST = `(${[...API_MODEL_PLATFORMS].join(',')})`;
 
 function resolveModelPlatform(model) {
   if (model.startsWith('claude-')) return 'claude';
@@ -75,13 +90,32 @@ export function runnablePlatforms(platforms, { shoppingEnabled, slotted } = {}) 
 export async function loadOrgPlanRow(orgId) {
   const read = (columns) =>
     supabaseAdmin.from('organizations').select(columns).eq('id', orgId).single();
-  const { data, error } = await read('plan, plan_overrides, add_on_slots');
+  // The no-card trial's columns too (00582): its plan is the trial's.
+  const trial = 'subscription_status, trial_without_card, no_card_trial_plan';
+  // Runs per day (00638): what staff allowed; 1 where the column isn't there yet.
+  const { data, error } = await read(
+    `plan, plan_overrides, add_on_slots, max_daily_runs, ${trial}`,
+  );
   if (!error) return data;
+  if (/max_daily_runs/.test(error.message ?? '')) {
+    const again = await read(`plan, plan_overrides, add_on_slots, ${trial}`);
+    if (again.data) return { ...again.data, max_daily_runs: 1 };
+  }
   if (/add_on_slots/.test(error.message ?? '')) {
-    const again = await read('plan, plan_overrides');
+    const again = await read(`plan, plan_overrides, ${trial}`);
     return again.data ? { ...again.data, add_on_slots: {} } : null;
   }
   return null;
+}
+
+/**
+ * The plan a run tracks with, as the API's plan-guard reads it: the plan,
+ * its overrides, and a free trial without a card (00582), whose Growth start
+ * also tracks Google AI Overviews. Without the trial, every AI Overviews
+ * task of a Growth-started trial was dropped as unslotted.
+ */
+export function runPlan(org) {
+  return applyNoCardTrial(applyPlanOverrides(getPlan(org?.plan), org), org);
 }
 
 /**
@@ -117,6 +151,13 @@ export async function fetchAllPendingRows(fetchPage, pageSize = PENDING_PAGE_SIZ
     if (page.length < pageSize) return { rows, error: null };
   }
 }
+
+/**
+ * How often a webhook run counts its answers while it is still sending its
+ * tasks. At the provider's submit pace a large run takes minutes to send,
+ * and its first answers are back within a minute.
+ */
+export const SENDING_PROGRESS_POLL_MS = 15_000;
 
 /**
  * Which drain time budget, if any, has run out (#702).
@@ -259,16 +300,34 @@ export async function pollTrackingTask({ taskId, scraperId, legacy, meta }) {
 /**
  * Core logic: fetch prompts, run them through specified models, store results.
  * `attempt` is the job's attempt number (1 on its first run).
- * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal } }} opts
+ * `lane` is the run's place in a provider's submit queue (anakin-scraper.js
+ * rateLimiter): its job id as `key`, and `priority` for the first run after a
+ * sign-up or a payment.
+ * `job.releaseSlot`, when given, is called once in webhook mode, when only
+ * the providers' answers are left to wait for (job-runner.js).
+ * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal, releaseSlot?: function }, lane?: { priority?: boolean, key?: string } }} opts
  */
-export async function processTrackingJob({ brandId, promptId, promptIds, source, attempt, job }) {
+export async function processTrackingJob(opts) {
+  // The answers this run claims (answer-claims.js), released however it ends.
+  const claims = [];
+  try {
+    return await trackBrand(opts, (claim) => claims.push(claim));
+  } finally {
+    for (const claim of claims) claim.release();
+  }
+}
+
+async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, lane }, holdClaim) {
   const jobStartedAt = new Date().toISOString();
   // 1. Fetch brand info with domains
   const { data: brand, error: brandErr } = await supabaseAdmin
     .from('brands')
     // `state` is deliberately not read: it is the default location offered
     // when new prompts are created, not a tracking-time override (#691).
-    .select('id, name, organization_id, shopping_mode_enabled')
+    // Its tracking time zone sets the hours of its prompts' runs (daily-runs.js).
+    .select(
+      'id, name, organization_id, shopping_mode_enabled, sentiment_enabled, tracking_time_zone',
+    )
     .eq('id', brandId)
     .single();
   if (brandErr || !brand) throw new Error(`Brand not found: ${brandId}`);
@@ -283,6 +342,8 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     brandName: brand.name,
     domains: (domains || []).map((d) => d.domain),
     aliases,
+    // Off (00622): its answers are saved neutral, with no model asked.
+    sentimentEnabled: brand.sentiment_enabled !== false,
   };
 
   // 2. Fetch active prompts
@@ -298,19 +359,11 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
 
   const setIds = promptSets.map((s) => s.id);
 
-  let promptsQuery = supabaseAdmin
-    .from('prompts')
-    .select('*')
-    .in('prompt_set_id', setIds)
-    .eq('is_active', true);
-
-  if (promptId) {
-    promptsQuery = promptsQuery.eq('id', promptId);
-  } else if (promptIds && promptIds.length > 0) {
-    promptsQuery = promptsQuery.in('id', promptIds);
-  }
-
-  const { data: prompts, error: promptErr } = await promptsQuery;
+  // Paged: one plain select stopped at PostgREST's 1,000 rows.
+  const { data: prompts, error: promptErr } = await readActivePrompts(supabaseAdmin, setIds, {
+    promptId,
+    promptIds,
+  });
   if (promptErr) throw new Error(`Failed to fetch prompts: ${promptErr.message}`);
   if (!prompts || prompts.length === 0) {
     logger.info({ brandId }, 'no active prompts for brand');
@@ -378,9 +431,13 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
   // (00564). A prompt can still list one it has no slots for (a plan change,
   // an older save), so it's filtered here: every platform run is paid.
   let slotted = null;
+  // Runs per day (daily-runs.js): the most a prompt of this workspace may
+  // have now. 1 off the cloud, where every run asks every prompt.
+  let maxRuns = 1;
   if (isCloud()) {
     const org = await loadOrgPlanRow(brand.organization_id);
-    plan = applyPlanOverrides(getPlan(org?.plan), org);
+    plan = runPlan(org);
+    maxRuns = effectiveMaxDailyRuns(org?.plan, org?.max_daily_runs);
     allowedModels = plan.limits.allowedModels ?? null;
     if (allowedModels) {
       logger.info({ brandId, allowedModels }, 'api-model tracking plan-gated for this org');
@@ -423,21 +480,117 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     logger.error({ err, brandId }, 'engine country lists unreadable; nothing skipped');
     return new Map();
   });
-  const scraperLocations = (prompt, scraperId) =>
+  // One answer a day (answered-today.js): on the cloud, what these prompts
+  // were answered on today isn't asked again, whatever started this run.
+  // Unreadable: nothing skipped, as tracking must go on. A prompt on more
+  // than one run a day (daily-runs.js) is asked again while its answers
+  // today are fewer than its run hours that have come.
+  let answeredToday = new Map();
+  const runZone = runZoneOf(brand);
+  const runNow = new Date();
+  const due = new Map();
+  const runsDue = (prompt) => {
+    if (!due.has(prompt.id)) {
+      due.set(prompt.id, runsDueNow(promptRuns(prompt, maxRuns), runZone, runNow));
+    }
+    return due.get(prompt.id);
+  };
+  const answered = (prompt, key) => (answeredToday.get(key) ?? 0) >= runsDue(prompt);
+  if (isCloud()) {
+    try {
+      answeredToday = await answeredTodayKeys(
+        brandId,
+        prompts.map((p) => p.id),
+        { apiPlatforms: API_MODEL_PLATFORMS, now: runNow },
+      );
+    } catch (err) {
+      logger.error({ err, brandId }, "today's answers unreadable; nothing skipped");
+    }
+  }
+  const supportedScraperLocations = (prompt, scraperId) =>
     supportedLocations(locationsFor(prompt), scraperId, supportedCountries);
+  const scraperLocations = (prompt, scraperId) =>
+    supportedScraperLocations(prompt, scraperId).filter(
+      (region) =>
+        !answered(prompt, answerKey({ promptId: prompt.id, platform: scraperId, region })),
+    );
+  const modelLocations = (prompt, modelName) =>
+    locationsForModels(locationsFor(prompt)).filter(
+      (region) =>
+        !answered(
+          prompt,
+          answerKey({
+            promptId: prompt.id,
+            platform: resolveModelPlatform(modelName),
+            region,
+            model: modelName,
+          }),
+        ),
+    );
+  // A run of the brand asking right now (another job, started close to this
+  // one) holds what it asks until it ends: those pairs are left out here, and
+  // this run holds the rest. Claimed with no await since today's answers
+  // were read, so of two runs reading at once the second sees the first's.
+  if (isCloud()) {
+    const toAsk = [];
+    for (const prompt of prompts) {
+      const ask = (key) => {
+        if (!answered(prompt, key)) toAsk.push(key);
+      };
+      for (const modelName of allowedModelsFor(prompt)) {
+        for (const region of locationsForModels(locationsFor(prompt))) {
+          ask(
+            answerKey({
+              promptId: prompt.id,
+              platform: resolveModelPlatform(modelName),
+              region,
+              model: modelName,
+            }),
+          );
+        }
+      }
+      for (const scraperId of allowedPlatformsFor(prompt)) {
+        for (const region of supportedScraperLocations(prompt, scraperId)) {
+          ask(answerKey({ promptId: prompt.id, platform: scraperId, region }));
+        }
+      }
+    }
+    const claim = claimAnswers(brandId, toAsk);
+    holdClaim(claim);
+    if (claim.taken.size > 0) {
+      logger.info(
+        { brandId, skipped: claim.taken.size },
+        'prompt × engine × location pairs another run is asking now, not asked again',
+      );
+    }
+    for (const key of claim.taken) answeredToday.set(key, Infinity);
+  }
 
   // 4. Count total tasks: one per prompt × engine × location that engine can
   // actually run: a city only by Google's engines, a US state by every one.
   let totalTasks = 0;
   let unsupported = 0;
+  let answeredAlready = 0;
   for (const prompt of prompts) {
     const locations = locationsFor(prompt);
-    totalTasks += allowedModelsFor(prompt).length * locationsForModels(locations).length;
+    for (const modelName of allowedModelsFor(prompt)) {
+      const runnable = modelLocations(prompt, modelName).length;
+      totalTasks += runnable;
+      answeredAlready += locationsForModels(locations).length - runnable;
+    }
     for (const scraperId of allowedPlatformsFor(prompt)) {
+      const supported = supportedScraperLocations(prompt, scraperId).length;
       const runnable = scraperLocations(prompt, scraperId).length;
       totalTasks += runnable;
-      unsupported += locationsForScraper(locations, scraperId).length - runnable;
+      unsupported += locationsForScraper(locations, scraperId).length - supported;
+      answeredAlready += supported - runnable;
     }
+  }
+  if (answeredAlready > 0) {
+    logger.info(
+      { brandId, skipped: answeredAlready },
+      'prompt × engine × location pairs answered today, not asked again',
+    );
   }
   if (unsupported > 0) {
     logger.info(
@@ -449,6 +602,14 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
   // 5. Shared counters & helper
   let insertedCount = 0;
   let completedTasks = 0;
+  // Tasks the provider refused at submission (no answer will come for them).
+  let refusedTasks = 0;
+  // Webhook tasks the drain counts as done: those answered while it waits,
+  // and all of them once it ends. Apart from completedTasks because in
+  // webhook mode the API models run beside the drain (phase 2), and both
+  // report the run's progress from the same total.
+  let webhookDone = 0;
+  const doneSoFar = () => completedTasks + webhookDone;
 
   const firstRunRollups = progressiveRollups({
     brandId,
@@ -494,6 +655,96 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     return inserted;
   }
 
+  // 5b. Phase 2's tasks: the API models (OpenAI, Anthropic, Google), asked
+  // directly. Defined before phase 1 because in webhook mode they are asked
+  // while the platforms' answers come back (below), not after them.
+  const modelTasks = [];
+  for (const prompt of prompts) {
+    const modelsToRun = allowedModelsFor(prompt);
+
+    for (const modelName of modelsToRun) {
+      for (const region of modelLocations(prompt, modelName)) {
+        modelTasks.push({ prompt, modelName, region });
+      }
+    }
+  }
+
+  async function runModelTasks() {
+    if (modelTasks.length === 0) return;
+    // A window, not every call at once: a 10,000-prompt brand has thousands
+    // of model calls, which would hit the providers' limits and the memory.
+    const limit = modelConcurrency();
+    logger.info({ count: modelTasks.length, limit }, 'running ai model tasks concurrently');
+
+    await settlePool(modelTasks, limit, async ({ prompt, modelName, region }) => {
+      if (job) {
+        job.progress({
+          current: doneSoFar(),
+          total: totalTasks,
+          promptText: prompt.text.slice(0, 80),
+          model: modelName,
+          region,
+          platform: resolveModelPlatform(modelName),
+        });
+      }
+
+      try {
+        const aiResponse = await runPrompt(prompt.text, modelName, region);
+
+        const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+        const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
+        const sentimentResult =
+          unanalysed ??
+          (await analyzeSentimentAI(
+            aiResponse.text,
+            brandInfo.brandName,
+            brandInfo.domains,
+            brandInfo.aliases,
+          ));
+        // A failed analysis is saved neutral, and counted (sentiment-failures.js).
+        if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
+        const metrics = parseResponse(
+          aiResponse,
+          brandInfo,
+          sentimentResult.sentiment,
+          competitors,
+        );
+
+        await insertResult({
+          prompt_id: prompt.id,
+          brand_id: brandId,
+          platform: resolveModelPlatform(modelName),
+          response: aiResponse.text,
+          citations: aiResponse.citations,
+          mention_count: metrics.mentionCount,
+          citation_count: metrics.citationCount,
+          sentiment: metrics.sentiment,
+          visibility_score: metrics.visibilityScore,
+          model_used: aiResponse.model,
+          region,
+          competitor_mentions: metrics.competitorMentions,
+          mention_position: metrics.mentionPosition,
+          mentioned_entity_count: metrics.mentionedEntityCount,
+          // The searches the model ran, where its API gives them (OpenAI's web_search).
+          search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
+        });
+      } catch (err) {
+        logger.error({ err, model: modelName, region }, 'ai model task failed');
+      }
+
+      completedTasks++;
+      if (job) {
+        job.progress({
+          current: doneSoFar(),
+          total: totalTasks,
+          promptText: prompt.text.slice(0, 80),
+          model: modelName,
+          platform: resolveModelPlatform(modelName),
+        });
+      }
+    });
+  }
+
   // 6. Phase 1: Collect & run all scraper (platform) tasks first. A prompt's
   // ChatGPT answer asks for its fan-out on its day of the week
   // (CLORO_CHATGPT_FANOUT), on the nightly run's first attempt only; the
@@ -515,6 +766,8 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
   const providerLabel = runProviders.map((p) => p.name).join('+') || providerFor(null).name;
   const webhookUrls = new Map(runProviders.map((p) => [p, p.webhookUrl()]));
   const useWebhooks = runProviders.length > 0 && runProviders.every((p) => webhookUrls.get(p));
+  // Phase 2 once started beside the drain (webhook mode).
+  let modelsDone = null;
 
   if (scraperTasks.length > 0) {
     logger.info(
@@ -538,6 +791,92 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
       });
     }
 
+    // In webhook mode each task is recorded as pending the moment it is
+    // accepted, not once the whole run is (2026-12-15). The callback drops an
+    // answer it finds no pending row for, and at the provider's submit pace a
+    // large run takes minutes to send while an answer comes back in 20 to
+    // 60 s. Recorded at once, the row also outlives a restart: its answer is
+    // still stored, and the run started again doesn't ask it twice
+    // (answered-today.js).
+    let unrecorded = 0;
+    async function recordPending({ taskId, scraperId, meta, legacy, provider }) {
+      const row = {
+        task_id: taskId,
+        prompt_id: meta.prompt.id,
+        brand_id: brandId,
+        scraper_id: scraperId,
+        region: meta.region,
+        // `legacy` (00378): the task went to ChatGPT's legacy interface, so
+        // the callback sends it again without it if Cloro fails it.
+        legacy: legacy === true,
+        // Whose task it is (00562): each provider's webhook takes its own.
+        provider,
+      };
+      let error;
+      try {
+        ({ error } = await supabaseAdmin.from('cloro_pending_tasks').insert([row]));
+      } catch (err) {
+        error = err;
+      }
+      if (error) {
+        unrecorded++;
+        logger.error(
+          { err: error, brandId, taskId, scraperId },
+          'failed to record a pending task — its webhook result will be dropped',
+        );
+        return;
+      }
+      recorded.add(taskId);
+    }
+
+    // The run's progress moves while it sends, not only once the last task
+    // is sent (webhook mode): every SENDING_PROGRESS_POLL_MS it counts the
+    // recorded tasks the callback has answered. Without this a large run
+    // read 0 answers for its first minutes though its answers were landing.
+    // Polling mode asks for its answers only once every task is sent.
+    const recorded = new Set();
+    let doneSending = false;
+    let sendingTimer;
+    let wakeSending = () => {};
+    async function countWhileSending() {
+      while (!doneSending) {
+        await new Promise((resolve) => {
+          wakeSending = resolve;
+          sendingTimer = setTimeout(resolve, SENDING_PROGRESS_POLL_MS);
+        });
+        if (doneSending || recorded.size === 0) continue;
+        // Only the tasks recorded before the read: a row inserted during it
+        // may be missing from it, and would count as answered.
+        const asked = new Set(recorded);
+        try {
+          const { rows, error } = await fetchAllPendingRows((offset) =>
+            supabaseAdmin
+              .from('cloro_pending_tasks')
+              .select('task_id')
+              .eq('brand_id', brandId)
+              .range(offset, offset + PENDING_PAGE_SIZE - 1),
+          );
+          // A failed read says nothing: the next one counts. Once every task
+          // is sent the drain below counts instead.
+          if (error || doneSending) continue;
+          const answered = asked.size - rows.filter((r) => asked.has(r.task_id)).length;
+          scraperProcessed = answered;
+          webhookDone = answered;
+          firstRunRollups.note(landedSoFar());
+          job.progress({
+            current: doneSoFar(),
+            total: totalTasks,
+            promptText: `Sending to AI platforms — ${asked.size} of ${scraperTasks.length} sent`,
+            model: null,
+            platform: providerLabel,
+          });
+        } catch (err) {
+          logger.warn({ err, brandId }, 'counting answers while sending failed');
+        }
+      }
+    }
+    const sending = useWebhooks && job ? countWhileSending() : null;
+
     // Submit all tasks concurrently
     const submissions = await Promise.allSettled(
       scraperTasks.map((t, i) =>
@@ -549,14 +888,19 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
             region: t.region,
             legacy: t.legacy,
             webhookUrl: useWebhooks ? webhookUrls.get(taskProviders[i]) : null,
+            lane,
           })
-          .then((res) => ({
-            ...res,
-            meta: t,
-            provider: taskProviders[i].name,
-          })),
+          .then(async (res) => {
+            const task = { ...res, meta: t, provider: taskProviders[i].name };
+            if (useWebhooks) await recordPending(task);
+            return task;
+          }),
       ),
     );
+    doneSending = true;
+    clearTimeout(sendingTimer);
+    wakeSending();
+    await sending;
 
     const submitted = [];
     for (const sub of submissions) {
@@ -567,48 +911,42 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
         );
         submitted.push(sub.value);
       } else {
-        const failedTask = scraperTasks[submissions.indexOf(sub)];
+        const index = submissions.indexOf(sub);
+        const failedTask = scraperTasks[index];
         logger.error(
           { err: sub.reason, scraperId: failedTask.scraperId },
           'failed to submit scraper task',
         );
+        // Counted for staff's Tracking health: a 402 means the credits ran out.
+        noteProviderRefusal(taskProviders[index].name, sub.reason);
+        refusedTasks++;
         completedTasks++;
       }
     }
 
     if (useWebhooks) {
-      // Webhook mode: persist (taskId → prompt) mapping; the /cloro/callback
-      // endpoint will pick up results asynchronously when Cloro pushes them.
+      // Webhook mode: each task was recorded as pending as it was accepted
+      // (above); the provider's callback stores its answer when it comes.
       if (submitted.length > 0) {
-        // `legacy` (00378): the task went to ChatGPT's legacy interface, so
-        // the callback sends it again without it if Cloro fails it.
-        const pendingRows = submitted.map(({ taskId, scraperId, meta, legacy, provider }) => ({
-          task_id: taskId,
-          prompt_id: meta.prompt.id,
-          brand_id: brandId,
-          scraper_id: scraperId,
-          region: meta.region,
-          legacy: legacy === true,
-          // Whose task it is (00562): each provider's webhook takes its own.
-          provider,
-        }));
-
-        const { error: pendingErr } = await supabaseAdmin
-          .from('cloro_pending_tasks')
-          .insert(pendingRows);
-
-        if (pendingErr) {
-          logger.error(
-            { err: pendingErr, brandId },
-            'failed to record pending cloro tasks — webhook results will be dropped',
-          );
-        } else {
-          logger.info(
-            { brandId, count: submitted.length },
-            'pending cloro tasks recorded; webhook will deliver results',
-          );
-        }
+        logger.info(
+          { brandId, count: submitted.length - unrecorded, unrecorded },
+          'pending cloro tasks recorded; webhook will deliver results',
+        );
       }
+
+      // Every task is sent and recorded, so the API models are asked now,
+      // while those answers come back, rather than after the drain. Once
+      // they are done the run gives its slot back (job-runner.js
+      // takeTrackingSlot): all that is left is waiting on
+      // cloro_pending_tasks, a DB poll, and the closing steps, and the next
+      // brand can start sending. Polling mode keeps its slot: its polls are
+      // calls to the provider, under its rate limit.
+      modelsDone = runModelTasks();
+      modelsDone.then(
+        () => job?.releaseSlot?.(),
+        // A failed phase 2 fails the run below, and that frees the slot.
+        () => {},
+      );
 
       // Wait for the webhook handler to drain THIS job's pending tasks. The
       // worker stays alive (cheap DB poll) so the job's `active` status drives
@@ -733,6 +1071,7 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
           pendingAtExit = pending;
           const processed = expectedSubmitted - pending;
           scraperProcessed = processed;
+          webhookDone = processed;
           firstRunRollups.note(landedSoFar());
           const allPendingAreOld = allTasksAreStale(ourRows, ghostTaskAgeMs);
 
@@ -742,13 +1081,15 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
           // and when the brand lookup fails — none of which produce a result.
           // A shrinking pending set is therefore not proof that anything
           // arrived, and treating it as proof starts the stall clock against a
-          // run that has received nothing (#714).
+          // run that has received nothing (#714). The API models' answers
+          // are left out: phase 2 stores them while this loop waits.
           if (processed > 0 && firstResultAt === null) {
             const { data: firstRows, error: firstErr } = await supabaseAdmin
               .from('prompt_results')
               .select('id')
               .eq('brand_id', brandId)
               .gte('created_at', drainStartedIso)
+              .not('platform', 'in', API_MODEL_PLATFORM_LIST)
               .limit(1);
             if (!firstErr && (firstRows ?? []).length > 0) {
               firstResultAt = Date.now();
@@ -769,7 +1110,7 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
             const finishingUp =
               pending > 0 && quietPolls > 0 && pending <= tailRemainder(expectedSubmitted);
             job.progress({
-              current: completedTasks + processed,
+              current: doneSoFar(),
               total: totalTasks,
               promptText:
                 pending === 0
@@ -860,7 +1201,7 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
         );
       }
 
-      completedTasks += expectedSubmitted;
+      webhookDone = expectedSubmitted;
     } else {
       logger.info(
         { submitted: submitted.length, total: scraperTasks.length },
@@ -876,15 +1217,17 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
             logger.debug({ taskId, scraperId }, 'scraper task completed, inserting result');
 
             const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+            const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
             const sentimentResult =
-              mentionCount > 0
-                ? await analyzeSentimentAI(
-                    aiResponse.text,
-                    brandInfo.brandName,
-                    brandInfo.domains,
-                    brandInfo.aliases,
-                  )
-                : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+              unanalysed ??
+              (await analyzeSentimentAI(
+                aiResponse.text,
+                brandInfo.brandName,
+                brandInfo.domains,
+                brandInfo.aliases,
+              ));
+            // A failed analysis is saved neutral, and counted (sentiment-failures.js).
+            if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
             const metrics = parseResponse(
               aiResponse,
               brandInfo,
@@ -943,92 +1286,9 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     }
   }
 
-  // 7. Phase 2: Run AI model tasks concurrently
-  const modelTasks = [];
-  for (const prompt of prompts) {
-    const modelsToRun = allowedModelsFor(prompt);
-    const locations = locationsFor(prompt);
-
-    for (const modelName of modelsToRun) {
-      for (const region of locationsForModels(locations)) {
-        modelTasks.push({ prompt, modelName, region });
-      }
-    }
-  }
-
-  if (modelTasks.length > 0) {
-    logger.info({ count: modelTasks.length }, 'running ai model tasks concurrently');
-
-    await Promise.allSettled(
-      modelTasks.map(async ({ prompt, modelName, region }) => {
-        if (job) {
-          job.progress({
-            current: completedTasks,
-            total: totalTasks,
-            promptText: prompt.text.slice(0, 80),
-            model: modelName,
-            region,
-            platform: resolveModelPlatform(modelName),
-          });
-        }
-
-        try {
-          const aiResponse = await runPrompt(prompt.text, modelName, region);
-
-          const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
-          const sentimentResult =
-            mentionCount > 0
-              ? await analyzeSentimentAI(
-                  aiResponse.text,
-                  brandInfo.brandName,
-                  brandInfo.domains,
-                  brandInfo.aliases,
-                )
-              : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
-          const metrics = parseResponse(
-            aiResponse,
-            brandInfo,
-            sentimentResult.sentiment,
-            competitors,
-          );
-
-          await insertResult({
-            prompt_id: prompt.id,
-            brand_id: brandId,
-            platform: resolveModelPlatform(modelName),
-            response: aiResponse.text,
-            citations: aiResponse.citations,
-            mention_count: metrics.mentionCount,
-            citation_count: metrics.citationCount,
-            sentiment: metrics.sentiment,
-            visibility_score: metrics.visibilityScore,
-            model_used: aiResponse.model,
-            region,
-            competitor_mentions: metrics.competitorMentions,
-            mention_position: metrics.mentionPosition,
-            mentioned_entity_count: metrics.mentionedEntityCount,
-            // The searches the model ran, where its API gives them (OpenAI's web_search).
-            search_queries: Array.isArray(aiResponse.search_queries)
-              ? aiResponse.search_queries
-              : [],
-          });
-        } catch (err) {
-          logger.error({ err, model: modelName, region }, 'ai model task failed');
-        }
-
-        completedTasks++;
-        if (job) {
-          job.progress({
-            current: completedTasks,
-            total: totalTasks,
-            promptText: prompt.text.slice(0, 80),
-            model: modelName,
-            platform: resolveModelPlatform(modelName),
-          });
-        }
-      }),
-    );
-  }
+  // 7. Phase 2: the API models. In webhook mode they were asked beside the
+  // drain (above); polling, or with no platform tasks, they are asked now.
+  await (modelsDone ?? runModelTasks());
 
   logger.info({ brandId, resultCount: insertedCount }, 'tracking results stored');
 
@@ -1043,13 +1303,54 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     if (profile) {
       const { data: org } = await supabaseAdmin
         .from('organizations')
-        .select('plan')
+        .select('plan, subscription_status, trial_without_card, no_card_trial_plan')
         .eq('id', brand.organization_id)
         .single();
 
       const plan = getPlan(org?.plan);
+      // The suggestions' plan carries the free trial's marks (plan-guard), so
+      // a trial's list is the full one (suggestionTarget).
+      const suggestionPlan = org ? applyNoCardTrial(applyTrialAiBudget(plan, org), org) : plan;
+      // A brand's first list as soon as its first answers are in, beside the
+      // opportunities below; the nightly run's own check follows them.
+      if (isFullRun && source !== 'cron') {
+        firstSuggestPrompts(brandId, {
+          orgId: brand.organization_id,
+          plan: suggestionPlan,
+          subscriptionStatus: org?.subscription_status ?? null,
+          log: logger,
+        });
+        // And its first topic ideas, with the searches these answers made.
+        firstTopicIdeas(brandId, {
+          plan: suggestionPlan,
+          subscriptionStatus: org?.subscription_status ?? null,
+          log: logger,
+        });
+      }
       if (hasFeature(plan, 'content_optimization')) {
-        refreshPromptClusters(brandId)
+        // The nightly run's model calls below (clusters, opportunities, the
+        // weekly suggestions) wait while the workspace's AI budget is used
+        // up (scale plan PR 7), as a person's own call would be refused; the
+        // site's pages are still read (no model). A run someone started runs.
+        // Staff may also turn either job off for the workspace, or cap it a
+        // month (scale plan PR 6): an opportunities job off or capped skips
+        // its clusters too, and the site's pages are still read.
+        const orgId = brand.organization_id;
+        const nightly = source === 'cron';
+        // One budget read for both jobs; each job's own setting after it.
+        const budgetSpent = nightly
+          ? Boolean(await sweepBudgetCheck('[nightly-opportunities]')(orgId))
+          : false;
+        const jobStopped = async (job, prefix) =>
+          Boolean(await sweepBudgetCheck(prefix, { job, budget: false })(orgId));
+        const aiAllowed =
+          !nightly ||
+          (!budgetSpent && !(await jobStopped('content_opportunities', '[nightly-opportunities]')));
+        const suggestionsAllowed =
+          nightly &&
+          !budgetSpent &&
+          !(await jobStopped('prompt_suggestions', '[auto-suggestions]'));
+        (aiAllowed ? refreshPromptClusters(brandId) : Promise.resolve())
           .catch((err) => {
             logger.error({ err, brandId }, 'prompt cluster refresh failed');
           })
@@ -1058,19 +1359,29 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
             logger.error({ err, brandId }, 'site page inventory refresh failed');
           })
           // Only the nightly cron run may add another angle (at most one a night).
-          .then(() => generateContentOpportunities(brandId, { nightly: source === 'cron' }))
-          // A night with every need covered refreshes the brand's prompt
-          // suggestions, at most weekly (auto-prompt-suggestions.js).
-          .then((result) =>
-            source === 'cron'
-              ? autoSuggestPrompts(brandId, {
-                  orgId: brand.organization_id,
-                  plan,
-                  result,
-                  log: logger,
-                })
+          .then(() =>
+            aiAllowed
+              ? generateContentOpportunities(brandId, { nightly: source === 'cron' })
               : null,
           )
+          // The night's opportunities count toward the job's monthly cap.
+          .then(async (result) => {
+            if (nightly) await recordJobUnits(orgId, 'content_opportunities', result?.generated);
+            return result;
+          })
+          // A night with every need covered refreshes the brand's prompt
+          // suggestions, at most weekly (auto-prompt-suggestions.js).
+          .then(async (result) => {
+            if (!suggestionsAllowed) return null;
+            const suggested = await autoSuggestPrompts(brandId, {
+              orgId,
+              plan: suggestionPlan,
+              result,
+              log: logger,
+            });
+            if (suggested?.refreshed) await recordJobUnits(orgId, 'prompt_suggestions', 1);
+            return suggested;
+          })
           .catch((err) => {
             logger.error({ err, brandId }, 'auto opportunity generation failed');
           });
@@ -1125,5 +1436,8 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     lateStamp: settlement.lateStamp,
     // The brand's first full run: its stamp e-mails "Your first results are ready".
     firstRun,
+    // Staff's Tracking health: tasks planned and refused at submission.
+    plannedTasks: totalTasks,
+    refusedTasks,
   };
 }

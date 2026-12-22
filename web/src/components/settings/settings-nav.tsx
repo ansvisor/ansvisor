@@ -8,6 +8,7 @@ import {
   Cpu,
   CreditCard,
   FileText,
+  History,
   KeyRound,
   Languages,
   Lock,
@@ -34,6 +35,7 @@ import type { NavIconMotion } from '@/components/layout/nav-icon';
 import type { ExtensionSettingsKey } from '@/lib/extensions/access';
 import type { SettingsDot } from '@/lib/settings-dots';
 import { useSettingsNavStore } from '@/stores/use-settings-nav-store';
+import { useUserRole } from '@/hooks/use-user-role';
 
 type Icon = ComponentType<{ className?: string }>;
 
@@ -51,7 +53,10 @@ export const SETTINGS_NAV_GROUPS: readonly {
   sections: readonly SettingsSection[];
 }[] = [
   { id: 'account', sections: ['account', 'notifications', 'language', 'appearance'] },
-  { id: 'workspace', sections: ['organization', 'team', 'roles-access', 'menu-access', 'billing'] },
+  {
+    id: 'workspace',
+    sections: ['organization', 'team', 'roles-access', 'menu-access', 'activity-log', 'billing'],
+  },
   {
     id: 'brandData',
     sections: ['brands', 'integrations', 'ai-providers', 'content', 'authors', 'white-label'],
@@ -69,6 +74,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, { icon: Icon; motion: NavIc
   team: { icon: Users, motion: 'nudge' },
   'roles-access': { icon: Users, motion: 'nudge' },
   'menu-access': { icon: Lock, motion: 'lift' },
+  'activity-log': { icon: History, motion: 'lift' },
   billing: { icon: CreditCard, motion: 'lift' },
   brands: { icon: Store, motion: 'lift' },
   integrations: { icon: Plug, motion: 'plug' },
@@ -111,8 +117,9 @@ export interface SettingsNavGroup {
  * menu and the page's own list on narrow screens: the same gates as ever.
  * AI Providers and Billing are the cloud's (self-host sets its AI key in its
  * env); Menu access is listed for admins and the managers they let change
- * menus; Team & access and Chat while the new Chat is on, Team while it is
- * off; an active extension's sections after the app's own.
+ * menus; Activity log for admins; Team & access and Chat while the new Chat
+ * is on, Team while it is off; an active extension's sections after the
+ * app's own.
  */
 export function useSettingsNav(): SettingsNavGroup[] {
   const t = useTranslations('settings');
@@ -122,6 +129,7 @@ export function useSettingsNav(): SettingsNavGroup[] {
   const { dots } = useSettingsDots();
   const pendingRequests = useSettingsNavStore((s) => s.pendingRequests);
   const extensionSections = useExtensionSettingsSections();
+  const { canAdmin } = useUserRole();
 
   const labels: Record<SettingsSection, string> = {
     // Account's address, named Profile (the redesign, 2026-11-30).
@@ -134,6 +142,7 @@ export function useSettingsNav(): SettingsNavGroup[] {
     // The team is in it with the new Chat on (owner, 2026-11-09).
     'roles-access': t('nav.rolesAccess'),
     'menu-access': t('menuAccess.title'),
+    'activity-log': t('activityLog.title'),
     billing: t('nav.billing'),
     brands: t('brandsSection.title'),
     integrations: t('integrations'),
@@ -148,6 +157,8 @@ export function useSettingsNav(): SettingsNavGroup[] {
   const shown = (id: SettingsSection) =>
     hasSettingsSection(id, { isCloud }) &&
     (id !== 'menu-access' || canManageMenus) &&
+    // The activity log is the Admins' (00602).
+    (id !== 'activity-log' || canAdmin) &&
     ((id !== 'roles-access' && id !== 'chat') || chatAgentic) &&
     // With the new Chat on, Team is in Team & access.
     (id !== 'team' || !chatAgentic);

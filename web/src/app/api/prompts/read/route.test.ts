@@ -9,19 +9,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const BRAND = '33333333-3333-3333-3333-333333333333';
 let user: { id: string } | null;
 
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser: async () => ({ data: { user } }) } }),
-}));
+const client = vi.hoisted(() => ({ auth: { getUser: async () => ({ data: { user } }) } }));
+vi.mock('@/lib/supabase/server', () => ({ createClient: async () => client }));
 const reads = vi.hoisted(() => ({
   getPromptsPageData: vi.fn(),
   getPromptVolumes: vi.fn(),
   getVolumeAnalysisStatus: vi.fn(),
+  getPromptMoves: vi.fn(),
 }));
 vi.mock('@/lib/actions/prompt', () => ({ getPromptsPageData: reads.getPromptsPageData }));
 vi.mock('@/lib/actions/volumes', () => ({
   getPromptVolumes: reads.getPromptVolumes,
   getVolumeAnalysisStatus: reads.getVolumeAnalysisStatus,
 }));
+
+vi.mock('@/lib/actions/lost-prompts', () => ({ getPromptMoves: reads.getPromptMoves }));
 
 const { POST } = await import('./route');
 
@@ -38,6 +40,12 @@ beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   user = { id: 'u1' };
+  reads.getPromptMoves.mockResolvedValue({
+    period: 'day',
+    lost: [],
+    won: [],
+    wonUnavailable: false,
+  });
 });
 
 describe('POST /api/prompts/read', () => {
@@ -74,7 +82,11 @@ describe('POST /api/prompts/read', () => {
     const res = await post({ read: 'volumes', args: [BRAND] });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      data: { volumes: [], quota: null, status: { running: true, total: 3, analyzed: 1, done: 1 } },
+      data: {
+        volumes: [],
+        quota: null,
+        status: { running: true, total: 3, analyzed: 1, done: 1 },
+      },
     });
     expect(reads.getPromptVolumes).toHaveBeenCalledWith(BRAND);
     expect(reads.getVolumeAnalysisStatus).toHaveBeenCalledWith(BRAND);
@@ -84,7 +96,9 @@ describe('POST /api/prompts/read', () => {
     reads.getPromptVolumes.mockResolvedValue({ volumes: [], quota: null });
     reads.getVolumeAnalysisStatus.mockRejectedValue(new Error('timeout'));
     const res = await post({ read: 'volumes', args: [BRAND] });
-    expect(await res.json()).toEqual({ data: { volumes: [], quota: null, status: null } });
+    expect(await res.json()).toEqual({
+      data: { volumes: [], quota: null, status: null },
+    });
 
     reads.getPromptVolumes.mockRejectedValue(new Error('Server error: 429'));
     expect((await post({ read: 'volumes', args: [BRAND] })).status).toBe(500);
@@ -95,6 +109,13 @@ describe('POST /api/prompts/read', () => {
     const res = await post({ read: 'pageData', args: [BRAND] });
     expect(res.status).toBe(401);
     expect(reads.getPromptsPageData).not.toHaveBeenCalled();
+  });
+
+  it('reads the lost and won prompts for a period, and refuses an unknown one', async () => {
+    const res = await post({ read: 'moves', args: [BRAND, { period: 'week', region: null }] });
+    expect(res.status).toBe(200);
+    expect(reads.getPromptMoves).toHaveBeenCalledWith(BRAND, { period: 'week', region: null });
+    expect((await post({ read: 'moves', args: [BRAND, { period: 'year' }] })).status).toBe(400);
   });
 
   it('refuses an unknown read, a bad brand id or an unknown option', async () => {
@@ -115,5 +136,206 @@ describe('POST /api/prompts/read', () => {
     const res = await post({ read: 'pageData', args: [BRAND] });
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: 'Failed to load' });
+  });
+
+  describe('tablePage', () => {
+    const query = {
+      page: 0,
+      pageSize: 50,
+      search: 'shoe',
+      status: 'tracked',
+      work: 'all',
+      tags: [],
+      tagMatch: 'all',
+      stage: 'all',
+      performance: 'all',
+      sort: null,
+      dir: 'desc',
+      board: false,
+      volumes: false,
+    };
+    const roster = {
+      promptSets: [
+        {
+          prompts: [
+            {
+              id: 'a',
+              text: 'best shoe',
+              isActive: true,
+              createdAt: '2026-01-01T00:00:00Z',
+              tags: [],
+            },
+            { id: 'b', text: 'socks', isActive: true, createdAt: '2026-01-01T00:00:00Z', tags: [] },
+          ],
+        },
+      ],
+      visibility: {},
+      positions: {},
+      volumes: [],
+      quota: null,
+      volumesDegraded: false,
+      visibilityDegraded: false,
+      improving: {},
+    };
+
+    it('answers one searched page, reading the roster without the volumes', async () => {
+      user = { id: 'tp1' };
+      reads.getPromptsPageData.mockResolvedValue(roster);
+      const res = await post({ read: 'tablePage', args: [BRAND, { days: 30 }, query] });
+      expect(res.status).toBe(200);
+      const { data } = await res.json();
+      expect(data.rows.map((p: { id: string }) => p.id)).toEqual(['a']);
+      expect(data.total).toBe(1);
+      expect(reads.getPromptsPageData).toHaveBeenCalledWith(
+        BRAND,
+        expect.objectContaining({ days: 30, volumes: false }),
+      );
+      expect(reads.getPromptVolumes).not.toHaveBeenCalled();
+    });
+
+    it('reads the roster once a minute however often the page changes', async () => {
+      user = { id: 'tp2' };
+      reads.getPromptsPageData.mockResolvedValue(roster);
+      await post({ read: 'tablePage', args: [BRAND, { days: 30 }, query] });
+      await post({ read: 'tablePage', args: [BRAND, { days: 30 }, { ...query, search: '' }] });
+      expect(reads.getPromptsPageData).toHaveBeenCalledTimes(1);
+    });
+
+    it('filters Lost by the moves of the period closest to the range', async () => {
+      user = { id: 'tp3' };
+      reads.getPromptsPageData.mockResolvedValue(roster);
+      reads.getPromptMoves.mockResolvedValue({
+        period: 'month',
+        lost: ['b'],
+        won: [],
+        wonUnavailable: false,
+      });
+      const res = await post({
+        read: 'tablePage',
+        args: [BRAND, { days: 90, region: 'de' }, { ...query, search: '', performance: 'lost' }],
+      });
+      const { data } = await res.json();
+      expect(data.rows.map((p: { id: string }) => p.id)).toEqual(['b']);
+      expect(data.performanceCounts).toMatchObject({ lost: 1, won: 0 });
+      expect(reads.getPromptMoves).toHaveBeenCalledWith(BRAND, { period: 'month', region: 'de' });
+    });
+
+    it('refuses a page size it does not offer', async () => {
+      const res = await post({
+        read: 'tablePage',
+        args: [BRAND, null, { ...query, pageSize: 70 }],
+      });
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('pageData with serverOver', () => {
+    const many = (n: number) => ({
+      promptSets: [
+        {
+          prompts: Array.from({ length: n }, (_, i) => ({
+            id: `p${i}`,
+            text: `prompt ${i}`,
+            isActive: true,
+            createdAt: '2026-01-01T00:00:00Z',
+            tags: [],
+            regions: ['US'],
+          })),
+        },
+      ],
+      visibility: {},
+      positions: {},
+      volumes: [],
+      quota: null,
+      volumesDegraded: false,
+      visibilityDegraded: false,
+      improving: {},
+      tableViews: { mine: null },
+    });
+
+    it('answers the roster as before at or under the threshold', async () => {
+      user = { id: 'so1' };
+      reads.getPromptsPageData.mockResolvedValue(many(3));
+      const res = await post({ read: 'pageData', args: [BRAND, { serverOver: 3, first: true }] });
+      const { data } = await res.json();
+      expect(data.promptSets[0].prompts).toHaveLength(3);
+      expect(data.server).toBeUndefined();
+    });
+
+    it('answers a summary and no roster over it', async () => {
+      user = { id: 'so2' };
+      reads.getPromptsPageData.mockResolvedValue(many(4));
+      const res = await post({ read: 'pageData', args: [BRAND, { serverOver: 3 }] });
+      const { data } = await res.json();
+      expect(data.promptSets).toEqual([]);
+      expect(data.server).toMatchObject({ promptCount: 4, locations: ['US'] });
+      expect(data.server.texts).toHaveLength(4);
+      expect(data.tableViews).toBeUndefined();
+    });
+
+    it('shares the roster read with the table page, and reads anew when fresh', async () => {
+      user = { id: 'so3' };
+      reads.getPromptsPageData.mockResolvedValue(many(4));
+      await post({ read: 'pageData', args: [BRAND, { days: 30, serverOver: 3, first: true }] });
+      const page = {
+        page: 0,
+        pageSize: 50,
+        search: '',
+        status: 'all',
+        work: 'all',
+        tags: [],
+        tagMatch: 'all',
+        stage: 'all',
+        performance: 'all',
+        sort: null,
+        dir: 'desc',
+        board: false,
+        volumes: false,
+      };
+      const res = await post({ read: 'tablePage', args: [BRAND, { days: 30 }, page] });
+      expect((await res.json()).data.total).toBe(4);
+      expect(reads.getPromptsPageData).toHaveBeenCalledTimes(1);
+      await post({ read: 'tablePage', args: [BRAND, { days: 30, fresh: true }, page] });
+      expect(reads.getPromptsPageData).toHaveBeenCalledTimes(2);
+    });
+
+    const table = {
+      page: 0,
+      pageSize: 50,
+      search: '',
+      status: 'all',
+      work: 'all',
+      tags: [],
+      tagMatch: 'all',
+      stage: 'all',
+      performance: 'all',
+      sort: null,
+      dir: 'desc',
+      board: false,
+      volumes: true,
+    };
+
+    it("answers the table's first page with the summary, the volumes read beside the roster", async () => {
+      user = { id: 'so4' };
+      reads.getPromptsPageData.mockResolvedValue(many(60));
+      reads.getPromptVolumes.mockResolvedValue({ volumes: [], quota: null });
+      const res = await post({ read: 'pageData', args: [BRAND, { serverOver: 3, table }] });
+      const { data } = await res.json();
+      expect(data.server.promptCount).toBe(60);
+      expect(data.serverPage).toMatchObject({ total: 60, page: 0, pageSize: 50 });
+      expect(data.serverPage.rows).toHaveLength(50);
+      expect(reads.getPromptVolumes).toHaveBeenCalledWith(BRAND);
+      expect(reads.getPromptsPageData).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends no page, only the roster, for a brand under the threshold', async () => {
+      user = { id: 'so5' };
+      reads.getPromptsPageData.mockResolvedValue(many(2));
+      reads.getPromptVolumes.mockResolvedValue({ volumes: [], quota: null });
+      const res = await post({ read: 'pageData', args: [BRAND, { serverOver: 3, table }] });
+      const { data } = await res.json();
+      expect(data.promptSets[0].prompts).toHaveLength(2);
+      expect(data.serverPage).toBeUndefined();
+    });
   });
 });

@@ -2,7 +2,7 @@ import { createTranslator } from 'next-intl';
 import messages from '../../../../messages/en.json';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { isTimeZone } from '@/lib/time-zone';
-import type { PlanFacts } from '../plan-facts';
+import { capsPlanId, type PlanFacts } from '../plan-facts';
 import { readPrecedenceContext } from '../precedence-context';
 import { enabledSkills } from '../skills/library';
 import {
@@ -51,13 +51,15 @@ export const SCHEDULE_LIMITS = { trial: 1, starter: 5, growth: 25, enterprise: 1
 export function activeScheduleLimit(plan: PlanFacts): number | null {
   if (plan.selfHosted) return null;
   if (plan.isTrial) return SCHEDULE_LIMITS.trial;
-  if (plan.planId === 'enterprise') {
+  // An agency contract plan (00618) has Growth's.
+  const planId = capsPlanId(plan);
+  if (planId === 'enterprise') {
     const contract = (plan.limits as { maxActiveSchedules?: unknown }).maxActiveSchedules;
     return typeof contract === 'number' && Number.isInteger(contract) && contract > 0
       ? contract
       : SCHEDULE_LIMITS.enterprise;
   }
-  return plan.planId === 'growth' ? SCHEDULE_LIMITS.growth : SCHEDULE_LIMITS.starter;
+  return planId === 'growth' ? SCHEDULE_LIMITS.growth : SCHEDULE_LIMITS.starter;
 }
 
 /**

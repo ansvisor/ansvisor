@@ -14,6 +14,7 @@ import { CHAT_HREF } from '@/lib/dashboard-navigation';
 import { menuSectionOf } from '@/lib/menu-access';
 import { cn } from '@/lib/utils';
 import { useSidebarStore } from '@/stores/use-sidebar-store';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 const emptySubscribe = () => () => {};
 
@@ -219,7 +220,7 @@ function OpenInCard() {
           <fieldset
             aria-label={t('title')}
             disabled={saving}
-            className="inline-flex max-w-full flex-wrap rounded-lg border bg-muted/40 p-0.5 text-sm font-medium"
+            className="inline-flex max-w-full flex-wrap rounded-lg border p-0.5 bg-transparent dark:bg-muted/40 text-sm font-medium"
           >
             {OPEN_IN_CHOICES.map((option) => {
               const on = choice === option;
@@ -228,9 +229,7 @@ function OpenInCard() {
                   key={option}
                   className={cn(
                     'relative cursor-pointer rounded-md px-3.5 py-1.5 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring/50',
-                    on
-                      ? 'bg-foreground text-background'
-                      : 'text-muted-foreground hover:text-foreground',
+                    on ? SEGMENT_ON : SEGMENT_OFF,
                   )}
                 >
                   <input

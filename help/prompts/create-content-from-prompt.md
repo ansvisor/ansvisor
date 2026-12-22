@@ -4,7 +4,7 @@ route: /dashboard/prompts/tracked
 keywords: [create content, optimize content, improve position, open draft, content for a prompt]
 synonyms: [write a page for a prompt, improve ranking, start a draft from a prompt]
 plan: all
-updated: 2026-10-31
+updated: 2026-12-04
 last_checked: 2026-10-31
 owner: Cihan
 app_version: 0.3.0
@@ -22,7 +22,7 @@ For admins and managers, each row in **Tracked Prompts** has a **…** menu with
 
 ## When a draft already exists
 
-If a draft that isn't published yet already covers the prompt, one started from the prompt, its topic or an opportunity, the menu shows **Open draft** instead. That way you don't start a second page for the same prompt.
+If a draft that isn't published yet already covers the prompt, one started from the prompt, its topic or an opportunity, the menu shows **Open draft** first, so you carry on with it. To write a second page for the prompt anyway, click **New article** under it.
 
 ## The content step in Improve
 
@@ -33,7 +33,7 @@ If a draft that isn't published yet already covers the prompt, one started from 
 - Your average position is worse than #3, over 3 or more answers that name you: **Optimize content**.
 - Anything else: no content step.
 
-**Optimize content** opens Start on your page AI engines cite most for the prompt. When none is cited, Start lists your pages that answer the prompt so you can pick one. When a draft already covers the prompt, the step offers **Open draft**.
+**Optimize content** opens Start on your page AI engines cite most for the prompt. When none is cited, Start lists your pages that answer the prompt so you can pick one. When a draft already covers the prompt, the step offers **Open draft**, with **New article** (or **Optimize content**) beside it for another page.
 
 ## How Improve's suggestions are written
 

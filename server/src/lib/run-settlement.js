@@ -24,6 +24,8 @@
 import supabaseAdmin from '../config/supabase.js';
 import { refreshForCompletedRun } from './insights-rollups.js';
 import { logger } from './logger.js';
+import { reportSentimentFailures } from './sentiment-failures.js';
+import { sendTrackingRunWebhook } from './tracking-run-webhook.js';
 import { requestVisibilityPrewarm } from './visibility-prewarm.js';
 
 export const COMPLETE_RATIO = 0.95;
@@ -80,7 +82,7 @@ async function stampRun(brandId, runId, startedAt, resultCount) {
     .update({ completed_at: completedAt, result_count: resultCount })
     .eq('id', runId)
     .is('completed_at', null)
-    .select('id');
+    .select('id, source');
   if (error) {
     logger.error({ err: error, brandId, runId }, 'failed to stamp tracking run');
     return false;
@@ -107,6 +109,18 @@ async function stampRun(brandId, runId, startedAt, resultCount) {
     rollups: refreshed?.rollups === true,
     perception: refreshed?.perception,
   });
+
+  // And the brand's webhooks that asked for it hear the data is ready
+  // (tracking-run-webhook.js), after the rollups so an API read sees them.
+  // Not waited for, and never throws.
+  void sendTrackingRunWebhook({
+    brandId,
+    runId,
+    source: data[0].source,
+    startedAt,
+    completedAt,
+    resultCount,
+  });
   return true;
 }
 
@@ -119,6 +133,9 @@ async function discardRun(brandId, runId, resultCount, plannedTasks) {
 }
 
 async function act(decision, { brandId, runId, startedAt, plannedTasks }, resultCount) {
+  // Answers saved neutral because their sentiment analysis failed, as one
+  // error per run, stamped or not (sentiment-failures.js).
+  reportSentimentFailures(brandId, { runId });
   if (decision === 'stamp') return stampRun(brandId, runId, startedAt, resultCount);
   await discardRun(brandId, runId, resultCount, plannedTasks);
   return false;

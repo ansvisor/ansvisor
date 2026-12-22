@@ -2,22 +2,22 @@
 title: Export a filtered view to Google Sheets
 route: /dashboard/settings/integrations
 keywords: [google sheets, export, spreadsheet, filtered rows]
-synonyms: [export prompts, export citations, export opportunities]
+synonyms: [export prompts, export citations, export opportunities, send to sheets]
 plan: all
-updated: 2026-11-26
-last_checked: 2026-11-26
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
-app_version: 0.3.0
+app_version: 0.4.0
 approved: false
 sources: [web/src/components/google-sheets-export.tsx]
 ---
 
-Export the rows and columns of a filtered Tracked Prompts, Citations or Content Opportunities report to Google Sheets.
+Send the rows and columns of a filtered Tracked Prompts, Citations or Content Opportunities view to Google Sheets. The export has the same rows and columns as Export CSV.
 
-## Connect Google Sheets
+## Connect your Google account
 
-An admin or manager can connect their Google account in **Settings > Integrations**. In **Brand settings > Integrations**, choose the sign-in for this brand. The person who authorized that sign-in can use it to export reports for brands they can see. A sign-in from before personal authorization was available must be reconnected. On a self-hosted installation, the card shows when Google Sheets needs configuration.
+Each person connects their own Google account in **Settings > Integrations > Google Sheets**. It is yours alone: teammates see their own connection there, and no one else can use or disconnect yours. Anyone who can see a brand can export its reports this way. Ansvisor asks Google only for access to the spreadsheets it creates for you, not to the rest of your Drive. On a self-hosted installation, the card says when Google Sheets needs setting up.
 
 ## Export a report
 
-Apply filters and choose **Export to Google Sheets**. Export up to 10,000 data rows at a time. Leave the address empty to create a spreadsheet in your Drive, or paste the address of a spreadsheet you can edit. Each export makes a new tab. Choose **Open exported sheet** to see the result. The next export from the same view offers the last spreadsheet used in this browser for this brand and sign-in.
+Apply the filters you want and choose the **Export to Google Sheets** icon beside Export CSV. Leave the address empty to create a new spreadsheet in your Drive, named after the report in your language. To add to a spreadsheet an earlier export made, paste its address. Each export adds a new tab, and your other tabs stay as they are. Choose **Open exported sheet** to see it. Next time, the same view offers the last spreadsheet you used in this browser. One export takes up to 10,000 rows.

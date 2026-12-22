@@ -52,11 +52,24 @@ vi.mock('../hubspot/connection.js', () => ({ HUBSPOT: 'hubspot', ...conn }));
 vi.mock('../content-published.js', () => ({
   markDeliveryPublished: async (send, url) => db.published.push({ id: send.id, url }),
 }));
+// The brands with HubSpot connected, and which of them are tracked (sweepHubspotPublished).
+const sweep = vi.hoisted(() => ({ connected: [], tracked: new Set(), asked: [] }));
+vi.mock('../brand-integrations.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  connectedBrands: async () => sweep.connected,
+}));
+vi.mock('../active-subscriptions.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  trackedBrandFilter: async (ids) => {
+    sweep.asked.push(ids);
+    return (id) => sweep.tracked.has(id);
+  },
+}));
 
 const { HubspotError } = await import('../hubspot/client.js');
 const { headHtml, listBlogs, liveUrl, postOf, toHubspotBody } = await import('./hubspot-blog.js');
 const { brandPlanHasHubspot, sendToHubspot } = await import('./hubspot-delivery.js');
-const { checkHubspotPublished } = await import('./hubspot-status.js');
+const { checkHubspotPublished, sweepHubspotPublished } = await import('./hubspot-status.js');
 
 /** A fake HubSpot: routes by `METHOD path`; an answer may be an error or a function of the body. */
 function fakeHubspot(routes) {
@@ -296,5 +309,22 @@ describe('checkHubspotPublished', () => {
     });
     expect(await checkHubspotPublished('b1', { request })).toEqual({ checked: 0, published: [] });
     expect(conn.markSignInRefused).toHaveBeenCalledWith('acc-1');
+  });
+});
+
+/**
+ * The daily check reads only tracked brands (2026-12-12): on a plan, not a
+ * demo brand, not paused (trackedBrandFilter).
+ */
+describe('sweepHubspotPublished', () => {
+  it("checks the tracked brands with HubSpot connected, never a paused or unpaid one's", async () => {
+    sweep.connected = [{ brandId: 'b1' }, { brandId: 'b-paused' }, { brandId: 'b-unpaid' }];
+    sweep.tracked = new Set(['b1']);
+    sweep.asked.length = 0;
+    conn.hubspotConnection.mockReset().mockResolvedValue({ connected: false });
+
+    expect(await sweepHubspotPublished()).toEqual({ brands: 1, published: 0 });
+    expect(sweep.asked).toEqual([['b1', 'b-paused', 'b-unpaid']]);
+    expect(conn.hubspotConnection.mock.calls).toEqual([['b1']]);
   });
 });

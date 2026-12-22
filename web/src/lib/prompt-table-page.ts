@@ -1,0 +1,207 @@
+/**
+ * One page of the Tracked Prompts table, built on the server (Scale PR 5).
+ *
+ * A brand with thousands of prompts no longer sends its whole roster to the
+ * browser: the server reads it as the page does today (getPromptsPageData),
+ * runs the same search, filters and order (prompt-table.ts), and answers the
+ * rows of one page with their figures, how many rows match, and the counts
+ * the filter menus show. Pure: the route caches the read and calls this.
+ */
+
+import type { PromptsPageData } from '@/lib/actions/prompt';
+import { stageOfIntent, type FunnelStage } from '@/lib/funnel-stages';
+import { promptDemandDetails, type PromptDemandDetail } from '@/lib/prompt-demand-level';
+import { stageSummaries, type StageFilter, type StageSummary } from '@/lib/prompt-stage-filter';
+import { matrixLocations } from '@/lib/prompt-location-matrix';
+import { countByStatus, promptStatus, type PromptStatusFilter } from '@/lib/prompt-status';
+import type { PromptMoveSets } from '@/lib/prompt-moves';
+import {
+  countPerformance,
+  orderPrompts,
+  performancePrompts,
+  searchPrompts,
+  stagePrompts,
+  tagOptionsOf,
+  type PerformanceFilter,
+  type WorkFilter,
+} from '@/lib/prompt-table';
+import type { SortDir } from '@/app/[locale]/(dashboard)/dashboard/prompts/prompt-sort';
+import type { Prompt, PromptVolume } from '@/types';
+
+export interface PromptTableQuery {
+  /** 0-based. A page past the last shows the last. */
+  page: number;
+  pageSize: number;
+  search: string;
+  status: PromptStatusFilter;
+  work: WorkFilter;
+  tags: string[];
+  tagMatch: 'all' | 'any';
+  stage: StageFilter;
+  performance: PerformanceFilter;
+  /** The URL's `sort`; null until a header is clicked. */
+  sort: string | null;
+  dir: SortDir;
+  board: boolean;
+}
+
+export interface PromptTablePage {
+  rows: Prompt[];
+  /** The figures of the rows on this page only. */
+  visibility: PromptsPageData['visibility'];
+  positions: PromptsPageData['positions'];
+  volumes: PromptVolume[];
+  demand: Record<string, PromptDemandDetail>;
+  improving: PromptsPageData['improving'];
+  /** Rows matching the search and filters, on every page. */
+  total: number;
+  page: number;
+  pageSize: number;
+  /** For the title and the Status menu, out of every prompt. */
+  statusCounts: Record<PromptStatusFilter, number>;
+  performanceCounts: Record<PerformanceFilter, number>;
+  stageSummary: Record<StageFilter, StageSummary>;
+  tagOptions: string[];
+  /** Every prompt's count, as the page's usage line reads `allPrompts.length`. */
+  promptCount: number;
+  quota: PromptsPageData['quota'];
+  volumesDegraded: boolean;
+  visibilityDegraded: boolean;
+  withoutAnswers?: PromptsPageData['withoutAnswers'];
+  tableViews?: PromptsPageData['tableViews'];
+}
+
+function pick<T>(all: Record<string, T>, ids: readonly string[]): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const id of ids) if (id in all) out[id] = all[id];
+  return out;
+}
+
+export function buildPromptTablePage(
+  data: PromptsPageData,
+  query: PromptTableQuery,
+  now: number,
+  /** The prompts lost and won over the period, for Lost and Won; null when unread. */
+  moves: PromptMoveSets | null = null,
+): PromptTablePage {
+  const prompts = data.promptSets.flatMap((ps) => ps.prompts);
+  const volumeById = new Map(data.volumes.map((v) => [v.promptId, v]));
+  const demandById = promptDemandDetails(prompts, volumeById);
+  const stageOf = (p: Prompt): FunnelStage | null =>
+    stageOfIntent(volumeById.get(p.id)?.intent) ?? p.funnelStage ?? null;
+
+  const searched = searchPrompts(
+    prompts,
+    {
+      search: query.search,
+      status: query.status,
+      work: query.work,
+      tags: query.tags,
+      tagMatch: query.tagMatch,
+      board: query.board,
+    },
+    (p) => p.workStatus,
+    now,
+  );
+  const staged = stagePrompts(searched, query.stage, stageOf);
+  const filtered = orderPrompts(
+    staged,
+    { performance: query.performance, rawSort: query.sort, dir: query.dir },
+    {
+      visibility: data.visibility,
+      positions: data.positions,
+      demandOf: (id) => demandById.get(id)?.total ?? null,
+      moves,
+    },
+    now,
+  );
+
+  // The two menus count for each other, as on the page: the stages out of
+  // the performance picked.
+  const stageSummary = stageSummaries(
+    performancePrompts(searched, query.performance, data.positions, moves),
+    stageOf,
+    (p) => (data.visibility[p.id] ? (data.visibility[p.id].score ?? 0) : null),
+  );
+
+  const lastPage = Math.max(0, Math.ceil(filtered.length / query.pageSize) - 1);
+  const page = Math.min(Math.max(0, query.page), lastPage);
+  const rows = filtered.slice(page * query.pageSize, (page + 1) * query.pageSize);
+  const ids = rows.map((p) => p.id);
+
+  const demand: Record<string, PromptDemandDetail> = {};
+  for (const id of ids) {
+    const d = demandById.get(id);
+    if (d) demand[id] = d;
+  }
+
+  return {
+    rows,
+    visibility: pick(data.visibility, ids),
+    positions: pick(data.positions, ids),
+    volumes: ids.flatMap((id) => volumeById.get(id) ?? []),
+    demand,
+    improving: pick(data.improving, ids),
+    total: filtered.length,
+    page,
+    pageSize: query.pageSize,
+    statusCounts: countByStatus(prompts, now),
+    performanceCounts: countPerformance(staged, data.positions, moves),
+    stageSummary,
+    tagOptions: tagOptionsOf(prompts),
+    promptCount: prompts.length,
+    quota: data.quota,
+    volumesDegraded: data.volumesDegraded,
+    visibilityDegraded: data.visibilityDegraded,
+    ...(data.withoutAnswers !== undefined ? { withoutAnswers: data.withoutAnswers } : {}),
+    ...(data.tableViews !== undefined ? { tableViews: data.tableViews } : {}),
+  };
+}
+
+/**
+ * What the page needs of every prompt when a large brand's table pages on
+ * the server: the counts and the few prompts the banners and cards name,
+ * instead of the whole roster (Scale PR 5).
+ */
+export interface PromptRosterSummary {
+  promptCount: number;
+  statusCounts: Record<PromptStatusFilter, number>;
+  /** The New and Waiting prompts: the usage cards' and the waiting banner's. */
+  notable: Prompt[];
+  /** The tracked prompt asked most that the brand never shows up in; Chat's. */
+  unseen: { id: string; text: string } | null;
+  /** The locations the prompts track, most tracked first. */
+  locations: string[];
+  /** Every prompt's text, for Add prompt's duplicate check. */
+  texts: string[];
+  /** Whether a prompt is asked more than once a day: the Runs column. */
+  multipleRuns: boolean;
+}
+
+/** At most this many New and Waiting prompts: the banners name a few. */
+const NOTABLE_MAX = 500;
+
+export function buildPromptRosterSummary(data: PromptsPageData, now: number): PromptRosterSummary {
+  const prompts = data.promptSets.flatMap((ps) => ps.prompts);
+  const notable: Prompt[] = [];
+  for (const p of prompts) {
+    if (notable.length >= NOTABLE_MAX) break;
+    const status = promptStatus(p, now);
+    if (status === 'new' || status === 'waiting') notable.push(p);
+  }
+  let unseen: Prompt | null = null;
+  for (const p of prompts) {
+    const v = data.visibility[p.id];
+    if (!v || v.runs === 0 || v.visibleRuns !== 0) continue;
+    if (!unseen || v.runs > data.visibility[unseen.id].runs) unseen = p;
+  }
+  return {
+    promptCount: prompts.length,
+    statusCounts: countByStatus(prompts, now),
+    notable,
+    unseen: unseen ? { id: unseen.id, text: unseen.text } : null,
+    locations: matrixLocations(prompts),
+    texts: prompts.map((p) => p.text),
+    multipleRuns: prompts.some((p) => (p.dailyRuns ?? 1) > 1),
+  };
+}

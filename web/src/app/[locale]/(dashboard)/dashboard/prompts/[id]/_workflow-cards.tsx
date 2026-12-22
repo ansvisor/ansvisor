@@ -11,7 +11,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { ContentOpportunity } from '@/types';
 import { useCallback, useState } from 'react';
-import { IMPACT_COLORS } from '@/components/content/opportunity-detail';
+import { IMPACT_DOT } from '@/components/content/opportunity-badges';
+import { DotBadge } from '@/components/ui/dot-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -415,9 +416,9 @@ export function ContentOpportunitiesCard({
                     {opp.title}
                   </Link>
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className={cn('text-xs', IMPACT_COLORS[opp.impact])}>
+                    <DotBadge tone={IMPACT_DOT[opp.impact] ?? 'muted'}>
                       {t(`impact.${opp.impact}` as 'impact.high' | 'impact.medium' | 'impact.low')}
-                    </Badge>
+                    </DotBadge>
                     <Badge
                       variant="outline"
                       className="text-xs"

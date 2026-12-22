@@ -1,10 +1,19 @@
 import { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import messages from '../../../messages/en.json';
 import { Sheet, SheetContent, SheetTitle } from './sheet';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
+
+/** The close button's hidden text comes from the messages. */
+const withIntl = (node: React.ReactNode) => (
+  <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+    {node}
+  </NextIntlClientProvider>
+);
 
 let container: HTMLDivElement;
 let root: Root;
@@ -23,11 +32,13 @@ afterEach(() => {
 async function sheet(side?: 'start' | 'end' | 'left' | 'right') {
   await act(async () =>
     root.render(
-      <Sheet open>
-        <SheetContent side={side}>
-          <SheetTitle>Guide</SheetTitle>
-        </SheetContent>
-      </Sheet>,
+      withIntl(
+        <Sheet open>
+          <SheetContent side={side}>
+            <SheetTitle>Guide</SheetTitle>
+          </SheetContent>
+        </Sheet>,
+      ),
     ),
   );
   return document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!;
@@ -66,12 +77,14 @@ describe('a sheet kept mounted', () => {
     const render = (open: boolean) =>
       act(async () =>
         root.render(
-          <Sheet open={open}>
-            <SheetContent keepMounted>
-              <SheetTitle>Guide</SheetTitle>
-              <Reads />
-            </SheetContent>
-          </Sheet>,
+          withIntl(
+            <Sheet open={open}>
+              <SheetContent keepMounted>
+                <SheetTitle>Guide</SheetTitle>
+                <Reads />
+              </SheetContent>
+            </Sheet>,
+          ),
         ),
       );
     await render(false);

@@ -422,3 +422,92 @@ describe('ActionTable New mark', () => {
     expect(container.querySelector('[data-new-mark]')).toBeNull();
   });
 });
+
+describe('ActionTable boxes', () => {
+  const second = { ...action, id: 'a2', actionNo: 8 };
+  const boxes = () => [
+    ...container.querySelectorAll<HTMLElement>('[data-action="actions.select"]'),
+  ];
+  const all = () => container.querySelector<HTMLElement>('[data-action="actions.selectAll"]')!;
+
+  it('has no boxes without the ticked set', () => {
+    render();
+    expect(boxes()).toHaveLength(0);
+    expect(container.querySelector('[data-action="actions.selectAll"]')).toBeNull();
+  });
+
+  it('ticks a row without opening it, and the header box ticks or clears every row shown', async () => {
+    const onCheckedChange = vi.fn();
+    render({ actions: [action, second], checkedIds: new Set(['a2']), onCheckedChange });
+    expect(boxes().map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+    // One of two ticked: a dash, not a tick.
+    expect(all().getAttribute('aria-checked')).toBe('mixed');
+    expect(container.querySelectorAll('tbody tr')[1].getAttribute('data-state')).toBe('selected');
+
+    await act(async () => boxes()[0].click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1'], true);
+    expect(onSelect).not.toHaveBeenCalled();
+    await act(async () => all().click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1', 'a2'], true);
+
+    render({ actions: [action, second], checkedIds: new Set(['a1', 'a2']), onCheckedChange });
+    expect(all().getAttribute('aria-checked')).toBe('true');
+    await act(async () => all().click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1', 'a2'], false);
+  });
+});
+
+describe('ActionTable proof tags (Proof Engine PR 3)', () => {
+  it('says Proven with the net effect, or Measuring, beside the status', () => {
+    render({
+      actions: [action, { ...action, id: 'a2', actionNo: 8 }, { ...action, id: 'a3', actionNo: 9 }],
+      proofs: { a1: { kind: 'proven', effect: 6.2 }, a2: { kind: 'measuring' } },
+    });
+    const tags = [...container.querySelectorAll<HTMLElement>('[data-proof-tag]')];
+    expect(tags.map((tag) => tag.textContent)).toEqual(['Proven +6.2 pts', 'Measuring']);
+    expect(tags[0].title).toBe(
+      'Measured against similar untouched prompts, with Medium or High confidence.',
+    );
+  });
+
+  it('shows none before they are read', () => {
+    render();
+    expect(container.querySelector('[data-proof-tag]')).toBeNull();
+  });
+});
+
+describe("on the list's card (owner, 11 Dec 2026)", () => {
+  it('scrolls its rows inside the card under a header that stays, with no frame of its own', () => {
+    render({ actions: [action] });
+    const scroller = container.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(scroller.className).toContain('max-h-[calc(100dvh-12rem)]');
+    expect(container.querySelector('table')!.className).toContain('[&_thead_th]:sticky');
+    expect(container.querySelector('[data-slot="action-table"]')!.className).not.toContain(
+      'border',
+    );
+  });
+});
+
+describe('ActionTable Result column (History moved into Actions, PR 6b)', () => {
+  it('shows what was measured on a completed action, a dash on the rest, only when asked', () => {
+    render({
+      actions: [
+        { ...action, status: 'completed', outcome: 'improved' },
+        { ...action, id: 'a2', actionNo: 8, status: 'completed', outcome: 'pending_measurement' },
+        { ...action, id: 'a3', actionNo: 9, status: 'dismissed', outcome: 'pending_measurement' },
+      ],
+      showResult: true,
+    });
+    expect(container.textContent).toContain('Result');
+    const cells = [...container.querySelectorAll('[data-slot="action-result"]')].map(
+      (cell) => cell.textContent,
+    );
+    expect(cells).toEqual(['Improved', 'Not measured', '—']);
+  });
+
+  it('has no Result column otherwise', () => {
+    render();
+    expect(container.querySelector('[data-slot="action-result"]')).toBeNull();
+  });
+});

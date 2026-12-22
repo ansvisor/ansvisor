@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  answerReach,
   averagePosition,
   changeBasis,
   isLowSample,
@@ -9,6 +10,7 @@ import {
   parseMentionsOverview,
   relativeChange,
   sentimentSplit,
+  type MentionsOverview,
 } from './mentions-overview';
 
 const raw = {
@@ -227,5 +229,53 @@ describe('changeBasis', () => {
       current: all,
       previous: prevAll,
     });
+  });
+});
+
+describe('answerReach', () => {
+  const totals = (answers: number, mentions: number, positive: number, negative: number) =>
+    ({ answers, mentions, positive, negative }) as MentionsOverview['current'];
+  const rival = (name: string, mentions: number, coMentions: number) => ({
+    competitorId: name,
+    name,
+    mentions,
+    coMentions,
+    previousMentions: 0,
+  });
+
+  it('splits every answer into those naming you, by tone, and those that skip you', () => {
+    const reach = answerReach({ current: totals(100, 60, 30, 10), competitors: [] });
+    expect(reach).toEqual({
+      answers: 100,
+      named: 60,
+      positive: 30,
+      neutral: 20,
+      negative: 10,
+      skipped: 40,
+      rival: null,
+    });
+  });
+
+  it('names the rival AI names most often in the answers that skip you', () => {
+    const reach = answerReach({
+      current: totals(100, 60, 30, 10),
+      // Nike: 50 answers, 30 of them name you too → 20 without you.
+      // Asics: 45 answers, 20 name you → 25 without you, the most.
+      competitors: [rival('Nike', 50, 30), rival('Asics', 45, 20), rival('Brooks', 5, 5)],
+    });
+    expect(reach?.rival).toEqual({ name: 'Asics', answers: 25 });
+  });
+
+  it('names no rival when none is named without you, or nothing skips you', () => {
+    expect(
+      answerReach({ current: totals(100, 60, 30, 10), competitors: [rival('Nike', 9, 9)] })?.rival,
+    ).toBeNull();
+    expect(
+      answerReach({ current: totals(50, 50, 30, 10), competitors: [rival('Nike', 9, 0)] }),
+    ).toMatchObject({ skipped: 0, rival: null });
+  });
+
+  it('is null with no answers', () => {
+    expect(answerReach({ current: totals(0, 0, 0, 0), competitors: [] })).toBeNull();
   });
 });

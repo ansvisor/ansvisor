@@ -5,6 +5,17 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { sendSignedUpEvent } from '@/lib/resend-event';
 import { capturePostHog } from '@/lib/posthog-server';
 import type { SendOutcome } from '@/lib/send-outcome';
+import {
+  AD_CLICK_COOKIE,
+  AD_CLICK_KEY,
+  GA_CLIENT_ID_KEY,
+  GA_COOKIE,
+  SIGNUP_AD_CLICK_KEY,
+  adClickFromCookie,
+  adClickProperties,
+  gaClientIdFromCookie,
+  type AdClick,
+} from '@/lib/ga4/config';
 
 /**
  * The sign-up events, sent once per account from its first signed-in page
@@ -102,6 +113,34 @@ const CLAIM_ID_KEY = 'signup_claim_id';
 const CLAIM_SETTLE_MS = 1500;
 
 type SessionUser = Pick<User, 'id' | 'email' | 'created_at' | 'invited_at' | 'app_metadata'>;
+
+/**
+ * Where the sign-up came from, read from the browser's cookies by the
+ * layout: the ad click www handed the sign-up page (ft_*, AdClickCapture) and
+ * the GA client id (`_ga`). Kept in the account's app_metadata with its
+ * first claim (ad_click, ga_client_id: the purchase event's client id,
+ * lib/ga4/purchase.ts) and sent with PostHog's signed_up as ft_* properties.
+ * Both checked again here; either may be missing.
+ */
+export type SignupAttribution = { adClick: AdClick | null; gaClientId: string | null };
+
+/** The sign-up's attribution from a cookie jar (the layout's cookies()). */
+export function signupAttributionFrom(jar: {
+  get(name: string): { value: string } | undefined;
+}): SignupAttribution {
+  return {
+    adClick: adClickFromCookie(jar.get(AD_CLICK_COOKIE)?.value),
+    gaClientId: gaClientIdFromCookie(jar.get(GA_COOKIE)?.value),
+  };
+}
+
+const NO_ATTRIBUTION: SignupAttribution = { adClick: null, gaClientId: null };
+
+/** The ad click an e-mail sign-up sent with the account, checked as the cookie is. */
+function signupAdClickOf(user: Pick<User, 'user_metadata'>): AdClick | null {
+  const value = user.user_metadata?.[SIGNUP_AD_CLICK_KEY];
+  return typeof value === 'string' ? adClickFromCookie(value) : null;
+}
 type Meta = Record<string, unknown>;
 type Reason = string;
 
@@ -259,7 +298,7 @@ function logOutcome(event: 'welcome' | 'posthog', outcome: SendOutcome): void {
  * page tries again; one it may have taken (a 5xx, a timeout, a network error)
  * keeps its claim, for the same reason.
  */
-async function claimAndSend(id: string): Promise<void> {
+async function claimAndSend(id: string, attribution: SignupAttribution): Promise<void> {
   if (claiming.has(id)) return log('skip: in_progress');
   claiming.add(id);
   try {
@@ -275,8 +314,18 @@ async function claimAndSend(id: string): Promise<void> {
     const at = new Date(now).toISOString();
     const claimId = randomUUID();
     const meta = metaOf(current);
+    // The sign-up's attribution, kept with its first claim (never replaced):
+    // this browser's cookie, else what the e-mail sign-up sent with the
+    // account (a confirmation link opened in another browser), checked again.
+    const keep: Meta = {};
+    const adClick = attribution.adClick ?? signupAdClickOf(current);
+    if (adClick && !meta[AD_CLICK_KEY]) keep[AD_CLICK_KEY] = adClick;
+    if (attribution.gaClientId && !meta[GA_CLIENT_ID_KEY]) {
+      keep[GA_CLIENT_ID_KEY] = attribution.gaClientId;
+    }
     const writeFailed = await writeMeta(id, {
       ...meta,
+      ...keep,
       [CLAIM_ID_KEY]: claimId,
       ...(welcome
         ? { [WELCOME_CLAIM_KEY]: at, [WELCOME_TRIES_KEY]: triesOf(meta, WELCOME_TRIES_KEY) + 1 }
@@ -301,7 +350,12 @@ async function claimAndSend(id: string): Promise<void> {
 
     const [welcomeSent, posthogSent] = await Promise.all([
       sendWelcome ? sendSignedUpEvent(claimed) : null,
-      sendPosthog ? capturePostHog('signed_up', id, signupSource(claimed)) : null,
+      sendPosthog
+        ? capturePostHog('signed_up', id, {
+            ...signupSource(claimed),
+            ...adClickProperties((stayed[AD_CLICK_KEY] as AdClick | undefined) ?? null),
+          })
+        : null,
     ]);
     if (welcomeSent) logOutcome('welcome', welcomeSent);
     if (posthogSent) logOutcome('posthog', posthogSent);
@@ -339,7 +393,10 @@ let toldNoResendKey = false;
  * NEXT_PUBLIC_POSTHOG_KEY); without RESEND_API_KEY the server says so once
  * in its log, so a missing key shows.
  */
-export function sendSignupEventOnce(user: SessionUser): void {
+export function sendSignupEventOnce(
+  user: SessionUser,
+  attribution: SignupAttribution = NO_ATTRIBUTION,
+): void {
   try {
     if (!process.env.RESEND_API_KEY && !toldNoResendKey) {
       toldNoResendKey = true;
@@ -353,7 +410,7 @@ export function sendSignupEventOnce(user: SessionUser): void {
     const now = Date.now();
     const reasons = owed(user, now);
     if (reasons.welcome !== null && reasons.posthog !== null) return logSkip(user, reasons, now);
-    after(() => claimAndSend(user.id));
+    after(() => claimAndSend(user.id, attribution));
     log(`scheduled: ${which(reasons.welcome === null, reasons.posthog === null)}`);
   } catch (err) {
     log(`not_scheduled:${codeOf(err)}`, 'error');

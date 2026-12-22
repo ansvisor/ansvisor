@@ -167,12 +167,12 @@ const box = (inner) =>
 const button = (href, label, primary = true) =>
   `<a href="${escapeHtml(href)}" style="${
     primary
-      ? 'background:#111827;color:#ffffff;'
-      : 'background:#ffffff;color:#111827;border:1px solid #d1d5db;'
+      ? 'background:#1C1A17;color:#ffffff;'
+      : 'background:#ffffff;color:#1C1A17;border:1px solid #E2DED6;'
   }text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;margin:0 8px 8px 0;">${escapeHtml(label)}</a>`;
 
 const footer = (sender, t) =>
-  `<p style="font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:16px;">${t('schedule.footer', { sender: escapeHtml(sender) })}</p>`;
+  `<p style="font-size:12px;color:#6E685E;border-top:1px solid #EBE6DE;padding-top:16px;">${t('schedule.footer', { sender: escapeHtml(sender) })}</p>`;
 
 /**
  * A run's result (CHAT-12 item 19).
@@ -190,16 +190,16 @@ export function renderScheduleResultEmail({
 }) {
   const t = translator(locale);
   const lines = summary.length
-    ? `<ul style="font-size:14px;color:#111827;margin:0 0 16px 0;padding-left:20px;">${summary
+    ? `<ul style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;padding-left:20px;">${summary
         .map((line) => `<li style="margin:0 0 6px 0;">${escapeHtml(line)}</li>`)
         .join('')}</ul>`
     : '';
   const file = attached ? t('schedule.attached') : t('schedule.openToRead');
   const html = box(`
-  <h1 style="font-size:18px;color:#111827;margin:0 0 8px 0;">${escapeHtml(title)}</h1>
-  <p style="font-size:14px;color:#4b5563;margin:0 0 16px 0;">${t('schedule.ran')}</p>
+  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 8px 0;">${escapeHtml(title)}</h1>
+  <p style="font-size:14px;color:#464442;margin:0 0 16px 0;">${t('schedule.ran')}</p>
   ${lines}
-  <p style="font-size:14px;color:#111827;margin:0 0 16px 0;">${file}</p>
+  <p style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;">${file}</p>
   <div style="margin:24px 0;">${button(chatUrl, t('schedule.openInChat'))}${button(jobUrl, t('schedule.pause'), false)}</div>
   ${footer(sender, t)}`);
   return { subject: t('schedule.subject', { title }), html };
@@ -225,9 +225,9 @@ export function renderScheduleProblemEmail({
   const head = t(failed ? 'schedule.failedTitle' : 'schedule.pausedTitle', { title });
   const next = failed ? t('schedule.failedNext') : t('schedule.pausedNext');
   const html = box(`
-  <h1 style="font-size:18px;color:#111827;margin:0 0 8px 0;">${escapeHtml(head)}</h1>
-  <p style="font-size:14px;color:#111827;margin:0 0 16px 0;">${escapeHtml(reason)}</p>
-  <p style="font-size:14px;color:#4b5563;margin:0 0 16px 0;">${next}</p>
+  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 8px 0;">${escapeHtml(head)}</h1>
+  <p style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;">${escapeHtml(reason)}</p>
+  <p style="font-size:14px;color:#464442;margin:0 0 16px 0;">${next}</p>
   <div style="margin:24px 0;">${button(jobUrl, failed ? t('schedule.retry') : t('schedule.openJob'))}${button(chatUrl, t('schedule.openInChat'), false)}</div>
   ${footer(sender, t)}`);
   return { subject: head, html };

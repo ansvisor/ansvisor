@@ -18,6 +18,7 @@ const TEMPLATES = [
   'executive_summary',
   'competitor_benchmark',
   'citation_sources',
+  'board_report',
 ] as const;
 
 const templateT = createTranslator({ locale: 'en', messages, namespace: 'reports.templates' });
@@ -33,7 +34,7 @@ export const REPORT_TOOLS = [
     class: 'write',
     area: 'reports',
     description:
-      "Make a report of the brand in Reports, from one of its templates over a period: weekly_visibility (KPIs, trend, share of voice), executive_summary (every section), competitor_benchmark or citation_sources. It's kept in Reports to open, share or download.",
+      "Make a report of the brand in Reports, from one of its templates over a period: weekly_visibility (KPIs, trend, share of voice), executive_summary (every section), competitor_benchmark, citation_sources, or board_report (one page for a board: KPIs, trend, share of voice, AI traffic and AI revenue). It's kept in Reports to open, share or download.",
     defaultPolicy: 'ask_full_auto',
     maxPolicy: 'always',
     minRole: 'manager',

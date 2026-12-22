@@ -10,13 +10,21 @@ const runs = vi.hoisted(() => ({ inProgress: [], error: null, reads: 0 }));
 vi.mock('../config/supabase.js', () => ({
   default: {
     from: () => {
+      let since = null;
       const chain = {
         select: () => chain,
         eq: () => chain,
         is: () => chain,
+        gte: (_col, value) => {
+          since = value;
+          return chain;
+        },
         limit: async () => {
           runs.reads++;
-          return { data: runs.error ? null : runs.inProgress, error: runs.error };
+          const rows = runs.inProgress.filter(
+            (r) => !since || !r.started_at || r.started_at >= since,
+          );
+          return { data: runs.error ? null : rows, error: runs.error };
         },
       };
       return chain;
@@ -139,6 +147,13 @@ describe('noteAnswerOutsideRun (a callback’s answer)', () => {
     expect(await flushOutOfRunRollups('b1')).toBe(false);
     await vi.advanceTimersByTimeAsync(OUT_OF_RUN_REFRESH_MS);
     expect(refreshBrandDays).not.toHaveBeenCalled();
+  });
+
+  it('notes the answer when the only unstamped run is a crashed one, hours old', async () => {
+    runs.inProgress = [{ id: 'run-0', started_at: '2026-12-01T06:00:00.000Z' }];
+    await noteAnswerOutsideRun('b1', '2026-12-01T09:00:00Z');
+    expect(await flushOutOfRunRollups('b1')).toBe(true);
+    expect(refreshBrandDays).toHaveBeenCalledWith('b1', '2026-12-01', '2026-12-01');
   });
 
   it('notes the answer when the run cannot be read', async () => {

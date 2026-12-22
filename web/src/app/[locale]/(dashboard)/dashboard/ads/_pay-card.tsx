@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Link } from '@/i18n/navigation';
 import type { AdsAdDraft, AdsOpportunity } from '@/lib/ads/api';
+import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { brandFactsPath } from '@/lib/content/brand-facts';
 import { cn } from '@/lib/utils';
 import type { AdsFailure, AdsHalf } from './_do-both';
@@ -23,7 +24,8 @@ function failure({ code, why }: AdsFailure) {
 
 /**
  * The drawer's Pay card (ADS-01 §3.2, mockup), for Pay and Earn + pay: the
- * saved drafts, ChatGPT, Google, Microsoft, each with its gate result, Copy
+ * saved drafts, ChatGPT, Google, Microsoft (ChatGPT alone while Google Ads
+ * isn't live, lib/ads/channels.ts), each with its gate result, Copy
  * and, for those who can write, Edit, which asks Chat to rewrite it. A
  * channel's name scrolls to its draft. Without drafts, Create (`half`, "Do
  * both"'s Pay half) for those who can write, saying why when refused. The
@@ -100,7 +102,9 @@ export function AdsPayCard({
       </div>
       {drafts.length === 0 ? (
         <>
-          <p className="text-muted-foreground">{t(canCreate ? 'intro' : 'none')}</p>
+          <p className="text-muted-foreground">
+            {t(canCreate ? (GOOGLE_ADS_LIVE ? 'intro' : 'introChatGpt') : 'none')}
+          </p>
           {failed && <p role="alert">{t(failed)}</p>}
           <div className="flex flex-wrap gap-1.5">
             {failed === 'factsNeeded' && (

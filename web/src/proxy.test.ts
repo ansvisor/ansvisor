@@ -71,6 +71,17 @@ describe('proxy', () => {
     const res = await proxy(new NextRequest('https://app.example.com/'));
     expect(new URL(res.headers.get('location')!).pathname).toBe('/sign-in');
   });
+
+  it('keeps an ad click on the way from the app’s address to sign-in', async () => {
+    const res = await proxy(
+      new NextRequest('https://app.example.com/?gclid=Cj0_abc&_gl=1*x9*_ga*MTE&ft_src=google'),
+    );
+    const location = new URL(res.headers.get('location')!);
+    expect(location.pathname).toBe('/sign-in');
+    expect(location.searchParams.get('gclid')).toBe('Cj0_abc');
+    expect(location.searchParams.get('_gl')).toBe('1*x9*_ga*MTE');
+    expect(location.searchParams.get('ft_src')).toBe('google');
+  });
 });
 
 /**

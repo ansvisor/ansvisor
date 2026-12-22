@@ -19,6 +19,11 @@ let ranges;
 const paged = (rows, range) => (range ? rows.slice(range[0], range[1] + 1) : rows.slice(0, 1000));
 
 /** A table as the service role reads it: `eq`, `neq` and `in` keep the rows that match. */
+// The workspace's automatic job settings (automation-jobs.js, scale plan PR 6): every job on, nothing counted.
+vi.mock('../automation-jobs.js', () => ({
+  automationJobBlocked: async () => null,
+  recordJobUnits: async () => {},
+}));
 vi.mock('../../config/supabase.js', () => ({
   default: {
     rpc: (name, args) => {
@@ -346,6 +351,29 @@ describe('sweepCompetitorTimeline', () => {
     vi.unstubAllEnvs();
     expect(outcome).toMatchObject({ brands: 1, failed: 0 });
     expect(rpcCalls.map(([, args]) => args.p_brand_id)).toEqual([BRAND, BRAND]);
+  });
+
+  it('passes over a workspace whose competitor timeline is off or capped, and counts each brand read', async () => {
+    tables.competitors = [
+      {
+        id: 'c1',
+        brand_id: BRAND,
+        domain: 'rival.com',
+        brands: { organization_id: 'o1', is_active: true, is_demo: false },
+      },
+      {
+        id: 'c2',
+        brand_id: 'brand-2',
+        domain: 'other.com',
+        brands: { organization_id: 'o2', is_active: true, is_demo: false },
+      },
+    ];
+    const skipOrg = vi.fn(async (orgId) => (orgId === 'o2' ? 'cap' : false));
+    const record = vi.fn(async () => {});
+    const outcome = await sweepCompetitorTimeline({ now: NOW, read: reader({}), skipOrg, record });
+    expect(outcome).toMatchObject({ brands: 1, failed: 0 });
+    expect(rpcCalls.map(([, args]) => args.p_brand_id)).toEqual([BRAND, BRAND]);
+    expect(record).toHaveBeenCalledExactlyOnceWith('o1', 'competitor_timeline', 1);
   });
 
   it('reaches a brand past the first thousand competitors read', async () => {

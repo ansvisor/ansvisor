@@ -1,16 +1,20 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
-import { isCloud, isSubscriptionActive } from '../../config/plans.js';
+import { isCloud, isSubscriptionPaid } from '../../config/plans.js';
 import { brandOutsiders, brandReaders } from '../access.js';
 import { addressesByLanguage } from '../i18n.js';
 import { dispatchBrandWebhook } from '../webhook-dispatch.js';
-import { computePulseMetrics } from './metrics.js';
+import { computePulseMetrics, withoutSentiment } from './metrics.js';
 import { renderPulseEmail, sendPulseEmail } from './email.js';
+import { readLostWeek } from './lost.js';
+import { readRivals } from './rivals-read.js';
 import { skipsAsNotNotable } from './send-rules.js';
 import {
   brandChoices,
   chose,
   emailsOf,
+  justWelcomed,
+  outsideAddresses,
   sameAddress,
   uniqueAddresses,
   withoutSavers,
@@ -173,15 +177,25 @@ const FREQUENCY_ORDER = ['daily', 'notable', 'weekly'];
  * Who is mailed a brand's pulse at `frequency` (00554): the brand's own
  * audience when it is the brand's frequency (resolveRecipients, less the
  * people who saved their own choices), and the people who chose it.
+ *
+ * Weekly and When notable reach the team in the weekly summary
+ * instead (carriedOverChoices, notifications/weekly-summary.js): at those
+ * frequencies the brand's audience is only its outside recipients, and
+ * nobody who chose Weekly is mailed here.
  */
 export async function pulseRecipients({ organizationId, brandId, settings, choices, frequency }) {
   const brandFrequency = settings?.frequency ?? 'notable';
   const addresses = [];
   if (frequency === brandFrequency) {
-    const list = await resolveRecipients(organizationId, settings, brandId);
-    addresses.push(...(await withoutSavers(list, choices.savers)));
+    const list = await withoutSavers(
+      await resolveRecipients(organizationId, settings, brandId),
+      choices.savers,
+    );
+    addresses.push(
+      ...(frequency === 'daily' ? list : await outsideAddresses(organizationId, brandId, list)),
+    );
   }
-  addresses.push(...(await emailsOf(chose(choices.people, frequency))));
+  if (frequency !== 'weekly') addresses.push(...(await emailsOf(chose(choices.people, frequency))));
   return uniqueAddresses(addresses);
 }
 
@@ -195,22 +209,22 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
 
     const { data: brand } = await supabaseAdmin
       .from('brands')
-      .select('id, name, organization_id, is_active, is_demo')
+      .select('id, name, organization_id, is_active, is_demo, sentiment_enabled')
       .eq('id', brandId)
       .single();
     if (!brand?.is_active) return { skipped: 'brand_inactive' };
     // A demo brand (00380) is sample data: nobody is mailed about it.
     if (brand.is_demo) return { skipped: 'demo_brand' };
 
-    // Hard requirement: never generate for orgs without an active or
-    // trialing subscription (self-host always passes — isSubscriptionActive
+    // Hard requirement: only paying workspaces get the Pulse, not free
+    // trials (owner 2026-12-20; self-host always passes — isSubscriptionPaid
     // short-circuits when not cloud).
     const { data: org } = await supabaseAdmin
       .from('organizations')
       .select('subscription_status')
       .eq('id', brand.organization_id)
       .single();
-    if (!isSubscriptionActive(org?.subscription_status)) {
+    if (!isSubscriptionPaid(org?.subscription_status)) {
       return { skipped: 'subscription_inactive' };
     }
 
@@ -231,8 +245,10 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
       : { savers: new Set(), people: new Map() };
     const due = new Set();
     if (frequency !== 'off' && isDue(frequency, now)) due.add(frequency);
+    // A teammate's Weekly comes in the weekly summary
+    // (notifications/weekly-summary.js), not as a pulse of its own.
     for (const choice of choices.people.values()) {
-      if (choice !== 'off' && isDue(choice, now)) due.add(choice);
+      if (choice !== 'off' && choice !== 'weekly' && isDue(choice, now)) due.add(choice);
     }
     if (due.size === 0) return { skipped: frequency === 'off' ? 'off' : 'not_weekly_day' };
 
@@ -258,10 +274,21 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
       ? await computePulseMetrics(brandId, { windowDays: 7, now: new Date() })
       : null;
     const metricsFor = (f) => (f === 'weekly' ? weekMetrics : dayMetrics);
+    // Staff turned the brand's sentiment off (00622): the pulse leaves it out.
+    if (brand.sentiment_enabled === false) {
+      withoutSentiment(dayMetrics);
+      withoutSentiment(weekMetrics);
+    }
 
     // Skip windows with no fresh tracking results.
     for (const f of [...due]) if (metricsFor(f).kpis.totalResults === 0) due.delete(f);
     if (due.size === 0) return { skipped: 'no_fresh_results' };
+
+    // A weekly pulse also lists the week's lost spots (lost.js): null when
+    // nothing was lost or the read fails, and the pulse goes all the same.
+    if (due.has('weekly')) weekMetrics.lost = await readLostWeek(brandId);
+    // And who passed the brand and whom it passed, with the action to win back (rivals.js).
+    if (due.has('weekly')) weekMetrics.rivals = await readRivals(brandId, weekMetrics);
 
     // Never mail the same window twice, whichever path fired (#701). The
     // pulse_date slot claimed above cannot see this: a recovery pulse dated to
@@ -298,14 +325,16 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
       if (metrics) metrics.warnings = metrics.warnings.filter((w) => !cooldown.has(w.key));
     }
 
-    // "Only when notable" still sends a brand's first pulse. A failed read
-    // counts as "not first", so a hiccup can't turn into an extra mail.
+    // The brand's first pulse: "Only when notable" still sends it, and the
+    // people "Your first results are ready" just reached wait for the next
+    // one. A failed read counts as "not first", so a hiccup can't turn into
+    // an extra mail.
+    const { count, error: countError } = await supabaseAdmin
+      .from('sent_pulses')
+      .select('id', { count: 'exact', head: true })
+      .eq('brand_id', brandId);
+    const isFirstPulse = !countError && count === 0;
     if (due.has('notable')) {
-      const { count, error: countError } = await supabaseAdmin
-        .from('sent_pulses')
-        .select('id', { count: 'exact', head: true })
-        .eq('brand_id', brandId);
-      const isFirstPulse = !countError && count === 0;
       if (skipsAsNotNotable({ frequency: 'notable', isFirstPulse, metrics: dayMetrics })) {
         due.delete('notable');
       }
@@ -323,14 +352,20 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
     // claim, and the catch-up sweep sends the pulse later, webhook included.
     const sends = [];
     if (isCloud()) {
+      // One new-customer e-mail a day: whoever got "Your first results are
+      // ready" lately skips the brand's first pulse. It is still recorded, so
+      // their next pulse follows their own setting.
+      const welcomed = isFirstPulse ? await justWelcomed(brand.organization_id, now) : new Set();
       for (const f of sendOrder) {
-        const to = await pulseRecipients({
-          organizationId: brand.organization_id,
-          brandId: brand.id,
-          settings,
-          choices,
-          frequency: f,
-        });
+        const to = (
+          await pulseRecipients({
+            organizationId: brand.organization_id,
+            brandId: brand.id,
+            settings,
+            choices,
+            frequency: f,
+          })
+        ).filter((address) => !welcomed.has(sameAddress(address)));
         if (to.length) sends.push({ frequency: f, metrics: metricsFor(f), to });
       }
     }

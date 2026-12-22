@@ -59,6 +59,7 @@ vi.mock('@/lib/mcp/data', async (importOriginal) => ({
 const { createMcpServer } = await import('./server');
 const { isReadTool } = await import('./subscription-gate');
 const { WRITE_TOOL_BRANDS, DemoBrandError } = await import('./demo-gate');
+const { BrandStoppedError } = await import('@/lib/subscription-guard');
 const { listBrandsFor, generateBriefFor } = await import('./data');
 
 const AUTH = {
@@ -88,6 +89,18 @@ const ON_DEMO: Record<string, Record<string, unknown>> = {
   mark_content_draft_published: { draft_id: 'draft-1', url: 'https://brewline.example/blog/' },
   approve_task_review: { review_id: 'review-1' },
   dismiss_task_review: { review_id: 'review-1' },
+  set_playbook_goal: { brand_id: 'demo-brand', goal: 'compare' },
+  assign_playbook_step: { brand_id: 'demo-brand', step: 'google', assignee_id: null },
+  skip_playbook_step: { brand_id: 'demo-brand', step: 'google', skipped: true },
+  add_topic: { brand_id: 'demo-brand', name: 'Pricing' },
+  rename_topic: { topic_id: 'topic-1', name: 'Pricing and plans' },
+  add_competitors: {
+    brand_id: 'demo-brand',
+    competitors: [{ name: 'Rival', domain: 'rival.example' }],
+  },
+  remove_competitor: { brand_id: 'demo-brand', competitor_id: 'competitor-1' },
+  add_prompts: { brand_id: 'demo-brand', topic_id: 'topic-1', prompts: ['best crm'] },
+  pause_prompts: { brand_id: 'demo-brand', prompt_ids: ['prompt-1'] },
 };
 
 /** The handlers the SDK calls once a call's arguments are checked. */
@@ -115,6 +128,7 @@ beforeEach(() => {
       'other-demo': { organization_id: 'org-2', is_demo: true, demo_hidden_at: null },
     },
     topic_suggestions: { 'topic-suggestion-1': { brand_id: 'demo-brand' } },
+    topics: { 'topic-1': { brand_id: 'demo-brand' } },
     prompt_suggestions: { 'prompt-suggestion-1': { brand_id: 'demo-brand' } },
     content_opportunities: { 'opportunity-1': { brand_id: 'demo-brand' } },
     action_tasks: { 'task-1': { action_id: 'action-1' } },
@@ -204,6 +218,44 @@ describe('the MCP tools on the demo brand', () => {
     await expect(generateBriefFor(AUTH, 'opportunity-1')).rejects.toBeInstanceOf(DemoBrandError);
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+});
+
+// A brand Ansvisor staff stopped (00624): the same tools refuse it, with its own body.
+describe('the MCP tools on a brand Ansvisor stopped', () => {
+  beforeEach(() => {
+    rows.brands['demo-brand'] = {
+      organization_id: ORG,
+      is_demo: false,
+      demo_hidden_at: null,
+      name: 'Acme Two',
+      staff_stopped_at: '2026-12-14T10:00:00Z',
+    };
+  });
+
+  it('refuses each of them with brand_stopped, and runs nothing', async () => {
+    const registered = handlers();
+    for (const [name, args] of Object.entries(ON_DEMO)) {
+      const result = (await registered[name].handler(args, {})) as ToolResult;
+      expect(result.isError, name).toBe(true);
+      expect(body(result), name).toMatchObject({ code: 'brand_stopped' });
+    }
+    expect(data.runSiteAuditFor).not.toHaveBeenCalled();
+  });
+
+  it('refuses a brief on the REST route’s path too', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    await expect(generateBriefFor(AUTH, 'opportunity-1')).rejects.toBeInstanceOf(BrandStoppedError);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it('keeps reading it open', async () => {
+    const result = (await handlers().get_visibility_summary.handler(
+      { brand_id: 'demo-brand' },
+      {},
+    )) as ToolResult;
+    expect(result.isError).toBeUndefined();
   });
 });
 

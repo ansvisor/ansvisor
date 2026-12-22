@@ -2,9 +2,9 @@
  * Which of a brand's existing pages (lib/site-pages.js) might already cover a
  * cluster's need, and what to do about it (#857, Phase 2).
  *
- * Matching is lexical and cheap: it only narrows 500 pages down to a handful
- * of candidates. The model then reads those candidates next to the cluster
- * and makes the call — create, optimize, expand, refresh, consolidate or
+ * Matching is lexical and cheap, in any language (tokens): it only narrows
+ * the site's pages down to a handful of candidates. The model then reads
+ * those candidates next to the cluster and makes the call — create, optimize, expand, refresh, consolidate or
  * defend — so a near-miss here costs nothing worse than a candidate it
  * ignores.
  */
@@ -16,24 +16,73 @@ export const CANDIDATES_PER_CLUSTER = 8;
 
 export const DECISIONS = ['create', 'optimize', 'expand', 'refresh', 'consolidate', 'defend'];
 
-const STOPWORDS = new Set(
-  (
+/**
+ * The filler words of the languages brands write in, folded as tokens are
+ * (fold): question words, articles, "best", "guide" and the like, which
+ * every page and every need shares.
+ */
+const FILLER = {
+  en:
     'the and for with what which who how why when where are was were can could should would ' +
     'does did best top your you our their this that these those from into about than then ' +
     'them they its has have had not but all any more most some such only also very just ' +
-    'use using used get make way ways vs versus guide list 2024 2025 2026 2027'
-  ).split(' '),
+    'use using used get make way ways vs versus guide list',
+  tr:
+    've ile icin bir bu su ne nasil neden niye hangi hangisi en daha cok az gibi olan olarak ' +
+    'mi mu ki ya veya ama fakat her tum hepsi kadar sonra once ise iyi rehber rehberi liste ' +
+    'listesi nedir nelerdir neler nerede zaman sizin bizim icinde uzerine hakkinda',
+  de:
+    'und der die das den dem des ein eine einen einem einer fur mit wie was wer welche welcher ' +
+    'ist sind von zum zur auf bei aus nach uber oder aber auch beste besten ihr ihre unsere',
+  fr:
+    'les des une pour avec comment quel quelle quels quelles dans sur par est sont aux qui que ' +
+    'quoi meilleur meilleure meilleurs meilleures votre vos notre nos guide liste',
+  es:
+    'los las una unos unas para con como cual cuales que del por son mejor mejores sus nuestro ' +
+    'nuestra guia lista',
+  it: 'gli una per con come quale quali che del della dei delle sono migliore migliori nostro',
+  pt: 'uma para com como qual quais que dos das sao melhor melhores nosso nossa guia lista',
+  nl: 'het een voor met hoe wat welke van zijn beste onze',
+};
+
+/**
+ * A word as matching reads it: lower case, accents and marks taken off
+ * ("görünürlük" and a slug's "gorunurluk" alike), the Turkish dotless ı as
+ * i, ß as ss.
+ */
+export function fold(word) {
+  return String(word ?? '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}+/gu, '')
+    .replace(/ı/g, 'i')
+    .replace(/ß/g, 'ss');
+}
+
+const STOPWORDS = new Set(
+  Object.values(FILLER).join(' ').split(' ').map(fold).concat(['2024', '2025', '2026', '2027']),
 );
 
-/** Lower-cased word tokens worth matching on: three letters or more, no filler words. */
+/**
+ * A word's stem, cheaply and for any language: its first seven letters. An
+ * agglutinating language's endings (Turkish "ayakkabılar", "ayakkabıları")
+ * and a compound's or plural's (German, English) mostly start after them,
+ * and a near-miss costs only a candidate the model ignores.
+ */
+const STEM_LENGTH = 7;
+
+/**
+ * Word tokens worth matching on, in any language: folded (fold), three
+ * letters or more, no filler words, each cut to its stem.
+ */
 export function tokens(text) {
   const out = [];
-  for (const raw of String(text ?? '')
-    .toLowerCase()
-    .match(/[\p{L}\p{N}]+/gu) || []) {
+  for (const raw of fold(text).match(/[\p{L}\p{N}]+/gu) || []) {
     if (raw.length < 3 || STOPWORDS.has(raw)) continue;
     // A plain plural matches its singular: "tools" and "tool".
-    out.push(raw.length > 4 && raw.endsWith('s') && !raw.endsWith('ss') ? raw.slice(0, -1) : raw);
+    const word =
+      raw.length > 4 && raw.endsWith('s') && !raw.endsWith('ss') ? raw.slice(0, -1) : raw;
+    out.push(word.slice(0, STEM_LENGTH));
   }
   return out;
 }

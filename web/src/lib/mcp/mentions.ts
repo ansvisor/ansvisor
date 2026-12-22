@@ -102,6 +102,8 @@ interface OwnedBrand {
   name: string;
   /** The names tracking matches the brand by: its name and domains. */
   terms: string[];
+  /** False when staff turned its sentiment analysis off (00622). */
+  sentimentEnabled: boolean;
 }
 
 /**
@@ -113,16 +115,22 @@ async function ownedBrand(auth: McpAuthContext, brandId: string): Promise<OwnedB
   if (!auth.organizationId) return null;
   const { data } = await supabaseAdmin
     .from('brands')
-    .select('id, name, brand_domains(domain)')
+    .select('id, name, sentiment_enabled, brand_domains(domain)')
     .eq('id', brandId)
     .eq('organization_id', auth.organizationId)
     .maybeSingle();
   if (!data || !(await mayUseBrand(auth, data.id))) return null;
-  const row = data as { id: string; name: string; brand_domains?: { domain?: string }[] };
+  const row = data as {
+    id: string;
+    name: string;
+    sentiment_enabled?: boolean | null;
+    brand_domains?: { domain?: string }[];
+  };
   return {
     id: row.id,
     name: row.name,
     terms: [row.name, ...(row.brand_domains ?? []).map((d) => d.domain ?? '')].filter(Boolean),
+    sentimentEnabled: row.sentiment_enabled !== false,
   };
 }
 
@@ -141,6 +149,7 @@ export interface MentionFigures {
   promptsWithMentions: number;
   /** The brand's average place among the brands an answer names (1 = first). */
   averagePosition: number | null;
+  /** Null when staff turned the brand's sentiment analysis off (`sentimentOff`). */
   sentiment: {
     positive: number;
     neutral: number;
@@ -153,7 +162,7 @@ export interface MentionFigures {
     net: number | null;
     /** n under 20: quote the figure as a low sample and read no change into it. */
     lowSample: boolean;
-  };
+  } | null;
 }
 
 function figures(t: MentionTotals): MentionFigures {
@@ -179,8 +188,28 @@ function figures(t: MentionTotals): MentionFigures {
   };
 }
 
+/**
+ * Said on a read when staff turned the brand's sentiment analysis off (00622):
+ * its answers are saved neutral, so the read gives no tone or net sentiment.
+ */
+export const SENTIMENT_OFF_NOTE =
+  'Sentiment analysis is off for this brand: no tone or net sentiment is measured.';
+
+/** Whether the brand's sentiment analysis is on (00622); a brand not read counts as on. */
+export async function brandSentimentOn(brandId: string): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from('brands')
+    .select('sentiment_enabled')
+    .eq('id', brandId)
+    .maybeSingle();
+  return (data as { sentiment_enabled?: boolean | null } | null)?.sentiment_enabled !== false;
+}
+
 export interface MentionsSummary {
   brand: { id: string; name: string };
+  /** Set when staff turned the brand's sentiment off: every sentiment figure is null. */
+  sentimentOff?: true;
+  sentimentNote?: string;
   /** The window read, and the one of the same length before it that `previous` covers. */
   window: MentionsOverview['window'];
   current: MentionFigures;
@@ -263,7 +292,7 @@ export async function getMentionsSummaryFor(
     before.answers < LOW_SAMPLE_MENTIONS;
   const headline = mentionsHeadline(o);
 
-  return {
+  const summary: MentionsSummary = {
     brand: { id: brand.id, name: brand.name },
     window: o.window,
     current: figures(cur),
@@ -311,6 +340,22 @@ export async function getMentionsSummaryFor(
       mentionRate: round1(d.rate),
       netSentiment: whole(d.net),
     })),
+  };
+  return brand.sentimentEnabled ? summary : summaryWithoutSentiment(summary);
+}
+
+/** The summary of a brand whose sentiment staff turned off: no tone anywhere. */
+export function summaryWithoutSentiment(s: MentionsSummary): MentionsSummary {
+  return {
+    ...s,
+    sentimentOff: true,
+    sentimentNote: SENTIMENT_OFF_NOTE,
+    current: { ...s.current, sentiment: null },
+    previous: { ...s.previous, sentiment: null },
+    changes: { ...s.changes, netSentimentPoints: null },
+    headline: { ...s.headline, mover: null },
+    platforms: s.platforms.map((p) => ({ ...p, netSentiment: null, netSentimentChange: null })),
+    daily: s.daily.map((d) => ({ ...d, netSentiment: null })),
   };
 }
 
@@ -411,6 +456,9 @@ export interface MentionListItem {
 }
 
 export interface MentionList {
+  /** Set when staff turned the brand's sentiment off: no row has a sentiment, and none is filtered by. */
+  sentimentOff?: true;
+  sentimentNote?: string;
   total: number;
   prompts: number;
   page: number;
@@ -467,7 +515,7 @@ export async function listMentionsFor(
       : Math.max(0, Math.floor(params.offset));
   const { data, error } = await supabaseAdmin.rpc('mentions_list', {
     ...filterArgs(params),
-    p_sentiment: params.sentiment,
+    p_sentiment: brand.sentimentEnabled ? params.sentiment : undefined,
     p_competitor_id: params.competitorId || undefined,
     p_sort: params.sort ?? 'newest',
     p_limit: pageSize,
@@ -476,16 +524,23 @@ export async function listMentionsFor(
   if (error) throw new Error(error.message);
   const list = parseMentionsList(data, (response) => mentionExcerpt(response, brand.terms));
   if (!list) return null;
+  const mentions = list.rows.map(listItem);
   return {
+    ...(brand.sentimentEnabled
+      ? {}
+      : { sentimentOff: true as const, sentimentNote: SENTIMENT_OFF_NOTE }),
     total: list.total,
     prompts: list.prompts,
     page,
     pageSize,
-    mentions: list.rows.map(listItem),
+    mentions: brand.sentimentEnabled ? mentions : mentions.map((m) => ({ ...m, sentiment: null })),
   };
 }
 
 export interface MentionDetail {
+  /** Set when staff turned the brand's sentiment off: no sentiment or correction. */
+  sentimentOff?: true;
+  sentimentNote?: string;
   id: string;
   brandId: string;
   createdAt: string;
@@ -521,7 +576,7 @@ interface ResultRow {
   response: string | null;
   citations: unknown;
   prompts: { text?: string } | null;
-  brands: { organization_id?: string } | null;
+  brands: { organization_id?: string; sentiment_enabled?: boolean | null } | null;
 }
 
 interface StoredCompetitorMention {
@@ -580,7 +635,7 @@ export async function getMentionFor(
       .select(
         'id, brand_id, created_at, platform, model_used, region, sentiment, mention_count, ' +
           'mention_position, mentioned_entity_count, competitor_mentions, response, citations, ' +
-          'prompts(text), brands!inner(organization_id)',
+          'prompts(text), brands!inner(organization_id, sentiment_enabled)',
       )
       .eq('id', resultId)
       .eq('brands.organization_id', auth.organizationId)
@@ -597,8 +652,10 @@ export async function getMentionFor(
   const row = answer.data as unknown as ResultRow | null;
   if (!row || row.brands?.organization_id !== auth.organizationId) return null;
   if (!(await mayUseBrand(auth, row.brand_id))) return null;
+  const sentimentOn = row.brands?.sentiment_enabled !== false;
 
   return {
+    ...(sentimentOn ? {} : { sentimentOff: true as const, sentimentNote: SENTIMENT_OFF_NOTE }),
     id: row.id,
     brandId: row.brand_id,
     createdAt: row.created_at,
@@ -607,7 +664,7 @@ export async function getMentionFor(
     platformLabel: mentionPlatformLabel(row.platform),
     model: row.model_used,
     region: row.region,
-    sentiment: isMentionSentiment(row.sentiment) ? row.sentiment : null,
+    sentiment: sentimentOn && isMentionSentiment(row.sentiment) ? row.sentiment : null,
     timesNamed: row.mention_count ?? 0,
     position: row.mention_position,
     brandsNamed: row.mentioned_entity_count,
@@ -615,7 +672,8 @@ export async function getMentionFor(
     response: row.response ?? '',
     citations: Array.isArray(row.citations) ? (row.citations as Citation[]) : [],
     // A missing table (a database before 00160) reads as no correction.
-    sentimentOverride: correction.error ? null : parseSentimentOverride(correction.data),
+    sentimentOverride:
+      !sentimentOn || correction.error ? null : parseSentimentOverride(correction.data),
   };
 }
 
@@ -715,13 +773,20 @@ export async function overrideMentionSentimentFor(
   if (!auth.organizationId) return { error: 'missing', message: 'Answer not found' };
   const { data: owned, error: ownedError } = await supabaseAdmin
     .from('prompt_results')
-    .select('id, brand_id, brands!inner(organization_id)')
+    .select('id, brand_id, brands!inner(organization_id, sentiment_enabled)')
     .eq('id', resultId)
     .eq('brands.organization_id', auth.organizationId)
     .maybeSingle();
   if (ownedError) throw new Error(ownedError.message);
   if (!owned || !(await mayUseBrand(auth, owned.brand_id))) {
     return { error: 'missing', message: 'Answer not found' };
+  }
+  // Nothing to correct when staff turned the brand's sentiment off (00622).
+  const ownedBrandRow = (Array.isArray(owned.brands) ? owned.brands[0] : owned.brands) as {
+    sentiment_enabled?: boolean | null;
+  } | null;
+  if (ownedBrandRow?.sentiment_enabled === false) {
+    return { error: 'invalid', message: SENTIMENT_OFF_NOTE };
   }
 
   const { data, error } = await supabaseAdmin.rpc('override_mention_sentiment', {

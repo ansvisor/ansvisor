@@ -17,6 +17,7 @@ import {
   type ActionCategory,
   type ActionDismissReason,
   type ActionImpact,
+  type ActionOutcome,
   missingDismissReason,
   taskProgress,
   type ActionStatus,
@@ -31,8 +32,8 @@ import {
   affectedSummary,
   type KeptEntity,
 } from '@/lib/action-center/affected';
-import { readPromptDemand } from '@/lib/action-center/prompt-demand';
-import type { VolumeEstimate } from '@/lib/volume-estimate';
+import { readPromptDemandDetails } from '@/lib/action-center/prompt-demand';
+import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
 import { readAssignees } from '@/lib/action-center/assignees';
 import {
   currentTaskParams,
@@ -54,6 +55,16 @@ import {
 } from '@/lib/action-center/rows';
 import type { KpiTimeframe } from '@/lib/kpis/registry';
 import { parseImproveOutcome, type ImproveOutcome } from '@/lib/improve-outcome';
+import { SHIP_ROW_EMBEDS, measurementOf } from '@/lib/impact/report';
+import { proofOf, proofTagOf, type ActionProof, type ProofTag } from '@/lib/impact/proof';
+import {
+  changeRevenueFor,
+  parseChangeRevenue,
+  type AiChangeRevenue,
+  type ChangeRevenue,
+} from '@/lib/ai-ledger-changes';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
+import { hasFeature } from '@/config/plans';
 import {
   cleanTaskDetailsEdit,
   isTaskDetailsEdit,
@@ -102,6 +113,11 @@ export interface ActionItem {
   payload: Record<string, unknown>;
   kpiKeys: string[];
   assignee: ActionAssignee | null;
+  /**
+   * When a person took it on (00644): accepted from Suggested, or sent by
+   * them from another page. Null on the nightly pass's actions until then.
+   */
+  acceptedAt?: string | null;
   dueDate: string | null;
   createdAt: string;
   updatedAt: string;
@@ -118,6 +134,10 @@ export interface ActionItem {
    * (00432); null when it isn't stale. Shown only while the action is New.
    */
   staleAt?: string | null;
+  /** When it was completed (History moved into Actions, PR 6b). */
+  completedAt?: string | null;
+  /** What was measured once it closed: the List's Result column. */
+  outcome?: ActionOutcome | null;
   /** 0–100 (AC-006); null until the server has scored the action. */
   priorityScore: number | null;
   priorityLevel: PriorityLevel | null;
@@ -130,6 +150,11 @@ export interface ActionItem {
   startNow?: DraftMethod | null;
   /** What lights its dot (lib/page-dots.ts); read with the list only. */
   dotFacts?: ActionDotFacts;
+  /**
+   * An agent works on it: one of its tasks is an agent's (`mode = 'agent'`).
+   * Read with the list only; the Actions filter "Worked by" reads it.
+   */
+  agentWork?: boolean;
 }
 
 export async function getActions(brandId: string): Promise<ActionItem[]> {
@@ -153,7 +178,7 @@ export async function getActions(brandId: string): Promise<ActionItem[]> {
   const [tasksRes, signalsRes, profiles, entityCounts, dotSources] = await Promise.all([
     supabase
       .from('action_tasks')
-      .select('id, action_id, status, task_key')
+      .select('id, action_id, status, task_key, mode')
       .in('action_id', actionIds),
     // The signals that support each action now (AC-007): its open ones.
     supabase
@@ -177,7 +202,9 @@ export async function getActions(brandId: string): Promise<ActionItem[]> {
 
   const taskStatuses = new Map<string, string[]>();
   const taskRows = new Map<string, { id: string; taskKey: string | null; status: string }[]>();
+  const agentWork = new Set<string>();
   for (const task of tasksRes.data ?? []) {
+    if (task.mode === 'agent') agentWork.add(task.action_id);
     const statuses = taskStatuses.get(task.action_id) ?? [];
     statuses.push(task.status);
     taskStatuses.set(task.action_id, statuses);
@@ -211,6 +238,7 @@ export async function getActions(brandId: string): Promise<ActionItem[]> {
       ...item,
       startNow: startNowWork(taskRows.get(row.id) ?? [], item.payload)?.method ?? null,
       dotFacts: dotFacts.get(row.id),
+      agentWork: agentWork.has(row.id),
     };
   });
 }
@@ -274,6 +302,13 @@ export interface ActionDetail {
   chatHref?: string | null;
   /** Its newest agent and Run with Chat runs (UX-13), newest first. */
   runs?: ActionRun[];
+  /** What the impact ledger measured on the change it shipped (Proof Engine PR 3); null for none. */
+  proof?: ActionProof | null;
+  /**
+   * What AI visits to that change's page brought in the 30 days before it and
+   * after it (00620), for the Proof card's line; null without a record there.
+   */
+  proofRevenue?: { via: AiChangeRevenue['via']; change: ChangeRevenue } | null;
 }
 
 /**
@@ -313,38 +348,203 @@ export async function getActionSignals(brandId: string, actionId: string): Promi
   return readActionSignals(supabase, brandId, actionId);
 }
 
+/**
+ * The change an action shipped and what the impact ledger measured on it
+ * (ship_events, impact_measurements, 00421), read as the person (brand
+ * access, 00424): the action's first ship event, the one the ledger keeps
+ * (impact-ledger/manual.js). Null for none, or when it can't be read: the
+ * drawer opens without its Proof card.
+ */
+async function readActionProof(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  actionId: string,
+): Promise<ActionProof | null> {
+  try {
+    return await readFirstShip(supabase, brandId, actionId);
+  } catch (error) {
+    console.error(
+      '[action-center] could not read the action’s proof:',
+      error instanceof Error ? error.message : error,
+    );
+    return null;
+  }
+}
+
+async function readFirstShip(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  actionId: string,
+): Promise<ActionProof | null> {
+  const { data, error } = await supabase
+    .from('ship_events')
+    .select(
+      `id, title, kind, source, shipped_at, shipped_by, execution_mode, url, ${SHIP_ROW_EMBEDS}`,
+    )
+    .eq('brand_id', brandId)
+    .eq('action_id', actionId)
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true })
+    .limit(1);
+  if (error) throw new Error(error.message);
+  const row = (data ?? [])[0] as unknown as
+    | {
+        id: string;
+        title: string;
+        kind: string;
+        source: string;
+        shipped_at: string;
+        shipped_by: string | null;
+        execution_mode: string;
+        url: string | null;
+        actions: { action_no: number | null; brand_no: number | null } | null;
+        impact_measurements: Record<string, unknown> | Record<string, unknown>[] | null;
+      }
+    | undefined;
+  if (!row) return null;
+  return proofOf({
+    key: row.id,
+    title: row.title,
+    kind: row.kind,
+    source: row.source,
+    shipped_at: row.shipped_at,
+    shipped_by: row.shipped_by,
+    execution_mode: row.execution_mode,
+    url: row.url,
+    actionNo: row.actions?.action_no ?? null,
+    brandNo: row.actions?.brand_no ?? null,
+    measurement: measurementOf(row.impact_measurements),
+  });
+}
+
+/**
+ * The AI orders, forms and deals on the action's changed page in the 30 days
+ * before the change and after it (ai_revenue_by_change, 00620), read as the
+ * person (can_access_brand), HubSpot's deals with the plan's
+ * crm_integrations as the ledger reads them. Null when it can't be read:
+ * the Proof card stays as it is.
+ */
+async function readActionRevenue(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  actionId: string,
+): Promise<AiChangeRevenue | null> {
+  try {
+    const { data: brand, error: brandError } = await supabase
+      .from('brands')
+      .select('organization_id')
+      .eq('id', brandId)
+      .maybeSingle();
+    if (brandError) throw new Error(brandError.message);
+    if (!brand?.organization_id) return null;
+    const deals = hasFeature(
+      await getOrgPlan(brand.organization_id as string, supabase),
+      'crm_integrations',
+    );
+    const { data, error } = await supabase.rpc('ai_revenue_by_change', {
+      p_brand_id: brandId,
+      p_action_id: actionId,
+      p_deals: deals,
+      p_limit: 5,
+    });
+    if (error) throw new Error(error.message);
+    return parseChangeRevenue(data);
+  } catch (error) {
+    console.error(
+      '[action-center] could not read the revenue on the action’s page:',
+      error instanceof Error ? error.message : error,
+    );
+    return null;
+  }
+}
+
+/** Most actions one read of the list's proof tags asks for: a page of the list. */
+const PROOF_TAGS_MAX = 200;
+
+/**
+ * The Actions list's proof tags (Proof Engine PR 3) for the actions in view:
+ * Proven with its effect, for a verdict that counts, or Measuring. Read as
+ * the person (brand access, 00424); an action with no such tag is left out.
+ * Empty when it can't be read: the list shows as it is.
+ */
+export async function getActionProofTags(
+  brandId: string,
+  actionIds: string[],
+): Promise<Record<string, ProofTag>> {
+  const ids = [...new Set(actionIds)].slice(0, PROOF_TAGS_MAX);
+  if (ids.length === 0) return {};
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('ship_events')
+      .select(
+        'action_id, created_at, impact_measurements!impact_measurements_ship_event_id_fkey(outcome, confidence, metrics)',
+      )
+      .eq('brand_id', brandId)
+      .in('action_id', ids)
+      .order('created_at', { ascending: true });
+    if (error) throw new Error(error.message);
+    const tags: Record<string, ProofTag> = {};
+    const seen = new Set<string>();
+    for (const row of (data ?? []) as {
+      action_id: string | null;
+      impact_measurements: Record<string, unknown> | Record<string, unknown>[] | null;
+    }[]) {
+      // An action's first ship event is the one the ledger keeps.
+      if (!row.action_id || seen.has(row.action_id)) continue;
+      seen.add(row.action_id);
+      const tag = proofTagOf(measurementOf(row.impact_measurements));
+      if (tag) tags[row.action_id] = tag;
+    }
+    return tags;
+  } catch (error) {
+    console.error(
+      '[action-center] could not read the proof tags:',
+      error instanceof Error ? error.message : error,
+    );
+    return {};
+  }
+}
+
 /** Everything the drawer's tabs need beyond the list row, in one round trip
  *  per source. `kpis` are the brand's configured definitions among the
  *  action's kpi_keys — evidence of which goals this work serves. */
 export async function getActionDetail(brandId: string, actionId: string): Promise<ActionDetail> {
   const supabase = await createClient();
-  const [tasksRes, signals, eventsRes, kpisRes, outcomeRes, entityCounts, entities] =
-    await Promise.all([
-      supabase
-        .from('action_tasks')
-        .select(TASK_COLUMNS)
-        .eq('action_id', actionId)
-        .order('position'),
-      readActionSignals(supabase, brandId, actionId),
-      supabase
-        .from('action_events')
-        .select(EVENT_COLUMNS)
-        .eq('action_id', actionId)
-        .order('created_at'),
-      supabase
-        .from('kpi_definitions')
-        .select('kpi_key, target, timeframe')
-        .eq('brand_id', brandId)
-        .eq('is_active', true),
-      supabase
-        .from('actions')
-        .select('position_outcome, payload')
-        .eq('brand_id', brandId)
-        .eq('id', actionId)
-        .maybeSingle(),
-      readEntityCounts(supabase, [actionId]),
-      readKeptEntities(supabase, actionId),
-    ]);
+  const [
+    tasksRes,
+    signals,
+    eventsRes,
+    kpisRes,
+    outcomeRes,
+    entityCounts,
+    entities,
+    proof,
+    revenue,
+  ] = await Promise.all([
+    supabase.from('action_tasks').select(TASK_COLUMNS).eq('action_id', actionId).order('position'),
+    readActionSignals(supabase, brandId, actionId),
+    supabase
+      .from('action_events')
+      .select(EVENT_COLUMNS)
+      .eq('action_id', actionId)
+      .order('created_at'),
+    supabase
+      .from('kpi_definitions')
+      .select('kpi_key, target, timeframe')
+      .eq('brand_id', brandId)
+      .eq('is_active', true),
+    supabase
+      .from('actions')
+      .select('position_outcome, payload')
+      .eq('brand_id', brandId)
+      .eq('id', actionId)
+      .maybeSingle(),
+    readEntityCounts(supabase, [actionId]),
+    readKeptEntities(supabase, actionId),
+    readActionProof(supabase, brandId, actionId),
+    readActionRevenue(supabase, brandId, actionId),
+  ]);
   if (tasksRes.error) throw new Error(tasksRes.error.message);
   if (eventsRes.error) throw new Error(eventsRes.error.message);
   if (kpisRes.error) throw new Error(kpisRes.error.message);
@@ -377,7 +577,19 @@ export async function getActionDetail(brandId: string, actionId: string): Promis
     positionOutcome: parseImproveOutcome(outcomeRes.data?.position_outcome ?? null),
     chatHref,
     runs,
+    proof,
+    proofRevenue: proofRevenueOf(proof, revenue),
   };
+}
+
+/** The Proof card's change, with its page's windows when the page had a record. */
+function proofRevenueOf(
+  proof: ActionProof | null,
+  revenue: AiChangeRevenue | null,
+): ActionDetail['proofRevenue'] {
+  if (!proof || !revenue) return null;
+  const change = changeRevenueFor(revenue, proof.row.key);
+  return change ? { via: revenue.via, change } : null;
 }
 
 /**
@@ -473,6 +685,134 @@ export async function deleteAction(actionId: string): Promise<void> {
   }
 }
 
+/** The kinds of change the impact ledger names (ship_events.change_type, 00421). */
+export type LiveChangeType = 'content' | 'technical' | 'outreach';
+
+/** Why marking a change live didn't go through: the server's code, or ours. */
+export type MarkLiveFailure =
+  | 'invalid_day'
+  | 'invalid_url'
+  | 'invalid_change_type'
+  | 'not_found'
+  | 'demo'
+  | 'session'
+  | 'failed';
+
+export type MarkLiveResult =
+  | {
+      ok: true;
+      /** False when the action had a shipped change already: that one is measured. */
+      created: boolean;
+      shippedAt: string;
+      /** The prompts its measurement compares: fewer than 3 can't give a verdict. */
+      targetPrompts: number;
+    }
+  | { ok: false; failure: MarkLiveFailure };
+
+const MARK_LIVE_FAILURES: readonly MarkLiveFailure[] = [
+  'invalid_day',
+  'invalid_url',
+  'invalid_change_type',
+  'not_found',
+  'demo',
+];
+
+/**
+ * The action's change went live on the brand's own site (Proof Engine PR 2):
+ * the server writes a shipped change and its measurement, compared at day 7,
+ * 14, 30 and 90 with prompts nothing touched (server
+ * lib/impact-ledger/manual.js). `day` is the person's "YYYY-MM-DD", today or
+ * up to 30 days back. An action measured already answers with that change
+ * (created: false). Tracking data only: no engine query, no AI cost.
+ */
+export async function markActionLive(
+  brandId: string,
+  actionId: string,
+  input: { day: string; changeType: LiveChangeType; url: string | null },
+): Promise<MarkLiveResult> {
+  await assertWritable({ brandId });
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { ok: false, failure: 'session' };
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/action-center/actions/${actionId}/went-live`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ day: input.day, changeType: input.changeType, url: input.url }),
+      cache: 'no-store',
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      created?: boolean;
+      shippedAt?: string;
+      targetPrompts?: number;
+      code?: string | null;
+    };
+    if (!res.ok) {
+      const code = MARK_LIVE_FAILURES.find((failure) => failure === body.code);
+      return { ok: false, failure: code ?? (res.status === 404 ? 'not_found' : 'failed') };
+    }
+    return {
+      ok: true,
+      created: body.created === true,
+      shippedAt: typeof body.shippedAt === 'string' ? body.shippedAt : new Date().toISOString(),
+      targetPrompts: typeof body.targetPrompts === 'number' ? body.targetPrompts : 0,
+    };
+  } catch (error) {
+    console.error('[action-center] could not mark the change live:', error);
+    return { ok: false, failure: 'failed' };
+  }
+}
+
+/** What the New action form sends (server from-manual.js). */
+export type NewActionInput = {
+  brandId: string;
+  title: string;
+  why?: string;
+  category: ActionCategory;
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  tasks: string[];
+  promptIds: string[];
+  pages: string[];
+  assigneeId: string | null;
+  dueDate: string | null;
+  /** One per form opening: a retried send finds the action it made. */
+  idempotencyKey: string;
+};
+
+/**
+ * New action from the Actions list (owner's mockup, 7 Dec 2026): admins and
+ * managers add work of their own, shaped as Chat's findings with source
+ * `manual`, at the level they picked. Returns its number.
+ */
+export async function createAction(
+  input: NewActionInput,
+): Promise<{ actionId: string; actionNo: number }> {
+  await assertWritable({ brandId: input.brandId });
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) throw new Error('Not authenticated');
+
+  const res = await fetch(`${API_BASE_URL}/api/action-center/actions`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `Server error: ${res.status}`);
+  return { actionId: body.actionId, actionNo: body.actionNo };
+}
+
 /**
  * Assign an action, or clear its assignee. The assignee must be someone who
  * can see the brand (BRAND-ACCESS §3.1): a teammate it wasn't shared with,
@@ -495,6 +835,43 @@ export async function assignAction(
     .eq('id', actionId);
   if (error) throw new Error(error.message);
   await logEvent(supabase, actionId, 'assigned', { assigneeId });
+}
+
+/**
+ * Take a suggested action on (unified work, PR 3): it moves from Suggested to
+ * To do on the Board. The person who accepts it becomes its assignee when it
+ * has none. Only a New action can be accepted; the write is scoped to the
+ * brand and goes through the user's own client, so RLS keeps it to their
+ * workspace.
+ */
+export async function acceptAction(brandId: string, actionId: string): Promise<void> {
+  await assertWritable({ brandId });
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) throw new Error('Not signed in');
+  const { data: action, error: readError } = await supabase
+    .from('actions')
+    .select('assignee_id, status')
+    .eq('brand_id', brandId)
+    .eq('id', actionId)
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!action || action.status !== 'new') throw new Error('Only a new action can be accepted');
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from('actions')
+    .update({
+      accepted_at: now,
+      accepted_by: userId,
+      ...(action.assignee_id ? {} : { assignee_id: userId }),
+      updated_at: now,
+    })
+    .eq('brand_id', brandId)
+    .eq('id', actionId)
+    .eq('status', 'new');
+  if (error) throw new Error(error.message);
+  await logEvent(supabase, actionId, 'accepted', { assigneeId: action.assignee_id ?? userId });
 }
 
 export async function setActionDueDate(
@@ -695,16 +1072,17 @@ export async function deleteTask(brandId: string, actionId: string, taskId: stri
 }
 
 /**
- * The estimated monthly AI searches of these prompts, for the Affected tab's
- * Volume column (AC-003); see readPromptDemand.
+ * These prompts' Demand: the bars, the level, and the keywords with their
+ * monthly Google searches, for the Affected tab's Demand column (AC-003), the
+ * prompt page and the action's exports; see readPromptDemandDetails.
  */
 export async function getPromptDemand(
   brandId: string,
   promptIds: string[],
-): Promise<Record<string, VolumeEstimate>> {
+): Promise<Record<string, PromptDemandDetail>> {
   if (promptIds.length === 0) return {};
   const supabase = await createClient();
-  return Object.fromEntries(await readPromptDemand(supabase, brandId, promptIds));
+  return Object.fromEntries(await readPromptDemandDetails(supabase, brandId, promptIds));
 }
 
 /** Action ids per request, and signal rows per page, for the list's export. */

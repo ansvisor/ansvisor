@@ -351,6 +351,33 @@ describe('computeSiteTrust', () => {
     expect(scraped).toBe(false);
   });
 
+  it('says which checks a bot wall turned away, apart from a site that didn’t answer', async () => {
+    const wall = new PageFetchError('http_error', '403', { status: 403 });
+    let { db } = fakeDb(tables);
+    const walled = vi.fn(async (url) => {
+      if (url === 'https://acme.com/contact') return { url, html: html('Contact – Acme') };
+      throw wall;
+    });
+    let { checks, complete } = await computeSiteTrust('b1', { db, fetcher: walled });
+    expect(complete).toBe(false);
+    expect(checks.editorial).toMatchObject({ ok: false, walled: true });
+    expect(checks.organizationSchema).toMatchObject({ ok: false, walled: true });
+    expect(checks.authorPages).toMatchObject({ ok: false, walled: true });
+    // A check that passes says nothing of the wall.
+    expect(checks.contact).toEqual({ ok: true, url: 'https://acme.com/contact' });
+
+    // Slow, not walled: not known yet, without `walled`.
+    ({ db } = fakeDb(tables));
+    const slow = vi.fn(async () => {
+      throw new PageFetchError('timeout', 'slow');
+    });
+    ({ checks, complete } = await computeSiteTrust('b1', { db, fetcher: slow }));
+    expect(complete).toBe(false);
+    expect(checks.editorial.walled).toBeUndefined();
+    expect(checks.organizationSchema.walled).toBeUndefined();
+    expect(checks.authorPages.walled).toBeUndefined();
+  });
+
   it('doesn’t take a page that only loads a captcha script for a wall', async () => {
     const { db } = fakeDb({ ...tables, content_authors: [], content_drafts: [] });
     const page = html('Contact – Acme', 'Contact us', '<script src="/recaptcha/api.js"></script>');

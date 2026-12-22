@@ -20,6 +20,7 @@
 import { googleLocationFor, parseLocation } from './locations.js';
 import { stripEntityMarkup } from './entity-markup.js';
 import { logger } from './logger.js';
+import { noteProviderCredits } from './provider-usage.js';
 
 export const ANAKIN_API = 'https://api.anakin.io';
 
@@ -115,9 +116,16 @@ export const GEMINI_COUNTRIES = Object.freeze(
 const DEFAULT_MAX_WAIT_MS = 30 * 60 * 1000;
 const DEFAULT_POLL_INTERVAL_MS = 10_000;
 const MINUTE_MS = 60_000;
-/** Anakin's documented limits a minute per key; raised per account on request. */
-const DEFAULT_SUBMIT_PER_MIN = 20;
-const DEFAULT_POLL_PER_MIN = 60;
+/**
+ * Anakin starts an account at 200 submissions and 1,000 polls a minute, and
+ * raises them on request (Anakin, Nov 2026). It holds as many jobs in flight
+ * as the submission limit, and an answer takes 20 to 60 s, longer on the
+ * signed-in platforms, so submissions go at half of it by default: room
+ * for the slow ones, and five times the 20 a minute its public docs gave.
+ * Polls stay under their own limit with room for retries.
+ */
+const DEFAULT_SUBMIT_PER_MIN = 100;
+const DEFAULT_POLL_PER_MIN = 600;
 const RATE_LIMITED_RETRIES = 5;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -133,32 +141,84 @@ function perMinute(name, fallback) {
   return Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
+/** Submissions a minute: ANAKIN_SUBMIT_PER_MIN, else DEFAULT_SUBMIT_PER_MIN. */
+export function submitsPerMinute() {
+  return perMinute('ANAKIN_SUBMIT_PER_MIN', DEFAULT_SUBMIT_PER_MIN);
+}
+
+/** Polls a minute: ANAKIN_POLL_PER_MIN, else DEFAULT_POLL_PER_MIN. */
+export function pollsPerMinute() {
+  return perMinute('ANAKIN_POLL_PER_MIN', DEFAULT_POLL_PER_MIN);
+}
+
 /**
- * At most `limit()` calls a minute, in the order asked: each call waits for
- * its turn. Shared by every run in the process, since Anakin counts per key.
+ * At most `limit()` calls a minute, shared by every run in the process, since
+ * Anakin counts per key. Each call waits for its turn. A `priority` call (the
+ * first run after a sign-up or a payment, which the person is watching) goes
+ * before the rest. The others take turns by `key` (their tracking job), so a
+ * run that queued a thousand tasks doesn't hold back one that starts after
+ * it. Calls with the same key, or with none, go in the order asked.
  */
 export function rateLimiter(limit, { now = Date.now, wait = sleep } = {}) {
   const times = [];
-  let queue = Promise.resolve();
-  return () => {
-    const turn = queue.then(async () => {
-      for (;;) {
+  /** { priority, key, resolve }, in the order asked */
+  const waiting = [];
+  /** key → calls waiting */
+  const waitingFor = new Map();
+  /** key → its last turn (a count), for the keys still waiting */
+  const lastTurn = new Map();
+  let turns = 0;
+  let pumping = false;
+
+  // The first priority call, else the first call of the key whose last turn
+  // is the oldest (none yet comes first).
+  function nextIndex() {
+    const urgent = waiting.findIndex((call) => call.priority);
+    if (urgent >= 0) return urgent;
+    let next = 0;
+    for (let i = 1; i < waiting.length; i++) {
+      if ((lastTurn.get(waiting[i].key) ?? 0) < (lastTurn.get(waiting[next].key) ?? 0)) next = i;
+    }
+    return next;
+  }
+
+  async function pump() {
+    pumping = true;
+    try {
+      while (waiting.length > 0) {
         const at = now();
         while (times.length && at - times[0] >= MINUTE_MS) times.shift();
-        if (times.length < limit()) {
-          times.push(at);
-          return;
+        if (times.length >= limit()) {
+          await wait(MINUTE_MS - (at - times[0]));
+          continue;
         }
-        await wait(MINUTE_MS - (at - times[0]));
+        times.push(at);
+        const [call] = waiting.splice(nextIndex(), 1);
+        const left = waitingFor.get(call.key) - 1;
+        if (left > 0) {
+          waitingFor.set(call.key, left);
+          lastTurn.set(call.key, ++turns);
+        } else {
+          waitingFor.delete(call.key);
+          lastTurn.delete(call.key);
+        }
+        call.resolve();
       }
+    } finally {
+      pumping = false;
+    }
+  }
+
+  return ({ priority = false, key } = {}) =>
+    new Promise((resolve) => {
+      waiting.push({ priority, key, resolve });
+      waitingFor.set(key, (waitingFor.get(key) ?? 0) + 1);
+      if (!pumping) void pump();
     });
-    queue = turn.catch(() => {});
-    return turn;
-  };
 }
 
-const submitTurn = rateLimiter(() => perMinute('ANAKIN_SUBMIT_PER_MIN', DEFAULT_SUBMIT_PER_MIN));
-const pollTurn = rateLimiter(() => perMinute('ANAKIN_POLL_PER_MIN', DEFAULT_POLL_PER_MIN));
+const submitTurn = rateLimiter(submitsPerMinute);
+const pollTurn = rateLimiter(pollsPerMinute);
 
 /**
  * The Wire task for one prompt on one platform. `country` is the location's
@@ -199,7 +259,8 @@ function rateLimited(res) {
 
 /**
  * Submit one task. Waits its turn under ANAKIN_SUBMIT_PER_MIN, and again on
- * a 429.
+ * a 429; `opts.lane` ({ priority, key }) is its place in that queue
+ * (rateLimiter).
  *
  * @returns {Promise<{ taskId: string, scraperId: string, legacy: false }>}
  * @throws {Error} with the HTTP `status` when Anakin refused the task.
@@ -216,7 +277,7 @@ export async function submitScraperTask(promptText, scraperId, region, opts = {}
     'submitting anakin task',
   );
   for (let attempt = 0; ; attempt++) {
-    await submitTurn();
+    await submitTurn(opts.lane);
     const res = await fetch(`${ANAKIN_API}/v1/wire/task`, {
       method: 'POST',
       headers: { 'X-API-Key': getApiKey(), 'Content-Type': 'application/json' },
@@ -237,6 +298,8 @@ export async function submitScraperTask(promptText, scraperId, region, opts = {}
         {
           status: res.status,
           code,
+          // An out-of-credit refusal (402) says the balance left.
+          balance: data?.error?.balance ?? null,
         },
       );
     }
@@ -250,10 +313,10 @@ export async function submitScraperTask(promptText, scraperId, region, opts = {}
  * fan-out add-on to fall back from: its ChatGPT answers carry their searches
  * already, so `legacy` is ignored.
  *
- * @param {{ promptText: string, scraperId: string, region: string|null, legacy?: boolean, webhookUrl?: string, promptId?: string }} task
+ * @param {{ promptText: string, scraperId: string, region: string|null, legacy?: boolean, webhookUrl?: string, promptId?: string, lane?: { priority?: boolean, key?: string } }} task
  */
-export async function submitPromptTask({ promptText, scraperId, region, webhookUrl }) {
-  return submitScraperTask(promptText, scraperId, region, { webhookUrl });
+export async function submitPromptTask({ promptText, scraperId, region, webhookUrl, lane }) {
+  return submitScraperTask(promptText, scraperId, region, { webhookUrl, lane });
 }
 
 /** No Anakin task is sent to a legacy interface. */
@@ -315,6 +378,7 @@ export async function pollScraperResult(taskId, scraperId, opts = {}) {
         { taskId, scraperId, polls, credits: job.credits_used },
         'anakin task completed',
       );
+      noteProviderCredits('anakin', job.credits_used);
       return parseScraperResponse(job, scraperId, { region: opts.region });
     }
     if (job?.status === 'failed' || job?.status === 'EXECUTION_FAILED') {

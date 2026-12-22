@@ -1,24 +1,34 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
+  ArrowRight,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Eye,
+  Filter,
   HelpCircle,
   Layers,
   Link2,
   ListOrdered,
   MessageCircle,
+  MessagesSquare,
   PieChart,
+  Pin,
   Quote,
   Sigma,
   Smile,
   Target,
+  Trophy,
+  Globe,
   type LucideIcon,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
@@ -34,12 +44,30 @@ import type {
 import type { PromptComparison } from '@/lib/insights-same-prompts';
 import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import {
+  DEFAULT_KPI_PINS,
+  KPI_PINS_STORAGE_KEY,
+  kpiRail,
+  normalizeKpiPins,
+  placeTrackedAnswers,
+  toggleKpiPin,
+  TRACKED_ANSWERS_PLACED_KEY,
+  type KpiKey,
+} from '@/lib/insights-kpi-pins';
+import { readKpiPins, saveKpiPins } from '@/lib/actions/kpi-pins';
+import {
+  actionsHrefForKpi,
+  CARD_ACTION_KPI,
+  type OpenActionCounts,
+} from '@/lib/insights-kpi-actions';
+import {
+  atLeastCount,
   lowerIsGood,
   signedChange,
   signedValue,
   TONE_TEXT,
   upIsGood,
   type Change,
+  type Tone,
   rateSamples,
   type RateSample,
 } from './kpi-format';
@@ -113,11 +141,20 @@ export function InfoTip({ content }: { content: string }) {
  * A daily sparkline. Days without a value are skipped; fewer than two
  * points draw nothing. Grey normally, red when the card's change is bad.
  */
-export function Sparkline({ values, bad }: { values: (number | null)[]; bad: boolean }) {
+export function Sparkline({
+  values,
+  bad,
+  tint,
+}: {
+  values: (number | null)[];
+  bad: boolean;
+  /** The card's colour: the line in it over a soft fill down to the card's foot. */
+  tint?: KpiTint;
+}) {
   const points = values
     .map((v, i) => (v === null ? null : { i, v }))
     .filter((p): p is { i: number; v: number } => p !== null);
-  if (points.length < 2) return <div className="h-6" aria-hidden />;
+  if (points.length < 2) return <div className={tint ? 'h-10' : 'h-6'} aria-hidden />;
   const min = Math.min(...points.map((p) => p.v));
   const max = Math.max(...points.map((p) => p.v));
   const last = values.length - 1 || 1;
@@ -128,6 +165,36 @@ export function Sparkline({ values, bad }: { values: (number | null)[]; bad: boo
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(' ');
+  if (tint) {
+    const first = coords.split(' ')[0].split(',')[0];
+    const last = coords.split(' ').at(-1)!.split(',')[0];
+    return (
+      <svg
+        viewBox="0 0 100 24"
+        preserveAspectRatio="none"
+        data-slot="kpi-spark-fill"
+        className={cn(
+          '-mx-4 h-10 w-[calc(100%+2rem)]',
+          // On the rail the line takes the card's tone, never red: the change pill says up or down.
+          tint.line,
+        )}
+        aria-hidden
+      >
+        <polygon
+          points={`${first},24 ${coords} ${last},24`}
+          fill="currentColor"
+          fillOpacity={0.16}
+        />
+        <polyline
+          points={coords}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    );
+  }
   return (
     <svg
       viewBox="0 0 100 24"
@@ -148,6 +215,67 @@ export function Sparkline({ values, bad }: { values: (number | null)[]; bad: boo
     </svg>
   );
 }
+
+/** A card's look on the rail: its top stripe, its title, its dot, its line. */
+export interface KpiTint {
+  card: string;
+  ink: string;
+  dot: string;
+  line: string;
+}
+
+/**
+ * The rail's cards (owner's Option C, 21 Dec 2026): a plain card (white, the
+ * dark card on the dark theme) with a thin stripe along its top, the title and
+ * its dot in the same colour, lightened on the dark theme. The colour follows
+ * the card's change (the owner, same day): green when it got better, orange
+ * when it got worse, yellow when it held; a card that shows no change (Tracked
+ * prompts, or no earlier period) has a colour of its own. The number stays in
+ * the ink; the change pill still says up or down.
+ */
+export const KPI_TREND_TINTS = {
+  good: {
+    card: 'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[#2f9e6a]',
+    ink: 'text-[#2f9e6a] dark:text-[color-mix(in_srgb,#2f9e6a_45%,white)]',
+    dot: 'bg-[#2f9e6a]',
+    line: 'text-[#2f9e6a] dark:text-[color-mix(in_srgb,#2f9e6a_45%,white)]',
+  },
+  bad: {
+    card: 'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[#e07a2f]',
+    ink: 'text-[#e07a2f] dark:text-[color-mix(in_srgb,#e07a2f_45%,white)]',
+    dot: 'bg-[#e07a2f]',
+    line: 'text-[#e07a2f] dark:text-[color-mix(in_srgb,#e07a2f_45%,white)]',
+  },
+  neutral: {
+    card: 'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[#d4a72c]',
+    // Yellow text is hard to read on white: a darker yellow for the title and line.
+    ink: 'text-[#9a7612] dark:text-[color-mix(in_srgb,#d4a72c_45%,white)]',
+    dot: 'bg-[#d4a72c]',
+    line: 'text-[#9a7612] dark:text-[color-mix(in_srgb,#d4a72c_45%,white)]',
+  },
+  none: {
+    card: 'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[#5f7f9a]',
+    ink: 'text-[#5f7f9a] dark:text-[color-mix(in_srgb,#5f7f9a_45%,white)]',
+    dot: 'bg-[#5f7f9a]',
+    line: 'text-[#5f7f9a] dark:text-[color-mix(in_srgb,#5f7f9a_45%,white)]',
+  },
+} as const satisfies Record<Tone | 'none', KpiTint>;
+
+/** On the rail: the card's colour follows its change (KPI_TREND_TINTS). */
+export const TREND_TINT = 'trend';
+
+/** A card that never shows a change: always the colour of its own. */
+const NO_CHANGE_CARDS: ReadonlySet<KpiKey> = new Set(['trackedPrompts']);
+
+const tintOf = (key: KpiKey): KpiTint | typeof TREND_TINT =>
+  NO_CHANGE_CARDS.has(key) ? KPI_TREND_TINTS.none : TREND_TINT;
+
+/** The change as a pill: green up, red down, neutral at ±0, with dark-theme pairs. */
+const DELTA_PILL: Record<Tone, string> = {
+  good: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
+  bad: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+  neutral: 'bg-muted text-muted-foreground',
+};
 
 /** The plan's prompt locations as a fill bar: amber from 80%, red when full. */
 function QuotaBar({ used, limit, label }: { used: number; limit: number; label: string }) {
@@ -189,8 +317,31 @@ interface MetricCardProps {
   formulaLabel?: string;
   /** "Based on N answers · See answers": the answers behind the number. */
   answers?: { text: string; action: string; label: string; onSee: () => void } | null;
+  /**
+   * "N open actions · View →" at the card's foot: the Actions list on the
+   * KPI this card measures (lib/insights-kpi-actions.ts). Shown from one.
+   */
+  openActions?: { text: string; action: string; label: string; onOpen: () => void } | null;
   /** Compact: a smaller card under the main ones, with less padding and a smaller value. */
   size?: 'default' | 'compact';
+  /** On the rail: the card's stripe and a filled line (KpiTint), or TREND_TINT for its change's. */
+  tint?: KpiTint | typeof TREND_TINT;
+  /**
+   * The page's main number (the owner's mockup, idea 6): its card takes the
+   * warm light in its corner; the number keeps its colour. One a page.
+   */
+  main?: boolean;
+  /**
+   * Pin or unpin the card in the Overview's row: the button shows on hover
+   * (always under "Show all"); a pinned card's place, 1 to 5, while open.
+   */
+  pin?: {
+    pinned: boolean;
+    label: string;
+    onToggle: () => void;
+    order?: number;
+    alwaysShown?: boolean;
+  };
 }
 
 /** One KPI card, as in the v2 mockup: label, value with its change, a line of context, a sparkline. */
@@ -210,13 +361,20 @@ export function MetricCard({
   onFormula,
   formulaLabel,
   answers,
+  openActions,
   size = 'default',
+  main = false,
+  pin,
+  tint: tintProp,
 }: MetricCardProps) {
   const clickable = typeof onClick === 'function';
   const compact = size === 'compact';
+  // On the rail the colour follows the change: none shown, the card's own.
+  const tint = tintProp === TREND_TINT ? KPI_TREND_TINTS[delta ? delta.tone : 'none'] : tintProp;
   return (
     <Card
       data-kpi-size={compact ? 'compact' : undefined}
+      data-kpi-main={main ? '' : undefined}
       onClick={onClick}
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
@@ -231,14 +389,28 @@ export function MetricCard({
             }
           : undefined
       }
+      data-kpi-pinned={pin?.pinned ? '' : undefined}
       className={cn(
-        'group flex min-w-0 flex-col rounded-xl px-4',
+        'group relative flex min-w-0 flex-col rounded-xl px-4',
         compact ? 'gap-1 pt-2.5 pb-2' : 'gap-1.5 pt-3.5 pb-2.5',
+        tint && ['overflow-hidden', tint.card],
         clickable &&
           'cursor-pointer transition-colors hover:border-foreground/30 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       )}
     >
-      <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div
+        className={cn(
+          'flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider',
+          tint ? tint.ink : 'text-muted-foreground',
+        )}
+      >
+        {tint && (
+          <span
+            data-slot="kpi-tone-dot"
+            className={cn('h-1.5 w-1.5 shrink-0 rounded-full', tint.dot)}
+            aria-hidden
+          />
+        )}
         {/* One line, cut with an ellipsis on narrow cards; the full text on hover. */}
         <span className="truncate" title={label}>
           {label}
@@ -262,6 +434,30 @@ export function MetricCard({
           </button>
         )}
         <span className="flex-1" />
+        {pin && (
+          <button
+            type="button"
+            aria-label={pin.label}
+            aria-pressed={pin.pinned}
+            title={pin.label}
+            data-slot="kpi-pin"
+            // Inside a clickable card: pin it, not open its page.
+            onClick={(e) => {
+              e.stopPropagation();
+              pin.onToggle();
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+            className={cn(
+              'inline-flex h-5 shrink-0 items-center gap-0.5 rounded-sm px-0.5 text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              pin.alwaysShown ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+            )}
+          >
+            {pin.order !== undefined && (
+              <span className="text-[10px] font-semibold tabular-nums">{pin.order}</span>
+            )}
+            <Pin className={cn('h-3 w-3', pin.pinned && 'fill-current')} aria-hidden />
+          </button>
+        )}
         <span className="relative flex h-4 w-4 items-center justify-center">
           <Icon
             className={cn(
@@ -282,13 +478,22 @@ export function MetricCard({
           className={cn(
             'font-semibold leading-tight tracking-tight tabular-nums',
             compact ? 'text-xl' : 'text-[28px]',
+            // Never red or green: a coloured number reads as a fall or a rise.
+            tint && 'text-foreground',
           )}
         >
           {value}
         </span>
         {unit && <span className="text-sm text-muted-foreground tabular-nums">{unit}</span>}
         {delta && (
-          <span className={cn('text-xs font-medium tabular-nums', TONE_TEXT[delta.tone])}>
+          <span
+            data-slot="kpi-delta"
+            data-tone={delta.tone}
+            className={cn(
+              'text-xs font-medium tabular-nums',
+              tint ? ['rounded-full px-1.5 py-0.5', DELTA_PILL[delta.tone]] : TONE_TEXT[delta.tone],
+            )}
+          >
             {delta.text}
           </span>
         )}
@@ -304,7 +509,7 @@ export function MetricCard({
       ) : quota ? (
         <QuotaBar used={quota.used} limit={quota.limit} label={quota.label} />
       ) : (
-        <Sparkline values={spark ?? []} bad={delta?.tone === 'bad'} />
+        <Sparkline values={spark ?? []} bad={delta?.tone === 'bad'} tint={tint} />
       )}
       {answers && (
         <div className="-mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
@@ -326,11 +531,113 @@ export function MetricCard({
           </button>
         </div>
       )}
+      {openActions && (
+        <button
+          type="button"
+          aria-label={openActions.label}
+          data-slot="kpi-open-actions"
+          // Inside a clickable card: open the actions, not the card's own page.
+          onClick={(e) => {
+            e.stopPropagation();
+            openActions.onOpen();
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          // Edge to edge along the card's foot, as the mockup's bar; at the foot
+          // of a card stretched to its row, so a row's bars line up.
+          className={cn(
+            '-mx-4 mt-auto flex min-w-0 items-center gap-2 rounded-b-xl border-t px-4 text-start text-xs transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            compact ? '-mb-2 py-1.5' : '-mb-2.5 py-2',
+          )}
+        >
+          <span className="truncate text-muted-foreground">{openActions.text}</span>
+          <span className="ms-auto inline-flex shrink-0 items-center gap-1 font-medium text-foreground">
+            {openActions.action}
+            <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden />
+          </span>
+        </button>
+      )}
     </Card>
   );
 }
 
-// ─── The two rows ─────────────────────────────────────────────────────────────
+// ─── The rail ─────────────────────────────────────────────────────────────────
+
+/**
+ * The cards on one row that slides sideways (owner's mockup, 21 Dec 2026):
+ * as many as fit, by the row's own width, and round arrow buttons at its
+ * ends to slide to the rest. An arrow is dimmed at its end of the row, and
+ * neither shows when every card fits.
+ */
+function KpiRail({ children }: { children: React.ReactNode }) {
+  const t = useTranslations('insights.kpi');
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const railId = useId();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      // Right to left, scrollLeft runs from 0 down to −max.
+      const at = Math.abs(el.scrollLeft);
+      setEdges({ start: at <= 1, end: at >= max - 1 });
+    };
+    measure();
+    el.addEventListener('scroll', measure, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', measure);
+      observer?.disconnect();
+    };
+  }, []);
+
+  const slide = (dir: 1 | -1) => {
+    const el = ref.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    // Most of a view at a time, so the card at the edge stays in sight.
+    el.scrollBy?.({ left: dir * (rtl ? -1 : 1) * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+  const fits = edges.start && edges.end;
+  const arrow = (dir: 1 | -1) => {
+    const atEnd = dir === -1 ? edges.start : edges.end;
+    const Icon = dir === -1 ? ChevronLeft : ChevronRight;
+    return (
+      <button
+        type="button"
+        data-slot={dir === -1 ? 'kpi-rail-prev' : 'kpi-rail-next'}
+        aria-label={t(dir === -1 ? 'railPrev' : 'railNext')}
+        aria-controls={railId}
+        disabled={atEnd}
+        onClick={() => slide(dir)}
+        className={cn(
+          'absolute top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-md transition-opacity hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-0',
+          dir === -1 ? '-start-3' : '-end-3',
+        )}
+      >
+        <Icon className="h-4 w-4 rtl:rotate-180" aria-hidden />
+      </button>
+    );
+  };
+  return (
+    <div data-slot="kpi-rail" className="@container relative">
+      {!fits && arrow(-1)}
+      <div
+        ref={ref}
+        id={railId}
+        data-slot="kpi-row-main"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </div>
+      {!fits && arrow(1)}
+    </div>
+  );
+}
+
+// ─── The cards ────────────────────────────────────────────────────────────────
 
 interface KpiRowsProps {
   summary: InsightsSummary;
@@ -351,12 +658,33 @@ interface KpiRowsProps {
   onNavigate: (path: string) => void;
   /** The Mentions page on the same range and filters, for the Mentions and Net sentiment cards. */
   mentionsHref?: string;
+  /** Open actions by the KPI each serves; a card shows its count from one. */
+  openActions?: OpenActionCounts | null;
+  /**
+   * The brand's figures are old (lib/brand-freshness): the day they are from
+   * (null when not known) and whether tracking is paused. No card shows a
+   * change; the cards that would say what it is against say the day instead.
+   */
+  stale?: { day: string | null; paused: boolean } | null;
+  /**
+   * The brand's first days (lib/insights-first-days): no card shows a change
+   * or a sparkline, and "vs previous period" reads "first measurement".
+   */
+  firstDays?: boolean;
+  /**
+   * The AI model filter's platform name when it isn't "All": every card then
+   * counts that platform's answers only, and says so, so "240+ answers" isn't
+   * read as every platform's. With onAllPlatforms, a button clears the filter.
+   */
+  platform?: string | null;
+  onAllPlatforms?: () => void;
 }
 
 /**
- * The Insights KPI cards (VIS-003), as in the approved Visibility mockup: four
- * larger cards first (Visibility, Mentions, Citations, Net sentiment), then
- * five smaller ones (Tracked prompts and the rates). Changes are against the
+ * The Insights KPI cards (VIS-003) on one rail (owner's mockup, 21 Dec
+ * 2026): the person's pinned cards first (Tracked prompts, Tracked AI
+ * answers, Visibility, Mentions and Citations until they pin), then share of
+ * voice and the rates, and Net sentiment last. Changes are against the
  * previous period; the values themselves cover every prompt in the window.
  */
 export function KpiRows({
@@ -372,27 +700,48 @@ export function KpiRows({
   onBreakdown,
   onNavigate,
   mentionsHref = '/dashboard/mentions',
+  openActions = null,
+  stale = null,
+  firstDays = false,
+  platform = null,
+  onAllPlatforms,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
   const locale = useLocale();
   const f = numberFormat(locale);
   const none = t('noData');
   const pct = (n: number | null) => (n === null ? none : f.percent(n));
+  // Answers came in, but none names the brand: the cards that measure how
+  // it is named say so, not "No data", which reads as nothing arriving.
+  const unnamed = summary.totalResults > 0 && summary.mentioningResults === 0;
+  const named = (value: React.ReactNode, sub: React.ReactNode) =>
+    unnamed ? { value: t('notNamedYet'), sub: t('notNamedSub') } : { value, sub };
 
   // Every rate comes with its sample size (VIS-005): in the tooltip, and
   // under 20 answers as "Low sample" on the context line, with no change
   // shown for so few answers. A card without a value has nothing to qualify.
   const samples = rateSamples(summary);
   const low = (s: RateSample) => s.count < LOW_SAMPLE_ANSWERS;
+  // The answers in the period are never an exact number (owner, 14 Dec
+  // 2026): "Based on 1.6K+ answers", as on Tracked AI answers.
   const rateTip = (tip: string, s: RateSample) =>
-    `${tip} ${t(`sampleTip.${s.of}`, { count: s.count })}`;
+    `${tip} ${t(`sampleTip.${s.of}`, { count: s.count, shown: atLeastCount(s.count, locale) })}`;
   const rateSub = (s: RateSample, sub: React.ReactNode, hasValue = true) =>
-    hasValue && low(s) ? t('lowSample', { count: s.count }) : sub;
+    hasValue && low(s)
+      ? t(s.of === 'links' ? 'lowSampleLinks' : 'lowSample', { count: s.count })
+      : sub;
   // A brand's first measurement has no earlier period: no card shows a
   // change, and Tracked prompts no "+N" new prompts (every prompt is new).
-  const first = isFirstMeasurement({ comparison });
+  // Nor do figures that are old: nothing came in since to move them.
+  // Nor in a brand's first days: a day or two compare next to nothing.
+  const first = isFirstMeasurement({ comparison }) || stale !== null || firstDays;
   const changeOf = (delta: Change | null) => (first ? null : delta);
   const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
+  const neutral = (delta: Change | null): Change | null => delta && { ...delta, tone: 'neutral' };
+  // A rate's change is in percentage points: "+5 pts", never a bare "+5"
+  // that could be read as five prompts.
+  const points = (delta: Change | null): Change | null =>
+    delta && { ...delta, text: t('pointsChange', { value: delta.text }) };
 
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
@@ -412,11 +761,25 @@ export function KpiRows({
           onSee: () => onBreakdown(metric, 'answers'),
         }
       : null;
+  // "N open actions · View →" on a card with a KPI of its own and open work.
+  const actionsFor = (card: KpiKey): MetricCardProps['openActions'] => {
+    const kpi = CARD_ACTION_KPI[card];
+    const count = kpi ? (openActions?.[kpi] ?? 0) : 0;
+    if (!kpi || count === 0) return null;
+    return {
+      text: t('openActions', { count }),
+      action: t('openActionsView'),
+      label: t('openActionsLabel', { count, metric: t(card) }),
+      onOpen: () => onNavigate(actionsHrefForKpi(kpi)),
+    };
+  };
   const formulaSamples: Partial<Record<FormulaSection, RateSample>> = {
     visibility: samples.visibility,
     sentiment: samples.netSentiment,
     position: samples.avgPosition,
     citationRate: samples.citationRate,
+    firstPlace: samples.firstPlace,
+    citationShare: samples.citationShare,
     shareOfVoice: samples.shareOfVoice,
   };
 
@@ -430,8 +793,15 @@ export function KpiRows({
             active: f.number(coverage.activePrompts),
           })
         : null;
-  // Under a change, what it is against; nothing without one.
-  const vsPrevious = (change: number | null) => (change === null || first ? null : t('vsPrevious'));
+  // Under a change, what it is against; nothing without one. Old figures say their day.
+  const vsPrevious = (change: number | null) =>
+    stale
+      ? stale.day && t('asOf', { date: stale.day })
+      : firstDays
+        ? t('firstMeasurement')
+        : change === null || first
+          ? null
+          : t('vsPrevious');
 
   const quota =
     trackedPrompts && trackedPrompts.quotaLimit !== -1
@@ -439,93 +809,185 @@ export function KpiRows({
       : null;
   const trackedSub = !trackedPrompts
     ? null
-    : !quota
-      ? t('unlimited', { count: trackedPrompts.quotaUsed })
-      : quota.used > quota.limit
-        ? // Only after a downgrade or a lowered limit: adding stops at the limit.
-          t('overLimit', { count: quota.used - quota.limit })
-        : quota.used === quota.limit
-          ? t('limitReached')
-          : t('slotsLeft', { count: quota.limit - quota.used });
+    : stale?.paused
+      ? // Paused: none of them is tracked now, whatever the plan leaves.
+        t('trackingPaused')
+      : !quota
+        ? t('unlimited', { count: trackedPrompts.quotaUsed })
+        : quota.used > quota.limit
+          ? // Only after a downgrade or a lowered limit: adding stops at the limit.
+            t('overLimit', { count: quota.used - quota.limit })
+          : quota.used === quota.limit
+            ? t('limitReached')
+            : t('slotsLeft', { count: quota.limit - quota.used });
 
+  // No small daily line in a brand's first days: a point or two draw nothing worth reading.
   const daily = <K extends keyof KpiSeriesDay>(key: K) =>
-    series ? series.map((d) => d[key] as number | null) : null;
+    series && !firstDays ? series.map((d) => d[key] as number | null) : null;
 
-  return (
-    <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
-      {/* The four main cards: one row on wide screens, two by two below. */}
-      <div data-slot="kpi-row-main" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <MetricCard
-          label={t('visibility')}
-          tooltip={rateTip(t('visibilityTip'), samples.visibility)}
-          icon={Eye}
-          // No trend read: "No data", never a 0 that reads as a score.
-          value={
-            trend ? (
-              f.number(trend.summary.rate)
-            ) : trendPending ? (
-              <Skeleton data-slot="kpi-pending" className="h-9 w-24" />
-            ) : (
-              none
-            )
-          }
-          delta={rateDelta(samples.visibility, upIsGood(trend?.summary.change ?? null, { locale }))}
-          // The rank stays beside a short mark (the count is in the tooltip):
-          // the card is narrow, and the leaderboard is marked too.
-          sub={
-            trend && low(samples.visibility)
-              ? visibilitySub
-                ? `${visibilitySub} · ${t('lowSampleShort')}`
-                : t('lowSample', { count: samples.visibility.count })
-              : visibilitySub
-          }
-          spark={trend ? trend.points.map((p) => p.values.you ?? null) : null}
-          onClick={() => onBreakdown('visibility')}
-          {...formulaFor('visibility', t('visibility'))}
-          answers={seeAnswers(
-            'visibility',
-            summary.totalResults,
-            t('basedOnAnswers', { count: summary.totalResults }),
-          )}
-          clickLabel={t('viewBreakdown', { metric: t('visibility') })}
-        />
-        <MetricCard
-          label={t('mentions')}
-          tooltip={t('mentionsTip')}
-          icon={MessageCircle}
-          value={f.compact(summary.totalMentions)}
-          delta={changeOf(upIsGood(summary.mentionsChange, { percent: true, locale }))}
-          sub={vsPrevious(summary.mentionsChange)}
-          spark={daily('mentions')}
-          onClick={() => onNavigate(mentionsHref)}
-          clickLabel={t('openMentions')}
-          {...formulaFor('mentions', t('mentions'))}
-          answers={seeAnswers(
-            'mentions',
-            summary.mentioningResults,
-            t('answersNameYou', { count: summary.mentioningResults }),
-          )}
-        />
-        <MetricCard
-          label={t('citations')}
-          tooltip={t('citationsTip')}
-          icon={Quote}
-          value={f.compact(summary.totalCitations)}
-          delta={changeOf(upIsGood(summary.citationsChange, { percent: true, locale }))}
-          sub={vsPrevious(summary.citationsChange)}
-          spark={daily('citations')}
-          // The card counts the brand's own citations: Citations on Brand.
-          onClick={() => onNavigate('/dashboard/citations?scope=own')}
-          clickLabel={t('openCitations')}
-          {...formulaFor('citations', t('citations'))}
-        />
-        <MetricCard
-          label={t('netSentiment')}
-          tooltip={rateTip(t('netSentimentTip'), samples.netSentiment)}
-          icon={Smile}
-          value={summary.netSentiment === null ? none : signedValue(summary.netSentiment, locale)}
-          delta={rateDelta(samples.netSentiment, upIsGood(summary.netSentimentChange, { locale }))}
-          sub={rateSub(
+  // The person's row (profiles.kpi_pins), this browser's copy first so the
+  // row doesn't move when the profile answers. A row pinned before Tracked
+  // AI answers existed gets it after Tracked prompts, once: this browser
+  // then remembers, so unpinning it sticks. (Another browser that never
+  // placed it places it once more.)
+  const placedBefore = () => {
+    try {
+      return localStorage.getItem(TRACKED_ANSWERS_PLACED_KEY) === '1';
+    } catch {
+      return true;
+    }
+  };
+  const [pins, setPins] = useState<KpiKey[]>(() => {
+    try {
+      const local = normalizeKpiPins(
+        JSON.parse(localStorage.getItem(KPI_PINS_STORAGE_KEY) ?? 'null'),
+      );
+      if (!local) return [...DEFAULT_KPI_PINS];
+      return (!placedBefore() && placeTrackedAnswers(local)) || local;
+    } catch {
+      return [...DEFAULT_KPI_PINS];
+    }
+  });
+  useEffect(() => {
+    let live = true;
+    void readKpiPins().then((saved) => {
+      if (!live || !saved) return;
+      const placed = placedBefore() ? null : placeTrackedAnswers(saved);
+      const row = placed ?? saved;
+      setPins(row);
+      try {
+        localStorage.setItem(KPI_PINS_STORAGE_KEY, JSON.stringify(row));
+        localStorage.setItem(TRACKED_ANSWERS_PLACED_KEY, '1');
+      } catch {}
+      if (placed) void saveKpiPins(placed);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  // No Net sentiment card, pinned or not, when staff turned the brand's
+  // sentiment off (00622): every answer is saved neutral then.
+  const sentimentShown = useSentimentShown();
+  const hidden = (key: KpiKey) => !sentimentShown && key === 'netSentiment';
+  // Every card on one rail: the pinned first, Net sentiment last (owner, 21 Dec 2026).
+  const rail = kpiRail(pins).filter((key) => !hidden(key));
+  const togglePin = (key: KpiKey) => {
+    const change = toggleKpiPin(pins, key);
+    const name = t(key);
+    if (change.kind === 'kept') {
+      toast(t('pinKeepOne'));
+      return;
+    }
+    setPins(change.pins);
+    try {
+      localStorage.setItem(KPI_PINS_STORAGE_KEY, JSON.stringify(change.pins));
+    } catch {}
+    void saveKpiPins(change.pins);
+    toast(
+      change.kind === 'unpinned'
+        ? t('unpinned', { metric: name })
+        : change.replaced
+          ? t('pinnedReplaced', { metric: name, replaced: t(change.replaced) })
+          : t('pinned', { metric: name }),
+    );
+  };
+  const pinFor = (key: KpiKey, pinned: boolean) => ({
+    pinned,
+    alwaysShown: false,
+    label: t(pinned ? 'unpinLabel' : 'pinLabel', { metric: t(key) }),
+    onToggle: () => togglePin(key),
+  });
+
+  // The twelve cards, by key; the row and "Show all" place them.
+  const CARDS: Record<
+    KpiKey,
+    (extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions' | 'tint'>) => React.ReactElement
+  > = {
+    visibility: (extra) => (
+      <MetricCard
+        main
+        label={t('visibility')}
+        tooltip={rateTip(t('visibilityTip'), samples.visibility)}
+        icon={Eye}
+        // No trend read: "No data", never a 0 that reads as a score.
+        value={
+          trend ? (
+            f.number(trend.summary.rate)
+          ) : trendPending ? (
+            <Skeleton data-slot="kpi-pending" className="h-9 w-24" />
+          ) : (
+            none
+          )
+        }
+        delta={rateDelta(samples.visibility, upIsGood(trend?.summary.change ?? null, { locale }))}
+        // The rank stays beside a short mark (the count is in the tooltip):
+        // the card is narrow, and the leaderboard is marked too.
+        sub={
+          trend && low(samples.visibility)
+            ? visibilitySub
+              ? `${visibilitySub} · ${t('lowSampleShort')}`
+              : t('lowSample', { count: samples.visibility.count })
+            : visibilitySub
+        }
+        spark={trend && !firstDays ? trend.points.map((p) => p.values.you ?? null) : null}
+        onClick={() => onBreakdown('visibility')}
+        {...formulaFor('visibility', t('visibility'))}
+        answers={seeAnswers(
+          'visibility',
+          summary.totalResults,
+          t('basedOnAnswers', {
+            count: summary.totalResults,
+            shown: atLeastCount(summary.totalResults, locale),
+          }),
+        )}
+        clickLabel={t('viewBreakdown', { metric: t('visibility') })}
+        {...extra}
+      />
+    ),
+    mentions: (extra) => (
+      <MetricCard
+        label={t('mentions')}
+        tooltip={t('mentionsTip')}
+        icon={MessageCircle}
+        value={f.compact(summary.totalMentions)}
+        delta={changeOf(upIsGood(summary.mentionsChange, { percent: true, locale }))}
+        sub={vsPrevious(summary.mentionsChange)}
+        spark={daily('mentions')}
+        onClick={() => onNavigate(mentionsHref)}
+        clickLabel={t('openMentions')}
+        {...formulaFor('mentions', t('mentions'))}
+        answers={seeAnswers(
+          'mentions',
+          summary.mentioningResults,
+          t('answersNameYou', { count: summary.mentioningResults }),
+        )}
+        {...extra}
+      />
+    ),
+    citations: (extra) => (
+      <MetricCard
+        label={t('citations')}
+        tooltip={t('citationsTip')}
+        icon={Quote}
+        value={f.compact(summary.totalCitations)}
+        delta={changeOf(upIsGood(summary.citationsChange, { percent: true, locale }))}
+        sub={vsPrevious(summary.citationsChange)}
+        spark={daily('citations')}
+        // The card counts the brand's own citations: Citations on Brand.
+        onClick={() => onNavigate('/dashboard/citations?scope=own')}
+        clickLabel={t('openCitations')}
+        {...formulaFor('citations', t('citations'))}
+        {...extra}
+      />
+    ),
+    netSentiment: (extra) => (
+      <MetricCard
+        label={t('netSentiment')}
+        tooltip={rateTip(t('netSentimentTip'), samples.netSentiment)}
+        icon={Smile}
+        {...named(
+          summary.netSentiment === null ? none : signedValue(summary.netSentiment, locale),
+          rateSub(
             samples.netSentiment,
             summary.netSentiment === null
               ? null
@@ -534,108 +996,225 @@ export function KpiRows({
                   negative: f.percent(summary.negativeSentimentPct ?? 0),
                 }),
             summary.netSentiment !== null,
-          )}
-          spark={daily('netSentiment')}
-          onClick={() => onNavigate(mentionsHref)}
-          clickLabel={t('openSentiment')}
-          {...formulaFor('sentiment', t('netSentiment'))}
-        />
-      </div>
-
-      {/* Five smaller cards under them: one row on wide screens, three and two below. */}
-      <div
-        data-slot="kpi-row-more"
-        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
-      >
-        <MetricCard
-          size="compact"
-          label={t('trackedPrompts')}
-          tooltip={
-            quota
-              ? t('trackedPromptsTip', {
+          ),
+        )}
+        delta={rateDelta(samples.netSentiment, upIsGood(summary.netSentimentChange, { locale }))}
+        spark={daily('netSentiment')}
+        onClick={() => onNavigate(mentionsHref)}
+        clickLabel={t('openSentiment')}
+        {...formulaFor('sentiment', t('netSentiment'))}
+        {...extra}
+      />
+    ),
+    trackedPrompts: (extra) => (
+      <MetricCard
+        label={t('trackedPrompts')}
+        tooltip={
+          quota
+            ? t('trackedPromptsTip', {
+                used: f.number(quota.used),
+                limit: f.number(quota.limit),
+              })
+            : t('trackedPromptsTipUnlimited')
+        }
+        icon={Layers}
+        value={f.number(trackedPrompts?.activeInPeriod ?? 0)}
+        delta={
+          comparison && comparison.newPrompts > 0 && !first
+            ? { text: signedChange(comparison.newPrompts, locale), tone: 'neutral' }
+            : null
+        }
+        sub={trackedSub}
+        quota={
+          quota
+            ? {
+                ...quota,
+                label: t('quotaLabel', {
                   used: f.number(quota.used),
                   limit: f.number(quota.limit),
-                })
-              : t('trackedPromptsTipUnlimited')
-          }
-          icon={Layers}
-          value={f.number(trackedPrompts?.activeInPeriod ?? 0)}
-          delta={
-            comparison && comparison.newPrompts > 0 && !first
-              ? { text: signedChange(comparison.newPrompts, locale), tone: 'neutral' }
-              : null
-          }
-          sub={trackedSub}
-          quota={
-            quota
-              ? {
-                  ...quota,
-                  label: t('quotaLabel', {
-                    used: f.number(quota.used),
-                    limit: f.number(quota.limit),
-                  }),
-                }
-              : null
-          }
-          onClick={() => onNavigate('/dashboard/prompts')}
-          clickLabel={t('openPrompts')}
-        />
-        <MetricCard
-          size="compact"
-          label={t('coverage')}
-          tooltip={t('coverageTip')}
-          icon={Target}
-          value={pct(coverage?.value ?? null)}
-          delta={changeOf(upIsGood(coverage?.change ?? null, { locale }))}
-          // Coverage counts prompts, and its line already gives them.
-          sub={
-            coverage
-              ? t('coverageSub', {
-                  visible: f.number(coverage.visiblePrompts),
-                  active: f.number(coverage.activePrompts),
-                })
-              : null
-          }
-          spark={daily('coverage')}
-          {...formulaFor('coverage', t('coverage'))}
-        />
-        <MetricCard
-          size="compact"
-          label={t('shareOfVoice')}
-          tooltip={rateTip(t('shareOfVoiceTip'), samples.shareOfVoice)}
-          icon={PieChart}
-          value={pct(sov ? sov.overallSov : null)}
-          delta={rateDelta(
-            samples.shareOfVoice,
-            upIsGood(sov?.overallSovChange ?? null, { locale }),
+                }),
+              }
+            : null
+        }
+        onClick={() => onNavigate('/dashboard/prompts')}
+        clickLabel={t('openPrompts')}
+        {...extra}
+      />
+    ),
+    trackedAnswers: (extra) => (
+      <MetricCard
+        label={t('trackedAnswers')}
+        tooltip={t('trackedAnswersTip')}
+        icon={MessagesSquare}
+        // Never the exact count (owner, 14 Dec 2026): rounded down, such
+        // as "19K+".
+        value={atLeastCount(summary.totalResults, locale)}
+        // More answers come from more prompts or platforms, neither good
+        // nor bad in itself: a neutral change, as Tracked prompts' new ones.
+        delta={changeOf(
+          neutral(upIsGood(summary.answersChange ?? null, { percent: true, locale })),
+        )}
+        // A platform filter: whose answers these are comes before what they're against.
+        sub={
+          platform
+            ? t('platformOnly', { platform })
+            : (vsPrevious(summary.answersChange ?? null) ?? t('trackedAnswersSub'))
+        }
+        onClick={() => onBreakdown('visibility', 'answers')}
+        clickLabel={t('openAnswers')}
+        {...extra}
+      />
+    ),
+    coverage: (extra) => (
+      <MetricCard
+        label={t('coverage')}
+        tooltip={t('coverageTip')}
+        icon={Target}
+        value={pct(coverage?.value ?? null)}
+        delta={changeOf(points(upIsGood(coverage?.change ?? null, { locale })))}
+        // Coverage counts prompts, and its line already gives them.
+        sub={
+          coverage
+            ? t('coverageSub', {
+                visible: f.number(coverage.visiblePrompts),
+                active: f.number(coverage.activePrompts),
+              })
+            : null
+        }
+        spark={daily('coverage')}
+        {...formulaFor('coverage', t('coverage'))}
+        {...extra}
+      />
+    ),
+    shareOfVoice: (extra) => (
+      <MetricCard
+        label={t('shareOfVoice')}
+        tooltip={rateTip(t('shareOfVoiceTip'), samples.shareOfVoice)}
+        icon={PieChart}
+        value={pct(sov ? sov.overallSov : null)}
+        delta={rateDelta(
+          samples.shareOfVoice,
+          points(upIsGood(sov?.overallSovChange ?? null, { locale })),
+        )}
+        sub={rateSub(samples.shareOfVoice, t('shareOfVoiceSub'), !!sov)}
+        spark={daily('shareOfVoice')}
+        {...formulaFor('shareOfVoice', t('shareOfVoice'))}
+        {...extra}
+      />
+    ),
+    avgPosition: (extra) => (
+      <MetricCard
+        label={t('avgPosition')}
+        tooltip={rateTip(t('avgPositionTip'), samples.avgPosition)}
+        icon={ListOrdered}
+        {...named(
+          summary.avgPosition === null ? none : `#${f.number(summary.avgPosition)}`,
+          rateSub(samples.avgPosition, t('avgPositionSub'), summary.avgPosition !== null),
+        )}
+        delta={rateDelta(samples.avgPosition, lowerIsGood(summary.avgPositionChange, locale))}
+        spark={daily('avgPosition')}
+        {...formulaFor('position', t('avgPosition'))}
+        {...extra}
+      />
+    ),
+    citationRate: (extra) => (
+      <MetricCard
+        label={t('citationRate')}
+        tooltip={rateTip(t('citationRateTip'), samples.citationRate)}
+        icon={Link2}
+        value={pct(summary.citationRate)}
+        delta={rateDelta(
+          samples.citationRate,
+          points(upIsGood(summary.citationRateChange, { locale })),
+        )}
+        sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
+        spark={daily('citationRate')}
+        {...formulaFor('citationRate', t('citationRate'))}
+        {...extra}
+      />
+    ),
+    firstPlace: (extra) => (
+      <MetricCard
+        label={t('firstPlace')}
+        tooltip={rateTip(t('firstPlaceTip'), samples.firstPlace)}
+        icon={Trophy}
+        {...named(
+          pct(summary.firstPlace),
+          rateSub(samples.firstPlace, t('firstPlaceSub'), summary.firstPlace !== null),
+        )}
+        delta={rateDelta(
+          samples.firstPlace,
+          points(upIsGood(summary.firstPlaceChange, { locale })),
+        )}
+        spark={daily('firstPlace')}
+        {...formulaFor('firstPlace', t('firstPlace'))}
+        {...extra}
+      />
+    ),
+    citationShare: (extra) => (
+      <MetricCard
+        label={t('citationShare')}
+        tooltip={rateTip(t('citationShareTip'), samples.citationShare)}
+        icon={Globe}
+        value={pct(summary.citationShare)}
+        delta={rateDelta(
+          samples.citationShare,
+          points(upIsGood(summary.citationShareChange, { locale })),
+        )}
+        sub={rateSub(samples.citationShare, t('citationShareSub'), summary.citationShare !== null)}
+        spark={daily('citationShare')}
+        // Who else the answers cite: Citations on every domain.
+        onClick={() => onNavigate('/dashboard/citations')}
+        clickLabel={t('openCitationShare')}
+        {...formulaFor('citationShare', t('citationShare'))}
+        {...extra}
+      />
+    ),
+  };
+
+  return (
+    <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
+      {platform && (
+        <div
+          data-slot="kpi-platform-note"
+          className="-mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+        >
+          <Filter className="h-3 w-3 shrink-0" aria-hidden />
+          <span>
+            <span className="font-medium text-foreground">{t('platformOnly', { platform })}</span>
+            {' · '}
+            {t('platformNote', { platform })}
+          </span>
+          {onAllPlatforms && (
+            <button
+              type="button"
+              data-slot="kpi-all-platforms"
+              onClick={onAllPlatforms}
+              className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t('showAllPlatforms')}
+            </button>
           )}
-          sub={rateSub(samples.shareOfVoice, t('shareOfVoiceSub'), !!sov)}
-          spark={daily('shareOfVoice')}
-          {...formulaFor('shareOfVoice', t('shareOfVoice'))}
-        />
-        <MetricCard
-          size="compact"
-          label={t('avgPosition')}
-          tooltip={rateTip(t('avgPositionTip'), samples.avgPosition)}
-          icon={ListOrdered}
-          value={summary.avgPosition === null ? none : `#${f.number(summary.avgPosition)}`}
-          delta={rateDelta(samples.avgPosition, lowerIsGood(summary.avgPositionChange, locale))}
-          sub={rateSub(samples.avgPosition, t('avgPositionSub'), summary.avgPosition !== null)}
-          spark={daily('avgPosition')}
-          {...formulaFor('position', t('avgPosition'))}
-        />
-        <MetricCard
-          size="compact"
-          label={t('citationRate')}
-          tooltip={rateTip(t('citationRateTip'), samples.citationRate)}
-          icon={Link2}
-          value={pct(summary.citationRate)}
-          delta={rateDelta(samples.citationRate, upIsGood(summary.citationRateChange, { locale }))}
-          sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
-          spark={daily('citationRate')}
-          {...formulaFor('citationRate', t('citationRate'))}
-        />
-      </div>
+        </div>
+      )}
+      <KpiRail>
+        {rail.map((key) => (
+          // As many cards as fit by the row's own width: two, three, four, then five.
+          <div
+            key={key}
+            data-slot="kpi-rail-item"
+            className="flex shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start @xl:basis-[calc((100%-1.5rem)/3)] @2xl:basis-[calc((100%-2.25rem)/4)] @4xl:basis-[calc((100%-3rem)/5)] [&>*]:flex-1"
+          >
+            {CARDS[key]({
+              // Net sentiment stays last, so it has no pin to move it forward.
+              pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
+              openActions: actionsFor(key),
+              // Its group's tone; only the change pill is green or red.
+              tint: tintOf(key),
+            })}
+          </div>
+        ))}
+      </KpiRail>
 
       <FormulaDialog
         open={formula !== null}

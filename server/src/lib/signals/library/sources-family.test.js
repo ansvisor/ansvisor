@@ -13,11 +13,17 @@ const db = vi.hoisted(() => ({
   rules: null,
   own: [],
   calls: [],
+  roles: {},
+  rolesAsked: null,
+  pages: () => ({}),
 }));
 
 vi.mock('../../../config/supabase.js', () => ({
   default: {
-    rpc: (...args) => db.rpc(...args),
+    rpc: (name, params) =>
+      name === 'ae_source_pages'
+        ? Promise.resolve({ data: db.pages(params), error: null })
+        : db.rpc(name, params),
     from: (table) => {
       const chain = {
         select: (columns) => (db.calls.push({ table, columns }), chain),
@@ -37,13 +43,27 @@ vi.mock('../../../config/supabase.js', () => ({
     },
   },
 }));
+// A site's role (00579): publication unless a test says otherwise.
+vi.mock('../source-roles.js', () => ({
+  EARNABLE_ROLES: new Set(['publication', 'community', 'social', 'review', 'reference']),
+  readSiteRoles: async (input) => {
+    db.rolesAsked = input;
+    return new Map(input.sites.map((site) => [site, db.roles[site] ?? 'publication']));
+  },
+}));
 vi.mock('../../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
 const { LIBRARY_FAMILIES } = await import('./detect.js');
 
 const NOW = new Date('2026-11-07T05:00:00Z');
 const family = LIBRARY_FAMILIES.find((f) => f.name === 'sources');
-const run = () => family.run({ brandId: 'b1', now: NOW });
+const run = () =>
+  family.run({
+    brandId: 'b1',
+    now: NOW,
+    organizationId: async () => 'org1',
+    promptTexts: async () => new Map([['p1', 'best hiking boots']]),
+  });
 const cited = (domain) => ({
   domain,
   owned: false,
@@ -59,6 +79,9 @@ beforeEach(() => {
   db.own = [];
   db.competitors = [{ domain: 'https://www.Rival-Travel.example/' }, { domain: null }];
   db.merged = [];
+  db.roles = {};
+  db.rolesAsked = null;
+  db.pages = () => ({});
   db.rpc.mockReset().mockResolvedValue({
     data: [
       cited('rival-travel.example'),
@@ -117,5 +140,66 @@ describe('the sources family', () => {
       columns: 'id, merged_into_id, name, domain, merged_at',
     });
     expect(found.map((f) => f.payload.domain)).toEqual(['other.example']);
+  });
+
+  it('asks the roles of the sites it would raise, on the brand’s organization', async () => {
+    await run();
+    expect(db.rolesAsked).toEqual({ orgId: 'org1', sites: ['guidebook.example'] });
+  });
+
+  it('withdraws a store’s site: being named there is a commercial deal', async () => {
+    db.roles = { 'shop.example': 'commerce' };
+    db.rpc.mockResolvedValue({
+      data: [cited('shop.example'), cited('forum.example')],
+      error: null,
+    });
+    const found = await run();
+    const shop = found.find((f) => f.payload.domain === 'shop.example');
+    expect(shop.withdraw).toBe(true);
+    expect(shop.payload.role).toBe('commerce');
+    const forum = found.find((f) => f.payload.domain === 'forum.example');
+    expect(forum.withdraw).toBeUndefined();
+    expect(forum.overflow).toBeUndefined();
+  });
+
+  it('raises nothing new for a site not known yet, and keeps what it had open', async () => {
+    db.roles = { 'mystery.example': 'unknown' };
+    db.rpc.mockResolvedValue({ data: [cited('mystery.example')], error: null });
+    const [mystery] = await run();
+    expect(mystery.overflow).toBe(true);
+    expect(mystery.withdraw).toBeUndefined();
+  });
+
+  it('names the pages cited and the prompts behind them (00580)', async () => {
+    let asked = null;
+    db.pages = (params) => {
+      asked = params.p_domains;
+      return {
+        'guidebook.example': {
+          pages: [{ url: 'https://guidebook.example/boots', answers: 7 }],
+          prompts: [
+            { id: 'p1', answers: 5 },
+            { id: 'gone', answers: 2 },
+          ],
+        },
+      };
+    };
+    const [guide] = await run();
+    expect(asked).toEqual(['guidebook.example']);
+    expect(guide.payload.exampleUrls).toEqual([
+      { url: 'https://guidebook.example/boots', answers: 7 },
+    ]);
+    // A prompt deleted since isn't named.
+    expect(guide.payload.examplePrompts).toEqual([
+      { id: 'p1', text: 'best hiking boots', answers: 5 },
+    ]);
+  });
+
+  it('reads no pages for a store it withdraws', async () => {
+    db.roles = { 'guidebook.example': 'commerce' };
+    let asked = false;
+    db.pages = () => ((asked = true), {});
+    await run();
+    expect(asked).toBe(false);
   });
 });

@@ -194,6 +194,62 @@ describe('ActionExportButtons', () => {
     expect(document.querySelector('button[aria-label="Copied"]')).not.toBeNull();
   });
 
+  it('copies the action as a ticket for Jira, Linear or Notion (plan item 04)', async () => {
+    const capture = vi.fn();
+    window.__ansvisor_posthog__ = { capture } as unknown as typeof window.__ansvisor_posthog__;
+    render(<ActionExportButtons action={action} detail={detail} />);
+    await act(async () => button('Copy Data').click());
+    const tab = (key: string) =>
+      document.querySelector<HTMLButtonElement>(`button[data-copy-mode="${key}"]`)!;
+    expect(['all', 'jira', 'linear', 'notion'].map((key) => tab(key).textContent)).toEqual([
+      'All details',
+      'Jira',
+      'Linear',
+      'Notion',
+    ]);
+    expect(tab('all').getAttribute('aria-pressed')).toBe('true');
+
+    await act(async () => tab('jira').click());
+    const title = document.querySelector<HTMLInputElement>('#action-ticket-title')!;
+    expect(title.value).toBe('Recover lost visibility (AC-52)');
+    expect(document.querySelector('[data-slot="action-ticket"]')?.textContent).toContain(
+      'Paste the title and the description into a new Jira issue.',
+    );
+    const description = () => document.querySelector('textarea')?.value ?? '';
+    expect(description()).toContain('## Steps (0/1)\n1. Refresh /pricing');
+    expect(description()).toMatch(
+      /\n\nTracked in Ansvisor: \[AC-52\]\(http:\/\/localhost:3000\/dashboard\/action-center\/actions\?action=a1\)$/,
+    );
+
+    await act(async () =>
+      document.querySelector<HTMLButtonElement>('button[aria-label="Copy the title"]')!.click(),
+    );
+    expect(clipboard).toEqual(['Recover lost visibility (AC-52)']);
+    expect(toast.success).toHaveBeenCalledWith('Title copied');
+    expect(capture).toHaveBeenCalledWith('action_ticket_copied', {
+      tool: 'jira',
+      part: 'title',
+      steps: true,
+      why: true,
+    });
+
+    // Linear checks the steps off; the steps can be left out.
+    await act(async () => tab('linear').click());
+    expect(description()).toContain('## Steps (0/1)\n- [ ] Refresh /pricing');
+    const steps = document.querySelector<HTMLInputElement>('input[data-ticket-option="steps"]')!;
+    expect(steps.parentElement?.textContent).toBe('Add the steps as a checklist');
+    await act(async () => steps.click());
+    expect(description()).not.toContain('Steps');
+    await act(async () =>
+      document
+        .querySelector<HTMLButtonElement>('button[aria-label="Copy the description"]')!
+        .click(),
+    );
+    expect(clipboard[1]).toBe(description());
+    expect(toast.success).toHaveBeenLastCalledWith('Description copied');
+    delete window.__ansvisor_posthog__;
+  });
+
   it('uses the Why and Goal the drawer wrote from the action’s data (AC-003)', async () => {
     render(
       <ActionExportButtons

@@ -37,6 +37,7 @@ const LIVE = [
   'hubspot',
   'woocommerce',
   'bigcommerce',
+  'squarespace',
   'looker-studio',
   'mcp',
   'dataforseo',

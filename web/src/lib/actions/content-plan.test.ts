@@ -64,7 +64,8 @@ vi.mock('@/lib/supabase/server', () => ({
 const readAssignees = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/action-center/assignees', () => ({ readAssignees }));
 const updateOpportunityStatus = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/content', () => ({ updateOpportunityStatus }));
+const getOpportunityMaturity = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/content', () => ({ updateOpportunityStatus, getOpportunityMaturity }));
 
 const getSuggestionSourceStates = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/integrations', () => ({ getSuggestionSourceStates }));
@@ -90,6 +91,7 @@ beforeEach(() => {
   writes = [];
   readAssignees.mockReset().mockResolvedValue(new Map());
   updateOpportunityStatus.mockReset().mockResolvedValue({});
+  getOpportunityMaturity.mockReset().mockResolvedValue(null);
   getSuggestionSourceStates.mockReset().mockResolvedValue({ ga: GA_CONNECTED });
 });
 
@@ -201,6 +203,7 @@ describe('getContentPlan', () => {
         },
       ],
       marks: [{ rowKey: 'page:acme.example/guides/espresso', priority: true, hidden: false }],
+      maturity: null,
     });
     expect(readAssignees).toHaveBeenCalledWith(expect.anything(), BRAND, ['u2']);
     expect(rpcCalls).toEqual([['content_plan_pages', { p_brand_id: BRAND, p_days: 7 }]]);
@@ -237,6 +240,36 @@ describe('getContentPlan', () => {
     };
     const plan = await getContentPlan(BRAND, 30);
     expect(plan!.pages.map((p) => p.conversions)).toEqual([null, null, 0]);
+  });
+
+  it('reads whether its opportunities are a Preview with it (maturity.ts), and marks them', async () => {
+    rpcResult = { days: 30, answers: { cur: 1, prev: 1 }, pages: [] };
+    reads.content_opportunities = [
+      {
+        id: 'o1',
+        title: 'A new page',
+        decision: 'create',
+        opportunity_score: 60,
+        brief: null,
+        source_data: { preview: { answerDays: 2, need: 7 } },
+      },
+      {
+        id: 'o2',
+        title: 'Another',
+        decision: 'create',
+        opportunity_score: 50,
+        brief: null,
+        source_data: { firmed: { at: '2026-12-09T00:00:00.000Z', answerDays: 7 } },
+      },
+    ];
+    getOpportunityMaturity.mockResolvedValue({ state: 'preview', days: 2, need: 7 });
+    const plan = await getContentPlan(BRAND, 30);
+    expect(getOpportunityMaturity).toHaveBeenCalledWith(BRAND);
+    expect(plan!.maturity).toEqual({ state: 'preview', days: 2, need: 7 });
+    expect(plan!.opportunities.map((o) => [o.id, o.preview, o.firmed])).toEqual([
+      ['o1', true, undefined],
+      ['o2', undefined, true],
+    ]);
   });
 
   it('reads nothing of another organization’s brand, and refuses another period', async () => {

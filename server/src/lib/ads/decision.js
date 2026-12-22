@@ -1,4 +1,4 @@
-import { adsThresholds } from '../../config/ads.js';
+import { ADS_LIVE_CHANNELS, adsChannelLive, adsThresholds } from '../../config/ads.js';
 
 /**
  * Earn or pay (ADS-01 §2): for one buying-intent prompt, whether to earn the
@@ -73,7 +73,9 @@ export const REASON_CODES = Object.freeze([
  * - Bing AI Mode, the Copilot answer (copilot-web): Microsoft Advertising.
  * Claude (an API answer with text and citations only) and Gemini carry no
  * ads, and neither does an engine not listed here: they are named in
- * `noAdChannel`, never given a channel.
+ * `noAdChannel`, never given a channel. An engine whose channel isn't offered
+ * now (config/ads.js ADS_LIVE_CHANNELS: ChatGPT Ads only at launch) is named
+ * there too, so the rule never says to pay where Ads can't.
  */
 export const AD_CHANNELS = Object.freeze({
   'chatgpt-web': 'chatgpt',
@@ -89,14 +91,16 @@ const CHANNEL_ORDER = ['chatgpt', 'google', 'microsoft'];
 /**
  * The ad channels a prompt's engines reach, and the engines that carry none.
  * @param {string[] | null | undefined} engines prompts.platforms (and `claude`)
+ * @param {readonly string[]} [live] the channels offered now (tests)
  * @returns {{ channels: Channel[], noAdChannel: string[] }}
  */
-export function channelsFor(engines) {
+export function channelsFor(engines, live = ADS_LIVE_CHANNELS) {
   const reached = new Set();
   const noAdChannel = [];
   for (const engine of new Set(Array.isArray(engines) ? engines : [])) {
     if (typeof engine !== 'string' || !engine) continue;
-    if (Object.hasOwn(AD_CHANNELS, engine)) reached.add(AD_CHANNELS[engine]);
+    const channel = Object.hasOwn(AD_CHANNELS, engine) ? AD_CHANNELS[engine] : null;
+    if (channel && adsChannelLive(channel, live)) reached.add(channel);
     else noAdChannel.push(engine);
   }
   return { channels: CHANNEL_ORDER.filter((c) => reached.has(c)), noAdChannel };

@@ -1,5 +1,7 @@
 'use client';
 
+import { SsoSettingsCard } from '@/components/settings/sso-settings-card';
+import { getSsoSettings, type SsoSettings } from '@/lib/actions/sso-settings';
 import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -120,7 +122,7 @@ function initials(name: string | null, email: string): string {
 }
 
 /** Team & access's views (the redesign), each a tab; the address keeps the one shown. */
-const TEAM_VIEWS = ['members', 'roles', 'requests'] as const;
+const TEAM_VIEWS = ['members', 'roles', 'requests', 'sso'] as const;
 type TeamView = (typeof TEAM_VIEWS)[number];
 const VIEW_PARAM = 'view';
 
@@ -244,6 +246,27 @@ export function TeamSection({
   const planPrice = usePlanPrice(plan);
 
   const isAdmin = currentRole === 'admin';
+  // Company sign-in (00639): Admins of a plan with SSO only, its own tab.
+  const [sso, setSso] = useState<SsoSettings | null>(null);
+  const [ssoVersion, setSsoVersion] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let live = true;
+    getSsoSettings()
+      .then((read) => {
+        if (live) setSso(read);
+      })
+      .catch(() => {
+        // Without it the tab stays hidden; the rest of the page works.
+      });
+    return () => {
+      live = false;
+    };
+  }, [isAdmin, ssoVersion]);
+  const showSso = Boolean(sso?.allowed);
+  const ssoCard = sso ? (
+    <SsoSettingsCard key={ssoVersion} settings={sso} onSaved={() => setSsoVersion((n) => n + 1)} />
+  ) : null;
   // Brands to choose only on a plan with more than one (BRAND-ACCESS §9 Q1).
   const multiBrand = Boolean(info?.multiBrand);
   const showBrandsColumn = multiBrand || withChatAccess;
@@ -422,7 +445,11 @@ export function TeamSection({
       </div>
 
       {withChatAccess ? (
-        <Tabs value={view} onValueChange={(next) => showView(next as TeamView)} className="gap-4">
+        <Tabs
+          value={view === 'sso' && !showSso ? 'members' : view}
+          onValueChange={(next) => showView(next as TeamView)}
+          className="gap-4"
+        >
           <TabsList variant="area" aria-label={t('teamViews.label')}>
             <TabsTrigger value="members">
               {t('teamViews.members')}
@@ -439,6 +466,7 @@ export function TeamSection({
                 </span>
               )}
             </TabsTrigger>
+            {showSso && <TabsTrigger value="sso">{t('teamViews.sso')}</TabsTrigger>}
           </TabsList>
           <TabsContent value="members">{membersPanel}</TabsContent>
           <TabsContent value="roles">
@@ -462,9 +490,13 @@ export function TeamSection({
           <TabsContent value="requests">
             <RequestsSection version={requestsVersion} onChanged={onRequestsChanged} />
           </TabsContent>
+          {showSso && <TabsContent value="sso">{ssoCard}</TabsContent>}
         </Tabs>
       ) : (
-        membersPanel
+        <>
+          {membersPanel}
+          {showSso && ssoCard}
+        </>
       )}
     </div>
   );
@@ -801,9 +833,9 @@ function InvitationRow({
   async function handleResend() {
     setBusy('resend');
     try {
-      const { inviteLink } = await resendInvitation(invitation.id);
+      const { inviteLink, emailSent } = await resendInvitation(invitation.id);
       await navigator.clipboard.writeText(inviteLink).catch(() => {});
-      toast.success(t('team_invitationResent'));
+      toast.success(emailSent ? t('team_invitationResent') : t('team_invitationResentNoEmail'));
       onChanged();
     } catch (error) {
       toast.error(caughtError(error, t('team_invitationResendFailed')));

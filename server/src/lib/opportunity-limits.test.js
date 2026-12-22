@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  IMPACT_CUTOFFS,
   OPEN_OPPORTUNITY_STATUSES,
   OPPORTUNITIES_PER_RUN,
   SCORE_WEIGHTS,
   clusterMetrics,
   coveredClusterIds,
   dismissedLongAgo,
+  impactOfScore,
   openOpportunityOn,
   openlyCoveredClusterIds,
   opportunityScore,
@@ -90,6 +92,35 @@ describe('score', () => {
     expect(opportunityScore({ demand: 100, visibilityGap: 80, competitorGap: 0, intent: 75 })).toBe(
       71.5,
     );
+  });
+});
+
+describe('impact', () => {
+  it('reads the impact from the score, never apart from it', () => {
+    expect(impactOfScore(83)).toBe('high');
+    expect(impactOfScore(75)).toBe('high');
+    expect(impactOfScore(71)).toBe('medium');
+    expect(impactOfScore(50)).toBe('medium');
+    expect(impactOfScore(47)).toBe('low');
+    expect(impactOfScore(0)).toBe('low');
+    expect(impactOfScore(null)).toBe('low');
+  });
+
+  it('rounds first, as the page shows the score', () => {
+    expect(impactOfScore(74.6)).toBe('high');
+    expect(impactOfScore(74.4)).toBe('medium');
+    expect(impactOfScore(49.5)).toBe('medium');
+    expect(impactOfScore('62.25')).toBe('medium');
+  });
+
+  it("keeps the cut-offs 00605's trigger applies to every row", () => {
+    const sql = source(
+      '../../../supabase/migrations/00605_content_opportunity_impact_from_score.sql',
+    );
+    const cutoff = (level) =>
+      Number(sql.match(new RegExp(`round\\(p_score\\) >= (\\d+) then '${level}'`))?.[1]);
+    expect(cutoff('high')).toBe(IMPACT_CUTOFFS.high);
+    expect(cutoff('medium')).toBe(IMPACT_CUTOFFS.medium);
   });
 });
 

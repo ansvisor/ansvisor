@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  autoStartsTrial,
   opensOnStartChoice,
   startChoiceName,
   startPositionProps,
@@ -46,6 +47,21 @@ describe('opensOnStartChoice', () => {
     expect(
       opensOnStartChoice({ ...fresh, subscriptionStatus: 'canceled', everSubscribed: true }),
     ).toBe(false);
+  });
+});
+
+describe('autoStartsTrial', () => {
+  it('starts the trial by itself when it starts without a card', () => {
+    expect(autoStartsTrial({ noCard: true, trialOffered: true })).toBe(true);
+  });
+
+  it('shows the choice when the trial takes a card today', () => {
+    expect(autoStartsTrial({ noCard: false, trialOffered: true })).toBe(false);
+  });
+
+  it('shows the choice when the workspace had its trial', () => {
+    expect(autoStartsTrial({ noCard: true, trialOffered: false })).toBe(false);
+    expect(autoStartsTrial({ noCard: false, trialOffered: false })).toBe(false);
   });
 });
 

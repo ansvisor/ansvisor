@@ -31,7 +31,7 @@ function answer(q) {
   if (q.table === 'tracking_runs' && q.op === 'update') {
     if (!db.rowExists) return { data: [], error: null };
     db.stamped = q.values;
-    return { data: [{ id: 'run-1' }], error: null };
+    return { data: [{ id: 'run-1', source: 'cron' }], error: null };
   }
   if (q.table === 'tracking_runs' && q.op === 'delete') {
     db.deleted = true;
@@ -57,11 +57,17 @@ const requestVisibilityPrewarm = vi.fn(() => {
 vi.mock('./visibility-prewarm.js', () => ({
   requestVisibilityPrewarm: (...a) => requestVisibilityPrewarm(...a),
 }));
+const sendTrackingRunWebhook = vi.fn(() => Promise.resolve({ sent: 1, failed: 0 }));
+vi.mock('./tracking-run-webhook.js', () => ({
+  sendTrackingRunWebhook: (...a) => sendTrackingRunWebhook(...a),
+}));
 vi.mock('./logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
 const { settleDecision, settleTrackingRun } = await import('./run-settlement.js');
+const { logger } = await import('./logger.js');
+const { noteSentimentResult, resetSentimentFailures } = await import('./sentiment-failures.js');
 
 const run = { brandId: 'b1', runId: 'run-1', startedAt: '2026-09-30T03:09:50Z', plannedTasks: 100 };
 const fast = { pollMs: 1, waitMs: 50 };
@@ -71,6 +77,7 @@ beforeEach(() => {
   order.length = 0;
   refreshForCompletedRun.mockClear();
   requestVisibilityPrewarm.mockClear();
+  sendTrackingRunWebhook.mockClear();
 });
 
 describe('settleDecision', () => {
@@ -100,6 +107,45 @@ describe('settleDecision', () => {
   });
 });
 
+describe('settleTrackingRun and failed sentiment analyses', () => {
+  const failed = { sentiment: 'neutral', reason: 'Analysis failed', failed: true };
+
+  beforeEach(() => {
+    resetSentimentFailures();
+    logger.error.mockClear();
+  });
+
+  it("logs the brand's answers saved neutral by a failed analysis, once per run", async () => {
+    db.results = 98;
+    noteSentimentResult('b1', failed);
+    noteSentimentResult('b1', { sentiment: 'positive' });
+    noteSentimentResult('b1', failed);
+
+    await settleTrackingRun(run, fast);
+
+    const reports = logger.error.mock.calls.filter(([fields]) => fields?.failed !== undefined);
+    expect(reports).toHaveLength(1);
+    expect(reports[0][0]).toEqual({ brandId: 'b1', runId: 'run-1', failed: 2, lastError: null });
+    // Counted again from zero for the next run.
+    logger.error.mockClear();
+    await settleTrackingRun(run, fast);
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('logs them for a run removed below the stamp ratio too', async () => {
+    db.results = 20;
+    noteSentimentResult('b1', failed);
+
+    await settleTrackingRun(run, fast);
+
+    expect(db.deleted).toBe(true);
+    expect(logger.error).toHaveBeenCalledWith(
+      { brandId: 'b1', runId: 'run-1', failed: 1, lastError: null },
+      expect.stringContaining('saved as neutral'),
+    );
+  });
+});
+
 describe('settleTrackingRun', () => {
   it('stamps at once when the run is complete', async () => {
     db.results = 98;
@@ -107,6 +153,20 @@ describe('settleTrackingRun', () => {
     const out = await settleTrackingRun(run, fast);
     expect(out).toEqual({ stamped: true, lateStamp: null, resultCount: 98 });
     expect(db.stamped.result_count).toBe(98);
+  });
+
+  it('tells the brand’s webhooks the data is ready once it stamps', async () => {
+    db.results = 98;
+    db.pending = 2;
+    await settleTrackingRun(run, fast);
+    expect(sendTrackingRunWebhook).toHaveBeenCalledWith({
+      brandId: 'b1',
+      runId: 'run-1',
+      source: 'cron',
+      startedAt: run.startedAt,
+      completedAt: db.stamped.completed_at,
+      resultCount: 98,
+    });
   });
 
   it('holds a short run and stamps it once the late answers arrive', async () => {
@@ -148,6 +208,7 @@ describe('settleTrackingRun', () => {
     await expect(out.lateStamp).resolves.toBe(false);
     expect(db.deleted).toBe(true);
     expect(db.stamped).toBeNull();
+    expect(sendTrackingRunWebhook).not.toHaveBeenCalled();
   });
 
   it('does not stamp a run whose row a later run already cleared', async () => {
@@ -157,6 +218,7 @@ describe('settleTrackingRun', () => {
     db.rowExists = false;
     db.results = 99;
     await expect(out.lateStamp).resolves.toBe(false);
+    expect(sendTrackingRunWebhook).not.toHaveBeenCalled();
   });
 });
 

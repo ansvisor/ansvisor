@@ -48,6 +48,18 @@ vi.stubGlobal('localStorage', {
   removeItem: (key: string) => void stored.delete(key),
 });
 
+// Where Visibility was left last is kept here (lib/visibility-address).
+const session = new Map<string, string>();
+Object.defineProperty(window, 'sessionStorage', {
+  configurable: true,
+  value: {
+    getItem: (key: string) => session.get(key) ?? null,
+    setItem: (key: string, value: string) => void session.set(key, String(value)),
+    removeItem: (key: string) => void session.delete(key),
+    clear: () => session.clear(),
+  },
+});
+
 const { Sidebar } = await import('./sidebar');
 const { MobileNav } = await import('./mobile-nav');
 const { MenuAccessProvider } = await import('@/components/providers/menu-access-provider');
@@ -88,6 +100,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   useSidebarStore.setState({ isCollapsed: false });
   stored.clear();
+  session.clear();
   nav.push.mockReset();
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -100,39 +113,72 @@ afterEach(() => {
 });
 
 describe('the Visibility item', () => {
-  it('is one link under ANALYTICS, after Prompts, to Overview', async () => {
+  it('is the first link under ANALYTICS, before Prompts, to Overview', async () => {
     await render('/dashboard/action-center');
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights');
     expect(visibility()?.textContent).toBe('Visibility');
-    expect(hrefs().indexOf('/dashboard/insights')).toBe(hrefs().indexOf('/dashboard/prompts') + 1);
+    expect(hrefs().indexOf('/dashboard/prompts')).toBe(hrefs().indexOf('/dashboard/insights') + 1);
   });
 
-  it('has no entries for Mentions or Citations: they are tabs on its page', async () => {
+  it('opens Visibility again from another page where it was left in this browser tab', async () => {
+    session.set(
+      'ansvisor.visibility-address',
+      JSON.stringify({ tab: 'overview', search: '?range=90d&stage=choose', brandId: null }),
+    );
+    await render('/dashboard/prompts');
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights?range=90d&stage=choose');
+
+    // Left on Mentions: the Overview opens on the range it had there.
+    session.set(
+      'ansvisor.visibility-address',
+      JSON.stringify({ tab: 'mentions', search: '?range=7d', brandId: null }),
+    );
+    await render('/dashboard/content');
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights?range=7d');
+  });
+
+  // Its pages, under it while open (owner, 2026-12-16): the same as its tabs.
+  const entries = () =>
+    [
+      ...container.querySelectorAll<HTMLAnchorElement>('[data-nav-pages="/dashboard/insights"] a'),
+    ].map((a) => a.getAttribute('href')?.split('?')[0]);
+  const current = () =>
+    [...container.querySelectorAll('[aria-current="page"]')].map(
+      (a) => a.getAttribute('href')?.split('?')[0],
+    );
+
+  it('lists its tabs’ pages under it on one of them, Mentions and Citations among them', async () => {
     await render('/dashboard/mentions');
-    // BrandVisibilityTabs lists them (brand-visibility/shell.test.tsx).
-    expect(container.querySelectorAll('a[href^="/dashboard/insights"]')).toHaveLength(1);
-    expect(container.querySelector('a[href^="/dashboard/mentions"]')).toBeNull();
-    expect(container.querySelector('a[href^="/dashboard/citations"]')).toBeNull();
-    expect(container.querySelector('a[href^="/dashboard/shopping"]')).toBeNull();
-  });
-
-  it('is the current item on each of its tabs’ pages, and only it', async () => {
-    for (const path of [
+    expect(entries()).toEqual([
       '/dashboard/insights',
       '/dashboard/mentions',
       '/dashboard/citations',
-      '/dashboard/shopping',
+    ]);
+    // Products only for a brand that sells online.
+    expect(container.querySelector('a[href^="/dashboard/shopping"]')).toBeNull();
+  });
+
+  it('marks the page shown, and only it: its entry, or Visibility with no entry for it', async () => {
+    for (const [path, entry] of [
+      ['/dashboard/insights', '/dashboard/insights'],
+      ['/dashboard/mentions', '/dashboard/mentions'],
+      ['/dashboard/citations', '/dashboard/citations'],
+      // Products is off the menu here: Visibility is the page's item.
+      ['/dashboard/shopping', '/dashboard/insights'],
     ]) {
       await render(path);
-      expect(visibility()?.getAttribute('aria-current'), path).toBe('page');
-      expect(container.querySelectorAll('[aria-current="page"]'), path).toHaveLength(1);
+      expect(current(), path).toEqual([entry]);
     }
   });
 
   it('links to the first of its pages the viewer’s menu keeps (menu access), and goes with all three off', async () => {
     await render('/dashboard/citations', ['insights', 'mentions']);
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/citations');
-    expect(visibility()?.getAttribute('aria-current')).toBe('page');
+    expect(entries()).toEqual(['/dashboard/citations']);
+    expect(current()).toEqual(['/dashboard/citations']);
+    // With the Overview off, Mentions is its first page (Lost prompts left the menu).
+    await render('/dashboard/citations', ['insights']);
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/mentions');
 
     await render('/dashboard/action-center', ['insights', 'mentions', 'citations']);
     expect(visibility()).toBeNull();

@@ -67,18 +67,25 @@ describe('a waiting prompt is not tracked and not counted', () => {
   it('is left out of the tracking worker’s read, even when its id is asked for', () => {
     const worker = flat(readFileSync(root('server/src/workers/tracking-worker.js'), 'utf8'));
     expect(worker).toContain(
-      "let promptsQuery = supabaseAdmin .from('prompts') .select('*') .in('prompt_set_id', setIds) .eq('is_active', true);",
+      'await readActivePrompts(supabaseAdmin, setIds, { promptId, promptIds, });',
     );
-    expect(worker).toContain("promptsQuery = promptsQuery.eq('id', promptId);");
-    expect(worker).toContain("promptsQuery = promptsQuery.in('id', promptIds);");
+    // The worker's read (paged, server/src/lib/active-prompts.js) keeps the active filter on
+    // every query: all prompts, one asked-for id and a list of asked-for ids alike.
+    const read = flat(readFileSync(root('server/src/lib/active-prompts.js'), 'utf8'));
+    expect(read).toContain(
+      "client.from('prompts').select('*').in('prompt_set_id', setIds).eq('is_active', true);",
+    );
+    expect(read).toContain("base().eq('id', promptId)");
+    expect(read).toContain("base().in('id', chunk)");
   });
 
   it('takes no room on the plan: the quota counts active prompts only', () => {
     expect(lastDefinition('org_prompt_location_usage')).toMatch(
       /where b\.organization_id = p_organization_id and not b\.is_demo and p\.is_active and/,
     );
+    // Each location times the prompt's runs a day (00638).
     expect(lastDefinition('prompt_usage_actual')).toContain(
-      'sum(greatest(coalesce(array_length(p.regions, 1), 0), 1)) filter (where p.is_active)',
+      'sum(greatest(coalesce(array_length(p.regions, 1), 0), 1) * p.daily_runs) filter (where p.is_active)',
     );
   });
 
@@ -87,7 +94,7 @@ describe('a waiting prompt is not tracked and not counted', () => {
   });
 });
 
-describe('import_prompts (00535)', () => {
+describe('import_prompts (00535, 00610, 00634)', () => {
   const fn = lastDefinition('import_prompts');
 
   it('replaces the 4-argument version with an optional p_over_limit, skip by default', () => {
@@ -114,9 +121,22 @@ describe('import_prompts (00535)', () => {
       'v_over := v_over or (p_max_locations <> -1 and v_used + v_cost > p_max_locations);',
     );
     expect(fn).toContain("exit when v_over and p_over_limit = 'skip';");
-    expect(fn).toContain('v_regions, not v_over, case when v_over then now() end )');
+    expect(fn).toContain('v_regions, not v_over, case when v_over then now() end,');
     expect(fn).toContain('if not v_over then v_used := v_used + v_cost; end if;');
     expect(fn).toContain('waiting := v_over;');
+  });
+
+  it('keeps each row’s funnel stage when it is one of the three (00610)', () => {
+    expect(fn).toContain('is_active, waiting_since, funnel_stage, tags)');
+    expect(fn).toContain(
+      "case when v_row ->> 'funnel_stage' in ('learn', 'compare', 'choose') then v_row ->> 'funnel_stage' end,",
+    );
+  });
+
+  it('keeps each row’s tags, none when the row has none (00634)', () => {
+    expect(fn).toContain(
+      "case when jsonb_typeof(v_row -> 'tags') = 'array' then array(select jsonb_array_elements_text(v_row -> 'tags')) else '{}'::text[] end )",
+    );
   });
 
   it('runs for signed-in people and the server, never anon', () => {

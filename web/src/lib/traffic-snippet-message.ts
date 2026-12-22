@@ -1,6 +1,6 @@
 /**
  * "Email this to my developer", beside the tracking snippet (AI Traffic's
- * Install, and onboarding's "Connect your site"): most owners don't edit
+ * Install): most owners don't edit
  * their site's code, their developer or agency does. A mailto: link opens
  * the person's own mail app with the message ready and no recipient, so
  * nothing is sent from our servers; "Copy message" copies the same text for

@@ -44,3 +44,13 @@ export function toCsv(rows, headers, { keep = [] } = {}) {
   const line = (row) => headers.map((h) => escape(row[h], keep.includes(h))).join(',');
   return [headers.map((h) => escape(h)).join(','), ...rows.map(line)].join('\n');
 }
+
+/**
+ * The same lines without the header, each ending in a line break: a file
+ * written in parts (the answer export), whose header is a part of its own.
+ * @param {Record<string, unknown>[]} rows
+ * @param {string[]} headers
+ */
+export function csvRowLines(rows, headers) {
+  return rows.map((row) => `${headers.map((h) => escape(row[h])).join(',')}\n`).join('');
+}

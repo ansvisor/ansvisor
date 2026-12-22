@@ -265,11 +265,11 @@ describe('Reports', () => {
     expect(openUpgrade).not.toHaveBeenCalled();
   });
 
-  it('links What Ansvisor did for you only with the new Chat on (CHAT-22 §2 item 5)', async () => {
+  it('links What Ansvisor did for you, the new Chat on or not (CHAT-22 §2 item 5)', async () => {
     brandHasShipped.mockResolvedValue(true);
     await render(false);
-    expect(container.querySelector('[data-action="reports.openImpact"]')).toBeNull();
-    expect(brandHasShipped).not.toHaveBeenCalled();
+    expect(brandHasShipped).toHaveBeenCalledWith('b1');
+    expect(container.querySelector('[data-action="reports.openImpact"]')).not.toBeNull();
     await render(false, true);
     expect(brandHasShipped).toHaveBeenCalledWith('b1');
     const link = container.querySelector<HTMLElement>('[data-action="reports.openImpact"]')!;
@@ -456,7 +456,7 @@ describe('Generated and Scheduled tabs (the owner’s mockup, 2026-11-30)', () =
     await render(false);
     expect(tabs()).toEqual([]);
     expect(getScheduledReports).not.toHaveBeenCalled();
-    expect(cards()).toHaveLength(3);
+    expect(cards()).toHaveLength(4);
     expect(container.textContent).toContain('October review');
     expect(generate()).toBeDefined();
   });
@@ -478,7 +478,7 @@ describe('Generated and Scheduled tabs (the owner’s mockup, 2026-11-30)', () =
       ['Scheduled1', '/dashboard/reports?tab=scheduled', null],
     ]);
     expect(container.querySelector('nav')?.getAttribute('aria-label')).toBe('Reports pages');
-    expect(cards()).toHaveLength(3);
+    expect(cards()).toHaveLength(4);
     expect(container.querySelector('[data-slot="scheduled-report"]')).toBeNull();
   });
 
@@ -500,7 +500,7 @@ describe('template cards (the owner’s mockup, 2026-11-30)', () => {
       `[data-template="${id}"] [data-action="reports.generateTemplate"]`,
     )!;
 
-  it('offers the mockup’s three templates, each with its period', async () => {
+  it('offers the mockup’s three templates and the board report, each with its period', async () => {
     await render(false);
     expect(
       [...container.querySelectorAll('[data-slot="report-template-card"]')].map((el) => [
@@ -511,6 +511,7 @@ describe('template cards (the owner’s mockup, 2026-11-30)', () => {
       ['weekly_visibility', 'Weekly Visibility SummaryLast 7 daysGenerate'],
       ['executive_summary', 'Monthly Executive ReportLast 30 daysGenerate'],
       ['citation_sources', 'Citation & Sources ReportLast 30 daysGenerate'],
+      ['board_report', 'Board ReportLast 30 daysGenerate'],
     ]);
     expect(card('weekly_visibility').getAttribute('aria-label')).toBe(
       'Generate Weekly Visibility Summary',

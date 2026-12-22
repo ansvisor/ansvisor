@@ -28,6 +28,9 @@ interface Call {
 }
 let calls: Call[] = [];
 let answers: Record<string, unknown> = {};
+/** ai_revenue_by_change's calls (00620), and its answer. */
+let rpcCalls: unknown[][] = [];
+let rpcAnswer: { data: unknown; error: unknown } = { data: null, error: null };
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -54,8 +57,11 @@ vi.mock('@/lib/supabase/server', () => ({
       };
       return chain;
     },
+    rpc: async (...args: unknown[]) => (rpcCalls.push(args), rpcAnswer),
   }),
 }));
+const { getOrgPlan } = vi.hoisted(() => ({ getOrgPlan: vi.fn() }));
+vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan }));
 const assignees = vi.hoisted(() => ({
   read: vi.fn(
     async (_c: unknown, _b: string, ids: string[]) =>
@@ -65,6 +71,8 @@ const assignees = vi.hoisted(() => ({
 vi.mock('@/lib/action-center/assignees', () => ({ readAssignees: assignees.read }));
 
 const { brandHasShipped, readImpactReport } = await import('./impact-report');
+const { PLANS } = await import('@/config/plans');
+const { rawChange, rawChangeRevenue } = await import('@/lib/__fixtures__/ai-ledger-changes');
 
 const measurement = (more: Record<string, unknown> = {}) => ({
   targets: [{ type: 'prompt', id: 'p1', label: 'pricing' }],
@@ -107,6 +115,9 @@ beforeEach(() => {
   vi.stubEnv('CHAT_AGENTIC', 'true');
   vi.stubEnv('CHAT_AGENTIC_ORGS', '');
   calls = [];
+  rpcCalls = [];
+  rpcAnswer = { data: null, error: null };
+  getOrgPlan.mockReset().mockResolvedValue(PLANS.growth);
   assignees.read.mockClear();
   answers = {
     ship_events: {
@@ -133,12 +144,36 @@ beforeEach(() => {
         : {
             data: [
               // This month, the pricing page as Analytics keeps it.
-              { date: '2026-10-05', landing_page: '/pricing', sessions: 30 },
-              { date: '2026-10-06', landing_page: '/features/', sessions: 10 },
+              {
+                date: '2026-10-05',
+                landing_page: '/pricing',
+                sessions: 30,
+                transactions: 2,
+                purchase_revenue: 150.5,
+              },
+              {
+                date: '2026-10-06',
+                landing_page: '/features/',
+                sessions: 10,
+                transactions: 1,
+                purchase_revenue: 49.25,
+              },
               // The month before.
-              { date: '2026-09-10', landing_page: '/pricing/', sessions: 20 },
+              {
+                date: '2026-09-10',
+                landing_page: '/pricing/',
+                sessions: 20,
+                transactions: 1,
+                purchase_revenue: 80,
+              },
               // Another page: not a changed one.
-              { date: '2026-10-05', landing_page: '/blog', sessions: 99 },
+              {
+                date: '2026-10-05',
+                landing_page: '/blog',
+                sessions: 99,
+                transactions: 5,
+                purchase_revenue: 999,
+              },
             ],
             error: null,
           },
@@ -155,7 +190,15 @@ describe('readImpactReport', () => {
       ['r1', 'Change a', 'improved', { who: 'you', name: null }],
       ['r2', 'Change b', 'pending', { who: 'teammate', name: 'Alex Kim' }],
     ]);
-    expect(report.summary).toEqual({ shipped: 2, previous: 3, improved: 1, judged: 1, pending: 1 });
+    // The Improved verdict's lift, as the card's average (Proof Engine PR 5).
+    expect(report.summary).toEqual({
+      shipped: 2,
+      previous: 3,
+      improved: 1,
+      judged: 1,
+      pending: 1,
+      averageEffect: 18,
+    });
     expect(report.capped).toBe(false);
     expect(report.dataAsOf).toBe('2026-10-20T06:00:00Z');
     const read = calls.find((c) => c.table === 'ship_events' && !c.options)!;
@@ -203,8 +246,16 @@ describe('readImpactReport', () => {
 
   it('sums the AI traffic of the changed pages this month and the one before, by their path', async () => {
     const result = await readImpactReport(BRAND, RANGE);
-    expect(result.ok && result.report.traffic).toEqual({ current: 40, previous: 20, pages: 2 });
+    expect(result.ok && result.report.traffic).toEqual({
+      current: 40,
+      previous: 20,
+      pages: 2,
+      // What those AI sessions bought (growth plan item 11), the other page left out.
+      revenue: { current: 199.75, previous: 80 },
+      purchases: { current: 3, previous: 1 },
+    });
     const read = calls.find((c) => c.table === 'ga_ai_traffic_stats' && c.columns !== 'id')!;
+    expect(read.columns).toBe('date, landing_page, sessions, transactions, purchase_revenue');
     expect(read.filters).toEqual(
       expect.arrayContaining([
         ['eq', 'brand_id', BRAND],
@@ -226,6 +277,61 @@ describe('readImpactReport', () => {
     logged.mockRestore();
   });
 
+  it('ties the month’s proven change to its page’s AI revenue (00620), deals with the brand’s plan', async () => {
+    rpcAnswer = { data: rawChangeRevenue(), error: null };
+    const result = await readImpactReport(BRAND, RANGE);
+    expect(result.ok && result.report.proofRevenue).toEqual({
+      page: '/gift-guide',
+      kind: 'orders',
+      amount: { currency: 'TRY', count: 17, amount: 33700 },
+      before: 18400,
+      days: 30,
+    });
+    // The month's changes, in the brand; the brand's own workspace's plan.
+    expect(getOrgPlan).toHaveBeenCalledWith('org-1', expect.anything());
+    expect(rpcCalls).toEqual([
+      [
+        'ai_revenue_by_change',
+        {
+          p_brand_id: BRAND,
+          p_shipped_from: RANGE.from,
+          p_shipped_until: RANGE.to,
+          p_deals: true,
+          p_limit: 50,
+        },
+      ],
+    ]);
+  });
+
+  it('has no tie-in without a proven change with revenue, nor when it can’t be read', async () => {
+    rpcAnswer = {
+      data: rawChangeRevenue({ changes: [rawChange({ outcome: 'pending', confidence: null })] }),
+      error: null,
+    };
+    let result = await readImpactReport(BRAND, RANGE);
+    expect(result.ok && result.report.proofRevenue).toBeNull();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    rpcAnswer = { data: null, error: { message: 'timeout' } };
+    result = await readImpactReport(BRAND, RANGE);
+    // The report still opens, without it.
+    expect(result.ok && result.report.proofRevenue).toBeNull();
+    logged.mockRestore();
+  });
+
+  it('asks for no tie-in in a month without an Improved change', async () => {
+    answers.ship_events = {
+      data: [
+        shipRow('a', {
+          impact_measurements: measurement({ outcome: 'pending', confidence: null }),
+        }),
+      ],
+      error: null,
+    };
+    const result = await readImpactReport(BRAND, RANGE);
+    expect(result.ok && result.report.proofRevenue).toBeNull();
+    expect(rpcCalls).toEqual([]);
+  });
+
   it('opens with "a teammate" when names can’t be read, and no month-before count when it can’t be', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     assignees.read.mockRejectedValueOnce(new Error('down'));
@@ -236,7 +342,7 @@ describe('readImpactReport', () => {
     logged.mockRestore();
   });
 
-  it('reads nothing with the new Chat off, or for a bad brand or range; fails as a value', async () => {
+  it('reads with the new Chat off; nothing for a bad brand or range; fails as a value', async () => {
     expect(await readImpactReport('nope', RANGE)).toEqual({ ok: false, failure: 'invalid' });
     expect(await readImpactReport(BRAND, { ...RANGE, to: 'tomorrow' })).toEqual({
       ok: false,
@@ -244,8 +350,8 @@ describe('readImpactReport', () => {
     });
     vi.stubEnv('CHAT_AGENTIC', 'false');
     calls = [];
-    expect(await readImpactReport(BRAND, RANGE)).toEqual({ ok: false, failure: 'chat_off' });
-    expect(calls.some((c) => c.table === 'ship_events')).toBe(false);
+    expect((await readImpactReport(BRAND, RANGE)).ok).toBe(true);
+    expect(calls.some((c) => c.table === 'ship_events')).toBe(true);
     vi.stubEnv('CHAT_AGENTIC', 'true');
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     answers.ship_events = { data: null, error: { message: 'down' } };
@@ -290,12 +396,11 @@ describe('brandHasShipped', () => {
     expect(await brandHasShipped(BRAND)).toBe(false);
   });
 
-  it('says no with the new Chat off, for a bad brand, or when it can’t read', async () => {
+  it('answers with the new Chat off; says no for a bad brand, or when it can’t read', async () => {
     expect(await brandHasShipped('nope')).toBe(false);
     vi.stubEnv('CHAT_AGENTIC', 'false');
-    calls = [];
-    expect(await brandHasShipped(BRAND)).toBe(false);
-    expect(calls.some((c) => c.table === 'ship_events')).toBe(false);
+    answers.ship_events = { data: [{ id: 's1' }], error: null };
+    expect(await brandHasShipped(BRAND)).toBe(true);
     vi.stubEnv('CHAT_AGENTIC', 'true');
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     answers.ship_events = { data: null, error: { message: 'down' } };

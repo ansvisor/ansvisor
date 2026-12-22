@@ -30,7 +30,8 @@ export function OnboardingSignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={isSigningOut}
-      className="fixed bottom-6 end-6 z-50 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+      data-slot="onboarding-sign-out"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-background/90 px-3 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
     >
       <LogOut className="h-3.5 w-3.5" />
       {tAuth('signOut')}

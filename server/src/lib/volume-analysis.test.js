@@ -27,6 +27,15 @@ function makeSupabase(db) {
       // PostgREST answers an un-paginated select with its first MAX_ROWS and
       // no indication that more exist. Reproducing that here is what makes the
       // pagination test mean anything.
+      if (state.limit != null) {
+        // Only a limited read is sorted: the paged reads' order is the seed's.
+        if (state.order) {
+          const [col, ascending] = state.order;
+          rows = [...rows].sort((a, b) => (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0));
+          if (!ascending) rows.reverse();
+        }
+        return { data: rows.slice(0, state.limit), count: null, error: null };
+      }
       rows = state.range ? rows.slice(state.range[0], state.range[1] + 1) : rows.slice(0, MAX_ROWS);
       return { data: rows, count: null, error: null };
     };
@@ -46,7 +55,16 @@ function makeSupabase(db) {
         state.filters.push(['in', col, vals]);
         return api;
       },
-      order() {
+      is(col, val) {
+        state.filters.push(['is', col, val]);
+        return api;
+      },
+      order(col, opts = {}) {
+        state.order = [col, opts.ascending !== false];
+        return api;
+      },
+      limit(n) {
+        state.limit = n;
         return api;
       },
       range(from, to) {
@@ -97,10 +115,15 @@ function matches(table, row, [op, col, val], db) {
     column = embedCol;
   }
 
+  if (op === 'is') return (target[column] ?? null) === val;
   return op === 'eq' ? target[column] === val : val.includes(target[column]);
 }
 
-function seed({ activeCount = 0, inactiveCount = 0, withVolumes = [] } = {}) {
+/**
+ * `withVolumes`: prompts analyzed with their own keywords (00626);
+ * `oldVolumes`: prompts analyzed before, with no prompt_keywords.
+ */
+function seed({ activeCount = 0, inactiveCount = 0, withVolumes = [], oldVolumes = [] } = {}) {
   const prompts = [];
   for (let i = 0; i < activeCount; i += 1) {
     prompts.push({ id: `p${i}`, text: `prompt ${i}`, prompt_set_id: 's1', is_active: true });
@@ -112,11 +135,20 @@ function seed({ activeCount = 0, inactiveCount = 0, withVolumes = [] } = {}) {
     brands: [{ id: 'b1', region: 'US', language: 'en', organization_id: 'o1' }],
     prompt_sets: [{ id: 's1', brand_id: 'b1' }],
     prompts,
-    prompt_volumes: withVolumes.map((id) => ({
-      prompt_id: id,
-      intent: 'saved intent',
-      keywords: ['saved keyword'],
-    })),
+    prompt_volumes: [
+      ...withVolumes.map((id) => ({
+        prompt_id: id,
+        intent: 'saved intent',
+        keywords: ['saved keyword', 'saved broader'],
+        prompt_keywords: ['saved keyword'],
+      })),
+      ...oldVolumes.map((id) => ({
+        prompt_id: id,
+        intent: 'old intent',
+        keywords: ['category keyword'],
+        prompt_keywords: null,
+      })),
+    ],
   };
 }
 
@@ -145,7 +177,11 @@ async function load(db) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  extractIntentKeywords.mockResolvedValue({ intent: 'informational', keywords: ['a', 'b'] });
+  extractIntentKeywords.mockResolvedValue({
+    intent: 'informational',
+    keywords: ['a', 'b'],
+    promptKeywords: ['a'],
+  });
   // Every organization on a plan unless a test says otherwise.
   isOrgActive.mockResolvedValue(true);
   getSearchVolumes.mockResolvedValue({
@@ -238,7 +274,50 @@ describe('analyzeBrandVolumes', () => {
     await analyzeBrandVolumes('b1');
 
     expect(extractIntentKeywords).not.toHaveBeenCalled();
-    expect(getSearchVolumes).toHaveBeenCalledWith(['saved keyword'], expect.anything());
+    expect(getSearchVolumes).toHaveBeenCalledWith(
+      ['saved keyword', 'saved broader'],
+      expect.anything(),
+    );
+  });
+
+  // 00626 (owner, 2026-12-14): an analysis from before the prompt's own
+  // keywords has its category's keywords, so the nightly sweep makes it again.
+  it("makes an old analysis again with `outdated`, saving the prompt's own keywords", async () => {
+    const { analyzeBrandVolumes, queries } = await load(
+      seed({ activeCount: 3, withVolumes: ['p0'], oldVolumes: ['p1'] }),
+    );
+
+    const results = await analyzeBrandVolumes('b1', { onlyMissing: true, outdated: true });
+
+    expect(results.map((r) => r.promptId)).toEqual(['p1', 'p2']);
+    expect(extractIntentKeywords).toHaveBeenCalledTimes(2);
+    const saved = queries.filter((q) => q.upserted).map((q) => q.upserted);
+    expect(saved.map((row) => [row.prompt_id, row.keywords, row.prompt_keywords])).toEqual([
+      ['p1', ['a', 'b'], ['a']],
+      ['p2', ['a', 'b'], ['a']],
+    ]);
+    expect(results[0].promptKeywords).toEqual(['a']);
+  });
+
+  it('leaves an old analysis alone when only filling gaps', async () => {
+    const { analyzeBrandVolumes } = await load(seed({ activeCount: 2, oldVolumes: ['p0'] }));
+
+    const results = await analyzeBrandVolumes('b1', { onlyMissing: true });
+
+    expect(results.map((r) => r.promptId)).toEqual(['p1']);
+    expect(extractIntentKeywords).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't reuse an old analysis's keywords when the whole brand is analyzed", async () => {
+    const { analyzeBrandVolumes } = await load(
+      seed({ activeCount: 2, withVolumes: ['p0'], oldVolumes: ['p1'] }),
+    );
+
+    await analyzeBrandVolumes('b1');
+
+    // p0 keeps its keywords; p1's category keywords are made again.
+    expect(extractIntentKeywords).toHaveBeenCalledTimes(1);
+    expect(extractIntentKeywords).toHaveBeenCalledWith('prompt 1', 'model');
   });
 
   it('re-generates keywords for every active prompt under force', async () => {
@@ -546,7 +625,21 @@ describe('refreshBrandVolumes', () => {
 
     await refreshBrandVolumes('b1');
 
-    expect(getSearchVolumes.mock.calls[0][0]).toEqual(['saved keyword']);
+    expect(getSearchVolumes.mock.calls[0][0]).toEqual(['saved keyword', 'saved broader']);
+  });
+
+  it("keeps which keywords are the prompt's own, and an old analysis's none", async () => {
+    const { refreshBrandVolumes, queries } = await load(
+      seed({ activeCount: 2, withVolumes: ['p0'], oldVolumes: ['p1'] }),
+    );
+
+    await refreshBrandVolumes('b1');
+
+    const saved = queries.filter((q) => q.upserted).map((q) => q.upserted);
+    expect(saved.map((row) => [row.prompt_id, row.prompt_keywords])).toEqual([
+      ['p0', ['saved keyword']],
+      ['p1', null],
+    ]);
   });
 
   it('skips rows that carry no keywords to look up', async () => {
@@ -572,13 +665,41 @@ describe('refreshBrandVolumes', () => {
  * with what analyzeBrandVolumes actually does, or the progress readout stalls
  * short of the end or claims to pass it.
  */
+describe('oldestVolumeFetch', () => {
+  it("is the oldest fetch among the brand's active prompts", async () => {
+    const db = seed({ activeCount: 3, inactiveCount: 1 });
+    db.prompt_volumes = [
+      { prompt_id: 'p0', fetched_at: '2026-09-01T00:00:00Z' },
+      { prompt_id: 'p1', fetched_at: '2026-05-01T00:00:00Z' },
+      // A paused prompt's row isn't refreshed, so it doesn't make the brand old.
+      { prompt_id: 'off0', fetched_at: '2025-01-01T00:00:00Z' },
+    ];
+    const { oldestVolumeFetch } = await load(db);
+
+    expect(await oldestVolumeFetch('b1')).toBe('2026-05-01T00:00:00Z');
+  });
+
+  it('is null when no active prompt has volumes', async () => {
+    const { oldestVolumeFetch } = await load(seed({ activeCount: 2 }));
+    expect(await oldestVolumeFetch('b1')).toBeNull();
+  });
+});
+
 describe('getVolumeProgress', () => {
   it('counts active prompts and how many of them carry volumes', async () => {
     const { getVolumeProgress } = await load(
       seed({ activeCount: 5, inactiveCount: 3, withVolumes: ['p0', 'p1'] }),
     );
 
-    expect(await getVolumeProgress('b1')).toEqual({ total: 5, analyzed: 2 });
+    expect(await getVolumeProgress('b1')).toEqual({ total: 5, analyzed: 2, outdated: 0 });
+  });
+
+  it("counts the analyses from before the prompt's own keywords (00626) as outdated", async () => {
+    const { getVolumeProgress } = await load(
+      seed({ activeCount: 5, withVolumes: ['p0'], oldVolumes: ['p1', 'p2'] }),
+    );
+
+    expect(await getVolumeProgress('b1')).toEqual({ total: 5, analyzed: 3, outdated: 2 });
   });
 
   // A volume row left behind by a prompt that has since been deactivated must
@@ -588,7 +709,7 @@ describe('getVolumeProgress', () => {
     const db = seed({ activeCount: 2, inactiveCount: 1, withVolumes: ['p0', 'off0'] });
     const { getVolumeProgress } = await load(db);
 
-    expect(await getVolumeProgress('b1')).toEqual({ total: 2, analyzed: 1 });
+    expect(await getVolumeProgress('b1')).toEqual({ total: 2, analyzed: 1, outdated: 0 });
   });
 
   it('reports zero for a brand with no prompt sets', async () => {
@@ -596,7 +717,7 @@ describe('getVolumeProgress', () => {
     db.prompt_sets = [];
     const { getVolumeProgress } = await load(db);
 
-    expect(await getVolumeProgress('b1')).toEqual({ total: 0, analyzed: 0 });
+    expect(await getVolumeProgress('b1')).toEqual({ total: 0, analyzed: 0, outdated: 0 });
   });
 });
 

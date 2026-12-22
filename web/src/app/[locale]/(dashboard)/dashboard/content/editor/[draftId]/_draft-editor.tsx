@@ -22,6 +22,7 @@ import {
   MessageSquare,
   PanelRight,
   Send,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -49,6 +50,7 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { DraftMethodBadge, DraftStatusBadge } from '@/components/content/draft-badges';
+import { ClientApprovalBadge, ClientApprovalDialog } from '@/components/content/client-approval';
 import { PublishDialog } from '@/components/content/publish-dialog';
 import { AiImageBadges } from '@/lib/content/ai-image-badges';
 import { ContentImage } from '@/lib/content/content-image';
@@ -103,6 +105,7 @@ import {
 import { CITED_DAYS, MAX_PASSAGES, type CitedPassage } from '@/lib/content/cited-passages';
 import {
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   type DraftExportFormat,
 } from '@/lib/content/draft-export';
@@ -518,6 +521,7 @@ export function DraftEditor({
   const [askLive, setAskLive] = useState(false);
   const [preparingLive, setPreparingLive] = useState(false);
   const tDraftStatus = useTranslations('contentEditor.status');
+  const tApproval = useTranslations('contentApproval');
   const [marking, setMarking] = useState(false);
   // The Content Agent couldn't finish the page Start gave it (CE-015).
   const [agentFailed, setAgentFailed] = useState(draft.agentState === 'failed');
@@ -3120,7 +3124,16 @@ export function DraftEditor({
     const name = title.trim() || t('untitled');
     try {
       saveBlob(
-        await draftExportBlob(format, name, html, undefined, draft.sourceUrl, await exportAuthor()),
+        await draftExportBlob(
+          format,
+          name,
+          html,
+          undefined,
+          draft.sourceUrl,
+          await exportAuthor(),
+          undefined,
+          format === 'docx' || format === 'html' ? await exportImages(draft.id, html) : undefined,
+        ),
         draftExportFileName(name, format, await exportFileWord()),
       );
     } catch (err) {
@@ -3303,6 +3316,10 @@ export function DraftEditor({
   // Quality is live.
   const { canManage } = useUserRole();
   const [sendOpen, setSendOpen] = useState<{ html: string } | null>(null);
+  // Client approval (00606): its latest answer beside the status, and the
+  // links and answers it opens (Admins and Managers make the links).
+  const [clientApproval, setClientApproval] = useState(draft.clientApproval ?? null);
+  const [approvalOpen, setApprovalOpen] = useState(false);
   // The page's last send to a CMS, for the header (#1331): read once, then as sent.
   const [cmsLast, setCmsLast] = useState<DraftCms['last']>(null);
   useEffect(() => {
@@ -4234,6 +4251,19 @@ export function DraftEditor({
                 </Button>
               </HeaderTip>
             )}
+            {canManage && !draft.archivedAt && (
+              <HeaderTip label={tApproval('button')} hint={tApproval('buttonHint')}>
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label={tApproval('button')}
+                  data-action="content.approval.open"
+                  onClick={() => setApprovalOpen(true)}
+                >
+                  <UserCheck className="h-3.5 w-3.5" />
+                </Button>
+              </HeaderTip>
+            )}
             {/* The one black button. Marked, it reads Ready (a click moves it back
                 to review); published, Published (a click changes its live
                 address, CE-013). Narrower than 1024px, or embedded, ✓ alone. */}
@@ -4343,6 +4373,9 @@ export function DraftEditor({
           )}
           <DraftMethodBadge method={draft.method} />
           <DraftStatusBadge status={status} />
+          {clientApproval && (
+            <ClientApprovalBadge approval={clientApproval} onClick={() => setApprovalOpen(true)} />
+          )}
           {cmsLast && <CmsSentChip last={cmsLast} />}
           <button
             type="button"
@@ -4460,7 +4493,9 @@ export function DraftEditor({
 
       {/* Embedded, the page over its bottom bar (CHAT-25 §4); else the page beside its panel. */}
       <div className={cn('flex min-h-0 flex-1', embedded && 'flex-col')}>
-        <div className={cn('flex min-w-0 flex-1 flex-col', embedded && 'min-h-0')}>
+        {/* The page is written on the editor's own white, off the stone ground
+            under the header (globals.css --editor-page). */}
+        <div className={cn('flex min-w-0 flex-1 flex-col bg-editor-page', embedded && 'min-h-0')}>
           {/* From 80% of the month's AI usage, as on the other pages, as a strip
               like the agent's own notices. */}
           <AiUsageBanner className="rounded-none border-x-0 border-t-0 px-4 py-1.5 text-[13px]" />
@@ -4771,6 +4806,7 @@ export function DraftEditor({
       {quality && exportOpen && exportChecks && (
         <ExportDialog
           onClose={() => setExportOpen(null)}
+          draftId={draft.id}
           title={title}
           html={exportOpen.html}
           isNew={draft.method === 'create'}
@@ -4835,6 +4871,15 @@ export function DraftEditor({
           onSent={setCmsLast}
         />
       )}
+
+      <ClientApprovalDialog
+        draftId={draft.id}
+        open={approvalOpen}
+        onOpenChange={setApprovalOpen}
+        canManage={canManage}
+        archived={!!draft.archivedAt}
+        onApproval={setClientApproval}
+      />
 
       {askLive && (
         <PublishDialog

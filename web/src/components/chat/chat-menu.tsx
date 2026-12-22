@@ -12,12 +12,14 @@ import type { ChatListItem } from '@/lib/chat/conversations';
 import { AT_WORK_ROWS, chatMenuLists, type DayGroup } from '@/lib/chat/menu-groups';
 import { CHAT_SETTINGS_TABS } from '@/lib/chat/settings-tabs';
 import { cn } from '@/lib/utils';
+import { MENU_ACTIVE_ROW } from '@/components/layout/nav-item-classes';
 import { intlLocaleOf } from '@/lib/format';
 import { readAgentsSeen } from './agents/agents-seen';
 import { ConnectionsMenu } from './connections/connections-menu';
 import { useChatList, type ChatListStatus } from './chat-list-provider';
 import { useChatActions } from './chat-actions';
 import { ChatRowMenu } from './chat-menus';
+import { ChatBrandScopeToggle } from './chat-brand-scope';
 import { ChatRow } from './chat-row';
 import { useChatSearch } from './chat-search';
 import { MenuToggleIcon, shortcutLabel, useIsMac } from './chat-shortcuts';
@@ -171,7 +173,7 @@ function MenuItem({
       className={cn(
         MENU_ROW,
         sub && 'h-7 ps-[23px] text-[12.5px] leading-[18px]',
-        active && 'bg-sidebar-accent font-medium text-foreground',
+        active && cn(MENU_ACTIVE_ROW, 'font-medium text-foreground'),
       )}
     >
       {children}
@@ -652,6 +654,7 @@ export function ChatMenuView({
         <SectionHead>
           {t('chats')}
           {status === 'ready' && <Count value={total} />}
+          <ChatBrandScopeToggle className="ms-auto" />
           <FoldButton
             folded={folded.chats}
             label={t('toggleChats')}

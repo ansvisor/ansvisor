@@ -13,6 +13,8 @@ let fetchedUrls;
 let knownFinalUrls;
 /** A database without 00574's column yet: the completion that writes it is refused. */
 let noGoogleColumn;
+/** …and one without 00604's page outline. */
+let noOutlineColumn;
 
 const BRAND = '33333333-3333-3333-3333-333333333333';
 const PAGE = 'https://acme.com/pricing';
@@ -42,6 +44,12 @@ function query(table) {
             return { data: knownFinalUrls.map((final_url) => ({ final_url })), error: null };
           }
           if (op === 'select') return { data: one ? null : [], error: null };
+          if (op === 'update' && noOutlineColumn && 'page_outline' in values) {
+            return {
+              data: null,
+              error: { code: 'PGRST204', message: "Could not find the 'page_outline' column" },
+            };
+          }
           if (op === 'update' && noGoogleColumn && 'google_eligibility' in values) {
             return {
               data: null,
@@ -77,7 +85,13 @@ async function loadAudits() {
   }));
   vi.doMock('../lib/audit/context.js', async (importOriginal) => ({
     ...(await importOriginal()),
-    buildAuditContext: async (url) => (fetchedUrls.push(url), { url }),
+    buildAuditContext: async (url) => (
+      fetchedUrls.push(url),
+      {
+        url,
+        html: '<html><head><title>Pricing</title></head><body><main><article><h1>Pricing</h1><p>Plans for small teams and large companies, billed monthly or yearly.</p><h2>Enterprise plan</h2><p>Single sign-on and a dedicated manager.</p></article></main><footer>Careers</footer></body></html>',
+      }
+    ),
   }));
   vi.doMock('../lib/audit/engine.js', () => ({ runSignals: async () => [] }));
   vi.doMock('../lib/audit/llm-signals.js', () => ({
@@ -120,6 +134,7 @@ beforeEach(() => {
   fetchedUrls = [];
   knownFinalUrls = [];
   noGoogleColumn = false;
+  noOutlineColumn = false;
 });
 
 describe('an audit run and the monthly quota', () => {
@@ -179,6 +194,32 @@ describe('Google’s AI Overviews & AI Mode eligibility', () => {
     llm = { results: [], partial: false };
     noGoogleColumn = true;
     const { completed, charged } = await runAudit();
+    expect(completed).not.toHaveProperty('google_eligibility');
+    expect(completed.status).toBe('completed');
+    expect(charged).toHaveLength(1);
+  });
+});
+
+describe('the page’s outline, for its target prompts', () => {
+  it('is kept with the audit: headings and word stems, no sentences', async () => {
+    llm = { results: [], partial: false };
+    const { completed } = await runAudit();
+    expect(completed.page_outline.sections.map((s) => s.heading)).toEqual([
+      'Pricing',
+      'Enterprise plan',
+    ]);
+    expect(completed.page_outline.sections[1].terms).toEqual(
+      expect.arrayContaining(['enterpr', 'single', 'sign']),
+    );
+    expect(JSON.stringify(completed.page_outline)).not.toContain('dedicated manager');
+  });
+
+  it('leaves the audit to complete without it on a database not migrated yet', async () => {
+    llm = { results: [], partial: false };
+    noOutlineColumn = true;
+    noGoogleColumn = true;
+    const { completed, charged } = await runAudit();
+    expect(completed).not.toHaveProperty('page_outline');
     expect(completed).not.toHaveProperty('google_eligibility');
     expect(completed.status).toBe('completed');
     expect(charged).toHaveLength(1);

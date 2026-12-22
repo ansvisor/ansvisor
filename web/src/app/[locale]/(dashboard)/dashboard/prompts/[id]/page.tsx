@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ComponentType, useCallback } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { buildCitationDetailHref } from '@/components/citations/filter-bar';
@@ -39,15 +39,14 @@ import {
   MessageSquareText,
   Quote,
   RotateCw,
-  TrendingUp,
 } from 'lucide-react';
-import { getPromptVolume, type PromptVolumeEstimateRow } from '@/lib/actions/prompt-volume';
-import { promptVolumeEstimate } from '@/lib/volume-estimate';
-import { EstimateBadge, EstimateRange } from '@/components/prompts/volume-estimate';
-import { DemandLevelValue, DemandSection } from '@/components/prompts/demand-card';
+import { DemandSection } from '@/components/prompts/demand-card';
+import { DemandSummary } from '@/components/prompts/demand-bars';
 import { getPromptDemandSignals } from '@/lib/actions/prompt-demand-signals';
+import { getPromptDemand } from '@/lib/actions/action-center';
+import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
 import { getSuggestionSourceStates } from '@/lib/actions/integrations';
-import { DEMAND_SIGNALS, type PromptDemand } from '@/lib/prompt-demand';
+import type { PromptDemand } from '@/lib/prompt-demand';
 import { googleSourceStatus, type GoogleSourceStatus } from '@/lib/traffic-sources';
 import { cn } from '@/lib/utils';
 import { rangePresetShortLabel } from '@/lib/date-range-labels';
@@ -80,14 +79,15 @@ import {
 } from '@/components/citations/source-cells';
 import { TablePager, usePagination } from '@/components/table-pager';
 import { MODEL_PROVIDER_LABELS, PLATFORM_LABELS } from '@/config/platform-labels';
-import { groupByPlatform, type PlatformGroup } from './grouping';
+import { dayRuns, groupByPlatform, type PlatformGroup } from './grouping';
 import { dayRangeBounds, viewerTimeZone } from '@/lib/time-zone';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
-import { PROMPT_ANSWERS_ANCHOR } from '@/lib/prompt-answers-link';
+import { PROMPT_ANSWER_PARAM, PROMPT_ANSWERS_ANCHOR } from '@/lib/prompt-answers-link';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 // ─── Date range (kept in sync with the insights page filter bar) ─────────────
 
@@ -212,6 +212,8 @@ function formatTimestamp(iso: string, locale = 'en-US'): string {
 
 function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'negative' }) {
   const t = useTranslations('prompts.detail');
+  // None when staff turned the brand's sentiment off (00622).
+  if (!useSentimentShown()) return null;
   return (
     <Badge
       variant="outline"
@@ -510,17 +512,26 @@ function PlatformResultGroup({
   group,
   expanded,
   onToggle,
+  dailyRuns = 1,
+  openRunId = null,
 }: {
   group: PlatformGroup;
   expanded: boolean;
   onToggle: () => void;
+  /** The answer a link asked for (?answer=): open from the start. */
+  openRunId?: string | null;
+  /** The prompt's runs a day (00638): above 1, each answer says which run it was. */
+  dailyRuns?: number;
 }) {
   const t = useTranslations('prompts.detail.group');
   const locale = intlLocaleOf(useLocale());
   const visibleRuns = group.results.slice(0, 10);
+  const runOf = useMemo(() => (dailyRuns > 1 ? dayRuns(group.results) : null), [dailyRuns, group]);
   const hiddenCount = group.results.length - visibleRuns.length;
   // Several answers can be open at once, so two runs can be read side by side.
-  const [openRuns, setOpenRuns] = useState<Set<string>>(new Set());
+  const [openRuns, setOpenRuns] = useState<Set<string>>(
+    () => new Set(openRunId && group.results.some((r) => r.id === openRunId) ? [openRunId] : []),
+  );
   const toggleRun = (id: string) =>
     setOpenRuns((prev) => {
       const next = new Set(prev);
@@ -586,7 +597,11 @@ function PlatformResultGroup({
             {visibleRuns.map((result, index) => {
               const open = openRuns.has(result.id);
               return (
-                <div key={result.id} className={cn(index > 0 && 'border-t')}>
+                <div
+                  key={result.id}
+                  data-answer-id={result.id}
+                  className={cn('scroll-mt-20', index > 0 && 'border-t')}
+                >
                   <div
                     role="button"
                     tabIndex={0}
@@ -609,6 +624,15 @@ function PlatformResultGroup({
                         <Clock className="h-3 w-3" />
                         {formatTimestamp(result.createdAt, locale)}
                       </span>
+                      {runOf?.has(result.id) && (
+                        <Badge
+                          variant="outline"
+                          className="ms-1.5 h-4 px-1.5 text-[10px] tabular-nums"
+                          data-run={runOf.get(result.id)}
+                        >
+                          {t('run', { run: runOf.get(result.id)! })}
+                        </Badge>
+                      )}
                     </div>
                     <div className="hidden text-center tabular-nums sm:block">
                       {t.rich('mentionCount', { count: result.mentionCount, ...countParts })}
@@ -685,6 +709,8 @@ export default function PromptDetailPage() {
   const params = useParams();
   const router = useRouter();
   const promptId = params.id as string;
+  // A link from the positions panel names the answer to open (?answer=).
+  const linkedAnswerId = useSearchParams()?.get(PROMPT_ANSWER_PARAM) ?? null;
 
   const { canManage } = useUserRole();
   const t = useTranslations('prompts.detail');
@@ -708,8 +734,6 @@ export default function PromptDetailPage() {
   const [targetUrls, setTargetUrls] = useState<PromptTargetUrl[]>([]);
   const [error, setError] = useState<string | null>(null);
   // The prompt's estimated AI searches (PROMPT-013); no card without one.
-  const [volume, setVolume] = useState<PromptVolumeEstimateRow | null>(null);
-  const tVolumes = useTranslations('prompts.volumeInsights');
   // Its real demand (PROMPT-014): read by the server every night.
   const [demand, setDemand] = useState<PromptDemand | null>(null);
   const [demandFailed, setDemandFailed] = useState(false);
@@ -718,7 +742,10 @@ export default function PromptDetailPage() {
   // The brand's Search Console, for the Demand card's state; bumped on connect.
   const [gscStatus, setGscStatus] = useState<GoogleSourceStatus | null>(null);
   const [sourcesRead, setSourcesRead] = useState(0);
-  const tDemand = useTranslations('promptDemand');
+  // Its Demand as Tracked Prompts shows it: bars from its keywords' Google
+  // searches, and the card with them (owner, 2026-12-14).
+  const [googleDemand, setGoogleDemand] = useState<PromptDemandDetail | null>(null);
+  const tDemandCard = useTranslations('promptDemand.card');
 
   // Workflow data is independent of the date window — load it once per
   // prompt, outside the main load cycle, so date changes don't refetch it.
@@ -737,20 +764,26 @@ export default function PromptDetailPage() {
     };
   }, [promptId]);
 
-  // Like the workflow, the volume doesn't depend on the date window.
+  // Like the workflow, Demand doesn't depend on the date window: ranked among
+  // the brand's prompts, so read once the prompt's brand is known. Nothing
+  // shows when it can't be read.
   useEffect(() => {
+    if (!promptBrandId) return;
     let cancelled = false;
-    getPromptVolume(promptId)
-      .then((row) => {
-        if (!cancelled) setVolume(row);
-      })
-      .catch((err) => console.error('Failed to load prompt volume:', err));
+    setGoogleDemand(null);
+    getPromptDemand(promptBrandId, [promptId]).then(
+      (read) => {
+        if (!cancelled) setGoogleDemand(read[promptId] ?? null);
+      },
+      () => {},
+    );
     return () => {
       cancelled = true;
     };
-  }, [promptId]);
+  }, [promptBrandId, promptId]);
 
-  // Like the volume, the demand doesn't depend on the date window.
+  // Like the workflow, the demand signals don't depend on the date window. No
+  // estimate of AI searches beside them (owner, 2026-12-14).
   useEffect(() => {
     let cancelled = false;
     setDemand(null);
@@ -856,7 +889,12 @@ export default function PromptDetailPage() {
         setData(detail);
 
         const groups = groupByPlatform(detail.results);
-        setExpanded(new Set(groups.length > 0 ? [groups[0].key] : []));
+        // The linked answer's platform, else the first one.
+        const linked = linkedAnswerId
+          ? groups.find((g) => g.results.some((r) => r.id === linkedAnswerId))
+          : undefined;
+        const first = linked ?? groups[0];
+        setExpanded(new Set(first ? [first.key] : []));
       } catch (err) {
         if (isCancelled?.()) return;
 
@@ -871,7 +909,7 @@ export default function PromptDetailPage() {
         }
       }
     },
-    [promptId, datePreset, customFrom, customTo, t],
+    [promptId, datePreset, customFrom, customTo, t, linkedAnswerId],
   );
 
   useEffect(() => {
@@ -891,8 +929,16 @@ export default function PromptDetailPage() {
   const hasData = data !== null;
   useEffect(() => {
     if (!hasData || window.location.hash !== `#${PROMPT_ANSWERS_ANCHOR}`) return;
-    document.getElementById(PROMPT_ANSWERS_ANCHOR)?.scrollIntoView?.({ block: 'start' });
-  }, [hasData]);
+    // The linked answer itself when it's on the page, else the section.
+    const answer = linkedAnswerId
+      ? Array.from(document.querySelectorAll<HTMLElement>('[data-answer-id]')).find(
+          (el) => el.dataset.answerId === linkedAnswerId,
+        )
+      : undefined;
+    (answer ?? document.getElementById(PROMPT_ANSWERS_ANCHOR))?.scrollIntoView?.({
+      block: 'start',
+    });
+  }, [hasData, linkedAnswerId]);
 
   const togglePlatform = (key: string) =>
     setExpanded((prev) => {
@@ -1028,6 +1074,16 @@ export default function PromptDetailPage() {
               >
                 {data.prompt.isActive ? t('active') : t('paused')}
               </Badge>
+              {data.prompt.dailyRuns > 1 && (
+                <Badge
+                  variant="outline"
+                  className="text-xs"
+                  title={t('dailyRunsTitle', { count: data.prompt.dailyRuns })}
+                  data-slot="prompt-daily-runs"
+                >
+                  {t('dailyRuns', { count: data.prompt.dailyRuns })}
+                </Badge>
+              )}
               {data.summary.lastCheckedAt && (
                 <Badge variant="outline" className="gap-1 text-xs">
                   <Clock className="h-3 w-3" />
@@ -1065,12 +1121,7 @@ export default function PromptDetailPage() {
           </div>
         )}
         <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
-          <div
-            className={cn(
-              'grid gap-4',
-              kpiGridColumns(3 + (volume ? 1 : 0) + (demand?.level ? 1 : 0)),
-            )}
-          >
+          <div className={cn('grid gap-4', kpiGridColumns(3 + (demand?.level ? 1 : 0)))}>
             <KpiCard
               title={t('kpi.visibility', {
                 mentioned: data.summary.mentionAnswers,
@@ -1090,25 +1141,10 @@ export default function PromptDetailPage() {
               value={formatNumber(data.summary.totalCitations)}
               icon={Quote}
             />
-            {volume && (
+            {googleDemand && (
               <KpiCard
-                title={tVolumes('detailTitle')}
-                value={
-                  <span className="flex flex-col items-start gap-1">
-                    <EstimateRange estimate={promptVolumeEstimate(volume)} />
-                    <EstimateBadge estimate={promptVolumeEstimate(volume)} />
-                  </span>
-                }
-                icon={TrendingUp}
-              />
-            )}
-            {demand?.level && (
-              <KpiCard
-                title={tDemand('kpiTitle', {
-                  signals: demand.signals,
-                  total: DEMAND_SIGNALS.length,
-                })}
-                value={<DemandLevelValue demand={demand} />}
+                title={tDemandCard('title')}
+                value={<DemandSummary detail={googleDemand} />}
                 icon={Activity}
               />
             )}
@@ -1149,6 +1185,8 @@ export default function PromptDetailPage() {
                     group={group}
                     expanded={expanded.has(group.key)}
                     onToggle={() => togglePlatform(group.key)}
+                    dailyRuns={data.prompt.dailyRuns}
+                    openRunId={linkedAnswerId}
                   />
                 ))
               )}

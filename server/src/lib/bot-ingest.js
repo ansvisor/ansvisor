@@ -34,6 +34,8 @@ export const CONNECTION_KINDS = [
   'fastly_log_stream',
   // Netlify log drain (#2167, 00567).
   'netlify_log_drain',
+  // Akamai DataStream 2 to a custom HTTPS destination (#2165, 00643).
+  'akamai_datastream',
   // A generic sender of JSON lines (#2170, 00492).
   'log_webhook',
 ];

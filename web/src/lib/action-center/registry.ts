@@ -52,9 +52,7 @@ export type ActionKind =
   | 'expand_platform_visibility'
   | 'expand_country_visibility'
   | 'strengthen_emerging_content'
-  | 'expand_brand_associations'
   | 'convert_search_demand'
-  | 'expand_organic_pages'
   | 'scale_ai_landing_pages'
   | 'create_content_for_demand'
   | 'create_content_for_topics'
@@ -97,7 +95,6 @@ export type ActionKind =
   | 'fix_outdated_content'
   | 'fix_entity_signals'
   | 'fix_broken_citation_targets'
-  | 'fix_brand_inconsistency'
   | 'fix_underperforming_ai_landing_pages'
   | 'fix_internal_connectivity'
   | 'fix_prompt_content_coverage'
@@ -297,9 +294,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'expand_platform_visibility',
   'expand_country_visibility',
   'strengthen_emerging_content',
-  'expand_brand_associations',
   'convert_search_demand',
-  'expand_organic_pages',
   'scale_ai_landing_pages',
   'create_content_for_demand',
   'create_content_for_topics',
@@ -338,7 +333,6 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'fix_outdated_content',
   'fix_entity_signals',
   'fix_broken_citation_targets',
-  'fix_brand_inconsistency',
   'fix_underperforming_ai_landing_pages',
   'fix_internal_connectivity',
   'fix_prompt_content_coverage',

@@ -1,0 +1,145 @@
+---
+title: "Try it locally"
+description: "Run Ansvisor with demo data on your own computer with one command. No API keys needed."
+---
+
+The quickstart runs the whole product on your computer with a sample brand already in it, so you can look around before you set anything up.
+
+## What you need
+
+- [Docker](https://docs.docker.com/get-docker/), running. It hosts the local database.
+- [Node.js](https://nodejs.org/) 20 or newer, and Yarn (`corepack enable` or `npm install -g yarn`).
+- About 6 GB of free disk space and 8 GB of memory.
+
+## Run it
+
+```bash
+git clone https://github.com/ansvisor/ansvisor.git
+cd ansvisor
+bash scripts/quickstart.sh
+```
+
+The first run downloads the database images and installs the app, so it takes several minutes. Then open [http://localhost:3000](http://localhost:3000) and sign in with **demo@ansvisor.local** / **demo123**.
+
+## What it does
+
+1. Starts a local Supabase in Docker and loads every migration plus the demo data.
+2. Writes `web/.env.local` and `server/.env` for that database. Files you already have are kept; `QUICKSTART_FORCE=1` backs them up and rewrites them.
+3. Installs the app and starts the web app on port 3000 and the API server on port 8080.
+
+The web app runs in development mode, which needs no build and much less memory. Each page takes a few seconds the first time you open it. To build it for production first (about 6 GB of memory), run `bash scripts/quickstart.sh --prod`.
+
+## Stop it
+
+Press Ctrl-C to stop the app. To stop the local database too:
+
+```bash
+bash scripts/quickstart.sh --stop
+```
+
+## Troubleshooting
+
+Before it starts anything, `scripts/quickstart.sh` checks Docker, Node.js, Yarn, openssl and ports 3000 and 8080. When a check fails it stops with one of the lines below before it downloads or writes anything, so fix the cause and run the same command again. The error lines are quoted exactly as the script prints them (captured on macOS 27.3; the script prints the same lines on every OS).
+
+### Docker is not installed
+
+```
+Error: Docker is required for the local database: https://docs.docker.com/get-docker/
+```
+
+`docker` is not on your `PATH`: Docker is not installed, or the terminal was opened before Docker was installed.
+
+Install [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on macOS and Windows, Docker Engine on Linux), open a new terminal and check `docker --version`.
+
+### Docker is installed but not running
+
+```
+Error: Docker is installed but not running. Start Docker and try again.
+```
+
+`docker` is on your `PATH` but `docker info` could not reach the Docker daemon: Docker Desktop has not started yet, or the Docker service is stopped.
+
+Start Docker Desktop (or run `sudo systemctl start docker` on Linux) and wait until `docker info` prints details instead of an error.
+
+On Linux, a user who is not in the `docker` group also fails this check, because `docker info` cannot open the Docker socket. Add the user to the group (`sudo usermod -aG docker "$USER"`), log out and back in, then run the quickstart again.
+
+### Node.js is not installed
+
+```
+Error: Node.js 20 or newer is required: https://nodejs.org/
+```
+
+`node` is not on your `PATH`. Install [Node.js](https://nodejs.org/) 20 or newer, open a new terminal and check `node -v`.
+
+### Node.js is older than 20
+
+```
+Error: Node.js 20 or newer is required (found v18.20.4).
+```
+
+The version in parentheses is the one `node -v` printed. The quickstart needs Node.js 20 or newer.
+
+Install Node.js 20 or newer (or switch to it with your version manager), open a new terminal so `node -v` shows v20 or higher, and run the script again.
+
+### Yarn is missing
+
+```
+Error: Yarn is required: npm install -g yarn
+```
+
+Neither `yarn` nor `corepack` is on your `PATH`. The quickstart runs the web app with Yarn.
+
+Install Yarn (`npm install -g yarn`), or install Node.js 20 or newer, which ships `corepack`, and run `corepack enable`. Check with `yarn -v`.
+
+### `corepack enable` failed
+
+```
+Error: Yarn is required: npm install -g yarn (or run 'corepack enable' as admin)
+```
+
+`yarn` is missing and `corepack enable` could not create the Yarn shim, usually because the Node.js install directory is not writable by your user.
+
+Run `corepack enable` with the rights to write there (for example `sudo corepack enable`), or run `npm install -g yarn`. Check with `yarn -v`.
+
+### Port 3000 is already in use
+
+```
+Error: Port 3000 is already in use. Stop what runs there and try again.
+```
+
+Another process is listening on port 3000, where the web app runs: often a web app left over from an earlier quickstart, or another dev server.
+
+- `bash scripts/quickstart.sh --stop` stops an app an earlier quickstart started.
+- `lsof -nP -iTCP:3000 -sTCP:LISTEN` shows the process holding the port; stop it (`kill <PID>`, or quit the app) and run the script again.
+
+### Port 8080 is already in use
+
+```
+Error: Port 8080 is already in use. Stop what runs there and try again.
+```
+
+Another process is listening on port 8080, where the API server runs. Find it with `lsof -nP -iTCP:8080 -sTCP:LISTEN`, stop it (or run `bash scripts/quickstart.sh --stop` first), and run the script again.
+
+### openssl is missing
+
+```
+Error: openssl is required.
+```
+
+`openssl` is not on your `PATH`. The script uses it to generate `ANSVISOR_ENCRYPTION_KEY` for `web/.env.local`.
+
+Install OpenSSL (`sudo apt install openssl` on Debian and Ubuntu, `apk add openssl` on Alpine; macOS ships it) and run the script again.
+
+### Unknown option
+
+```
+Error: Unknown option: --detachh (use --detach, --prod or --stop)
+```
+
+The message shows the option the script did not recognise: here, a misspelled `--detach`. The script takes only `--detach`, `--prod` and `--stop`, with no values.
+
+Fix the spelling, or run `bash scripts/quickstart.sh` with no option.
+
+## Track your own brand
+
+The demo needs no keys. To run tracking for your own brand, add an AI provider key and a Cloro or Anakin key to `server/.env` (see [Env variables](/self-host/env-variables)), then run the quickstart again. For a server deployment, follow [Docker Compose setup](/self-host/docker-compose).

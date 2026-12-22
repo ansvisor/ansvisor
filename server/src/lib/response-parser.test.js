@@ -5,6 +5,9 @@ import {
   countBrandMentions,
   parseResponse,
   mentionExcerpt,
+  rescoreForSentiment,
+  sentimentBonus,
+  unanalysedSentiment,
 } from './response-parser.js';
 
 describe('response-parser', () => {
@@ -37,6 +40,16 @@ describe('response-parser', () => {
       expect(countBrandMentions(text, brand)).toBe(1);
     });
 
+    it('counts a name glued to a markdown link before or after it', () => {
+      const brand = { brandName: 'Acme University', aliases: [], domains: [] };
+      expect(
+        countBrandMentions('Acme University[example.com](https://example.com/x) is good', brand),
+      ).toBe(1);
+      expect(
+        countBrandMentions('See [example.com](https://example.com/x)Acme University today', brand),
+      ).toBe(1);
+    });
+
     it('should return 0 if there are no brand mentions or domains in the text', () => {
       const brand = {
         brandName: 'Acme',
@@ -44,6 +57,31 @@ describe('response-parser', () => {
       };
       const text = 'Some other text about Globex and globex.com.';
       expect(countBrandMentions(text, brand)).toBe(0);
+    });
+  });
+
+  describe('unanalysedSentiment', () => {
+    const brand = { brandName: 'Acme', domains: [] };
+
+    it('is neutral when the answer doesn’t name the brand', () => {
+      expect(unanalysedSentiment(0, brand)).toEqual({
+        sentiment: 'neutral',
+        confidence: 0,
+        reason: 'Brand not mentioned',
+      });
+    });
+
+    it('is neutral when staff turned the brand’s sentiment off (00622)', () => {
+      expect(unanalysedSentiment(3, { ...brand, sentimentEnabled: false })).toEqual({
+        sentiment: 'neutral',
+        confidence: 0,
+        reason: 'Sentiment is off for this brand',
+      });
+    });
+
+    it('asks for a model when the brand is named and its sentiment is on, or not said', () => {
+      expect(unanalysedSentiment(1, { ...brand, sentimentEnabled: true })).toBeNull();
+      expect(unanalysedSentiment(1, brand)).toBeNull();
     });
   });
 
@@ -480,6 +518,49 @@ describe('response-parser', () => {
         1,
       );
     });
+  });
+});
+
+describe('sentimentBonus and rescoreForSentiment', () => {
+  const brand = { brandName: 'Acme', domains: ['acme.com'] };
+
+  it('is the part of the visibility score the sentiment adds', () => {
+    expect(sentimentBonus('positive', 2)).toBe(15);
+    expect(sentimentBonus('neutral', 2)).toBe(7);
+    expect(sentimentBonus('neutral', 0)).toBe(0);
+    expect(sentimentBonus('negative', 2)).toBe(0);
+  });
+
+  it('swaps the bonus to the score tracking would have stored', () => {
+    const response = {
+      text: 'Acme Acme Acme Acme',
+      citations: [
+        { url: 'https://acme.com', title: 'Link 1' },
+        { url: 'https://other.com', title: 'Link 2' },
+      ],
+    };
+    const score = (sentiment) => parseResponse(response, brand, sentiment).visibilityScore;
+
+    for (const to of ['positive', 'negative', 'neutral']) {
+      expect(rescoreForSentiment(score('neutral'), 4, 'neutral', to)).toBe(score(to));
+    }
+    // At the cap too: the other parts add up to at most 85.
+    const full = {
+      text: 'Acme Acme Acme Acme Acme',
+      citations: [
+        { url: 'https://acme.com', title: 'Link 1' },
+        { url: 'https://acme.com/b', title: 'Link 2' },
+      ],
+    };
+    const fullScore = (sentiment) => parseResponse(full, brand, sentiment).visibilityScore;
+    expect(rescoreForSentiment(fullScore('neutral'), 5, 'neutral', 'positive')).toBe(100);
+    expect(fullScore('positive')).toBe(100);
+  });
+
+  it('stays within 0 and 100', () => {
+    expect(rescoreForSentiment(3, 1, 'neutral', 'negative')).toBe(0);
+    expect(rescoreForSentiment(null, 1, 'neutral', 'positive')).toBe(8);
+    expect(rescoreForSentiment(100, 1, 'neutral', 'positive')).toBe(100);
   });
 });
 

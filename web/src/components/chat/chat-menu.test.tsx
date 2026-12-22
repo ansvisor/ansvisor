@@ -361,7 +361,7 @@ describe('ChatMenuView', () => {
       await revisit('/dashboard/chat/policy');
       expect(toggle().getAttribute('aria-expanded')).toBe('true');
       expect(action('chatMenu.openPolicy')[0].getAttribute('aria-current')).toBe('page');
-      expect(action('chatMenu.openPolicy')[0].className.split(' ')).toContain('bg-sidebar-accent');
+      expect(action('chatMenu.openPolicy')[0].className.split(' ')).toContain('bg-card');
       expect(items()!.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
 
       // Moving to one of its pages from elsewhere opens it too.

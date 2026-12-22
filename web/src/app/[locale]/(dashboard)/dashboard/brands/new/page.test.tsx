@@ -75,6 +75,8 @@ const openUpgrade = vi.fn();
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The topics step reads the plan's room too, for its tips.
+  promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
   brandActions.createBrand.mockResolvedValue({
     brand: { id: 'b1', name: 'Acme', domains: [{ domain: 'acme.com', isPrimary: true }] },
   });
@@ -173,6 +175,8 @@ describe('the new brand page', () => {
     expect(suggestTopics.mock.calls[0][0].siteType).toBeUndefined();
     await clickButton('Looks good');
     expect(generatePromptsFromTopics.mock.calls[0][0]).toMatchObject({ siteType: 'ecommerce' });
+    // Mixed, as on sign-up: a third of each funnel stage (owner, 11 Dec 2026).
+    expect(generatePromptsFromTopics.mock.calls[0][2]).toEqual({ stage: 'balanced' });
   });
 
   it('goes on to the topics when the detection fails', async () => {
@@ -212,6 +216,10 @@ describe("the new brand page's market step", () => {
     await reachMarket('acme.com');
     expect(container.textContent).toContain('United States');
     expect(container.textContent).toContain('English (en)');
+    // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
+    expect(container.textContent).toContain(
+      'The language your prompts are asked in. Pick the one your customers use with AI.',
+    );
     await clickContinue();
     expect(brandActions.createBrand).toHaveBeenCalledWith(
       expect.objectContaining({ region: 'US', language: 'en' }),
@@ -289,6 +297,18 @@ describe("the new brand page's prompts step", () => {
     await clickContinue();
     const { prompts } = promptActions.savePromptSet.mock.calls[0][0];
     expect(prompts.map((p: { text: string }) => p.text)).toEqual(['best coffee beans']);
+  });
+
+  it('keeps the prompts on Back → Looks good with the same topics, writing none again (owner, 12 Dec 2026)', async () => {
+    const { createTopics } = await import('@/lib/actions/topic');
+    await reachPrompts();
+    await act(async () => boxes()[1].click());
+    await clickButton('Back');
+    await clickButton('Looks good');
+    expect(generatePromptsFromTopics).toHaveBeenCalledOnce();
+    expect(createTopics).toHaveBeenCalledOnce();
+    expect(container.textContent).toContain('1 of 2 prompts ticked');
+    expect([...boxes()].map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false']);
   });
 
   it('cannot continue with nothing ticked', async () => {
