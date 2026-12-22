@@ -1555,6 +1555,43 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed');
   });
 
+  it('puts a new list on top of the waiting one, and heads each list (owner, 2026-12-22)', async () => {
+    const fresh = { ...suggestion(9), generatedAt: '2026-10-22T15:40:00.000Z' };
+    actions.refreshPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: [fresh, suggestion(1), suggestion(2)],
+    });
+    await render(2);
+    expect(container.querySelector('[data-slot="suggestion-batch"]')).toBeNull();
+    await act(async () => findPrompts().click());
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'balanced')!
+        .click(),
+    );
+    expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed', {
+      description: '1 new suggestion is at the top. Your earlier 2 stay below.',
+    });
+    const headings = [
+      ...container.querySelectorAll<HTMLElement>('[data-slot="suggestion-batch"]'),
+    ].map((h) => h.textContent);
+    expect(headings).toEqual(['New · Oct 22, 2026, 3:40 PM1', 'Earlier · Oct 21, 2026, 8:00 AM2']);
+  });
+
+  it('says the list is full instead of writing more', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'list_full' });
+    await render(2);
+    await act(async () => findPrompts().click());
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'balanced')!
+        .click(),
+    );
+    expect(toast.error).toHaveBeenLastCalledWith(
+      'Your list holds 500 suggestions. Track or dismiss some, or use Clear All, then find new ones.',
+    );
+  });
+
   it('shows no stage label or filter while no suggestion has a stage', async () => {
     await render(2);
     expect(container.querySelector('li [data-stage]')).toBeNull();

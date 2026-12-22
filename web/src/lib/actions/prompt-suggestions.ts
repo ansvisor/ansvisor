@@ -21,6 +21,7 @@ import {
   type ReadFailure,
 } from '@/lib/api-failure';
 import { NO_TOPICS, NO_TOPICS_MESSAGE } from '@/lib/topics-required';
+import { LIST_FULL } from '@/lib/prompts/suggestion-batches';
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
@@ -160,12 +161,13 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
 
 export type RefreshPromptSuggestionsResult =
   | { ok: true; suggestions: PromptSuggestion[] }
-  | { ok: false; failure: typeof NO_TOPICS }
+  | { ok: false; failure: typeof NO_TOPICS | typeof LIST_FULL }
   | ReadFailure;
 
 /**
- * A fresh batch of suggestions. Every failure comes back as a value, as
- * getPromptSuggestions' do (#1777): production hides a thrown message, so a
+ * A fresh batch of suggestions, on top of the ones waiting; `list_full` once
+ * the brand keeps the most it may (MAX_WAITING_SUGGESTIONS). Every failure
+ * comes back as a value, as getPromptSuggestions' do (#1777): production hides a thrown message, so a
  * used-up AI budget, a read-only workspace or the demo brand, a role refusal
  * or an outage read as React's #441. A brand with no topic yet gets
  * `no_topics`, before anything is generated: suggestions are prompts, which
@@ -198,6 +200,7 @@ export async function refreshPromptSuggestions(
       // Read once: no_topics is this route's own, the rest are the API's shared failures.
       const body = await res.json().catch(() => ({}));
       if (body.code === NO_TOPICS) return { ok: false, failure: NO_TOPICS };
+      if (body.code === LIST_FULL) return { ok: false, failure: LIST_FULL };
       return {
         ok: false,
         failure: apiFailure(res.status, body),

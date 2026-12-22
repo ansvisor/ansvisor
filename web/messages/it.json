@@ -18734,6 +18734,12 @@
         "waiting": "{names} è collegato e la prima sincronizzazione è in corso. I suggerimenti saranno disponibili al termine, di solito in pochi minuti."
       },
       "refreshed": "Suggerimenti aggiornati",
+      "addedOnTop": "{added, plural, one {# nuovo suggerimento è} other {# nuovi suggerimenti sono}} in alto. {earlier, plural, one {Quello precedente resta} other {I # precedenti restano}} sotto.",
+      "listFull": "La tua lista contiene {max, number} suggerimenti. Monitorane o scartane alcuni, oppure usa Cancella tutto, poi trovane di nuovi.",
+      "batch": {
+        "newest": "Nuovi · {when}",
+        "earlier": "Precedenti · {when}"
+      },
       "dismissFailed": "Impossibile scartare",
       "title": "Suggerimenti di Prompt",
       "description": "Suggerimenti guidati dall'IA basati sui tuoi dati e sulle tendenze del settore.",

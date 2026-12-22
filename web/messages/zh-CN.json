@@ -18673,6 +18673,12 @@
         "waiting": "{names} 已关联，首次同步正在进行。同步完成后即可获得其建议，通常在几分钟内。"
       },
       "refreshed": "建议已刷新",
+      "addedOnTop": "{added, number} 条新建议在顶部。之前的 {earlier, number} 条保留在下方。",
+      "listFull": "您的列表已有 {max, number} 条建议。请跟踪或忽略一些，或使用“全部清除”，然后再查找新建议。",
+      "batch": {
+        "newest": "新 · {when}",
+        "earlier": "之前 · {when}"
+      },
       "dismissFailed": "忽略失败",
       "title": "Prompt 建议",
       "description": "基于您的数据和行业趋势的 AI 建议。",

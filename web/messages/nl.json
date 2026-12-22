@@ -18725,6 +18725,12 @@
         "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
       },
       "refreshed": "Suggesties vernieuwd",
+      "addedOnTop": "{added, plural, one {# nieuwe suggestie staat} other {# nieuwe suggesties staan}} bovenaan. {earlier, plural, one {De eerdere blijft} other {De # eerdere blijven}} eronder.",
+      "listFull": "Je lijst bevat {max, number} suggesties. Volg of verwijder er een paar, of gebruik Alles wissen, en zoek dan nieuwe.",
+      "batch": {
+        "newest": "Nieuw · {when}",
+        "earlier": "Eerder · {when}"
+      },
       "dismissFailed": "Negeren mislukt",
       "title": "Prompt-suggesties",
       "description": "AI-gestuurde suggesties op basis van uw gegevens en branchetrends.",

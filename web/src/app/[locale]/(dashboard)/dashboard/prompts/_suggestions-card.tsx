@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useMemo, useTransition, useRef } from 'react';
+import { Fragment, useEffect, useState, useCallback, useMemo, useTransition, useRef } from 'react';
 import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
@@ -99,6 +99,11 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { readWithOneRetry, type ReadFailure } from '@/lib/api-failure';
 import { NO_TOPICS, isNoTopics } from '@/lib/topics-required';
+import {
+  LIST_FULL,
+  MAX_WAITING_SUGGESTIONS,
+  suggestionBatches,
+} from '@/lib/prompts/suggestion-batches';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import type { PromptAddFailureCode } from '@/lib/actions/prompt';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
@@ -491,6 +496,7 @@ export function SuggestionsCard({
   const canDismiss = canManage || role === 'analyst';
   // Generating suggestions costs AI: admins and managers start it.
   const tManagers = useTranslations('managersOnly');
+  const formatBatch = useFormatter();
   // The list kept from the last visit, if any, is on screen from the first paint.
   const [keptAtOpen] = useState(() =>
     peekRead<KeptSuggestions>(readKey(brandId, 'promptSuggestions')),
@@ -687,9 +693,15 @@ export function SuggestionsCard({
       if (!fresh.ok) {
         if (fresh.failure === NO_TOPICS) {
           if (!first) topicFirst.show();
+        } else if (fresh.failure === LIST_FULL) {
+          toast.error(t('listFull', { max: MAX_WAITING_SUGGESTIONS }));
         } else failureToast(fresh.failure);
         return;
       }
+      // The new list joins the waiting one, on top (owner, 2026-12-22).
+      const before = new Set(suggestions.map((s) => s.id));
+      const added = fresh.suggestions.filter((s) => !before.has(s.id)).length;
+      const earlier = fresh.suggestions.length - added;
       setSuggestions(fresh.suggestions);
       if (!first && stage) writeLastSuggestionStage(brandId, stage);
       // A new list starts on every stage: the one narrowed to may have none now.
@@ -697,13 +709,14 @@ export function SuggestionsCard({
       setEverGenerated(true);
       setLoaded(true);
       setError(null);
-      toast.success(
-        first
-          ? t('firstListReady')
-          : stage && stage !== 'balanced'
-            ? t('stage.refreshed', { stage: stageName(stage) })
-            : t('refreshed'),
-      );
+      const message = first
+        ? t('firstListReady')
+        : stage && stage !== 'balanced'
+          ? t('stage.refreshed', { stage: stageName(stage) })
+          : t('refreshed');
+      if (added > 0 && earlier > 0 && !first) {
+        toast.success(message, { description: t('addedOnTop', { added, earlier }) });
+      } else toast.success(message);
     } catch {
       // The request to Next itself failed: production hides why.
       failureToast('failed');
@@ -795,6 +808,12 @@ export function SuggestionsCard({
       );
     });
   }, [suggestions, sourceFilter, stageFilter, search, editedTexts]);
+
+  // Each list's first row in the shown list, once it holds more than one.
+  const batchAt = useMemo(
+    () => new Map(suggestionBatches(visible).map((b) => [b.start, b])),
+    [visible],
+  );
 
   // Suggestions at each stage: the stage filter is offered once one has a stage.
   const stageCounts = useMemo(() => {
@@ -1436,187 +1455,212 @@ export function SuggestionsCard({
             ) : (
               <ul className="space-y-2">
                 {visible.map((s, index) => {
+                  const batch = batchAt.get(index);
                   const busy = pendingId === s.id;
                   const gsc = gscSourceData(s);
                   const ga = gaSourceData(s);
                   const product = catalogProductSourceData(s);
                   const category = catalogSourceData(s);
                   return (
-                    <li
-                      key={s.id}
-                      className="grid items-start gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-muted/30 sm:grid-cols-[2.25rem_1fr_18rem_5rem]"
-                    >
-                      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-xs font-medium tabular-nums text-muted-foreground">
-                        {index + 1}
-                      </span>
+                    <Fragment key={s.id}>
+                      {batch && (
+                        // A heading for each list once the tab holds more than
+                        // one: the newest on top (owner, 2026-12-22).
+                        <li
+                          data-slot="suggestion-batch"
+                          className="flex items-center gap-2 pt-2 text-xs text-muted-foreground first:pt-0"
+                        >
+                          <span className="font-medium text-foreground">
+                            {t(batch.newest ? 'batch.newest' : 'batch.earlier', {
+                              when: formatBatch.dateTime(new Date(batch.at), {
+                                dateStyle: 'medium',
+                                timeStyle: 'short',
+                              }),
+                            })}
+                          </span>
+                          <Badge variant="secondary" className="tabular-nums">
+                            {batch.count}
+                          </Badge>
+                          <span aria-hidden className="h-px flex-1 bg-border" />
+                        </li>
+                      )}
+                      <li className="grid items-start gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-muted/30 sm:grid-cols-[2.25rem_1fr_18rem_5rem]">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-xs font-medium tabular-nums text-muted-foreground">
+                          {index + 1}
+                        </span>
 
-                      <div className="min-w-0 space-y-1.5">
-                        <SuggestionText
-                          text={textOf(s)}
-                          edited={editedTexts[s.id] !== undefined}
-                          onChange={
-                            canManage
-                              ? (text) =>
-                                  setEditedTexts((prev) => {
-                                    const next = { ...prev };
-                                    // Back to the suggestion's own words: nothing edited.
-                                    if (text === s.suggestedText) delete next[s.id];
-                                    else next[s.id] = text;
-                                    return next;
-                                  })
-                              : undefined
-                          }
-                        />
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {s.topicName && (
-                            <Badge
-                              variant="outline"
-                              className={cn('gap-1 text-xs font-normal', LABEL_TONE.yours)}
-                            >
-                              <Tag className={cn('h-3 w-3', LABEL_ICON.yours)} />
-                              {s.topicName}
-                            </Badge>
-                          )}
-                          {/* The funnel stage it was written for, when New prompts asked one. */}
-                          {s.funnelStage && <StageBadge stage={s.funnelStage} />}
-                          {/* What a catalog suggestion is about: its product or its category. */}
-                          {product ? (
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'max-w-[16rem] gap-1 text-xs font-normal',
-                                LABEL_TONE.yours,
-                              )}
-                              title={
-                                product.pairWith
-                                  ? t('catalog.pairTitle', {
-                                      product: product.product,
-                                      other: product.pairWith.product,
+                        <div className="min-w-0 space-y-1.5">
+                          <SuggestionText
+                            text={textOf(s)}
+                            edited={editedTexts[s.id] !== undefined}
+                            onChange={
+                              canManage
+                                ? (text) =>
+                                    setEditedTexts((prev) => {
+                                      const next = { ...prev };
+                                      // Back to the suggestion's own words: nothing edited.
+                                      if (text === s.suggestedText) delete next[s.id];
+                                      else next[s.id] = text;
+                                      return next;
                                     })
-                                  : t('catalog.productLabel', { product: product.product })
-                              }
-                            >
-                              <Package className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)} />
-                              <span className="truncate">
-                                {product.pairWith
-                                  ? t('catalog.pairLabel', {
-                                      product: product.product,
-                                      other: product.pairWith.product,
-                                    })
-                                  : product.product}
-                              </span>
-                            </Badge>
-                          ) : (
-                            category && (
+                                : undefined
+                            }
+                          />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {s.topicName && (
+                              <Badge
+                                variant="outline"
+                                className={cn('gap-1 text-xs font-normal', LABEL_TONE.yours)}
+                              >
+                                <Tag className={cn('h-3 w-3', LABEL_ICON.yours)} />
+                                {s.topicName}
+                              </Badge>
+                            )}
+                            {/* The funnel stage it was written for, when New prompts asked one. */}
+                            {s.funnelStage && <StageBadge stage={s.funnelStage} />}
+                            {/* What a catalog suggestion is about: its product or its category. */}
+                            {product ? (
                               <Badge
                                 variant="outline"
                                 className={cn(
                                   'max-w-[16rem] gap-1 text-xs font-normal',
                                   LABEL_TONE.yours,
                                 )}
-                                title={t('catalog.categoryLabel', { category: category.category })}
+                                title={
+                                  product.pairWith
+                                    ? t('catalog.pairTitle', {
+                                        product: product.product,
+                                        other: product.pairWith.product,
+                                      })
+                                    : t('catalog.productLabel', { product: product.product })
+                                }
                               >
-                                <ShoppingBag className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)} />
-                                <span className="truncate">{category.category}</span>
+                                <Package className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)} />
+                                <span className="truncate">
+                                  {product.pairWith
+                                    ? t('catalog.pairLabel', {
+                                        product: product.product,
+                                        other: product.pairWith.product,
+                                      })
+                                    : product.product}
+                                </span>
                               </Badge>
-                            )
-                          )}
-                          {/* A focus category's, or one whose turn it was (scale PR 24). */}
-                          {category?.slot && (
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'gap-1 text-xs font-normal',
-                                category.slot === 'focus'
-                                  ? 'border-transparent bg-foreground text-background'
-                                  : 'bg-muted text-muted-foreground',
-                              )}
-                              title={t(`catalogFocus.slot.${category.slot}Tip`)}
-                            >
-                              {category.slot === 'focus' ? (
-                                <Pin className="h-3 w-3" />
-                              ) : (
-                                <RotateCw className="h-3 w-3" />
-                              )}
-                              {t(`catalogFocus.slot.${category.slot}`)}
-                            </Badge>
-                          )}
-                          {/* Measured figures only: a suggestion's guessed AI
+                            ) : (
+                              category && (
+                                <Badge
+                                  variant="outline"
+                                  className={cn(
+                                    'max-w-[16rem] gap-1 text-xs font-normal',
+                                    LABEL_TONE.yours,
+                                  )}
+                                  title={t('catalog.categoryLabel', {
+                                    category: category.category,
+                                  })}
+                                >
+                                  <ShoppingBag
+                                    className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)}
+                                  />
+                                  <span className="truncate">{category.category}</span>
+                                </Badge>
+                              )
+                            )}
+                            {/* A focus category's, or one whose turn it was (scale PR 24). */}
+                            {category?.slot && (
+                              <Badge
+                                variant="outline"
+                                className={cn(
+                                  'gap-1 text-xs font-normal',
+                                  category.slot === 'focus'
+                                    ? 'border-transparent bg-foreground text-background'
+                                    : 'bg-muted text-muted-foreground',
+                                )}
+                                title={t(`catalogFocus.slot.${category.slot}Tip`)}
+                              >
+                                {category.slot === 'focus' ? (
+                                  <Pin className="h-3 w-3" />
+                                ) : (
+                                  <RotateCw className="h-3 w-3" />
+                                )}
+                                {t(`catalogFocus.slot.${category.slot}`)}
+                              </Badge>
+                            )}
+                            {/* Measured figures only: a suggestion's guessed AI
                               searches don't show (owner, 2026-12-14). */}
-                          {gsc ? (
-                            <Badge
-                              variant="outline"
-                              className="gap-1 text-xs font-normal tabular-nums"
-                            >
-                              <TrendingUp className="h-3 w-3" />
-                              {t('impressions', { impressions: formatNumber(gsc.impressions) })}
-                            </Badge>
-                          ) : ga ? (
-                            <HoverTip content={gaEvidence(ga, tEvidence).tooltip}>
+                            {gsc ? (
                               <Badge
                                 variant="outline"
                                 className="gap-1 text-xs font-normal tabular-nums"
                               >
                                 <TrendingUp className="h-3 w-3" />
-                                {gaEvidence(ga, tEvidence).label}
+                                {t('impressions', { impressions: formatNumber(gsc.impressions) })}
                               </Badge>
-                            </HoverTip>
-                          ) : null}
-                          {gsc?.badge && (
-                            <HoverTip content={t(`${GSC_BADGES[gsc.badge]}.tooltip`)}>
-                              <Badge variant="outline" className="text-xs font-normal">
-                                {t(`${GSC_BADGES[gsc.badge]}.label`)}
-                              </Badge>
-                            </HoverTip>
+                            ) : ga ? (
+                              <HoverTip content={gaEvidence(ga, tEvidence).tooltip}>
+                                <Badge
+                                  variant="outline"
+                                  className="gap-1 text-xs font-normal tabular-nums"
+                                >
+                                  <TrendingUp className="h-3 w-3" />
+                                  {gaEvidence(ga, tEvidence).label}
+                                </Badge>
+                              </HoverTip>
+                            ) : null}
+                            {gsc?.badge && (
+                              <HoverTip content={t(`${GSC_BADGES[gsc.badge]}.tooltip`)}>
+                                <Badge variant="outline" className="text-xs font-normal">
+                                  {t(`${GSC_BADGES[gsc.badge]}.label`)}
+                                </Badge>
+                              </HoverTip>
+                            )}
+                          </div>
+                          {s.reason && (
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                              {s.reason}
+                            </p>
                           )}
                         </div>
-                        {s.reason && (
-                          <p className="text-xs leading-relaxed text-muted-foreground">
-                            {s.reason}
-                          </p>
-                        )}
-                      </div>
 
-                      <SourceBadges suggestion={s} />
+                        <SourceBadges suggestion={s} />
 
-                      <div className="flex items-center justify-end gap-1">
-                        {canManage && (
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            className="h-8 w-8"
-                            onClick={guard(() => handleAccept(s), {
-                              action: tActions('addPrompts'),
-                            })}
-                            disabled={busy}
-                            // A full plan: said before the click that it's saved waiting.
-                            title={room.left === 0 ? tRoom('savedWaiting') : t('addOne')}
-                            aria-label={t('addOne')}
-                          >
-                            {busy ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Plus className="h-3.5 w-3.5" />
-                            )}
-                          </Button>
-                        )}
-                        {canDismiss && (
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-8 w-8 text-muted-foreground"
-                            onClick={guard(() => handleDismiss(s), {
-                              action: tActions('dismissSuggestions'),
-                            })}
-                            disabled={busy}
-                            title={t('dismissOne')}
-                            aria-label={t('dismissOne')}
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </Button>
-                        )}
-                      </div>
-                    </li>
+                        <div className="flex items-center justify-end gap-1">
+                          {canManage && (
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-8 w-8"
+                              onClick={guard(() => handleAccept(s), {
+                                action: tActions('addPrompts'),
+                              })}
+                              disabled={busy}
+                              // A full plan: said before the click that it's saved waiting.
+                              title={room.left === 0 ? tRoom('savedWaiting') : t('addOne')}
+                              aria-label={t('addOne')}
+                            >
+                              {busy ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Plus className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
+                          )}
+                          {canDismiss && (
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-8 w-8 text-muted-foreground"
+                              onClick={guard(() => handleDismiss(s), {
+                                action: tActions('dismissSuggestions'),
+                              })}
+                              disabled={busy}
+                              title={t('dismissOne')}
+                              aria-label={t('dismissOne')}
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                        </div>
+                      </li>
+                    </Fragment>
                   );
                 })}
               </ul>

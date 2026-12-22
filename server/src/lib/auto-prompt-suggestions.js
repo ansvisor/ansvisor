@@ -8,12 +8,13 @@
  * menu dot then turns yellow), so there is something to add.
  *
  * Sparingly: at most once every AUTO_SUGGEST_EVERY_DAYS, never over
- * suggestions still waiting for a decision (a refresh replaces those), only
+ * suggestions still waiting for a decision (a refresh used to replace those), only
  * on a plan with prompt suggestions and for a brand with a topic.
  *
  * And a full list when the plan renews (the owner, 2026-12-01): a brand that
  * never had suggestions, or whose last list came before the current billing
- * period began, gets a new one that night, in place of the undecided ones.
+ * period began, gets a new one that night, on top of the undecided ones
+ * (they stay since 2026-12-22, up to MAX_WAITING_SUGGESTIONS).
  *
  * A new brand doesn't wait for that night (2026-12-09): its first list is
  * written once its first answers are in (firstSuggestPrompts).
@@ -23,7 +24,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { hasFeature, isSubscriptionActive } from '../config/plans.js';
 import { BUSINESS_HUB_SOURCE } from './business-hub/topic-prompts.js';
 import { quotaPeriodStart } from './plan-guard.js';
-import { refreshBrandSuggestions } from './prompt-suggestion-refresh.js';
+import { LIST_FULL, refreshBrandSuggestions } from './prompt-suggestion-refresh.js';
 
 /** Days between two refreshes of the brand's suggestions, by hand or by night. */
 export const AUTO_SUGGEST_EVERY_DAYS = 7;
@@ -88,7 +89,6 @@ export function renewalDue({ lastGeneratedAt, periodStart }) {
 export async function autoSuggestPrompts(brandId, { orgId, plan, result, log, now = Date.now() }) {
   try {
     if (!hasFeature(plan, 'prompt_suggestions')) return { refreshed: false };
-    const nowIso = new Date(now).toISOString();
     const [topicsRead, waitingRead, lastRead, periodStart] = await Promise.all([
       supabaseAdmin
         .from('topics')
@@ -101,8 +101,8 @@ export async function autoSuggestPrompts(brandId, { orgId, plan, result, log, no
         .select('id', { count: 'exact', head: true })
         .eq('brand_id', brandId)
         .eq('status', 'new')
-        .neq('source', BUSINESS_HUB_SOURCE)
-        .gt('expires_at', nowIso),
+        // Every one the list shows, expired or not: none is replaced now.
+        .neq('source', BUSINESS_HUB_SOURCE),
       supabaseAdmin
         .from('prompt_suggestions')
         .select('generated_at')
@@ -125,12 +125,18 @@ export async function autoSuggestPrompts(brandId, { orgId, plan, result, log, no
         : null;
     if (!reason) return { refreshed: false };
 
+    // The ones waiting stay (owner, 2026-12-22); a full list gets none.
     const suggestions = await refreshBrandSuggestions(brandId, {
       orgId,
       log,
       plan,
       stage: AUTO_STAGE,
+      append: true,
+    }).catch((err) => {
+      if (err?.code === LIST_FULL) return null;
+      throw err;
     });
+    if (!suggestions) return { refreshed: false };
     log.info(
       { brandId, count: suggestions.length, reason },
       reason === 'renewal'

@@ -135,11 +135,14 @@ router.post(
       const body = refreshBodySchema.safeParse(req.body ?? {});
       if (!body.success) return res.status(400).json({ error: 'Unknown language or stage' });
       if (!(await brandHasTopics(req.params.brandId))) return refuseNoTopics(res);
+      // A new list joins the waiting ones (owner, 2026-12-22): only Clear
+      // All, dismissing or tracking takes one off.
       const suggestionsNow = await refreshBrandSuggestions(req.params.brandId, {
         orgId: brand.organization_id,
         log: req.log,
         language: body.data.language,
         stage: body.data.stage,
+        append: true,
       });
       return res.json({ suggestions: suggestionsNow });
     } catch (error) {

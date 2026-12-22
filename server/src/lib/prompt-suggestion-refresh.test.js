@@ -73,7 +73,9 @@ function query(table) {
     }),
     then: (resolve, reject) =>
       Promise.resolve({
-        data: chain.rows ?? (table === 'topics' ? topicRows : []),
+        data:
+          chain.rows ??
+          (table === 'topics' ? topicRows : table === 'prompt_suggestions' ? waitingRows : []),
         error: null,
       }).then(resolve, reject),
   };
@@ -94,6 +96,8 @@ const { getCatalogProductCandidates, getCatalogSuggestionCandidates } =
   await import('./catalog-suggestions.js');
 const { getFollowUpSuggestionCandidates } = await import('./follow-up-suggestions.js');
 
+/** The brand's suggestions waiting for a decision, as prompt_suggestions reads return them. */
+let waitingRows = [];
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const growth = { limits: { maxPrompts: 250 } };
 const starter = { limits: { maxPrompts: 50 } };
@@ -110,6 +114,7 @@ function partList(part) {
 
 beforeEach(() => {
   inserted = undefined;
+  waitingRows = [];
   topicRows = [];
   topicInserts = [];
   getOrgPlan.mockReset().mockResolvedValue(growth);
@@ -169,6 +174,35 @@ describe('mergeParts', () => {
 });
 
 describe('refreshBrandSuggestions', () => {
+  const waiting = (count) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: `w${i}`,
+      suggested_text: `Waiting question number ${i} for the brand`,
+      source: 'llm',
+      status: 'new',
+    }));
+
+  it('adds a new list on top of the waiting one, shown the newest waiting texts', async () => {
+    waitingRows = waiting(450);
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, append: true });
+    // 50 places left before the 500 a list keeps: two parts of 25.
+    expect(generateObject).toHaveBeenCalledTimes(2);
+    const { prompt } = generateObject.mock.calls[0][0];
+    expect(prompt).toContain('Suggestions already waiting');
+    expect(prompt).toContain('1. Waiting question number 0 for the brand');
+    expect(prompt).toContain('150. Waiting question number 149 for the brand');
+    expect(prompt).not.toContain('Waiting question number 150 for');
+    expect(inserted).toHaveLength(50);
+  });
+
+  it('refuses a new list once 500 are waiting, before asking the model', async () => {
+    waitingRows = waiting(500);
+    await expect(
+      refreshBrandSuggestions('b1', { orgId: 'o1', log, append: true }),
+    ).rejects.toMatchObject({ status: 409, code: 'list_full' });
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
   it('asks for 100 in four parts side by side, each with its own lean and share of the data', async () => {
     await refreshBrandSuggestions('b1', { orgId: 'o1', log });
     expect(generateObject).toHaveBeenCalledTimes(4);

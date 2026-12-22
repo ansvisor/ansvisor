@@ -18729,6 +18729,12 @@
         "waiting": "{names} está conectado y su primera sincronización está en curso. Sus sugerencias estarán disponibles al terminar, normalmente en unos minutos."
       },
       "refreshed": "Sugerencias actualizadas",
+      "addedOnTop": "{added, plural, one {# sugerencia nueva está} other {# sugerencias nuevas están}} arriba. {earlier, plural, one {La anterior sigue} other {Las # anteriores siguen}} debajo.",
+      "listFull": "Tu lista tiene {max, number} sugerencias. Sigue o descarta algunas, o usa Borrar todo, y luego busca nuevas.",
+      "batch": {
+        "newest": "Nuevas · {when}",
+        "earlier": "Anteriores · {when}"
+      },
       "dismissFailed": "No se pudo descartar",
       "title": "Sugerencias de Prompts",
       "description": "Sugerencias basadas en IA a partir de sus datos y de las tendencias del sector.",
