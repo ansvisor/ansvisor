@@ -3293,6 +3293,8 @@
             "technicalIssue": "Audyt witryny zgłosił uwagi do {subject}{issues}{when}.",
             "technicalIssueAll": "Audyt witryny zgłosił uwagi do Twojej strony{issues}{when}.",
             "brokenLinks": "Użytkownicy z AI trafili na {subject}{when}, ale {count, plural, one {ta strona nie istnieje} few {te strony nie istnieją} many {te strony nie istnieją} other {te strony nie istnieją}}.",
+            "brokenLinksRead": "Odpowiedzi AI cytują {subject}, ale nasz ostatni odczyt {count, plural, one {nie znalazł tej strony} few {nie znalazł tych stron} many {nie znalazł tych stron} other {nie znalazł tych stron}}{when}.",
+            "brokenLinksReadAll": "Odpowiedzi AI cytują strony, których nasz ostatni odczyt nie znalazł{when}.",
             "brokenLinksAll": "Odwiedzający z AI trafili na nieistniejące strony{when}.",
             "uncrawledPages": "Odpowiedzi AI cytują {subject}, a żaden bot wyszukiwarek AI nie przeczytał {count, plural, one {jej} few {ich} many {ich} other {ich}} w ciągu ostatnich 30 dni.",
             "uncrawledPagesAll": "Odpowiedzi AI cytują strony, których żaden bot wyszukiwarek AI nie przeczytał w ciągu ostatnich 30 dni."
@@ -3331,6 +3333,8 @@
             "technicalIssue": "Problemy naprawione na {scope} do {date}.",
             "technicalIssueAll": "Problemy naprawione do {date}.",
             "brokenLinks": "Działające przekierowania dla {scope} do {date}.",
+            "brokenLinksRead": "Działające przekierowania dla {scope} do {date}.",
+            "brokenLinksReadAll": "Działające przekierowania dla każdego niedziałającego linku AI do {date}.",
             "brokenLinksAll": "Działające przekierowania dla każdego niedziałającego linku AI do {date}.",
             "uncrawledPages": "Boty wyszukiwarek AI ponownie odczytujące {scope} do {date}.",
             "uncrawledPagesAll": "Boty wyszukiwarek AI odczytujące Twoje cytowane strony do {date}."
