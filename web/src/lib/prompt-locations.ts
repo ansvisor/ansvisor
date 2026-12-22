@@ -1,6 +1,7 @@
 import type { createClient } from '@/lib/supabase/server';
 import type { Plan } from '@/config/plans';
 import { isDailyRuns } from '@/lib/daily-runs';
+import { WEEKLY_PROMPT_DIVISOR } from '@/lib/weekly-tracking';
 
 /**
  * Location-based prompt quota (#691).
@@ -27,16 +28,25 @@ type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
  * A prompt asked more than once a day (00638, prompts.daily_runs) counts its
  * locations once for each run: three runs in two locations count 6.
  *
+ * A weekly prompt (00659, prompts.tracking_frequency) runs once and counts
+ * a fifth of its locations: a fraction here, which the plan's count rounds
+ * up per brand (weightedLocations). A check made with it against that whole
+ * count (used + adding <= max, both whole) never lets the database's count
+ * past the limit. Its runs a day don't apply.
+ *
  * Mirrored in SQL by `org_prompt_location_usage` (00070, active prompts only
- * since 00128, runs since 00638) as
- * `greatest(coalesce(array_length(regions,1),0),1) * daily_runs` — the two
- * definitions must not drift.
+ * since 00128, runs since 00638, weekly since 00659) as
+ * `greatest(coalesce(array_length(regions,1),0),1) * daily_runs`, plus the
+ * weekly ones' locations over weekly_prompt_divisor() — the two definitions
+ * must not drift.
  */
 export function promptLocationCount(
   regions: readonly unknown[] | null | undefined,
   dailyRuns?: unknown,
+  frequency?: unknown,
 ): number {
   const locations = Array.isArray(regions) && regions.length > 0 ? regions.length : 1;
+  if (frequency === 'weekly') return locations / WEEKLY_PROMPT_DIVISOR;
   return locations * (isDailyRuns(dailyRuns) ? dailyRuns : 1);
 }
 
@@ -119,10 +129,13 @@ export function activationDelta(
     regions?: readonly unknown[] | null;
     /** Its runs a day (00638): each counts its locations once. */
     dailyRuns?: number | null;
+    /** 'weekly' (00659): a fifth of its locations. */
+    trackingFrequency?: string | null;
   }[],
 ): number {
   return prompts.reduce(
-    (sum, p) => (p.isActive ? sum : sum + promptLocationCount(p.regions, p.dailyRuns)),
+    (sum, p) =>
+      p.isActive ? sum : sum + promptLocationCount(p.regions, p.dailyRuns, p.trackingFrequency),
     0,
   );
 }
@@ -142,13 +155,14 @@ export function activationDelta(
 export function locationLimitMessage(plan: Plan, used: number, adding: number): string | null {
   const max = plan.limits.maxPrompts;
   if (max === -1 || adding <= 0) return null;
-  const total = used + adding;
-  if (total <= max) return null;
+  if (used + adding <= max) return null;
+  // Weekly prompts (00659) add fractions; the plan counts whole locations.
+  const total = Math.ceil(used + adding);
   const over = total - max;
   return (
     `Your ${plan.name} plan allows up to ${max} active prompt locations — each prompt ` +
     `counts once per location it targets, and paused prompts don't count. This change ` +
-    `would use ${total} (${used} in place + ${adding} added). Remove or pause ${over} ` +
+    `would use ${total} (${used} in place + ${Math.ceil(adding)} added). Remove or pause ${over} ` +
     `location${over === 1 ? '' : 's'} to continue, or upgrade your plan.`
   );
 }
@@ -204,6 +218,8 @@ export interface PromptLocations {
   isActive?: boolean;
   /** Its runs a day (00638): a location added counts once for each. */
   dailyRuns?: number | null;
+  /** 'weekly' (00659): a location added counts a fifth. */
+  trackingFrequency?: string | null;
 }
 
 export interface BulkLocationChange {
@@ -273,7 +289,8 @@ export function planBulkLocationChange(
     }
 
     const delta =
-      promptLocationCount(next, prompt.dailyRuns) - promptLocationCount(current, prompt.dailyRuns);
+      promptLocationCount(next, prompt.dailyRuns, prompt.trackingFrequency) -
+      promptLocationCount(current, prompt.dailyRuns, prompt.trackingFrequency);
     plan.changes.push({ promptId: prompt.id, regions: next, delta });
     // A paused prompt's locations count only once it is resumed.
     if (prompt.isActive !== false) plan.delta += delta;

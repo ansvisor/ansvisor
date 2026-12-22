@@ -90,6 +90,22 @@ describe('waitOverCapacity', () => {
     expect(row('theirs').is_active).toBe(true);
   });
 
+  it('counts a weekly prompt a fifth only where the plan has weekly tracking (00659)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    try {
+      for (const id of ['mid', 'new']) Object.assign(row(id), { tracking_frequency: 'weekly' });
+      // Growth: old 2 + mid 0.2 + new 0.2 fit in 3.
+      db.tables.organizations = [{ id: ORG, plan: 'growth', weekly_tracking: null }];
+      await expect(waitOverCapacity(ORG, 3, NOW)).resolves.toBe(0);
+      // Staff turned it off: they count as daily again, 4 past 3.
+      db.tables.organizations = [{ id: ORG, plan: 'growth', weekly_tracking: 'off' }];
+      await expect(waitOverCapacity(ORG, 3, NOW)).resolves.toBe(1);
+      expect(row('new').is_active).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('changes nothing within the limit, or on an unlimited plan', async () => {
     await expect(waitOverCapacity(ORG, 4, NOW)).resolves.toBe(0);
     await expect(waitOverCapacity(ORG, -1, NOW)).resolves.toBe(0);

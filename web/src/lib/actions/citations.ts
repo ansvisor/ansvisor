@@ -533,7 +533,7 @@ async function resolveTopicPromptIds(
  * among its answers' sources over the page's window and filters, with the
  * change against the period of the same length before (none for All time),
  * and per platform. Through the member's session: the function checks brand
- * access. Answers stored before 00659 have no rank and don't count.
+ * access. Answers stored before 00660 have no rank and don't count.
  */
 export async function getCitationPositionSummary(
   brandId: string,

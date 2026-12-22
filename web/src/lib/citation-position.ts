@@ -1,7 +1,7 @@
 /**
  * Citation position (#3646): where the brand's own site first appears among
  * an answer's sources, 1 being the first source shown. Each answer's rank is
- * stored with it (prompt_results.citation_position, 00659); this averages it
+ * stored with it (prompt_results.citation_position, 00660); this averages it
  * over the answers that cite the brand, per prompt and per platform, with the
  * change against the period of the same length just before.
  *

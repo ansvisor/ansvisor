@@ -424,6 +424,7 @@ export async function updatePrompt(
     waiting: string[];
     regions: string[];
     dailyRuns: number;
+    frequency: string;
     active: boolean;
   } | null = null;
   if (
@@ -434,7 +435,7 @@ export async function updatePrompt(
     const { data: promptRow } = await supabase
       .from('prompts')
       .select(
-        'platforms, waiting_platforms, regions, daily_runs, is_active, prompt_sets!inner(brand_id, brands!inner(organization_id, shopping_mode_enabled))',
+        'platforms, waiting_platforms, regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brand_id, brands!inner(organization_id, shopping_mode_enabled))',
       )
       .eq('id', id)
       .single();
@@ -451,6 +452,7 @@ export async function updatePrompt(
       waiting: (promptRow?.waiting_platforms as string[] | null) ?? [],
       regions: (promptRow?.regions as string[] | null) ?? [],
       dailyRuns: (promptRow?.daily_runs as number | null) ?? 1,
+      frequency: (promptRow?.tracking_frequency as string | null) ?? 'daily',
       active: Boolean(promptRow?.is_active),
     };
   }
@@ -473,7 +475,7 @@ export async function updatePrompt(
         const added = platforms.filter((p) => slotPlatform(p) && !ctx!.platforms.includes(p));
         if (added.length) {
           const used = await getOrgSlotUsage(supabase, ctx.organizationId);
-          const need = promptLocationCount(ctx.regions, ctx.dailyRuns);
+          const need = promptLocationCount(ctx.regions, ctx.dailyRuns, ctx.frequency);
           const full = added.find((p) => freeSlots(plan.slots!, used, p) < need);
           if (full) {
             throw new Error(
@@ -549,7 +551,9 @@ export async function updatePromptLocations(
 
   const { data: promptRow } = await supabase
     .from('prompts')
-    .select('regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))')
+    .select(
+      'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
+    )
     .eq('id', id)
     .single();
   const orgId = (
@@ -558,11 +562,12 @@ export async function updatePromptLocations(
   if (!orgId) return { error: 'Prompt not found', code: 'not_found' };
 
   // A paused prompt takes no room; its locations are counted when resumed.
-  // Each location counts once a run (00638).
+  // Each location counts once a run (00638), a weekly one a fifth (00659).
   const runs = (promptRow?.daily_runs as number | null) ?? 1;
+  const frequency = promptRow?.tracking_frequency as string | null;
   const delta =
-    promptLocationCount(regions, runs) -
-    promptLocationCount(promptRow?.regions as string[] | null, runs);
+    promptLocationCount(regions, runs, frequency) -
+    promptLocationCount(promptRow?.regions as string[] | null, runs, frequency);
   if (delta > 0 && promptRow?.is_active !== false) {
     const plan = await getOrgPlan(orgId);
     const usage = await getOrgLocationUsage(supabase, orgId);
@@ -661,6 +666,7 @@ export async function bulkUpdatePromptLocations(
     id: string;
     regions: string[];
     dailyRuns: number;
+    trackingFrequency: string;
     isActive: boolean;
     organizationId: string;
   }[] = [];
@@ -668,7 +674,7 @@ export async function bulkUpdatePromptLocations(
     const { data, error } = await supabase
       .from('prompts')
       .select(
-        'id, regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))',
+        'id, regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
       )
       .in('id', ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
     if (error) return { error: error.message };
@@ -680,6 +686,7 @@ export async function bulkUpdatePromptLocations(
         id: row.id as string,
         regions: (row.regions as string[] | null) ?? [],
         dailyRuns: (row.daily_runs as number | null) ?? 1,
+        trackingFrequency: (row.tracking_frequency as string | null) ?? 'daily',
         isActive: row.is_active !== false,
         organizationId: orgId,
       });
@@ -855,6 +862,7 @@ export async function bulkUpdatePromptPlatforms(
     models: string[];
     regions: string[];
     daily_runs: number;
+    tracking_frequency: string;
     is_active: boolean;
     organizationId: string;
   }[] = [];
@@ -862,7 +870,7 @@ export async function bulkUpdatePromptPlatforms(
     const { data, error } = await supabase
       .from('prompts')
       .select(
-        'id, platforms, waiting_platforms, models, regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))',
+        'id, platforms, waiting_platforms, models, regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
       )
       .in('id', ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
     if (error) return { error: error.message };
@@ -877,6 +885,7 @@ export async function bulkUpdatePromptPlatforms(
         models: (row.models as string[] | null) ?? [],
         regions: (row.regions as string[] | null) ?? [],
         daily_runs: (row.daily_runs as number | null) ?? 1,
+        tracking_frequency: (row.tracking_frequency as string | null) ?? 'daily',
         is_active: row.is_active !== false,
         organizationId: orgId,
       });
@@ -1229,6 +1238,7 @@ export type SetPromptActiveResult =
 type ResumeRow = {
   regions: unknown;
   daily_runs?: number | null;
+  tracking_frequency?: string | null;
   is_active: boolean | null;
   prompt_sets: unknown;
 };
@@ -1252,6 +1262,7 @@ async function resumeLimitError(
       isActive: row.is_active !== false,
       regions: row.regions as string[] | null,
       dailyRuns: row.daily_runs,
+      trackingFrequency: row.tracking_frequency,
     })),
   );
   if (adding <= 0) return null;
@@ -1309,7 +1320,9 @@ export async function setPromptActive(
   if (isActive) {
     const { data: row, error } = await supabase
       .from('prompts')
-      .select('regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))')
+      .select(
+        'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
+      )
       .eq('id', id)
       .single();
     if (error || !row) return { error: 'Prompt not found', code: 'not_found' };
@@ -1591,7 +1604,9 @@ export async function setPromptsActive(
   if (isActive) {
     const { data: rows, error } = await supabase
       .from('prompts')
-      .select('regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))')
+      .select(
+        'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
+      )
       .in('id', ids);
     if (error) return { error: error.message };
     const refused = await resumeLimitError(supabase, (rows ?? []) as ResumeRow[]);
@@ -1659,6 +1674,7 @@ export async function setPromptsDailyRuns(
     id: string;
     regions: string[];
     dailyRuns: number;
+    weekly: boolean;
     isActive: boolean;
     orgId: string;
   }[] = [];
@@ -1666,7 +1682,7 @@ export async function setPromptsDailyRuns(
     const { data, error } = await supabase
       .from('prompts')
       .select(
-        'id, regions, daily_runs, is_active, prompt_sets!inner(brands!inner(organization_id))',
+        'id, regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
       )
       .in('id', ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
     if (error) return { error: error.message };
@@ -1678,6 +1694,7 @@ export async function setPromptsDailyRuns(
         id: row.id as string,
         regions: (row.regions as string[] | null) ?? [],
         dailyRuns: (row.daily_runs as number | null) ?? 1,
+        weekly: row.tracking_frequency === 'weekly',
         isActive: row.is_active !== false,
         orgId,
       });
@@ -1688,7 +1705,8 @@ export async function setPromptsDailyRuns(
     return { error: 'None of the selected prompts are available.', code: 'prompts_unavailable' };
   }
   const [orgId] = orgIds;
-  const changing = rows.filter((row) => row.dailyRuns !== runs);
+  // A weekly prompt runs once on its day (00659): more runs leave it as it is.
+  const changing = rows.filter((row) => row.dailyRuns !== runs && !(row.weekly && runs > 1));
   if (changing.length === 0) return { updated: 0 };
 
   const [plan, allowance] = await Promise.all([
