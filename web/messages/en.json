@@ -11364,6 +11364,12 @@
         "why": "AI engines quote the passage right under a heading. A section that opens with its answer gives them a clean passage to cite.",
         "howToFix": "Open each section named in the finding with a short paragraph that answers its heading in one or two sentences, then add the detail."
       },
+      "promotional-tone": {
+        "label": "Promotional tone",
+        "what": "Hype words (best-in-class, revolutionary, eşsiz, rakipsiz…) and exclamation marks stay under 6 per 1,000 words of the page's own text; quotes and reviews are left out. Never fails; pages under 300 words or in a language without a word list are n/a.",
+        "why": "AI engines favour pages that inform over pages that sell: promotional copy is cited less often.",
+        "howToFix": "Replace the hype words named in the finding with facts: a number, a comparison or a named result. Keep exclamation marks for real emphasis."
+      },
       "length": {
         "label": "Page length",
         "what": "Word count in the main content (target 800–3000).",

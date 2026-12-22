@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import * as cheerio from 'cheerio';
-import { productDescriptionOpening, sectionAnswers, sectionLength } from './content.js';
+import {
+  productDescriptionOpening,
+  promotionalTone,
+  sectionAnswers,
+  sectionLength,
+} from './content.js';
 
 /**
  * #1279: on a product page, the description's first 40 words or 250
@@ -241,5 +246,80 @@ describe('sectionAnswers', () => {
   it('is n/a with fewer than two sections or in a language without word spacing', () => {
     expect(audit([good('Only one')])).toMatchObject({ status: 'na', score: null });
     expect(audit([good('一'), good('二')], { lang: 'zh' })).toMatchObject({ status: 'na' });
+  });
+});
+
+describe('promotionalTone', () => {
+  const plain = (n) =>
+    `<p>${'The guide lists each plan and its monthly price for small teams. '.repeat(n)}</p>`;
+  const audit = (main, lang = 'en') => {
+    const html = `<html lang="${lang}"><body><header><p>Amazing deals! Best ever! #1 shop!</p></header>
+      <main><h1>Plans</h1>${main}</main><footer><p>Unbeatable! Revolutionary!</p></footer></body></html>`;
+    const $ = cheerio.load(html);
+    return promotionalTone.evaluate({
+      html,
+      $,
+      url: 'https://example.com/',
+      text: $('body').text(),
+    });
+  };
+
+  it('passes informational copy, and leaves the site frame out', () => {
+    expect(audit(plain(30))).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { hypePhrases: 0, exclamations: 0, top: [] },
+    });
+  });
+
+  it('warns on hype-heavy copy and names the most frequent phrases', () => {
+    const hype =
+      '<p>Our revolutionary, best-in-class tool is the #1 choice! Revolutionary results! Truly world-class.</p>';
+    const result = audit(plain(30) + hype.repeat(2));
+    expect(result).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { hypePhrases: 10, exclamations: 4 },
+    });
+    expect(result.evidence.top).toEqual([
+      { phrase: 'revolutionary', count: 4 },
+      { phrase: 'best-in-class', count: 2 },
+      { phrase: 'world-class', count: 2 },
+      { phrase: '#1', count: 2 },
+    ]);
+    expect(result.evidence.reason).toContain('"revolutionary"');
+  });
+
+  it('matches whole words, case aside, and reads Turkish', () => {
+    const tr = `<p>${'Bu rehber her paketi ve aylık fiyatını küçük ekipler için anlatır. '.repeat(30)}</p>`;
+    const result = audit(`${tr}<p>EŞSİZ ve rakipsiz bir deneyim. Eşsiz!</p>`.repeat(3), 'tr');
+    expect(result).toMatchObject({ status: 'warn', evidence: { language: 'tr' } });
+    expect(result.evidence.top[0]).toEqual({ phrase: 'eşsiz', count: 6 });
+    expect(
+      audit(plain(30) + '<p>We ranked #10 and #100 among unmatchedly rare cases.</p>').evidence
+        .hypePhrases,
+    ).toBe(0);
+  });
+
+  it('leaves quotations and customer reviews out', () => {
+    const quoted =
+      '<blockquote>Amazing! Incredible! Revolutionary!</blockquote><p>She called it <q>the ultimate, amazing tool!</q></p>' +
+      '<div class="product-reviews"><p>Awesome! Best ever! Amazing!</p></div><div itemprop="review">Incredible!!!</div>';
+    expect(audit(plain(30) + quoted.repeat(3))).toMatchObject({
+      status: 'pass',
+      evidence: { hypePhrases: 0, exclamations: 0 },
+    });
+  });
+
+  it('is n/a under 300 words or in a language without a list, and never fails', () => {
+    expect(audit(plain(5) + '<p>Amazing! Amazing! Amazing!</p>')).toMatchObject({
+      status: 'na',
+      score: null,
+    });
+    expect(
+      audit(`<p>${'Der Leitfaden nennt jeden Tarif und seinen Preis. '.repeat(50)}</p>`, 'de'),
+    ).toMatchObject({
+      status: 'na',
+    });
   });
 });

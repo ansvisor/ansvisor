@@ -1,6 +1,7 @@
 /**
  * Content-category signal evaluators — Faz 1 ships the deterministic ones
- * (readability, section length and answers, length, youtube-embed) and, on product pages, the
+ * (readability, section length and answers, length, youtube-embed,
+ * promotional tone) and, on product pages, the
  * description's opening (#1279). The query-dependent / LLM-judged
  * signals (direct-answer, BLUF, query / sub-query / entity coverage,
  * info-density, mega-page, definitions) land in a later phase that feeds the
@@ -9,7 +10,8 @@
  * See structure.js for the evaluator shape.
  */
 
-import { jsonLd, typesOf } from './helpers.js';
+import { countPhrases, jsonLd, typesOf } from './helpers.js';
+import { guessLanguage, langAttribute } from './language.js';
 import {
   UNSPACED,
   countWords,
@@ -164,6 +166,180 @@ export const sectionAnswers = {
   },
 };
 
+/**
+ * Hype words and phrases, by language, as `hypeText` reads them: claims
+ * that sell rather than inform. Only these languages are read.
+ */
+export const HYPE_PHRASES = {
+  en: [
+    'best-in-class',
+    'best in class',
+    'world-class',
+    'world class',
+    "world's best",
+    'best ever',
+    'revolutionary',
+    'game-changing',
+    'game changer',
+    'game-changer',
+    'unbeatable',
+    'unparalleled',
+    'unmatched',
+    'unrivaled',
+    'unrivalled',
+    'second to none',
+    'groundbreaking',
+    'ground-breaking',
+    'cutting-edge',
+    'state-of-the-art',
+    'industry-leading',
+    'market-leading',
+    'next-level',
+    'mind-blowing',
+    'jaw-dropping',
+    'life-changing',
+    'breathtaking',
+    'incredible',
+    'amazing',
+    'awesome',
+    'ultimate',
+    'top-notch',
+    'must-have',
+    'like never before',
+    'once-in-a-lifetime',
+    'supercharge',
+    'skyrocket',
+    'act now',
+    "don't miss",
+    'limited time',
+    '#1',
+    'number one',
+  ],
+  tr: [
+    'eşsiz',
+    'rakipsiz',
+    'en iyi',
+    'en iyisi',
+    'devrim niteliğinde',
+    'devrim yaratan',
+    'çığır açan',
+    'benzersiz',
+    'muhteşem',
+    'inanılmaz',
+    'mükemmel',
+    'kusursuz',
+    'harika',
+    'efsane',
+    'bir numara',
+    '1 numara',
+    'sektör lideri',
+    'sektörün lideri',
+    'dünya standartlarında',
+    'son teknoloji',
+    'tartışmasız',
+    'kaçırmayın',
+    'sınırlı süre',
+    'fırsatı kaçırma',
+  ],
+};
+
+/**
+ * A page warns from this many hype phrases and exclamation marks per 1,000
+ * words of main text; under `minWords` words, or in a language without a
+ * list, it isn't read.
+ */
+export const PROMOTIONAL_TONE = { per1000: 6, minWords: 300, shown: 5 };
+
+/** Text as hype phrases are matched in: Turkish's dotted and dotless i read as i, one space between words. */
+const hypeText = (text) =>
+  String(text ?? '')
+    .replace(/[İı]/g, 'i')
+    .replace(/[’‘]/g, "'")
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
+/** What isn't the page's own voice: quotations, reviews and testimonials, and the site's frame. */
+const NOT_OWN_TAGS = new Set(
+  'blockquote q header nav footer aside form button template noscript svg'.split(' '),
+);
+/** A class or id naming reviews or testimonials ("product-reviews", not "preview"). */
+const REVIEW = /(?<![a-z])(?:reviews?|testimonials?|yorum\w*)(?![a-z])/i;
+
+function notOwnVoice(node) {
+  if (NOT_OWN_TAGS.has(node.name.toLowerCase())) return true;
+  const a = node.attribs ?? {};
+  return (
+    a.role === 'navigation' ||
+    a.itemprop === 'review' ||
+    /review/i.test(a.itemtype ?? '') ||
+    REVIEW.test(a.class ?? '') ||
+    REVIEW.test(a.id ?? '')
+  );
+}
+
+/** The main area's own text: its words, a space between elements, without what isn't its voice. */
+function ownVoiceText($) {
+  const main =
+    ['main', '[role="main"]', 'article']
+      .map((selector) => $(selector).first())
+      .find((found) => found.length) ?? $('body');
+  const parts = [];
+  const stack = [...(main[0]?.children ?? [])].reverse();
+  while (stack.length) {
+    const node = stack.pop();
+    if (node.type === 'text') {
+      parts.push(node.data);
+      continue;
+    }
+    if (node.type !== 'tag' || notOwnVoice(node)) continue;
+    const children = node.children ?? [];
+    for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+  }
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+export const promotionalTone = {
+  key: 'promotional-tone',
+  evaluate(ctx) {
+    const na = (reason) => ({ status: 'na', score: null, evidence: { reason } });
+    const language = langAttribute(ctx.$('html').attr('lang')) ?? guessLanguage(ctx.text);
+    const phrases = HYPE_PHRASES[language];
+    if (!phrases) return na('hype words are not listed for this language yet');
+    const raw = ownVoiceText(ctx.$);
+    const words = countWords(raw);
+    if (words < PROMOTIONAL_TONE.minWords) {
+      return na(`fewer than ${PROMOTIONAL_TONE.minWords} words of main text`);
+    }
+
+    const text = hypeText(raw);
+    const found = phrases
+      .map((phrase) => ({
+        phrase,
+        count: countPhrases(text, [hypeText(phrase)], { wholeWord: true }),
+      }))
+      .filter((p) => p.count > 0)
+      .sort((a, b) => b.count - a.count);
+    const hype = found.reduce((sum, p) => sum + p.count, 0);
+    const exclamations = (raw.match(/!/g) ?? []).length;
+    const per1000 = ((hype + exclamations) / words) * 1000;
+    const evidence = {
+      words,
+      hypePhrases: hype,
+      exclamations,
+      per1000Words: Number(per1000.toFixed(1)),
+      top: found.slice(0, PROMOTIONAL_TONE.shown),
+      language,
+    };
+    if (per1000 < PROMOTIONAL_TONE.per1000) return { status: 'pass', score: 1, evidence };
+    const named = found
+      .slice(0, 3)
+      .map((p) => `"${p.phrase}"`)
+      .join(', ');
+    const reason = `${evidence.per1000Words} hype words and exclamation marks per 1,000 words${named ? `, most often ${named}` : ''}.`;
+    return { status: 'warn', score: 0.5, evidence: { ...evidence, reason } };
+  },
+};
+
 export const length = {
   key: 'length',
   evaluate(ctx) {
@@ -255,6 +431,7 @@ export const contentSignals = [
   readability,
   sectionLength,
   sectionAnswers,
+  promotionalTone,
   length,
   youtubeEmbed,
   productDescriptionOpening,

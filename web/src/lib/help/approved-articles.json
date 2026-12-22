@@ -8060,7 +8060,8 @@
         "answer-first sections",
         "facts visible",
         "content locked in embeds",
-        "paywall"
+        "paywall",
+        "promotional tone"
       ],
       "synonyms": [
         "audit results",
@@ -8135,7 +8136,10 @@
         "login wall",
         "subscribe to continue",
         "members only",
-        "gated content"
+        "gated content",
+        "hype words",
+        "salesy copy",
+        "too many exclamation marks"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8154,7 +8158,7 @@
         },
         {
           "heading": "Categories",
-          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, question headings, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely, such as answer-first sections.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls, main text behind a wall and meta description. **llms.txt presence** is listed here for information only."
+          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, question headings, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely, such as answer-first sections and a tone that informs rather than sells.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls, main text behind a wall and meta description. **llms.txt presence** is listed here for information only."
         },
         {
           "heading": "Your next goal",
@@ -8207,6 +8211,10 @@
         {
           "heading": "Answer-first sections",
           "text": "**Answer-first sections** checks that each section (an H2 or H3 and the text under it) opens with its answer, as AI engines often quote the passage right under a heading. A section does when its first block is a paragraph of 4 to 60 words, not a list, whose first sentence is a statement rather than a question. A heading with nothing under it, which only groups the ones below, isn't counted. At least 70% of sections passes, 40% to under 70% warns, and less fails. Pages with fewer than two sections show n/a. The finding names up to five sections to fix and why, such as \"longer than 60 words\"."
+        },
+        {
+          "heading": "Promotional tone",
+          "text": "**Promotional tone** counts hype words such as \"best-in-class\", \"revolutionary\" or \"eşsiz\", and exclamation marks, per 1,000 words of the page's own text. AI engines cite pages that inform more often than pages that sell. Quotes, customer reviews and the site's menus and footer don't count. Six or more per 1,000 words raises a warning; this check never fails. Pages under 300 words, or not in English or Turkish, show n/a. The finding names the phrases used most, so you can swap them for facts."
         },
         {
           "heading": "Readability",

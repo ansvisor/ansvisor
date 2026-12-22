@@ -63,6 +63,7 @@ describe('rubric evidence levels', () => {
         'gated-content',
         'section-length',
         'section-answers',
+        'promotional-tone',
         'sub-query-coverage',
         'lists',
         'tables',
