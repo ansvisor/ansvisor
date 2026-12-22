@@ -7,9 +7,85 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
+### Highlights
+
+- **A new Visibility Overview.** Overview now speaks in wins and losses: a Lost and won card, the rival who passed you with Recover, an AI share of voice card with donut, trend and leaderboard, a you vs. rivals card per platform, Named first and Citation share cards, Share of funnel, and a "What we earned you" card. Every KPI card sits on one sliding rail, white with a stripe coloured by the change (#3434, #3415, #3472, #3471, #3036, #3094, #3390, #3460, #3516)
+- **Playbooks.** A Playbook tab first in the Action Center: choose a goal, preview its steps, get a target from the brand's data, assign or skip steps, add suggested prompts or competitors in place, and start in the Editor or set up an agent from a step. Chat and MCP can read and change the playbook (#2950, #2954, #2955, #2956, #2958, #2972, #3389, #3413)
+- **Action Center you can act on.** A Board, a Summary with results by kind, and a Suggested column with Accept, Assign and Dismiss. Every task now names its exact pages, prompts, rivals, searches and figures. Mark when a change went live and see what it did as a Proof card on the action, the list and Today (#3098, #3399, #3397, #3170, #3174, #3185, #3186)
+- **AI revenue ledger.** A Revenue ledger tab on AI Traffic counts AI-driven purchases and leads from GA4 key events, thank-you pages without code, the site's own purchase and lead events and embedded forms, and a one-question thank-you survey. See AI revenue before and after each changed page (#3247, #3248, #3249, #3250, #3252, #3257, #3259)
+- **Prompts by funnel stage, with Demand.** Prompts carry a TOFU, MOFU or BOFU stage with a filter and column, suggestions can be written for a stage, and a Demand level from real Google searches replaces estimated AI search volumes everywhere. Prompts can run up to four times a day (#3104, #3201, #3205, #3226, #3275, #3292, #3351)
+- **First results as they land.** A new brand's Tracked Prompts fill in per platform while its first run answers, with each engine's latest answer quoted and a first-measurement view on Overview (#3370, #3371, #3373, #3372, #3313)
+- **Content with client approval.** Opportunities get a funnel stage, a board by status and a "hide topics my site has" filter; the Plan shows as a board by draft status; clients approve a draft through a share link (#3244, #3412, #3117, #3119, #2953, #3181, #3182)
+- **Citations: source classes and an outreach list.** The classifier knows the main sources of 13 markets; Source classes show Yours, Earned, Social, Competitor and Gap shares and a 30-day trend; an Outreach list names the gap sites with their pages and prompts (#3093, #3102, #3505, #3155, #3242)
+- **Data out.** `GET /api/v1/answers` for raw AI answers, a `tracking_run.completed` webhook, Export to Google Sheets, background exports of all answers or a workspace's whole data, and for Enterprise a daily file per brand in the customer's own S3 or GCS bucket (#3332, #3358, #3334, #3365, #3367, #3410, #3411, #3551)
+- **A warmer, calmer look.** Warm neutrals and a gold focus ring in both themes, a darker work area in dark mode, one dialog pattern, motion that respects reduced motion, and a menu that lists each area's pages under it (#2981, #3020, #3007, #3015, #3340)
+
 ### Added
 
-- **SpecStream as an optional web-research provider.** With `SPECSTREAM_API_KEY` set, adding `specstream` to `WEB_RESEARCH_PROVIDERS` lets SpecStream's web search (fast tier) carry the suggestion research. Opt-in, so Tavily stays the default
+- **Visibility:** Lost this week, then a Lost and won card in its place (#3096, #3129, #3434); a Tracked AI answers card (#3301); "Ansvisor this month for you" (#3387); completed actions marked on the trend (#3095); pinned metric cards and hideable value cards (#3022, #3406); funnel stage filter and per-stage change (#3105, #3107); the leaderboard shows how many prompts each brand appears in (#3021); KPI cards link to their open actions (#3092)
+- **Mentions:** what AI says about you, quoted by tone with Fix on criticism (#3503); an "answers that skip you" bar (#3459)
+- **Citations:** source classes as a 30-day trend (#3505); an Outreach list that starts from the brand's own cited pages and leaves stores and company sites out (#3155, #3158, #3242); see when a page's citations dropped after its text changed (#3550)
+- **Prompts:** funnel stages (#3104, #3201, #3202, #3205, #3226); Demand levels with a keyword card (#3275, #3292, #3298); up to four runs a day (#3347, #3348, #3350, #3351); a board by work status (#3115); bulk import of 10,000 prompts with topic and tags columns (#3335); topic discovery from Search Console, GA4 and AI searches (#3195, #3197, #3198); store prompts for price tiers, where to buy and model comparisons (#3325, #3326, #3362); "Words AI adds to your prompts" on Fan-outs (#3507); Lost and Won in the Performance filter (#3432); rows per page (#3360); suggestions from the follow-up questions ChatGPT offers after answers (#3541); each answer's named entities are kept, the first step toward flagging a same-name mix-up (#3542); a tidier Tracked Prompts toolbar on two lines, with views and search on top and filters below, that never wraps when the menu opens (#3569); the count out of every prompt, with the active filters as chips you can clear (#3570); the toolbar stays in sight while the list scrolls (#3573); the column headers' (?) show on hover or focus (#3574)
+- **Action Center:** Board, Summary and Suggested views (#3098, #3399, #3397, #3398); select several actions to dismiss or delete (#3045); add an action by hand (#3047); copy an action as a Jira, Linear or Notion ticket (#3101); "Do it for me" runs the ready-made agent (#3180); went-live dates and Proof cards (#3185, #3186); History folded into Actions (#3402); Today gets a Board, 7-day changes and named rivals (#3385, #3386, #3416); broken cited pages found from the site reads Ansvisor keeps (#3545)
+- **Playbooks:** goals, steps, targets and a Board (#2950–#2965, #3023, #3389, #3413); `get_playbook` for Chat and MCP (#2959); phase cards with a stripe coloured by their state (#3564)
+- **Site Audit:** a work status per audited page and a board by status (#3118, #3120); target prompts on a page's report (#3161); the next goal under the category bars (#3017); product structured data completeness (#3519); a breadcrumb structured data signal (#3543); an hreflang signal for multi-language sites (#3549); the rubric counts 52 signals and the copy says 50+ (#3565)
+- **Content:** funnel stage on opportunities and in the new-opportunities dialog (#3244, #3412); boards for Opportunities and the Plan (#3117, #3119); client approval through share links (#3181, #3182); Write this can write a new page instead of improving one (#3076); a brand's content language (#3068); new brands get preview-ranked opportunities until a week of answers (#3160)
+- **AI Traffic and revenue:** the revenue ledger (#3247–#3259); Search Console's Generative AI report upload (#2943); what AI brought on Today and in the weekly summary (#3258); KPI cards on one sliding row with a stripe coloured by the change, as on Visibility Overview (#3567); a slimmer revenue ledger setup card you can hide, with HubSpot shown only when connected (#3568)
+- **Reports and e-mails:** read-only share links for saved reports (#3150); a one-page board report with AI revenue (#3173, #3422); proven results in Reports and the Monday summary (#3187); a monthly summary per brand, also for people outside the workspace (#3420, #3421); Visibility score alerts (#3179); the Weekly Pulse names who passed you and whom to pass next (#3418)
+- **Portfolio:** every brand of an account on one screen, grouped by client and owner, with AI revenue, bulk pause and reports, and a Work tab (#3103, #3151, #3172, #3178, #3404)
+- **Integrations:** Akamai DataStream 2 and a WordPress plugin as AI bot log sources (#3341, #3342); IIS W3C and Caddy JSON access logs in bot log uploads (#3548); a Squarespace Commerce catalog connector (#3521); a zero-dependency Discord webhook relay (#3504); a Looker Studio partner gallery listing (#3206); Export to Google Sheets from Tracked Prompts, Citations and Content › Opportunities, finishing @ningsiyuan1024's work (#3551)
+- **API and MCP:** `GET /api/v1/answers` with the run of the day (#3332, #3349); a "tracking data ready" webhook (#3358); MCP tools to add prompts, topics and competitors, pause prompts and run the playbook (#2972, #2974, #2977); one-click install and sign-in from VS Code (#2790); a Node.js weekly summary example (#3547)
+- **Settings and team:** company sign-in (SAML SSO) for Enterprise, found from the e-mail on the log-in page (#3353, #3354, #3355); a workspace activity log (#3156); export the workspace's data (#3367); delete your own account (#3040); a brand's daily tracking time zone (#3316, #3317); any country and language with search (#3429)
+- **Onboarding:** a new setup with named steps, "Your tracking plan" beside each step, six suggested topics and 18 prompts across Learn, Compare and Choose, and competitors found from the market step (#3207, #3214, #3220, #3279, #3225, #3281)
+- **Self-hosting:** an opt-in Prometheus `/metrics` endpoint and Grafana dashboard (#3509); SpecStream as an optional web-research provider (#2903); tracking health alerts (#3333, #3337); a quickstart troubleshooting section (#3522)
+
+### Changed
+
+- **Demand replaces estimated AI search volumes** on every page, in Chat and in MCP; Prompts › Volumes is gone (#3274, #3276, #3280, #3284, #3286)
+- **Navigation:** Analytics is now Analytics & Data and AI Referral Traffic is AI Traffic & Revenue (#3392); Visibility comes first (#3025); the browser tab shows what needs you (#3014); Ansvisor opens where it was last used (#3111); Reports sits at the menu's foot, above MCP, and Execution shows three areas (#3566)
+- **Look and feel:** warm stone light mode and a darker dark-mode work area (#3026, #3020); everyone starts in light mode once (#3037); one number-card build and one dialog pattern (#2994, #3007)
+- **Plans (cloud):** a free trial without a card (#2941, #2942, #3061); trial e-mails on days 2, 3, 5 and 8 (#3079–#3082, #3357); weekly reports go to paying workspaces only (#3419); one weekly summary instead of one e-mail per brand (#3083)
+- **Tracking:** each prompt is asked once a day per platform and location (#2949); daily tracking runs at 03:00 in the brand's own time zone (#3316); answer text is kept for 13 months on the cloud, scores and citations forever (#3359)
+- **Sentiment and clustering models:** off the retired `gpt-5-mini` (#3262, #3264); sentiment can be turned off per brand (#3266, #3267, #3269, #3270)
+- **Web:** Next.js 16.4.6 for its security fixes (#3312)
+
+### Fixed
+
+- **Tracking:** a prompt is never asked twice when two runs overlap, and a day counts its latest answer (#3203, #3204); brands with more than 1,000 prompts track every prompt (#3324); answers survive a server restart (#3309); first runs go first (#3307); paused brands say they are paused (#3148)
+- **Answers:** a name glued to a markdown link counts as a mention (#3423); tables in answers read as words (#3375); Gemini app models named as Gemini (#3364, #3366); ChatGPT product cards' merchant, link and reviews are read (#3072)
+- **Content:** pages behind a bot wall are read through the proxy (#3070); Write this works when a page can't be read (#3071); Word and HTML exports keep styles and images (#2924, #2925)
+- **Team:** invitation links and passwords for new and existing accounts (#3320, #3381, #3383, #3384)
+- **Sitemaps:** entities decoded once and digit namespace prefixes read (#3508); every sitemap address kept (#2929)
+- **Language:** tasks and suggestion reasons in the brand's language (#2952, #3090); Close in the person's language on every dialog (#3073); server e-mails in twelve more languages (#3099)
+- **Scripts:** backfills read every brand, not the API's first 1,000 (#3074, #3077)
+- **Billing:** the Stripe client is created on first use, not on import (#3321)
+- **CI:** first-time contributors are welcomed again (#3544)
+
+### Performance
+
+- Large brands' Tracked Prompts are paged on the server and the first page arrives with its summary (#3363, #3368, #3369)
+- Lost this week is stored per brand, so a read no longer grows with prompts (#3114); KPI series skip a pass over every competitor sighting (#3116); Overview reads use day bounds the index can use (#3106)
+- Opportunities read their data side by side (#3135); Prompts shows the last reads at once on return (#3345); tracking sends tasks faster (#3308)
+
+### Security
+
+- Internal routes compare `CRON_SECRET` in constant time (#3055)
+- Site pages, robots.txt and sitemaps are read through safe-fetch (#3146)
+- Company sign-in (SAML SSO) and an admin switch to require it (#3353, #3355)
+- A workspace activity log, append-only (#3156); a security and trust page (#3152)
+- GitHub Actions kept up to date by Dependabot (#3517, #3518)
+
+### Docs
+
+- Guides for Google AI Overviews rank tracking, LLM rank tracking, Chat, Agents, Product Visibility and white label (#2932, #2933, #2934)
+- How Ansvisor measures impact (#3184, #3190); the AnsvisorBot allowlist guide (#3142)
+- A refreshed README with the platform tracking table (#3424, #3427, #3428)
+
+### Contributors
+
+Thanks to everyone who shipped code in this release, including @Specstreamai, @ofri-peretz, @imharshkumargupta, @rev2ret, @chrismaeda, @hasandenizuk, @fatonsopa, @k9ddo, @techkayacodes, @MuhammadArsalanSiddique, @MFTTT11, @tnalbant, @jay23606, @1RB, @zigma51 and @ningsiyuan1024.
 
 ## [0.4.0] - 2026-12-04
 
