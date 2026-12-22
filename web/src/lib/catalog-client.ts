@@ -100,6 +100,20 @@ export function syncCatalogSource(id: string): Promise<CatalogSyncResult> {
   return call(`/sources/${encodeURIComponent(id)}/sync`, { method: 'POST' });
 }
 
+/**
+ * Starts reading a feed or a store, without waiting for it (00656): the API
+ * answers once the read has started, and the source's row says it's reading
+ * until its outcome is recorded.
+ */
+export async function startCatalogRead(
+  id: string,
+): Promise<{ ok: true } | { ok: false; code: CatalogSyncError }> {
+  const result = await call(`/sources/${encodeURIComponent(id)}/sync?background=1`, {
+    method: 'POST',
+  });
+  return result.ok ? { ok: true } : result;
+}
+
 /** Imports a file as the brand's upload: up to 4 MB, CSV or a Google feed's XML. */
 export async function uploadCatalogFile(
   brandId: string,

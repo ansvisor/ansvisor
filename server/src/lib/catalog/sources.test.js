@@ -24,6 +24,7 @@ import { saveCredentials } from './credentials.js';
 import feedUrl, { FEED_MAX_BYTES, FEED_TYPES } from '../../connectors/feed-url/index.js';
 import { PlanLimitError } from '../plan-guard.js';
 import {
+  categoriesOf,
   failureOf,
   inLine,
   productRoom,
@@ -68,7 +69,44 @@ describe('sourceKey', () => {
   });
 });
 
+describe('categoriesOf', () => {
+  it("counts the categories a read's items name, each once", () => {
+    expect(
+      categoriesOf([
+        { productType: 'Shoes' },
+        { productTypes: ['Shoes', 'Bags'] },
+        { productType: ' Bags ' },
+        { productType: null },
+        {},
+      ]),
+    ).toBe(2);
+    expect(categoriesOf([])).toBe(0);
+  });
+});
+
 describe('syncSource', () => {
+  it('marks the source as reading while it reads, and clears the mark with the outcome', async () => {
+    let during;
+    const fetch = vi.fn().mockImplementation(async () => {
+      during = kept().sync_started_at;
+      return { html: fixture('google-feed.xml') };
+    });
+    const outcome = await syncSource(source, { db: fake.db, now: NOW, fetch });
+    expect(during).toBe(NOW.toISOString());
+    expect(kept().sync_started_at).toBeNull();
+    expect(outcome.counts.categories).toBe(1);
+  });
+
+  it('clears the reading mark after a failed read too', async () => {
+    const fetch = vi
+      .fn()
+      .mockRejectedValue(
+        new PageFetchError('http_error', 'The page answered 404', { status: 404 }),
+      );
+    await syncSource(source, { db: fake.db, now: NOW, fetch });
+    expect(kept()).toMatchObject({ last_status: 'failed', sync_started_at: null });
+  });
+
   it('reads a feed through its connector, safely, and records how it went', async () => {
     const fetch = vi.fn().mockResolvedValue({ html: fixture('google-feed.xml') });
     const outcome = await syncSource(source, { db: fake.db, now: NOW, fetch });

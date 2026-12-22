@@ -23741,7 +23741,8 @@
         "failed": "Senkronize edilemedi",
         "format_error": "Bir feed değil",
         "auth_failed": "Giriş reddedildi",
-        "never": "Henüz senkronize edilmedi"
+        "never": "Henüz senkronize edilmedi",
+        "reading": "Okunuyor"
       },
       "products": "{count, plural, one {# ürün} other {# ürün}}",
       "lastSync": "{when} senkronize edildi",
@@ -23869,7 +23870,10 @@
           "busy": "Çok fazla istek var. Birkaç dakika bekleyin.",
           "failed": "Kataloğa ulaşılamadı. Daha sonra tekrar deneyin."
         }
-      }
+      },
+      "readingSeconds": "Okunuyor · {seconds} sn önce başladı",
+      "readingMinutes": "Okunuyor · {minutes} dk önce başladı",
+      "readingHint": "Genellikle bir dakikadan kısa sürer; büyük bir katalog 5 dakikayı bulabilir. Bu sayfadan çıkabilirsiniz: bitince size haber veririz."
     },
     "merchantCenter": {
       "description": "Ürünleriniz ve Merchant Center'ın onlar için bildirdiği sorunlar. Google AI Overviews ve AI Mode, ürünleri buradan gösterir.",
@@ -26320,5 +26324,14 @@
         "measure": "Ölçü: yapay zeka ziyaretlerinden gelen kayıtlar"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Ürün kataloğu içe aktarma tamamlandı",
+    "finishedBody": "{categories, plural, other {# kategoride}} {products, plural, other {# ürün}}. Katalog önerileri bir sonraki listeyle gelir.",
+    "finishedProducts": "{products, plural, other {# ürün}}. Katalog önerileri bir sonraki listeyle gelir.",
+    "writeSuggestions": "Öneri yaz",
+    "openCatalog": "Kataloğu aç",
+    "failedTitle": "Ürün kataloğu içe aktarılamadı",
+    "failedBody": "Katalog okunamadı. Nedenini görmek için kataloğu açın."
   }
 }

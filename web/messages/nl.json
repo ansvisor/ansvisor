@@ -23577,7 +23577,8 @@
         "failed": "Synchroniseren mislukt",
         "format_error": "Geen feed",
         "auth_failed": "Inloggen geweigerd",
-        "never": "Nog niet gesynchroniseerd"
+        "never": "Nog niet gesynchroniseerd",
+        "reading": "Bezig met lezen"
       },
       "products": "{count, plural, one {# product} other {# producten}}",
       "lastSync": "gesynchroniseerd op {when}",
@@ -23705,7 +23706,10 @@
           "busy": "Te veel verzoeken. Wacht een paar minuten.",
           "failed": "Kon de catalogus niet bereiken. Probeer het later opnieuw."
         }
-      }
+      },
+      "readingSeconds": "Bezig met lezen · {seconds} s geleden gestart",
+      "readingMinutes": "Bezig met lezen · {minutes} min geleden gestart",
+      "readingHint": "Meestal minder dan een minuut; een grote catalogus kan tot 5 minuten duren. Je kunt deze pagina verlaten: we laten het je weten als het klaar is."
     },
     "merchantCenter": {
       "description": "Uw producten en de problemen die Merchant Center ervoor meldt. Google AI Overviews en AI Mode tonen producten hieruit.",
@@ -26156,5 +26160,14 @@
         "measure": "Gemeten aan: aanmeldingen uit AI-bezoeken"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Import van productcatalogus voltooid",
+    "finishedBody": "{products, plural, one {# product} other {# producten}} in {categories, plural, one {# categorie} other {# categorieën}}. Catalogussuggesties komen met de volgende lijst.",
+    "finishedProducts": "{products, plural, one {# product} other {# producten}}. Catalogussuggesties komen met de volgende lijst.",
+    "writeSuggestions": "Suggesties schrijven",
+    "openCatalog": "Catalogus openen",
+    "failedTitle": "Import van productcatalogus mislukt",
+    "failedBody": "De catalogus kon niet worden gelezen. Open de catalogus om te zien waarom."
   }
 }

@@ -207,7 +207,7 @@ export async function readCatalogSources(
   const { data, error } = await supabase
     .from('catalog_sources')
     .select(
-      'id, kind, format, url, account, label, last_synced_at, last_status, last_error, last_counts',
+      'id, kind, format, url, account, label, last_synced_at, last_status, last_error, last_counts, sync_started_at',
     )
     .eq('brand_id', brandId)
     .order('created_at', { ascending: true });
@@ -231,6 +231,7 @@ export async function readCatalogSources(
         lastStatus: row.last_status as CatalogSyncStatus | null,
         lastError: row.last_error,
         lastCounts: row.last_counts as unknown as CatalogCounts | null,
+        syncStartedAt: row.sync_started_at ?? null,
         products: count ?? 0,
       };
     }),

@@ -23582,7 +23582,8 @@
         "failed": "Não foi possível sincronizar",
         "format_error": "Não é um feed",
         "auth_failed": "Falha no login",
-        "never": "Ainda não sincronizado"
+        "never": "Ainda não sincronizado",
+        "reading": "Lendo"
       },
       "products": "{count, plural, one {# produto} other {# produtos}}",
       "lastSync": "sincronizado {when}",
@@ -23710,7 +23711,10 @@
           "busy": "Muitas solicitações. Aguarde alguns minutos.",
           "failed": "Não foi possível acessar o catálogo. Tente novamente mais tarde."
         }
-      }
+      },
+      "readingSeconds": "Lendo · começou há {seconds} s",
+      "readingMinutes": "Lendo · começou há {minutes} min",
+      "readingHint": "Normalmente leva menos de um minuto; um catálogo grande pode levar até 5 minutos. Você pode sair desta página: avisaremos quando terminar."
     },
     "merchantCenter": {
       "description": "Seus produtos e os problemas relatados pelo Merchant Center sobre eles. Os recursos Google AI Overviews e AI Mode exibem produtos dele.",
@@ -26161,5 +26165,14 @@
         "measure": "Medido por: cadastros de visitas da IA"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Importação do catálogo de produtos concluída",
+    "finishedBody": "{products, plural, one {# produto} other {# produtos}} em {categories, plural, one {# categoria} other {# categorias}}. As sugestões do catálogo vêm com a próxima lista.",
+    "finishedProducts": "{products, plural, one {# produto} other {# produtos}}. As sugestões do catálogo vêm com a próxima lista.",
+    "writeSuggestions": "Escrever sugestões",
+    "openCatalog": "Abrir catálogo",
+    "failedTitle": "Falha na importação do catálogo de produtos",
+    "failedBody": "Não foi possível ler o catálogo. Abra o catálogo para ver o motivo."
   }
 }

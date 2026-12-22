@@ -23525,7 +23525,8 @@
         "failed": "无法同步",
         "format_error": "非 Feed 格式",
         "auth_failed": "登录被拒绝",
-        "never": "尚未同步"
+        "never": "尚未同步",
+        "reading": "正在读取"
       },
       "products": "{count, plural, other {# 个产品}}",
       "lastSync": "于 {when} 同步",
@@ -23653,7 +23654,10 @@
           "busy": "请求过多。请等待几分钟。",
           "failed": "无法访问目录。请稍后重试。"
         }
-      }
+      },
+      "readingSeconds": "正在读取 · {seconds} 秒前开始",
+      "readingMinutes": "正在读取 · {minutes} 分钟前开始",
+      "readingHint": "通常不到一分钟；大型目录最多可能需要 5 分钟。你可以离开此页面：完成后我们会通知你。"
     },
     "merchantCenter": {
       "description": "您的商品以及 Merchant Center 报告的相关问题。Google AI Overviews 和 AI Mode 会展示其中的商品。",
@@ -26104,5 +26108,14 @@
         "measure": "衡量：AI 访问带来的注册"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "商品目录导入完成",
+    "finishedBody": "{categories, plural, other {# 个类别}}中的{products, plural, other {# 个商品}}。目录建议将随下一份列表提供。",
+    "finishedProducts": "{products, plural, other {# 个商品}}。目录建议将随下一份列表提供。",
+    "writeSuggestions": "撰写建议",
+    "openCatalog": "打开目录",
+    "failedTitle": "商品目录导入失败",
+    "failedBody": "无法读取目录。打开目录查看原因。"
   }
 }

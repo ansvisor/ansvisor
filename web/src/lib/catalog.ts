@@ -51,6 +51,8 @@ export interface CatalogCounts {
   overLimit?: number;
   /** The plan's cap on the workspace's products, when some were past it. */
   limit?: number;
+  /** The categories the read's items name (00656); not on reads before it was counted. */
+  categories?: number;
 }
 
 export interface CatalogSource {
@@ -66,8 +68,27 @@ export interface CatalogSource {
   lastStatus: CatalogSyncStatus | null;
   lastError: string | null;
   lastCounts: CatalogCounts | null;
+  /** When the read running now started (00656); null when none runs. */
+  syncStartedAt: string | null;
   /** Its products in the catalog now (not removed). */
   products: number;
+}
+
+/**
+ * A read mark older than this is one a stopped server left behind (00656),
+ * not a read: the longest read is a 60 s fetch plus its write and up to
+ * 5 minutes in its workspace's line, well under it.
+ */
+export const CATALOG_READ_STALE_MS = 15 * 60 * 1000;
+
+/** When the source's read started, while one runs (`now` in ms); null otherwise. */
+export function catalogReadStartedAt(
+  source: Pick<CatalogSource, 'syncStartedAt'>,
+  now: number,
+): number | null {
+  const started = source.syncStartedAt ? Date.parse(source.syncStartedAt) : NaN;
+  if (!Number.isFinite(started) || now - started > CATALOG_READ_STALE_MS) return null;
+  return started;
 }
 
 /** The largest file an upload takes: what the API's proxy takes in one request. */

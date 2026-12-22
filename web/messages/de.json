@@ -23587,7 +23587,8 @@
         "failed": "Synchronisierung fehlgeschlagen",
         "format_error": "Kein gültiger Feed",
         "auth_failed": "Anmeldung abgelehnt",
-        "never": "Noch nicht synchronisiert"
+        "never": "Noch nicht synchronisiert",
+        "reading": "Wird gelesen"
       },
       "products": "{count, plural, one {# Produkt} other {# Produkte}}",
       "lastSync": "synchronisiert {when}",
@@ -23715,7 +23716,10 @@
           "busy": "Zu viele Anfragen. Warten Sie einige Minuten.",
           "failed": "Katalog konnte nicht erreicht werden. Versuchen Sie es später erneut."
         }
-      }
+      },
+      "readingSeconds": "Wird gelesen · gestartet vor {seconds} s",
+      "readingMinutes": "Wird gelesen · gestartet vor {minutes} Min.",
+      "readingHint": "Meist unter einer Minute; ein großer Katalog kann bis zu 5 Minuten dauern. Sie können diese Seite verlassen: Wir sagen Bescheid, wenn es fertig ist."
     },
     "merchantCenter": {
       "description": "Ihre Produkte und die Probleme, die das Merchant Center dafür meldet. Google AI Overviews und AI Mode zeigen Produkte daraus an.",
@@ -26166,5 +26170,14 @@
         "measure": "Gemessen an: Anmeldungen aus KI-Besuchen"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Import des Produktkatalogs abgeschlossen",
+    "finishedBody": "{products, plural, one {# Produkt} other {# Produkte}} in {categories, plural, one {# Kategorie} other {# Kategorien}}. Katalogvorschläge kommen mit der nächsten Liste.",
+    "finishedProducts": "{products, plural, one {# Produkt} other {# Produkte}}. Katalogvorschläge kommen mit der nächsten Liste.",
+    "writeSuggestions": "Vorschläge schreiben",
+    "openCatalog": "Katalog öffnen",
+    "failedTitle": "Import des Produktkatalogs fehlgeschlagen",
+    "failedBody": "Der Katalog konnte nicht gelesen werden. Öffnen Sie den Katalog, um den Grund zu sehen."
   }
 }

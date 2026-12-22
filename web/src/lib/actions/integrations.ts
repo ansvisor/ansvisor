@@ -246,12 +246,14 @@ export interface GscBrandMapping {
   domains: string[];
 }
 
-/** Org brands with their domains and current property picks (RLS-scoped). */
+/** Org brands with their domains and current property picks (RLS-scoped), the demo brand left out. */
 export async function getGscBrandMappings(): Promise<GscBrandMapping[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('brands')
     .select('id, name, gsc_property, brand_domains(domain)')
+    // The demo brand has its own sample mapping (useDemoMapping): never offered here.
+    .eq('is_demo', false)
     .order('created_at', { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []).map((b) => ({
@@ -285,12 +287,14 @@ export interface GaBrandMapping {
   domains: string[];
 }
 
-/** Org brands with their domains and current GA property picks (RLS-scoped). */
+/** Org brands with their domains and current GA property picks (RLS-scoped), the demo brand left out. */
 export async function getGaBrandMappings(): Promise<GaBrandMapping[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('brands')
     .select('id, name, ga_property_id, brand_domains(domain)')
+    // The demo brand has its own sample mapping (useDemoMapping): never offered here.
+    .eq('is_demo', false)
     .order('created_at', { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []).map((b) => ({

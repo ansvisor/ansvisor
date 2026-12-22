@@ -23398,7 +23398,8 @@
         "failed": "Couldn't sync",
         "format_error": "Not a feed",
         "auth_failed": "Sign-in refused",
-        "never": "Not synced yet"
+        "never": "Not synced yet",
+        "reading": "Reading"
       },
       "products": "{count, plural, one {# product} other {# products}}",
       "lastSync": "synced {when}",
@@ -23526,7 +23527,10 @@
           "busy": "Too many requests. Wait a few minutes.",
           "failed": "Couldn't reach the catalog. Try again later."
         }
-      }
+      },
+      "readingSeconds": "Reading · started {seconds} s ago",
+      "readingMinutes": "Reading · started {minutes} min ago",
+      "readingHint": "Usually under a minute; a large catalog can take up to 5 minutes. You can leave this page: we'll tell you when it's done."
     },
     "merchantCenter": {
       "description": "Your products and the problems Merchant Center reports for them. Google AI Overviews and AI Mode show products from it.",
@@ -26615,5 +26619,14 @@
         "measure": "Measured by: sign-ups from AI visits"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Product catalog import finished",
+    "finishedBody": "{products, plural, one {# product} other {# products}} in {categories, plural, one {# category} other {# categories}}. Catalog suggestions come with the next list.",
+    "finishedProducts": "{products, plural, one {# product} other {# products}}. Catalog suggestions come with the next list.",
+    "writeSuggestions": "Write suggestions",
+    "openCatalog": "Open catalog",
+    "failedTitle": "Product catalog import failed",
+    "failedBody": "The catalog couldn't be read. Open the catalog to see why."
   }
 }

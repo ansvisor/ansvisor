@@ -23552,7 +23552,8 @@
         "failed": "동기화할 수 없음",
         "format_error": "피드 형식이 아님",
         "auth_failed": "로그인 거부됨",
-        "never": "아직 동기화되지 않음"
+        "never": "아직 동기화되지 않음",
+        "reading": "읽는 중"
       },
       "products": "{count, plural, other {제품 #개}}",
       "lastSync": "{when} 동기화됨",
@@ -23680,7 +23681,10 @@
           "busy": "요청이 너무 많습니다. 몇 분 후에 다시 시도해 주세요.",
           "failed": "카탈로그에 연결할 수 없습니다. 나중에 다시 시도해 주세요."
         }
-      }
+      },
+      "readingSeconds": "읽는 중 · {seconds}초 전 시작",
+      "readingMinutes": "읽는 중 · {minutes}분 전 시작",
+      "readingHint": "보통 1분 이내에 끝납니다. 큰 카탈로그는 최대 5분이 걸릴 수 있습니다. 이 페이지를 나가셔도 됩니다. 완료되면 알려 드립니다."
     },
     "merchantCenter": {
       "description": "제품 정보 및 이에 대해 Merchant Center에서 보고한 문제입니다. Google AI Overviews 및 AI Mode는 여기에서 제품을 표시합니다.",
@@ -26131,5 +26135,14 @@
         "measure": "측정: AI 방문에서 나온 가입"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "상품 카탈로그 가져오기 완료",
+    "finishedBody": "{categories, plural, other {#개 카테고리}}에 {products, plural, other {#개 상품}}. 카탈로그 제안은 다음 목록과 함께 제공됩니다.",
+    "finishedProducts": "{products, plural, other {#개 상품}}. 카탈로그 제안은 다음 목록과 함께 제공됩니다.",
+    "writeSuggestions": "제안 작성",
+    "openCatalog": "카탈로그 열기",
+    "failedTitle": "상품 카탈로그 가져오기 실패",
+    "failedBody": "카탈로그를 읽을 수 없습니다. 카탈로그를 열어 이유를 확인하세요."
   }
 }
