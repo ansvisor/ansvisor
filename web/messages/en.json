@@ -11107,7 +11107,7 @@
       },
       "trust": {
         "label": "Trust",
-        "description": "Crawl-time + share-time trust signals: HTTPS, canonical, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only."
+        "description": "Crawl-time + share-time trust signals: HTTPS, canonical, hreflang, Bing content controls, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only."
       },
       "eeat": {
         "label": "E-E-A-T",
