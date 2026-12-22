@@ -1021,6 +1021,23 @@
     "collapseRail": "Contraer el menú de Ansvisor",
     "railTip": "Ansvisor · pasa el cursor o haz clic para expandir"
   },
+  "commandPalette": {
+    "title": "Ir a",
+    "description": "Escribe para encontrar una página, una marca o uno de los prompts de esta marca. Usa las flechas para elegir y Enter para abrir.",
+    "placeholder": "Buscar páginas, marcas y prompts…",
+    "pages": "Páginas",
+    "brands": "Marcas",
+    "prompts": "Prompts",
+    "currentBrand": "Actual",
+    "noResults": "No hay resultados para «{query}»",
+    "results": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
+    "promptsLoading": "Cargando los prompts de esta marca…",
+    "promptsHint": "Escribe para buscar en los prompts de esta marca",
+    "promptsFailed": "No se pudieron cargar los prompts de esta marca",
+    "keysMove": "↑↓ moverse",
+    "keysOpen": "Enter abrir",
+    "keysClose": "Esc cerrar"
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

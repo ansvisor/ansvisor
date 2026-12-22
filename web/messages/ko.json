@@ -1021,6 +1021,23 @@
     "collapseRail": "Ansvisor 메뉴 접기",
     "railTip": "Ansvisor · 마우스를 올리거나 클릭하여 펼치기"
   },
+  "commandPalette": {
+    "title": "이동",
+    "description": "페이지, 브랜드 또는 이 브랜드의 프롬프트를 찾으려면 입력하세요. 화살표 키로 선택하고 Enter로 엽니다.",
+    "placeholder": "페이지, 브랜드, 프롬프트 검색…",
+    "pages": "페이지",
+    "brands": "브랜드",
+    "prompts": "프롬프트",
+    "currentBrand": "현재",
+    "noResults": "“{query}”에 대한 결과가 없습니다",
+    "results": "{count, plural, =0 {결과 없음} other {결과 #개}}",
+    "promptsLoading": "이 브랜드의 프롬프트를 불러오는 중…",
+    "promptsHint": "입력하여 이 브랜드의 프롬프트 검색",
+    "promptsFailed": "이 브랜드의 프롬프트를 불러오지 못했습니다",
+    "keysMove": "↑↓ 이동",
+    "keysOpen": "Enter 열기",
+    "keysClose": "Esc 닫기"
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

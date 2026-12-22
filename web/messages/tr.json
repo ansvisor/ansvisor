@@ -1026,6 +1026,23 @@
     "collapseRail": "Ansvisor menüsünü daralt",
     "railTip": "Ansvisor · genişletmek için üzerine gelin veya tıklayın"
   },
+  "commandPalette": {
+    "title": "Git",
+    "description": "Bir sayfa, marka veya bu markanın promptlarından birini bulmak için yazın. Seçmek için ok tuşlarını, açmak için Enter'ı kullanın.",
+    "placeholder": "Sayfa, marka ve prompt ara…",
+    "pages": "Sayfalar",
+    "brands": "Markalar",
+    "prompts": "Promptlar",
+    "currentBrand": "Şu anki",
+    "noResults": "“{query}” için sonuç yok",
+    "results": "{count, plural, =0 {Sonuç yok} one {# sonuç} other {# sonuç}}",
+    "promptsLoading": "Bu markanın promptları yükleniyor…",
+    "promptsHint": "Bu markanın promptlarında aramak için yazın",
+    "promptsFailed": "Bu markanın promptları yüklenemedi",
+    "keysMove": "↑↓ gezin",
+    "keysOpen": "Enter aç",
+    "keysClose": "Esc kapat"
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",
