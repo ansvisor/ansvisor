@@ -11166,6 +11166,12 @@
         "why": "AI crawlers such as GPTBot, ClaudeBot and PerplexityBot don't run JavaScript: text that only appears once it runs is text they never see.",
         "howToFix": "Render the main content on the server (server-side rendering or static pages), or prerender it for bots, instead of loading it with JavaScript."
       },
+      "embedded-main-content": {
+        "label": "Content not locked in embeds",
+        "what": "The main content isn't locked in an iframe, canvas, object or embed, a PDF or an image of a table or chart without a text alternative. Video players are left out.",
+        "why": "AI crawlers read the page's HTML. They don't open iframes or PDFs and can't read a canvas or a chart drawn as an image, so content kept there is content they never see.",
+        "howToFix": "Put the content in the page's HTML as text or a table, or add a caption, a data table or a text version beside the element named in the finding."
+      },
       "json-ld-presence": {
         "label": "JSON-LD presence",
         "what": "Whether the page ships at least one schema.org JSON-LD block.",

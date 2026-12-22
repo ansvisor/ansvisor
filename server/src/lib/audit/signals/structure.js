@@ -1,5 +1,5 @@
 /**
- * Structure-category signal evaluators (19 signals).
+ * Structure-category signal evaluators (20 signals).
  *
  * Each evaluator is `{ key, evaluate(ctx) => { status, score, evidence } }`:
  *   - status: 'pass' | 'warn' | 'fail' | 'na'
@@ -11,7 +11,7 @@
  */
 
 import { allNodes, jsonLd, typesOf, classifyLinks, metaContent } from './helpers.js';
-import { pageProse } from './readability.js';
+import { countWords, pageProse } from './readability.js';
 import { guessLanguage, langAttribute } from './language.js';
 import { isQuestionHeading } from './question-headings.js';
 import { factVisible, markupFacts, seenText } from './visible-facts.js';
@@ -317,6 +317,138 @@ export const visibleFacts = {
       score: fail ? 0 : 0.5,
       evidence: { ...evidence, reason },
     };
+  },
+};
+
+/**
+ * Content locked where AI crawlers can't read it: under `mainWords` words of
+ * main text beside any of it fails; one without a text alternative warns.
+ * An alternative has at least `altWords` words.
+ */
+export const EMBEDDED_CONTENT = { mainWords: 150, altWords: 5, shown: 5 };
+
+/** Video players: their content is the video, which other signals cover. */
+const VIDEO_HOST = /(?:^|\.)(?:youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com)$/i;
+/** An image named as a table or a chart. */
+const CHART_IMAGE =
+  /(?<![a-z])(?:charts?|graphs?|tables?|diagrams?|infographics?|grafik|tablo|şema|diyagram)(?:lar[ıi]?|ler[i]?)?(?![a-z])/i;
+const LOCKED = 'iframe, canvas, object, embed';
+
+function srcHost(src, base) {
+  try {
+    return new URL(src, base).hostname;
+  } catch {
+    return '';
+  }
+}
+
+/** Whether an element is hidden or a pixel: a tag manager's frame, not content. */
+function invisible($el) {
+  const style = String($el.attr('style') ?? '').replace(/\s/g, '');
+  const size = (v) => (v === undefined ? null : Number.parseFloat(v));
+  const [w, h] = [size($el.attr('width')), size($el.attr('height'))];
+  return (
+    $el.attr('hidden') !== undefined ||
+    $el.attr('aria-hidden') === 'true' ||
+    /display:none|visibility:hidden/.test(style) ||
+    (w !== null && w <= 1) ||
+    (h !== null && h <= 1) ||
+    $el.closest('noscript').length > 0
+  );
+}
+
+/** Whether an element has a text alternative: its own fallback text, a caption, a described-by text or a table beside it. */
+function hasTextAlternative($, el) {
+  const $el = $(el);
+  const enough = (text) => countWords(String(text ?? '')) >= EMBEDDED_CONTENT.altWords;
+  if (el.tagName !== 'img' && enough($el.text())) return true;
+  if (el.tagName === 'img' && enough($el.attr('alt'))) return true;
+  const describedBy = String($el.attr('aria-describedby') ?? '')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (describedBy.some((id) => enough($(`[id="${id}"]`).text()))) return true;
+  if (enough($el.closest('figure').find('figcaption').text())) return true;
+  // The element, or the block wrapping it alone, beside a table or a details block.
+  for (let node = $el; node.length && !node.is('main, article, body'); node = node.parent()) {
+    const around = node.prev().add(node.next());
+    if (around.is('table, details') || around.find('table').length) return true;
+    if (node.parent().children().length > 1) break;
+  }
+  return false;
+}
+
+export const embeddedMainContent = {
+  key: 'embedded-main-content',
+  evaluate(ctx) {
+    const $ = ctx.$;
+    const main = $('main, [role="main"]').first().length
+      ? $('main, [role="main"]').first()
+      : $('article').first().length
+        ? $('article').first()
+        : $('body');
+    const outside =
+      'header, nav, footer, aside, [role="navigation"], [role="banner"], [role="contentinfo"]';
+    const inMain = (el) => !$(el).parentsUntil(main).filter(outside).length;
+
+    const locked = main
+      .find(LOCKED)
+      .toArray()
+      .filter((el) => inMain(el) && !invisible($(el)))
+      .filter((el) => !$(el).parents(LOCKED).length)
+      .filter((el) => {
+        const src = $(el).attr('src') ?? $(el).attr('data') ?? '';
+        return !(el.tagName === 'iframe' && VIDEO_HOST.test(srcHost(src, ctx.url)));
+      });
+    const charts = main
+      .find('img')
+      .toArray()
+      .filter((el) => inMain(el) && !invisible($(el)))
+      .filter((el) =>
+        CHART_IMAGE.test(
+          `${$(el).attr('alt') ?? ''} ${$(el).attr('src') ?? ''} ${$(el).attr('class') ?? ''}`,
+        ),
+      );
+    const pdfs = main
+      .find('a[href]')
+      .toArray()
+      .filter((el) => inMain(el) && /\.pdf(?:$|[?#])/i.test($(el).attr('href') ?? ''));
+
+    const { blocks } = pageProse(ctx);
+    const mainWords = blocks.reduce((sum, b) => sum + countWords(b.text), 0);
+    const describe = (el) => ({
+      tag: el.tagName,
+      src: String($(el).attr('src') ?? $(el).attr('data') ?? $(el).attr('href') ?? '').slice(
+        0,
+        200,
+      ),
+    });
+
+    const thin = mainWords < EMBEDDED_CONTENT.mainWords;
+    const lockedAll = [...locked, ...(thin ? pdfs : [])];
+    if (thin && lockedAll.length) {
+      return {
+        status: 'fail',
+        score: 0,
+        evidence: {
+          mainWords,
+          elements: lockedAll.slice(0, EMBEDDED_CONTENT.shown).map(describe),
+          reason: `The main text has ${mainWords} words; the rest of the content is in ${lockedAll.length === 1 ? 'an element' : 'elements'} AI crawlers can't read.`,
+        },
+      };
+    }
+    const bare = [...locked, ...charts].filter((el) => !hasTextAlternative($, el));
+    if (bare.length) {
+      return {
+        status: 'warn',
+        score: 0.5,
+        evidence: {
+          mainWords,
+          elements: bare.slice(0, EMBEDDED_CONTENT.shown).map(describe),
+          reason: `${bare.length === 1 ? 'One element' : `${bare.length} elements`} in the main content ${bare.length === 1 ? 'has' : 'have'} no text alternative.`,
+        },
+      };
+    }
+    return { status: 'pass', score: 1, evidence: { mainWords, elements: [] } };
   },
 };
 
@@ -854,6 +986,7 @@ export const structureSignals = [
   internalLinking,
   pageWeight,
   noJsContent,
+  embeddedMainContent,
   jsonLdPresence,
   jsonLdValidity,
   jsonLdRelevance,

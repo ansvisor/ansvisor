@@ -31,6 +31,7 @@ const { SITE_SIGNALS, draftEstimate, readSiteSignals } = await import('./draft-e
 const { LLM_SIGNAL_KEYS } = await import('./llm-signals.js');
 const { auditContextOf } = await import('./context.js');
 const { runSignals } = await import('./engine.js');
+const { signalRegistry } = await import('./signals/index.js');
 
 beforeEach(() => {
   reads = [];
@@ -82,9 +83,9 @@ describe('draftEstimate', () => {
     });
     const page = await runSignals(ctx);
     const estimate = draftEstimate({ page, site: [] });
-    // The page's own 21, less those that don't apply to it (no video, no JSON-LD).
+    // The page's own checks, less those that don't apply to it (no video, no JSON-LD).
     expect(estimate.checks.page).toBeGreaterThan(10);
-    expect(estimate.checks.page).toBeLessThanOrEqual(34 - SITE_SIGNALS.size);
+    expect(estimate.checks.page).toBeLessThanOrEqual(signalRegistry.length - SITE_SIGNALS.size);
     expect(estimate.score).toBeGreaterThan(0);
     expect(estimate.score).toBeLessThan(100);
   });
