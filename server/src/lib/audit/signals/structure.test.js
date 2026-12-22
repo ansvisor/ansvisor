@@ -3,6 +3,7 @@ import * as cheerio from 'cheerio';
 import {
   altText,
   breadcrumbStructuredData,
+  embeddedMainContent,
   faqSchema,
   jsonLdRelevance,
   jsonLdValidity,
@@ -671,5 +672,68 @@ describe('visible-facts', () => {
         status: 'na',
       },
     );
+  });
+});
+
+describe('embedded-main-content', () => {
+  const prose = (n) => `<p>${'Plain words in the main text. '.repeat(n)}</p>`;
+  const audit = (main, outside = '') => {
+    const html = `<html><body><header><canvas id="logo"></canvas></header>${outside}<main><h1>Pricing calculator</h1>${main}</main>
+      <footer><iframe src="https://maps.example/embed"></iframe></footer></body></html>`;
+    return embeddedMainContent.evaluate({
+      html,
+      $: cheerio.load(html),
+      url: 'https://example.com/tool',
+      text: '',
+    });
+  };
+
+  it('passes full main text, video players and embeds outside the main area', () => {
+    expect(
+      audit(
+        prose(40) +
+          '<iframe src="https://www.youtube.com/embed/abc"></iframe><iframe src="https://player.vimeo.com/video/1"></iframe>',
+        '<aside><canvas></canvas></aside>',
+      ),
+    ).toMatchObject({ status: 'pass', score: 1, evidence: { elements: [] } });
+  });
+
+  it('passes an embed with a text alternative beside it, and leaves hidden frames out', () => {
+    const main =
+      prose(40) +
+      '<figure><iframe src="https://calc.example/widget"></iframe><figcaption>Monthly cost for ten seats on each plan</figcaption></figure>' +
+      '<div><canvas id="chart"></canvas></div><table><tr><td>Plan</td><td>Price</td></tr></table>' +
+      '<iframe src="https://tags.example/ns" width="0" height="0" style="display:none"></iframe>';
+    expect(audit(main)).toMatchObject({ status: 'pass' });
+  });
+
+  it('warns about one embed or chart image with no text alternative, and names it', () => {
+    expect(audit(prose(40) + '<iframe src="https://calc.example/widget"></iframe>')).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { elements: [{ tag: 'iframe', src: 'https://calc.example/widget' }] },
+    });
+    expect(audit(prose(40) + '<img src="/img/pricing-table.png" alt="Pricing">')).toMatchObject({
+      status: 'warn',
+      evidence: { elements: [{ tag: 'img', src: '/img/pricing-table.png' }] },
+    });
+    expect(audit(prose(40) + '<img src="/img/team.jpg" alt="Team">').status).toBe('pass');
+  });
+
+  it('fails when the main content is mostly embedded or a PDF', () => {
+    expect(audit('<p>Use the calculator below.</p><canvas></canvas>')).toMatchObject({
+      status: 'fail',
+      score: 0,
+      evidence: { elements: [{ tag: 'canvas' }] },
+    });
+    expect(
+      audit(
+        '<p>Our 2026 report is out.</p><a href="/files/report-2026.pdf">Download the report</a>',
+      ),
+    ).toMatchObject({
+      status: 'fail',
+      evidence: { elements: [{ tag: 'a', src: '/files/report-2026.pdf' }] },
+    });
+    expect(audit(prose(40) + '<a href="/files/specs.pdf">Specs (PDF)</a>').status).toBe('pass');
   });
 });
