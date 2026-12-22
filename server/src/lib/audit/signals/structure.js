@@ -1,5 +1,5 @@
 /**
- * Structure-category signal evaluators (17 signals).
+ * Structure-category signal evaluators (18 signals).
  *
  * Each evaluator is `{ key, evaluate(ctx) => { status, score, evidence } }`:
  *   - status: 'pass' | 'warn' | 'fail' | 'na'
@@ -12,6 +12,8 @@
 
 import { allNodes, jsonLd, typesOf, classifyLinks, metaContent } from './helpers.js';
 import { pageProse } from './readability.js';
+import { guessLanguage, langAttribute } from './language.js';
+import { isQuestionHeading } from './question-headings.js';
 import { NO_JS, botProtectionPage, compareNoJs } from '../no-js.js';
 import { normHost } from '../host.js';
 
@@ -219,6 +221,51 @@ export const h2Coverage = {
       score = 0.5;
     }
     return { status, score, evidence: { h2Count: count } };
+  },
+};
+
+/**
+ * Question headings: a page passes with this many H2s and H3s phrased as a
+ * question, and is n/a with fewer H2s than this. The H1 never counts.
+ */
+export const QUESTION_HEADINGS = { pass: 2, minH2: 3 };
+
+/** Question headings named in the evidence, at most. */
+const QUESTION_EXAMPLES = 3;
+
+export const questionHeadings = {
+  key: 'question-headings',
+  evaluate(ctx) {
+    const $ = ctx.$;
+    const headings = $('h2, h3')
+      .toArray()
+      .filter((el) => !$(el).closest('nav, header, footer, aside, [role="navigation"]').length)
+      .map((el) => ({
+        tag: el.tagName.toLowerCase(),
+        text: $(el).text().replace(/\s+/g, ' ').trim(),
+      }))
+      .filter((h) => h.text);
+    const h2Count = headings.filter((h) => h.tag === 'h2').length;
+    if (h2Count < QUESTION_HEADINGS.minH2) {
+      return {
+        status: 'na',
+        score: null,
+        evidence: { h2Count, reason: `fewer than ${QUESTION_HEADINGS.minH2} H2 headings` },
+      };
+    }
+    const language = langAttribute($('html').attr('lang')) ?? guessLanguage(ctx.text);
+    const questions = headings.filter((h) => isQuestionHeading(h.text, language));
+    const pass = questions.length >= QUESTION_HEADINGS.pass;
+    return {
+      status: pass ? 'pass' : 'warn',
+      score: pass ? 1 : 0.5,
+      evidence: {
+        headings: headings.length,
+        questionHeadings: questions.length,
+        examples: questions.slice(0, QUESTION_EXAMPLES).map((h) => h.text.slice(0, 120)),
+        language,
+      },
+    };
   },
 };
 
@@ -765,6 +812,7 @@ export const structureSignals = [
   titleTag,
   h1Quality,
   h2Coverage,
+  questionHeadings,
   lists,
   tables,
   altText,
