@@ -29,6 +29,7 @@ const HIGH_VALUE_TYPES = new Set([
   'medicalwebpage',
   'event',
   'softwareapplication',
+  'podcastepisode',
 ]);
 
 export const structuralDepth = {

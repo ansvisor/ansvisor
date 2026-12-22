@@ -122,3 +122,8 @@ Ansvisor's own request in **AI bot access**, like its other reads of your site, 
 On product pages, **Product structured data** checks that Product or ProductGroup structured data includes a name, image, description, brand, an identifier such as SKU, MPN, or GTIN, offer price, currency, and availability, plus valid aggregate rating and review values when present. Other pages show this signal as n/a.
 
 On a product page, one with Product structured data, **Product description opening** checks that the description's first 40 words, or 250 characters, name the product type and at least two key attributes, such as a measure, a material, a fit or a use. ChatGPT appears to read only about that much of a description when it matches products to a shopping question. The finding shows where the opening ends. Other pages show this signal as n/a.
+
+## Episode pages
+
+On podcast and long video-episode pages, **Episode page readability** checks whether the page gives AI engines text they can quote: a transcript, chapters or timestamps (00:00 patterns or Clip markup), speaker names in the transcript, and PodcastEpisode structured data with name, datePublished and associatedMedia on podcast pages. Other pages — including articles with a short embedded video — show this signal as n/a.
+
