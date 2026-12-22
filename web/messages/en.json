@@ -11443,6 +11443,12 @@
         "why": "Microsoft Copilot builds answers from Bing's index. A noarchive or nosnippet rule can keep a page out of Copilot answers; nocache limits it to title, URL, and snippet.",
         "howToFix": "Remove noarchive, nosnippet, and low max-snippet limits from robots, bingbot, and X-Robots-Tag rules. Use nocache only if you want Bing to show a title, URL, and snippet without full caching."
       },
+      "gated-content": {
+        "label": "Main text not behind a wall",
+        "what": "The page's main text can be read without signing in or subscribing. Gated pages warn when they keep a readable lead of 150 words or more and fail without one.",
+        "why": "AI engines can only quote and cite text they can read. A paywall or login wall leaves them nothing past the wall, however the page looks to a signed-in owner.",
+        "howToFix": "Keep a readable lead of at least 150 words above the wall, and mark the gated part with isAccessibleForFree and hasPart in the page's structured data. Take the wall off pages meant to be cited."
+      },
       "viewport": {
         "label": "Viewport meta",
         "what": "<meta name=viewport content=…> present.",

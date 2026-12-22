@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio';
 import { describe, expect, it } from 'vitest';
-import { aiBotAccess, bingContentControls, hreflang } from './trust.js';
+import { aiBotAccess, bingContentControls, gatedContent, hreflang } from './trust.js';
 
 /**
  * The AI bot access check names the bots robots.txt blocks, so the Action
@@ -473,5 +473,66 @@ describe('bingContentControls', () => {
     expect(result.status).toBe('pass');
     expect(result.score).toBe(1);
     expect(result.evidence.findings).toEqual([]);
+  });
+});
+
+describe('gated-content', () => {
+  const prose = (n) =>
+    `<p>${'The article explains how the new rules change small business taxes. '.repeat(n)}</p>`;
+  const audit = (main, { head = '', header = '' } = {}) => {
+    const html = `<html><head>${head}</head><body><header>${header}</header>
+      <main><article><h1>Tax rules for 2027</h1>${main}</article></main>
+      <footer><form><p>Subscribe to our newsletter</p><input type="email"></form></footer></body></html>`;
+    return gatedContent.evaluate({
+      html,
+      $: cheerio.load(html),
+      url: 'https://news.example/tax',
+      text: '',
+    });
+  };
+  const notFree = `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    isAccessibleForFree: false,
+    hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.paywall' },
+  })}</script>`;
+
+  it('passes full main text, with a login form in the header and a newsletter box', () => {
+    const header = '<form><input type="text"><input type="password"><button>Log in</button></form>';
+    expect(audit(prose(20), { header })).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { markup: false, wall: null },
+    });
+  });
+
+  it('warns on gated content marked up with isAccessibleForFree and a readable lead', () => {
+    expect(
+      audit(prose(20) + '<div class="paywall">Subscribe to continue reading.</div>', {
+        head: notFree,
+      }),
+    ).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { markup: true, phrase: 'subscribe to continue' },
+    });
+  });
+
+  it('warns on a wall with a lead but no markup, and says to mark it up', () => {
+    const result = audit(prose(20) + '<p>Devamını okumak için abone olun.</p>');
+    expect(result).toMatchObject({ status: 'warn', evidence: { markup: false, wall: 'phrase' } });
+    expect(result.evidence.reason).toContain('isAccessibleForFree');
+  });
+
+  it('fails gated main text with no readable lead', () => {
+    expect(audit(prose(2) + '<p>Sign in to read the full story.</p>')).toMatchObject({
+      status: 'fail',
+      score: 0,
+      evidence: { phrase: 'sign in to read' },
+    });
+    expect(audit(prose(2), { head: notFree })).toMatchObject({ status: 'fail' });
+    expect(
+      audit(prose(2) + '<form><input type="email"><input type="password"></form>'),
+    ).toMatchObject({ status: 'fail', evidence: { wall: 'password' } });
   });
 });

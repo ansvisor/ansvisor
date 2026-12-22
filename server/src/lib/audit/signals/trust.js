@@ -1,10 +1,11 @@
 /**
- * Trust-category signal evaluators (9 signals). See structure.js for the
+ * Trust-category signal evaluators (10 signals). See structure.js for the
  * evaluator shape.
  */
 
 import { canonicalKey } from '../canonical.js';
-import { metaContent } from './helpers.js';
+import { allNodes, jsonLd, metaContent } from './helpers.js';
+import { countWords, pageProse } from './readability.js';
 
 const AI_BOTS = [
   'gptbot',
@@ -487,6 +488,134 @@ export const metaDescription = {
   },
 };
 
+/**
+ * Phrases of a paywall or login wall, by language, as a reader sees them
+ * where the text stops. A newsletter box ("subscribe to our newsletter")
+ * is none.
+ */
+export const WALL_PHRASES = {
+  en: [
+    'subscribe to continue',
+    'subscribe to read',
+    'subscribe to keep reading',
+    'subscribe to unlock',
+    'sign in to read',
+    'sign in to continue',
+    'log in to read',
+    'log in to continue',
+    'login to continue',
+    'register to continue',
+    'create a free account to continue',
+    'to continue reading',
+    'to keep reading',
+    'to read the full article',
+    'to read this article',
+    'for subscribers only',
+    'subscribers only',
+    'subscriber-only',
+    'members only',
+    'for members only',
+    'become a member to read',
+    'unlock this article',
+    'already a subscriber',
+    'this content is for paid',
+  ],
+  tr: [
+    'devamını okumak için',
+    'okumaya devam etmek için',
+    'tamamını okumak için',
+    'haberin tamamını okumak için',
+    'abonelere özel',
+    'abonelere özeldir',
+    'sadece abonelere',
+    'yalnızca abonelere',
+    'üyelere özel',
+    'üyelere özeldir',
+    'zaten abone misiniz',
+    'giriş yapın ve okumaya devam',
+  ],
+};
+
+/** A readable lead has at least this many words of main text. */
+export const GATED_LEAD_WORDS = 150;
+
+const wallText = (text) =>
+  String(text ?? '')
+    .replace(/[İı]/g, 'i')
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+const WALLS = Object.values(WALL_PHRASES)
+  .flat()
+  .map((phrase) => wallText(phrase));
+
+const notFree = (v) => v === false || /^false$/i.test(String(v ?? '').trim());
+
+/** The page's main area without the site's header, menus, sidebars and footer. */
+function mainArea($) {
+  for (const selector of ['main', '[role="main"]', 'article']) {
+    const found = $(selector).first();
+    if (found.length) return found;
+  }
+  return $('body');
+}
+const FRAME =
+  'header, nav, footer, aside, dialog, [role="navigation"], [role="banner"], [role="contentinfo"]';
+
+export const gatedContent = {
+  key: 'gated-content',
+  evaluate(ctx) {
+    const $ = ctx.$;
+    const nodes = allNodes(jsonLd(ctx).nodes);
+    const markup = nodes.some(
+      (n) =>
+        notFree(n.isAccessibleForFree) ||
+        [n.hasPart]
+          .flat()
+          .some((part) => part && notFree(part.isAccessibleForFree) && part.cssSelector),
+    );
+
+    const main = mainArea($);
+    const inMain = (el) => !$(el).parentsUntil(main).filter(FRAME).length && !$(el).is(FRAME);
+    const password = main.find('input[type="password" i]').toArray().some(inMain);
+    const text = wallText(
+      main
+        .find('*')
+        .addBack()
+        .contents()
+        .toArray()
+        .filter(
+          (node) =>
+            node.type === 'text' &&
+            !['script', 'style', 'noscript', 'template'].includes(node.parent?.name) &&
+            inMain(node.parent),
+        )
+        .map((node) => node.data)
+        .join(' '),
+    );
+    const phrase = WALLS.find((wall) => text.includes(wall)) ?? null;
+
+    const mainWords = pageProse(ctx).blocks.reduce((sum, b) => sum + countWords(b.text), 0);
+    const lead = mainWords >= GATED_LEAD_WORDS;
+    const gated = markup || phrase !== null || (password && !lead);
+    const evidence = {
+      markup,
+      wall: phrase ? 'phrase' : password ? 'password' : null,
+      phrase,
+      mainWords,
+    };
+    if (!gated) return { status: 'pass', score: 1, evidence };
+
+    if (!lead) {
+      const reason = `The main text is gated: only ${mainWords} words are readable without signing in or subscribing.`;
+      return { status: 'fail', score: 0, evidence: { ...evidence, reason } };
+    }
+    const reason = markup
+      ? `The page is gated and marked up as not free, with a readable lead of ${mainWords} words. AI engines can quote only the lead.`
+      : `The page shows a wall ("${phrase ?? 'password field'}") with a readable lead of ${mainWords} words, but its structured data doesn't mark the gated part (isAccessibleForFree).`;
+    return { status: 'warn', score: 0.5, evidence: { ...evidence, reason } };
+  },
+};
+
 export const trustSignals = [
   https,
   aiBotAccess,
@@ -494,6 +623,7 @@ export const trustSignals = [
   canonical,
   hreflang,
   bingContentControls,
+  gatedContent,
   viewport,
   twitterCard,
   metaDescription,
