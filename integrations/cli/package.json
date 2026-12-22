@@ -1,0 +1,38 @@
+{
+  "name": "ansvisor",
+  "version": "0.1.0",
+  "description": "Command-line tool for the Ansvisor Public Metrics API",
+  "license": "MIT",
+  "homepage": "https://github.com/ansvisor/ansvisor/tree/main/integrations/cli",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ansvisor/ansvisor.git",
+    "directory": "integrations/cli"
+  },
+  "keywords": [
+    "ansvisor",
+    "ai-visibility",
+    "geo",
+    "aeo",
+    "cli"
+  ],
+  "author": {
+    "name": "Ansvisor contributors",
+    "email": "support@ansvisor.com"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.15"
+  },
+  "bin": {
+    "ansvisor": "bin/ansvisor.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "!src/**/*.test.js"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
