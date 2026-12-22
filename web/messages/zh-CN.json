@@ -5349,6 +5349,12 @@
     "loading": "加载中…",
     "answerFailed": "无法加载此回答。"
   },
+  "chartDownload": {
+    "label": "下载图表",
+    "png": "PNG 图片",
+    "svg": "SVG 图片",
+    "failed": "无法下载图表，请重试。"
+  },
   "datePicker": {
     "placeholder": "选择日期",
     "previousMonth": "上个月",

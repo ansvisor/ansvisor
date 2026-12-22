@@ -5395,6 +5395,12 @@
     "loading": "Ładowanie…",
     "answerFailed": "Nie udało się załadować tej odpowiedzi."
   },
+  "chartDownload": {
+    "label": "Pobierz wykres",
+    "png": "Obraz PNG",
+    "svg": "Obraz SVG",
+    "failed": "Nie udało się pobrać wykresu. Spróbuj ponownie."
+  },
   "datePicker": {
     "placeholder": "Wybierz datę",
     "previousMonth": "Poprzedni miesiąc",

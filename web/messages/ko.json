@@ -5376,6 +5376,12 @@
     "loading": "로드 중…",
     "answerFailed": "이 답변을 불러올 수 없습니다."
   },
+  "chartDownload": {
+    "label": "차트 다운로드",
+    "png": "PNG 이미지",
+    "svg": "SVG 이미지",
+    "failed": "차트를 다운로드하지 못했습니다. 다시 시도하세요."
+  },
   "datePicker": {
     "placeholder": "날짜 선택",
     "previousMonth": "이전 달",

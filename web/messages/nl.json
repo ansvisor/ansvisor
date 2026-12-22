@@ -5401,6 +5401,12 @@
     "loading": "Laden…",
     "answerFailed": "Dit antwoord kon niet worden geladen."
   },
+  "chartDownload": {
+    "label": "Grafiek downloaden",
+    "png": "PNG-afbeelding",
+    "svg": "SVG-afbeelding",
+    "failed": "De grafiek kon niet worden gedownload. Probeer het opnieuw."
+  },
   "datePicker": {
     "placeholder": "Kies een datum",
     "previousMonth": "Vorige maand",

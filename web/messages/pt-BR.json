@@ -5403,6 +5403,12 @@
     "loading": "Carregando…",
     "answerFailed": "Não foi possível carregar esta resposta."
   },
+  "chartDownload": {
+    "label": "Baixar gráfico",
+    "png": "Imagem PNG",
+    "svg": "Imagem SVG",
+    "failed": "Não foi possível baixar o gráfico. Tente novamente."
+  },
   "datePicker": {
     "placeholder": "Selecione uma data",
     "previousMonth": "Mês anterior",

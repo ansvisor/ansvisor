@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { ChartDownload } from '@/components/chart-download';
 import { getPlatformFilterItems } from './_charts';
 import { getPlatformName, movedPlatformOf, platformTableRows } from '@/lib/traffic-platforms';
 import dynamic from 'next/dynamic';
@@ -458,6 +459,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
   const tCommon = useTranslations('common');
   const tVisits = useTranslations('traffic.visits');
   const tTrend = useTranslations('traffic.trend');
+  const trendChartRef = useRef<HTMLDivElement>(null);
   const tChat = useTranslations('chatPanel.suggest');
   const tChatRange = useTranslations('chatPanel.range');
   // The page opens on the member's last range, or the last 24 hours (AT-017,
@@ -989,6 +991,10 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                           <div className="flex items-center gap-2">
                             <CardTitle className="font-medium text-sm">{trendTitle}</CardTitle>
+                            <ChartDownload
+                              chart={trendView === 'google' ? 'ai-vs-google' : 'ai-traffic-trend'}
+                              targetRef={trendChartRef}
+                            />
                             {trendView === 'google' && (
                               <NeedsTag
                                 provider="google-search-console"
@@ -1013,7 +1019,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                           </Tabs>
                         </div>
                       </CardHeader>
-                      <CardContent>
+                      <CardContent ref={trendChartRef}>
                         {trendView === 'google' ? (
                           <GoogleTrendView
                             brandId={brand.id}

@@ -5398,6 +5398,12 @@
     "loading": "Yükleniyor…",
     "answerFailed": "Bu yanıt yüklenemedi."
   },
+  "chartDownload": {
+    "label": "Grafiği indir",
+    "png": "PNG görseli",
+    "svg": "SVG görseli",
+    "failed": "Grafik indirilemedi. Tekrar deneyin."
+  },
   "datePicker": {
     "placeholder": "Bir tarih seçin",
     "previousMonth": "Önceki ay",
