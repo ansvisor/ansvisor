@@ -85,6 +85,7 @@ describe('rubric evidence levels', () => {
       'json-ld-relevance',
       'faq-schema',
       'organization-same-as',
+      'article-attribution',
     ]) {
       expect(signalsByKey[key].evidenceLevel, key).toBe('hygiene');
     }

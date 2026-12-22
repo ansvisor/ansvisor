@@ -8072,7 +8072,8 @@
         "paywall",
         "promotional tone",
         "sameAs",
-        "organization profiles"
+        "organization profiles",
+        "article markup"
       ],
       "synonyms": [
         "audit results",
@@ -8154,7 +8155,11 @@
         "social profiles in schema",
         "Wikidata link",
         "brand entity",
-        "official profiles"
+        "official profiles",
+        "article headline",
+        "article image",
+        "publisher logo",
+        "Article schema"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8286,6 +8291,10 @@
         {
           "heading": "Organization profile links",
           "text": "**Organization profile links (sameAs)** checks the company details in your site's structured data (the Organization markup, or a type such as LocalBusiness). Its sameAs list should link to the brand's official profiles elsewhere, such as Wikidata, Wikipedia, LinkedIn or Instagram. AI engines use these links to tell your brand apart from others with a similar name. Links on two or more other sites pass, one raises a warning, and none fails. Only full https:// addresses count, and links to your own site don't. The finding names common profiles that are missing. A page without Organization markup shows n/a. Ansvisor reads the links but never opens them."
+        },
+        {
+          "heading": "Article headline, image and publisher",
+          "text": "**Article headline, image and publisher** checks the article markup on blog posts and news pages, the fields AI engines and Google use to credit an article and show it with its title and picture. It looks for a headline of at most 110 characters, an image, and a publisher that is a company with a name. All three pass, two raise a warning, and fewer fail. A publisher logo adds to the score. The finding names what is missing, such as \"no image\". Dates and the author have their own checks, so this one leaves them out. Pages without article markup show n/a."
         },
         {
           "heading": "Facts visible, not only in markup",

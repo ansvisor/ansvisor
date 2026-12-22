@@ -1,5 +1,5 @@
 /**
- * Structure-category signal evaluators (21 signals).
+ * Structure-category signal evaluators (22 signals).
  *
  * Each evaluator is `{ key, evaluate(ctx) => { status, score, evidence } }`:
  *   - status: 'pass' | 'warn' | 'fail' | 'na'
@@ -1013,6 +1013,118 @@ export const organizationSameAs = {
   },
 };
 
+/** Article markup types whose attribution fields are read: Article and its subtypes. */
+const ARTICLE_TYPES = new Set([
+  'article',
+  'newsarticle',
+  'blogposting',
+  'techarticle',
+  'scholarlyarticle',
+  'liveblogposting',
+  'reportagenewsarticle',
+  'analysisnewsarticle',
+  'opinionnewsarticle',
+  'reviewnewsarticle',
+  'backgroundnewsarticle',
+  'socialmediaposting',
+  'report',
+]);
+
+/** An article's headline: Google shows at most this many characters of it. */
+export const ARTICLE_HEADLINE_MAX = 110;
+
+/** What each found field adds to the score; the publisher's logo adds the rest. */
+const ATTRIBUTION_WEIGHT = { field: 0.3, logo: 0.1 };
+
+/**
+ * The node a value names: the value itself, or the node in the page's
+ * markup whose @id it gives ({ "@id": "#org" }, as Yoast writes a publisher).
+ */
+function resolveNode(value, byId) {
+  const node = Array.isArray(value) ? value.find((v) => v && typeof v === 'object') : value;
+  if (!node || typeof node !== 'object') return null;
+  if (nonEmptyString(node.name) || typesOf(node).length > 0) return node;
+  return nonEmptyString(node['@id']) ? (byId.get(node['@id']) ?? null) : null;
+}
+
+/** One article node's headline, image and publisher (with its logo). */
+function readAttribution(node, byId) {
+  const headline = nonEmptyString(node.headline) ? node.headline.replace(/\s+/g, ' ').trim() : '';
+  const publisher = resolveNode(node.publisher, byId);
+  const publisherTypes = publisher ? typesOf(publisher) : [];
+  const isOrganization =
+    publisher !== null &&
+    nonEmptyString(publisher.name) &&
+    (publisherTypes.length === 0 || publisherTypes.some((t) => ORGANIZATION_TYPES.has(t)));
+  const checks = {
+    headline: headline.length > 0 && headline.length <= ARTICLE_HEADLINE_MAX,
+    image: hasImage(resolveNode(node.image, byId) ?? node.image),
+    publisher: isOrganization,
+  };
+  const problems = [];
+  if (!headline) problems.push('no headline');
+  else if (!checks.headline) {
+    problems.push(
+      `the headline is ${headline.length} characters (at most ${ARTICLE_HEADLINE_MAX})`,
+    );
+  }
+  if (!checks.image) problems.push('no image');
+  if (!checks.publisher) {
+    problems.push(
+      publisher && !nonEmptyString(publisher.name)
+        ? 'a publisher without a name'
+        : publisher && nonEmptyString(publisher.name)
+          ? 'a publisher that is not an Organization'
+          : 'no publisher',
+    );
+  }
+  const logo = isOrganization && hasImage(resolveNode(publisher.logo, byId) ?? publisher.logo);
+  const found = Object.values(checks).filter(Boolean).length;
+  return {
+    found,
+    logo,
+    score: found * ATTRIBUTION_WEIGHT.field + (logo ? ATTRIBUTION_WEIGHT.logo : 0),
+    present: Object.keys(checks).filter((k) => checks[k]),
+    problems,
+    headlineLength: headline.length,
+  };
+}
+
+/**
+ * The fields engines attribute and show an article with: a headline of at
+ * most 110 characters, an image, and a publisher Organization with a name
+ * (a logo adds to the score). Dates and the author are read by other checks.
+ * Pages without article markup are n/a.
+ */
+export const articleAttribution = {
+  key: 'article-attribution',
+  evaluate(ctx) {
+    const nodes = allNodes(jsonLd(ctx).nodes);
+    const articles = nodes.filter((n) => typesOf(n).some((t) => ARTICLE_TYPES.has(t)));
+    if (articles.length === 0) {
+      return { status: 'na', score: null, evidence: { articles: 0 } };
+    }
+    const byId = new Map(nodes.filter((n) => nonEmptyString(n['@id'])).map((n) => [n['@id'], n]));
+    const best = articles
+      .map((node) => readAttribution(node, byId))
+      .reduce((a, b) => (b.score > a.score ? b : a));
+    const status = best.found === 3 ? 'pass' : best.found === 2 ? 'warn' : 'fail';
+    const notes = [...best.problems];
+    if (best.present.includes('publisher') && !best.logo) notes.push('the publisher has no logo');
+    return {
+      status,
+      score: Number(best.score.toFixed(2)),
+      evidence: {
+        articles: articles.length,
+        present: best.present,
+        publisherLogo: best.logo,
+        headlineLength: best.headlineLength,
+        ...(notes.length > 0 ? { reason: `Article markup: ${notes.join('; ')}.` } : {}),
+      },
+    };
+  },
+};
+
 /**
  * Page `<title>` tag in `<head>`: checks that there is exactly one non-empty
  * title, 15–65 characters after collapsing whitespace, and not only the
@@ -1095,6 +1207,7 @@ export const structureSignals = [
   productStructuredData,
   breadcrumbStructuredData,
   organizationSameAs,
+  articleAttribution,
   titleTag,
   h1Quality,
   h2Coverage,
