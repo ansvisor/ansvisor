@@ -165,11 +165,11 @@ export function LocationPicker({
       </label>
 
       <Combobox items={options} value={null} onValueChange={add}>
-        <ComboboxTrigger className="w-full">
+        <ComboboxTrigger className="w-full" aria-label={label ?? t('label')}>
           <span className="truncate text-muted-foreground">{atCap ? t('atCap') : t('add')}</span>
         </ComboboxTrigger>
-        <ComboboxContent>
-          <ComboboxInput placeholder={t('search')} />
+        <ComboboxContent aria-label={label ?? t('label')}>
+          <ComboboxInput placeholder={t('search')} aria-label={t('search')} />
           <ComboboxList>
             <ComboboxEmpty>{t('empty')}</ComboboxEmpty>
             <ComboboxCollection>
@@ -207,7 +207,7 @@ export function LocationPicker({
                   onClick={() => remove(code)}
                   aria-label={t('remove', { location: code })}
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3 w-3" aria-hidden />
                 </button>
               )}
             </Badge>

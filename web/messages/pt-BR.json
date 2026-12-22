@@ -19300,7 +19300,8 @@
         "subQueries": "Subconsultas"
       },
       "showFanout": "Mostrar o fan-out de «{prompt}»",
-      "hideFanout": "Ocultar o fan-out de «{prompt}»"
+      "hideFanout": "Ocultar o fan-out de «{prompt}»",
+      "toggleColumn": "Mostrar fan-out"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -19973,7 +19974,8 @@
       "noTopics": "Nenhum tópico definido ainda. Adicione tópicos nas configurações da marca.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "Salvando…"
+      "saving": "Salvando…",
+      "removePlatform": "Remover {name}"
     },
     "addDialog": {
       "title": "Adicionar Prompt",
@@ -20079,7 +20081,8 @@
       "selectRow": "Selecionar {prompt}",
       "waitForSelected": "Aguarde os Prompts selecionados",
       "waitForSuggestion": "Aguarde a sugestão que está sendo escrita",
-      "sortBy": "Ordenar por {column}"
+      "sortBy": "Ordenar por {column}",
+      "competitionBars": "Concorrência {index} de 100"
     },
     "deleteDialog": {
       "titleOne": "Excluir o Prompt e seu histórico?",

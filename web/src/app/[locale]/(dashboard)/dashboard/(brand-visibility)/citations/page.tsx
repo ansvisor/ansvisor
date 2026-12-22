@@ -608,7 +608,7 @@ function ByCompetitorView({
             if (v) onSelect(v);
           }}
         >
-          <SelectTrigger className="h-8 w-56 text-xs">
+          <SelectTrigger className="h-8 w-56 text-xs" aria-label={t('competitor')}>
             <SelectValue placeholder={t('selectCompetitor')}>
               {(value) =>
                 gaps.competitors.find((c) => c.id === value)?.name ?? t('selectCompetitor')

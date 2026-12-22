@@ -545,6 +545,7 @@ function PlatformResultGroup({
       <div
         role="button"
         tabIndex={0}
+        aria-expanded={expanded}
         onClick={onToggle}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -602,18 +603,11 @@ function PlatformResultGroup({
                   data-answer-id={result.id}
                   className={cn('scroll-mt-20', index > 0 && 'border-t')}
                 >
+                  {/* The whole row opens the answer for the mouse; the eye
+                      button inside is the one keyboard and screen-reader
+                      control, so the row isn't a button holding a button. */}
                   <div
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={open}
                     onClick={() => toggleRun(result.id)}
-                    onKeyDown={(event) => {
-                      if (event.target !== event.currentTarget) return;
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        toggleRun(result.id);
-                      }
-                    }}
                     className={cn(
                       'grid cursor-pointer grid-cols-[1fr_auto] gap-3 px-3 py-2 text-xs transition-colors hover:bg-muted/50 sm:grid-cols-[1.4fr_90px_90px_100px_140px_40px] sm:items-center',
                       open && 'bg-muted/40',

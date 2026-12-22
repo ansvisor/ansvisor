@@ -11,6 +11,7 @@ import type {
 } from '@/lib/actions/citations';
 import type { SourceCategory } from '@/lib/citations/classify';
 import { readSheetStatus, writeGoogleSheet } from '@/lib/integrations-client';
+import { emptyHeaders, prohibitedLabels, unnamedControls } from '@/lib/a11y-checks';
 
 vi.mock('@/lib/integrations-client', () => ({
   readSheetStatus: vi.fn(async () => ({ ok: true, value: { configured: false, accountId: null } })),
@@ -264,6 +265,8 @@ describe('CitationsPage: filtered exports', () => {
       );
     await click('Competitor Gaps');
     await click('By competitor');
+    // The competitor picker is named for screen readers (#3452).
+    expect(document.querySelector('[role="combobox"][aria-label="Competitor"]')).not.toBeNull();
     await click(messages.sheets.export);
     await click(messages.sheets.send);
     expect(writeGoogleSheet).toHaveBeenCalledWith(
@@ -469,6 +472,12 @@ describe("CitationsPage: what Chat's side panel sees", () => {
       ],
       total: 2,
     });
+    // Each platform's mark is an image with its name, and every control and
+    // header has a name a screen reader reads (#3452).
+    expect(container.querySelector('[role="img"][aria-label="ChatGPT"]')).not.toBeNull();
+    expect(prohibitedLabels(container)).toEqual([]);
+    expect(unnamedControls(document.body)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
     const domains = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((tab) =>
       tab.textContent?.startsWith('Domains'),
     )!;
@@ -960,6 +969,8 @@ describe('CitationsPage: YouTube', () => {
 
     await act(async () => button('Channels & pages')!.click());
     expect(container.textContent).toContain('@acme');
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
   });
 
   it('says a failed read with Retry, and reads it again', async () => {

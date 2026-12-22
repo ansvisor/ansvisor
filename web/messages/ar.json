@@ -19280,7 +19280,8 @@
         "subQueries": "الاستعلامات الفرعية"
       },
       "showFanout": "عرض fan-out لـ \"{prompt}\"",
-      "hideFanout": "إخفاء fan-out لـ \"{prompt}\""
+      "hideFanout": "إخفاء fan-out لـ \"{prompt}\"",
+      "toggleColumn": "عرض التوسيع"
     },
     "bulkTags": {
       "bulkButton": "الوسوم",
@@ -19953,7 +19954,8 @@
       "noTopics": "لم تُحدَّد مواضيع بعد. أضف مواضيع في إعدادات العلامة التجارية.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "جارٍ الحفظ…"
+      "saving": "جارٍ الحفظ…",
+      "removePlatform": "إزالة {name}"
     },
     "addDialog": {
       "title": "إضافة Prompt",
@@ -20059,7 +20061,8 @@
       "selectRow": "تحديد {prompt}",
       "waitForSelected": "انتظر الـ Prompts المحددة",
       "waitForSuggestion": "انتظر الاقتراح الجاري كتابته",
-      "sortBy": "الترتيب حسب {column}"
+      "sortBy": "الترتيب حسب {column}",
+      "competitionBars": "المنافسة {index} من 100"
     },
     "deleteDialog": {
       "titleOne": "حذف الـ Prompt وسجله؟",

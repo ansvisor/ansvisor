@@ -19294,7 +19294,8 @@
         "subQueries": "サブクエリ"
       },
       "showFanout": "「{prompt}」のfan-outを表示",
-      "hideFanout": "「{prompt}」のfan-outを非表示"
+      "hideFanout": "「{prompt}」のfan-outを非表示",
+      "toggleColumn": "ファンアウトを表示"
     },
     "bulkTags": {
       "bulkButton": "タグ",
@@ -19967,7 +19968,8 @@
       "noTopics": "トピックがまだ定義されていません。ブランド設定でトピックを追加してください。",
       "scraperGroup": "{provider}（Scraper）",
       "apiGroup": "{provider}（API）",
-      "saving": "保存中…"
+      "saving": "保存中…",
+      "removePlatform": "{name} を削除"
     },
     "addDialog": {
       "title": "Promptを追加",
@@ -20073,7 +20075,8 @@
       "selectRow": "{prompt}を選択",
       "waitForSelected": "選択したPromptの完了をお待ちください",
       "waitForSuggestion": "作成中の提案の完了をお待ちください",
-      "sortBy": "{column}で並べ替え"
+      "sortBy": "{column}で並べ替え",
+      "competitionBars": "競合度 {index}/100"
     },
     "deleteDialog": {
       "titleOne": "Promptと履歴を削除しますか？",

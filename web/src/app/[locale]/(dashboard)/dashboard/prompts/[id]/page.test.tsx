@@ -6,6 +6,7 @@ import messages from '../../../../../../../messages/en.json';
 import trMessages from '../../../../../../../messages/tr.json';
 import { mergeMessages, type Messages } from '@/i18n/messages';
 import type { PromptDetailData } from '@/lib/actions/tracking';
+import { nestedControls } from '@/lib/a11y-checks';
 
 /**
  * A prompt's page (step 9's detail pages): what Chat's side panel sees of
@@ -189,11 +190,18 @@ describe('the AI answers', () => {
     try {
       await render();
       const run = (id: string) =>
-        container.querySelector(`[data-answer-id="${id}"] [role="button"]`);
+        container.querySelector(`[data-answer-id="${id}"] button[aria-expanded]`);
       expect(run('r-gem-old')?.getAttribute('aria-expanded')).toBe('true');
       expect(run('r-gem-new')?.getAttribute('aria-expanded')).toBe('false');
       // Only the linked platform is open: ChatGPT's runs aren't listed.
       expect(run('r-gpt')).toBeNull();
+      // An answer's row isn't a button holding its own Show button (#3452), and
+      // the platform's header says whether it is open.
+      expect(nestedControls(container)).toEqual([]);
+      const headers = [...container.querySelectorAll('[role="button"]')];
+      expect(headers.length).toBeGreaterThan(0);
+      expect(headers.map((h) => h.getAttribute('aria-expanded'))).toContain('true');
+      expect(headers.every((h) => h.hasAttribute('aria-expanded'))).toBe(true);
       expect(scrollIntoView.mock.contexts[0]).toBe(
         container.querySelector('[data-answer-id="r-gem-old"]'),
       );

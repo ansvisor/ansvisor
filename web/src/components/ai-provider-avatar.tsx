@@ -153,6 +153,7 @@ export function AIProviderAvatar({
   if (provider.startsWith(OTHER)) {
     return (
       <span
+        role="img"
         title={label}
         aria-label={label}
         className={cn(
@@ -168,6 +169,7 @@ export function AIProviderAvatar({
   const { icon } = AI_PROVIDER_META[provider as KnownAIProvider];
   return (
     <span
+      role="img"
       title={label}
       aria-label={label}
       className={cn(

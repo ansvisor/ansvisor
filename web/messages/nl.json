@@ -19295,7 +19295,8 @@
         "subQueries": "Subquery's"
       },
       "showFanout": "Fan-out tonen voor \"{prompt}\"",
-      "hideFanout": "Fan-out verbergen voor \"{prompt}\""
+      "hideFanout": "Fan-out verbergen voor \"{prompt}\"",
+      "toggleColumn": "Fan-out tonen"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -19968,7 +19969,8 @@
       "noTopics": "Nog geen onderwerpen gedefinieerd. Voeg onderwerpen toe in de merkinstellingen.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "Opslaan…"
+      "saving": "Opslaan…",
+      "removePlatform": "{name} verwijderen"
     },
     "addDialog": {
       "title": "Prompt toevoegen",
@@ -20074,7 +20076,8 @@
       "selectRow": "{prompt} selecteren",
       "waitForSelected": "Wacht op de geselecteerde Prompts",
       "waitForSuggestion": "Wacht op de suggestie die wordt geschreven",
-      "sortBy": "Sorteren op {column}"
+      "sortBy": "Sorteren op {column}",
+      "competitionBars": "Concurrentie {index} van 100"
     },
     "deleteDialog": {
       "titleOne": "Prompt en geschiedenis verwijderen?",

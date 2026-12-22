@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSheetStatus, writeGoogleSheet } from '@/lib/integrations-client';
 import { forgetReads } from '@/lib/read-cache';
+import { emptyHeaders, nestedControls, prohibitedLabels, unnamedControls } from '@/lib/a11y-checks';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { Prompt } from '@/types';
@@ -3511,5 +3512,76 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     expect(pageReads.readPromptPlatformFigures).not.toHaveBeenCalled();
     expect(shown()).toEqual(['p1', 'p2']);
     expect(chips().some((c) => c?.startsWith('Platform'))).toBe(false);
+  });
+});
+
+describe('keyboard and screen readers on Tracked (#3452)', () => {
+  const both: Prompt = {
+    ...prompt,
+    id: 'p1',
+    text: 'Best coffee subscription?',
+    platforms: ['chatgpt-web', 'gemini-web'],
+  };
+  const second: Prompt = { ...both, id: 'p2', text: 'Best espresso beans?' };
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      promptSets: [{ prompts: [both, second] }],
+      visibility: {},
+      positions: {},
+      volumes: [volumeOf(both, 400, 42), volumeOf(second, 900, 77)],
+      quota: { used: 2, limit: 10, remaining: 8 },
+      tableViews: { mine: { order: ['volume', 'competition'], hidden: [] }, brand: null },
+    });
+  });
+
+  it('names every filter, header, button and mark on the table', async () => {
+    await render(false);
+    expect(container.querySelector('tbody tr')).not.toBeNull();
+    // The Work filter, the platform marks and the Competition bars had no name a screen reader could read.
+    expect(unnamedControls(document.body)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+    expect(prohibitedLabels(document.body)).toEqual([]);
+    expect(nestedControls(document.body)).toEqual([]);
+    const bars = cellOf(both, 'Competition').querySelector('[aria-label="Competition 42 of 100"]');
+    expect(bars?.getAttribute('role')).toBe('img');
+  });
+
+  it('keeps sortable headers telling their order', async () => {
+    await render(false);
+    const sortable = [...container.querySelectorAll('thead th[aria-sort]')];
+    expect(sortable.length).toBeGreaterThan(0);
+    for (const th of sortable) {
+      expect(['ascending', 'descending', 'none']).toContain(th.getAttribute('aria-sort'));
+      // Each sorts from a real button, reachable with Tab.
+      expect(th.querySelector('button')).not.toBeNull();
+    }
+  });
+
+  it("keeps the stage menu's lines out of its list of options", async () => {
+    await render(false);
+    const trigger = container.querySelector<HTMLElement>(
+      `[role="combobox"][aria-label="${messages.insights.funnel.filter}"]`,
+    )!;
+    await act(async () => trigger.click());
+    const list = document.querySelector('[role="listbox"]')!;
+    expect(list.querySelectorAll('[role="option"]').length).toBeGreaterThan(0);
+    // A listbox holds options only: its separators are drawn for the eye.
+    const lines = [...list.querySelectorAll('[role="separator"]')];
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(line.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it("names Add Prompt's pickers and each platform's remove button", async () => {
+    await render(false);
+    await act(async () => button('Add prompt')!.click());
+    const open = dialog()!;
+    expect(open).not.toBeNull();
+    expect(unnamedControls(open)).toEqual([]);
+    const combos = [...open.querySelectorAll('[role="combobox"]')].map((el) =>
+      el.getAttribute('aria-label'),
+    );
+    expect(combos).toEqual(expect.arrayContaining(['Topic', 'Platform & Models']));
+    expect(open.querySelector('button[aria-label^="Remove "]')).not.toBeNull();
   });
 });

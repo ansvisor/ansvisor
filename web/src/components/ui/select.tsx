@@ -166,6 +166,9 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
 function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Props) {
   return (
     <SelectPrimitive.Separator
+      // A listbox may only hold options and groups, so the line is drawn for
+      // the eye alone (axe: aria-required-children).
+      aria-hidden
       data-slot="select-separator"
       className={cn('pointer-events-none -mx-1 my-1 h-px bg-border', className)}
       {...props}

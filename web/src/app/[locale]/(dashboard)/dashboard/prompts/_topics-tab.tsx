@@ -337,6 +337,7 @@ export function TopicsTab({
 }) {
   const t = useTranslations('topics');
   const common = useTranslations('common');
+  const tTable = useTranslations('prompts.table');
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrand = useBrandStore(
     (s) => s.brands.find((brand) => brand.id === s.activeBrandId) ?? null,
@@ -992,7 +993,9 @@ export function TopicsTab({
                   >
                     {t('columns.lastRun')}
                   </SortableHead>
-                  <TableHead className="pe-6 text-end w-[40px]" />
+                  <TableHead className="pe-6 text-end w-[40px]">
+                    <span className="sr-only">{tTable('actions')}</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

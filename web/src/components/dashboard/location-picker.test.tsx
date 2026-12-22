@@ -59,6 +59,16 @@ describe('LocationPicker', () => {
     expect(text).not.toContain('Japan');
   });
 
+  it('names the picker, its pop-up and its search for screen readers (#3452)', async () => {
+    getTrackingCountries.mockResolvedValue([]);
+    await open();
+    const trigger = container.querySelector('[role="combobox"]');
+    expect(trigger?.getAttribute('aria-label')).toBe('Locations');
+    const popup = document.querySelector('[data-slot="combobox-content"]');
+    expect(popup?.getAttribute('aria-label')).toBe('Locations');
+    expect(popup?.querySelector('input')?.getAttribute('aria-label')).toBeTruthy();
+  });
+
   it("falls back to its own list when the engines' countries were never read", async () => {
     getTrackingCountries.mockResolvedValue([]);
     const text = await open();

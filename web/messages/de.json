@@ -19305,7 +19305,8 @@
         "subQueries": "Teilanfragen"
       },
       "showFanout": "Fan-out für „{prompt}“ zeigen",
-      "hideFanout": "Fan-out für „{prompt}“ ausblenden"
+      "hideFanout": "Fan-out für „{prompt}“ ausblenden",
+      "toggleColumn": "Fan-out anzeigen"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -19978,7 +19979,8 @@
       "noTopics": "Noch keine Themen definiert. Fügen Sie Themen in den Markeneinstellungen hinzu.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "Wird gespeichert…"
+      "saving": "Wird gespeichert…",
+      "removePlatform": "{name} entfernen"
     },
     "addDialog": {
       "title": "Prompt hinzufügen",
@@ -20084,7 +20086,8 @@
       "selectRow": "{prompt} auswählen",
       "waitForSelected": "Auf die ausgewählten Prompts warten",
       "waitForSuggestion": "Auf den Vorschlag warten, der gerade geschrieben wird",
-      "sortBy": "Nach {column} sortieren"
+      "sortBy": "Nach {column} sortieren",
+      "competitionBars": "Wettbewerb {index} von 100"
     },
     "deleteDialog": {
       "titleOne": "Prompt und Verlauf löschen?",

@@ -613,7 +613,7 @@ function PromptFormFields({
         </label>
         {topics.length > 0 ? (
           <Select value={category || null} onValueChange={(v) => v && onCategoryChange(String(v))}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger className="w-full" aria-label={tSuggestions('topic')}>
               <SelectValue placeholder={tSuggestions('selectTopic')} />
             </SelectTrigger>
             <SelectContent>
@@ -646,7 +646,7 @@ function PromptFormFields({
             }
           }}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="w-full" aria-label={tSuggestions('platformsAndModels')}>
             <span className="truncate text-muted-foreground">
               {models.length + scrapers.length > 0
                 ? tSuggestions('selectedCount', { count: models.length + scrapers.length })
@@ -707,9 +707,10 @@ function PromptFormFields({
                   {s?.label ?? id}
                   <button
                     type="button"
+                    aria-label={t('removePlatform', { name: s?.label ?? id })}
                     onClick={() => setScrapers((p) => p.filter((i) => i !== id))}
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3 w-3" aria-hidden />
                   </button>
                 </Badge>
               );
@@ -719,8 +720,12 @@ function PromptFormFields({
               return (
                 <Badge key={id} variant="secondary" className="gap-1 text-xs">
                   {m?.label ?? id}
-                  <button type="button" onClick={() => setModels((p) => p.filter((i) => i !== id))}>
-                    <X className="h-3 w-3" />
+                  <button
+                    type="button"
+                    aria-label={t('removePlatform', { name: m?.label ?? id })}
+                    onClick={() => setModels((p) => p.filter((i) => i !== id))}
+                  >
+                    <X className="h-3 w-3" aria-hidden />
                   </button>
                 </Badge>
               );
@@ -4928,7 +4933,10 @@ function AllPromptsTab({
                             value={workFilter}
                             onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
                           >
-                            <SelectTrigger className="h-8 text-xs">
+                            <SelectTrigger
+                              className="h-8 text-xs"
+                              aria-label={tPrompts('filterChips.work')}
+                            >
                               <SelectValue placeholder={tPrompts('workFilter.all')}>
                                 {(value) =>
                                   tPrompts(

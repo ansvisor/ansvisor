@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { QueryFanoutData } from '@/lib/actions/fanout';
+import { emptyHeaders } from '@/lib/a11y-checks';
 
 /**
  * Track on the Query Fan-out tab adds the sub-query as a tracked prompt; on
@@ -224,6 +225,8 @@ describe("the tab's header: one short line, the full text in an ⓘ", () => {
       (b) => b.textContent === 'By prompt',
     )!;
     await act(async () => byPrompt.click());
+    // The expand column says what it holds, for screen readers (#3452).
+    expect(emptyHeaders(container)).toEqual([]);
     expect(intro()).toBe(
       'Your tracked prompts, grouped by the sub-queries their answers actually triggered. Expand a prompt to see its fan-out.',
     );

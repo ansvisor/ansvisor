@@ -19270,7 +19270,8 @@
         "subQueries": "하위 쿼리"
       },
       "showFanout": "\"{prompt}\"의 fan-out 표시",
-      "hideFanout": "\"{prompt}\"의 fan-out 숨기기"
+      "hideFanout": "\"{prompt}\"의 fan-out 숨기기",
+      "toggleColumn": "팬아웃 보기"
     },
     "bulkTags": {
       "bulkButton": "태그",
@@ -19943,7 +19944,8 @@
       "noTopics": "아직 정의된 주제가 없습니다. 브랜드 설정에서 주제를 추가하세요.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "저장 중…"
+      "saving": "저장 중…",
+      "removePlatform": "{name} 제거"
     },
     "addDialog": {
       "title": "Prompt 추가",
@@ -20049,7 +20051,8 @@
       "selectRow": "{prompt} 선택",
       "waitForSelected": "선택한 Prompt가 끝날 때까지 기다리세요",
       "waitForSuggestion": "작성 중인 추천이 끝날 때까지 기다리세요",
-      "sortBy": "{column} 기준 정렬"
+      "sortBy": "{column} 기준 정렬",
+      "competitionBars": "경쟁도 {index}/100"
     },
     "deleteDialog": {
       "titleOne": "Prompt와 기록을 삭제할까요?",
