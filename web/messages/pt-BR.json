@@ -476,6 +476,7 @@
       "deleteOpportunities": "Excluir oportunidades requer um plano",
       "restoreOpportunities": "Restaurar oportunidades requer um plano",
       "generateBrief": "Gerar um brief requer um plano",
+      "planContent": "Planejar conteúdo requer um plano",
       "prioritizeContent": "Marcar prioridades requer um plano",
       "assignContent": "Atribuir Conteúdo requer um plano",
       "hidePlanRows": "Ocultar linhas requer um plano",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "Fan-outs de consultas",
     "contentOpportunities": "Oportunidades",
     "contentLibrary": "Biblioteca",
+    "contentCalendar": "Calendário",
     "contentPlan": "Plano",
     "contentEditor": "Editor",
     "toggleSubmenu": "Mostrar ou ocultar {label}",
@@ -13175,6 +13177,94 @@
       "done": "Despublicado. Voltou a ser um rascunho no {cms}.",
       "doneShort": "Removida",
       "failed": "Não foi possível remover a página. Tente novamente."
+    },
+    "calendar": {
+      "title": "Calendário",
+      "description": "O que está planejado e publicado, semana a semana.",
+      "selectBrand": "Selecione uma marca para ver o calendário de conteúdo dela.",
+      "gridLabel": "Calendário de conteúdo",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "today": "Hoje",
+      "viewLabel": "Visualização",
+      "views": {
+        "weeks": "4 semanas",
+        "week": "Semana"
+      },
+      "status": {
+        "label": "Status",
+        "all": "Todos os status"
+      },
+      "kinds": {
+        "opportunity": "Oportunidade",
+        "draft": "Em andamento",
+        "in_review": "Em revisão",
+        "ready": "Pronto",
+        "published": "Publicado"
+      },
+      "author": {
+        "label": "Autor",
+        "all": "Todos os autores",
+        "agent": "Agente de conteúdo"
+      },
+      "legend": "Cores",
+      "weekLabel": "S{week}",
+      "weekItems": "{count, plural, one {# item} other {# itens}}",
+      "more": "+{count} a mais",
+      "pastDate": "Data passou",
+      "unscheduled": {
+        "title": "Sem data",
+        "hint": "Arraste para um dia para planejar.",
+        "empty": "Tudo aqui tem um dia.",
+        "drafts": "Rascunhos",
+        "opportunities": "Oportunidades",
+        "seeAll": "Ver todas as oportunidades"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "sem dia",
+        "locked": "Páginas publicadas ficam no dia em que foram ao ar.",
+        "move": "Pressione Espaço para mover.",
+        "author": "Por {name}"
+      },
+      "menu": {
+        "label": "Ações para {title}",
+        "open": "Abrir no editor",
+        "openOpportunity": "Abrir oportunidade",
+        "setDate": "Definir data…",
+        "clearDate": "Limpar data"
+      },
+      "dateDialog": {
+        "title": "Definir data",
+        "description": "O dia planejado para “{title}”.",
+        "save": "Salvar",
+        "cancel": "Cancelar"
+      },
+      "keyboard": {
+        "picked": "{title} selecionado, {day}. As setas movem, Enter solta, Escape cancela.",
+        "hint": "Setas: um dia ou uma semana · Enter solta · Esc cancela",
+        "cancelled": "Movimento cancelado."
+      },
+      "moved": "Planejado para {day}.",
+      "cleared": "“{title}” agora está sem dia.",
+      "undo": "Desfazer",
+      "failed": "Não foi possível mover. Tente novamente.",
+      "loadFailed": "Não foi possível carregar o calendário.",
+      "retry": "Tentar novamente",
+      "empty": {
+        "title": "Nada planejado ainda",
+        "description": "Planeje um rascunho ou uma oportunidade arrastando para um dia ou escolhendo uma data no menu. Páginas publicadas aparecem no dia em que foram ao ar.",
+        "opportunities": "Abrir oportunidades",
+        "newContent": "Novo conteúdo"
+      },
+      "ics": {
+        "label": "Baixar itens planejados (.ics)",
+        "hint": "Os dias exibidos, como arquivo de calendário para Google Agenda ou Outlook",
+        "file": "calendario-conteudo",
+        "event": "{kind}: {title}",
+        "nothing": "Nada para baixar nestas semanas."
+      },
+      "new": "Novo"
     },
     "plan": {
       "title": "Plano de Conteúdo",

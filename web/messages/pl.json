@@ -476,6 +476,7 @@
       "deleteOpportunities": "Usuwanie szans wymaga planu",
       "restoreOpportunities": "Przywracanie szans wymaga planu",
       "generateBrief": "Generowanie briefu wymaga planu",
+      "planContent": "Planowanie treści wymaga planu",
       "prioritizeContent": "Określanie priorytetów wymaga planu",
       "assignContent": "Przypisywanie treści wymaga planu",
       "hidePlanRows": "Ukrywanie wierszy wymaga planu",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "Fan-outy zapytań",
     "contentOpportunities": "Szanse",
     "contentLibrary": "Biblioteka",
+    "contentCalendar": "Kalendarz",
     "contentPlan": "Plan",
     "contentEditor": "Edytor",
     "toggleSubmenu": "Pokaż lub ukryj: {label}",
@@ -13164,6 +13166,94 @@
       "done": "Wycofano z publikacji. Strona znów jest wersją roboczą w {cms}.",
       "doneShort": "Zdjęto",
       "failed": "Nie udało się zdjąć strony. Spróbuj ponownie."
+    },
+    "calendar": {
+      "title": "Kalendarz",
+      "description": "Co zaplanowano i opublikowano, tydzień po tygodniu.",
+      "selectBrand": "Wybierz markę, aby zobaczyć jej kalendarz treści.",
+      "gridLabel": "Kalendarz treści",
+      "previous": "Wstecz",
+      "next": "Dalej",
+      "today": "Dziś",
+      "viewLabel": "Widok",
+      "views": {
+        "weeks": "4 tygodnie",
+        "week": "Tydzień"
+      },
+      "status": {
+        "label": "Status",
+        "all": "Wszystkie statusy"
+      },
+      "kinds": {
+        "opportunity": "Szansa",
+        "draft": "W toku",
+        "in_review": "W recenzji",
+        "ready": "Gotowe",
+        "published": "Opublikowano"
+      },
+      "author": {
+        "label": "Autor",
+        "all": "Wszyscy autorzy",
+        "agent": "Agent treści"
+      },
+      "legend": "Kolory",
+      "weekLabel": "T{week}",
+      "weekItems": "{count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}",
+      "more": "+{count} więcej",
+      "pastDate": "Termin minął",
+      "unscheduled": {
+        "title": "Bez daty",
+        "hint": "Przeciągnij na dzień, aby zaplanować.",
+        "empty": "Tu wszystko ma dzień.",
+        "drafts": "Szkice",
+        "opportunities": "Szanse",
+        "seeAll": "Zobacz wszystkie szanse"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "brak dnia",
+        "locked": "Opublikowane strony zostają w dniu publikacji.",
+        "move": "Naciśnij Spację, aby przenieść.",
+        "author": "Autor: {name}"
+      },
+      "menu": {
+        "label": "Działania dla {title}",
+        "open": "Otwórz w edytorze",
+        "openOpportunity": "Otwórz szansę",
+        "setDate": "Ustaw datę…",
+        "clearDate": "Usuń datę"
+      },
+      "dateDialog": {
+        "title": "Ustaw datę",
+        "description": "Dzień, na który zaplanowano „{title}”.",
+        "save": "Zapisz",
+        "cancel": "Anuluj"
+      },
+      "keyboard": {
+        "picked": "Wybrano {title}, {day}. Strzałki przenoszą, Enter upuszcza, Escape anuluje.",
+        "hint": "Strzałki: dzień lub tydzień · Enter upuszcza · Esc anuluje",
+        "cancelled": "Przenoszenie anulowane."
+      },
+      "moved": "Zaplanowano na {day}.",
+      "cleared": "„{title}” nie ma już dnia.",
+      "undo": "Cofnij",
+      "failed": "Nie udało się przenieść. Spróbuj ponownie.",
+      "loadFailed": "Nie udało się wczytać kalendarza.",
+      "retry": "Spróbuj ponownie",
+      "empty": {
+        "title": "Nic jeszcze nie zaplanowano",
+        "description": "Zaplanuj szkic lub szansę, przeciągając je na dzień albo wybierając datę w menu. Opublikowane strony widać w dniu publikacji.",
+        "opportunities": "Otwórz szanse",
+        "newContent": "Nowa treść"
+      },
+      "ics": {
+        "label": "Pobierz zaplanowane (.ics)",
+        "hint": "Pokazane dni jako plik kalendarza dla Google Calendar lub Outlooka",
+        "file": "kalendarz-tresci",
+        "event": "{kind}: {title}",
+        "nothing": "W tych tygodniach nie ma nic do pobrania."
+      },
+      "new": "Nowa"
     },
     "plan": {
       "title": "Plan treści",

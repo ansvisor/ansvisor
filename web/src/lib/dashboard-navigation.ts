@@ -22,6 +22,7 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   'Query Fan-outs': 'queryFanouts',
   Content: 'content',
   Plan: 'contentPlan',
+  Calendar: 'contentCalendar',
   Editor: 'contentEditor',
   Opportunities: 'contentOpportunities',
   Library: 'contentLibrary',

@@ -425,6 +425,32 @@ describe('createContentDraft', () => {
     ]);
   });
 
+  it('plans the draft for the day its opportunity was planned for on the Calendar', async () => {
+    reads = {
+      content_opportunities: {
+        id: OPPORTUNITY,
+        prompt_id: PROMPT,
+        cluster_id: null,
+        planned_on: '2027-01-04',
+      },
+    };
+    await createContentDraft(BRAND, start());
+    const read = calls.filter(
+      (call) => call.table === 'content_opportunities' && call.op === 'select',
+    )[1];
+    expect(read.filters).toEqual([
+      ['eq', 'id', OPPORTUNITY],
+      ['eq', 'brand_id', BRAND],
+    ]);
+    expect(inserted()).toMatchObject({ opportunity_id: OPPORTUNITY, planned_on: '2027-01-04' });
+  });
+
+  it('leaves a draft without a day when its opportunity has none', async () => {
+    reads = { content_opportunities: { id: OPPORTUNITY, prompt_id: PROMPT, cluster_id: null } };
+    await createContentDraft(BRAND, start());
+    expect(inserted()).not.toHaveProperty('planned_on');
+  });
+
   it('takes the one prompt of an opportunity with no clusters', async () => {
     reads = {
       content_opportunities: {

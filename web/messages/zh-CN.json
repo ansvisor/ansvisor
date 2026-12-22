@@ -476,6 +476,7 @@
       "deleteOpportunities": "删除机会需要订阅方案",
       "restoreOpportunities": "恢复机会需要订阅方案",
       "generateBrief": "生成内容简报需要订阅方案",
+      "planContent": "安排内容需要订阅方案",
       "prioritizeContent": "标记优先级需要订阅方案",
       "assignContent": "分配内容需要订阅方案",
       "hidePlanRows": "隐藏行需要订阅方案",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "查询 fan-out",
     "contentOpportunities": "机会",
     "contentLibrary": "内容库",
+    "contentCalendar": "日历",
     "contentPlan": "计划",
     "contentEditor": "编辑器",
     "toggleSubmenu": "显示或隐藏{label}",
@@ -13118,6 +13120,94 @@
       "done": "已下线。已在 {cms} 中恢复为草稿。",
       "doneShort": "已下线",
       "failed": "无法下线该页面。请重试。"
+    },
+    "calendar": {
+      "title": "日历",
+      "description": "按周查看已计划和已发布的内容。",
+      "selectBrand": "选择一个品牌以查看其内容日历。",
+      "gridLabel": "内容日历",
+      "previous": "上一页",
+      "next": "下一页",
+      "today": "今天",
+      "viewLabel": "视图",
+      "views": {
+        "weeks": "4 周",
+        "week": "周"
+      },
+      "status": {
+        "label": "状态",
+        "all": "所有状态"
+      },
+      "kinds": {
+        "opportunity": "机会",
+        "draft": "进行中",
+        "in_review": "审核中",
+        "ready": "就绪",
+        "published": "已发布"
+      },
+      "author": {
+        "label": "作者",
+        "all": "所有作者",
+        "agent": "内容智能体"
+      },
+      "legend": "颜色",
+      "weekLabel": "第{week}周",
+      "weekItems": "{count, plural, other {# 项}}",
+      "more": "还有 {count} 项",
+      "pastDate": "已过期",
+      "unscheduled": {
+        "title": "未排期",
+        "hint": "拖到某一天即可排期。",
+        "empty": "这里的内容都已排期。",
+        "drafts": "草稿",
+        "opportunities": "机会",
+        "seeAll": "查看所有机会"
+      },
+      "item": {
+        "label": "{title}。{kind}，{day}。",
+        "noDay": "无日期",
+        "locked": "已发布页面固定在上线当天。",
+        "move": "按空格键移动。",
+        "author": "作者：{name}"
+      },
+      "menu": {
+        "label": "{title} 的操作",
+        "open": "在编辑器中打开",
+        "openOpportunity": "打开机会",
+        "setDate": "设置日期…",
+        "clearDate": "清除日期"
+      },
+      "dateDialog": {
+        "title": "设置日期",
+        "description": "“{title}”计划的日期。",
+        "save": "保存",
+        "cancel": "取消"
+      },
+      "keyboard": {
+        "picked": "已拿起 {title}，{day}。方向键移动，Enter 放下，Escape 取消。",
+        "hint": "方向键：一天或一周 · Enter 放下 · Esc 取消",
+        "cancelled": "已取消移动。"
+      },
+      "moved": "已排期到 {day}。",
+      "cleared": "“{title}”已无日期。",
+      "undo": "撤销",
+      "failed": "无法移动，请重试。",
+      "loadFailed": "无法加载日历。",
+      "retry": "重试",
+      "empty": {
+        "title": "还没有任何计划",
+        "description": "将草稿或机会拖到某一天，或在其菜单中选择日期来排期。已发布页面会显示在上线当天。",
+        "opportunities": "打开机会",
+        "newContent": "新建内容"
+      },
+      "ics": {
+        "label": "下载已排期内容 (.ics)",
+        "hint": "将显示的日期导出为 Google 日历或 Outlook 的日历文件",
+        "file": "content-calendar",
+        "event": "{kind}：{title}",
+        "nothing": "这几周没有可下载的内容。"
+      },
+      "new": "新建"
     },
     "plan": {
       "title": "内容计划",

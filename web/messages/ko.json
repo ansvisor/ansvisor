@@ -476,6 +476,7 @@
       "deleteOpportunities": "기회를 삭제하려면 플랜이 필요합니다",
       "restoreOpportunities": "기회를 복원하려면 플랜이 필요합니다",
       "generateBrief": "브리프를 생성하려면 플랜이 필요합니다",
+      "planContent": "콘텐츠를 계획하려면 플랜이 필요합니다",
       "prioritizeContent": "우선순위를 지정하려면 플랜이 필요합니다",
       "assignContent": "콘텐츠를 배정하려면 플랜이 필요합니다",
       "hidePlanRows": "행을 숨기려면 플랜이 필요합니다",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "쿼리 fan-out",
     "contentOpportunities": "기회",
     "contentLibrary": "라이브러리",
+    "contentCalendar": "캘린더",
     "contentPlan": "플랜",
     "contentEditor": "에디터",
     "toggleSubmenu": "{label} 표시 또는 숨기기",
@@ -13145,6 +13147,94 @@
       "done": "게시가 중단되었습니다. {cms}의 임시 저장본으로 다시 전환되었습니다.",
       "doneShort": "게시 중단됨",
       "failed": "페이지를 게시 중단하지 못했습니다. 다시 시도해 주세요."
+    },
+    "calendar": {
+      "title": "캘린더",
+      "description": "계획되고 게시된 콘텐츠를 주 단위로 봅니다.",
+      "selectBrand": "콘텐츠 캘린더를 보려면 브랜드를 선택하세요.",
+      "gridLabel": "콘텐츠 캘린더",
+      "previous": "이전",
+      "next": "다음",
+      "today": "오늘",
+      "viewLabel": "보기",
+      "views": {
+        "weeks": "4주",
+        "week": "주"
+      },
+      "status": {
+        "label": "상태",
+        "all": "모든 상태"
+      },
+      "kinds": {
+        "opportunity": "기회",
+        "draft": "진행 중",
+        "in_review": "검토 중",
+        "ready": "준비 완료",
+        "published": "게시됨"
+      },
+      "author": {
+        "label": "작성자",
+        "all": "모든 작성자",
+        "agent": "콘텐츠 에이전트"
+      },
+      "legend": "색상",
+      "weekLabel": "{week}주",
+      "weekItems": "{count, plural, other {#개}}",
+      "more": "+{count}개 더",
+      "pastDate": "날짜 지남",
+      "unscheduled": {
+        "title": "날짜 없음",
+        "hint": "날짜로 끌어 놓아 계획하세요.",
+        "empty": "모든 항목에 날짜가 있습니다.",
+        "drafts": "초안",
+        "opportunities": "기회",
+        "seeAll": "모든 기회 보기"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "날짜 없음",
+        "locked": "게시된 페이지는 게시된 날짜에 고정됩니다.",
+        "move": "이동하려면 Space 키를 누르세요.",
+        "author": "작성자 {name}"
+      },
+      "menu": {
+        "label": "{title} 작업",
+        "open": "편집기에서 열기",
+        "openOpportunity": "기회 열기",
+        "setDate": "날짜 설정…",
+        "clearDate": "날짜 지우기"
+      },
+      "dateDialog": {
+        "title": "날짜 설정",
+        "description": "“{title}”의 계획 날짜입니다.",
+        "save": "저장",
+        "cancel": "취소"
+      },
+      "keyboard": {
+        "picked": "{title} 선택됨, {day}. 화살표로 이동, Enter로 놓기, Escape로 취소.",
+        "hint": "화살표: 하루 또는 한 주 · Enter 놓기 · Esc 취소",
+        "cancelled": "이동을 취소했습니다."
+      },
+      "moved": "{day}에 계획했습니다.",
+      "cleared": "“{title}”의 날짜를 지웠습니다.",
+      "undo": "실행 취소",
+      "failed": "이동하지 못했습니다. 다시 시도하세요.",
+      "loadFailed": "캘린더를 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "empty": {
+        "title": "아직 계획된 항목이 없습니다",
+        "description": "초안이나 기회를 날짜로 끌어 놓거나 메뉴에서 날짜를 골라 계획하세요. 게시된 페이지는 게시된 날짜에 표시됩니다.",
+        "opportunities": "기회 열기",
+        "newContent": "새 콘텐츠"
+      },
+      "ics": {
+        "label": "계획된 항목 다운로드 (.ics)",
+        "hint": "표시된 날짜를 Google 캘린더나 Outlook용 캘린더 파일로",
+        "file": "content-calendar",
+        "event": "{kind}: {title}",
+        "nothing": "이 기간에는 다운로드할 항목이 없습니다."
+      },
+      "new": "새로 만들기"
     },
     "plan": {
       "title": "콘텐츠 플랜",

@@ -476,6 +476,7 @@
       "deleteOpportunities": "يتطلب حذف الفرص خطة اشتراك",
       "restoreOpportunities": "يتطلب استعادة الفرص خطة اشتراك",
       "generateBrief": "يتطلب إنشاء موجز خطة اشتراك",
+      "planContent": "يتطلب تخطيط المحتوى خطة اشتراك",
       "prioritizeContent": "يتطلب تحديد الأولويات خطة اشتراك",
       "assignContent": "يتطلب تعيين المحتوى خطة اشتراك",
       "hidePlanRows": "يتطلب إخفاء الصفوف خطة اشتراك",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "عمليات fan-out للاستعلامات",
     "contentOpportunities": "الفرص",
     "contentLibrary": "المكتبة",
+    "contentCalendar": "التقويم",
     "contentPlan": "الخطة",
     "contentEditor": "المحرر",
     "toggleSubmenu": "إظهار أو إخفاء {label}",
@@ -13155,6 +13157,94 @@
       "done": "تم إلغاء النشر. عادت كمسودة في {cms} مجدداً.",
       "doneShort": "تم الإلغاء",
       "failed": "تعذر إلغاء نشر الصفحة. يُرجى المحاولة مرة أخرى."
+    },
+    "calendar": {
+      "title": "التقويم",
+      "description": "ما خُطط له وما نُشر، أسبوعًا بأسبوع.",
+      "selectBrand": "اختر علامة تجارية لعرض تقويم المحتوى الخاص بها.",
+      "gridLabel": "تقويم المحتوى",
+      "previous": "السابق",
+      "next": "التالي",
+      "today": "اليوم",
+      "viewLabel": "العرض",
+      "views": {
+        "weeks": "4 أسابيع",
+        "week": "أسبوع"
+      },
+      "status": {
+        "label": "الحالة",
+        "all": "كل الحالات"
+      },
+      "kinds": {
+        "opportunity": "فرصة",
+        "draft": "قيد التنفيذ",
+        "in_review": "قيد المراجعة",
+        "ready": "جاهز",
+        "published": "منشور"
+      },
+      "author": {
+        "label": "الكاتب",
+        "all": "كل الكتّاب",
+        "agent": "وكيل المحتوى"
+      },
+      "legend": "الألوان",
+      "weekLabel": "أ{week}",
+      "weekItems": "{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+      "more": "+{count} أخرى",
+      "pastDate": "فات الموعد",
+      "unscheduled": {
+        "title": "بلا موعد",
+        "hint": "اسحبه إلى يوم لجدولته.",
+        "empty": "لكل عنصر هنا يوم.",
+        "drafts": "المسودات",
+        "opportunities": "الفرص",
+        "seeAll": "عرض كل الفرص"
+      },
+      "item": {
+        "label": "{title}. {kind}، {day}.",
+        "noDay": "بلا يوم",
+        "locked": "تبقى الصفحات المنشورة في يوم نشرها.",
+        "move": "اضغط مفتاح المسافة لنقله.",
+        "author": "بقلم {name}"
+      },
+      "menu": {
+        "label": "إجراءات {title}",
+        "open": "فتح في المحرر",
+        "openOpportunity": "فتح الفرصة",
+        "setDate": "تحديد التاريخ…",
+        "clearDate": "مسح التاريخ"
+      },
+      "dateDialog": {
+        "title": "تحديد التاريخ",
+        "description": "اليوم المخطط لـ «{title}».",
+        "save": "حفظ",
+        "cancel": "إلغاء"
+      },
+      "keyboard": {
+        "picked": "تم التقاط {title}، {day}. تنقله الأسهم، ويُفلته Enter، ويُلغي Escape.",
+        "hint": "الأسهم: يوم أو أسبوع · Enter للإفلات · Esc للإلغاء",
+        "cancelled": "أُلغي النقل."
+      },
+      "moved": "مُخطط ليوم {day}.",
+      "cleared": "لم يعد لـ «{title}» يوم.",
+      "undo": "تراجع",
+      "failed": "تعذّر النقل. حاول مرة أخرى.",
+      "loadFailed": "تعذّر تحميل التقويم.",
+      "retry": "حاول مرة أخرى",
+      "empty": {
+        "title": "لا شيء مخطط بعد",
+        "description": "خطّط لمسودة أو فرصة بسحبها إلى يوم، أو اختر تاريخًا من قائمتها. تظهر الصفحات المنشورة في يوم نشرها.",
+        "opportunities": "فتح الفرص",
+        "newContent": "محتوى جديد"
+      },
+      "ics": {
+        "label": "تنزيل العناصر المخططة (.ics)",
+        "hint": "الأيام المعروضة كملف تقويم لتقويم Google أو Outlook",
+        "file": "content-calendar",
+        "event": "{kind}: {title}",
+        "nothing": "لا شيء لتنزيله في هذه الأسابيع."
+      },
+      "new": "جديد"
     },
     "plan": {
       "title": "خطة المحتوى",

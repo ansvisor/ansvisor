@@ -5364,6 +5364,7 @@ export type Database = {
           agent_run: string | null
           agent_state: string | null
           agent_state_at: string | null
+          planned_on: string | null
           quality_handoff: boolean
           archived_at: string | null
           archived_by: string | null
@@ -5410,6 +5411,7 @@ export type Database = {
           agent_run?: string | null
           agent_state?: string | null
           agent_state_at?: string | null
+          planned_on?: string | null
           quality_handoff?: boolean
           archived_at?: string | null
           archived_by?: string | null
@@ -5456,6 +5458,7 @@ export type Database = {
           agent_run?: string | null
           agent_state?: string | null
           agent_state_at?: string | null
+          planned_on?: string | null
           quality_handoff?: boolean
           archived_at?: string | null
           archived_by?: string | null
@@ -6152,6 +6155,7 @@ export type Database = {
           id: string
           impact: string
           opportunity_score: number | null
+          planned_on: string | null
           prompt_id: string | null
           related_cluster_ids: string[]
           source_data: Json | null
@@ -6172,6 +6176,7 @@ export type Database = {
           id?: string
           impact?: string
           opportunity_score?: number | null
+          planned_on?: string | null
           prompt_id?: string | null
           related_cluster_ids?: string[]
           source_data?: Json | null
@@ -6192,6 +6197,7 @@ export type Database = {
           id?: string
           impact?: string
           opportunity_score?: number | null
+          planned_on?: string | null
           prompt_id?: string | null
           related_cluster_ids?: string[]
           source_data?: Json | null

@@ -476,6 +476,7 @@
       "deleteOpportunities": "オポチュニティを削除するにはプランが必要です",
       "restoreOpportunities": "オポチュニティを復元するにはプランが必要です",
       "generateBrief": "構成案を生成するにはプランが必要です",
+      "planContent": "コンテンツの予定を立てるにはプランが必要です",
       "prioritizeContent": "優先度を設定するにはプランが必要です",
       "assignContent": "コンテンツを割り当てるにはプランが必要です",
       "hidePlanRows": "行を非表示にするにはプランが必要です",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "クエリ fan-out",
     "contentOpportunities": "オポチュニティ",
     "contentLibrary": "ライブラリ",
+    "contentCalendar": "カレンダー",
     "contentPlan": "プラン",
     "contentEditor": "エディター",
     "toggleSubmenu": "{label}の表示/非表示",
@@ -13169,6 +13171,94 @@
       "done": "公開を停止しました。{cms} の下書きに戻りました。",
       "doneShort": "非公開にしました",
       "failed": "ページを非公開にできませんでした。もう一度お試しください。"
+    },
+    "calendar": {
+      "title": "カレンダー",
+      "description": "予定と公開済みのコンテンツを週ごとに表示します。",
+      "selectBrand": "コンテンツカレンダーを見るにはブランドを選択してください。",
+      "gridLabel": "コンテンツカレンダー",
+      "previous": "前へ",
+      "next": "次へ",
+      "today": "今日",
+      "viewLabel": "表示",
+      "views": {
+        "weeks": "4週間",
+        "week": "週"
+      },
+      "status": {
+        "label": "ステータス",
+        "all": "すべてのステータス"
+      },
+      "kinds": {
+        "opportunity": "機会",
+        "draft": "進行中",
+        "in_review": "レビュー中",
+        "ready": "準備完了",
+        "published": "公開済み"
+      },
+      "author": {
+        "label": "著者",
+        "all": "すべての著者",
+        "agent": "コンテンツエージェント"
+      },
+      "legend": "色",
+      "weekLabel": "第{week}週",
+      "weekItems": "{count, plural, other {#件}}",
+      "more": "ほか{count}件",
+      "pastDate": "期日超過",
+      "unscheduled": {
+        "title": "日付なし",
+        "hint": "日付にドラッグして予定を立てます。",
+        "empty": "すべてに日付があります。",
+        "drafts": "下書き",
+        "opportunities": "機会",
+        "seeAll": "すべての機会を見る"
+      },
+      "item": {
+        "label": "{title}。{kind}、{day}。",
+        "noDay": "日付なし",
+        "locked": "公開済みページは公開日に固定されます。",
+        "move": "Space キーで移動できます。",
+        "author": "{name} 作成"
+      },
+      "menu": {
+        "label": "{title} の操作",
+        "open": "エディターで開く",
+        "openOpportunity": "機会を開く",
+        "setDate": "日付を設定…",
+        "clearDate": "日付をクリア"
+      },
+      "dateDialog": {
+        "title": "日付を設定",
+        "description": "「{title}」の予定日。",
+        "save": "保存",
+        "cancel": "キャンセル"
+      },
+      "keyboard": {
+        "picked": "{title} を選択中、{day}。矢印キーで移動、Enter で確定、Escape で取り消し。",
+        "hint": "矢印：1日または1週間 · Enter で確定 · Esc で取り消し",
+        "cancelled": "移動を取り消しました。"
+      },
+      "moved": "{day} に予定しました。",
+      "cleared": "「{title}」の日付を外しました。",
+      "undo": "元に戻す",
+      "failed": "移動できませんでした。もう一度お試しください。",
+      "loadFailed": "カレンダーを読み込めませんでした。",
+      "retry": "再試行",
+      "empty": {
+        "title": "まだ予定はありません",
+        "description": "下書きや機会を日付にドラッグするか、メニューから日付を選んで予定を立てます。公開済みページは公開日に表示されます。",
+        "opportunities": "機会を開く",
+        "newContent": "新しいコンテンツ"
+      },
+      "ics": {
+        "label": "予定をダウンロード (.ics)",
+        "hint": "表示中の日付を Google カレンダーや Outlook 用のカレンダーファイルとして",
+        "file": "content-calendar",
+        "event": "{kind}: {title}",
+        "nothing": "この期間にダウンロードできる予定はありません。"
+      },
+      "new": "新規"
     },
     "plan": {
       "title": "コンテンツプラン",

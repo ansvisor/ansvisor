@@ -476,6 +476,7 @@
       "deleteOpportunities": "Kansen verwijderen vereist een abonnement",
       "restoreOpportunities": "Kansen herstellen vereist een abonnement",
       "generateBrief": "Een briefing genereren vereist een abonnement",
+      "planContent": "Content plannen vereist een abonnement",
       "prioritizeContent": "Prioriteiten instellen vereist een abonnement",
       "assignContent": "Content toewijzen vereist een abonnement",
       "hidePlanRows": "Rijen verbergen vereist een abonnement",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "Zoekopdracht fan-outs",
     "contentOpportunities": "Kansen",
     "contentLibrary": "Bibliotheek",
+    "contentCalendar": "Kalender",
     "contentPlan": "Planning",
     "contentEditor": "Editor",
     "toggleSubmenu": "{label} weergeven of verbergen",
@@ -13170,6 +13172,94 @@
       "done": "Offline gehaald. Het is weer een concept in {cms}.",
       "doneShort": "Offline gehaald",
       "failed": "De pagina kon niet offline worden gehaald. Probeer het opnieuw."
+    },
+    "calendar": {
+      "title": "Kalender",
+      "description": "Wat gepland en gepubliceerd is, week na week.",
+      "selectBrand": "Kies een merk om zijn contentkalender te zien.",
+      "gridLabel": "Contentkalender",
+      "previous": "Vorige",
+      "next": "Volgende",
+      "today": "Vandaag",
+      "viewLabel": "Weergave",
+      "views": {
+        "weeks": "4 weken",
+        "week": "Week"
+      },
+      "status": {
+        "label": "Status",
+        "all": "Alle statussen"
+      },
+      "kinds": {
+        "opportunity": "Kans",
+        "draft": "In behandeling",
+        "in_review": "In beoordeling",
+        "ready": "Gereed",
+        "published": "Gepubliceerd"
+      },
+      "author": {
+        "label": "Auteur",
+        "all": "Alle auteurs",
+        "agent": "Content-agent"
+      },
+      "legend": "Kleuren",
+      "weekLabel": "W{week}",
+      "weekItems": "{count, plural, one {# item} other {# items}}",
+      "more": "+{count} meer",
+      "pastDate": "Datum verstreken",
+      "unscheduled": {
+        "title": "Zonder datum",
+        "hint": "Sleep naar een dag om te plannen.",
+        "empty": "Alles hier heeft een dag.",
+        "drafts": "Concepten",
+        "opportunities": "Kansen",
+        "seeAll": "Alle kansen bekijken"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "geen dag",
+        "locked": "Gepubliceerde pagina's houden de dag waarop ze live gingen.",
+        "move": "Druk op Spatie om te verplaatsen.",
+        "author": "Door {name}"
+      },
+      "menu": {
+        "label": "Acties voor {title}",
+        "open": "Openen in editor",
+        "openOpportunity": "Kans openen",
+        "setDate": "Datum kiezen…",
+        "clearDate": "Datum wissen"
+      },
+      "dateDialog": {
+        "title": "Datum kiezen",
+        "description": "De dag waarvoor “{title}” gepland is.",
+        "save": "Opslaan",
+        "cancel": "Annuleren"
+      },
+      "keyboard": {
+        "picked": "{title} opgepakt, {day}. Pijltjes verplaatsen, Enter zet neer, Escape annuleert.",
+        "hint": "Pijltjes: een dag of een week · Enter zet neer · Esc annuleert",
+        "cancelled": "Verplaatsen geannuleerd."
+      },
+      "moved": "Gepland op {day}.",
+      "cleared": "“{title}” heeft nu geen dag.",
+      "undo": "Ongedaan maken",
+      "failed": "Verplaatsen lukte niet. Probeer het opnieuw.",
+      "loadFailed": "De kalender kon niet worden geladen.",
+      "retry": "Opnieuw proberen",
+      "empty": {
+        "title": "Nog niets gepland",
+        "description": "Plan een concept of kans door het naar een dag te slepen of een datum te kiezen in het menu. Gepubliceerde pagina's staan op de dag waarop ze live gingen.",
+        "opportunities": "Kansen openen",
+        "newContent": "Nieuwe content"
+      },
+      "ics": {
+        "label": "Geplande items downloaden (.ics)",
+        "hint": "De getoonde dagen als agendabestand voor Google Agenda of Outlook",
+        "file": "contentkalender",
+        "event": "{kind}: {title}",
+        "nothing": "Niets te downloaden in deze weken."
+      },
+      "new": "Nieuw"
     },
     "plan": {
       "title": "Contentplan",

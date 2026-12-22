@@ -476,6 +476,7 @@
       "deleteOpportunities": "L'eliminazione delle opportunità richiede un piano",
       "restoreOpportunities": "Il ripristino delle opportunità richiede un piano",
       "generateBrief": "La generazione di un brief richiede un piano",
+      "planContent": "Pianificare i contenuti richiede un piano",
       "prioritizeContent": "L'impostazione delle priorità richiede un piano",
       "assignContent": "L'assegnazione di Contenuti richiede un piano",
       "hidePlanRows": "L'occultamento delle righe richiede un piano",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "Query fan-out",
     "contentOpportunities": "Opportunità",
     "contentLibrary": "Libreria",
+    "contentCalendar": "Calendario",
     "contentPlan": "Piano",
     "contentEditor": "Editor",
     "toggleSubmenu": "Mostra o nascondi {label}",
@@ -13179,6 +13181,94 @@
       "done": "Rimossa. È di nuovo una bozza in {cms}.",
       "doneShort": "Rimossa",
       "failed": "Impossibile rimuovere la pagina. Riprova."
+    },
+    "calendar": {
+      "title": "Calendario",
+      "description": "Cosa è pianificato e pubblicato, settimana per settimana.",
+      "selectBrand": "Seleziona un brand per vedere il suo calendario dei contenuti.",
+      "gridLabel": "Calendario dei contenuti",
+      "previous": "Precedente",
+      "next": "Successivo",
+      "today": "Oggi",
+      "viewLabel": "Vista",
+      "views": {
+        "weeks": "4 settimane",
+        "week": "Settimana"
+      },
+      "status": {
+        "label": "Stato",
+        "all": "Tutti gli stati"
+      },
+      "kinds": {
+        "opportunity": "Opportunità",
+        "draft": "In corso",
+        "in_review": "In revisione",
+        "ready": "Pronto",
+        "published": "Pubblicato"
+      },
+      "author": {
+        "label": "Autore",
+        "all": "Tutti gli autori",
+        "agent": "Agente contenuti"
+      },
+      "legend": "Colori",
+      "weekLabel": "S{week}",
+      "weekItems": "{count, plural, one {# elemento} other {# elementi}}",
+      "more": "+{count} altri",
+      "pastDate": "Data superata",
+      "unscheduled": {
+        "title": "Senza data",
+        "hint": "Trascinalo su un giorno per pianificarlo.",
+        "empty": "Qui tutto ha un giorno.",
+        "drafts": "Bozze",
+        "opportunities": "Opportunità",
+        "seeAll": "Vedi tutte le opportunità"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "nessun giorno",
+        "locked": "Le pagine pubblicate restano nel giorno in cui sono andate online.",
+        "move": "Premi Spazio per spostarlo.",
+        "author": "Di {name}"
+      },
+      "menu": {
+        "label": "Azioni per {title}",
+        "open": "Apri nell’editor",
+        "openOpportunity": "Apri opportunità",
+        "setDate": "Imposta data…",
+        "clearDate": "Rimuovi data"
+      },
+      "dateDialog": {
+        "title": "Imposta data",
+        "description": "Il giorno per cui è pianificato «{title}».",
+        "save": "Salva",
+        "cancel": "Annulla"
+      },
+      "keyboard": {
+        "picked": "{title} preso, {day}. Le frecce lo spostano, Invio lo rilascia, Esc annulla.",
+        "hint": "Frecce: un giorno o una settimana · Invio rilascia · Esc annulla",
+        "cancelled": "Spostamento annullato."
+      },
+      "moved": "Pianificato per {day}.",
+      "cleared": "«{title}» ora non ha un giorno.",
+      "undo": "Annulla",
+      "failed": "Impossibile spostarlo. Riprova.",
+      "loadFailed": "Impossibile caricare il calendario.",
+      "retry": "Riprova",
+      "empty": {
+        "title": "Ancora nulla di pianificato",
+        "description": "Pianifica una bozza o un’opportunità trascinandola su un giorno o scegliendo una data dal suo menu. Le pagine pubblicate compaiono nel giorno in cui sono andate online.",
+        "opportunities": "Apri opportunità",
+        "newContent": "Nuovo contenuto"
+      },
+      "ics": {
+        "label": "Scarica gli elementi pianificati (.ics)",
+        "hint": "I giorni mostrati, come file di calendario per Google Calendar o Outlook",
+        "file": "calendario-contenuti",
+        "event": "{kind}: {title}",
+        "nothing": "Niente da scaricare in queste settimane."
+      },
+      "new": "Nuovo"
     },
     "plan": {
       "title": "Piano dei contenuti",
