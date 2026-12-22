@@ -1,8 +1,9 @@
 /**
- * Trust-category signal evaluators (7 signals). See structure.js for the
+ * Trust-category signal evaluators (8 signals). See structure.js for the
  * evaluator shape.
  */
 
+import { canonicalKey } from '../canonical.js';
 import { metaContent } from './helpers.js';
 
 const AI_BOTS = [
@@ -206,6 +207,107 @@ export const canonical = {
   },
 };
 
+const INVALID_HREFLANG_REGIONS = new Set(['uk']);
+const HREFLANG_CODE_RE = /^([a-z]{2,3})(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?$/i;
+
+function isValidHreflangCode(code) {
+  const lower = code.trim().toLowerCase();
+  if (lower === 'x-default') return true;
+  const match = HREFLANG_CODE_RE.exec(lower);
+  if (!match) return false;
+  const region = match[3];
+  if (region && INVALID_HREFLANG_REGIONS.has(region)) return false;
+  return true;
+}
+
+export const hreflang = {
+  key: 'hreflang',
+  evaluate(ctx) {
+    const links = [];
+    ctx.$('link[rel][hreflang]').each((_, el) => {
+      const relTokens = (ctx.$(el).attr('rel') || '').trim().toLowerCase().split(/\s+/);
+      if (!relTokens.includes('alternate')) return;
+      const lang = (ctx.$(el).attr('hreflang') || '').trim();
+      const rawHref = (ctx.$(el).attr('href') || '').trim();
+      if (!lang) return;
+      let resolvedKey = null;
+      if (rawHref) {
+        try {
+          const resolved = new URL(rawHref, ctx.url || undefined).href;
+          resolvedKey = canonicalKey(resolved);
+        } catch {
+          resolvedKey = null;
+        }
+      }
+      links.push({ lang, href: rawHref || null, key: resolvedKey });
+    });
+
+    // Single-language sites without hreflang tags are not applicable, never a failure.
+    if (links.length === 0) {
+      return { status: 'na', score: null, evidence: { count: 0 } };
+    }
+
+    const invalidCodes = [];
+    const seenInvalid = new Set();
+    let missingHrefCount = 0;
+    let hasXDefault = false;
+
+    for (const link of links) {
+      if (link.lang.toLowerCase() === 'x-default') hasXDefault = true;
+      if (!isValidHreflangCode(link.lang) && !seenInvalid.has(link.lang)) {
+        seenInvalid.add(link.lang);
+        invalidCodes.push(link.lang);
+      }
+      if (!link.href) missingHrefCount += 1;
+    }
+
+    const pageKey = ctx.url ? canonicalKey(ctx.url) : null;
+    const hasSelfReference = pageKey ? links.some((l) => l.key === pageKey) : false;
+
+    const issues = [];
+    if (invalidCodes.length > 0) {
+      issues.push(`invalid hreflang codes (${invalidCodes.join(', ')})`);
+    }
+    if (missingHrefCount > 0) {
+      issues.push(`${missingHrefCount} alternate link(s) missing href`);
+    }
+    if (pageKey && !hasSelfReference) {
+      issues.push('missing self-referencing hreflang link');
+    }
+    if (!hasXDefault) {
+      issues.push('missing x-default hreflang link');
+    }
+
+    let status = 'pass';
+    let score = 1;
+    if (invalidCodes.length > 0 || missingHrefCount > 0) {
+      status = 'fail';
+      score = 0;
+    } else if ((pageKey && !hasSelfReference) || !hasXDefault) {
+      status = 'warn';
+      score = 0.5;
+    }
+
+    const recommendation = issues.length > 0 ? `Fix hreflang tags: ${issues.join('; ')}.` : null;
+
+    return {
+      status,
+      score,
+      evidence: {
+        count: links.length,
+        codes: links.map((l) => l.lang),
+        invalidCodes,
+        missingHrefCount,
+        hasSelfReference: pageKey ? hasSelfReference : null,
+        hasXDefault,
+        // Remote return links require extra requests beyond this single-page fetch.
+        returnLinks: 'not_checked',
+        ...(recommendation ? { recommendation } : {}),
+      },
+    };
+  },
+};
+
 export const viewport = {
   key: 'viewport',
   evaluate(ctx) {
@@ -259,6 +361,7 @@ export const trustSignals = [
   aiBotAccess,
   llmsTxtPresence,
   canonical,
+  hreflang,
   viewport,
   twitterCard,
   metaDescription,

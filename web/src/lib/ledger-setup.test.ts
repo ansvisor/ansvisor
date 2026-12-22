@@ -3,6 +3,7 @@ import type { ConversionSetup } from '@/lib/conversion-setup';
 import {
   LEDGER_WAYS,
   ledgerSetup,
+  ledgerWayGroups,
   type LedgerSetupInput,
   type LedgerSetupRead,
   type LedgerWayId,
@@ -175,5 +176,38 @@ describe('ledgerSetup', () => {
     expect(s.known).toBe(false);
     expect(s.ready).toBe(0);
     expect(setup({ read: null }).known).toBe(false);
+  });
+});
+
+describe('ledgerWayGroups', () => {
+  const ids = (ways: { id: string }[]) => ways.map((w) => w.id);
+
+  it('lists what a brand can set up now and keeps HubSpot under Other ways until none is set up', () => {
+    const g = ledgerWayGroups(setup());
+    expect(g.setUp).toEqual([]);
+    expect(ids(g.main)).toEqual(['google_analytics', 'thank_you_page', 'forms', 'shopify']);
+    expect(ids(g.other)).toEqual(['hubspot']);
+  });
+
+  it('puts a way the plan or the server doesn’t bring under Other ways too', () => {
+    const g = ledgerWayGroups(setup({ dealsAllowed: false, ga: 'not_configured' }));
+    expect(ids(g.main)).toEqual(['thank_you_page', 'forms', 'shopify']);
+    expect(ids(g.other)).toEqual(['google_analytics', 'hubspot']);
+  });
+
+  it('lists only the ways set up, ready or waiting, once one is, and the rest under Other ways', () => {
+    const g = ledgerWayGroups(setup({ ga: 'connected' }));
+    expect(ids(g.setUp)).toEqual(['google_analytics']);
+    expect(ids(g.main)).toEqual(['google_analytics']);
+    expect(ids(g.other)).toEqual(['thank_you_page', 'forms', 'shopify', 'hubspot']);
+
+    const hubspot = ledgerWayGroups(setup({ read: read({ facts: facts({ hubspot: true }) }) }));
+    expect(ids(hubspot.main)).toEqual(['hubspot']);
+  });
+
+  it('counts no way set up when the database’s answer couldn’t be read', () => {
+    const g = ledgerWayGroups(setup({ read: read({ facts: null }), ga: 'connected' }));
+    expect(g.setUp).toEqual([]);
+    expect(ids(g.other)).toEqual(['hubspot']);
   });
 });

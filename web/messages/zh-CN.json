@@ -17339,22 +17339,13 @@
       "synced": "来自 HubSpot，同步于 {when}。",
       "native": "HubSpot 还从您域名上的自有 AI Referrals 来源统计了 {contacts, plural, other {# 位联系人}}，涵盖 {deals, plural, other {# 笔交易}}以及 {revenue} 的已赢单金额。由于 Ansvisor 未标记它们，因此未计入上述数据。",
       "states": {
-        "lockedTitle": "包含在 {plan} 方案中",
-        "lockedBody": "按引擎和页面查看 AI 可见性带来的联系人、交易和营收。",
-        "upgrade": "升级",
-        "askAdmin": "请管理员进行升级。",
-        "notConnectedTitle": "未连接 HubSpot",
-        "notConnectedBody": "连接 HubSpot 以查看 AI 回答为 {brand} 带来了哪些联系人、交易和营收。",
-        "connect": "前往“设置”进行连接",
-        "notConnectedMember": "管理员和经理可在“设置 › 集成”中进行连接。",
         "noConsentTitle": "标记联系人功能已关闭",
         "noConsentBody": "在“设置 › 集成”中的 HubSpot 卡片上开启标记联系人功能，以查看此报告。",
         "openSettings": "打开设置",
         "firstSyncTitle": "正在读取 HubSpot",
         "firstSyncBody": "首次读取 HubSpot 将在一天内运行。管理员和经理现在可以通过 HubSpot 卡片上的“立即同步”立即开始。",
         "syncFailed": "上次读取 HubSpot 失败。请查看“设置 › 集成”中的 HubSpot 卡片。",
-        "empty": "在此范围内暂无来自 AI 渠道的联系人或交易。",
-        "failed": "无法加载来自 AI 渠道的商机。"
+        "empty": "在此范围内暂无来自 AI 渠道的联系人或交易。"
       }
     },
     "ledger": {
@@ -17480,7 +17471,17 @@
       },
       "empty": {
         "title": "{range}内没有来自 AI 访问的订单、表单或交易",
-        "setupTitle": "填充收入台账：5 种方式，其中 2 种无需代码",
+        "setupTitleNoCode": "填充您的收入台账：2 种方式无需代码",
+        "slimTitle": "收入台账已设置：",
+        "otherWays": "其他方式（{count}）",
+        "whyEmpty": "台账为何为空",
+        "hide": "隐藏。可通过上方的 … 菜单重新显示。",
+        "collapse": "收起",
+        "progressInfo": "为何一种方式就够了",
+        "menu": "更多",
+        "menuShow": "显示收入跟踪方式",
+        "menuHide": "隐藏收入跟踪方式",
+        "hideFailed": "无法保存，请重试。",
         "visits": "{range}内有 {count, plural, other {# 次访问}}来自 AI 助手。设置一种方式，即可看到其中哪些成为了客户。",
         "noVisits": "设置一种方式，即可看到哪些 AI 访问成为了客户。",
         "readyBody": "您已设置的方式见下方：AI 访客转化后，记录会显示在这里。再添加一种方式可能带来更多记录。",
@@ -19736,6 +19737,11 @@
     },
     "workFilter": {
       "all": "全部工作"
+    },
+    "moreFilters": {
+      "label": "更多",
+      "title": "更多筛选",
+      "active": "“更多”中有筛选已开启"
     },
     "suggestButton": {
       "label": "推荐提示词",

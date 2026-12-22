@@ -17396,22 +17396,13 @@
       "synced": "Do HubSpot, sincronizado {when}.",
       "native": "O HubSpot também contabiliza {contacts, plural, one {# contato} other {# contatos}} da sua própria fonte de Referências de IA nos seus domínios, com {deals, plural, one {# negócio} other {# negócios}} e {revenue} ganhos. O Ansvisor não os marcou, por isso não constam nos números acima.",
       "states": {
-        "lockedTitle": "Incluso no plano {plan}",
-        "lockedBody": "Veja os contatos, negócios e receita gerados pela sua Visibilidade em IA, por mecanismo e página.",
-        "upgrade": "Fazer upgrade",
-        "askAdmin": "Peça a um Administrador para fazer o upgrade.",
-        "notConnectedTitle": "O HubSpot não está conectado",
-        "notConnectedBody": "Conecte o HubSpot para ver quais contatos, negócios e receita as respostas de IA trazem para a {brand}.",
-        "connect": "Conectar nas Configurações",
-        "notConnectedMember": "Administradores e Gerentes conectam isso em Configurações › Integrações.",
         "noConsentTitle": "A marcação de contatos está desativada",
         "noConsentBody": "Ative a marcação de contatos no card do HubSpot em Configurações › Integrações para ver este relatório.",
         "openSettings": "Abrir Configurações",
         "firstSyncTitle": "Lendo o HubSpot",
         "firstSyncBody": "A primeira leitura do HubSpot ocorre em até um dia. Administradores e Gerentes podem iniciá-la agora com Sincronizar agora no card do HubSpot.",
         "syncFailed": "A última leitura do HubSpot falhou. Veja o card do HubSpot em Configurações › Integrações.",
-        "empty": "Nenhum contato ou negócio originado por IA neste intervalo ainda.",
-        "failed": "Não foi possível carregar o pipeline originado por IA."
+        "empty": "Nenhum contato ou negócio originado por IA neste intervalo ainda."
       }
     },
     "ledger": {
@@ -17537,7 +17528,17 @@
       },
       "empty": {
         "title": "Nenhum pedido, formulário ou negócio de visitas de IA em {range}",
-        "setupTitle": "Preencha seu livro de receitas: 5 formas, 2 sem código",
+        "setupTitleNoCode": "Preencha seu registro de receita: 2 formas sem código",
+        "slimTitle": "Registro de receita configurado:",
+        "otherWays": "Outras formas ({count})",
+        "whyEmpty": "Por que o registro está vazio",
+        "hide": "Ocultar. O menu … acima traz de volta.",
+        "collapse": "Recolher",
+        "progressInfo": "Por que uma forma basta",
+        "menu": "Mais",
+        "menuShow": "Mostrar formas de acompanhar a receita",
+        "menuHide": "Ocultar formas de acompanhar a receita",
+        "hideFailed": "Não foi possível salvar. Tente novamente.",
         "visits": "{count, plural, one {# visita veio} other {# visitas vieram}} de assistentes de IA em {range}. Configure uma forma para ver quais delas viraram clientes.",
         "noVisits": "Configure uma forma para ver quais visitas de IA viram clientes.",
         "readyBody": "O que você configurou está abaixo: os registros aparecem aqui conforme os visitantes de IA convertem. Outra forma pode trazer mais.",
@@ -19793,6 +19794,11 @@
     },
     "workFilter": {
       "all": "Todo o trabalho"
+    },
+    "moreFilters": {
+      "label": "Mais",
+      "title": "Mais filtros",
+      "active": "Há um filtro ativo em Mais"
     },
     "suggestButton": {
       "label": "Sugerir prompts",

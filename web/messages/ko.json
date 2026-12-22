@@ -17366,22 +17366,13 @@
       "synced": "HubSpot에서 가져옴, 동기화 시간: {when}.",
       "native": "HubSpot 자체 AI 추천 소스에서도 도메인의 {contacts, plural, other {연락처 #개}}, {deals, plural, other {딜 #개}}, 수주 금액 {revenue}을 집계했습니다. Ansvisor가 표시하지 않은 항목이므로 위 수치에는 포함되지 않습니다.",
       "states": {
-        "lockedTitle": "{plan} 플랜에서 제공",
-        "lockedBody": "AI 가시성을 통해 유입된 연락처, 딜 및 매출을 엔진 및 페이지별로 확인해 보세요.",
-        "upgrade": "업그레이드",
-        "askAdmin": "관리자에게 업그레이드를 요청하세요.",
-        "notConnectedTitle": "HubSpot이 연결되지 않음",
-        "notConnectedBody": "HubSpot을 연결하여 AI 답변이 {brand}에 가져다준 연락처, 딜 및 매출을 확인하세요.",
-        "connect": "설정에서 연결",
-        "notConnectedMember": "관리자 및 매니저는 설정 › 연동에서 연결할 수 있습니다.",
         "noConsentTitle": "연락처 표시 기능이 꺼져 있음",
         "noConsentBody": "이 보고서를 보려면 설정 › 연동의 HubSpot 카드에서 연락처 표시를 켜세요.",
         "openSettings": "설정 열기",
         "firstSyncTitle": "HubSpot 읽는 중",
         "firstSyncBody": "HubSpot 첫 조회가 24시간 이내에 실행됩니다. 관리자와 매니저는 HubSpot 카드의 '지금 동기화'를 통해 바로 시작할 수 있습니다.",
         "syncFailed": "HubSpot 최근 조회에 실패했습니다. 설정 › 연동의 HubSpot 카드를 확인하세요.",
-        "empty": "이 기간에 AI를 통해 유입된 연락처나 딜이 아직 없습니다.",
-        "failed": "AI 유입 파이프라인을 불러오지 못했습니다."
+        "empty": "이 기간에 AI를 통해 유입된 연락처나 딜이 아직 없습니다."
       }
     },
     "ledger": {
@@ -17507,7 +17498,17 @@
       },
       "empty": {
         "title": "{range} 동안 AI 방문에서 나온 주문, 양식, 딜이 없습니다",
-        "setupTitle": "매출 원장 채우기: 5가지 방법, 그중 2가지는 코드 없이",
+        "setupTitleNoCode": "매출 장부를 채우세요: 2가지 방법은 코드가 필요 없습니다",
+        "slimTitle": "매출 장부 설정됨:",
+        "otherWays": "다른 방법 ({count})",
+        "whyEmpty": "장부가 비어 있는 이유",
+        "hide": "숨기기. 위의 … 메뉴에서 다시 표시할 수 있습니다.",
+        "collapse": "접기",
+        "progressInfo": "한 가지 방법으로 충분한 이유",
+        "menu": "더 보기",
+        "menuShow": "매출 추적 방법 표시",
+        "menuHide": "매출 추적 방법 숨기기",
+        "hideFailed": "저장하지 못했습니다. 다시 시도하세요.",
         "visits": "{range} 동안 AI 어시스턴트에서 {count, plural, other {#건의 방문}}이 들어왔습니다. 어떤 방문이 고객이 되었는지 보려면 방법을 하나 설정하세요.",
         "noVisits": "어떤 AI 방문이 고객이 되는지 보려면 방법을 하나 설정하세요.",
         "readyBody": "설정한 방법은 아래에 있습니다. AI 방문자가 전환하면 여기에 기록이 나타납니다. 다른 방법을 추가하면 더 많이 잡을 수 있습니다.",
@@ -19763,6 +19764,11 @@
     },
     "workFilter": {
       "all": "모든 작업"
+    },
+    "moreFilters": {
+      "label": "더보기",
+      "title": "추가 필터",
+      "active": "더보기의 필터가 켜져 있습니다"
     },
     "suggestButton": {
       "label": "프롬프트 제안",

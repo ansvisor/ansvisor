@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 51,
+  "totalSignals": 52,
   "categories": [
     {
       "key": "structure",
@@ -478,6 +478,17 @@
       "why": "Without canonical, AI engines may split citations across duplicate URLs and downrank each.",
       "howToFix": "Add <link rel=canonical href=…> to every page. Self-canonical on canonical pages.",
       "source": "Google canonical docs",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "hreflang",
+      "category": "trust",
+      "label": "Hreflang annotations",
+      "what": "Valid BCP 47 <link rel=\"alternate\" hreflang=\"…\" href=\"…\"> tags with a self-reference and x-default on multi-language or multi-country pages. Single-language pages show n/a.",
+      "why": "Valid hreflang tags tell search and AI engines which language or region version to serve and avoid splitting authority across translations.",
+      "howToFix": "Use valid BCP 47 language-region codes (e.g. en-GB, not en-UK), include a self-referencing alternate link for the current page, and add an x-default fallback.",
+      "source": "Google localized versions (hreflang) docs",
       "impactTier": "standard",
       "evidenceLevel": "hygiene"
     },
