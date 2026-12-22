@@ -320,7 +320,13 @@ import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 // ─── Info Tooltip ─────────────────────────────────────────────────────────────
 
-function InfoTip({ content }: { content: string }) {
+/**
+ * A (?) with its hint on hover or focus. In a column header (`inHeader`) the
+ * (?) shows only while the header is hovered or focused, on a device that can
+ * hover, so the header row reads calmer; its place is kept, nothing moves
+ * (owner, 22 Dec 2026). A touch screen keeps it in sight.
+ */
+function InfoTip({ content, inHeader = false }: { content: string; inHeader?: boolean }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -335,7 +341,17 @@ function InfoTip({ content }: { content: string }) {
         ref={ref}
         onMouseEnter={show}
         onMouseLeave={() => setPos(null)}
-        className="inline-flex items-center cursor-help"
+        onFocus={show}
+        onBlur={() => setPos(null)}
+        tabIndex={0}
+        role="img"
+        aria-label={content}
+        data-header-hint={inHeader || undefined}
+        className={cn(
+          'inline-flex items-center cursor-help rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+          inHeader &&
+            'transition-opacity [@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-within/head:opacity-100',
+        )}
       >
         <HelpCircle className="h-3 w-3 text-muted-foreground/60 hover:text-muted-foreground transition-colors" />
       </span>
@@ -363,10 +379,10 @@ function ColHead({
   className?: string;
 }) {
   return (
-    <TableHead className={className}>
+    <TableHead className={cn('group/head', className)}>
       <span className="inline-flex items-center gap-1">
         {children}
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -400,7 +416,7 @@ function SortableHead({
   const active = activeSort === sortKey;
   return (
     <TableHead
-      className={className}
+      className={cn('group/head', className)}
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       <span className="inline-flex items-center gap-1">
@@ -421,7 +437,7 @@ function SortableHead({
               <ChevronDown className="h-3.5 w-3.5" />
             ))}
         </button>
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -4872,7 +4888,7 @@ function AllPromptsTab({
             )}
             <TableHeader>
               <TableRow>
-                <TableHead className="ps-6">
+                <TableHead className="group/head ps-6">
                   {onEditPrompt ? (
                     <div className="flex items-center gap-3">
                       <Checkbox
@@ -4882,13 +4898,13 @@ function AllPromptsTab({
                       />
                       <span className="inline-flex items-center gap-1">
                         {tCommon('prompt')}
-                        <InfoTip content={tTips('prompt')} />
+                        <InfoTip content={tTips('prompt')} inHeader />
                       </span>
                     </div>
                   ) : (
                     <span className="inline-flex items-center gap-1">
                       {tCommon('prompt')}
-                      <InfoTip content={tTips('prompt')} />
+                      <InfoTip content={tTips('prompt')} inHeader />
                     </span>
                   )}
                 </TableHead>

@@ -2770,6 +2770,34 @@ describe('Demand and Competition on the first view', () => {
   });
 });
 
+describe('the column headers’ hints', () => {
+  it('show their (?) only on hover or focus, keeping its place (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const hints = [...container.querySelectorAll<HTMLElement>('thead [data-header-hint]')];
+    // Every header with a hint, the Prompt column's included.
+    expect(hints.length).toBeGreaterThan(3);
+    for (const hint of hints) {
+      expect(hint.closest('th')?.className).toContain('group/head');
+      // Hidden only where the device can hover; its place stays (opacity, not display).
+      expect(hint.className).toContain('[@media(hover:hover)]:opacity-0');
+      expect(hint.className).toContain('group-hover/head:opacity-100');
+      expect(hint.className).toContain('group-focus-within/head:opacity-100');
+      expect(hint.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+      // Reachable with the keyboard, its hint read out.
+      expect(hint.tabIndex).toBe(0);
+      expect(hint.getAttribute('aria-label')).toBeTruthy();
+    }
+  });
+
+  it('opens a hint from the keyboard', async () => {
+    await render(false);
+    const hint = container.querySelector<HTMLElement>('thead [data-header-hint]')!;
+    await act(async () => hint.focus());
+    expect(document.body.textContent).toContain(hint.getAttribute('aria-label')!);
+    await act(async () => hint.blur());
+  });
+});
+
 describe('the Prompt column: always readable, in full', () => {
   const long: Prompt = {
     ...prompt,
