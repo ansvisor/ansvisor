@@ -223,7 +223,7 @@ function Ready({
 }) {
   const t = useTranslations('prompts.waiting.dialog');
   const tNoCard = useTranslations('noCardTrial');
-  const { noCardTrial } = usePlanContext();
+  const { noCardTrial, trialExtended } = usePlanContext();
   const { prompt, plan } = options;
   const n = (value: number) => format.number(value);
   const what = prompt.waiting
@@ -260,7 +260,13 @@ function Ready({
           })}{' '}
           {prompt.locations > 1 && <>{t('needs', { count: n(prompt.locations) })} </>}
           {noCardTrial
-            ? tNoCard('limitHow', { prompts: NO_CARD_TRIAL.maxPrompts })
+            ? trialExtended
+              ? tNoCard('limitHow', { prompts: NO_CARD_TRIAL.extension.maxPrompts })
+              : tNoCard('limitHowExtend', {
+                  prompts: NO_CARD_TRIAL.maxPrompts,
+                  extended: NO_CARD_TRIAL.extension.maxPrompts,
+                  days: NO_CARD_TRIAL.extension.days,
+                })
             : plan.id === 'starter'
               ? t('howStarter')
               : plan.id === 'growth'

@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { stripe } from '@/lib/stripe';
 import {
   addCardSessionParams,
+  extendNoCardTrialOnSavedCard,
   finishAddCard,
   startNoCardPlanNow,
 } from '@/lib/billing/no-card-add-card';
@@ -12,13 +13,15 @@ import { AGENCY_PENDING_PARAM } from '@/lib/billing/agency-pending';
 
 /**
  * POST /api/stripe/add-card's body: the plan, its period, and when it starts:
- * `now` (paid today, its limits open) or `later` (that plan and period on the
- * card at the trial's end; the trial keeps its limits until then).
+ * `now` (paid today, its limits open), `later` (that plan and period on the
+ * card at the trial's end; the trial keeps its limits until then) or
+ * `extend` (as `later`, and the trial runs 7 days more with larger limits,
+ * once per workspace: lib/billing/no-card-extend.ts).
  */
 const addCardSchema = z.object({
   planId: z.enum(['starter', 'growth']),
   interval: z.enum(['month', 'year']).default('month'),
-  start: z.enum(['now', 'later']).default('now'),
+  start: z.enum(['now', 'later', 'extend']).default('now'),
 });
 
 /**
@@ -27,7 +30,8 @@ const addCardSchema = z.object({
  * (lib/billing/no-card-add-card.ts): opens Stripe Checkout, in setup mode,
  * for the choice; or, with a card saved already, starts the plan today on it.
  * Admins only. Answers `{ url }`. `no_card_trial` when the workspace's trial
- * isn't one without a card; `payment_failed` when today's payment was refused.
+ * isn't one without a card; `payment_failed` when today's payment was refused;
+ * `extension_used` when `extend` comes after the extension was used.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -58,7 +62,7 @@ export async function POST(req: NextRequest) {
     const { data: org } = await supabaseAdmin
       .from('organizations')
       .select(
-        'id, stripe_customer_id, subscription_status, trial_without_card, no_card_trial_card_at',
+        'id, stripe_customer_id, subscription_status, trial_without_card, no_card_trial_card_at, no_card_trial_extended_at',
       )
       .eq('id', profile.organization_id)
       .single();
@@ -74,6 +78,28 @@ export async function POST(req: NextRequest) {
     }
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    // The extension is once per workspace: offered no more once used.
+    if (start === 'extend' && org.no_card_trial_extended_at) {
+      return NextResponse.json(
+        { error: 'The trial was extended already', code: 'extension_used' },
+        { status: 409 },
+      );
+    }
+    // A card saved already, extended on it: no Checkout.
+    if (start === 'extend' && org.no_card_trial_card_at) {
+      const result = await extendNoCardTrialOnSavedCard(
+        org.id as string,
+        { planId, interval },
+        user.id,
+      );
+      if (result?.kind === 'extended') {
+        return NextResponse.json({ url: `${appUrl}/dashboard/settings/billing?card=extended` });
+      }
+      return NextResponse.json(
+        { error: 'The trial could not be extended', code: 'extend_failed' },
+        { status: 409 },
+      );
+    }
     // A card saved already: today's start is charged on it, no Checkout.
     if (start === 'now' && org.no_card_trial_card_at) {
       const result = await startNoCardPlanNow(org.id as string, { planId, interval });

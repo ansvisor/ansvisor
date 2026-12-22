@@ -18,6 +18,7 @@ import { useExploreDemo, usePreloadDemo } from '@/hooks/use-explore-demo';
 import type { ReadOnlyReason } from '@/lib/billing/subscription-access';
 import { offerChoice } from '@/lib/billing/plan-purchase';
 import { TRIAL_DAYS } from '@/lib/billing/trial';
+import { firstMonthOfferOn } from '@/config/plans';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -92,7 +93,14 @@ function Band({
         )}
       >
         {stopped
-          ? t(planEnd?.trial ? 'banner.stoppedTrial' : 'banner.stoppedPlan')
+          ? // A trial that ended: a card now starts the plan, its first month at half price.
+            t(
+              planEnd?.trial
+                ? firstMonthOfferOn()
+                  ? 'banner.stoppedTrialOffer'
+                  : 'banner.stoppedTrial'
+                : 'banner.stoppedPlan',
+            )
           : t(`banner.${reason}`, { days: TRIAL_DAYS, offer: offerChoice(true) })}
         {payment && !canAdmin && <> {ask}</>}
       </p>

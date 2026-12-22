@@ -29,11 +29,17 @@ vi.mock('@/lib/supabase/admin', () => {
 vi.mock('@/lib/plan-engines', () => ({ alignPromptsToPlanForOrg: vi.fn() }));
 vi.mock('@/lib/posthog-server', () => ({ capturePostHog: vi.fn(async () => undefined) }));
 vi.mock('./promo-code', () => ({ findPromotionCode: vi.fn(async () => ({ id: 'promo_first' })) }));
+// The extension (00655) has its own tests (no-card-extend.test.ts).
+const extend = vi.hoisted(() => ({
+  extendNoCardTrial: vi.fn(),
+  afterExtension: vi.fn(async () => undefined),
+}));
+vi.mock('./no-card-extend', () => extend);
 // An agency plan opens through its own opener, only once paid (agency PR 1).
 const openAgencyPlan = vi.hoisted(() => vi.fn());
 vi.mock('./agency-open', () => ({ openAgencyPlan }));
 
-const { addCardSessionParams, finishAddCard, startNoCardPlanNow } =
+const { addCardSessionParams, extendNoCardTrialOnSavedCard, finishAddCard, startNoCardPlanNow } =
   await import('./no-card-add-card');
 
 /** The trial's subscription: Starter monthly, trialing until its end. */
@@ -282,5 +288,86 @@ describe('finishAddCard, a card saved for the trial’s end', () => {
     expect(await finishAddCard('cs1')).toEqual({ kind: 'none' });
     expect(stripe.customers.update).not.toHaveBeenCalled();
     expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('finishAddCard, a card that extends the trial (00655)', () => {
+  const extendWith = () =>
+    stripe.checkout.sessions.retrieve.mockResolvedValue({
+      id: 'cs2',
+      mode: 'setup',
+      status: 'complete',
+      customer: 'cus1',
+      setup_intent: { payment_method: 'pm1' },
+      metadata: {
+        no_card_add_card: 'true',
+        organization_id: 'org1',
+        plan_id: 'growth',
+        interval: 'month',
+        start: 'extend',
+        user_id: 'u1',
+      },
+    });
+
+  beforeEach(() => {
+    org.row.no_card_trial_card_at = null;
+    org.row.no_card_trial_extended_at = null;
+    extend.extendNoCardTrial.mockResolvedValue({
+      kind: 'extended',
+      endsAt: '2027-01-05T10:00:00Z',
+    });
+  });
+
+  it('saves the card and extends the trial once, with its event and e-mail', async () => {
+    extendWith();
+    expect(await finishAddCard('cs2')).toEqual({ kind: 'extended' });
+    expect(stripe.customers.update).toHaveBeenCalledWith('cus1', {
+      invoice_settings: { default_payment_method: 'pm1' },
+    });
+    expect(extend.extendNoCardTrial).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'org1' }),
+      { planId: 'growth', interval: 'month' },
+      'pm1',
+    );
+    expect(extend.afterExtension).toHaveBeenCalledWith(expect.objectContaining({ id: 'org1' }), {
+      userId: 'u1',
+      planId: 'growth',
+      interval: 'month',
+      endsAt: '2027-01-05T10:00:00Z',
+    });
+  });
+
+  it('extends nothing again for a trial extended already (the webhook after the return page)', async () => {
+    extendWith();
+    org.row.no_card_trial_extended_at = '2026-12-22T10:00:00Z';
+    expect(await finishAddCard('cs2')).toEqual({ kind: 'extended' });
+    expect(extend.extendNoCardTrial).not.toHaveBeenCalled();
+    expect(extend.afterExtension).not.toHaveBeenCalled();
+    expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('saves the card for the trial’s end when the extension can’t be had', async () => {
+    extendWith();
+    extend.extendNoCardTrial.mockResolvedValue({ kind: 'unavailable' });
+    stripe.subscriptions.update.mockResolvedValue({ status: 'trialing' });
+    expect(await finishAddCard('cs2')).toEqual({ kind: 'saved' });
+    expect(extend.afterExtension).not.toHaveBeenCalled();
+  });
+
+  it('extends on a saved card with no Checkout, once', async () => {
+    org.row.no_card_trial_card_at = '2026-12-04T10:00:00Z';
+    expect(
+      await extendNoCardTrialOnSavedCard('org1', { planId: 'starter', interval: 'month' }, 'u1'),
+    ).toEqual({ kind: 'extended' });
+    expect(extend.extendNoCardTrial).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'org1' }),
+      { planId: 'starter', interval: 'month' },
+      null,
+    );
+    org.row.no_card_trial_extended_at = '2026-12-22T10:00:00Z';
+    expect(
+      await extendNoCardTrialOnSavedCard('org1', { planId: 'starter', interval: 'month' }, 'u1'),
+    ).toBeNull();
+    expect(extend.extendNoCardTrial).toHaveBeenCalledTimes(1);
   });
 });
