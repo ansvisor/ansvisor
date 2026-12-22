@@ -13,7 +13,8 @@ import type { PromptResultWithText } from '@/lib/actions/tracking';
 const ID = '0b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d';
 vi.mock('next/navigation', () => ({ useParams: () => ({ id: ID }) }));
 const getPromptResultById = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/tracking', () => ({ getPromptResultById }));
+const getPreviousPromptResult = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/tracking', () => ({ getPromptResultById, getPreviousPromptResult }));
 vi.mock('@/components/results/response-detail', () => ({ ResponseDetail: () => null }));
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }) }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
@@ -52,6 +53,7 @@ let root: Root;
 beforeEach(() => {
   chatPage.mockClear();
   getPromptResultById.mockReset().mockResolvedValue(answer);
+  getPreviousPromptResult.mockReset().mockResolvedValue({ previous: null, brandName: 'Northwind' });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -92,5 +94,42 @@ describe("what Chat's side panel sees (the owner's plan, step 9's detail pages)"
     getPromptResultById.mockResolvedValue(null);
     await render();
     expect(chatPage.mock.lastCall![0]).toBeNull();
+  });
+});
+
+describe('What changed (#3462)', () => {
+  it('compares with the previous answer when there is one', async () => {
+    getPreviousPromptResult.mockResolvedValue({
+      brandName: 'Northwind',
+      previous: {
+        ...answer,
+        id: 'prev',
+        response: 'Contoso is a good pick.',
+        mentionCount: 0,
+        sentiment: 'neutral',
+        visibilityScore: 40,
+        createdAt: '2026-10-16T09:00:00.000Z',
+      },
+    });
+    await render();
+    expect(getPreviousPromptResult).toHaveBeenCalledWith(ID);
+    expect(container.textContent).toContain('What changed');
+    expect(container.textContent).toContain('Northwind');
+    expect(container.textContent).toContain('entered');
+    expect(container.textContent).toContain('40 → 70');
+  });
+
+  it('shows a short note for the first answer to a prompt', async () => {
+    await render();
+    expect(container.textContent).toContain('This is the first answer to this prompt on ChatGPT');
+    expect(container.textContent).not.toContain('What changed');
+  });
+
+  it('still shows the answer when the comparison can’t be read', async () => {
+    getPreviousPromptResult.mockRejectedValue(new Error('boom'));
+    await render();
+    expect(container.textContent).toContain('Best coffee subscriptions');
+    expect(container.textContent).not.toContain('What changed');
+    expect(container.textContent).not.toContain('first answer');
   });
 });

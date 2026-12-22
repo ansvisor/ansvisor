@@ -192,6 +192,8 @@ export interface PromptResult {
   region?: string;
   competitorMentions?: CompetitorMention[];
   searchQueries?: ObservedSearchQuery[];
+  /** 1-based place of the brand among the brands the answer names (00038); null when not named. */
+  mentionPosition?: number | null;
   createdAt: string;
 }
 
@@ -202,6 +204,8 @@ export interface CompetitorMention {
   mention_count: number;
   citation_count: number;
   visibility_score: number;
+  /** 1-based place among the brands the answer names (00038); null when not named or not computed. */
+  mention_position?: number | null;
 }
 
 export interface Competitor {
