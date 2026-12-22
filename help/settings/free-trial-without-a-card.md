@@ -1,7 +1,7 @@
 ---
 title: The free trial without a card
 route: /dashboard/settings/billing
-keywords: [plan prices, see all plan details, yearly saving, free trial, trial starts by itself, no card, without a card, start your plan, platforms in the trial, google ai mode in the trial, save a card, trial ends, trial limits, unlock, add a card, extend the trial, 14-day trial, trial extended, plan starts in 3 days]
+keywords: [plan prices, see all plan details, yearly saving, free trial, trial starts by itself, no card, without a card, start your plan, platforms in the trial, google ai mode in the trial, save a card, trial ends, trial limits, unlock, add a card, extend the trial, two-week trial, trial extended, plan starts in 3 days]
 synonyms: [no credit card, no credit card needed to start, trial without payment, add card later, unlock more prompts, end trial early, longer trial, more trial days, trial extension]
 plan: starter
 updated: 2026-12-22
@@ -21,7 +21,7 @@ While the trial runs, a band at the top of each page shows how many days are lef
 
 ## Add a card for 7 more days
 
-Once per workspace, while the trial runs, an admin can extend it. Click **Unlock**, pick Starter or Growth and monthly or yearly, keep **Add a card · 14-day trial** selected and click **Add card**. Nothing is paid today. The trial runs 7 more days, 14 in all, and tracks more prompts on every platform of the plan you picked. Agents and the API stay off. The band turns green with the days left and the day the plan starts. When the trial ends, that plan starts on the card at its full price. An e-mail confirms it, and **Unlock** is gone: the extension can't be used twice. Reaching the trial's prompt limit offers **Unlock** too.
+Once per workspace, while the trial runs, an admin can extend it. Click **Unlock**, pick Starter or Growth and monthly or yearly, keep the **Add a card** option selected and click **Add card**. Nothing is paid today. The trial runs 7 more days, 14 in all, and tracks more prompts on every platform of the plan you picked. Agents and the API stay off. The band turns green with the days left and the day the plan starts. When the trial ends, that plan starts on the card at its full price. An e-mail confirms it, and **Unlock** is gone: the extension can't be used twice. Reaching the trial's prompt limit offers **Unlock** too.
 
 ## Before the charge
 
