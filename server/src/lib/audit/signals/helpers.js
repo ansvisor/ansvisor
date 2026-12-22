@@ -123,8 +123,14 @@ export function metaContent(ctx, key) {
   return typeof v === 'string' ? v.trim() : null;
 }
 
-/** Count occurrences of a list of phrases (case-insensitive) in text. */
-export function countPhrases(text, phrases) {
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+
+/**
+ * Count occurrences of a list of phrases (case-insensitive) in text. With
+ * `wholeWord`, only where no letter or digit touches the phrase on either
+ * side: "#1" isn't counted in "#10", nor "unmatched" in "unmatchedly".
+ */
+export function countPhrases(text, phrases, { wholeWord = false } = {}) {
   const lower = text.toLowerCase();
   let count = 0;
   for (const p of phrases) {
@@ -133,8 +139,14 @@ export function countPhrases(text, phrases) {
 
     let idx = lower.indexOf(phrase);
     while (idx !== -1) {
-      count += 1;
-      idx = lower.indexOf(phrase, idx + phrase.length);
+      const end = idx + phrase.length;
+      if (
+        !wholeWord ||
+        (!WORD_CHAR.test(lower[idx - 1] ?? '') && !WORD_CHAR.test(lower[end] ?? ''))
+      ) {
+        count += 1;
+      }
+      idx = lower.indexOf(phrase, wholeWord ? idx + 1 : end);
     }
   }
   return count;

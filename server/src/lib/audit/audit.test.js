@@ -202,6 +202,15 @@ describe('helpers', () => {
     expect(countPhrases('We tested it.', ['We Tested'])).toBe(1);
   });
 
+  it('countPhrases counts whole words only when asked', () => {
+    expect(countPhrases('#1 and #10, unmatched and unmatchedly', ['#1', 'unmatched'])).toBe(4);
+    expect(
+      countPhrases('#1 and #10, unmatched and unmatchedly', ['#1', 'unmatched'], {
+        wholeWord: true,
+      }),
+    ).toBe(2);
+  });
+
   it('countPhrases skips empty phrases', () => {
     expect(countPhrases('anything', [''])).toBe(0);
   });

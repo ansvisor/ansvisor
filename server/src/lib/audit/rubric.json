@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 62,
+  "totalSignals": 63,
   "categories": [
     {
       "key": "structure",
@@ -22,7 +22,7 @@
       "label": "Content",
       "weight": 0.25,
       "description": "Whether the page actually answers the buyer query — directly, completely, in the right register. BLUF, query coverage, sub-question coverage, readability, and on product pages the description's opening.",
-      "signalCount": 14
+      "signalCount": 15
     },
     {
       "key": "trust",
@@ -445,6 +445,17 @@
       "howToFix": "Open each section named in the finding with a short paragraph that answers its heading in one or two sentences, then add the detail.",
       "source": "Growth Memo ChatGPT citation analysis (Feb 2026); Semrush AI search content study (Jan 2026). The thresholds are audit heuristics.",
       "impactTier": "high",
+      "evidenceLevel": "likely"
+    },
+    {
+      "key": "promotional-tone",
+      "category": "content",
+      "label": "Promotional tone",
+      "what": "Hype words (best-in-class, revolutionary, eşsiz, rakipsiz…) and exclamation marks stay under 6 per 1,000 words of the page's own text; quotes and reviews are left out. Never fails; pages under 300 words or in a language without a word list are n/a.",
+      "why": "AI engines favour pages that inform over pages that sell: promotional copy is cited less often.",
+      "howToFix": "Replace the hype words named in the finding with facts: a number, a comparison or a named result. Keep exclamation marks for real emphasis.",
+      "source": "Semrush AI search content study (Jan 2026); Aggarwal et al., GEO (KDD 2024). The word lists and threshold are audit heuristics.",
+      "impactTier": "standard",
       "evidenceLevel": "likely"
     },
     {
