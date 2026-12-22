@@ -11184,6 +11184,12 @@
         "why": "Wrong-type schema gets ignored — Article markup on a homepage is parsed as noise.",
         "howToFix": "Pick the closest schema.org type for the page's actual content, not a generic catch-all."
       },
+      "visible-facts": {
+        "label": "Facts visible, not only in markup",
+        "what": "The key facts set in JSON-LD are also in the text a reader sees: the date, the author, the publisher or organization name, and on a product its price, availability and rating.",
+        "why": "AI engines read a page's visible text and skip its structured data. A fact that is only in the markup is one they never see.",
+        "howToFix": "Show each fact named in the finding on the page: the date and author in the byline, the price, stock status and rating near the product name."
+      },
       "faq-schema": {
         "label": "FAQ schema",
         "what": "FAQPage JSON-LD with at least 2 Q&A pairs.",

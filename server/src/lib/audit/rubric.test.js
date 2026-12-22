@@ -47,6 +47,7 @@ describe('rubric evidence levels', () => {
         'outbound-authority-links',
         'no-js-content',
         'visible-date',
+        'visible-facts',
       ].sort(),
     );
   });

@@ -9,6 +9,7 @@ import {
   productStructuredData,
   questionHeadings,
   titleTag,
+  visibleFacts,
 } from './structure.js';
 
 /** Structured data as the audit reads it: a @graph's nodes in its wrapper's context. */
@@ -576,5 +577,99 @@ describe('question-headings', () => {
         ['h3', 'Why?'],
       ]),
     ).toMatchObject({ status: 'na', score: null, evidence: { h2Count: 1 } });
+  });
+});
+
+describe('visible-facts', () => {
+  const audit = (graph, body, lang = 'en') => {
+    const html = `<html lang="${lang}"><head><script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': graph,
+    })}</script></head><body>${body}</body></html>`;
+    const $ = cheerio.load(html);
+    return visibleFacts.evaluate({ $, text: $('body').text() });
+  };
+  const ARTICLE = {
+    '@type': 'BlogPosting',
+    datePublished: '2026-12-03T09:00:00+03:00',
+    author: [{ '@type': 'Person', name: 'Ada Lovelace' }],
+    publisher: { '@type': 'Organization', name: 'Acme Inc.' },
+  };
+  const PRODUCT = {
+    '@type': 'Product',
+    name: 'Trail shoe',
+    offers: [{ '@type': 'Offer', price: '1299.00', availability: 'https://schema.org/InStock' }],
+    aggregateRating: { ratingValue: 4.63, reviewCount: 12 },
+  };
+
+  it('passes when every fact in the markup is on the page', () => {
+    const result = audit(
+      [ARTICLE],
+      '<p>By<b>Ada Lovelace</b></p><p>3 December 2026</p><footer>© Acme</footer>',
+    );
+    expect(result).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: {
+        facts: [
+          { fact: 'date', value: '2026-12-03', found: true },
+          { fact: 'author', value: 'Ada Lovelace', found: true },
+          { fact: 'organization', value: 'Acme Inc.', found: true },
+        ],
+      },
+    });
+  });
+
+  it('matches prices, ratings and availability however a Turkish page writes them', () => {
+    const body =
+      '<h1>Trail shoe</h1><p>1.299,00 TL</p><span>★ 4,6</span><button>Sepete ekle</button>';
+    expect(audit([PRODUCT], body, 'tr')).toMatchObject({ status: 'pass' });
+  });
+
+  it('warns with one fact missing, and names it', () => {
+    const result = audit([ARTICLE], '<p>Ada Lovelace · Updated 4 Dec 2026</p>');
+    expect(result).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { reason: 'The organization Acme Inc. is in the markup but not on the page.' },
+    });
+  });
+
+  it('fails when the price is missing, or two facts are', () => {
+    const noPrice = audit([PRODUCT], '<h1>Trail shoe</h1><p>4.6 stars · In stock</p>');
+    expect(noPrice).toMatchObject({
+      status: 'fail',
+      score: 0,
+      evidence: { reason: 'The price 1299.00 is in the markup but not on the page.' },
+    });
+    expect(audit([ARTICLE], '<p>Acme</p>')).toMatchObject({ status: 'fail' });
+  });
+
+  it('reads nested nodes, offers as one object, and an aggregate offer', () => {
+    const page = {
+      '@type': 'ItemPage',
+      mainEntity: {
+        '@type': 'Product',
+        offers: { '@type': 'AggregateOffer', lowPrice: 49.9, highPrice: 59.9 },
+      },
+    };
+    expect(audit([page], '<p>From $49.90</p>')).toMatchObject({
+      status: 'pass',
+      evidence: { facts: [{ fact: 'price', value: '49.9', found: true }] },
+    });
+    expect(audit([page], '<p>Call us</p>')).toMatchObject({ status: 'fail' });
+  });
+
+  it('is n/a without JSON-LD or without any of these facts', () => {
+    const $ = cheerio.load('<html><body><p>Hello</p></body></html>');
+    expect(visibleFacts.evaluate({ $, text: 'Hello' })).toMatchObject({
+      status: 'na',
+      score: null,
+    });
+    expect(audit([{ '@type': 'WebSite', url: 'https://acme.example' }], '<p>Hi</p>')).toMatchObject(
+      {
+        status: 'na',
+      },
+    );
   });
 });

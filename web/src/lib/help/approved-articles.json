@@ -8057,7 +8057,8 @@
         "out-of-date year",
         "visible date",
         "question headings",
-        "answer-first sections"
+        "answer-first sections",
+        "facts visible"
       ],
       "synonyms": [
         "audit results",
@@ -8120,7 +8121,10 @@
         "headings as questions",
         "answer first",
         "section opening",
-        "start each section with the answer"
+        "start each section with the answer",
+        "price only in schema",
+        "structured data not on the page",
+        "schema facts"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8236,6 +8240,10 @@
         {
           "heading": "Breadcrumbs",
           "text": "**Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score."
+        },
+        {
+          "heading": "Facts visible, not only in markup",
+          "text": "**Facts visible, not only in markup** checks that the key facts in the page's structured data are also in the text people see: the date, the author, the company name, and on a product its price, stock status and rating. AI engines read the visible text and skip structured data, so a fact kept only there is one they never see. Prices count with or without a currency symbol or separators, and dates in English or Turkish, written out or as numbers. All facts visible passes, one missing raises a warning, and two or more, or a missing price, fail. The finding names each missing fact and its value, such as \"the price 49.90\"."
         },
         {
           "heading": "Question headings",
