@@ -3300,6 +3300,8 @@
             "technicalIssue": "Site Denetimi {subject} için sorun bildirdi{issues}{when}.",
             "technicalIssueAll": "Site Denetimi siteniz için sorun bildirdi{issues}{when}.",
             "brokenLinks": "Yapay zeka ziyaretçileri {subject} üzerine geldi{when}, ancak {count, plural, one {bu sayfa} other {bu sayfalar}} mevcut değil.",
+            "brokenLinksRead": "Yapay zeka cevaplarının kaynak gösterdiği {subject}, son okumamızda bulunamadı{when}.",
+            "brokenLinksReadAll": "Yapay zeka cevapları, son okumamızın bulamadığı sayfaları kaynak gösteriyor{when}.",
             "brokenLinksAll": "Yapay zeka ziyaretçileri mevcut olmayan sayfalara geldi{when}.",
             "uncrawledPages": "Yapay zeka yanıtları {subject} için atıfta bulunuyor, ancak son 30 günde hiçbir yapay zeka arama botu {count, plural, one {bu sayfayı} other {bu sayfaları}} okumadı.",
             "uncrawledPagesAll": "Yapay zeka yanıtları, son 30 günde hiçbir yapay zeka arama botunun okumadığı sayfalara atıfta bulunuyor."
@@ -3338,6 +3340,8 @@
             "technicalIssue": "{date} tarihine kadar {scope} üzerindeki sorunlar düzeltildi.",
             "technicalIssueAll": "{date} tarihine kadar sorunlar düzeltildi.",
             "brokenLinks": "{date} tarihine kadar {scope} için çalışan yönlendirmeler.",
+            "brokenLinksRead": "{date} tarihine kadar {scope} için çalışan yönlendirmeler.",
+            "brokenLinksReadAll": "{date} tarihine kadar bozuk her AI bağlantısı için çalışan yönlendirmeler.",
             "brokenLinksAll": "{date} tarihine kadar bozuk her AI bağlantısı için çalışan yönlendirmeler.",
             "uncrawledPages": "{date} tarihine kadar AI arama botları {scope} alanını yeniden tarıyor.",
             "uncrawledPagesAll": "{date} tarihine kadar AI arama botları atıfta bulunulan sayfalarınızı tarıyor."
@@ -18623,6 +18627,11 @@
           "topicNew": "{count, plural, =0 {yeni bir şey yok} one {# Prompt, yeni konu} other {# Prompt, yeni konu}}",
           "done": "Tamamlandı"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT takip sorusu",
+        "filter": "ChatGPT takip soruları",
+        "tooltip": "ChatGPT son 30 günde takip ettiğiniz cevaplardan {count} tanesinin ardından “{question}” sorusunu önerdi. Ansvisor bunu takip edebileceğiniz bir prompt olarak yazdı."
       },
       "edit": {
         "label": "Prompt metni",

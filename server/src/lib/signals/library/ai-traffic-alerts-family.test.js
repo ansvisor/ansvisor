@@ -21,12 +21,25 @@ const family = (name) => LIBRARY_FAMILIES.find((f) => f.name === name);
 
 const week = (visits, pages = [], over = {}) => ({ visits, pages, analytics_days: 0, ...over });
 
-const alerts = ({ cur, prev, broken = { count: 0, rows: [] } }) =>
+const alerts = ({ cur, prev }) =>
   family('aiTrafficAlerts').run({
     brandId: 'b1',
     now: new Date('2026-10-19T06:00:00Z'),
     weeklyVisits: async () => ({ cur, prev }),
+  });
+
+/** The broken cited pages family: the snippet's rows (with AI traffic) and the site reads. */
+const brokenTargets = ({
+  broken = { count: 0, rows: [] },
+  reads = { pages: [], live: [] },
+  snippet = true,
+} = {}) =>
+  family('brokenCitationTargets').run({
+    brandId: 'b1',
+    now: new Date('2026-10-19T06:00:00Z'),
+    sources: new Set(snippet ? ['tracking', 'ai_traffic'] : ['tracking']),
     brokenLinks: async () => broken,
+    citedPageReads: async () => reads,
   });
 
 describe('the AI Traffic alerts family', () => {
@@ -84,9 +97,7 @@ describe('the AI Traffic alerts family', () => {
   });
 
   it('lists the broken AI links with what visitors got and where to redirect them', async () => {
-    const found = await alerts({
-      prev: week(0),
-      cur: week(0),
+    const found = await brokenTargets({
       broken: {
         count: 7,
         rows: [
@@ -157,9 +168,7 @@ describe('the AI Traffic alerts family', () => {
       target: null,
       target_reason: null,
     });
-    const [found] = await alerts({
-      prev: week(0),
-      cur: week(0),
+    const [found] = await brokenTargets({
       broken: {
         count: 3,
         rows: [
@@ -174,14 +183,87 @@ describe('the AI Traffic alerts family', () => {
     expect(found.payload.targets.map((p) => p.id)).toEqual(['/cited', '/three-visits']);
     expect(found.currentValue).toBe(2);
 
-    expect(
-      await alerts({ prev: week(0), cur: week(0), broken: { count: 1, rows: [row('/x', 2, 0)] } }),
-    ).toEqual([]);
+    expect(await brokenTargets({ broken: { count: 1, rows: [row('/x', 2, 0)] } })).toEqual([]);
   });
 
   it('raises nothing when no AI visitor landed on a missing page, or the read answers nothing', async () => {
-    expect(await alerts({ prev: week(0), cur: week(0) })).toEqual([]);
-    expect(await alerts({ prev: week(0), cur: week(0), broken: null })).toEqual([]);
+    expect(await brokenTargets()).toEqual([]);
+    expect(await brokenTargets({ broken: null })).toEqual([]);
+  });
+
+  it('adds the cited pages the site reads found gone, with a redirect, and none the snippet listed', async () => {
+    const [found] = await brokenTargets({
+      broken: {
+        count: 1,
+        rows: [
+          {
+            page: '/Pricing',
+            visits: 2,
+            platforms: [],
+            citations: 3,
+            status: '404',
+            target: '/plans',
+            target_reason: 'similar',
+          },
+        ],
+      },
+      reads: {
+        pages: [
+          { url: 'https://acme.example/pricing/', fetch_status: 404, ai_citations: 3 },
+          {
+            url: 'https://acme.example/guides/espresso-machine',
+            fetch_status: 410,
+            ai_citations: 5,
+          },
+        ],
+        live: [
+          { url: 'https://acme.example/guides/espresso-machines', weight: 10 },
+          { url: 'https://acme.example/guides', weight: 0 },
+        ],
+      },
+    });
+    expect(found.payload.targets).toEqual([
+      {
+        id: '/Pricing',
+        label: '/Pricing',
+        visits: 2,
+        status: '404',
+        citations: 3,
+        redirectTo: '/plans',
+      },
+      {
+        id: '/guides/espresso-machine',
+        label: '/guides/espresso-machine',
+        visits: 0,
+        status: '410',
+        citations: 5,
+        redirectTo: '/guides/espresso-machines',
+        foundBy: 'site_read',
+      },
+    ]);
+    expect(found.currentValue).toBe(2);
+  });
+
+  it('raises the site reads alone for a brand without the snippet, never reading it', async () => {
+    const brokenLinks = vi.fn();
+    const [found] = await family('brokenCitationTargets').run({
+      brandId: 'b1',
+      now: new Date('2026-10-19T06:00:00Z'),
+      sources: new Set(['tracking']),
+      brokenLinks,
+      citedPageReads: async () => ({
+        pages: [{ url: 'https://acme.example/old-page', fetch_status: 404, ai_citations: 1 }],
+        live: [],
+      }),
+    });
+    expect(brokenLinks).not.toHaveBeenCalled();
+    expect(found.payload.targets).toEqual([
+      expect.objectContaining({ id: '/old-page', redirectTo: '/', foundBy: 'site_read' }),
+    ]);
+  });
+
+  it('runs for every brand, so the site reads find broken pages without AI traffic', () => {
+    expect(family('brokenCitationTargets').requires).toEqual(['tracking']);
   });
 });
 

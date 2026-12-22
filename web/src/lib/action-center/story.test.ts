@@ -211,6 +211,31 @@ describe('actionStory', () => {
     expect(broken.why).toBe("AI visitors landed on 2 pages on Oct 9, and they don't exist.");
     expect(broken.goal).toBe('Working redirects for both pages by Nov 8.');
 
+    // Found by the site reads alone (#3523): no visitor landed on them.
+    const read = tell([
+      signal({
+        category: 'technical',
+        kind: 'broken_citation_target',
+        payload: {
+          entity: 'pages',
+          targets: [
+            {
+              id: '/old-menu',
+              label: '/old-menu',
+              visits: 0,
+              status: '404',
+              redirectTo: '/menu',
+              foundBy: 'site_read',
+            },
+          ],
+        },
+        currentValue: 1,
+      }),
+    ])!;
+    expect(read.family).toBe('brokenLinks');
+    expect(read.why).toBe('AI answers cite /old-menu, and our last read found it gone on Oct 9.');
+    expect(read.goal).toBe('Working redirects for /old-menu by Nov 8.');
+
     const unread = tell([
       signal({
         category: 'technical',

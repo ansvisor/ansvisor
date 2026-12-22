@@ -3295,6 +3295,8 @@
             "technicalIssue": "Site Audit heeft {subject} gemarkeerd{issues}{when}.",
             "technicalIssueAll": "Site Audit heeft uw site gemarkeerd{issues}{when}.",
             "brokenLinks": "AI-bezoekers kwamen terecht op {subject}{when}, maar {count, plural, one {deze pagina bestaat} other {deze pagina's bestaan}} niet.",
+            "brokenLinksRead": "AI-antwoorden citeren {subject}, maar bij onze laatste controle {count, plural, one {bestond deze pagina} other {bestonden deze pagina’s}} niet meer{when}.",
+            "brokenLinksReadAll": "AI-antwoorden citeren pagina’s die bij onze laatste controle niet meer bestonden{when}.",
             "brokenLinksAll": "AI-bezoekers kwamen terecht op pagina's die niet bestaan{when}.",
             "uncrawledPages": "AI-antwoorden citeren {subject}, en geen enkele AI-zoekbot heeft {count, plural, one {deze} other {ze}} in de afgelopen 30 dagen gelezen.",
             "uncrawledPagesAll": "AI-antwoorden citeren pagina's die geen enkele AI-zoekbot in de afgelopen 30 dagen heeft gelezen."
@@ -3333,6 +3335,8 @@
             "technicalIssue": "Problemen opgelost op {scope} tegen {date}.",
             "technicalIssueAll": "Problemen opgelost tegen {date}.",
             "brokenLinks": "Werkende omleidingen voor {scope} tegen {date}.",
+            "brokenLinksRead": "Werkende omleidingen voor {scope} tegen {date}.",
+            "brokenLinksReadAll": "Werkende omleidingen voor elke verbroken AI-link tegen {date}.",
             "brokenLinksAll": "Werkende omleidingen voor elke verbroken AI-link tegen {date}.",
             "uncrawledPages": "AI-zoekbots lezen {scope} weer tegen {date}.",
             "uncrawledPagesAll": "AI-zoekbots lezen uw geciteerde pagina's tegen {date}."
@@ -18552,6 +18556,11 @@
           "topicNew": "{count, plural, =0 {niets nieuws} one {# prompt, nieuw onderwerp} other {# prompts, nieuw onderwerp}}",
           "done": "Gereed"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT-vervolgvraag",
+        "filter": "ChatGPT-vervolgvragen",
+        "tooltip": "ChatGPT stelde „{question}” voor na {count, plural, one {# van je gevolgde antwoorden} other {# van je gevolgde antwoorden}} in de afgelopen 30 dagen. Ansvisor schreef het als een prompt die je kunt volgen."
       },
       "edit": {
         "label": "Prompt-tekst",

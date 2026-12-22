@@ -3295,6 +3295,8 @@
             "technicalIssue": "A Auditoria do site sinalizou {subject}{issues}{when}.",
             "technicalIssueAll": "A Auditoria do site sinalizou seu site{issues}{when}.",
             "brokenLinks": "Visitantes de IA acessaram {subject}{when}, e {count, plural, one {ele não existe} other {eles não existem}}.",
+            "brokenLinksRead": "As respostas de IA citam {subject}, mas nossa última leitura não {count, plural, one {encontrou essa página} other {encontrou essas páginas}}{when}.",
+            "brokenLinksReadAll": "As respostas de IA citam páginas que nossa última leitura não encontrou{when}.",
             "brokenLinksAll": "Visitantes de IA acessaram páginas que não existem{when}.",
             "uncrawledPages": "Respostas de IA citam {subject}, e nenhum bot de busca de IA {count, plural, one {a leu} other {as leu}} nos últimos 30 dias.",
             "uncrawledPagesAll": "Respostas de IA citam páginas que nenhum bot de busca de IA leu nos últimos 30 dias."
@@ -3333,6 +3335,8 @@
             "technicalIssue": "Problemas corrigidos em {scope} até {date}.",
             "technicalIssueAll": "Problemas corrigidos até {date}.",
             "brokenLinks": "Redirecionamentos funcionando para {scope} até {date}.",
+            "brokenLinksRead": "Redirecionamentos funcionando para {scope} até {date}.",
+            "brokenLinksReadAll": "Redirecionamentos funcionando para cada link quebrado de IA até {date}.",
             "brokenLinksAll": "Redirecionamentos funcionando para cada link quebrado de IA até {date}.",
             "uncrawledPages": "Bots de busca de IA lendo {scope} novamente até {date}.",
             "uncrawledPagesAll": "Bots de busca de IA lendo suas páginas citadas até {date}."
@@ -18557,6 +18561,11 @@
           "topicNew": "{count, plural, =0 {nada novo} one {# prompt, novo tópico} other {# prompts, novo tópico}}",
           "done": "Concluído"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "Pergunta de acompanhamento do ChatGPT",
+        "filter": "Perguntas de acompanhamento do ChatGPT",
+        "tooltip": "O ChatGPT sugeriu “{question}” depois de {count, plural, one {# das suas respostas monitoradas} other {# das suas respostas monitoradas}} nos últimos 30 dias. O Ansvisor a escreveu como um prompt que você pode monitorar."
       },
       "edit": {
         "label": "Texto do prompt",

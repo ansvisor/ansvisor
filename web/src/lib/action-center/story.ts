@@ -83,6 +83,21 @@ const PAGE_FIRST: readonly StoryFamily[] = [
 /** Brand-wide rates, in percent, whose before and after the sentence can quote. */
 const RATE_KINDS = ['sharp_drop', 'visibility_slipping'];
 
+/** A broken-pages signal whose every page the site reads found, none an AI visitor (#3523). */
+function foundBySiteRead(signal: Pick<Signal, 'payload'>): boolean {
+  const targets = signal.payload?.targets;
+  return (
+    Array.isArray(targets) &&
+    targets.length > 0 &&
+    targets.every(
+      (target) =>
+        !!target &&
+        typeof target === 'object' &&
+        (target as { foundBy?: unknown }).foundBy === 'site_read',
+    )
+  );
+}
+
 /** The situation one signal describes. */
 export function storyFamily(signal: Pick<Signal, 'category' | 'kind'>): StoryFamily {
   // Technical, but found on the AI Traffic page, not by Site Audit.
@@ -370,6 +385,9 @@ export function actionStory(
     before: before ?? 0,
     now: now ?? 0,
   };
-  const key = subject ? family : `${family}All`;
+  // Broken pages only the site reads found (#3523): no AI visitor landed on
+  // them, so the sentence says the last read found them gone.
+  const stem = family === 'brokenLinks' && mine.every(foundBySiteRead) ? 'brokenLinksRead' : family;
+  const key = subject ? stem : `${stem}All`;
   return { family, why: t(`why.${key}`, values), goal: t(`goal.${key}`, values), goalDate };
 }
