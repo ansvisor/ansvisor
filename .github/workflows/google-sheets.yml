@@ -1,0 +1,30 @@
+name: Google Sheets
+
+on:
+  push:
+    paths:
+      - 'integrations/google-sheets/**'
+      - '.github/workflows/google-sheets.yml'
+  pull_request:
+    paths:
+      - 'integrations/google-sheets/**'
+      - '.github/workflows/google-sheets.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 24]
+    defaults:
+      run:
+        working-directory: integrations/google-sheets
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm test

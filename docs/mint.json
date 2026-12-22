@@ -121,8 +121,10 @@
         "guides/menu-access",
         "guides/mcp-server",
         "guides/looker-studio",
+        "guides/google-sheets",
         "guides/n8n",
         "guides/github-actions",
+        "guides/grafana",
         "guides/warehouse-export"
       ]
     },
