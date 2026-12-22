@@ -12,7 +12,12 @@ import { getSuggestionSourceStates, type SourceState } from '@/lib/actions/integ
 import { readSnippet } from '@/lib/traffic-snippet';
 import { isPlatformSurface, type PlatformSurface } from '@/lib/traffic-platforms';
 import { NO_TOPICS } from '@/lib/topics-required';
-import { parseAiValue, type TrafficAiValue } from '@/lib/traffic-ai-value';
+import {
+  parseAiValue,
+  wonDealsOf,
+  type TrafficAiValue,
+  type WonDeals,
+} from '@/lib/traffic-ai-value';
 import { LEDGER_LIMIT, markThankYouPages, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
 import {
   CHANGE_REVENUE_DAYS,
@@ -1292,6 +1297,50 @@ export interface TrafficGoogleTotals {
    * under the cards: only when asked for (`value`).
    */
   value?: TrafficAiValue | null;
+  /**
+   * HubSpot's AI-sourced deals won in the range, read with the value on a
+   * plan with crm_integrations; null with none, or when the read failed.
+   */
+  wonDeals?: WonDeals | null;
+}
+
+/** The most won deals the first card's line sums. */
+const WON_DEALS_LIMIT = 2000;
+
+/**
+ * HubSpot's AI-sourced deals closed won on the range's days (00520), as the
+ * Revenue ledger reads them: only on a plan with crm_integrations. A brand
+ * that never connected HubSpot has none, so this costs one small read. Null
+ * with none; errors are logged and read as none, as the AI value's are.
+ */
+async function readWonDeals(
+  supabase: Awaited<ReturnType<typeof dbClient>>,
+  brandId: string,
+  since: string | null,
+  until: string,
+): Promise<WonDeals | null> {
+  const { data: brand, error: brandError } = await supabase
+    .from('brands')
+    .select('organization_id')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (brandError || !brand?.organization_id) return null;
+  const plan = await getOrgPlan(brand.organization_id as string, supabase);
+  if (!hasFeature(plan, 'crm_integrations')) return null;
+  const end = new Date(Date.parse(`${until}T00:00:00Z`) + 86_400_000).toISOString();
+  let query = supabase
+    .from('hubspot_ai_deals')
+    .select('amount, currency')
+    .eq('brand_id', brandId)
+    .eq('is_won', true)
+    .lt('close_date', end);
+  if (since) query = query.gte('close_date', `${since}T00:00:00.000Z`);
+  const { data, error } = await query.limit(WON_DEALS_LIMIT);
+  if (error) {
+    console.error('[traffic] won deals read failed', error.message);
+    return null;
+  }
+  return wonDealsOf(data ?? []);
 }
 
 export async function getTrafficGoogleTotals(
@@ -1319,7 +1368,7 @@ export async function getTrafficGoogleTotals(
   const shift = (day: string, days: number) =>
     new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-  const [ga, gsc, value] = await Promise.all([
+  const [ga, gsc, value, wonDeals] = await Promise.all([
     opts.ga
       ? supabase
           .rpc('ga_traffic_totals', { p_brand_id: brandId, p_since: since, p_until: until })
@@ -1345,6 +1394,8 @@ export async function getTrafficGoogleTotals(
           p_limit: opts.valuePages ?? 10,
         })
       : null,
+    // HubSpot's won deals, for a line on the same card: never added to revenue.
+    opts.value ? readWonDeals(supabase, brandId, since, until).catch(() => null) : null,
   ]);
   if (ga?.error) throw new Error(ga.error.message);
   if (gsc?.error) throw new Error(gsc.error.message);
@@ -1381,6 +1432,7 @@ export async function getTrafficGoogleTotals(
         }
       : null,
     ...(value ? { value: value.error ? null : parseAiValue(value.data) } : {}),
+    ...(opts.value ? { wonDeals } : {}),
   };
 }
 

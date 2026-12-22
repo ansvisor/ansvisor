@@ -48,7 +48,7 @@ The **Location** filter, for a brand tracked in more than one place, sits in the
 
 The toolbar above the table has two lines that never wrap:
 
-- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) at the left and **Search prompts…** at the right.
+- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) at the left and the search button (**Search prompts**) at the right, which opens the box in its place; **×** closes it and clears the words.
 - **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.
 
 When the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on.

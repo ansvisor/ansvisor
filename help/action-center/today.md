@@ -21,7 +21,7 @@ Beside **Agents** is how many of your agent runs wait for you.
 
 ## The top of the page
 
-The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change).
+The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change). A thin coloured line tops each step: green on **AI answers**, yellow on **Actions**, orange on **Results** and blue-grey on the others.
 
 ## What AI brought yesterday
 
@@ -94,7 +94,7 @@ Chips show only what an agent can do, high impact, a category or what is assigne
 
 ## Your playbook
 
-Above **Today's focus**, **Your playbook** shows the next step of your 14-day playbook: what to do, why, who usually does it, the day of the 14 and how many steps are done. **Go to the step** opens it on **Playbook**. Before a goal is picked, it names the recommended goal and **Choose a goal** opens the choice. It shows on a brand's first day too, and is gone once every step is done.
+Above **Today's focus**, **Your playbook** shows the next step of your 14-day playbook: what to do, why, who usually does it, the day of the 14 and how many steps are done. **Go to the step** opens it on **Playbook**. Before a route is picked, it names the recommended route to your goal and **Choose a route** opens the choice. It shows on a brand's first day too, and is gone once every step is done.
 
 ## Finish setting up
 

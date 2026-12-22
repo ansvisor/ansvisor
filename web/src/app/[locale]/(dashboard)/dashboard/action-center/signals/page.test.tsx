@@ -198,6 +198,13 @@ describe('what the page says about its signals', () => {
       'Can be more than New: it includes signals opened before this period and resolved in it.',
     );
   });
+
+  it('tops Total with an amber stripe and the other cards with orange (owner, 22 Dec 2026)', async () => {
+    await render();
+    expect(
+      [...container.querySelectorAll('[data-tone]')].map((c) => c.getAttribute('data-tone')),
+    ).toEqual(['neutral', 'bad', 'bad', 'bad', 'bad']);
+  });
 });
 
 describe("the list's card (owner, 11 Dec 2026)", () => {

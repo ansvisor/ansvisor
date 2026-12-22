@@ -4,7 +4,7 @@ route: /dashboard/content/library
 keywords: [content library, drafts, draft status, archive, export drafts, made in, open chat, from chat, first ai crawl, ai bot visit after publish, scroll sideways, hidden columns]
 synonyms: [content list, my articles, saved pages, draft list]
 plan: all
-updated: 2026-12-10
+updated: 2026-12-22
 last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
@@ -40,7 +40,7 @@ The columns are Content, Type, Method (Create or Optimize), By (you, the Content
 
 ## Filters
 
-The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published.
+Under the status tabs, the one shown in a white chip, each filter shows its name and choice, such as **Created: Any time**. The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published.
 
 ## A table wider than your screen
 

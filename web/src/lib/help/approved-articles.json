@@ -416,7 +416,7 @@
         },
         {
           "heading": "Cards and filters",
-          "text": "Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.\n\nThe list's white card holds its filters: the categories (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit), **Platform** and search. The rows scroll inside it, so the filters stay in view. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.\n\n**Export CSV**, the download icon beside the range (point at it to see its name), downloads the signals in the current view."
+          "text": "Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it. A thin line tops each card: yellow on Total, else orange.\n\nThe list's white card holds its filters: the categories (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit), **Platform** and search. The filters stay in view as the rows scroll. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.\n\n**Export CSV**, the download icon beside the range, downloads the signals in view."
         },
         {
           "heading": "Signal status",
@@ -985,7 +985,7 @@
         },
         {
           "heading": "The top of the page",
-          "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change)."
+          "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change). A thin coloured line tops each step: green on **AI answers**, yellow on **Actions**, orange on **Results** and blue-grey on the others."
         },
         {
           "heading": "What AI brought yesterday",
@@ -1029,7 +1029,7 @@
         },
         {
           "heading": "Your playbook",
-          "text": "Above **Today's focus**, **Your playbook** shows the next step of your 14-day playbook: what to do, why, who usually does it, the day of the 14 and how many steps are done. **Go to the step** opens it on **Playbook**. Before a goal is picked, it names the recommended goal and **Choose a goal** opens the choice. It shows on a brand's first day too, and is gone once every step is done."
+          "text": "Above **Today's focus**, **Your playbook** shows the next step of your 14-day playbook: what to do, why, who usually does it, the day of the 14 and how many steps are done. **Go to the step** opens it on **Playbook**. Before a route is picked, it names the recommended route to your goal and **Choose a route** opens the choice. It shows on a brand's first day too, and is gone once every step is done."
         },
         {
           "heading": "Finish setting up",
@@ -1172,6 +1172,8 @@
       "title": "AI Traffic & Revenue page",
       "route": "/dashboard/traffic",
       "keywords": [
+        "hubspot deals won",
+        "deals on the revenue card",
         "ai traffic and revenue",
         "traffic metric row arrows",
         "card stripe colour",
@@ -1210,15 +1212,19 @@
         },
         {
           "heading": "How visits are counted",
-          "text": "- **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.\n- **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.\n- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.\n- **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same."
+          "text": "- **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.\n- **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.\n- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Its search button (**Search by URL or path**) opens a box to search it by address; filter it by platform.\n- **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same."
         },
         {
           "heading": "Summary line and cards",
-          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
+          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round black arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
         },
         {
           "heading": "AI revenue or Demand from AI",
           "text": "The first card shows what AI visits are worth, from one source at a time:\n\n1. **AI revenue from Google Analytics**, when your property reports purchases: purchases, revenue per AI session, and the last synced day. Orders from the Shopify pixel or Ansvisor tracking show on a line below, never added in.\n2. **AI revenue from Shopify or Ansvisor tracking**, without Google Analytics revenue: the value of orders credited to an AI visit, live, each currency on its own.\n3. **Demand from AI**, with no revenue anywhere: your conversions from AI visits by type when conversions are on, otherwise Google Analytics key events. The rate is compared with Google organic.\n\nA range with no purchases says so; it isn't a missing number. Below 30 AI sessions (or 5 orders) in either period, the change is left out."
+        },
+        {
+          "heading": "HubSpot deals on the first card",
+          "text": "With HubSpot connected (on plans with CRM integrations), the first card adds a line for the deals of AI-sourced contacts won in the range, with their amounts: **HubSpot: 3 deals won · $12,400**. Deals are never added to the revenue above it."
         },
         {
           "heading": "Revenue from AI",
@@ -4214,7 +4220,7 @@
         "draft list"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -4234,7 +4240,7 @@
         },
         {
           "heading": "Filters",
-          "text": "The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published."
+          "text": "Under the status tabs, the one shown in a white chip, each filter shows its name and choice, such as **Created: Any time**. The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published."
         },
         {
           "heading": "A table wider than your screen",
@@ -5429,7 +5435,7 @@
         "answers view"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -5441,7 +5447,7 @@
         },
         {
           "heading": "Search",
-          "text": "On **Answers**, **Search** is a box across the filter bar. On **Summary** and **Perception** it is a small search button instead: **Filter by prompt text** on Summary, which narrows every figure to the prompts with those words, and **Search keywords** on Perception. Click it to open the box in its place. It stays open while it holds words, so a shared link with a search opens with it. Press Esc in an empty box, or click its **×**, to close it; the **×** also clears the words."
+          "text": "On every view, **Search** is a small search button at the end of the filter bar: **Search prompts** on Answers, **Filter by prompt text** on Summary, which narrows every figure to the prompts with those words, and **Search keywords** on Perception. Point at it to see its name above it. Click it to open the box in its place. It stays open while it holds words, so a shared link with a search opens with it. Press Esc in an empty box, or click its **×**, to close it; the **×** also clears the words."
         },
         {
           "heading": "Summary view",
@@ -5926,7 +5932,7 @@
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…**, at the right of the card's title, to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
         },
         {
           "heading": "Where the controls are",
@@ -6321,7 +6327,7 @@
         },
         {
           "heading": "The table's toolbar",
-          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) at the left and **Search prompts…** at the right.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
+          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) at the left and the search button (**Search prompts**) at the right, which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
         },
         {
           "heading": "Prompt statuses",
@@ -8429,7 +8435,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -8481,7 +8487,7 @@
         },
         {
           "heading": "The cards' row and pins",
-          "text": "All twelve cards sit on one row, each with a filled daily line. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand."
+          "text": "All twelve cards sit on one row, each with a filled daily line. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round black arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand."
         },
         {
           "heading": "Coverage and the rates",

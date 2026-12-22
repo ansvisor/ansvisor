@@ -21,7 +21,7 @@ import { OPTION_INTENTS } from './recommend';
 export const TARGET_DAYS = 7;
 
 /** Goals whose measure has no competitor's level: only the team's own target. */
-const NO_RIVAL_MEASURE = new Set(['demand', 'trust']);
+const NO_RIVAL_MEASURE = new Set(['trust']);
 
 /** A brand on the goal's questions: its name and share of the mentions, in %, one decimal. */
 export interface TargetBrand {

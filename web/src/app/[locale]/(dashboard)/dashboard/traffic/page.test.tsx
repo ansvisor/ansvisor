@@ -215,7 +215,8 @@ describe('AI Traffic’s tabs', () => {
     expect(texts()).toContain('https://acme.com/pricing');
     await act(async () => tab('Visits').click());
     expect(texts()).toContain('Recent AI Referral Visits');
-    expect(container.querySelector('input[placeholder]')).not.toBeNull();
+    // Its search is a small button that opens the field (owner, 22 Dec 2026).
+    expect(container.querySelector('button[aria-label="Search by URL or path"]')).not.toBeNull();
     expect(texts()).not.toContain('Referrals by Platform');
   });
 

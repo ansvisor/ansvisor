@@ -903,6 +903,8 @@
     "allPlatforms": "Alle platforms",
     "allRegions": "Alle regio's",
     "searchPrompts": "Zoek prompts…",
+    "searchPromptsLabel": "Zoek prompts",
+    "closeSearch": "Zoeken sluiten",
     "noPromptsMatch": "Geen overeenkomende prompts.",
     "sources": "Bronnen",
     "sourceAll": "Alles",
@@ -1465,11 +1467,11 @@
       "playbook": {
         "title": "Uw playbook",
         "progress": "{goal} · Dag {day} van 14 · {complete} van {total} stappen gedaan",
-        "choose": "Aanbevolen doel: {goal}",
-        "chooseAbout": "Kies een doel voor 14 dagen en krijg een stappenplan waarvan de stappen zich vanzelf afvinken op basis van uw data.",
+        "choose": "Aanbevolen route: {goal}",
+        "chooseAbout": "Kies een route naar uw doel en krijg een stappenplan van 14 dagen waarvan de stappen zichzelf afvinken uit uw data.",
         "who": "Meestal gedaan door: {owner}",
         "goToStep": "Naar de stap",
-        "chooseGoal": "Kies een doel"
+        "chooseGoal": "Kies een route"
       },
       "dataStatus": {
         "building": "Gegevens verzamelen · {have}/{need} runs",
@@ -16619,6 +16621,7 @@
     "referralTraffic": "AI-verwijzingsverkeer",
     "topPages": "Meest gecrawlde pagina's",
     "searchPlaceholder": "Zoeken op URL of pad...",
+    "searchLabel": "Zoeken op URL of pad",
     "allPlatforms": "Alle platforms",
     "clearFilters": "Filters wissen",
     "noMatchingVisitsTitle": "Geen overeenkomende bezoeken",
@@ -16991,6 +16994,8 @@
       "ordersNone": "Geen bestellingen uit AI-bezoeken in {range}",
       "ordersLine": "{source}: {orders, plural, one {# bestelling} other {# bestellingen}}",
       "ordersLineToday": "{source}: {orders, plural, one {# bestelling} other {# bestellingen}} · {today, number} vandaag",
+      "dealsLine": "HubSpot: {count, plural, one {# gewonnen deal} other {# gewonnen deals}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# gewonnen deal} other {# gewonnen deals}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor-tracking",
@@ -20064,7 +20069,8 @@
       "searchPlaceholderSummary": "Filter op Prompttekst…",
       "searchSummary": "Filter op Prompttekst",
       "searchPerception": "Zoekwoorden zoeken",
-      "closeSearch": "Zoeken sluiten"
+      "closeSearch": "Zoeken sluiten",
+      "searchAnswers": "Prompts zoeken"
     },
     "overview": {
       "sectionLabel": "Overzicht van vermeldingen",
@@ -25623,11 +25629,6 @@
         "short": "Beste lijsten",
         "about": "AI bouwt zijn \"beste tools\"-antwoorden op uit lijsten en gidsen. Sta erop."
       },
-      "demand": {
-        "name": "AI-bezoeken omzetten in demo's en aanmeldingen",
-        "short": "Demo's en aanmeldingen",
-        "about": "Stuur de mensen die AI naar uw site brengt door naar uw demo- en aanmeldpagina's."
-      },
       "recommend": {
         "name": "De eerste zijn bij aanbevelingsvragen",
         "short": "Aanbevelingen",
@@ -25660,16 +25661,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Doel: uw aandeel in AI-shoppingschappen",
-      "category_visibility": "Doel: uw zichtbaarheid bij categorievragen",
-      "prompts_won": "Doel: prompts die u wint van uw rivaal",
-      "comparison_visibility": "Doel: uw zichtbaarheid bij vergelijkingsvragen",
-      "lists_present": "Doel: de lijsten waarop u staat",
-      "ai_lead_rate": "Doel: demo-aanvragen uit AI-bezoeken",
-      "recommend_rank": "Doel: uw positie bij aanbevelingsvragen",
-      "positive_share": "Doel: hoe positief AI u noemt",
-      "feature_visibility": "Doel: uw zichtbaarheid bij functievragen",
-      "alternative_visibility": "Doel: uw zichtbaarheid bij alternatiefvragen"
+      "shelf_share": "Gemeten aan: uw aandeel in AI-shoppingschappen",
+      "category_visibility": "Gemeten aan: uw zichtbaarheid bij categorievragen",
+      "prompts_won": "Gemeten aan: prompts die u wint van uw rivaal",
+      "comparison_visibility": "Gemeten aan: uw zichtbaarheid bij vergelijkingsvragen",
+      "lists_present": "Gemeten aan: de lijsten waarop u staat",
+      "recommend_rank": "Gemeten aan: uw positie bij aanbevelingsvragen",
+      "positive_share": "Gemeten aan: hoe positief AI u noemt",
+      "feature_visibility": "Gemeten aan: uw zichtbaarheid bij functievragen",
+      "alternative_visibility": "Gemeten aan: uw zichtbaarheid bij alternatiefvragen"
     },
     "steps": {
       "topics": {
@@ -25995,30 +25995,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# promptsuggestie klaar} other {# promptsuggesties klaar}}",
-      "seeAllGoals": "Alle doelen bekijken",
       "backToPlaybook": "Terug naar mijn playbook",
       "inProgress": "Bezig",
-      "seeSteps": "Stappen van dit doel bekijken",
+      "seeSteps": "Stappen van deze route bekijken",
       "hideSteps": "Stappen verbergen",
-      "continueGoal": "Doorgaan met dit doel",
-      "switchToGoal": "Overstappen naar dit doel",
-      "managersChange": "Een admin of manager kan het doel wijzigen. Gedane stappen blijven behouden.",
+      "continueGoal": "Verder met deze route",
+      "switchToGoal": "Naar deze route wisselen",
+      "managersChange": "Een admin of manager kan van route wisselen. Gedane stappen blijven bewaard.",
       "subtitle": "Uw stappenplan van 14 dagen. Elke stap wordt vanzelf afgevinkt op basis van uw data.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Dag {day} van 14",
       "chooseTitle": "Een stappenplan van 14 dagen voor {brand}",
       "chooseTitleNoBrand": "Uw stappenplan van 14 dagen",
-      "chooseAbout": "De eerste twee fases zijn voor elk doel hetzelfde: instellen, dan een week data. Daarna volgen de stappen uw doel. We adviseren er een op basis van uw data. U kunt het altijd wijzigen en de stappen die u hebt gedaan blijven bewaard.",
+      "chooseAbout": "Elke route leidt naar hetzelfde doel. De eerste twee fases zijn voor elke route gelijk: instellen, daarna een week data. Daarna volgen de stappen uw route. We raden er een aan op basis van uw data. U kunt hem altijd wijzigen; gedane stappen blijven bewaard.",
       "recommended": "Aanbevolen",
       "alternative": "Alternatief",
-      "startWith": "Met dit doel beginnen",
-      "managersStart": "Een beheerder of manager start de playbook. Hieronder: de stappen van het aanbevolen doel, zoals uw data ze laat zien.",
-      "previewBelow": "Hieronder: de stappen van het aanbevolen doel, zoals uw data ze laat zien. Instelstappen die u nu afrondt, tellen mee zodra u start.",
-      "changeGoal": "Doel wijzigen",
+      "startWith": "Starten met deze route",
+      "managersStart": "Een admin of manager start het playbook. Hieronder: de stappen van de aanbevolen route, volgens uw data.",
+      "previewBelow": "Hieronder: de stappen van de aanbevolen route, volgens uw data. Installatiestappen die u nu afrondt, tellen zodra u start.",
       "keptHint": "De stappen die u hebt gedaan blijven bewaard.",
-      "goalChanged": "Doel gewijzigd. De stappen die u hebt gedaan blijven bewaard.",
-      "changeFailed": "Het doel kon niet worden gewijzigd. Probeer het opnieuw.",
+      "goalChanged": "Route gewijzigd. Gedane stappen blijven bewaard.",
+      "changeFailed": "De route kon niet worden gewijzigd. Probeer het opnieuw.",
       "recommendedBecause": "We adviseren „{goal}”:",
       "unassigned": "Niemand",
       "assigneeLabel": "Wie deze stap doet",
@@ -26056,7 +26054,35 @@
       "retry": "Opnieuw proberen",
       "noBrand": "Kies een merk om de playbook ervan te zien.",
       "firstVisit": "· eerste AI-bezoek op {date}",
-      "recentVisits": "Er komen AI-bezoeken binnen: {count} in de afgelopen 7 dagen. Hoeveel werden er klant? Twee manieren zonder code, 3 minuten."
+      "recentVisits": "Er komen AI-bezoeken binnen: {count} in de afgelopen 7 dagen. Hoeveel werden er klant? Twee manieren zonder code, 3 minuten.",
+      "route": "Uw route:",
+      "routeInfo": "Elke route leidt naar hetzelfde doel. De route bepaalt welke AI-antwoorden u eerst wint.",
+      "seeAllRoutes": "Alle routes bekijken",
+      "goalLine": "Doel: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "Meer verkopen uit AI",
+        "about": "Laat AI uw producten in meer antwoorden noemen en maak van de bezoeken die AI stuurt bestellingen.",
+        "measure": "Gemeten aan: bestellingen uit AI-bezoeken"
+      },
+      "ai_leads": {
+        "name": "Meer demo's en aanmeldingen uit AI",
+        "about": "Word in meer AI-antwoorden genoemd en stuur de bezoekers uit AI door naar uw demo- en aanmeldpagina's.",
+        "measure": "Gemeten aan: demo-aanvragen uit AI-bezoeken",
+        "grow": "Bezoeken omzetten in demo's",
+        "growAbout": "Stuur de nieuwe AI-bezoeken door naar uw demo- en aanmeldpagina's en meet het resultaat op dag 14."
+      },
+      "ai_customers": {
+        "name": "Meer klanten uit AI",
+        "about": "Wees het merk dat AI noemt als mensen kiezen en maak van de bezoeken klanten.",
+        "measure": "Gemeten aan: klanten uit AI-bezoeken"
+      },
+      "ai_signups": {
+        "name": "Meer aanmeldingen uit AI",
+        "about": "Word in meer AI-antwoorden over apps zoals de uwe genoemd en maak van de bezoeken aanmeldingen.",
+        "measure": "Gemeten aan: aanmeldingen uit AI-bezoeken"
+      }
     }
   }
 }

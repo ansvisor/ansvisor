@@ -903,6 +903,8 @@
     "allPlatforms": "所有平台",
     "allRegions": "所有地区",
     "searchPrompts": "搜索 Prompts…",
+    "searchPromptsLabel": "搜索 Prompts",
+    "closeSearch": "关闭搜索",
     "noPromptsMatch": "未找到匹配的 Prompts。",
     "sources": "来源",
     "sourceAll": "全部",
@@ -1465,11 +1467,11 @@
       "playbook": {
         "title": "您的 Playbook",
         "progress": "{goal} · 第 {day} 天 / 共 14 天 · 已完成 {complete}/{total} 步",
-        "choose": "推荐目标：{goal}",
-        "chooseAbout": "选择一个 14 天目标，即可获得一份路线图，其步骤会根据您的数据自动勾选。",
+        "choose": "推荐路线：{goal}",
+        "chooseAbout": "选择一条通往目标的路线，获得一份根据你的数据自动勾选步骤的 14 天路线图。",
         "who": "通常由谁完成：{owner}",
         "goToStep": "前往该步骤",
-        "chooseGoal": "选择目标"
+        "chooseGoal": "选择路线"
       },
       "dataStatus": {
         "building": "正在收集数据 · {have}/{need} 次运行",
@@ -16567,6 +16569,7 @@
     "referralTraffic": "AI 引荐流量",
     "topPages": "被抓取最多的页面",
     "searchPlaceholder": "按 URL 或路径搜索...",
+    "searchLabel": "按 URL 或路径搜索",
     "allPlatforms": "所有平台",
     "clearFilters": "清除筛选",
     "noMatchingVisitsTitle": "未找到匹配的访问",
@@ -16939,6 +16942,8 @@
       "ordersNone": "{range}内没有来自 AI 访问的订单",
       "ordersLine": "{source}：{orders, plural, other {# 笔订单}}",
       "ordersLineToday": "{source}：{orders, plural, other {# 笔订单}} · 今天 {today, number} 笔",
+      "dealsLine": "HubSpot：赢单 {count, number} 笔",
+      "dealsLineMoney": "HubSpot：赢单 {count, number} 笔 · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor 跟踪",
@@ -20012,7 +20017,8 @@
       "searchPlaceholderSummary": "按 Prompt 文本筛选…",
       "searchSummary": "按 Prompt 文本筛选",
       "searchPerception": "搜索关键词",
-      "closeSearch": "关闭搜索"
+      "closeSearch": "关闭搜索",
+      "searchAnswers": "搜索 Prompt"
     },
     "overview": {
       "sectionLabel": "提及概览",
@@ -25571,11 +25577,6 @@
         "short": "最佳榜单",
         "about": "AI 会根据榜单和指南生成“最佳工具”的回答。让自己出现在其中。"
       },
-      "demand": {
-        "name": "把 AI 访问转化为演示申请和注册",
-        "short": "演示与注册",
-        "about": "把 AI 带到您网站的人引导到演示和注册页面。"
-      },
       "recommend": {
         "name": "在推荐类问题中排第一",
         "short": "推荐",
@@ -25608,16 +25609,15 @@
       }
     },
     "goals": {
-      "shelf_share": "目标：您在 AI 购物货架中的占比",
-      "category_visibility": "目标：您在品类问题中的可见度",
-      "prompts_won": "目标：您胜过对手的 Prompts",
-      "comparison_visibility": "目标：您在对比问题中的可见度",
-      "lists_present": "目标：您上榜的榜单",
-      "ai_lead_rate": "目标：AI 访问带来的演示申请",
-      "recommend_rank": "目标：您在推荐类问题中的排名",
-      "positive_share": "目标：AI 提及您时的正面程度",
-      "feature_visibility": "目标：您在功能问题中的可见度",
-      "alternative_visibility": "目标：您在替代品问题中的可见度"
+      "shelf_share": "衡量：您在 AI 购物货架中的占比",
+      "category_visibility": "衡量：您在品类问题中的可见度",
+      "prompts_won": "衡量：您胜过对手的 Prompts",
+      "comparison_visibility": "衡量：您在对比问题中的可见度",
+      "lists_present": "衡量：您上榜的榜单",
+      "recommend_rank": "衡量：您在推荐类问题中的排名",
+      "positive_share": "衡量：AI 提及您时的正面程度",
+      "feature_visibility": "衡量：您在功能问题中的可见度",
+      "alternative_visibility": "衡量：您在替代品问题中的可见度"
     },
     "steps": {
       "topics": {
@@ -25943,30 +25943,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, other {已备好 # 条提示词建议}}",
-      "seeAllGoals": "查看所有目标",
       "backToPlaybook": "返回我的 Playbook",
       "inProgress": "进行中",
-      "seeSteps": "查看这个目标的步骤",
+      "seeSteps": "查看此路线的步骤",
       "hideSteps": "隐藏步骤",
-      "continueGoal": "继续这个目标",
-      "switchToGoal": "切换到这个目标",
-      "managersChange": "管理员或经理可以切换目标，已完成的步骤会保留。",
+      "continueGoal": "继续此路线",
+      "switchToGoal": "切换到此路线",
+      "managersChange": "管理员或经理可以切换路线。已完成的步骤会保留。",
       "subtitle": "您的 14 天路线图。每一步都会根据您的数据自动勾选。",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "第 {day} 天 / 共 14 天",
       "chooseTitle": "{brand} 的 14 天路线图",
       "chooseTitleNoBrand": "您的 14 天路线图",
-      "chooseAbout": "前两个阶段对每个目标都相同：先设置，再收集一周的数据。之后的步骤随您的目标而定。我们会根据您的数据推荐一个。您可以随时更改，已完成的步骤会保留。",
+      "chooseAbout": "每条路线都通向同一个目标。前两个阶段在每条路线中都相同：先设置，再收集一周数据。之后，步骤按你的路线进行。我们会根据你的数据推荐一条。你可以随时更改，已完成的步骤会保留。",
       "recommended": "推荐",
       "alternative": "备选",
-      "startWith": "从这个目标开始",
-      "managersStart": "Playbook 由管理员或经理开始。下方：推荐目标的步骤，依据您的数据生成。",
-      "previewBelow": "下方：推荐目标的步骤，依据您的数据生成。您现在完成的设置步骤，会在开始后计入。",
-      "changeGoal": "更改目标",
+      "startWith": "从此路线开始",
+      "managersStart": "Playbook 由管理员或经理开始。下方：根据你的数据，推荐路线的步骤。",
+      "previewBelow": "下方：根据你的数据，推荐路线的步骤。现在完成的设置步骤会在开始后计入。",
       "keptHint": "已完成的步骤会保留。",
-      "goalChanged": "目标已更改。已完成的步骤会保留。",
-      "changeFailed": "无法更改目标。请重试。",
+      "goalChanged": "路线已更改。已完成的步骤会保留。",
+      "changeFailed": "无法更改路线。请重试。",
       "recommendedBecause": "我们推荐“{goal}”：",
       "unassigned": "无人",
       "assigneeLabel": "谁来做这一步",
@@ -26004,7 +26002,35 @@
       "retry": "重试",
       "noBrand": "选择一个品牌即可查看其 Playbook。",
       "firstVisit": "· 首次 AI 访问：{date}",
-      "recentVisits": "AI 访问正在到来：最近 7 天 {count} 次。其中有多少成为了客户？两种无需代码的方式，3 分钟即可完成。"
+      "recentVisits": "AI 访问正在到来：最近 7 天 {count} 次。其中有多少成为了客户？两种无需代码的方式，3 分钟即可完成。",
+      "route": "你的路线：",
+      "routeInfo": "每条路线都通向同一个目标。路线决定你先拿下哪些 AI 回答。",
+      "seeAllRoutes": "查看所有路线",
+      "goalLine": "目标：{goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "从 AI 获得更多销售",
+        "about": "让 AI 在更多回答中提到你的产品，再把 AI 带来的访问转化为订单。",
+        "measure": "衡量：AI 访问带来的订单"
+      },
+      "ai_leads": {
+        "name": "从 AI 获得更多演示和注册",
+        "about": "在更多 AI 回答中被提到，再把 AI 带来的人引导到演示和注册页面。",
+        "measure": "衡量：AI 访问带来的演示请求",
+        "grow": "把访问转化为演示",
+        "growAbout": "把新的 AI 访问引导到演示和注册页面，并在第 14 天衡量结果。"
+      },
+      "ai_customers": {
+        "name": "从 AI 获得更多客户",
+        "about": "成为人们做选择时 AI 提到的品牌，再把访问转化为客户。",
+        "measure": "衡量：AI 访问带来的客户"
+      },
+      "ai_signups": {
+        "name": "从 AI 获得更多注册",
+        "about": "在更多关于同类应用的 AI 回答中被提到，再把访问转化为注册。",
+        "measure": "衡量：AI 访问带来的注册"
+      }
     }
   }
 }

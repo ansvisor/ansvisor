@@ -903,6 +903,8 @@
     "allPlatforms": "Alle Plattformen",
     "allRegions": "Alle Regionen",
     "searchPrompts": "Prompts suchen…",
+    "searchPromptsLabel": "Prompts suchen",
+    "closeSearch": "Suche schließen",
     "noPromptsMatch": "Keine passenden Prompts.",
     "sources": "Quellen",
     "sourceAll": "Alle",
@@ -1465,11 +1467,11 @@
       "playbook": {
         "title": "Ihr Playbook",
         "progress": "{goal} · Tag {day} von 14 · {complete} von {total} Schritten erledigt",
-        "choose": "Empfohlenes Ziel: {goal}",
-        "chooseAbout": "Wählen Sie ein 14-Tage-Ziel und erhalten Sie einen Fahrplan, dessen Schritte sich anhand Ihrer Daten selbst abhaken.",
+        "choose": "Empfohlener Weg: {goal}",
+        "chooseAbout": "Wählen Sie einen Weg zu Ihrem Ziel und erhalten Sie einen 14-Tage-Fahrplan, dessen Schritte sich aus Ihren Daten selbst abhaken.",
         "who": "Meist erledigt von: {owner}",
         "goToStep": "Zum Schritt",
-        "chooseGoal": "Ziel wählen"
+        "chooseGoal": "Weg wählen"
       },
       "dataStatus": {
         "building": "Daten werden gesammelt · {have}/{need} Durchläufe",
@@ -16629,6 +16631,7 @@
     "referralTraffic": "KI-Referral-Traffic",
     "topPages": "Meistgecrawlte Seiten",
     "searchPlaceholder": "Nach URL oder Pfad suchen...",
+    "searchLabel": "Nach URL oder Pfad suchen",
     "allPlatforms": "Alle Plattformen",
     "clearFilters": "Filter zurücksetzen",
     "noMatchingVisitsTitle": "Keine passenden Besuche",
@@ -17001,6 +17004,8 @@
       "ordersNone": "Keine Bestellungen aus KI-Besuchen in {range}",
       "ordersLine": "{source}: {orders, plural, one {# Bestellung} other {# Bestellungen}}",
       "ordersLineToday": "{source}: {orders, plural, one {# Bestellung} other {# Bestellungen}} · {today, number} heute",
+      "dealsLine": "HubSpot: {count, plural, one {# gewonnener Deal} other {# gewonnene Deals}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# gewonnener Deal} other {# gewonnene Deals}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor-Tracking",
@@ -20074,7 +20079,8 @@
       "searchPlaceholderSummary": "Nach Prompt-Text filtern…",
       "searchSummary": "Nach Prompt-Text filtern",
       "searchPerception": "Keywords suchen",
-      "closeSearch": "Suche schließen"
+      "closeSearch": "Suche schließen",
+      "searchAnswers": "Prompts durchsuchen"
     },
     "overview": {
       "sectionLabel": "Übersicht über Erwähnungen",
@@ -25633,11 +25639,6 @@
         "short": "Bestenlisten",
         "about": "Die KI baut ihre „beste Tools“-Antworten aus Listen und Ratgebern. Seien Sie dabei."
       },
-      "demand": {
-        "name": "KI-Besuche in Demos und Anmeldungen verwandeln",
-        "short": "Demos & Anmeldungen",
-        "about": "Leiten Sie die Menschen, die die KI auf Ihre Website bringt, weiter zu Ihren Demo- und Anmeldeseiten."
-      },
       "recommend": {
         "name": "Bei Empfehlungsfragen an erster Stelle stehen",
         "short": "Empfehlungen",
@@ -25670,16 +25671,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Ziel: Ihr Anteil an den KI-Shopping-Regalen",
-      "category_visibility": "Ziel: Ihre Sichtbarkeit bei Kategoriefragen",
-      "prompts_won": "Ziel: Prompts, die Sie gegen Ihren Rivalen gewinnen",
-      "comparison_visibility": "Ziel: Ihre Sichtbarkeit bei Vergleichsfragen",
-      "lists_present": "Ziel: die Listen, auf denen Sie stehen",
-      "ai_lead_rate": "Ziel: Demo-Anfragen aus KI-Besuchen",
-      "recommend_rank": "Ziel: Ihre Position bei Empfehlungsfragen",
-      "positive_share": "Ziel: wie positiv die KI Sie erwähnt",
-      "feature_visibility": "Ziel: Ihre Sichtbarkeit bei Funktionsfragen",
-      "alternative_visibility": "Ziel: Ihre Sichtbarkeit bei Alternativfragen"
+      "shelf_share": "Gemessen an: Ihr Anteil an den KI-Shopping-Regalen",
+      "category_visibility": "Gemessen an: Ihre Sichtbarkeit bei Kategoriefragen",
+      "prompts_won": "Gemessen an: Prompts, die Sie gegen Ihren Rivalen gewinnen",
+      "comparison_visibility": "Gemessen an: Ihre Sichtbarkeit bei Vergleichsfragen",
+      "lists_present": "Gemessen an: die Listen, auf denen Sie stehen",
+      "recommend_rank": "Gemessen an: Ihre Position bei Empfehlungsfragen",
+      "positive_share": "Gemessen an: wie positiv die KI Sie erwähnt",
+      "feature_visibility": "Gemessen an: Ihre Sichtbarkeit bei Funktionsfragen",
+      "alternative_visibility": "Gemessen an: Ihre Sichtbarkeit bei Alternativfragen"
     },
     "steps": {
       "topics": {
@@ -26005,30 +26005,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# Prompt-Vorschlag bereit} other {# Prompt-Vorschläge bereit}}",
-      "seeAllGoals": "Alle Ziele ansehen",
       "backToPlaybook": "Zurück zu meinem Playbook",
       "inProgress": "Läuft",
-      "seeSteps": "Schritte dieses Ziels ansehen",
+      "seeSteps": "Schritte dieses Wegs ansehen",
       "hideSteps": "Schritte ausblenden",
-      "continueGoal": "Mit diesem Ziel weitermachen",
-      "switchToGoal": "Zu diesem Ziel wechseln",
-      "managersChange": "Ein Admin oder Manager kann das Ziel wechseln. Erledigte Schritte bleiben erhalten.",
+      "continueGoal": "Mit diesem Weg weitermachen",
+      "switchToGoal": "Zu diesem Weg wechseln",
+      "managersChange": "Ein Admin oder Manager kann den Weg wechseln. Erledigte Schritte bleiben erhalten.",
       "subtitle": "Ihr 14-Tage-Fahrplan. Jeder Schritt wird anhand Ihrer Daten automatisch abgehakt.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Tag {day} von 14",
       "chooseTitle": "Ein 14-Tage-Fahrplan für {brand}",
       "chooseTitleNoBrand": "Ihr 14-Tage-Fahrplan",
-      "chooseAbout": "Die ersten beiden Phasen sind für jedes Ziel gleich: Einrichtung, dann eine Woche Daten. Danach richten sich die Schritte nach Ihrem Ziel. Wir empfehlen eines anhand Ihrer Daten. Sie können es jederzeit ändern, erledigte Schritte bleiben erhalten.",
+      "chooseAbout": "Jeder Weg führt zum selben Ziel. Die ersten beiden Phasen sind für jeden Weg gleich: Einrichtung, dann eine Woche Daten. Danach richten sich die Schritte nach Ihrem Weg. Wir empfehlen einen anhand Ihrer Daten. Sie können ihn jederzeit ändern, erledigte Schritte bleiben erhalten.",
       "recommended": "Empfohlen",
       "alternative": "Alternative",
-      "startWith": "Mit diesem Ziel starten",
-      "managersStart": "Ein Admin oder Manager startet das Playbook. Unten: die Schritte des empfohlenen Ziels, wie Ihre Daten sie ergeben.",
-      "previewBelow": "Unten: die Schritte des empfohlenen Ziels, wie Ihre Daten sie ergeben. Einrichtungsschritte, die Sie jetzt abschließen, zählen nach dem Start mit.",
-      "changeGoal": "Ziel ändern",
+      "startWith": "Mit diesem Weg starten",
+      "managersStart": "Ein Admin oder Manager startet das Playbook. Unten: die Schritte des empfohlenen Wegs, wie Ihre Daten sie zeigen.",
+      "previewBelow": "Unten: die Schritte des empfohlenen Wegs, wie Ihre Daten sie zeigen. Einrichtungsschritte, die Sie jetzt erledigen, zählen ab dem Start.",
       "keptHint": "Erledigte Schritte bleiben erhalten.",
-      "goalChanged": "Ziel geändert. Erledigte Schritte bleiben erhalten.",
-      "changeFailed": "Das Ziel konnte nicht geändert werden. Versuchen Sie es erneut.",
+      "goalChanged": "Weg geändert. Erledigte Schritte bleiben erhalten.",
+      "changeFailed": "Der Weg konnte nicht geändert werden. Versuchen Sie es erneut.",
       "recommendedBecause": "Wir empfehlen „{goal}“:",
       "unassigned": "Niemand",
       "assigneeLabel": "Wer diesen Schritt übernimmt",
@@ -26066,7 +26064,35 @@
       "retry": "Erneut versuchen",
       "noBrand": "Wählen Sie eine Marke, um ihr Playbook zu sehen.",
       "firstVisit": "· erster KI-Besuch am {date}",
-      "recentVisits": "KI-Besuche kommen herein: {count} in den letzten 7 Tagen. Wie viele wurden zu Kunden? Zwei Wege ohne Code, 3 Minuten."
+      "recentVisits": "KI-Besuche kommen herein: {count} in den letzten 7 Tagen. Wie viele wurden zu Kunden? Zwei Wege ohne Code, 3 Minuten.",
+      "route": "Ihr Weg:",
+      "routeInfo": "Jeder Weg führt zum selben Ziel. Der Weg legt fest, welche KI-Antworten Sie zuerst gewinnen.",
+      "seeAllRoutes": "Alle Wege ansehen",
+      "goalLine": "Ziel: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "Mehr Verkäufe aus KI",
+        "about": "Lassen Sie Ihre Produkte in mehr KI-Antworten nennen und machen Sie aus den Besuchen, die KI schickt, Bestellungen.",
+        "measure": "Gemessen an: Bestellungen aus KI-Besuchen"
+      },
+      "ai_leads": {
+        "name": "Mehr Demos und Anmeldungen aus KI",
+        "about": "Werden Sie in mehr KI-Antworten genannt und leiten Sie die Besucher aus KI zu Ihren Demo- und Anmeldeseiten.",
+        "measure": "Gemessen an: Demo-Anfragen aus KI-Besuchen",
+        "grow": "Besuche in Demos verwandeln",
+        "growAbout": "Leiten Sie die neuen KI-Besuche zu Ihren Demo- und Anmeldeseiten und messen Sie das Ergebnis an Tag 14."
+      },
+      "ai_customers": {
+        "name": "Mehr Kunden aus KI",
+        "about": "Seien Sie die Marke, die KI bei der Auswahl nennt, und machen Sie aus den Besuchen Kunden.",
+        "measure": "Gemessen an: Kunden aus KI-Besuchen"
+      },
+      "ai_signups": {
+        "name": "Mehr Anmeldungen aus KI",
+        "about": "Werden Sie in mehr KI-Antworten zu Apps wie Ihrer genannt und machen Sie aus den Besuchen Anmeldungen.",
+        "measure": "Gemessen an: Anmeldungen aus KI-Besuchen"
+      }
     }
   }
 }
