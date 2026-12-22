@@ -51,7 +51,13 @@ import {
   type TrafficAiValue,
 } from '@/lib/traffic-ai-value';
 import type { ConversionRate } from '@/lib/traffic-conversions';
-import { MetricCard, Sparkline } from '../(brand-visibility)/insights/_kpi-cards';
+import {
+  KPI_TREND_TINTS,
+  MetricCard,
+  Sparkline,
+  TREND_TINT,
+  type KpiTint,
+} from '../(brand-visibility)/insights/_kpi-cards';
 import type { Change } from '../(brand-visibility)/insights/kpi-format';
 import { assistantColor } from './_ai-value-chart';
 
@@ -69,6 +75,14 @@ export function useChangeDelta() {
     if (change.kind === 'low') return { text: t('lowSample'), tone: 'neutral' };
     return { text: formatPctChange(change.pct), tone: change.pct > 0 ? 'good' : 'bad' };
   };
+}
+
+/**
+ * A KPI card's stripe on the rail: the change's colour, as on Visibility's
+ * Overview. No change, or Low sample, is no comparison: the plain stripe.
+ */
+export function changeTint(change: VisitChange): KpiTint | typeof TREND_TINT {
+  return change.kind === 'none' || change.kind === 'low' ? KPI_TREND_TINTS.none : TREND_TINT;
 }
 
 /** The UTC day the page reads as today, for "3 today". */
@@ -195,7 +209,8 @@ export function AiValueCard({
   const ordersLine = useOrdersLine();
 
   const revenueHead = { label: t('aiRevenue'), tooltip: t('aiRevenueTip'), icon: Banknote };
-  if (!value || !mode || mode === 'none') return <MetricCard {...revenueHead} value="—" />;
+  if (!value || !mode || mode === 'none')
+    return <MetricCard {...revenueHead} value="—" tint={KPI_TREND_TINTS.none} />;
 
   const freshGa = value.through
     ? t('freshGa', { day: formatGoogleDays(value.through, value.through, locale) })
@@ -205,13 +220,15 @@ export function AiValueCard({
 
   if (mode === 'gaRevenue') {
     const { revenue, transactions, sessions } = value.ai;
-    const change = delta(revenueChange(value));
+    const raw = revenueChange(value);
+    const change = delta(raw);
     const per = perSession(revenue, sessions);
     return (
       <MetricCard
         {...revenueHead}
         value={formatAmount(revenue)}
         delta={change}
+        tint={changeTint(raw)}
         sub={
           revenue === 0 && transactions === 0
             ? t('revenueNone', { range: range.label, sessions })
@@ -234,7 +251,8 @@ export function AiValueCard({
   if (mode === 'snippetRevenue') {
     const amounts = orderRevenue(value);
     const orders = ordersTotal(value);
-    const change = delta(orderRevenueChange(value));
+    const raw = orderRevenueChange(value);
+    const change = delta(raw);
     const via = orderVia(value) ?? 'tracking';
     // Per visit only from the snippet's own visits, in one currency.
     const per =
@@ -247,6 +265,7 @@ export function AiValueCard({
         {...revenueHead}
         value={amounts.length ? formatCurrencies(amounts) : formatAmount(0)}
         delta={change}
+        tint={changeTint(raw)}
         sub={
           orders === 0
             ? t('ordersNone', { range: range.label })
@@ -275,7 +294,8 @@ export function AiValueCard({
   // on, Analytics' key events beside them; never added together.
   const source = demandSource(value);
   const total = demandTotal(value);
-  const change = delta(demandChange(value));
+  const raw = demandChange(value);
+  const change = delta(raw);
   const { sessions, keyEvents, keyEventSessions } = value.ai;
   const rateKnown = keyEventSessions > 0 || keyEvents === 0;
   const rate = rateKnown ? formatShare(keyEventSessions, sessions) : null;
@@ -305,6 +325,7 @@ export function AiValueCard({
       icon={Target}
       value={formatNumber(total)}
       delta={change}
+      tint={changeTint(raw)}
       sub={
         total === 0
           ? t('demandNone', { range: range.label, sessions })

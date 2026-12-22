@@ -1170,6 +1170,8 @@
       "route": "/dashboard/traffic",
       "keywords": [
         "ai traffic and revenue",
+        "traffic metric row arrows",
+        "card stripe colour",
         "ai referral traffic",
         "ai traffic analytics",
         "ai visits",
@@ -1189,7 +1191,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -1209,7 +1211,7 @@
         },
         {
           "heading": "Summary line and cards",
-          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days."
+          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
         },
         {
           "heading": "AI revenue or Demand from AI",
@@ -7334,7 +7336,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -7342,7 +7344,7 @@
         },
         {
           "heading": "Areas and their pages",
-          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
+          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Reports** sits at the bottom, above **MCP**.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",
@@ -8035,7 +8037,7 @@
         },
         {
           "heading": "Total score",
-          "text": "The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as \"+8 since\" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the 49 signals were evaluated."
+          "text": "The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as \"+8 since\" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the rubric's signals were evaluated."
         },
         {
           "heading": "Citations dropped after the text changed",
@@ -8079,7 +8081,7 @@
         },
         {
           "heading": "Google AI Overviews & AI Mode eligibility",
-          "text": "This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the 49 signals.\n\n- **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.\n- **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.\n- **Googlebot can read the page**: robots.txt lets it in, and a request as Googlebot gets the page.\n- **Main text in the page's HTML**: not added by JavaScript only, or shown in images.\n- **Dates agree**: the date on the page, datePublished, dateModified and the sitemap's lastmod."
+          "text": "This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the signals.\n\n- **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.\n- **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.\n- **Googlebot can read the page**: robots.txt lets it in, and a request as Googlebot gets the page.\n- **Main text in the page's HTML**: not added by JavaScript only, or shown in images.\n- **Dates agree**: the date on the page, datePublished, dateModified and the sitemap's lastmod."
         },
         {
           "heading": "Can't verify and Mark fixed",
@@ -8145,11 +8147,11 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
-          "text": "**Site Audit** checks how ready a page is to be cited by AI answer engines. It fetches the page, runs 49 signals in five categories, scores the page out of 100 and writes fixes for what failed. You find it in the sidebar under **Execution**, after **Content**. It is on every plan."
+          "text": "**Site Audit** checks how ready a page is to be cited by AI answer engines. It fetches the page, runs 50+ signals in five categories, scores the page out of 100 and writes fixes for what failed. You find it in the sidebar under **Execution**, after **Content**. It is on every plan."
         },
         {
           "heading": "Start an audit",
@@ -8157,7 +8159,7 @@
         },
         {
           "heading": "While it runs",
-          "text": "The report opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 49 signals…** and **Generating AI recommendations…**. An audit usually takes about 30 seconds. If it is still running after two minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again."
+          "text": "The report opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 50+ signals…** and **Generating AI recommendations…**. An audit usually takes about 30 seconds. If it is still running after two minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again."
         },
         {
           "heading": "Other ways to start an audit",

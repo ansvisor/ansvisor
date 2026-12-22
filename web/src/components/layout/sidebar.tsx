@@ -45,6 +45,7 @@ import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { NavIcon } from '@/components/layout/nav-icon';
 import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
+import { FootNavLink } from '@/components/layout/foot-nav-link';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
@@ -255,6 +256,11 @@ export function Sidebar() {
       ...group,
       items: group.items.filter((item) => !(showModes && item.href === CHAT_HREF)),
     }))
+    .filter((group) => group.items.length > 0);
+  // Reports, at the menu's foot above Connect AI apps rather than in its group (NavItem.foot).
+  const footItems = visibleNav.flatMap((group) => group.items).filter((item) => item.foot);
+  const groupNav = visibleNav
+    .map((group) => ({ ...group, items: group.items.filter((item) => !item.foot) }))
     .filter((group) => group.items.length > 0);
   // The menu's dots and the Action Center's count.
   const dots = useMenuDots(nav, compact);
@@ -525,7 +531,7 @@ export function Sidebar() {
               {onSettings ? (
                 <SidebarSettingsMenu compact={compact} prefetchOnIntent={prefetchOnIntent} />
               ) : (
-                visibleNav.map((group, i) => (
+                groupNav.map((group, i) => (
                   <div key={i} className="mb-4">
                     {/* A titled group's label. Groups don't fold: the menu is short,
                 every area one line. Icons alone (compact) have no titles. */}
@@ -816,6 +822,9 @@ export function Sidebar() {
             </p>
           )}
           {/* Off the viewer's menu (menu access), only the button goes: MCP still works. */}
+          {footItems.map((item) => (
+            <FootNavLink key={item.href} item={item} compact={compact} />
+          ))}
           {showsConnectAiApps(hiddenSections) && <ConnectAiAppsItem compact={compact} />}
           {/* Collapse, theme and pin, side by side (one under another as icons
               alone). Named for screen readers only: the owner asked for no

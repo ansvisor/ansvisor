@@ -166,6 +166,18 @@ describe('the menu', () => {
     expect(link('/dashboard/action-center/today')).toBeNull();
   });
 
+  it('shows Reports at the menu’s foot, right above MCP, out of EXECUTION', async () => {
+    await render();
+    const reports = link('/dashboard/reports');
+    expect(reports).not.toBeNull();
+    // Not among EXECUTION's areas: in the foot, beside Connect AI apps.
+    expect(reports?.closest('nav')).toBeNull();
+    expect(reports?.hasAttribute('data-nav-foot')).toBe(true);
+    const mcp = container.querySelector('[data-action="connect-ai-apps.open"]');
+    expect(reports?.parentElement).toBe(mcp?.parentElement);
+    expect(reports?.nextElementSibling).toBe(mcp);
+  });
+
   it('keeps Ads last in ANALYTICS, with its New pill, only with Ads on', async () => {
     await render({ ads: true });
     const all = rows();

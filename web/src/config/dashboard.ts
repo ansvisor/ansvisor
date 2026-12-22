@@ -98,6 +98,13 @@ export interface NavItem {
   requiresAds?: boolean;
   /** An outlined "New" pill after the label (NewPill), for a new area: Ads. */
   newPill?: boolean;
+  /**
+   * Shown at the foot of the menu, above Connect AI apps (MCP), not in its
+   * group: Reports (owner, 2026-12-22), so EXECUTION is the three areas
+   * that do the work. It stays in its group everywhere else (menu access,
+   * the sections' lists).
+   */
+  foot?: boolean;
 }
 
 export interface NavGroup {
@@ -114,7 +121,8 @@ export interface NavGroup {
  * the Action Center first, as a group of its own tabs (Today, Actions,
  * Signals, Agents, at its own address so its menu section, links and Chat's
  * routes stay, only with the new Chat on and a plan with agents, and
- * History), then Content, Site Audit and Reports.
+ * History), then Content and Site Audit. Reports is EXECUTION's too, but
+ * shown at the foot of the menu, above Connect AI apps (owner, 2026-12-22).
  *
  * The brands page has no item here: the brand switcher above the menu opens
  * it ("Show My All Brands") and the selected brand's settings.
@@ -284,6 +292,7 @@ export const dashboardNav: NavGroup[] = [
         title: 'Reports',
         href: '/dashboard/reports',
         icon: FileBarChart,
+        foot: true,
       },
     ],
   },
