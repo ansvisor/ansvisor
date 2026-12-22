@@ -1,5 +1,5 @@
 /**
- * Authority-category signal evaluators (8 signals; technical-terms is deferred
+ * Authority-category signal evaluators (9 signals; technical-terms is deferred
  * to a later LLM phase). See structure.js for the evaluator shape.
  */
 
@@ -196,6 +196,75 @@ export const freshness = {
   },
 };
 
+const OLDEST_YEAR_READ = 1990;
+const YEAR = String.raw`(?:19|20)\d{2}`;
+const YEAR_START = String.raw`(?<![\p{Script=Latin}\d#$€£¥₺]|[$€£¥₺]\s|[$€£¥₺]\d+\s?[-–—]\s?|\d:)`;
+const QUANTITY = String.raw`(?:[.,]\d+)?\s?(?:[€₺%](?!\d)|(?:TL|watts?|mAh|mg|ml|kcal|calories?|kalori|psi|rpm|nits|lumens?|words?)(?!\p{L}))`;
+const YEAR_END = String.raw`(?!\p{Script=Latin}|[\d+]|['’]?l[ae]r|${QUANTITY})`;
+const MONTH = String.raw`(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\p{L}*\.?`;
+
+const ORIGIN_YEARS = [
+  String.raw`(?<!\p{L})(?:since|founded|established|est\.?|launched|born)\s(?:in\s)?(?:(?:early|mid|late|${MONTH})[\s-])?${YEAR}(?!\d)`,
+  String.raw`(?<!\d)${YEAR}(?:['’]?[dt][ae]n|\s(?:yilindan|senesinden))\s(?:beri|bu\syana|itibaren|günümüze|bugüne)`,
+  String.raw`(?<!\d)${YEAR}(?:['’]?[dt][ae]|\s(?:yilinda|senesinde))\skurul`,
+  String.raw`(?<!\p{L})kuruluş(?:\syili)?:?\s${YEAR}(?!\d)`,
+].map((source) => new RegExp(source, 'giu'));
+const YEAR_RANGE = new RegExp(
+  String.raw`${YEAR_START}(${YEAR})\s?[-–—/]\s?(${YEAR}(?!\d)|\d{2}(?!\d)|present|today|now|günümüz|bugün)`,
+  'giu',
+);
+const LONE_YEAR = new RegExp(`${YEAR_START}${YEAR}${YEAR_END}`, 'giu');
+
+function rangeEnd(start, end, currentYear) {
+  if (!/^\d+$/.test(end)) return currentYear;
+  const year = Number(end.length === 2 ? start.slice(0, 2) + end : end);
+  return Math.max(Number(start), year);
+}
+
+function newestYear(raw, currentYear) {
+  let text = raw.normalize('NFKC').replace(/[İı]/g, 'i').replace(/\s+/g, ' ');
+  for (const origin of ORIGIN_YEARS) text = text.replace(origin, ' ');
+
+  const years = [];
+  text = text.replace(YEAR_RANGE, (_, start, end) => {
+    years.push(rangeEnd(start, end, currentYear));
+    return ' ';
+  });
+  for (const [match] of text.matchAll(LONE_YEAR)) {
+    if (Number(match) <= currentYear + 1) years.push(Number(match));
+  }
+  const newest = Math.max(...years);
+  return newest >= OLDEST_YEAR_READ ? newest : null;
+}
+
+export const staleYear = {
+  key: 'stale-year',
+  evaluate(ctx) {
+    const currentYear = new Date(ctx.now).getUTCFullYear();
+    const named = [
+      ['title', ctx.$('head title').first().text()],
+      ['H1', ctx.$('h1').first().text()],
+      ['og:title', metaContent(ctx, 'og:title') ?? ''],
+    ]
+      .map(([field, text]) => ({ field, year: newestYear(text, currentYear) }))
+      .filter(({ year }) => year !== null);
+    if (named.length === 0) return { status: 'pass', score: 1, evidence: {} };
+
+    const year = Math.max(...named.map((n) => n.year));
+    const fields = named.filter((n) => n.year === year).map((n) => n.field);
+    const age = currentYear - year;
+    if (age <= 0) return { status: 'pass', score: 1, evidence: { year, fields } };
+
+    const where = new Intl.ListFormat('en').format(fields);
+    const reason = `The newest year named is ${year}, in the ${where}. The audit ran in ${currentYear}.`;
+    return {
+      status: age === 1 ? 'warn' : 'fail',
+      score: age === 1 ? 0.5 : 0,
+      evidence: { year, fields, reason },
+    };
+  },
+};
+
 export const authoritySignals = [
   outboundAuthorityLinks,
   citationDensity,
@@ -204,4 +273,5 @@ export const authoritySignals = [
   authorByline,
   dateMarkup,
   freshness,
+  staleYear,
 ];
