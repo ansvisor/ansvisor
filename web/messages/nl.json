@@ -903,6 +903,8 @@
     "allPlatforms": "Alle platforms",
     "allRegions": "Alle regio's",
     "searchPrompts": "Zoek prompts…",
+    "searchPromptsLabel": "Zoek prompts",
+    "closeSearch": "Zoeken sluiten",
     "noPromptsMatch": "Geen overeenkomende prompts.",
     "sources": "Bronnen",
     "sourceAll": "Alles",
@@ -16619,6 +16621,7 @@
     "referralTraffic": "AI-verwijzingsverkeer",
     "topPages": "Meest gecrawlde pagina's",
     "searchPlaceholder": "Zoeken op URL of pad...",
+    "searchLabel": "Zoeken op URL of pad",
     "allPlatforms": "Alle platforms",
     "clearFilters": "Filters wissen",
     "noMatchingVisitsTitle": "Geen overeenkomende bezoeken",
@@ -20064,7 +20067,8 @@
       "searchPlaceholderSummary": "Filter op Prompttekst…",
       "searchSummary": "Filter op Prompttekst",
       "searchPerception": "Zoekwoorden zoeken",
-      "closeSearch": "Zoeken sluiten"
+      "closeSearch": "Zoeken sluiten",
+      "searchAnswers": "Prompts zoeken"
     },
     "overview": {
       "sectionLabel": "Overzicht van vermeldingen",

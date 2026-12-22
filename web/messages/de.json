@@ -903,6 +903,8 @@
     "allPlatforms": "Alle Plattformen",
     "allRegions": "Alle Regionen",
     "searchPrompts": "Prompts suchen…",
+    "searchPromptsLabel": "Prompts suchen",
+    "closeSearch": "Suche schließen",
     "noPromptsMatch": "Keine passenden Prompts.",
     "sources": "Quellen",
     "sourceAll": "Alle",
@@ -16629,6 +16631,7 @@
     "referralTraffic": "KI-Referral-Traffic",
     "topPages": "Meistgecrawlte Seiten",
     "searchPlaceholder": "Nach URL oder Pfad suchen...",
+    "searchLabel": "Nach URL oder Pfad suchen",
     "allPlatforms": "Alle Plattformen",
     "clearFilters": "Filter zurücksetzen",
     "noMatchingVisitsTitle": "Keine passenden Besuche",
@@ -20074,7 +20077,8 @@
       "searchPlaceholderSummary": "Nach Prompt-Text filtern…",
       "searchSummary": "Nach Prompt-Text filtern",
       "searchPerception": "Keywords suchen",
-      "closeSearch": "Suche schließen"
+      "closeSearch": "Suche schließen",
+      "searchAnswers": "Prompts durchsuchen"
     },
     "overview": {
       "sectionLabel": "Übersicht über Erwähnungen",

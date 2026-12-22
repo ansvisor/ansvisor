@@ -36,7 +36,7 @@ Each figure is compared with the period of the same length just before. Below 30
 
 - **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.
 - **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.
-- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.
+- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Its search button (**Search by URL or path**) opens a box to search it by address; filter it by platform.
 - **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same.
 
 ## Summary line and cards

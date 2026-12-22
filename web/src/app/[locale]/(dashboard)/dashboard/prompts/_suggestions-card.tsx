@@ -22,7 +22,6 @@ import {
   SearchCheck,
   Shield,
   Radar,
-  Search as SearchIcon,
   Trash2,
   BarChart3,
   Clock,
@@ -36,7 +35,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Filter, Languages } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -989,13 +988,14 @@ export function SuggestionsCard({
             <p className="text-xs text-muted-foreground">{t('description')}</p>
           </div>
           {loaded && suggestions.length > 0 && (
-            <div className="relative w-full sm:w-80 lg:w-96" data-slot="suggestions-search">
-              <SearchIcon className="absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
+            // A small search button that opens the field (owner, 22 Dec 2026).
+            <div data-slot="suggestions-search">
+              <CollapsedSearch
+                label={tCommon('searchPromptsLabel')}
+                closeLabel={tCommon('closeSearch')}
                 placeholder={tCommon('searchPrompts')}
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="h-9 ps-8 text-sm"
+                onChange={setSearch}
               />
             </div>
           )}

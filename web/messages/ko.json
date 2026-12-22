@@ -903,6 +903,8 @@
     "allPlatforms": "모든 플랫폼",
     "allRegions": "모든 지역",
     "searchPrompts": "Prompts 검색…",
+    "searchPromptsLabel": "Prompts 검색",
+    "closeSearch": "검색 닫기",
     "noPromptsMatch": "일치하는 Prompts가 없습니다.",
     "sources": "출처",
     "sourceAll": "전체",
@@ -16594,6 +16596,7 @@
     "referralTraffic": "AI 추천 트래픽",
     "topPages": "가장 많이 크롤링된 페이지",
     "searchPlaceholder": "URL 또는 경로로 검색...",
+    "searchLabel": "URL 또는 경로로 검색",
     "allPlatforms": "모든 플랫폼",
     "clearFilters": "필터 지우기",
     "noMatchingVisitsTitle": "일치하는 방문 없음",
@@ -20039,7 +20042,8 @@
       "searchPlaceholderSummary": "Prompt 텍스트로 필터…",
       "searchSummary": "Prompt 텍스트로 필터",
       "searchPerception": "키워드 검색",
-      "closeSearch": "검색 닫기"
+      "closeSearch": "검색 닫기",
+      "searchAnswers": "프롬프트 검색"
     },
     "overview": {
       "sectionLabel": "언급 개요",

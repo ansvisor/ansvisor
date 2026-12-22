@@ -87,7 +87,7 @@ import { formatNumber } from '@/lib/format';
 import { visitChange } from '@/lib/traffic-change';
 import { browserStorage, readTrafficRange, writeTrafficRange } from '@/lib/traffic-range';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import {
   Select,
   SelectContent,
@@ -182,21 +182,20 @@ function TrafficFilterBar({
   isLoading: boolean;
 }) {
   const t = useTranslations('traffic');
+  const tCommon = useTranslations('common');
   const hasActiveFilters = filters.platform || filters.search;
   const platformItems = getPlatformFilterItems(platforms, t('allPlatforms'));
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="relative flex-1 min-w-[240px]">
-        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-        <Input
-          type="text"
-          placeholder={t('searchPlaceholder')}
-          value={searchInput}
-          onChange={(e) => onSearchInputChange(e.target.value)}
-          className="ps-9 h-9 text-sm"
-        />
-      </div>
+      {/* A small search button that opens the field (owner, 22 Dec 2026). */}
+      <CollapsedSearch
+        label={t('searchLabel')}
+        closeLabel={tCommon('closeSearch')}
+        placeholder={t('searchPlaceholder')}
+        value={searchInput}
+        onChange={onSearchInputChange}
+      />
 
       <Select
         value={filters.platform || ''}

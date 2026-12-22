@@ -903,6 +903,8 @@
     "allPlatforms": "Toutes les plateformes",
     "allRegions": "Toutes les régions",
     "searchPrompts": "Rechercher des Prompts…",
+    "searchPromptsLabel": "Rechercher des Prompts",
+    "closeSearch": "Fermer la recherche",
     "noPromptsMatch": "Aucun Prompt ne correspond.",
     "sources": "Sources",
     "sourceAll": "Toutes",
@@ -16632,6 +16634,7 @@
     "referralTraffic": "Trafic référent IA",
     "topPages": "Pages les plus explorées",
     "searchPlaceholder": "Rechercher par URL ou chemin…",
+    "searchLabel": "Rechercher par URL ou chemin",
     "allPlatforms": "Toutes les plateformes",
     "clearFilters": "Effacer les filtres",
     "noMatchingVisitsTitle": "Aucune visite correspondante",
@@ -20077,7 +20080,8 @@
       "searchPlaceholderSummary": "Filtrer par texte du Prompt…",
       "searchSummary": "Filtrer par texte du Prompt",
       "searchPerception": "Rechercher des mots-clés",
-      "closeSearch": "Fermer la recherche"
+      "closeSearch": "Fermer la recherche",
+      "searchAnswers": "Rechercher des Prompts"
     },
     "overview": {
       "sectionLabel": "Aperçu des Mentions",

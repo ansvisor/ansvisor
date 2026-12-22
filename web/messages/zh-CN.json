@@ -903,6 +903,8 @@
     "allPlatforms": "所有平台",
     "allRegions": "所有地区",
     "searchPrompts": "搜索 Prompts…",
+    "searchPromptsLabel": "搜索 Prompts",
+    "closeSearch": "关闭搜索",
     "noPromptsMatch": "未找到匹配的 Prompts。",
     "sources": "来源",
     "sourceAll": "全部",
@@ -16567,6 +16569,7 @@
     "referralTraffic": "AI 引荐流量",
     "topPages": "被抓取最多的页面",
     "searchPlaceholder": "按 URL 或路径搜索...",
+    "searchLabel": "按 URL 或路径搜索",
     "allPlatforms": "所有平台",
     "clearFilters": "清除筛选",
     "noMatchingVisitsTitle": "未找到匹配的访问",
@@ -20012,7 +20015,8 @@
       "searchPlaceholderSummary": "按 Prompt 文本筛选…",
       "searchSummary": "按 Prompt 文本筛选",
       "searchPerception": "搜索关键词",
-      "closeSearch": "关闭搜索"
+      "closeSearch": "关闭搜索",
+      "searchAnswers": "搜索 Prompt"
     },
     "overview": {
       "sectionLabel": "提及概览",

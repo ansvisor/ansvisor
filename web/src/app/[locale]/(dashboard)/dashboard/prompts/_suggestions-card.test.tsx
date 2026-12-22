@@ -10,6 +10,13 @@ import { SuggestionsCard } from './_suggestions-card';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
 
+/** The search opens from its small button (owner, 22 Dec 2026): click it, then the field. */
+function openSearch(root: ParentNode): HTMLInputElement {
+  const button = root.querySelector<HTMLButtonElement>('button[aria-label="Search prompts"]');
+  if (button) act(() => button.click());
+  return root.querySelector<HTMLInputElement>('input[placeholder="Search prompts…"]')!;
+}
+
 (
   globalThis as typeof globalThis & {
     IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -756,7 +763,8 @@ describe('SuggestionsCard — layout (2026-12-11)', () => {
     await render(3);
     const header = container.querySelector('[data-slot="card-header"]')!;
     const search = header.querySelector('[data-slot="suggestions-search"]')!;
-    expect(search.querySelector('input')?.placeholder).toMatch(/^Search prompts/);
+    // A small search button that opens the field (owner, 22 Dec 2026).
+    expect(openSearch(search).placeholder).toMatch(/^Search prompts/);
     // On the title's row, not in the toolbar below it.
     expect(search.parentElement?.textContent).toContain('Prompt Suggestions');
     const toolbar = header.querySelector('[data-slot="suggestions-toolbar"]')!;
@@ -1235,9 +1243,7 @@ describe('SuggestionsCard — editing before adding', () => {
   it('finds an edited suggestion by its new words', async () => {
     await render(2);
     await edit(1, 'decaf beans delivered');
-    const search = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    )!;
+    const search = openSearch(container);
     await act(async () => type(search, 'decaf'));
     expect(rows()).toHaveLength(1);
   });
