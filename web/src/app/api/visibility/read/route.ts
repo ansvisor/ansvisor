@@ -6,6 +6,8 @@ import {
   getCitationGaps,
   getCitationOutreach,
   getCitationsOverview,
+  getCitationYoutube,
+  getCitationYoutubePrompts,
 } from '@/lib/actions/citations';
 import { getCompetitors } from '@/lib/actions/competitor';
 import { getDataHealth } from '@/lib/actions/data-health';
@@ -76,6 +78,8 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   citationGaps: getCitationGaps,
   citationClassTrend: getCitationClassTrend,
   citationOutreach: getCitationOutreach,
+  citationYoutube: getCitationYoutube,
+  citationYoutubePrompts: getCitationYoutubePrompts,
   hasCitations: brandHasCitations,
   shoppingMarket: getBrandMarketCountries,
   shoppingFilterOptions: getShoppingFilterOptions,

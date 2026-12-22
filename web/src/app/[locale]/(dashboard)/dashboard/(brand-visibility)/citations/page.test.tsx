@@ -7,6 +7,7 @@ import type {
   CitationDomainRow,
   CitationOutreach,
   CitationsOverview,
+  CitationYoutube,
 } from '@/lib/actions/citations';
 import type { SourceCategory } from '@/lib/citations/classify';
 import { readSheetStatus, writeGoogleSheet } from '@/lib/integrations-client';
@@ -27,10 +28,14 @@ const {
   getBrandFilterOptions,
   getCitationGaps,
   getCitationOutreach,
+  getCitationYoutube,
+  getCitationYoutubePrompts,
   getCitationClassTrend,
   getTopics,
   getBrandPrompts,
 } = vi.hoisted(() => ({
+  getCitationYoutube: vi.fn(),
+  getCitationYoutubePrompts: vi.fn(),
   getCitationClassTrend: vi.fn(async (): Promise<unknown> => null),
   getCitationsOverview: vi.fn(),
   getBrandFilterOptions: vi.fn(),
@@ -43,6 +48,8 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationsOverview,
   getCitationGaps,
   getCitationOutreach,
+  getCitationYoutube,
+  getCitationYoutubePrompts,
   getCitationClassTrend,
   brandHasCitations: vi.fn(async () => true),
   getTopics,
@@ -157,6 +164,33 @@ async function render(scope: string, query = '') {
   });
 }
 
+const VIDEO = 'dQw4w9WgXcQ';
+const youtubeList: CitationYoutube = {
+  videos: [
+    {
+      videoId: VIDEO,
+      url: `https://www.youtube.com/watch?v=${VIDEO}`,
+      title: 'Running shoe guide',
+      citations: 8,
+      answers: 7,
+      models: ['gpt-5'],
+      urls: [`https://www.youtube.com/watch?v=${VIDEO}`, `https://youtu.be/${VIDEO}`],
+      isShort: false,
+    },
+  ],
+  pages: [
+    {
+      url: 'https://www.youtube.com/@Acme',
+      title: 'Acme',
+      channel: '@acme',
+      citations: 2,
+      answers: 2,
+      models: ['gpt-5'],
+    },
+  ],
+  totals: { citations: 10, results: 40 },
+};
+
 function card(title: string): string {
   const cards = [...container.querySelectorAll('[data-slot="card"]')];
   const found = cards.find((c) => c.textContent?.startsWith(title));
@@ -168,6 +202,10 @@ beforeEach(() => {
   getCitationsOverview.mockReset();
   getCitationGaps.mockReset().mockResolvedValue(noGaps);
   getCitationOutreach.mockReset().mockResolvedValue(outreachList);
+  getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
+  getCitationYoutubePrompts
+    .mockReset()
+    .mockResolvedValue([{ promptId: 'p1', promptText: 'how to pick running shoes', answers: 3 }]);
   getBrandFilterOptions.mockReset().mockResolvedValue({
     regions: [],
     models: ['chatgpt-web', 'gpt-5-chat-latest', 'perplexity-web'],
@@ -465,15 +503,16 @@ describe('CitationsPage: Export CSV', () => {
 // Source Types left the card: Source classes above it holds the same shares
 // (owner, 12 Dec 2026). Every tab left exports.
 describe('CitationsPage: Top Sources tabs', () => {
-  it('lists Domains, URLs, Competitor Gaps and Outreach list', async () => {
+  it('lists Domains, URLs, Competitor Gaps, Outreach list and YouTube', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
     const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map(
       (tab) => tab.textContent,
     );
-    expect(tabs.slice(-2)).toEqual([
+    expect(tabs.slice(-3)).toEqual([
       messages.citations.page.tabGaps,
       messages.citations.page.tabOutreach,
+      messages.citations.page.tabYoutube,
     ]);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabUrls))).toBe(true);
@@ -875,5 +914,63 @@ describe('CitationsPage: Outreach list', () => {
       URL.createObjectURL = created;
       URL.revokeObjectURL = revoked;
     }
+  });
+});
+
+/**
+ * Citations › YouTube (#3535): read only once its tab opens, with Competitor
+ * Gaps' filters; a video's prompts are read when its row is shown; a failed
+ * read says so with Retry.
+ */
+describe('CitationsPage: YouTube', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'YouTube',
+    )!;
+  const button = (label: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+
+  it('is read when its tab opens, and lists the videos with their prompts on Show', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationYoutube).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationYoutube).toHaveBeenCalledTimes(1);
+    expect(getCitationYoutube).toHaveBeenCalledWith('b1', getCitationGaps.mock.lastCall![1]);
+    const row = container.querySelector(`[data-youtube-video="${VIDEO}"]`)!;
+    expect(row.textContent).toContain('Running shoe guide');
+    expect(row.textContent).toContain('2 addresses');
+    expect(container.textContent).toContain('1 video and 1 other page cited');
+    expect(getCitationYoutubePrompts).not.toHaveBeenCalled();
+
+    await act(async () => button('Show')!.click());
+    expect(getCitationYoutubePrompts).toHaveBeenCalledWith(
+      'b1',
+      VIDEO,
+      getCitationGaps.mock.lastCall![1],
+    );
+    expect(container.textContent).toContain('how to pick running shoes');
+    expect(container.textContent).toContain('3 answers');
+
+    // Hidden and shown again: read once.
+    await act(async () => button('Hide')!.click());
+    await act(async () => button('Show')!.click());
+    expect(getCitationYoutubePrompts).toHaveBeenCalledTimes(1);
+
+    await act(async () => button('Channels & pages')!.click());
+    expect(container.textContent).toContain('@acme');
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationYoutube.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the YouTube citations");
+
+    await act(async () => button('Retry')!.click());
+    expect(getCitationYoutube).toHaveBeenCalledTimes(2);
+    expect(container.querySelector(`[data-youtube-video="${VIDEO}"]`)).not.toBeNull();
   });
 });

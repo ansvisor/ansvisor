@@ -3469,7 +3469,12 @@
         "export citations",
         "third-party sources",
         "local forums",
-        "local news sites"
+        "local news sites",
+        "youtube",
+        "youtube videos",
+        "cited videos",
+        "youtube shorts",
+        "video citations"
       ],
       "synonyms": [
         "owned earned social sources",
@@ -3478,10 +3483,12 @@
         "links in AI answers",
         "references in AI answers",
         "cited pages",
-        "citations page"
+        "citations page",
+        "which videos AI cites",
+        "videos in AI answers"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -3513,7 +3520,7 @@
         },
         {
           "heading": "Top Sources and the source choice",
-          "text": "The **Top Sources** card has four tabs: **Domains**, **URLs**, **Competitor Gaps** and **Outreach list**. It opens on **URLs**.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps** or **Outreach list**."
+          "text": "The **Top Sources** card has five tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list** and **YouTube**. It opens on **URLs**.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list** or **YouTube**."
         },
         {
           "heading": "The Domains tab",
@@ -3532,12 +3539,16 @@
           "text": "The Outreach list leaves out stores, marketplaces and companies' own sites. They sell their own products and won't feature another brand's, so they aren't sites to reach out to. Ansvisor knows them from the site's type, or from its cited pages: product and category pages, or titles such as \"Buy online\". It reads nothing new to tell.\n\n**Stores and company sites left out**, above the table, counts them, and its (i) says why. To track one that competes with you, add it on the **Competitors** page."
         },
         {
+          "heading": "The YouTube tab",
+          "text": "The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. A video reached by several addresses, such as a watch link, a youtu.be link, a Short or an embed, counts once. Each row shows:\n\n- **Video**: its title as the answers gave it, its video id, **Short** when it was cited as a Short, and a link that opens it on YouTube.\n- **Platforms**: the AI platforms whose answers cited it.\n- **Citations** and **Answers**: how often it was cited, and in how many answers.\n- **Prompts**: **Show** lists the prompts citing it most.\n\n**Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.\n\nIt follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube."
+        },
+        {
           "heading": "Search domains and URLs",
           "text": "Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains and URLs tabs count what matches, while the summary cards and line above keep counting every source in your choice. **Export CSV** downloads only what matches. **Clear search** shows every row again."
         },
         {
           "heading": "Export CSV",
-          "text": "**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n- **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts."
+          "text": "**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n- **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.\n- **YouTube**: each video with its id, address, title, citations, answers, platforms and every cited address of it; or, on **Channels & pages**, each page with its channel."
         },
         {
           "heading": "Source types",

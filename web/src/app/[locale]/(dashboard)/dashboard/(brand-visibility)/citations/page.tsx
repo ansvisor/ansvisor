@@ -50,6 +50,7 @@ import {
   type CitationGaps,
   type CitationGapDomain,
   type CitationOutreach,
+  type CitationYoutube,
 } from '@/lib/actions/citations';
 import {
   brandHasCitations,
@@ -59,6 +60,7 @@ import {
   getCitationGaps,
   getCitationOutreach,
   getCitationsOverview,
+  getCitationYoutube,
   getTopics,
 } from '@/lib/visibility-reads';
 import { isSingleModel, modelFamilies, modelFamilyValue } from '@/lib/model-families';
@@ -117,6 +119,7 @@ import { CitationsSkeleton } from '@/components/brand-visibility/tab-skeleton';
 import { CitationsSummaryLine } from './_summary-line';
 import { MarketUgcCard, SourceClassesCard } from './_source-classes';
 import { OutreachListTab } from './_outreach-list';
+import { YoutubeTab, type YoutubeView } from './_youtube-tab';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -793,7 +796,7 @@ function triggerDownload(csv: string, filename: string) {
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;
 
-type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach';
+type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'youtube';
 
 /** One cell's list for the Outreach CSV: an entry a line. */
 const csvList = (values: string[]) => values.join('\n');
@@ -1206,8 +1209,45 @@ export default function CitationsPage() {
   }, [activeBrandId, gapFilters, urlRead, outreachOpened, outreachAttempt, cache]);
   const outreachRows = outreach?.rows ?? [];
   const outreachPager = usePagination(outreachRows.length, JSON.stringify(gapFilters));
+
+  // Citations › YouTube (#3535): read once its tab is first opened, then
+  // again when the shared scoping filters change, as the Outreach list.
+  const [youtubeOpened, setYoutubeOpened] = useState(false);
+  const [youtube, setYoutube] = useState<CitationYoutube | null>(null);
+  const [youtubeLoading, setYoutubeLoading] = useState(false);
+  const [youtubeFailed, setYoutubeFailed] = useState(false);
+  const [youtubeAttempt, setYoutubeAttempt] = useState(0);
+  const [youtubeView, setYoutubeView] = useState<YoutubeView>('videos');
+  useEffect(() => {
+    if (!activeBrandId || !urlRead || !youtubeOpened) return;
+    let cancelled = false;
+    const key = readKey('citationYoutube', activeBrandId, pickedOf(gapFilters));
+    const kept = cache.get<CitationYoutube>(key);
+    if (kept) setYoutube(kept);
+    setYoutubeLoading(!kept);
+    setYoutubeFailed(false);
+    getCitationYoutube(activeBrandId, gapFilters)
+      .then((res) => {
+        cache.set(key, res);
+        if (!cancelled) setYoutube(res);
+      })
+      .catch(() => {
+        // Said as a failed read, with Retry; a list kept from before stays.
+        if (!cancelled && !kept) setYoutubeFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setYoutubeLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBrandId, gapFilters, urlRead, youtubeOpened, youtubeAttempt, cache]);
+  const youtubeVideos = youtube?.videos ?? [];
+  const youtubePager = usePagination(youtubeVideos.length, JSON.stringify(gapFilters));
+
   const openSourceTab = (tab: SourceTab) => {
     if (tab === 'outreach') setOutreachOpened(true);
+    if (tab === 'youtube') setYoutubeOpened(true);
     setSourceTab(tab);
   };
 
@@ -1399,8 +1439,49 @@ export default function CitationsPage() {
         })),
       };
     }
+    if (sourceTab === 'youtube' && youtube) {
+      // The view on screen: the videos, with every address folded into each,
+      // or the pages without a video.
+      if (youtubeView === 'pages') {
+        return {
+          headers: ['url', 'title', 'channel', 'total_citations', 'results_citing', 'models'],
+          rows: youtube.pages.map((p) => ({
+            url: p.url,
+            title: p.title,
+            channel: p.channel ?? '',
+            total_citations: p.citations,
+            results_citing: p.answers,
+            models: p.models.join(', '),
+          })),
+        };
+      }
+      return {
+        headers: [
+          'video_id',
+          'url',
+          'title',
+          'short',
+          'total_citations',
+          'results_citing',
+          'models',
+          'cited_urls',
+        ],
+        rows: youtube.videos.map((v) => ({
+          video_id: v.videoId,
+          url: v.url,
+          title: v.title,
+          short: v.isShort,
+          total_citations: v.citations,
+          results_citing: v.answers,
+          models: v.models.join(', '),
+          cited_urls: csvList(v.urls),
+        })),
+      };
+    }
     throw new Error('No export for this tab.');
   }, [
+    youtube,
+    youtubeView,
     sourceTab,
     data,
     gaps,
@@ -1481,7 +1562,15 @@ export default function CitationsPage() {
                 ),
                 total: outreach.total,
               }
-            : {};
+            : sourceTab === 'youtube' && youtube
+              ? {
+                  rows: viewRows(
+                    youtubeVideos.slice(youtubePager.start, youtubePager.end),
+                    (row) => ({ ref: row.url, label: row.title || row.url }),
+                  ),
+                  total: youtubeVideos.length,
+                }
+              : {};
   useChatPageContext(
     brand
       ? {
@@ -1539,7 +1628,8 @@ export default function CitationsPage() {
     isLoading ||
     ((sourceTab === 'domains' || sourceTab === 'urls') && (loadFailed || !data)) ||
     (sourceTab === 'gaps' && (gapsLoading || gapsFailed || !gaps)) ||
-    (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach));
+    (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach)) ||
+    (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube));
 
   if (!brand) {
     return (
@@ -1696,6 +1786,7 @@ export default function CitationsPage() {
                     </TabsTrigger>
                     <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
                     <TabsTrigger value="outreach">{t('page.tabOutreach')}</TabsTrigger>
+                    <TabsTrigger value="youtube">{t('page.tabYoutube')}</TabsTrigger>
                   </TabsList>
                   {/* keepMounted: data is already in memory, so mount these panels
                     once and make switching a pure CSS visibility toggle (#299).
@@ -1762,6 +1853,23 @@ export default function CitationsPage() {
                       start={outreachPager.start}
                       end={outreachPager.end}
                       onPage={outreachPager.setPage}
+                    />
+                  </TabsContent>
+                  <TabsContent value="youtube" className="mt-4">
+                    <YoutubeTab
+                      brandId={activeBrandId ?? ''}
+                      filters={gapFilters}
+                      loading={youtubeLoading}
+                      youtube={youtube}
+                      failed={youtubeFailed}
+                      onRetry={() => setYoutubeAttempt((n) => n + 1)}
+                      view={youtubeView}
+                      onViewChange={setYoutubeView}
+                      page={youtubePager.page}
+                      totalPages={youtubePager.totalPages}
+                      start={youtubePager.start}
+                      end={youtubePager.end}
+                      onPage={youtubePager.setPage}
                     />
                   </TabsContent>
                 </Tabs>

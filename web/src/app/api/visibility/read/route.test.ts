@@ -19,6 +19,8 @@ const reads = vi.hoisted(() => ({
   listMentions: vi.fn(),
   getCitationsOverview: vi.fn(),
   getCitationOutreach: vi.fn(),
+  getCitationYoutube: vi.fn(),
+  getCitationYoutubePrompts: vi.fn(),
   getTopics: vi.fn(),
 }));
 vi.mock('@/lib/actions/tracking', () => ({
@@ -39,6 +41,8 @@ vi.mock('@/lib/actions/citations', () => ({
   getCitationGaps: vi.fn(),
   getCitationClassTrend: vi.fn(),
   getCitationOutreach: reads.getCitationOutreach,
+  getCitationYoutube: reads.getCitationYoutube,
+  getCitationYoutubePrompts: reads.getCitationYoutubePrompts,
   getCitationsOverview: reads.getCitationsOverview,
 }));
 vi.mock('@/lib/actions/topic', () => ({ getTopics: reads.getTopics }));
@@ -155,6 +159,20 @@ describe('POST /api/visibility/read', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ data: { rows: [], total: 0, stores: 0 } });
     expect(reads.getCitationOutreach).toHaveBeenCalledWith(BRAND, filters);
+  });
+
+  it("runs Citations' YouTube reads: the videos, and one video's prompts", async () => {
+    const filters = { datePreset: '30d' };
+    reads.getCitationYoutube.mockResolvedValue({ videos: [], pages: [], totals: {} });
+    reads.getCitationYoutubePrompts.mockResolvedValue([]);
+    expect((await post({ read: 'citationYoutube', args: [BRAND, filters] })).status).toBe(200);
+    expect(reads.getCitationYoutube).toHaveBeenCalledWith(BRAND, filters);
+    const res = await post({
+      read: 'citationYoutubePrompts',
+      args: [BRAND, 'dQw4w9WgXcQ', filters],
+    });
+    expect(res.status).toBe(200);
+    expect(reads.getCitationYoutubePrompts).toHaveBeenCalledWith(BRAND, 'dQw4w9WgXcQ', filters);
   });
 
   it("runs Product Visibility's reads, with their filters", async () => {

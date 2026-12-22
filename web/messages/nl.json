@@ -1245,6 +1245,7 @@
       "trend": "Kon de zichtbaarheidstrend niet laden",
       "gaps": "Kon de hiaten met concurrenten niet laden",
       "outreach": "Kon de outreachlijst niet laden",
+      "youtube": "Kon de YouTube-citaties niet laden",
       "sections": "Sommige secties konden niet worden geladen en zijn daarom weggelaten."
     },
     "askWhy": "Vraag Chat waarom",
@@ -20886,6 +20887,7 @@
       "exportFailed": "Kon de CSV niet exporteren. Probeer het opnieuw.",
       "tabGaps": "Concurrentiekloven",
       "tabOutreach": "Outreachlijst",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "Sites die AI naast uw concurrenten citeert, maar nooit naast u.",
         "method": "Dezelfde sites als bij Concurrentiekloven: geciteerd in minstens 2 antwoorden die een concurrent noemen en u niet, en in geen enkel antwoord waarin u voorkomt. Elke rij toont de geciteerde pagina's, de Prompts waarbij ze werden geciteerd en de genoemde concurrenten. Ansvisor leest alleen wat AI-antwoorden citeren, nooit contactgegevens.",
@@ -20904,6 +20906,39 @@
           "competitors": "Genoemde concurrenten",
           "answers": "Antwoorden · laatst geciteerd"
         }
+      },
+      "youtube": {
+        "videos": "Video's",
+        "pages": "Kanalen en pagina's",
+        "summary": "{videos, plural, one {# video} other {# video's}} en {pages, plural, one {# andere pagina} other {# andere pagina's}} geciteerd",
+        "method": "Gelezen uit de citaties die Ansvisor al opslaat, zonder aanroep naar YouTube. Alle adressen van een video (watch, youtu.be, Shorts, embed, live) tellen als één video. Antwoorden telt de antwoorden op die elk adres citeren. Klik in een rij op Tonen om de Prompts te zien die de video het vaakst citeren. Kanaal-, afspeellijst- en zoekpagina's staan onder Kanalen en pagina's.",
+        "columns": {
+          "rank": "#",
+          "video": "Video",
+          "platforms": "Platforms",
+          "citations": "Citaties",
+          "answers": "Antwoorden",
+          "prompts": "Prompts",
+          "page": "Pagina",
+          "channel": "Kanaal"
+        },
+        "show": "Tonen",
+        "hide": "Verbergen",
+        "showPrompts": "De Prompts tonen die deze video citeren",
+        "hidePrompts": "De Prompts verbergen die deze video citeren",
+        "topPrompts": "Prompts die hem het vaakst citeren",
+        "answers": "{count, plural, one {# antwoord} other {# antwoorden}}",
+        "promptsLoading": "Prompts laden…",
+        "promptsFailed": "Kon de Prompts niet laden.",
+        "promptsEmpty": "Geen Prompt citeert hem met deze filters.",
+        "retry": "Opnieuw proberen",
+        "untitled": "Video {id}",
+        "openVideo": "Openen op YouTube",
+        "short": "Short",
+        "addresses": "{count} adressen",
+        "empty": "Geen geciteerde YouTube-video's voor deze filters",
+        "emptyBody": "AI-antwoorden citeerden in deze periode geen YouTube-video. Probeer een langere periode of een ander platform.",
+        "pagesEmpty": "Geen geciteerd YouTube-kanaal of -pagina voor deze filters"
       }
     }
   },

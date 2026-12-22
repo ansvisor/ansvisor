@@ -1245,6 +1245,7 @@
       "trend": "Nie udało się załadować trendu widoczności",
       "gaps": "Nie udało się załadować luk względem konkurencji",
       "outreach": "Nie udało się załadować listy outreach",
+      "youtube": "Nie udało się załadować cytowań z YouTube",
       "sections": "Nie udało się załadować niektórych sekcji, więc zostały pominięte."
     },
     "askWhy": "Zapytaj na czacie o przyczynę",
@@ -20880,6 +20881,7 @@
       "exportFailed": "Nie udało się wyeksportować pliku CSV. Spróbuj ponownie.",
       "tabGaps": "Luki konkurencji",
       "tabOutreach": "Lista outreach",
+      "tabYoutube": "YouTube",
       "outreach": {
         "lead": "Witryny, które AI cytuje obok Twoich konkurentów, ale nigdy obok Ciebie.",
         "method": "Te same witryny co w Lukach konkurencji: cytowane w co najmniej 2 odpowiedziach, które wymieniają konkurenta, a nie Ciebie, i w żadnej odpowiedzi, w której się pojawiasz. Każdy wiersz pokazuje cytowane strony, Prompty, przy których je cytowano, i wymienionych konkurentów. Ansvisor odczytuje tylko to, co cytują odpowiedzi AI, nigdy danych kontaktowych.",
@@ -20898,6 +20900,39 @@
           "competitors": "Wymienieni konkurenci",
           "answers": "Odpowiedzi · ostatnio cytowano"
         }
+      },
+      "youtube": {
+        "videos": "Filmy",
+        "pages": "Kanały i strony",
+        "summary": "Cytowane: {videos, plural, one {# film} few {# filmy} many {# filmów} other {# filmu}} i {pages, plural, one {# inna strona} few {# inne strony} many {# innych stron} other {# innej strony}}",
+        "method": "Odczytywane z cytowań, które Ansvisor już przechowuje, bez żadnego wywołania YouTube. Wszystkie adresy filmu (watch, youtu.be, Shorts, embed, live) liczą się jako jeden film. Odpowiedzi to suma odpowiedzi cytujących każdy adres. Kliknij Pokaż w wierszu, aby zobaczyć Prompty, które najczęściej cytują film. Strony kanałów, playlist i wyszukiwania są w zakładce Kanały i strony.",
+        "columns": {
+          "rank": "#",
+          "video": "Film",
+          "platforms": "Platformy",
+          "citations": "Cytowania",
+          "answers": "Odpowiedzi",
+          "prompts": "Prompty",
+          "page": "Strona",
+          "channel": "Kanał"
+        },
+        "show": "Pokaż",
+        "hide": "Ukryj",
+        "showPrompts": "Pokaż Prompty cytujące ten film",
+        "hidePrompts": "Ukryj Prompty cytujące ten film",
+        "topPrompts": "Prompty, które najczęściej go cytują",
+        "answers": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
+        "promptsLoading": "Ładowanie Promptów…",
+        "promptsFailed": "Nie udało się załadować Promptów.",
+        "promptsEmpty": "Żaden Prompt go nie cytuje przy tych filtrach.",
+        "retry": "Spróbuj ponownie",
+        "untitled": "Film {id}",
+        "openVideo": "Otwórz w YouTube",
+        "short": "Short",
+        "addresses": "Adresy: {count}",
+        "empty": "Brak cytowanych filmów z YouTube dla tych filtrów",
+        "emptyBody": "W tym okresie odpowiedzi AI nie cytowały żadnego filmu z YouTube. Wybierz dłuższy okres lub inną platformę.",
+        "pagesEmpty": "Brak cytowanych kanałów lub stron YouTube dla tych filtrów"
       }
     }
   },
