@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "حساب Google الخاص بك لإرسال التقارير المفلترة إلى Drive الخاص بك. أنت وحدك من يمكنه استخدامه.",
+    "disconnectDescription": "يُزال حساب Google من عمليات التصدير الخاصة بك فقط. يحتفظ زملاؤك بحساباتهم. يمكنك إعادة الربط في أي وقت.",
+    "export": "تصدير إلى Google Sheets",
+    "destination": "رابط جدول البيانات (اختياري)",
+    "hint": "اتركه فارغًا لإنشاء جدول جديد، أو الصق جدولًا أنشأه تصدير سابق. يضيف كل تصدير علامة تبويب جديدة، وتبقى علامات التبويب الأخرى كما هي.",
+    "failed": "تعذّر التصدير. تحقّق من اتصال Google Sheets ومن أن هذا الجدول أنشأه تصدير سابق.",
+    "invalid": "أدخل رابط جدول بيانات Google Sheets.",
+    "open": "فتح الجدول المُصدَّر",
+    "busy": "جارٍ التصدير…",
+    "connect": "اربط حساب Google في الإعدادات › عمليات التكامل",
+    "send": "تصدير",
+    "titles": {
+      "prompts": "Ansvisor – الأوامر المتتبَّعة",
+      "citations": "Ansvisor – الاستشهادات",
+      "opportunities": "Ansvisor – فرص المحتوى"
+    }
+  },
   "apiFailure": {
     "session": "انتهت جلستك. سجّل الدخول مجددًا.",
     "workspace": "هذه العلامة التجارية ليست في مساحة عملك. بدّل إلى إحدى علاماتك التجارية.",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "آخر استشهاد في {date}",
           "answers": "{count, plural, zero {في أي إجابة} one {في إجابة واحدة} two {في إجابتين} few {في # إجابات} many {في # إجابة} other {في # إجابة}}",
-          "answersOf": "في {count} من {of, plural, zero {أحدث # إجابة} one {أحدث إجابة} two {أحدث إجابتين} few {أحدث # إجابات} many {أحدث # إجابة} other {أحدث # إجابة}}"
+          "answersOf": "في {count} من {of, plural, zero {أحدث # إجابة} one {أحدث إجابة} two {أحدث إجابتين} few {أحدث # إجابات} many {أحدث # إجابة} other {أحدث # إجابة}}",
+          "contentChange": "تغيّر النص {from}–{to} · الاستشهادات {before} ← {after}",
+          "seeAudits": "عرض التدقيقات"
         },
         "loading": "جارٍ التحميل…",
         "more": "+{count} إضافية",
@@ -3293,6 +3314,8 @@
             "technicalIssue": "أبلغ تدقيق الموقع عن مشكلات في {subject}{issues}{when}.",
             "technicalIssueAll": "أبلغ تدقيق الموقع عن مشكلات في موقعك{issues}{when}.",
             "brokenLinks": "وصل زوار الذكاء الاصطناعي إلى {subject}{when}، و{count, plural, zero {هي غير موجودة} one {هو غير موجود} two {هما غير موجودين} few {هي غير موجودة} many {هي غير موجودة} other {هي غير موجودة}}.",
+            "brokenLinksRead": "تستشهد إجابات الذكاء الاصطناعي بـ {subject}، لكن قراءتنا الأخيرة لم {count, plural, one {تجد هذه الصفحة} other {تجد هذه الصفحات}}{when}.",
+            "brokenLinksReadAll": "تستشهد إجابات الذكاء الاصطناعي بصفحات لم تجدها قراءتنا الأخيرة{when}.",
             "brokenLinksAll": "وصل زوار الذكاء الاصطناعي إلى صفحات غير موجودة{when}.",
             "uncrawledPages": "تستشهد إجابات الذكاء الاصطناعي بـ {subject}، ولم يقرأ أي روبوت بحث للذكاء الاصطناعي {count, plural, zero {أيّاً منها} one {هذه الصفحة} two {هاتين الصفحتين} few {هذه الصفحات} many {هذه الصفحات} other {هذه الصفحات}} في آخر 30 يوماً.",
             "uncrawledPagesAll": "تستشهد إجابات الذكاء الاصطناعي بصفحات لم يقرأها أي روبوت بحث للذكاء الاصطناعي في آخر 30 يوماً."
@@ -3331,6 +3354,8 @@
             "technicalIssue": "إصلاح المشكلات في {scope} بحلول {date}.",
             "technicalIssueAll": "إصلاح المشكلات بحلول {date}.",
             "brokenLinks": "إعادة توجيه صالحة لـ {scope} بحلول {date}.",
+            "brokenLinksRead": "إعادة توجيه صالحة لـ {scope} بحلول {date}.",
+            "brokenLinksReadAll": "إعادة توجيه صالحة لكل رابط ذكاء اصطناعي معطل بحلول {date}.",
             "brokenLinksAll": "إعادة توجيه صالحة لكل رابط ذكاء اصطناعي معطل بحلول {date}.",
             "uncrawledPages": "روبوتات بحث الذكاء الاصطناعي تقرأ {scope} مجددًا بحلول {date}.",
             "uncrawledPagesAll": "روبوتات بحث الذكاء الاصطناعي تقرأ صفحاتك المُشار إليها بحلول {date}."
@@ -11059,6 +11084,8 @@
     "takingLongerThanExpected": "يستغرق هذا التدقيق وقتًا أطول من المتوقع.",
     "checkAgain": "تحقق مجددًا",
     "scoreChange": "{change} منذ {date}",
+    "citationDrop": "استشهدت إجابات الذكاء الاصطناعي بهذه الصفحة أقل بعد تغيّر نصها بين {from} و{to}: {before} استشهادًا في الأيام الـ{days} السابقة، و{after} في الأيام الـ{days} التالية.",
+    "citationDropCompare": "المقارنة مع تدقيق {date}",
     "grade": {
       "good": "جيد",
       "needsWork": "بحاجة إلى تحسين",
@@ -18533,6 +18560,11 @@
           "topicNew": "{count, plural, =0 {لا شيء جديد} zero {لا توجد Prompts، موضوع جديد} one {Prompt واحد، موضوع جديد} two {موضوعان (2) جديدان، 2 Prompts} few {# Prompts، موضوع جديد} many {# Prompt، موضوع جديد} other {# Prompt، موضوع جديد}}",
           "done": "تم"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "سؤال متابعة من ChatGPT",
+        "filter": "أسئلة متابعة من ChatGPT",
+        "tooltip": "اقترح ChatGPT «{question}» بعد {count} من إجاباتك المتتبَّعة خلال آخر 30 يومًا. كتبه Ansvisor كموجّه يمكنك تتبّعه."
       },
       "edit": {
         "label": "نص الـ Prompt",

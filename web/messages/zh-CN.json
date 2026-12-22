@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google 表格",
+    "description": "您自己的 Google 账号，用于将筛选后的报告发送到您的云端硬盘。只有您可以使用。",
+    "disconnectDescription": "仅从您的导出中移除您的 Google 账号。团队成员的账号不受影响。您可以随时重新连接。",
+    "export": "导出到 Google 表格",
+    "destination": "表格网址（可选）",
+    "hint": "留空将新建表格，或粘贴之前导出创建的表格。每次导出都会新增一个工作表，其他工作表保持不变。",
+    "failed": "导出失败。请检查您的 Google 表格连接，并确认此表格由之前的导出创建。",
+    "invalid": "请输入 Google 表格网址。",
+    "open": "打开导出的表格",
+    "busy": "正在导出…",
+    "connect": "请在 设置 › 集成 中连接您的 Google 账号",
+    "send": "导出",
+    "titles": {
+      "prompts": "Ansvisor – 跟踪的提示词",
+      "citations": "Ansvisor – 引用",
+      "opportunities": "Ansvisor – 内容机会"
+    }
+  },
   "apiFailure": {
     "session": "会话已过期。请重新登录。",
     "workspace": "此品牌不属于您的工作区。请切换至您的其中一个品牌。",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "上次引用时间：{date}",
           "answers": "{count, plural, other {在 # 个回答中}}",
-          "answersOf": "在 {of, plural, other {# 个最新回答}}中的 {count} 个被引用"
+          "answersOf": "在 {of, plural, other {# 个最新回答}}中的 {count} 个被引用",
+          "contentChange": "正文更改于 {from}–{to} · 引用 {before} → {after}",
+          "seeAudits": "查看审核"
         },
         "loading": "正在加载…",
         "more": "还有 +{count} 项",
@@ -3293,6 +3314,8 @@
             "technicalIssue": "网站诊断（Site Audit）在{subject}上标记了{issues}{when}。",
             "technicalIssueAll": "网站诊断（Site Audit）在您的网站上标记了{issues}{when}。",
             "brokenLinks": "AI 访客{when}访问了{subject}，但{count, plural, one {该页面} other {这些页面}}并不存在。",
+            "brokenLinksRead": "AI 回答引用了 {subject}，但我们上次读取时未找到该页面{when}。",
+            "brokenLinksReadAll": "AI 回答引用的页面在我们上次读取时未找到{when}。",
             "brokenLinksAll": "AI 访客{when}访问了不存在的页面。",
             "uncrawledPages": "AI 回答引用了{subject}，但过去 30 天内没有 AI 搜索爬虫读取过{count, plural, one {它} other {它们}}。",
             "uncrawledPagesAll": "AI 回答引用的页面在过去 30 天内没有 AI 搜索机器人抓取过。"
@@ -3331,6 +3354,8 @@
             "technicalIssue": "在 {date} 前修复 {scope} 上的问题。",
             "technicalIssueAll": "在 {date} 前修复问题。",
             "brokenLinks": "在 {date} 前为 {scope} 建立有效的重定向。",
+            "brokenLinksRead": "在 {date} 前为 {scope} 建立有效的重定向。",
+            "brokenLinksReadAll": "在 {date} 前为每个失效的 AI 链接建立有效的重定向。",
             "brokenLinksAll": "在 {date} 前为每个失效的 AI 链接建立有效的重定向。",
             "uncrawledPages": "在 {date} 前让 AI 搜索爬虫重新读取 {scope}。",
             "uncrawledPagesAll": "在 {date} 前让 AI 搜索爬虫重新读取被引用的页面。"
@@ -11022,6 +11047,8 @@
     "takingLongerThanExpected": "此审计耗时超出预期。",
     "checkAgain": "重新检查",
     "scoreChange": "自 {date} 以来 {change}",
+    "citationDrop": "此页面的正文在 {from} 至 {to} 之间更改后，AI 回答对它的引用减少了：更改前 {days} 天 {before} 次，更改后 {days} 天 {after} 次。",
+    "citationDropCompare": "与 {date} 的审核比较",
     "grade": {
       "good": "良好",
       "needsWork": "待改进",
@@ -18496,6 +18523,11 @@
           "topicNew": "{count, plural, =0 {没有新内容} other {# 个 Prompt，新主题}}",
           "done": "完成"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT 追问",
+        "filter": "ChatGPT 追问",
+        "tooltip": "过去 30 天内，ChatGPT 在你追踪的 {count} 条回答之后建议了“{question}”。Ansvisor 已将其写成可追踪的提示词。"
       },
       "edit": {
         "label": "Prompt 文本",

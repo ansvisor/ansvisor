@@ -27,6 +27,7 @@ const MIGRATION = readFileSync(
 const LIVE = [
   'google-search-console',
   'google-analytics',
+  'google-sheets',
   'webflow',
   'wordpress',
   'framer',
@@ -36,6 +37,7 @@ const LIVE = [
   'hubspot',
   'woocommerce',
   'bigcommerce',
+  'squarespace',
   'looker-studio',
   'mcp',
   'dataforseo',

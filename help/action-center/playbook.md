@@ -4,8 +4,8 @@ route: /dashboard/action-center/playbook
 keywords: [playbook, goal target, target, set a target, next brand above, stay first, list or board, playbook board, to do, in progress, done, status box, one main button, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-20
-last_checked: 2026-12-20
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -40,7 +40,7 @@ The target appears after 7 days of answers. Goals with no rival to measure, such
 3. **First wins**: the goal's first real work.
 4. **Grow and measure**: work that makes the wins last, then the day-14 report.
 
-Click a phase to jump to it. Done steps fold away under **Show completed steps**.
+A thin line along the top of each phase shows where it stands: green once it's done, amber while it's under way, blue-grey before it starts. Click a phase to jump to it. Done steps fold away under **Show completed steps**.
 
 ## Each step
 

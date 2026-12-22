@@ -69,6 +69,7 @@ import { readBrandRules } from '../lib/brand-rules-read.js';
 import { scoreAudit } from '../lib/audit/scorer.js';
 import { signalsByKey, TOTAL_SIGNALS, RUBRIC_VERSION } from '../lib/audit/rubric.js';
 import { readOutline, safePageOutline } from '../lib/audit/page-outline.js';
+import { auditCitationDrop } from '../lib/audit/citation-drop.js';
 import {
   aimedPrompts,
   otherPrompts,
@@ -1949,6 +1950,19 @@ router.get('/:id/target-prompts', async (req, res) => {
   }
 });
 
+/** The previous audit's text hash, then the drop between the two, or null. */
+async function readAuditCitationDrop(audit, previous) {
+  if (!previous?.auditId || !audit.google_eligibility?.mainHash) return null;
+  const { data, error } = await supabaseAdmin
+    .from('site_audits')
+    .select('id, created_at, status, google_eligibility')
+    .eq('id', previous.auditId)
+    .eq('brand_id', audit.brand_id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return auditCitationDrop(audit, data ?? null);
+}
+
 // GET /api/audits/:id — fetch one stored audit with its signals
 router.get('/:id', async (req, res) => {
   const userId = req.user?.id;
@@ -1986,6 +2000,12 @@ router.get('/:id', async (req, res) => {
     }
     const history = historyResult && !historyResult.error ? (historyResult.data ?? []) : null;
     const previous = history ? findPreviousCompletedAudit(history, id) : null;
+    // Citations that dropped after the page's text changed since its previous
+    // audit (#3534). Best-effort: the report never fails over it.
+    const citationDrop = await readAuditCitationDrop(audit, previous).catch((dropErr) => {
+      req.log.warn({ err: dropErr, auditId: id }, 'audit citation drop read failed');
+      return null;
+    });
 
     return res.json({
       success: true,
@@ -1995,6 +2015,7 @@ router.get('/:id', async (req, res) => {
         previousCreatedAt: previous?.createdAt ?? null,
         // The page's scores up to this audit, for the score's range (customer priorities item 1).
         pageTrend: history ? pageTrendUpTo(history, id) : [],
+        citationDrop,
       },
     });
   } catch (err) {

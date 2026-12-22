@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Arkusze Google",
+    "description": "Twoje własne konto Google do wysyłania przefiltrowanych raportów na Twój Dysk. Tylko Ty możesz z niego korzystać.",
+    "disconnectDescription": "Konto Google zostanie usunięte tylko z Twoich eksportów. Członkowie zespołu zachowają swoje. Możesz je połączyć ponownie w każdej chwili.",
+    "export": "Eksportuj do Arkuszy Google",
+    "destination": "URL arkusza (opcjonalnie)",
+    "hint": "Zostaw puste, aby utworzyć nowy arkusz, albo wklej arkusz utworzony przez wcześniejszy eksport. Każdy eksport dodaje nową kartę; pozostałe karty się nie zmieniają.",
+    "failed": "Eksport nie powiódł się. Sprawdź połączenie z Arkuszami Google i czy ten arkusz utworzył wcześniejszy eksport.",
+    "invalid": "Wpisz adres URL arkusza Google.",
+    "open": "Otwórz wyeksportowany arkusz",
+    "busy": "Eksportowanie…",
+    "connect": "Połącz swoje konto Google w Ustawienia › Integracje",
+    "send": "Eksportuj",
+    "titles": {
+      "prompts": "Ansvisor – Śledzone prompty",
+      "citations": "Ansvisor – Cytowania",
+      "opportunities": "Ansvisor – Okazje contentowe"
+    }
+  },
   "apiFailure": {
     "session": "Twoja sesja wygasła. Zaloguj się ponownie.",
     "workspace": "Ta marka nie znajduje się w Twojej przestrzeni roboczej. Przełącz się na jedną ze swoich marek.",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "ostatnio cytowane {date}",
           "answers": "{count, plural, one {w # odpowiedzi} few {w # odpowiedziach} many {w # odpowiedziach} other {w # odpowiedzi}}",
-          "answersOf": "w {count} z {of, plural, one {# najnowszej odpowiedzi} few {# najnowszych odpowiedzi} many {# najnowszych odpowiedzi} other {# najnowszej odpowiedzi}}"
+          "answersOf": "w {count} z {of, plural, one {# najnowszej odpowiedzi} few {# najnowszych odpowiedzi} many {# najnowszych odpowiedzi} other {# najnowszej odpowiedzi}}",
+          "contentChange": "Tekst zmieniony {from}–{to} · cytowania {before} → {after}",
+          "seeAudits": "Zobacz audyty"
         },
         "loading": "Ładowanie…",
         "more": "+{count} więcej",
@@ -3293,6 +3314,8 @@
             "technicalIssue": "Audyt witryny zgłosił uwagi do {subject}{issues}{when}.",
             "technicalIssueAll": "Audyt witryny zgłosił uwagi do Twojej strony{issues}{when}.",
             "brokenLinks": "Użytkownicy z AI trafili na {subject}{when}, ale {count, plural, one {ta strona nie istnieje} few {te strony nie istnieją} many {te strony nie istnieją} other {te strony nie istnieją}}.",
+            "brokenLinksRead": "Odpowiedzi AI cytują {subject}, ale nasz ostatni odczyt {count, plural, one {nie znalazł tej strony} few {nie znalazł tych stron} many {nie znalazł tych stron} other {nie znalazł tych stron}}{when}.",
+            "brokenLinksReadAll": "Odpowiedzi AI cytują strony, których nasz ostatni odczyt nie znalazł{when}.",
             "brokenLinksAll": "Odwiedzający z AI trafili na nieistniejące strony{when}.",
             "uncrawledPages": "Odpowiedzi AI cytują {subject}, a żaden bot wyszukiwarek AI nie przeczytał {count, plural, one {jej} few {ich} many {ich} other {ich}} w ciągu ostatnich 30 dni.",
             "uncrawledPagesAll": "Odpowiedzi AI cytują strony, których żaden bot wyszukiwarek AI nie przeczytał w ciągu ostatnich 30 dni."
@@ -3331,6 +3354,8 @@
             "technicalIssue": "Problemy naprawione na {scope} do {date}.",
             "technicalIssueAll": "Problemy naprawione do {date}.",
             "brokenLinks": "Działające przekierowania dla {scope} do {date}.",
+            "brokenLinksRead": "Działające przekierowania dla {scope} do {date}.",
+            "brokenLinksReadAll": "Działające przekierowania dla każdego niedziałającego linku AI do {date}.",
             "brokenLinksAll": "Działające przekierowania dla każdego niedziałającego linku AI do {date}.",
             "uncrawledPages": "Boty wyszukiwarek AI ponownie odczytujące {scope} do {date}.",
             "uncrawledPagesAll": "Boty wyszukiwarek AI odczytujące Twoje cytowane strony do {date}."
@@ -11068,6 +11093,8 @@
     "takingLongerThanExpected": "Ten audyt trwa dłużej niż zwykle.",
     "checkAgain": "Sprawdź ponownie",
     "scoreChange": "{change} od {date}",
+    "citationDrop": "Odpowiedzi AI rzadziej cytowały tę stronę po zmianie jej tekstu między {from} a {to}: {before, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}} w {days} dniach przed, {after} w {days} dniach po.",
+    "citationDropCompare": "Porównaj z audytem z {date}",
     "grade": {
       "good": "Dobry",
       "needsWork": "Wymaga poprawy",
@@ -18542,6 +18569,11 @@
           "topicNew": "{count, plural, =0 {nic nowego} one {# prompt, nowy temat} few {# prompty, nowy temat} many {# promptów, nowy temat} other {# prompta, nowy temat}}",
           "done": "Gotowe"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "Pytanie uzupełniające ChatGPT",
+        "filter": "Pytania uzupełniające ChatGPT",
+        "tooltip": "ChatGPT zaproponował „{question}” po {count} z Twoich śledzonych odpowiedzi w ciągu ostatnich 30 dni. Ansvisor zapisał to jako prompt, który możesz śledzić."
       },
       "edit": {
         "label": "Treść prompta",

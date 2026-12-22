@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Ihr eigenes Google-Konto, um gefilterte Berichte in Ihr Drive zu senden. Nur Sie können es verwenden.",
+    "disconnectDescription": "Ihr Google-Konto wird nur aus Ihren Exporten entfernt. Ihr Team behält seine Konten. Sie können es jederzeit erneut verbinden.",
+    "export": "Nach Google Sheets exportieren",
+    "destination": "Tabellen-URL (optional)",
+    "hint": "Leer lassen für eine neue Tabelle oder eine Tabelle aus einem früheren Export einfügen. Jeder Export fügt ein neues Tabellenblatt hinzu; andere Blätter bleiben unverändert.",
+    "failed": "Export fehlgeschlagen. Prüfen Sie Ihre Google-Sheets-Verbindung und ob diese Tabelle aus einem früheren Export stammt.",
+    "invalid": "Geben Sie die URL einer Google-Sheets-Tabelle ein.",
+    "open": "Exportierte Tabelle öffnen",
+    "busy": "Wird exportiert…",
+    "connect": "Verbinden Sie Ihr Google-Konto unter Einstellungen › Integrationen",
+    "send": "Exportieren",
+    "titles": {
+      "prompts": "Ansvisor – Verfolgte Prompts",
+      "citations": "Ansvisor – Zitierungen",
+      "opportunities": "Ansvisor – Content-Chancen"
+    }
+  },
   "apiFailure": {
     "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "workspace": "Diese Marke befindet sich nicht in Ihrem Arbeitsbereich. Wechseln Sie zu einer Ihrer Marken.",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "zuletzt zitiert am {date}",
           "answers": "{count, plural, one {in # Antwort} other {in # Antworten}}",
-          "answersOf": "in {count} von {of, plural, one {# neuesten Antwort} other {# neuesten Antworten}}"
+          "answersOf": "in {count} von {of, plural, one {# neuesten Antwort} other {# neuesten Antworten}}",
+          "contentChange": "Text geändert {from}–{to} · Zitate {before} → {after}",
+          "seeAudits": "Audits ansehen"
         },
         "loading": "Wird geladen…",
         "more": "+{count} weitere",
@@ -3293,6 +3314,8 @@
             "technicalIssue": "Site Audit hat Auffälligkeiten bei {subject} gemeldet{issues}{when}.",
             "technicalIssueAll": "Site Audit hat Auffälligkeiten auf Ihrer Website gemeldet{issues}{when}.",
             "brokenLinks": "KI-Besucher sind auf {subject} gelandet{when}, und {count, plural, one {diese Seite existiert} other {diese Seiten existieren}} nicht.",
+            "brokenLinksRead": "KI-Antworten zitieren {subject}, doch unser letzter Abruf hat {count, plural, one {diese Seite} other {diese Seiten}} nicht mehr gefunden{when}.",
+            "brokenLinksReadAll": "KI-Antworten zitieren Seiten, die unser letzter Abruf nicht mehr gefunden hat{when}.",
             "brokenLinksAll": "KI-Besucher sind auf Seiten gelandet, die nicht existieren{when}.",
             "uncrawledPages": "KI-Antworten zitieren {subject}, und kein KI-Suchbot hat {count, plural, one {sie} other {sie}} in den letzten 30 Tagen gelesen.",
             "uncrawledPagesAll": "KI-Antworten zitieren Seiten, die in den letzten 30 Tagen von keinem KI-Suchbot gelesen wurden."
@@ -3331,6 +3354,8 @@
             "technicalIssue": "Probleme auf {scope} bis {date} behoben.",
             "technicalIssueAll": "Probleme bis {date} behoben.",
             "brokenLinks": "Funktionierende Weiterleitungen für {scope} bis {date}.",
+            "brokenLinksRead": "Funktionierende Weiterleitungen für {scope} bis {date}.",
+            "brokenLinksReadAll": "Funktionierende Weiterleitungen für jeden defekten KI-Link bis {date}.",
             "brokenLinksAll": "Funktionierende Weiterleitungen für jeden defekten KI-Link bis {date}.",
             "uncrawledPages": "KI-Such-Bots lesen {scope} wieder bis {date}.",
             "uncrawledPagesAll": "KI-Such-Bots lesen Ihre zitierten Seiten bis {date}."
@@ -11084,6 +11109,8 @@
     "takingLongerThanExpected": "Dieses Audit dauert länger als erwartet.",
     "checkAgain": "Erneut prüfen",
     "scoreChange": "{change} seit {date}",
+    "citationDrop": "KI-Antworten zitierten diese Seite seltener, nachdem sich ihr Text zwischen {from} und {to} geändert hat: {before, plural, one {# Zitat} other {# Zitate}} in den {days} Tagen davor, {after} in den {days} Tagen danach.",
+    "citationDropCompare": "Mit dem Audit vom {date} vergleichen",
     "grade": {
       "good": "Gut",
       "needsWork": "Verbesserungsbedürftig",
@@ -18558,6 +18585,11 @@
           "topicNew": "{count, plural, =0 {Nichts Neues} one {# Prompt, neues Thema} other {# Prompts, neues Thema}}",
           "done": "Fertig"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT-Folgefrage",
+        "filter": "ChatGPT-Folgefragen",
+        "tooltip": "ChatGPT hat „{question}“ in den letzten 30 Tagen nach {count, plural, one {# Ihrer verfolgten Antworten} other {# Ihrer verfolgten Antworten}} vorgeschlagen. Ansvisor hat daraus einen Prompt gemacht, den Sie verfolgen können."
       },
       "edit": {
         "label": "Prompt-Text",

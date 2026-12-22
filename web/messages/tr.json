@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Filtrelenmiş raporları Drive'ınıza göndermek için kendi Google hesabınız. Yalnızca siz kullanabilirsiniz.",
+    "disconnectDescription": "Google hesabınız yalnızca sizin dışa aktarmalarınızdan kaldırılır. Ekip arkadaşlarınızınki kalır. İstediğiniz zaman yeniden bağlayabilirsiniz.",
+    "export": "Google Sheets'e aktar",
+    "destination": "Tablo URL'si (isteğe bağlı)",
+    "hint": "Yeni bir tablo için boş bırakın ya da daha önceki bir aktarmanın oluşturduğu tabloyu yapıştırın. Her aktarma yeni bir sekme ekler; diğer sekmeler olduğu gibi kalır.",
+    "failed": "Aktarma başarısız oldu. Google Sheets bağlantınızı ve bu tabloyu daha önceki bir aktarmanın oluşturduğunu kontrol edin.",
+    "invalid": "Bir Google Sheets tablo URL'si girin.",
+    "open": "Aktarılan tabloyu aç",
+    "busy": "Aktarılıyor…",
+    "connect": "Google hesabınızı Ayarlar › Entegrasyonlar'da bağlayın",
+    "send": "Aktar",
+    "titles": {
+      "prompts": "Ansvisor – İzlenen istemler",
+      "citations": "Ansvisor – Alıntılar",
+      "opportunities": "Ansvisor – İçerik fırsatları"
+    }
+  },
   "apiFailure": {
     "session": "Oturumunuzun süresi doldu. Tekrar giriş yapın.",
     "workspace": "Bu marka çalışma alanınızda değil. Markalarınızdan birine geçiş yapın.",
@@ -2226,7 +2245,9 @@
           "position": "#{position}",
           "lastCited": "son atıf: {date}",
           "answers": "{count, plural, one {# yanıtta} other {# yanıtta}}",
-          "answersOf": "{of, plural, one {en son # yanıtın} other {en son # yanıtın}} {count} tanesinde"
+          "answersOf": "{of, plural, one {en son # yanıtın} other {en son # yanıtın}} {count} tanesinde",
+          "contentChange": "Metin {from}–{to} arasında değişti · atıf {before} → {after}",
+          "seeAudits": "Denetimlere bak"
         },
         "loading": "Yükleniyor…",
         "more": "+{count} daha",
@@ -3298,6 +3319,8 @@
             "technicalIssue": "Site Denetimi {subject} için sorun bildirdi{issues}{when}.",
             "technicalIssueAll": "Site Denetimi siteniz için sorun bildirdi{issues}{when}.",
             "brokenLinks": "Yapay zeka ziyaretçileri {subject} üzerine geldi{when}, ancak {count, plural, one {bu sayfa} other {bu sayfalar}} mevcut değil.",
+            "brokenLinksRead": "Yapay zeka cevaplarının kaynak gösterdiği {subject}, son okumamızda bulunamadı{when}.",
+            "brokenLinksReadAll": "Yapay zeka cevapları, son okumamızın bulamadığı sayfaları kaynak gösteriyor{when}.",
             "brokenLinksAll": "Yapay zeka ziyaretçileri mevcut olmayan sayfalara geldi{when}.",
             "uncrawledPages": "Yapay zeka yanıtları {subject} için atıfta bulunuyor, ancak son 30 günde hiçbir yapay zeka arama botu {count, plural, one {bu sayfayı} other {bu sayfaları}} okumadı.",
             "uncrawledPagesAll": "Yapay zeka yanıtları, son 30 günde hiçbir yapay zeka arama botunun okumadığı sayfalara atıfta bulunuyor."
@@ -3336,6 +3359,8 @@
             "technicalIssue": "{date} tarihine kadar {scope} üzerindeki sorunlar düzeltildi.",
             "technicalIssueAll": "{date} tarihine kadar sorunlar düzeltildi.",
             "brokenLinks": "{date} tarihine kadar {scope} için çalışan yönlendirmeler.",
+            "brokenLinksRead": "{date} tarihine kadar {scope} için çalışan yönlendirmeler.",
+            "brokenLinksReadAll": "{date} tarihine kadar bozuk her AI bağlantısı için çalışan yönlendirmeler.",
             "brokenLinksAll": "{date} tarihine kadar bozuk her AI bağlantısı için çalışan yönlendirmeler.",
             "uncrawledPages": "{date} tarihine kadar AI arama botları {scope} alanını yeniden tarıyor.",
             "uncrawledPagesAll": "{date} tarihine kadar AI arama botları atıfta bulunulan sayfalarınızı tarıyor."
@@ -10685,7 +10710,7 @@
   },
   "audit": {
     "title": "Site Denetimi",
-    "description": "Herhangi bir sayfayı 49 sinyalli AEO/GEO kriterlerine göre puanlayın",
+    "description": "Herhangi bir sayfayı 50+ sinyalli AEO/GEO kriterlerine göre puanlayın",
     "runAudit": "Denetimi Çalıştır",
     "running": "Denetleniyor…",
     "pages": {
@@ -11071,6 +11096,8 @@
     "takingLongerThanExpected": "Bu Denetim beklenenden uzun sürüyor.",
     "checkAgain": "Tekrar kontrol et",
     "scoreChange": "{date} tarihinden beri {change}",
+    "citationDrop": "Bu sayfanın metni {from} ile {to} arasında değiştikten sonra yapay zeka cevapları onu daha az kaynak gösterdi: önceki {days} günde {before} atıf, sonraki {days} günde {after}.",
+    "citationDropCompare": "{date} denetimiyle karşılaştır",
     "grade": {
       "good": "İyi",
       "needsWork": "Geliştirilmeli",
@@ -11193,11 +11220,11 @@
     "noIssues": "Sorun bulunamadı — değerlendirilen her sinyal geçti.",
     "stages": {
       "fetch": "Sayfa getiriliyor…",
-      "analyze": "49 sinyal analiz ediliyor…",
+      "analyze": "50+ sinyal analiz ediliyor…",
       "recommend": "AI önerileri oluşturuluyor…"
     },
     "emptyTitle": "Herhangi bir sayfayı AI arama hazırlığı için denetleyin",
-    "emptyBody": "48 AEO/GEO sinyaline göre puanlamak ve AI tarafından yazılmış düzeltmeler almak için yukarıya bir URL girin.",
+    "emptyBody": "50+ AEO/GEO sinyaline göre puanlamak ve AI tarafından yazılmış düzeltmeler almak için yukarıya bir URL girin.",
     "urlAria": "Web sitesi URL'si",
     "chartScore": "Skor: <b>{score}</b>/100",
     "viewRow": {
@@ -18619,6 +18646,11 @@
           "topicNew": "{count, plural, =0 {yeni bir şey yok} one {# Prompt, yeni konu} other {# Prompt, yeni konu}}",
           "done": "Tamamlandı"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT takip sorusu",
+        "filter": "ChatGPT takip soruları",
+        "tooltip": "ChatGPT son 30 günde takip ettiğiniz cevaplardan {count} tanesinin ardından “{question}” sorusunu önerdi. Ansvisor bunu takip edebileceğiniz bir prompt olarak yazdı."
       },
       "edit": {
         "label": "Prompt metni",

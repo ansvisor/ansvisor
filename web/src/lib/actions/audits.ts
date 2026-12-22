@@ -1,6 +1,7 @@
 'use server';
 
 import type { AutoRunCompare } from '@/lib/page-dots';
+import type { AuditCitationDrop } from '@/lib/audit/citation-drop';
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
@@ -107,6 +108,13 @@ export interface AuditResult {
    * an audit that isn't compared.
    */
   pageTrend?: number[];
+  /**
+   * AI citations that dropped after the page's text changed since its
+   * previous audit (#3534): the text hash differs, and the citations in the
+   * days before the previous audit fell past the thresholds in as many days
+   * after this one. Null when not.
+   */
+  citationDrop?: AuditCitationDrop | null;
   categoryScores: Record<string, CategoryScore>;
   signalsEvaluated: number | null;
   signalsTotal: number;

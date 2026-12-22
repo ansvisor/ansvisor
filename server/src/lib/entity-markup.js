@@ -51,3 +51,29 @@ export function stripEntityMarkup(text) {
     return tag;
   });
 }
+
+/**
+ * The entities the answer's `<Entity …/>` tags name (#3533): each tag's
+ * `value`, `category` and `disambig` (which one it is, in ChatGPT's words),
+ * in the order they appear. A tag without a `value` is skipped.
+ *
+ * @param {string} text
+ * @returns {Array<{ name: string, category: string | null, disambig: string | null }>}
+ */
+export function entityTags(text) {
+  if (!text || !text.includes('<Entity')) return [];
+  const out = [];
+  for (const [, attributes] of text.matchAll(ENTITY_TAG)) {
+    const attrs = {};
+    for (const [, name, doubleQuoted, singleQuoted] of attributes.matchAll(ATTRIBUTE)) {
+      attrs[name] = unescapeXml(doubleQuoted ?? singleQuoted);
+    }
+    if (!attrs.value) continue;
+    out.push({
+      name: attrs.value,
+      category: attrs.category || null,
+      disambig: attrs.disambig || null,
+    });
+  }
+  return out;
+}

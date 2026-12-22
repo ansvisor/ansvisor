@@ -1,11 +1,11 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot]
-synonyms: [audit results, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
+keywords: [audit report, citations dropped, text changed, content change, breadcrumb, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot]
+synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,13 @@ Each audit has its own report. It opens right after you run an audit, or from a 
 
 ## Total score
 
-The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as "+8 since" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the 49 signals were evaluated.
+The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as "+8 since" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the rubric's signals were evaluated.
+
+## Citations dropped after the text changed
+
+Each audit keeps a fingerprint of the page's main text. When it differs from the page's previous audit, the text changed between the two. If AI answers then cited the page clearly less, an amber note under the score says so: the citations in the days before the previous audit, and in as many days after this one (up to 14 each). **Compare with the … audit** opens the previous report.
+
+The note needs a drop of at least 40% and at least 5 citations, and a week of answers after this audit. A page audited once has none. The same line shows on a lost page in **Recover Lost Citations** in the Action Center, with **See the audits**. Nothing is read again for it: only your stored audits and citations.
 
 ## Categories
 
@@ -67,7 +73,7 @@ A change to how the score is worked out counts like a change to the page. Since 
 
 ## Google AI Overviews & AI Mode eligibility
 
-This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the 49 signals.
+This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the signals.
 
 - **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.
 - **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.
@@ -117,7 +123,13 @@ Ansvisor's own request in **AI bot access**, like its other reads of your site, 
 
 **Outbound authority links** passes with links to 2 authority sites and warns at 1. Open it to see which sites counted, other sites the page links to that don't, and **What counts**: government and academic sites (.gov, .edu and their country forms, such as .gov.tr or .ac.uk), international bodies (any .int site, un.org, europa.eu…), reference and research sites, standards and the platforms' own docs (Wikipedia, doi.org, arXiv, rfc-editor.org, schema.org, developers.google.com…), major news, and the sites your brand trusts. Add those in **Settings › Content**; **Edit in Settings** takes you there.
 
-On multi-language or multi-country pages, **Hreflang annotations** checks `<link rel="alternate" hreflang="…" href="…">` tags for valid BCP 47 codes (flagging invalid values like `en-UK` or `english`), a self-referencing link, and an `x-default` fallback. Remote return links aren't fetched in a single-page audit. Single-language pages with no hreflang links show this signal as n/a.
+## Hreflang annotations
+
+On multi-language or multi-country pages, **Hreflang annotations** checks the page's language links (hreflang) for valid language-region codes (flagging mistakes such as en-UK or english), a link back to the page itself, and an x-default fallback. Remote return links aren't fetched in a single-page audit. Single-language pages with no hreflang links show this signal as n/a.
+
+## Breadcrumbs
+
+**Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score.
 
 ## Product pages
 

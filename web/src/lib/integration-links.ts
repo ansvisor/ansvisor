@@ -59,7 +59,7 @@ const ALIASES: Readonly<Record<string, string>> = {
  * Stores a link names that open the product catalog when they have no card
  * of their own here (the API doesn't offer them): their sign-in form is in it.
  */
-const CATALOG_STORES = new Set(['woocommerce', 'bigcommerce']);
+const CATALOG_STORES = new Set(['woocommerce', 'bigcommerce', 'squarespace']);
 
 /**
  * The panel to open for an address's integration: its card's key once the

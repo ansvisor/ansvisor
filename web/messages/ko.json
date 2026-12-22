@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google 스프레드시트",
+    "description": "필터링한 보고서를 내 드라이브로 보내는 나만의 Google 계정입니다. 나만 사용할 수 있습니다.",
+    "disconnectDescription": "내 내보내기에서만 Google 계정이 제거됩니다. 팀원의 계정은 그대로 유지됩니다. 언제든지 다시 연결할 수 있습니다.",
+    "export": "Google 스프레드시트로 내보내기",
+    "destination": "스프레드시트 URL(선택 사항)",
+    "hint": "새 스프레드시트를 만들려면 비워 두고, 이전 내보내기로 만든 스프레드시트에 추가하려면 붙여 넣으세요. 내보낼 때마다 새 탭이 추가되며 다른 탭은 그대로 유지됩니다.",
+    "failed": "내보내지 못했습니다. Google 스프레드시트 연결과 이 스프레드시트가 이전 내보내기로 만들어졌는지 확인하세요.",
+    "invalid": "Google 스프레드시트 URL을 입력하세요.",
+    "open": "내보낸 시트 열기",
+    "busy": "내보내는 중…",
+    "connect": "설정 › 연동에서 Google 계정을 연결하세요",
+    "send": "내보내기",
+    "titles": {
+      "prompts": "Ansvisor – 추적 중인 프롬프트",
+      "citations": "Ansvisor – 인용",
+      "opportunities": "Ansvisor – 콘텐츠 기회"
+    }
+  },
   "apiFailure": {
     "session": "세션이 만료되었습니다. 다시 로그인해 주세요.",
     "workspace": "이 브랜드는 워크스페이스에 없습니다. 보유한 브랜드 중 하나로 전환해 주세요.",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "최근 인용 일시: {date}",
           "answers": "{count, plural, other {답변 #개에서}}",
-          "answersOf": "{of, plural, other {최신 답변 #개}} 중 {count}개에서"
+          "answersOf": "{of, plural, other {최신 답변 #개}} 중 {count}개에서",
+          "contentChange": "본문 변경 {from}–{to} · 인용 {before} → {after}",
+          "seeAudits": "감사 보기"
         },
         "loading": "로딩 중…",
         "more": "+{count}개 더보기",
@@ -3293,6 +3314,8 @@
             "technicalIssue": "사이트 감사에서 {subject}을(를) 발견했습니다{issues}{when}.",
             "technicalIssueAll": "사이트 감사에서 사이트 문제를 발견했습니다{issues}{when}.",
             "brokenLinks": "AI 방문자가 {subject}에 도달했으나{when}, {count, plural, other {페이지가}} 존재하지 않습니다.",
+            "brokenLinksRead": "AI 답변이 {subject}을(를) 인용하지만, 마지막 읽기에서 페이지를 찾을 수 없었습니다{when}.",
+            "brokenLinksReadAll": "AI 답변이 마지막 읽기에서 찾을 수 없었던 페이지를 인용합니다{when}.",
             "brokenLinksAll": "AI 방문자가 존재하지 않는 페이지에 도달했습니다{when}.",
             "uncrawledPages": "AI 답변에서 {subject}을(를) 인용하고 있지만, 지난 30일 동안 어떤 AI 검색 봇도 {count, plural, other {해당 페이지를}} 읽지 않았습니다.",
             "uncrawledPagesAll": "AI 답변이 지난 30일 동안 어떤 AI 검색 봇도 읽지 않은 페이지를 인용하고 있습니다."
@@ -3331,6 +3354,8 @@
             "technicalIssue": "{date}까지 {scope}의 문제 해결.",
             "technicalIssueAll": "{date}까지 문제 해결.",
             "brokenLinks": "{date}까지 {scope}의 리디렉션 정상화.",
+            "brokenLinksRead": "{date}까지 {scope}의 리디렉션 정상화.",
+            "brokenLinksReadAll": "{date}까지 모든 끊어진 AI 링크의 리디렉션 정상화.",
             "brokenLinksAll": "{date}까지 모든 끊어진 AI 링크의 리디렉션 정상화.",
             "uncrawledPages": "{date}까지 AI 검색 봇이 {scope} 다시 크롤링.",
             "uncrawledPagesAll": "{date}까지 AI 검색 봇이 인용된 페이지 다시 크롤링."
@@ -11049,6 +11074,8 @@
     "takingLongerThanExpected": "감사가 예상보다 오래 걸리고 있습니다.",
     "checkAgain": "다시 확인",
     "scoreChange": "{date} 이후 {change}",
+    "citationDrop": "이 페이지의 본문이 {from}~{to} 사이에 바뀐 뒤 AI 답변의 인용이 줄었습니다: 변경 전 {days}일 동안 {before}회, 변경 후 {days}일 동안 {after}회.",
+    "citationDropCompare": "{date} 감사와 비교",
     "grade": {
       "good": "양호",
       "needsWork": "개선 필요",
@@ -18523,6 +18550,11 @@
           "topicNew": "{count, plural, other {새 항목 없음} other {#개 Prompt, 새 토픽}}",
           "done": "완료"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT 후속 질문",
+        "filter": "ChatGPT 후속 질문",
+        "tooltip": "ChatGPT가 지난 30일 동안 추적 중인 답변 {count}개 뒤에 “{question}”을(를) 제안했습니다. Ansvisor가 이를 추적할 수 있는 프롬프트로 작성했습니다."
       },
       "edit": {
         "label": "Prompt 텍스트",

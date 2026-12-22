@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google スプレッドシート",
+    "description": "絞り込んだレポートをご自身のドライブに送るための、あなた専用の Google アカウントです。使えるのはあなただけです。",
+    "disconnectDescription": "あなたのエクスポートからのみ Google アカウントが外れます。チームメンバーのアカウントはそのままです。いつでも再接続できます。",
+    "export": "Google スプレッドシートにエクスポート",
+    "destination": "スプレッドシートの URL（任意）",
+    "hint": "新しいスプレッドシートにするには空欄のままにするか、以前のエクスポートで作成したものを貼り付けてください。エクスポートごとに新しいタブが追加され、ほかのタブはそのまま残ります。",
+    "failed": "エクスポートできませんでした。Google スプレッドシートの接続と、このスプレッドシートが以前のエクスポートで作成されたものかを確認してください。",
+    "invalid": "Google スプレッドシートの URL を入力してください。",
+    "open": "エクスポートしたシートを開く",
+    "busy": "エクスポート中…",
+    "connect": "設定 › 連携 で Google アカウントを接続してください",
+    "send": "エクスポート",
+    "titles": {
+      "prompts": "Ansvisor – 追跡中のプロンプト",
+      "citations": "Ansvisor – 引用",
+      "opportunities": "Ansvisor – コンテンツの機会"
+    }
+  },
   "apiFailure": {
     "session": "セッションの有効期限が切れました。再度サインインしてください。",
     "workspace": "このブランドはワークスペースにありません。所有するブランドに切り替えてください。",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "前回の引用: {date}",
           "answers": "{count, plural, other {#件の回答}}",
-          "answersOf": "最新{of, plural, other {#件の回答}}中{count}件"
+          "answersOf": "最新{of, plural, other {#件の回答}}中{count}件",
+          "contentChange": "本文変更 {from}–{to} · 引用 {before} → {after}",
+          "seeAudits": "監査を見る"
         },
         "loading": "読み込み中…",
         "more": "他{count}件",
@@ -3293,6 +3314,8 @@
             "technicalIssue": "サイト監査で{subject}にフラグが付けられました{issues}{when}。",
             "technicalIssueAll": "サイト監査で貴社サイトにフラグが付けられました{issues}{when}。",
             "brokenLinks": "AIの訪問者が{subject}にランディングしましたが{when}、該当のページが{count, plural, other {存在しません}}。",
+            "brokenLinksRead": "AI の回答は {subject} を引用していますが、前回の読み取りではページが見つかりませんでした{when}。",
+            "brokenLinksReadAll": "AI の回答は、前回の読み取りで見つからなかったページを引用しています{when}。",
             "brokenLinksAll": "AIからの訪問者が、存在しないページにアクセスしました{when}。",
             "uncrawledPages": "AIの回答で{subject}が引用されていますが、過去30日間にAI検索ボットによってクロールされた{count, plural, other {ページはありません}}。",
             "uncrawledPagesAll": "AIの回答で引用されているページは、過去30日間にAI検索ボットによるクロールがありません。"
@@ -3331,6 +3354,8 @@
             "technicalIssue": "{date}までに{scope}の問題を修正する。",
             "technicalIssueAll": "{date}までに問題を修正する。",
             "brokenLinks": "{date}までに{scope}のリダイレクトを機能させる。",
+            "brokenLinksRead": "{date}までに{scope}のリダイレクトを機能させる。",
+            "brokenLinksReadAll": "{date}までに切れているすべてのAIリンクのリダイレクトを機能させる。",
             "brokenLinksAll": "{date}までに切れているすべてのAIリンクのリダイレクトを機能させる。",
             "uncrawledPages": "{date}までにAI検索ボットが{scope}を再び読み取るようにする。",
             "uncrawledPagesAll": "{date}までにAI検索ボットが引用されたページを読み取るようにする。"
@@ -11073,6 +11098,8 @@
     "takingLongerThanExpected": "この監査には通常より時間がかかっています。",
     "checkAgain": "再確認",
     "scoreChange": "{date}以降 {change}",
+    "citationDrop": "このページの本文が{from}から{to}の間に変わった後、AIの回答で引用される回数が減りました：変更前の{days}日間で{before}回、変更後の{days}日間で{after}回。",
+    "citationDropCompare": "{date}の監査と比較",
     "grade": {
       "good": "良好",
       "needsWork": "要改善",
@@ -18547,6 +18574,11 @@
           "topicNew": "{count, plural, =0 {新規なし} other {#件のPrompt、新しいトピック}}",
           "done": "完了"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT のフォローアップ質問",
+        "filter": "ChatGPT のフォローアップ質問",
+        "tooltip": "ChatGPT は過去 30 日間に、追跡中の回答のうち {count} 件のあとで「{question}」を提案しました。Ansvisor はこれを追跡できるプロンプトとして作成しました。"
       },
       "edit": {
         "label": "Promptのテキスト",

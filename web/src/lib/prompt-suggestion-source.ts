@@ -90,12 +90,23 @@ export interface BusinessHubSuggestionSourceData {
   enteredAt: string;
 }
 
+/**
+ * A follow-up question ChatGPT suggested after the brand's tracked answers
+ * (#3530; 00652): the question as ChatGPT put it, and how many answers in the
+ * last 30 days suggested it.
+ */
+export interface ChatGptFollowUpSuggestionSourceData {
+  question: string;
+  answers: number;
+}
+
 export type SuggestionSourceData =
   | GscSuggestionSourceData
   | GaSuggestionSourceData
   | CatalogSuggestionSourceData
   | CatalogProductSuggestionSourceData
-  | BusinessHubSuggestionSourceData;
+  | BusinessHubSuggestionSourceData
+  | ChatGptFollowUpSuggestionSourceData;
 
 export type PromptSuggestionSource =
   | 'llm'
@@ -103,7 +114,8 @@ export type PromptSuggestionSource =
   | 'gsc'
   | 'ga'
   | 'catalog'
-  | 'business_hub';
+  | 'business_hub'
+  | 'chatgpt';
 
 interface SourceCarrier {
   source: PromptSuggestionSource;
@@ -166,6 +178,27 @@ export function businessHubSourceData(s: SourceCarrier): BusinessHubSuggestionSo
  */
 export function fromBusinessHub(s: SourceCarrier): boolean {
   return s.source === 'business_hub';
+}
+
+/** A prompt written from a follow-up question ChatGPT suggested (#3530). */
+export function chatGptFollowUpSourceData(
+  s: SourceCarrier,
+): ChatGptFollowUpSuggestionSourceData | null {
+  return s.source === 'chatgpt' &&
+    s.sourceData &&
+    'question' in s.sourceData &&
+    typeof s.sourceData.question === 'string' &&
+    'answers' in s.sourceData
+    ? s.sourceData
+    : null;
+}
+
+/**
+ * From ChatGPT's follow-up questions: Prompt Suggestions' "ChatGPT follow-ups"
+ * filter. By its source alone, like Business Hub's.
+ */
+export function fromChatGptFollowUps(s: SourceCarrier): boolean {
+  return s.source === 'chatgpt';
 }
 
 /** Drawn from the brand's catalog, a category or a product: Prompt Suggestions' "Shopping" filter. */

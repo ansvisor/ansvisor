@@ -23,6 +23,8 @@ import {
 import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
 import { playbookFor } from '@/lib/playbooks/definitions';
 import type { PlaybookPhaseStatus } from '@/lib/playbooks/state';
+import { playbookPhaseTone } from '@/lib/playbooks/phase-tone';
+import { KPI_TREND_TINTS } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_kpi-cards';
 import { Button } from '@/components/ui/button';
 import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -574,24 +576,29 @@ function PhaseStrip({ phases }: { phases: PlaybookPhaseStatus[] }) {
       className="grid grid-cols-2 gap-2 md:grid-cols-4"
       data-playbook-phases
     >
-      {phases.map((phase, index) => (
-        <button
-          key={phase.phase}
-          type="button"
-          onClick={() => goTo(`playbook-phase-${phase.phase}`)}
-          aria-current={phase.phase === current ? 'step' : undefined}
-          className={cn(
-            'flex flex-col items-start gap-0.5 rounded-xl border bg-card px-4 py-3 text-start hover:bg-muted/60',
-            phase.phase === current && 'border-primary',
-          )}
-        >
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {t('page.phaseShort', { n: index + 1 })}
-          </span>
-          <span className="text-[15px] font-semibold">{t(`phases.${phase.phase}.name`)}</span>
-          <span className="text-sm text-muted-foreground">{phaseStatus(phase, t)}</span>
-        </button>
-      ))}
+      {phases.map((phase, index) => {
+        const tone = playbookPhaseTone(phase, phase.phase === current);
+        return (
+          <button
+            key={phase.phase}
+            type="button"
+            onClick={() => goTo(`playbook-phase-${phase.phase}`)}
+            aria-current={phase.phase === current ? 'step' : undefined}
+            data-tone={tone}
+            className={cn(
+              'relative flex flex-col items-start gap-0.5 overflow-hidden rounded-xl border bg-card px-4 py-3 text-start hover:bg-muted/60',
+              KPI_TREND_TINTS[tone].card,
+              phase.phase === current && 'border-primary',
+            )}
+          >
+            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t('page.phaseShort', { n: index + 1 })}
+            </span>
+            <span className="text-[15px] font-semibold">{t(`phases.${phase.phase}.name`)}</span>
+            <span className="text-sm text-muted-foreground">{phaseStatus(phase, t)}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 }

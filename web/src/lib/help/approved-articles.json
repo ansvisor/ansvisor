@@ -408,7 +408,7 @@
         "findings"
       ],
       "plan": "all",
-      "updated": "2026-12-04",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -428,7 +428,7 @@
         },
         {
           "heading": "AI traffic signals",
-          "text": "The nightly pass also watches AI Traffic & Revenue and raises these signals:\n\n- **AI visits fell from … to … week over week**: AI visits over the last 7 whole days fell 40% or more from the 7 before, which had at least 30. It feeds **Recover AI traffic**.\n- **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. It feeds **Fix broken citation targets**.\n- **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.\n- **… started sending visitors**: an AI platform sent visits for the first time."
+          "text": "The nightly pass also watches AI Traffic & Revenue and raises these signals:\n\n- **AI visits fell from … to … week over week**: AI visits over the last 7 whole days fell 40% or more from the 7 before, which had at least 30. It feeds **Recover AI traffic**.\n- **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. Also, without the snippet: a cited page that was gone (404 or 410) at our last read. It feeds **Fix broken citation targets**.\n- **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.\n- **… started sending visitors**: an AI platform sent visits for the first time."
         },
         {
           "heading": "Source signals",
@@ -1170,6 +1170,8 @@
       "route": "/dashboard/traffic",
       "keywords": [
         "ai traffic and revenue",
+        "traffic metric row arrows",
+        "card stripe colour",
         "ai referral traffic",
         "ai traffic analytics",
         "ai visits",
@@ -1189,7 +1191,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -1209,7 +1211,7 @@
         },
         {
           "heading": "Summary line and cards",
-          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days."
+          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
         },
         {
           "heading": "AI revenue or Demand from AI",
@@ -5847,7 +5849,9 @@
         "mixed",
         "find new prompts",
         "list runs low",
-        "fill up suggestions"
+        "fill up suggestions",
+        "chatgpt follow-up",
+        "follow-up questions"
       ],
       "synonyms": [
         "prompt ideas",
@@ -5863,10 +5867,12 @@
         "bottom of funnel prompts",
         "prompts by buyer stage",
         "more suggestions",
-        "suggestions ran out"
+        "suggestions ran out",
+        "questions chatgpt suggests",
+        "chatgpt next questions"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -5874,11 +5880,15 @@
         },
         {
           "heading": "Where suggestions come from",
-          "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. They show no estimated AI searches: the AI's guess isn't a measurement. Track one to see its **Demand** level on **Tracked Prompts**.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+          "text": "Suggestions come from five sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. They show no estimated AI searches: the AI's guess isn't a measurement. Track one to see its **Demand** level on **Tracked Prompts**.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n- **ChatGPT follow-up**: questions ChatGPT suggests after your answers (see below).\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+        },
+        {
+          "heading": "Questions ChatGPT suggests next",
+          "text": "ChatGPT often ends an answer with follow-up questions it suggests to the person, such as \"Would you like me to compare these tools?\". Ansvisor keeps them from your tracked ChatGPT answers. Those suggested after at least two answers in the last 30 days, and not yet tracked, are written as prompts and marked **ChatGPT follow-up**. Hover the label for the question and how many answers suggested it. The **ChatGPT follow-ups** filter lists them.\n\nThey come from answers your tracking already gets, so they use no extra AI. They start once your ChatGPT answers have them, and appear with your next new list."
         },
         {
           "heading": "Label colours",
-          "text": "Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple and **Business Hub** teal. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents** and the goal labels, such as **Capture demand**, stay plain."
+          "text": "Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple, **Business Hub** teal and **ChatGPT follow-up** cyan. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents** and the goal labels, such as **Capture demand**, stay plain."
         },
         {
           "heading": "Your data sources",
@@ -5906,7 +5916,7 @@
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…**, at the right of the card's title, to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use **Search prompts…**, at the right of the card's title, to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
         },
         {
           "heading": "Where the controls are",
@@ -7326,7 +7336,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -7334,7 +7344,7 @@
         },
         {
           "heading": "Areas and their pages",
-          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
+          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Reports** sits at the bottom, above **MCP**.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",
@@ -7942,6 +7952,10 @@
       "route": "/dashboard/audit",
       "keywords": [
         "audit report",
+        "citations dropped",
+        "text changed",
+        "content change",
+        "breadcrumb",
         "audit score",
         "target prompts",
         "Aim at this page",
@@ -7968,6 +7982,9 @@
       ],
       "synonyms": [
         "audit results",
+        "lost citations after an edit",
+        "why did citations drop",
+        "page rewrite lost citations",
         "page score",
         "does the page answer the prompt",
         "prompts for this page",
@@ -8012,7 +8029,7 @@
         "lastmod"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -8020,11 +8037,15 @@
         },
         {
           "heading": "Total score",
-          "text": "The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as \"+8 since\" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the 49 signals were evaluated."
+          "text": "The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as \"+8 since\" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the rubric's signals were evaluated."
+        },
+        {
+          "heading": "Citations dropped after the text changed",
+          "text": "Each audit keeps a fingerprint of the page's main text. When it differs from the page's previous audit, the text changed between the two. If AI answers then cited the page clearly less, an amber note under the score says so: the citations in the days before the previous audit, and in as many days after this one (up to 14 each). **Compare with the … audit** opens the previous report.\n\nThe note needs a drop of at least 40% and at least 5 citations, and a week of answers after this audit. A page audited once has none. The same line shows on a lost page in **Recover Lost Citations** in the Action Center, with **See the audits**. Nothing is read again for it: only your stored audits and citations."
         },
         {
           "heading": "Categories",
-          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL and meta description. **llms.txt presence** is listed here for information only."
+          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations and meta description. **llms.txt presence** is listed here for information only."
         },
         {
           "heading": "Your next goal",
@@ -8060,7 +8081,7 @@
         },
         {
           "heading": "Google AI Overviews & AI Mode eligibility",
-          "text": "This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the 49 signals.\n\n- **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.\n- **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.\n- **Googlebot can read the page**: robots.txt lets it in, and a request as Googlebot gets the page.\n- **Main text in the page's HTML**: not added by JavaScript only, or shown in images.\n- **Dates agree**: the date on the page, datePublished, dateModified and the sitemap's lastmod."
+          "text": "This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the signals.\n\n- **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.\n- **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.\n- **Googlebot can read the page**: robots.txt lets it in, and a request as Googlebot gets the page.\n- **Main text in the page's HTML**: not added by JavaScript only, or shown in images.\n- **Dates agree**: the date on the page, datePublished, dateModified and the sitemap's lastmod."
         },
         {
           "heading": "Can't verify and Mark fixed",
@@ -8095,6 +8116,14 @@
           "text": "**Outbound authority links** passes with links to 2 authority sites and warns at 1. Open it to see which sites counted, other sites the page links to that don't, and **What counts**: government and academic sites (.gov, .edu and their country forms, such as .gov.tr or .ac.uk), international bodies (any .int site, un.org, europa.eu…), reference and research sites, standards and the platforms' own docs (Wikipedia, doi.org, arXiv, rfc-editor.org, schema.org, developers.google.com…), major news, and the sites your brand trusts. Add those in **Settings › Content**; **Edit in Settings** takes you there."
         },
         {
+          "heading": "Hreflang annotations",
+          "text": "On multi-language or multi-country pages, **Hreflang annotations** checks the page's language links (hreflang) for valid language-region codes (flagging mistakes such as en-UK or english), a link back to the page itself, and an x-default fallback. Remote return links aren't fetched in a single-page audit. Single-language pages with no hreflang links show this signal as n/a."
+        },
+        {
+          "heading": "Breadcrumbs",
+          "text": "**Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score."
+        },
+        {
           "heading": "Product pages",
           "text": "On product pages, **Product structured data** checks that Product or ProductGroup structured data includes a name, image, description, brand, an identifier such as SKU, MPN, or GTIN, offer price, currency, and availability, plus valid aggregate rating and review values when present. Other pages show this signal as n/a.\n\nOn a product page, one with Product structured data, **Product description opening** checks that the description's first 40 words, or 250 characters, name the product type and at least two key attributes, such as a measure, a material, a fit or a use. ChatGPT appears to read only about that much of a description when it matches products to a shopping question. The finding shows where the opening ends. Other pages show this signal as n/a."
         }
@@ -8122,11 +8151,11 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
-          "text": "**Site Audit** checks how ready a page is to be cited by AI answer engines. It fetches the page, runs 49 signals in five categories, scores the page out of 100 and writes fixes for what failed. You find it in the sidebar under **Execution**, after **Content**. It is on every plan."
+          "text": "**Site Audit** checks how ready a page is to be cited by AI answer engines. It fetches the page, runs 50+ signals in five categories, scores the page out of 100 and writes fixes for what failed. You find it in the sidebar under **Execution**, after **Content**. It is on every plan."
         },
         {
           "heading": "Start an audit",
@@ -8134,7 +8163,7 @@
         },
         {
           "heading": "While it runs",
-          "text": "The report opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 49 signals…** and **Generating AI recommendations…**. An audit usually takes about 30 seconds. If it is still running after two minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again."
+          "text": "The report opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 50+ signals…** and **Generating AI recommendations…**. An audit usually takes about 30 seconds. If it is still running after two minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again."
         },
         {
           "heading": "Other ways to start an audit",

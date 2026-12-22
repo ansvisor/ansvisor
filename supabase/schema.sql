@@ -86464,3 +86464,73 @@ comment on function public.citation_classes_by_day_daily(
   uuid, date, date, text[], text[], uuid[], text[], text[], text[], text[]) is
   'Citations › Source classes over time (00651): each day''s citations from citation_domain_daily summed by class; the caller sends the Yours, Competitor, Gap and Social domains, every other domain is Earned. Days without citations are left out.';
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00652_chatgpt_follow_up_questions.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00652: ChatGPT's suggested follow-up questions, kept with the answer (#3530)
+-- ============================================================================
+-- ChatGPT ends many answers with follow-up questions it suggests to the
+-- person. The answer provider already returns them with every ChatGPT answer
+-- we fetch; until now they were dropped. They are kept on the answer row, and
+-- the most frequent ones not yet tracked become prompt suggestions with the
+-- source 'chatgpt'.
+--
+-- prompt_results.follow_up_questions: a jsonb array of question strings, or
+-- null when the answer had none (every platform but ChatGPT, and every answer
+-- stored before this migration). Nullable with no default, so adding it is a
+-- catalog change only: no table rewrite and no backfill.
+--
+-- prompt_suggestions: 'chatgpt' joins the allowed sources. The check is added
+-- NOT VALID and then validated, so the table is not locked against writes
+-- while its rows are checked.
+--
+-- Safe to run twice.
+
+alter table public.prompt_results
+  add column if not exists follow_up_questions jsonb;
+
+comment on column public.prompt_results.follow_up_questions is
+  'ChatGPT''s suggested follow-up questions for this answer (00652): a jsonb array of strings. Null when the answer had none, for other platforms, and for answers stored before 00652.';
+
+alter table public.prompt_suggestions drop constraint if exists prompt_suggestions_source_check;
+alter table public.prompt_suggestions add constraint prompt_suggestions_source_check
+  check (source = any (array['llm', 'heuristic', 'gsc', 'ga', 'catalog', 'business_hub', 'chatgpt']))
+  not valid;
+alter table public.prompt_suggestions validate constraint prompt_suggestions_source_check;
+
+comment on column public.prompt_suggestions.source is
+  'Where the suggestion came from: llm, heuristic, gsc, ga, catalog, business_hub (00527: a ChatGPT Business Hub discovery topic, kept 30 days and never replaced by a refresh), or chatgpt (00652: a follow-up question ChatGPT suggested after the brand''s tracked answers).';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00653_answer_entities.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00653: the entities an answer names, kept with the answer (#3533, step 1)
+-- ============================================================================
+-- An answer can name the brand while it means something else with the same
+-- name: a person, a place, another company. The answer provider already
+-- returns what each answer names (`entities`), and ChatGPT tags the names in
+-- its text with a category and a short description of which one it means.
+-- Until now both were dropped. They are kept on the answer so a later change
+-- can flag answers where the brand's name likely means another entity.
+--
+-- prompt_results.answer_entities: a jsonb array of
+--   { "name": text, "type": text | null, "website_url": text | null,
+--     "description": text | null }
+-- at most 50 a row, or null when the answer named none (and for every answer
+-- stored before this migration). Nullable with no default, so adding it is a
+-- catalog change only: no table rewrite and no backfill.
+--
+-- Safe to run twice.
+
+alter table public.prompt_results
+  add column if not exists answer_entities jsonb;
+
+comment on column public.prompt_results.answer_entities is
+  'The entities the answer names (00653): a jsonb array of { name, type, website_url, description }, from the answer provider''s entities and ChatGPT''s entity tags. Null when it named none, and for answers stored before 00653.';
+
+notify pgrst, 'reload schema';
+

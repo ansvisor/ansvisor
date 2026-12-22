@@ -16,6 +16,8 @@ export const LABEL_TONE = {
     'border-violet-200 bg-violet-50 text-violet-900 dark:border-violet-900/60 dark:bg-violet-950/40 dark:text-violet-200',
   businessHub:
     'border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-900/60 dark:bg-teal-950/40 dark:text-teal-200',
+  chatGptFollowUp:
+    'border-cyan-200 bg-cyan-50 text-cyan-900 dark:border-cyan-900/60 dark:bg-cyan-950/40 dark:text-cyan-200',
 } as const;
 
 export const LABEL_ICON = {
@@ -24,6 +26,7 @@ export const LABEL_ICON = {
   analytics: 'text-orange-600 dark:text-orange-400',
   dataForSeo: 'text-violet-600 dark:text-violet-400',
   businessHub: 'text-teal-600 dark:text-teal-400',
+  chatGptFollowUp: 'text-cyan-600 dark:text-cyan-400',
 } as const;
 
 export type LabelTone = keyof typeof LABEL_TONE;

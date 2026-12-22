@@ -18,7 +18,7 @@
  * again: a refused request created no job, so it is never billed twice.
  */
 import { googleLocationFor, parseLocation } from './locations.js';
-import { stripEntityMarkup } from './entity-markup.js';
+import { entityTags, stripEntityMarkup } from './entity-markup.js';
 import { logger } from './logger.js';
 import { noteProviderCredits } from './provider-usage.js';
 
@@ -478,6 +478,105 @@ function searchQueries(payload, scraperId) {
     .map((query) => ({ query, source_platform: scraperId }));
 }
 
+/** The most entities kept from one answer, and the longest text kept of each field. */
+export const MAX_ENTITIES = 50;
+const ENTITY_FIELD_CHARS = 300;
+
+/** A field as kept: a trimmed string up to ENTITY_FIELD_CHARS, else null. */
+function entityField(value) {
+  if (typeof value !== 'string') return null;
+  const text = value.replace(/\s+/g, ' ').trim();
+  return text ? text.slice(0, ENTITY_FIELD_CHARS) : null;
+}
+
+/**
+ * The entities an answer names (#3533), as the platform tagged them: the
+ * payload's `entities` (name, type, website and description, when given) and
+ * the `<Entity …/>` tags in its text (name, category and ChatGPT's
+ * disambiguation). One entry a name, the payload's first, its missing
+ * fields filled from the tag; at most MAX_ENTITIES. Read from the answer we
+ * already have: no request of its own.
+ *
+ * @returns {Array<{ name: string, type: string | null, website_url: string | null, description: string | null }>}
+ */
+export function answerEntities(payload, markdown) {
+  const byName = new Map();
+  const add = (entity) => {
+    const name = entityField(entity.name);
+    if (!name) return;
+    const key = name.toLowerCase();
+    const kept = byName.get(key);
+    if (!kept) {
+      if (byName.size >= MAX_ENTITIES) return;
+      byName.set(key, { ...entity, name });
+      return;
+    }
+    for (const field of ['type', 'website_url', 'description']) {
+      kept[field] = kept[field] ?? entity[field];
+    }
+  };
+  const listed = Array.isArray(payload?.entities) ? payload.entities : [];
+  for (const e of listed) {
+    if (!e || typeof e !== 'object') continue;
+    add({
+      name: e.name ?? e.title,
+      type: entityField(e.type ?? e.entity_type ?? e.category),
+      website_url: entityField(e.website_url ?? e.website ?? e.url),
+      description: entityField(e.description),
+    });
+  }
+  for (const tag of entityTags(typeof markdown === 'string' ? markdown : '')) {
+    add({
+      name: tag.name,
+      type: entityField(tag.category),
+      website_url: null,
+      description: entityField(tag.disambig),
+    });
+  }
+  return [...byName.values()];
+}
+
+/** The most follow-up questions kept from one answer, and their longest text. */
+export const MAX_FOLLOW_UPS = 10;
+const FOLLOW_UP_MAX_CHARS = 300;
+
+/** A follow-up's question text: a string, or an object's question, text, label or title. */
+function followUpText(entry) {
+  if (typeof entry === 'string') return entry;
+  if (!entry || typeof entry !== 'object') return null;
+  for (const key of ['question', 'text', 'label', 'title']) {
+    if (typeof entry[key] === 'string') return entry[key];
+  }
+  return null;
+}
+
+/**
+ * The follow-up questions ChatGPT suggested after its answer (#3530):
+ * `follow_up_questions`, then each question of `follow_up_forms` (a form's
+ * `questions`, or the form itself). Their text only, each once, at most
+ * MAX_FOLLOW_UPS. Other platforms: none.
+ */
+export function followUpQuestions(payload, scraperId) {
+  if (!scraperId.startsWith('chatgpt')) return [];
+  const forms = Array.isArray(payload?.follow_up_forms) ? payload.follow_up_forms : [];
+  const entries = [
+    ...(Array.isArray(payload?.follow_up_questions) ? payload.follow_up_questions : []),
+    ...forms.flatMap((form) => (Array.isArray(form?.questions) ? form.questions : [form])),
+  ];
+  const seen = new Set();
+  const out = [];
+  for (const entry of entries) {
+    const text = followUpText(entry)?.replace(/\s+/g, ' ').trim();
+    if (!text || text.length > FOLLOW_UP_MAX_CHARS) continue;
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(text);
+    if (out.length === MAX_FOLLOW_UPS) break;
+  }
+  return out;
+}
+
 /** The model name each platform's answers are stored under, as on Cloro. */
 const FIXED_MODELS = {
   'google-aio': 'google-aio',
@@ -487,7 +586,7 @@ const FIXED_MODELS = {
 
 /**
  * A finished job as the answer we store: `{ text, citations, model,
- * shopping_cards, inline_products?, search_queries }`, the shape
+ * shopping_cards, inline_products?, search_queries, follow_up_questions }`, the shape
  * parseScraperResponse in cloro-scraper.js returns.
  *
  * @throws {Error} when the platform gave no answer (Google served no AI
@@ -532,11 +631,14 @@ export function parseScraperResponse(job, scraperId, { region } = {}) {
     text: stripEntityMarkup(typeof markdown === 'string' ? markdown : ''),
     citations: toCitations(payload),
     model: FIXED_MODELS[scraperId] ?? (payload.model || scraperId),
+    // What the answer names, kept to tell when it means another entity (#3533).
+    entities: answerEntities(payload, markdown),
     // The product cards ChatGPT Shopping shows, kept raw on the row like
     // Cloro's; the other platforms' product lists aren't read yet.
     shopping_cards:
       scraperId === 'chatgpt-shopping' && Array.isArray(payload.shopping) ? payload.shopping : [],
     search_queries: searchQueries(payload, scraperId),
+    follow_up_questions: followUpQuestions(payload, scraperId),
   };
   return answer;
 }

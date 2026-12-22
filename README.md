@@ -121,7 +121,7 @@ Most tools stop at a dashboard. Ansvisor finds the gaps, writes the pages and ch
   </tr>
   <tr>
     <td width="50%" valign="top"><img src=".github/assets/readme/content-plan.jpg" alt="Content plan ranked by impact" /><p><b>Content plan</b>: which pages to create, optimize or protect, ranked by impact.</p></td>
-    <td width="50%" valign="top"><img src=".github/assets/readme/audit.jpg" alt="Site Audit score, pages audited and category breakdown" /><p><b>Site Audit</b>: any page scored on a 49-signal AEO/GEO checklist, with the fix.</p></td>
+    <td width="50%" valign="top"><img src=".github/assets/readme/audit.jpg" alt="Site Audit score, pages audited and category breakdown" /><p><b>Site Audit</b>: any page scored on a 50+ signal AEO/GEO checklist, with the fix.</p></td>
   </tr>
 </table>
 
@@ -239,7 +239,7 @@ cd ansvisor
 bash scripts/quickstart.sh
 ```
 
-It starts a local database with a sample brand, runs the app and prints the login (`demo@ansvisor.local` / `demo123`). No API keys needed. See [Try it locally](https://docs.ansvisor.com/self-host/quickstart).
+It starts a local database with a sample brand, runs the app and prints the login (`demo@ansvisor.local` / `demo123`). No API keys needed. See [Try it locally](https://docs.ansvisor.com/self-host/quickstart). If a check fails, [Troubleshooting](https://docs.ansvisor.com/self-host/quickstart#troubleshooting) quotes each error message and its fix.
 
 ### Full setup
 

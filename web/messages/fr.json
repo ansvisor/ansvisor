@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Votre propre compte Google, pour envoyer des rapports filtrés vers votre Drive. Vous seul pouvez l’utiliser.",
+    "disconnectDescription": "Votre compte Google est retiré de vos exports uniquement. Vos coéquipiers gardent le leur. Vous pouvez le reconnecter à tout moment.",
+    "export": "Exporter vers Google Sheets",
+    "destination": "URL de la feuille de calcul (facultatif)",
+    "hint": "Laissez vide pour une nouvelle feuille, ou collez celle créée par un export précédent. Chaque export ajoute un nouvel onglet ; les autres onglets restent intacts.",
+    "failed": "L’export a échoué. Vérifiez votre connexion Google Sheets et que cette feuille a été créée par un export précédent.",
+    "invalid": "Saisissez l’URL d’une feuille de calcul Google Sheets.",
+    "open": "Ouvrir la feuille exportée",
+    "busy": "Export en cours…",
+    "connect": "Connectez votre compte Google dans Paramètres › Intégrations",
+    "send": "Exporter",
+    "titles": {
+      "prompts": "Ansvisor – Prompts suivis",
+      "citations": "Ansvisor – Citations",
+      "opportunities": "Ansvisor – Opportunités de contenu"
+    }
+  },
   "apiFailure": {
     "session": "Votre session a expiré. Reconnectez-vous.",
     "workspace": "Cette marque ne fait pas partie de votre espace de travail. Basculez vers l'une de vos marques.",
@@ -2221,7 +2240,9 @@
           "position": "#{position}",
           "lastCited": "dernière citation le {date}",
           "answers": "{count, plural, one {dans # réponse} other {dans # réponses}}",
-          "answersOf": "dans {count} sur {of, plural, one {# dernière réponse} other {# dernières réponses}}"
+          "answersOf": "dans {count} sur {of, plural, one {# dernière réponse} other {# dernières réponses}}",
+          "contentChange": "Texte modifié {from}–{to} · citations {before} → {after}",
+          "seeAudits": "Voir les audits"
         },
         "loading": "Chargement…",
         "more": "+{count} autres",
@@ -3293,6 +3314,8 @@
             "technicalIssue": "L'Audit du site a signalé {subject}{issues}{when}.",
             "technicalIssueAll": "L'Audit du site a signalé votre site{issues}{when}.",
             "brokenLinks": "Des visiteurs IA sont arrivés sur {subject}{when}, et {count, plural, one {cette page n'existe pas} other {ces pages n'existent pas}}.",
+            "brokenLinksRead": "Les réponses d’IA citent {subject}, mais notre dernière lecture ne {count, plural, one {l’a plus trouvée} other {les a plus trouvées}}{when}.",
+            "brokenLinksReadAll": "Les réponses d’IA citent des pages que notre dernière lecture n’a plus trouvées{when}.",
             "brokenLinksAll": "Des visiteurs IA sont arrivés sur des pages qui n'existent pas{when}.",
             "uncrawledPages": "Les réponses de l'IA citent {subject}, et aucun robot d'exploration IA ne {count, plural, one {l'a lue} other {les a lues}} au cours des 30 derniers jours.",
             "uncrawledPagesAll": "Les réponses de l'IA citent des pages qu'aucun robot d'exploration IA n'a lues au cours des 30 derniers jours."
@@ -3331,6 +3354,8 @@
             "technicalIssue": "Problèmes résolus sur {scope} d'ici le {date}.",
             "technicalIssueAll": "Problèmes résolus d'ici le {date}.",
             "brokenLinks": "Redirections fonctionnelles pour {scope} d'ici le {date}.",
+            "brokenLinksRead": "Redirections fonctionnelles pour {scope} d'ici le {date}.",
+            "brokenLinksReadAll": "Redirections fonctionnelles pour chaque lien IA cassé d'ici le {date}.",
             "brokenLinksAll": "Redirections fonctionnelles pour chaque lien IA cassé d'ici le {date}.",
             "uncrawledPages": "Robots de recherche IA explorant de nouveau {scope} d'ici le {date}.",
             "uncrawledPagesAll": "Robots de recherche IA explorant vos pages citées d'ici le {date}."
@@ -11087,6 +11112,8 @@
     "takingLongerThanExpected": "Cet audit prend plus de temps que prévu.",
     "checkAgain": "Vérifier à nouveau",
     "scoreChange": "{change} depuis le {date}",
+    "citationDrop": "Les réponses d’IA ont moins cité cette page après la modification de son texte entre le {from} et le {to} : {before, plural, one {# citation} other {# citations}} dans les {days} jours d’avant, {after} dans les {days} jours d’après.",
+    "citationDropCompare": "Comparer avec l’audit du {date}",
     "grade": {
       "good": "Bon",
       "needsWork": "À améliorer",
@@ -18561,6 +18588,11 @@
           "topicNew": "{count, plural, =0 {rien de nouveau} one {# prompt, nouveau sujet} other {# prompts, nouveau sujet}}",
           "done": "Terminé"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "Question de suivi ChatGPT",
+        "filter": "Questions de suivi ChatGPT",
+        "tooltip": "ChatGPT a suggéré « {question} » après {count, plural, one {# de vos réponses suivies} other {# de vos réponses suivies}} au cours des 30 derniers jours. Ansvisor l’a rédigée comme un prompt à suivre."
       },
       "edit": {
         "label": "Texte du prompt",

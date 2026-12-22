@@ -36,6 +36,8 @@ import { STATUS_COLOR, STATUS_ICON } from './status-icon';
 import { ScoreRangeMark, useScoreRangeTip } from './score-range';
 import { ScoreFormula } from './score-formula';
 import { formatMonthDay } from '@/lib/format';
+import { Link } from '@/i18n/navigation';
+import type { AuditCitationDrop } from '@/lib/audit/citation-drop';
 import { cn } from '@/lib/utils';
 import { auditNextGoal } from '@/lib/audit/next-goal';
 import { GoalCard } from '@/components/ui/goal-card';
@@ -165,6 +167,35 @@ export function ScoreGauge({
 // needed"), e.g. "[customer name]" or "[your price]". The guard takes out a
 // figure the page doesn't have: none is left to research.
 const PLACEHOLDER = /(\[[A-Za-z][A-Za-z ]{1,38}\])/;
+
+/**
+ * AI answers cited the page less after its text changed since its previous
+ * audit (#3534), with a link to that audit to compare.
+ */
+function CitationDropNote({ drop }: { drop: AuditCitationDrop }) {
+  const t = useTranslations('audit');
+  const from = formatMonthDay(drop.changedAfter);
+  return (
+    <p className="flex items-start justify-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 sm:justify-start dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+      <span>
+        {t('citationDrop', {
+          from,
+          to: formatMonthDay(drop.changedBy),
+          days: drop.days,
+          before: drop.before,
+          after: drop.after,
+        })}{' '}
+        <Link
+          href={`/dashboard/audit/${drop.previousAuditId}`}
+          className="font-medium underline underline-offset-2"
+        >
+          {t('citationDropCompare', { date: from })}
+        </Link>
+      </span>
+    </p>
+  );
+}
 
 function hasPlaceholder(text: string | null | undefined): boolean {
   return !!text && PLACEHOLDER.test(text);
@@ -526,6 +557,7 @@ export function AuditReport({
             {range && audit.totalScore !== null && (
               <p className="text-xs text-muted-foreground">{rangeTip(range)}</p>
             )}
+            {audit.citationDrop && <CitationDropNote drop={audit.citationDrop} />}
             {audit.partial && (
               <p className="flex items-start justify-center gap-1.5 text-xs text-amber-700 sm:justify-start dark:text-amber-400">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
