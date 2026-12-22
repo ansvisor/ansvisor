@@ -18948,7 +18948,7 @@
         "new": "新增的 Prompt（{count}）",
         "paused": "已暂停的 Prompts ({count})",
         "all": "全部 Prompts ({count})",
-        "filtered": "按状态筛选",
+        "ofAll": "{count} 个提示词中的 {shown} 个",
         "showAll": "显示全部 {count} 个",
         "none": {
           "tracked": "没有匹配的已跟踪 Prompts。",
@@ -19724,6 +19724,17 @@
       "other": "其他"
     },
     "noSearchMatch": "没有符合搜索的 Prompt。",
+    "filterChips": {
+      "label": "已启用的筛选",
+      "chip": "{name}：{value}",
+      "remove": "移除{name}筛选",
+      "clear": "清除筛选",
+      "stage": "阶段",
+      "tags": "标签",
+      "work": "工作",
+      "search": "搜索",
+      "searchValue": "“{text}”"
+    },
     "rowMenu": {
       "label": "{prompt}的操作",
       "pause": "暂停追踪",

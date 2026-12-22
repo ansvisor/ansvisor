@@ -19010,7 +19010,7 @@
         "new": "Neue Prompts ({count})",
         "paused": "Pausierte Prompts ({count})",
         "all": "Alle Prompts ({count})",
-        "filtered": "Nach Status gefiltert",
+        "ofAll": "{shown} von {count} Prompts",
         "showAll": "Alle {count} anzeigen",
         "none": {
           "tracked": "Keine getrackten Prompts stimmen überein.",
@@ -19786,6 +19786,17 @@
       "other": "Sonstiges"
     },
     "noSearchMatch": "Keine Prompts passen zu Ihrer Suche.",
+    "filterChips": {
+      "label": "Aktive Filter",
+      "chip": "{name}: {value}",
+      "remove": "Filter {name} entfernen",
+      "clear": "Filter zurücksetzen",
+      "stage": "Phase",
+      "tags": "Tags",
+      "work": "Arbeit",
+      "search": "Suche",
+      "searchValue": "„{text}“"
+    },
     "rowMenu": {
       "label": "Aktionen für {prompt}",
       "pause": "Tracking pausieren",

@@ -18985,7 +18985,7 @@
         "new": "الـ Prompts الجديدة ({count})",
         "paused": "الـ Prompts المتوقفة مؤقتًا ({count})",
         "all": "جميع الـ Prompts ({count})",
-        "filtered": "تمت التصفية حسب الحالة",
+        "ofAll": "{shown} من {count} من الموجّهات",
         "showAll": "إظهار الكل ({count})",
         "none": {
           "tracked": "لا توجد Prompts متتبعة مطابقة.",
@@ -19761,6 +19761,17 @@
       "other": "أخرى"
     },
     "noSearchMatch": "لا توجد Prompts تطابق بحثك.",
+    "filterChips": {
+      "label": "عوامل التصفية المفعّلة",
+      "chip": "{name}: {value}",
+      "remove": "إزالة عامل التصفية {name}",
+      "clear": "مسح عوامل التصفية",
+      "stage": "المرحلة",
+      "tags": "الوسوم",
+      "work": "العمل",
+      "search": "البحث",
+      "searchValue": "«{text}»"
+    },
     "rowMenu": {
       "label": "إجراءات لـ {prompt}",
       "pause": "إيقاف التتبع مؤقتًا",

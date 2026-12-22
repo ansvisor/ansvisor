@@ -19072,7 +19072,7 @@
         "paused": "Duraklatılan prompt'lar ({count})",
         "all": "Tüm prompt'lar ({count})",
         "shownOf": "{count} içinden {shown}",
-        "filtered": "Duruma göre filtrelendi",
+        "ofAll": "{count} prompttan {shown}",
         "showAll": "Tümünü göster ({count})",
         "none": {
           "tracked": "Eşleşen takip edilen Prompt bulunamadı.",
@@ -19903,6 +19903,17 @@
       "other": "Diğer"
     },
     "noSearchMatch": "Aramanıza uyan Prompt yok.",
+    "filterChips": {
+      "label": "Açık filtreler",
+      "chip": "{name}: {value}",
+      "remove": "{name} filtresini kaldır",
+      "clear": "Filtreleri temizle",
+      "stage": "Aşama",
+      "tags": "Etiketler",
+      "work": "İş",
+      "search": "Arama",
+      "searchValue": "“{text}”"
+    },
     "rowMenu": {
       "label": "{prompt} için işlemler",
       "pause": "Takibi duraklat",

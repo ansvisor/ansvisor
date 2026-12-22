@@ -6324,7 +6324,7 @@
         },
         {
           "heading": "The count above the table",
-          "text": "The title above the table counts the prompts of the status shown, such as **Tracked prompts (243)**. When another filter narrows the list (**Performance**, such as **Lost**, a funnel stage, work, tags or a search), it counts what the table shows out of that number: **Tracked prompts (51 of 243)**."
+          "text": "The title above the table counts what it shows out of all your brand's prompts, such as **243 of 750 prompts**. With every status shown, it reads **All prompts (750)**, or **All prompts (51 of 750)** while another filter narrows the list.\n\nBeside it, each filter that's on (filter chips) shows as a chip, such as **Status: Active + New** or **Performance: Lost**. Its **×** takes that filter off. **Clear filters** takes them all off at once, the search included, and shows every status."
         },
         {
           "heading": "Track new prompts now",

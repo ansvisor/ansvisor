@@ -19009,7 +19009,7 @@
         "new": "Nuovi Prompt ({count})",
         "paused": "Prompt in pausa ({count})",
         "all": "Tutti i Prompt ({count})",
-        "filtered": "Filtrato per stato",
+        "ofAll": "{shown} di {count} prompt",
         "showAll": "Mostra tutti ({count})",
         "none": {
           "tracked": "Nessun Prompt monitorato corrispondente.",
@@ -19785,6 +19785,17 @@
       "other": "Altro"
     },
     "noSearchMatch": "Nessun Prompt corrisponde alla ricerca.",
+    "filterChips": {
+      "label": "Filtri attivi",
+      "chip": "{name}: {value}",
+      "remove": "Rimuovi il filtro {name}",
+      "clear": "Cancella filtri",
+      "stage": "Fase",
+      "tags": "Tag",
+      "work": "Lavoro",
+      "search": "Ricerca",
+      "searchValue": "«{text}»"
+    },
     "rowMenu": {
       "label": "Azioni per {prompt}",
       "pause": "Metti in pausa il monitoraggio",

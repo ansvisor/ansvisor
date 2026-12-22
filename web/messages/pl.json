@@ -18994,7 +18994,7 @@
         "new": "Nowe Prompty ({count})",
         "paused": "Wstrzymane Prompty ({count})",
         "all": "Wszystkie Prompty ({count})",
-        "filtered": "Przefiltrowano według statusu",
+        "ofAll": "{shown} z {count} promptów",
         "showAll": "Pokaż wszystkie ({count})",
         "none": {
           "tracked": "Brak pasujących śledzonych Promptów.",
@@ -19770,6 +19770,17 @@
       "other": "Inne"
     },
     "noSearchMatch": "Brak Promptów pasujących do wyszukiwania.",
+    "filterChips": {
+      "label": "Włączone filtry",
+      "chip": "{name}: {value}",
+      "remove": "Usuń filtr {name}",
+      "clear": "Wyczyść filtry",
+      "stage": "Etap",
+      "tags": "Tagi",
+      "work": "Praca",
+      "search": "Szukaj",
+      "searchValue": "„{text}”"
+    },
     "rowMenu": {
       "label": "Akcje dla: {prompt}",
       "pause": "Wstrzymaj śledzenie",

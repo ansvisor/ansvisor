@@ -18975,7 +18975,7 @@
         "new": "새로운 Prompt ({count})",
         "paused": "일시 중지된 Prompt ({count})",
         "all": "모든 Prompt ({count})",
-        "filtered": "상태별 필터링됨",
+        "ofAll": "프롬프트 {count}개 중 {shown}개",
         "showAll": "전체 {count}개 보기",
         "none": {
           "tracked": "일치하는 추적 중인 Prompt가 없습니다.",
@@ -19751,6 +19751,17 @@
       "other": "기타"
     },
     "noSearchMatch": "검색과 일치하는 Prompt가 없습니다.",
+    "filterChips": {
+      "label": "적용된 필터",
+      "chip": "{name}: {value}",
+      "remove": "{name} 필터 해제",
+      "clear": "필터 지우기",
+      "stage": "단계",
+      "tags": "태그",
+      "work": "작업",
+      "search": "검색",
+      "searchValue": "“{text}”"
+    },
     "rowMenu": {
       "label": "{prompt} 작업",
       "pause": "추적 일시 중지",
