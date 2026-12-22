@@ -18562,6 +18562,11 @@
           "done": "Fatto"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "Domanda di follow-up di ChatGPT",
+        "filter": "Domande di follow-up di ChatGPT",
+        "tooltip": "ChatGPT ha suggerito «{question}» dopo {count, plural, one {# delle tue risposte monitorate} other {# delle tue risposte monitorate}} negli ultimi 30 giorni. Ansvisor l’ha scritta come un prompt da monitorare."
+      },
       "edit": {
         "label": "Testo del prompt",
         "save": "Mantieni questo testo",

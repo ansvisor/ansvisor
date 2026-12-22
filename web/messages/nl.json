@@ -18553,6 +18553,11 @@
           "done": "Gereed"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT-vervolgvraag",
+        "filter": "ChatGPT-vervolgvragen",
+        "tooltip": "ChatGPT stelde „{question}” voor na {count, plural, one {# van je gevolgde antwoorden} other {# van je gevolgde antwoorden}} in de afgelopen 30 dagen. Ansvisor schreef het als een prompt die je kunt volgen."
+      },
       "edit": {
         "label": "Prompt-tekst",
         "save": "Deze tekst behouden",

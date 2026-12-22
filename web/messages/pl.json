@@ -18547,6 +18547,11 @@
           "done": "Gotowe"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "Pytanie uzupełniające ChatGPT",
+        "filter": "Pytania uzupełniające ChatGPT",
+        "tooltip": "ChatGPT zaproponował „{question}” po {count} z Twoich śledzonych odpowiedzi w ciągu ostatnich 30 dni. Ansvisor zapisał to jako prompt, który możesz śledzić."
+      },
       "edit": {
         "label": "Treść prompta",
         "save": "Zachowaj ten tekst",

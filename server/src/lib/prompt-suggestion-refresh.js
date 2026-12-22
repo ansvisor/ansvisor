@@ -13,6 +13,7 @@ import { getOrgPlan, reserveRelevanceAllowance, settleRelevanceUsage } from './p
 import { withRetry } from './retry.js';
 import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
+import { followUpKey, getFollowUpSuggestionCandidates } from './follow-up-suggestions.js';
 import {
   advanceCatalogRotation,
   getCatalogProductCandidates,
@@ -220,6 +221,8 @@ export function mergeParts(parts, target) {
 // a few shopping questions from its catalog (ECOM-003).
 const MIN_FROM_SEARCH_CONSOLE = 10;
 const MIN_FROM_ANALYTICS = 6;
+/** ChatGPT's own follow-up questions (#3530): asked of the model like Search Console's queries. */
+const MIN_FROM_FOLLOW_UPS = 3;
 const MIN_FROM_CATALOG = 5;
 // And a few buyer questions about its top products (AC plan P-8).
 const MIN_FROM_PRODUCTS = 3;
@@ -267,6 +270,13 @@ const newSuggestionSchema = z.object({
           .optional()
           .describe(
             'ONLY when this suggestion was derived from one of the provided Analytics pages: the EXACT landing page path, verbatim. Omit for all other suggestions.',
+          ),
+        sourceFollowUp: z
+          .string()
+          .max(300)
+          .optional()
+          .describe(
+            'ONLY when this suggestion was derived from one of the provided ChatGPT follow-up questions: the EXACT question, verbatim. Omit for all other suggestions.',
           ),
         sourceCategory: z
           .string()
@@ -417,6 +427,14 @@ async function generateSuggestions(
   // brands that have neither.
   const gaCandidates = await getGaSuggestionCandidates(brandId, ctx.existingPromptTexts);
 
+  // The follow-up questions ChatGPT suggested after the brand's answers
+  // (#3530), read from stored answers — [] without any, which keeps every
+  // prompt block below unchanged.
+  const followUpCandidates = await getFollowUpSuggestionCandidates(
+    brandId,
+    ctx.existingPromptTexts,
+  );
+
   // What the brand sells (ECOM-003): its catalog's categories and price bands
   // — [] without a catalog, which keeps every prompt block below unchanged.
   // Its focus categories first, then the others in turn (scale PR 24), as
@@ -458,6 +476,7 @@ async function generateSuggestions(
         store,
         gscCandidates: partOf(gscCandidates, part, parts),
         gaCandidates: partOf(gaCandidates, part, parts),
+        followUpCandidates: partOf(followUpCandidates, part, parts),
         catalogCandidates: partOf(catalogCandidates, part, parts),
         productCandidates: partOf(productCandidates, part, parts),
         pairCandidates: partOf(pairCandidates, part, parts),
@@ -477,6 +496,7 @@ async function generateSuggestions(
     suggestions: mergeParts(written, target),
     gscCandidates,
     gaCandidates,
+    followUpCandidates,
     catalogCandidates,
     productCandidates,
     pairCandidates,
@@ -503,6 +523,7 @@ async function generatePart({
   store = false,
   gscCandidates,
   gaCandidates,
+  followUpCandidates = [],
   catalogCandidates,
   productCandidates,
   pairCandidates = [],
@@ -550,6 +571,11 @@ ${
     gaCandidates.length
       ? `
 - THE BRAND'S OWN ANALYTICS: a list of pages from this brand's Google Analytics is provided, each with what the page itself says it is about. Derive at least ${Math.min(MIN_FROM_ANALYTICS, gaCandidates.length)} suggestions from those pages. Write the prompt at the level of the need the page serves, NOT the page's product name or URL — a model number nobody types into an AI assistant becomes the category question that leads to it ("best noise-cancelling headphones", not "ANS-2400 Pro Black"). For each such suggestion set sourcePage to the EXACT landing page path, verbatim. Never set sourcePage on suggestions that did not come from that list, and never set both sourceQuery and sourcePage on the same suggestion.`
+      : ''
+  }${
+    followUpCandidates.length
+      ? `
+- CHATGPT'S FOLLOW-UP QUESTIONS: a list of the follow-up questions ChatGPT itself suggested to people after answering this brand's tracked prompts is provided, each with how many answers suggested it. Derive at least ${Math.min(MIN_FROM_FOLLOW_UPS, followUpCandidates.length)} suggestions from those questions: write each as a standalone question a person would ask an AI assistant, keeping its subject exactly. ChatGPT often words them as offers ("Would you like me to compare…?", "Want a checklist for…?"): ask the underlying question instead ("How do … compare?"). Skip one that only makes sense inside its conversation. For each such suggestion set sourceFollowUp to the EXACT question as listed, verbatim. Never set sourceFollowUp on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
       : ''
   }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogCandidates.length
@@ -623,6 +649,13 @@ ${gaCandidates
     return `  • ${c.landingPage} — ${evidence}\n    the page says: ${c.pageText.slice(0, 300)}`;
   })
   .join('\n')}`
+      : ''
+  }${
+    followUpCandidates.length
+      ? `
+
+Follow-up questions ChatGPT suggested after this brand's tracked answers (last 30 days, none tracked yet):
+${followUpCandidates.map((c) => `  • "${c.question}" — after ${c.answers.toLocaleString('en-US')} answers`).join('\n')}`
       : ''
   }
 
@@ -878,6 +911,7 @@ export async function refreshBrandSuggestions(
     suggestions,
     gscCandidates,
     gaCandidates,
+    followUpCandidates,
     catalogCandidates,
     productCandidates,
     pairCandidates,
@@ -907,6 +941,7 @@ export async function refreshBrandSuggestions(
   );
   const candidateByProduct = new Map(productCandidates.map((c) => [normalizeQuery(c.product), c]));
   const candidateByPair = new Map(pairCandidates.map((c) => [normalizeQuery(c.key), c]));
+  const candidateByFollowUp = new Map(followUpCandidates.map((c) => [followUpKey(c.question), c]));
   // A suggestion repeating a prompt the brand has is no suggestion.
   const tracked = new Set(trackedTexts.map(promptKey));
   const topicIds = await brandTopicIds(brandId, log);
@@ -939,6 +974,17 @@ export async function refreshBrandSuggestions(
       !candidate && !gaCandidate && !pairCandidate && !productCandidate && s.sourceCategory
         ? candidateByCategory.get(normalizeQuery(s.sourceCategory))
         : undefined;
+    // ChatGPT's follow-up question last: Google's data and the catalog are
+    // the brand's own, a follow-up is what ChatGPT nudges people to ask next.
+    const followUpCandidate =
+      !candidate &&
+      !gaCandidate &&
+      !pairCandidate &&
+      !productCandidate &&
+      !catalogCandidate &&
+      s.sourceFollowUp
+        ? candidateByFollowUp.get(followUpKey(s.sourceFollowUp))
+        : undefined;
     rows.push({
       brand_id: brandId,
       suggested_text: s.text,
@@ -955,7 +1001,9 @@ export async function refreshBrandSuggestions(
           ? 'ga'
           : catalogCandidate || productCandidate || pairCandidate
             ? 'catalog'
-            : 'llm',
+            : followUpCandidate
+              ? 'chatgpt'
+              : 'llm',
       source_data: candidate
         ? {
             query: candidate.query,
@@ -1003,7 +1051,9 @@ export async function refreshBrandSuggestions(
                     // A focus category's, or one whose turn it was (scale PR 24).
                     ...(catalogCandidate.slot ? { slot: catalogCandidate.slot } : {}),
                   }
-                : null,
+                : followUpCandidate
+                  ? { question: followUpCandidate.question, answers: followUpCandidate.answers }
+                  : null,
       status: 'new',
       expires_at: expiresAt,
       // Only when a stage was asked: a refresh without one writes its rows

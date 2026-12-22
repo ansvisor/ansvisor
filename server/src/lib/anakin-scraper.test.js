@@ -8,6 +8,7 @@ const {
   answerPayload,
   buildTaskBody,
   parseScraperResponse,
+  MAX_FOLLOW_UPS,
   pollScraperResult,
   pollsPerMinute,
   rateLimiter,
@@ -311,7 +312,41 @@ describe('parseScraperResponse', () => {
         { query: 'crm pricing', source_platform: 'chatgpt-web' },
         { query: 'crm reviews', source_platform: 'chatgpt-web' },
       ],
+      follow_up_questions: [],
     });
+  });
+
+  it("keeps ChatGPT's suggested follow-up questions: their text, each once, not other platforms'", () => {
+    const payload = {
+      answer_text: 'x',
+      follow_up_questions: [
+        'Would you like me to compare these tools?',
+        { text: 'Want a  checklist for setup?' },
+        'would you like me to compare these tools?',
+        '',
+        42,
+      ],
+      follow_up_forms: [
+        { questions: [{ question: 'Which budget fits your team?', type: 'single_choice' }] },
+        { label: 'What platform do you use?', type: 'text' },
+      ],
+    };
+    expect(parseScraperResponse(job(payload), 'chatgpt-web').follow_up_questions).toEqual([
+      'Would you like me to compare these tools?',
+      'Want a checklist for setup?',
+      'Which budget fits your team?',
+      'What platform do you use?',
+    ]);
+    expect(parseScraperResponse(job(payload), 'gemini-web').follow_up_questions).toEqual([]);
+  });
+
+  it('keeps at most MAX_FOLLOW_UPS follow-ups, and none too long to be a question', () => {
+    const many = Array.from({ length: 15 }, (_, i) => `Question number ${i}?`);
+    const answer = parseScraperResponse(
+      job({ answer_text: 'x', follow_up_questions: ['y'.repeat(301), ...many] }),
+      'chatgpt-web',
+    );
+    expect(answer.follow_up_questions).toEqual(many.slice(0, MAX_FOLLOW_UPS));
   });
 
   it("keeps ChatGPT Shopping's product cards raw on the answer", () => {

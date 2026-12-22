@@ -18552,6 +18552,11 @@
           "done": "完了"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT のフォローアップ質問",
+        "filter": "ChatGPT のフォローアップ質問",
+        "tooltip": "ChatGPT は過去 30 日間に、追跡中の回答のうち {count} 件のあとで「{question}」を提案しました。Ansvisor はこれを追跡できるプロンプトとして作成しました。"
+      },
       "edit": {
         "label": "Promptのテキスト",
         "save": "このテキストを保持",

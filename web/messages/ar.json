@@ -18538,6 +18538,11 @@
           "done": "تم"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "سؤال متابعة من ChatGPT",
+        "filter": "أسئلة متابعة من ChatGPT",
+        "tooltip": "اقترح ChatGPT «{question}» بعد {count} من إجاباتك المتتبَّعة خلال آخر 30 يومًا. كتبه Ansvisor كموجّه يمكنك تتبّعه."
+      },
       "edit": {
         "label": "نص الـ Prompt",
         "save": "الاحتفاظ بهذا النص",

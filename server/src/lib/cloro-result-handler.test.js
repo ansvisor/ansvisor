@@ -14,7 +14,7 @@ vi.mock('./catalog/card-match.js', async (importOriginal) => ({
 }));
 
 import { catalogIndex } from './catalog/card-match.js';
-import { persistShoppingCards } from './cloro-result-handler.js';
+import { persistShoppingCards, resultRow } from './cloro-result-handler.js';
 
 const noCatalog = catalogIndex({ products: [], variants: [] });
 
@@ -182,5 +182,27 @@ describe('persistShoppingCards – the catalog product behind an own card (00360
     expect(await persistShoppingCards({ ...base, rawCards: cards })).toBe(3);
     expect(upsert).toHaveBeenCalledTimes(2);
     expect(upsert.mock.calls[1][0].some((row) => 'catalog_product_id' in row)).toBe(false);
+  });
+});
+
+describe('resultRow – ChatGPT follow-up questions (#3530)', () => {
+  const args = (aiResponse) => ({
+    aiResponse: { text: 'Acme leads.', citations: [], model: 'gpt-5', ...aiResponse },
+    scraperId: 'chatgpt-web',
+    promptId: 'p1',
+    brandId: 'b1',
+    region: 'US',
+    metrics: {},
+  });
+
+  it('keeps the follow-ups on the row', () => {
+    expect(
+      resultRow(args({ follow_up_questions: ['Want a comparison?'] })).follow_up_questions,
+    ).toEqual(['Want a comparison?']);
+  });
+
+  it('stores null when the answer had none', () => {
+    expect(resultRow(args({ follow_up_questions: [] })).follow_up_questions).toBeNull();
+    expect(resultRow(args({})).follow_up_questions).toBeNull();
   });
 });

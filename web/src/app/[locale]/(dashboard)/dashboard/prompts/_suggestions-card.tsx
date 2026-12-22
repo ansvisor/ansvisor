@@ -31,6 +31,7 @@ import {
   Pin,
   RotateCw,
   Building2,
+  MessageCircleQuestion,
   Tags,
   ChevronDown,
 } from 'lucide-react';
@@ -82,9 +83,11 @@ import { SearchSelect } from '@/components/dashboard/search-select';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
   businessHubSourceData,
+  chatGptFollowUpSourceData,
   catalogProductSourceData,
   catalogSourceData,
   fromBusinessHub,
+  fromChatGptFollowUps,
   fromCatalog,
   fromYourData,
   gaSourceData,
@@ -218,6 +221,7 @@ function HoverTip({ content, children }: { content: string; children: React.Reac
 function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
   const tCatalog = useTranslations('prompts.suggestions.catalog');
   const tHub = useTranslations('prompts.suggestions.businessHub');
+  const tFollowUp = useTranslations('prompts.suggestions.chatGptFollowUp');
   const tSource = useTranslations('prompts.suggestions.sources');
   const format = useFormatter();
   const hub = businessHubSourceData(suggestion);
@@ -238,6 +242,7 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
     : null;
   const gsc = gscSourceData(suggestion);
   const ga = gaSourceData(suggestion);
+  const followUp = chatGptFollowUpSourceData(suggestion);
   const catalog = catalogSourceData(suggestion);
   const product = catalogProductSourceData(suggestion);
   const catalogTip = product?.pairWith
@@ -311,6 +316,19 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
           </Badge>
         </HoverTip>
       )}
+      {followUp && (
+        <HoverTip
+          content={tFollowUp('tooltip', { question: followUp.question, count: followUp.answers })}
+        >
+          <Badge
+            variant="outline"
+            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.chatGptFollowUp)}
+          >
+            <MessageCircleQuestion className={cn('h-3.5 w-3.5', LABEL_ICON.chatGptFollowUp)} />
+            {tFollowUp('badge')}
+          </Badge>
+        </HoverTip>
+      )}
       {hubTip && (
         <HoverTip content={hubTip}>
           <Badge
@@ -333,7 +351,15 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
 }
 
 /** Which data source a row carries, for the source filter. */
-type SourceFilter = 'all' | 'data' | 'gsc' | 'ga' | 'shopping' | 'business_hub' | 'agents';
+type SourceFilter =
+  | 'all'
+  | 'data'
+  | 'gsc'
+  | 'ga'
+  | 'shopping'
+  | 'business_hub'
+  | 'chatgpt'
+  | 'agents';
 
 const SOURCE_FILTERS: SourceFilter[] = [
   'all',
@@ -342,12 +368,17 @@ const SOURCE_FILTERS: SourceFilter[] = [
   'ga',
   'shopping',
   'business_hub',
+  'chatgpt',
   'agents',
 ];
 
 // Each filter's label, under prompts.suggestions; Shopping's and Business
-// Hub's have their own (catalog.filter, businessHub.filter).
-const SOURCE_FILTER_LABELS: Record<Exclude<SourceFilter, 'shopping' | 'business_hub'>, string> = {
+// Hub's and ChatGPT follow-ups' have their own (catalog.filter,
+// businessHub.filter, chatGptFollowUp.filter).
+const SOURCE_FILTER_LABELS: Record<
+  Exclude<SourceFilter, 'shopping' | 'business_hub' | 'chatgpt'>,
+  string
+> = {
   all: 'filters.all',
   // Either Google source: Getting started's high-value prompts step links here
   // with ?source=data.
@@ -749,7 +780,11 @@ export function SuggestionsCard({
       if (sourceFilter === 'ga' && !gaSourceData(s)) return false;
       if (sourceFilter === 'shopping' && !fromCatalog(s)) return false;
       if (sourceFilter === 'business_hub' && !fromBusinessHub(s)) return false;
-      if (sourceFilter === 'agents' && (fromYourData(s) || fromCatalog(s) || fromBusinessHub(s))) {
+      if (sourceFilter === 'chatgpt' && !fromChatGptFollowUps(s)) return false;
+      if (
+        sourceFilter === 'agents' &&
+        (fromYourData(s) || fromCatalog(s) || fromBusinessHub(s) || fromChatGptFollowUps(s))
+      ) {
         return false;
       }
       if (!q) return true;
@@ -772,20 +807,25 @@ export function SuggestionsCard({
     stageFilter !== 'all' || FUNNEL_STAGES.some((stage) => stageCounts[stage] > 0);
 
   // Shopping is offered once the catalog gave a suggestion (ECOM-003, P-8),
-  // and ChatGPT Business Hub once its topics gave one, or a link asked for either.
+  // ChatGPT Business Hub once its topics gave one, and ChatGPT follow-ups once
+  // its questions gave one (#3530), or a link asked for any of them.
   const filters = SOURCE_FILTERS.filter((key) =>
     key === 'shopping'
       ? sourceFilter === 'shopping' || suggestions.some(fromCatalog)
       : key === 'business_hub'
         ? sourceFilter === 'business_hub' || suggestions.some(fromBusinessHub)
-        : true,
+        : key === 'chatgpt'
+          ? sourceFilter === 'chatgpt' || suggestions.some(fromChatGptFollowUps)
+          : true,
   );
   const filterLabel = (key: SourceFilter) =>
     key === 'shopping'
       ? t('catalog.filter')
       : key === 'business_hub'
         ? t('businessHub.filter')
-        : t(SOURCE_FILTER_LABELS[key]);
+        : key === 'chatgpt'
+          ? t('chatGptFollowUp.filter')
+          : t(SOURCE_FILTER_LABELS[key]);
 
   const notice = useMemo(
     () => sourceNotice(sourceStates, suggestions),

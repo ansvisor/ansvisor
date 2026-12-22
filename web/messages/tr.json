@@ -18624,6 +18624,11 @@
           "done": "Tamamlandı"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT takip sorusu",
+        "filter": "ChatGPT takip soruları",
+        "tooltip": "ChatGPT son 30 günde takip ettiğiniz cevaplardan {count} tanesinin ardından “{question}” sorusunu önerdi. Ansvisor bunu takip edebileceğiniz bir prompt olarak yazdı."
+      },
       "edit": {
         "label": "Prompt metni",
         "save": "Bu metni koru",

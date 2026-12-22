@@ -18501,6 +18501,11 @@
           "done": "完成"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT 追问",
+        "filter": "ChatGPT 追问",
+        "tooltip": "过去 30 天内，ChatGPT 在你追踪的 {count} 条回答之后建议了“{question}”。Ansvisor 已将其写成可追踪的提示词。"
+      },
       "edit": {
         "label": "Prompt 文本",
         "save": "保留此文本",

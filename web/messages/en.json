@@ -18262,6 +18262,11 @@
           "done": "Done"
         }
       },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT follow-up",
+        "filter": "ChatGPT follow-ups",
+        "tooltip": "ChatGPT suggested “{question}” after {count, plural, one {# of your tracked answers} other {# of your tracked answers}} in the last 30 days. Ansvisor wrote it as a prompt you can track."
+      },
       "edit": {
         "label": "Prompt text",
         "save": "Keep this text",

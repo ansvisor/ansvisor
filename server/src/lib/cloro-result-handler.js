@@ -132,7 +132,7 @@ export async function handleScraperResult({
  * (lib/demo) are stored in exactly the shape tracking stores.
  *
  * @param {object} args
- * @param {{ text: string, citations: Array, model: string, shopping_cards?: Array, inline_products?: Array, search_queries?: Array }} args.aiResponse
+ * @param {{ text: string, citations: Array, model: string, shopping_cards?: Array, inline_products?: Array, search_queries?: Array, follow_up_questions?: string[] }} args.aiResponse
  * @param {string} args.scraperId
  * @param {string} args.promptId
  * @param {string} args.brandId
@@ -158,6 +158,11 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     shopping_cards: aiResponse.shopping_cards ?? [],
     inline_products: aiResponse.inline_products ?? [],
     search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
+    // ChatGPT's suggested follow-up questions (#3530); null when it gave none.
+    follow_up_questions:
+      Array.isArray(aiResponse.follow_up_questions) && aiResponse.follow_up_questions.length > 0
+        ? aiResponse.follow_up_questions
+        : null,
   };
 }
 
