@@ -7950,6 +7950,7 @@
       "route": "/dashboard/audit",
       "keywords": [
         "audit report",
+        "breadcrumb",
         "audit score",
         "target prompts",
         "Aim at this page",
@@ -8020,7 +8021,7 @@
         "lastmod"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -8101,6 +8102,10 @@
         {
           "heading": "Authority links",
           "text": "**Outbound authority links** passes with links to 2 authority sites and warns at 1. Open it to see which sites counted, other sites the page links to that don't, and **What counts**: government and academic sites (.gov, .edu and their country forms, such as .gov.tr or .ac.uk), international bodies (any .int site, un.org, europa.eu…), reference and research sites, standards and the platforms' own docs (Wikipedia, doi.org, arXiv, rfc-editor.org, schema.org, developers.google.com…), major news, and the sites your brand trusts. Add those in **Settings › Content**; **Edit in Settings** takes you there."
+        },
+        {
+          "heading": "Breadcrumbs",
+          "text": "**Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score."
         },
         {
           "heading": "Product pages",
