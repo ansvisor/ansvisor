@@ -609,5 +609,35 @@
     "keep": "Baixe em Configurações › Organização › Exportar seus dados. O arquivo fica disponível por {days} dias.",
     "open": "Abrir configurações",
     "footer": "Você recebeu este e-mail porque iniciou esta exportação de dados no Ansvisor."
+  },
+  "trialBilling": {
+    "manage": "Gerenciar",
+    "billing": "Cobrança",
+    "extended": {
+      "subject": "Seu teste agora vai até {date}",
+      "preheader": "US$ 0 hoje. Avisamos 3 dias antes de o seu plano começar.",
+      "eyebrow": "Teste estendido",
+      "title": "Mais {days} dias, por nossa conta",
+      "limits": "Seu teste gratuito agora vai até {date}. O Ansvisor acompanha até {prompts} prompts em {platforms, plural, one {# plataforma} many {# plataformas} other {# plataformas}}.",
+      "charge": "Você não pagou nada hoje. O {plan} começa em {date} e {amount} será cobrado no seu cartão.",
+      "chargeNoAmount": "Você não pagou nada hoje. O {plan} começa em {date} no seu cartão.",
+      "cancel": "Enviamos um e-mail 3 dias antes. Não é para você? Cancele antes de {date} em Configurações › Cobrança e nada é cobrado.",
+      "why": "Você recebe este e-mail porque um cartão foi adicionado ao seu teste gratuito do Ansvisor."
+    },
+    "planStarts": {
+      "subject": "Seu plano {plan} começa em {date}",
+      "preheader": "Nada a fazer para continuar acompanhando. Cancele antes de {date} se não for para você.",
+      "eyebrow": "O plano começa em 3 dias",
+      "title": "Seu plano começa em {date}",
+      "ends": "Seu teste de {total} dias termina em {days, plural, one {# dia} many {# dias} other {# dias}}.",
+      "chargeCard": "Então o {plan} começa e {amount} será cobrado no cartão final {last4}.",
+      "chargeAmount": "Então o {plan} começa e {amount} será cobrado no seu cartão.",
+      "chargePlain": "Então o {plan} começa no seu cartão.",
+      "result": "Nesta semana a IA citou {brand} em {mentions, plural, one {# resposta} many {# respostas} other {# respostas}}.",
+      "resultMore": "Nesta semana a IA citou {brand} em {mentions, plural, one {# resposta} many {# respostas} other {# respostas}}, {more} a mais que na sua primeira semana.",
+      "see": "Ver resultados",
+      "cancel": "Não é para você? Cancele antes de {date} em Configurações › Cobrança.",
+      "why": "Você recebe este e-mail porque seu teste do Ansvisor termina em breve e seu plano começa no seu cartão."
+    }
   }
 }

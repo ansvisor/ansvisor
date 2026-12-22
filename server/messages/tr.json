@@ -609,5 +609,35 @@
     "keep": "Ayarlar › Organizasyon › Verilerini dışa aktar'dan indirin. Dosya {days} gün saklanır.",
     "open": "Ayarları aç",
     "footer": "Bu e-postayı Ansvisor'da bu veri dışa aktarmasını başlattığınız için alıyorsunuz."
+  },
+  "trialBilling": {
+    "manage": "Yönet",
+    "billing": "Faturalandırma",
+    "extended": {
+      "subject": "Denemeniz artık {date} tarihine kadar sürüyor",
+      "preheader": "Bugün 0 $. Planınız başlamadan 3 gün önce hatırlatırız.",
+      "eyebrow": "Deneme uzatıldı",
+      "title": "{days} gün daha, bizden",
+      "limits": "Ücretsiz denemeniz artık {date} tarihine kadar sürüyor. Ansvisor {platforms, plural, one {#} other {#}} platformda en fazla {prompts} Prompt takip ediyor.",
+      "charge": "Bugün hiçbir ödeme yapmadınız. {plan} {date} tarihinde başlar ve kartınızdan {amount} çekilir.",
+      "chargeNoAmount": "Bugün hiçbir ödeme yapmadınız. {plan} {date} tarihinde kartınızla başlar.",
+      "cancel": "3 gün önce size e-posta göndeririz. Size göre değil mi? {date} tarihinden önce Ayarlar › Faturalandırma'dan iptal edin, hiçbir ücret alınmaz.",
+      "why": "Bu e-postayı Ansvisor ücretsiz denemenize bir kart eklendiği için alıyorsunuz."
+    },
+    "planStarts": {
+      "subject": "{plan} planınız {date} tarihinde başlıyor",
+      "preheader": "Takibe devam etmek için bir şey yapmanız gerekmiyor. Size göre değilse {date} tarihinden önce iptal edin.",
+      "eyebrow": "Plan 3 gün sonra başlıyor",
+      "title": "Planınız {date} tarihinde başlıyor",
+      "ends": "{total} günlük denemeniz {days, plural, one {#} other {#}} gün sonra bitiyor.",
+      "chargeCard": "Ardından {plan} başlar ve sonu {last4} ile biten karttan {amount} çekilir.",
+      "chargeAmount": "Ardından {plan} başlar ve kartınızdan {amount} çekilir.",
+      "chargePlain": "Ardından {plan} kartınızla başlar.",
+      "result": "Bu hafta yapay zekâ {brand} markasını {mentions, plural, one {#} other {#}} yanıtta andı.",
+      "resultMore": "Bu hafta yapay zekâ {brand} markasını {mentions, plural, one {#} other {#}} yanıtta andı; ilk haftanızdan {more} fazla.",
+      "see": "Sonuçları gör",
+      "cancel": "Size göre değil mi? {date} tarihinden önce Ayarlar › Faturalandırma'dan iptal edin.",
+      "why": "Bu e-postayı Ansvisor denemeniz yakında bittiği ve planınız kartınızla başlayacağı için alıyorsunuz."
+    }
   }
 }
