@@ -17,6 +17,7 @@ const source = (kind: string): CatalogSource => ({
   lastStatus: 'ok',
   lastError: null,
   lastCounts: null,
+  syncStartedAt: null,
   products: 2,
 });
 

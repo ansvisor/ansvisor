@@ -125,6 +125,7 @@ const source = (account: string): CatalogSource => ({
   lastStatus: null,
   lastError: null,
   lastCounts: null,
+  syncStartedAt: null,
   products: 0,
 });
 

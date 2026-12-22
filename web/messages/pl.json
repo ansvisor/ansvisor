@@ -23499,7 +23499,8 @@
         "failed": "Nie udało się zsynchronizować",
         "format_error": "To nie jest poprawny plik produktowy",
         "auth_failed": "Logowanie odrzucone",
-        "never": "Jeszcze niezsynchronizowano"
+        "never": "Jeszcze niezsynchronizowano",
+        "reading": "Wczytywanie"
       },
       "products": "{count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
       "lastSync": "zsynchronizowano {when}",
@@ -23627,7 +23628,10 @@
           "busy": "Zbyt wiele żądań. Odczekaj kilka minut.",
           "failed": "Nie udało się połączyć z katalogiem. Spróbuj ponownie później."
         }
-      }
+      },
+      "readingSeconds": "Wczytywanie · rozpoczęto {seconds} s temu",
+      "readingMinutes": "Wczytywanie · rozpoczęto {minutes} min temu",
+      "readingHint": "Zwykle trwa to krócej niż minutę; duży katalog może zająć do 5 minut. Możesz opuścić tę stronę: damy znać, gdy się zakończy."
     },
     "merchantCenter": {
       "description": "Twoje produkty i problemy zgłaszane dla nich przez Merchant Center. Google AI Overviews i AI Mode wyświetlają z niego produkty.",
@@ -26078,5 +26082,14 @@
         "measure": "Mierzone: rejestracje z wizyt z AI"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Import katalogu produktów zakończony",
+    "finishedBody": "{products, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}} w {categories, plural, one {# kategorii} other {# kategoriach}}. Sugestie z katalogu pojawią się z następną listą.",
+    "finishedProducts": "{products, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}. Sugestie z katalogu pojawią się z następną listą.",
+    "writeSuggestions": "Napisz sugestie",
+    "openCatalog": "Otwórz katalog",
+    "failedTitle": "Import katalogu produktów nie powiódł się",
+    "failedBody": "Nie udało się wczytać katalogu. Otwórz katalog, aby zobaczyć dlaczego."
   }
 }

@@ -23504,7 +23504,8 @@
         "failed": "同期できませんでした",
         "format_error": "フィードではありません",
         "auth_failed": "サインインが拒否されました",
-        "never": "未同期"
+        "never": "未同期",
+        "reading": "読み込み中"
       },
       "products": "{count, plural, other {# 件の商品}}",
       "lastSync": "{when}に同期済み",
@@ -23632,7 +23633,10 @@
           "busy": "リクエストが多すぎます。数分待ってから再試行してください。",
           "failed": "カタログにアクセスできませんでした。後でもう一度お試しください。"
         }
-      }
+      },
+      "readingSeconds": "読み込み中 · {seconds} 秒前に開始",
+      "readingMinutes": "読み込み中 · {minutes} 分前に開始",
+      "readingHint": "通常は1分以内です。大きなカタログでは最大5分かかることがあります。このページを離れても大丈夫です。完了したらお知らせします。"
     },
     "merchantCenter": {
       "description": "商品と、それらに対してMerchant Centerから報告された問題です。Google AI OverviewsとAI Modeにはここから商品が表示されます。",
@@ -26083,5 +26087,14 @@
         "measure": "指標: AI経由の訪問からの登録"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "商品カタログのインポートが完了しました",
+    "finishedBody": "{categories, plural, other {# カテゴリ}}に{products, plural, other {# 件の商品}}。カタログからの提案は次のリストで届きます。",
+    "finishedProducts": "{products, plural, other {# 件の商品}}。カタログからの提案は次のリストで届きます。",
+    "writeSuggestions": "提案を作成",
+    "openCatalog": "カタログを開く",
+    "failedTitle": "商品カタログのインポートに失敗しました",
+    "failedBody": "カタログを読み込めませんでした。カタログを開いて理由を確認してください。"
   }
 }
