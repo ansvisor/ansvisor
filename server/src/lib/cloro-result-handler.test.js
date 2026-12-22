@@ -185,7 +185,7 @@ describe('persistShoppingCards – the catalog product behind an own card (00360
   });
 });
 
-describe('resultRow – ChatGPT follow-up questions (#3530)', () => {
+describe('resultRow – the entities an answer names (#3533) and ChatGPT follow-ups (#3530)', () => {
   const args = (aiResponse) => ({
     aiResponse: { text: 'Acme leads.', citations: [], model: 'gpt-5', ...aiResponse },
     scraperId: 'chatgpt-web',
@@ -193,6 +193,13 @@ describe('resultRow – ChatGPT follow-up questions (#3530)', () => {
     brandId: 'b1',
     region: 'US',
     metrics: {},
+  });
+
+  it('keeps them on the row, or null when it named none', () => {
+    const entities = [{ name: 'Acme', type: 'company', website_url: null, description: null }];
+    expect(resultRow(args({ entities })).answer_entities).toEqual(entities);
+    expect(resultRow(args({ entities: [] })).answer_entities).toBeNull();
+    expect(resultRow(args({})).answer_entities).toBeNull();
   });
 
   it('keeps the follow-ups on the row', () => {
