@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GoalCard, GoalEyebrow } from '@/components/ui/goal-card';
-import { playbookFor, PLAYBOOK_PHASES } from '@/lib/playbooks/definitions';
+import { phaseMessages, playbookFor, PLAYBOOK_PHASES } from '@/lib/playbooks/definitions';
 import type { PlaybookRecommendation } from '@/lib/playbooks/recommend';
 import type { SiteType } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
@@ -85,6 +85,9 @@ export function PlaybookChooser({
         <h2 id="playbook-choose-title" className="text-xl font-bold tracking-tight">
           {brandName ? t('page.chooseTitle', { brand: brandName }) : t('page.chooseTitleNoBrand')}
         </h2>
+        <p className="text-sm font-semibold" data-playbook-outcome>
+          {t('page.goalLine', { goal: t(`outcomes.${playbookFor(type).outcome}.name`) })}
+        </p>
         <p className="max-w-3xl text-sm leading-relaxed text-foreground/75">
           {t('page.chooseAbout')}
         </p>
@@ -93,7 +96,7 @@ export function PlaybookChooser({
             <li key={phase} className="inline-flex items-center gap-2">
               {index > 0 && <span aria-hidden="true">→</span>}
               <span className="rounded-full border bg-muted/40 px-2.5 py-1 font-medium text-foreground/80">
-                {t('page.phase', { n: index + 1, name: t(`phases.${phase}.name`) })}
+                {t('page.phase', { n: index + 1, name: t(phaseMessages(type, phase).name) })}
               </span>
             </li>
           ))}
@@ -188,7 +191,10 @@ export function PlaybookChooser({
                       return (
                         <li key={phase} className="space-y-1">
                           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            {t('page.phase', { n: index + 1, name: t(`phases.${phase}.name`) })}
+                            {t('page.phase', {
+                              n: index + 1,
+                              name: t(phaseMessages(type, phase).name),
+                            })}
                           </p>
                           <ul className="list-disc space-y-1 ps-4 text-sm leading-snug marker:text-muted-foreground">
                             {steps.map((step) => (

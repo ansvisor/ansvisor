@@ -10,6 +10,7 @@ import { RANK_MIN_PROMPTS, type TodayStanding } from '@/lib/action-center/focus'
 import type { FirstRun } from '@/hooks/use-first-run';
 import { useBrandFreshness, useStaleDay } from '@/components/providers/brand-freshness-provider';
 import { Skeleton } from '@/components/ui/skeleton';
+import { KPI_TREND_TINTS } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_kpi-cards';
 import type { TodayLoad } from './use-today';
 
 /**
@@ -133,6 +134,19 @@ export function changeTone(change: number): string {
 
 export type LoopStep = 'prompts' | 'answers' | 'actions' | 'done' | 'results';
 
+/**
+ * Each step's top stripe, in the KPI cards' colours (owner's mockup, 22 Dec
+ * 2026): AI answers green, Actions amber, Results orange; Prompts and Done
+ * the quiet blue-grey.
+ */
+const STEP_TONES: Record<LoopStep, keyof typeof KPI_TREND_TINTS> = {
+  prompts: 'none',
+  answers: 'good',
+  actions: 'neutral',
+  done: 'none',
+  results: 'bad',
+};
+
 /** A loop strip cell: its step's name, and what it says now (null: nothing to say). */
 export interface LoopCell {
   value: ReactNode | null;
@@ -167,8 +181,10 @@ export function LoopStrip({
             key={step}
             data-loop-step={step}
             aria-current={isCurrent ? 'step' : undefined}
+            data-tone={STEP_TONES[step]}
             className={cn(
-              'flex flex-col gap-1 rounded-xl bg-card px-3.5 py-3',
+              'relative flex flex-col gap-1 overflow-hidden rounded-xl bg-card px-3.5 py-3',
+              KPI_TREND_TINTS[STEP_TONES[step]].card,
               isCurrent ? 'border-2 border-foreground px-[13px] py-[11px]' : 'border',
             )}
           >

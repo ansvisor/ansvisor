@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import { ChatPanelContext, type ChatPanelState } from '@/components/chat/panel/chat-panel-context';
-import { aiValueMode, type TrafficAiValue } from '@/lib/traffic-ai-value';
+import { aiValueMode, type TrafficAiValue, type WonDeals } from '@/lib/traffic-ai-value';
 import {
   emptyValue,
   gaDemandValue,
@@ -76,7 +76,12 @@ function wrap(node: React.ReactNode, withPanel = true, locale = 'en') {
 
 async function renderCard(
   value: TrafficAiValue | null | undefined,
-  { gaConnected = true, snippetVisits = null as number | null, locale = 'en' } = {},
+  {
+    gaConnected = true,
+    snippetVisits = null as number | null,
+    locale = 'en',
+    wonDeals = null as WonDeals | null,
+  } = {},
 ) {
   const mode = value ? aiValueMode(value, { gaConnected }) : null;
   await act(async () => {
@@ -88,6 +93,7 @@ async function renderCard(
           range={RANGE}
           gaConnected={gaConnected}
           snippetVisits={snippetVisits}
+          wonDeals={wonDeals}
         />,
         true,
         locale,
@@ -217,6 +223,30 @@ describe('AiValueCard', () => {
 
   it('shows nothing but "—" with nothing to read', async () => {
     expect(await renderCard(emptyValue(), { gaConnected: false })).toBe('AI revenue—');
+  });
+
+  it("adds HubSpot's AI deals won as a line of their own, on every card, never summed (owner, 22 Dec 2026)", async () => {
+    const wonDeals = {
+      count: 3,
+      amounts: [
+        { currency: 'USD', amount: 12400 },
+        { currency: 'EUR', amount: 900 },
+      ],
+    };
+    const revenue = await renderCard(gaRevenueValue(), { wonDeals });
+    expect(revenue).toContain('HubSpot: 3 deals won · ');
+    expect(revenue).toContain('1,200');
+    expect(revenue).not.toContain('13,600');
+    expect(await renderCard(shopifyValue(), { wonDeals })).toContain('HubSpot: 3 deals won');
+    expect(await renderCard(gaDemandValue(), { wonDeals })).toContain('HubSpot: 3 deals won');
+    // With nothing else to show, the card still says them.
+    expect(
+      await renderCard(emptyValue(), {
+        gaConnected: false,
+        wonDeals: { count: 1, amounts: [] },
+      }),
+    ).toBe('AI revenue—HubSpot: 1 deal won');
+    expect(await renderCard(gaRevenueValue())).not.toContain('HubSpot');
   });
 });
 

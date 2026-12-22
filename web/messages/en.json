@@ -909,6 +909,8 @@
     "allPlatforms": "All Platforms",
     "allRegions": "All Regions",
     "searchPrompts": "Search prompts…",
+    "searchPromptsLabel": "Search prompts",
+    "closeSearch": "Close search",
     "noPromptsMatch": "No prompts match.",
     "sources": "Sources",
     "sourceAll": "All",
@@ -1472,11 +1474,11 @@
       "playbook": {
         "title": "Your playbook",
         "progress": "{goal} · Day {day} of 14 · {complete} of {total} steps done",
-        "choose": "Recommended goal: {goal}",
-        "chooseAbout": "Pick a 14-day goal and get a road map whose steps tick themselves from your data.",
+        "choose": "Recommended route: {goal}",
+        "chooseAbout": "Pick a route to your goal and get a 14-day road map whose steps tick themselves from your data.",
         "who": "Usually done by: {owner}",
         "goToStep": "Go to the step",
-        "chooseGoal": "Choose a goal"
+        "chooseGoal": "Choose a route"
       },
       "dataStatus": {
         "building": "Collecting data · {have}/{need} runs",
@@ -11132,7 +11134,7 @@
       },
       "trust": {
         "label": "Trust",
-        "description": "Crawl-time + share-time trust signals: HTTPS, canonical, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only."
+        "description": "Crawl-time + share-time trust signals: HTTPS, canonical, hreflang, Bing content controls, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only."
       },
       "eeat": {
         "label": "E-E-A-T",
@@ -11199,6 +11201,12 @@
         "what": "BreadcrumbList JSON-LD has at least two ListItems, each with a position (1, 2, 3… in order), a name and an item: an absolute URL on the page's own host. The last item may leave out its item.",
         "why": "A valid breadcrumb trail tells engines where the page sits in the site, which helps them pick the right page for a question.",
         "howToFix": "List every level from the home page down as a ListItem, numbered from 1 with no gaps, each with its name and full https:// URL on your own site."
+      },
+      "title-tag": {
+        "label": "Page title tag",
+        "what": "Exactly one non-empty <title> in <head>, 15–65 characters after collapsing whitespace, and not only the site or brand name. Titles inside inline <svg> elements are ignored.",
+        "why": "Search and AI engines use the page title as a primary label for the page's topic. Missing, duplicate, truncated, or generic brand-only titles make it harder to pick and cite the right page.",
+        "howToFix": "Add one descriptive <title> tag in <head> of 15–65 characters that names what this specific page is about, not just your site name."
       },
       "h1-quality": {
         "label": "H1 quality",
@@ -11320,6 +11328,12 @@
         "why": "Engines extract from content humans can read. Dense, academic text underperforms; in English, very simple text (over 70) can leave out the detail readers expect.",
         "howToFix": "Under the target: shorten sentences and use plainer words, about 16 words a sentence. English over 70: write fuller sentences with the detail readers expect."
       },
+      "section-length": {
+        "label": "Section length",
+        "what": "Share of H2 and H3 sections with 50–400 words. Longer sections also qualify if they contain a list or table.",
+        "why": "Short fragments can lack context. Long passages without structure make individual answers harder to find and quote.",
+        "howToFix": "Check the shortest and longest sections first. Expand thin answers with an example or merge them. Split long passages at a change of topic, or use a list or table where it helps."
+      },
       "length": {
         "label": "Page length",
         "what": "Word count in the main content (target 800–3000).",
@@ -11392,6 +11406,12 @@
         "what": "Valid BCP 47 <link rel=\"alternate\" hreflang=\"…\" href=\"…\"> tags with a self-reference and x-default on multi-language or multi-country pages. Single-language pages show n/a.",
         "why": "Valid hreflang tags tell search and AI engines which language or region version to serve and avoid splitting authority across translations.",
         "howToFix": "Use valid BCP 47 language-region codes (e.g. en-GB, not en-UK), include a self-referencing alternate link for the current page, and add an x-default fallback."
+      },
+      "bing-content-controls": {
+        "label": "Bing content controls",
+        "what": "Checks robots and bingbot meta tags and the X-Robots-Tag header for noarchive, nocache, nosnippet, or max-snippet under 50. googlebot-only tags are ignored.",
+        "why": "Microsoft Copilot builds answers from Bing's index. A noarchive or nosnippet rule can keep a page out of Copilot answers; nocache limits it to title, URL, and snippet.",
+        "howToFix": "Remove noarchive, nosnippet, and low max-snippet limits from robots, bingbot, and X-Robots-Tag rules. Use nocache only if you want Bing to show a title, URL, and snippet without full caching."
       },
       "viewport": {
         "label": "Viewport meta",
@@ -16339,6 +16359,7 @@
     "referralTraffic": "AI Referral Traffic",
     "topPages": "Top Crawled Pages",
     "searchPlaceholder": "Search by URL or path...",
+    "searchLabel": "Search by URL or path",
     "allPlatforms": "All platforms",
     "clearFilters": "Clear filters",
     "noMatchingVisitsTitle": "No matching visits",
@@ -16711,6 +16732,8 @@
       "ordersNone": "No orders from AI visits in {range}",
       "ordersLine": "{source}: {orders, plural, one {# order} other {# orders}}",
       "ordersLineToday": "{source}: {orders, plural, one {# order} other {# orders}} · {today, number} today",
+      "dealsLine": "HubSpot: {count, plural, one {# deal won} other {# deals won}}",
+      "dealsLineMoney": "HubSpot: {count, plural, one {# deal won} other {# deals won}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor tracking",
@@ -18406,6 +18429,8 @@
       },
       "evidence": {
         "aiAssistants": "AI assistants",
+        "pickedLabel": "Picked page",
+        "pickedTooltip": "You picked {page} ({sessions} visits in the last 28 days) for this list.",
         "aiLabel": "AI traffic · {sessions} sessions",
         "aiTooltip": "{engines} already sent {sessions} visits to {page} in the last 28 days. That topic is demonstrably answerable by an AI engine and you are already a candidate source for it — tracking a prompt around it turns an accident into a measured position.",
         "earnsRevenue": "{amount} in revenue",
@@ -18447,6 +18472,75 @@
         "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
       },
       "refreshed": "Suggestions refreshed",
+      "from": {
+        "label": "Source",
+        "all": "All sources",
+        "allHint": "AI answers, rivals, Search Console, GA and catalog",
+        "catalog": "Catalog only",
+        "catalogHint": "From your categories and products",
+        "picked": "Picked items…",
+        "pickedCount": "Picked items ({count})",
+        "pickedHint": "Pick categories or products",
+        "pickedHintPages": "Pick pages of your site",
+        "noCatalog": "Your catalog has nothing to write suggestions from yet."
+      },
+      "picks": {
+        "title": "Pick what suggestions come from",
+        "description": "The next list is written from these only. A product you pick needs no sales data.",
+        "descriptionPages": "The next list is written from these pages only: the questions they answer, not their URLs.",
+        "tabs": {
+          "categories": "Categories ({count})",
+          "products": "Products ({count})",
+          "pages": "Pages ({count})"
+        },
+        "search": {
+          "categories": "Search categories…",
+          "products": "Search products…",
+          "pages": "Search pages…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Category",
+            "detail": "Products",
+            "extra": "Price"
+          },
+          "products": {
+            "name": "Product",
+            "detail": "Price",
+            "extra": "Category"
+          },
+          "pages": {
+            "name": "Page",
+            "detail": "Visits",
+            "extra": "AI visits"
+          }
+        },
+        "loadFailed": "Couldn't load the list. Try again.",
+        "empty": "Nothing matches.",
+        "shown": "{shown} of {total} shown",
+        "more": "Show more",
+        "count": "{count} of {max} picked",
+        "full": "{max} of {max} picked: that's the most",
+        "cancel": "Cancel",
+        "find": "Find"
+      },
+      "catalogLine": {
+        "some": "{count, plural, one {# suggestion in this list comes} other {# suggestions in this list come}} from your product catalog.",
+        "next": "Your product catalog's questions come with your next list.",
+        "show": "Show",
+        "find": "Find"
+      },
+      "count": {
+        "label": "How many",
+        "aboutLabel": "About how many",
+        "about": "Your plan writes up to {max} at a time."
+      },
+      "addedOnTop": "{added, plural, one {# new suggestion is} other {# new suggestions are}} at the top. Your earlier {earlier, plural, one {one stays} other {# stay}} below.",
+      "listFull": "Your list holds {max, number} suggestions. Track or dismiss some, or use Clear All, then find new ones.",
+      "batch": {
+        "newest": "New · {when}",
+        "earlier": "Earlier · {when}"
+      },
       "dismissFailed": "Failed to dismiss",
       "title": "Prompt Suggestions",
       "description": "AI-driven suggestions based on your data and industry trends.",
@@ -18467,7 +18561,7 @@
       "newSuggestionsTitle": "Get new prompt suggestions"
     },
     "discover": {
-      "title": "Discover new areas",
+      "title": "Discover new growth areas",
       "count": "{count, plural, one {# idea} other {# ideas}}",
       "refresh": "Get new topic ideas",
       "refreshing": "Finding topics…",
@@ -18483,6 +18577,7 @@
       "whyCatalog": "{inStock, plural, one {# product} other {# products}} in stock in your “{category}” category; none of your topics covers it.",
       "whyResearch": "AI research on your brand and industry found it; none of your topics covers it.",
       "getPrompts": "Get prompt ideas",
+      "howMany": "How many",
       "more": "Show {count} more",
       "less": "Show less",
       "newTopic": "New topic",
@@ -19847,7 +19942,8 @@
       "searchPlaceholderSummary": "Filter by prompt text…",
       "searchSummary": "Filter by prompt text",
       "searchPerception": "Search keywords",
-      "closeSearch": "Close search"
+      "closeSearch": "Close search",
+      "searchAnswers": "Search prompts"
     },
     "overview": {
       "sectionLabel": "Mentions overview",
@@ -23326,7 +23422,8 @@
         "failed": "Couldn't sync",
         "format_error": "Not a feed",
         "auth_failed": "Sign-in refused",
-        "never": "Not synced yet"
+        "never": "Not synced yet",
+        "reading": "Reading"
       },
       "products": "{count, plural, one {# product} other {# products}}",
       "lastSync": "synced {when}",
@@ -23454,7 +23551,10 @@
           "busy": "Too many requests. Wait a few minutes.",
           "failed": "Couldn't reach the catalog. Try again later."
         }
-      }
+      },
+      "readingSeconds": "Reading · started {seconds} s ago",
+      "readingMinutes": "Reading · started {minutes} min ago",
+      "readingHint": "Usually under a minute; a large catalog can take up to 5 minutes. You can leave this page: we'll tell you when it's done."
     },
     "merchantCenter": {
       "description": "Your products and the problems Merchant Center reports for them. Google AI Overviews and AI Mode show products from it.",
@@ -26088,11 +26188,6 @@
         "short": "Best lists",
         "about": "AI builds its \"best tools\" answers from lists and guides. Be on them."
       },
-      "demand": {
-        "name": "Turn AI visits into demos and sign-ups",
-        "short": "Demos & sign-ups",
-        "about": "Send the people AI brings to your site on to your demo and sign-up pages."
-      },
       "recommend": {
         "name": "Be first in recommendation questions",
         "short": "Recommendations",
@@ -26125,16 +26220,15 @@
       }
     },
     "goals": {
-      "shelf_share": "Goal: your share of AI shopping shelves",
-      "category_visibility": "Goal: your visibility in category questions",
-      "prompts_won": "Goal: prompts you win against your rival",
-      "comparison_visibility": "Goal: your visibility in comparison questions",
-      "lists_present": "Goal: the lists you're on",
-      "ai_lead_rate": "Goal: demo requests from AI visits",
-      "recommend_rank": "Goal: your position in recommendation questions",
-      "positive_share": "Goal: how positively AI mentions you",
-      "feature_visibility": "Goal: your visibility in feature questions",
-      "alternative_visibility": "Goal: your visibility in alternative questions"
+      "shelf_share": "Measured by: your share of AI shopping shelves",
+      "category_visibility": "Measured by: your visibility in category questions",
+      "prompts_won": "Measured by: prompts you win against your rival",
+      "comparison_visibility": "Measured by: your visibility in comparison questions",
+      "lists_present": "Measured by: the lists you're on",
+      "recommend_rank": "Measured by: your position in recommendation questions",
+      "positive_share": "Measured by: how positively AI mentions you",
+      "feature_visibility": "Measured by: your visibility in feature questions",
+      "alternative_visibility": "Measured by: your visibility in alternative questions"
     },
     "steps": {
       "topics": {
@@ -26460,30 +26554,28 @@
     },
     "page": {
       "promptSuggestionsReady": "{count, plural, one {# prompt suggestion ready} other {# prompt suggestions ready}}",
-      "seeAllGoals": "See all goals",
       "backToPlaybook": "Back to my playbook",
       "inProgress": "In progress",
-      "seeSteps": "See this goal’s steps",
+      "seeSteps": "See this route’s steps",
       "hideSteps": "Hide the steps",
-      "continueGoal": "Continue this goal",
-      "switchToGoal": "Switch to this goal",
-      "managersChange": "An admin or manager can switch the goal. The steps done are kept.",
+      "continueGoal": "Continue this route",
+      "switchToGoal": "Switch to this route",
+      "managersChange": "An admin or manager can switch the route. The steps done are kept.",
       "subtitle": "Your 14-day road map. Each step ticks itself from your data.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "Day {day} of 14",
       "chooseTitle": "A 14-day road map for {brand}",
       "chooseTitleNoBrand": "Your 14-day road map",
-      "chooseAbout": "The first two phases are the same for every goal: setup, then a week of data. After that, the steps follow your goal. We recommend one from your data. You can change it any time, and the steps you've done are kept.",
+      "chooseAbout": "Every route leads to the same goal. The first two phases are the same for every route: setup, then a week of data. After that, the steps follow your route. We recommend one from your data. You can change it any time, and the steps you've done are kept.",
       "recommended": "Recommended",
       "alternative": "Alternative",
-      "startWith": "Start with this goal",
-      "managersStart": "An admin or manager starts the playbook. Below: the steps of the recommended goal, as your data has them.",
-      "previewBelow": "Below: the steps of the recommended goal, as your data has them. Setup steps you finish now count once you start.",
-      "changeGoal": "Change goal",
+      "startWith": "Start with this route",
+      "managersStart": "An admin or manager starts the playbook. Below: the steps of the recommended route, as your data has them.",
+      "previewBelow": "Below: the steps of the recommended route, as your data has them. Setup steps you finish now count once you start.",
       "keptHint": "The steps you've done are kept.",
-      "goalChanged": "Goal changed. The steps you've done are kept.",
-      "changeFailed": "The goal couldn't be changed. Try again.",
+      "goalChanged": "Route changed. The steps you've done are kept.",
+      "changeFailed": "The route couldn't be changed. Try again.",
       "recommendedBecause": "We recommend \"{goal}\":",
       "started": "Playbook started",
       "startFailed": "The playbook couldn't be started. Try again.",
@@ -26521,7 +26613,44 @@
       "promptsNoneLeft": "These suggestions were already added or dismissed.",
       "connectAbout": "Connect here. The step ticks itself once the connection is in.",
       "firstVisit": "· first AI visit {date}",
-      "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes."
+      "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes.",
+      "route": "Your route:",
+      "routeInfo": "Every route leads to the same goal. The route picks which AI answers you win first.",
+      "seeAllRoutes": "See all routes",
+      "goalLine": "Goal: {goal}"
+    },
+    "outcomes": {
+      "ai_sales": {
+        "name": "More sales from AI",
+        "about": "Get your products named in more AI answers, then turn the visits AI sends into orders.",
+        "measure": "Measured by: orders from AI visits"
+      },
+      "ai_leads": {
+        "name": "More demos and sign-ups from AI",
+        "about": "Get named in more AI answers, then send the people AI brings on to your demo and sign-up pages.",
+        "measure": "Measured by: demo requests from AI visits",
+        "grow": "Turn visits into demos",
+        "growAbout": "Send the new AI visits on to your demo and sign-up pages, then measure the result on day 14."
+      },
+      "ai_customers": {
+        "name": "More customers from AI",
+        "about": "Be the one AI names when people choose, then turn the visits AI sends into customers.",
+        "measure": "Measured by: customers from AI visits"
+      },
+      "ai_signups": {
+        "name": "More sign-ups from AI",
+        "about": "Get named in more AI answers about apps like yours, then turn the visits into sign-ups.",
+        "measure": "Measured by: sign-ups from AI visits"
+      }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Product catalog import finished",
+    "finishedBody": "{products, plural, one {# product} other {# products}} in {categories, plural, one {# category} other {# categories}}. Catalog suggestions come with the next list.",
+    "finishedProducts": "{products, plural, one {# product} other {# products}}. Catalog suggestions come with the next list.",
+    "writeSuggestions": "Write suggestions",
+    "openCatalog": "Open catalog",
+    "failedTitle": "Product catalog import failed",
+    "failedBody": "The catalog couldn't be read. Open the catalog to see why."
   }
 }

@@ -1,8 +1,8 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, citations dropped, text changed, content change, out-of-date year, breadcrumb, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot]
-synonyms: [audit results, old year in the title, wrong year in the heading, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
+keywords: [audit report, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year]
+synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading]
 plan: all
 updated: 2026-12-22
 last_checked: 2026-12-22
@@ -31,7 +31,7 @@ The note needs a drop of at least 40% and at least 5 citations, and a week of an
 - **Content** (25%): whether the page answers its question directly and completely.
 - **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness and out-of-date years.
 - **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.
-- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations and meta description. **llms.txt presence** is listed here for information only.
+- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only.
 
 ## Your next goal
 
@@ -95,6 +95,12 @@ The **Signals** section lists every check by category, each with a pass, warning
 - what the signal measures, and **Why** it matters to AI engines;
 - the **Recommended fix** written for this page, or the general **Fix** for signals without one. Recommended fixes follow the brand's rules from **Settings › Content › Brand rules**; the score doesn't change.
 
+## Section length
+
+Under **Content**, each H2 or H3 starts a section. The heading and the introduction before the first section do not count. A section passes the length check with 50–400 words, or with more than 400 words if it includes a list or table.
+
+The signal passes when at least 70% of sections qualify, warns at 40% to under 70%, and fails below 40%. It stays unscored with fewer than three sections or when Readability cannot count words in the page language. The evidence names the shortest and longest sections by heading so you can find passages to expand, merge or split.
+
 ## Readability
 
 **Readability** reads the page in its own language: the language the page declares, else the one its words are in. English is scored with Flesch Reading Ease: 50 to 70 passes, 30 to 49 and anything over 70 raise a warning, and under 30 fails, so a plain page is never failed for reading easily. Turkish is scored with Ateşman, and German, French and Spanish with their own formulas: their easy score or more passes. Other languages are read by sentence and word length, and Japanese, Chinese and Thai show n/a for now. The Content Editor scores a page the same way.
@@ -131,9 +137,19 @@ Ansvisor's own request in **AI bot access**, like its other reads of your site, 
 
 On multi-language or multi-country pages, **Hreflang annotations** checks the page's language links (hreflang) for valid language-region codes (flagging mistakes such as en-UK or english), a link back to the page itself, and an x-default fallback. Remote return links aren't fetched in a single-page audit. Single-language pages with no hreflang links show this signal as n/a.
 
+## Bing content controls
+
+**Bing content controls** checks the page's robots and bingbot tags, plus its X-Robots-Tag response header, for settings that keep Microsoft Copilot from quoting the page. Rules meant only for googlebot don't count here.
+
+It passes when none of noarchive, nocache or nosnippet is set, and max-snippet isn't below 50. It warns when nocache is set (on its own or alongside noarchive), or when max-snippet is below 50. It fails when noarchive is set without nocache, or when nosnippet is set. Open the finding to see which setting was found and where it came from.
+
 ## Breadcrumbs
 
 **Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score.
+
+## Page title
+
+**Page title tag** checks the page title in the document head, ignoring any title inside an inline graphic. It passes when there is exactly one non-empty title between 15 and 65 characters after collapsing extra spaces, and the title says more than just the site or brand name. It warns when the title is too short, too long, repeated, or matches only the site name from social metadata or organization markup. It fails when the title is missing or empty.
 
 ## Product pages
 

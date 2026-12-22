@@ -4,7 +4,7 @@ route: /dashboard/prompts/topics
 keywords: [topics, topic, add topic, go to suggestions, from ai searches, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics, search console topics, google analytics topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
-updated: 2026-12-11
+updated: 2026-12-22
 last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
@@ -63,7 +63,7 @@ A topic's page shows all of its results, not only the date range picked on the T
 
 ## Topic Suggestions
 
-The **Topic Suggestions** card starts folded and remembers whether you left it open. Folded with ideas waiting, it names them, the strongest first: for example **4 new topic ideas · School uniforms, Kids swimwear, +2**. Admins and managers also see **Go to suggestions**, which opens **Discover new areas** on the **Suggestions** tab: there one click writes an idea's prompts and adds the topic with them.
+The **Topic Suggestions** card starts folded and remembers whether you left it open. Folded with ideas waiting, it names them, the strongest first: for example **4 new topic ideas · School uniforms, Kids swimwear, +2**. Admins and managers also see **Go to suggestions**, which opens **Discover new growth areas** on the **Suggestions** tab: there one click writes an idea's prompts and adds the topic with them.
 
 Open the card for the ideas in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.
 

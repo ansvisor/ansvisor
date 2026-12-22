@@ -9,6 +9,13 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { Prompt } from '@/types';
 import type { FirstRun } from '@/hooks/use-first-run';
 
+/** The search opens from its small button (owner, 22 Dec 2026): click it, then the field. */
+function openSearch(root: ParentNode): HTMLInputElement {
+  const button = root.querySelector<HTMLButtonElement>('button[aria-label="Search prompts"]');
+  if (button) act(() => button.click());
+  return root.querySelector<HTMLInputElement>('input[placeholder="Search prompts…"]')!;
+}
+
 vi.mock('@/lib/integrations-client', async (original) => ({
   ...(await original<typeof import('@/lib/integrations-client')>()),
   readSheetStatus: vi.fn(async () => ({ ok: true, value: { configured: false, accountId: null } })),
@@ -860,9 +867,7 @@ describe('the Tags filter (#2378)', () => {
       (b) => b.getAttribute('aria-label') === 'Match',
     );
   const typeSearch = async (text: string) => {
-    const input = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    )!;
+    const input = openSearch(container);
     const setter = Object.getOwnPropertyDescriptor(
       window.HTMLInputElement.prototype,
       'value',
@@ -1176,9 +1181,7 @@ describe("what Chat's side panel sees", () => {
     query.search = 'sort=added&dir=asc';
     const setChatPage = vi.fn();
     await render(false, setChatPage);
-    const input = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    )!;
+    const input = openSearch(container);
     const setter = Object.getOwnPropertyDescriptor(
       window.HTMLInputElement.prototype,
       'value',
@@ -2860,13 +2863,12 @@ describe('the Prompt column: always readable, in full', () => {
   it('puts the views and the search on the first line, Columns, the filters and Suggest prompts on the second (owner, 22 Dec 2026)', async () => {
     await render(false);
     const views = container.querySelector('[data-toolbar-views]')!;
-    const search = views
-      .querySelector('input[placeholder="Search prompts…"]')!
-      .closest('[data-search]')!;
+    const search = openSearch(views).closest('[data-search]')!;
     expect(views.querySelector('[role="group"]')).not.toBeNull();
     expect(views.lastElementChild).toBe(search);
     expect(search.className).toContain('ms-auto');
-    expect(search.className).toContain('w-80');
+    // A small button at the right that opens the field in place (owner, 22 Dec 2026).
+    expect(search.querySelector('[data-slot="collapsed-search"]')).not.toBeNull();
 
     const filters = container.querySelector('[data-toolbar-filters]')!;
     // Neither line wraps.
@@ -3284,9 +3286,7 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
     await render(false);
     await act(async () => {});
     pageReads.readPromptTablePage.mockResolvedValue(tablePage([], 0));
-    const search = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    );
+    const search = openSearch(container);
     expect(search).not.toBeNull();
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -3318,9 +3318,7 @@ describe('the filters on, as chips beside the count', () => {
     );
 
     // A search adds its chip; Clear filters takes every filter off.
-    const input = container.querySelector<HTMLInputElement>(
-      'input[placeholder="Search prompts…"]',
-    )!;
+    const input = openSearch(container);
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
       set.call(input, 'espresso');

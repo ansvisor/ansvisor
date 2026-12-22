@@ -623,7 +623,9 @@ export function KpiRail({ children }: { children: React.ReactNode }) {
         disabled={atEnd}
         onClick={() => slide(dir)}
         className={cn(
-          'absolute top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-md transition-opacity hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-0',
+          // Black with a white arrow, so it stands out over the cards (owner,
+          // 22 Dec 2026); the theme's primary, so it turns light in dark mode.
+          'absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-opacity hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-0',
           dir === -1 ? '-start-3' : '-end-3',
         )}
       >

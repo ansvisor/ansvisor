@@ -37,6 +37,8 @@ vi.mock('./catalog-suggestions.js', () => ({
   getCatalogSuggestionCandidates: vi.fn(async () => []),
   getCatalogProductCandidates: vi.fn(async () => []),
 }));
+const pickedCandidates = vi.fn();
+vi.mock('./catalog/suggestion-picks.js', () => ({ pickedCandidates }));
 
 /** A query chain that resolves every read to rows the test needs and records inserts. */
 function query(table) {
@@ -73,7 +75,9 @@ function query(table) {
     }),
     then: (resolve, reject) =>
       Promise.resolve({
-        data: chain.rows ?? (table === 'topics' ? topicRows : []),
+        data:
+          chain.rows ??
+          (table === 'topics' ? topicRows : table === 'prompt_suggestions' ? waitingRows : []),
         error: null,
       }).then(resolve, reject),
   };
@@ -86,6 +90,7 @@ const {
   SUGGESTIONS_ON_SMALL_PLANS,
   SUGGESTIONS_PER_REFRESH,
   mergeParts,
+  catalogFloor,
   partOf,
   refreshBrandSuggestions,
   suggestionTarget,
@@ -94,6 +99,8 @@ const { getCatalogProductCandidates, getCatalogSuggestionCandidates } =
   await import('./catalog-suggestions.js');
 const { getFollowUpSuggestionCandidates } = await import('./follow-up-suggestions.js');
 
+/** The brand's suggestions waiting for a decision, as prompt_suggestions reads return them. */
+let waitingRows = [];
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const growth = { limits: { maxPrompts: 250 } };
 const starter = { limits: { maxPrompts: 50 } };
@@ -110,6 +117,7 @@ function partList(part) {
 
 beforeEach(() => {
   inserted = undefined;
+  waitingRows = [];
   topicRows = [];
   topicInserts = [];
   getOrgPlan.mockReset().mockResolvedValue(growth);
@@ -151,6 +159,17 @@ describe('partOf', () => {
   });
 });
 
+describe('catalogFloor', () => {
+  it('asks about one in five of a list from the catalog, up to four a category, split over the parts', () => {
+    // The call that found it: three categories over four parts gave one a part.
+    expect(catalogFloor(3, 100, 4)).toBe(3);
+    expect(catalogFloor(8, 100, 4)).toBe(5);
+    expect(catalogFloor(8, 25, 1)).toBe(5);
+    expect(catalogFloor(1, 100, 4)).toBe(1);
+    expect(catalogFloor(0, 100, 4)).toBe(0);
+  });
+});
+
 describe('mergeParts', () => {
   it('keeps the first of two equal prompts, in part order, up to the target', () => {
     const merged = mergeParts(
@@ -169,6 +188,130 @@ describe('mergeParts', () => {
 });
 
 describe('refreshBrandSuggestions', () => {
+  const waiting = (count) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: `w${i}`,
+      suggested_text: `Waiting question number ${i} for the brand`,
+      source: 'llm',
+      status: 'new',
+    }));
+
+  it('adds a new list on top of the waiting one, shown the newest waiting texts', async () => {
+    waitingRows = waiting(450);
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, append: true });
+    // 50 places left before the 500 a list keeps: two parts of 25.
+    expect(generateObject).toHaveBeenCalledTimes(2);
+    const { prompt } = generateObject.mock.calls[0][0];
+    expect(prompt).toContain('Suggestions already waiting');
+    expect(prompt).toContain('1. Waiting question number 0 for the brand');
+    expect(prompt).toContain('150. Waiting question number 149 for the brand');
+    expect(prompt).not.toContain('Waiting question number 150 for');
+    expect(inserted).toHaveLength(50);
+  });
+
+  it('writes the count asked for, never more than the plan lists', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, count: 25 });
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    expect(inserted).toHaveLength(25);
+    generateObject.mockClear();
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, count: 100 });
+    expect(generateObject).toHaveBeenCalledTimes(2);
+  });
+
+  it('writes from the catalog alone, without the other sources or store questions', async () => {
+    getCatalogSuggestionCandidates.mockResolvedValueOnce([
+      { category: 'Tents', categoryId: 'c1', products: 12, priceLow: null, currency: null },
+    ]);
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'catalog', count: 25 });
+    const [{ system, prompt }] = generateObject.mock.calls[0];
+    expect(system).toContain('ONLY FROM WHAT IS LISTED');
+    expect(prompt).not.toContain('"q1"');
+    expect(prompt).toContain('"Tents"');
+  });
+
+  it('writes from the picked items only, every part shown all of them', async () => {
+    const products = [{ productId: 'p1', product: 'Trail 2P Tent', category: 'Tents' }];
+    Object.defineProperty(products, 'pairs', { value: [] });
+    pickedCandidates.mockResolvedValueOnce({ categories: [], products, pages: [] });
+    getCatalogProductCandidates.mockClear();
+    await refreshBrandSuggestions('b1', {
+      orgId: 'o1',
+      log,
+      source: 'picked',
+      picks: { categoryIds: [], productIds: ['p1'] },
+    });
+    expect(pickedCandidates).toHaveBeenCalledWith('b1', { categoryIds: [], productIds: ['p1'] });
+    expect(getCatalogProductCandidates).not.toHaveBeenCalled();
+    expect(generateObject).toHaveBeenCalledTimes(4);
+    for (const [{ prompt }] of generateObject.mock.calls) expect(prompt).toContain('Trail 2P Tent');
+  });
+
+  it("writes from a site's picked pages, by their path, without reading them", async () => {
+    const pages = [
+      {
+        kind: 'picked',
+        landingPage: '/solutions/inventory',
+        rank: 1,
+        sessions: 1240,
+        keyEvents: 0,
+        transactions: 0,
+        revenue: 0,
+        aiSessions: 86,
+        aiPlatforms: [],
+        page: null,
+        pageText: '',
+      },
+    ];
+    const products = [];
+    Object.defineProperty(products, 'pairs', { value: [] });
+    pickedCandidates.mockResolvedValueOnce({ categories: [], products, pages });
+    generateObject.mockImplementation(async () => ({
+      object: {
+        suggestions: [
+          {
+            text: 'Best inventory software for a small warehouse',
+            topic: 'Inventory',
+            reason: 'The page the person picked answers it.',
+            estVolume: 100,
+            sourcePage: '/solutions/inventory',
+          },
+        ],
+      },
+      usage: {},
+    }));
+    await refreshBrandSuggestions('b1', {
+      orgId: 'o1',
+      log,
+      count: 25,
+      source: 'picked',
+      picks: { pages: ['/solutions/inventory'] },
+    });
+    const [{ system, prompt }] = generateObject.mock.calls[0];
+    expect(system).toContain('ONLY FROM WHAT IS LISTED');
+    expect(prompt).toContain(
+      '/solutions/inventory — picked by the person; 1,240 sessions, 86 AI-referred',
+    );
+    expect(inserted[0]).toMatchObject({
+      source: 'ga',
+      source_data: expect.objectContaining({ kind: 'picked', landingPage: '/solutions/inventory' }),
+    });
+  });
+
+  it('refuses a list from the catalog alone with nothing in it, before asking the model', async () => {
+    await expect(
+      refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'catalog' }),
+    ).rejects.toMatchObject({ status: 409, code: 'no_catalog' });
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  it('refuses a new list once 500 are waiting, before asking the model', async () => {
+    waitingRows = waiting(500);
+    await expect(
+      refreshBrandSuggestions('b1', { orgId: 'o1', log, append: true }),
+    ).rejects.toMatchObject({ status: 409, code: 'list_full' });
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
   it('asks for 100 in four parts side by side, each with its own lean and share of the data', async () => {
     await refreshBrandSuggestions('b1', { orgId: 'o1', log });
     expect(generateObject).toHaveBeenCalledTimes(4);
@@ -182,6 +325,25 @@ describe('refreshBrandSuggestions', () => {
     expect(firstPrompt).toContain('"q5"');
     expect(firstPrompt).not.toContain('"q2"');
     expect(inserted).toHaveLength(100);
+  });
+
+  it('shows every part every category, each asking its share of the catalog questions', async () => {
+    getCatalogSuggestionCandidates.mockResolvedValueOnce(
+      ['Tents', 'Backpacks', 'Sleeping bags'].map((category, i) => ({
+        category,
+        categoryId: `c${i}`,
+        products: 20,
+        priceLow: 1000,
+        priceHigh: 9000,
+        currency: 'USD',
+      })),
+    );
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    for (const [{ system, prompt }] of generateObject.mock.calls) {
+      expect(system).toContain('Derive at least 3 shopping suggestions');
+      expect(prompt).toContain('Tents');
+      expect(prompt).toContain('Sleeping bags');
+    }
   });
 
   it("asks a budget question at each of a wide category's budgets", async () => {

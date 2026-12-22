@@ -2,7 +2,13 @@
 
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import type { CatalogFormat, CatalogSource } from '@/lib/catalog';
+import {
+  catalogSourceKey,
+  type CatalogCounts,
+  type CatalogFormat,
+  type CatalogSource,
+  type CatalogSyncStatus,
+} from '@/lib/catalog';
 import { readCatalogSources } from '@/lib/shopping/catalog-read';
 import { assertWritable } from '@/lib/subscription-guard';
 
@@ -19,6 +25,57 @@ const FORMATS = ['auto', 'google_xml', 'csv', 'meta_csv'] as const;
 export async function listCatalogSources(brandId: string): Promise<CatalogSource[]> {
   if (!z.guid().safeParse(brandId).success) throw new Error('invalid');
   return readCatalogSources(await createClient(), brandId);
+}
+
+/** A source's read as the dashboard waits for it (00656): its row, and its live products. */
+export interface CatalogReadRow {
+  id: string;
+  brandId: string;
+  syncStartedAt: string | null;
+  lastSyncedAt: string | null;
+  lastStatus: CatalogSyncStatus | null;
+  lastError: string | null;
+  products: number;
+  categories: number | null;
+}
+
+/**
+ * The rows of the sources whose reads this browser waits for (lib/catalog-reads),
+ * read through RLS: a source the person can't see, or one removed, is left out.
+ * A read only: nothing is written, so it stays open on a read-only workspace.
+ */
+export async function readCatalogReads(sourceIds: string[]): Promise<CatalogReadRow[]> {
+  const ids = (Array.isArray(sourceIds) ? sourceIds : [])
+    .filter((id) => z.guid().safeParse(id).success)
+    .slice(0, 10);
+  if (!ids.length) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('catalog_sources')
+    .select('id, brand_id, sync_started_at, last_synced_at, last_status, last_error, last_counts')
+    .in('id', ids);
+  if (error) throw new Error(error.message);
+  return Promise.all(
+    (data ?? []).map(async (row) => {
+      const { count } = await supabase
+        .from('catalog_products')
+        .select('id', { count: 'exact', head: true })
+        .eq('brand_id', row.brand_id)
+        .eq('source', catalogSourceKey(row.id))
+        .is('removed_at', null);
+      const counts = row.last_counts as unknown as CatalogCounts | null;
+      return {
+        id: row.id,
+        brandId: row.brand_id,
+        syncStartedAt: row.sync_started_at,
+        lastSyncedAt: row.last_synced_at,
+        lastStatus: row.last_status as CatalogSyncStatus | null,
+        lastError: row.last_error,
+        products: count ?? 0,
+        categories: typeof counts?.categories === 'number' ? counts.categories : null,
+      };
+    }),
+  );
 }
 
 export type AddFeedResult =

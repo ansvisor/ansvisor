@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions]
+keywords: [pick pages, site pages, catalog only, picked items, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions]
 plan: all
 updated: 2026-12-22
@@ -15,7 +15,7 @@ sources: [docs/guides/prompts.mdx, server/src/lib/catalog-suggestions.js, web/sr
 
 ## Where suggestions come from
 
-Suggestions come from five sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:
+Suggestions come from five sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:
 
 - **Ansvisor Agents**: written by AI from your brand and tracking data. They show no estimated AI searches: the AI's guess isn't a measurement. Track one to see its **Demand** level on **Tracked Prompts**.
 - **Google Search Console**: queries people already search, with their impressions over the last 28 days.
@@ -41,13 +41,13 @@ A line above the list says where your suggestions come from now: your AI answers
 
 **Details** opens each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**. Hide the line with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
 
-## Discover new areas
+## Discover new growth areas
 
-Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back.
+Above the list, admins and managers see **Discover new growth areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back.
 
 ## Add a topic with its prompts
 
-**Get prompt ideas** writes five prompts for a topic, all ticked. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.
+**Get prompt ideas** writes five prompts for a topic, all ticked. Pick **10** or **25** beside **How many** to write that many instead. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.
 
 You never need a new topic to add prompts: the suggestions below go to the topics you have.
 
@@ -63,6 +63,10 @@ Every refresh for an online shop also suggests a few questions where AI picks a 
 
 Each row names what it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again.
 
+## How much of a list comes from your catalog
+
+About one in five of each new list comes from your catalog, up to four questions a category. A line above the list says how many this list has, with **Show** to list them, or that your next list brings them, with **Find**.
+
 ## Model comparisons from your catalog
 
 Shoppers often ask AI to choose between two models. Each refresh pairs two of your top products from the same category, both selling or both shown on AI shopping cards, and asks the question a shopper would, such as "Trail 40 or Summit 45 for a long hike?". It is written in your brand's language, like every suggestion.
@@ -75,13 +79,29 @@ Suggestions are written for a brand's topics. If the brand has none, **Generate 
 
 ## Add, dismiss or refresh suggestions
 
-Use **Search prompts…**, at the right of the card's title, to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.
+Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to add a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.
 
 A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
-Suggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.
-
 A prompt added from suggestions gets its first results with the next daily run.
+
+## How many to find
+
+**How many**, at the top of the **Find New Prompts** menu, picks 25, 50 or 100 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). Hover the **i** beside it for your plan's most.
+
+## Pick where a list comes from
+
+On an online shop whose catalog has been read, or a site with Google Analytics data, **Source** in the **Find New Prompts** menu picks where the next list comes from:
+
+- **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.
+- **Catalog only** (online shops): every suggestion from your catalog's categories and products.
+- **Picked items…** opens a window with **Categories** and **Products** tabs. Search, scroll and tick up to 25 in all, then **Find** writes the list from those only. A product you pick needs no sales data. A site's **Pages** tab lists its pages from Analytics, most visited first: the list asks the questions they answer, marked **Picked page**.
+
+The choice lasts while the page is open. It uses as much AI as any list.
+
+## New lists add up
+
+Suggestions stay until you add, dismiss or clear them. **Find New Prompts** puts its new list on top, under a **New** heading, and your earlier suggestions stay below under **Earlier**, so two lists of 100 make 200. A list keeps up to 500 suggestions waiting; past that, track, dismiss or clear some before finding more. New suggestions don't repeat ones already waiting.
 
 ## Where the controls are
 
@@ -95,7 +115,7 @@ Suggestions are written in your brand's content language, with their topic label
 
 When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new.
 
-A full new list also comes when your plan renews: on the first night of each billing period, Ansvisor puts a fresh list in place of the suggestions still waiting.
+A full new list also comes when your plan renews: on the first night of each billing period, Ansvisor adds a fresh list on top of the suggestions still waiting.
 
 A new brand doesn't wait for the night: its first list comes a few minutes after its first results, and shows under **Opportunities** on **Visibility** too.
 

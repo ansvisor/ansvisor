@@ -162,7 +162,7 @@ describe('DiscoverTopicsCard', () => {
   it('shows the catalog ideas first, two of ten, then all and back', async () => {
     await render();
 
-    expect(card()?.textContent).toContain('Discover new areas');
+    expect(card()?.textContent).toContain('Discover new growth areas');
     expect(card()?.textContent).toContain('10 ideas');
     expect(ideaNames()).toEqual(['School uniforms', 'Kids swimwear']);
     expect(card()?.textContent).toContain('From your catalog');
@@ -251,7 +251,7 @@ describe('DiscoverTopicsCard', () => {
     await render();
     await click(container.querySelector('[data-discover-idea="i3"] button'));
 
-    expect(actions.writeIdeaPrompts).toHaveBeenCalledWith('b1', 'i3');
+    expect(actions.writeIdeaPrompts).toHaveBeenCalledWith('b1', 'i3', 5);
     const open = container.querySelector('[data-discover-open="i3"]')!;
     expect(open.textContent).toContain('New topic');
     expect(open.textContent).toContain('5 prompts');
@@ -267,6 +267,23 @@ describe('DiscoverTopicsCard', () => {
     expect(container.querySelector('[data-discover-open]')).toBeNull();
     expect(ideaNames()).toEqual(['School uniforms', 'Kids swimwear']);
     expect(actions.addIdeaWithPrompts).not.toHaveBeenCalled();
+  });
+
+  it('writes again for 10 or 25 picked, the five first (owner, 2026-12-22)', async () => {
+    await render();
+    await click(container.querySelector('[data-discover-idea="i3"] button'));
+    const counts = () => [
+      ...container.querySelectorAll<HTMLButtonElement>('[data-slot="discover-count"] button'),
+    ];
+    expect(counts().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['5', 'true'],
+      ['10', 'false'],
+      ['25', 'false'],
+    ]);
+    await click(counts()[2]);
+    expect(actions.writeIdeaPrompts).toHaveBeenLastCalledWith('b1', 'i3', 25);
+    expect(actions.writeIdeaPrompts).toHaveBeenCalledTimes(2);
+    expect(counts()[2].getAttribute('aria-pressed')).toBe('true');
   });
 
   it('adds the topic with the ticked prompts as edited, then drops the idea', async () => {

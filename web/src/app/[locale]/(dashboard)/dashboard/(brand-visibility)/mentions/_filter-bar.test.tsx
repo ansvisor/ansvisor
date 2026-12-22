@@ -28,7 +28,7 @@ function Harness({
   q = '',
   region = '',
   searchPlaceholder,
-  searchIcon,
+  searchIcon = messages.mentions.filters.searchAnswers,
   regions = [],
   topics = [],
 }: HarnessProps) {
@@ -94,23 +94,20 @@ afterEach(() => {
 
 describe('MentionsFilterBar', () => {
   it('searches prompts by default, and words the search as a tab asks', () => {
-    render();
+    // Words in the link open the field on arrival.
+    render({ q: 'a' });
     expect(search()!.placeholder).toBe('Search prompts…');
     // The Perception tab words it as keywords; it still matches the prompts' text.
-    render({ searchPlaceholder: messages.mentions.filters.searchPlaceholderPerception });
+    render({ q: 'a', searchPlaceholder: messages.mentions.filters.searchPlaceholderPerception });
     expect(search()!.placeholder).toBe('Search keywords…');
   });
 
-  it('shows the full-width field, named Search, when no icon is asked for (Answers)', () => {
+  it('is a small search button on Answers too, named Search prompts (owner, 22 Dec 2026)', () => {
     render();
+    expect(search()).toBeNull();
+    act(() => iconButton('Search prompts')!.click());
     const field = search()!;
-    expect(field.closest('.flex-1')).not.toBeNull();
-    // As tall as the compact buttons beside it: its name is for screen readers, not above it.
-    expect(field.className).toContain('h-8');
-    const label = container.querySelector('label[for="mentions-search"]')!;
-    expect(label.textContent).toBe('Search');
-    expect(label.className).toContain('sr-only');
-    expect(iconButton('Filter by prompt text')).toBeNull();
+    expect(field.placeholder).toBe('Search prompts…');
     type(field, 'best');
     expect(onChange).toHaveBeenLastCalledWith({ q: 'best' });
   });

@@ -1,7 +1,7 @@
 ---
 title: AI Traffic & Revenue page
 route: /dashboard/traffic
-keywords: [ai traffic and revenue, traffic metric row arrows, card stripe colour, ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
+keywords: [hubspot deals won, deals on the revenue card, ai traffic and revenue, traffic metric row arrows, card stripe colour, ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
 updated: 2026-12-22
@@ -36,7 +36,7 @@ Each figure is compared with the period of the same length just before. Below 30
 
 - **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.
 - **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.
-- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.
+- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Its search button (**Search by URL or path**) opens a box to search it by address; filter it by platform.
 - **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same.
 
 ## Summary line and cards
@@ -49,7 +49,7 @@ One or two sentences above the cards sum up the range. Each fact appears only wh
 - **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;
 - **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.
 
-The cards sit on one row, as on **Visibility**. As many as fit show at once; the round arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line.
+The cards sit on one row, as on **Visibility**. As many as fit show at once; the round black arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line.
 
 ## AI revenue or Demand from AI
 
@@ -60,6 +60,10 @@ The first card shows what AI visits are worth, from one source at a time:
 3. **Demand from AI**, with no revenue anywhere: your conversions from AI visits by type when conversions are on, otherwise Google Analytics key events. The rate is compared with Google organic.
 
 A range with no purchases says so; it isn't a missing number. Below 30 AI sessions (or 5 orders) in either period, the change is left out.
+
+## HubSpot deals on the first card
+
+With HubSpot connected (on plans with CRM integrations), the first card adds a line for the deals of AI-sourced contacts won in the range, with their amounts: **HubSpot: 3 deals won · $12,400**. Deals are never added to the revenue above it.
 
 ## Revenue from AI
 

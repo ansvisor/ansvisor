@@ -63,6 +63,7 @@ import { toCsv } from '@/lib/csv';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { exportFileName } from '@/lib/white-label/export-name';
 import type { KpiTrendPoint } from '@/lib/actions/kpis';
+import { KPI_TREND_TINTS } from '../../(brand-visibility)/insights/_kpi-cards';
 import { signalChangeTone, signedPercent, type SignalMetric } from '@/lib/signals/metrics';
 import { matchesSignalCode, signalCode } from '@/lib/signals/signal-code';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -722,6 +723,18 @@ function SignalsContent({ brand }: { brand: Brand }) {
   );
 }
 
+/**
+ * Each summary card's top stripe, in the KPI cards' colours (owner's mockup,
+ * 22 Dec 2026): Total amber, the rest orange, as each counts what needs you.
+ */
+const SUMMARY_TONES: Record<SignalMetric | 'impact', keyof typeof KPI_TREND_TINTS> = {
+  total: 'neutral',
+  important: 'bad',
+  new: 'bad',
+  resolved: 'bad',
+  impact: 'bad',
+};
+
 function SummaryCard({
   metric,
   label,
@@ -746,7 +759,10 @@ function SummaryCard({
   const t = useTranslations('actionCenter.signalsPage');
   const change = prev > 0 ? Math.round(((value - prev) / prev) * 100) : null;
   return (
-    <Card>
+    <Card
+      data-tone={SUMMARY_TONES[metric]}
+      className={cn('relative overflow-hidden', KPI_TREND_TINTS[SUMMARY_TONES[metric]].card)}
+    >
       <CardContent className="p-4">
         <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
           {label}
@@ -815,7 +831,10 @@ function AvgImpactCard({ summary, days }: { summary: SignalsSummary; days: numbe
           : t('cards.impactLower', { days });
   const filled = level === 'high' ? 10 : level === 'medium' ? 6 : 3;
   return (
-    <Card>
+    <Card
+      data-tone={SUMMARY_TONES.impact}
+      className={cn('relative overflow-hidden', KPI_TREND_TINTS[SUMMARY_TONES.impact].card)}
+    >
       <CardContent className="p-4">
         <p className="text-xs font-medium text-muted-foreground">{t('cards.avgImpact')}</p>
         <p className="mt-1 text-2xl font-bold">{t(`impact.${level}`)}</p>

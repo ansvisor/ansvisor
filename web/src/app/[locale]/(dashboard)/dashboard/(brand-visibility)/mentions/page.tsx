@@ -182,14 +182,13 @@ export default function MentionsPage() {
                   ? t('filters.searchPlaceholderSummary')
                   : undefined
             }
-            // Answers keeps the full-width field; Summary and Perception keep their
-            // search as a small icon that opens it.
+            // Every tab's search is a small icon that opens it (owner, 22 Dec 2026).
             searchIcon={
               tab === 'perception'
                 ? t('filters.searchPerception')
                 : tab === 'overview'
                   ? t('filters.searchSummary')
-                  : undefined
+                  : t('filters.searchAnswers')
             }
           />
         </div>

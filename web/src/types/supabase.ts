@@ -2014,6 +2014,7 @@ export type Database = {
           last_error: string | null
           last_status: string | null
           last_synced_at: string | null
+          sync_started_at: string | null
           url: string | null
         }
         Insert: {
@@ -2029,6 +2030,7 @@ export type Database = {
           last_error?: string | null
           last_status?: string | null
           last_synced_at?: string | null
+          sync_started_at?: string | null
           url?: string | null
         }
         Update: {
@@ -2044,6 +2046,7 @@ export type Database = {
           last_error?: string | null
           last_status?: string | null
           last_synced_at?: string | null
+          sync_started_at?: string | null
           url?: string | null
         }
         Relationships: [
