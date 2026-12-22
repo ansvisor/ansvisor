@@ -10710,7 +10710,7 @@
   },
   "audit": {
     "title": "Site Denetimi",
-    "description": "Herhangi bir sayfayı 49 sinyalli AEO/GEO kriterlerine göre puanlayın",
+    "description": "Herhangi bir sayfayı 50+ sinyalli AEO/GEO kriterlerine göre puanlayın",
     "runAudit": "Denetimi Çalıştır",
     "running": "Denetleniyor…",
     "pages": {
@@ -11220,11 +11220,11 @@
     "noIssues": "Sorun bulunamadı — değerlendirilen her sinyal geçti.",
     "stages": {
       "fetch": "Sayfa getiriliyor…",
-      "analyze": "49 sinyal analiz ediliyor…",
+      "analyze": "50+ sinyal analiz ediliyor…",
       "recommend": "AI önerileri oluşturuluyor…"
     },
     "emptyTitle": "Herhangi bir sayfayı AI arama hazırlığı için denetleyin",
-    "emptyBody": "48 AEO/GEO sinyaline göre puanlamak ve AI tarafından yazılmış düzeltmeler almak için yukarıya bir URL girin.",
+    "emptyBody": "50+ AEO/GEO sinyaline göre puanlamak ve AI tarafından yazılmış düzeltmeler almak için yukarıya bir URL girin.",
     "urlAria": "Web sitesi URL'si",
     "chartScore": "Skor: <b>{score}</b>/100",
     "viewRow": {
