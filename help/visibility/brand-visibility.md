@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-21
+updated: 2026-12-22
 last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
@@ -88,7 +88,7 @@ A rate based on fewer than 20 answers says **Low sample** and shows no change.
 
 ## The cards' row and pins
 
-All twelve cards sit on one row, each with a filled daily line. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand.
+All twelve cards sit on one row, each with a filled daily line. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round black arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand.
 
 ## Coverage and the rates
 
