@@ -58,15 +58,15 @@ describe('scoreAudit', () => {
     expect(without.categoryScores.trust.score).toBeCloseTo(2.5 / 3, 5);
     expect(withFile.categoryScores.trust.score).toBeCloseTo(2.5 / 3, 5);
     expect(without.totalScore).toBe(withFile.totalScore);
-    // Trust counts its six scored signals: llms.txt isn't one of them.
-    expect(without.categoryScores.trust).toMatchObject({ evaluated: 3, total: 6 });
+    // Trust counts its seven scored signals: llms.txt isn't one of them.
+    expect(without.categoryScores.trust).toMatchObject({ evaluated: 3, total: 7 });
   });
 
   it('gives a category of llms.txt alone no score', () => {
     const { totalScore, categoryScores } = scoreAudit([
       { key: 'llms-txt-presence', status: 'pass', score: 1 },
     ]);
-    expect(categoryScores.trust).toEqual({ score: null, evaluated: 0, total: 6 });
+    expect(categoryScores.trust).toEqual({ score: null, evaluated: 0, total: 7 });
     expect(totalScore).toBeNull();
   });
 

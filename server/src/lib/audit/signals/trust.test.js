@@ -1,5 +1,6 @@
+import * as cheerio from 'cheerio';
 import { describe, expect, it } from 'vitest';
-import { aiBotAccess } from './trust.js';
+import { aiBotAccess, hreflang } from './trust.js';
 
 /**
  * The AI bot access check names the bots robots.txt blocks, so the Action
@@ -245,5 +246,96 @@ describe('aiBotAccess', () => {
       evidence: { blocked: false, blockedBots: [] },
     });
     expect(aiBotAccess.evaluate({ robotsTxt: null }).status).toBe('warn');
+  });
+});
+
+describe('hreflang', () => {
+  const page = (head, url = 'https://acme.example/en/guide') => ({
+    url,
+    $: cheerio.load(`<!doctype html><html><head>${head}</head><body></body></html>`),
+  });
+
+  it('returns na for a single-language page with no hreflang links', () => {
+    expect(hreflang.evaluate(page('<title>Guide</title>'))).toEqual({
+      status: 'na',
+      score: null,
+      evidence: { count: 0 },
+    });
+  });
+
+  it('passes valid multi-language hreflang links with self-reference and x-default', () => {
+    const head = [
+      '<link rel="alternate" hreflang="en-GB" href="https://acme.example/en/guide/" />',
+      '<link rel="alternate" hreflang="de-DE" href="https://acme.example/de/guide" />',
+      '<link rel="alternate" hreflang="zh-Hans-CN" href="https://acme.example/zh/guide" />',
+      '<link rel="alternate" hreflang="x-default" href="https://acme.example/en/guide" />',
+    ].join('\n');
+    expect(hreflang.evaluate(page(head))).toEqual({
+      status: 'pass',
+      score: 1,
+      evidence: {
+        count: 4,
+        codes: ['en-GB', 'de-DE', 'zh-Hans-CN', 'x-default'],
+        invalidCodes: [],
+        missingHrefCount: 0,
+        hasSelfReference: true,
+        hasXDefault: true,
+        returnLinks: 'not_checked',
+      },
+    });
+  });
+
+  it('fails and reports invalid hreflang codes such as en-UK and english', () => {
+    const head = [
+      '<link rel="alternate" hreflang="en-UK" href="https://acme.example/en/guide" />',
+      '<link rel="alternate" hreflang="english" href="https://acme.example/en-us/guide" />',
+      '<link rel="alternate" hreflang="x-default" href="https://acme.example/en/guide" />',
+    ].join('\n');
+    const result = hreflang.evaluate(page(head));
+    expect(result.status).toBe('fail');
+    expect(result.score).toBe(0);
+    expect(result.evidence.invalidCodes).toEqual(['en-UK', 'english']);
+    expect(result.evidence.recommendation).toContain('en-UK');
+    expect(result.evidence.recommendation).toContain('english');
+  });
+
+  it('warns when the self-reference link is missing', () => {
+    const head = [
+      '<link rel="alternate" hreflang="de" href="https://acme.example/de/guide" />',
+      '<link rel="alternate" hreflang="fr" href="https://acme.example/fr/guide" />',
+      '<link rel="alternate" hreflang="x-default" href="https://acme.example/de/guide" />',
+    ].join('\n');
+    const result = hreflang.evaluate(page(head));
+    expect(result.status).toBe('warn');
+    expect(result.score).toBe(0.5);
+    expect(result.evidence.hasSelfReference).toBe(false);
+    expect(result.evidence.hasXDefault).toBe(true);
+    expect(result.evidence.recommendation).toContain('self-referencing');
+  });
+
+  it('warns when the x-default link is missing', () => {
+    const head = [
+      '<link rel="alternate" hreflang="en" href="https://acme.example/en/guide" />',
+      '<link rel="alternate" hreflang="fr" href="https://acme.example/fr/guide" />',
+    ].join('\n');
+    const result = hreflang.evaluate(page(head));
+    expect(result.status).toBe('warn');
+    expect(result.score).toBe(0.5);
+    expect(result.evidence.hasSelfReference).toBe(true);
+    expect(result.evidence.hasXDefault).toBe(false);
+    expect(result.evidence.recommendation).toContain('x-default');
+  });
+
+  it('fails when an alternate link is missing its href attribute', () => {
+    const head = [
+      '<link rel="alternate" hreflang="en" href="https://acme.example/en/guide" />',
+      '<link rel="alternate" hreflang="fr" />',
+      '<link rel="alternate" hreflang="x-default" href="https://acme.example/en/guide" />',
+    ].join('\n');
+    const result = hreflang.evaluate(page(head));
+    expect(result.status).toBe('fail');
+    expect(result.score).toBe(0);
+    expect(result.evidence.missingHrefCount).toBe(1);
+    expect(result.evidence.recommendation).toContain('missing href');
   });
 });
