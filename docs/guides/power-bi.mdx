@@ -1,0 +1,60 @@
+---
+title: "Power BI"
+description: "Add Ansvisor AI visibility to your Power BI reports with Power Query and the Metrics API."
+---
+
+Power BI reads Ansvisor through the [Metrics API](/api-reference/metrics): a set of Power Query (M) queries turns each endpoint into a table, and one report page shows the visibility trend, share of voice against competitors, the most cited domains and a prompt table, next to the rest of your Power BI data.
+
+<Note>
+  The queries, measures and build steps live in
+  [`integrations/power-bi`](https://github.com/ansvisor/ansvisor/tree/main/integrations/power-bi)
+  in the repo. They only read: each refresh sends a few `GET` requests with your
+  own API key, straight from Power BI to Ansvisor.
+</Note>
+
+## Before you start
+
+1. Create an API key in the dashboard under **Settings → MCP & API Keys** and copy the `ans_...` token — it's shown only once. Use a key for this report only, so you can revoke it on its own.
+2. Install Power BI Desktop (Windows).
+
+## Build the report
+
+1. In Power BI Desktop, open **Transform data**. For each `.pq` file in `integrations/power-bi/queries`, add a **Blank query**, paste the file into the **Advanced editor** and name the query after the file.
+2. Enter the parameters: `ApiKey` (your key), `BaseUrl` (`https://app.ansvisor.com`, or your self-hosted web app), `DaysBack` (the window, 90 days by default).
+3. Load `Brands`, choose **Anonymous** when asked how to connect (the key goes in a header), and copy your brand's `id` into `BrandId`.
+4. Turn off **Enable load** for the staging queries (`CompetitorComparisonRaw`, `CitationsRaw`, `DateWindow`, `AnsvisorGet`), then **Close & Apply**.
+5. Lay out the page and add the DAX measures from the [README](https://github.com/ansvisor/ansvisor/tree/main/integrations/power-bi#2-lay-out-the-page).
+
+## Tables and endpoints
+
+| Table                                                    | Endpoint                            |
+| -------------------------------------------------------- | ----------------------------------- |
+| `Brands`                                                 | `GET /api/v1/brands`                |
+| `VisibilitySummary`                                      | `GET /api/v1/visibility-summary`    |
+| `VisibilityTrend`                                        | `GET /api/v1/visibility-trend`      |
+| `Competitors`, `ShareOfVoiceByPlatform`                  | `GET /api/v1/competitor-comparison` |
+| `CitationDomains`, `CitationUrls`, `CitationSourceTypes` | `GET /api/v1/citations`             |
+| `PromptPerformance`                                      | `GET /api/v1/prompt-performance`    |
+| `Answers` (optional)                                     | `GET /api/v1/answers`, cursor-paged |
+
+Each table covers the whole `DaysBack` window, computed by Ansvisor the way the dashboard does. Quote `VisibilitySummary[ai_visibility_score]` as the window's AI Visibility Score.
+
+## Scheduled refresh
+
+Ansvisor tracks each brand once a day, so **a daily refresh is the default** — more often reads the same numbers again.
+
+1. Publish the report, then open the semantic model's **Settings** in the Power BI service.
+2. Under **Data source credentials**, choose **Anonymous**, privacy level **Organizational**, and tick **Skip test connection**.
+3. Under **Parameters**, enter your key in `ApiKey`.
+4. Turn on **Scheduled refresh**, **Daily**, a few hours after 03:00 in the brand's time zone.
+
+## Notes & limits
+
+- The key is a parameter, never part of a query's text. Share a template with `ApiKey` empty, never a `.pbix` that holds your key.
+- Each key may make 120 requests a minute; a refresh makes about six, plus one per 500 answers for `Answers`. The queries wait and retry when the limit is reached.
+- `PromptPerformance` holds the 100 prompts with the most answers; citations hold the 200 most cited domains and pages.
+- Revoking the key in Settings stops the refresh at once: enter a new key under **Parameters**.
+
+<Card title="Metrics API reference" icon="code" href="/api-reference/metrics">
+  Every endpoint, parameter and field the queries read.
+</Card>
