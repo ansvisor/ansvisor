@@ -93,10 +93,11 @@ const tabs = () =>
 const names = () => tabs().map(([name]) => name);
 
 describe('SectionTabs', () => {
-  it('shows Content’s four pages as tabs on each of them, the page shown marked', async () => {
+  it('shows Content’s five pages as tabs on each of them, the page shown marked', async () => {
     const pages = [
       ['Opportunities', '/dashboard/content'],
       ['Plan', '/dashboard/content/plan'],
+      ['Calendar', '/dashboard/content/calendar'],
       ['Editor', '/dashboard/content/editor'],
       ['Library', '/dashboard/content/library'],
     ] as const;

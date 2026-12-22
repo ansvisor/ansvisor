@@ -263,6 +263,8 @@ export const dashboardNav: NavGroup[] = [
         children: [
           { title: 'Opportunities', href: '/dashboard/content' },
           { title: 'Plan', href: '/dashboard/content/plan' },
+          // What is planned and published, week by week (#3478).
+          { title: 'Calendar', href: '/dashboard/content/calendar' },
           // A draft open in the editor (CE-004) is under it.
           { title: 'Editor', href: '/dashboard/content/editor', keepsPage: true },
           { title: 'Library', href: '/dashboard/content/library' },

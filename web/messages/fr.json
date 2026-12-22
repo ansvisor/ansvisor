@@ -476,6 +476,7 @@
       "deleteOpportunities": "La suppression d'opportunités nécessite un forfait",
       "restoreOpportunities": "La restauration d'opportunités nécessite un forfait",
       "generateBrief": "La génération d'un brief nécessite un forfait",
+      "planContent": "La planification du contenu nécessite un forfait",
       "prioritizeContent": "La définition des priorités nécessite un forfait",
       "assignContent": "L'attribution de Contenu nécessite un forfait",
       "hidePlanRows": "Masquer des lignes nécessite un forfait",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "Fan-outs de requêtes",
     "contentOpportunities": "Opportunités",
     "contentLibrary": "Bibliothèque",
+    "contentCalendar": "Calendrier",
     "contentPlan": "Planning",
     "contentEditor": "Éditeur",
     "toggleSubmenu": "Afficher ou masquer {label}",
@@ -13214,6 +13216,94 @@
       "done": "Dépubliée. C'est à nouveau un brouillon dans {cms}.",
       "doneShort": "Dépublié",
       "failed": "Impossible de dépublier la page. Réessayez."
+    },
+    "calendar": {
+      "title": "Calendrier",
+      "description": "Ce qui est prévu et publié, semaine après semaine.",
+      "selectBrand": "Sélectionnez une marque pour voir son calendrier de contenu.",
+      "gridLabel": "Calendrier de contenu",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "today": "Aujourd’hui",
+      "viewLabel": "Vue",
+      "views": {
+        "weeks": "4 semaines",
+        "week": "Semaine"
+      },
+      "status": {
+        "label": "Statut",
+        "all": "Tous les statuts"
+      },
+      "kinds": {
+        "opportunity": "Opportunité",
+        "draft": "En cours",
+        "in_review": "En révision",
+        "ready": "Prêt",
+        "published": "Publié"
+      },
+      "author": {
+        "label": "Auteur",
+        "all": "Tous les auteurs",
+        "agent": "Agent de contenu"
+      },
+      "legend": "Couleurs",
+      "weekLabel": "S{week}",
+      "weekItems": "{count, plural, one {# élément} other {# éléments}}",
+      "more": "+{count} de plus",
+      "pastDate": "Date dépassée",
+      "unscheduled": {
+        "title": "Sans date",
+        "hint": "Glissez-le sur un jour pour le planifier.",
+        "empty": "Tout ici a un jour.",
+        "drafts": "Brouillons",
+        "opportunities": "Opportunités",
+        "seeAll": "Voir toutes les opportunités"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "aucun jour",
+        "locked": "Les pages publiées gardent le jour de leur mise en ligne.",
+        "move": "Appuyez sur Espace pour le déplacer.",
+        "author": "Par {name}"
+      },
+      "menu": {
+        "label": "Actions pour {title}",
+        "open": "Ouvrir dans l’éditeur",
+        "openOpportunity": "Ouvrir l’opportunité",
+        "setDate": "Choisir une date…",
+        "clearDate": "Retirer la date"
+      },
+      "dateDialog": {
+        "title": "Choisir une date",
+        "description": "Le jour prévu pour « {title} ».",
+        "save": "Enregistrer",
+        "cancel": "Annuler"
+      },
+      "keyboard": {
+        "picked": "{title} saisi, {day}. Les flèches le déplacent, Entrée le dépose, Échap annule.",
+        "hint": "Flèches : un jour ou une semaine · Entrée dépose · Échap annule",
+        "cancelled": "Déplacement annulé."
+      },
+      "moved": "Prévu le {day}.",
+      "cleared": "« {title} » n’a plus de jour.",
+      "undo": "Annuler",
+      "failed": "Impossible de le déplacer. Réessayez.",
+      "loadFailed": "Impossible de charger le calendrier.",
+      "retry": "Réessayer",
+      "empty": {
+        "title": "Rien de prévu pour l’instant",
+        "description": "Planifiez un brouillon ou une opportunité en le glissant sur un jour, ou choisissez une date dans son menu. Les pages publiées apparaissent le jour de leur mise en ligne.",
+        "opportunities": "Ouvrir les opportunités",
+        "newContent": "Nouveau contenu"
+      },
+      "ics": {
+        "label": "Télécharger les éléments prévus (.ics)",
+        "hint": "Les jours affichés, en fichier de calendrier pour Google Agenda ou Outlook",
+        "file": "calendrier-contenu",
+        "event": "{kind} : {title}",
+        "nothing": "Rien à télécharger sur ces semaines."
+      },
+      "new": "Nouveau"
     },
     "plan": {
       "title": "Plan de contenu",

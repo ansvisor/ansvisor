@@ -326,6 +326,9 @@ export async function insertDraft(
           sameAs: pageAuthor.sameAs,
         })
       : null;
+  const plannedOn = opportunityId
+    ? await opportunityPlannedOn(supabase, brandId, opportunityId)
+    : null;
 
   const { data, error } = await supabase
     .from('content_drafts')
@@ -338,6 +341,8 @@ export async function insertDraft(
       page_type_source: typePicked ? 'user' : 'detected',
       body_html: bodyHtmlKept,
       opportunity_id: opportunityId,
+      // The day its opportunity was planned for (Content › Calendar, 00658).
+      ...(plannedOn ? { planned_on: plannedOn } : {}),
       source_url: sourceUrl ?? null,
       // The page's own author over the brand's default (content_draft_author, 00257).
       ...(authorId ? { author_id: authorId } : {}),
@@ -363,6 +368,25 @@ export async function insertDraft(
  * session, so a member whose role can't change it leaves it as it is.
  * Best effort: the draft is started either way.
  */
+/**
+ * The day an opportunity was planned for on the Calendar (00658), for the
+ * draft started from it to take; null when it has none, or can't be read.
+ */
+async function opportunityPlannedOn(
+  supabase: DraftClient,
+  brandId: string,
+  opportunityId: string,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('content_opportunities')
+    .select('planned_on')
+    .eq('id', opportunityId)
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  if (error) console.error("Failed to read the opportunity's planned day:", error);
+  return data?.planned_on ?? null;
+}
+
 export async function startOpportunity(
   supabase: DraftClient,
   brandId: string,

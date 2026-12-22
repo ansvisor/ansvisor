@@ -90,6 +90,7 @@ const SYNONYMS: Record<string, readonly string[]> = {
   'action-center/kpis': ['kpis', 'kpi', 'goals'],
   content: ['content opportunities', 'opportunities'],
   'content/plan': ['content plan'],
+  'content/calendar': ['content calendar', 'editorial calendar'],
   'content/editor': ['content editor', 'editor'],
   'content/library': ['content library', 'drafts', 'library'],
   audit: ['site audit', 'audits'],

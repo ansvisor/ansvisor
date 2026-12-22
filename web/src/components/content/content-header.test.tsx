@@ -98,6 +98,7 @@ describe('ContentHeader', () => {
     ).toEqual([
       ['Opportunities', null],
       ['Plan', 'page'],
+      ['Calendar', null],
       ['Editor', null],
       ['Library', null],
     ]);

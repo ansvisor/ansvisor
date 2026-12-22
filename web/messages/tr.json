@@ -481,6 +481,7 @@
       "deleteOpportunities": "Fırsatları silmek bir plan gerektirir",
       "restoreOpportunities": "Fırsatları geri yüklemek bir plan gerektirir",
       "generateBrief": "Brief oluşturmak bir plan gerektirir",
+      "planContent": "İçerik planlamak bir plan gerektirir",
       "prioritizeContent": "Öncelikleri belirlemek bir plan gerektirir",
       "assignContent": "İçerik atamak bir plan gerektirir",
       "hidePlanRows": "Satırları gizlemek bir plan gerektirir",
@@ -1017,6 +1018,7 @@
     "queryFanouts": "Sorgu Fan-out'ları",
     "contentOpportunities": "Fırsatlar",
     "contentLibrary": "Kütüphane",
+    "contentCalendar": "Takvim",
     "contentPlan": "Plan",
     "contentEditor": "Düzenleyici",
     "toggleSubmenu": "{label} ögesini göster veya gizle",
@@ -13272,6 +13274,94 @@
       "done": "Yayından kaldırıldı. {cms} içinde yeniden taslak haline geldi.",
       "doneShort": "Yayından kaldırıldı",
       "failed": "Sayfa yayından kaldırılamadı. Tekrar deneyin."
+    },
+    "calendar": {
+      "title": "Takvim",
+      "description": "Hafta hafta neyin planlandığı ve yayınlandığı.",
+      "selectBrand": "İçerik takvimini görmek için bir marka seçin.",
+      "gridLabel": "İçerik takvimi",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "today": "Bugün",
+      "viewLabel": "Görünüm",
+      "views": {
+        "weeks": "4 hafta",
+        "week": "Hafta"
+      },
+      "status": {
+        "label": "Durum",
+        "all": "Tüm durumlar"
+      },
+      "kinds": {
+        "opportunity": "Fırsat",
+        "draft": "Devam ediyor",
+        "in_review": "İncelemede",
+        "ready": "Hazır",
+        "published": "Yayınlandı"
+      },
+      "author": {
+        "label": "Yazar",
+        "all": "Tüm yazarlar",
+        "agent": "İçerik Ajanı"
+      },
+      "legend": "Renkler",
+      "weekLabel": "H{week}",
+      "weekItems": "{count, plural, one {# iş} other {# iş}}",
+      "more": "+{count} daha",
+      "pastDate": "Tarihi geçti",
+      "unscheduled": {
+        "title": "Tarihsiz",
+        "hint": "Planlamak için bir güne sürükleyin.",
+        "empty": "Buradaki her işin bir günü var.",
+        "drafts": "Taslaklar",
+        "opportunities": "Fırsatlar",
+        "seeAll": "Tüm fırsatları gör"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "gün yok",
+        "locked": "Yayınlanan sayfalar yayına girdikleri günde kalır.",
+        "move": "Taşımak için Boşluk tuşuna basın.",
+        "author": "Yazan: {name}"
+      },
+      "menu": {
+        "label": "{title} için işlemler",
+        "open": "Editörde aç",
+        "openOpportunity": "Fırsatı aç",
+        "setDate": "Tarih seç…",
+        "clearDate": "Tarihi kaldır"
+      },
+      "dateDialog": {
+        "title": "Tarih seç",
+        "description": "“{title}” için planlanan gün.",
+        "save": "Kaydet",
+        "cancel": "Vazgeç"
+      },
+      "keyboard": {
+        "picked": "{title} alındı, {day}. Oklarla taşıyın, Enter ile bırakın, Esc ile vazgeçin.",
+        "hint": "Oklar bir gün ya da hafta taşır · Enter bırakır · Esc vazgeçer",
+        "cancelled": "Taşıma iptal edildi."
+      },
+      "moved": "{day} için planlandı.",
+      "cleared": "“{title}” artık tarihsiz.",
+      "undo": "Geri al",
+      "failed": "Taşınamadı. Tekrar deneyin.",
+      "loadFailed": "Takvim yüklenemedi.",
+      "retry": "Tekrar dene",
+      "empty": {
+        "title": "Henüz planlanan bir şey yok",
+        "description": "Bir taslağı ya da fırsatı bir güne sürükleyerek veya menüsünden tarih seçerek planlayın. Yayınlanan sayfalar yayına girdikleri günde görünür.",
+        "opportunities": "Fırsatları aç",
+        "newContent": "Yeni içerik"
+      },
+      "ics": {
+        "label": "Planlanan işleri indir (.ics)",
+        "hint": "Gösterilen günler, Google Takvim veya Outlook için takvim dosyası olarak",
+        "file": "icerik-takvimi",
+        "event": "{kind}: {title}",
+        "nothing": "Bu haftalarda indirilecek bir şey yok."
+      },
+      "new": "Yeni"
     },
     "plan": {
       "title": "İçerik planı",

@@ -58,13 +58,14 @@ describe('getDashboardNavLabel', () => {
 
   // Content Editor (CE-001): Content is a group, new as a whole, its pages in
   // the order the work goes; Opportunities keeps today's route.
-  it('lists Opportunities, the Plan, the Editor and the Library under Content', () => {
+  it('lists Opportunities, the Plan, the Calendar, the Editor and the Library under Content', () => {
     const items = dashboardNav.flatMap((group) => group.items);
     const content = items.find((item) => item.title === 'Content')!;
     expect(content.href).toBe('/dashboard/content');
     expect(content.children).toEqual([
       { title: 'Opportunities', href: '/dashboard/content' },
       { title: 'Plan', href: '/dashboard/content/plan' },
+      { title: 'Calendar', href: '/dashboard/content/calendar' },
       { title: 'Editor', href: '/dashboard/content/editor', keepsPage: true },
       { title: 'Library', href: '/dashboard/content/library' },
     ]);

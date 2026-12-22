@@ -476,6 +476,7 @@
       "deleteOpportunities": "Das Löschen von Chancen erfordert einen Plan",
       "restoreOpportunities": "Das Wiederherstellen von Chancen erfordert einen Plan",
       "generateBrief": "Das Generieren eines Briefings erfordert einen Plan",
+      "planContent": "Das Planen von Inhalten erfordert einen Plan",
       "prioritizeContent": "Das Festlegen von Prioritäten erfordert einen Plan",
       "assignContent": "Das Zuweisen von Inhalten erfordert einen Plan",
       "hidePlanRows": "Das Ausblenden von Zeilen erfordert einen Plan",
@@ -1012,6 +1013,7 @@
     "queryFanouts": "Query-Fan-outs",
     "contentOpportunities": "Potenziale",
     "contentLibrary": "Bibliothek",
+    "contentCalendar": "Kalender",
     "contentPlan": "Plan",
     "contentEditor": "Editor",
     "toggleSubmenu": "{label} ein- oder ausblenden",
@@ -13211,6 +13213,94 @@
       "done": "Offline genommen. Sie ist in {cms} wieder ein Entwurf.",
       "doneShort": "Offline genommen",
       "failed": "Die Seite konnte nicht offline genommen werden. Versuchen Sie es erneut."
+    },
+    "calendar": {
+      "title": "Kalender",
+      "description": "Was geplant und veröffentlicht ist, Woche für Woche.",
+      "selectBrand": "Wähle eine Marke, um ihren Content-Kalender zu sehen.",
+      "gridLabel": "Content-Kalender",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "today": "Heute",
+      "viewLabel": "Ansicht",
+      "views": {
+        "weeks": "4 Wochen",
+        "week": "Woche"
+      },
+      "status": {
+        "label": "Status",
+        "all": "Alle Status"
+      },
+      "kinds": {
+        "opportunity": "Chance",
+        "draft": "In Bearbeitung",
+        "in_review": "In Prüfung",
+        "ready": "Bereit",
+        "published": "Veröffentlicht"
+      },
+      "author": {
+        "label": "Autor",
+        "all": "Alle Autoren",
+        "agent": "Content-Agent"
+      },
+      "legend": "Farben",
+      "weekLabel": "KW{week}",
+      "weekItems": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "more": "+{count} weitere",
+      "pastDate": "Termin verpasst",
+      "unscheduled": {
+        "title": "Ohne Termin",
+        "hint": "Auf einen Tag ziehen, um es zu planen.",
+        "empty": "Alles hier hat einen Tag.",
+        "drafts": "Entwürfe",
+        "opportunities": "Chancen",
+        "seeAll": "Alle Chancen ansehen"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "kein Tag",
+        "locked": "Veröffentlichte Seiten bleiben am Tag ihrer Veröffentlichung.",
+        "move": "Leertaste drücken, um es zu verschieben.",
+        "author": "Von {name}"
+      },
+      "menu": {
+        "label": "Aktionen für {title}",
+        "open": "Im Editor öffnen",
+        "openOpportunity": "Chance öffnen",
+        "setDate": "Datum festlegen…",
+        "clearDate": "Datum entfernen"
+      },
+      "dateDialog": {
+        "title": "Datum festlegen",
+        "description": "Der Tag, für den „{title}“ geplant ist.",
+        "save": "Speichern",
+        "cancel": "Abbrechen"
+      },
+      "keyboard": {
+        "picked": "{title} aufgenommen, {day}. Pfeiltasten verschieben, Enter legt ab, Escape bricht ab.",
+        "hint": "Pfeile: einen Tag oder eine Woche · Enter legt ab · Esc bricht ab",
+        "cancelled": "Verschieben abgebrochen."
+      },
+      "moved": "Geplant für {day}.",
+      "cleared": "„{title}“ hat jetzt keinen Tag.",
+      "undo": "Rückgängig",
+      "failed": "Konnte nicht verschoben werden. Versuche es erneut.",
+      "loadFailed": "Der Kalender konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": {
+        "title": "Noch nichts geplant",
+        "description": "Plane einen Entwurf oder eine Chance, indem du sie auf einen Tag ziehst oder im Menü ein Datum wählst. Veröffentlichte Seiten erscheinen am Tag ihrer Veröffentlichung.",
+        "opportunities": "Chancen öffnen",
+        "newContent": "Neuer Inhalt"
+      },
+      "ics": {
+        "label": "Geplante Einträge herunterladen (.ics)",
+        "hint": "Die angezeigten Tage als Kalenderdatei für Google Kalender oder Outlook",
+        "file": "content-kalender",
+        "event": "{kind}: {title}",
+        "nothing": "In diesen Wochen gibt es nichts herunterzuladen."
+      },
+      "new": "Neu"
     },
     "plan": {
       "title": "Inhalte-Plan",

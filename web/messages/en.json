@@ -482,6 +482,7 @@
       "deleteOpportunities": "Deleting opportunities needs a plan",
       "restoreOpportunities": "Restoring opportunities needs a plan",
       "generateBrief": "Generating a brief needs a plan",
+      "planContent": "Planning content needs a plan",
       "prioritizeContent": "Marking priorities needs a plan",
       "assignContent": "Assigning content needs a plan",
       "hidePlanRows": "Hiding rows needs a plan",
@@ -1018,6 +1019,7 @@
     "queryFanouts": "Query Fan-outs",
     "contentOpportunities": "Opportunities",
     "contentLibrary": "Library",
+    "contentCalendar": "Calendar",
     "contentPlan": "Plan",
     "contentEditor": "Editor",
     "toggleSubmenu": "Show or hide {label}",
@@ -13023,6 +13025,94 @@
       "done": "Taken down. It’s a draft in {cms} again.",
       "doneShort": "Taken down",
       "failed": "The page couldn’t be taken down. Try again."
+    },
+    "calendar": {
+      "title": "Calendar",
+      "description": "What is planned and published, week by week.",
+      "selectBrand": "Select a brand to see its content calendar.",
+      "gridLabel": "Content calendar",
+      "previous": "Previous",
+      "next": "Next",
+      "today": "Today",
+      "viewLabel": "View",
+      "views": {
+        "weeks": "4 weeks",
+        "week": "Week"
+      },
+      "status": {
+        "label": "Status",
+        "all": "All statuses"
+      },
+      "kinds": {
+        "opportunity": "Opportunity",
+        "draft": "In progress",
+        "in_review": "In review",
+        "ready": "Ready",
+        "published": "Published"
+      },
+      "author": {
+        "label": "Author",
+        "all": "All authors",
+        "agent": "Content Agent"
+      },
+      "legend": "Colours",
+      "weekLabel": "W{week}",
+      "weekItems": "{count, plural, one {# item} other {# items}}",
+      "more": "+{count} more",
+      "pastDate": "Past date",
+      "unscheduled": {
+        "title": "Unscheduled",
+        "hint": "Drag onto a day to plan it.",
+        "empty": "Everything here has a day.",
+        "drafts": "Drafts",
+        "opportunities": "Opportunities",
+        "seeAll": "See all opportunities"
+      },
+      "item": {
+        "label": "{title}. {kind}, {day}.",
+        "noDay": "no day",
+        "locked": "Published pages keep the day they went live.",
+        "move": "Press Space to move it.",
+        "author": "By {name}"
+      },
+      "menu": {
+        "label": "Actions for {title}",
+        "open": "Open in editor",
+        "openOpportunity": "Open opportunity",
+        "setDate": "Set date…",
+        "clearDate": "Clear date"
+      },
+      "dateDialog": {
+        "title": "Set date",
+        "description": "The day “{title}” is planned for.",
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "keyboard": {
+        "picked": "{title} picked up, {day}. Arrows move it, Enter drops it, Escape cancels.",
+        "hint": "Arrows move a day or a week · Enter drops · Esc cancels",
+        "cancelled": "Move cancelled."
+      },
+      "moved": "Planned for {day}.",
+      "cleared": "“{title}” has no day now.",
+      "undo": "Undo",
+      "failed": "Couldn't move it. Try again.",
+      "loadFailed": "Couldn't load the calendar.",
+      "retry": "Try again",
+      "empty": {
+        "title": "Nothing planned yet",
+        "description": "Plan a draft or an opportunity by dragging it onto a day, or pick a date from its menu. Published pages show on the day they went live.",
+        "opportunities": "Open opportunities",
+        "newContent": "New content"
+      },
+      "ics": {
+        "label": "Download planned items (.ics)",
+        "hint": "The days shown, as a calendar file for Google Calendar or Outlook",
+        "file": "content-calendar",
+        "event": "{kind}: {title}",
+        "nothing": "Nothing in these weeks to download."
+      },
+      "new": "New"
     },
     "plan": {
       "title": "Content plan",
