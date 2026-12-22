@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useServerErrorText } from '@/hooks/use-server-error';
+import { useStuck } from '@/hooks/use-stuck';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes';
@@ -3780,6 +3781,8 @@ function AllPromptsTab({
     [markSuggesting, openOpportunity, router, tSuggest, tBulk],
   );
   const [search, setSearch] = useState('');
+  // Whether the card's header is pinned at the top of the page (from md up).
+  const { markerRef: toolbarMarker, stuck: toolbarStuck } = useStuck();
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
@@ -4533,7 +4536,17 @@ function AllPromptsTab({
   };
 
   return (
-    <Card data-tour="positions">
+    // overflow-clip, not hidden: the card still rounds its corners, and its
+    // header can pin to the page's scroller. From md up the header (the
+    // toolbar and the count) stays at the top while the page scrolls (owner,
+    // 22 Dec 2026); the table's own header pins under it, in its scroller.
+    <Card
+      data-tour="positions"
+      data-toolbar-stuck={toolbarStuck || undefined}
+      className="overflow-clip pt-0 [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4 md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]"
+    >
+      {/* Out of the card's flow (no extra gap): only marks where the header starts. */}
+      <div ref={toolbarMarker} aria-hidden data-toolbar-marker className="absolute h-px w-px" />
       {/* The filters first, then what they show: the count, the status
           filter's note and, at the right, the quiet notes. The line sits
           apart from the filters, with the table. */}

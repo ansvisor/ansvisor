@@ -6355,6 +6355,10 @@
           "text": "On a phone, the **Prompt** column doesn't stay put: it scrolls away with the rest of the table, so you can swipe sideways to every column. A fade on the left edge shows there is more back that way.\n\nThe bar at the top with the menu button slides away as you scroll down, so the table gets the whole screen. Scroll up a little and it comes back."
         },
         {
+          "heading": "The toolbar stays in sight",
+          "text": "On a computer, the toolbar above the table (the views, the search, the filters and the count) stays at the top of the window while you scroll down the page (sticky toolbar). Under it, the table's column headers stay pinned while its rows scroll, so you always see what each figure is and which filters are on. On a phone, the toolbar scrolls away with the page to leave room for the rows."
+        },
+        {
           "heading": "Rows per page",
           "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Many rows take a moment longer to show."
         },
