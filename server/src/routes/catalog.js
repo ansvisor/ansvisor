@@ -36,7 +36,10 @@ import { catalogCategoryLimiter, catalogLimiter } from '../middleware/rate-limit
  * A brand's catalog sources (#1263, 00279, 00282). Members see them through
  * RLS; admins and managers add and remove feed URLs there too. The server
  * syncs, and holds the stores' sign-ins:
- *   - POST /api/catalog/sources/:id/sync: a feed or a store read now;
+ *   - POST /api/catalog/sources/:id/sync: a feed or a store read now; with
+ *     ?background=1, started and answered at once (202), the read going on
+ *     behind the answer as a store's first read does (syncLater): the row's
+ *     sync_started_at says it's reading, and its last_* how it went;
  *   - POST /api/catalog/upload?brandId=…&format=…: a CSV (or XML) file as
  *     the request's body, kept as the brand's upload source;
  *   - GET /api/catalog/connectors: the stores a person can connect, and
@@ -157,12 +160,18 @@ function matchAfter(source, outcome) {
   if (outcome?.status === 'ok') matchBrandLater(source.brand_id);
 }
 
-/** A store's first read, or its read after a new sign-in: not waited on, recorded on its row. */
+/**
+ * A store's first read, its read after a new sign-in, or a feed read in the
+ * background: not waited on, recorded on its row.
+ */
 function syncLater(req, source) {
   syncSource(source)
     .then((outcome) => matchAfter(source, outcome))
     .catch((err) =>
-      req.log.error({ err: { name: err?.name }, sourceId: source.id }, 'catalog store sync error'),
+      req.log.error(
+        { err: { name: err?.name }, sourceId: source.id },
+        'catalog background sync error',
+      ),
     );
 }
 
@@ -247,10 +256,11 @@ router.delete('/sources/:id', catalogLimiter, async (req, res) => {
   }
 });
 
-// POST /api/catalog/sources/:id/sync — read a feed or a store now.
+// POST /api/catalog/sources/:id/sync — read a feed or a store now; ?background=1 doesn't wait.
 router.post('/sources/:id/sync', catalogLimiter, async (req, res) => {
   const parsed = z.guid().safeParse(req.params.id);
   if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  const background = req.query.background === '1';
   try {
     const source = await sourceById(parsed.data);
     if (!source || source.kind === 'upload') {
@@ -259,6 +269,10 @@ router.post('/sources/:id/sync', catalogLimiter, async (req, res) => {
     await assertWriter(source.brand_id, req.user.id);
     if (source.last_synced_at && Date.now() - Date.parse(source.last_synced_at) < RESYNC_AFTER_MS) {
       return res.status(409).json({ error: 'Synced a moment ago', code: 'recent' });
+    }
+    if (background) {
+      syncLater(req, source);
+      return res.status(202).json({ status: 'reading', error: null, counts: null });
     }
     const outcome = await syncSource(source);
     matchAfter(source, outcome);

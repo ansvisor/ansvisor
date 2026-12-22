@@ -13,11 +13,23 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { addFeedSource, listCatalogSources, removeCatalogSource } from '@/lib/actions/catalog';
 import { withReadTimeout } from '@/lib/integrations-client';
-import { isStoreSource, SIGN_IN_PLATFORM_LABELS, type CatalogSource } from '@/lib/catalog';
+import {
+  catalogReadStartedAt,
+  isStoreSource,
+  SIGN_IN_PLATFORM_LABELS,
+  type CatalogSource,
+} from '@/lib/catalog';
+import {
+  CATALOG_READS_EVENT,
+  catalogReadState,
+  catalogReadWaits,
+  waitForCatalogRead,
+} from '@/lib/catalog-reads';
 import {
   connectStore,
   listStoreConnectors,
   removeStore,
+  startCatalogRead,
   syncCatalogSource,
   updateStoreSignIn,
   uploadCatalogFile,
@@ -52,7 +64,15 @@ export type StoreConnectorsRead = Awaited<ReturnType<typeof listStoreConnectors>
  * added elsewhere). `onSources` hears each read, for the Merchant Center
  * picker to mark the accounts the brand has already. `onStores` hears the
  * stores the API can connect once they're read, for the page's store cards.
+ *
+ * A feed added here is read in the background (00656): its row says
+ * "Reading" with how long ago it started, and the card reads the sources
+ * again every few seconds while one is reading. The dashboard says when it's
+ * done, on whatever page the person is on then (CatalogReadFinished).
  */
+/** How often the card reads the sources again while one is reading. */
+export const READING_POLL_MS = 4000;
+
 export function CatalogSourcesCard({
   refreshKey = 0,
   onSources,
@@ -143,6 +163,38 @@ export function CatalogSourcesCard({
   const failed = current !== null && current.sources === null;
   const now = current?.at ?? new Date();
 
+  // The reads this browser started and waits for (lib/catalog-reads): a feed
+  // just added shows as reading before its row says so.
+  const [waits, setWaits] = useState(() => catalogReadWaits());
+  useEffect(() => {
+    const read = () => setWaits(catalogReadWaits());
+    window.addEventListener(CATALOG_READS_EVENT, read);
+    window.addEventListener('storage', read);
+    return () => {
+      window.removeEventListener(CATALOG_READS_EVENT, read);
+      window.removeEventListener('storage', read);
+    };
+  }, []);
+  // The clock the "started 40 s ago" line counts from, ticking while one reads.
+  const [clock, setClock] = useState(() => Date.now());
+  /** When the source's read started, while one runs; null otherwise. */
+  const readingSince = (source: CatalogSource): number | null => {
+    const marked = catalogReadStartedAt(source, clock);
+    if (marked !== null) return marked;
+    const wait = waits.find((w) => w.sourceId === source.id);
+    return wait && catalogReadState(wait, source) === 'reading' ? wait.at : null;
+  };
+  const anyReading = (sources ?? []).some((source) => readingSince(source) !== null);
+  useEffect(() => {
+    if (!anyReading) return;
+    const tick = window.setInterval(() => setClock(Date.now()), 1000);
+    const poll = window.setInterval(load, READING_POLL_MS);
+    return () => {
+      window.clearInterval(tick);
+      window.clearInterval(poll);
+    };
+  }, [anyReading, load]);
+
   /** Says how a sync went, then reads the sources again. */
   const report = (result: CatalogSyncResult) => {
     if (!result.ok && result.code === 'subscription') openUpgrade();
@@ -163,8 +215,18 @@ export function CatalogSourcesCard({
       return;
     }
     setUrl('');
-    // Read it now, so the person sees whether it's a feed.
-    report(await syncCatalogSource(added.id));
+    // Read it in the background (00656): a large feed takes minutes, and the
+    // person may leave. The row says it's reading; the dashboard says when it's done.
+    const started = await startCatalogRead(added.id);
+    if (started.ok) {
+      waitForCatalogRead({
+        sourceId: added.id,
+        brandId: activeBrandId,
+        before: null,
+      });
+    } else if (started.code === 'subscription') openUpgrade();
+    else toast.error(t(`errors.${started.code}`));
+    load();
     setBusy(null);
   };
 
@@ -272,133 +334,157 @@ export function CatalogSourcesCard({
               <p className="text-sm text-muted-foreground">{t('empty')}</p>
             ) : (
               <ul className="divide-y rounded-md border bg-card">
-                {sources.map((source) => (
-                  <li key={source.id} className="space-y-1 p-3 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className="min-w-0 truncate font-medium"
-                        title={source.url ?? undefined}
-                      >
-                        {nameOf(source)}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={source.lastStatus === 'ok' ? 'secondary' : 'outline'}>
-                          {source.lastStatus ? t(`status.${source.lastStatus}`) : t('status.never')}
-                        </Badge>
-                        {canManage && isStoreSource(source.kind) && connectorOf(source.kind) && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={busy !== null}
-                            onClick={guard(
-                              () => setSigningIn(signingIn === source.id ? null : source.id),
-                              { action: tActions('updateStoreSignIn') },
-                            )}
-                            aria-label={t('stores.update')}
-                            aria-expanded={signingIn === source.id}
-                          >
-                            <KeyRound className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {canManage && source.kind !== 'upload' && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={busy !== null}
-                            onClick={guard(() => void sync(source.id), {
-                              action: tActions('syncCatalog'),
-                            })}
-                            aria-label={t('syncNow')}
-                          >
-                            {busy === source.id ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <RefreshCw className="h-4 w-4" />
-                            )}
-                          </Button>
-                        )}
-                        {canManage && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={busy !== null}
-                            onClick={
-                              isStoreSource(source.kind)
-                                ? () => void remove(source)
-                                : guard(() => void remove(source), {
-                                    action: tActions('removeCatalogSources'),
-                                  })
-                            }
-                            aria-label={t('remove')}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t('products', { count: source.products })}
-                      {(source.lastCounts?.issues?.items ?? 0) > 0 &&
-                        ` · ${t('issues', { count: source.lastCounts!.issues!.items })}`}
-                      {(source.lastCounts?.repeated ?? 0) > 0 &&
-                        ` · ${t('repeated', { count: source.lastCounts!.repeated! })}`}
-                      {source.kind !== 'upload' &&
-                        source.lastSyncedAt &&
-                        ` · ${t('lastSync', { when: format.relativeTime(new Date(source.lastSyncedAt), now) })}`}
-                    </p>
-                    {/* An upload is read once: it says so, with when, rather than "synced". */}
-                    {source.kind === 'upload' && source.lastSyncedAt && (
-                      <p className="text-xs text-amber-700 dark:text-amber-400">
-                        {t('uploadStale', {
-                          when: format.relativeTime(new Date(source.lastSyncedAt), now),
-                        })}
-                      </p>
-                    )}
-                    {source.lastStatus !== 'ok' && source.lastError && (
-                      <p className="text-xs text-destructive">{source.lastError}</p>
-                    )}
-                    {source.lastStatus === 'ok' && (source.lastCounts?.skipped ?? 0) > 0 && (
-                      <details className="text-xs text-muted-foreground">
-                        <summary className="cursor-pointer">
-                          {t('skipped', { count: source.lastCounts!.skipped })}
-                        </summary>
-                        <ul className="mt-1 list-disc space-y-0.5 ps-4">
-                          {source.lastCounts!.errors.map((error) => (
-                            <li key={error}>{error}</li>
-                          ))}
-                        </ul>
-                      </details>
-                    )}
-                    {source.lastStatus === 'ok' && (source.lastCounts?.overLimit ?? 0) > 0 && (
-                      <p className="text-xs text-amber-700 dark:text-amber-400">
-                        {t('overLimit', {
-                          count: source.lastCounts!.overLimit!,
-                          limit: source.lastCounts!.limit ?? 0,
-                        })}
-                        {canManage && (
-                          <>
-                            {' '}
-                            <Link
-                              href="/dashboard/settings/billing"
-                              className="font-medium underline underline-offset-2"
+                {sources.map((source) => {
+                  const since = readingSince(source);
+                  const seconds =
+                    since === null ? 0 : Math.max(0, Math.round((clock - since) / 1000));
+                  return (
+                    <li key={source.id} className="space-y-1 p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className="min-w-0 truncate font-medium"
+                          title={source.url ?? undefined}
+                        >
+                          {nameOf(source)}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          {since !== null ? (
+                            <Badge variant="outline" className="gap-1">
+                              <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
+                              {t('status.reading')}
+                            </Badge>
+                          ) : (
+                            <Badge variant={source.lastStatus === 'ok' ? 'secondary' : 'outline'}>
+                              {source.lastStatus
+                                ? t(`status.${source.lastStatus}`)
+                                : t('status.never')}
+                            </Badge>
+                          )}
+                          {canManage && isStoreSource(source.kind) && connectorOf(source.kind) && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={busy !== null}
+                              onClick={guard(
+                                () => setSigningIn(signingIn === source.id ? null : source.id),
+                                { action: tActions('updateStoreSignIn') },
+                              )}
+                              aria-label={t('stores.update')}
+                              aria-expanded={signingIn === source.id}
                             >
-                              {t('upgrade')}
-                            </Link>
-                          </>
-                        )}
+                              <KeyRound className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {canManage && source.kind !== 'upload' && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={busy !== null || since !== null}
+                              onClick={guard(() => void sync(source.id), {
+                                action: tActions('syncCatalog'),
+                              })}
+                              aria-label={t('syncNow')}
+                            >
+                              {busy === source.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <RefreshCw className="h-4 w-4" />
+                              )}
+                            </Button>
+                          )}
+                          {canManage && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={busy !== null}
+                              onClick={
+                                isStoreSource(source.kind)
+                                  ? () => void remove(source)
+                                  : guard(() => void remove(source), {
+                                      action: tActions('removeCatalogSources'),
+                                    })
+                              }
+                              aria-label={t('remove')}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {t('products', { count: source.products })}
+                        {(source.lastCounts?.issues?.items ?? 0) > 0 &&
+                          ` · ${t('issues', { count: source.lastCounts!.issues!.items })}`}
+                        {(source.lastCounts?.repeated ?? 0) > 0 &&
+                          ` · ${t('repeated', { count: source.lastCounts!.repeated! })}`}
+                        {source.kind !== 'upload' &&
+                          source.lastSyncedAt &&
+                          ` · ${t('lastSync', { when: format.relativeTime(new Date(source.lastSyncedAt), now) })}`}
                       </p>
-                    )}
-                    {signingIn === source.id && connectorOf(source.kind) && (
-                      <StoreSignInForm
-                        connector={connectorOf(source.kind)!}
-                        submitLabel={t('stores.save')}
-                        busy={busy === source.id}
-                        onSubmit={(input) => void signIn(source, input)}
-                        onCancel={() => setSigningIn(null)}
-                      />
-                    )}
-                  </li>
-                ))}
+                      {since !== null && (
+                        <div role="status" className="space-y-0.5">
+                          <p className="text-xs font-medium">
+                            {seconds < 60
+                              ? t('readingSeconds', { seconds })
+                              : t('readingMinutes', { minutes: Math.floor(seconds / 60) })}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{t('readingHint')}</p>
+                        </div>
+                      )}
+                      {/* An upload is read once: it says so, with when, rather than "synced". */}
+                      {source.kind === 'upload' && source.lastSyncedAt && (
+                        <p className="text-xs text-amber-700 dark:text-amber-400">
+                          {t('uploadStale', {
+                            when: format.relativeTime(new Date(source.lastSyncedAt), now),
+                          })}
+                        </p>
+                      )}
+                      {since === null && source.lastStatus !== 'ok' && source.lastError && (
+                        <p className="text-xs text-destructive">{source.lastError}</p>
+                      )}
+                      {source.lastStatus === 'ok' && (source.lastCounts?.skipped ?? 0) > 0 && (
+                        <details className="text-xs text-muted-foreground">
+                          <summary className="cursor-pointer">
+                            {t('skipped', { count: source.lastCounts!.skipped })}
+                          </summary>
+                          <ul className="mt-1 list-disc space-y-0.5 ps-4">
+                            {source.lastCounts!.errors.map((error) => (
+                              <li key={error}>{error}</li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                      {source.lastStatus === 'ok' && (source.lastCounts?.overLimit ?? 0) > 0 && (
+                        <p className="text-xs text-amber-700 dark:text-amber-400">
+                          {t('overLimit', {
+                            count: source.lastCounts!.overLimit!,
+                            limit: source.lastCounts!.limit ?? 0,
+                          })}
+                          {canManage && (
+                            <>
+                              {' '}
+                              <Link
+                                href="/dashboard/settings/billing"
+                                className="font-medium underline underline-offset-2"
+                              >
+                                {t('upgrade')}
+                              </Link>
+                            </>
+                          )}
+                        </p>
+                      )}
+                      {signingIn === source.id && connectorOf(source.kind) && (
+                        <StoreSignInForm
+                          connector={connectorOf(source.kind)!}
+                          submitLabel={t('stores.save')}
+                          busy={busy === source.id}
+                          onSubmit={(input) => void signIn(source, input)}
+                          onCancel={() => setSigningIn(null)}
+                        />
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
 

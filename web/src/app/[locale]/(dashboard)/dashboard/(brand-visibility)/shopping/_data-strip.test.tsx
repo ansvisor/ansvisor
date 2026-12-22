@@ -63,6 +63,7 @@ const source = (over: Partial<CatalogSource>): CatalogSource => ({
   lastStatus: 'ok',
   lastError: null,
   lastCounts: null,
+  syncStartedAt: null,
   products: 200,
   ...over,
 });

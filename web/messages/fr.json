@@ -23518,7 +23518,8 @@
         "failed": "Échec de la synchronisation",
         "format_error": "Ce n'est pas un flux",
         "auth_failed": "Connexion refusée",
-        "never": "Pas encore synchronisé"
+        "never": "Pas encore synchronisé",
+        "reading": "Lecture en cours"
       },
       "products": "{count, plural, one {# produit} other {# produits}}",
       "lastSync": "synchronisé {when}",
@@ -23646,7 +23647,10 @@
           "busy": "Trop de requêtes. Attendez quelques minutes.",
           "failed": "Impossible de joindre le catalogue. Réessayez plus tard."
         }
-      }
+      },
+      "readingSeconds": "Lecture en cours · commencée il y a {seconds} s",
+      "readingMinutes": "Lecture en cours · commencée il y a {minutes} min",
+      "readingHint": "En général moins d'une minute ; un grand catalogue peut prendre jusqu'à 5 minutes. Vous pouvez quitter cette page : nous vous préviendrons quand ce sera terminé."
     },
     "merchantCenter": {
       "description": "Vos produits et les problèmes signalés par Merchant Center à leur sujet. Google AI Overviews et AI Mode affichent des produits issus de celui-ci.",
@@ -26097,5 +26101,14 @@
         "measure": "Mesuré par : inscriptions issues des visites IA"
       }
     }
+  },
+  "catalogRead": {
+    "finishedTitle": "Import du catalogue produits terminé",
+    "finishedBody": "{products, plural, one {# produit} other {# produits}} dans {categories, plural, one {# catégorie} other {# catégories}}. Les suggestions du catalogue arrivent avec la prochaine liste.",
+    "finishedProducts": "{products, plural, one {# produit} other {# produits}}. Les suggestions du catalogue arrivent avec la prochaine liste.",
+    "writeSuggestions": "Rédiger des suggestions",
+    "openCatalog": "Ouvrir le catalogue",
+    "failedTitle": "Échec de l'import du catalogue produits",
+    "failedBody": "Le catalogue n'a pas pu être lu. Ouvrez le catalogue pour voir pourquoi."
   }
 }
