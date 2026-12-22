@@ -1,8 +1,8 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year, visible date, question headings]
-synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading, published date, updated date, no date on the article, byline date, FAQ-style headings, headings as questions]
+keywords: [audit report, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year, visible date, question headings, answer-first sections]
+synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading, published date, updated date, no date on the article, byline date, FAQ-style headings, headings as questions, answer first, section opening, start each section with the answer]
 plan: all
 updated: 2026-12-22
 last_checked: 2026-12-22
@@ -28,7 +28,7 @@ The note needs a drop of at least 40% and at least 5 citations, and a week of an
 **Category breakdown** scores each category out of 100, with how many of its signals were evaluated:
 
 - **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, question headings, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.
-- **Content** (25%): whether the page answers its question directly and completely.
+- **Content** (25%): whether the page answers its question directly and completely, such as answer-first sections.
 - **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.
 - **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.
 - **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only.
@@ -100,6 +100,10 @@ The **Signals** section lists every check by category, each with a pass, warning
 Under **Content**, each H2 or H3 starts a section. The heading and the introduction before the first section do not count. A section passes the length check with 50–400 words, or with more than 400 words if it includes a list or table.
 
 The signal passes when at least 70% of sections qualify, warns at 40% to under 70%, and fails below 40%. It stays unscored with fewer than three sections or when Readability cannot count words in the page language. The evidence names the shortest and longest sections by heading so you can find passages to expand, merge or split.
+
+## Answer-first sections
+
+**Answer-first sections** checks that each section (an H2 or H3 and the text under it) opens with its answer, as AI engines often quote the passage right under a heading. A section does when its first block is a paragraph of 4 to 60 words, not a list, whose first sentence is a statement rather than a question. A heading with nothing under it, which only groups the ones below, isn't counted. At least 70% of sections passes, 40% to under 70% warns, and less fails. Pages with fewer than two sections show n/a. The finding names up to five sections to fix and why, such as "longer than 60 words".
 
 ## Readability
 

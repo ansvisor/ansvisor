@@ -8056,7 +8056,8 @@
         "section length",
         "out-of-date year",
         "visible date",
-        "question headings"
+        "question headings",
+        "answer-first sections"
       ],
       "synonyms": [
         "audit results",
@@ -8116,7 +8117,10 @@
         "no date on the article",
         "byline date",
         "FAQ-style headings",
-        "headings as questions"
+        "headings as questions",
+        "answer first",
+        "section opening",
+        "start each section with the answer"
       ],
       "plan": "all",
       "updated": "2026-12-22",
@@ -8135,7 +8139,7 @@
         },
         {
           "heading": "Categories",
-          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, question headings, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only."
+          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, question headings, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely, such as answer-first sections.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only."
         },
         {
           "heading": "Your next goal",
@@ -8184,6 +8188,10 @@
         {
           "heading": "Section length",
           "text": "Under **Content**, each H2 or H3 starts a section. The heading and the introduction before the first section do not count. A section passes the length check with 50–400 words, or with more than 400 words if it includes a list or table.\n\nThe signal passes when at least 70% of sections qualify, warns at 40% to under 70%, and fails below 40%. It stays unscored with fewer than three sections or when Readability cannot count words in the page language. The evidence names the shortest and longest sections by heading so you can find passages to expand, merge or split."
+        },
+        {
+          "heading": "Answer-first sections",
+          "text": "**Answer-first sections** checks that each section (an H2 or H3 and the text under it) opens with its answer, as AI engines often quote the passage right under a heading. A section does when its first block is a paragraph of 4 to 60 words, not a list, whose first sentence is a statement rather than a question. A heading with nothing under it, which only groups the ones below, isn't counted. At least 70% of sections passes, 40% to under 70% warns, and less fails. Pages with fewer than two sections show n/a. The finding names up to five sections to fix and why, such as \"longer than 60 words\"."
         },
         {
           "heading": "Readability",

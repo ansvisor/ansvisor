@@ -1,6 +1,6 @@
 /**
  * Content-category signal evaluators — Faz 1 ships the deterministic ones
- * (readability, length, youtube-embed) and, on product pages, the
+ * (readability, section length and answers, length, youtube-embed) and, on product pages, the
  * description's opening (#1279). The query-dependent / LLM-judged
  * signals (direct-answer, BLUF, query / sub-query / entity coverage,
  * info-density, mega-page, definitions) land in a later phase that feeds the
@@ -10,7 +10,15 @@
  */
 
 import { jsonLd, typesOf } from './helpers.js';
-import { UNSPACED, pageProse, readingBand, readingEvidence, readingLevel } from './readability.js';
+import {
+  UNSPACED,
+  countWords,
+  pageProse,
+  readingBand,
+  readingEvidence,
+  readingLevel,
+  sentencesOf,
+} from './readability.js';
 import { OPENING, checkDescriptionOpening } from '../product-description.js';
 
 /**
@@ -85,6 +93,72 @@ export const sectionLength = {
         inRange,
         shortest: describe(shortest),
         longest: describe(longest),
+      },
+    };
+  },
+};
+
+/**
+ * Answer-first sections: a section opens with its answer when the first
+ * block under its heading is a paragraph of `minWords` to `maxWords` words
+ * whose first sentence isn't a question. Pass from `pass` of the sections,
+ * warn from `warn`; n/a with fewer than `minSections`.
+ */
+export const SECTION_ANSWERS = {
+  minSections: 2,
+  minWords: 4,
+  maxWords: 60,
+  pass: 0.7,
+  warn: 0.4,
+  shown: 5,
+};
+
+/** Why a section's opening isn't its answer, or null when it is. */
+function openingProblem(first, language) {
+  const { minWords, maxWords } = SECTION_ANSWERS;
+  if (!first || first.tag !== 'p') return 'no paragraph first';
+  const words = countWords(first.text);
+  if (words < minWords) return 'too short';
+  if (words > maxWords) return `longer than ${maxWords} words`;
+  const [sentence = ''] = sentencesOf(first.text, language);
+  if (/[?？؟]["'”’»)\]]*$/.test(sentence.trim())) return 'opens with a question';
+  return null;
+}
+
+export const sectionAnswers = {
+  key: 'section-answers',
+  evaluate(ctx) {
+    const { blocks, language, tooLarge } = pageProse(ctx);
+    const na = (reason) => ({ status: 'na', score: null, evidence: { reason } });
+    if (tooLarge) return na('page too large to read');
+    const lang = language ?? 'en';
+    if (UNSPACED.has(lang)) return na('words are not counted in this language yet');
+
+    // Each H2 or H3 and the blocks under it; a heading with none before the next is a group's title.
+    const sections = [];
+    for (const block of blocks) {
+      if (block.tag === 'h2' || block.tag === 'h3')
+        sections.push({ heading: block.text, body: [] });
+      else if (block.tag === 'h1') sections.push(null);
+      else sections.at(-1)?.body.push(block);
+    }
+    const counted = sections.filter((s) => s && s.body.length > 0);
+    const { minSections, pass, warn, shown } = SECTION_ANSWERS;
+    if (counted.length < minSections) return na(`fewer than ${minSections} sections`);
+
+    const missing = counted
+      .map((s) => ({ heading: s.heading.slice(0, 160), problem: openingProblem(s.body[0], lang) }))
+      .filter((s) => s.problem);
+    const answered = counted.length - missing.length;
+    const share = answered / counted.length;
+    return {
+      status: share >= pass ? 'pass' : share >= warn ? 'warn' : 'fail',
+      score: share >= pass ? 1 : share >= warn ? 0.5 : 0,
+      evidence: {
+        sections: counted.length,
+        answered,
+        missing: missing.slice(0, shown),
+        language: lang,
       },
     };
   },
@@ -180,6 +254,7 @@ export const productDescriptionOpening = {
 export const contentSignals = [
   readability,
   sectionLength,
+  sectionAnswers,
   length,
   youtubeEmbed,
   productDescriptionOpening,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as cheerio from 'cheerio';
-import { productDescriptionOpening, sectionLength } from './content.js';
+import { productDescriptionOpening, sectionAnswers, sectionLength } from './content.js';
 
 /**
  * #1279: on a product page, the description's first 40 words or 250
@@ -148,5 +148,98 @@ describe('sectionLength', () => {
     for (const page of [audit([70, 81]), audit([65, 70, 80], 'zh-CN')]) {
       expect(page).toMatchObject({ status: 'na', score: null });
     }
+  });
+});
+
+describe('sectionAnswers', () => {
+  const answer =
+    'A CRM keeps every customer conversation in one place so the team can follow up on time.';
+  const long = `<p>${'This opening paragraph runs on with background before it ever gets to the point. '.repeat(6)}</p>`;
+  const audit = (sections, { lang = 'en', wrap = false } = {}) => {
+    const content = sections
+      .map(([heading, body], i) => {
+        const tag = i % 2 ? 'h3' : 'h2';
+        const part = `<${tag}>${heading}</${tag}>${body}`;
+        return wrap ? `<div class="block"><div class="title">${part}</div></div>` : part;
+      })
+      .join('');
+    const html = `<html lang="${lang}"><body><nav><h2>Menu</h2></nav>
+      <main><article><h1>Guide</h1><p>${answer} ${answer}</p>${content}</article></main></body></html>`;
+    return sectionAnswers.evaluate({
+      html,
+      $: cheerio.load(html),
+      url: 'https://example.com/',
+      text: '',
+    });
+  };
+  const good = (heading) => [heading, `<p>${answer}</p><p>${answer} ${answer}</p>`];
+
+  it('passes when sections open with a short statement, with headings wrapped in divs', () => {
+    expect(
+      audit([good('What is a CRM'), good('Who uses one'), good('What it costs')], { wrap: true }),
+    ).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { sections: 3, answered: 3, missing: [] },
+    });
+  });
+
+  it('names the sections that open with a long paragraph, a question or a list', () => {
+    const result = audit([
+      good('What is a CRM'),
+      ['Why it matters', long],
+      ['Who needs one', `<p>Have you ever lost a lead? ${answer}</p>`],
+      ['Features', `<ul><li>${answer}</li></ul><p>${answer}</p>`],
+      good('Pricing'),
+    ]);
+    expect(result).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: {
+        sections: 5,
+        answered: 2,
+        missing: [
+          { heading: 'Why it matters', problem: 'longer than 60 words' },
+          { heading: 'Who needs one', problem: 'opens with a question' },
+          { heading: 'Features', problem: 'no paragraph first' },
+        ],
+      },
+    });
+  });
+
+  it('fails under 40% and lists at most five sections', () => {
+    const result = audit([
+      ...Array.from({ length: 7 }, (_, i) => [`Part ${i + 1}`, long]),
+      good('Last'),
+    ]);
+    expect(result).toMatchObject({
+      status: 'fail',
+      score: 0,
+      evidence: { sections: 8, answered: 1 },
+    });
+    expect(result.evidence.missing).toHaveLength(5);
+  });
+
+  it('leaves a heading that only groups the ones under it out of the count', () => {
+    const result = audit([['Basics', ''], good('What is a CRM'), good('Who uses one')]);
+    expect(result).toMatchObject({ status: 'pass', evidence: { sections: 2, answered: 2 } });
+  });
+
+  it('reads sentences in the page language', () => {
+    const tr =
+      'CRM, müşteri görüşmelerini tek yerde toplayan bir yazılımdır. Ekip takibi kolaylaşır.';
+    const result = audit(
+      [
+        ['CRM nedir', `<p>${tr}</p>`],
+        ['Kimler kullanır', `<p>Satış ekibiniz müşterileri unutuyor mu? ${tr}</p>`],
+      ],
+      { lang: 'tr' },
+    );
+    expect(result).toMatchObject({ status: 'warn', evidence: { answered: 1, language: 'tr' } });
+  });
+
+  it('is n/a with fewer than two sections or in a language without word spacing', () => {
+    expect(audit([good('Only one')])).toMatchObject({ status: 'na', score: null });
+    expect(audit([good('一'), good('二')], { lang: 'zh' })).toMatchObject({ status: 'na' });
   });
 });
