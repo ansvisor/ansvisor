@@ -345,10 +345,14 @@ describe('the plan’s quotas (00390)', () => {
 
   it('count every location of the organization for its members, the hidden brands in one row', () => {
     const usage = lastFunction('org_prompt_location_usage');
-    // 00638 counts each prompt's runs a day too, the rest as 00390 wrote it.
-    expect(usage.file).toBe('00638_prompt_daily_runs.sql');
+    // 00638 counts each prompt's runs a day too, 00659 a weekly prompt's
+    // locations at a fifth, the rest as 00390 wrote it.
+    expect(usage.file).toBe('00659_weekly_tracking.sql');
     expect(usage.body).toMatch(
-      /sum\(greatest\(coalesce\(array_length\(p\.regions, 1\), 0\), 1\) \* p\.daily_runs\)::bigint as locations/,
+      /sum\(greatest\(coalesce\(array_length\(p\.regions, 1\), 0\), 1\) \* p\.daily_runs\) filter \(where not w\.weekly\), 0\)/,
+    );
+    expect(usage.body).toMatch(
+      /::numeric \/ public\.weekly_prompt_divisor\(\)\) \)::bigint as locations/,
     );
     expect(usage.header).toMatch(
       /returns table \(brand_id uuid, locations bigint\) language sql stable security definer set search_path = '' /,
