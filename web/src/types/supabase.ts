@@ -8273,6 +8273,7 @@ export type Database = {
         Row: {
           brand_id: string
           citation_count: number
+          citation_position: number | null
           citations: Json
           competitor_mentions: Json
           created_at: string
@@ -8294,6 +8295,7 @@ export type Database = {
         Insert: {
           brand_id: string
           citation_count?: number
+          citation_position?: number | null
           citations?: Json
           competitor_mentions?: Json
           created_at?: string
@@ -8315,6 +8317,7 @@ export type Database = {
         Update: {
           brand_id?: string
           citation_count?: number
+          citation_position?: number | null
           citations?: Json
           competitor_mentions?: Json
           created_at?: string
@@ -10422,6 +10425,19 @@ export type Database = {
           title: string
           url: string
         }[]
+      }
+      citation_position_summary: {
+        Args: {
+          p_brand_id: string
+          p_by_prompt?: boolean
+          p_from: string
+          p_models?: string[]
+          p_prev_from?: string
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_to: string
+        }
+        Returns: Json
       }
       citation_url_ids: {
         Args: { p_urls: Json }

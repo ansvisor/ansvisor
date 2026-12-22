@@ -37,7 +37,19 @@ describe('readColumnsView', () => {
     ]);
     expect(view?.order).toHaveLength(PROMPT_COLUMNS.length);
     expect(new Set(view?.order)).toEqual(new Set(PROMPT_COLUMNS));
-    expect(view?.hidden).toEqual(['runs']);
+    expect(view?.hidden).toEqual(['runs', 'citationPosition']);
+  });
+
+  it('keeps Citation position hidden in a view saved before it, after Positions', () => {
+    const view = readColumnsView({
+      order: PROMPT_COLUMNS.filter((id) => id !== 'citationPosition'),
+      hidden: ['work'],
+    });
+    expect(view?.order[view.order.indexOf('positions') + 1]).toBe('citationPosition');
+    expect(view?.hidden).toEqual(['work', 'citationPosition']);
+    // Once someone shows it, the saved view keeps it shown.
+    const shown = readColumnsView(toggleColumn(view!, 'citationPosition', true));
+    expect(visibleColumns(shown!)).toContain('citationPosition');
   });
 
   it("reads anything that isn't a view as none", () => {
@@ -48,9 +60,9 @@ describe('readColumnsView', () => {
 });
 
 describe('a view', () => {
-  it('shows every column but Work, in order, by default, Platforms in its place', () => {
+  it('shows every column but Work and Citation position, in order, by default', () => {
     expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
-      PROMPT_COLUMNS.filter((id) => id !== 'work'),
+      PROMPT_COLUMNS.filter((id) => id !== 'work' && id !== 'citationPosition'),
     );
     // Demand and Competition show without looking for them (owner, 2026-12-14).
     expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(

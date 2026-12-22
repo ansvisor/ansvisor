@@ -18654,6 +18654,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, other {인용된 답변 #개 기준}}",
+      "previous": "이전 기간: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, other {답변 #개}})",
+      "noneTitle": "이 기간에 내 사이트를 인용한 답변이 없습니다"
+    },
     "title": "Prompt 검색량",
     "showFullText": "전체 텍스트 보기",
     "description": "AI 플랫폼 전반의 쿼리 검색량과 트렌드를 확인해 보세요.",
@@ -19403,6 +19409,7 @@
         "mentions": "언급",
         "citations": "인용",
         "positions": "순위",
+        "citationPosition": "인용 순위",
         "volume": "수요",
         "competition": "경쟁",
         "runs": "실행 수",
@@ -19444,6 +19451,7 @@
         "mentions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 빈도입니다.",
         "citations": "{range} 동안 AI 답변에서 내 페이지가 인용된 빈도입니다.",
         "positions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 평균 순위입니다. 낮을수록 좋습니다.",
+        "citationPosition": "{range} 동안 내 사이트를 인용한 AI 답변의 출처 중 사이트가 평균 몇 번째에 있었는지입니다. 1은 첫 번째 출처입니다. 낮을수록 좋습니다.",
         "volume": "수요는 이 Prompt의 주제가 다른 Prompt에 비해 Google에서 얼마나 검색되는지 보여줍니다. 막대가 많을수록 검색이 많습니다. 막대에 마우스를 올리면 Google 키워드와 월간 검색량을 볼 수 있습니다. AI 검색 횟수가 아닙니다.",
         "competition": "해당 키워드의 Google Ads 경쟁도: 낮음, 보통 또는 높음.",
         "runs": "{range} 동안 수집한 답변 수: 프롬프트를 한 번 물을 때마다 AI 플랫폼마다 답변 1개. 플랫폼 5개를 하루 한 번 = 하루 5개.",
@@ -20887,6 +20895,11 @@
     "kpiUniqueDomainsSub": "고유 URL {urls}개",
     "kpiAvgPerResult": "결과당 평균 인용 수",
     "kpiAvgPerResultSub": "AI 답변당 링크 수",
+    "kpiCitationPosition": "인용 순위",
+    "kpiCitationPositionSub": "출처 중 내 사이트의 평균 순위, {count, plural, other {인용된 답변 #개}} 기준",
+    "kpiCitationPositionNone": "이 기간에 내 사이트를 인용한 답변이 없습니다",
+    "kpiCitationPositionPrevious": "이전 기간: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, other {답변 #개}})",
     "summary": {
       "label": "요약",
       "citations": "추적된 결과 {results, plural, other {#개}}에서 인용 {count, plural, other {<b>#</b>회}}",

@@ -7,6 +7,9 @@ import {
   AlertCircle,
   Quote,
   Globe,
+  ListOrdered,
+  ArrowUp,
+  ArrowDown,
   ExternalLink,
   Filter as FilterIcon,
   Layers,
@@ -59,10 +62,13 @@ import {
   getCitationClassTrend,
   getCitationGaps,
   getCitationOutreach,
+  getCitationPositionSummary,
   getCitationsOverview,
   getCitationYoutube,
   getTopics,
 } from '@/lib/visibility-reads';
+import type { CitationPositionSummary } from '@/lib/citation-position';
+import { platformLabel } from '@/config/platform-labels';
 import { isSingleModel, modelFamilies, modelFamilyValue } from '@/lib/model-families';
 import { GoogleSheetsExport, type ExportTable } from '@/components/google-sheets-export';
 import { toCsv } from '@/lib/csv';
@@ -146,14 +152,22 @@ function KpiCard({
   value,
   sub,
   icon: Icon,
+  delta,
+  deltaTitle,
+  hint,
 }: {
   title: string;
   value: string;
   sub: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** A change where up is better (Citation position: ranks moved up). */
+  delta?: number | null;
+  deltaTitle?: string;
+  /** The card's breakdown, on hover. */
+  hint?: string;
 }) {
   return (
-    <Card>
+    <Card title={hint}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
         <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
           {title}
@@ -161,7 +175,24 @@ function KpiCard({
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold tabular-nums">{value}</div>
+        <div className="flex items-baseline gap-2">
+          <div className="text-3xl font-bold tabular-nums">{value}</div>
+          {delta !== undefined && delta !== null && delta !== 0 && (
+            <span
+              className={cn(
+                'inline-flex items-center text-xs font-medium tabular-nums',
+                delta > 0
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-red-600 dark:text-red-400',
+              )}
+              title={deltaTitle}
+              data-testid="kpi-delta"
+            >
+              {delta > 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+              {Math.abs(delta).toFixed(1)}
+            </span>
+          )}
+        </div>
         <p className="text-xs mt-1 text-muted-foreground">{sub}</p>
       </CardContent>
     </Card>
@@ -1289,6 +1320,25 @@ export default function CitationsPage() {
     };
   }, [activeBrandId, overviewFilters, trendDomains, classTrendKey]);
   const classTrendDays = classTrendRead?.key === classTrendKey ? classTrendRead.trend : null;
+  // Citation position (#3646): where the brand's site ranks among the
+  // answers' sources, over the same filters; the source scope doesn't apply.
+  const positionKey = JSON.stringify([activeBrandId, gapFilters]);
+  const [positionRead, setPositionRead] = useState<{
+    key: string;
+    summary: CitationPositionSummary | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!activeBrandId || !urlRead) return;
+    let cancelled = false;
+    getCitationPositionSummary(activeBrandId, gapFilters)
+      .then((summary) => !cancelled && setPositionRead({ key: positionKey, summary }))
+      // A position that can't be read shows —, never fails the page.
+      .catch(() => !cancelled && setPositionRead({ key: positionKey, summary: null }));
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBrandId, urlRead, gapFilters, positionKey]);
+  const citationPosition = positionRead?.key === positionKey ? positionRead.summary : null;
   // The forums and review sites of the markets answered from, or the brand's own.
   const markets = useMemo(
     () =>
@@ -1344,8 +1394,35 @@ export default function CitationsPage() {
         sub: t('kpiAvgPerResultSub'),
         icon: Layers,
       },
+      {
+        title: t('kpiCitationPosition'),
+        value:
+          citationPosition?.avg !== null && citationPosition?.avg !== undefined
+            ? `#${citationPosition.avg.toFixed(1)}`
+            : '—',
+        sub:
+          citationPosition && citationPosition.answers > 0
+            ? t('kpiCitationPositionSub', { count: citationPosition.answers })
+            : t('kpiCitationPositionNone'),
+        icon: ListOrdered,
+        delta: citationPosition?.delta ?? null,
+        deltaTitle:
+          citationPosition?.previous !== null && citationPosition?.previous !== undefined
+            ? t('kpiCitationPositionPrevious', { position: citationPosition.previous.toFixed(1) })
+            : undefined,
+        hint: citationPosition?.platforms
+          .filter((p) => p.avg !== null)
+          .map((p) =>
+            t('kpiCitationPositionPlatform', {
+              platform: platformLabel(p.platform),
+              position: p.avg!.toFixed(1),
+              count: p.answers,
+            }),
+          )
+          .join('\n'),
+      },
     ],
-    [totals, domainsInScope, t],
+    [totals, domainsInScope, citationPosition, t],
   );
 
   // The rows and columns both exports carry: CSV and Google Sheets.
@@ -1709,7 +1786,7 @@ export default function CitationsPage() {
                 topSource={topInScope}
               />
             )}
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {kpis.map((k) => (
                 <KpiCard key={k.title} {...k} />
               ))}

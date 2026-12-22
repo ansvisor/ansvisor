@@ -19,6 +19,9 @@ import { citationUrlMatchKey, normalizeCitationUrl } from '@/lib/citations/norma
 import { rollupDayWindow, runDayWindow, type DayWindow } from '@/lib/citations/rollup-window';
 import { competitorDomainRows, mergedCompetitorDomains } from '@/lib/competitor-merge';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
+import { summarizeCitationPositions, type CitationPositionSummary } from '@/lib/citation-position';
+import { readCitationPositions } from '@/lib/citation-position-read';
+import { previousWindow } from '@/lib/prompt-position-summary';
 import {
   groupYoutubeUrls,
   youtubeVideoId,
@@ -521,6 +524,39 @@ async function resolveTopicPromptIds(
   const ids = ((data ?? []) as { id: string }[]).map((p) => p.id);
   // An empty result must exclude everything rather than filter nothing.
   return ids.length > 0 ? ids : ['00000000-0000-0000-0000-000000000000'];
+}
+
+// ─── Citation position (#3646) ──────────────────────────────────────────────
+
+/**
+ * Citations › Citation position: the average rank of the brand's first source
+ * among its answers' sources over the page's window and filters, with the
+ * change against the period of the same length before (none for All time),
+ * and per platform. Through the member's session: the function checks brand
+ * access. Answers stored before 00659 have no rank and don't count.
+ */
+export async function getCitationPositionSummary(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationPositionSummary> {
+  const supabase = await dbClient();
+  const { from, to } = resolveDateRange(filters);
+  const end = expandDateToEndOfDay(to) ?? new Date().toISOString();
+  const start = from ? new Date(Date.parse(from)).toISOString() : new Date(0).toISOString();
+  const before = from ? previousWindow({ from: start, to: end }) : null;
+  const promptIds =
+    (await resolveTopicPromptIds(supabase, filters)) ??
+    (filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : null);
+  const rows = await readCitationPositions(supabase, {
+    brandId,
+    from: start,
+    to: end,
+    prevFrom: before?.from ?? null,
+    models: modelFilterList(filters.platforms),
+    regions: filters.regions ?? null,
+    promptIds,
+  });
+  return summarizeCitationPositions(rows);
 }
 
 // ─── Competitor Gaps (#300) ─────────────────────────────────────────────────

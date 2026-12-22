@@ -19,7 +19,13 @@ import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page'
  */
 
 /** The reads, by name: /api/prompts/read takes these. */
-type PromptsRead = 'pageData' | 'volumes' | 'tablePage' | 'moves' | 'platformFigures';
+type PromptsRead =
+  | 'pageData'
+  | 'volumes'
+  | 'tablePage'
+  | 'moves'
+  | 'platformFigures'
+  | 'citationPositions';
 
 async function read<T>(name: PromptsRead, args: unknown[]): Promise<T> {
   const res = await fetch('/api/prompts/read', {
@@ -84,6 +90,11 @@ export const readPromptMoves = (
 export const readPromptPlatformFigures = (
   ...args: Parameters<typeof prompt.getPromptPlatformFigures>
 ): ReturnType<typeof prompt.getPromptPlatformFigures> => read('platformFigures', args);
+
+/** The Citation position column (#3646): each prompt's figure over the table's window. */
+export const readPromptCitationPositions = (
+  ...args: Parameters<typeof prompt.getPromptCitationPositions>
+): ReturnType<typeof prompt.getPromptCitationPositions> => read('citationPositions', args);
 
 /**
  * How many times a failed volumes read is tried again, at once, before the

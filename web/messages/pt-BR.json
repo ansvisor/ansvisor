@@ -18684,6 +18684,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {Em # resposta com citação} other {Em # respostas com citação}}",
+      "previous": "Período anterior: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, one {# resposta} other {# respostas}})",
+      "noneTitle": "Nenhuma resposta citou seu site neste período"
+    },
     "title": "Volumes de Prompts",
     "showFullText": "Mostrar texto completo",
     "description": "Descubra volumes de consultas e tendências em plataformas de IA.",
@@ -19433,6 +19439,7 @@
         "mentions": "Menções",
         "citations": "Citações",
         "positions": "Posições",
+        "citationPosition": "Posição de citação",
         "volume": "Demanda",
         "competition": "Concorrência",
         "runs": "Execuções",
@@ -19474,6 +19481,7 @@
         "mentions": "Com que frequência as respostas de IA mencionaram sua marca durante o {range}.",
         "citations": "Com que frequência as respostas de IA citaram suas páginas durante o {range}.",
         "positions": "Onde as respostas de IA mencionam sua marca, em média, durante o {range}. Menor é melhor.",
+        "citationPosition": "Onde seu site aparece entre as fontes das respostas de IA que o citam, em média, durante o {range}. 1 é a primeira fonte. Menor é melhor.",
         "volume": "A demanda mostra o quanto o tema deste Prompt é buscado no Google, em comparação com seus outros Prompts: mais barras, mais buscas. Passe o mouse sobre as barras para ver as palavras-chave do Google e suas buscas mensais. Não é uma contagem de buscas com IA.",
         "competition": "Concorrência do Google Ads para suas palavras-chave: Baixa, Média ou Alta.",
         "runs": "Respostas coletadas ({range}): uma por plataforma de IA a cada vez que o prompt é feito. 5 plataformas uma vez por dia = 5 por dia.",
@@ -20917,6 +20925,11 @@
     "kpiUniqueDomainsSub": "{urls} URLs únicas",
     "kpiAvgPerResult": "Média de citações por resultado",
     "kpiAvgPerResultSub": "Número de links por resposta de IA",
+    "kpiCitationPosition": "Posição de citação",
+    "kpiCitationPositionSub": "Posição média do seu site entre as fontes, em {count, plural, one {# resposta com citação} other {# respostas com citação}}",
+    "kpiCitationPositionNone": "Nenhuma resposta citou seu site neste período",
+    "kpiCitationPositionPrevious": "Período anterior: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, one {# resposta} other {# respostas}})",
     "summary": {
       "label": "Resumo",
       "citations": "{count, plural, one {<b>#</b> citação} other {<b>#</b> citações}} em {results, plural, one {# resultado monitorado} other {# resultados monitorados}}",
