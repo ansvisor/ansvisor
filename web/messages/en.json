@@ -10355,7 +10355,7 @@
   },
   "audit": {
     "title": "Site Audit",
-    "description": "Score any page against the 49-signal AEO/GEO checklist",
+    "description": "Score any page against the 50+ signal AEO/GEO checklist",
     "runAudit": "Run Audit",
     "running": "Auditing…",
     "pages": {
@@ -10867,11 +10867,11 @@
     "noIssues": "No issues found — every evaluated signal passed.",
     "stages": {
       "fetch": "Fetching the page…",
-      "analyze": "Analyzing 49 signals…",
+      "analyze": "Analyzing 50+ signals…",
       "recommend": "Generating AI recommendations…"
     },
     "emptyTitle": "Audit any page for AI search readiness",
-    "emptyBody": "Enter a URL above to score it against 48 AEO/GEO signals and get AI-written fixes.",
+    "emptyBody": "Enter a URL above to score it against 50+ AEO/GEO signals and get AI-written fixes.",
     "urlAria": "Website URL",
     "chartScore": "Score: <b>{score}</b>/100",
     "viewRow": {

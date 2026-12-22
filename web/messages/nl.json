@@ -10713,7 +10713,7 @@
   },
   "audit": {
     "title": "Site-audit",
-    "description": "Beoordeel elke pagina op basis van de 49 AEO/GEO-signalen",
+    "description": "Beoordeel elke pagina op basis van 50+ AEO/GEO-signalen",
     "runAudit": "Audit uitvoeren",
     "running": "Controleren…",
     "pages": {
@@ -11223,11 +11223,11 @@
     "noIssues": "Geen problemen gevonden — elk geëvalueerd signaal is geslaagd.",
     "stages": {
       "fetch": "Pagina ophalen…",
-      "analyze": "49 signalen analyseren…",
+      "analyze": "50+ signalen analyseren…",
       "recommend": "AI-aanbevelingen genereren…"
     },
     "emptyTitle": "Audit elke pagina op gereedheid voor AI-zoeken",
-    "emptyBody": "Voer hierboven een URL in om deze te scoren op basis van 48 AEO/GEO-signalen en AI-gegenereerde oplossingen te ontvangen.",
+    "emptyBody": "Voer hierboven een URL in om deze te scoren op basis van 50+ AEO/GEO-signalen en AI-gegenereerde oplossingen te ontvangen.",
     "urlAria": "Website-URL",
     "chartScore": "Score: <b>{score}</b>/100",
     "viewRow": {

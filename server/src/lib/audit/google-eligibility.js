@@ -33,7 +33,7 @@
  *
  * And a line that isn't a check (`info`): the site must be included in
  * Search Console's generative AI features setting, which no request can
- * read. None of it is part of the page's score or the 49 signals: it is
+ * read. None of it is part of the page's score or the rubric's signals: it is
  * stored beside them (site_audits.google_eligibility) and runs on what the
  * audit already read, plus Googlebot's one request, robots.txt and the
  * sitemap, each read once a run (site-files.js).

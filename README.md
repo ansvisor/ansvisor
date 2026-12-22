@@ -121,7 +121,7 @@ Most tools stop at a dashboard. Ansvisor finds the gaps, writes the pages and ch
   </tr>
   <tr>
     <td width="50%" valign="top"><img src=".github/assets/readme/content-plan.jpg" alt="Content plan ranked by impact" /><p><b>Content plan</b>: which pages to create, optimize or protect, ranked by impact.</p></td>
-    <td width="50%" valign="top"><img src=".github/assets/readme/audit.jpg" alt="Site Audit score, pages audited and category breakdown" /><p><b>Site Audit</b>: any page scored on a 49-signal AEO/GEO checklist, with the fix.</p></td>
+    <td width="50%" valign="top"><img src=".github/assets/readme/audit.jpg" alt="Site Audit score, pages audited and category breakdown" /><p><b>Site Audit</b>: any page scored on a 50+ signal AEO/GEO checklist, with the fix.</p></td>
   </tr>
 </table>
 
