@@ -79,6 +79,23 @@ const SPECSTREAM_RESULTS = {
   },
 };
 
+const TINYFISH_RESULTS = {
+  query: 'aeo tools & brands',
+  results: [
+    {
+      position: 1,
+      site_name: 'a.example',
+      title: 'A',
+      url: 'https://a',
+      snippet: 'a',
+      date: 'Jul 28, 2026',
+    },
+    { position: 2, site_name: 'b.example', title: 'B', url: 'https://b', snippet: 'b' },
+  ],
+  total_results: 2,
+  page: 0,
+};
+
 describe('webResearch', () => {
   it('carries the search with Tavily when a key is set', async () => {
     vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
@@ -693,4 +710,171 @@ describe('Context research', () => {
       expect(JSON.stringify(logger.warn.mock.calls)).not.toContain('ctxt_');
     },
   );
+});
+
+describe('TinyFish research', () => {
+  it('carries the search with TinyFish when it is named and keyed', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish');
+    vi.stubEnv('TINYFISH_API_KEY', 'tf_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'aeo tools & brands' })
+      .mockResolvedValueOnce({ text: 'the synthesis' });
+    state.fetch.mockResolvedValue({ ok: true, json: async () => TINYFISH_RESULTS });
+
+    const out = await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
+    expect(state.fetch).toHaveBeenCalledTimes(1);
+    expect(state.fetch.mock.calls[0][0]).toBe(
+      'https://api.search.tinyfish.ai/?query=aeo+tools+%26+brands',
+    );
+    const init = state.fetch.mock.calls[0][1];
+    expect(init.method).toBeUndefined();
+    expect(init.headers).toEqual({ 'X-API-Key': 'tf_test', 'X-TF-Client-Name': 'Ansvisor' });
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.redirect).toBe('error');
+    const synthesis = state.generateText.mock.calls[1][0].prompt;
+    expect(synthesis).toContain('[A](https://a)\na');
+    expect(synthesis).toContain('[B](https://b)\nb');
+  });
+
+  it('sends WEB_RESEARCH_COUNTRY to TinyFish as location', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish');
+    vi.stubEnv('TINYFISH_API_KEY', 'tf_test');
+    vi.stubEnv('WEB_RESEARCH_COUNTRY', 'GB');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'the synthesis' });
+    state.fetch.mockResolvedValue({ ok: true, json: async () => TINYFISH_RESULTS });
+
+    await webResearch('google/gemini-3-flash', 'research this');
+
+    const url = new URL(state.fetch.mock.calls[0][0]);
+    expect(url.searchParams.get('location')).toBe('GB');
+    expect(url.searchParams.get('query')).toBe('a query');
+  });
+
+  it('drops TinyFish rows without a usable url', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish');
+    vi.stubEnv('TINYFISH_API_KEY', 'tf_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'the synthesis' });
+    state.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        results: [
+          { title: 'x', url: 42, snippet: 'x' },
+          'row',
+          null,
+          { title: 'y', snippet: 'y' },
+          { title: null, url: 'https://z', snippet: null },
+        ],
+      }),
+    });
+
+    const out = await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 1 });
+    const synthesis = state.generateText.mock.calls[1][0].prompt;
+    expect(synthesis).toContain('[](https://z)\n');
+    expect(synthesis).not.toContain('[y]');
+  });
+
+  it.each([
+    [401, 'Invalid or expired API key'],
+    [402, 'Insufficient credits'],
+    [429, 'Rate limit exceeded'],
+  ])('logs TinyFish error.message on HTTP %i and falls through', async (status, message) => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish,tavily');
+    vi.stubEnv('TINYFISH_API_KEY', 'tf_test');
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'the synthesis' });
+    state.fetch
+      .mockResolvedValueOnce({
+        ok: false,
+        status,
+        json: async () => ({ error: { code: 'X', message } }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => TAVILY_RESULTS });
+
+    const out = await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
+    expect(logger.warn).toHaveBeenCalledWith(
+      { err: `TinyFish search HTTP ${status}: ${message}` },
+      'tinyfish research failed; falling back',
+    );
+  });
+
+  it('caps a long TinyFish error message and survives a non-JSON body', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish');
+    vi.stubEnv('TINYFISH_API_KEY', 'tf_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'grounded answer', sources: [] });
+    state.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: async () => ({ error: { message: 'm'.repeat(5000) } }),
+    });
+
+    await webResearch('google/gemini-3-flash', 'research this');
+    expect(logger.warn).toHaveBeenCalledWith(
+      { err: `TinyFish search HTTP 400: ${'m'.repeat(300)}` },
+      'tinyfish research failed; falling back',
+    );
+
+    vi.clearAllMocks();
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'grounded answer', sources: [] });
+    state.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 503,
+      json: async () => {
+        throw new SyntaxError('Unexpected token <');
+      },
+    });
+
+    await webResearch('google/gemini-3-flash', 'research this');
+    expect(logger.warn).toHaveBeenCalledWith(
+      { err: 'TinyFish search HTTP 503' },
+      'tinyfish research failed; falling back',
+    );
+  });
+
+  it('refuses a TinyFish key a header cannot carry, without echoing it', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish');
+    vi.stubEnv('TINYFISH_API_KEY', 'tf_se\ncret');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'grounded answer', sources: [] });
+
+    await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(state.fetch).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalledWith(
+      { err: 'TINYFISH_API_KEY has invalid characters' },
+      'tinyfish research failed; falling back',
+    );
+    expect(JSON.stringify(vi.mocked(logger.warn).mock.calls)).not.toContain('cret');
+  });
+
+  it('skips tinyfish without its key and trims a padded one', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish,tavily');
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    expect(serpProviderOrder().map((p) => p.name)).toEqual(['tavily']);
+
+    vi.stubEnv('TINYFISH_API_KEY', '  tf_test\n');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'the synthesis' });
+    state.fetch.mockResolvedValue({ ok: true, json: async () => TINYFISH_RESULTS });
+
+    await webResearch('google/gemini-3-flash', 'research this');
+    expect(state.fetch.mock.calls[0][1].headers['X-API-Key']).toBe('tf_test');
+  });
 });

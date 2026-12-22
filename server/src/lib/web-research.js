@@ -324,6 +324,58 @@ async function specstreamResearch(modelString, prompt, query) {
 }
 
 /**
+ * Research via TinySearch (TinyFish) when `TINYFISH_API_KEY` is set, only when
+ * `WEB_RESEARCH_PROVIDERS` names `tinyfish`. One page of results, with no
+ * count parameter; `WEB_RESEARCH_COUNTRY` is sent as `location` when set,
+ * otherwise TinySearch defaults to US/English. A key with characters a header
+ * cannot hold is refused before the request, since fetch would echo it in the
+ * error. Same distill-search-synthesize shape as Tavily; any failure returns
+ * null so the caller falls through.
+ */
+async function tinyfishResearch(modelString, prompt, query) {
+  const key = process.env.TINYFISH_API_KEY?.trim();
+  if (!key) return null;
+  try {
+    if (!/^[!-~]+$/.test(key)) throw new Error('TINYFISH_API_KEY has invalid characters');
+    if (!query) throw new Error('empty search query');
+    const params = new URLSearchParams({ query });
+    if (process.env.WEB_RESEARCH_COUNTRY) params.set('location', process.env.WEB_RESEARCH_COUNTRY);
+    const res = await fetch(`https://api.search.tinyfish.ai/?${params}`, {
+      headers: { 'X-API-Key': key, 'X-TF-Client-Name': 'Ansvisor' },
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+      redirect: 'error',
+    });
+    if (!res.ok) {
+      let message = '';
+      try {
+        const body = await res.json();
+        if (typeof body?.error?.message === 'string') message = body.error.message.slice(0, 300);
+      } catch {
+        // not JSON: the status alone says enough
+      }
+      throw new Error(`TinyFish search HTTP ${res.status}${message ? `: ${message}` : ''}`);
+    }
+    const data = await res.json();
+    const rows = (Array.isArray(data?.results) ? data.results : []).flatMap((r) =>
+      typeof r?.url === 'string' && URL.canParse(r.url)
+        ? [
+            [
+              typeof r.title === 'string' ? r.title : '',
+              r.url,
+              typeof r.snippet === 'string' ? r.snippet : '',
+            ],
+          ]
+        : [],
+    );
+    if (!rows.length) throw new Error('TinyFish returned no results');
+    return await synthesize(modelString, prompt, rows, rows.length);
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'tinyfish research failed; falling back');
+    return null;
+  }
+}
+
+/**
  * The plain-model synthesis every SERP provider shares: turn the fetched
  * results into the research answer the caller asked for.
  */
@@ -351,13 +403,14 @@ const SERP_PROVIDERS = [
   { name: 'firecrawl', keyEnv: 'FIRECRAWL_API_KEY', search: firecrawlResearch },
   { name: 'keenable', keyEnv: 'KEENABLE_API_KEY', keyless: true, search: keenableResearch },
   { name: 'specstream', keyEnv: 'SPECSTREAM_API_KEY', search: specstreamResearch },
+  { name: 'tinyfish', keyEnv: 'TINYFISH_API_KEY', search: tinyfishResearch },
 ];
 
 /**
  * The providers that will actually run, in order: `WEB_RESEARCH_PROVIDERS`
  * (comma-separated, default `tavily`) names them and their
- * order, so Cloro, Context, Scrape.do, Firecrawl, Keenable and SpecStream are opt-in
- * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable,specstream`): an install that
+ * order, so Cloro, Context, Scrape.do, Firecrawl, Keenable, SpecStream and TinyFish are opt-in
+ * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable,specstream,tinyfish`): an install that
  * already holds one of those keys for tracking or Site Audit should not start
  * spending those credits on suggestion research it never signed up for.
  * Unknown names are ignored and a provider without its API key is skipped
@@ -381,7 +434,7 @@ export function serpProviderOrder() {
  * The research phase of the suggestion routes: one generateText call, with web
  * search attached when available — the SERP providers in
  * `WEB_RESEARCH_PROVIDERS` order (Tavily by default; Cloro, Context, Scrape.do,
- * Firecrawl, Keenable and SpecStream opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
+ * Firecrawl, Keenable, SpecStream and TinyFish opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
  * provider, so a quota wall on that call cannot repeat itself down the line.
  * Returns the text plus how many sources the answer drew on, so callers can
  * log it — a research step that silently stops searching shows up as
