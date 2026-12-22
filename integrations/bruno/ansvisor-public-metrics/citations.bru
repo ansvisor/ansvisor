@@ -1,0 +1,26 @@
+meta {
+  name: Citations
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base_url}}/api/v1/citations?brand_id={{brand_id}}&source_filter=external&limit=50
+  body: none
+  auth: inherit
+}
+
+params:query {
+  brand_id: {{brand_id}}
+  source_filter: external
+  limit: 50
+  ~date_from: 2026-06-01
+  ~date_to: 2026-06-30
+  ~model: gpt-5
+  ~region: US
+  ~topic_id:
+}
+
+docs {
+  Domains and URLs AI engines cite around the brand: totals, source-type breakdown, `top_domains`, and `top_urls`. `source_filter` is `all` (default), `owned`, `competitor`, or `external`; `limit` defaults to 50 (max 200).
+}

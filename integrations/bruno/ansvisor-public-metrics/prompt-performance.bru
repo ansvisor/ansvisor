@@ -1,0 +1,27 @@
+meta {
+  name: Prompt performance
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/api/v1/prompt-performance?brand_id={{brand_id}}&sort_by=visibility&order=desc&limit=10
+  body: none
+  auth: inherit
+}
+
+params:query {
+  brand_id: {{brand_id}}
+  sort_by: visibility
+  order: desc
+  limit: 10
+  ~date_from: 2026-06-01
+  ~date_to: 2026-06-30
+  ~model: gpt-5
+  ~region: US
+  ~topic_id:
+}
+
+docs {
+  Per-prompt aggregates for the window: average visibility, mentions, citations, appearance count, and average competitor score per prompt.
+}

@@ -10,6 +10,15 @@ The Public Metrics API is a read-only, versioned REST surface under `/api/v1/*` 
   you self-host, the base URL is your web app's domain.
 </Note>
 
+<Tip>
+  **Try it in Postman or Bruno:** Ready-to-import collections with every
+  endpoint, query parameter, and starter environment live in
+  [`integrations/postman`](https://github.com/ansvisor/ansvisor/tree/main/integrations/postman)
+  and
+  [`integrations/bruno/ansvisor-public-metrics`](https://github.com/ansvisor/ansvisor/tree/main/integrations/bruno/ansvisor-public-metrics).
+  Set `api_key`, call `/api/v1/brands`, paste a `brand_id`, and go.
+</Tip>
+
 ## Authentication
 
 Every request needs an Ansvisor API key in the `Authorization` header. Create one under **Settings → MCP & API Keys** in the dashboard — the plaintext key (prefix `ans_`) is shown exactly once at creation time.

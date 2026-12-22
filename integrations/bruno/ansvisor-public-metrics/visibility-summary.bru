@@ -1,0 +1,23 @@
+meta {
+  name: Visibility summary
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/api/v1/visibility-summary?brand_id={{brand_id}}&date_from=2026-06-01&date_to=2026-06-30
+  body: none
+  auth: inherit
+}
+
+params:query {
+  brand_id: {{brand_id}}
+  date_from: 2026-06-01
+  date_to: 2026-06-30
+  ~model: gpt-5
+  ~region: US
+}
+
+docs {
+  Overall KPIs for the window: result count, average visibility score, total mentions, total citations, plus the top 5 competitors by mentions. Supports `model`, `region`.
+}
