@@ -3300,6 +3300,8 @@
             "technicalIssue": "Site Audit flagged {subject}{issues}{when}.",
             "technicalIssueAll": "Site Audit flagged your site{issues}{when}.",
             "brokenLinks": "AI visitors landed on {subject}{when}, and {count, plural, one {it doesn't} other {they don't}} exist.",
+            "brokenLinksRead": "AI answers cite {subject}, and our last read found {count, plural, one {it} other {them}} gone{when}.",
+            "brokenLinksReadAll": "AI answers cite pages that our last read found gone{when}.",
             "brokenLinksAll": "AI visitors landed on pages that don't exist{when}.",
             "uncrawledPages": "AI answers cite {subject}, and no AI search bot read {count, plural, one {it} other {them}} in the last 30 days.",
             "uncrawledPagesAll": "AI answers cite pages no AI search bot read in the last 30 days."
@@ -3338,6 +3340,8 @@
             "technicalIssue": "Issues fixed on {scope} by {date}.",
             "technicalIssueAll": "Issues fixed by {date}.",
             "brokenLinks": "Working redirects for {scope} by {date}.",
+            "brokenLinksRead": "Working redirects for {scope} by {date}.",
+            "brokenLinksReadAll": "Working redirects for every broken AI link by {date}.",
             "brokenLinksAll": "Working redirects for every broken AI link by {date}.",
             "uncrawledPages": "AI search bots reading {scope} again by {date}.",
             "uncrawledPagesAll": "AI search bots reading your cited pages by {date}."
@@ -18257,6 +18261,11 @@
           "topicNew": "{count, plural, =0 {nothing new} one {# prompt, new topic} other {# prompts, new topic}}",
           "done": "Done"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT follow-up",
+        "filter": "ChatGPT follow-ups",
+        "tooltip": "ChatGPT suggested “{question}” after {count, plural, one {# of your tracked answers} other {# of your tracked answers}} in the last 30 days. Ansvisor wrote it as a prompt you can track."
       },
       "edit": {
         "label": "Prompt text",

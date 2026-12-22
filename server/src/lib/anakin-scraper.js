@@ -536,6 +536,47 @@ export function answerEntities(payload, markdown) {
   return [...byName.values()];
 }
 
+/** The most follow-up questions kept from one answer, and their longest text. */
+export const MAX_FOLLOW_UPS = 10;
+const FOLLOW_UP_MAX_CHARS = 300;
+
+/** A follow-up's question text: a string, or an object's question, text, label or title. */
+function followUpText(entry) {
+  if (typeof entry === 'string') return entry;
+  if (!entry || typeof entry !== 'object') return null;
+  for (const key of ['question', 'text', 'label', 'title']) {
+    if (typeof entry[key] === 'string') return entry[key];
+  }
+  return null;
+}
+
+/**
+ * The follow-up questions ChatGPT suggested after its answer (#3530):
+ * `follow_up_questions`, then each question of `follow_up_forms` (a form's
+ * `questions`, or the form itself). Their text only, each once, at most
+ * MAX_FOLLOW_UPS. Other platforms: none.
+ */
+export function followUpQuestions(payload, scraperId) {
+  if (!scraperId.startsWith('chatgpt')) return [];
+  const forms = Array.isArray(payload?.follow_up_forms) ? payload.follow_up_forms : [];
+  const entries = [
+    ...(Array.isArray(payload?.follow_up_questions) ? payload.follow_up_questions : []),
+    ...forms.flatMap((form) => (Array.isArray(form?.questions) ? form.questions : [form])),
+  ];
+  const seen = new Set();
+  const out = [];
+  for (const entry of entries) {
+    const text = followUpText(entry)?.replace(/\s+/g, ' ').trim();
+    if (!text || text.length > FOLLOW_UP_MAX_CHARS) continue;
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(text);
+    if (out.length === MAX_FOLLOW_UPS) break;
+  }
+  return out;
+}
+
 /** The model name each platform's answers are stored under, as on Cloro. */
 const FIXED_MODELS = {
   'google-aio': 'google-aio',
@@ -545,7 +586,7 @@ const FIXED_MODELS = {
 
 /**
  * A finished job as the answer we store: `{ text, citations, model,
- * shopping_cards, inline_products?, search_queries }`, the shape
+ * shopping_cards, inline_products?, search_queries, follow_up_questions }`, the shape
  * parseScraperResponse in cloro-scraper.js returns.
  *
  * @throws {Error} when the platform gave no answer (Google served no AI
@@ -597,6 +638,7 @@ export function parseScraperResponse(job, scraperId, { region } = {}) {
     shopping_cards:
       scraperId === 'chatgpt-shopping' && Array.isArray(payload.shopping) ? payload.shopping : [],
     search_queries: searchQueries(payload, scraperId),
+    follow_up_questions: followUpQuestions(payload, scraperId),
   };
   return answer;
 }

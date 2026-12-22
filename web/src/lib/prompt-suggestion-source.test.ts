@@ -4,7 +4,9 @@ import {
   businessHubSourceData,
   catalogProductSourceData,
   catalogSourceData,
+  chatGptFollowUpSourceData,
   fromBusinessHub,
+  fromChatGptFollowUps,
   columnRefused,
   fromCatalog,
   fromYourData,
@@ -285,5 +287,26 @@ describe('columnRefused', () => {
     expect(columnRefused(missing, 'funnel_stage')).toBe(true);
     expect(columnRefused(missing, 'source_data')).toBe(false);
     expect(columnRefused({ code: '23505', message: 'funnel_stage' }, 'funnel_stage')).toBe(false);
+  });
+});
+
+describe('ChatGPT follow-up suggestions (#3530)', () => {
+  const followUp = { question: 'Would you like me to compare these tools?', answers: 9 };
+
+  it('reads the question when the source and shape agree', () => {
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: followUp })).toBe(followUp);
+    expect(chatGptFollowUpSourceData({ source: 'llm', sourceData: followUp })).toBeNull();
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: gscData })).toBeNull();
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: null })).toBeNull();
+  });
+
+  it('takes every follow-up row for its filter, and is neither Shopping nor your data', () => {
+    const s = { source: 'chatgpt' as const, sourceData: followUp };
+    expect(fromChatGptFollowUps(s)).toBe(true);
+    expect(fromChatGptFollowUps({ source: 'chatgpt', sourceData: null })).toBe(true);
+    expect(fromChatGptFollowUps({ source: 'gsc', sourceData: gscData })).toBe(false);
+    expect(fromCatalog(s)).toBe(false);
+    expect(fromYourData(s)).toBe(false);
+    expect(promptSourceData({ ...s, generatedAt: '2026-12-22T00:00:00.000Z' })).toBeNull();
   });
 });

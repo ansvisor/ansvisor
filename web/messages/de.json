@@ -3293,6 +3293,8 @@
             "technicalIssue": "Site Audit hat Auffälligkeiten bei {subject} gemeldet{issues}{when}.",
             "technicalIssueAll": "Site Audit hat Auffälligkeiten auf Ihrer Website gemeldet{issues}{when}.",
             "brokenLinks": "KI-Besucher sind auf {subject} gelandet{when}, und {count, plural, one {diese Seite existiert} other {diese Seiten existieren}} nicht.",
+            "brokenLinksRead": "KI-Antworten zitieren {subject}, doch unser letzter Abruf hat {count, plural, one {diese Seite} other {diese Seiten}} nicht mehr gefunden{when}.",
+            "brokenLinksReadAll": "KI-Antworten zitieren Seiten, die unser letzter Abruf nicht mehr gefunden hat{when}.",
             "brokenLinksAll": "KI-Besucher sind auf Seiten gelandet, die nicht existieren{when}.",
             "uncrawledPages": "KI-Antworten zitieren {subject}, und kein KI-Suchbot hat {count, plural, one {sie} other {sie}} in den letzten 30 Tagen gelesen.",
             "uncrawledPagesAll": "KI-Antworten zitieren Seiten, die in den letzten 30 Tagen von keinem KI-Suchbot gelesen wurden."
@@ -3331,6 +3333,8 @@
             "technicalIssue": "Probleme auf {scope} bis {date} behoben.",
             "technicalIssueAll": "Probleme bis {date} behoben.",
             "brokenLinks": "Funktionierende Weiterleitungen für {scope} bis {date}.",
+            "brokenLinksRead": "Funktionierende Weiterleitungen für {scope} bis {date}.",
+            "brokenLinksReadAll": "Funktionierende Weiterleitungen für jeden defekten KI-Link bis {date}.",
             "brokenLinksAll": "Funktionierende Weiterleitungen für jeden defekten KI-Link bis {date}.",
             "uncrawledPages": "KI-Such-Bots lesen {scope} wieder bis {date}.",
             "uncrawledPagesAll": "KI-Such-Bots lesen Ihre zitierten Seiten bis {date}."
@@ -18558,6 +18562,11 @@
           "topicNew": "{count, plural, =0 {Nichts Neues} one {# Prompt, neues Thema} other {# Prompts, neues Thema}}",
           "done": "Fertig"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "ChatGPT-Folgefrage",
+        "filter": "ChatGPT-Folgefragen",
+        "tooltip": "ChatGPT hat „{question}“ in den letzten 30 Tagen nach {count, plural, one {# Ihrer verfolgten Antworten} other {# Ihrer verfolgten Antworten}} vorgeschlagen. Ansvisor hat daraus einen Prompt gemacht, den Sie verfolgen können."
       },
       "edit": {
         "label": "Prompt-Text",

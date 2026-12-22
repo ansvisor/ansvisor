@@ -25,6 +25,13 @@ vi.mock('./gsc-suggestions.js', () => ({
   ),
 }));
 vi.mock('./ga-suggestions.js', () => ({ getGaSuggestionCandidates: vi.fn(async () => []) }));
+vi.mock('./follow-up-suggestions.js', async () => {
+  const actual = await vi.importActual('./follow-up-suggestions.js');
+  return {
+    followUpKey: actual.followUpKey,
+    getFollowUpSuggestionCandidates: vi.fn(async () => []),
+  };
+});
 vi.mock('./catalog-suggestions.js', () => ({
   advanceCatalogRotation: vi.fn(async () => {}),
   getCatalogSuggestionCandidates: vi.fn(async () => []),
@@ -85,6 +92,7 @@ const {
 } = await import('./prompt-suggestion-refresh.js');
 const { getCatalogProductCandidates, getCatalogSuggestionCandidates } =
   await import('./catalog-suggestions.js');
+const { getFollowUpSuggestionCandidates } = await import('./follow-up-suggestions.js');
 
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const growth = { limits: { maxPrompts: 250 } };
@@ -254,6 +262,46 @@ describe('refreshBrandSuggestions', () => {
       pairWith: { product: 'Exos 48', productId: 'p-2', cardPrompts: 0, orders: 8 },
       basis: 'orders',
     });
+  });
+
+  it('asks ChatGPT follow-up questions as prompts and keeps the question on the row', async () => {
+    getFollowUpSuggestionCandidates.mockResolvedValueOnce([
+      { question: 'Would you like me to compare open-source AEO tools?', answers: 9 },
+    ]);
+    generateObject.mockImplementation(async ({ system }) => {
+      const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
+      const list = partList(part);
+      if (system.includes("CHATGPT'S FOLLOW-UP QUESTIONS")) {
+        list[0] = {
+          ...list[0],
+          text: 'How do open-source AEO tools compare?',
+          // Case and a closing mark don't break the match.
+          sourceFollowUp: 'would you like me to compare open-source AEO tools',
+        };
+        list[1] = { ...list[1], sourceFollowUp: 'A question nobody provided?' };
+      }
+      return { object: { suggestions: list }, usage: {} };
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter });
+
+    // Only the part given the question is asked for it, with its count.
+    const [first, second] = generateObject.mock.calls.map(([args]) => args);
+    expect(first.system).toContain("CHATGPT'S FOLLOW-UP QUESTIONS");
+    expect(first.prompt).toContain(
+      '"Would you like me to compare open-source AEO tools?" — after 9 answers',
+    );
+    expect(second.system).not.toContain("CHATGPT'S FOLLOW-UP QUESTIONS");
+
+    const row = inserted.find((r) => r.suggested_text === 'How do open-source AEO tools compare?');
+    expect(row.source).toBe('chatgpt');
+    expect(row.source_data).toEqual({
+      question: 'Would you like me to compare open-source AEO tools?',
+      answers: 9,
+    });
+    // A question it made up is no provenance: a plain suggestion.
+    const made = inserted.find((r) => r.suggested_text.startsWith('Question 1 from part 1'));
+    expect(made.source).toBe('llm');
+    expect(made.source_data).toBeNull();
   });
 
   it('asks every part of an online store for store-choice questions, and no other brand', async () => {

@@ -3293,6 +3293,8 @@
             "technicalIssue": "أبلغ تدقيق الموقع عن مشكلات في {subject}{issues}{when}.",
             "technicalIssueAll": "أبلغ تدقيق الموقع عن مشكلات في موقعك{issues}{when}.",
             "brokenLinks": "وصل زوار الذكاء الاصطناعي إلى {subject}{when}، و{count, plural, zero {هي غير موجودة} one {هو غير موجود} two {هما غير موجودين} few {هي غير موجودة} many {هي غير موجودة} other {هي غير موجودة}}.",
+            "brokenLinksRead": "تستشهد إجابات الذكاء الاصطناعي بـ {subject}، لكن قراءتنا الأخيرة لم {count, plural, one {تجد هذه الصفحة} other {تجد هذه الصفحات}}{when}.",
+            "brokenLinksReadAll": "تستشهد إجابات الذكاء الاصطناعي بصفحات لم تجدها قراءتنا الأخيرة{when}.",
             "brokenLinksAll": "وصل زوار الذكاء الاصطناعي إلى صفحات غير موجودة{when}.",
             "uncrawledPages": "تستشهد إجابات الذكاء الاصطناعي بـ {subject}، ولم يقرأ أي روبوت بحث للذكاء الاصطناعي {count, plural, zero {أيّاً منها} one {هذه الصفحة} two {هاتين الصفحتين} few {هذه الصفحات} many {هذه الصفحات} other {هذه الصفحات}} في آخر 30 يوماً.",
             "uncrawledPagesAll": "تستشهد إجابات الذكاء الاصطناعي بصفحات لم يقرأها أي روبوت بحث للذكاء الاصطناعي في آخر 30 يوماً."
@@ -3331,6 +3333,8 @@
             "technicalIssue": "إصلاح المشكلات في {scope} بحلول {date}.",
             "technicalIssueAll": "إصلاح المشكلات بحلول {date}.",
             "brokenLinks": "إعادة توجيه صالحة لـ {scope} بحلول {date}.",
+            "brokenLinksRead": "إعادة توجيه صالحة لـ {scope} بحلول {date}.",
+            "brokenLinksReadAll": "إعادة توجيه صالحة لكل رابط ذكاء اصطناعي معطل بحلول {date}.",
             "brokenLinksAll": "إعادة توجيه صالحة لكل رابط ذكاء اصطناعي معطل بحلول {date}.",
             "uncrawledPages": "روبوتات بحث الذكاء الاصطناعي تقرأ {scope} مجددًا بحلول {date}.",
             "uncrawledPagesAll": "روبوتات بحث الذكاء الاصطناعي تقرأ صفحاتك المُشار إليها بحلول {date}."
@@ -18533,6 +18537,11 @@
           "topicNew": "{count, plural, =0 {لا شيء جديد} zero {لا توجد Prompts، موضوع جديد} one {Prompt واحد، موضوع جديد} two {موضوعان (2) جديدان، 2 Prompts} few {# Prompts، موضوع جديد} many {# Prompt، موضوع جديد} other {# Prompt، موضوع جديد}}",
           "done": "تم"
         }
+      },
+      "chatGptFollowUp": {
+        "badge": "سؤال متابعة من ChatGPT",
+        "filter": "أسئلة متابعة من ChatGPT",
+        "tooltip": "اقترح ChatGPT «{question}» بعد {count} من إجاباتك المتتبَّعة خلال آخر 30 يومًا. كتبه Ansvisor كموجّه يمكنك تتبّعه."
       },
       "edit": {
         "label": "نص الـ Prompt",
