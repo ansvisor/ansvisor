@@ -7,6 +7,7 @@ import {
   jsonLdRelevance,
   jsonLdValidity,
   productStructuredData,
+  questionHeadings,
   titleTag,
 } from './structure.js';
 
@@ -490,5 +491,90 @@ describe('title-tag', () => {
       evidence: { count: 1, length: 17, title: 'Acme Outdoor Labs' },
     });
     expect(orgMatch.evidence.reason).toContain('site name');
+  });
+});
+
+describe('question-headings', () => {
+  const audit = (headings, { lang = 'en', h1 = 'What is a CRM?', extra = '' } = {}) => {
+    const body = headings.map(([tag, text]) => `<${tag}>${text}</${tag}><p>Text.</p>`).join('');
+    const html = `<html lang="${lang}"><body><nav><h2>How do I log in?</h2><h2>What is new?</h2></nav>
+      <main><h1>${h1}</h1>${body}</main><footer><h2>Why us?</h2></footer>${extra}</body></html>`;
+    const $ = cheerio.load(html);
+    return questionHeadings.evaluate({ $, text: $('body').text() });
+  };
+
+  it('passes with two question headings among H2s and H3s', () => {
+    expect(
+      audit([
+        ['h2', 'Pricing'],
+        ['h3', 'How do I pay?'],
+        ['h2', 'Features'],
+        ['h2', 'Can I cancel anytime'],
+      ]),
+    ).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: {
+        headings: 4,
+        questionHeadings: 2,
+        examples: ['How do I pay?', 'Can I cancel anytime'],
+      },
+    });
+  });
+
+  it('warns with one question heading or none, and never counts the H1, menus or footer', () => {
+    const one = [
+      ['h2', 'Pricing'],
+      ['h2', 'Features'],
+      ['h2', 'How to start'],
+    ];
+    expect(audit(one)).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { questionHeadings: 1 },
+    });
+    expect(
+      audit([
+        ['h2', 'Pricing'],
+        ['h2', 'Features'],
+        ['h2', 'Support'],
+      ]),
+    ).toMatchObject({ status: 'warn', evidence: { questionHeadings: 0 } });
+  });
+
+  it('reads Turkish question words and particles', () => {
+    const result = audit(
+      [
+        ['h2', 'CRM nedir'],
+        ['h2', 'Ücretsiz deneme var mı'],
+        ['h2', 'Fiyatlar'],
+      ],
+      { lang: 'tr' },
+    );
+    expect(result).toMatchObject({
+      status: 'pass',
+      evidence: { questionHeadings: 2, language: 'tr' },
+    });
+  });
+
+  it('counts only a question mark in a language without patterns', () => {
+    const result = audit(
+      [
+        ['h2', 'Wie funktioniert das'],
+        ['h2', 'Was kostet es?'],
+        ['h2', 'Preise'],
+      ],
+      { lang: 'de' },
+    );
+    expect(result).toMatchObject({ status: 'warn', evidence: { questionHeadings: 1 } });
+  });
+
+  it('is n/a with fewer than three H2s, and never fails', () => {
+    expect(
+      audit([
+        ['h2', 'How?'],
+        ['h3', 'Why?'],
+      ]),
+    ).toMatchObject({ status: 'na', score: null, evidence: { h2Count: 1 } });
   });
 });

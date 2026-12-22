@@ -57,6 +57,7 @@ describe('rubric evidence levels', () => {
         'direct-answer',
         'bluf-answer',
         'h2-coverage',
+        'question-headings',
         'section-length',
         'sub-query-coverage',
         'lists',

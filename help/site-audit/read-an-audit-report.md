@@ -1,8 +1,8 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year, visible date]
-synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading, published date, updated date, no date on the article, byline date]
+keywords: [audit report, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year, visible date, question headings]
+synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading, published date, updated date, no date on the article, byline date, FAQ-style headings, headings as questions]
 plan: all
 updated: 2026-12-22
 last_checked: 2026-12-22
@@ -27,7 +27,7 @@ The note needs a drop of at least 40% and at least 5 citations, and a week of an
 
 **Category breakdown** scores each category out of 100, with how many of its signals were evaluated:
 
-- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.
+- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, question headings, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.
 - **Content** (25%): whether the page answers its question directly and completely.
 - **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics, freshness, visible dates and out-of-date years.
 - **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.
@@ -150,6 +150,10 @@ It passes when none of noarchive, nocache or nosnippet is set, and max-snippet i
 ## Breadcrumbs
 
 **Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score.
+
+## Question headings
+
+**Question headings** counts the subheadings (H2 and H3) phrased as a question, such as "How do I export my data?" or "Kargo ne kadar sürer". People ask AI engines questions, and engines often quote the passage under a heading that matches one. A heading counts when it ends in a question mark, or, in English and Turkish, when it uses a question word. The page title (H1), menus and the footer don't count. Two or more question headings pass; one or none raises a warning. This check never fails, and pages with fewer than three H2s show n/a.
 
 ## Page title
 

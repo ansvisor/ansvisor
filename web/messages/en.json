@@ -11220,6 +11220,12 @@
         "why": "AI engines extract H2s as section anchors — pages without them are harder to summarize.",
         "howToFix": "Break content into 3–6 H2 subsections, each addressing a sub-question."
       },
+      "question-headings": {
+        "label": "Question headings",
+        "what": "At least two H2 or H3 headings are phrased as a question, such as How do I export my data? The H1 never counts. Pages with fewer than three H2s are n/a.",
+        "why": "People ask AI engines questions, and engines often quote the passage under a heading that matches the question.",
+        "howToFix": "Rephrase two or more subheadings as the questions your readers ask, and answer each one in the first sentence under it."
+      },
       "lists": {
         "label": "Lists",
         "what": "≥1 <ul> or <ol> with ≥3 items.",

@@ -1,14 +1,14 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 57,
+  "totalSignals": 58,
   "categories": [
     {
       "key": "structure",
       "label": "Structure",
       "weight": 0.25,
       "description": "How parseable your page is to an AI engine. Schema, headings, lists, tables, alt-text, OG meta. The substrate that makes everything else legible.",
-      "signalCount": 14
+      "signalCount": 18
     },
     {
       "key": "authority",
@@ -181,6 +181,17 @@
       "howToFix": "Break content into 3–6 H2 subsections, each addressing a sub-question.",
       "source": "Aggarwal et al. NeurIPS 2024",
       "impactTier": "medium",
+      "evidenceLevel": "likely"
+    },
+    {
+      "key": "question-headings",
+      "category": "structure",
+      "label": "Question headings",
+      "what": "At least two H2 or H3 headings are phrased as a question, such as How do I export my data? The H1 never counts. Pages with fewer than three H2s are n/a.",
+      "why": "People ask AI engines questions, and engines often quote the passage under a heading that matches the question.",
+      "howToFix": "Rephrase two or more subheadings as the questions your readers ask, and answer each one in the first sentence under it.",
+      "source": "Growth Memo ChatGPT citation analysis (Feb 2026); Semrush AI search content study (Jan 2026)",
+      "impactTier": "standard",
       "evidenceLevel": "likely"
     },
     {
