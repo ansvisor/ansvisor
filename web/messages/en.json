@@ -11362,6 +11362,12 @@
         "why": "Valid hreflang tags tell search and AI engines which language or region version to serve and avoid splitting authority across translations.",
         "howToFix": "Use valid BCP 47 language-region codes (e.g. en-GB, not en-UK), include a self-referencing alternate link for the current page, and add an x-default fallback."
       },
+      "bing-content-controls": {
+        "label": "Bing content controls",
+        "what": "Checks robots and bingbot meta tags and the X-Robots-Tag header for noarchive, nocache, nosnippet, or max-snippet under 50. googlebot-only tags are ignored.",
+        "why": "Microsoft Copilot builds answers from Bing's index. A noarchive or nosnippet rule can keep a page out of Copilot answers; nocache limits it to title, URL, and snippet.",
+        "howToFix": "Remove noarchive, nosnippet, and low max-snippet limits from robots, bingbot, and X-Robots-Tag rules. Use nocache only if you want Bing to show a title, URL, and snippet without full caching."
+      },
       "viewport": {
         "label": "Viewport meta",
         "what": "<meta name=viewport content=…> present.",

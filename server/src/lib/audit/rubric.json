@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 52,
+  "totalSignals": 53,
   "categories": [
     {
       "key": "structure",
@@ -28,8 +28,8 @@
       "key": "trust",
       "label": "Trust",
       "weight": 0.1,
-      "description": "Crawl-time + share-time trust signals: HTTPS, canonical, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only.",
-      "signalCount": 7
+      "description": "Crawl-time + share-time trust signals: HTTPS, canonical, hreflang, Bing content controls, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only.",
+      "signalCount": 8
     },
     {
       "key": "eeat",
@@ -491,6 +491,17 @@
       "source": "Google localized versions (hreflang) docs",
       "impactTier": "standard",
       "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "bing-content-controls",
+      "category": "trust",
+      "label": "Bing content controls",
+      "what": "Checks robots and bingbot meta tags and the X-Robots-Tag header for noarchive, nocache, nosnippet, or max-snippet under 50. googlebot-only tags are ignored.",
+      "why": "Microsoft Copilot builds answers from Bing's index. A noarchive or nosnippet rule can keep a page out of Copilot answers; nocache limits it to title, URL, and snippet.",
+      "howToFix": "Remove noarchive, nosnippet, and low max-snippet limits from robots, bingbot, and X-Robots-Tag rules. Use nocache only if you want Bing to show a title, URL, and snippet without full caching.",
+      "source": "Microsoft Bing webmaster documentation (noarchive / nocache)",
+      "impactTier": "medium",
+      "evidenceLevel": "strong"
     },
     {
       "key": "viewport",

@@ -7974,6 +7974,8 @@
         "text changed",
         "content change",
         "breadcrumb",
+        "Bing content controls",
+        "Copilot",
         "audit score",
         "target prompts",
         "Aim at this page",
@@ -8040,6 +8042,10 @@
         "max-snippet",
         "data-nosnippet",
         "X-Robots-Tag",
+        "noarchive",
+        "nocache",
+        "bingbot",
+        "Microsoft Copilot",
         "can't verify",
         "Search Console",
         "generative AI features",
@@ -8063,7 +8069,7 @@
         },
         {
           "heading": "Categories",
-          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations and meta description. **llms.txt presence** is listed here for information only."
+          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations, Bing content controls and meta description. **llms.txt presence** is listed here for information only."
         },
         {
           "heading": "Your next goal",
@@ -8136,6 +8142,10 @@
         {
           "heading": "Hreflang annotations",
           "text": "On multi-language or multi-country pages, **Hreflang annotations** checks the page's language links (hreflang) for valid language-region codes (flagging mistakes such as en-UK or english), a link back to the page itself, and an x-default fallback. Remote return links aren't fetched in a single-page audit. Single-language pages with no hreflang links show this signal as n/a."
+        },
+        {
+          "heading": "Bing content controls",
+          "text": "**Bing content controls** checks the page's robots and bingbot tags, plus its X-Robots-Tag response header, for settings that keep Microsoft Copilot from quoting the page. Rules meant only for googlebot don't count here.\n\nIt passes when none of noarchive, nocache or nosnippet is set, and max-snippet isn't below 50. It warns when nocache is set (on its own or alongside noarchive), or when max-snippet is below 50. It fails when noarchive is set without nocache, or when nosnippet is set. Open the finding to see which setting was found and where it came from."
         },
         {
           "heading": "Breadcrumbs",

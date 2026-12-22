@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio';
 import { describe, expect, it } from 'vitest';
-import { aiBotAccess, hreflang } from './trust.js';
+import { aiBotAccess, bingContentControls, hreflang } from './trust.js';
 
 /**
  * The AI bot access check names the bots robots.txt blocks, so the Action
@@ -337,5 +337,141 @@ describe('hreflang', () => {
     expect(result.score).toBe(0);
     expect(result.evidence.missingHrefCount).toBe(1);
     expect(result.evidence.recommendation).toContain('missing href');
+  });
+});
+
+describe('bingContentControls', () => {
+  const page = (head, extra = {}) => ({
+    url: 'https://acme.example/guide',
+    $: cheerio.load(`<!doctype html><html><head>${head}</head><body></body></html>`),
+    ...extra,
+  });
+
+  it('passes when no blocking directives are set', () => {
+    expect(bingContentControls.evaluate(page('<title>Guide</title>'))).toEqual({
+      status: 'pass',
+      score: 1,
+      evidence: {
+        findings: [],
+        directives: [],
+        sources: [],
+      },
+    });
+  });
+
+  it('passes for benign directives and max-snippet of -1 or 50+', () => {
+    const head = '<meta name="robots" content="index, follow, max-snippet:-1, max-snippet:160">';
+    expect(bingContentControls.evaluate(page(head))).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { findings: [] },
+    });
+  });
+
+  it('warns when nocache is set alone', () => {
+    const result = bingContentControls.evaluate(page('<meta name="bingbot" content="nocache">'));
+    expect(result.status).toBe('warn');
+    expect(result.score).toBe(0.5);
+    expect(result.evidence.findings).toEqual([
+      { directive: 'nocache', source: 'meta[name="bingbot"]' },
+    ]);
+    expect(result.evidence.recommendation).toContain('nocache');
+    expect(result.evidence.recommendation).toContain('meta[name="bingbot"]');
+  });
+
+  it('warns when noarchive and nocache are set together', () => {
+    const result = bingContentControls.evaluate(
+      page('<meta name="robots" content="noarchive, nocache">'),
+    );
+    expect(result.status).toBe('warn');
+    expect(result.score).toBe(0.5);
+    expect(result.evidence.directives).toEqual(['noarchive', 'nocache']);
+    expect(result.evidence.sources).toEqual(['meta[name="robots"]']);
+  });
+
+  it('warns when max-snippet is under 50 (including 0)', () => {
+    const thirty = bingContentControls.evaluate(
+      page('<meta name="robots" content="max-snippet:30">'),
+    );
+    expect(thirty.status).toBe('warn');
+    expect(thirty.score).toBe(0.5);
+    expect(thirty.evidence.findings).toEqual([
+      { directive: 'max-snippet:30', source: 'meta[name="robots"]', value: 30 },
+    ]);
+
+    const zero = bingContentControls.evaluate(
+      page('<meta name="bingbot" content="max-snippet:0">'),
+    );
+    expect(zero.status).toBe('warn');
+    expect(zero.score).toBe(0.5);
+    expect(zero.evidence.findings).toEqual([
+      { directive: 'max-snippet:0', source: 'meta[name="bingbot"]', value: 0 },
+    ]);
+  });
+
+  it('fails when noarchive is set without nocache', () => {
+    const result = bingContentControls.evaluate(page('<meta name="bingbot" content="noarchive">'));
+    expect(result.status).toBe('fail');
+    expect(result.score).toBe(0);
+    expect(result.evidence.findings).toEqual([
+      { directive: 'noarchive', source: 'meta[name="bingbot"]' },
+    ]);
+    expect(result.evidence.recommendation).toContain('noarchive');
+  });
+
+  it('fails when nosnippet is set', () => {
+    const result = bingContentControls.evaluate(page('<meta name="robots" content="nosnippet">'));
+    expect(result.status).toBe('fail');
+    expect(result.score).toBe(0);
+    expect(result.evidence.findings).toEqual([
+      { directive: 'nosnippet', source: 'meta[name="robots"]' },
+    ]);
+  });
+
+  it('reads X-Robots-Tag headers from controlRobotsTag and robotsTag fallback', () => {
+    const fromControl = bingContentControls.evaluate(
+      page('', {
+        googlebot: {
+          controlRobotsTag: ['bingbot: noarchive', 'googlebot: nosnippet', 'otherbot: nocache'],
+        },
+      }),
+    );
+    expect(fromControl.status).toBe('fail');
+    expect(fromControl.evidence.findings).toEqual([
+      { directive: 'noarchive', source: 'X-Robots-Tag header' },
+    ]);
+
+    const fromGooglebotFallback = bingContentControls.evaluate(
+      page('', {
+        googlebot: {
+          answer: 'ok',
+          robotsTag: ['nocache, max-snippet:40'],
+          controlRobotsTag: [],
+        },
+      }),
+    );
+    expect(fromGooglebotFallback.status).toBe('warn');
+    expect(fromGooglebotFallback.evidence.findings).toEqual([
+      { directive: 'nocache', source: 'X-Robots-Tag header' },
+      { directive: 'max-snippet:40', source: 'X-Robots-Tag header', value: 40 },
+    ]);
+  });
+
+  it('handles case-insensitivity and comma-separated lists', () => {
+    const result = bingContentControls.evaluate(
+      page('<META NAME="BingBot" CONTENT="INDEX, NoArchive , NoCache, MAX-SNIPPET : 25">'),
+    );
+    expect(result.status).toBe('warn');
+    expect(result.score).toBe(0.5);
+    expect(result.evidence.directives).toEqual(['noarchive', 'nocache', 'max-snippet:25']);
+  });
+
+  it('ignores googlebot-only meta tags', () => {
+    const result = bingContentControls.evaluate(
+      page('<meta name="googlebot" content="noarchive, nosnippet, max-snippet:0">'),
+    );
+    expect(result.status).toBe('pass');
+    expect(result.score).toBe(1);
+    expect(result.evidence.findings).toEqual([]);
   });
 });
