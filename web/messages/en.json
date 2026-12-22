@@ -11314,6 +11314,12 @@
         "why": "Engines extract from content humans can read. Dense, academic text underperforms; in English, very simple text (over 70) can leave out the detail readers expect.",
         "howToFix": "Under the target: shorten sentences and use plainer words, about 16 words a sentence. English over 70: write fuller sentences with the detail readers expect."
       },
+      "section-length": {
+        "label": "Section length",
+        "what": "Share of H2 and H3 sections with 50–400 words. Longer sections also qualify if they contain a list or table.",
+        "why": "Short fragments can lack context. Long passages without structure make individual answers harder to find and quote.",
+        "howToFix": "Check the shortest and longest sections first. Expand thin answers with an example or merge them. Split long passages at a change of topic, or use a list or table where it helps."
+      },
       "length": {
         "label": "Page length",
         "what": "Word count in the main content (target 800–3000).",

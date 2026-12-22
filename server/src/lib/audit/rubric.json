@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 52,
+  "totalSignals": 53,
   "categories": [
     {
       "key": "structure",
@@ -22,7 +22,7 @@
       "label": "Content",
       "weight": 0.25,
       "description": "Whether the page actually answers the buyer query — directly, completely, in the right register. BLUF, query coverage, sub-question coverage, readability, and on product pages the description's opening.",
-      "signalCount": 12
+      "signalCount": 13
     },
     {
       "key": "trust",
@@ -358,6 +358,17 @@
       "source": "Flesch (1948), Ateşman (1997) + adapted by SGE",
       "impactTier": "standard",
       "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "section-length",
+      "category": "content",
+      "label": "Section length",
+      "what": "Share of H2 and H3 sections with 50–400 words. Longer sections also qualify if they contain a list or table.",
+      "why": "Short fragments can lack context. Long passages without structure make individual answers harder to find and quote.",
+      "howToFix": "Check the shortest and longest sections first. Expand thin answers with an example or merge them. Split long passages at a change of topic, or use a list or table where it helps.",
+      "source": "SE Ranking, ChatGPT ranking factors study (November 2025). The thresholds are audit heuristics.",
+      "impactTier": "standard",
+      "evidenceLevel": "likely"
     },
     {
       "key": "length",

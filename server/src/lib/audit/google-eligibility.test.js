@@ -91,7 +91,7 @@ describe('the group', () => {
     expect(result.checks.map((c) => c.status)).toEqual(['pass', 'pass', 'pass', 'pass', 'na']);
   });
 
-  it('never changes the page’s score or the 49 signals', async () => {
+  it('never changes the page’s score or the signal count', async () => {
     const html = page({
       head: '<meta name="robots" content="noindex, nosnippet">',
       jsonLd: { '@type': 'Article', datePublished: '2026-01-02', dateModified: '2026-03-05' },
@@ -119,7 +119,7 @@ describe('the group', () => {
     const after = await runSignals(full);
     expect(after).toEqual(before);
     expect(scoreAudit(after)).toEqual(scoreAudit(before));
-    expect(TOTAL_SIGNALS).toBe(52);
+    expect(TOTAL_SIGNALS).toBe(53);
     expect(GOOGLE_CHECK_KEYS.filter((key) => signalsByKey[key])).toEqual([]);
   });
 });
