@@ -96,7 +96,14 @@
     "showLess": "Show less",
     "showFull": "Show full response",
     "citations": "Citations ({count})",
-    "fanOut": "Query fan-out ({count})"
+    "fanOut": "Query fan-out ({count})",
+    "highlight": {
+      "toggle": "Highlight names",
+      "infoLabel": "About the highlights",
+      "info": "Your brand's names get a solid mark, the competitors tracked in this answer a grey one. Names match as tracking counts them: whole words, in any capitalization.",
+      "legendBrand": "Your brand",
+      "legendCompetitor": "Competitors"
+    }
   },
   "serverErrors": {
     "invalid": "That didn't go through: something in it isn't valid. Check it and try again.",

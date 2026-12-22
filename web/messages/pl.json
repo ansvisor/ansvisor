@@ -91,7 +91,14 @@
     "showLess": "Pokaż mniej",
     "showFull": "Pokaż całą odpowiedź",
     "citations": "Cytowania ({count})",
-    "fanOut": "Query fan-out ({count})"
+    "fanOut": "Query fan-out ({count})",
+    "highlight": {
+      "toggle": "Wyróżnij nazwy",
+      "infoLabel": "O wyróżnieniach",
+      "info": "Nazwy Twojej marki mają pełne wyróżnienie, a konkurenci śledzeni w tej odpowiedzi szare. Nazwy są dopasowywane tak, jak liczy je śledzenie: całe słowa, bez względu na wielkość liter.",
+      "legendBrand": "Twoja marka",
+      "legendCompetitor": "Konkurenci"
+    }
   },
   "serverErrors": {
     "invalid": "Nie udało się: coś w danych jest nieprawidłowe. Sprawdź je i spróbuj ponownie.",

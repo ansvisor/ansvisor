@@ -91,7 +91,14 @@
     "showLess": "Minder tonen",
     "showFull": "Volledig antwoord tonen",
     "citations": "Bronvermeldingen ({count})",
-    "fanOut": "Query fan-out ({count})"
+    "fanOut": "Query fan-out ({count})",
+    "highlight": {
+      "toggle": "Namen markeren",
+      "infoLabel": "Over de markeringen",
+      "info": "De namen van uw merk krijgen een volle markering, de gevolgde concurrenten in dit antwoord een grijze. Namen worden herkend zoals tracking ze telt: hele woorden, ongeacht hoofdletters.",
+      "legendBrand": "Uw merk",
+      "legendCompetitor": "Concurrenten"
+    }
   },
   "serverErrors": {
     "invalid": "Dat is niet gelukt: er is iets ongeldig. Controleer het en probeer het opnieuw.",

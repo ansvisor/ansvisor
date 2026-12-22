@@ -91,7 +91,14 @@
     "showLess": "Mostrar menos",
     "showFull": "Mostrar respuesta completa",
     "citations": "Citas ({count})",
-    "fanOut": "Query fan-out ({count})"
+    "fanOut": "Query fan-out ({count})",
+    "highlight": {
+      "toggle": "Resaltar nombres",
+      "infoLabel": "Sobre el resaltado",
+      "info": "Los nombres de su marca llevan una marca sólida y los competidores seguidos en esta respuesta, una gris. Los nombres coinciden como los cuenta el seguimiento: palabras completas, sin importar mayúsculas.",
+      "legendBrand": "Su marca",
+      "legendCompetitor": "Competidores"
+    }
   },
   "serverErrors": {
     "invalid": "No se pudo completar: algo no es válido. Revíselo e inténtelo de nuevo.",
