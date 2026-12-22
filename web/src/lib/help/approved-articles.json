@@ -8052,7 +8052,8 @@
         "AI Mode",
         "Googlebot",
         "Mark fixed",
-        "AnsvisorBot"
+        "AnsvisorBot",
+        "section length"
       ],
       "synonyms": [
         "audit results",
@@ -8168,6 +8169,10 @@
         {
           "heading": "Signals",
           "text": "The **Signals** section lists every check by category, each with a pass, warning, fail or n/a icon and its evidence level: **Strong evidence** (studies tie it to AI citations or crawling), **Likely helps** (plausible, with weaker evidence) or **Hygiene / informational** (basic page health, or little evidence it moves AI citations). The level explains a signal; it doesn't change its weight. A check left out of the score says **Not in the score**. **Issues only** hides the passing ones. Open a signal to see:\n\n- the **Finding**: what this audit saw on the page, when the check reports it;\n- what the signal measures, and **Why** it matters to AI engines;\n- the **Recommended fix** written for this page, or the general **Fix** for signals without one. Recommended fixes follow the brand's rules from **Settings › Content › Brand rules**; the score doesn't change."
+        },
+        {
+          "heading": "Section length",
+          "text": "Under **Content**, each H2 or H3 starts a section. The heading and the introduction before the first section do not count. A section passes the length check with 50–400 words, or with more than 400 words if it includes a list or table.\n\nThe signal passes when at least 70% of sections qualify, warns at 40% to under 70%, and fails below 40%. It stays unscored with fewer than three sections or when Readability cannot count words in the page language. The evidence names the shortest and longest sections by heading so you can find passages to expand, merge or split."
         },
         {
           "heading": "Readability",

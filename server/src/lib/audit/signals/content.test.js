@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as cheerio from 'cheerio';
-import { productDescriptionOpening } from './content.js';
+import { productDescriptionOpening, sectionLength } from './content.js';
 
 /**
  * #1279: on a product page, the description's first 40 words or 250
@@ -81,5 +81,72 @@ describe('productDescriptionOpening', () => {
     expect(
       productDescriptionOpening.evaluate(page(productLd({ name: 'Acme Trail Shoe' }))).status,
     ).toBe('na');
+  });
+});
+
+describe('sectionLength', () => {
+  const paragraph = (n) => `<p>${'word '.repeat(n)}</p>`;
+  const audit = (sections, lang = 'en') => {
+    const content = sections
+      .map((section, i) => {
+        const tag = i % 2 ? 'h3' : 'h2';
+        return `<${tag}>Topic ${i + 1}</${tag}>${typeof section === 'number' ? paragraph(section) : section}`;
+      })
+      .join('');
+    const html = `<html lang="${lang}"><body><nav><h2>Outside</h2></nav>
+      <main><article><h1>Guide</h1>${paragraph(90)}${content}</article></main></body></html>`;
+    return sectionLength.evaluate({
+      html,
+      $: cheerio.load(html),
+      url: 'https://example.com/',
+      text: '',
+    });
+  };
+
+  it('counts H2 and H3 bodies without the lead or heading words, including both bounds', () => {
+    expect(audit([49, 50, 400, 401])).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: {
+        sections: 4,
+        inRange: 2,
+        shortest: { heading: 'Topic 1', words: 49 },
+        longest: { heading: 'Topic 4', words: 401 },
+      },
+    });
+  });
+
+  it.each([
+    [7, 'pass', 1],
+    [6, 'warn', 0.5],
+    [4, 'warn', 0.5],
+    [3, 'fail', 0],
+  ])('scores %i of ten sections without rounding', (good, status, score) => {
+    expect(audit(Array.from({ length: 10 }, (_, i) => (i < good ? 80 + i : 21 + i)))).toMatchObject(
+      { status, score },
+    );
+  });
+
+  it('allows long lists and tables only in the section that contains them', () => {
+    const result = audit([
+      paragraph(402) + '<ul><li>one two</li></ul>',
+      paragraph(403) + '<table><tr><td>value</td></tr></table>',
+      404,
+      '<ol><li>short</li></ol>',
+    ]);
+    expect(result).toMatchObject({ status: 'warn', evidence: { sections: 4, inRange: 2 } });
+  });
+
+  it('keeps empty sections and counts unbroken words consistently with readability', () => {
+    expect(audit(['', `<p>${'co-operate '.repeat(49)}</p>`, 80])).toMatchObject({
+      status: 'fail',
+      evidence: { inRange: 1, shortest: { heading: 'Topic 1', words: 0 } },
+    });
+  });
+
+  it('leaves short pages and languages without word spacing unscored', () => {
+    for (const page of [audit([70, 81]), audit([65, 70, 80], 'zh-CN')]) {
+      expect(page).toMatchObject({ status: 'na', score: null });
+    }
   });
 });

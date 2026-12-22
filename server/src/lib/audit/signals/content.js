@@ -49,6 +49,47 @@ export const readability = {
   },
 };
 
+export const SECTION_LENGTH = {
+  minSections: 3,
+  minWords: 50,
+  maxWords: 400,
+  pass: 0.7,
+  warn: 0.4,
+};
+
+export const sectionLength = {
+  key: 'section-length',
+  evaluate(ctx) {
+    const { sections, language, tooLarge } = pageProse(ctx);
+    const na = (reason) => ({ status: 'na', score: null, evidence: { reason } });
+    if (tooLarge) return na('page too large to read');
+    if (UNSPACED.has(language)) return na('words are not counted in this language yet');
+    const { minSections, minWords, maxWords, pass, warn } = SECTION_LENGTH;
+    if (sections.length < minSections) return na(`fewer than ${minSections} sections`);
+
+    let shortest = sections[0];
+    let longest = sections[0];
+    let inRange = 0;
+    for (const section of sections) {
+      if (section.words < shortest.words) shortest = section;
+      if (section.words > longest.words) longest = section;
+      if (section.words >= minWords && (section.words <= maxWords || section.structured)) inRange++;
+    }
+    const share = inRange / sections.length;
+    const describe = ({ heading, words }) => ({ heading, words });
+    return {
+      status: share >= pass ? 'pass' : share >= warn ? 'warn' : 'fail',
+      score: share >= pass ? 1 : share >= warn ? 0.5 : 0,
+      evidence: {
+        sections: sections.length,
+        inRange,
+        shortest: describe(shortest),
+        longest: describe(longest),
+      },
+    };
+  },
+};
+
 export const length = {
   key: 'length',
   evaluate(ctx) {
@@ -136,4 +177,10 @@ export const productDescriptionOpening = {
   },
 };
 
-export const contentSignals = [readability, length, youtubeEmbed, productDescriptionOpening];
+export const contentSignals = [
+  readability,
+  sectionLength,
+  length,
+  youtubeEmbed,
+  productDescriptionOpening,
+];
