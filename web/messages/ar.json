@@ -19775,6 +19775,11 @@
     "workFilter": {
       "all": "كل العمل"
     },
+    "moreFilters": {
+      "label": "المزيد",
+      "title": "مزيد من عوامل التصفية",
+      "active": "يوجد عامل تصفية مفعّل في المزيد"
+    },
     "suggestButton": {
       "label": "اقتراح مطالبات",
       "ready": "{count} جاهزة",

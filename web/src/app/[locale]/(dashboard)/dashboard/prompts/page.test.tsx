@@ -1849,8 +1849,10 @@ describe('the tabs, in one row', () => {
       '[data-action="prompts.suggestPrompts"]',
     )!;
     expect(suggest.textContent).toBe('Suggest prompts99 ready');
-    // In the filter row, after Columns.
-    expect(suggest.previousElementSibling?.textContent).toContain('Columns');
+    // On the filters' line with Columns, pinned at its right end.
+    const line = suggest.closest('[data-toolbar-filters]')!;
+    expect(line.textContent).toContain('Columns');
+    expect(line.lastElementChild).toBe(suggest);
     await act(async () => suggest.click());
     expect(window.location.pathname).toBe('/dashboard/prompts/suggestions');
     expect(container.querySelector('[data-testid="suggestions-tab"]')).not.toBeNull();
@@ -2809,24 +2811,48 @@ describe('the Prompt column: always readable, in full', () => {
     expect(row.textContent).not.toContain('Full text');
   });
 
-  it('keeps Columns on the filters’ line and puts the search last, at the right and wider (owner, 12 Dec 2026)', async () => {
+  it('puts the views and the search on the first line, Columns, the filters and Suggest prompts on the second (owner, 22 Dec 2026)', async () => {
     await render(false);
-    const row = container.querySelector('[data-filter-row]')!;
-    const search = row
+    const views = container.querySelector('[data-toolbar-views]')!;
+    const search = views
       .querySelector('input[placeholder="Search prompts…"]')!
       .closest('[data-search]')!;
-    expect(row.lastElementChild).toBe(search);
+    expect(views.querySelector('[role="group"]')).not.toBeNull();
+    expect(views.lastElementChild).toBe(search);
     expect(search.className).toContain('ms-auto');
-    expect(search.className).toContain('sm:w-80');
-    // Columns comes before it, on the filters' line.
-    const columns = [...row.querySelectorAll('button')].find((b) =>
+    expect(search.className).toContain('w-80');
+
+    const filters = container.querySelector('[data-toolbar-filters]')!;
+    // Neither line wraps.
+    expect(views.className).not.toContain('flex-wrap');
+    expect(filters.className).not.toContain('flex-wrap');
+    // Columns first, Suggest prompts last and pinned at the right.
+    const columns = [...filters.querySelectorAll('button')].find((b) =>
       b.textContent?.startsWith('Columns'),
     )!;
-    expect(columns.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      filters.firstElementChild?.contains(columns) || filters.firstElementChild === columns,
+    ).toBe(true);
+    const suggest = filters.querySelector('[data-action="prompts.suggestPrompts"]')!;
+    expect(filters.lastElementChild).toBe(suggest);
+    expect(suggest.className).toContain('ms-auto');
+    expect(suggest.className).toContain('shrink-0');
+    // The filters in order: Status, Performance, Stage, then Work, the first to move into More.
+    const keys = [...filters.querySelectorAll<HTMLElement>('[data-filter-key]')].map(
+      (el) => el.dataset.filterKey,
+    );
+    expect(keys).toEqual(['status', 'performance', 'stage', 'work']);
     // No filter keeps a fixed width: each is as wide as its choice.
-    for (const trigger of row.querySelectorAll('[data-slot="select-trigger"]')) {
+    for (const trigger of filters.querySelectorAll('[data-slot="select-trigger"]')) {
       expect(trigger.className).not.toMatch(/(^|\s)w-\d/);
     }
+  });
+
+  it('reads "Performance" on the Performance filter until a choice is picked', async () => {
+    await render(false);
+    const trigger = container.querySelector('[aria-label="Performance"]')!;
+    expect(trigger.textContent).toContain('Performance');
+    expect(trigger.textContent).not.toContain('All performance');
   });
 
   it('keeps the checkbox and the prompt pinned on the left, on the card’s background, at least 320px wide', async () => {

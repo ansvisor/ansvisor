@@ -19800,6 +19800,11 @@
     "workFilter": {
       "all": "Alle Arbeit"
     },
+    "moreFilters": {
+      "label": "Mehr",
+      "title": "Weitere Filter",
+      "active": "Ein Filter unter Mehr ist aktiv"
+    },
     "suggestButton": {
       "label": "Prompts vorschlagen",
       "ready": "{count} bereit",

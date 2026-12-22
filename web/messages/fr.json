@@ -19803,6 +19803,11 @@
     "workFilter": {
       "all": "Tout le travail"
     },
+    "moreFilters": {
+      "label": "Plus",
+      "title": "Plus de filtres",
+      "active": "Un filtre dans Plus est actif"
+    },
     "suggestButton": {
       "label": "Suggérer des prompts",
       "ready": "{count} prêts",

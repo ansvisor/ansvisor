@@ -19784,6 +19784,11 @@
     "workFilter": {
       "all": "Wszystkie prace"
     },
+    "moreFilters": {
+      "label": "Więcej",
+      "title": "Więcej filtrów",
+      "active": "Filtr w sekcji Więcej jest włączony"
+    },
     "suggestButton": {
       "label": "Zaproponuj prompty",
       "ready": "Gotowe: {count}",
