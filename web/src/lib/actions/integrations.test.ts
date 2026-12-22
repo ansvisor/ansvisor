@@ -7,22 +7,44 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const update = vi.hoisted(() => vi.fn());
+// A brands read: the filters it applied, then its rows.
+const brandsRead = vi.hoisted(() => ({ filters: [] as [string, unknown][], rows: [] as object[] }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) },
-    from: () => ({ update: () => ({ eq: update }) }),
+    from: () => ({
+      update: () => ({ eq: update }),
+      select: () => {
+        const chain = {
+          eq: (column: string, value: unknown) => {
+            brandsRead.filters.push([column, value]);
+            return chain;
+          },
+          order: async () => ({ data: brandsRead.rows, error: null }),
+        };
+        return chain;
+      },
+    }),
   }),
 }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: async () => {} }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'https://api.example' }));
 
-const { disconnectIntegration, getMerchantCenterOffered, setBrandGaProperty, setBrandGscProperty } =
-  await import('./integrations');
+const {
+  disconnectIntegration,
+  getGaBrandMappings,
+  getGscBrandMappings,
+  getMerchantCenterOffered,
+  setBrandGaProperty,
+  setBrandGscProperty,
+} = await import('./integrations');
 
 const fetchMock = vi.fn();
 beforeEach(() => {
   fetchMock.mockReset();
   update.mockReset().mockResolvedValue({ error: null });
+  brandsRead.filters = [];
+  brandsRead.rows = [];
   vi.stubGlobal('fetch', fetchMock);
 });
 
@@ -82,5 +104,21 @@ describe('integrations actions', () => {
       "isn't on the Google Search Console account",
     );
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it('leaves the demo brand out of the Search Console and GA4 brand lists', async () => {
+    brandsRead.rows = [
+      { id: 'b1', name: 'Acme', gsc_property: null, ga_property_id: '123', brand_domains: [] },
+    ];
+    expect(await getGscBrandMappings()).toEqual([
+      { brandId: 'b1', brandName: 'Acme', gscProperty: null, domains: [] },
+    ]);
+    expect(brandsRead.filters).toEqual([['is_demo', false]]);
+
+    brandsRead.filters = [];
+    expect(await getGaBrandMappings()).toEqual([
+      { brandId: 'b1', brandName: 'Acme', gaPropertyId: '123', domains: [] },
+    ]);
+    expect(brandsRead.filters).toEqual([['is_demo', false]]);
   });
 });

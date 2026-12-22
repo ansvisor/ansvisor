@@ -251,9 +251,10 @@ export function SlackCard() {
   const posting = state === 'connected' && !!shown?.channel;
   const workspaceName = shown?.workspace?.label ?? t('unnamedWorkspace');
   const brandName = brand?.name ?? '';
+  // The other brands' names, the demo brand never among them.
   const otherBrands = (ids: string[]) =>
     ids
-      .map((id) => brands.find((b) => b.id === id)?.name)
+      .map((id) => brands.find((b) => b.id === id && !b.isDemo)?.name)
       .filter((name): name is string => Boolean(name));
 
   // Its state for its card on Settings › Integrations, as this card reads it.
