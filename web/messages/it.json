@@ -17381,22 +17381,13 @@
       "synced": "Da HubSpot, sincronizzato {when}.",
       "native": "HubSpot conta anche {contacts, plural, one {# contatto} other {# contatti}} dalla sua sorgente Referral IA sui tuoi domini, con {deals, plural, one {# trattativa} other {# trattative}} e {revenue} vinte. Ansvisor non li ha contrassegnati, quindi non sono inclusi nelle cifre sopra.",
       "states": {
-        "lockedTitle": "Incluso con {plan}",
-        "lockedBody": "Scopri i contatti, le trattative e le entrate generate dalla tua Visibilità IA, per motore e pagina.",
-        "upgrade": "Effettua l'upgrade",
-        "askAdmin": "Chiedi a un Amministratore di effettuare l'upgrade.",
-        "notConnectedTitle": "HubSpot non è collegato",
-        "notConnectedBody": "Collega HubSpot per scoprire quali contatti, trattative ed entrate le risposte dell'IA portano a {brand}.",
-        "connect": "Collega in Impostazioni",
-        "notConnectedMember": "Gli amministratori e i gestori possono collegarlo in Impostazioni › Integrazioni.",
         "noConsentTitle": "Il contrassegno dei contatti è disattivato",
         "noConsentBody": "Attiva il contrassegno dei contatti nella scheda di HubSpot in Impostazioni › Integrazioni per visualizzare questo report.",
         "openSettings": "Apri Impostazioni",
         "firstSyncTitle": "Lettura di HubSpot in corso",
         "firstSyncBody": "La prima lettura di HubSpot viene eseguita entro un giorno. Gli amministratori e i gestori possono avviarla subito con Sincronizza ora nella scheda di HubSpot.",
         "syncFailed": "L'ultima lettura di HubSpot non è riuscita. Consulta la scheda di HubSpot in Impostazioni › Integrazioni.",
-        "empty": "Nessun contatto o trattativa proveniente dall'IA in questo intervallo finora.",
-        "failed": "Impossibile caricare la pipeline generata dall'IA."
+        "empty": "Nessun contatto o trattativa proveniente dall'IA in questo intervallo finora."
       }
     },
     "ledger": {
@@ -17522,7 +17513,17 @@
       },
       "empty": {
         "title": "Nessun ordine, modulo o trattativa da visite IA in {range}",
-        "setupTitle": "Riempi il registro dei ricavi: 5 modi, 2 senza codice",
+        "setupTitleNoCode": "Riempi il registro dei ricavi: 2 modi senza codice",
+        "slimTitle": "Registro dei ricavi configurato:",
+        "otherWays": "Altri modi ({count})",
+        "whyEmpty": "Perché il registro è vuoto",
+        "hide": "Nascondi. Il menu … in alto lo riporta.",
+        "collapse": "Comprimi",
+        "progressInfo": "Perché basta un modo",
+        "menu": "Altro",
+        "menuShow": "Mostra i modi per tracciare i ricavi",
+        "menuHide": "Nascondi i modi per tracciare i ricavi",
+        "hideFailed": "Impossibile salvare. Riprova.",
         "visits": "{count, plural, one {# visita è arrivata} other {# visite sono arrivate}} da assistenti IA in {range}. Configura un modo per vedere quali sono diventate clienti.",
         "noVisits": "Configura un modo per vedere quali visite IA diventano clienti.",
         "readyBody": "Quello che hai configurato è qui sotto: i record compaiono qui man mano che i visitatori IA convertono. Un altro modo può portarne di più.",

@@ -17371,22 +17371,13 @@
       "synced": "HubSpotから取得、{when}に同期。",
       "native": "HubSpot独自の「AIによる参照トラフィック」ソースからも、対象ドメインで {contacts, plural, other {コンタクト # 件}}、{deals, plural, other {案件 # 件}}、成約収益 {revenue} がカウントされています。これらはAnsvisorでマークされていないため、上記の数値には含まれません。",
       "states": {
-        "lockedTitle": "{plan}で利用可能",
-        "lockedBody": "AIの視認性がもたらすコンタクト、取引、収益を、エンジンやページ別にご確認いただけます。",
-        "upgrade": "アップグレード",
-        "askAdmin": "管理者にアップグレードを依頼してください。",
-        "notConnectedTitle": "HubSpotが連携されていません",
-        "notConnectedBody": "HubSpotを連携して、AIの回答が{brand}にもたらすコンタクト、取引、収益を確認しましょう。",
-        "connect": "設定で連携する",
-        "notConnectedMember": "管理者およびマネージャーは「設定」›「連携」から接続できます。",
         "noConsentTitle": "コンタクトのマーク付与が無効です",
         "noConsentBody": "このレポートを表示するには、「設定」›「連携」のHubSpotカードでコンタクトのマーク付与をオンにしてください。",
         "openSettings": "設定を開く",
         "firstSyncTitle": "HubSpotを読み込み中",
         "firstSyncBody": "HubSpotの初回読み込みは1日以内に実行されます。管理者およびマネージャーは、HubSpotカードの「今すぐ同期」からすぐに開始できます。",
         "syncFailed": "HubSpotの前回の読み込みに失敗しました。「設定」›「連携」のHubSpotカードをご確認ください。",
-        "empty": "この期間にはAI起点と思われるコンタクトや取引はまだありません。",
-        "failed": "AI起点のパイプラインを読み込めませんでした。"
+        "empty": "この期間にはAI起点と思われるコンタクトや取引はまだありません。"
       }
     },
     "ledger": {
@@ -17512,7 +17503,17 @@
       },
       "empty": {
         "title": "{range}にAI経由の訪問からの注文、フォーム、案件はありません",
-        "setupTitle": "収益台帳を埋める：5つの方法（うち2つはコード不要）",
+        "setupTitleNoCode": "収益台帳を埋めましょう：2つの方法はコード不要",
+        "slimTitle": "収益台帳の設定済み：",
+        "otherWays": "その他の方法（{count}）",
+        "whyEmpty": "台帳が空の理由",
+        "hide": "非表示。上の … メニューで再表示できます。",
+        "collapse": "折りたたむ",
+        "progressInfo": "1つの方法で十分な理由",
+        "menu": "その他",
+        "menuShow": "収益の計測方法を表示",
+        "menuHide": "収益の計測方法を非表示",
+        "hideFailed": "保存できませんでした。もう一度お試しください。",
         "visits": "{range}にAIアシスタントから{count, plural, other {#件の訪問}}がありました。どれが顧客になったかを見るには、方法を1つ設定してください。",
         "noVisits": "どのAI経由の訪問が顧客になるかを見るには、方法を1つ設定してください。",
         "readyBody": "設定済みの方法は下にあります。AI経由の訪問者がコンバージョンすると、ここに記録が表示されます。別の方法を加えると、さらに記録が増えることがあります。",

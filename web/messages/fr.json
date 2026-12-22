@@ -17385,22 +17385,13 @@
       "synced": "Depuis HubSpot, synchronisé {when}.",
       "native": "HubSpot comptabilise également {contacts, plural, one {# contact} other {# contacts}} provenant de sa propre source Références IA sur vos domaines, avec {deals, plural, one {# transaction} other {# transactions}} et {revenue} gagnés. Ansvisor ne les a pas identifiés, ces données ne figurent donc pas dans les chiffres ci-dessus.",
       "states": {
-        "lockedTitle": "Inclus avec le forfait {plan}",
-        "lockedBody": "Consultez les contacts, transactions et revenus générés par votre Visibilité IA, par moteur et par page.",
-        "upgrade": "Mettre à niveau",
-        "askAdmin": "Demandez à un Administrateur de mettre à niveau.",
-        "notConnectedTitle": "HubSpot n'est pas connecté",
-        "notConnectedBody": "Connectez HubSpot pour voir quels contacts, transactions et revenus les réponses IA apportent à {brand}.",
-        "connect": "Connecter dans les Paramètres",
-        "notConnectedMember": "Les administrateurs et gestionnaires le connectent dans Paramètres › Intégrations.",
         "noConsentTitle": "Le marquage des contacts est désactivé",
         "noConsentBody": "Activez le marquage des contacts sur la carte HubSpot dans Paramètres › Intégrations pour afficher ce rapport.",
         "openSettings": "Ouvrir les Paramètres",
         "firstSyncTitle": "Lecture de HubSpot en cours",
         "firstSyncBody": "La première lecture de HubSpot s'exécute dans un délai d'un jour. Les administrateurs et gestionnaires peuvent la lancer dès maintenant avec « Synchroniser maintenant » sur la carte HubSpot.",
         "syncFailed": "La dernière lecture de HubSpot a échoué. Consultez la carte HubSpot dans Paramètres › Intégrations.",
-        "empty": "Aucun contact ou transaction issu de l'IA sur cette période pour le moment.",
-        "failed": "Impossible de charger le pipeline issu de l'IA."
+        "empty": "Aucun contact ou transaction issu de l'IA sur cette période pour le moment."
       }
     },
     "ledger": {
@@ -17526,7 +17517,17 @@
       },
       "empty": {
         "title": "Aucune commande, aucun formulaire ni aucune transaction issus de visites IA sur {range}",
-        "setupTitle": "Remplissez votre registre des revenus : 5 moyens, dont 2 sans code",
+        "setupTitleNoCode": "Remplissez votre registre des revenus : 2 moyens sans code",
+        "slimTitle": "Registre des revenus configuré :",
+        "otherWays": "Autres moyens ({count})",
+        "whyEmpty": "Pourquoi le registre est vide",
+        "hide": "Masquer. Le menu … ci-dessus le réaffiche.",
+        "collapse": "Réduire",
+        "progressInfo": "Pourquoi un seul moyen suffit",
+        "menu": "Plus",
+        "menuShow": "Afficher les moyens de suivre les revenus",
+        "menuHide": "Masquer les moyens de suivre les revenus",
+        "hideFailed": "Impossible d'enregistrer. Réessayez.",
         "visits": "{count, plural, one {# visite est venue} other {# visites sont venues}} d'assistants IA sur {range}. Configurez un moyen pour voir lesquelles sont devenues des clients.",
         "noVisits": "Configurez un moyen pour voir quelles visites IA deviennent des clients.",
         "readyBody": "Ce que vous avez configuré figure ci-dessous : les enregistrements apparaissent ici à mesure que les visiteurs IA convertissent. Un autre moyen peut en apporter davantage.",

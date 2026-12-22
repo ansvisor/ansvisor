@@ -122,6 +122,8 @@ export function RevenueLedgerSection({
   canConnect,
   onConnected,
   conversionsEnabled,
+  setupHidden,
+  onHideSetup,
   exportActions,
 }: {
   brandId: string;
@@ -136,6 +138,10 @@ export function RevenueLedgerSection({
   onConnected: () => void;
   /** Whether the brand follows AI visitors to conversions (CE-017). */
   conversionsEnabled: boolean;
+  /** Whether the person hid the ways to track revenue (useLedgerSetupHidden); null while it reads. */
+  setupHidden: boolean | null;
+  /** The ways' ×: the tab's … menu shows them again. */
+  onHideSetup: () => void;
   /** The ledger's Excel / CSV buttons (AT-015). */
   exportActions?: ReactNode;
 }) {
@@ -209,6 +215,8 @@ export function RevenueLedgerSection({
         canConnect={canConnect}
         onConnected={onConnected}
         conversionsEnabled={conversionsEnabled}
+        hidden={setupHidden}
+        onHide={onHideSetup}
       />
     );
   } else {

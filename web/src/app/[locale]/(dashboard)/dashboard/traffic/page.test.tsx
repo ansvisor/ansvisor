@@ -59,6 +59,12 @@ vi.mock('./_kpis', () => ({ TrafficKpis: stub('TrafficKpis') }));
 vi.mock('./_google-trend', () => ({ GoogleTrendView: stub('GoogleTrendView') }));
 vi.mock('./_pages-card', () => ({ PagesCard: stub('PagesCard') }));
 vi.mock('./_revenue-ledger', () => ({ RevenueLedgerSection: stub('RevenueLedgerSection') }));
+vi.mock('./_ledger-setup', () => ({
+  LedgerSetupMenu: () => <button type="button" data-slot="ledger-setup-menu" />,
+}));
+vi.mock('./_use-ledger-setup-hidden', () => ({
+  useLedgerSetupHidden: () => ({ hidden: false, hide: () => {}, show: () => {} }),
+}));
 vi.mock('./_change-revenue', () => ({ ChangeRevenueCard: stub('ChangeRevenueCard') }));
 vi.mock('./_conversions', () => ({ ConversionsSection: stub('ConversionsSection') }));
 vi.mock('./_ai-pipeline', () => ({ AiPipelineSection: stub('AiPipelineSection') }));
@@ -274,6 +280,14 @@ describe('the tabs’ row', () => {
     expect(
       [...document.body.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent),
     ).toEqual(['Excel (.xlsx)Whole page, one sheet per section', 'CSV (.zip)One CSV per section']);
+  });
+
+  it('holds the Revenue ledger’s … menu on its tab only', async () => {
+    await render('/dashboard/traffic?tab=conversions');
+    const row = () => container.querySelector('[data-slot="traffic-actions"]')!;
+    expect(row().querySelector('[data-slot="ledger-setup-menu"]')).not.toBeNull();
+    await act(async () => tab('Pages').click());
+    expect(row().querySelector('[data-slot="ledger-setup-menu"]')).toBeNull();
   });
 
   it('titles the trend chart from the messages, for the range picked (2026-11-30)', async () => {

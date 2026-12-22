@@ -1265,11 +1265,11 @@
         "pipeline by ai engine"
       ],
       "plan": "growth",
-      "updated": "2026-12-12",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
-          "text": "**AI-sourced pipeline**, on the **Revenue ledger** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above."
+          "text": "**AI-sourced pipeline**, on the **Revenue ledger** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above. Until HubSpot is connected, the section doesn't show: connect it in **Settings › Integrations**."
         },
         {
           "heading": "What the numbers mean",
@@ -1365,6 +1365,8 @@
         "no-code conversions",
         "empty revenue ledger",
         "set up the revenue ledger",
+        "hide the revenue ledger setup",
+        "other ways",
         "ai revenue on changed pages",
         "revenue before and after a change"
       ],
@@ -1390,11 +1392,12 @@
         "track conversions without code",
         "why is my revenue ledger empty",
         "how do I fill the revenue ledger",
+        "bring back the ways to track revenue",
         "did my change bring revenue",
         "orders after a change"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -1446,7 +1449,11 @@
         },
         {
           "heading": "When the ledger is empty",
-          "text": "With nothing in the range, the **Revenue ledger** tab lists the five ways to fill it, the two with no code first:\n\n- **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.\n- **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.\n- **Forms and the conversion call**: turn conversions on and put the new tag on your site.\n- **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.\n- **HubSpot deals**: connect HubSpot, on the Growth plan or above.\n\nEach way shows its state (**Set up**, **Waiting** or **Not set up**) and a button to where it's set up. Under the list, how many are set up, such as **1 way set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons."
+          "text": "With nothing in the range, the **Revenue ledger** tab lists the ways to fill it, the two with no code first:\n\n- **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.\n- **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.\n- **Forms and the conversion call**: turn conversions on and put the new tag on your site.\n- **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.\n\n**HubSpot deals** (Growth plan or above), and a way your plan or server doesn't offer, wait under **Other ways**: click it to open them. Each way shows its state (**Set up**, **Waiting** or **Not set up**) and a button to where it's set up. Admins and managers get the buttons. One way is enough: more than one never counts the same customer twice."
+        },
+        {
+          "heading": "Once a way is set up",
+          "text": "The card then opens as one line, such as **Revenue ledger set up: Google Analytics key events · Other ways (4)**. Click it to see the ways set up, with the others under **Other ways**.\n\nTo hide the card, click **×**. It stays hidden for you on that brand, on every device. To bring it back, open the **…** menu beside **Export** on the **Revenue ledger** tab and choose **Show ways to track revenue**."
         },
         {
           "heading": "Google Analytics key events in the ledger",
