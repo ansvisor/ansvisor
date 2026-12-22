@@ -41,9 +41,9 @@ A line above the list says where your suggestions come from now: your AI answers
 
 **Details** opens each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**. Hide the line with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
 
-## Discover new areas
+## Discover new growth areas
 
-Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back.
+Above the list, admins and managers see **Discover new growth areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back.
 
 ## Add a topic with its prompts
 

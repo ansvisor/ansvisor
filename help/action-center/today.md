@@ -130,7 +130,7 @@ On Mondays, once the brand has a full week of answers, **Last week** sums up vis
 
 ## Open a new area
 
-In a brand's first two weeks, admins and managers may see **Next step: Open a new area** under the focus, when topic ideas are waiting on **Prompts › Suggestions**. It says how many of your catalog's categories no topic covers, or names the ideas. **See topic ideas** opens **Discover new areas**, where one click adds a topic with its prompts; the first answers come within 24 hours. **Not now** hides it for you for 30 days. From the third week, **New area to track** takes its place.
+In a brand's first two weeks, admins and managers may see **Next step: Open a new area** under the focus, when topic ideas are waiting on **Prompts › Suggestions**. It says how many of your catalog's categories no topic covers, or names the ideas. **See topic ideas** opens **Discover new growth areas**, where one click adds a topic with its prompts; the first answers come within 24 hours. **Not now** hides it for you for 30 days. From the third week, **New area to track** takes its place.
 
 ## New area to track
 

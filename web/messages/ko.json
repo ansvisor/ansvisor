@@ -18720,7 +18720,7 @@
       "newSuggestionsTitle": "새 Prompt 제안 받기"
     },
     "discover": {
-      "title": "새 영역 찾기",
+      "title": "새 성장 영역 찾기",
       "count": "{count, plural, other {아이디어 #개}}",
       "refresh": "새 토픽 아이디어 받기",
       "refreshing": "토픽을 찾는 중…",

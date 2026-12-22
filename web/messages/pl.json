@@ -18739,7 +18739,7 @@
       "newSuggestionsTitle": "Pobierz nowe sugestie promptów"
     },
     "discover": {
-      "title": "Odkryj nowe obszary",
+      "title": "Odkryj nowe obszary wzrostu",
       "count": "{count, plural, one {# pomysł} few {# pomysły} many {# pomysłów} other {# pomysłu}}",
       "refresh": "Pobierz nowe pomysły na tematy",
       "refreshing": "Szukanie tematów…",

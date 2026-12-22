@@ -18730,7 +18730,7 @@
       "newSuggestionsTitle": "احصل على اقتراحات Prompts جديدة"
     },
     "discover": {
-      "title": "اكتشف مجالات جديدة",
+      "title": "اكتشف مجالات نمو جديدة",
       "count": "{count, plural, zero {لا أفكار} one {فكرة واحدة} two {فكرتان} few {# أفكار} many {# فكرة} other {# فكرة}}",
       "refresh": "احصل على أفكار مواضيع جديدة",
       "refreshing": "جارٍ البحث عن مواضيع…",

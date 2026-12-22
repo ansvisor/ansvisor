@@ -85,6 +85,14 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PromptBoard } from '@/components/prompts/prompt-board';
 import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
+import { MapPin, SquareKanban, Table2, type LucideIcon } from 'lucide-react';
+
+/** Each view's icon on the Table · Locations · Board switch. */
+const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
+  table: Table2,
+  locations: MapPin,
+  board: SquareKanban,
+};
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
@@ -4562,25 +4570,30 @@ function AllPromptsTab({
             <div
               role="group"
               aria-label={tLocations('view')}
-              className="inline-flex gap-0.5 rounded-full p-0.5 bg-transparent dark:bg-muted/40"
+              // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
+              className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
             >
-              {PROMPT_LAYOUTS.map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={layout === l}
-                  onClick={() => changeLayout(l)}
-                  // Read ahead, so the Locations view opens on its data.
-                  onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
-                  onFocus={l === 'locations' ? prefetchLocations : undefined}
-                  className={cn(
-                    'h-7 rounded-full px-3 text-xs transition-colors',
-                    layout === l ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                  )}
-                >
-                  {l === 'board' ? tBoard('layout') : tLocations(l)}
-                </button>
-              ))}
+              {PROMPT_LAYOUTS.map((l) => {
+                const Icon = LAYOUT_ICONS[l];
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={layout === l}
+                    onClick={() => changeLayout(l)}
+                    // Read ahead, so the Locations view opens on its data.
+                    onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
+                    onFocus={l === 'locations' ? prefetchLocations : undefined}
+                    className={cn(
+                      'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
+                      layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {l === 'board' ? tBoard('layout') : tLocations(l)}
+                  </button>
+                );
+              })}
             </div>
             {/* A small search button at the right that opens the field (owner, 22 Dec 2026). */}
             <div data-search className="ms-auto flex min-w-0 shrink justify-end">

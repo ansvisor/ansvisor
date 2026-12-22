@@ -162,7 +162,7 @@ describe('DiscoverTopicsCard', () => {
   it('shows the catalog ideas first, two of ten, then all and back', async () => {
     await render();
 
-    expect(card()?.textContent).toContain('Discover new areas');
+    expect(card()?.textContent).toContain('Discover new growth areas');
     expect(card()?.textContent).toContain('10 ideas');
     expect(ideaNames()).toEqual(['School uniforms', 'Kids swimwear']);
     expect(card()?.textContent).toContain('From your catalog');

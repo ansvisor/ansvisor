@@ -4,7 +4,7 @@ route: /dashboard/prompts/fan-outs
 keywords: [query fan-out, words ai adds, added words, kept words, dropped words, on your site, fan-outs, searches behind answers, copilot, perplexity, by prompt, high frequency, times searched, track a sub-query]
 synonyms: [sub-queries, background searches, AI search queries, what the AI searched, not shared, about query fan-out]
 plan: all
-updated: 2026-12-21
+updated: 2026-12-22
 last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
@@ -15,7 +15,7 @@ Behind an answer, an AI engine can run searches of its own. The **Fan-outs** tab
 
 ## Words AI adds to your prompts
 
-Above the list, **Words AI adds to your prompts** reads the words of AI's searches against your prompts' own words. Four cards show **Answers that searched**, **Searches per answer**, **Words AI added** (in 10% of searches or more) and how many of those are **On your pages**. Below, **Added**, **Kept** and **Dropped** list the words by the share of searches that carry them; point at a word to see its searches and prompts. For an added word, **On your site** counts the pages your Site Audit checked that carry it; a year shows a dash. When no checked page carries it, **Create** opens New content to write a page for the prompt AI searched it for.
+Above the list, **Words AI adds to your prompts** reads the words of AI's searches against your prompts' own words. It starts folded; click its title to open it, and it stays open on your next visits until you fold it again. Four cards show **Answers that searched**, **Searches per answer**, **Words AI added** (in 10% of searches or more) and how many of those are **On your pages**. Below, **Added**, **Kept** and **Dropped** list the words by the share of searches that carry them; point at a word to see its searches and prompts. For an added word, **On your site** counts the pages your Site Audit checked that carry it; a year shows a dash. When no checked page carries it, **Create** opens New content to write a page for the prompt AI searched it for.
 
 ## Which engines share their searches
 

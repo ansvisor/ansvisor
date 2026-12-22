@@ -18744,7 +18744,7 @@
       "newSuggestionsTitle": "新しいPromptの提案を取得"
     },
     "discover": {
-      "title": "新しい領域を見つける",
+      "title": "新しい成長領域を見つける",
       "count": "{count, plural, other {#件のアイデア}}",
       "refresh": "新しいトピックのアイデアを取得",
       "refreshing": "トピックを探しています…",

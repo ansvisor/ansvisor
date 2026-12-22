@@ -18754,7 +18754,7 @@
       "newSuggestionsTitle": "Ottieni nuovi suggerimenti di prompt"
     },
     "discover": {
-      "title": "Scopri nuove aree",
+      "title": "Scopri nuove aree di crescita",
       "count": "{count, plural, one {# idea} other {# idee}}",
       "refresh": "Ottieni nuove idee di argomenti",
       "refreshing": "Ricerca argomenti…",

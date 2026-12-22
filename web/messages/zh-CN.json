@@ -18693,7 +18693,7 @@
       "newSuggestionsTitle": "获取新的 Prompt 建议"
     },
     "discover": {
-      "title": "发现新领域",
+      "title": "发现新的增长领域",
       "count": "{count, plural, other {# 个想法}}",
       "refresh": "获取新的主题想法",
       "refreshing": "正在查找主题…",
