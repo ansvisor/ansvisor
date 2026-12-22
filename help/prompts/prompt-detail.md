@@ -1,17 +1,23 @@
 ---
 title: A prompt's own page and its real demand
 route: /dashboard/prompts/tracked
-keywords: [prompt page, prompt detail, demand, demand bars, google keywords, google searches a month, signal level, google trends, people also ask, search console, ai searches a month, where is the volume]
+keywords: [prompt page, prompt detail, highlight names, highlighted answer, brand marked in answer, competitors marked, find my brand in the answer, demand, demand bars, google keywords, google searches a month, signal level, google trends, people also ask, search console, ai searches a month, where is the volume]
 synonyms: [single prompt view, is this asked for real, real demand, prompt results]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
 Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions and citations, and right below them its AI answers on each platform (**Platform Results**). **See AI answers**, in a prompt's row menu on Tracked Prompts or in its positions panel, opens the page on those answers. At the bottom, **Demand · is this asked for real?** shows measured signals of whether people really ask it.
+
+## Your brand and competitors in the answer
+
+In a full AI answer, your brand's names, its other names included, get a solid mark and the competitors tracked in that answer a grey one, so you can find them without reading everything. Names are found as tracking counts them: whole words, in any capitalization and any language. Code and link addresses are left as written.
+
+A key above the answer shows the two marks. Untick **Highlight names** to read the answer without them; its **(i)** explains the marks. The same marks show wherever an answer opens in full: on a prompt's page, in the **Answers** tab of the **Visibility Breakdown** panel and on an answer's own page.
 
 ## The four demand signals
 

@@ -91,7 +91,14 @@
     "showLess": "收起",
     "showFull": "显示完整回复",
     "citations": "引用来源（{count}）",
-    "fanOut": "查询 fan-out（{count}）"
+    "fanOut": "查询 fan-out（{count}）",
+    "highlight": {
+      "toggle": "突出显示名称",
+      "infoLabel": "关于突出显示",
+      "info": "您品牌的名称以实色标记，此回答中跟踪的竞争对手以灰色标记。名称按跟踪的计数方式匹配：完整单词，不区分大小写。",
+      "legendBrand": "您的品牌",
+      "legendCompetitor": "竞争对手"
+    }
   },
   "serverErrors": {
     "invalid": "提交未成功：其中有内容无效。请检查后重试。",

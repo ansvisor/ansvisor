@@ -91,7 +91,14 @@
     "showLess": "Mostra meno",
     "showFull": "Mostra risposta completa",
     "citations": "Citazioni ({count})",
-    "fanOut": "Query fan-out ({count})"
+    "fanOut": "Query fan-out ({count})",
+    "highlight": {
+      "toggle": "Evidenzia i nomi",
+      "infoLabel": "Informazioni sull'evidenziazione",
+      "info": "I nomi del tuo brand hanno un'evidenziazione piena, i concorrenti monitorati in questa risposta una grigia. I nomi corrispondono come li conta il monitoraggio: parole intere, senza distinzione tra maiuscole e minuscole.",
+      "legendBrand": "Il tuo brand",
+      "legendCompetitor": "Concorrenti"
+    }
   },
   "serverErrors": {
     "invalid": "Operazione non riuscita: un elemento non è valido. Controlli e riprovi.",
