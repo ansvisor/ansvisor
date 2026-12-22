@@ -524,6 +524,50 @@ describe('AI bot access (SA-008)', () => {
     expect(cells().map(([text]) => text)).toContain('GPTBotAllowed');
   });
 
+  it('builds robots.txt rules from what the audit saw, and from a pasted file (#3479)', () => {
+    render([], {
+      signals: [
+        access({
+          liveTest: 'done',
+          control: 200,
+          bots: bots({ gptbot: { robots: 'blocked' } }),
+        }),
+      ],
+    });
+    open();
+    const builder = () => container.querySelector('[data-slot="robots-builder"]');
+    const output = () =>
+      container.querySelector('[data-slot="robots-builder-output"]')?.textContent ?? '';
+    const button = (label: string) =>
+      [...(builder()?.querySelectorAll('button') ?? [])].find((b) => b.textContent === label);
+    expect(output()).toBe('');
+    act(() => button('Build robots.txt rules')?.click());
+    // GPTBot starts kept out, as robots.txt keeps it out; the rest let in.
+    expect(output()).toContain('User-agent: GPTBot\nDisallow: /');
+    expect(output()).toContain('User-agent: ClaudeBot\n');
+    expect(builder()?.textContent).toContain('Training bots');
+
+    act(() => button('Block training bots only')?.click());
+    expect(output()).toContain(
+      'User-agent: GPTBot\nUser-agent: ClaudeBot\nUser-agent: Google-Extended\nDisallow: /',
+    );
+
+    const textarea = builder()?.querySelector('textarea') as HTMLTextAreaElement;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(
+        textarea,
+        'User-agent: *\nDisallow: /admin\n\nSitemap: https://example.com/sitemap.xml',
+      );
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(output().startsWith('User-agent: *\nDisallow: /admin\n\nSitemap:')).toBe(true);
+    expect(output()).toContain('User-agent: OAI-SearchBot');
+    // The bots the file lets in follow its * rules, now by name.
+    expect(output()).toContain('User-agent: Perplexity-User\nDisallow: /admin');
+    // The cells above stay the audit's.
+    expect(cells()).toHaveLength(6);
+  });
+
   it('shows an audit from before the live test as it was', () => {
     render([], {
       signals: [access({ aiBotsMentioned: ['gptbot'], blocked: true, blockedBots: ['gptbot'] })],

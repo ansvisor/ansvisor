@@ -11283,6 +11283,31 @@
         "allowed": "Autorisé"
       }
     },
+    "robotsBuilder": {
+      "toggle": "Créer des règles robots.txt",
+      "intro": "Choisissez quels bots d’IA peuvent lire votre site. Les bots de recherche et les lecteurs de réponses aident les réponses d’IA à citer vos pages ; les bots d’entraînement collectent du texte pour entraîner des modèles. Beaucoup de sites autorisent les deux premiers et bloquent les bots d’entraînement.",
+      "blockTraining": "Bloquer seulement les bots d’entraînement",
+      "type": {
+        "search": "Bots de recherche",
+        "user": "Lecteurs de réponses",
+        "training": "Bots d’entraînement"
+      },
+      "typeHint": {
+        "search": "Indexent les pages pour que les réponses d’IA puissent les citer.",
+        "user": "Ouvrent une page quand quelqu’un interroge une IA à son sujet.",
+        "training": "Collectent du texte pour entraîner des modèles d’IA."
+      },
+      "allowed": "Autorisé",
+      "blocked": "Bloqué",
+      "existingLabel": "Votre robots.txt actuel (facultatif)",
+      "existingPlaceholder": "Collez votre robots.txt ici",
+      "existingHint": "Collez-le pour garder vos autres règles : seuls les groupes des bots d’IA changent. Sinon, ajoutez les lignes ci-dessous à votre fichier. Rien n’est récupéré ni enregistré.",
+      "result": "Votre robots.txt",
+      "copy": "Copier",
+      "download": "Télécharger",
+      "copied": "Règles robots.txt copiées",
+      "explain": "Un bot bloqué reçoit \"Disallow: /\". Un bot autorisé garde ses propres règles, sinon suit vos règles \"User-agent: *\", sinon reçoit \"Allow: /\"."
+    },
     "notScored": "Non inclus dans le score",
     "formula": {
       "button": "Formule",

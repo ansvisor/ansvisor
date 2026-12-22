@@ -11279,6 +11279,31 @@
         "allowed": "Consentito"
       }
     },
+    "robotsBuilder": {
+      "toggle": "Crea regole robots.txt",
+      "intro": "Scegli quali bot di IA possono leggere il tuo sito. I bot di ricerca e i lettori di risposte aiutano le risposte dell’IA a citare le tue pagine; i bot di addestramento raccolgono testo per addestrare i modelli. Molti siti consentono i primi due e bloccano i bot di addestramento.",
+      "blockTraining": "Blocca solo i bot di addestramento",
+      "type": {
+        "search": "Bot di ricerca",
+        "user": "Lettori di risposte",
+        "training": "Bot di addestramento"
+      },
+      "typeHint": {
+        "search": "Indicizzano le pagine perché le risposte dell’IA possano citarle.",
+        "user": "Aprono una pagina quando qualcuno chiede a un’IA qualcosa su di essa.",
+        "training": "Raccolgono testo per addestrare modelli di IA."
+      },
+      "allowed": "Consentito",
+      "blocked": "Bloccato",
+      "existingLabel": "Il tuo robots.txt attuale (facoltativo)",
+      "existingPlaceholder": "Incolla qui il tuo robots.txt",
+      "existingHint": "Incollalo per mantenere le altre regole: cambiano solo i gruppi dei bot di IA. Senza, aggiungi le righe qui sotto al tuo file. Nulla viene scaricato o salvato.",
+      "result": "Il tuo robots.txt",
+      "copy": "Copia",
+      "download": "Scarica",
+      "copied": "Regole robots.txt copiate",
+      "explain": "Un bot bloccato riceve \"Disallow: /\". Un bot consentito mantiene le sue regole, altrimenti segue le tue regole \"User-agent: *\", altrimenti riceve \"Allow: /\"."
+    },
     "notScored": "Non incluso nel punteggio",
     "formula": {
       "button": "Formula",

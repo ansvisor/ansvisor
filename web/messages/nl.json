@@ -11270,6 +11270,31 @@
         "allowed": "Toegestaan"
       }
     },
+    "robotsBuilder": {
+      "toggle": "robots.txt-regels maken",
+      "intro": "Kies welke AI-bots je site mogen lezen. Zoekbots en antwoordophalers helpen AI-antwoorden je pagina's te citeren; trainingsbots verzamelen tekst om modellen te trainen. Veel sites laten de eerste twee toe en houden trainingsbots buiten.",
+      "blockTraining": "Alleen trainingsbots blokkeren",
+      "type": {
+        "search": "Zoekbots",
+        "user": "Antwoordophalers",
+        "training": "Trainingsbots"
+      },
+      "typeHint": {
+        "search": "Indexeren pagina's zodat AI-antwoorden ze kunnen citeren.",
+        "user": "Openen een pagina als iemand een AI ernaar vraagt.",
+        "training": "Verzamelen tekst om AI-modellen te trainen."
+      },
+      "allowed": "Toegestaan",
+      "blocked": "Geblokkeerd",
+      "existingLabel": "Je huidige robots.txt (optioneel)",
+      "existingPlaceholder": "Plak je robots.txt hier",
+      "existingHint": "Plak hem om je andere regels te behouden: alleen de groepen van de AI-bots veranderen. Zonder plak je de regels hieronder in je bestand. Er wordt niets opgehaald of opgeslagen.",
+      "result": "Je robots.txt",
+      "copy": "Kopiëren",
+      "download": "Downloaden",
+      "copied": "robots.txt-regels gekopieerd",
+      "explain": "Een geblokkeerde bot krijgt \"Disallow: /\". Een toegestane bot houdt zijn eigen regels, anders volgt hij je \"User-agent: *\"-regels, anders krijgt hij \"Allow: /\"."
+    },
     "notScored": "Niet meegerekend in de score",
     "formula": {
       "button": "Formule",

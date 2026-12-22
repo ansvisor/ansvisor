@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import type { AuditSignal } from '@/lib/actions/audits';
 import { cn } from '@/lib/utils';
+import { RobotsBuilder } from './robots-builder';
 
 /** The signal whose per-bot answers this shows. */
 export const BOT_ACCESS_SIGNAL = 'ai-bot-access';
@@ -53,7 +54,8 @@ function cellOf(bot: BotRow): { text: 'robots' | 'http' | 'noAnswer' | 'allowed'
  * AI bot access, opened in the report (Site Audit spec §6.3, SA-008): each
  * AI bot with the answer the page gave it, from robots.txt and from the live
  * test that asks the page as the bot, and the blocks only a CDN or firewall
- * explains. An audit from before the live test lists no bots.
+ * explains, and the robots.txt builder (#3479). An audit from before the
+ * live test lists no bots.
  */
 export function BotAccess({ signal }: { signal: AuditSignal }) {
   const t = useTranslations('audit.botAccess');
@@ -118,6 +120,7 @@ export function BotAccess({ signal }: { signal: AuditSignal }) {
         })}
       </ul>
       {liveTest ? <p className="text-xs">{t('note')}</p> : null}
+      <RobotsBuilder auditBots={bots} />
     </div>
   );
 }

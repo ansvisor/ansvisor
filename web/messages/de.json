@@ -11280,6 +11280,31 @@
         "allowed": "Erlaubt"
       }
     },
+    "robotsBuilder": {
+      "toggle": "robots.txt-Regeln erstellen",
+      "intro": "Wählen Sie, welche KI-Bots Ihre Website lesen dürfen. Such-Bots und Antwort-Abrufer helfen KI-Antworten, Ihre Seiten zu zitieren; Trainings-Bots sammeln Text, um Modelle zu trainieren. Viele Websites lassen die ersten beiden zu und sperren Trainings-Bots.",
+      "blockTraining": "Nur Trainings-Bots sperren",
+      "type": {
+        "search": "Such-Bots",
+        "user": "Antwort-Abrufer",
+        "training": "Trainings-Bots"
+      },
+      "typeHint": {
+        "search": "Indexieren Seiten, damit KI-Antworten sie zitieren können.",
+        "user": "Öffnen eine Seite, wenn jemand eine KI danach fragt.",
+        "training": "Sammeln Text, um KI-Modelle zu trainieren."
+      },
+      "allowed": "Erlaubt",
+      "blocked": "Gesperrt",
+      "existingLabel": "Ihre aktuelle robots.txt (optional)",
+      "existingPlaceholder": "Fügen Sie Ihre robots.txt hier ein",
+      "existingHint": "Fügen Sie sie ein, um Ihre übrigen Regeln zu behalten: Nur die Gruppen der KI-Bots ändern sich. Ohne sie fügen Sie die Zeilen unten Ihrer Datei hinzu. Nichts wird abgerufen oder gespeichert.",
+      "result": "Ihre robots.txt",
+      "copy": "Kopieren",
+      "download": "Herunterladen",
+      "copied": "robots.txt-Regeln kopiert",
+      "explain": "Ein gesperrter Bot erhält \"Disallow: /\". Ein erlaubter Bot behält seine eigenen Regeln, sonst folgt er Ihren \"User-agent: *\"-Regeln, sonst erhält er \"Allow: /\"."
+    },
     "notScored": "Nicht in der Bewertung",
     "formula": {
       "button": "Formel",

@@ -11245,6 +11245,31 @@
         "allowed": "허용됨"
       }
     },
+    "robotsBuilder": {
+      "toggle": "robots.txt 규칙 만들기",
+      "intro": "사이트를 읽을 수 있는 AI 봇을 고르세요. 검색 봇과 답변 수집 봇은 AI 답변이 페이지를 인용하도록 돕고, 학습 봇은 모델 학습용 텍스트를 수집합니다. 많은 사이트가 앞의 두 종류는 허용하고 학습 봇은 차단합니다.",
+      "blockTraining": "학습 봇만 차단",
+      "type": {
+        "search": "검색 봇",
+        "user": "답변 수집 봇",
+        "training": "학습 봇"
+      },
+      "typeHint": {
+        "search": "AI 답변이 인용할 수 있도록 페이지를 색인합니다.",
+        "user": "누군가 AI에 물으면 해당 페이지를 엽니다.",
+        "training": "AI 모델 학습용 텍스트를 수집합니다."
+      },
+      "allowed": "허용",
+      "blocked": "차단",
+      "existingLabel": "현재 robots.txt (선택)",
+      "existingPlaceholder": "여기에 robots.txt를 붙여 넣으세요",
+      "existingHint": "붙여 넣으면 다른 규칙은 그대로 두고 AI 봇 그룹만 바뀝니다. 붙여 넣지 않으면 아래 줄을 파일에 추가하세요. 아무것도 가져오거나 저장하지 않습니다.",
+      "result": "내 robots.txt",
+      "copy": "복사",
+      "download": "다운로드",
+      "copied": "robots.txt 규칙을 복사했습니다",
+      "explain": "차단한 봇에는 \"Disallow: /\"가 붙습니다. 허용한 봇은 자체 규칙을 유지하고, 없으면 \"User-agent: *\" 규칙을 따르며, 그것도 없으면 \"Allow: /\"가 붙습니다."
+    },
     "notScored": "점수 미반영",
     "formula": {
       "button": "산출 공식",

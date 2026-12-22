@@ -1,7 +1,7 @@
 /**
  * How the AI bot report names each bot and type (AT-011). The keys are the
  * bot list's (server/src/lib/ai-bots.json, AT-010): every bot there needs a
- * name here (ai-bot-names.test.ts checks).
+ * name and a type here (ai-bot-names.test.ts checks).
  */
 
 export const BOT_TYPES = ['training', 'search', 'user'] as const;
@@ -16,6 +16,21 @@ export const AI_BOT_NAMES: Record<string, string> = {
   'claude-user': 'Claude-User',
   perplexitybot: 'PerplexityBot',
   'perplexity-user': 'Perplexity-User',
+};
+
+/**
+ * Each bot's type, as the list has it: a training crawler, a search crawler
+ * or a fetcher a person's question sends (the robots.txt builder groups by it).
+ */
+export const AI_BOT_TYPES: Record<string, BotType> = {
+  gptbot: 'training',
+  'oai-searchbot': 'search',
+  'chatgpt-user': 'user',
+  claudebot: 'training',
+  'claude-searchbot': 'search',
+  'claude-user': 'user',
+  perplexitybot: 'search',
+  'perplexity-user': 'user',
 };
 
 /** A bot's name, or its key when it isn't known. */
