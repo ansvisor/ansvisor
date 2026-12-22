@@ -18796,6 +18796,12 @@
         "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
       },
       "refreshed": "Öneriler yenilendi",
+      "addedOnTop": "{added, plural, one {# yeni öneri} other {# yeni öneri}} en üstte. Önceki {earlier, plural, one {# öneri} other {# öneri}} aşağıda duruyor.",
+      "listFull": "Listenizde {max, number} öneri var. Bazılarını takibe alın ya da kapatın veya Tümünü temizle'yi kullanın, sonra yenilerini bulun.",
+      "batch": {
+        "newest": "Yeni · {when}",
+        "earlier": "Önceki · {when}"
+      },
       "dismissFailed": "Reddedilemedi",
       "title": "Prompt önerileri",
       "description": "Verilerinize ve sektör trendlerine dayalı AI destekli öneriler.",

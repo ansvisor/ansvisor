@@ -18719,6 +18719,12 @@
         "waiting": "{names} jest połączone, a pierwsza synchronizacja trwa. Sugestie z niego będą dostępne po jej zakończeniu, zwykle w ciągu kilku minut."
       },
       "refreshed": "Sugestie odświeżone",
+      "addedOnTop": "{added, plural, one {# nowa sugestia jest} few {# nowe sugestie są} many {# nowych sugestii jest} other {# nowej sugestii jest}} na górze. {earlier, plural, one {Wcześniejsza zostaje} other {Wcześniejsze (#) zostają}} poniżej.",
+      "listFull": "Twoja lista ma {max, number} sugestii. Śledź lub odrzuć niektóre albo użyj Wyczyść wszystko, a potem znajdź nowe.",
+      "batch": {
+        "newest": "Nowe · {when}",
+        "earlier": "Wcześniejsze · {when}"
+      },
       "dismissFailed": "Nie udało się odrzucić",
       "title": "Sugestie Promptów",
       "description": "Sugestie oparte na AI, bazujące na Twoich danych i trendach branżowych.",

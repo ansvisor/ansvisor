@@ -22,7 +22,11 @@ import {
 import { storeChoiceRule } from './setup-buying-questions.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { yearRule } from './current-year.js';
-import { isLiveBusinessHubRow } from './business-hub/topic-prompts.js';
+import {
+  BUSINESS_HUB_SOURCE,
+  isExpiredBusinessHubRow,
+  isLiveBusinessHubRow,
+} from './business-hub/topic-prompts.js';
 import {
   FUNNEL_STAGES,
   funnelStageOf,
@@ -164,6 +168,35 @@ const MIN_SUGGESTIONS = 15;
  */
 export const SUGGESTIONS_PER_REFRESH = 100;
 export const SUGGESTIONS_ON_SMALL_PLANS = 50;
+
+/**
+ * Suggestions a brand keeps waiting at most (owner, 2026-12-22): a new list
+ * joins the ones waiting instead of replacing them, so the list only grows
+ * until this, and a refresh writes no more than the room left.
+ */
+export const MAX_WAITING_SUGGESTIONS = 500;
+/** The waiting suggestions' texts a model call is shown, newest first, so it doesn't repeat them. */
+export const WAITING_SHOWN = 150;
+/** The refusal code of a refresh with no room left (MAX_WAITING_SUGGESTIONS). */
+export const LIST_FULL = 'list_full';
+
+/**
+ * The texts of the brand's suggestions waiting for a decision, newest first,
+ * without ChatGPT Business Hub's (they keep their own 30 days): every one,
+ * expired or not, since the list shows them all.
+ */
+export async function waitingSuggestionTexts(brandId) {
+  const { data, error } = await supabaseAdmin
+    .from('prompt_suggestions')
+    .select('suggested_text')
+    .eq('brand_id', brandId)
+    .eq('status', 'new')
+    .neq('source', BUSINESS_HUB_SOURCE)
+    .order('generated_at', { ascending: false })
+    .limit(MAX_WAITING_SUGGESTIONS);
+  if (error) throw error;
+  return (data ?? []).map((row) => row.suggested_text);
+}
 
 /**
  * How many suggestions a refresh writes on the plan (SUGGESTIONS_PER_REFRESH).
@@ -405,13 +438,25 @@ async function settleRating(log, reservation, { modelId, attempts, usage }) {
  * it, the brand's. `stage`, a funnel stage or "balanced" the person picked
  * (suggestion-funnel-stage.js), shapes how they are asked; without it, the
  * parts mix every intent, as before. `keep`: a top-up, whose waiting
- * suggestions stay (no comparison they ask is asked again).
+ * suggestions stay (no comparison they ask is asked again). `waitingTexts`:
+ * the suggestions still waiting, newest first; the model is shown up to
+ * WAITING_SHOWN of them so it doesn't write them again.
  */
 async function generateSuggestions(
   brandId,
-  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language, stage, plan = null, keep = false },
+  {
+    orgId,
+    log,
+    target = SUGGESTIONS_PER_REFRESH,
+    language,
+    stage,
+    plan = null,
+    keep = false,
+    waitingTexts = [],
+  },
 ) {
   const ctx = await loadSuggestionContext(brandId);
+  ctx.waitingTexts = waitingTexts.slice(0, WAITING_SHOWN);
   const langName = getLanguageName(language || ctx.brand.language);
 
   // Real Search Console demand (#648) — [] for brands without GSC, which
@@ -616,7 +661,14 @@ Description: ${ctx.brand.description || '(none)'}
 
 Existing tracked prompts (DO NOT duplicate these):
 ${ctx.existingPromptTexts.length ? ctx.existingPromptTexts.map((p, i) => `${i + 1}. ${p}`).join('\n') : '(none yet)'}
-
+${
+  ctx.waitingTexts?.length
+    ? `
+Suggestions already waiting for this brand's decision (DO NOT repeat or rephrase these):
+${ctx.waitingTexts.map((p, i) => `${i + 1}. ${p}`).join('\n')}
+`
+    : ''
+}
 Existing topics for this brand (prefer reusing):
 ${ctx.existingTopicNames.length ? ctx.existingTopicNames.join(', ') : '(none)'}
 
@@ -858,14 +910,11 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
   // Only then the rest of the old batch goes; one decided meanwhile stays.
   const refreshed = new Set([...byText.values()].map((row) => row.id));
   const rest = replaceable.filter((row) => !refreshed.has(row.id));
-  if (keep) {
-    return [
-      ...new Set(rows.map((row) => byText.get(textKey(row.suggested_text))).filter(Boolean)),
-      ...rest,
-      ...kept,
-    ];
-  }
-  const stale = rest.map((row) => row.id);
+  // A top-up or an added list keeps the old batch, all but Business Hub
+  // suggestions past their 30 days.
+  const stale = (keep ? rest.filter((row) => isExpiredBusinessHubRow(row, now)) : rest).map(
+    (row) => row.id,
+  );
   if (stale.length) {
     const { error } = await supabaseAdmin
       .from('prompt_suggestions')
@@ -875,17 +924,19 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
     if (error) log.warn({ err: error }, 'prompt-suggestions refresh: old batch not removed');
   }
 
+  const staleIds = new Set(stale);
   return [
     ...new Set(rows.map((row) => byText.get(textKey(row.suggested_text))).filter(Boolean)),
+    ...(keep ? rest.filter((row) => !staleIds.has(row.id)) : []),
     ...kept,
   ];
 }
 
 /**
  * Generates a fresh batch of prompt suggestions for the brand and puts it in
- * place of its undecided ones (replaceNewSuggestions). Shared by the Prompts
- * page's Refresh (routes/prompts.js) and the nightly run when every need has
- * an opportunity (auto-prompt-suggestions.js).
+ * place of its undecided ones (replaceNewSuggestions), or, with `append`,
+ * on top of them. Shared by the Prompts page's Find New Prompts
+ * (routes/prompts.js) and the nightly run (auto-prompt-suggestions.js).
  *
  * @param {string} brandId
  * @param {{ orgId: string, log: import('pino').Logger, plan?: object, language?: string, stage?: string }} opts
@@ -897,16 +948,35 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
  *   `keeping`: a top-up (suggestion-top-up.js), the undecided suggestions
  *   the brand has. They all stay, and the batch writes only the rest of
  *   the plan's list.
+ *   `append`: a new list joins the undecided ones (owner, 2026-12-22): they
+ *   all stay, below it, and the batch is the plan's list, up to the room
+ *   MAX_WAITING_SUGGESTIONS leaves. With no room, it throws 409 `list_full`
+ *   before anything is generated.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
 export async function refreshBrandSuggestions(
   brandId,
-  { orgId, log, plan, language, stage, keeping },
+  { orgId, log, plan, language, stage, keeping, append = false },
 ) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
-  const keep = typeof keeping === 'number';
   const fullList = suggestionTarget(orgPlan);
+  const waitingTexts = append ? await waitingSuggestionTexts(brandId) : [];
+  const room = MAX_WAITING_SUGGESTIONS - waitingTexts.length;
+  if (append && room <= 0) {
+    throw Object.assign(
+      new Error(
+        `The list holds ${MAX_WAITING_SUGGESTIONS} suggestions: dismiss or track some first.`,
+      ),
+      { status: 409, code: LIST_FULL },
+    );
+  }
+  const keep = append || typeof keeping === 'number';
+  const target = append
+    ? Math.min(fullList, room)
+    : keep
+      ? Math.max(1, fullList - keeping)
+      : fullList;
   const {
     suggestions,
     gscCandidates,
@@ -919,11 +989,12 @@ export async function refreshBrandSuggestions(
   } = await generateSuggestions(brandId, {
     orgId,
     log,
-    target: keep ? Math.max(1, fullList - keeping) : fullList,
+    target,
     language,
     stage,
     plan: orgPlan,
     keep,
+    waitingTexts,
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();

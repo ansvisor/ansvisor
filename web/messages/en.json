@@ -18446,6 +18446,12 @@
         "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
       },
       "refreshed": "Suggestions refreshed",
+      "addedOnTop": "{added, plural, one {# new suggestion is} other {# new suggestions are}} at the top. Your earlier {earlier, plural, one {one stays} other {# stay}} below.",
+      "listFull": "Your list holds {max, number} suggestions. Track or dismiss some, or use Clear All, then find new ones.",
+      "batch": {
+        "newest": "New · {when}",
+        "earlier": "Earlier · {when}"
+      },
       "dismissFailed": "Failed to dismiss",
       "title": "Prompt Suggestions",
       "description": "AI-driven suggestions based on your data and industry trends.",

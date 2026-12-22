@@ -18735,6 +18735,12 @@
         "waiting": "{names} ist verbunden, die erste Synchronisierung läuft. Vorschläge daraus sind nach Abschluss verfügbar, meist innerhalb weniger Minuten."
       },
       "refreshed": "Vorschläge aktualisiert",
+      "addedOnTop": "{added, plural, one {# neuer Vorschlag steht} other {# neue Vorschläge stehen}} oben. {earlier, plural, one {Der frühere bleibt} other {Die # früheren bleiben}} darunter.",
+      "listFull": "Ihre Liste enthält {max, number} Vorschläge. Verfolgen oder verwerfen Sie einige oder nutzen Sie „Alle löschen“, dann finden Sie neue.",
+      "batch": {
+        "newest": "Neu · {when}",
+        "earlier": "Früher · {when}"
+      },
       "dismissFailed": "Verwerfen fehlgeschlagen",
       "title": "Prompt-Vorschläge",
       "description": "KI-gestützte Vorschläge auf Basis Ihrer Daten und Branchentrends.",

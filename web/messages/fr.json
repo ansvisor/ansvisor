@@ -18738,6 +18738,12 @@
         "waiting": "{names} est connecté et sa première synchronisation est en cours. Ses suggestions seront disponibles à la fin, généralement en quelques minutes."
       },
       "refreshed": "Suggestions actualisées",
+      "addedOnTop": "{added, plural, one {# nouvelle suggestion est} other {# nouvelles suggestions sont}} en haut. {earlier, plural, one {L’ancienne reste} other {Les # anciennes restent}} en dessous.",
+      "listFull": "Votre liste contient {max, number} suggestions. Suivez-en ou écartez-en, ou utilisez Tout effacer, puis trouvez-en de nouvelles.",
+      "batch": {
+        "newest": "Nouvelles · {when}",
+        "earlier": "Précédentes · {when}"
+      },
       "dismissFailed": "Échec du rejet",
       "title": "Suggestions de Prompts",
       "description": "Suggestions pilotées par l'IA, basées sur vos données et les tendances du secteur.",

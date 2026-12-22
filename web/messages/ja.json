@@ -18724,6 +18724,12 @@
         "waiting": "{names}は連携済みで、初回同期が進行中です。完了すると、そこからの提案が利用できます（通常は数分以内）。"
       },
       "refreshed": "提案を更新しました",
+      "addedOnTop": "新しい提案{added, number}件が一番上にあります。以前の{earlier, number}件はその下に残っています。",
+      "listFull": "リストには{max, number}件の提案があります。いくつかを追跡するか却下するか、「すべてクリア」を使ってから、新しい提案を探してください。",
+      "batch": {
+        "newest": "新規 · {when}",
+        "earlier": "以前 · {when}"
+      },
       "dismissFailed": "却下できませんでした",
       "title": "Promptの提案",
       "description": "データと業界トレンドに基づくAIの提案。",
