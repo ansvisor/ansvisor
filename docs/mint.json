@@ -7,6 +7,11 @@
     "href": "https://www.ansvisor.com"
   },
   "favicon": "/favicon.svg",
+  "openapi": "api-reference/openapi.yaml",
+  "api": {
+    "baseUrl": "https://app.ansvisor.com",
+    "auth": { "method": "bearer" }
+  },
   "metadata": {
     "og:title": "Ansvisor Docs",
     "og:description": "Open-source AI Marketing Platform for AI Search. Track your AI visibility in ChatGPT, Gemini, Google AI Overviews and more, then act on it.",
@@ -136,6 +141,21 @@
       "pages": [
         "api-reference/authentication",
         "api-reference/metrics",
+        {
+          "group": "Metrics API endpoints",
+          "pages": [
+            "api-reference/v1/whoami",
+            "api-reference/v1/brands",
+            "api-reference/v1/visibility-summary",
+            "api-reference/v1/visibility-trend",
+            "api-reference/v1/competitor-comparison",
+            "api-reference/v1/citations",
+            "api-reference/v1/ai-traffic",
+            "api-reference/v1/prompt-performance",
+            "api-reference/v1/shopping-cards",
+            "api-reference/v1/answers"
+          ]
+        },
         "api-reference/brands",
         "api-reference/tracking",
         "api-reference/webhooks",
