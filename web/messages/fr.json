@@ -19012,7 +19012,7 @@
         "new": "Nouveaux Prompts ({count})",
         "paused": "Prompts en pause ({count})",
         "all": "Tous les Prompts ({count})",
-        "filtered": "Filtré par statut",
+        "ofAll": "{shown} sur {count} prompts",
         "showAll": "Tout afficher ({count})",
         "none": {
           "tracked": "Aucun Prompt suivi ne correspond.",
@@ -19801,6 +19801,17 @@
     },
     "workFilter": {
       "all": "Tout le travail"
+    },
+    "filterChips": {
+      "label": "Filtres actifs",
+      "chip": "{name} : {value}",
+      "remove": "Retirer le filtre {name}",
+      "clear": "Effacer les filtres",
+      "stage": "Étape",
+      "tags": "Tags",
+      "work": "Travail",
+      "search": "Recherche",
+      "searchValue": "« {text} »"
     },
     "suggestButton": {
       "label": "Suggérer des prompts",

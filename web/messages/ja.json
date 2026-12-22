@@ -18998,7 +18998,7 @@
         "new": "新規Prompt（{count}）",
         "paused": "一時停止中のPrompt（{count}）",
         "all": "すべてのPrompt（{count}）",
-        "filtered": "ステータスで絞り込み中",
+        "ofAll": "{count}件中{shown}件のプロンプト",
         "showAll": "全{count}件を表示",
         "none": {
           "tracked": "一致する追跡中のPromptはありません。",
@@ -19787,6 +19787,17 @@
     },
     "workFilter": {
       "all": "すべての作業"
+    },
+    "filterChips": {
+      "label": "有効なフィルター",
+      "chip": "{name}: {value}",
+      "remove": "{name}フィルターを解除",
+      "clear": "フィルターをクリア",
+      "stage": "ステージ",
+      "tags": "タグ",
+      "work": "作業",
+      "search": "検索",
+      "searchValue": "「{text}」"
     },
     "suggestButton": {
       "label": "プロンプトを提案",

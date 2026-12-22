@@ -18999,7 +18999,7 @@
         "new": "Nieuwe Prompts ({count})",
         "paused": "Gepauzeerde Prompts ({count})",
         "all": "Alle Prompts ({count})",
-        "filtered": "Gefilterd op status",
+        "ofAll": "{shown} van {count} prompts",
         "showAll": "Toon alle {count}",
         "none": {
           "tracked": "Geen overeenkomende gevolgde Prompts.",
@@ -19788,6 +19788,17 @@
     },
     "workFilter": {
       "all": "Al het werk"
+    },
+    "filterChips": {
+      "label": "Actieve filters",
+      "chip": "{name}: {value}",
+      "remove": "Filter {name} verwijderen",
+      "clear": "Filters wissen",
+      "stage": "Fase",
+      "tags": "Tags",
+      "work": "Werk",
+      "search": "Zoeken",
+      "searchValue": "‘{text}’"
     },
     "suggestButton": {
       "label": "Prompts voorstellen",

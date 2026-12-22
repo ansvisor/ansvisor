@@ -19004,7 +19004,7 @@
         "new": "Novos Prompts ({count})",
         "paused": "Prompts pausados ({count})",
         "all": "Todos os Prompts ({count})",
-        "filtered": "Filtrado por status",
+        "ofAll": "{shown} de {count} prompts",
         "showAll": "Mostrar todos ({count})",
         "none": {
           "tracked": "Nenhum Prompt monitorado corresponde.",
@@ -19793,6 +19793,17 @@
     },
     "workFilter": {
       "all": "Todo o trabalho"
+    },
+    "filterChips": {
+      "label": "Filtros ativos",
+      "chip": "{name}: {value}",
+      "remove": "Remover o filtro {name}",
+      "clear": "Limpar filtros",
+      "stage": "Etapa",
+      "tags": "Tags",
+      "work": "Trabalho",
+      "search": "Busca",
+      "searchValue": "“{text}”"
     },
     "suggestButton": {
       "label": "Sugerir prompts",

@@ -233,6 +233,7 @@ import { frictionFlow } from '@/lib/friction-events';
 import { isAllPromptsSortKey, type AllPromptsSortKey, type SortDir } from './prompt-sort';
 import { BulkActionBar } from './_bulk-action-bar';
 import { resumeQuota } from './_resume-quota';
+import { FilterChips, type FilterChip } from './_filter-chips';
 import { TagFilter } from './_tag-filter';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
 import { PlanLimitButtons } from './_plan-limit-buttons';
@@ -3261,6 +3262,7 @@ function AllPromptsTab({
   const tStage = useTranslations('prompts.stage');
   const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
+  const tChips = useTranslations('prompts.filterChips');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
     value === 'waiting' ? tWaiting('status') : tStatus(value);
@@ -4437,6 +4439,78 @@ function AllPromptsTab({
     ),
   };
 
+  // The filters on now, beside the count, each with × (owner, 22 Dec 2026).
+  const filterChips: FilterChip[] = [
+    ...(statusFilter !== 'all'
+      ? [
+          {
+            key: 'status',
+            name: tStatus('label'),
+            value: statusLabel(statusFilter),
+            onRemove: () => onStatusFilterChange('all'),
+          },
+        ]
+      : []),
+    ...(performanceFilter !== 'all'
+      ? [
+          {
+            key: 'performance',
+            name: tPerformance('label'),
+            value: tPerformance(performanceFilter),
+            onRemove: () => changePerformance('all'),
+          },
+        ]
+      : []),
+    ...(stageFilter !== 'all'
+      ? [
+          {
+            key: 'stage',
+            name: tChips('stage'),
+            value: stageName(stageFilter),
+            onRemove: () => setStageFilter('all'),
+          },
+        ]
+      : []),
+    ...(tagFilter.length > 0
+      ? [
+          {
+            key: 'tags',
+            name: tChips('tags'),
+            value: tagFilter.join(', '),
+            onRemove: () => setTagFilter([]),
+          },
+        ]
+      : []),
+    ...(!board && workFilter !== 'all'
+      ? [
+          {
+            key: 'work',
+            name: tChips('work'),
+            value: tPrompts(WORK_FILTER_LABELS[workFilter] ?? 'workFilter.all'),
+            onRemove: () => setWorkFilter('all'),
+          },
+        ]
+      : []),
+    ...(search.trim() !== ''
+      ? [
+          {
+            key: 'search',
+            name: tChips('search'),
+            value: tChips('searchValue', { text: search.trim() }),
+            onRemove: () => setSearch(''),
+          },
+        ]
+      : []),
+  ];
+  const clearFilters = () => {
+    onStatusFilterChange('all');
+    changePerformance('all');
+    setStageFilter('all');
+    setWorkFilter('all');
+    setTagFilter([]);
+    setSearch('');
+  };
+
   return (
     <Card data-tour="positions">
       {/* The filters first, then what they show: the count, the status
@@ -4627,28 +4701,25 @@ function AllPromptsTab({
             <CardTitle className="text-sm font-medium">
               {statusFilter === 'waiting'
                 ? tWaiting('table', { count: format.number(statusCounts.waiting) })
-                : tUsage(`table.${statusFilter}`, {
-                    count:
-                      narrowed && listLoaded
-                        ? tUsage('table.shownOf', {
-                            shown: format.number(matchCount),
-                            count: format.number(statusCounts[statusFilter]),
-                          })
-                        : format.number(statusCounts[statusFilter]),
-                  })}
+                : statusFilter === 'all'
+                  ? tUsage('table.all', {
+                      count:
+                        narrowed && listLoaded
+                          ? tUsage('table.shownOf', {
+                              shown: format.number(matchCount),
+                              count: format.number(statusCounts.all),
+                            })
+                          : format.number(statusCounts.all),
+                    })
+                  : // What the table shows out of all the brand's prompts (owner, 22 Dec 2026).
+                    tUsage('table.ofAll', {
+                      shown: format.number(
+                        narrowed && listLoaded ? matchCount : statusCounts[statusFilter],
+                      ),
+                      count: format.number(statusCounts.all),
+                    })}
             </CardTitle>
-            {statusFilter !== 'all' && (
-              <span className="text-xs text-muted-foreground">
-                {tUsage('table.filtered')} ·{' '}
-                <button
-                  type="button"
-                  onClick={() => onStatusFilterChange('all')}
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  {tUsage('table.showAll', { count: format.number(statusCounts.all) })}
-                </button>
-              </span>
-            )}
+            <FilterChips chips={filterChips} onClear={clearFilters} />
           </div>
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1" data-notices>
             {notices}

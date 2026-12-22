@@ -18993,7 +18993,7 @@
         "new": "Nowe Prompty ({count})",
         "paused": "Wstrzymane Prompty ({count})",
         "all": "Wszystkie Prompty ({count})",
-        "filtered": "Przefiltrowano według statusu",
+        "ofAll": "{shown} z {count} promptów",
         "showAll": "Pokaż wszystkie ({count})",
         "none": {
           "tracked": "Brak pasujących śledzonych Promptów.",
@@ -19782,6 +19782,17 @@
     },
     "workFilter": {
       "all": "Wszystkie prace"
+    },
+    "filterChips": {
+      "label": "Włączone filtry",
+      "chip": "{name}: {value}",
+      "remove": "Usuń filtr {name}",
+      "clear": "Wyczyść filtry",
+      "stage": "Etap",
+      "tags": "Tagi",
+      "work": "Praca",
+      "search": "Szukaj",
+      "searchValue": "„{text}”"
     },
     "suggestButton": {
       "label": "Zaproponuj prompty",

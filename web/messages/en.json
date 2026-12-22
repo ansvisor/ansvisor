@@ -18715,7 +18715,7 @@
         "paused": "Paused prompts ({count})",
         "all": "All prompts ({count})",
         "shownOf": "{shown} of {count}",
-        "filtered": "Filtered by status",
+        "ofAll": "{shown} of {count} prompts",
         "showAll": "Show all {count}",
         "none": {
           "tracked": "No tracked prompts match.",
@@ -19559,6 +19559,17 @@
     },
     "workFilter": {
       "all": "All work"
+    },
+    "filterChips": {
+      "label": "Filters on",
+      "chip": "{name}: {value}",
+      "remove": "Remove the {name} filter",
+      "clear": "Clear filters",
+      "stage": "Stage",
+      "tags": "Tags",
+      "work": "Work",
+      "search": "Search",
+      "searchValue": "“{text}”"
     },
     "suggestButton": {
       "label": "Suggest prompts",
