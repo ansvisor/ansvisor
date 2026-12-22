@@ -184,10 +184,10 @@ function hasPhrase(text, phrase) {
  */
 export function numbersIn(text) {
   const out = [];
-  const tokens = String(text ?? '').match(/\d[\d.,\s  ']*\d|\d/g) ?? [];
+  const tokens = String(text ?? '').match(/\d[\d.,\s\u00a0\u202f']*\d|\d/g) ?? [];
   for (const raw of tokens) {
     for (const token of raw.split(/\s{2,}/)) {
-      const t = token.replace(/[\s  ']/g, (c, i) =>
+      const t = token.replace(/[\s\u00a0\u202f']/g, (c, i) =>
         /\d{3}(?!\d)/.test(token.slice(i + 1, i + 5)) ? '' : ' ',
       );
       for (const part of t.split(' ')) {
