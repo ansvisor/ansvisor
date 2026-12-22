@@ -11,6 +11,16 @@ Thank you for your interest in contributing to Ansvisor! This guide will help yo
 - **Integrations** — a CMS target for Send to CMS, an AI bot log source, a data read or an export; see [Adding an integration](docs/contributing/adding-an-integration.md).
 - **Documentation** — improve guides, fix typos, add examples.
 
+## Open in GitHub Codespaces
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ansvisor/ansvisor?quickstart=1)
+
+The fastest way to start: the repo has a Dev Container (`.devcontainer/`). A Codespace (or VS Code with the Dev Containers extension) gets Node 20, Yarn, npm and Docker, then runs `bash scripts/quickstart.sh --detach`: a local Supabase with the demo data, the web app on port 3000 and the API on port 8080. Sign in with **`demo@ansvisor.local` / `demo123`**. No API keys needed.
+
+Choose a 4-core / 16 GB machine. Signing in calls the local Supabase on port 54321 from your browser, so use VS Code (desktop) connected to the Codespace, or run `gh codespace ports forward 3000:3000 54321:54321 8080:8080` on your computer and open http://localhost:3000. After a stopped Codespace restarts, run `bash scripts/quickstart.sh --detach` again. Details: [.devcontainer/README.md](.devcontainer/README.md).
+
+For a setup on your own computer, follow the steps below.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) >= 20

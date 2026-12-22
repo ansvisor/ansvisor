@@ -1,0 +1,934 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_INFINITY",
+      "label": "Infinity",
+      "description": "Infinity data source that holds your Ansvisor API key",
+      "type": "datasource",
+      "pluginId": "yesoreyeram-infinity-datasource",
+      "pluginName": "Infinity"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "10.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "yesoreyeram-infinity-datasource",
+      "name": "Infinity",
+      "version": "2.0.0"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "description": "AI visibility, share of voice, citations and AI traffic from the Ansvisor Public Metrics API.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "Metrics API reference",
+      "url": "https://docs.ansvisor.com/api-reference/metrics",
+      "type": "link",
+      "targetBlank": true,
+      "icon": "doc",
+      "tags": [],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": false,
+      "tooltip": ""
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "AI Visibility Score",
+      "description": "The dashboard's Visibility number for the window (0–100).",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/visibility-summary",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              }
+            ]
+          },
+          "root_selector": "totals",
+          "columns": [
+            {
+              "selector": "aiVisibilityScore",
+              "text": "AI Visibility Score",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Share of voice",
+      "description": "The brand's mentions as a share of brand + competitor mentions.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/competitor-comparison",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              }
+            ]
+          },
+          "root_selector": "share_of_voice",
+          "columns": [
+            {
+              "selector": "overall_sov_pct",
+              "text": "Share of voice",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Mentions",
+      "description": "Times AI answers mentioned the brand in the window.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/visibility-summary",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              }
+            ]
+          },
+          "root_selector": "totals",
+          "columns": [
+            {
+              "selector": "totalMentions",
+              "text": "Mentions",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Citations",
+      "description": "Times AI answers cited the brand's own pages in the window.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/visibility-summary",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              }
+            ]
+          },
+          "root_selector": "totals",
+          "columns": [
+            {
+              "selector": "totalCitations",
+              "text": "Citations",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "AI Visibility Score over time",
+      "description": "Daily AI Visibility Score from /api/v1/visibility-trend.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/visibility-trend",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "granularity",
+                "value": "day"
+              }
+            ]
+          },
+          "root_selector": "buckets",
+          "columns": [
+            {
+              "selector": "date",
+              "text": "Date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "ai_visibility_score",
+              "text": "AI Visibility Score",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Mentions and citations over time",
+      "description": "Daily mentions and citations from /api/v1/visibility-trend.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/visibility-trend",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "granularity",
+                "value": "day"
+              }
+            ]
+          },
+          "root_selector": "buckets",
+          "columns": [
+            {
+              "selector": "date",
+              "text": "Date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "total_mentions",
+              "text": "Mentions",
+              "type": "number"
+            },
+            {
+              "selector": "total_citations",
+              "text": "Citations",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "drawStyle": "bars"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "piechart",
+      "title": "Share of voice vs competitors",
+      "description": "Mentions of the brand and of each tracked competitor, as shares of the total.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/competitor-comparison",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              }
+            ]
+          },
+          "root_selector": "$append([{\"name\": brand.name, \"mentions\": brand.total_mentions}], competitors.{\"name\": name, \"mentions\": total_mentions})",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Name",
+              "type": "string"
+            },
+            {
+              "selector": "mentions",
+              "text": "Mentions",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": ["name", "percent"],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": ["value", "percent"]
+        },
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": true
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "barchart",
+      "title": "Mentions by platform",
+      "description": "Brand and competitor mentions per AI platform, with the brand's share of voice on each.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/competitor-comparison",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              }
+            ]
+          },
+          "root_selector": "share_of_voice.by_platform",
+          "columns": [
+            {
+              "selector": "platform",
+              "text": "Platform",
+              "type": "string"
+            },
+            {
+              "selector": "brand_mentions",
+              "text": "Brand mentions",
+              "type": "number"
+            },
+            {
+              "selector": "competitor_mentions",
+              "text": "Competitor mentions",
+              "type": "number"
+            },
+            {
+              "selector": "sov_pct",
+              "text": "Share of voice %",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xTickLabelRotation": 0,
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Top cited domains",
+      "description": "The domains AI answers cite most around the brand. `you` is the brand's own domain.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 14,
+        "x": 0,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/citations",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "limit",
+                "value": "25"
+              }
+            ]
+          },
+          "root_selector": "top_domains",
+          "columns": [
+            {
+              "selector": "domain",
+              "text": "Domain",
+              "type": "string"
+            },
+            {
+              "selector": "category",
+              "text": "Category",
+              "type": "string"
+            },
+            {
+              "selector": "total_citations",
+              "text": "Citations",
+              "type": "number"
+            },
+            {
+              "selector": "results_citing",
+              "text": "Answers citing",
+              "type": "number"
+            },
+            {
+              "selector": "usage_pct",
+              "text": "Usage %",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Citations",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "AI traffic by platform",
+      "description": "Visits referred by AI platforms, counted by the tracking snippet. Empty until the snippet is installed.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 10,
+        "x": 14,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${base_url}/api/v1/ai-traffic",
+          "url_options": {
+            "method": "GET",
+            "data": "",
+            "params": [
+              {
+                "key": "brand_id",
+                "value": "${brand_id}"
+              },
+              {
+                "key": "date_from",
+                "value": "${__from:date:YYYY-MM-DD}"
+              },
+              {
+                "key": "date_to",
+                "value": "${__to:date:YYYY-MM-DD}"
+              }
+            ]
+          },
+          "root_selector": "platform_breakdown",
+          "columns": [
+            {
+              "selector": "platform",
+              "text": "Platform",
+              "type": "string"
+            },
+            {
+              "selector": "visits",
+              "text": "Visits",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "hidden",
+          "placement": "bottom"
+        }
+      }
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": ["ansvisor", "ai-visibility"],
+  "templating": {
+    "list": [
+      {
+        "name": "base_url",
+        "label": "Ansvisor URL",
+        "type": "textbox",
+        "query": "https://app.ansvisor.com",
+        "current": {
+          "text": "https://app.ansvisor.com",
+          "value": "https://app.ansvisor.com"
+        },
+        "description": "Your Ansvisor web app, without a trailing slash. Add it to the data source's allowed hosts.",
+        "hide": 0
+      },
+      {
+        "name": "brand_id",
+        "label": "Brand",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_INFINITY}"
+        },
+        "description": "A brand the API key may read, from /api/v1/brands.",
+        "query": {
+          "queryType": "infinity",
+          "query": "",
+          "infinityQuery": {
+            "refId": "variable",
+            "type": "json",
+            "source": "url",
+            "parser": "backend",
+            "format": "table",
+            "url": "${base_url}/api/v1/brands",
+            "url_options": {
+              "method": "GET",
+              "data": ""
+            },
+            "root_selector": "brands",
+            "columns": [
+              {
+                "selector": "name",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "id",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        },
+        "refresh": 1,
+        "includeAll": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "current": {},
+        "options": [],
+        "sort": 1,
+        "hide": 0
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "utc",
+  "title": "Ansvisor AI Visibility",
+  "uid": "ansvisor-ai-visibility",
+  "version": 1,
+  "weekStart": ""
+}

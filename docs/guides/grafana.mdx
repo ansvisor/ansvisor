@@ -1,0 +1,47 @@
+---
+title: "Grafana"
+description: "Chart AI visibility, share of voice, citations and AI traffic in Grafana with the Public Metrics API."
+---
+
+The Ansvisor Grafana dashboard puts your AI visibility next to the rest of your Grafana boards. It reads the [Metrics API](/api-reference/metrics) through the [Infinity data source](https://grafana.com/grafana/plugins/yesoreyeram-infinity-datasource/), so there is no plugin code to install beyond Infinity itself.
+
+<Note>
+  Looking for server health (request rate, queue depth)? That is the
+  Prometheus dashboard in [Observability](/self-host/observability). This page
+  is about your brand's AI visibility.
+</Note>
+
+## What you get
+
+- **AI Visibility Score, Share of voice, Mentions, Citations** for the chosen time range.
+- **AI Visibility Score over time** and **Mentions and citations over time**, by day.
+- **Share of voice vs competitors**: the brand's mentions and each competitor's, as shares.
+- **Mentions by platform**: brand and competitor mentions on each AI platform.
+- **Top cited domains**: the 25 domains AI answers cite most around the brand.
+- **AI traffic by platform**: visits referred by AI platforms (needs the tracking snippet).
+
+Grafana's time picker sets the dates for every panel.
+
+## Set it up
+
+1. In Grafana, install the **Infinity** plugin (**Administration → Plugins**).
+2. In Ansvisor, create an API key under **Settings → MCP & API Keys** and copy it. It is shown only once.
+3. In Grafana, add an **Infinity** data source. Under **Authentication** pick **Bearer Token** and paste the key. Under **Allowed hosts** add your Ansvisor URL, for example `https://app.ansvisor.com`. Save & test.
+4. Download [`ansvisor-dashboard.json`](https://github.com/ansvisor/ansvisor/blob/main/integrations/grafana/ansvisor-dashboard.json) and import it (**Dashboards → New → Import**), choosing the Infinity data source.
+5. Pick a **Brand** at the top of the dashboard.
+
+The key stays in the data source, stored encrypted by Grafana. The dashboard file holds no key, so you can share it.
+
+## Self-hosted
+
+Set the **Ansvisor URL** variable to your web app's address and add the same address to the data source's **Allowed hosts**. If Grafana runs in Docker on the machine that serves Ansvisor at `localhost:3000`, use `http://host.docker.internal:3000`.
+
+## Notes & limits
+
+- A refresh makes 10 API calls; a key may make 120 a minute. Data changes once a day, so leave auto-refresh off or set it to an hour.
+- The key acts as the person who created it: only their brands appear in the brand list.
+- Revoking the key in Settings stops the dashboard at once; paste a new key into the data source.
+
+<Card title="Metrics API reference" icon="code" href="/api-reference/metrics">
+  The endpoints behind every panel.
+</Card>
