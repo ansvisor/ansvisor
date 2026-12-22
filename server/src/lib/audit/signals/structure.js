@@ -1,5 +1,5 @@
 /**
- * Structure-category signal evaluators (18 signals).
+ * Structure-category signal evaluators (19 signals).
  *
  * Each evaluator is `{ key, evaluate(ctx) => { status, score, evidence } }`:
  *   - status: 'pass' | 'warn' | 'fail' | 'na'
@@ -14,6 +14,7 @@ import { allNodes, jsonLd, typesOf, classifyLinks, metaContent } from './helpers
 import { pageProse } from './readability.js';
 import { guessLanguage, langAttribute } from './language.js';
 import { isQuestionHeading } from './question-headings.js';
+import { factVisible, markupFacts, seenText } from './visible-facts.js';
 import { NO_JS, botProtectionPage, compareNoJs } from '../no-js.js';
 import { normHost } from '../host.js';
 
@@ -265,6 +266,56 @@ export const questionHeadings = {
         examples: questions.slice(0, QUESTION_EXAMPLES).map((h) => h.text.slice(0, 120)),
         language,
       },
+    };
+  },
+};
+
+/** What a page shows: its body's text, a space between elements, without scripts or styles. */
+function shownText($) {
+  const parts = [];
+  const stack = [...($('body')[0]?.children ?? [])].reverse();
+  while (stack.length) {
+    const node = stack.pop();
+    if (node.type === 'text') parts.push(node.data);
+    else if (node.type === 'tag' && !['template', 'noscript'].includes(node.name.toLowerCase())) {
+      const children = node.children ?? [];
+      for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+    }
+  }
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Visible facts: the key facts set in JSON-LD that the text a reader sees
+ * also states. Pass with all of them, warn with one missing, fail with two
+ * or more, or with the product's price missing.
+ */
+export const visibleFacts = {
+  key: 'visible-facts',
+  evaluate(ctx) {
+    const facts = markupFacts(jsonLd(ctx).nodes);
+    if (facts.length === 0) {
+      return { status: 'na', score: null, evidence: { reason: 'no key facts in JSON-LD' } };
+    }
+    const language = langAttribute(ctx.$('html').attr('lang')) ?? guessLanguage(ctx.text);
+    const seen = seenText(shownText(ctx.$), language);
+    const checked = facts.map((f) => ({
+      fact: f.fact,
+      value: f.value,
+      found: factVisible(f, seen),
+    }));
+    const missing = checked.filter((f) => !f.found);
+    const evidence = { facts: checked };
+    if (missing.length === 0) return { status: 'pass', score: 1, evidence };
+
+    const reason = missing
+      .map((f) => `The ${f.fact} ${f.value} is in the markup but not on the page.`)
+      .join(' ');
+    const fail = missing.length >= 2 || missing.some((f) => f.fact === 'price');
+    return {
+      status: fail ? 'fail' : 'warn',
+      score: fail ? 0 : 0.5,
+      evidence: { ...evidence, reason },
     };
   },
 };
@@ -806,6 +857,7 @@ export const structureSignals = [
   jsonLdPresence,
   jsonLdValidity,
   jsonLdRelevance,
+  visibleFacts,
   faqSchema,
   productStructuredData,
   breadcrumbStructuredData,

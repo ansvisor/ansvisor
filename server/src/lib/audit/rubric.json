@@ -1,14 +1,14 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 59,
+  "totalSignals": 60,
   "categories": [
     {
       "key": "structure",
       "label": "Structure",
       "weight": 0.25,
       "description": "How parseable your page is to an AI engine. Schema, headings, lists, tables, alt-text, OG meta. The substrate that makes everything else legible.",
-      "signalCount": 18
+      "signalCount": 19
     },
     {
       "key": "authority",
@@ -116,6 +116,17 @@
       "source": "schema.org documentation",
       "impactTier": "medium",
       "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "visible-facts",
+      "category": "structure",
+      "label": "Facts visible, not only in markup",
+      "what": "The key facts set in JSON-LD are also in the text a reader sees: the date, the author, the publisher or organization name, and on a product its price, availability and rating.",
+      "why": "AI engines read a page's visible text and skip its structured data. A fact that is only in the markup is one they never see.",
+      "howToFix": "Show each fact named in the finding on the page: the date and author in the byline, the price, stock status and rating near the product name.",
+      "source": "searchVIU AI fetcher structured data test (Oct 2025); Ahrefs schema and AI citations study (May 2026)",
+      "impactTier": "high",
+      "evidenceLevel": "strong"
     },
     {
       "key": "faq-schema",
