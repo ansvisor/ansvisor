@@ -609,5 +609,35 @@
     "keep": "Scaricala da Impostazioni › Organizzazione › Esporta i tuoi dati. Il file viene conservato per {days} giorni.",
     "open": "Apri le impostazioni",
     "footer": "Ricevi questa e-mail perché hai avviato questa esportazione dei dati in Ansvisor."
+  },
+  "trialBilling": {
+    "manage": "Gestisci",
+    "billing": "Fatturazione",
+    "extended": {
+      "subject": "La tua prova ora dura fino al {date}",
+      "preheader": "0 $ oggi. Ti avvisiamo 3 giorni prima che inizi il tuo piano.",
+      "eyebrow": "Prova estesa",
+      "title": "{days} giorni in più, offerti da noi",
+      "limits": "La tua prova gratuita ora dura fino al {date}. Ansvisor monitora fino a {prompts} prompt su {platforms, plural, one {# piattaforma} many {# piattaforme} other {# piattaforme}}.",
+      "charge": "Oggi non hai pagato nulla. {plan} inizia il {date} e sulla tua carta verranno addebitati {amount}.",
+      "chargeNoAmount": "Oggi non hai pagato nulla. {plan} inizia il {date} sulla tua carta.",
+      "cancel": "Ti scriviamo 3 giorni prima. Non fa per te? Annulla prima del {date} in Impostazioni › Fatturazione e non paghi nulla.",
+      "why": "Ricevi questa e-mail perché è stata aggiunta una carta alla tua prova gratuita di Ansvisor."
+    },
+    "planStarts": {
+      "subject": "Il tuo piano {plan} inizia il {date}",
+      "preheader": "Non devi fare nulla per continuare il monitoraggio. Annulla prima del {date} se non fa per te.",
+      "eyebrow": "Il piano inizia tra 3 giorni",
+      "title": "Il tuo piano inizia il {date}",
+      "ends": "La tua prova di {total} giorni termina tra {days, plural, one {# giorno} many {# giorni} other {# giorni}}.",
+      "chargeCard": "Poi inizia {plan} e sulla carta che termina con {last4} verranno addebitati {amount}.",
+      "chargeAmount": "Poi inizia {plan} e sulla tua carta verranno addebitati {amount}.",
+      "chargePlain": "Poi {plan} inizia sulla tua carta.",
+      "result": "Questa settimana l'IA ha citato {brand} in {mentions, plural, one {# risposta} many {# risposte} other {# risposte}}.",
+      "resultMore": "Questa settimana l'IA ha citato {brand} in {mentions, plural, one {# risposta} many {# risposte} other {# risposte}}, {more} in più rispetto alla tua prima settimana.",
+      "see": "Vedi i risultati",
+      "cancel": "Non fa per te? Annulla prima del {date} in Impostazioni › Fatturazione.",
+      "why": "Ricevi questa e-mail perché la tua prova di Ansvisor finisce presto e il tuo piano inizia sulla tua carta."
+    }
   }
 }

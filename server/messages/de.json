@@ -609,5 +609,35 @@
     "keep": "Laden Sie ihn unter Einstellungen › Organisation › Daten exportieren herunter. Die Datei wird {days} Tage aufbewahrt.",
     "open": "Einstellungen öffnen",
     "footer": "Sie erhalten diese E-Mail, weil Sie diesen Datenexport in Ansvisor gestartet haben."
+  },
+  "trialBilling": {
+    "manage": "Verwalten",
+    "billing": "Abrechnung",
+    "extended": {
+      "subject": "Ihre Testphase läuft jetzt bis {date}",
+      "preheader": "Heute 0 $. Wir erinnern Sie 3 Tage vor dem Start Ihres Plans.",
+      "eyebrow": "Testphase verlängert",
+      "title": "{days} Tage mehr, von uns",
+      "limits": "Ihre kostenlose Testphase läuft jetzt bis {date}. Ansvisor verfolgt bis zu {prompts} Prompts auf {platforms, plural, one {# Plattform} other {# Plattformen}}.",
+      "charge": "Heute haben Sie nichts bezahlt. {plan} startet am {date} und Ihre Karte wird mit {amount} belastet.",
+      "chargeNoAmount": "Heute haben Sie nichts bezahlt. {plan} startet am {date} mit Ihrer Karte.",
+      "cancel": "Wir schreiben Ihnen 3 Tage vorher. Nichts für Sie? Kündigen Sie vor dem {date} unter Einstellungen › Abrechnung, dann wird nichts berechnet.",
+      "why": "Sie erhalten diese E-Mail, weil Ihrer kostenlosen Ansvisor-Testphase eine Karte hinzugefügt wurde."
+    },
+    "planStarts": {
+      "subject": "Ihr {plan}-Plan startet am {date}",
+      "preheader": "Sie müssen nichts tun, um weiter zu tracken. Kündigen Sie vor dem {date}, wenn es nichts für Sie ist.",
+      "eyebrow": "Plan startet in 3 Tagen",
+      "title": "Ihr Plan startet am {date}",
+      "ends": "Ihre {total}-tägige Testphase endet in {days, plural, one {# Tag} other {# Tagen}}.",
+      "chargeCard": "Dann startet {plan} und die Karte mit der Endung {last4} wird mit {amount} belastet.",
+      "chargeAmount": "Dann startet {plan} und Ihre Karte wird mit {amount} belastet.",
+      "chargePlain": "Dann startet {plan} mit Ihrer Karte.",
+      "result": "Diese Woche hat KI {brand} in {mentions, plural, one {# Antwort} other {# Antworten}} genannt.",
+      "resultMore": "Diese Woche hat KI {brand} in {mentions, plural, one {# Antwort} other {# Antworten}} genannt, {more} mehr als in Ihrer ersten Woche.",
+      "see": "Ergebnisse ansehen",
+      "cancel": "Nichts für Sie? Kündigen Sie vor dem {date} unter Einstellungen › Abrechnung.",
+      "why": "Sie erhalten diese E-Mail, weil Ihre Ansvisor-Testphase bald endet und Ihr Plan mit Ihrer Karte startet."
+    }
   }
 }

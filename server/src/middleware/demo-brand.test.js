@@ -594,6 +594,9 @@ describe('coverage of the write routes', () => {
       // The staff Tracking health page's read (CRON_SECRET, called by the web's staff page):
       // reads only, no brand's write.
       'internal-tracking-health.js',
+      // The hybrid trial's billing e-mails (CRON_SECRET, called by the web's billing): a
+      // workspace's admins, no brand's write.
+      'internal-trial-email.js',
       // The first run after a payment (CRON_SECRET): refuses a demo brand itself.
       'internal-trigger-tracking.js',
       // Data warehouse export (CRON_SECRET, after the web checked the Admin and the plan): a

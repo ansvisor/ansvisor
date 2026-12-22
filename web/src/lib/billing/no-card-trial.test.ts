@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { NO_CARD_TRIAL, PLANS, applyNoCardTrial } from '@/config/plans';
+import { NO_CARD_TRIAL, PLANS, applyNoCardTrial, noCardTrialScrapers } from '@/config/plans';
+import { planFromOrgRow } from '@/lib/guards/plan-row';
 
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
 vi.mock('@/lib/stripe', () => ({ stripe: {} }));
@@ -188,6 +189,46 @@ describe('updatedSubscriptionPlan', () => {
 
 describe('applyNoCardTrial', () => {
   const trial = { subscription_status: 'trialing', trial_without_card: true };
+
+  it('gives an extended trial 50 prompts on the chosen plan’s platforms (00655)', () => {
+    const extended = { ...trial, no_card_trial_extended_at: '2026-12-22T10:00:00Z' };
+    const growth = applyNoCardTrial(PLANS.starter, { ...extended, no_card_trial_plan: 'growth' });
+    expect(growth.trialExtended).toBe(true);
+    expect(growth.limits.maxPrompts).toBe(50);
+    expect(growth.limits.maxPlatforms).toBe(5);
+    expect(growth.limits.allowedScrapers).toEqual(NO_CARD_TRIAL.extension.scrapers.growth);
+    expect(growth.limits.maxBrands).toBe(1);
+    expect(growth.limits.features).not.toContain('ai_agent');
+    expect(growth.limits.features).not.toContain('api_access');
+
+    const starter = applyNoCardTrial(PLANS.starter, { ...extended, no_card_trial_plan: 'starter' });
+    expect(starter.limits.maxPrompts).toBe(50);
+    expect(starter.limits.allowedScrapers).toEqual(['chatgpt-web', 'gemini-web']);
+  });
+
+  it('reads the extension from the organization row, as the guards do', () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    const plan = planFromOrgRow({
+      plan: 'starter',
+      ...trial,
+      no_card_trial_plan: 'growth',
+      no_card_trial_extended_at: '2026-12-22T10:00:00Z',
+    });
+    expect(plan.limits.maxPrompts).toBe(50);
+    expect(plan.limits.maxPlatforms).toBe(5);
+    vi.unstubAllEnvs();
+  });
+
+  it('names each trial’s platforms', () => {
+    expect(noCardTrialScrapers({})).toBeNull();
+    expect(noCardTrialScrapers({ no_card_trial_plan: 'growth' })).toEqual(
+      NO_CARD_TRIAL.growthScrapers,
+    );
+    expect(
+      noCardTrialScrapers({ no_card_trial_plan: 'growth', no_card_trial_extended_at: 'x' }),
+    ).toHaveLength(5);
+    expect(noCardTrialScrapers({ no_card_trial_extended_at: 'x' })).toHaveLength(2);
+  });
 
   it('caps prompts and brands and withholds agents and the API, while it runs', () => {
     const plan = applyNoCardTrial(PLANS.starter, trial);

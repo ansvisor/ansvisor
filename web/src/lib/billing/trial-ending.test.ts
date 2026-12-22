@@ -41,6 +41,9 @@ vi.mock('@/lib/resend-event', () => ({ sendResendEvent: sendEvent }));
 const capture = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/posthog-server', () => ({ capturePostHog: capture }));
 
+const askEmail = vi.hoisted(() => vi.fn());
+vi.mock('./trial-billing-email', () => ({ askTrialBillingEmail: askEmail }));
+
 const { handleTrialWillEnd, TRIAL_ENDING_EVENT, formatAmount } = await import('./trial-ending');
 
 const ACCEPTED = { result: 'accepted', reason: 'accepted' };
@@ -69,6 +72,7 @@ const stripe = {
   },
   customers: { retrieve: vi.fn() },
   invoices: { createPreview: vi.fn() },
+  paymentMethods: { retrieve: vi.fn(async () => ({ card: { last4: '4242' } })) },
 };
 const client = stripe as unknown as Stripe;
 
@@ -118,6 +122,7 @@ beforeEach(() => {
     .mockResolvedValue({ amount_due: 19900, currency: 'usd' });
   memberEmails.mockReset().mockResolvedValue(new Map());
   sendEvent.mockReset().mockResolvedValue(ACCEPTED);
+  askEmail.mockReset().mockResolvedValue(ACCEPTED);
   capture.mockReset().mockResolvedValue(ACCEPTED);
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -173,6 +178,7 @@ describe('handleTrialWillEnd', () => {
       recipient: 'customer',
       recipient_count: 1,
       has_amount: true,
+      extended: false,
     });
   });
 
@@ -427,5 +433,48 @@ describe('formatAmount', () => {
     expect(formatAmount(4700, 'eur')).toBe('€47.00');
     expect(formatAmount(5000, 'jpy')).toBe('¥5,000');
     expect(formatAmount(100, 'not-a-currency')).toBeNull();
+  });
+});
+
+describe('handleTrialWillEnd, a trial a card extended (00655)', () => {
+  beforeEach(() => {
+    db.org = {
+      id: 'org1',
+      name: 'Acme Travel',
+      plan: 'starter',
+      no_card_trial_extended_at: '2026-11-10T10:00:00Z',
+    };
+    sub = { ...sub, default_payment_method: 'pm_1' };
+  });
+
+  it('sends the hybrid trial’s own reminder, never trial.ending: one e-mail, its new end', async () => {
+    expect(await deliver()).toBe('done');
+    expect(sendEvent).not.toHaveBeenCalled();
+    expect(askEmail).toHaveBeenCalledTimes(1);
+    expect(askEmail).toHaveBeenCalledWith({
+      organizationId: 'org1',
+      kind: 'plan_starts',
+      endsAt: new Date(TRIAL_END * 1000).toISOString(),
+      amount: '$199.00',
+      last4: '4242',
+    });
+    // Claimed on the subscription, so a second delivery sends nothing.
+    expect(await deliver()).toBe('done');
+    expect(askEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends nothing for an event about an end more than 4 days off (the old end’s, late)', async () => {
+    sub = { ...sub, trial_end: TRIAL_END + 7 * 24 * 60 * 60 };
+    expect(await deliver()).toBe('done');
+    expect(askEmail).not.toHaveBeenCalled();
+    expect(sendEvent).not.toHaveBeenCalled();
+    expect(logged().some((line) => line.includes('extended_not_due'))).toBe(true);
+  });
+
+  it('still sends trial.ending to a trial that was not extended', async () => {
+    db.org = { id: 'org1', name: 'Acme Travel', plan: 'growth' };
+    await deliver();
+    expect(sendEvent).toHaveBeenCalledTimes(1);
+    expect(askEmail).not.toHaveBeenCalled();
   });
 });

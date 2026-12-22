@@ -64,6 +64,13 @@ interface PlanContextValue {
   /** Whether that trial has a card saved for Starter at its end. */
   trialCardSaved: boolean;
   /**
+   * Whether that trial was extended once with a card (00655): its larger
+   * limits, and the offer to extend it gone.
+   */
+  trialExtended: boolean;
+  /** The plan that trial is for (no_card_trial_plan); null for any other workspace. */
+  trialPlan: 'starter' | 'growth' | null;
+  /**
    * Once the plan isn't active: whether a free trial ended unpaid or the
    * plan did, and when, for the "tracking stopped" card (planEndOf). Null
    * while the plan is active, and self-hosted.
@@ -85,6 +92,8 @@ const PlanContext = createContext<PlanContextValue>({
   contractPlan: null,
   noCardTrial: false,
   trialCardSaved: false,
+  trialExtended: false,
+  trialPlan: null,
   planEnd: null,
 });
 
@@ -100,6 +109,8 @@ export function PlanProvider({
   contractPlan = null,
   noCardTrial = false,
   trialCardSaved = false,
+  trialExtended = false,
+  trialPlan = null,
   planEnd = null,
   children,
 }: {
@@ -114,6 +125,8 @@ export function PlanProvider({
   contractPlan?: ContractPlanId | null;
   noCardTrial?: boolean;
   trialCardSaved?: boolean;
+  trialExtended?: boolean;
+  trialPlan?: 'starter' | 'growth' | null;
   planEnd?: PlanEnd | null;
   children: React.ReactNode;
 }) {
@@ -144,6 +157,8 @@ export function PlanProvider({
         contractPlan: isCloud && effectivePlan === 'enterprise' ? contractPlan : null,
         noCardTrial: isCloud && noCardTrial,
         trialCardSaved: isCloud && noCardTrial && trialCardSaved,
+        trialExtended: isCloud && noCardTrial && trialExtended,
+        trialPlan: isCloud && noCardTrial ? trialPlan : null,
         planEnd: isCloud && !subscriptionActive ? planEnd : null,
       }}
     >

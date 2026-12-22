@@ -112,7 +112,7 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
   const { data: org } = await supabaseAdmin
     .from('organizations')
     .select(
-      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan',
+      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan, no_card_trial_extended_at',
     )
     .eq('id', orgId)
     .single();
