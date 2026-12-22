@@ -122,6 +122,7 @@
         "guides/mcp-server",
         "guides/looker-studio",
         "guides/n8n",
+        "guides/github-actions",
         "guides/warehouse-export"
       ]
     },
