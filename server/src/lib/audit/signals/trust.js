@@ -1,5 +1,5 @@
 /**
- * Trust-category signal evaluators (8 signals). See structure.js for the
+ * Trust-category signal evaluators (9 signals). See structure.js for the
  * evaluator shape.
  */
 
@@ -308,6 +308,137 @@ export const hreflang = {
   },
 };
 
+/** Directives that carry a value after a colon and are never a crawler name. */
+const VALUED_ROBOTS_DIRECTIVES = new Set([
+  'max-snippet',
+  'max-image-preview',
+  'max-video-preview',
+  'unavailable_after',
+]);
+
+const BING_MIN_MAX_SNIPPET = 50;
+
+/**
+ * Parse robots directives for Bingbot from meta content values or X-Robots-Tag
+ * header lines. Case-insensitive, comma-separated. Header lines may prefix a
+ * bot name ("googlebot: noarchive"); only unprefixed and bingbot directives
+ * apply to Bingbot.
+ */
+function parseBingDirectives(values, { header = false } = {}) {
+  const tokens = [];
+  for (const raw of values ?? []) {
+    let agent = null;
+    for (const part of String(raw).split(',')) {
+      let token = part.trim().toLowerCase();
+      if (!token) continue;
+      const named = header ? token.match(/^([a-z][\w-]*)\s*:\s*(.*)$/) : null;
+      if (named && !VALUED_ROBOTS_DIRECTIVES.has(named[1])) {
+        agent = named[1];
+        token = named[2].trim();
+        if (!token) continue;
+      }
+      if (agent && agent !== 'bingbot') continue;
+      tokens.push(token.replace(/\s*:\s*/, ':'));
+    }
+  }
+  return tokens;
+}
+
+/** Match the directives that keep a page out of or limited in Bing / Copilot answers. */
+function collectBingFindings(tokens, source) {
+  const found = [];
+  for (const token of tokens) {
+    if (token === 'noarchive' || token === 'nocache' || token === 'nosnippet') {
+      found.push({ directive: token, source });
+      continue;
+    }
+    const maxSnippetMatch = token.match(/^max-snippet:(-?\d+)$/);
+    if (!maxSnippetMatch) continue;
+    const value = Number(maxSnippetMatch[1]);
+    // -1 means no limit; only non-negative values below 50 restrict snippets.
+    if (Number.isFinite(value) && value >= 0 && value < BING_MIN_MAX_SNIPPET) {
+      found.push({ directive: `max-snippet:${value}`, name: 'max-snippet', value, source });
+    }
+  }
+  return found;
+}
+
+export const bingContentControls = {
+  key: 'bing-content-controls',
+  evaluate(ctx) {
+    const metaValues = { robots: [], bingbot: [] };
+    ctx.$('meta[name]').each((_, el) => {
+      const name = String(ctx.$(el).attr('name') ?? '')
+        .trim()
+        .toLowerCase();
+      if (name === 'robots' || name === 'bingbot') {
+        metaValues[name].push(String(ctx.$(el).attr('content') ?? ''));
+      }
+    });
+
+    const findings = [
+      ...collectBingFindings(parseBingDirectives(metaValues.robots), 'meta[name="robots"]'),
+      ...collectBingFindings(parseBingDirectives(metaValues.bingbot), 'meta[name="bingbot"]'),
+    ];
+
+    const g = ctx.googlebot ?? null;
+    const headerLines = g?.controlRobotsTag?.length
+      ? g.controlRobotsTag
+      : g?.answer === 'ok' && g?.robotsTag?.length
+        ? g.robotsTag
+        : [];
+    if (headerLines.length > 0) {
+      findings.push(
+        ...collectBingFindings(
+          parseBingDirectives(headerLines, { header: true }),
+          'X-Robots-Tag header',
+        ),
+      );
+    }
+
+    const hasNoarchive = findings.some((f) => f.directive === 'noarchive');
+    const hasNocache = findings.some((f) => f.directive === 'nocache');
+    const hasNosnippet = findings.some((f) => f.directive === 'nosnippet');
+    const hasLowMaxSnippet = findings.some((f) => f.name === 'max-snippet');
+
+    let status = 'pass';
+    let score = 1;
+    if (hasNosnippet || (hasNoarchive && !hasNocache)) {
+      status = 'fail';
+      score = 0;
+    } else if (hasNocache || hasLowMaxSnippet) {
+      status = 'warn';
+      score = 0.5;
+    }
+
+    const normalized = findings.map(({ directive, source, value }) => ({
+      directive,
+      source,
+      ...(value !== undefined ? { value } : {}),
+    }));
+    const directives = [...new Set(normalized.map((f) => f.directive))];
+    const sources = [...new Set(normalized.map((f) => f.source))];
+    const summary = normalized.map((f) => `${f.directive} (${f.source})`).join(', ');
+    const recommendation =
+      status === 'fail'
+        ? `Remove ${summary} so Bing and Copilot can archive and quote this page.`
+        : status === 'warn'
+          ? `Review ${summary}: it limits how Bing and Copilot can cache or quote this page.`
+          : null;
+
+    return {
+      status,
+      score,
+      evidence: {
+        findings: normalized,
+        directives,
+        sources,
+        ...(recommendation ? { recommendation } : {}),
+      },
+    };
+  },
+};
+
 export const viewport = {
   key: 'viewport',
   evaluate(ctx) {
@@ -362,6 +493,7 @@ export const trustSignals = [
   llmsTxtPresence,
   canonical,
   hreflang,
+  bingContentControls,
   viewport,
   twitterCard,
   metaDescription,

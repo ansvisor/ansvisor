@@ -39,6 +39,7 @@ describe('rubric evidence levels', () => {
     expect(levelOf('strong')).toEqual(
       [
         'ai-bot-access',
+        'bing-content-controls',
         'freshness',
         'statistic-density',
         'quotations',
