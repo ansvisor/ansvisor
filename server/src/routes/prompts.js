@@ -81,6 +81,7 @@ import {
   topicPromptsSchema,
   topicPromptsSystem,
 } from '../lib/business-hub/topic-prompts.js';
+import { KEYWORD_IMPORT_SOURCE } from '../lib/keyword-groups.js';
 import { businessHubTopicsLimiter } from '../middleware/rate-limiter.js';
 
 const router = Router();
@@ -478,7 +479,10 @@ router.get('/suggestions/:brandId', async (req, res) => {
     // others stay until a refresh replaces them, whatever their expiry.
     const now = Date.now();
     const suggestions = (data || []).filter((r) => !isExpiredBusinessHubRow(r, now));
-    const batch = suggestions.filter((r) => r.source !== BUSINESS_HUB_SOURCE);
+    // A keyword import's (#3645) are listed apart, as Business Hub's are.
+    const batch = suggestions.filter(
+      (r) => r.source !== BUSINESS_HUB_SOURCE && r.source !== KEYWORD_IMPORT_SOURCE,
+    );
     const stale = batch.every((r) => new Date(r.expires_at).getTime() < now);
     // Whether the brand ever had a list, decided or not: a first visit with
     // none writes the first one (the Suggestions tab asks for it).
