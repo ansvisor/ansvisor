@@ -1,0 +1,25 @@
+meta {
+  name: AI answers
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{base_url}}/api/v1/answers?brand_id={{brand_id}}&date_from=2026-12-01&date_to=2026-12-07&limit=500
+  body: none
+  auth: inherit
+}
+
+params:query {
+  brand_id: {{brand_id}}
+  date_from: 2026-12-01
+  date_to: 2026-12-07
+  limit: 500
+  ~platform: chatgpt
+  ~prompt_id:
+  ~cursor:
+}
+
+docs {
+  Every stored AI answer of the brand in full, oldest first, cursor-paginated via `next_cursor`.
+}

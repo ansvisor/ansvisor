@@ -1,0 +1,15 @@
+meta {
+  name: List brands
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/api/v1/brands
+  body: none
+  auth: inherit
+}
+
+docs {
+  Returns `{ "brands": [{ "id", "name", "slug", "industry", "region", "created_at" }] }` for the caller's organization. Call this first to get a `brand_id`.
+}

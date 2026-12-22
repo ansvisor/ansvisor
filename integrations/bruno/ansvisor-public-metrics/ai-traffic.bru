@@ -1,0 +1,21 @@
+meta {
+  name: AI traffic
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base_url}}/api/v1/ai-traffic?brand_id={{brand_id}}&date_from=2026-06-01&date_to=2026-06-30
+  body: none
+  auth: inherit
+}
+
+params:query {
+  brand_id: {{brand_id}}
+  date_from: 2026-06-01
+  date_to: 2026-06-30
+}
+
+docs {
+  Visits referred by AI platforms, collected by the tracking pixel: `tracking`, `total_visits`, `platform_breakdown`, `top_pages` (top 10 paths), and `country_breakdown`.
+}
