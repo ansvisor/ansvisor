@@ -1089,8 +1089,8 @@ export function SuggestionsCard({
               value={sourceFilter}
               onValueChange={(v) => setSourceFilter((v as SourceFilter) ?? 'all')}
             >
-              <SelectTrigger className="h-8 w-44 text-xs">
-                <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+              <SelectTrigger className="h-8 w-44 text-xs" aria-label={t('source')}>
+                <Filter className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                 <SelectValue placeholder={t('filters.all')}>
                   {(value) => filterLabel((value as SourceFilter) ?? 'all')}
                 </SelectValue>

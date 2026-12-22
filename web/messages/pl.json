@@ -19258,7 +19258,8 @@
         "subQueries": "Podzapytania"
       },
       "showFanout": "Pokaż fan-out dla „{prompt}”",
-      "hideFanout": "Ukryj fan-out dla „{prompt}”"
+      "hideFanout": "Ukryj fan-out dla „{prompt}”",
+      "toggleColumn": "Pokaż fan-out"
     },
     "bulkTags": {
       "bulkButton": "Tagi",
@@ -19931,7 +19932,8 @@
       "noTopics": "Nie zdefiniowano jeszcze tematów. Dodaj tematy w ustawieniach marki.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "Zapisywanie…"
+      "saving": "Zapisywanie…",
+      "removePlatform": "Usuń {name}"
     },
     "addDialog": {
       "title": "Dodaj Prompt",
@@ -20037,7 +20039,8 @@
       "selectRow": "Zaznacz: {prompt}",
       "waitForSelected": "Poczekaj na zaznaczone Prompty",
       "waitForSuggestion": "Poczekaj na pisaną sugestię",
-      "sortBy": "Sortuj według: {column}"
+      "sortBy": "Sortuj według: {column}",
+      "competitionBars": "Konkurencja {index} na 100"
     },
     "deleteDialog": {
       "titleOne": "Usunąć Prompt i jego historię?",

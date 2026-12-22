@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import { emptyHeaders, unnamedControls } from '@/lib/a11y-checks';
 
 /**
  * The Topics tab's buttons sit where Tracked's do, after the date range (the
@@ -248,6 +249,15 @@ describe('the count beside the Topics tab', () => {
     const onCountChange = vi.fn();
     await render({ onCountChange });
     expect(onCountChange).toHaveBeenLastCalledWith(2);
+  });
+
+  it('names every header and control of the table, for screen readers (#3452)', async () => {
+    topicRows = [row('t1', 'Espresso'), row('t2', 'Cold brew')];
+    await render({});
+    expect(container.querySelector('tbody tr')).not.toBeNull();
+    expect(emptyHeaders(container)).toEqual([]);
+    expect(unnamedControls(container)).toEqual([]);
+    expect(container.querySelectorAll('thead th[aria-sort]').length).toBeGreaterThan(0);
   });
 
   it('says nothing when the read fails', async () => {

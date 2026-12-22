@@ -19273,7 +19273,8 @@
         "subQueries": "Sotto-query"
       },
       "showFanout": "Mostra il fan-out di «{prompt}»",
-      "hideFanout": "Nascondi il fan-out di «{prompt}»"
+      "hideFanout": "Nascondi il fan-out di «{prompt}»",
+      "toggleColumn": "Mostra fan-out"
     },
     "bulkTags": {
       "bulkButton": "Tag",
@@ -19946,7 +19947,8 @@
       "noTopics": "Nessun argomento definito. Aggiungi argomenti nelle impostazioni del brand.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "Salvataggio…"
+      "saving": "Salvataggio…",
+      "removePlatform": "Rimuovi {name}"
     },
     "addDialog": {
       "title": "Aggiungi Prompt",
@@ -20052,7 +20054,8 @@
       "selectRow": "Seleziona {prompt}",
       "waitForSelected": "Attendi i Prompt selezionati",
       "waitForSuggestion": "Attendi il suggerimento in scrittura",
-      "sortBy": "Ordina per {column}"
+      "sortBy": "Ordina per {column}",
+      "competitionBars": "Concorrenza {index} su 100"
     },
     "deleteDialog": {
       "titleOne": "Eliminare il Prompt e la sua cronologia?",

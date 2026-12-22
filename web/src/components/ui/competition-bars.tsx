@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 
 // Competition level → active bar colour. Green (easy) → dark red (contested).
@@ -15,6 +16,7 @@ const ACTIVE_BY_LEVEL: Record<number, string> = {
  * an em dash when the index is unknown.
  */
 export function CompetitionBars({ index, label }: { index: number | null; label?: string | null }) {
+  const t = useTranslations('prompts.table');
   if (index === null || index === undefined) {
     return <span className="text-muted-foreground text-xs">—</span>;
   }
@@ -24,9 +26,10 @@ export function CompetitionBars({ index, label }: { index: number | null; label?
 
   return (
     <div
+      role="img"
       className="inline-flex items-center gap-0.5"
       title={label ? `${label} (${index}/100)` : `${index}/100`}
-      aria-label={`Competition ${index} of 100`}
+      aria-label={t('competitionBars', { index })}
     >
       {Array.from({ length: 5 }, (_, i) => (
         <div key={i} className={cn('h-4 w-1 rounded-sm', i < level ? active : 'bg-muted')} />

@@ -19115,7 +19115,8 @@
         "subQueries": "Sub-queries"
       },
       "showFanout": "Show fan-out for \"{prompt}\"",
-      "hideFanout": "Hide fan-out for \"{prompt}\""
+      "hideFanout": "Hide fan-out for \"{prompt}\"",
+      "toggleColumn": "Show fan-out"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -19798,7 +19799,8 @@
       "noTopics": "No topics defined yet. Add topics in brand settings.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "removePlatform": "Remove {name}"
     },
     "addDialog": {
       "title": "Add Prompt",
@@ -19904,7 +19906,8 @@
       "selectRow": "Select {prompt}",
       "waitForSelected": "Wait for the selected prompts",
       "waitForSuggestion": "Wait for the suggestion being written",
-      "sortBy": "Sort by {column}"
+      "sortBy": "Sort by {column}",
+      "competitionBars": "Competition {index} of 100"
     },
     "deleteDialog": {
       "titleOne": "Delete prompt and its history?",

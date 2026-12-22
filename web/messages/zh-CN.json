@@ -19212,7 +19212,8 @@
         "subQueries": "子查询"
       },
       "showFanout": "显示“{prompt}”的 fan-out",
-      "hideFanout": "隐藏“{prompt}”的 fan-out"
+      "hideFanout": "隐藏“{prompt}”的 fan-out",
+      "toggleColumn": "显示扩展查询"
     },
     "bulkTags": {
       "bulkButton": "标签",
@@ -19885,7 +19886,8 @@
       "noTopics": "尚未定义主题。请在品牌设置中添加主题。",
       "scraperGroup": "{provider}（Scraper）",
       "apiGroup": "{provider}（API）",
-      "saving": "正在保存…"
+      "saving": "正在保存…",
+      "removePlatform": "移除 {name}"
     },
     "addDialog": {
       "title": "添加 Prompt",
@@ -19991,7 +19993,8 @@
       "selectRow": "选择{prompt}",
       "waitForSelected": "请等待所选 Prompt 完成",
       "waitForSuggestion": "请等待正在撰写的建议完成",
-      "sortBy": "按{column}排序"
+      "sortBy": "按{column}排序",
+      "competitionBars": "竞争度 {index}/100"
     },
     "deleteDialog": {
       "titleOne": "删除 Prompt 及其历史？",

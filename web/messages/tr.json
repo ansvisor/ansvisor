@@ -19381,7 +19381,8 @@
         "subQueries": "Alt sorgular"
       },
       "showFanout": "\"{prompt}\" için fan-out'u göster",
-      "hideFanout": "\"{prompt}\" için fan-out'u gizle"
+      "hideFanout": "\"{prompt}\" için fan-out'u gizle",
+      "toggleColumn": "Fan-out'u göster"
     },
     "bulkTags": {
       "bulkButton": "Etiketler",
@@ -20064,7 +20065,8 @@
       "noTopics": "Henüz konu tanımlanmadı. Marka ayarlarından konu ekleyin.",
       "scraperGroup": "{provider} (Scraper)",
       "apiGroup": "{provider} (API)",
-      "saving": "Kaydediliyor…"
+      "saving": "Kaydediliyor…",
+      "removePlatform": "{name} kaldır"
     },
     "addDialog": {
       "title": "Prompt ekle",
@@ -20170,7 +20172,8 @@
       "selectRow": "{prompt} öğesini seç",
       "waitForSelected": "Seçili Prompt'ları bekleyin",
       "waitForSuggestion": "Yazılmakta olan öneriyi bekleyin",
-      "sortBy": "{column} sütununa göre sırala"
+      "sortBy": "{column} sütununa göre sırala",
+      "competitionBars": "Rekabet 100 üzerinden {index}"
     },
     "deleteDialog": {
       "titleOne": "Prompt ve geçmişi silinsin mi?",

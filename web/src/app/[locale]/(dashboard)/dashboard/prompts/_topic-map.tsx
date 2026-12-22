@@ -255,10 +255,17 @@ export function TopicMap({ data }: { data: TopicMapData }) {
                     ],
                   )}
                   className={cn(
-                    'cursor-pointer outline-none transition-opacity',
+                    'group/node cursor-pointer outline-none transition-opacity',
                     dimTopic(p.topicId) && 'opacity-20',
                   )}
                 >
+                  <circle
+                    cx={cols.promptX}
+                    cy={p.y}
+                    r={p.r + 2.5}
+                    fill="none"
+                    className="stroke-transparent group-focus-visible/node:stroke-[var(--gold)] group-focus-visible/node:stroke-2"
+                  />
                   <circle cx={cols.promptX} cy={p.y} r={p.r} className="fill-muted-foreground" />
                   <text
                     x={cols.promptX - 12}

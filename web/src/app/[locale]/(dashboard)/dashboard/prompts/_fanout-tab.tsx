@@ -710,7 +710,9 @@ function ByPromptView({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[28px]" />
+                <TableHead className="w-[28px]">
+                  <span className="sr-only">{t('toggleColumn')}</span>
+                </TableHead>
                 <TableHead>{tCommon('prompt')}</TableHead>
                 <TableHead className="w-[150px]" title={t('enginesLegend')}>
                   {t('engines')}
