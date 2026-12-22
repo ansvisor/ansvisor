@@ -7808,6 +7808,7 @@ export type Database = {
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
           no_card_trial_card_at: string | null
+          no_card_trial_extended_at: string | null
           no_card_trial_email: string | null
           no_card_trial_plan: string | null
           no_card_trial_started_at: string | null
@@ -7838,6 +7839,7 @@ export type Database = {
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null
+          no_card_trial_extended_at?: string | null
           no_card_trial_email?: string | null
           no_card_trial_plan?: string | null
           no_card_trial_started_at?: string | null
@@ -7868,6 +7870,7 @@ export type Database = {
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null
+          no_card_trial_extended_at?: string | null
           no_card_trial_email?: string | null
           no_card_trial_plan?: string | null
           no_card_trial_started_at?: string | null

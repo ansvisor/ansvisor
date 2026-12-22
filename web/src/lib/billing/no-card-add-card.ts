@@ -11,6 +11,7 @@ import { NO_CARD_METADATA_KEY } from './no-card-trial';
 import { isContractPlanId, type ContractPlanId } from '@/lib/agency-plans';
 import { agencyPriceId, agencySwitchParams } from './agency-purchase';
 import { openAgencyPlan } from './agency-open';
+import { afterExtension, extendNoCardTrial } from './no-card-extend';
 
 /**
  * A card added to a free trial that started without one (00582,
@@ -27,6 +28,11 @@ import { openAgencyPlan } from './agency-open';
  *   the trial being canceled (owner, 2026-12-12). The trial is Starter
  *   monthly: another plan or period switches its price now, charged only at
  *   the trial's end (saveForTrialEnd).
+ * - `extend`: the hybrid trial's one-time extension (00655; owner,
+ *   2026-12-22, lib/billing/no-card-extend.ts): the card is saved as for
+ *   `later`, and the trial runs 7 days more with larger limits, once per
+ *   workspace. A card added for it after the extension was used is saved
+ *   as for `later`.
  *
  * Stripe Checkout in setup mode takes the card (addCardSessionParams); its
  * return page (api/stripe/add-card) and the webhook's
@@ -45,7 +51,7 @@ export const ADD_CARD_METADATA_KEY = 'no_card_add_card';
 
 export type AddCardPlan = 'starter' | 'growth' | ContractPlanId;
 export type AddCardInterval = 'month' | 'year';
-export type AddCardStart = 'now' | 'later';
+export type AddCardStart = 'now' | 'later' | 'extend';
 
 /** The plan that starts, how it's billed, and when: today, or when the trial ends. */
 export interface AddCardChoice {
@@ -92,6 +98,8 @@ export function addCardSessionParams({
 export type AddCardResult =
   | { kind: 'started'; planId: AddCardPlan }
   | { kind: 'saved' }
+  /** The trial extended once with the card (00655). */
+  | { kind: 'extended' }
   /** The card was refused for the first payment: nothing changed but the saved card. */
   | { kind: 'payment_failed' }
   /** An agency plan charged, its payment not confirmed yet: it opens when Stripe confirms it. */
@@ -123,7 +131,7 @@ async function readTrial(organizationId: string) {
   const { data: org } = await supabaseAdmin
     .from('organizations')
     .select(
-      'id, stripe_customer_id, stripe_subscription_id, subscription_status, trial_without_card, no_card_trial_card_at',
+      'id, stripe_customer_id, stripe_subscription_id, subscription_status, trial_without_card, no_card_trial_card_at, no_card_trial_plan, no_card_trial_extended_at',
     )
     .eq('id', organizationId)
     .single();
@@ -140,6 +148,8 @@ async function readTrial(organizationId: string) {
     stripe_customer_id: string;
     stripe_subscription_id: string;
     no_card_trial_card_at: string | null;
+    no_card_trial_plan: string | null;
+    no_card_trial_extended_at: string | null;
   };
 }
 
@@ -300,7 +310,12 @@ export async function finishAddCard(sessionId: string): Promise<AddCardResult> {
         planId,
         interval: meta.interval === 'year' ? 'year' : 'month',
         // An agency plan is bought now, never saved for the trial's end.
-        start: meta.start === 'now' || isContractPlanId(planId) ? 'now' : 'later',
+        start:
+          meta.start === 'now' || isContractPlanId(planId)
+            ? 'now'
+            : meta.start === 'extend'
+              ? 'extend'
+              : 'later',
       }
     : null;
   const customerId = idOf(session.customer as string | { id: string } | null);
@@ -338,7 +353,9 @@ export async function finishAddCard(sessionId: string): Promise<AddCardResult> {
   const result =
     choice.start === 'now'
       ? await startNow(org, choice, paymentMethod)
-      : await saveForTrialEnd(org, choice, paymentMethod);
+      : choice.start === 'extend'
+        ? await extendOrSave(org, choice, paymentMethod, meta.user_id ?? null)
+        : await saveForTrialEnd(org, choice, paymentMethod);
 
   if (meta.user_id) {
     await capturePostHog('trial_card_added', meta.user_id, {
@@ -350,6 +367,49 @@ export async function finishAddCard(sessionId: string): Promise<AddCardResult> {
     }).catch(() => {});
   }
   return result;
+}
+
+/**
+ * An `extend` card: the trial extended once (no-card-extend.ts); after a new
+ * extension its event and e-mail. Used before (or Stripe refused it), the
+ * card is saved for the trial's end as a `later` one is.
+ */
+async function extendOrSave(
+  org: NonNullable<Awaited<ReturnType<typeof readTrial>>>,
+  choice: AddCardChoice,
+  paymentMethod: string | null,
+  userId: string | null,
+): Promise<AddCardResult> {
+  // Extended by this card's other finisher (the return page or the webhook).
+  if (org.no_card_trial_extended_at) return { kind: 'extended' };
+  const plan = {
+    planId: choice.planId === 'growth' ? ('growth' as const) : ('starter' as const),
+    interval: choice.interval,
+  };
+  const extended = await extendNoCardTrial(org, plan, paymentMethod);
+  if (extended.kind === 'extended') {
+    await afterExtension(org, { userId, ...plan, endsAt: extended.endsAt });
+    return { kind: 'extended' };
+  }
+  if (!paymentMethod) return { kind: 'none' };
+  return saveForTrialEnd(org, choice, paymentMethod);
+}
+
+/**
+ * Extends the trial once on the card already saved to it (a `later` card):
+ * no Checkout. Null when the trial has no saved card or was extended.
+ */
+export async function extendNoCardTrialOnSavedCard(
+  organizationId: string,
+  choice: { planId: 'starter' | 'growth'; interval: AddCardInterval },
+  userId: string,
+): Promise<AddCardResult | null> {
+  const org = await readTrial(organizationId);
+  if (!org?.no_card_trial_card_at || org.no_card_trial_extended_at) return null;
+  const extended = await extendNoCardTrial(org, choice, null);
+  if (extended.kind !== 'extended') return null;
+  await afterExtension(org, { userId, ...choice, endsAt: extended.endsAt });
+  return { kind: 'extended' };
 }
 
 /**

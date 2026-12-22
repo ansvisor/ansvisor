@@ -178,6 +178,8 @@ export interface Plan {
    * runs, with NO_CARD_TRIAL's smaller limits (applyNoCardTrial).
    */
   noCardTrial?: boolean;
+  /** That trial extended once with a card (00655): NO_CARD_TRIAL.extension's limits. */
+  trialExtended?: boolean;
   /**
    * An agency contract plan (00618, lib/agency-plans.ts): set on a
    * workspace's Enterprise plan while its row names one. Its limits are
@@ -217,14 +219,47 @@ export const NO_CARD_TRIAL = {
    * onboarding's plan step); the public plan facts give its terms.
    */
   startPlan: 'growth' as 'starter' | 'growth',
+  /**
+   * The one-time extension (00655; owner, 2026-12-22): while the trial runs,
+   * an admin adds a card once per workspace and the trial runs `days` more,
+   * $0 today, tracking `maxPrompts` on the platforms of the plan chosen then
+   * (`scrapers`). Agents and the API stay withheld. The plan is charged on
+   * the card when the trial ends.
+   */
+  extension: {
+    days: 7,
+    maxPrompts: 50,
+    scrapers: {
+      starter: ['chatgpt-web', 'gemini-web'],
+      growth: ['chatgpt-web', 'gemini-web', 'google-aio', 'google-aimode', 'copilot-web'],
+    } as Readonly<Record<'starter' | 'growth', readonly string[]>>,
+  },
 } as const;
+
+/**
+ * The platforms a no-card trial tracks, by its row: the extended trial's
+ * plan's (NO_CARD_TRIAL.extension), a Growth start's three, or null for the
+ * plan's own (Starter's).
+ */
+export function noCardTrialScrapers(row: {
+  no_card_trial_plan?: unknown;
+  no_card_trial_extended_at?: unknown;
+}): readonly string[] | null {
+  const growth = row.no_card_trial_plan === 'growth';
+  if (row.no_card_trial_extended_at) {
+    return NO_CARD_TRIAL.extension.scrapers[growth ? 'growth' : 'starter'];
+  }
+  return growth ? NO_CARD_TRIAL.growthScrapers : null;
+}
 
 const isTrialOrActive = (status: unknown) => status === 'trialing' || status === 'active';
 
 /**
  * The plan while a free trial runs without a card: NO_CARD_TRIAL's limits,
  * never more than the plan's own; started from Growth, it also tracks
- * Google AI Overviews. Any other workspace keeps its plan.
+ * Google AI Overviews. Extended with a card (00655): 50 prompts on the
+ * chosen plan's platforms, agents and the API still withheld. Any other
+ * workspace keeps its plan.
  */
 export function applyNoCardTrial(
   plan: Plan,
@@ -232,26 +267,28 @@ export function applyNoCardTrial(
     subscription_status?: unknown;
     trial_without_card?: unknown;
     no_card_trial_plan?: unknown;
+    no_card_trial_extended_at?: unknown;
   } | null,
 ): Plan {
   // The flag decides, set back to false only once the plan is paid for: a
   // trial without a card read active (a $0 invoice's event) is still one.
   if (row?.trial_without_card !== true || !isTrialOrActive(row.subscription_status)) return plan;
   const cap = (own: number, most: number) => (own === -1 ? most : Math.min(own, most));
+  const extended = Boolean(row.no_card_trial_extended_at);
+  const scrapers = noCardTrialScrapers(row);
   return {
     ...plan,
     noCardTrial: true,
+    ...(extended ? { trialExtended: true } : {}),
     limits: {
       ...plan.limits,
-      maxPrompts: cap(plan.limits.maxPrompts, NO_CARD_TRIAL.maxPrompts),
+      // Extended: the extension's prompts, whatever the trial's own plan holds.
+      maxPrompts: extended
+        ? NO_CARD_TRIAL.extension.maxPrompts
+        : cap(plan.limits.maxPrompts, NO_CARD_TRIAL.maxPrompts),
       maxBrands: cap(plan.limits.maxBrands, NO_CARD_TRIAL.maxBrands),
       features: plan.limits.features.filter((f) => !NO_CARD_TRIAL.withheldFeatures.includes(f)),
-      ...(row.no_card_trial_plan === 'growth'
-        ? {
-            allowedScrapers: NO_CARD_TRIAL.growthScrapers,
-            maxPlatforms: NO_CARD_TRIAL.growthScrapers.length,
-          }
-        : {}),
+      ...(scrapers ? { allowedScrapers: scrapers, maxPlatforms: scrapers.length } : {}),
     },
   };
 }

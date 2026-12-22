@@ -172,7 +172,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     supabase
       .from('organizations')
       .select(
-        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_started_at, no_card_trial_card_at, no_card_trial_plan, contract_plan',
+        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_started_at, no_card_trial_card_at, no_card_trial_plan, no_card_trial_extended_at, contract_plan',
       )
       .eq('id', profile.organization_id)
       .single(),
@@ -394,6 +394,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
         contractPlan={contractPlanOf(org)}
         noCardTrial={noCardTrial}
         trialCardSaved={Boolean(org?.no_card_trial_card_at)}
+        // Extended once with a card (00655), and the plan it is for.
+        trialExtended={Boolean(org?.no_card_trial_extended_at)}
+        trialPlan={
+          org?.no_card_trial_plan === 'growth' || org?.no_card_trial_plan === 'starter'
+            ? org.no_card_trial_plan
+            : null
+        }
         // Once the plan isn't active: a trial that ended unpaid, or the plan, and when.
         planEnd={subscriptionActive ? null : planEndOf(org)}
       >

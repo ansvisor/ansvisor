@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { NO_CARD_TRIAL, getPlan, type PlanId } from '@/config/plans';
+import { getPlan, noCardTrialScrapers, type PlanId } from '@/config/plans';
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import { boughtSlots, promptPlatformsAllowed, sellsSlots, withSlots } from '@/lib/guards/plan-row';
 import { stillWaiting } from '@/lib/prompt-slots';
@@ -72,9 +72,11 @@ export async function alignPromptsToPlanForOrg(
 }> {
   const { platforms: planPlatforms, models: baseModels } = getActiveEngineIdsForPlan(planId);
   // A free trial without a card started from Growth also tracks Google AI
-  // Overviews (00582), whichever route aligns its prompts.
-  const platforms = (await growthNoCardTrial(orgId, planId))
-    ? ALL_SCRAPERS.filter((s) => NO_CARD_TRIAL.growthScrapers.includes(s.id)).map((s) => s.id)
+  // Overviews (00582); one extended with a card, its plan's platforms
+  // (00655): whichever route aligns its prompts.
+  const trialPlatforms = await noCardTrialPlatforms(orgId, planId);
+  const platforms = trialPlatforms
+    ? ALL_SCRAPERS.filter((s) => trialPlatforms.includes(s.id)).map((s) => s.id)
     : planPlatforms;
 
   // Enterprise: API-model tracking (Claude) is a per-customer opt-in via
@@ -162,25 +164,30 @@ export async function alignPromptsToPlanForOrg(
 }
 
 /**
- * Whether the organization runs a free trial without a card that was
- * started from Growth (00582): on Starter, trialing, no card yet. An
- * unreadable row reads as no.
+ * The platforms a free trial without a card tracks (00582): a Growth start's
+ * three, or the extended trial's plan's (00655); null for the plan's own.
+ * Only on Starter, trialing (or read active by a $0 invoice). An unreadable
+ * row reads as null.
  */
-async function growthNoCardTrial(
+async function noCardTrialPlatforms(
   orgId: string,
   planId: PlanId | string | null | undefined,
-): Promise<boolean> {
-  if ((planId ?? 'starter') !== 'starter') return false;
+): Promise<readonly string[] | null> {
+  if ((planId ?? 'starter') !== 'starter') return null;
   const { data } = await supabaseAdmin
     .from('organizations')
-    .select('subscription_status, trial_without_card, no_card_trial_plan')
+    .select(
+      'subscription_status, trial_without_card, no_card_trial_plan, no_card_trial_extended_at',
+    )
     .eq('id', orgId)
     .maybeSingle();
-  return (
-    (data?.subscription_status === 'trialing' || data?.subscription_status === 'active') &&
-    data.trial_without_card === true &&
-    data.no_card_trial_plan === 'growth'
-  );
+  if (
+    !(data?.subscription_status === 'trialing' || data?.subscription_status === 'active') ||
+    data.trial_without_card !== true
+  ) {
+    return null;
+  }
+  return noCardTrialScrapers(data);
 }
 
 const PAGE = 1000;

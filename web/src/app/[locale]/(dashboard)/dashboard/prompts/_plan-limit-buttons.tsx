@@ -37,7 +37,7 @@ export function PlanLimitButtons({
 }) {
   const t = useTranslations('prompts.waiting.dialog');
   const tNoCard = useTranslations('noCardTrial');
-  const { noCardTrial } = usePlanContext();
+  const { noCardTrial, trialExtended } = usePlanContext();
   const { canAdmin } = useUserRole();
   useUpgradeWallShown(
     planId === 'self_hosted'
@@ -46,17 +46,33 @@ export function PlanLimitButtons({
   );
   if (planId === 'self_hosted') return null;
   if (noCardTrial && canAdmin) {
+    // The hybrid trial (00655): extending once comes first while it's unused.
+    const open = (way: 'extend' | 'now') =>
+      window.dispatchEvent(new CustomEvent(START_PLAN_EVENT, { detail: way }));
     return (
-      <Button
-        variant="outline"
-        size={size}
-        onClick={() => {
-          track('prompt_limit_start_plan', { source });
-          window.dispatchEvent(new Event(START_PLAN_EVENT));
-        }}
-      >
-        {tNoCard('startPlan')}
-      </Button>
+      <>
+        {!trialExtended && (
+          <Button
+            size={size}
+            onClick={() => {
+              track('prompt_limit_extend_trial', { source });
+              open('extend');
+            }}
+          >
+            {tNoCard('unlock')}
+          </Button>
+        )}
+        <Button
+          variant="outline"
+          size={size}
+          onClick={() => {
+            track('prompt_limit_start_plan', { source });
+            open('now');
+          }}
+        >
+          {tNoCard('startPlan')}
+        </Button>
+      </>
     );
   }
   if (planId === 'starter') {
