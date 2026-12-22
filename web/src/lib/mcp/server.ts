@@ -136,6 +136,7 @@ import {
 import { getTrackingSetupFor, hubspotStep } from './tracking-setup';
 import { getPlaybookFor } from './playbook-reads';
 import { assignPlaybookStepFor, setPlaybookGoalFor, skipPlaybookStepFor } from './playbook-writes';
+import { registerMcpPrompts } from './prompts';
 
 /**
  * Build a fresh MCP server bound to a single authenticated request.
@@ -297,6 +298,8 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
     auth.organizationId,
     { refuseAll },
   );
+  // Ready-made prompts: text only, no data read; the tools they name keep their gates.
+  registerMcpPrompts(server);
 
   server.registerTool(
     'list_brands',

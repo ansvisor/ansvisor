@@ -539,6 +539,24 @@ The writes, each with its hints and the reason for them. **Destructive** is
 
 New tools may ship between releases — see `server.ts` and the [project roadmap](https://github.com/ansvisor/ansvisor#whats-next).
 
+## Ready-made prompts
+
+The server also ships MCP **prompts**: guided workflows that Claude Desktop,
+Claude Code, Cursor, VS Code and other clients show as slash commands or in a
+prompt menu. Pick one, fill in the brand, and your client's model runs it.
+
+| Prompt | Arguments | What it does |
+| --- | --- | --- |
+| `weekly-visibility-review` | `brand` | Visibility and share of voice this week against last week, the biggest moves and three next steps. |
+| `competitor-check` | `brand`, `competitor`, `days` (optional) | Where a tracked competitor is mentioned or cited instead of the brand, prompt by prompt. |
+| `content-gaps` | `brand`, `days` (optional) | Prompts where the brand is missing, the sources AI cites instead, and where to start. |
+
+`brand` is the brand's name or id; `days` is 1 to 90, default 30, ending
+today. A prompt is only text for your model: getting one reads no data and
+makes no AI call on Ansvisor's side. It tells the model which read tools to
+call, never to invent a number, and never to call a write. Those tools keep
+your key's or sign-in's role, brand access and plan.
+
 ## Try it
 
 Ask your client things like:

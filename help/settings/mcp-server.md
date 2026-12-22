@@ -1,10 +1,10 @@
 ---
 title: Use Ansvisor in AI assistants with MCP
 route: /dashboard/settings/api-keys
-keywords: [mcp, rate limit, download ai answers, export answers, answers api, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
+keywords: [mcp, rate limit, download ai answers, export answers, answers api, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions, mcp prompts, ready-made prompts, slash command, weekly review, competitor check, content gaps]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-12-15
+updated: 2026-12-22
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -65,6 +65,16 @@ Ask in plain words, for example:
 - "Which pages and AI assistants bring us customers and revenue?"
 
 The assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data: adding topics, competitors or prompts, pausing prompts, or writing a content draft. Added prompts start at the next scheduled run. Assistants change data only when you ask.
+
+## Ready-made prompts
+
+Ansvisor also gives your assistant three ready-made prompts. Claude, Cursor, VS Code and other assistants show them as slash commands or in a prompt menu:
+
+- **Weekly visibility review**: your visibility and share of voice this week against last week, the biggest moves and three next steps.
+- **Competitor check**: where a competitor you track is mentioned or cited instead of your brand.
+- **Content gaps**: the prompts where AI leaves your brand out, and the sources it cites instead.
+
+Pick one and type your brand's name. For the competitor check, add the competitor too. The last two read the last 30 days unless you give a number of days, up to 90. The assistant then reads your Ansvisor data as usual, with your role, brands and plan, and uses only the numbers it finds. A prompt never changes anything.
 
 ## A brand with sentiment off
 
