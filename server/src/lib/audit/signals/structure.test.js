@@ -7,6 +7,7 @@ import {
   faqSchema,
   jsonLdRelevance,
   jsonLdValidity,
+  organizationSameAs,
   productStructuredData,
   questionHeadings,
   titleTag,
@@ -735,5 +736,110 @@ describe('embedded-main-content', () => {
       evidence: { elements: [{ tag: 'a', src: '/files/report-2026.pdf' }] },
     });
     expect(audit(prose(40) + '<a href="/files/specs.pdf">Specs (PDF)</a>').status).toBe('pass');
+  });
+});
+
+describe('organization-same-as', () => {
+  const audit = (json, url = 'https://acme.example/') =>
+    organizationSameAs.evaluate({ ...page(json), url });
+
+  it('passes with links on two or more other hosts, read from a @graph', () => {
+    const result = audit({
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', name: 'Acme' },
+        {
+          '@type': 'Organization',
+          name: 'Acme',
+          sameAs: [
+            'https://www.linkedin.com/company/acme',
+            'https://www.wikidata.org/wiki/Q1',
+            'https://www.linkedin.com/company/acme-jobs',
+          ],
+        },
+      ],
+    });
+    expect(result).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { organizations: 1, hosts: ['linkedin.com', 'wikidata.org'] },
+    });
+    expect(result.evidence.reason).toBeUndefined();
+    expect(result.evidence.missingProfiles).not.toContain('LinkedIn');
+  });
+
+  it('reads a subtype, an array @type and a single string sameAs, and warns on one host', () => {
+    const result = audit({
+      '@context': 'https://schema.org',
+      '@type': ['OnlineStore', 'Thing'],
+      name: 'Acme',
+      sameAs: 'https://instagram.com/acme',
+    });
+    expect(result).toMatchObject({
+      status: 'warn',
+      score: 0.5,
+      evidence: { hosts: ['instagram.com'] },
+    });
+    expect(result.evidence.reason).toMatch(/one other site only \(instagram\.com\)/);
+    expect(result.evidence.reason).toMatch(/Wikidata, Wikipedia, LinkedIn, Crunchbase/);
+  });
+
+  it('fails an Organization without valid sameAs: http, relative, own-site and junk links do not count', () => {
+    const result = audit({
+      '@context': 'https://schema.org',
+      '@type': 'Corporation',
+      name: 'Acme',
+      sameAs: [
+        'http://twitter.com/acme',
+        '/about',
+        'https://www.acme.example/about',
+        'not a url',
+        42,
+        '',
+      ],
+    });
+    expect(result).toMatchObject({ status: 'fail', score: 0, evidence: { hosts: [] } });
+    expect(result.evidence.reason).toMatch(/no sameAs link/);
+  });
+
+  it('counts the best of several Organizations, and never one nested as a publisher', () => {
+    const result = audit([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: 'News',
+        publisher: { '@type': 'Organization', name: 'Acme' },
+      },
+      { '@context': 'https://schema.org', '@type': 'Organization', name: 'Acme' },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'LocalBusiness',
+        name: 'Acme Store',
+        sameAs: ['https://x.com/acme', 'https://facebook.com/acme'],
+      },
+    ]);
+    expect(result).toMatchObject({
+      status: 'pass',
+      evidence: { organizations: 2, hosts: ['x.com', 'facebook.com'] },
+    });
+    expect(
+      audit({
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        publisher: { '@type': 'Organization', name: 'Acme' },
+      }),
+    ).toMatchObject({ status: 'na' });
+  });
+
+  it('is n/a without an Organization node, and with no JSON-LD at all', () => {
+    expect(audit({ '@context': 'https://schema.org', '@type': 'WebPage' })).toMatchObject({
+      status: 'na',
+      score: null,
+      evidence: { organizations: 0 },
+    });
+    const $ = cheerio.load('<html><body><p>Hi</p></body></html>');
+    expect(organizationSameAs.evaluate({ $, url: 'https://acme.example/' })).toMatchObject({
+      status: 'na',
+    });
   });
 });

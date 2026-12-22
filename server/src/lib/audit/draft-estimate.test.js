@@ -105,7 +105,7 @@ describe('draftEstimate', () => {
   });
 
   it('names 13 site checks and no AI check among them', () => {
-    expect(SITE_SIGNALS.size).toBe(13);
+    expect(SITE_SIGNALS.size).toBe(14);
     expect(LLM_SIGNAL_KEYS.some((key) => SITE_SIGNALS.has(key))).toBe(false);
   });
 });
