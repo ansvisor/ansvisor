@@ -104,6 +104,13 @@ const NAV_SCROLLBAR =
   'data-vertical:w-2 opacity-0 transition-opacity duration-300 data-hovering:opacity-100 data-scrolling:opacity-100 data-scrolling:duration-75 [&>[data-slot=scroll-area-thumb]]:bg-muted-foreground/25 [&>[data-slot=scroll-area-thumb]:hover]:bg-muted-foreground/45';
 
 /**
+ * In Settings the scrollbar always shows while the menu is longer than the
+ * screen (owner, 22 Dec 2026), so its lower sections aren't missed.
+ */
+const SETTINGS_NAV_SCROLLBAR =
+  'data-vertical:w-2 [&>[data-slot=scroll-area-thumb]]:bg-muted-foreground/35 [&>[data-slot=scroll-area-thumb]:hover]:bg-muted-foreground/55';
+
+/**
  * Where the areas a person opened or closed in the menu are kept, per
  * browser: { [area's href]: open }. An area with no choice kept is open while
  * one of its pages is shown, and closed otherwise.
@@ -517,7 +524,7 @@ export function Sidebar() {
             <ScrollArea
               className="min-h-0 flex-1"
               viewportClassName={NAV_VIEWPORT}
-              scrollbarClassName={NAV_SCROLLBAR}
+              scrollbarClassName={onSettings ? SETTINGS_NAV_SCROLLBAR : NAV_SCROLLBAR}
               onWheel={markMenuScrolled}
               onTouchMove={markMenuScrolled}
               onPointerDown={(e) => {
