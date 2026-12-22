@@ -11413,6 +11413,12 @@
         "why": "Multi-modal engines weight pages with on-topic video. 0.737 correlation with citation rate.",
         "howToFix": "Create or embed a 2–4 minute video on the page topic. Mark up with VideoObject schema."
       },
+      "episode-page": {
+        "label": "Episode transcript and chapters",
+        "what": "On a podcast or video episode page, a transcript is on the page, with chapters or timestamps and the speakers named, and a podcast has PodcastEpisode markup with name, datePublished and associatedMedia. Other pages, including ones that only embed a video, are n/a.",
+        "why": "AI engines can't listen to audio or watch video. A transcript and chapters give them text from the episode they can quote and link to.",
+        "howToFix": "Publish the episode's transcript on the page under a Transcript heading, with each speaker's name at the start of their turns, list chapters with timestamps from 00:00, and add PodcastEpisode markup."
+      },
       "product-description-opening": {
         "label": "Product description opening",
         "what": "On a product page, the description's first 40 words (or 250 characters) name the product type and at least two key attributes: a measure, a material, a fit or a use.",
