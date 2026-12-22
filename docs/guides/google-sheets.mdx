@@ -1,0 +1,48 @@
+---
+title: "Google Sheets"
+description: "Pull live AI visibility numbers into any Google Sheets cell with Ansvisor custom functions."
+---
+
+Ansvisor's custom functions for Google Sheets put live AI visibility numbers into any cell, such as `=ANSVISOR_VISIBILITY("Acme", "30d")`, so a client report or a weekly KPI sheet updates itself. They read the read-only [Metrics API](/api-reference/metrics) with your own API key.
+
+<Note>
+  The functions are an Apps Script project you add to your own spreadsheet,
+  from
+  [`integrations/google-sheets`](https://github.com/ansvisor/ansvisor/tree/main/integrations/google-sheets)
+  in the repo. Its README has the step-by-step install.
+</Note>
+
+## Set up
+
+1. In the sheet, open **Extensions → Apps Script** and paste in `Code.js`, `Helpers.js` and `appsscript.json` from the repo. Reload the sheet: an **Ansvisor** menu appears.
+2. Create an API key in the dashboard under **Settings → MCP & API Keys** and copy the `ans_...` token. It's shown only once.
+3. Choose **Ansvisor → Set API key**, paste the token, and authorize the script when Google asks. **Ansvisor → Test connection** confirms it.
+
+The key is kept in the script's user properties, never in a cell. Custom functions read the key of the spreadsheet's owner, so the owner sets it.
+
+## Functions
+
+`brand` is the brand's name or id. `period` is `"7d"`, `"30d"` (the default) or any number of days, a range like `"2026-11-01:2026-11-30"`, or `"all"`.
+
+| Function                                                 | Returns                                                               |
+| -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `ANSVISOR_BRANDS()`                                      | Your brands with their ids                                            |
+| `ANSVISOR_VISIBILITY(brand, period)`                     | AI Visibility Score (0–100), the dashboard's Visibility               |
+| `ANSVISOR_MENTIONS(brand, period)`                       | Mentions of the brand in AI answers                                   |
+| `ANSVISOR_CITATIONS(brand, period)`                      | Citations of the brand's own site                                     |
+| `ANSVISOR_SHARE_OF_VOICE(brand, period, [platform])`     | Share of voice vs. competitors (0–100), overall or for one platform   |
+| `ANSVISOR_PROMPTS(brand, period, [sort_by], [limit])`    | Table of prompts: visibility, mentions, citations, answers            |
+| `ANSVISOR_TOP_DOMAINS(brand, period, [source], [limit])` | Table of the most cited domains: source type, citations, usage        |
+
+In locales that separate arguments with `;`, write `=ANSVISOR_VISIBILITY("Acme"; "30d")`.
+
+## Notes & limits
+
+- Each response is cached for one hour, so a function with the same arguments calls Ansvisor at most once an hour, however often the sheet recalculates.
+- Errors show in the cell: a missing or revoked key, an unknown brand, or a period that can't be read each have their own message.
+- The key is scoped to its creator's organization: only that organization's brands can be read.
+- Self-hosting: change `BASE_URL` in `Code.js` and the `urlFetchWhitelist` in `appsscript.json` to your web app's origin.
+
+<Card title="Metrics API reference" icon="code" href="/api-reference/metrics">
+  The endpoints behind these functions, documented.
+</Card>
