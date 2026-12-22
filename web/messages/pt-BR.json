@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Sua própria conta do Google, para enviar relatórios filtrados ao seu Drive. Só você pode usá-la.",
+    "disconnectDescription": "Sua conta do Google é removida apenas das suas exportações. Seus colegas mantêm as deles. Você pode reconectar quando quiser.",
+    "export": "Exportar para o Google Sheets",
+    "destination": "URL da planilha (opcional)",
+    "hint": "Deixe em branco para uma nova planilha ou cole uma criada por uma exportação anterior. Cada exportação adiciona uma nova aba; as outras abas ficam intactas.",
+    "failed": "Falha na exportação. Verifique sua conexão com o Google Sheets e se esta planilha foi criada por uma exportação anterior.",
+    "invalid": "Insira a URL de uma planilha do Google Sheets.",
+    "open": "Abrir planilha exportada",
+    "busy": "Exportando…",
+    "connect": "Conecte sua conta do Google em Configurações › Integrações",
+    "send": "Exportar",
+    "titles": {
+      "prompts": "Ansvisor – Prompts monitorados",
+      "citations": "Ansvisor – Citações",
+      "opportunities": "Ansvisor – Oportunidades de conteúdo"
+    }
+  },
   "apiFailure": {
     "session": "Sua sessão expirou. Faça login novamente.",
     "workspace": "Esta marca não está no seu espaço de trabalho. Alterne para uma das suas marcas.",

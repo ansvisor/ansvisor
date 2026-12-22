@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Uw eigen Google-account, om gefilterde rapporten naar uw Drive te sturen. Alleen u kunt het gebruiken.",
+    "disconnectDescription": "Uw Google-account wordt alleen uit uw exports verwijderd. Teamgenoten houden het hunne. U kunt het altijd opnieuw koppelen.",
+    "export": "Exporteren naar Google Sheets",
+    "destination": "Spreadsheet-URL (optioneel)",
+    "hint": "Laat leeg voor een nieuwe spreadsheet, of plak er een die een eerdere export heeft gemaakt. Elke export voegt een nieuw tabblad toe; andere tabbladen blijven ongewijzigd.",
+    "failed": "Exporteren mislukt. Controleer uw Google Sheets-koppeling en of een eerdere export deze spreadsheet heeft gemaakt.",
+    "invalid": "Voer de URL van een Google Sheets-spreadsheet in.",
+    "open": "Geëxporteerd blad openen",
+    "busy": "Bezig met exporteren…",
+    "connect": "Koppel uw Google-account in Instellingen › Integraties",
+    "send": "Exporteren",
+    "titles": {
+      "prompts": "Ansvisor – Gevolgde prompts",
+      "citations": "Ansvisor – Citaties",
+      "opportunities": "Ansvisor – Contentkansen"
+    }
+  },
   "apiFailure": {
     "session": "Uw sessie is verlopen. Meld u opnieuw aan.",
     "workspace": "Dit merk bevindt zich niet in uw workspace. Schakel over naar een van uw merken.",

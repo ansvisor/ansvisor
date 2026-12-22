@@ -1,4 +1,23 @@
 {
+  "sheets": {
+    "name": "Google Sheets",
+    "description": "Filtrelenmiş raporları Drive'ınıza göndermek için kendi Google hesabınız. Yalnızca siz kullanabilirsiniz.",
+    "disconnectDescription": "Google hesabınız yalnızca sizin dışa aktarmalarınızdan kaldırılır. Ekip arkadaşlarınızınki kalır. İstediğiniz zaman yeniden bağlayabilirsiniz.",
+    "export": "Google Sheets'e aktar",
+    "destination": "Tablo URL'si (isteğe bağlı)",
+    "hint": "Yeni bir tablo için boş bırakın ya da daha önceki bir aktarmanın oluşturduğu tabloyu yapıştırın. Her aktarma yeni bir sekme ekler; diğer sekmeler olduğu gibi kalır.",
+    "failed": "Aktarma başarısız oldu. Google Sheets bağlantınızı ve bu tabloyu daha önceki bir aktarmanın oluşturduğunu kontrol edin.",
+    "invalid": "Bir Google Sheets tablo URL'si girin.",
+    "open": "Aktarılan tabloyu aç",
+    "busy": "Aktarılıyor…",
+    "connect": "Google hesabınızı Ayarlar › Entegrasyonlar'da bağlayın",
+    "send": "Aktar",
+    "titles": {
+      "prompts": "Ansvisor – İzlenen istemler",
+      "citations": "Ansvisor – Alıntılar",
+      "opportunities": "Ansvisor – İçerik fırsatları"
+    }
+  },
   "apiFailure": {
     "session": "Oturumunuzun süresi doldu. Tekrar giriş yapın.",
     "workspace": "Bu marka çalışma alanınızda değil. Markalarınızdan birine geçiş yapın.",
