@@ -16969,6 +16969,8 @@
       "ordersNone": "{range} 동안 AI 방문의 주문 없음",
       "ordersLine": "{source}: {orders, plural, other {주문 #건}}",
       "ordersLineToday": "{source}: {orders, plural, other {주문 #건}} · 오늘 {today, number}건",
+      "dealsLine": "HubSpot: 성사된 거래 {count, number}건",
+      "dealsLineMoney": "HubSpot: 성사된 거래 {count, number}건 · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor 추적",

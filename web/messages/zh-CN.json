@@ -16942,6 +16942,8 @@
       "ordersNone": "{range}内没有来自 AI 访问的订单",
       "ordersLine": "{source}：{orders, plural, other {# 笔订单}}",
       "ordersLineToday": "{source}：{orders, plural, other {# 笔订单}} · 今天 {today, number} 笔",
+      "dealsLine": "HubSpot：赢单 {count, number} 笔",
+      "dealsLineMoney": "HubSpot：赢单 {count, number} 笔 · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisor 跟踪",

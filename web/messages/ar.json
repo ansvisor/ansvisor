@@ -16979,6 +16979,8 @@
       "ordersNone": "لا طلبات من زيارات الذكاء الاصطناعي في {range}",
       "ordersLine": "{source}: {orders, plural, one {طلب واحد} other {# طلبات}}",
       "ordersLineToday": "{source}: {orders, plural, one {طلب واحد} other {# طلبات}} · {today, number} اليوم",
+      "dealsLine": "HubSpot: {count, plural, zero {لا صفقات رابحة} one {صفقة رابحة واحدة} two {صفقتان رابحتان} few {# صفقات رابحة} many {# صفقة رابحة} other {# صفقة رابحة}}",
+      "dealsLineMoney": "HubSpot: {count, plural, zero {لا صفقات رابحة} one {صفقة رابحة واحدة} two {صفقتان رابحتان} few {# صفقات رابحة} many {# صفقة رابحة} other {# صفقة رابحة}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "تتبع Ansvisor",

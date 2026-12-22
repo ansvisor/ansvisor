@@ -1172,6 +1172,8 @@
       "title": "AI Traffic & Revenue page",
       "route": "/dashboard/traffic",
       "keywords": [
+        "hubspot deals won",
+        "deals on the revenue card",
         "ai traffic and revenue",
         "traffic metric row arrows",
         "card stripe colour",
@@ -1219,6 +1221,10 @@
         {
           "heading": "AI revenue or Demand from AI",
           "text": "The first card shows what AI visits are worth, from one source at a time:\n\n1. **AI revenue from Google Analytics**, when your property reports purchases: purchases, revenue per AI session, and the last synced day. Orders from the Shopify pixel or Ansvisor tracking show on a line below, never added in.\n2. **AI revenue from Shopify or Ansvisor tracking**, without Google Analytics revenue: the value of orders credited to an AI visit, live, each currency on its own.\n3. **Demand from AI**, with no revenue anywhere: your conversions from AI visits by type when conversions are on, otherwise Google Analytics key events. The rate is compared with Google organic.\n\nA range with no purchases says so; it isn't a missing number. Below 30 AI sessions (or 5 orders) in either period, the change is left out."
+        },
+        {
+          "heading": "HubSpot deals on the first card",
+          "text": "With HubSpot connected (on plans with CRM integrations), the first card adds a line for the deals of AI-sourced contacts won in the range, with their amounts: **HubSpot: 3 deals won · $12,400**. Deals are never added to the revenue above it."
         },
         {
           "heading": "Revenue from AI",

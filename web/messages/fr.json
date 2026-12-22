@@ -17007,6 +17007,8 @@
       "ordersNone": "Aucune commande issue de visites IA sur {range}",
       "ordersLine": "{source} : {orders, plural, one {# commande} other {# commandes}}",
       "ordersLineToday": "{source} : {orders, plural, one {# commande} other {# commandes}} · {today, number} aujourd'hui",
+      "dealsLine": "HubSpot : {count, plural, one {# affaire gagnée} other {# affaires gagnées}}",
+      "dealsLineMoney": "HubSpot : {count, plural, one {# affaire gagnée} other {# affaires gagnées}} · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Suivi Ansvisor",

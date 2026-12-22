@@ -16993,6 +16993,8 @@
       "ordersNone": "{range}にAI訪問からの注文はありません",
       "ordersLine": "{source}: {orders, plural, other {#件の注文}}",
       "ordersLineToday": "{source}: {orders, plural, other {#件の注文}} · 今日{today, number}件",
+      "dealsLine": "HubSpot: 成約 {count, number} 件",
+      "dealsLineMoney": "HubSpot: 成約 {count, number} 件 · {amount}",
       "via": {
         "shopify": "Shopify",
         "tracking": "Ansvisorトラッキング",

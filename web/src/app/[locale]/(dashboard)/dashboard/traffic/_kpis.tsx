@@ -219,6 +219,7 @@ export function TrafficKpis({
   const gsc = totals?.gsc ?? null;
   // What AI visits are worth: undefined while it loads, null when it failed.
   const value = loaded?.key === key ? (loaded.totals?.value ?? null) : undefined;
+  const wonDeals = loaded?.key === key ? (loaded.totals?.wonDeals ?? null) : null;
   // Analytics counts when it's connected, or when its state couldn't be read.
   const valueMode = value ? aiValueMode(value, { gaConnected: gaReady }) : null;
   const valueRange = {
@@ -267,6 +268,7 @@ export function TrafficKpis({
         gaConnected={gaReady}
         // The page's visits are the snippet's alone when Analytics filled no day.
         snippetVisits={summary && analyticsDays === 0 ? totalVisits : null}
+        wonDeals={wonDeals}
       />
     );
 
