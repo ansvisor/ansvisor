@@ -454,6 +454,18 @@ describe('suggestion refresh keeps the list', () => {
     expect(suggestions.slice(-2).map((s) => s.id)).toEqual(['o1', 'o2']);
   });
 
+  it('takes picked items only with at least one and at most 25 of them', async () => {
+    const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+    expect((await refresh({ source: 'picked' })).status).toBe(400);
+    expect(
+      (await refresh({ source: 'picked', productIds: Array.from({ length: 26 }, (_, i) => id(i)) }))
+        .status,
+    ).toBe(400);
+    expect((await refresh({ source: 'picked', productIds: ['not-an-id'] })).status).toBe(400);
+    expect((await refresh({ source: 'elsewhere' })).status).toBe(400);
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
   it('takes a count from the menu, and refuses one it does not offer', async () => {
     expect((await refresh({ count: 30 })).status).toBe(400);
     expect(generateObject).not.toHaveBeenCalled();

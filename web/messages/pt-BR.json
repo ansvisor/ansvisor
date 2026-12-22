@@ -18730,6 +18730,49 @@
         "waiting": "{names} está conectado e a primeira sincronização está em andamento. As sugestões dele ficam disponíveis ao terminar, em geral em poucos minutos."
       },
       "refreshed": "Sugestões atualizadas",
+      "from": {
+        "label": "Fonte",
+        "all": "Todas as fontes",
+        "allHint": "Respostas de IA, concorrentes, Search Console, GA e catálogo",
+        "catalog": "Só catálogo",
+        "catalogHint": "Das suas categorias e produtos",
+        "picked": "Itens escolhidos…",
+        "pickedCount": "Itens escolhidos ({count})",
+        "pickedHint": "Escolha categorias ou produtos",
+        "noCatalog": "Seu catálogo ainda não tem nada para escrever sugestões."
+      },
+      "picks": {
+        "title": "Escolha de onde vêm as sugestões",
+        "description": "A próxima lista é escrita só a partir destes. Um produto escolhido não precisa de dados de vendas.",
+        "tabs": {
+          "categories": "Categorias ({count})",
+          "products": "Produtos ({count})"
+        },
+        "search": {
+          "categories": "Buscar categorias…",
+          "products": "Buscar produtos…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Categoria",
+            "detail": "Produtos",
+            "extra": "Preço"
+          },
+          "products": {
+            "name": "Produto",
+            "detail": "Preço",
+            "extra": "Categoria"
+          }
+        },
+        "loadFailed": "Não foi possível carregar a lista. Tente de novo.",
+        "empty": "Nada encontrado.",
+        "shown": "{shown} de {total} exibidos",
+        "more": "Mostrar mais",
+        "count": "{count} de {max} escolhidos",
+        "full": "{max} de {max} escolhidos: é o máximo",
+        "cancel": "Cancelar",
+        "find": "Buscar"
+      },
       "catalogLine": {
         "some": "{count, plural, one {# sugestão desta lista vem} other {# sugestões desta lista vêm}} do seu catálogo de produtos.",
         "next": "As perguntas do seu catálogo de produtos chegam com a sua próxima lista.",

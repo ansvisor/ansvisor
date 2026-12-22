@@ -33,6 +33,9 @@ import {
   MessageCircleQuestion,
   Tags,
   ChevronDown,
+  ListChecks,
+  Check,
+  Layers,
 } from 'lucide-react';
 import { Filter, Languages } from 'lucide-react';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
@@ -105,6 +108,14 @@ import {
   type SuggestionCount,
 } from '@/lib/prompts/suggestion-counts';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
+import {
+  NO_CATALOG,
+  suggestionFrom,
+  type SuggestionFrom,
+  type SuggestionPicks,
+  type SuggestionSource,
+} from '@/lib/prompts/suggestion-source';
+import { SuggestionPicksDialog } from './_suggestion-picks';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import {
   LIST_FULL,
@@ -509,6 +520,12 @@ export function SuggestionsCard({
   const listMax = suggestionListMax(usePlanContext());
   const [listCount, setListCount] = useState<SuggestionCount | null>(null);
   const count = listCount !== null && listCount <= listMax ? listCount : listMax;
+  // Where it writes from (owner, 2026-12-22, option A): every source, the
+  // catalog alone, or the items picked in the dialog.
+  const [listSource, setListSource] = useState<SuggestionSource>('all');
+  const [picks, setPicks] = useState<SuggestionPicks>({ categories: [], products: [] });
+  const [picking, setPicking] = useState(false);
+  const pickedCount = picks.categories.length + picks.products.length;
   // The list kept from the last visit, if any, is on screen from the first paint.
   const [keptAtOpen] = useState(() =>
     peekRead<KeptSuggestions>(readKey(brandId, 'promptSuggestions')),
@@ -694,21 +711,24 @@ export function SuggestionsCard({
   // (owner, 11 Dec 2026). A list asked for is remembered for the brand, and
   // the list filled up as it runs low follows it (owner, 2026-12-15); the
   // one a first visit writes by itself isn't.
-  const runRefresh = async (first: boolean, stage?: SuggestionStage) => {
+  const runRefresh = async (first: boolean, stage?: SuggestionStage, from?: SuggestionFrom) => {
     setRefreshing(true);
     try {
       const fresh = await refreshPromptSuggestions(
         brandId,
         language === brandLanguage ? undefined : language,
         stage,
-        // The first list, written by itself, is the plan's.
+        // The first list, written by itself, is the plan's, from every source.
         first ? undefined : count,
+        first ? undefined : (from ?? suggestionFrom(listSource, picks)),
       );
       if (!fresh.ok) {
         if (fresh.failure === NO_TOPICS) {
           if (!first) topicFirst.show();
         } else if (fresh.failure === LIST_FULL) {
           toast.error(t('listFull', { max: MAX_WAITING_SUGGESTIONS }));
+        } else if (fresh.failure === NO_CATALOG) {
+          toast.error(t('from.noCatalog'));
         } else failureToast(fresh.failure);
         return;
       }
@@ -867,6 +887,8 @@ export function SuggestionsCard({
   // A store's catalog questions in this list, so a read catalog is never
   // silent (owner, 2026-12-22): how many, or that the next list brings them.
   const catalogInList = useMemo(() => suggestions.filter(fromCatalog).length, [suggestions]);
+  // A store whose catalog was read can write a list from it alone.
+  const catalogReady = Boolean(sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced);
   const catalogLine =
     sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced && suggestions.length > 0
       ? catalogInList > 0
@@ -1206,6 +1228,61 @@ export function SuggestionsCard({
                       />
                     </div>
                     <DropdownMenuSeparator />
+                    {catalogReady && (
+                      <>
+                        <DropdownMenuGroup data-slot="find-prompts-source">
+                          <DropdownMenuLabel className="text-xs text-muted-foreground">
+                            {t('from.label')}
+                          </DropdownMenuLabel>
+                          {(['all', 'catalog'] as const).map((value) => (
+                            <DropdownMenuItem
+                              key={value}
+                              data-source={value}
+                              className="items-start py-1.5"
+                              // Picking where from leaves the menu open, for the stage.
+                              closeOnClick={false}
+                              onClick={() => setListSource(value)}
+                            >
+                              {value === 'all' ? (
+                                <Layers className="mt-0.5 h-3.5 w-3.5" />
+                              ) : (
+                                <ShoppingBag className="mt-0.5 h-3.5 w-3.5" />
+                              )}
+                              <span className="grid min-w-0 flex-1 gap-0.5">
+                                <span className="text-[13px] font-medium">
+                                  {t(`from.${value}`)}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  {t(`from.${value}Hint`)}
+                                </span>
+                              </span>
+                              {listSource === value && <Check className="mt-0.5 h-3.5 w-3.5" />}
+                            </DropdownMenuItem>
+                          ))}
+                          <DropdownMenuItem
+                            data-source="picked"
+                            className="items-start py-1.5"
+                            onClick={guard(() => setPicking(true), {
+                              action: tActions('suggestPrompts'),
+                            })}
+                          >
+                            <ListChecks className="mt-0.5 h-3.5 w-3.5" />
+                            <span className="grid min-w-0 flex-1 gap-0.5">
+                              <span className="text-[13px] font-medium">
+                                {listSource === 'picked' && pickedCount > 0
+                                  ? t('from.pickedCount', { count: pickedCount })
+                                  : t('from.picked')}
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {t('from.pickedHint')}
+                              </span>
+                            </span>
+                            {listSource === 'picked' && <Check className="mt-0.5 h-3.5 w-3.5" />}
+                          </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="flex items-center justify-between gap-2">
                         {tStage('menuTitle')}
@@ -1758,6 +1835,19 @@ export function SuggestionsCard({
           </div>
         )}
         {topicFirst.dialog}
+        {picking && (
+          <SuggestionPicksDialog
+            brandId={brandId}
+            initial={picks}
+            onCancel={() => setPicking(false)}
+            onFind={(picked) => {
+              setPicking(false);
+              setPicks(picked);
+              setListSource('picked');
+              void runRefresh(false, 'balanced', suggestionFrom('picked', picked));
+            }}
+          />
+        )}
         {canUseHub && (
           <BusinessHubTopicsDialog
             brandId={brandId}

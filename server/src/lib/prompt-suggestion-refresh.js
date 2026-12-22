@@ -19,6 +19,7 @@ import {
   getCatalogProductCandidates,
   getCatalogSuggestionCandidates,
 } from './catalog-suggestions.js';
+import { pickedCandidates } from './catalog/suggestion-picks.js';
 import { storeChoiceRule } from './setup-buying-questions.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { yearRule } from './current-year.js';
@@ -211,6 +212,11 @@ export async function waitingSuggestionTexts(brandId) {
  * the model for more than a list without one did.
  */
 export const SUGGESTION_COUNTS = [25, 50, 100];
+
+/** Where Find New Prompts writes a list from (owner, 2026-12-22, option A). */
+export const SUGGESTION_SOURCES = ['all', 'catalog', 'picked'];
+/** The refusal of a list from the catalog alone when it has nothing to write from. */
+export const NO_CATALOG = 'no_catalog';
 
 export function suggestionTarget(plan) {
   if (plan?.trial === true || plan?.noCardTrial === true) return SUGGESTIONS_PER_REFRESH;
@@ -478,32 +484,36 @@ async function generateSuggestions(
     plan = null,
     keep = false,
     waitingTexts = [],
+    source = 'all',
+    picks = null,
   },
 ) {
   const ctx = await loadSuggestionContext(brandId);
+  // Catalog only, or the items picked (owner, 2026-12-22): the list comes
+  // from the catalog alone, with none of the other sources read.
+  const catalogOnly = source === 'catalog' || source === 'picked';
   ctx.waitingTexts = waitingTexts.slice(0, WAITING_SHOWN);
   const langName = getLanguageName(language || ctx.brand.language);
 
   // Real Search Console demand (#648) — [] for brands without GSC, which
   // keeps every prompt block below byte-identical to the pre-GSC behavior.
-  const gscCandidates = await getGscSuggestionCandidates(
-    brandId,
-    ctx.brand,
-    ctx.existingPromptTexts,
-  );
+  const gscCandidates = catalogOnly
+    ? []
+    : await getGscSuggestionCandidates(brandId, ctx.brand, ctx.existingPromptTexts);
 
   // The brand's own analytics (#705) — [] without a mapped GA4 property or
   // synced traffic, which keeps every prompt block below unchanged for
   // brands that have neither.
-  const gaCandidates = await getGaSuggestionCandidates(brandId, ctx.existingPromptTexts);
+  const gaCandidates = catalogOnly
+    ? []
+    : await getGaSuggestionCandidates(brandId, ctx.existingPromptTexts);
 
   // The follow-up questions ChatGPT suggested after the brand's answers
   // (#3530), read from stored answers — [] without any, which keeps every
   // prompt block below unchanged.
-  const followUpCandidates = await getFollowUpSuggestionCandidates(
-    brandId,
-    ctx.existingPromptTexts,
-  );
+  const followUpCandidates = catalogOnly
+    ? []
+    : await getFollowUpSuggestionCandidates(brandId, ctx.existingPromptTexts);
 
   // What the brand sells (ECOM-003): its catalog's categories and price bands
   // — [] without a catalog, which keeps every prompt block below unchanged.
@@ -512,20 +522,31 @@ async function generateSuggestions(
   // Its top products (AC plan P-8) ride in the same call: best-selling or
   // most shown on AI shopping cards, none a prompt of the brand already names.
   const trackedTexts = await brandPromptTexts(brandId, log);
-  const [catalogCandidates, productCandidates] = await Promise.all([
-    getCatalogSuggestionCandidates(brandId, { plan }),
-    getCatalogProductCandidates(brandId, { trackedTexts, waiting: keep }),
-  ]);
+  const [catalogCandidates, productCandidates] =
+    source === 'picked'
+      ? await pickedCandidates(brandId, picks ?? {}).then((p) => [p.categories, p.products])
+      : await Promise.all([
+          getCatalogSuggestionCandidates(brandId, { plan }),
+          getCatalogProductCandidates(brandId, { trackedTexts, waiting: keep }),
+        ]);
+  if (catalogOnly && catalogCandidates.length === 0 && productCandidates.length === 0) {
+    throw Object.assign(new Error('There is nothing in the catalog to write suggestions from.'), {
+      status: 409,
+      code: NO_CATALOG,
+    });
+  }
 
   // Two of those products, one category, compared (scale PR 23).
   const pairCandidates = productCandidates.pairs ?? [];
 
   // An online store, by its site type or its catalog, also gets questions
   // where the answer picks a store (setup-buying-questions.js).
+  // Not in a list from the catalog alone: those name no category or product.
   const store =
-    ctx.brand?.site_type === 'ecommerce' ||
-    catalogCandidates.length > 0 ||
-    productCandidates.length > 0;
+    !catalogOnly &&
+    (ctx.brand?.site_type === 'ecommerce' ||
+      catalogCandidates.length > 0 ||
+      productCandidates.length > 0);
 
   const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const aiModel = resolveModel(promptModel);
@@ -551,8 +572,10 @@ async function generateSuggestions(
         // and asks its share of the list's catalog questions.
         catalogCandidates,
         catalogAtLeast: catalogFloor(catalogCandidates.length, target, parts),
-        productCandidates: partOf(productCandidates, part, parts),
+        // From the catalog alone, every part sees every product too.
+        productCandidates: catalogOnly ? productCandidates : partOf(productCandidates, part, parts),
         pairCandidates: partOf(pairCandidates, part, parts),
+        catalogOnly,
       }),
     ),
   );
@@ -601,6 +624,7 @@ async function generatePart({
   catalogAtLeast = Math.min(MIN_FROM_CATALOG, catalogCandidates.length),
   productCandidates,
   pairCandidates = [],
+  catalogOnly = false,
 }) {
   const reservation = await reserveRating(orgId, brandId, promptModel, log);
   const rate = reservation !== null;
@@ -652,6 +676,11 @@ ${
 - CHATGPT'S FOLLOW-UP QUESTIONS: a list of the follow-up questions ChatGPT itself suggested to people after answering this brand's tracked prompts is provided, each with how many answers suggested it. Derive at least ${Math.min(MIN_FROM_FOLLOW_UPS, followUpCandidates.length)} suggestions from those questions: write each as a standalone question a person would ask an AI assistant, keeping its subject exactly. ChatGPT often words them as offers ("Would you like me to compare…?", "Want a checklist for…?"): ask the underlying question instead ("How do … compare?"). Skip one that only makes sense inside its conversation. For each such suggestion set sourceFollowUp to the EXACT question as listed, verbatim. Never set sourceFollowUp on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
       : ''
   }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
+    catalogOnly
+      ? `
+- FROM THE CATALOG ONLY: the person asked for suggestions from the catalog categories and products listed below, and nothing else. Every suggestion must come from one of them: set sourceCategory or sourceProduct on each, spread over all of them, several from each where they allow.`
+      : ''
+  }${
     catalogCandidates.length
       ? `
 - WHAT THE BRAND SELLS: a list of its product catalog's categories is provided, each with how many products it sells and their price band. Derive at least ${catalogAtLeast} shopping suggestions from those categories, spread over all of them; a category may give several, each a different question: the questions a shopper asks an AI assistant before buying in the category — best-of, under a budget (use the category's price band and currency, written as a shopper writes it; when a category lists several shoppers' budgets, ask a separate budget question at each of them, e.g. "best phones under 50,000 TL" and "which phone should I buy for 100,000 TL"), for a use or a person, or which type to choose. Use the category's own words, not the brand's or a product's name. For each such suggestion set sourceCategory to the EXACT category name, verbatim. Never set sourceCategory on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.${
@@ -983,11 +1012,16 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
  *   before anything is generated.
  *   `count`: how many the person asked for (SUGGESTION_COUNTS), up to the
  *   plan's list; else the plan's list.
+ *   `source`: where the list comes from (SUGGESTION_SOURCES): every source
+ *   ('all', the default), the catalog alone ('catalog'), or the categories
+ *   and products in `picks` ('picked': { categoryIds, productIds }). From
+ *   the catalog, it throws 409 `no_catalog` when there is nothing to write
+ *   from, before any model call.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
 export async function refreshBrandSuggestions(
   brandId,
-  { orgId, log, plan, language, stage, keeping, append = false, count },
+  { orgId, log, plan, language, stage, keeping, append = false, count, source, picks },
 ) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
@@ -1027,6 +1061,8 @@ export async function refreshBrandSuggestions(
     plan: orgPlan,
     keep,
     waitingTexts,
+    source,
+    picks,
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();

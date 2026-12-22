@@ -894,6 +894,57 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(catalogLine()).toBeNull();
   });
 
+  it('offers the catalog alone as a source in Find New Prompts, for a store whose catalog was read', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [fromCatalog] });
+    const openMenu = async () =>
+      act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+          .click(),
+      );
+    const item = (selector: string) =>
+      document.body.querySelector<HTMLElement>(`[role="menuitem"]${selector}`)!;
+
+    await show('', [], { ...store, catalog: { ...store.catalog!, synced: false } });
+    await openMenu();
+    expect(document.body.querySelector('[data-slot="find-prompts-source"]')).toBeNull();
+    await act(async () => root.unmount());
+    root = createRoot(container);
+
+    await show('', [], store);
+    await openMenu();
+    const source = document.body.querySelector('[data-slot="find-prompts-source"]')!;
+    expect(source.textContent).toContain('All sources');
+    expect(source.textContent).toContain('Catalog only');
+    expect(source.textContent).toContain('Picked items…');
+    await act(async () => item('[data-source="catalog"]').click());
+    // Picking where from leaves the menu open, for the stage.
+    await act(async () => item('[data-stage="balanced"]').click());
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      'balanced',
+      100,
+      { source: 'catalog' },
+    );
+  });
+
+  it('says so when the catalog has nothing to write from', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_catalog' });
+    await show('', [], store);
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    await act(async () =>
+      document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="balanced"]')!.click(),
+    );
+    expect(toast.error).toHaveBeenLastCalledWith(
+      'Your catalog has nothing to write suggestions from yet.',
+    );
+  });
+
   it('lists the catalog ones under From your data', async () => {
     await show('?source=data');
     expect([...rows()].map((li) => li.textContent)).toEqual([
@@ -1470,7 +1521,13 @@ describe('SuggestionsCard — the list filled up as it runs low', () => {
     await act(async () =>
       document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="choose"]')!.click(),
     );
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'choose', 100);
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith(
+      'b1',
+      undefined,
+      'choose',
+      100,
+      undefined,
+    );
     expect(lastStage.writeLastSuggestionStage).toHaveBeenCalledExactlyOnceWith('b1', 'choose');
 
     await addFirst();
@@ -1521,7 +1578,13 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await render(0);
     expect(picker().textContent).toContain('English (en)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'balanced', 100);
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith(
+      'b1',
+      undefined,
+      'balanced',
+      100,
+      undefined,
+    );
   });
 
   it('writes the next list in the language picked', async () => {
@@ -1536,7 +1599,13 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await pick(turkish);
     expect(picker().textContent).toContain('Turkish (tr)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr', 'balanced', 100);
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith(
+      'b1',
+      'tr',
+      'balanced',
+      100,
+      undefined,
+    );
   });
 
   it('is not offered to those who cannot generate suggestions', async () => {
@@ -1606,6 +1675,7 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
       undefined,
       'learn',
       100,
+      undefined,
     );
     expect(toast.success).toHaveBeenLastCalledWith('New suggestions for Learn · TOFU');
 
@@ -1620,6 +1690,7 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
       undefined,
       'balanced',
       100,
+      undefined,
     );
     expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed');
   });
@@ -1674,6 +1745,7 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
       undefined,
       'choose',
       25,
+      undefined,
     );
   });
 

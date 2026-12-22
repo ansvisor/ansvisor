@@ -18673,6 +18673,49 @@
         "waiting": "{names} 已关联，首次同步正在进行。同步完成后即可获得其建议，通常在几分钟内。"
       },
       "refreshed": "建议已刷新",
+      "from": {
+        "label": "来源",
+        "all": "所有来源",
+        "allHint": "AI 回答、竞争对手、Search Console、GA 和目录",
+        "catalog": "仅目录",
+        "catalogHint": "来自您的类别和产品",
+        "picked": "已选项目…",
+        "pickedCount": "已选项目（{count}）",
+        "pickedHint": "选择类别或产品",
+        "noCatalog": "您的目录中还没有可用于生成建议的内容。"
+      },
+      "picks": {
+        "title": "选择建议的来源",
+        "description": "下一份列表只根据这些生成。所选产品不需要销售数据。",
+        "tabs": {
+          "categories": "类别（{count}）",
+          "products": "产品（{count}）"
+        },
+        "search": {
+          "categories": "搜索类别…",
+          "products": "搜索产品…"
+        },
+        "columns": {
+          "categories": {
+            "name": "类别",
+            "detail": "产品",
+            "extra": "价格"
+          },
+          "products": {
+            "name": "产品",
+            "detail": "价格",
+            "extra": "类别"
+          }
+        },
+        "loadFailed": "无法加载列表，请重试。",
+        "empty": "没有匹配项。",
+        "shown": "已显示 {shown} / {total}",
+        "more": "显示更多",
+        "count": "已选 {count} / {max}",
+        "full": "已选 {max} / {max}：已达上限",
+        "cancel": "取消",
+        "find": "查找"
+      },
       "catalogLine": {
         "some": "此列表中有 {count, number} 条建议来自您的产品目录。",
         "next": "您产品目录中的问题将随下一份列表一起提供。",

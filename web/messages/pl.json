@@ -18719,6 +18719,49 @@
         "waiting": "{names} jest połączone, a pierwsza synchronizacja trwa. Sugestie z niego będą dostępne po jej zakończeniu, zwykle w ciągu kilku minut."
       },
       "refreshed": "Sugestie odświeżone",
+      "from": {
+        "label": "Źródło",
+        "all": "Wszystkie źródła",
+        "allHint": "Odpowiedzi AI, konkurenci, Search Console, GA i katalog",
+        "catalog": "Tylko katalog",
+        "catalogHint": "Z Twoich kategorii i produktów",
+        "picked": "Wybrane elementy…",
+        "pickedCount": "Wybrane elementy ({count})",
+        "pickedHint": "Wybierz kategorie lub produkty",
+        "noCatalog": "Twój katalog nie ma jeszcze z czego pisać sugestii."
+      },
+      "picks": {
+        "title": "Wybierz, skąd pochodzą sugestie",
+        "description": "Następna lista powstanie tylko z tych elementów. Wybrany produkt nie potrzebuje danych o sprzedaży.",
+        "tabs": {
+          "categories": "Kategorie ({count})",
+          "products": "Produkty ({count})"
+        },
+        "search": {
+          "categories": "Szukaj kategorii…",
+          "products": "Szukaj produktów…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Kategoria",
+            "detail": "Produkty",
+            "extra": "Cena"
+          },
+          "products": {
+            "name": "Produkt",
+            "detail": "Cena",
+            "extra": "Kategoria"
+          }
+        },
+        "loadFailed": "Nie udało się wczytać listy. Spróbuj ponownie.",
+        "empty": "Brak wyników.",
+        "shown": "Pokazano {shown} z {total}",
+        "more": "Pokaż więcej",
+        "count": "Wybrano {count} z {max}",
+        "full": "Wybrano {max} z {max}: to maksimum",
+        "cancel": "Anuluj",
+        "find": "Znajdź"
+      },
       "catalogLine": {
         "some": "{count, plural, one {# sugestia na tej liście pochodzi} few {# sugestie na tej liście pochodzą} many {# sugestii na tej liście pochodzi} other {# sugestii na tej liście pochodzi}} z Twojego katalogu produktów.",
         "next": "Pytania z Twojego katalogu produktów pojawią się z następną listą.",

@@ -18735,6 +18735,49 @@
         "waiting": "{names} ist verbunden, die erste Synchronisierung läuft. Vorschläge daraus sind nach Abschluss verfügbar, meist innerhalb weniger Minuten."
       },
       "refreshed": "Vorschläge aktualisiert",
+      "from": {
+        "label": "Quelle",
+        "all": "Alle Quellen",
+        "allHint": "KI-Antworten, Wettbewerber, Search Console, GA und Katalog",
+        "catalog": "Nur Katalog",
+        "catalogHint": "Aus Ihren Kategorien und Produkten",
+        "picked": "Ausgewählte…",
+        "pickedCount": "Ausgewählte ({count})",
+        "pickedHint": "Kategorien oder Produkte wählen",
+        "noCatalog": "Ihr Katalog enthält noch nichts, woraus Vorschläge entstehen können."
+      },
+      "picks": {
+        "title": "Wählen Sie, woraus Vorschläge entstehen",
+        "description": "Die nächste Liste entsteht nur daraus. Ein gewähltes Produkt braucht keine Verkaufsdaten.",
+        "tabs": {
+          "categories": "Kategorien ({count})",
+          "products": "Produkte ({count})"
+        },
+        "search": {
+          "categories": "Kategorien suchen…",
+          "products": "Produkte suchen…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Kategorie",
+            "detail": "Produkte",
+            "extra": "Preis"
+          },
+          "products": {
+            "name": "Produkt",
+            "detail": "Preis",
+            "extra": "Kategorie"
+          }
+        },
+        "loadFailed": "Die Liste konnte nicht geladen werden. Versuchen Sie es erneut.",
+        "empty": "Keine Treffer.",
+        "shown": "{shown} von {total} angezeigt",
+        "more": "Mehr zeigen",
+        "count": "{count} von {max} gewählt",
+        "full": "{max} von {max} gewählt: mehr geht nicht",
+        "cancel": "Abbrechen",
+        "find": "Finden"
+      },
       "catalogLine": {
         "some": "{count, plural, one {# Vorschlag in dieser Liste stammt} other {# Vorschläge in dieser Liste stammen}} aus Ihrem Produktkatalog.",
         "next": "Die Fragen aus Ihrem Produktkatalog kommen mit Ihrer nächsten Liste.",

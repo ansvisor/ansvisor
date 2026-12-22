@@ -125,6 +125,20 @@ async function categoryPage(db, brandId, now, args) {
 }
 
 /**
+ * The brand's categories with these ids, as a refresh reads them: a list
+ * written from the categories a person picked (suggestion-picks.js). Only
+ * the brand's own come back: the database reads them by brand.
+ *
+ * @param {string} brandId
+ * @param {string[]} ids
+ */
+export async function categoriesByIds(brandId, ids, { db = supabaseAdmin, now = new Date() } = {}) {
+  if (!ids.length) return [];
+  const { rows } = await categoryPage(db, brandId, now, { limit: ids.length, onlyIds: ids });
+  return rows;
+}
+
+/**
  * The focus window a refresh offers: all of them up to FOCUS_PER_REFRESH,
  * else FOCUS_PER_REFRESH of them from `focusCursor`, going round.
  *

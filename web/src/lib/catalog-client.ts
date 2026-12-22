@@ -562,6 +562,33 @@ export function listFocusCategories(
   );
 }
 
+/** A catalog product as the suggestion picker shows it (owner, 2026-12-22). */
+export interface PickerProduct {
+  id: string;
+  title: string;
+  /** The lowest price of its variants, sale price first. */
+  price: number | null;
+  currency: string | null;
+  category: string | null;
+}
+
+/** A page of the brand's products to pick a suggestion list from, by title. */
+export function listPickerProducts(
+  brandId: string,
+  { search, offset }: { search: string; offset: number },
+) {
+  const query = new URLSearchParams({ brandId, offset: String(offset) });
+  if (search.trim()) query.set('search', search.trim());
+  return categoryCall<{ products: PickerProduct[]; total: number }>(
+    `/suggestion-products?${query}`,
+    { signal: AbortSignal.timeout(INTEGRATION_READ_TIMEOUT_MS) },
+    (body) => ({
+      products: (body.products as PickerProduct[] | undefined) ?? [],
+      total: Number(body.total ?? 0),
+    }),
+  );
+}
+
 /** The focus categories and the rotation's order saved: `too_many` past the plan's limit. */
 export function saveSuggestionFocus(brandId: string, categoryIds: string[], order: FocusOrder) {
   return categoryCall<true, FocusSaveError>(

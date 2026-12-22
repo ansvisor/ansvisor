@@ -18738,6 +18738,49 @@
         "waiting": "{names} est connecté et sa première synchronisation est en cours. Ses suggestions seront disponibles à la fin, généralement en quelques minutes."
       },
       "refreshed": "Suggestions actualisées",
+      "from": {
+        "label": "Source",
+        "all": "Toutes les sources",
+        "allHint": "Réponses IA, concurrents, Search Console, GA et catalogue",
+        "catalog": "Catalogue seul",
+        "catalogHint": "À partir de vos catégories et produits",
+        "picked": "Éléments choisis…",
+        "pickedCount": "Éléments choisis ({count})",
+        "pickedHint": "Choisissez des catégories ou des produits",
+        "noCatalog": "Votre catalogue n’a encore rien pour écrire des suggestions."
+      },
+      "picks": {
+        "title": "Choisissez d’où viennent les suggestions",
+        "description": "La prochaine liste est écrite à partir de ces éléments seulement. Un produit choisi n’a pas besoin de données de ventes.",
+        "tabs": {
+          "categories": "Catégories ({count})",
+          "products": "Produits ({count})"
+        },
+        "search": {
+          "categories": "Rechercher des catégories…",
+          "products": "Rechercher des produits…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Catégorie",
+            "detail": "Produits",
+            "extra": "Prix"
+          },
+          "products": {
+            "name": "Produit",
+            "detail": "Prix",
+            "extra": "Catégorie"
+          }
+        },
+        "loadFailed": "Impossible de charger la liste. Réessayez.",
+        "empty": "Aucun résultat.",
+        "shown": "{shown} sur {total} affichés",
+        "more": "Afficher plus",
+        "count": "{count} sur {max} choisis",
+        "full": "{max} sur {max} choisis : c’est le maximum",
+        "cancel": "Annuler",
+        "find": "Trouver"
+      },
       "catalogLine": {
         "some": "{count, plural, one {# suggestion de cette liste vient} other {# suggestions de cette liste viennent}} de votre catalogue produits.",
         "next": "Les questions de votre catalogue produits arrivent avec votre prochaine liste.",

@@ -23,6 +23,7 @@ import {
 import { NO_TOPICS, NO_TOPICS_MESSAGE } from '@/lib/topics-required';
 import { LIST_FULL } from '@/lib/prompts/suggestion-batches';
 import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
+import { NO_CATALOG, type SuggestionFrom } from '@/lib/prompts/suggestion-source';
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
@@ -162,7 +163,7 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
 
 export type RefreshPromptSuggestionsResult =
   | { ok: true; suggestions: PromptSuggestion[] }
-  | { ok: false; failure: typeof NO_TOPICS | typeof LIST_FULL }
+  | { ok: false; failure: typeof NO_TOPICS | typeof LIST_FULL | typeof NO_CATALOG }
   | ReadFailure;
 
 /**
@@ -177,13 +178,15 @@ export type RefreshPromptSuggestionsResult =
  * New prompts' menu, is the funnel stage they are written for (or
  * "balanced"); without it, every stage mixed, as before. `count`, picked in
  * the same menu, is how many to write (SUGGESTION_COUNTS); without it, the
- * plan's full list.
+ * plan's full list. `from`, picked there too, is where it comes from: the
+ * catalog alone or the items picked (SuggestionFrom); without it, every source.
  */
 export async function refreshPromptSuggestions(
   brandId: string,
   language?: string,
   stage?: SuggestionStage,
   count?: SuggestionCount,
+  from?: SuggestionFrom,
 ): Promise<RefreshPromptSuggestionsResult> {
   const supabase = await createClient();
   const {
@@ -198,13 +201,14 @@ export async function refreshPromptSuggestions(
         'Content-Type': 'application/json',
       },
       // Each left out when not picked: JSON drops what is undefined.
-      body: JSON.stringify({ language: language || undefined, stage, count }),
+      body: JSON.stringify({ language: language || undefined, stage, count, ...from }),
     });
     if (!res.ok) {
       // Read once: no_topics is this route's own, the rest are the API's shared failures.
       const body = await res.json().catch(() => ({}));
       if (body.code === NO_TOPICS) return { ok: false, failure: NO_TOPICS };
       if (body.code === LIST_FULL) return { ok: false, failure: LIST_FULL };
+      if (body.code === NO_CATALOG) return { ok: false, failure: NO_CATALOG };
       return {
         ok: false,
         failure: apiFailure(res.status, body),

@@ -18446,6 +18446,49 @@
         "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
       },
       "refreshed": "Suggestions refreshed",
+      "from": {
+        "label": "Source",
+        "all": "All sources",
+        "allHint": "AI answers, rivals, Search Console, GA and catalog",
+        "catalog": "Catalog only",
+        "catalogHint": "From your categories and products",
+        "picked": "Picked items…",
+        "pickedCount": "Picked items ({count})",
+        "pickedHint": "Pick categories or products",
+        "noCatalog": "Your catalog has nothing to write suggestions from yet."
+      },
+      "picks": {
+        "title": "Pick what suggestions come from",
+        "description": "The next list is written from these only. A product you pick needs no sales data.",
+        "tabs": {
+          "categories": "Categories ({count})",
+          "products": "Products ({count})"
+        },
+        "search": {
+          "categories": "Search categories…",
+          "products": "Search products…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Category",
+            "detail": "Products",
+            "extra": "Price"
+          },
+          "products": {
+            "name": "Product",
+            "detail": "Price",
+            "extra": "Category"
+          }
+        },
+        "loadFailed": "Couldn't load the list. Try again.",
+        "empty": "Nothing matches.",
+        "shown": "{shown} of {total} shown",
+        "more": "Show more",
+        "count": "{count} of {max} picked",
+        "full": "{max} of {max} picked: that's the most",
+        "cancel": "Cancel",
+        "find": "Find"
+      },
       "catalogLine": {
         "some": "{count, plural, one {# suggestion in this list comes} other {# suggestions in this list come}} from your product catalog.",
         "next": "Your product catalog's questions come with your next list.",
