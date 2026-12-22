@@ -49,7 +49,7 @@ One or two sentences above the cards sum up the range. Each fact appears only wh
 - **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;
 - **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.
 
-The cards sit on one row, as on **Visibility**. As many as fit show at once; the round arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line.
+The cards sit on one row, as on **Visibility**. As many as fit show at once; the round black arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line.
 
 ## AI revenue or Demand from AI
 

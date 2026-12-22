@@ -509,6 +509,10 @@ describe('Action Center › Today', () => {
       'actions',
     );
     expect(reads.getTodayOverview).toHaveBeenCalledWith('b1', expect.any(String));
+    // Each step's top stripe, in the KPI cards' colours (owner, 22 Dec 2026).
+    expect(
+      [...container.querySelectorAll('[data-loop-step]')].map((c) => c.getAttribute('data-tone')),
+    ).toEqual(['none', 'good', 'neutral', 'none', 'bad']);
   });
 
   it("shows a first run's answers coming in", async () => {
