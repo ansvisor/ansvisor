@@ -308,7 +308,10 @@ describe('suggestion refresh from the catalog (ECOM-003)', () => {
     expect((await refresh()).status).toBe(200);
     const { system, prompt } = generateObject.mock.calls[0][0];
     expect(system).toContain('WHAT THE BRAND SELLS');
-    expect(system).toContain('Derive at least 1 shopping suggestions');
+    // One category over the list's two parts: four questions, two a part.
+    expect(system).toContain(
+      'Derive at least 2 shopping suggestions from those categories, spread over all of them',
+    );
     expect(prompt).toContain(
       '"Bags > Hiking backpacks" — 18 products, 60–180 USD (most under 150 USD)',
     );

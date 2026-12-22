@@ -18725,6 +18725,12 @@
         "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
       },
       "refreshed": "Suggesties vernieuwd",
+      "catalogLine": {
+        "some": "{count, plural, one {# suggestie in deze lijst komt} other {# suggesties in deze lijst komen}} uit je productcatalogus.",
+        "next": "De vragen uit je productcatalogus komen met je volgende lijst.",
+        "show": "Tonen",
+        "find": "Zoeken"
+      },
       "count": {
         "label": "Hoeveel",
         "aboutLabel": "Over het aantal",

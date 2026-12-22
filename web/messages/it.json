@@ -18734,6 +18734,12 @@
         "waiting": "{names} è collegato e la prima sincronizzazione è in corso. I suggerimenti saranno disponibili al termine, di solito in pochi minuti."
       },
       "refreshed": "Suggerimenti aggiornati",
+      "catalogLine": {
+        "some": "{count, plural, one {# suggerimento di questa lista viene} other {# suggerimenti di questa lista vengono}} dal tuo catalogo prodotti.",
+        "next": "Le domande del tuo catalogo prodotti arrivano con la tua prossima lista.",
+        "show": "Mostra",
+        "find": "Trova"
+      },
       "count": {
         "label": "Quanti",
         "aboutLabel": "Informazioni sul numero",

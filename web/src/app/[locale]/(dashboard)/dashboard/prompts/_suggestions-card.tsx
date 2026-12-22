@@ -801,7 +801,8 @@ export function SuggestionsCard({
     const q = search.trim().toLowerCase();
     return suggestions.filter((s) => {
       if (stageFilter !== 'all' && s.funnelStage !== stageFilter) return false;
-      if (sourceFilter === 'data' && !fromYourData(s)) return false;
+      // Your own data: Search Console, Analytics and the catalog (owner, 2026-12-22).
+      if (sourceFilter === 'data' && !fromYourData(s) && !fromCatalog(s)) return false;
       if (sourceFilter === 'gsc' && !gscSourceData(s)) return false;
       if (sourceFilter === 'ga' && !gaSourceData(s)) return false;
       if (sourceFilter === 'shopping' && !fromCatalog(s)) return false;
@@ -863,6 +864,15 @@ export function SuggestionsCard({
     () => sourceNotice(sourceStates, suggestions),
     [sourceStates, suggestions],
   );
+  // A store's catalog questions in this list, so a read catalog is never
+  // silent (owner, 2026-12-22): how many, or that the next list brings them.
+  const catalogInList = useMemo(() => suggestions.filter(fromCatalog).length, [suggestions]);
+  const catalogLine =
+    sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced && suggestions.length > 0
+      ? catalogInList > 0
+        ? ('some' as const)
+        : ('next' as const)
+      : null;
 
   /**
    * Dismiss every suggestion listed, after the confirmation: each one as
@@ -1412,6 +1422,40 @@ export function SuggestionsCard({
                   <RefreshCw className="h-3.5 w-3.5" />
                 )}
                 {refreshing ? t('generatingSuggestions') : t('generateNew')}
+              </Button>
+            )}
+          </div>
+        )}
+        {loaded && !loading && !error && catalogLine && (
+          <div
+            data-slot="catalog-line"
+            className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+          >
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
+            <span className="min-w-0 flex-1">
+              {catalogLine === 'some'
+                ? t('catalogLine.some', { count: catalogInList })
+                : t('catalogLine.next')}
+            </span>
+            {catalogLine === 'some' && sourceFilter !== 'shopping' && (
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                onClick={() => setSourceFilter('shopping')}
+              >
+                {t('catalogLine.show')}
+              </Button>
+            )}
+            {catalogLine === 'next' && canManage && (
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={refreshing}
+                onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
+              >
+                {t('catalogLine.find')}
               </Button>
             )}
           </div>

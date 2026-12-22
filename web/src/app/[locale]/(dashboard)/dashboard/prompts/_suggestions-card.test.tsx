@@ -6,6 +6,7 @@ import { forgetReads } from '@/lib/read-cache';
 import messages from '../../../../../../messages/en.json';
 import type { PromptSuggestion, TrackSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import type { SuggestionSourceStates } from '@/lib/actions/integrations';
 import { SuggestionsCard } from './_suggestions-card';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
@@ -824,23 +825,81 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     },
   };
 
-  async function show(search = '', extra: PromptSuggestion[] = []) {
+  async function show(
+    search = '',
+    extra: PromptSuggestion[] = [],
+    states: SuggestionSourceStates | null = null,
+    list?: PromptSuggestion[],
+  ) {
     window.history.replaceState(null, '', `/dashboard/prompts${search}`);
     actions.getPromptSuggestions.mockResolvedValue({
       ok: true,
-      suggestions: [suggestion(1), fromCatalog, ...extra],
+      suggestions: list ?? [suggestion(1), fromCatalog, ...extra],
       stale: false,
     });
     await act(async () => {
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-          <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={null} />
+          <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={states} />
         </NextIntlClientProvider>,
       );
     });
   }
 
   afterEach(() => window.history.replaceState(null, '', '/'));
+
+  // A store whose catalog was read (owner, 2026-12-22).
+  const off = {
+    configured: false,
+    connected: false,
+    mapped: false,
+    firstDataAt: null,
+    lastDataAt: null,
+    property: null,
+  };
+  const store: SuggestionSourceStates = {
+    gsc: off,
+    ga: off,
+    dataForSeo: { configured: false },
+    catalog: { sellsOnline: true, connected: true, synced: true },
+  };
+  const catalogLine = () => container.querySelector('[data-slot="catalog-line"]');
+
+  it('says how many of the list come from the catalog, and Show lists them', async () => {
+    await show('', [fromProduct], store);
+    expect(catalogLine()?.textContent).toContain(
+      '2 suggestions in this list come from your product catalog.',
+    );
+    const showButton = [...catalogLine()!.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Show',
+    )!;
+    await act(async () => showButton.click());
+    expect(rows()).toHaveLength(2);
+    expect(catalogLine()?.querySelector('button')).toBeNull();
+  });
+
+  it('says the next list brings them when this one has none, with Find', async () => {
+    await show('', [], store, [suggestion(1)]);
+    expect(catalogLine()?.textContent).toContain(
+      "Your product catalog's questions come with your next list.",
+    );
+    expect(catalogLine()?.querySelector('button')?.textContent).toBe('Find');
+  });
+
+  it('says nothing without a read catalog', async () => {
+    await show('', [], {
+      ...store,
+      catalog: { sellsOnline: true, connected: true, synced: false },
+    });
+    expect(catalogLine()).toBeNull();
+  });
+
+  it('lists the catalog ones under From your data', async () => {
+    await show('?source=data');
+    expect([...rows()].map((li) => li.textContent)).toEqual([
+      expect.stringContaining('best hiking backpacks under $150'),
+    ]);
+  });
 
   it('marks a suggestion drawn from the catalog as Product catalog', async () => {
     await show();

@@ -18673,6 +18673,12 @@
         "waiting": "{names} 已关联，首次同步正在进行。同步完成后即可获得其建议，通常在几分钟内。"
       },
       "refreshed": "建议已刷新",
+      "catalogLine": {
+        "some": "此列表中有 {count, number} 条建议来自您的产品目录。",
+        "next": "您产品目录中的问题将随下一份列表一起提供。",
+        "show": "显示",
+        "find": "查找"
+      },
       "count": {
         "label": "数量",
         "aboutLabel": "关于数量",

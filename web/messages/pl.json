@@ -18719,6 +18719,12 @@
         "waiting": "{names} jest połączone, a pierwsza synchronizacja trwa. Sugestie z niego będą dostępne po jej zakończeniu, zwykle w ciągu kilku minut."
       },
       "refreshed": "Sugestie odświeżone",
+      "catalogLine": {
+        "some": "{count, plural, one {# sugestia na tej liście pochodzi} few {# sugestie na tej liście pochodzą} many {# sugestii na tej liście pochodzi} other {# sugestii na tej liście pochodzi}} z Twojego katalogu produktów.",
+        "next": "Pytania z Twojego katalogu produktów pojawią się z następną listą.",
+        "show": "Pokaż",
+        "find": "Znajdź"
+      },
       "count": {
         "label": "Ile",
         "aboutLabel": "O liczbie",

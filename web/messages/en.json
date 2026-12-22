@@ -18446,6 +18446,12 @@
         "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
       },
       "refreshed": "Suggestions refreshed",
+      "catalogLine": {
+        "some": "{count, plural, one {# suggestion in this list comes} other {# suggestions in this list come}} from your product catalog.",
+        "next": "Your product catalog's questions come with your next list.",
+        "show": "Show",
+        "find": "Find"
+      },
       "count": {
         "label": "How many",
         "aboutLabel": "About how many",
