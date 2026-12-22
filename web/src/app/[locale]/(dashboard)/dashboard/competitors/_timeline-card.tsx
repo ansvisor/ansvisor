@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, History } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ChartDownload } from '@/components/chart-download';
 import { OWN_BRAND_COLOR } from '@/lib/insights-trend';
 import { formatDate } from '@/lib/format';
 import {
@@ -82,14 +83,20 @@ export function CompetitorTimelineCard({
   const [all, setAll] = useState(false);
   const events = timeline && timeline !== 'failed' ? timeline.events : [];
   const shown = all ? events : events.slice(0, EVENTS_SHOWN);
+  const chartRef = useRef<HTMLDivElement>(null);
 
   return (
     <Card>
       <CardHeader className="space-y-1 pb-2">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-          <History className="h-4 w-4 text-muted-foreground" />
-          {t('title', { competitor: competitorName })}
-        </CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+            <History className="h-4 w-4 text-muted-foreground" />
+            {t('title', { competitor: competitorName })}
+          </CardTitle>
+          {timeline && timeline !== 'failed' && (
+            <ChartDownload chart={`timeline-${competitorName}`} targetRef={chartRef} />
+          )}
+        </div>
         <p className="text-xs text-muted-foreground">
           {t('lead', { competitor: competitorName, brand: brandName })}
         </p>
@@ -118,12 +125,14 @@ export function CompetitorTimelineCard({
                 </span>
               ))}
             </div>
-            <CompetitorTimelineChart
-              weeks={timeline.weeks}
-              marks={eventWeeks(timeline.events, timeline.weeks)}
-              brandName={brandName}
-              competitorName={competitorName}
-            />
+            <div ref={chartRef}>
+              <CompetitorTimelineChart
+                weeks={timeline.weeks}
+                marks={eventWeeks(timeline.events, timeline.weeks)}
+                brandName={brandName}
+                competitorName={competitorName}
+              />
+            </div>
             <div>
               <p className="mb-1 text-xs font-medium">{t('events')}</p>
               {events.length === 0 ? (

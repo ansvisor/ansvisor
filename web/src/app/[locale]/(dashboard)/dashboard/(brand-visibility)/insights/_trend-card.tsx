@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -41,6 +41,7 @@ import {
   type TrendView,
 } from '@/lib/insights-trend-daily';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
+import { ChartDownload } from '@/components/chart-download';
 
 const VisibilityRateTrendChart = dynamic(
   () => import('./_charts').then((m) => m.VisibilityRateTrendChart),
@@ -124,6 +125,7 @@ export function TrendCard({
   const router = useRouter();
   const serverError = useServerErrorText();
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [view, setView] = useState<TrendView>(() => readTrendView());
   const changeView = (next: TrendView) => {
@@ -214,81 +216,86 @@ export function TrendCard({
               <TrendViewSwitch view={view} onChange={changeView} />
             </div>
           </div>
-          <ul className="flex flex-wrap items-center gap-1.5">
-            {lines.map((line) => (
-              <li
-                key={line.key}
-                tabIndex={0}
-                className="inline-flex h-[26px] cursor-default items-center gap-1.5 rounded-full border px-2.5 text-xs transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                style={{ opacity: hoveredKey !== null && hoveredKey !== line.key ? 0.4 : 1 }}
-                onMouseEnter={() => setHoveredKey(line.key)}
-                onMouseLeave={() => setHoveredKey(null)}
-                onFocus={() => setHoveredKey(line.key)}
-                onBlur={() => setHoveredKey(null)}
-              >
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full"
-                  style={{ background: line.color }}
-                  aria-hidden
-                />
-                <span className={cn(line.isOwnBrand && 'font-medium')}>{line.name}</span>
-              </li>
-            ))}
-            {canManage && competitors.length > 0 && (
-              <li>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    disabled={saving}
-                    title={t('pinTitle')}
-                    className="inline-flex h-[26px] items-center gap-1 rounded-full border border-dashed px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
-                  >
-                    <Plus className="h-3 w-3" aria-hidden />
-                    {t('pin')}
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="max-h-80 min-w-52 overflow-y-auto">
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel>{t('pinMenu')}</DropdownMenuLabel>
+          <div className="flex items-start gap-1">
+            <ul className="flex flex-wrap items-center gap-1.5">
+              {lines.map((line) => (
+                <li
+                  key={line.key}
+                  tabIndex={0}
+                  className="inline-flex h-[26px] cursor-default items-center gap-1.5 rounded-full border px-2.5 text-xs transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  style={{ opacity: hoveredKey !== null && hoveredKey !== line.key ? 0.4 : 1 }}
+                  onMouseEnter={() => setHoveredKey(line.key)}
+                  onMouseLeave={() => setHoveredKey(null)}
+                  onFocus={() => setHoveredKey(line.key)}
+                  onBlur={() => setHoveredKey(null)}
+                >
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ background: line.color }}
+                    aria-hidden
+                  />
+                  <span className={cn(line.isOwnBrand && 'font-medium')}>{line.name}</span>
+                </li>
+              ))}
+              {canManage && competitors.length > 0 && (
+                <li>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      disabled={saving}
+                      title={t('pinTitle')}
+                      className="inline-flex h-[26px] items-center gap-1 rounded-full border border-dashed px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden />
+                      {t('pin')}
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="max-h-80 min-w-52 overflow-y-auto">
+                      <DropdownMenuGroup>
+                        <DropdownMenuLabel>{t('pinMenu')}</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        {competitors.map((c) => {
+                          const checked = onChart.includes(c.key);
+                          return (
+                            <DropdownMenuCheckboxItem
+                              key={c.key}
+                              checked={checked}
+                              // At least one: an empty list would bring back the
+                              // automatic four. A sixth replaces the oldest (nextPins).
+                              disabled={saving || (checked && onChart.length === 1)}
+                              onCheckedChange={guard(() => togglePin(c.key), {
+                                action: tActions('pinCompetitors'),
+                              })}
+                            >
+                              {c.name}
+                            </DropdownMenuCheckboxItem>
+                          );
+                        })}
+                      </DropdownMenuGroup>
                       <DropdownMenuSeparator />
-                      {competitors.map((c) => {
-                        const checked = onChart.includes(c.key);
-                        return (
-                          <DropdownMenuCheckboxItem
-                            key={c.key}
-                            checked={checked}
-                            // At least one: an empty list would bring back the
-                            // automatic four. A sixth replaces the oldest (nextPins).
-                            disabled={saving || (checked && onChart.length === 1)}
-                            onCheckedChange={guard(() => togglePin(c.key), {
-                              action: tActions('pinCompetitors'),
-                            })}
-                          >
-                            {c.name}
-                          </DropdownMenuCheckboxItem>
-                        );
-                      })}
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <div className="px-2 py-1 text-xs text-muted-foreground">{t('pinLimit')}</div>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </li>
-            )}
-          </ul>
+                      <div className="px-2 py-1 text-xs text-muted-foreground">{t('pinLimit')}</div>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </li>
+              )}
+            </ul>
+            <ChartDownload chart="visibility-trend" targetRef={chartRef} />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-2">
-        <VisibilityRateTrendChart
-          data={data}
-          lines={lines}
-          markers={placed.filter(
-            (m): m is (typeof placed)[number] & { date: string } => m.date !== null,
-          )}
-          goal={goal}
-          hoveredKey={hoveredKey}
-          onHover={setHoveredKey}
-          view={view}
-          period={data.summary.rate}
-        />
+        <div ref={chartRef}>
+          <VisibilityRateTrendChart
+            data={data}
+            lines={lines}
+            markers={placed.filter(
+              (m): m is (typeof placed)[number] & { date: string } => m.date !== null,
+            )}
+            goal={goal}
+            hoveredKey={hoveredKey}
+            onHover={setHoveredKey}
+            view={view}
+            period={data.summary.rate}
+          />
+        </div>
         {daily && (
           <div className="space-y-1 text-[11.5px] text-muted-foreground" data-slot="daily-caveat">
             {shownPoints.some((p) => 'lowSample' in p && p.lowSample) && (

@@ -5386,6 +5386,12 @@
     "loading": "جارٍ التحميل…",
     "answerFailed": "تعذر تحميل هذه الإجابة."
   },
+  "chartDownload": {
+    "label": "تنزيل المخطط",
+    "png": "صورة PNG",
+    "svg": "صورة SVG",
+    "failed": "تعذّر تنزيل المخطط. حاول مرة أخرى."
+  },
   "datePicker": {
     "placeholder": "اختر تاريخاً",
     "previousMonth": "الشهر السابق",

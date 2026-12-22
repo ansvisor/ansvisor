@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
+import { ChartDownload } from '@/components/chart-download';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -40,6 +41,7 @@ export function TrendCard({
   const metric = metrics.includes(chosen) ? chosen : 'mentions';
   const title = sentimentShown ? t('title') : t('titleWithoutSentiment');
   const days = mentionTrend(overview);
+  const chartRef = useRef<HTMLDivElement>(null);
   const drawable = overview.window.source === 'days' && days.length >= 2;
 
   return (
@@ -48,6 +50,7 @@ export function TrendCard({
         <div className="flex items-center gap-1">
           <CardTitle className="text-sm font-medium">{title}</CardTitle>
           <AskAboutThis reference={{ type: 'chart', id: 'mentions-trend', label: title }} />
+          {drawable && <ChartDownload chart="mentions-trend" targetRef={chartRef} />}
         </div>
         {drawable && (
           <div
@@ -76,7 +79,9 @@ export function TrendCard({
       </CardHeader>
       <CardContent>
         {drawable ? (
-          <MentionTrendChart days={days} metric={metric} />
+          <div ref={chartRef}>
+            <MentionTrendChart days={days} metric={metric} />
+          </div>
         ) : (
           <div className="flex h-[220px] items-center justify-center text-sm text-muted-foreground">
             {t('tooShort')}

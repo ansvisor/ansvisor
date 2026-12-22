@@ -5405,6 +5405,12 @@
     "loading": "Laden…",
     "answerFailed": "Diese Antwort konnte nicht geladen werden."
   },
+  "chartDownload": {
+    "label": "Diagramm herunterladen",
+    "png": "PNG-Bild",
+    "svg": "SVG-Bild",
+    "failed": "Das Diagramm konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut."
+  },
   "datePicker": {
     "placeholder": "Datum auswählen",
     "previousMonth": "Vorheriger Monat",

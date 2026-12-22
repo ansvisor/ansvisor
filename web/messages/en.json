@@ -5384,6 +5384,12 @@
     "loading": "Loading…",
     "answerFailed": "This answer couldn't be loaded."
   },
+  "chartDownload": {
+    "label": "Download chart",
+    "png": "PNG image",
+    "svg": "SVG image",
+    "failed": "The chart couldn't be downloaded. Try again."
+  },
   "datePicker": {
     "placeholder": "Pick a date",
     "previousMonth": "Previous month",
