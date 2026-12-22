@@ -1,11 +1,11 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, typeform, calendly, hubspot forms, ga4 purchase events, woocommerce orders, embedded forms, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger, ai revenue on changed pages, revenue before and after a change]
-synonyms: [count typeform submissions, count calendly bookings, orders without shopify, datalayer purchase, generate lead event, track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger, did my change bring revenue, orders after a change]
+keywords: [conversions, ai visit conversions, typeform, calendly, hubspot forms, ga4 purchase events, woocommerce orders, embedded forms, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger, hide the revenue ledger setup, other ways, ai revenue on changed pages, revenue before and after a change]
+synonyms: [count typeform submissions, count calendly bookings, orders without shopify, datalayer purchase, generate lead event, track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger, bring back the ways to track revenue, did my change bring revenue, orders after a change]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-13
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -107,15 +107,20 @@ Orders, forms, won deals and open deals each have their own line, and every curr
 
 ## When the ledger is empty
 
-With nothing in the range, the **Revenue ledger** tab lists the five ways to fill it, the two with no code first:
+With nothing in the range, the **Revenue ledger** tab lists the ways to fill it, the two with no code first:
 
 - **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.
 - **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.
 - **Forms and the conversion call**: turn conversions on and put the new tag on your site.
 - **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.
-- **HubSpot deals**: connect HubSpot, on the Growth plan or above.
 
-Each way shows its state (**Set up**, **Waiting** or **Not set up**) and a button to where it's set up. Under the list, how many are set up, such as **1 way set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons.
+**HubSpot deals** (Growth plan or above), and a way your plan or server doesn't offer, wait under **Other ways**: click it to open them. Each way shows its state (**Set up**, **Waiting** or **Not set up**) and a button to where it's set up. Admins and managers get the buttons. One way is enough: more than one never counts the same customer twice.
+
+## Once a way is set up
+
+The card then opens as one line, such as **Revenue ledger set up: Google Analytics key events · Other ways (4)**. Click it to see the ways set up, with the others under **Other ways**.
+
+To hide the card, click **×**. It stays hidden for you on that brand, on every device. To bring it back, open the **…** menu beside **Export** on the **Revenue ledger** tab and choose **Show ways to track revenue**.
 
 ## Google Analytics key events in the ledger
 

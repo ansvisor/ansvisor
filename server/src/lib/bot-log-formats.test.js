@@ -399,4 +399,76 @@ describe('readUploadBody (an uploaded access log, #2170)', () => {
       LogTooLargeError,
     );
   });
+
+  it('reads IIS W3C extended logs using #Fields: headers and decodes + in user agents (#3456)', async () => {
+    const { records, requests } = await readUploadBody(fixture('iis-w3c.txt'));
+    expect(records).toBe(11);
+    expect(requests).toEqual([
+      {
+        userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)',
+        ip: '203.0.113.10',
+        url: 'https://example.com/pricing?ref=ai',
+        status: 200,
+        at: '2026-11-04T09:15:02.000Z',
+        country: null,
+      },
+      {
+        userAgent: 'Mozilla/5.0 (compatible; ClaudeBot/1.0)',
+        ip: '203.0.113.11',
+        url: '/about',
+        status: 404,
+        at: '2026-11-04T09:16:10.000Z',
+        country: null,
+      },
+      {
+        userAgent: 'PerplexityBot/1.0 (test)',
+        ip: '203.0.113.15',
+        url: 'https://www.example.com/docs',
+        status: 201,
+        at: '2026-11-04T09:18:00.000Z',
+        country: null,
+      },
+    ]);
+    const throughReader = await readSenderBody(
+      'log_upload',
+      gzipSync(Buffer.from(fixture('iis-w3c.txt'))),
+    );
+    expect(throughReader.requests).toHaveLength(3);
+  });
+
+  it('reads IIS W3C logs with Windows CRLF line endings (#3456)', async () => {
+    const crlf = fixture('iis-w3c.txt').replace(/\n/g, '\r\n');
+    expect((await readUploadBody(crlf)).requests).toHaveLength(3);
+  });
+
+  it('refuses an IIS W3C file with only header comments and no data lines (#3456)', async () => {
+    const headerOnly =
+      '#Software: Microsoft Internet Information Services 10.0\n#Fields: date time c-ip\n';
+    await expect(readUploadBody(headerOnly)).rejects.toBeInstanceOf(LogUnreadableError);
+  });
+
+  it('reads Caddy JSON access logs with fractional epoch timestamps (#3456)', async () => {
+    const { records, requests } = await readUploadBody(fixture('caddy.jsonl'));
+    expect(records).toBe(6);
+    expect(requests).toEqual([
+      {
+        userAgent: 'Mozilla/5.0 (compatible; GPTBot/1.2)',
+        ip: '203.0.113.20',
+        url: 'https://example.com/pricing?ref=ai',
+        status: 200,
+        at: new Date(1793783702.125 * 1000).toISOString(),
+        country: null,
+      },
+      {
+        userAgent: 'Mozilla/5.0 (compatible; ClaudeBot/1.0)',
+        ip: '203.0.113.21',
+        url: '/about',
+        status: 404,
+        at: new Date(1793783760.5 * 1000).toISOString(),
+        country: null,
+      },
+    ]);
+    const throughReader = await readSenderBody('log_upload', Buffer.from(fixture('caddy.jsonl')));
+    expect(throughReader.requests).toHaveLength(2);
+  });
 });

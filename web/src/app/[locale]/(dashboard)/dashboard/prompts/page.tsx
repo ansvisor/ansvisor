@@ -234,8 +234,10 @@ import { frictionFlow } from '@/lib/friction-events';
 import { isAllPromptsSortKey, type AllPromptsSortKey, type SortDir } from './prompt-sort';
 import { BulkActionBar } from './_bulk-action-bar';
 import { resumeQuota } from './_resume-quota';
+import { FilterOverflow } from './_filter-overflow';
 import { TagFilter } from './_tag-filter';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
+import { FilterChips, type FilterChip } from './_filter-chips';
 import { PlanLimitButtons } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
@@ -320,7 +322,13 @@ import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 // ─── Info Tooltip ─────────────────────────────────────────────────────────────
 
-function InfoTip({ content }: { content: string }) {
+/**
+ * A (?) with its hint on hover or focus. In a column header (`inHeader`) the
+ * (?) shows only while the header is hovered or focused, on a device that can
+ * hover, so the header row reads calmer; its place is kept, nothing moves
+ * (owner, 22 Dec 2026). A touch screen keeps it in sight.
+ */
+function InfoTip({ content, inHeader = false }: { content: string; inHeader?: boolean }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -335,7 +343,17 @@ function InfoTip({ content }: { content: string }) {
         ref={ref}
         onMouseEnter={show}
         onMouseLeave={() => setPos(null)}
-        className="inline-flex items-center cursor-help"
+        onFocus={show}
+        onBlur={() => setPos(null)}
+        tabIndex={0}
+        role="img"
+        aria-label={content}
+        data-header-hint={inHeader || undefined}
+        className={cn(
+          'inline-flex items-center cursor-help rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+          inHeader &&
+            'transition-opacity [@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-within/head:opacity-100',
+        )}
       >
         <HelpCircle className="h-3 w-3 text-muted-foreground/60 hover:text-muted-foreground transition-colors" />
       </span>
@@ -363,10 +381,10 @@ function ColHead({
   className?: string;
 }) {
   return (
-    <TableHead className={className}>
+    <TableHead className={cn('group/head', className)}>
       <span className="inline-flex items-center gap-1">
         {children}
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -400,7 +418,7 @@ function SortableHead({
   const active = activeSort === sortKey;
   return (
     <TableHead
-      className={className}
+      className={cn('group/head', className)}
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       <span className="inline-flex items-center gap-1">
@@ -421,7 +439,7 @@ function SortableHead({
               <ChevronDown className="h-3.5 w-3.5" />
             ))}
         </button>
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -2492,6 +2510,7 @@ export default function PromptsPage() {
                 // Location, in the table's filter row: for a brand tracked in more than one.
                 // Until the brand's locations are read, a brand whose prompts
                 // track more than one keeps the filter's place.
+                locationFilterActive={regionFilter !== ''}
                 locationFilter={
                   !tabUsesLocation(tab) ? null : availableRegions.length > 1 ? (
                     <LocationFilter
@@ -3086,6 +3105,7 @@ function AllPromptsTab({
   volumesPending,
   volumesAnalyzing = false,
   locationFilter,
+  locationFilterActive = false,
   notices,
   trackNow,
   firstDays = false,
@@ -3150,6 +3170,8 @@ function AllPromptsTab({
   volumesAnalyzing?: boolean;
   /** The page's Location filter, in the filter row; null when there is one location. */
   locationFilter?: React.ReactNode;
+  /** A location is picked: More shows a dot while the Location filter is in it. */
+  locationFilterActive?: boolean;
   /**
    * Quiet notes under the filter row, at the right of the count: the prompt
    * locations near the plan's limit, and the prompts not analyzed yet.
@@ -3262,6 +3284,7 @@ function AllPromptsTab({
   const tStage = useTranslations('prompts.stage');
   const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
+  const tChips = useTranslations('prompts.filterChips');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
     value === 'waiting' ? tWaiting('status') : tStatus(value);
@@ -4440,6 +4463,78 @@ function AllPromptsTab({
     ),
   };
 
+  // The filters on now, beside the count, each with × (owner, 22 Dec 2026).
+  const filterChips: FilterChip[] = [
+    ...(statusFilter !== 'all'
+      ? [
+          {
+            key: 'status',
+            name: tStatus('label'),
+            value: statusLabel(statusFilter),
+            onRemove: () => onStatusFilterChange('all'),
+          },
+        ]
+      : []),
+    ...(performanceFilter !== 'all'
+      ? [
+          {
+            key: 'performance',
+            name: tPerformance('label'),
+            value: tPerformance(performanceFilter),
+            onRemove: () => changePerformance('all'),
+          },
+        ]
+      : []),
+    ...(stageFilter !== 'all'
+      ? [
+          {
+            key: 'stage',
+            name: tChips('stage'),
+            value: stageName(stageFilter),
+            onRemove: () => setStageFilter('all'),
+          },
+        ]
+      : []),
+    ...(tagFilter.length > 0
+      ? [
+          {
+            key: 'tags',
+            name: tChips('tags'),
+            value: tagFilter.join(', '),
+            onRemove: () => setTagFilter([]),
+          },
+        ]
+      : []),
+    ...(!board && workFilter !== 'all'
+      ? [
+          {
+            key: 'work',
+            name: tChips('work'),
+            value: tPrompts(WORK_FILTER_LABELS[workFilter] ?? 'workFilter.all'),
+            onRemove: () => setWorkFilter('all'),
+          },
+        ]
+      : []),
+    ...(search.trim() !== ''
+      ? [
+          {
+            key: 'search',
+            name: tChips('search'),
+            value: tChips('searchValue', { text: search.trim() }),
+            onRemove: () => setSearch(''),
+          },
+        ]
+      : []),
+  ];
+  const clearFilters = () => {
+    onStatusFilterChange('all');
+    changePerformance('all');
+    setStageFilter('all');
+    setWorkFilter('all');
+    setTagFilter([]);
+    setSearch('');
+  };
+
   return (
     // overflow-clip, not hidden: the card still rounds its corners, and its
     // header can pin to the page's scroller. From md up the header (the
@@ -4456,183 +4551,246 @@ function AllPromptsTab({
           filter's note and, at the right, the quiet notes. The line sits
           apart from the filters, with the table. */}
       <CardHeader className="gap-2 pb-2">
-        {/* 6px apart, so the filters, Columns and Prompt öner fit one line at
-            1440px with the menu open (owner, 12 Dec 2026). */}
-        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2" data-filter-row>
-          <div
-            role="group"
-            aria-label={tLocations('view')}
-            className="inline-flex gap-0.5 rounded-full p-0.5 bg-transparent dark:bg-muted/40"
-          >
-            {PROMPT_LAYOUTS.map((l) => (
-              <button
-                key={l}
-                type="button"
-                aria-pressed={layout === l}
-                onClick={() => changeLayout(l)}
-                // Read ahead, so the Locations view opens on its data.
-                onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
-                onFocus={l === 'locations' ? prefetchLocations : undefined}
-                className={cn(
-                  'h-7 rounded-full px-3 text-xs transition-colors',
-                  layout === l ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                )}
-              >
-                {l === 'board' ? tBoard('layout') : tLocations(l)}
-              </button>
-            ))}
+        {/* Two lines that never wrap (owner, 22 Dec 2026): the views and the
+            search, then Columns, the filters and, pinned at the right,
+            Suggest prompts. Filters that don't fit move, from the end, into More. */}
+        <div className="flex flex-col gap-2" data-filter-row>
+          <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
+            <div
+              role="group"
+              aria-label={tLocations('view')}
+              className="inline-flex gap-0.5 rounded-full p-0.5 bg-transparent dark:bg-muted/40"
+            >
+              {PROMPT_LAYOUTS.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  aria-pressed={layout === l}
+                  onClick={() => changeLayout(l)}
+                  // Read ahead, so the Locations view opens on its data.
+                  onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
+                  onFocus={l === 'locations' ? prefetchLocations : undefined}
+                  className={cn(
+                    'h-7 rounded-full px-3 text-xs transition-colors',
+                    layout === l ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+                  )}
+                >
+                  {l === 'board' ? tBoard('layout') : tLocations(l)}
+                </button>
+              ))}
+            </div>
+            <div data-search className="relative ms-auto w-80 min-w-44 shrink">
+              <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder={tCommon('searchPrompts')}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="ps-8 h-8 text-xs"
+              />
+            </div>
           </div>
-          <Select
-            value={statusFilter}
-            onValueChange={(v) => onStatusFilterChange((v as PromptStatusFilter | null) ?? 'all')}
-            items={STATUS_FILTERS.map((value) => ({ value, label: statusLabel(value) }))}
-          >
-            {/* Each filter is as wide as its choice (owner, 12 Dec 2026), so
-                Columns and Prompt öner fit on the filters' row. */}
-            <SelectTrigger className="h-8 text-xs" aria-label={tStatus('label')}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {STATUS_FILTERS.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {statusLabel(value)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {/* The Board has no Work filter: its columns are the work statuses. */}
-          {!board && (
-            <Select
-              value={workFilter}
-              onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
-            >
-              <SelectTrigger className="h-8 text-xs">
-                <SelectValue placeholder={tPrompts('workFilter.all')}>
-                  {(value) =>
-                    tPrompts(WORK_FILTER_LABELS[(value as string) ?? 'all'] ?? 'workFilter.all')
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(WORK_FILTER_LABELS).map(([value, key]) => (
-                  <SelectItem key={value} value={value}>
-                    {tPrompts(key)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {locationFilter}
-          <TagFilter
-            tagOptions={tagOptions ?? tagFilter}
-            tagFilter={tagFilter}
-            tagMatch={tagMatch}
-            onFilterChange={setTagFilter}
-            onMatchChange={setTagMatch}
-          />
-          <Select
-            value={performanceFilter}
-            onValueChange={(v) => changePerformance((v as PerformanceFilter | null) ?? 'all')}
-            items={performanceItems}
-          >
-            <SelectTrigger
-              className="h-8 text-xs"
-              aria-label={tPerformance('label')}
-              title={performanceTitle}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {performanceItems.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={stageFilter}
-            onValueChange={(v) => setStageFilter((v as StageFilter | null) ?? 'all')}
-            items={stageItems}
-          >
-            <SelectTrigger
-              className="h-8 text-xs"
-              aria-label={tFunnel('filter')}
-              title={tStage('title')}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {stageItems.map((item) => (
-                <Fragment key={item.value}>
-                  {item.value === 'none' && <SelectSeparator />}
-                  <SelectItem
-                    value={item.value}
-                    title={
-                      item.value === 'all'
-                        ? undefined
-                        : item.value === 'none'
-                          ? tStage('noneHint')
-                          : tFunnel(`stage.${item.value}.hint`)
-                    }
-                  >
-                    <span>{item.label}</span>
-                    {stageNumbers(item.value) !== null && (
-                      <span
-                        data-stage-numbers
-                        className="ms-auto ps-4 text-xs text-muted-foreground tabular-nums"
+          <div className="flex min-w-0 items-center gap-1.5" data-toolbar-filters>
+            {layout === 'table' && (
+              <ColumnsPanel
+                brandId={activeBrandId}
+                brandName={brandName}
+                canManage={canManage}
+                views={tableViews}
+                onViewsChange={onTableViewsChange}
+                locations={trackedLocations}
+                runsShown={runsShown}
+                simple={firstDays}
+              />
+            )}
+            {layout === 'table' && (
+              <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+            )}
+            <FilterOverflow
+              pinned={2}
+              filters={[
+                {
+                  key: 'status',
+                  active: statusFilter !== 'tracked',
+                  node: (
+                    <Select
+                      value={statusFilter}
+                      onValueChange={(v) =>
+                        onStatusFilterChange((v as PromptStatusFilter | null) ?? 'all')
+                      }
+                      items={STATUS_FILTERS.map((value) => ({ value, label: statusLabel(value) }))}
+                    >
+                      {/* Each filter is as wide as its choice (owner, 12 Dec 2026), so
+                          Columns and Prompt öner fit on the filters' row. */}
+                      <SelectTrigger className="h-8 text-xs" aria-label={tStatus('label')}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STATUS_FILTERS.map((value) => (
+                          <SelectItem key={value} value={value}>
+                            {statusLabel(value)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ),
+                },
+                {
+                  key: 'performance',
+                  active: performanceFilter !== 'all',
+                  node: (
+                    <Select
+                      value={performanceFilter}
+                      onValueChange={(v) =>
+                        changePerformance((v as PerformanceFilter | null) ?? 'all')
+                      }
+                      items={performanceItems}
+                    >
+                      <SelectTrigger
+                        className="h-8 text-xs"
+                        aria-label={tPerformance('label')}
+                        title={performanceTitle}
                       >
-                        {stageNumbers(item.value)}
-                      </span>
-                    )}
-                  </SelectItem>
-                  {item.value === 'all' && <SelectSeparator />}
-                </Fragment>
-              ))}
-            </SelectContent>
-          </Select>
-          {layout === 'table' && (
-            <ColumnsPanel
-              brandId={activeBrandId}
-              brandName={brandName}
-              canManage={canManage}
-              views={tableViews}
-              onViewsChange={onTableViewsChange}
-              locations={trackedLocations}
-              runsShown={runsShown}
-              simple={firstDays}
+                        <SelectValue>
+                          {(value) =>
+                            value === 'all'
+                              ? tPerformance('label')
+                              : (performanceItems.find((item) => item.value === value)?.label ??
+                                null)
+                          }
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {performanceItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ),
+                },
+                ...(locationFilter
+                  ? [{ key: 'location', active: locationFilterActive, node: locationFilter }]
+                  : []),
+                {
+                  key: 'stage',
+                  active: stageFilter !== 'all',
+                  node: (
+                    <Select
+                      value={stageFilter}
+                      onValueChange={(v) => setStageFilter((v as StageFilter | null) ?? 'all')}
+                      items={stageItems}
+                    >
+                      <SelectTrigger
+                        className="h-8 text-xs"
+                        aria-label={tFunnel('filter')}
+                        title={tStage('title')}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {stageItems.map((item) => (
+                          <Fragment key={item.value}>
+                            {item.value === 'none' && <SelectSeparator />}
+                            <SelectItem
+                              value={item.value}
+                              title={
+                                item.value === 'all'
+                                  ? undefined
+                                  : item.value === 'none'
+                                    ? tStage('noneHint')
+                                    : tFunnel(`stage.${item.value}.hint`)
+                              }
+                            >
+                              <span>{item.label}</span>
+                              {stageNumbers(item.value) !== null && (
+                                <span
+                                  data-stage-numbers
+                                  className="ms-auto ps-4 text-xs text-muted-foreground tabular-nums"
+                                >
+                                  {stageNumbers(item.value)}
+                                </span>
+                              )}
+                            </SelectItem>
+                            {item.value === 'all' && <SelectSeparator />}
+                          </Fragment>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ),
+                },
+                ...((tagOptions ?? tagFilter).length > 0
+                  ? [
+                      {
+                        key: 'tags',
+                        active: tagFilter.length > 0,
+                        node: (
+                          <TagFilter
+                            tagOptions={tagOptions ?? tagFilter}
+                            tagFilter={tagFilter}
+                            tagMatch={tagMatch}
+                            onFilterChange={setTagFilter}
+                            onMatchChange={setTagMatch}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+                // The Board has no Work filter: its columns are the work statuses.
+                // Last, so it is the first to move into More.
+                ...(board
+                  ? []
+                  : [
+                      {
+                        key: 'work',
+                        active: workFilter !== 'all',
+                        node: (
+                          <Select
+                            value={workFilter}
+                            onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
+                          >
+                            <SelectTrigger className="h-8 text-xs">
+                              <SelectValue placeholder={tPrompts('workFilter.all')}>
+                                {(value) =>
+                                  tPrompts(
+                                    WORK_FILTER_LABELS[(value as string) ?? 'all'] ??
+                                      'workFilter.all',
+                                  )
+                                }
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Object.entries(WORK_FILTER_LABELS).map(([value, key]) => (
+                                <SelectItem key={value} value={value}>
+                                  {tPrompts(key)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ),
+                      },
+                    ]),
+              ]}
             />
-          )}
-          {onSuggestPrompts && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-action="prompts.suggestPrompts"
-              title={tPrompts('suggestButton.title')}
-              onClick={onSuggestPrompts}
-              className="h-8 gap-1.5 border-gold text-xs shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {tPrompts('suggestButton.label')}
-              {suggestionCount ? (
-                <span className="rounded-full bg-[color-mix(in_oklab,var(--gold)_22%,var(--card))] px-1.5 py-px text-[11px] font-semibold tabular-nums">
-                  {tPrompts('suggestButton.ready', { count: suggestionCount })}
-                </span>
-              ) : null}
-            </Button>
-          )}
-          {/* Search last, at the right and wider (owner, 12 Dec 2026): too wide
-              for what's left of the filters' line, it goes under them, and
-              shares that line with Prompt öner when the window is narrower. */}
-          <div data-search className="relative ms-auto w-full sm:w-80">
-            <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tCommon('searchPrompts')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="ps-8 h-8 text-xs"
-            />
+            {onSuggestPrompts && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-action="prompts.suggestPrompts"
+                title={tPrompts('suggestButton.title')}
+                onClick={onSuggestPrompts}
+                className="ms-auto h-8 shrink-0 gap-1.5 border-gold text-xs shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                {tPrompts('suggestButton.label')}
+                {suggestionCount ? (
+                  <span className="rounded-full bg-[color-mix(in_oklab,var(--gold)_22%,var(--card))] px-1.5 py-px text-[11px] font-semibold tabular-nums">
+                    {tPrompts('suggestButton.ready', { count: suggestionCount })}
+                  </span>
+                ) : null}
+              </Button>
+            )}
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -4640,28 +4798,25 @@ function AllPromptsTab({
             <CardTitle className="text-sm font-medium">
               {statusFilter === 'waiting'
                 ? tWaiting('table', { count: format.number(statusCounts.waiting) })
-                : tUsage(`table.${statusFilter}`, {
-                    count:
-                      narrowed && listLoaded
-                        ? tUsage('table.shownOf', {
-                            shown: format.number(matchCount),
-                            count: format.number(statusCounts[statusFilter]),
-                          })
-                        : format.number(statusCounts[statusFilter]),
-                  })}
+                : statusFilter === 'all'
+                  ? tUsage('table.all', {
+                      count:
+                        narrowed && listLoaded
+                          ? tUsage('table.shownOf', {
+                              shown: format.number(matchCount),
+                              count: format.number(statusCounts.all),
+                            })
+                          : format.number(statusCounts.all),
+                    })
+                  : // What the table shows out of all the brand's prompts (owner, 22 Dec 2026).
+                    tUsage('table.ofAll', {
+                      shown: format.number(
+                        narrowed && listLoaded ? matchCount : statusCounts[statusFilter],
+                      ),
+                      count: format.number(statusCounts.all),
+                    })}
             </CardTitle>
-            {statusFilter !== 'all' && (
-              <span className="text-xs text-muted-foreground">
-                {tUsage('table.filtered')} ·{' '}
-                <button
-                  type="button"
-                  onClick={() => onStatusFilterChange('all')}
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  {tUsage('table.showAll', { count: format.number(statusCounts.all) })}
-                </button>
-              </span>
-            )}
+            <FilterChips chips={filterChips} onClear={clearFilters} />
           </div>
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1" data-notices>
             {notices}
@@ -4817,7 +4972,7 @@ function AllPromptsTab({
             )}
             <TableHeader>
               <TableRow>
-                <TableHead className="ps-6">
+                <TableHead className="group/head ps-6">
                   {onEditPrompt ? (
                     <div className="flex items-center gap-3">
                       <Checkbox
@@ -4827,13 +4982,13 @@ function AllPromptsTab({
                       />
                       <span className="inline-flex items-center gap-1">
                         {tCommon('prompt')}
-                        <InfoTip content={tTips('prompt')} />
+                        <InfoTip content={tTips('prompt')} inHeader />
                       </span>
                     </div>
                   ) : (
                     <span className="inline-flex items-center gap-1">
                       {tCommon('prompt')}
-                      <InfoTip content={tTips('prompt')} />
+                      <InfoTip content={tTips('prompt')} inHeader />
                     </span>
                   )}
                 </TableHead>

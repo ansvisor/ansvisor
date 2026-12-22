@@ -270,6 +270,8 @@ A post holds up to 20,000 lines and 20 MB, and may be gzipped (as a gzip file, o
 
 - the **combined log format**, Apache's and nginx's default: `20.171.207.12 - - [06/Nov/2026:09:15:02 +0000] "GET /pricing HTTP/1.1" 200 5120 "-" "Mozilla/5.0 … GPTBot/1.2 …"`;
 - the **common log format**, which has no user agent, so its lines are counted but never a bot;
+- **IIS W3C extended** logs, using `#Fields:` header lines to read `date`, `time`, `c-ip`, `cs(User-Agent)`, `cs-uri-stem`, `cs-uri-query`, `sc-status` and `cs-host`;
+- **Caddy JSON** access logs, reading `request.remote_ip`, `request.headers.User-Agent`, `request.host`, `request.uri`, `status` and `ts`;
 - **JSON lines** with the webhook's fields above.
 
 Up to 4 MB a file (a gzipped file holds far more) and 20,000 lines. The dialog then says how many lines it read, how many AI bot requests it found, and how many lines it left out: older than 7 days, for another site, or without a user agent. A file uploaded again isn't read twice, and a file with no line in these formats isn't counted. Only admins and managers can upload; uploads count against the monthly log records like the senders' files.

@@ -468,11 +468,11 @@ describe("Tracked Prompts in a brand's first days", () => {
     await render(false);
     await act(async () => button('Show this prompt')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(false);
-    // The heading counts what the narrowed list shows, out of the status' count.
-    expect(container.textContent).toContain('Tracked prompts (1 of 2)');
+    // The heading counts what the narrowed list shows, out of all the brand's prompts.
+    expect(container.textContent).toContain('1 of 2 prompts');
     await act(async () => button('Show all')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(true);
-    expect(container.textContent).toContain('Tracked prompts (2)');
+    expect(container.textContent).toContain('2 of 2 prompts');
   });
 
   it('opens the panel from See answer, and the Improve tab from Fix this first', async () => {
@@ -1849,8 +1849,10 @@ describe('the tabs, in one row', () => {
       '[data-action="prompts.suggestPrompts"]',
     )!;
     expect(suggest.textContent).toBe('Suggest prompts99 ready');
-    // In the filter row, after Columns.
-    expect(suggest.previousElementSibling?.textContent).toContain('Columns');
+    // On the filters' line with Columns, pinned at its right end.
+    const line = suggest.closest('[data-toolbar-filters]')!;
+    expect(line.textContent).toContain('Columns');
+    expect(line.lastElementChild).toBe(suggest);
     await act(async () => suggest.click());
     expect(window.location.pathname).toBe('/dashboard/prompts/suggestions');
     expect(container.querySelector('[data-testid="suggestions-tab"]')).not.toBeNull();
@@ -2768,6 +2770,34 @@ describe('Demand and Competition on the first view', () => {
   });
 });
 
+describe('the column headers’ hints', () => {
+  it('show their (?) only on hover or focus, keeping its place (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const hints = [...container.querySelectorAll<HTMLElement>('thead [data-header-hint]')];
+    // Every header with a hint, the Prompt column's included.
+    expect(hints.length).toBeGreaterThan(3);
+    for (const hint of hints) {
+      expect(hint.closest('th')?.className).toContain('group/head');
+      // Hidden only where the device can hover; its place stays (opacity, not display).
+      expect(hint.className).toContain('[@media(hover:hover)]:opacity-0');
+      expect(hint.className).toContain('group-hover/head:opacity-100');
+      expect(hint.className).toContain('group-focus-within/head:opacity-100');
+      expect(hint.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+      // Reachable with the keyboard, its hint read out.
+      expect(hint.tabIndex).toBe(0);
+      expect(hint.getAttribute('aria-label')).toBeTruthy();
+    }
+  });
+
+  it('opens a hint from the keyboard', async () => {
+    await render(false);
+    const hint = container.querySelector<HTMLElement>('thead [data-header-hint]')!;
+    await act(async () => hint.focus());
+    expect(document.body.textContent).toContain(hint.getAttribute('aria-label')!);
+    await act(async () => hint.blur());
+  });
+});
+
 describe('the Prompt column: always readable, in full', () => {
   const long: Prompt = {
     ...prompt,
@@ -2827,24 +2857,48 @@ describe('the Prompt column: always readable, in full', () => {
     expect(row.textContent).not.toContain('Full text');
   });
 
-  it('keeps Columns on the filters’ line and puts the search last, at the right and wider (owner, 12 Dec 2026)', async () => {
+  it('puts the views and the search on the first line, Columns, the filters and Suggest prompts on the second (owner, 22 Dec 2026)', async () => {
     await render(false);
-    const row = container.querySelector('[data-filter-row]')!;
-    const search = row
+    const views = container.querySelector('[data-toolbar-views]')!;
+    const search = views
       .querySelector('input[placeholder="Search prompts…"]')!
       .closest('[data-search]')!;
-    expect(row.lastElementChild).toBe(search);
+    expect(views.querySelector('[role="group"]')).not.toBeNull();
+    expect(views.lastElementChild).toBe(search);
     expect(search.className).toContain('ms-auto');
-    expect(search.className).toContain('sm:w-80');
-    // Columns comes before it, on the filters' line.
-    const columns = [...row.querySelectorAll('button')].find((b) =>
+    expect(search.className).toContain('w-80');
+
+    const filters = container.querySelector('[data-toolbar-filters]')!;
+    // Neither line wraps.
+    expect(views.className).not.toContain('flex-wrap');
+    expect(filters.className).not.toContain('flex-wrap');
+    // Columns first, Suggest prompts last and pinned at the right.
+    const columns = [...filters.querySelectorAll('button')].find((b) =>
       b.textContent?.startsWith('Columns'),
     )!;
-    expect(columns.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      filters.firstElementChild?.contains(columns) || filters.firstElementChild === columns,
+    ).toBe(true);
+    const suggest = filters.querySelector('[data-action="prompts.suggestPrompts"]')!;
+    expect(filters.lastElementChild).toBe(suggest);
+    expect(suggest.className).toContain('ms-auto');
+    expect(suggest.className).toContain('shrink-0');
+    // The filters in order: Status, Performance, Stage, then Work, the first to move into More.
+    const keys = [...filters.querySelectorAll<HTMLElement>('[data-filter-key]')].map(
+      (el) => el.dataset.filterKey,
+    );
+    expect(keys).toEqual(['status', 'performance', 'stage', 'work']);
     // No filter keeps a fixed width: each is as wide as its choice.
-    for (const trigger of row.querySelectorAll('[data-slot="select-trigger"]')) {
+    for (const trigger of filters.querySelectorAll('[data-slot="select-trigger"]')) {
       expect(trigger.className).not.toMatch(/(^|\s)w-\d/);
     }
+  });
+
+  it('reads "Performance" on the Performance filter until a choice is picked', async () => {
+    await render(false);
+    const trigger = container.querySelector('[aria-label="Performance"]')!;
+    expect(trigger.textContent).toContain('Performance');
+    expect(trigger.textContent).not.toContain('All performance');
   });
 
   it('keeps the checkbox and the prompt pinned on the left, on the card’s background, at least 320px wide', async () => {
@@ -3248,5 +3302,47 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
       expect.objectContaining({ search: 'beans', page: 0 }),
     );
     expect(container.textContent).not.toContain('Best coffee subscription?');
+  });
+});
+
+describe('the filters on, as chips beside the count', () => {
+  it('counts what the table shows out of every prompt, with the filters on as chips (owner, 22 Dec 2026)', async () => {
+    await render(false);
+    const chips = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
+    // The table opens on Active + New: its chip, and no "Filtered by status" line.
+    expect(chips()).toEqual(['Status: Active + New']);
+    expect(container.textContent).not.toContain('Filtered by status');
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
+      /^\d+ of \d+ prompts$/,
+    );
+
+    // A search adds its chip; Clear filters takes every filter off.
+    const input = container.querySelector<HTMLInputElement>(
+      'input[placeholder="Search prompts…"]',
+    )!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, 'espresso');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(chips()).toEqual(['Status: Active + New', 'Search: “espresso”']);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
+    );
+    expect(chips()).toEqual([]);
+    expect(input.value).toBe('');
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
+      /^All prompts \(\d+\)$/,
+    );
+  });
+
+  it('takes one filter off with its ×', async () => {
+    await render(false);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-filter-chip="status"] button')!.click(),
+    );
+    expect(container.querySelector('[data-filter-chip="status"]')).toBeNull();
+    expect(container.querySelector('[aria-label="Status"]')?.textContent).toContain('All');
   });
 });

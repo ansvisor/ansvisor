@@ -162,3 +162,39 @@ export function ledgerSetup(input: LedgerSetupInput): LedgerSetup {
     known: facts !== null,
   };
 }
+
+/** The states that count as set up: ready, or set up and waiting for the first record. */
+const SET_UP: ReadonlySet<LedgerWayState> = new Set(['ready', 'waiting']);
+
+/** The ways that only show under Other ways until they are set up. */
+const OTHER_UNLESS_SET_UP: ReadonlySet<LedgerWayId> = new Set(['hubspot']);
+
+export interface LedgerWayGroups {
+  /** The ways set up; empty when none is, or when the database's answer wasn't read. */
+  setUp: LedgerWay[];
+  /** The ways listed in the card. */
+  main: LedgerWay[];
+  /** The ways under the collapsed Other ways. */
+  other: LedgerWay[];
+}
+
+/**
+ * The card's two lists (the owner, 22 Dec 2026). Once a way is set up, the
+ * card lists the ways set up and puts every other one under Other ways.
+ * Until then it lists the ways a brand can set up now; HubSpot, and a way
+ * the plan or the server doesn't bring, wait under Other ways. Without the
+ * database's answer no way counts as set up.
+ */
+export function ledgerWayGroups(setup: LedgerSetup): LedgerWayGroups {
+  const setUp = setup.known ? setup.ways.filter((w) => SET_UP.has(w.state)) : [];
+  if (setUp.length > 0) {
+    return { setUp, main: setUp, other: setup.ways.filter((w) => !SET_UP.has(w.state)) };
+  }
+  const aside = (w: LedgerWay) =>
+    OTHER_UNLESS_SET_UP.has(w.id) || w.state === 'locked' || w.state === 'unavailable';
+  return {
+    setUp,
+    main: setup.ways.filter((w) => !aside(w)),
+    other: setup.ways.filter(aside),
+  };
+}

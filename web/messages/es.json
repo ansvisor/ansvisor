@@ -17395,22 +17395,13 @@
       "synced": "Desde HubSpot, sincronizado {when}.",
       "native": "HubSpot también contabiliza {contacts, plural, one {# contacto} other {# contactos}} de su propia fuente AI Referrals en sus dominios, con {deals, plural, one {# negocio} other {# negocios}} y {revenue} ganados. Ansvisor no los marcó, por lo que no se incluyen en las cifras anteriores.",
       "states": {
-        "lockedTitle": "Incluido con {plan}",
-        "lockedBody": "Consulte los contactos, negocios e ingresos que genera su Visibilidad en IA, por motor y página.",
-        "upgrade": "Mejorar plan",
-        "askAdmin": "Pida a un Administrador que mejore el plan.",
-        "notConnectedTitle": "HubSpot no está conectado",
-        "notConnectedBody": "Conecte HubSpot para ver qué contactos, negocios e ingresos aportan las respuestas de IA a {brand}.",
-        "connect": "Conectar en Configuración",
-        "notConnectedMember": "Los administradores y gestores lo conectan en Configuración › Integraciones.",
         "noConsentTitle": "El marcado de contactos está desactivado",
         "noConsentBody": "Active el marcado de contactos en la tarjeta de HubSpot en Configuración › Integraciones para ver este informe.",
         "openSettings": "Abrir Configuración",
         "firstSyncTitle": "Leyendo HubSpot",
         "firstSyncBody": "La primera lectura de HubSpot se realiza en un plazo de un día. Los administradores y gestores pueden iniciarla ahora con Sincronizar ahora en la tarjeta de HubSpot.",
         "syncFailed": "La última lectura de HubSpot falló. Consulte la tarjeta de HubSpot en Configuración › Integraciones.",
-        "empty": "Aún no hay contactos ni negocios procedentes de IA en este periodo.",
-        "failed": "No se pudo cargar el pipeline procedente de IA."
+        "empty": "Aún no hay contactos ni negocios procedentes de IA en este periodo."
       }
     },
     "ledger": {
@@ -17536,7 +17527,17 @@
       },
       "empty": {
         "title": "No hay pedidos, formularios ni negocios de visitas de IA en {range}",
-        "setupTitle": "Complete su libro de ingresos: 5 formas, 2 sin código",
+        "setupTitleNoCode": "Llena tu registro de ingresos: 2 formas sin código",
+        "slimTitle": "Registro de ingresos configurado:",
+        "otherWays": "Otras formas ({count})",
+        "whyEmpty": "Por qué el registro está vacío",
+        "hide": "Ocultar. El menú … de arriba lo vuelve a mostrar.",
+        "collapse": "Contraer",
+        "progressInfo": "Por qué basta una forma",
+        "menu": "Más",
+        "menuShow": "Mostrar formas de medir ingresos",
+        "menuHide": "Ocultar formas de medir ingresos",
+        "hideFailed": "No se pudo guardar. Inténtalo de nuevo.",
         "visits": "{count, plural, one {# visita llegó} other {# visitas llegaron}} desde asistentes de IA en {range}. Configure una forma para ver cuáles se convirtieron en clientes.",
         "noVisits": "Configure una forma para ver qué visitas de IA se convierten en clientes.",
         "readyBody": "Lo que ha configurado está abajo: los registros aparecen aquí a medida que los visitantes de IA convierten. Otra forma puede traer más.",
@@ -19003,7 +19004,7 @@
         "new": "Nuevos prompts ({count})",
         "paused": "Prompts en pausa ({count})",
         "all": "Todos los prompts ({count})",
-        "filtered": "Filtrado por estado",
+        "ofAll": "{shown} de {count} prompts",
         "showAll": "Mostrar todos ({count})",
         "none": {
           "tracked": "Ningún prompt monitorizado coincide.",
@@ -19779,6 +19780,17 @@
       "other": "Otro"
     },
     "noSearchMatch": "Ningún Prompt coincide con su búsqueda.",
+    "filterChips": {
+      "label": "Filtros activos",
+      "chip": "{name}: {value}",
+      "remove": "Quitar el filtro {name}",
+      "clear": "Borrar filtros",
+      "stage": "Etapa",
+      "tags": "Etiquetas",
+      "work": "Trabajo",
+      "search": "Búsqueda",
+      "searchValue": "«{text}»"
+    },
     "rowMenu": {
       "label": "Acciones para {prompt}",
       "pause": "Pausar seguimiento",
@@ -19792,6 +19804,11 @@
     },
     "workFilter": {
       "all": "Todo el trabajo"
+    },
+    "moreFilters": {
+      "label": "Más",
+      "title": "Más filtros",
+      "active": "Hay un filtro activo en Más"
     },
     "suggestButton": {
       "label": "Sugerir prompts",

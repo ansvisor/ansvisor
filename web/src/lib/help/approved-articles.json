@@ -1066,7 +1066,10 @@
         "log file",
         "webhook",
         "nginx",
-        "apache"
+        "apache",
+        "iis",
+        "w3c",
+        "caddy"
       ],
       "synonyms": [
         "bot logs",
@@ -1097,7 +1100,7 @@
         },
         {
           "heading": "Upload a log file",
-          "text": "Under **Or upload a log file** in the same dialog, click **Upload a log file** and pick an access log: the combined log format (Apache's and nginx's default), or one request a line with the same fields as the webhook. A gzipped file works too. The dialog says how large a file can be and how many lines it may hold.\n\nAnsvisor reads the file once and says how many lines it read, how many AI bot requests it found, and how many lines it left out: older than 7 days, for another site, or without a user agent. The common log format has no user agent, so it shows no bots. A file uploaded again isn't read twice. Only admins and managers can upload."
+          "text": "Under **Or upload a log file** in the same dialog, click **Upload a log file** and pick an access log: the combined log format (Apache's and nginx's default), IIS logs (W3C extended format, with their Fields header line), Caddy access logs, or one request a line with the same fields as the webhook. A gzipped file works too. The dialog says how large a file can be and how many lines it may hold.\n\nAnsvisor reads the file once and says how many lines it read, how many AI bot requests it found, and how many lines it left out: older than 7 days, for another site, or without a user agent. The common log format has no user agent, so it shows no bots. A file uploaded again isn't read twice. Only admins and managers can upload."
         },
         {
           "heading": "Manage connections",
@@ -1212,11 +1215,11 @@
         "pipeline by ai engine"
       ],
       "plan": "growth",
-      "updated": "2026-12-12",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
-          "text": "**AI-sourced pipeline**, on the **Revenue ledger** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above."
+          "text": "**AI-sourced pipeline**, on the **Revenue ledger** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above. Until HubSpot is connected, the section doesn't show: connect it in **Settings › Integrations**."
         },
         {
           "heading": "What the numbers mean",
@@ -1312,6 +1315,8 @@
         "no-code conversions",
         "empty revenue ledger",
         "set up the revenue ledger",
+        "hide the revenue ledger setup",
+        "other ways",
         "ai revenue on changed pages",
         "revenue before and after a change"
       ],
@@ -1337,11 +1342,12 @@
         "track conversions without code",
         "why is my revenue ledger empty",
         "how do I fill the revenue ledger",
+        "bring back the ways to track revenue",
         "did my change bring revenue",
         "orders after a change"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -1393,7 +1399,11 @@
         },
         {
           "heading": "When the ledger is empty",
-          "text": "With nothing in the range, the **Revenue ledger** tab lists the five ways to fill it, the two with no code first:\n\n- **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.\n- **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.\n- **Forms and the conversion call**: turn conversions on and put the new tag on your site.\n- **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.\n- **HubSpot deals**: connect HubSpot, on the Growth plan or above.\n\nEach way shows its state (**Set up**, **Waiting** or **Not set up**) and a button to where it's set up. Under the list, how many are set up, such as **1 way set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons."
+          "text": "With nothing in the range, the **Revenue ledger** tab lists the ways to fill it, the two with no code first:\n\n- **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.\n- **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.\n- **Forms and the conversion call**: turn conversions on and put the new tag on your site.\n- **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.\n\n**HubSpot deals** (Growth plan or above), and a way your plan or server doesn't offer, wait under **Other ways**: click it to open them. Each way shows its state (**Set up**, **Waiting** or **Not set up**) and a button to where it's set up. Admins and managers get the buttons. One way is enough: more than one never counts the same customer twice."
+        },
+        {
+          "heading": "Once a way is set up",
+          "text": "The card then opens as one line, such as **Revenue ledger set up: Google Analytics key events · Other ways (4)**. Click it to see the ways set up, with the others under **Other ways**.\n\nTo hide the card, click **×**. It stays hidden for you on that brand, on every device. To bring it back, open the **…** menu beside **Export** on the **Revenue ledger** tab and choose **Show ways to track revenue**."
         },
         {
           "heading": "Google Analytics key events in the ledger",
@@ -6034,6 +6044,10 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "more filters",
+        "more menu",
+        "filter toolbar",
+        "toolbar",
         "add column",
         "plus button",
         "four columns",
@@ -6144,7 +6158,7 @@
       ],
       "synonyms": ["prompt list", "my prompts", "prompt table", "tracked queries"],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -6164,7 +6178,11 @@
         },
         {
           "heading": "Where the page's actions are",
-          "text": "You manage the brand's prompts on this page. At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the list.\n- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.\n- Admins and managers have **Add prompt** last.\n\nWhen your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.\n\nThe **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, beside **Status** and **Work**."
+          "text": "You manage the brand's prompts on this page. At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the list.\n- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.\n- Admins and managers have **Add prompt** last.\n\nWhen your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.\n\nThe **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, after **Performance**."
+        },
+        {
+          "heading": "The table's toolbar",
+          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**) at the left and **Search prompts…** at the right.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
         },
         {
           "heading": "Prompt statuses",
@@ -6172,7 +6190,7 @@
         },
         {
           "heading": "The count above the table",
-          "text": "The title above the table counts the prompts of the status shown, such as **Tracked prompts (243)**. When another filter narrows the list (**Performance**, such as **Lost**, a funnel stage, work, tags or a search), it counts what the table shows out of that number: **Tracked prompts (51 of 243)**."
+          "text": "The title above the table counts what it shows out of all your brand's prompts, such as **243 of 750 prompts**. With every status shown, it reads **All prompts (750)**, or **All prompts (51 of 750)** while another filter narrows the list.\n\nBeside it, each filter that's on (filter chips) shows as a chip, such as **Status: Active + New** or **Performance: Lost**. Its **×** takes that filter off. **Clear filters** takes them all off at once, the search included, and shows every status."
         },
         {
           "heading": "Track new prompts now",
@@ -6212,7 +6230,11 @@
         },
         {
           "heading": "Choose your columns",
-          "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, first on the filters' line, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "What each column means",
+          "text": "Each column header has a **(?)** that explains the column. On a computer it shows when you point at the header, or reach it with the Tab key, so the header row stays calm (column help). Point at the **(?)** to read the hint. On a phone or tablet, the **(?)** always shows."
         },
         {
           "heading": "Add a column in one click",
@@ -6228,7 +6250,7 @@
         },
         {
           "heading": "Get prompt suggestions",
-          "text": "**Suggest prompts**, right of **Columns** in the filter row, opens the **Suggestions** tab: prompts people ask AI about your topics that you don't track yet. When suggestions are waiting, the button says how many are ready. There you can add them, dismiss them or get **New prompts**."
+          "text": "**Suggest prompts**, at the right end of the filters' line, opens the **Suggestions** tab: prompts people ask AI about your topics that you don't track yet. When suggestions are waiting, the button says how many are ready. There you can add them, dismiss them or get **New prompts**."
         },
         {
           "heading": "What the Runs column counts",
@@ -6260,7 +6282,7 @@
         },
         {
           "heading": "Organize with tags",
-          "text": "Tags label prompts with your own words, such as a campaign or product line. A prompt carries up to 10 tags, each up to 50 characters. Admins and managers tag one from **Edit** on its **…** menu, under **Tags**: type and press Enter. Tags show beside the prompt's text in the table.\n\nTo tag many at once, tick their rows and open **Tags** in the bar that appears: **Add tags** puts them on every selected prompt, leaving one that would go over 10 alone, and **Remove tags** takes the picked tags off. The dialog says how many prompts will change before you save.\n\nThe **Tags** filter, in the filter row, narrows the table to one or more tags. With several picked, **Match all** keeps prompts carrying every one; **Match any** keeps those carrying at least one. It combines with other filters and the search, at the right under them."
+          "text": "Tags label prompts with your own words, such as a campaign or product line. A prompt carries up to 10 tags, each up to 50 characters. Admins and managers tag one from **Edit** on its **…** menu, under **Tags**: type and press Enter. Tags show beside the prompt's text in the table.\n\nTo tag many at once, tick their rows and open **Tags** in the bar that appears: **Add tags** puts them on every selected prompt, leaving one that would go over 10 alone, and **Remove tags** takes the picked tags off. The dialog says how many prompts will change before you save.\n\nThe **Tags** filter, in the filter row, narrows the table to one or more tags. With several picked, **Match all** keeps prompts carrying every one; **Match any** keeps those carrying at least one. It works with other filters and the search, and may sit in **More**."
         },
         {
           "heading": "Tracking slots per platform",
@@ -7881,7 +7903,7 @@
         },
         {
           "heading": "Categories",
-          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL and meta description. **llms.txt presence** is listed here for information only."
+          "text": "**Category breakdown** scores each category out of 100, with how many of its signals were evaluated:\n\n- **Structure** (25%): whether an AI engine can parse the page, such as heading hierarchy, FAQ schema, lists and tables, alt text, and main text that is there without JavaScript.\n- **Content** (25%): whether the page answers its question directly and completely.\n- **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.\n- **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.\n- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations and meta description. **llms.txt presence** is listed here for information only."
         },
         {
           "heading": "Your next goal",
@@ -7950,6 +7972,10 @@
         {
           "heading": "Authority links",
           "text": "**Outbound authority links** passes with links to 2 authority sites and warns at 1. Open it to see which sites counted, other sites the page links to that don't, and **What counts**: government and academic sites (.gov, .edu and their country forms, such as .gov.tr or .ac.uk), international bodies (any .int site, un.org, europa.eu…), reference and research sites, standards and the platforms' own docs (Wikipedia, doi.org, arXiv, rfc-editor.org, schema.org, developers.google.com…), major news, and the sites your brand trusts. Add those in **Settings › Content**; **Edit in Settings** takes you there."
+        },
+        {
+          "heading": "Hreflang annotations",
+          "text": "On multi-language or multi-country pages, **Hreflang annotations** checks the page's language links (hreflang) for valid language-region codes (flagging mistakes such as en-UK or english), a link back to the page itself, and an x-default fallback. Remote return links aren't fetched in a single-page audit. Single-language pages with no hreflang links show this signal as n/a."
         },
         {
           "heading": "Breadcrumbs",

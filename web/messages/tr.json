@@ -17462,22 +17462,13 @@
       "synced": "HubSpot üzerinden, son senkronizasyon: {when}.",
       "native": "HubSpot ayrıca alan adlarınızdaki kendi AI Yönlendirmeleri kaynağından {deals, plural, one {# anlaşma} other {# anlaşma}} ve kazanılan {revenue} ile {contacts, plural, one {# kişi} other {# kişi}} sayıyor. Ansvisor bunları işaretlemedi, bu nedenle yukarıdaki rakamlarda yer almazlar.",
       "states": {
-        "lockedTitle": "{plan} ile gelir",
-        "lockedBody": "AI görünürlüğünüzün getirdiği kişileri, anlaşmaları ve geliri motora ve sayfaya göre görün.",
-        "upgrade": "Yükselt",
-        "askAdmin": "Yükseltme için bir yöneticiden talepte bulunun.",
-        "notConnectedTitle": "HubSpot bağlı değil",
-        "notConnectedBody": "AI yanıtlarının {brand} markasına hangi kişileri, anlaşmaları ve geliri getirdiğini görmek için HubSpot'ı bağlayın.",
-        "connect": "Ayarlar'dan Bağla",
-        "notConnectedMember": "Adminler ve yöneticiler Ayarlar › Entegrasyonlar bölümünden bağlayabilir.",
         "noConsentTitle": "Kişileri işaretleme kapalı",
         "noConsentBody": "Bu raporu görmek için Ayarlar › Entegrasyonlar bölümündeki HubSpot kartından kişileri işaretlemeyi açın.",
         "openSettings": "Ayarları Aç",
         "firstSyncTitle": "HubSpot okunuyor",
         "firstSyncBody": "HubSpot'ın ilk okuması bir gün içinde gerçekleşir. Adminler ve yöneticiler HubSpot kartındaki Şimdi senkronize et ile işlemi hemen başlatabilir.",
         "syncFailed": "HubSpot'ın son okuması başarısız oldu. Ayarlar › Entegrasyonlar bölümündeki HubSpot kartına bakın.",
-        "empty": "Bu aralıkta henüz AI kaynaklı kişi veya anlaşma yok.",
-        "failed": "AI kaynaklı satış fırsatı kanalı yüklenemedi."
+        "empty": "Bu aralıkta henüz AI kaynaklı kişi veya anlaşma yok."
       }
     },
     "ledger": {
@@ -17603,7 +17594,17 @@
       },
       "empty": {
         "title": "{range} içinde yapay zekâ ziyaretlerinden sipariş, form ya da fırsat yok",
-        "setupTitle": "Gelir defterini doldurun: 5 yol, ikisi kodsuz",
+        "setupTitleNoCode": "Gelir defterinizi doldurun: 2 yol kod gerektirmez",
+        "slimTitle": "Gelir defteri kuruldu:",
+        "otherWays": "Diğer yollar ({count})",
+        "whyEmpty": "Defter neden boş",
+        "hide": "Gizle. Yukarıdaki … menüsü geri getirir.",
+        "collapse": "Daralt",
+        "progressInfo": "Neden tek yol yeterli",
+        "menu": "Diğer",
+        "menuShow": "Geliri izleme yollarını göster",
+        "menuHide": "Geliri izleme yollarını gizle",
+        "hideFailed": "Kaydedilemedi. Tekrar deneyin.",
         "visits": "{range} içinde yapay zekâ asistanlarından {count, plural, other {# ziyaret}} geldi. Hangilerinin müşteri olduğunu görmek için bir yol kurun.",
         "noVisits": "Hangi yapay zekâ ziyaretlerinin müşteri olduğunu görmek için bir yol kurun.",
         "readyBody": "Kurduklarınız aşağıda: yapay zekâ ziyaretçileri dönüştükçe kayıtlar burada görünür. Başka bir yol daha fazlasını getirebilir.",
@@ -19071,7 +19072,7 @@
         "paused": "Duraklatılan prompt'lar ({count})",
         "all": "Tüm prompt'lar ({count})",
         "shownOf": "{count} içinden {shown}",
-        "filtered": "Duruma göre filtrelendi",
+        "ofAll": "{count} prompttan {shown}",
         "showAll": "Tümünü göster ({count})",
         "none": {
           "tracked": "Eşleşen takip edilen Prompt bulunamadı.",
@@ -19902,6 +19903,17 @@
       "other": "Diğer"
     },
     "noSearchMatch": "Aramanıza uyan Prompt yok.",
+    "filterChips": {
+      "label": "Açık filtreler",
+      "chip": "{name}: {value}",
+      "remove": "{name} filtresini kaldır",
+      "clear": "Filtreleri temizle",
+      "stage": "Aşama",
+      "tags": "Etiketler",
+      "work": "İş",
+      "search": "Arama",
+      "searchValue": "“{text}”"
+    },
     "rowMenu": {
       "label": "{prompt} için işlemler",
       "pause": "Takibi duraklat",
@@ -19915,6 +19927,11 @@
     },
     "workFilter": {
       "all": "Tüm işler"
+    },
+    "moreFilters": {
+      "label": "Diğer",
+      "title": "Diğer filtreler",
+      "active": "Diğer içindeki bir filtre açık"
     },
     "suggestButton": {
       "label": "Prompt öner",

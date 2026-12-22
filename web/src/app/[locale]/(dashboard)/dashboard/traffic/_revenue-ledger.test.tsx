@@ -36,6 +36,7 @@ vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
 }));
 const setupCard = vi.fn();
+const hideSetup = vi.fn();
 vi.mock('./_ledger-setup', () => ({
   LedgerSetupCard: (props: Record<string, unknown>) => {
     setupCard(props);
@@ -103,6 +104,8 @@ async function render({
             canConnect
             onConnected={() => {}}
             conversionsEnabled={conversionsEnabled}
+            setupHidden={true}
+            onHideSetup={hideSetup}
             exportActions={<span data-slot="export">Export</span>}
           />
         </ChatPanelContext.Provider>
@@ -499,6 +502,9 @@ describe('RevenueLedgerSection', () => {
         ga: { ...GA, connected: false },
         canConnect: true,
         conversionsEnabled: false,
+        // Whether the person hid it, and its ×, from the page.
+        hidden: true,
+        onHide: hideSetup,
       }),
     );
     expect($('[data-slot="ledger-table"]')).toBeNull();

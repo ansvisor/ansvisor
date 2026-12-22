@@ -22,8 +22,9 @@
  *     with the documented fields: user_agent, ip, url (a full address, or a
  *     path) or host and path, status, time (RFC 3339, or seconds or
  *     milliseconds since the epoch) and country (two letters, optional).
- *   * An uploaded access log (log_upload, #2170): the combined log format
- *     (Apache's and nginx's default), the common log format, or the same
+ *   * An uploaded access log (log_upload, #2170, #3456): the combined log
+ *     format (Apache's and nginx's default), the common log format, IIS W3C
+ *     extended logs (`#Fields:` header), Caddy JSON access logs, or the same
  *     JSON lines, line by line. A common-format line names no user agent,
  *     so it is counted but never a bot.
  *
@@ -266,26 +267,120 @@ function accessLogRequest(line) {
   };
 }
 
+/** IIS W3C `#Fields:` header line -> ordered column names. */
+function parseIisFields(line) {
+  return line.slice('#Fields:'.length).trim().split(/\s+/).filter(Boolean);
+}
+
+/** An IIS W3C extended log line, using the active `#Fields:` column order. */
+function iisLogRequest(line, fields) {
+  const cols = line.split(/\s+/);
+  if (cols.length !== fields.length) return null;
+  const get = (name) => {
+    const idx = fields.indexOf(name);
+    if (idx === -1) return undefined;
+    const value = cols[idx];
+    return value === undefined || value === '-' ? undefined : value;
+  };
+  const date = get('date');
+  const time = get('time');
+  const at =
+    date && time && /^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(time)
+      ? isoTime(`${date}T${time}Z`)
+      : undefined;
+  const rawUa = get('cs(User-Agent)');
+  const userAgent = typeof rawUa === 'string' ? rawUa.replace(/\+/g, ' ') : undefined;
+  const stem = get('cs-uri-stem');
+  const query = get('cs-uri-query');
+  const host = get('cs-host');
+  const path = stem ? (query ? `${stem}?${query}` : stem) : null;
+  const url = host ? `https://${host}${path ?? '/'}` : path;
+  const rawStatus = get('sc-status');
+  const status =
+    rawStatus !== undefined && /^\d{3}$/.test(rawStatus) ? Number(rawStatus) : rawStatus;
+  return {
+    userAgent,
+    ip: get('c-ip'),
+    url,
+    status,
+    at,
+    country: null,
+  };
+}
+
+/** A Caddy JSON access log entry, as a request. */
+function caddyLogRequest(line) {
+  const req = line.request;
+  const headers = req.headers && typeof req.headers === 'object' ? req.headers : null;
+  const uaHeader = headers?.['User-Agent'];
+  const userAgent = Array.isArray(uaHeader)
+    ? uaHeader[0]
+    : typeof uaHeader === 'string'
+      ? uaHeader
+      : undefined;
+  const host = typeof req.host === 'string' && req.host ? req.host : null;
+  const uri = typeof req.uri === 'string' ? req.uri : null;
+  const url =
+    typeof uri === 'string' && /^https?:\/\//i.test(uri)
+      ? uri
+      : host
+        ? `https://${host}${uri ?? '/'}`
+        : uri;
+  const ts = line.ts;
+  const tsNum =
+    ts !== null && ts !== undefined && ts !== '' && typeof ts !== 'boolean' ? Number(ts) : NaN;
+  const at = Number.isFinite(tsNum)
+    ? isoTime(tsNum * 1000)
+    : typeof ts === 'string'
+      ? isoTime(ts)
+      : undefined;
+  return {
+    userAgent,
+    ip: typeof req.remote_ip === 'string' ? req.remote_ip : undefined,
+    url,
+    status: line.status,
+    at,
+    country: null,
+  };
+}
+
 /**
- * An uploaded access log (above), a line at a time: JSON lines and log lines
- * may mix. A file with no line in either format (another kind of file) is
- * LogUnreadableError, so it isn't counted.
+ * An uploaded access log (above), a line at a time: JSON lines (including
+ * Caddy JSON access logs), IIS W3C extended logs and Apache/nginx log lines
+ * may mix. A file with no line in any of those formats is LogUnreadableError,
+ * so it isn't counted.
  */
 export async function readUploadBody(text) {
   const lines = text.split('\n').filter((line) => line.trim());
   if (lines.length > MAX_LOG_LINES) throw tooManyLines(lines.length);
   const requests = [];
   let readable = 0;
+  let iisFields = null;
   for (let i = 0; i < lines.length; i++) {
     if (i > 0 && i % PARSE_SLICE === 0) await nextTurn();
     const line = lines[i].trim();
+    if (line.startsWith('#')) {
+      if (line.startsWith('#Fields:')) {
+        const parsed = parseIisFields(line);
+        iisFields = parsed.length > 0 ? parsed : null;
+      }
+      continue;
+    }
     let request = null;
     if (line.startsWith('{')) {
       try {
-        request = documentedRequest(JSON.parse(line));
+        const parsed = JSON.parse(line);
+        if (parsed && typeof parsed === 'object') {
+          request =
+            parsed.request && typeof parsed.request === 'object' && !Array.isArray(parsed.request)
+              ? caddyLogRequest(parsed)
+              : documentedRequest(parsed);
+        }
       } catch {
         // A malformed line is left out.
       }
+    } else if (iisFields) {
+      request = iisLogRequest(line, iisFields) ?? accessLogRequest(line);
     } else {
       request = accessLogRequest(line);
     }

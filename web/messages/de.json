@@ -17401,22 +17401,13 @@
       "synced": "Aus HubSpot, synchronisiert {when}.",
       "native": "HubSpot zählt zusätzlich {contacts, plural, one {# Kontakt} other {# Kontakte}} aus der eigenen Quelle „KI-Verweise“ auf Ihren Domains mit {deals, plural, one {# Deal} other {# Deals}} und {revenue} gewonnenem Umsatz. Ansvisor hat diese nicht markiert, daher sind sie oben nicht enthalten.",
       "states": {
-        "lockedTitle": "Verfügbar mit {plan}",
-        "lockedBody": "Sehen Sie die Kontakte, Deals und den Umsatz, den Ihre KI-Sichtbarkeit einbringt – nach Suchmaschine und Seite.",
-        "upgrade": "Upgraden",
-        "askAdmin": "Bitten Sie einen Administrator um ein Upgrade.",
-        "notConnectedTitle": "HubSpot ist nicht verbunden",
-        "notConnectedBody": "Verbinden Sie HubSpot, um zu sehen, welche Kontakte, Deals und Umsätze KI-Antworten für {brand} einbringen.",
-        "connect": "In Einstellungen verbinden",
-        "notConnectedMember": "Administratoren und Manager verbinden es unter Einstellungen › Integrationen.",
         "noConsentTitle": "Markieren von Kontakten ist deaktiviert",
         "noConsentBody": "Aktivieren Sie das Markieren von Kontakten auf der HubSpot-Karte unter Einstellungen › Integrationen, um diesen Bericht zu sehen.",
         "openSettings": "Einstellungen öffnen",
         "firstSyncTitle": "HubSpot wird gelesen",
         "firstSyncBody": "Das erste Einlesen von HubSpot erfolgt innerhalb eines Tages. Administratoren und Manager können es jetzt mit „Jetzt synchronisieren“ auf der HubSpot-Karte starten.",
         "syncFailed": "Das letzte Einlesen von HubSpot ist fehlgeschlagen. Siehe HubSpot-Karte unter Einstellungen › Integrationen.",
-        "empty": "In diesem Zeitraum gibt es noch keine Kontakte oder Deals aus KI-Quellen.",
-        "failed": "Die KI-Pipeline konnte nicht geladen werden."
+        "empty": "In diesem Zeitraum gibt es noch keine Kontakte oder Deals aus KI-Quellen."
       }
     },
     "ledger": {
@@ -17542,7 +17533,17 @@
       },
       "empty": {
         "title": "Keine Bestellungen, Formulare oder Deals aus KI-Besuchen in {range}",
-        "setupTitle": "Füllen Sie Ihr Umsatzbuch: 5 Wege, 2 ohne Code",
+        "setupTitleNoCode": "Füllen Sie Ihr Umsatzbuch: 2 Wege ohne Code",
+        "slimTitle": "Umsatzbuch eingerichtet:",
+        "otherWays": "Weitere Wege ({count})",
+        "whyEmpty": "Warum das Buch leer ist",
+        "hide": "Ausblenden. Das Menü … oben holt es zurück.",
+        "collapse": "Einklappen",
+        "progressInfo": "Warum ein Weg genügt",
+        "menu": "Mehr",
+        "menuShow": "Wege zur Umsatzmessung anzeigen",
+        "menuHide": "Wege zur Umsatzmessung ausblenden",
+        "hideFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut.",
         "visits": "{count, plural, one {# Besuch kam} other {# Besuche kamen}} in {range} von KI-Assistenten. Richten Sie einen Weg ein, um zu sehen, welche davon zu Kunden wurden.",
         "noVisits": "Richten Sie einen Weg ein, um zu sehen, welche KI-Besuche zu Kunden werden.",
         "readyBody": "Was Sie eingerichtet haben, steht unten: Einträge erscheinen hier, sobald KI-Besucher konvertieren. Ein weiterer Weg kann mehr bringen.",
@@ -19009,7 +19010,7 @@
         "new": "Neue Prompts ({count})",
         "paused": "Pausierte Prompts ({count})",
         "all": "Alle Prompts ({count})",
-        "filtered": "Nach Status gefiltert",
+        "ofAll": "{shown} von {count} Prompts",
         "showAll": "Alle {count} anzeigen",
         "none": {
           "tracked": "Keine getrackten Prompts stimmen überein.",
@@ -19785,6 +19786,17 @@
       "other": "Sonstiges"
     },
     "noSearchMatch": "Keine Prompts passen zu Ihrer Suche.",
+    "filterChips": {
+      "label": "Aktive Filter",
+      "chip": "{name}: {value}",
+      "remove": "Filter {name} entfernen",
+      "clear": "Filter zurücksetzen",
+      "stage": "Phase",
+      "tags": "Tags",
+      "work": "Arbeit",
+      "search": "Suche",
+      "searchValue": "„{text}“"
+    },
     "rowMenu": {
       "label": "Aktionen für {prompt}",
       "pause": "Tracking pausieren",
@@ -19798,6 +19810,11 @@
     },
     "workFilter": {
       "all": "Alle Arbeit"
+    },
+    "moreFilters": {
+      "label": "Mehr",
+      "title": "Weitere Filter",
+      "active": "Ein Filter unter Mehr ist aktiv"
     },
     "suggestButton": {
       "label": "Prompts vorschlagen",
