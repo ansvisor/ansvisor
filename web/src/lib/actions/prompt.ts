@@ -57,6 +57,8 @@ import {
   promptsAddedSince,
   visibilityFigures,
   visibilityRowsFromSummaries,
+  previousScoresFromSummaries,
+  withPreviousScores,
   type PromptSummaryRow,
   type StoredPromptSummaries,
 } from '@/lib/prompt-summaries';
@@ -1895,13 +1897,21 @@ export async function getPromptsPageData(
           // The visibility columns scan the window's answers too: a timeout
           // shows — in them, with a note, rather than blanking the table as if
           // the brand had no prompts.
-          getPromptVisibilitySummaries(brandId, {
-            days,
-            from: opts?.from,
-            to: opts?.to,
-            region: opts?.region,
-          }).then(
-            (summaries) => ({ summaries, degraded: false }),
+          // With the period before, read beside it, for the Visibility
+          // column's change; that read failing only leaves the change out.
+          Promise.all([
+            getPromptVisibilitySummaries(brandId, {
+              days,
+              from: opts?.from,
+              to: opts?.to,
+              region: opts?.region,
+            }),
+            previousVisibilityScores(brandId, window, opts?.region),
+          ]).then(
+            ([summaries, previous]) => ({
+              summaries: withPreviousScores(summaries, previous),
+              degraded: false,
+            }),
             (err) => {
               console.error(
                 '[prompts] visibility summaries fetch failed, rendering without them:',
@@ -2039,11 +2049,39 @@ async function storedColumns(
   for (const row of visibilityRowsFromSummaries(rows)) {
     summaries[row.prompt_id] = visibilityFigures(row);
   }
+  // The 30 days before's scores, kept with the rows (00654), for the change.
+  withPreviousScores(summaries, previousScoresFromSummaries(rows));
   const { current, previous } = positionRowsFromSummaries(rows);
   return [
     { summaries, degraded: false },
     included ? { included, current, previous } : noPositionRows(),
   ] as const;
+}
+
+/**
+ * Each prompt's AI Visibility Score over the period just before the window,
+ * as long, for the Visibility column's change (owner, 22 Dec 2026): the
+ * same read as the window's, over that period. Null when the read fails,
+ * so the column shows no change rather than failing the table.
+ */
+async function previousVisibilityScores(
+  brandId: string,
+  window: { from: string; to?: string },
+  region?: string,
+): Promise<Map<string, number | null> | null> {
+  const before = previousWindow(window);
+  try {
+    const summaries = await getPromptVisibilitySummaries(brandId, {
+      from: before.from,
+      to: before.to,
+      region,
+    });
+    // A prompt with no answers then is absent: it shows no change.
+    return new Map(Object.entries(summaries).map(([id, s]) => [id, s.score]));
+  } catch (err) {
+    console.error('[prompts] previous visibility read failed, no change shown:', err);
+    return null;
+  }
 }
 
 interface PositionRows {

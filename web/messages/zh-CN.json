@@ -19749,6 +19749,10 @@
     "workFilter": {
       "all": "全部工作"
     },
+    "visibilityChange": {
+      "up": "比上一周期高 {points} 分",
+      "down": "比上一周期低 {points} 分"
+    },
     "moreFilters": {
       "label": "更多",
       "title": "更多筛选",

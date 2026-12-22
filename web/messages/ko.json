@@ -19776,6 +19776,10 @@
     "workFilter": {
       "all": "모든 작업"
     },
+    "visibilityChange": {
+      "up": "이전 기간보다 {points}점 상승",
+      "down": "이전 기간보다 {points}점 하락"
+    },
     "moreFilters": {
       "label": "더보기",
       "title": "추가 필터",

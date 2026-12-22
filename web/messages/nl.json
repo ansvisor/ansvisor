@@ -19801,6 +19801,10 @@
     "workFilter": {
       "all": "Al het werk"
     },
+    "visibilityChange": {
+      "up": "{points} punten hoger dan de periode ervoor",
+      "down": "{points} punten lager dan de periode ervoor"
+    },
     "moreFilters": {
       "label": "Meer",
       "title": "Meer filters",

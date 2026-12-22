@@ -238,6 +238,7 @@ import { FilterOverflow } from './_filter-overflow';
 import { TagFilter } from './_tag-filter';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
 import { FilterChips, type FilterChip } from './_filter-chips';
+import { VisibilityChange } from './_visibility-change';
 import { PlanLimitButtons } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
@@ -5181,7 +5182,7 @@ function AllPromptsTab({
                     <TableCell key="visibility" className="text-end">
                       {vis ? (
                         <div
-                          className="inline-flex items-center gap-2 justify-end min-w-[110px]"
+                          className="inline-flex items-center gap-2 justify-end min-w-[146px]"
                           title={tPrompts(
                             vis.positionFactor !== null
                               ? 'table.visibilityTitleFactor'
@@ -5216,6 +5217,7 @@ function AllPromptsTab({
                               }}
                             />
                           </div>
+                          <VisibilityChange score={vis.score} previous={vis.previousScore} />
                         </div>
                       ) : (
                         noAnswers('visibility')

@@ -4,9 +4,11 @@ import { buildPositionCell } from './prompt-position-summary';
 import {
   LIVE_SUMMARY_PROMPTS,
   positionRowsFromSummaries,
+  previousScoresFromSummaries,
   promptsAddedSince,
   visibilityFigures,
   visibilityRowsFromSummaries,
+  withPreviousScores,
   type PromptSummaryRow,
   type VisibilitySummaryRow,
 } from './prompt-summaries';
@@ -153,5 +155,72 @@ describe('promptsAddedSince', () => {
     }));
     expect(promptsAddedSince(many, at)).toBeNull();
     expect(promptsAddedSince(many.slice(1), at)).toHaveLength(LIVE_SUMMARY_PROMPTS);
+  });
+});
+
+describe('previousScoresFromSummaries (00654)', () => {
+  const row = (promptId: string, extra: Partial<PromptSummaryRow>): PromptSummaryRow => ({
+    ...stored[0],
+    prompt_id: promptId,
+    prev_visibility_stored: true,
+    ...extra,
+  });
+
+  it('scores the 30 days before per prompt, the engines summed', () => {
+    const scores = previousScoresFromSummaries([
+      row('a', {
+        platform: 'chatgpt',
+        prev_runs: 2,
+        prev_mention_answers: 2,
+        prev_citation_answers: 0,
+        prev_sum_inv_position: 2,
+        prev_inv_position_count: 2,
+      }),
+      row('a', {
+        platform: 'gemini',
+        prev_runs: 2,
+        prev_mention_answers: 0,
+        prev_citation_answers: 0,
+        prev_sum_inv_position: null,
+        prev_inv_position_count: 0,
+      }),
+    ]);
+    // Half the answers name the brand, at #1 each time.
+    expect(scores.get('a')).toBe(
+      visibilityFigures({
+        prompt_id: 'a',
+        avg_visibility: 0,
+        avg_visibility_visible: null,
+        total_mentions: 0,
+        total_citations: 0,
+        runs: 4,
+        visible_runs: 2,
+        mention_answers: 2,
+        citation_answers: 0,
+        position_factor: 1,
+        last_run_at: '',
+      }).score,
+    );
+  });
+
+  it('leaves out a prompt with no answers then, or with a row stored before 00654', () => {
+    const scores = previousScoresFromSummaries([
+      row('none', { prev_runs: 0 }),
+      row('old', { prev_runs: 4 }),
+      row('old', { platform: 'other', prev_runs: 4, prev_visibility_stored: false }),
+    ]);
+    expect(scores.has('none')).toBe(false);
+    expect(scores.has('old')).toBe(false);
+  });
+
+  it('puts the known scores on the figures and leaves the rest alone', () => {
+    const figures = visibilityFigures(live[0]);
+    const summaries = withPreviousScores(
+      { a: { ...figures }, b: { ...figures } },
+      new Map([['a', 12.5]]),
+    );
+    expect(summaries.a.previousScore).toBe(12.5);
+    expect(summaries.b).not.toHaveProperty('previousScore');
+    expect(withPreviousScores({ a: { ...figures } }, null).a).not.toHaveProperty('previousScore');
   });
 });

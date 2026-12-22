@@ -19786,6 +19786,10 @@
     "workFilter": {
       "all": "كل العمل"
     },
+    "visibilityChange": {
+      "up": "أعلى بـ {points} نقطة من الفترة السابقة",
+      "down": "أقل بـ {points} نقطة من الفترة السابقة"
+    },
     "moreFilters": {
       "label": "المزيد",
       "title": "مزيد من عوامل التصفية",

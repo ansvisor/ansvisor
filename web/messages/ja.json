@@ -19800,6 +19800,10 @@
     "workFilter": {
       "all": "すべての作業"
     },
+    "visibilityChange": {
+      "up": "前の期間より{points}ポイント上昇",
+      "down": "前の期間より{points}ポイント低下"
+    },
     "moreFilters": {
       "label": "その他",
       "title": "その他のフィルター",

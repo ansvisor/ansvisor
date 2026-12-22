@@ -19928,6 +19928,10 @@
     "workFilter": {
       "all": "Tüm işler"
     },
+    "visibilityChange": {
+      "up": "Önceki döneme göre {points} puan arttı",
+      "down": "Önceki döneme göre {points} puan düştü"
+    },
     "moreFilters": {
       "label": "Diğer",
       "title": "Diğer filtreler",

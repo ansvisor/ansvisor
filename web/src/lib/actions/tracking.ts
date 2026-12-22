@@ -2836,6 +2836,13 @@ export interface PromptVisibilitySummary {
   /** Mean of 1/position over mentioning answers; null when never mentioned. */
   positionFactor: number | null;
   lastRunAt: string;
+  /**
+   * The score over the period just before, as long, for the Visibility
+   * column's change (Tracked Prompts). Absent (or null) when unknown or the
+   * prompt had no answers then: no change is shown. Only getPromptsPageData
+   * sets it.
+   */
+  previousScore?: number | null;
 }
 
 /**
