@@ -37,6 +37,8 @@ vi.mock('./catalog-suggestions.js', () => ({
   getCatalogSuggestionCandidates: vi.fn(async () => []),
   getCatalogProductCandidates: vi.fn(async () => []),
 }));
+const pickedCandidates = vi.fn();
+vi.mock('./catalog/suggestion-picks.js', () => ({ pickedCandidates }));
 
 /** A query chain that resolves every read to rows the test needs and records inserts. */
 function query(table) {
@@ -214,6 +216,41 @@ describe('refreshBrandSuggestions', () => {
     generateObject.mockClear();
     await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, count: 100 });
     expect(generateObject).toHaveBeenCalledTimes(2);
+  });
+
+  it('writes from the catalog alone, without the other sources or store questions', async () => {
+    getCatalogSuggestionCandidates.mockResolvedValueOnce([
+      { category: 'Tents', categoryId: 'c1', products: 12, priceLow: null, currency: null },
+    ]);
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'catalog', count: 25 });
+    const [{ system, prompt }] = generateObject.mock.calls[0];
+    expect(system).toContain('FROM THE CATALOG ONLY');
+    expect(prompt).not.toContain('"q1"');
+    expect(prompt).toContain('"Tents"');
+  });
+
+  it('writes from the picked items only, every part shown all of them', async () => {
+    const products = [{ productId: 'p1', product: 'Trail 2P Tent', category: 'Tents' }];
+    Object.defineProperty(products, 'pairs', { value: [] });
+    pickedCandidates.mockResolvedValueOnce({ categories: [], products });
+    getCatalogProductCandidates.mockClear();
+    await refreshBrandSuggestions('b1', {
+      orgId: 'o1',
+      log,
+      source: 'picked',
+      picks: { categoryIds: [], productIds: ['p1'] },
+    });
+    expect(pickedCandidates).toHaveBeenCalledWith('b1', { categoryIds: [], productIds: ['p1'] });
+    expect(getCatalogProductCandidates).not.toHaveBeenCalled();
+    expect(generateObject).toHaveBeenCalledTimes(4);
+    for (const [{ prompt }] of generateObject.mock.calls) expect(prompt).toContain('Trail 2P Tent');
+  });
+
+  it('refuses a list from the catalog alone with nothing in it, before asking the model', async () => {
+    await expect(
+      refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'catalog' }),
+    ).rejects.toMatchObject({ status: 409, code: 'no_catalog' });
+    expect(generateObject).not.toHaveBeenCalled();
   });
 
   it('refuses a new list once 500 are waiting, before asking the model', async () => {

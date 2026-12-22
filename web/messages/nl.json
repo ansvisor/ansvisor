@@ -18725,6 +18725,49 @@
         "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
       },
       "refreshed": "Suggesties vernieuwd",
+      "from": {
+        "label": "Bron",
+        "all": "Alle bronnen",
+        "allHint": "AI-antwoorden, concurrenten, Search Console, GA en catalogus",
+        "catalog": "Alleen catalogus",
+        "catalogHint": "Uit je categorieën en producten",
+        "picked": "Gekozen items…",
+        "pickedCount": "Gekozen items ({count})",
+        "pickedHint": "Kies categorieën of producten",
+        "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven."
+      },
+      "picks": {
+        "title": "Kies waar suggesties vandaan komen",
+        "description": "De volgende lijst wordt alleen hieruit geschreven. Een gekozen product heeft geen verkoopgegevens nodig.",
+        "tabs": {
+          "categories": "Categorieën ({count})",
+          "products": "Producten ({count})"
+        },
+        "search": {
+          "categories": "Categorieën zoeken…",
+          "products": "Producten zoeken…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Categorie",
+            "detail": "Producten",
+            "extra": "Prijs"
+          },
+          "products": {
+            "name": "Product",
+            "detail": "Prijs",
+            "extra": "Categorie"
+          }
+        },
+        "loadFailed": "De lijst kon niet worden geladen. Probeer het opnieuw.",
+        "empty": "Niets gevonden.",
+        "shown": "{shown} van {total} getoond",
+        "more": "Meer tonen",
+        "count": "{count} van {max} gekozen",
+        "full": "{max} van {max} gekozen: meer kan niet",
+        "cancel": "Annuleren",
+        "find": "Zoeken"
+      },
       "catalogLine": {
         "some": "{count, plural, one {# suggestie in deze lijst komt} other {# suggesties in deze lijst komen}} uit je productcatalogus.",
         "next": "De vragen uit je productcatalogus komen met je volgende lijst.",

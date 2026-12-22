@@ -5829,6 +5829,11 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "catalog only",
+        "picked items",
+        "pick products",
+        "pick categories",
+        "suggestion source",
         "how many suggestions",
         "suggestion count",
         "25 50 100",
@@ -5948,6 +5953,10 @@
         {
           "heading": "How many to find",
           "text": "**How many**, at the top of the **Find New Prompts** menu, picks 25, 50 or 100 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). Hover the **i** beside it for your plan's most."
+        },
+        {
+          "heading": "Pick where a list comes from",
+          "text": "On an online shop whose catalog has been read, **Source** in the **Find New Prompts** menu picks where the next list comes from:\n\n- **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.\n- **Catalog only**: every suggestion from your catalog's categories and products.\n- **Picked items…** opens a window with **Categories** and **Products** tabs. Search, scroll and tick up to 25 in all, then **Find** writes the list from those only. A product you pick needs no sales data.\n\nThe choice lasts while the page is open. It uses as much AI as any list."
         },
         {
           "heading": "New lists add up",

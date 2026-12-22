@@ -18796,6 +18796,49 @@
         "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
       },
       "refreshed": "Öneriler yenilendi",
+      "from": {
+        "label": "Kaynak",
+        "all": "Tüm kaynaklar",
+        "allHint": "Yapay zekâ yanıtları, rakipler, Search Console, GA ve katalog",
+        "catalog": "Yalnız katalog",
+        "catalogHint": "Kategorilerinizden ve ürünlerinizden",
+        "picked": "Seçilenler…",
+        "pickedCount": "Seçilenler ({count})",
+        "pickedHint": "Kategori ya da ürün seçin",
+        "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok."
+      },
+      "picks": {
+        "title": "Önerilerin nereden geleceğini seçin",
+        "description": "Bir sonraki liste yalnız bunlardan yazılır. Seçtiğiniz ürünün satış verisi olması gerekmez.",
+        "tabs": {
+          "categories": "Kategoriler ({count})",
+          "products": "Ürünler ({count})"
+        },
+        "search": {
+          "categories": "Kategori ara…",
+          "products": "Ürün ara…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Kategori",
+            "detail": "Ürün",
+            "extra": "Fiyat"
+          },
+          "products": {
+            "name": "Ürün",
+            "detail": "Fiyat",
+            "extra": "Kategori"
+          }
+        },
+        "loadFailed": "Liste yüklenemedi. Tekrar deneyin.",
+        "empty": "Eşleşen bir şey yok.",
+        "shown": "{total} içinden {shown} gösteriliyor",
+        "more": "Daha fazla",
+        "count": "{max} içinden {count} seçildi",
+        "full": "{max} içinden {max} seçildi: en fazla bu kadar",
+        "cancel": "İptal",
+        "find": "Bul"
+      },
       "catalogLine": {
         "some": "Bu listedeki {count, plural, one {# öneri} other {# öneri}} ürün kataloğunuzdan geliyor.",
         "next": "Ürün kataloğunuzun soruları bir sonraki listenizle gelecek.",

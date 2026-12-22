@@ -19,6 +19,7 @@ import {
   focusState,
   saveFocus,
 } from '../lib/catalog/suggestion-focus.js';
+import { productPickerPage } from '../lib/catalog/suggestion-picks.js';
 import { PlanLimitError, getOrgPlan } from '../lib/plan-guard.js';
 import { credentialsConfigured } from '../lib/catalog/credentials.js';
 import { syncSource } from '../lib/catalog/sources.js';
@@ -62,6 +63,8 @@ import { catalogCategoryLimiter, catalogLimiter } from '../middleware/rate-limit
  *     DELETE puts it back to the worked-out link;
  *   - DELETE /api/catalog/sources/:id: a store removed, with its sign-in and
  *     its products;
+ *   - GET /api/catalog/suggestion-products?brandId=…&search=…&offset=…: a page
+ *     of the brand's products to pick a suggestion list from.
  *   - GET /api/catalog/suggestion-focus?brandId=…: the focus categories of
  *     the brand's catalog prompt suggestions, the next ones in turn, where
  *     the round is and the plan's limits (scale PR 24, 00635); members read
@@ -427,6 +430,26 @@ router.get('/suggestion-focus/categories', async (req, res) => {
     );
   } catch (err) {
     return fail(req, res, err, 'catalog focus page error', 'Failed to read the categories');
+  }
+});
+
+const productPageQuery = z.object({
+  brandId: z.guid(),
+  search: z.string().max(200).optional(),
+  offset: z.coerce.number().int().min(0).max(100_000).default(0),
+});
+
+// GET /api/catalog/suggestion-products?brandId=…&search=…&offset=… — a page of
+// the brand's products to pick a suggestion list from (owner, 2026-12-22).
+router.get('/suggestion-products', async (req, res) => {
+  const parsed = productPageQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    const { brandId, search, offset } = parsed.data;
+    await assertBrandAccess(brandId, req.user.id);
+    return res.json(await productPickerPage(brandId, { search, offset }));
+  } catch (err) {
+    return fail(req, res, err, 'catalog product page error', 'Failed to read the products');
   }
 });
 

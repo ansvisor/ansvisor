@@ -18724,6 +18724,49 @@
         "waiting": "{names}は連携済みで、初回同期が進行中です。完了すると、そこからの提案が利用できます（通常は数分以内）。"
       },
       "refreshed": "提案を更新しました",
+      "from": {
+        "label": "ソース",
+        "all": "すべてのソース",
+        "allHint": "AI回答、競合、Search Console、GA、カタログ",
+        "catalog": "カタログのみ",
+        "catalogHint": "カテゴリと商品から",
+        "picked": "選んだ項目…",
+        "pickedCount": "選んだ項目（{count}）",
+        "pickedHint": "カテゴリまたは商品を選択",
+        "noCatalog": "カタログにはまだ提案を作成できるものがありません。"
+      },
+      "picks": {
+        "title": "提案の元を選ぶ",
+        "description": "次のリストはこれらだけから作成されます。選んだ商品に販売データは不要です。",
+        "tabs": {
+          "categories": "カテゴリ（{count}）",
+          "products": "商品（{count}）"
+        },
+        "search": {
+          "categories": "カテゴリを検索…",
+          "products": "商品を検索…"
+        },
+        "columns": {
+          "categories": {
+            "name": "カテゴリ",
+            "detail": "商品数",
+            "extra": "価格"
+          },
+          "products": {
+            "name": "商品",
+            "detail": "価格",
+            "extra": "カテゴリ"
+          }
+        },
+        "loadFailed": "リストを読み込めませんでした。もう一度お試しください。",
+        "empty": "一致するものがありません。",
+        "shown": "{total}件中{shown}件を表示",
+        "more": "さらに表示",
+        "count": "{max}件中{count}件を選択",
+        "full": "{max}件中{max}件を選択：これが上限です",
+        "cancel": "キャンセル",
+        "find": "探す"
+      },
       "catalogLine": {
         "some": "このリストの{count, number}件の提案は商品カタログから作成されています。",
         "next": "商品カタログからの質問は次のリストで届きます。",

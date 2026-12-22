@@ -18700,6 +18700,49 @@
         "waiting": "{names}이(가) 연결되었고 첫 동기화가 진행 중입니다. 완료되면 해당 추천을 사용할 수 있으며, 보통 몇 분 안에 끝납니다."
       },
       "refreshed": "추천을 새로 고쳤습니다",
+      "from": {
+        "label": "소스",
+        "all": "모든 소스",
+        "allHint": "AI 답변, 경쟁사, Search Console, GA, 카탈로그",
+        "catalog": "카탈로그만",
+        "catalogHint": "카테고리와 제품에서",
+        "picked": "선택한 항목…",
+        "pickedCount": "선택한 항목 ({count})",
+        "pickedHint": "카테고리나 제품 선택",
+        "noCatalog": "카탈로그에 아직 제안을 작성할 항목이 없습니다."
+      },
+      "picks": {
+        "title": "제안의 출처 선택",
+        "description": "다음 목록은 이 항목들로만 작성됩니다. 선택한 제품에는 판매 데이터가 필요 없습니다.",
+        "tabs": {
+          "categories": "카테고리 ({count})",
+          "products": "제품 ({count})"
+        },
+        "search": {
+          "categories": "카테고리 검색…",
+          "products": "제품 검색…"
+        },
+        "columns": {
+          "categories": {
+            "name": "카테고리",
+            "detail": "제품",
+            "extra": "가격"
+          },
+          "products": {
+            "name": "제품",
+            "detail": "가격",
+            "extra": "카테고리"
+          }
+        },
+        "loadFailed": "목록을 불러오지 못했습니다. 다시 시도하세요.",
+        "empty": "일치하는 항목이 없습니다.",
+        "shown": "{total}개 중 {shown}개 표시",
+        "more": "더 보기",
+        "count": "{max}개 중 {count}개 선택",
+        "full": "{max}개 중 {max}개 선택: 최대입니다",
+        "cancel": "취소",
+        "find": "찾기"
+      },
       "catalogLine": {
         "some": "이 목록의 제안 {count, number}개는 제품 카탈로그에서 나왔습니다.",
         "next": "제품 카탈로그의 질문은 다음 목록과 함께 제공됩니다.",

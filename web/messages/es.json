@@ -18729,6 +18729,49 @@
         "waiting": "{names} está conectado y su primera sincronización está en curso. Sus sugerencias estarán disponibles al terminar, normalmente en unos minutos."
       },
       "refreshed": "Sugerencias actualizadas",
+      "from": {
+        "label": "Fuente",
+        "all": "Todas las fuentes",
+        "allHint": "Respuestas de IA, competidores, Search Console, GA y catálogo",
+        "catalog": "Solo catálogo",
+        "catalogHint": "De tus categorías y productos",
+        "picked": "Elementos elegidos…",
+        "pickedCount": "Elementos elegidos ({count})",
+        "pickedHint": "Elige categorías o productos",
+        "noCatalog": "Tu catálogo aún no tiene nada para escribir sugerencias."
+      },
+      "picks": {
+        "title": "Elige de dónde salen las sugerencias",
+        "description": "La próxima lista se escribe solo con esto. Un producto elegido no necesita datos de ventas.",
+        "tabs": {
+          "categories": "Categorías ({count})",
+          "products": "Productos ({count})"
+        },
+        "search": {
+          "categories": "Buscar categorías…",
+          "products": "Buscar productos…"
+        },
+        "columns": {
+          "categories": {
+            "name": "Categoría",
+            "detail": "Productos",
+            "extra": "Precio"
+          },
+          "products": {
+            "name": "Producto",
+            "detail": "Precio",
+            "extra": "Categoría"
+          }
+        },
+        "loadFailed": "No se pudo cargar la lista. Inténtalo de nuevo.",
+        "empty": "No hay coincidencias.",
+        "shown": "{shown} de {total} mostrados",
+        "more": "Ver más",
+        "count": "{count} de {max} elegidos",
+        "full": "{max} de {max} elegidos: es el máximo",
+        "cancel": "Cancelar",
+        "find": "Buscar"
+      },
       "catalogLine": {
         "some": "{count, plural, one {# sugerencia de esta lista viene} other {# sugerencias de esta lista vienen}} de tu catálogo de productos.",
         "next": "Las preguntas de tu catálogo de productos llegan con tu próxima lista.",
