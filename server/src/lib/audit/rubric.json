@@ -1,7 +1,7 @@
 {
   "version": "v1.5",
   "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 58,
+  "totalSignals": 59,
   "categories": [
     {
       "key": "structure",
@@ -22,7 +22,7 @@
       "label": "Content",
       "weight": 0.25,
       "description": "Whether the page actually answers the buyer query — directly, completely, in the right register. BLUF, query coverage, sub-question coverage, readability, and on product pages the description's opening.",
-      "signalCount": 13
+      "signalCount": 14
     },
     {
       "key": "trust",
@@ -412,6 +412,17 @@
       "howToFix": "Check the shortest and longest sections first. Expand thin answers with an example or merge them. Split long passages at a change of topic, or use a list or table where it helps.",
       "source": "SE Ranking, ChatGPT ranking factors study (November 2025). The thresholds are audit heuristics.",
       "impactTier": "standard",
+      "evidenceLevel": "likely"
+    },
+    {
+      "key": "section-answers",
+      "category": "content",
+      "label": "Answer-first sections",
+      "what": "Share of H2 and H3 sections that open with a short answer: a paragraph of 4–60 words, not a list, whose first sentence is a statement, not a question.",
+      "why": "AI engines quote the passage right under a heading. A section that opens with its answer gives them a clean passage to cite.",
+      "howToFix": "Open each section named in the finding with a short paragraph that answers its heading in one or two sentences, then add the detail.",
+      "source": "Growth Memo ChatGPT citation analysis (Feb 2026); Semrush AI search content study (Jan 2026). The thresholds are audit heuristics.",
+      "impactTier": "high",
       "evidenceLevel": "likely"
     },
     {

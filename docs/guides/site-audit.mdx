@@ -108,7 +108,7 @@ Once a page has three audits, the gauge shows its score with a range, such as **
 | Category | Weight | What it checks | Examples |
 |---|---|---|---|
 | **Structure** | 25% | Whether an AI engine can parse the page | Heading hierarchy, question headings, JSON-LD, FAQ schema, lists and tables, alt text, Open Graph |
-| **Content** | 25% | Whether the page answers its question directly and completely | Direct answer, BLUF, sub-query coverage, in-line definitions, readability |
+| **Content** | 25% | Whether the page answers its question directly and completely | Direct answer, BLUF, answer-first sections, sub-query coverage, in-line definitions, readability |
 | **Authority** | 20% | Whether the page reads as expert and sourced | Author byline, citations, statistics, quotations, freshness, visible dates, out-of-date years |
 | **E-E-A-T** | 20% | Experience, expertise and trust signals | First-person evidence, case studies, author credentials, your brand in Wikidata, privacy and contact pages |
 | **Trust** | 10% | Crawl-time and share-time basics | AI bot access (robots.txt and a live test), HTTPS, canonical URL, hreflang annotations, Bing content controls, meta description (llms.txt is shown for information only) |
@@ -156,6 +156,12 @@ The **Signals** section lists every check by category, each with a pass, warning
 Under **Content**, each H2 or H3 starts a section. The heading and the introduction before the first section do not count. A section passes the length check with 50–400 words, or with more than 400 words if it includes a list or table.
 
 The signal passes when at least 70% of sections qualify, warns at 40% to under 70%, and fails below 40%. It stays unscored with fewer than three sections or when Readability cannot count words in the page language. The evidence names the shortest and longest sections by heading so you can find passages to expand, merge or split.
+
+### Answer-first sections
+
+Also under **Content**, **Answer-first sections** checks that each H2 or H3 section opens with its answer, with no AI model involved. A section does when the first block under its heading is a paragraph of 4 to 60 words, not a list, whose first sentence is a statement rather than a question. Sentences are split the way **Readability** splits them, in the page's language. A heading with nothing under it before the next one only groups the headings below it and isn't counted.
+
+The signal passes when at least 70% of sections open with an answer, warns at 40% to under 70%, and fails below 40%. It's n/a with fewer than two sections, or in a language written without spaces between words. The finding names up to five sections that don't, and why.
 
 ### AI Recommendations
 

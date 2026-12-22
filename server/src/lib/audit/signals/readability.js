@@ -50,7 +50,7 @@ const MIN_WORDS = 30;
 
 /** Words as the editor counts them, a vowel sign or other mark kept inside its word. */
 const WORD = /[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu;
-const countWords = (text) => text.match(WORD)?.length ?? 0;
+export const countWords = (text) => text.match(WORD)?.length ?? 0;
 
 /**
  * Text joined as a reader sees it: a space between blocks and at a line
