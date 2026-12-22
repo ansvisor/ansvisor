@@ -326,20 +326,24 @@ async function specstreamResearch(modelString, prompt, query) {
 /**
  * Research via TinySearch (TinyFish) when `TINYFISH_API_KEY` is set, only when
  * `WEB_RESEARCH_PROVIDERS` names `tinyfish`. One page of results, with no
- * count parameter; `WEB_RESEARCH_COUNTRY` is sent as `location` when set,
- * otherwise TinySearch defaults to US/English. A key with characters a header
+ * count parameter, so rows are cut to 8 like the others. `WEB_RESEARCH_COUNTRY`
+ * is sent as `location` and the language is pinned to English, as for
+ * Scrape.do. A key with characters a header
  * cannot hold is refused before the request, since fetch would echo it in the
  * error. Same distill-search-synthesize shape as Tavily; any failure returns
  * null so the caller falls through.
  */
 async function tinyfishResearch(modelString, prompt, query) {
-  const key = process.env.TINYFISH_API_KEY?.trim();
-  if (!key) return null;
+  if (!process.env.TINYFISH_API_KEY) return null;
+  const key = process.env.TINYFISH_API_KEY.trim();
   try {
+    if (!key) throw new Error('TINYFISH_API_KEY is blank');
     if (!/^[!-~]+$/.test(key)) throw new Error('TINYFISH_API_KEY has invalid characters');
     if (!query) throw new Error('empty search query');
     const params = new URLSearchParams({ query });
-    if (process.env.WEB_RESEARCH_COUNTRY) params.set('location', process.env.WEB_RESEARCH_COUNTRY);
+    const country = process.env.WEB_RESEARCH_COUNTRY?.trim().toUpperCase();
+    params.set('location', country || 'US');
+    params.set('language', 'en');
     const res = await fetch(`https://api.search.tinyfish.ai/?${params}`, {
       headers: { 'X-API-Key': key, 'X-TF-Client-Name': 'Ansvisor' },
       signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
@@ -356,17 +360,20 @@ async function tinyfishResearch(modelString, prompt, query) {
       throw new Error(`TinyFish search HTTP ${res.status}${message ? `: ${message}` : ''}`);
     }
     const data = await res.json();
-    const rows = (Array.isArray(data?.results) ? data.results : []).flatMap((r) =>
-      typeof r?.url === 'string' && URL.canParse(r.url)
-        ? [
-            [
-              typeof r.title === 'string' ? r.title : '',
-              r.url,
-              typeof r.snippet === 'string' ? r.snippet : '',
-            ],
-          ]
-        : [],
-    );
+    const rows = (Array.isArray(data?.results) ? data.results : [])
+      .flatMap((r) => {
+        if (typeof r?.url !== 'string' || !URL.canParse(r.url)) return [];
+        const url = new URL(r.url);
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return [];
+        return [
+          [
+            typeof r.title === 'string' ? r.title : '',
+            r.url,
+            typeof r.snippet === 'string' ? r.snippet : '',
+          ],
+        ];
+      })
+      .slice(0, 8);
     if (!rows.length) throw new Error('TinyFish returned no results');
     return await synthesize(modelString, prompt, rows, rows.length);
   } catch (err) {

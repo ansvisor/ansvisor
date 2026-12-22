@@ -726,7 +726,7 @@ describe('TinyFish research', () => {
     expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
     expect(state.fetch).toHaveBeenCalledTimes(1);
     expect(state.fetch.mock.calls[0][0]).toBe(
-      'https://api.search.tinyfish.ai/?query=aeo+tools+%26+brands',
+      'https://api.search.tinyfish.ai/?query=aeo+tools+%26+brands&location=US&language=en',
     );
     const init = state.fetch.mock.calls[0][1];
     expect(init.method).toBeUndefined();
@@ -738,10 +738,10 @@ describe('TinyFish research', () => {
     expect(synthesis).toContain('[B](https://b)\nb');
   });
 
-  it('sends WEB_RESEARCH_COUNTRY to TinyFish as location', async () => {
+  it('sends WEB_RESEARCH_COUNTRY to TinyFish as an upper-case location, in English', async () => {
     vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish');
     vi.stubEnv('TINYFISH_API_KEY', 'tf_test');
-    vi.stubEnv('WEB_RESEARCH_COUNTRY', 'GB');
+    vi.stubEnv('WEB_RESEARCH_COUNTRY', ' gb ');
     state.generateText
       .mockResolvedValueOnce({ text: 'a query' })
       .mockResolvedValueOnce({ text: 'the synthesis' });
@@ -751,6 +751,7 @@ describe('TinyFish research', () => {
 
     const url = new URL(state.fetch.mock.calls[0][0]);
     expect(url.searchParams.get('location')).toBe('GB');
+    expect(url.searchParams.get('language')).toBe('en');
     expect(url.searchParams.get('query')).toBe('a query');
   });
 
@@ -768,6 +769,8 @@ describe('TinyFish research', () => {
           'row',
           null,
           { title: 'y', snippet: 'y' },
+          { title: 'j', url: 'javascript:alert(1)', snippet: 'j' },
+          { title: 'c', url: 'https://u:p@c.example', snippet: 'c' },
           { title: null, url: 'https://z', snippet: null },
         ],
       }),
@@ -779,6 +782,47 @@ describe('TinyFish research', () => {
     const synthesis = state.generateText.mock.calls[1][0].prompt;
     expect(synthesis).toContain('[](https://z)\n');
     expect(synthesis).not.toContain('[y]');
+    expect(synthesis).not.toContain('javascript:');
+    expect(synthesis).not.toContain('c.example');
+  });
+
+  it('sends at most 8 TinyFish rows to synthesis', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish');
+    vi.stubEnv('TINYFISH_API_KEY', 'tf_test');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'the synthesis' });
+    state.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        results: Array.from({ length: 10 }, (_, i) => ({
+          title: `T${i}`,
+          url: `https://r${i}.example`,
+          snippet: `s${i}`,
+        })),
+      }),
+    });
+
+    const out = await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(out.sources).toBe(8);
+    expect(state.generateText.mock.calls[1][0].prompt).not.toContain('r8.example');
+  });
+
+  it('logs a blank TinyFish key instead of skipping silently', async () => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tinyfish');
+    vi.stubEnv('TINYFISH_API_KEY', '   ');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce({ text: 'grounded answer', sources: [] });
+
+    await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(state.fetch).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalledWith(
+      { err: 'TINYFISH_API_KEY is blank' },
+      'tinyfish research failed; falling back',
+    );
   });
 
   it.each([
