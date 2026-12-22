@@ -13075,7 +13075,49 @@
       "runs": "{count} uruchomień",
       "viewAll": "Zobacz wszystkie wyniki Promptów dla tego tematu →"
     },
-    "sortBy": "Sortuj według: {column}"
+    "sortBy": "Sortuj według: {column}",
+    "map": {
+      "view": "Widok",
+      "views": {
+        "table": "Tabela",
+        "map": "Mapa"
+      },
+      "hint": "Tematy, ich prompty i strony cytowane przez AI w wybranym okresie",
+      "label": "Mapa tematów",
+      "columns": {
+        "prompts": "Prompty",
+        "topics": "Tematy",
+        "sites": "Strony cytowane przez AI"
+      },
+      "mentions": "Wzmianki",
+      "citations": "Cytowania",
+      "visibility": "Widoczność",
+      "prompts": "Prompty",
+      "topic": "Temat",
+      "topics": "Tematy",
+      "type": "Typ",
+      "yourSite": "Twoja strona",
+      "competitorSite": "Strona konkurenta",
+      "otherSite": "Inna strona",
+      "promptLabel": "{text}: wzmianki: {mentions}",
+      "topicLabel": "{name}: wzmianki: {mentions}, cytowania: {citations}",
+      "siteLabel": "{domain}, {kind}: cytowania: {citations}",
+      "topicFacts": "Wzmianki: {mentions} · cytowania: {citations} · prompty: {prompts} · strony: {sites}",
+      "notCited": "twoja strona nie jest cytowana",
+      "siteFacts": "{kind} · cytowania: {citations} · tematy: {topics}",
+      "pickHint": "Wybierz temat, aby zobaczyć jego prompty i strony cytowane przez AI, albo stronę, aby zobaczyć tematy, w których wygrywa.",
+      "clear": "Wyczyść",
+      "open": "Otwórz",
+      "empty": "W tym okresie nie ma jeszcze tematów z odpowiedziami.",
+      "capNote": "Pokazano {shown} najważniejszych z {total} tematów i do {sites} stron na temat.",
+      "loadError": "Nie udało się wczytać mapy",
+      "legend": {
+        "topic": "Temat",
+        "prompt": "Prompt",
+        "info": "O mapie",
+        "hint": "Rozmiar tematów i promptów odpowiada wzmiankom o marce, a stron cytowaniom, w wybranym okresie. Linia łączy temat ze stronami, które AI cytuje w odpowiedziach. Kliknij element, aby go wyróżnić; Esc czyści."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

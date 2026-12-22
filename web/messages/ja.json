@@ -13080,7 +13080,49 @@
       "runs": "{count}回実行",
       "viewAll": "このトピックのすべてのPrompt結果を見る →"
     },
-    "sortBy": "{column}で並べ替え"
+    "sortBy": "{column}で並べ替え",
+    "map": {
+      "view": "表示",
+      "views": {
+        "table": "表",
+        "map": "マップ"
+      },
+      "hint": "選択した期間のトピック、そのプロンプト、AIが引用するサイト",
+      "label": "トピックマップ",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "トピック",
+        "sites": "AIが引用するサイト"
+      },
+      "mentions": "言及",
+      "citations": "引用",
+      "visibility": "可視性",
+      "prompts": "Prompts",
+      "topic": "トピック",
+      "topics": "トピック",
+      "type": "種類",
+      "yourSite": "自社サイト",
+      "competitorSite": "競合サイト",
+      "otherSite": "その他のサイト",
+      "promptLabel": "{text}: 言及 {mentions} 件",
+      "topicLabel": "{name}: 言及 {mentions} 件、引用 {citations} 件",
+      "siteLabel": "{domain}、{kind}: 引用 {citations} 件",
+      "topicFacts": "言及 {mentions} 件 · 引用 {citations} 件 · Prompt {prompts} 件 · サイト {sites} 件",
+      "notCited": "自社サイトは引用されていません",
+      "siteFacts": "{kind} · {topics} トピックで引用 {citations} 件",
+      "pickHint": "トピックを選ぶとそのプロンプトとAIが引用するサイトが、サイトを選ぶとそのサイトが勝っているトピックが表示されます。",
+      "clear": "クリア",
+      "open": "開く",
+      "empty": "この期間に回答のあるトピックはまだありません。",
+      "capNote": "{total} 件中上位 {shown} 件のトピックと、トピックごとに最大 {sites} 件のサイトを表示しています。",
+      "loadError": "マップを読み込めませんでした",
+      "legend": {
+        "topic": "トピック",
+        "prompt": "Prompt",
+        "info": "マップについて",
+        "hint": "トピックとプロンプトはブランドの言及数、サイトは引用数で大きさが決まります（選択した期間）。線はトピックと、その回答でAIが引用するサイトを結びます。要素をクリックすると強調表示され、Escで解除します。"
+      }
+    }
   },
   "contentEditor": {
     "publish": {

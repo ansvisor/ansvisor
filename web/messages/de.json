@@ -13091,7 +13091,49 @@
       "runs": "{count} Durchläufe",
       "viewAll": "Alle Prompt-Ergebnisse zu diesem Thema ansehen →"
     },
-    "sortBy": "Nach {column} sortieren"
+    "sortBy": "Nach {column} sortieren",
+    "map": {
+      "view": "Ansicht",
+      "views": {
+        "table": "Tabelle",
+        "map": "Karte"
+      },
+      "hint": "Themen, ihre Prompts und die Websites, die KI zitiert, im gewählten Zeitraum",
+      "label": "Themenkarte",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "Themen",
+        "sites": "Von KI zitierte Websites"
+      },
+      "mentions": "Erwähnungen",
+      "citations": "Zitierungen",
+      "visibility": "Sichtbarkeit",
+      "prompts": "Prompts",
+      "topic": "Thema",
+      "topics": "Themen",
+      "type": "Typ",
+      "yourSite": "Ihre Website",
+      "competitorSite": "Website eines Wettbewerbers",
+      "otherSite": "Andere Website",
+      "promptLabel": "{text}: {mentions, plural, one {# Erwähnung} other {# Erwähnungen}}",
+      "topicLabel": "{name}: {mentions, plural, one {# Erwähnung} other {# Erwähnungen}}, {citations, plural, one {# Zitierung} other {# Zitierungen}}",
+      "siteLabel": "{domain}, {kind}: {citations, plural, one {# Zitierung} other {# Zitierungen}}",
+      "topicFacts": "{mentions, plural, one {# Erwähnung} other {# Erwähnungen}} · {citations, plural, one {# Zitierung} other {# Zitierungen}} · {prompts, plural, one {# Prompt} other {# Prompts}} · {sites, plural, one {# Website} other {# Websites}}",
+      "notCited": "Ihre Website wird nicht zitiert",
+      "siteFacts": "{kind} · {citations, plural, one {# Zitierung} other {# Zitierungen}} in {topics, plural, one {# Thema} other {# Themen}}",
+      "pickHint": "Wählen Sie ein Thema, um seine Prompts und die von KI zitierten Websites zu sehen, oder eine Website, um die Themen zu sehen, in denen sie gewinnt.",
+      "clear": "Zurücksetzen",
+      "open": "Öffnen",
+      "empty": "Noch keine Themen mit Antworten in diesem Zeitraum.",
+      "capNote": "Die Top {shown} von {total} Themen und bis zu {sites} Websites pro Thema werden angezeigt.",
+      "loadError": "Die Karte konnte nicht geladen werden",
+      "legend": {
+        "topic": "Thema",
+        "prompt": "Prompt",
+        "info": "Über die Karte",
+        "hint": "Themen und Prompts sind nach Markenerwähnungen bemessen, Websites nach Zitierungen, im gewählten Zeitraum. Eine Linie verbindet ein Thema mit den Websites, die KI in seinen Antworten zitiert. Klicken Sie auf einen Knoten, um ihn hervorzuheben; Esc setzt zurück."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

@@ -13081,7 +13081,49 @@
       "runs": "{count} runs",
       "viewAll": "Alle Prompt-resultaten voor dit onderwerp bekijken →"
     },
-    "sortBy": "Sorteren op {column}"
+    "sortBy": "Sorteren op {column}",
+    "map": {
+      "view": "Weergave",
+      "views": {
+        "table": "Tabel",
+        "map": "Kaart"
+      },
+      "hint": "Onderwerpen, hun prompts en de sites die AI citeert, in de gekozen periode",
+      "label": "Onderwerpenkaart",
+      "columns": {
+        "prompts": "Prompts",
+        "topics": "Onderwerpen",
+        "sites": "Sites die AI citeert"
+      },
+      "mentions": "Vermeldingen",
+      "citations": "Citaties",
+      "visibility": "Zichtbaarheid",
+      "prompts": "Prompts",
+      "topic": "Onderwerp",
+      "topics": "Onderwerpen",
+      "type": "Type",
+      "yourSite": "Uw site",
+      "competitorSite": "Site van een concurrent",
+      "otherSite": "Andere site",
+      "promptLabel": "{text}: {mentions, plural, one {# vermelding} other {# vermeldingen}}",
+      "topicLabel": "{name}: {mentions, plural, one {# vermelding} other {# vermeldingen}}, {citations, plural, one {# citatie} other {# citaties}}",
+      "siteLabel": "{domain}, {kind}: {citations, plural, one {# citatie} other {# citaties}}",
+      "topicFacts": "{mentions, plural, one {# vermelding} other {# vermeldingen}} · {citations, plural, one {# citatie} other {# citaties}} · {prompts, plural, one {# prompt} other {# prompts}} · {sites, plural, one {# site} other {# sites}}",
+      "notCited": "uw site wordt niet geciteerd",
+      "siteFacts": "{kind} · {citations, plural, one {# citatie} other {# citaties}} in {topics, plural, one {# onderwerp} other {# onderwerpen}}",
+      "pickHint": "Kies een onderwerp om de prompts en de door AI geciteerde sites te zien, of een site om de onderwerpen te zien waarin die wint.",
+      "clear": "Wissen",
+      "open": "Openen",
+      "empty": "Nog geen onderwerpen met antwoorden in deze periode.",
+      "capNote": "De top {shown} van {total} onderwerpen en maximaal {sites} sites per onderwerp worden getoond.",
+      "loadError": "De kaart kon niet worden geladen",
+      "legend": {
+        "topic": "Onderwerp",
+        "prompt": "Prompt",
+        "info": "Over de kaart",
+        "hint": "Onderwerpen en prompts zijn geschaald naar merkvermeldingen, sites naar citaties, in de gekozen periode. Een lijn verbindt een onderwerp met de sites die AI in de antwoorden citeert. Klik op een element om het uit te lichten; Esc wist."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

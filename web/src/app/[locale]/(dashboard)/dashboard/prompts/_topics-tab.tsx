@@ -13,7 +13,11 @@ import {
   getTopicsOverview,
   type TopicOverviewRow,
 } from '@/lib/actions/topic';
-import { readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { getTopicMap } from '@/lib/actions/topic-map';
+import type { TopicMapData } from '@/lib/topics/map';
+import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
+import { TopicMap } from './_topic-map';
 import { customUtcWindow } from '@/lib/topic-trend';
 import type { PromptRange, PromptRangePreset } from '@/config/prompt-options';
 import { TopicSuggestionsCard } from './_topic-suggestions-card';
@@ -56,8 +60,10 @@ import {
   Download,
   Minus,
   MoreHorizontal,
+  Network,
   RotateCw,
   Settings2,
+  Table2,
   Tag,
   Trash2,
   TrendingDown,
@@ -101,6 +107,11 @@ const TOPIC_EXPORT_HEADERS = [
   'top_competitor_sov',
   'last_run_at',
 ];
+
+/** The leaderboard card's views (#3476), kept in the address as ?topicView=map. */
+const TOPIC_VIEWS = ['table', 'map'] as const;
+type TopicView = (typeof TOPIC_VIEWS)[number];
+const TOPIC_VIEW_ICONS = { table: Table2, map: Network } as const;
 
 // ─── Sparkline ───────────────────────────────────────────────────────────
 
@@ -376,6 +387,40 @@ export function TopicsTab({
     [loadedTopics, pendingDeletes],
   );
   // Default matches the previous hard-coded order (#597): visibility descending.
+  // Table or Map (#3476), read from the address after mount.
+  const [topicView, setTopicView] = useState<TopicView>('table');
+  useEffect(() => {
+    setTopicView(readUrlChoice('topicView', TOPIC_VIEWS, 'table'));
+  }, []);
+  const changeTopicView = (next: TopicView) => {
+    setTopicView(next);
+    writeUrlParams({ topicView: next }, { topicView: 'table' });
+  };
+  // The Map's data, read when the Map is shown, for the tab's period.
+  const [mapData, setMapData] = useState<TopicMapData | null>(null);
+  const [mapError, setMapError] = useState(false);
+  const mapRequestRef = useRef(0);
+  const loadMap = useCallback(async () => {
+    if (!activeBrandId || !range) return;
+    const request = ++mapRequestRef.current;
+    setMapData(null);
+    setMapError(false);
+    try {
+      const window =
+        rangePreset === 'custom'
+          ? customUtcWindow(customFrom, customTo, range)
+          : { from: range.from, to: range.to };
+      const data = await getTopicMap(activeBrandId, window);
+      if (request === mapRequestRef.current) setMapData(data);
+    } catch (err) {
+      if (request !== mapRequestRef.current) return;
+      console.error('Failed to load the topic map', err);
+      setMapError(true);
+    }
+  }, [activeBrandId, range, rangePreset, customFrom, customTo]);
+  useEffect(() => {
+    if (topicView === 'map') void loadMap();
+  }, [topicView, loadMap]);
   const [sortKey, setSortKey] = useState<TopicSortKey>('visibility');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   // Only the latest request may fill the table: a slow 90-day read must not
@@ -800,12 +845,62 @@ export function TopicsTab({
 
       {/* Leaderboard */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-medium">{t('leaderboardTitle')}</CardTitle>
-          <p className="text-xs text-muted-foreground">{t('leaderboardHint')}</p>
+        <CardHeader className="flex flex-row items-start gap-3 pb-3">
+          <div className="min-w-0">
+            <CardTitle className="text-sm font-medium">{t('leaderboardTitle')}</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              {topicView === 'map' ? t('map.hint') : t('leaderboardHint')}
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-label={t('map.view')}
+            className="ms-auto inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
+          >
+            {TOPIC_VIEWS.map((v) => {
+              const Icon = TOPIC_VIEW_ICONS[v];
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={topicView === v}
+                  onClick={() => changeTopicView(v)}
+                  className={cn(
+                    'inline-flex h-[30px] items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors',
+                    topicView === v ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden />
+                  {t(`map.views.${v}`)}
+                </button>
+              );
+            })}
+          </div>
         </CardHeader>
         <CardContent className="p-0">
-          {loading ? (
+          {topicView === 'map' && !loading && !error && topics.length > 0 ? (
+            mapError ? (
+              <div className="py-14 text-center text-sm">
+                <AlertCircle className="mx-auto h-9 w-9 text-destructive/60" />
+                <p className="mt-2 font-medium">{t('map.loadError')}</p>
+                <Button
+                  className="mt-4 gap-2"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void loadMap()}
+                >
+                  <RotateCw className="h-4 w-4" />
+                  {common('retry')}
+                </Button>
+              </div>
+            ) : mapData ? (
+              <TopicMap data={mapData} />
+            ) : (
+              <div className="space-y-2 p-6" data-slot="topic-map-loading">
+                <Skeleton className="h-[420px]" />
+              </div>
+            )
+          ) : loading ? (
             <div className="p-6 space-y-2">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Skeleton key={i} className="h-12" />

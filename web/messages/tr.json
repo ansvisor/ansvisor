@@ -13152,7 +13152,49 @@
       "runs": "{count} çalıştırma",
       "viewAll": "Bu konunun tüm Prompt sonuçlarını gör →"
     },
-    "sortBy": "{column} sütununa göre sırala"
+    "sortBy": "{column} sütununa göre sırala",
+    "map": {
+      "view": "Görünüm",
+      "views": {
+        "table": "Tablo",
+        "map": "Harita"
+      },
+      "hint": "Konular, prompt'ları ve AI'nin atıf yaptığı siteler, seçili dönem için",
+      "label": "Konu haritası",
+      "columns": {
+        "prompts": "Prompt'lar",
+        "topics": "Konular",
+        "sites": "AI'nin atıf yaptığı siteler"
+      },
+      "mentions": "Bahsedilmeler",
+      "citations": "Atıflar",
+      "visibility": "Görünürlük",
+      "prompts": "Prompt'lar",
+      "topic": "Konu",
+      "topics": "Konular",
+      "type": "Tür",
+      "yourSite": "Siteniz",
+      "competitorSite": "Rakip site",
+      "otherSite": "Diğer site",
+      "promptLabel": "{text}: {mentions} bahsedilme",
+      "topicLabel": "{name}: {mentions} bahsedilme, {citations} atıf",
+      "siteLabel": "{domain}, {kind}: {citations} atıf",
+      "topicFacts": "{mentions} bahsedilme · {citations} atıf · {prompts} prompt · {sites} site",
+      "notCited": "siteniz atıf almıyor",
+      "siteFacts": "{kind} · {topics} konuda {citations} atıf",
+      "pickHint": "Prompt'larını ve AI'nin atıf yaptığı siteleri görmek için bir konu, kazandığı konuları görmek için bir site seçin.",
+      "clear": "Temizle",
+      "open": "Aç",
+      "empty": "Bu dönemde henüz cevabı olan konu yok.",
+      "capNote": "{total} konudan ilk {shown} tanesi ve konu başına en çok {sites} site gösteriliyor.",
+      "loadError": "Harita yüklenemedi",
+      "legend": {
+        "topic": "Konu",
+        "prompt": "Prompt",
+        "info": "Harita hakkında",
+        "hint": "Konular ve prompt'lar marka bahsedilmelerine, siteler atıflara göre boyutlanır (seçili dönem). Bir çizgi, bir konuyu AI'nin cevaplarında atıf yaptığı sitelere bağlar. Odaklanmak için bir öğeye tıklayın; Esc temizler."
+      }
+    }
   },
   "contentEditor": {
     "publish": {

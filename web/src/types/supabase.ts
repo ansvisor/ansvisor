@@ -11596,6 +11596,19 @@ export type Database = {
           rule_id: string
         }[]
       }
+      topic_map_domains: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_per_topic?: number
+        }
+        Returns: {
+          citations: number
+          domain: string
+          topic_id: string
+        }[]
+      }
       topics_overview_aggregates: {
         Args: { p_brand_id: string }
         Returns: {
