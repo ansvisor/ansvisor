@@ -621,8 +621,10 @@ export default function ContentLibraryPage() {
       )}
 
       <div className="flex flex-col items-start gap-3">
+        {/* The status tab shown is a white chip, as a tab's own views are
+            elsewhere (Mentions' Summary / Answers), owner 22 Dec 2026. */}
         <Tabs value={tab} onValueChange={(v) => changeTab(v as LibraryTab)}>
-          <TabsList variant="line" aria-label={t('tabsLabel')}>
+          <TabsList variant="sub" aria-label={t('tabsLabel')}>
             {LIBRARY_TABS.map((id) => (
               <TabsTrigger key={id} value={id}>
                 {t(`tabs.${id}`)}
@@ -641,10 +643,11 @@ export default function ContentLibraryPage() {
               onValueChange={(value) => changeSent(value as SendFilter)}
               items={SEND_FILTERS.map((filter) => ({
                 value: filter,
-                label: `${t('lastSend.label')}: ${t(`lastSend.${filter}`)}`,
+                label: t(`lastSend.${filter}`),
               }))}
             >
-              <SelectTrigger size="sm" aria-label={t('lastSend.label')}>
+              <SelectTrigger className="h-8 text-xs" aria-label={t('lastSend.label')}>
+                <span className="text-muted-foreground">{t('lastSend.label')}:</span>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="start">
@@ -662,10 +665,15 @@ export default function ContentLibraryPage() {
               onValueChange={(value) => changeMadeIn(value as MadeInFilter)}
               items={MADE_IN_FILTERS.map((filter) => ({
                 value: filter,
-                label: `${tMadeIn('label')}: ${tMadeIn(filter)}`,
+                label: tMadeIn(filter),
               }))}
             >
-              <SelectTrigger size="sm" aria-label={tMadeIn('label')} data-action="library.madeIn">
+              <SelectTrigger
+                className="h-8 text-xs"
+                aria-label={tMadeIn('label')}
+                data-action="library.madeIn"
+              >
+                <span className="text-muted-foreground">{tMadeIn('label')}:</span>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="start">
@@ -682,10 +690,11 @@ export default function ContentLibraryPage() {
             onValueChange={(value) => changeCreated(value as CreatedRange)}
             items={CREATED_RANGES.map((range) => ({
               value: range,
-              label: `${t('created.label')}: ${t(`created.${range}`)}`,
+              label: t(`created.${range}`),
             }))}
           >
-            <SelectTrigger size="sm" aria-label={t('created.label')}>
+            <SelectTrigger className="h-8 text-xs" aria-label={t('created.label')}>
+              <span className="text-muted-foreground">{t('created.label')}:</span>
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start">
@@ -702,10 +711,11 @@ export default function ContentLibraryPage() {
               onValueChange={(value) => changeShopping(value as ShoppingFilter)}
               items={SHOPPING_FILTERS.map((filter) => ({
                 value: filter,
-                label: `${t('shopping.label')}: ${t(`shopping.filters.${filter}`)}`,
+                label: t(`shopping.filters.${filter}`),
               }))}
             >
-              <SelectTrigger size="sm" aria-label={t('shopping.label')}>
+              <SelectTrigger className="h-8 text-xs" aria-label={t('shopping.label')}>
+                <span className="text-muted-foreground">{t('shopping.label')}:</span>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="start">
