@@ -46,6 +46,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import { Label } from '@/components/ui/label';
 import {
   Table,
@@ -102,7 +103,6 @@ import {
 import { setPromptWorkStatus, type PromptWorkStatus } from '@/lib/actions/prompt-workflow';
 import {
   TrendingUp,
-  Search,
   AlertCircle,
   BarChart3,
   Layers,
@@ -4555,7 +4555,9 @@ function AllPromptsTab({
         {/* Two lines that never wrap (owner, 22 Dec 2026): the views and the
             search, then Columns, the filters and, pinned at the right,
             Suggest prompts. Filters that don't fit move, from the end, into More. */}
-        <div className="flex flex-col gap-2" data-filter-row>
+        {/* min-w-0: at 1024px the row shrinks inside the card instead of
+            pushing Suggest prompts past its edge. */}
+        <div className="flex min-w-0 flex-col gap-2" data-filter-row>
           <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
             <div
               role="group"
@@ -4580,13 +4582,14 @@ function AllPromptsTab({
                 </button>
               ))}
             </div>
-            <div data-search className="relative ms-auto w-80 min-w-44 shrink">
-              <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
+            {/* A small search button at the right that opens the field (owner, 22 Dec 2026). */}
+            <div data-search className="ms-auto flex min-w-0 shrink justify-end">
+              <CollapsedSearch
+                label={tCommon('searchPromptsLabel')}
+                closeLabel={tCommon('closeSearch')}
                 placeholder={tCommon('searchPrompts')}
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="ps-8 h-8 text-xs"
+                onChange={setSearch}
               />
             </div>
           </div>

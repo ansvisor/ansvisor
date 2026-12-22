@@ -4,7 +4,7 @@ route: /dashboard/mentions
 keywords: [mentions, sentiment, what ai says about you, praise, criticism, fix criticism, answers that skip you, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
 synonyms: [where AI names my brand, tone of AI answers, brand mentions in AI answers, how AI talks about us, mentions and sentiment page, mentions overview, mentions summary, answers view]
 plan: all
-updated: 2026-12-21
+updated: 2026-12-22
 last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
@@ -19,7 +19,7 @@ All three views share the same filters, for the brand active in the sidebar. The
 
 ## Search
 
-On **Answers**, **Search** is a box across the filter bar. On **Summary** and **Perception** it is a small search button instead: **Filter by prompt text** on Summary, which narrows every figure to the prompts with those words, and **Search keywords** on Perception. Click it to open the box in its place. It stays open while it holds words, so a shared link with a search opens with it. Press Esc in an empty box, or click its **×**, to close it; the **×** also clears the words.
+On every view, **Search** is a small search button at the end of the filter bar: **Search prompts** on Answers, **Filter by prompt text** on Summary, which narrows every figure to the prompts with those words, and **Search keywords** on Perception. Point at it to see its name above it. Click it to open the box in its place. It stays open while it holds words, so a shared link with a search opens with it. Press Esc in an empty box, or click its **×**, to close it; the **×** also clears the words.
 
 ## Summary view
 

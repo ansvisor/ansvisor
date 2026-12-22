@@ -909,6 +909,8 @@
     "allPlatforms": "All Platforms",
     "allRegions": "All Regions",
     "searchPrompts": "Search prompts…",
+    "searchPromptsLabel": "Search prompts",
+    "closeSearch": "Close search",
     "noPromptsMatch": "No prompts match.",
     "sources": "Sources",
     "sourceAll": "All",
@@ -16333,6 +16335,7 @@
     "referralTraffic": "AI Referral Traffic",
     "topPages": "Top Crawled Pages",
     "searchPlaceholder": "Search by URL or path...",
+    "searchLabel": "Search by URL or path",
     "allPlatforms": "All platforms",
     "clearFilters": "Clear filters",
     "noMatchingVisitsTitle": "No matching visits",
@@ -19841,7 +19844,8 @@
       "searchPlaceholderSummary": "Filter by prompt text…",
       "searchSummary": "Filter by prompt text",
       "searchPerception": "Search keywords",
-      "closeSearch": "Close search"
+      "closeSearch": "Close search",
+      "searchAnswers": "Search prompts"
     },
     "overview": {
       "sectionLabel": "Mentions overview",

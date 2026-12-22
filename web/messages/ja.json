@@ -903,6 +903,8 @@
     "allPlatforms": "すべてのプラットフォーム",
     "allRegions": "すべての地域",
     "searchPrompts": "Promptを検索…",
+    "searchPromptsLabel": "Promptを検索",
+    "closeSearch": "検索を閉じる",
     "noPromptsMatch": "一致するPromptはありません。",
     "sources": "情報ソース",
     "sourceAll": "すべて",
@@ -16618,6 +16620,7 @@
     "referralTraffic": "AIリファラルトラフィック",
     "topPages": "クロールされた上位ページ",
     "searchPlaceholder": "URLまたはパスで検索...",
+    "searchLabel": "URLまたはパスで検索",
     "allPlatforms": "すべてのプラットフォーム",
     "clearFilters": "フィルターをクリア",
     "noMatchingVisitsTitle": "一致する訪問がありません",
@@ -20063,7 +20066,8 @@
       "searchPlaceholderSummary": "Promptテキストで絞り込み…",
       "searchSummary": "Promptテキストで絞り込み",
       "searchPerception": "キーワードを検索",
-      "closeSearch": "検索を閉じる"
+      "closeSearch": "検索を閉じる",
+      "searchAnswers": "プロンプトを検索"
     },
     "overview": {
       "sectionLabel": "言及の概要",

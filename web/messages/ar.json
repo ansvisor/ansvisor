@@ -903,6 +903,8 @@
     "allPlatforms": "جميع المنصات",
     "allRegions": "جميع المناطق",
     "searchPrompts": "البحث في Prompts…",
+    "searchPromptsLabel": "البحث في Prompts",
+    "closeSearch": "إغلاق البحث",
     "noPromptsMatch": "لا توجد Prompts متطابقة.",
     "sources": "المصادر",
     "sourceAll": "الكل",
@@ -16604,6 +16606,7 @@
     "referralTraffic": "زيارات الإحالة من الذكاء الاصطناعي",
     "topPages": "أهم الصفحات التي تم الزحف إليها",
     "searchPlaceholder": "البحث حسب الرابط أو المسار...",
+    "searchLabel": "البحث حسب الرابط أو المسار",
     "allPlatforms": "جميع المنصات",
     "clearFilters": "مسح عوامل التصفية",
     "noMatchingVisitsTitle": "لا توجد زيارات مطابقة",
@@ -20049,7 +20052,8 @@
       "searchPlaceholderSummary": "تصفية حسب نص Prompt…",
       "searchSummary": "تصفية حسب نص Prompt",
       "searchPerception": "البحث عن كلمات مفتاحية",
-      "closeSearch": "إغلاق البحث"
+      "closeSearch": "إغلاق البحث",
+      "searchAnswers": "البحث في Prompts"
     },
     "overview": {
       "sectionLabel": "نظرة عامة على الإشارات",

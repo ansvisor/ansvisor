@@ -908,6 +908,8 @@
     "allPlatforms": "Tüm Platformlar",
     "allRegions": "Tüm Bölgeler",
     "searchPrompts": "Prompt ara…",
+    "searchPromptsLabel": "Prompt ara",
+    "closeSearch": "Aramayı kapat",
     "noPromptsMatch": "Eşleşen prompt bulunamadı.",
     "sources": "Kaynaklar",
     "sourceAll": "Tümü",
@@ -16690,6 +16692,7 @@
     "referralTraffic": "AI Yönlendirme Trafiği",
     "topPages": "En Çok Taranan Sayfalar",
     "searchPlaceholder": "URL veya yola göre ara...",
+    "searchLabel": "URL veya yola göre ara",
     "allPlatforms": "Tüm platformlar",
     "clearFilters": "Filtreleri temizle",
     "noMatchingVisitsTitle": "Eşleşen ziyaret yok",
@@ -20191,7 +20194,8 @@
       "searchPlaceholderSummary": "Prompt metnine göre filtrele…",
       "searchSummary": "Prompt metnine göre filtrele",
       "searchPerception": "Anahtar kelime ara",
-      "closeSearch": "Aramayı kapat"
+      "closeSearch": "Aramayı kapat",
+      "searchAnswers": "Prompt'ları ara"
     },
     "overview": {
       "sectionLabel": "Bahsedilmelere genel bakış",
