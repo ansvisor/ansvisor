@@ -18,7 +18,9 @@ import type { BrandAccessChoice } from '@/lib/actions/team';
  * team per person; people join one in Members (setMemberTeam). Only Admins
  * make, change or delete a team, on a plan with custom roles (Enterprise, the
  * agency plans, self-hosted). Written with the service role, keyed by the
- * Admin's workspace. The AI share (teams.ai_share_pct) comes in part 4b.
+ * Admin's workspace. A team's AI share (teams.ai_share_pct, 00673) is the
+ * most of the workspace's monthly AI usage its people may use: whole
+ * percents, all teams together at most 100%.
  */
 
 export interface Team {
@@ -28,6 +30,8 @@ export interface Team {
   brands: BrandAccessChoice;
   /** Its people, by id. */
   memberIds: string[];
+  /** Its share of the monthly AI usage, in percent; null: no share of its own. */
+  aiSharePct: number | null;
 }
 
 export interface TeamsView {
@@ -45,7 +49,8 @@ export type TeamRefusalCode =
   | 'limit'
   | 'not_found'
   | 'plan'
-  | 'no_brands';
+  | 'no_brands'
+  | 'share_total';
 
 export type SaveTeamResult = { team: Team } | { error: string; code: TeamRefusalCode };
 
@@ -61,6 +66,7 @@ const teamInputSchema = z.object({
     scope: z.enum(['all', 'selected']),
     brandIds: z.array(z.guid()).max(500),
   }),
+  aiSharePct: z.number().int().min(1).max(100).nullable().optional(),
 });
 
 export type TeamInput = z.input<typeof teamInputSchema>;
@@ -103,6 +109,21 @@ const NOT_FOUND = { error: 'Team not found', code: 'not_found' } as const;
 const NO_PLAN = { error: 'Teams come with Enterprise and agency plans', code: 'plan' } as const;
 const NO_BRANDS = { error: 'Choose at least one brand', code: 'no_brands' } as const;
 const LIMIT = { error: `A workspace has at most ${MAX_TEAMS} teams`, code: 'limit' } as const;
+const SHARE_TOTAL = {
+  error: 'The teams’ AI shares add up to more than 100%',
+  code: 'share_total',
+} as const;
+
+/**
+ * A refusal the database gave a team's write (check_team, 00670), as the
+ * browser says it: the shares over 100%, the teams over the limit, or a
+ * name a team made at the same time took. Null: not one of those.
+ */
+function teamWriteRefusal(error: { code?: string; message?: string }) {
+  if (error.code === '23505') return NAME_TAKEN;
+  if (error.code !== '23514') return null;
+  return /AI shares/.test(error.message ?? '') ? SHARE_TOTAL : LIMIT;
+}
 
 /**
  * The team's brands checked against the workspace: All brands, or the
@@ -178,7 +199,15 @@ async function nameTaken(organizationId: string, name: string, teamId?: string) 
   );
 }
 
-type TeamRow = { id: string; name: string; brand_scope: string };
+type TeamRow = {
+  id: string;
+  name: string;
+  brand_scope: string;
+  ai_share_pct: number | string | null;
+};
+
+const sharePctOf = (row: TeamRow): number | null =>
+  row.ai_share_pct == null ? null : Number(row.ai_share_pct);
 
 /** The workspace's teams, oldest first, with their brands and people. Everyone may read them. */
 export async function listTeams(): Promise<TeamsView> {
@@ -186,7 +215,7 @@ export async function listTeams(): Promise<TeamsView> {
   const [teams, brands, members, available] = await Promise.all([
     supabaseAdmin
       .from('teams')
-      .select('id, name, brand_scope')
+      .select('id, name, brand_scope, ai_share_pct')
       .eq('organization_id', me.organizationId)
       .order('created_at', { ascending: true }),
     supabaseAdmin
@@ -219,6 +248,7 @@ export async function listTeams(): Promise<TeamsView> {
           ? { scope: 'all', brandIds: [] }
           : { scope: 'selected', brandIds: brandsOf.get(row.id) ?? [] },
       memberIds: membersOf.get(row.id) ?? [],
+      aiSharePct: sharePctOf(row),
     })),
     available,
     canManage: me.role === 'admin',
@@ -235,6 +265,7 @@ export async function createTeam(input: TeamInput): Promise<SaveTeamResult> {
   const brands = await checkedBrands(me.organizationId, parsed.data.brands);
   if (!brands) return NO_BRANDS;
   if (await nameTaken(me.organizationId, parsed.data.name)) return NAME_TAKEN;
+  const aiSharePct = parsed.data.aiSharePct ?? null;
 
   const { data, error } = await supabaseAdmin
     .from('teams')
@@ -242,13 +273,15 @@ export async function createTeam(input: TeamInput): Promise<SaveTeamResult> {
       organization_id: me.organizationId,
       name: parsed.data.name,
       brand_scope: brands.scope,
+      ai_share_pct: aiSharePct,
       created_by: me.user.id,
     })
     .select('id, name, brand_scope')
     .single();
   if (error) {
-    // The database's limit (check_team), also when two were made at once.
-    if (error.code === '23514') return LIMIT;
+    // The database's limits (check_team), also when two were made at once.
+    const refusal = teamWriteRefusal(error);
+    if (refusal) return refusal;
     throw new Error(error.message);
   }
   const teamId = (data as TeamRow).id;
@@ -259,10 +292,10 @@ export async function createTeam(input: TeamInput): Promise<SaveTeamResult> {
     actorId: me.user.id,
     action: 'team.team_created',
     target: { type: 'team', id: teamId },
-    details: { name: parsed.data.name, brands: brandsDetail(brands) },
+    details: { name: parsed.data.name, brands: brandsDetail(brands), aiSharePct },
   });
   revalidatePath('/dashboard/settings');
-  return { team: { id: teamId, name: parsed.data.name, brands, memberIds: [] } };
+  return { team: { id: teamId, name: parsed.data.name, brands, memberIds: [], aiSharePct } };
 }
 
 /** Brand access as the activity log keeps it: All brands, or how many. */
@@ -285,20 +318,36 @@ export async function updateTeam(teamId: string, input: TeamInput): Promise<Save
 
   const { data: found, error: readError } = await supabaseAdmin
     .from('teams')
-    .select('id')
+    .select('id, ai_share_pct')
     .eq('id', teamId)
     .eq('organization_id', me.organizationId)
     .maybeSingle();
   if (readError) throw new Error(readError.message);
   if (!found) return NOT_FOUND;
   if (await nameTaken(me.organizationId, parsed.data.name, teamId)) return NAME_TAKEN;
+  // Left out: the share stays as it is.
+  const aiSharePct =
+    parsed.data.aiSharePct === undefined ? sharePctOf(found as TeamRow) : parsed.data.aiSharePct;
+
+  // The name and share first, which the database may refuse (the shares over
+  // 100%), before any brand changes.
+  const { error: shareError } = await supabaseAdmin
+    .from('teams')
+    .update({ name: parsed.data.name, ai_share_pct: aiSharePct })
+    .eq('id', teamId)
+    .eq('organization_id', me.organizationId);
+  if (shareError) {
+    const refusal = teamWriteRefusal(shareError);
+    if (refusal) return refusal;
+    throw new Error(shareError.message);
+  }
 
   // New brands first, the scope next, the brands taken away last: halfway, the
   // team never reaches more than its old brands and its new ones together.
   await addTeamBrands(me.organizationId, teamId, brands, me.user.id);
   const { error } = await supabaseAdmin
     .from('teams')
-    .update({ name: parsed.data.name, brand_scope: brands.scope })
+    .update({ brand_scope: brands.scope })
     .eq('id', teamId)
     .eq('organization_id', me.organizationId);
   if (error) throw new Error(error.message);
@@ -316,7 +365,7 @@ export async function updateTeam(teamId: string, input: TeamInput): Promise<Save
     actorId: me.user.id,
     action: 'team.team_updated',
     target: { type: 'team', id: teamId },
-    details: { name: parsed.data.name, brands: brandsDetail(brands) },
+    details: { name: parsed.data.name, brands: brandsDetail(brands), aiSharePct },
   });
   revalidatePath('/dashboard/settings');
   return {
@@ -325,6 +374,7 @@ export async function updateTeam(teamId: string, input: TeamInput): Promise<Save
       name: parsed.data.name,
       brands,
       memberIds: ((members ?? []) as { user_id: string }[]).map((m) => m.user_id),
+      aiSharePct,
     },
   };
 }

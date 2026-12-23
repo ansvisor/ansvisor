@@ -274,6 +274,13 @@
       "notTrialing": "Twój plan został już rozpoczęty.",
       "offerGone": "Oferta na pierwszy miesiąc nie jest już dostępna. Sprawdź pełną cenę i potwierdź ponownie.",
       "failed": "Nie udało się aktywować planu. Spróbuj ponownie lub aktywuj go w menu Ustawienia › Rozliczenia."
+    },
+    "teamBanner": {
+      "warning": "Twój zespół ({team}) wykorzystał w tym miesiącu {percent} swojego udziału w AI.",
+      "exhausted": "Twój zespół ({team}) wykorzystał swój udział w AI na ten miesiąc. Twoje funkcje AI są wstrzymane do {date}; śledzenie trwa dalej.",
+      "exhaustedNoDate": "Twój zespół ({team}) wykorzystał swój udział w AI na ten miesiąc. Twoje funkcje AI są wstrzymane do odnowienia; śledzenie trwa dalej.",
+      "askAdmin": "Aby go zwiększyć, poproś Administratora swojej przestrzeni roboczej.",
+      "changeShare": "Zmień udział"
     }
   },
   "chatBudget": {
@@ -24883,7 +24890,9 @@
       "columns": {
         "team": "Zespół",
         "members": "Członkowie",
-        "brands": "Marki"
+        "brands": "Marki",
+        "aiShare": "Udział w AI",
+        "used": "Wykorzystano w tym okresie"
       },
       "noTeamRow": "Osoby bez zespołu",
       "ownBrands": "Ich własne marki",
@@ -24917,7 +24926,12 @@
         "created": "Zespół utworzony",
         "saved": "Zespół zapisany",
         "deleted": "Zespół usunięty",
-        "failed": "Nie udało się zapisać zespołu. Spróbuj ponownie."
+        "failed": "Nie udało się zapisać zespołu. Spróbuj ponownie.",
+        "share": "Udział w wykorzystaniu AI",
+        "shareTip": "Największa część miesięcznego wykorzystania AI przestrzeni roboczej, z jakiej mogą korzystać osoby z tego zespołu: Improve, Content Editor, zadania Action Center i Chat.",
+        "shareTipTotal": "Wszystkie zespoły razem mogą dzielić do 100%. Zostaw puste, aby zespół nie miał własnego udziału.",
+        "sharePlaceholder": "Brak",
+        "shareFree": "Wolne jest do {percent}%"
       },
       "errors": {
         "invalid": "Sprawdź nazwę i marki zespołu.",
@@ -24926,8 +24940,12 @@
         "not_found": "Tego zespołu już nie ma. Odśwież stronę.",
         "plan": "Zespoły są dostępne w planach Enterprise i dla agencji.",
         "no_brands": "Wybierz co najmniej jedną markę.",
-        "member_not_found": "Tej osoby nie ma już w obszarze roboczym."
-      }
+        "member_not_found": "Tej osoby nie ma już w obszarze roboczym.",
+        "share_total": "Udziały zespołów w AI przekraczają łącznie 100%. Najpierw zmniejsz udział innego zespołu."
+      },
+      "leadShare": "Dzięki udziałowi w AI osoby z zespołu mogą wykorzystać do tej części miesięcznego wykorzystania AI przestrzeni roboczej. Gdy się wyczerpie, ich funkcje AI wstrzymują się do odnowienia okresu; śledzenie nigdy się nie zatrzymuje.",
+      "noShare": "Brak",
+      "ofShare": "{percent} jego udziału"
     },
     "teamErrors": {
       "invalid_email": "Wpisz prawidłowy adres e-mail.",

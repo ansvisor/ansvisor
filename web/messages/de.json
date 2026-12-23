@@ -274,6 +274,13 @@
       "notTrialing": "Ihr Tarif wurde bereits gestartet.",
       "offerGone": "Das Angebot für den ersten Monat ist nicht mehr verfügbar. Prüfen Sie den regulären Preis und bestätigen Sie erneut.",
       "failed": "Der Tarif konnte nicht gestartet werden. Versuchen Sie es erneut oder starten Sie ihn unter Einstellungen › Abrechnung."
+    },
+    "teamBanner": {
+      "warning": "Ihr Team ({team}) hat {percent} seines KI-Anteils für diesen Monat verbraucht.",
+      "exhausted": "Ihr Team ({team}) hat seinen KI-Anteil für diesen Monat verbraucht. Ihre KI-Funktionen pausieren bis {date}; das Tracking läuft weiter.",
+      "exhaustedNoDate": "Ihr Team ({team}) hat seinen KI-Anteil für diesen Monat verbraucht. Ihre KI-Funktionen pausieren bis zum neuen Zeitraum; das Tracking läuft weiter.",
+      "askAdmin": "Um ihn zu erhöhen, wenden Sie sich an einen Administrator Ihres Arbeitsbereichs.",
+      "changeShare": "Anteil ändern"
     }
   },
   "chatBudget": {
@@ -24899,7 +24906,9 @@
       "columns": {
         "team": "Team",
         "members": "Mitglieder",
-        "brands": "Marken"
+        "brands": "Marken",
+        "aiShare": "KI-Anteil",
+        "used": "In diesem Zeitraum genutzt"
       },
       "noTeamRow": "Personen ohne Team",
       "ownBrands": "Ihre eigenen Marken",
@@ -24933,7 +24942,12 @@
         "created": "Team erstellt",
         "saved": "Team gespeichert",
         "deleted": "Team gelöscht",
-        "failed": "Das Team konnte nicht gespeichert werden. Versuchen Sie es erneut."
+        "failed": "Das Team konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+        "share": "Anteil an der KI-Nutzung",
+        "shareTip": "Wie viel der monatlichen KI-Nutzung des Arbeitsbereichs die Personen dieses Teams höchstens nutzen können: Improve, der Content Editor, Action-Center-Aufgaben und Chat.",
+        "shareTipTotal": "Alle Teams zusammen können sich bis zu 100 % teilen. Leer lassen für keinen eigenen Anteil.",
+        "sharePlaceholder": "Keiner",
+        "shareFree": "Bis zu {percent} % sind frei"
       },
       "errors": {
         "invalid": "Prüfen Sie den Namen und die Marken des Teams.",
@@ -24942,8 +24956,12 @@
         "not_found": "Dieses Team gibt es nicht mehr. Laden Sie die Seite neu.",
         "plan": "Teams gibt es in Enterprise- und Agenturtarifen.",
         "no_brands": "Wählen Sie mindestens eine Marke.",
-        "member_not_found": "Diese Person ist nicht mehr im Workspace."
-      }
+        "member_not_found": "Diese Person ist nicht mehr im Workspace.",
+        "share_total": "Die KI-Anteile der Teams ergeben zusammen mehr als 100 %. Senken Sie zuerst den Anteil eines anderen Teams."
+      },
+      "leadShare": "Mit einem KI-Anteil können die Personen eines Teams bis zu diesem Teil der monatlichen KI-Nutzung des Arbeitsbereichs verwenden. Ist er verbraucht, pausieren ihre KI-Funktionen bis zum neuen Zeitraum; das Tracking pausiert nie.",
+      "noShare": "Keiner",
+      "ofShare": "{percent} seines Anteils"
     },
     "teamErrors": {
       "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",

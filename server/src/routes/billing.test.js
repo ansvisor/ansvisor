@@ -407,6 +407,8 @@ describe('GET /ai-usage', () => {
         editorRewrite: expect.any(Number),
         editorWrite: expect.any(Number),
       },
+      // The caller, for their team's share (00673).
+      userId: 'u1',
     });
     expect(getAiUsage.mock.calls[0][1].estimates.writeThis).toBeGreaterThan(0);
   });

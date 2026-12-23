@@ -274,6 +274,13 @@
       "notTrialing": "Su plan ya ha comenzado.",
       "offerGone": "La oferta del primer mes ya no está disponible. Compruebe el precio total y confirme de nuevo.",
       "failed": "No se ha podido iniciar el plan. Inténtelo de nuevo o inícielo desde Configuración › Facturación."
+    },
+    "teamBanner": {
+      "warning": "Su equipo ({team}) ha usado el {percent} de su cuota de IA este mes.",
+      "exhausted": "Su equipo ({team}) ha agotado su cuota de IA de este mes. Sus funciones de IA se pausan hasta el {date}; el seguimiento continúa.",
+      "exhaustedNoDate": "Su equipo ({team}) ha agotado su cuota de IA de este mes. Sus funciones de IA se pausan hasta que se renueve; el seguimiento continúa.",
+      "askAdmin": "Para aumentarla, pídalo a un Administrador de su espacio de trabajo.",
+      "changeShare": "Cambiar cuota"
     }
   },
   "chatBudget": {
@@ -24893,7 +24900,9 @@
       "columns": {
         "team": "Equipo",
         "members": "Miembros",
-        "brands": "Marcas"
+        "brands": "Marcas",
+        "aiShare": "Cuota de IA",
+        "used": "Usado este periodo"
       },
       "noTeamRow": "Personas sin equipo",
       "ownBrands": "Sus propias marcas",
@@ -24927,7 +24936,12 @@
         "created": "Equipo creado",
         "saved": "Equipo guardado",
         "deleted": "Equipo eliminado",
-        "failed": "No se pudo guardar el equipo. Inténtalo de nuevo."
+        "failed": "No se pudo guardar el equipo. Inténtalo de nuevo.",
+        "share": "Cuota de uso de IA",
+        "shareTip": "Lo máximo del uso mensual de IA del espacio de trabajo que pueden usar las personas de este equipo: Improve, el Content Editor, las tareas de Action Center y Chat.",
+        "shareTipTotal": "Entre todos los equipos pueden repartirse hasta el 100 %. Déjelo vacío para que no tenga cuota propia.",
+        "sharePlaceholder": "Ninguna",
+        "shareFree": "Hasta el {percent} % está libre"
       },
       "errors": {
         "invalid": "Revisa el nombre y las marcas del equipo.",
@@ -24936,8 +24950,12 @@
         "not_found": "Este equipo ya no existe. Recarga la página.",
         "plan": "Los equipos vienen con los planes Enterprise y de agencia.",
         "no_brands": "Elige al menos una marca.",
-        "member_not_found": "Esta persona ya no está en el espacio de trabajo."
-      }
+        "member_not_found": "Esta persona ya no está en el espacio de trabajo.",
+        "share_total": "Las cuotas de IA de los equipos suman más del 100 %. Reduzca primero la cuota de otro equipo."
+      },
+      "leadShare": "Con una cuota de IA, las personas del equipo pueden usar hasta esa parte del uso mensual de IA del espacio de trabajo. Cuando se agota, sus funciones de IA se pausan hasta que se renueve el periodo; el seguimiento nunca se pausa.",
+      "noShare": "Ninguna",
+      "ofShare": "{percent} de su cuota"
     },
     "teamErrors": {
       "invalid_email": "Introduzca una dirección de correo electrónico válida.",

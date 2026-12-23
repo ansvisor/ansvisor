@@ -57,8 +57,9 @@ router.get('/ai-usage', async (req, res) => {
       });
     }
     // With what Write this and a draft's AI checks typically take, for the
-    // pages that say so (customer priorities item 9).
-    return res.json(await getAiUsage(orgId, { estimates: aiEstimateCosts() }));
+    // pages that say so (customer priorities item 9), and the caller's team's
+    // share (00673).
+    return res.json(await getAiUsage(orgId, { estimates: aiEstimateCosts(), userId: req.user.id }));
   } catch (error) {
     // No active plan (a new workspace, past due, canceled): no allowance to meter.
     if (error instanceof PlanLimitError) {

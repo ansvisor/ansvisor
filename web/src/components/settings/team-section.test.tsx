@@ -69,6 +69,11 @@ const teams = vi.hoisted(() => ({
   setMemberTeam: vi.fn(),
 }));
 vi.mock('@/lib/actions/teams', () => teams);
+// The month's AI usage, for the teams' shares used (00673).
+const aiUsage = vi.hoisted(() => ({ usage: null as Record<string, unknown> | null }));
+vi.mock('@/components/providers/ai-usage-provider', () => ({
+  useAiUsage: () => ({ usage: aiUsage.usage, refresh: () => {} }),
+}));
 const planContext = vi.hoisted(() => ({ isCloud: false }));
 vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => planContext }));
 vi.mock('@/i18n/navigation', () => ({
@@ -827,8 +832,10 @@ describe('TeamSection: teams (00670, 00672)', () => {
     name: 'EMEA',
     brands: { scope: 'selected', brandIds: ['b1'] },
     memberIds: ['u2'],
+    aiSharePct: null as number | null,
   };
   beforeEach(() => {
+    aiUsage.usage = null;
     access.listRoleMembers.mockResolvedValue({ ok: true, members: [] });
     teams.listTeams.mockResolvedValue({ teams: [EMEA], available: true, canManage: true });
   });
@@ -880,6 +887,7 @@ describe('TeamSection: teams (00670, 00672)', () => {
     expect(teams.createTeam).toHaveBeenCalledWith({
       name: 'SEO',
       brands: { scope: 'all', brandIds: [] },
+      aiSharePct: null,
     });
     expect(teams.setMemberTeam).not.toHaveBeenCalled();
     expect(teams.listTeams).toHaveBeenCalledTimes(2);
@@ -902,5 +910,71 @@ describe('TeamSection: teams (00670, 00672)', () => {
       'Teams come with Enterprise and agency plans.',
     );
     expect(byText('New team')).toBeUndefined();
+  });
+
+  it('shows each team’s AI share and how much of it is used, amber from 80%', async () => {
+    teams.listTeams.mockResolvedValue({
+      teams: [{ ...EMEA, aiSharePct: 20 }],
+      available: true,
+      canManage: true,
+    });
+    // The team used 17% of the allowance: 85% of its 20%; everyone else 3% of their 80%.
+    aiUsage.usage = {
+      unlimited: false,
+      percentUsed: 20,
+      features: [],
+      byTeam: [{ teamId: 't1', percent: 17 }],
+    };
+    await render(false, true);
+    await click(tab('Teams'));
+    const row = container.querySelector('[data-team="t1"]')!;
+    expect(row.textContent).toContain('20%');
+    expect(row.textContent).toContain('85% of its share');
+    expect(row.querySelector('[data-tone]')?.getAttribute('data-tone')).toBe('warning');
+    const others = container.querySelector('[data-slot="teams"]')!.textContent;
+    expect(others).toContain('Their own brands80%');
+    expect(others).toContain('3.8% of its share');
+  });
+
+  it('shows no share, and no use, for a team without one', async () => {
+    await render(false, true);
+    await click(tab('Teams'));
+    const row = container.querySelector('[data-team="t1"]')!;
+    expect(row.textContent).toContain('None');
+    expect(row.querySelector('[data-tone]')).toBeNull();
+  });
+
+  it('saves a share up to what the other teams leave free', async () => {
+    teams.listTeams.mockResolvedValue({
+      teams: [EMEA, { ...EMEA, id: 't2', name: 'SEO', memberIds: [], aiSharePct: 70 }],
+      available: true,
+      canManage: true,
+    });
+    teams.updateTeam.mockResolvedValue({ team: { ...EMEA, aiSharePct: 30 } });
+    await render(false, true);
+    await click(tab('Teams'));
+    await click(
+      container.querySelector('[data-team="t1"]')!.querySelector<HTMLElement>('button') ??
+        undefined,
+    );
+    expect(dialog()?.textContent).toContain('Up to 30% is free');
+    const share = document.querySelector<HTMLInputElement>('#team-share')!;
+    const type = (value: string) =>
+      act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+          share,
+          value,
+        );
+        share.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    await type('31');
+    expect(byText('Save')).toHaveProperty('disabled', true);
+    await type('30');
+    await click(byText('Save'));
+    expect(teams.updateTeam).toHaveBeenCalledWith('t1', {
+      name: 'EMEA',
+      brands: { scope: 'selected', brandIds: ['b1'] },
+      aiSharePct: 30,
+    });
   });
 });

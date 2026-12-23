@@ -274,6 +274,13 @@
       "notTrialing": "Uw abonnement is al gestart.",
       "offerGone": "De aanbieding voor de eerste maand is niet meer beschikbaar. Controleer de volledige prijs en bevestig opnieuw.",
       "failed": "Kon het abonnement niet starten. Probeer het opnieuw, of start het via Instellingen › Facturatie."
+    },
+    "teamBanner": {
+      "warning": "Uw team ({team}) heeft deze maand {percent} van zijn AI-aandeel gebruikt.",
+      "exhausted": "Uw team ({team}) heeft zijn AI-aandeel voor deze maand gebruikt. Uw AI-functies pauzeren tot {date}; tracking gaat door.",
+      "exhaustedNoDate": "Uw team ({team}) heeft zijn AI-aandeel voor deze maand gebruikt. Uw AI-functies pauzeren tot het vernieuwt; tracking gaat door.",
+      "askAdmin": "Vraag een Beheerder van uw workspace om het te verhogen.",
+      "changeShare": "Aandeel wijzigen"
     }
   },
   "chatBudget": {
@@ -24889,7 +24896,9 @@
       "columns": {
         "team": "Team",
         "members": "Leden",
-        "brands": "Merken"
+        "brands": "Merken",
+        "aiShare": "AI-aandeel",
+        "used": "Gebruikt deze periode"
       },
       "noTeamRow": "Mensen zonder team",
       "ownBrands": "Hun eigen merken",
@@ -24923,7 +24932,12 @@
         "created": "Team gemaakt",
         "saved": "Team opgeslagen",
         "deleted": "Team verwijderd",
-        "failed": "Het team kon niet worden opgeslagen. Probeer het opnieuw."
+        "failed": "Het team kon niet worden opgeslagen. Probeer het opnieuw.",
+        "share": "Aandeel in AI-verbruik",
+        "shareTip": "Het meeste van het maandelijkse AI-verbruik van de workspace dat de mensen van dit team kunnen gebruiken: Improve, de Content Editor, Action Center-taken en Chat.",
+        "shareTipTotal": "Alle teams samen kunnen tot 100% delen. Laat leeg voor geen eigen aandeel.",
+        "sharePlaceholder": "Geen",
+        "shareFree": "Tot {percent}% is vrij"
       },
       "errors": {
         "invalid": "Controleer de naam en merken van het team.",
@@ -24932,8 +24946,12 @@
         "not_found": "Dit team bestaat niet meer. Laad de pagina opnieuw.",
         "plan": "Teams horen bij Enterprise- en bureau-abonnementen.",
         "no_brands": "Kies minstens één merk.",
-        "member_not_found": "Deze persoon zit niet meer in de werkruimte."
-      }
+        "member_not_found": "Deze persoon zit niet meer in de werkruimte.",
+        "share_total": "De AI-aandelen van de teams zijn samen meer dan 100%. Verlaag eerst het aandeel van een ander team."
+      },
+      "leadShare": "Met een AI-aandeel kunnen de mensen van een team tot dat deel van het maandelijkse AI-verbruik van de workspace gebruiken. Is het op, dan pauzeren hun AI-functies tot de periode vernieuwt; tracking pauzeert nooit.",
+      "noShare": "Geen",
+      "ofShare": "{percent} van zijn aandeel"
     },
     "teamErrors": {
       "invalid_email": "Voer een geldig e-mailadres in.",

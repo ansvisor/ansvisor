@@ -39,6 +39,10 @@ import {
 } from '@/components/settings/brand-access-field';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { useAiUsage } from '@/components/providers/ai-usage-provider';
+import { percentLabel, type AiUsage } from '@/lib/billing/ai-usage';
+import { USAGE_WARNING_RATIO } from '@/lib/content-usage';
+import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/navigation';
 import {
   createTeam,
@@ -56,6 +60,8 @@ import type { BrandAccessChoice, ShareableBrand, TeamMember } from '@/lib/action
  * workspace's teams, each giving its people its brands on top of their own.
  * Admins make, change and delete them, and put people in one; everyone else
  * reads them. On a plan without teams, a box says which plans have them.
+ * Part 4b (00673): a team's AI share, the most of the monthly AI usage its
+ * people may use, with how much of it they used this period.
  */
 
 /** The value of "No team" in the Members picker. */
@@ -65,6 +71,61 @@ const NO_TEAM = 'none';
 function useTeamRefusalText() {
   const t = useTranslations('settings.teams.errors');
   return (code: TeamRefusalCode | 'member_not_found') => t(code);
+}
+
+/** The shares the teams take, all of them or all but `exceptId`'s. */
+export function sharesTaken(teams: Team[], exceptId?: string): number {
+  return teams.reduce((sum, x) => sum + (x.id === exceptId ? 0 : (x.aiSharePct ?? 0)), 0);
+}
+
+/**
+ * How much of a share is used, to a tenth: the team's part of the allowance
+ * (byTeam) against its share. Null when the usage isn't read or unlimited.
+ */
+export function shareUsed(
+  usage: AiUsage | null | undefined,
+  teamId: string,
+  sharePct: number,
+): number | null {
+  if (!usage || usage.unlimited || !usage.byTeam || sharePct <= 0) return null;
+  const part = usage.byTeam.find((x) => x.teamId === teamId)?.percent ?? 0;
+  return Math.round((part / sharePct) * 1000) / 10;
+}
+
+/** A share's use as a bar and "N% of its share"; amber from 80%, red at 100%. */
+function ShareUsedBar({ percent }: { percent: number }) {
+  const t = useTranslations('settings.teams');
+  const tone =
+    percent >= 100 ? 'exhausted' : percent >= USAGE_WARNING_RATIO * 100 ? 'warning' : 'normal';
+  return (
+    <div className="flex min-w-40 items-center gap-2" data-tone={tone}>
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn(
+            'h-full rounded-full',
+            tone === 'exhausted'
+              ? 'bg-red-500 dark:bg-red-500'
+              : tone === 'warning'
+                ? 'bg-amber-500 dark:bg-amber-400'
+                : 'bg-primary',
+          )}
+          style={{ width: `${Math.min(percent, 100)}%` }}
+        />
+      </div>
+      <span
+        className={cn(
+          'w-28 shrink-0 text-end text-xs tabular-nums',
+          tone === 'exhausted'
+            ? 'text-red-700 dark:text-red-400'
+            : tone === 'warning'
+              ? 'text-amber-700 dark:text-amber-400'
+              : 'text-muted-foreground',
+        )}
+      >
+        {t('ofShare', { percent: percentLabel(Math.min(percent, 100)) })}
+      </span>
+    </div>
+  );
 }
 
 /** The team each person is in, by their id. */
@@ -94,6 +155,7 @@ export function TeamsSection({
   // A read-only workspace (plan not active): New team opens the upgrade dialog.
   const { guard } = useUpgradeGate();
   const [editing, setEditing] = useState<Team | 'new' | null>(null);
+  const { usage } = useAiUsage();
 
   if (!view.available) {
     return (
@@ -119,6 +181,13 @@ export function TeamsSection({
   const noTeam = members.filter(
     (m) => !view.teams.some((team) => team.memberIds.includes(m.userId)),
   );
+  // Everyone else: what the teams' shares leave, and what they used of it.
+  const othersShare = Math.max(0, 100 - sharesTaken(view.teams));
+  const teamsPart = (usage?.byTeam ?? []).reduce((sum, x) => sum + x.percent, 0);
+  const othersUsed =
+    usage && !usage.unlimited && usage.byTeam && othersShare > 0
+      ? Math.round((Math.max(0, (usage.percentUsed ?? 0) - teamsPart) / othersShare) * 1000) / 10
+      : null;
 
   return (
     <section
@@ -131,7 +200,7 @@ export function TeamsSection({
           <h3 id="teams-title" className="text-sm font-semibold">
             {t('title')}
           </h3>
-          <InfoTip label={t('title')} text={[t('lead'), t('leadOne')]} />
+          <InfoTip label={t('title')} text={[t('lead'), t('leadOne'), t('leadShare')]} />
         </div>
         {view.canManage && (
           <Button
@@ -157,6 +226,8 @@ export function TeamsSection({
                 <TableHead className="ps-4">{t('columns.team')}</TableHead>
                 <TableHead className="text-end">{t('columns.members')}</TableHead>
                 <TableHead>{t('columns.brands')}</TableHead>
+                <TableHead className="text-end">{t('columns.aiShare')}</TableHead>
+                <TableHead>{t('columns.used')}</TableHead>
                 <TableHead className="w-24 pe-4">
                   <span className="sr-only">{t('edit')}</span>
                 </TableHead>
@@ -174,6 +245,20 @@ export function TeamsSection({
                   <TableCell className="text-sm text-muted-foreground">
                     {brandAccessLabel(tBrands, team.brands)}
                   </TableCell>
+                  <TableCell className="text-end text-sm tabular-nums">
+                    {team.aiSharePct === null ? (
+                      <span className="text-muted-foreground">{t('noShare')}</span>
+                    ) : (
+                      `${team.aiSharePct}%`
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <UsedCell
+                      used={
+                        team.aiSharePct === null ? null : shareUsed(usage, team.id, team.aiSharePct)
+                      }
+                    />
+                  </TableCell>
                   <TableCell className="pe-4 text-end">
                     {view.canManage && (
                       <Button size="xs" variant="ghost" onClick={() => setEditing(team)}>
@@ -188,6 +273,10 @@ export function TeamsSection({
                 <TableCell className="ps-4 text-sm">{t('noTeamRow')}</TableCell>
                 <TableCell className="text-end text-sm tabular-nums">{noTeam.length}</TableCell>
                 <TableCell className="text-sm">{t('ownBrands')}</TableCell>
+                <TableCell className="text-end text-sm tabular-nums">{othersShare}%</TableCell>
+                <TableCell>
+                  <UsedCell used={othersUsed} />
+                </TableCell>
                 <TableCell />
               </TableRow>
             </TableBody>
@@ -214,6 +303,15 @@ export function TeamsSection({
   );
 }
 
+/** A share's use, or a dash when there is none to show. */
+function UsedCell({ used }: { used: number | null }) {
+  return used === null ? (
+    <span className="text-sm text-muted-foreground">—</span>
+  ) : (
+    <ShareUsedBar percent={used} />
+  );
+}
+
 function TeamEditor({
   team,
   teams,
@@ -237,6 +335,15 @@ function TeamEditor({
     team?.brands ?? { scope: 'selected', brandIds: [] },
   );
   const [memberIds, setMemberIds] = useState<string[]>(team?.memberIds ?? []);
+  // The share as typed: empty for none of its own.
+  const [share, setShare] = useState(
+    team?.aiSharePct === null || !team ? '' : String(team.aiSharePct),
+  );
+  const free = Math.max(0, 100 - sharesTaken(teams, team?.id));
+  const shareValue = share.trim() === '' ? null : Number(share);
+  const shareValid =
+    shareValue === null ||
+    (Number.isInteger(shareValue) && shareValue >= 1 && shareValue <= Math.min(100, free));
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -248,7 +355,7 @@ function TeamEditor({
   async function save() {
     setBusy('save');
     try {
-      const input = { name, brands: access };
+      const input = { name, brands: access, aiSharePct: shareValue };
       const result = team ? await updateTeam(team.id, input) : await createTeam(input);
       if ('error' in result) {
         toast.error(refusalText(result.code));
@@ -325,6 +432,43 @@ function TeamEditor({
             disabled={busy !== null}
           />
           <p className="-mt-2 text-xs text-muted-foreground">{t('editor.brandsHint')}</p>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-1.5">
+              <Label htmlFor="team-share">{t('editor.share')}</Label>
+              <InfoTip
+                label={t('editor.share')}
+                text={[t('editor.shareTip'), t('editor.shareTipTotal')]}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-24">
+                <Input
+                  id="team-share"
+                  inputMode="numeric"
+                  value={share}
+                  placeholder={t('editor.sharePlaceholder')}
+                  onChange={(e) => setShare(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+                  disabled={busy !== null}
+                  aria-invalid={!shareValid}
+                  aria-describedby="team-share-free"
+                  className="pe-7 tabular-nums"
+                />
+                <span className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-sm text-muted-foreground">
+                  %
+                </span>
+              </div>
+              <span
+                id="team-share-free"
+                className={cn(
+                  'text-xs',
+                  shareValid ? 'text-muted-foreground' : 'text-red-700 dark:text-red-400',
+                )}
+              >
+                {t('editor.shareFree', { percent: free })}
+              </span>
+            </div>
+          </div>
 
           <div className="space-y-2">
             <Label>{t('editor.members')}</Label>
@@ -424,7 +568,10 @@ function TeamEditor({
             <Button
               onClick={save}
               disabled={
-                busy !== null || name.trim().length === 0 || !isBrandChoiceComplete(access, false)
+                busy !== null ||
+                name.trim().length === 0 ||
+                !isBrandChoiceComplete(access, false) ||
+                !shareValid
               }
             >
               {busy === 'save' && <Loader2 className="me-1.5 h-4 w-4 animate-spin" />}

@@ -67,6 +67,17 @@ export interface AiUsage {
    */
   creditsLeft?: boolean;
   /**
+   * Each team's part of the allowance this period, as shares to a tenth, the
+   * teams that used some only (00673). Missing from an older API.
+   */
+  byTeam?: { teamId: string; percent: number }[];
+  /**
+   * The person's team, when it has a share of the allowance (00673): its
+   * name, the share, and how much of the share is used (100 once used up,
+   * when only the team's AI pauses). Missing: no team share.
+   */
+  team?: { name: string; sharePct: number; percentUsed: number };
+  /**
    * What work a page asks about before it runs typically takes, as shares of
    * the allowance to a tenth (customer priorities item 9): Write this's brief
    * and page, and a draft's AI checks for its Site Audit estimate. Missing
@@ -171,4 +182,14 @@ export const aiUsageToastMark = (usage: AiUsage) =>
  */
 export function aiUsageToastDue(usage: AiUsage, shown: string | null): boolean {
   return aiUsageTone(usage) === 'warning' && shown !== aiUsageToastMark(usage);
+}
+
+/**
+ * The person's team's share (00673), as the banner says it: a warning from
+ * 80% of the share, used up at 100%; 'normal' below, or without a share.
+ */
+export function teamShareTone(usage: AiUsage): 'normal' | 'warning' | 'exhausted' {
+  if (!usage.team || usage.unlimited) return 'normal';
+  if (usage.team.percentUsed >= 100) return 'exhausted';
+  return usage.team.percentUsed >= USAGE_WARNING_RATIO * 100 ? 'warning' : 'normal';
 }

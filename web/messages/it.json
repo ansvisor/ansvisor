@@ -274,6 +274,13 @@
       "notTrialing": "Il tuo piano è già attivo.",
       "offerGone": "L'offerta per il primo mese non è più disponibile. Controlla il prezzo intero e conferma di nuovo.",
       "failed": "Impossibile attivare il piano. Riprova o attivalo da Impostazioni › Fatturazione."
+    },
+    "teamBanner": {
+      "warning": "Il tuo team ({team}) ha usato il {percent} della sua quota IA di questo mese.",
+      "exhausted": "Il tuo team ({team}) ha esaurito la sua quota IA di questo mese. Le tue funzioni IA sono in pausa fino al {date}; il monitoraggio continua.",
+      "exhaustedNoDate": "Il tuo team ({team}) ha esaurito la sua quota IA di questo mese. Le tue funzioni IA sono in pausa fino al rinnovo; il monitoraggio continua.",
+      "askAdmin": "Per aumentarla, chiedi a un Amministratore del tuo spazio di lavoro.",
+      "changeShare": "Cambia quota"
     }
   },
   "chatBudget": {
@@ -24898,7 +24905,9 @@
       "columns": {
         "team": "Team",
         "members": "Membri",
-        "brands": "Brand"
+        "brands": "Brand",
+        "aiShare": "Quota IA",
+        "used": "Usato in questo periodo"
       },
       "noTeamRow": "Persone senza team",
       "ownBrands": "I loro brand",
@@ -24932,7 +24941,12 @@
         "created": "Team creato",
         "saved": "Team salvato",
         "deleted": "Team eliminato",
-        "failed": "Impossibile salvare il team. Riprova."
+        "failed": "Impossibile salvare il team. Riprova.",
+        "share": "Quota di utilizzo IA",
+        "shareTip": "Il massimo dell’utilizzo IA mensile dello spazio di lavoro che le persone di questo team possono usare: Improve, il Content Editor, le attività di Action Center e Chat.",
+        "shareTipTotal": "Tutti i team insieme possono condividere fino al 100%. Lascia vuoto per nessuna quota propria.",
+        "sharePlaceholder": "Nessuna",
+        "shareFree": "Fino al {percent}% è libero"
       },
       "errors": {
         "invalid": "Controlla il nome e i brand del team.",
@@ -24941,8 +24955,12 @@
         "not_found": "Questo team non c’è più. Ricarica la pagina.",
         "plan": "I team sono inclusi nei piani Enterprise e per agenzie.",
         "no_brands": "Scegli almeno un brand.",
-        "member_not_found": "Questa persona non è più nello spazio di lavoro."
-      }
+        "member_not_found": "Questa persona non è più nello spazio di lavoro.",
+        "share_total": "Le quote IA dei team superano il 100% in totale. Riduci prima la quota di un altro team."
+      },
+      "leadShare": "Con una quota IA, le persone del team possono usare fino a quella parte dell’utilizzo IA mensile dello spazio di lavoro. Una volta esaurita, le loro funzioni IA si mettono in pausa fino al rinnovo del periodo; il monitoraggio non si ferma mai.",
+      "noShare": "Nessuna",
+      "ofShare": "{percent} della sua quota"
     },
     "teamErrors": {
       "invalid_email": "Inserisci un indirizzo email valido.",

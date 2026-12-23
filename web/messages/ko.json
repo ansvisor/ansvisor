@@ -274,6 +274,13 @@
       "notTrialing": "플랜이 이미 시작되었습니다.",
       "offerGone": "첫 달 할인 혜택이 더 이상 제공되지 않습니다. 전체 금액을 확인하고 다시 진행해 주세요.",
       "failed": "플랜을 시작할 수 없습니다. 다시 시도하거나 설정 › 결제에서 시작해 주세요."
+    },
+    "teamBanner": {
+      "warning": "내 팀({team})이 이번 달 AI 할당량의 {percent}를 사용했습니다.",
+      "exhausted": "내 팀({team})이 이번 달 AI 할당량을 모두 사용했습니다. AI 기능은 {date}까지 일시 중지되며, 추적은 계속됩니다.",
+      "exhaustedNoDate": "내 팀({team})이 이번 달 AI 할당량을 모두 사용했습니다. AI 기능은 갱신될 때까지 일시 중지되며, 추적은 계속됩니다.",
+      "askAdmin": "늘리려면 워크스페이스의 관리자에게 문의하세요.",
+      "changeShare": "할당량 변경"
     }
   },
   "chatBudget": {
@@ -24864,7 +24871,9 @@
       "columns": {
         "team": "팀",
         "members": "구성원",
-        "brands": "브랜드"
+        "brands": "브랜드",
+        "aiShare": "AI 할당량",
+        "used": "이번 기간 사용량"
       },
       "noTeamRow": "팀이 없는 사람",
       "ownBrands": "각자의 브랜드",
@@ -24898,7 +24907,12 @@
         "created": "팀을 만들었습니다",
         "saved": "팀을 저장했습니다",
         "deleted": "팀을 삭제했습니다",
-        "failed": "팀을 저장하지 못했습니다. 다시 시도해 주세요."
+        "failed": "팀을 저장하지 못했습니다. 다시 시도해 주세요.",
+        "share": "AI 사용량 할당",
+        "shareTip": "이 팀의 구성원이 사용할 수 있는 워크스페이스 월간 AI 사용량의 최대치입니다: Improve, Content Editor, Action Center 작업 및 Chat.",
+        "shareTipTotal": "모든 팀을 합쳐 최대 100%까지 나눌 수 있습니다. 자체 할당량을 두지 않으려면 비워 두세요.",
+        "sharePlaceholder": "없음",
+        "shareFree": "최대 {percent}%가 남아 있습니다"
       },
       "errors": {
         "invalid": "팀 이름과 브랜드를 확인하세요.",
@@ -24907,8 +24921,12 @@
         "not_found": "이 팀은 더 이상 없습니다. 페이지를 새로고침하세요.",
         "plan": "팀은 Enterprise 및 에이전시 요금제에서 제공됩니다.",
         "no_brands": "브랜드를 하나 이상 고르세요.",
-        "member_not_found": "이 사람은 더 이상 워크스페이스에 없습니다."
-      }
+        "member_not_found": "이 사람은 더 이상 워크스페이스에 없습니다.",
+        "share_total": "팀 AI 할당량의 합계가 100%를 넘습니다. 먼저 다른 팀의 할당량을 줄이세요."
+      },
+      "leadShare": "AI 할당량이 있는 팀의 구성원은 워크스페이스 월간 AI 사용량 중 그 비율까지 사용할 수 있습니다. 모두 사용하면 기간이 갱신될 때까지 AI 기능이 일시 중지되며, 추적은 중지되지 않습니다.",
+      "noShare": "없음",
+      "ofShare": "할당량의 {percent}"
     },
     "teamErrors": {
       "invalid_email": "유효한 이메일 주소를 입력해 주세요.",
