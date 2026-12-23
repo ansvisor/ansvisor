@@ -19,7 +19,7 @@ const { GRACE_DAYS, mailPitch, renderPitchEmail, sweepPitchProjects } =
   await import('./pitch-sweep.js');
 
 /**
- * Pitch projects (00669): each hour the ended ones stop, their three e-mails
+ * Pitch projects (00677): each hour the ended ones stop, their three e-mails
  * go once each, and the unconverted ones are deleted GRACE_DAYS after their
  * end. A converted pitch is never touched. The tables are a stand-in.
  */

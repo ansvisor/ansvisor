@@ -5,7 +5,7 @@ import { PITCH_PROMPT_CAP } from '@/lib/pitch-projects';
 import { brandPromptRoom, pitchShareLinkExpiry } from './pitch-usage';
 
 /**
- * Pitch projects (00669): a pitch's share link ends no later than the pitch
+ * Pitch projects (00677): a pitch's share link ends no later than the pitch
  * is deleted, and its prompts are measured against its own allowance.
  * Supabase is a stand-in.
  */
