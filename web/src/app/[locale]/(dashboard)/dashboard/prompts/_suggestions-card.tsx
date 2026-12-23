@@ -71,6 +71,7 @@ import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import { readUrlChoice, readUrlParam } from '@/lib/url-state';
 import {
   getPromptSuggestions,
+  readAllPromptSuggestions,
   refreshPromptSuggestions,
   topUpPromptSuggestions,
   acceptSuggestion,
@@ -93,7 +94,6 @@ import {
   fromChatGptFollowUps,
   fromCatalog,
   fromKeywordImport,
-  fromYourData,
   keywordImportSourceData,
   gaSourceData,
   gscSourceData,
@@ -130,6 +130,14 @@ import { useFailureToast } from '@/hooks/use-failure-toast';
 import type { PromptAddFailureCode } from '@/lib/actions/prompt';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { SuggestionsLoadError } from './_suggestions-load-error';
+import {
+  SUGGESTION_EXPORT_HEADERS,
+  SUGGESTION_SOURCE_FILTERS,
+  matchesSuggestionFilters,
+  suggestionExportRows,
+  type SuggestionSourceFilter,
+} from '@/lib/prompts/suggestion-export';
+import type { ExportTable } from '@/components/google-sheets-export';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
@@ -410,29 +418,8 @@ function SourceBadges({
   );
 }
 
-/** Which data source a row carries, for the source filter. */
-type SourceFilter =
-  | 'all'
-  | 'data'
-  | 'gsc'
-  | 'ga'
-  | 'shopping'
-  | 'business_hub'
-  | 'chatgpt'
-  | 'keyword_import'
-  | 'agents';
-
-const SOURCE_FILTERS: SourceFilter[] = [
-  'all',
-  'data',
-  'gsc',
-  'ga',
-  'shopping',
-  'business_hub',
-  'chatgpt',
-  'keyword_import',
-  'agents',
-];
+type SourceFilter = SuggestionSourceFilter;
+const SOURCE_FILTERS = SUGGESTION_SOURCE_FILTERS;
 
 // Each filter's label, under prompts.suggestions; Shopping's and Business
 // Hub's and ChatGPT follow-ups' have their own (catalog.filter,
@@ -465,7 +452,12 @@ interface Props {
   limitActions?: React.ReactNode;
   /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
+  /** Set to read the list's export (Export CSV), with its filters, while the list is open. */
+  exportRef?: React.RefObject<SuggestionsExporter | null>;
 }
+
+/** Suggestions' Export CSV: every open suggestion the list's filters keep. */
+export type SuggestionsExporter = () => Promise<ExportTable>;
 
 /**
  * Fewer suggestions left than this once one is added, and the API is asked
@@ -532,6 +524,7 @@ export function SuggestionsCard({
   sourceStates,
   limitActions,
   onCountChange,
+  exportRef,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
   const tMarket = useTranslations('marketPicker');
@@ -892,37 +885,17 @@ export function SuggestionsCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suggestions, canManage, isLocked, refreshing, adding]);
 
-  const visible = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return suggestions.filter((s) => {
-      if (stageFilter !== 'all' && s.funnelStage !== stageFilter) return false;
-      // Your own data: Search Console, Analytics and the catalog (owner, 2026-12-22).
-      if (sourceFilter === 'data' && !fromYourData(s) && !fromCatalog(s)) return false;
-      if (sourceFilter === 'gsc' && !gscSourceData(s)) return false;
-      if (sourceFilter === 'ga' && !gaSourceData(s)) return false;
-      if (sourceFilter === 'shopping' && !fromCatalog(s)) return false;
-      if (sourceFilter === 'business_hub' && !fromBusinessHub(s)) return false;
-      if (sourceFilter === 'chatgpt' && !fromChatGptFollowUps(s)) return false;
-      if (sourceFilter === 'keyword_import' && !fromKeywordImport(s)) return false;
-      if (
-        sourceFilter === 'agents' &&
-        (fromYourData(s) ||
-          fromCatalog(s) ||
-          fromBusinessHub(s) ||
-          fromChatGptFollowUps(s) ||
-          fromKeywordImport(s))
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        s.suggestedText.toLowerCase().includes(q) ||
-        (editedTexts[s.id] ?? '').toLowerCase().includes(q) ||
-        (s.topicName ?? '').toLowerCase().includes(q) ||
-        (s.reason ?? '').toLowerCase().includes(q)
-      );
-    });
-  }, [suggestions, sourceFilter, stageFilter, search, editedTexts]);
+  const visible = useMemo(
+    () =>
+      suggestions.filter((s) =>
+        matchesSuggestionFilters(
+          s,
+          { source: sourceFilter, stage: stageFilter, search },
+          editedTexts[s.id],
+        ),
+      ),
+    [suggestions, sourceFilter, stageFilter, search, editedTexts],
+  );
 
   // Each list's first row in the shown list, once it holds more than one.
   const batchAt = useMemo(
@@ -963,6 +936,28 @@ export function SuggestionsCard({
           : key === 'keyword_import'
             ? t('keywordImport.filter')
             : t(SOURCE_FILTER_LABELS[key]);
+
+  // Export CSV in the page's header: every open suggestion of the brand, read
+  // anew past the list's own read, under the filters shown now (source, stage,
+  // search). Set again on each render, so it never holds an old filter.
+  useEffect(() => {
+    if (!exportRef) return undefined;
+    exportRef.current = async () => {
+      const all = await readAllPromptSuggestions(brandId);
+      const rows = suggestionExportRows(
+        all,
+        { source: sourceFilter, stage: stageFilter, search },
+        {
+          sourceLabel: (kind) => (kind === 'agents' ? t('exportAgentsSource') : filterLabel(kind)),
+          editedTexts,
+        },
+      );
+      return { rows, headers: [...SUGGESTION_EXPORT_HEADERS] };
+    };
+    return () => {
+      exportRef.current = null;
+    };
+  });
 
   const notice = useMemo(
     () => sourceNotice(sourceStates, suggestions),

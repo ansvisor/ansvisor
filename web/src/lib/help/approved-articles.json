@@ -5970,7 +5970,9 @@
         "list runs low",
         "fill up suggestions",
         "chatgpt follow-up",
-        "follow-up questions"
+        "follow-up questions",
+        "export csv",
+        "download suggestions"
       ],
       "synonyms": [
         "prompt ideas",
@@ -5991,7 +5993,7 @@
         "chatgpt next questions"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
@@ -6052,6 +6054,10 @@
         {
           "heading": "New lists add up",
           "text": "Suggestions stay until you add, dismiss or clear them. **Find New Prompts** puts its new list on top, under a **New** heading, and your earlier suggestions stay below under **Earlier**, so two lists of 100 make 200. A list keeps up to 500 suggestions waiting; past that, track, dismiss or clear some before finding more. New suggestions don't repeat ones already waiting."
+        },
+        {
+          "heading": "Download the suggestions",
+          "text": "The download icon (**Export CSV**) at the top of the page saves your suggestions as a CSV file. It holds every suggestion waiting for the brand that the sources filter, the stage filter and the search keep, not only the rows on screen, however long the list. Each row gives:\n\n- **prompt**, as edited if you changed it, and its **source**;\n- **topic** and **funnel_stage**;\n- **demand**: high, medium or low compared with the other suggestions waiting, blank when unknown. The file never shows search numbers;\n- **reason**, **created_at** and **status**.\n\nWhen no suggestion is waiting, the icon is faded and says why. **Tracked**'s own icon still saves your tracked prompts."
         },
         {
           "heading": "Where the controls are",

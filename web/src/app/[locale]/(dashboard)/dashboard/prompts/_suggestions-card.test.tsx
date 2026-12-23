@@ -7,7 +7,7 @@ import messages from '../../../../../../messages/en.json';
 import type { PromptSuggestion, TrackAllSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { SuggestionSourceStates } from '@/lib/actions/integrations';
-import { SuggestionsCard } from './_suggestions-card';
+import { SuggestionsCard, type SuggestionsExporter } from './_suggestions-card';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
 
@@ -34,6 +34,7 @@ const actions = vi.hoisted(() => ({
   dismissSuggestions: vi.fn(),
   trackAllSuggestions: vi.fn(),
   suggestPromptsFromBusinessHub: vi.fn(),
+  readAllPromptSuggestions: vi.fn(),
 }));
 vi.mock('@/lib/actions/prompt-suggestions', () => actions);
 
@@ -1921,5 +1922,82 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     await pick(choose);
     expect([...rows()].map((row) => row.textContent)).toHaveLength(1);
     expect(rows()[0].textContent).toContain('Prompt 2');
+  });
+});
+
+describe('SuggestionsCard — Export CSV', () => {
+  const fromHub = (n: number): PromptSuggestion => ({
+    ...suggestion(n),
+    suggestedText: `Hub prompt ${n}`,
+    topicName: 'Coffee Subscriptions',
+    source: 'business_hub',
+    sourceData: { topic: 'office coffee', periodEnd: null, enteredAt: '2026-11-11T09:00:00.000Z' },
+  });
+
+  async function show(search = '') {
+    window.history.replaceState(null, '', `/dashboard/prompts${search}`);
+    actions.getPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: [suggestion(1), fromHub(2)],
+      stale: false,
+    });
+    const exportRef: { current: SuggestionsExporter | null } = { current: null };
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <SuggestionsCard
+            brandId="b1"
+            onAccepted={onAccepted}
+            sourceStates={null}
+            exportRef={exportRef}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    return exportRef;
+  }
+
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it("reads every open suggestion anew, not the list's own read, with each source named", async () => {
+    const exportRef = await show();
+    // The brand holds more than the list read: the export reads them all.
+    actions.readAllPromptSuggestions.mockResolvedValue([
+      suggestion(1),
+      fromHub(2),
+      ...Array.from({ length: 1500 }, (_, i) => suggestion(i + 3)),
+    ]);
+    const table = await exportRef.current!();
+    expect(actions.readAllPromptSuggestions).toHaveBeenCalledWith('b1');
+    expect(table.headers).toEqual([
+      'prompt',
+      'source',
+      'topic',
+      'funnel_stage',
+      'demand',
+      'reason',
+      'created_at',
+      'status',
+    ]);
+    expect(table.rows).toHaveLength(1502);
+    expect(table.rows.slice(0, 2)).toEqual([
+      expect.objectContaining({ prompt: 'Prompt 1', source: 'Ansvisor Agents' }),
+      expect.objectContaining({ prompt: 'Hub prompt 2', source: 'ChatGPT Business Hub' }),
+    ]);
+  });
+
+  it('keeps to the source filter shown', async () => {
+    const exportRef = await show('?source=business_hub');
+    actions.readAllPromptSuggestions.mockResolvedValue([suggestion(1), fromHub(2), fromHub(3)]);
+    const table = await exportRef.current!();
+    expect(table.rows.map((r) => r.prompt)).toEqual(['Hub prompt 2', 'Hub prompt 3']);
+  });
+
+  it('is let go once the list closes', async () => {
+    const exportRef = await show();
+    expect(exportRef.current).not.toBeNull();
+    act(() => root.unmount());
+    expect(exportRef.current).toBeNull();
+    root = createRoot(container);
   });
 });
