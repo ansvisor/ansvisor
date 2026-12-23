@@ -19983,7 +19983,14 @@
       "moreDays": "{count} weitere Tage anzeigen",
       "platformsAnswered": "{count, plural, one {# Plattform} other {# Plattformen}} haben geantwortet"
     },
+    "platformConfirm": {
+      "title": "{count, plural, one {# Prompt} other {# Prompts}} auf diesen Plattformen verfolgen?",
+      "body": "Alle Plattformen Ihres Plans sind ausgewählt. Entfernen Sie die unerwünschten mit ×.",
+      "cancel": "Abbrechen",
+      "confirm": "{count, plural, one {# Prompt verfolgen} other {# Prompts verfolgen}}"
+    },
     "platformChips": {
+      "label": "Verfolgen auf",
       "remove": "{name} entfernen",
       "add": "{name} hinzufügen",
       "none": "Wählen Sie mindestens eine Plattform zum Verfolgen."

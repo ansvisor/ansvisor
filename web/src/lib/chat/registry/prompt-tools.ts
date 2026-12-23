@@ -22,7 +22,7 @@ export const PROMPT_TOOLS = [
     class: 'write',
     area: 'prompts',
     description:
-      "Track new prompts in one of the brand's topics (its id from list_topics; a topic the brand doesn't have is added first, with add_topic). Up to 20 texts, each as a person would ask an AI engine. They're tracked like the brand's newest prompt, at its location; a prompt it already tracks is skipped (partial). When the plan's prompt locations run out, the rest are saved as waiting (the plan is full): listed in `waiting`, not in `added`, not tracked, and they don't start by themselves. Say how many were added and how many are waiting; the person makes room in Tracked Prompts or upgrades.",
+      "Track new prompts in one of the brand's topics (its id from list_topics; a topic the brand doesn't have is added first, with add_topic). Up to 20 texts, each as a person would ask an AI engine. Before calling, tell the person which platforms they'll be tracked on (every one the plan includes, unless they drop some) and pass their pick in `platforms`; left out, every platform the plan includes. Tracked at the brand's location; a prompt it already tracks is skipped (partial). When the plan's prompt locations run out, the rest are saved as waiting (the plan is full): listed in `waiting`, not in `added`, not tracked, and they don't start by themselves. Say how many were added and how many are waiting; the person makes room in Tracked Prompts or upgrades.",
     defaultPolicy: 'ask_full_auto',
     maxPolicy: 'always',
     minRole: 'manager',
@@ -44,11 +44,28 @@ export const PROMPT_TOOLS = [
         .min(1)
         .max(20)
         .describe('The prompts to track, in the words a person would use.'),
+      platforms: z
+        .array(z.string().trim().min(1).max(40))
+        .min(1)
+        .max(20)
+        .optional()
+        .describe(
+          'Platform ids to track them on, as the person picked them (e.g. chatgpt-web, gemini-web). Leave out for every platform the plan includes.',
+        ),
     }),
-    run: (_ctx, input) => addTopicPrompts(input.brand_id, input.topic_id, input.prompts),
+    run: (_ctx, input) =>
+      input.platforms
+        ? addTopicPrompts(input.brand_id, input.topic_id, input.prompts, {
+            platforms: input.platforms,
+          })
+        : addTopicPrompts(input.brand_id, input.topic_id, input.prompts),
     target: async (input) => {
       const topic = await topicName(input.topic_id, input.brand_id);
-      return [topic, listWords(input.prompts)].filter(Boolean).join(' · ') || null;
+      return (
+        [topic, listWords(input.prompts), input.platforms ? listWords(input.platforms) : null]
+          .filter(Boolean)
+          .join(' · ') || null
+      );
     },
     fixture: {
       input: { brand_id: BRAND, topic_id: ITEM, prompts: ['best crm for small teams'] },

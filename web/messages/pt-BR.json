@@ -19978,7 +19978,14 @@
       "moreDays": "Mostrar mais {count} dias",
       "platformsAnswered": "{count, plural, one {# plataforma respondeu} other {# plataformas responderam}}"
     },
+    "platformConfirm": {
+      "title": "Acompanhar {count, plural, one {# prompt} other {# prompts}} nestas plataformas?",
+      "body": "Todas as plataformas do seu plano estão escolhidas. Remova as que não quiser com ×.",
+      "cancel": "Cancelar",
+      "confirm": "{count, plural, one {Acompanhar # prompt} other {Acompanhar # prompts}}"
+    },
     "platformChips": {
+      "label": "Acompanhar em",
       "remove": "Remover {name}",
       "add": "Adicionar {name}",
       "none": "Escolha pelo menos uma plataforma para acompanhar."

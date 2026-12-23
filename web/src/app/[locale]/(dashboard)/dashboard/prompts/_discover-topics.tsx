@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -582,15 +583,20 @@ function IdeaPrompts({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { askPlatforms } = usePlatformConfirm();
   const picked =
     written.kind === 'pick' ? written.prompts.filter((p) => p.ticked && p.text.trim()) : [];
 
   const add = async () => {
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(picked.length);
+    if (!engines) return;
     setAdding(true);
     const result = await addIdeaWithPrompts(
       brandId,
       idea.id,
       picked.map((prompt) => prompt.text),
+      engines,
     ).catch(() => null);
     setAdding(false);
     if (result?.ok) {

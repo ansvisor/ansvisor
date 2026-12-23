@@ -19982,7 +19982,14 @@
       "moreDays": "Mostra altri {count} giorni",
       "platformsAnswered": "{count, plural, one {# piattaforma ha risposto} other {# piattaforme hanno risposto}}"
     },
+    "platformConfirm": {
+      "title": "Monitorare {count, plural, one {# prompt} other {# prompt}} su queste piattaforme?",
+      "body": "Tutte le piattaforme del tuo piano sono scelte. Togli quelle che non vuoi con ×.",
+      "cancel": "Annulla",
+      "confirm": "{count, plural, one {Monitora # prompt} other {Monitora # prompt}}"
+    },
     "platformChips": {
+      "label": "Monitora su",
       "remove": "Rimuovi {name}",
       "add": "Aggiungi {name}",
       "none": "Scegli almeno una piattaforma da monitorare."

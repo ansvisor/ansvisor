@@ -9,6 +9,7 @@ import type { PromptAddFailureCode } from '@/lib/actions/prompt';
 import { acceptSuggestion } from '@/lib/actions/prompt-suggestions';
 import { addPromptTargetUrl } from '@/lib/actions/prompt-workflow';
 import type { DemandLevel } from '@/lib/prompt-demand';
+import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
 import { demandThirds } from '@/lib/prompt-demand-level';
 
 /**
@@ -165,6 +166,7 @@ export async function trackSuggestionForPage(
   brandId: string,
   auditId: string,
   suggestionId: string,
+  engines?: PickedPromptEngines,
 ): Promise<TrackForPageResult> {
   await assertWritable({ brandId });
   const supabase = await createClient();
@@ -180,7 +182,7 @@ export async function trackSuggestionForPage(
   if (!pageUrl) return { error: PAGE_NOT_FOUND };
   if (!suggestion.data) return { error: 'Suggestion not found or already processed' };
 
-  const added = await acceptSuggestion(suggestionId);
+  const added = await acceptSuggestion(suggestionId, cleanPickedEngines(engines));
   if ('error' in added) return added;
   const linked = await addPromptTargetUrl(added.promptId, pageUrl);
   revalidatePath('/dashboard/audit');

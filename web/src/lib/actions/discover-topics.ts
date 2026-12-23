@@ -9,6 +9,7 @@ import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import { TOPIC_PROMPTS, nameKey } from '@/lib/action-center/topic-card';
 import type { TopicPromptCount } from '@/lib/ai-brand-setup';
 import { createTopic } from '@/lib/actions/topic';
+import type { PickedPromptEngines } from '@/lib/prompt-engines';
 import { addTopicPrompts } from '@/lib/actions/prompt';
 
 /**
@@ -142,6 +143,7 @@ export async function addIdeaWithPrompts(
   brandId: string,
   suggestionId: string,
   texts: string[],
+  engines?: PickedPromptEngines,
 ): Promise<AddIdeaResult> {
   try {
     await assertWritable({ brandId });
@@ -174,7 +176,7 @@ export async function addIdeaWithPrompts(
       : await createTopic(brandId, idea.name);
     const madeHere = !existing;
 
-    const result = await addTopicPrompts(brandId, topic.id, list);
+    const result = await addTopicPrompts(brandId, topic.id, list, engines);
     const saved = result.ok ? result.added.length + (result.waiting?.length ?? 0) : 0;
     if (!result.ok || saved === 0) {
       // Both or neither: no empty topic is left behind.

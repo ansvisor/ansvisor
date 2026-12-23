@@ -5576,6 +5576,10 @@
       "title": "Add prompts to track",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "pick platforms",
+        "which platforms",
+        "every add asks",
+        "platform window",
         "track on",
         "bulk import platforms",
         "drop a platform",
@@ -5620,6 +5624,10 @@
         {
           "heading": "Add from suggestions",
           "text": "Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
+        },
+        {
+          "heading": "You pick the platforms every time",
+          "text": "Before any new prompt is tracked, Ansvisor asks which platforms. This covers a suggestion's **+**, **Track All**, **Track** on Opportunities, a Playbook step, Today's cards, a topic's prompt ideas, People Also Ask, a fan-out query, a site audit and a page's prompts on Traffic. A window lists every platform your plan includes, all picked, each a chip. Click a chip's **×** to drop it, or its **+** to bring it back. Nothing is tracked until you click **Track**; **Cancel** adds nothing.\n\nIn Chat, the assistant says which platforms it will use, every one your plan includes unless you drop some, before you approve the add."
         },
         {
           "heading": "When the first results come",

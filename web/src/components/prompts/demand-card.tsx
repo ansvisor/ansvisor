@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, Plug } from 'lucide-react';
@@ -240,16 +241,22 @@ function PaaCard({
   // A brand with no topic yet: Track asks for one first.
   const topicFirst = useTopicFirstDialog();
   const showWaiting = useWaitingForSpotToast();
+  const { askPlatforms } = usePlatformConfirm();
   const paa = demand.paa;
 
   const track = async (question: string) => {
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(1);
+    if (!engines) return;
     setTracking(question);
-    const outcome = await trackDemandQuestion(brandId, question, topic).catch((err: Error) => ({
-      promptIds: [] as string[],
-      error: err.message,
-      code: undefined,
-      alreadyTracked: false,
-    }));
+    const outcome = await trackDemandQuestion(brandId, question, topic, engines).catch(
+      (err: Error) => ({
+        promptIds: [] as string[],
+        error: err.message,
+        code: undefined,
+        alreadyTracked: false,
+      }),
+    );
     setTracking(null);
     if (outcome.promptIds.length > 0 || outcome.alreadyTracked) {
       setTracked((prev) => new Set(prev).add(question));

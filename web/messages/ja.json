@@ -19972,7 +19972,14 @@
       "moreDays": "さらに{count}日分を表示",
       "platformsAnswered": "{count, plural, other {#個のプラットフォーム}}が回答しました"
     },
+    "platformConfirm": {
+      "title": "{count, plural, other {#件のプロンプトをこれらのプラットフォームで追跡しますか？}}",
+      "body": "プランに含まれるすべてのプラットフォームが選択されています。不要なものは×で外してください。",
+      "cancel": "キャンセル",
+      "confirm": "{count, plural, other {#件を追跡}}"
+    },
     "platformChips": {
+      "label": "追跡するプラットフォーム",
       "remove": "{name}を外す",
       "add": "{name}を追加",
       "none": "追跡するプラットフォームを1つ以上選んでください。"

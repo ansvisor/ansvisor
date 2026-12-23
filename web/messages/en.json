@@ -19834,7 +19834,14 @@
       "moreDays": "Show {count} more days",
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} answered"
     },
+    "platformConfirm": {
+      "title": "Track {count, plural, one {# prompt} other {# prompts}} on these platforms?",
+      "body": "Every platform your plan includes is picked. Drop the ones you don't want with ×.",
+      "cancel": "Cancel",
+      "confirm": "Track {count, plural, one {# prompt} other {# prompts}}"
+    },
     "platformChips": {
+      "label": "Track on",
       "remove": "Remove {name}",
       "add": "Add {name}",
       "none": "Pick at least one platform to track on."

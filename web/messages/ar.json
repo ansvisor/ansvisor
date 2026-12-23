@@ -19958,7 +19958,14 @@
       "moreDays": "عرض {count} أيام إضافية",
       "platformsAnswered": "{count, plural, zero {لم تُجب أي منصة} one {أجابت منصة واحدة} two {أجابت منصتان} few {أجابت # منصات} many {أجابت # منصة} other {أجابت # منصة}}"
     },
+    "platformConfirm": {
+      "title": "{count, plural, one {تتبّع # موجّه على هذه المنصات؟} other {تتبّع # موجّهات على هذه المنصات؟}}",
+      "body": "تم اختيار كل المنصات المضمّنة في خطتك. أزل ما لا تريده بالزر ×.",
+      "cancel": "إلغاء",
+      "confirm": "{count, plural, one {تتبّع # موجّه} other {تتبّع # موجّهات}}"
+    },
     "platformChips": {
+      "label": "التتبع على",
       "remove": "إزالة {name}",
       "add": "إضافة {name}",
       "none": "اختر منصة واحدة على الأقل للتتبع."

@@ -136,6 +136,7 @@ import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionText } from './_suggestion-text';
 import { useAllowedEngines } from './_prompt-defaults';
 import { PlatformChips } from '@/components/prompts/platform-chips';
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { ALL_MODELS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import {
   trackSavedWaiting,
@@ -648,6 +649,7 @@ export function SuggestionsCard({
     setConfirmAdd(true);
   };
   const [adding, setAdding] = useState(false);
+  const { askPlatforms } = usePlatformConfirm();
   // The plan's prompt locations left, read once for the card and again after an add.
   const room = usePromptRoom(brandId);
   const tRoom = useTranslations('prompts.room');
@@ -1083,15 +1085,18 @@ export function SuggestionsCard({
     setAdding(false);
   };
 
-  const handleAccept = (s: PromptSuggestion) => {
+  const handleAccept = async (s: PromptSuggestion) => {
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(1);
+    if (!engines) return;
     setPendingId(s.id);
     startTransition(async () => {
       try {
         const edited = editedTexts[s.id];
         const result =
           edited === undefined
-            ? await acceptSuggestion(s.id)
-            : await acceptSuggestion(s.id, { text: edited });
+            ? await acceptSuggestion(s.id, engines)
+            : await acceptSuggestion(s.id, { ...engines, text: edited });
         if ('error' in result) {
           if (isNoTopics(result)) topicFirst.show();
           else toast.error(serverError(result, result.error));

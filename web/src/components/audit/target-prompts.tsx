@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -226,13 +227,22 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
     };
   }, [load]);
 
+  const { askPlatforms } = usePlatformConfirm();
   const data: TargetPrompts | null = read?.ok ? read.targetPrompts : null;
   const kind = targetCopyKind(data?.siteType);
 
   const track = async (suggestion: FittingSuggestion) => {
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(1);
+    if (!engines) return;
     setTrackingId(suggestion.suggestionId);
     try {
-      const result = await trackSuggestionForPage(brandId, auditId, suggestion.suggestionId);
+      const result = await trackSuggestionForPage(
+        brandId,
+        auditId,
+        suggestion.suggestionId,
+        engines,
+      );
       if ('error' in result) {
         toast.error(t('suggested.trackFailed'), {
           description: serverError(result, result.error),

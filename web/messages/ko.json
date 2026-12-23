@@ -19948,7 +19948,14 @@
       "moreDays": "{count}일 더 보기",
       "platformsAnswered": "{count, plural, other {#개 플랫폼}}이 답변함"
     },
+    "platformConfirm": {
+      "title": "{count, plural, other {프롬프트 #개를 이 플랫폼에서 추적할까요?}}",
+      "body": "플랜에 포함된 모든 플랫폼이 선택되어 있습니다. 원하지 않는 플랫폼은 ×로 제거하세요.",
+      "cancel": "취소",
+      "confirm": "{count, plural, other {#개 추적}}"
+    },
     "platformChips": {
+      "label": "추적할 플랫폼",
       "remove": "{name} 제거",
       "add": "{name} 추가",
       "none": "추적할 플랫폼을 하나 이상 선택하세요."

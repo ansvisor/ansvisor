@@ -39,6 +39,21 @@ export function filterByPlan(plan: Plan, platforms: string[], models: string[]) 
 }
 
 /**
+ * What a new prompt is tracked on when nobody picked (owner, 2026-12-23):
+ * every platform the plan includes (the ones with tracking slots where the
+ * plan has them), never another prompt's. No API models unless the plan
+ * names them. The screens ask first and send their pick; this is for the
+ * paths that can't ask (Chat, MCP) and callers that send none.
+ */
+export function planPromptEngines(plan: Plan): { platforms: string[]; models: string[] } {
+  const allowed = promptPlatformsAllowed(plan);
+  const platforms = (allowed ? [...allowed] : ALL_SCRAPERS.map((s) => s.id)).filter(
+    (p) => p !== 'chatgpt-shopping',
+  );
+  return { platforms, models: plan.limits.allowedModels ? [...plan.limits.allowedModels] : [] };
+}
+
+/**
  * Shopping tracking is opt-in per brand (#155). Every prompt write must pass
  * through this: with the pref OFF, `chatgpt-shopping` is stripped no matter
  * where it came from — the pickers offer the full engine list, and inherited
@@ -295,8 +310,9 @@ export type AddTopicPromptsResult =
  * Add prompts to one of a brand's topics (Chat's and MCP's add_prompts,
  * CHAT-20 §9 row 20), after the caller has checked the role. The topic comes
  * first: one of the brand's active topics, by its id (a new one is
- * add_topic's). Each prompt is tracked as the brand's newest active prompt
- * is (its platforms and models, else ChatGPT) at the brand's location,
+ * add_topic's). Each prompt is tracked on `engines` (the platforms the
+ * person picked), else every platform the plan includes (planPromptEngines),
+ * at the brand's location,
  * through importPromptRowsWith. A text the brand already tracks is skipped
  * (the natural key, §11c). `startRuns` submits the tracked ones for their
  * first run and says whether it started; without it they wait for the next
@@ -308,6 +324,7 @@ export async function addTopicPromptsWith(
   topicId: string,
   texts: string[],
   startRuns?: (promptIds: string[]) => Promise<boolean>,
+  engines?: { platforms: string[]; models?: string[] },
 ): Promise<AddTopicPromptsResult> {
   const { data: topic, error: topicError } = await supabase
     .from('topics')
@@ -326,32 +343,18 @@ export async function addTopicPromptsWith(
   }
 
   const sets = await brandSetIds(supabase, brandId);
-  const [existingRead, latestRead] = sets.length
-    ? await Promise.all([
-        supabase.from('prompts').select('text').in('prompt_set_id', sets),
-        supabase
-          .from('prompts')
-          .select('platforms, models')
-          .in('prompt_set_id', sets)
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      ])
-    : [
-        { data: [], error: null },
-        { data: null, error: null },
-      ];
-  const readError = existingRead.error ?? latestRead.error;
-  if (readError) return { ok: false, reason: 'failed', message: readError.message };
+  const existingRead = sets.length
+    ? await supabase.from('prompts').select('text').in('prompt_set_id', sets)
+    : { data: [], error: null };
+  if (existingRead.error) {
+    return { ok: false, reason: 'failed', message: existingRead.error.message };
+  }
 
   const { organizationId, region } = await getBrandContext(supabase, brandId);
-  const latest = latestRead.data as { platforms?: unknown; models?: unknown } | null;
-  const platforms =
-    Array.isArray(latest?.platforms) && latest.platforms.length > 0
-      ? (latest.platforms as string[])
-      : ['chatgpt-web'];
-  const models = Array.isArray(latest?.models) ? (latest.models as string[]) : [];
+  const { platforms, models } =
+    engines && engines.platforms.length + (engines.models?.length ?? 0) > 0
+      ? { platforms: engines.platforms, models: engines.models ?? [] }
+      : planPromptEngines(await getOrgPlan(organizationId, supabase));
   const tracked = new Set(
     ((existingRead.data ?? []) as { text: string }[]).map((p) => textKey(p.text)),
   );

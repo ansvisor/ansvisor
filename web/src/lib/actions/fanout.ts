@@ -4,6 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
 import { addPromptToSet, type PromptAddFailureCode } from '@/lib/actions/prompt';
+import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
+import { getBrandContext, planPromptEngines } from '@/lib/prompt-writes';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { API_BASE_URL } from '@/config/api';
 import { FANOUT_MIN_SILENT_ANSWERS, FANOUT_SHARING_PLATFORMS } from '@/config/fanout-platforms';
 
@@ -590,7 +593,11 @@ export type TrackFanoutResult =
   | { promptId: string; waiting?: true }
   | { error: string; code?: PromptAddFailureCode };
 
-export async function trackFanoutQuery(brandId: string, query: string): Promise<TrackFanoutResult> {
+export async function trackFanoutQuery(
+  brandId: string,
+  query: string,
+  engines?: PickedPromptEngines,
+): Promise<TrackFanoutResult> {
   const supabase = await createClient();
   const text = normalizeQuery(query);
   if (!text) return { error: 'Empty query' };
@@ -606,20 +613,12 @@ export async function trackFanoutQuery(brandId: string, query: string): Promise<
     return { error: 'No prompt set exists for this brand. Create one first.' };
   }
 
-  const { data: defaults } = await supabase
-    .from('prompts')
-    .select('platforms, models')
-    .eq('prompt_set_id', ps.id)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const platforms =
-    Array.isArray(defaults?.platforms) && defaults!.platforms.length > 0
-      ? (defaults!.platforms as string[])
-      : ['chatgpt-web'];
-  const models = Array.isArray(defaults?.models) ? (defaults!.models as string[]) : [];
+  // The platforms picked, else every one the plan includes (owner, 2026-12-23).
+  const { platforms, models } =
+    cleanPickedEngines(engines) ??
+    planPromptEngines(
+      await getOrgPlan((await getBrandContext(supabase, brandId)).organizationId, supabase),
+    );
 
   const created = await addPromptToSet({ promptSetId: ps.id as string, text, platforms, models });
   if ('error' in created) return { error: created.error, code: created.code };

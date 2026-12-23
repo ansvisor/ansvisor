@@ -15,6 +15,7 @@ import { readUserBrandState } from '@/lib/actions/user-brand-state';
 import { acceptTopicSuggestion } from '@/lib/actions/topic-suggestions';
 import { createTopic } from '@/lib/actions/topic';
 import { addTopicPrompts } from '@/lib/actions/prompt';
+import type { PickedPromptEngines } from '@/lib/prompt-engines';
 import {
   TOPIC_PROMPTS,
   accountOldEnough,
@@ -417,6 +418,7 @@ export async function trackTopicPrompts(
   brandId: string,
   topicId: string,
   picks: { ideaId?: string | null; text: string }[],
+  engines?: PickedPromptEngines,
 ): Promise<TrackTopicPromptsResult> {
   await assertWritable({ brandId });
   const list = (Array.isArray(picks) ? picks : [])
@@ -427,6 +429,7 @@ export async function trackTopicPrompts(
     brandId,
     topicId,
     list.map((pick) => pick.text),
+    engines,
   );
   if (!result.ok) return { ok: false, error: result.message };
 

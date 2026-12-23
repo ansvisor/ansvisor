@@ -19921,7 +19921,14 @@
       "moreDays": "再显示 {count} 天",
       "platformsAnswered": "{count, plural, other {# 个平台}}已回答"
     },
+    "platformConfirm": {
+      "title": "{count, plural, other {在这些平台上跟踪 # 条提示词？}}",
+      "body": "已选中您套餐包含的所有平台。用 × 移除不需要的平台。",
+      "cancel": "取消",
+      "confirm": "{count, plural, other {跟踪 # 条}}"
+    },
     "platformChips": {
+      "label": "跟踪平台",
       "remove": "移除 {name}",
       "add": "添加 {name}",
       "none": "请至少选择一个要跟踪的平台。"

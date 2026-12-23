@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Loader2, Plus, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -244,11 +245,15 @@ export function AddPromptsButton({
   const [adding, setAdding] = useState(false);
   const brandId = ctx?.canManage ? ctx.brandId : null;
   const [ids, setIds] = usePromptSuggestionIds(brandId);
+  const { askPlatforms } = usePlatformConfirm();
   const label = useActionLabel(short)('add_prompts');
 
   if (!ctx || !brandId || !ids || ids.length === 0) return <>{fallback}</>;
 
   const addAll = async () => {
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(ids.length);
+    if (!engines) return;
     setAdding(true);
     let added = 0;
     let waiting = 0;
@@ -256,7 +261,7 @@ export function AddPromptsButton({
     let failure: { error: string; code?: string } | null = null;
     try {
       for (let i = 0; i < ids.length && !failure; i += TRACK_BATCH) {
-        const result = await trackSuggestions(ids.slice(i, i + TRACK_BATCH));
+        const result = await trackSuggestions(ids.slice(i, i + TRACK_BATCH), engines);
         added += result.trackedIds.length;
         waiting += result.waitingIds?.length ?? 0;
         handled.push(...result.trackedIds, ...result.skippedIds);

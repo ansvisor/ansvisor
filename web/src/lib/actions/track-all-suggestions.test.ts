@@ -25,7 +25,9 @@ vi.mock('@/lib/activity-log/record', () => ({
 vi.mock('@/lib/prompt-writes', () => ({
   getBrandContext: vi.fn(async () => ({ organizationId: 'o1', region: 'TR' })),
   importPromptRowsWith: importRows,
+  planPromptEngines: vi.fn(() => ({ platforms: ['chatgpt-web', 'gemini-web'], models: [] })),
 }));
+vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan: vi.fn(async () => ({})) }));
 vi.mock('@/lib/topics/suggested-topics', () => ({
   readBrandTopics: vi.fn(async () => ({ byName: new Map(), byId: new Map() })),
   topicForSuggestion: vi.fn(async () => ({
@@ -138,9 +140,9 @@ describe('trackAllSuggestions', () => {
     });
   });
 
-  it("takes the newest prompt's platforms only when none are picked", async () => {
+  it("tracks on every platform the plan includes when none are picked, never a prompt's", async () => {
     await trackAllSuggestions(ids(2));
-    expect(importRows.mock.calls[0][2][0].platforms).toEqual(state.newest.platforms);
+    expect(importRows.mock.calls[0][2][0].platforms).toEqual(['chatgpt-web', 'gemini-web']);
   });
 
   it('refuses an empty pick and more than a full list', async () => {

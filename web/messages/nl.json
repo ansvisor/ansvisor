@@ -19973,7 +19973,14 @@
       "moreDays": "{count} extra dagen tonen",
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} heeft geantwoord"
     },
+    "platformConfirm": {
+      "title": "{count, plural, one {# prompt} other {# prompts}} op deze platforms volgen?",
+      "body": "Alle platforms van je abonnement zijn gekozen. Verwijder wat je niet wilt met ×.",
+      "cancel": "Annuleren",
+      "confirm": "{count, plural, one {# prompt volgen} other {# prompts volgen}}"
+    },
     "platformChips": {
+      "label": "Volgen op",
       "remove": "{name} verwijderen",
       "add": "{name} toevoegen",
       "none": "Kies minstens één platform om op te volgen."

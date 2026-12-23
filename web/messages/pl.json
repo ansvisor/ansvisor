@@ -19967,7 +19967,14 @@
       "moreDays": "Pokaż {count} więcej dni",
       "platformsAnswered": "{count, plural, one {Odpowiedziała # platforma} few {Odpowiedziały # platformy} many {Odpowiedziało # platform} other {Odpowiedziało # platformy}}"
     },
+    "platformConfirm": {
+      "title": "Śledzić {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptów}} na tych platformach?",
+      "body": "Wybrano wszystkie platformy z Twojego planu. Usuń niechciane przyciskiem ×.",
+      "cancel": "Anuluj",
+      "confirm": "{count, plural, one {Śledź # prompt} few {Śledź # prompty} many {Śledź # promptów} other {Śledź # promptów}}"
+    },
     "platformChips": {
+      "label": "Śledź na",
       "remove": "Usuń {name}",
       "add": "Dodaj {name}",
       "none": "Wybierz co najmniej jedną platformę do śledzenia."

@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -120,15 +121,20 @@ export function PagePromptsDialog({
       return next;
     });
 
+  const { askPlatforms } = usePlatformConfirm();
   const track = async () => {
     if (!page || selected.size === 0) return;
     const picked = suggestions.filter((_, i) => selected.has(i));
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(picked.length);
+    if (!engines) return;
     setTracking(true);
     try {
       const result = await trackPagePrompts(
         brandId,
         domain ? pageUrl(domain, page) : null,
         picked.map((s) => ({ text: s.text, topic: s.topic })),
+        engines,
       );
       const open = { label: t('openPrompts'), onClick: () => router.push('/dashboard/prompts') };
       const done = result.promptIds.length;

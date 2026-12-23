@@ -27,7 +27,14 @@ import { NO_CATALOG, type SuggestionFrom } from '@/lib/prompts/suggestion-source
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
-import { getBrandContext, importPromptRowsWith, type ImportPromptRow } from '@/lib/prompt-writes';
+import {
+  getBrandContext,
+  importPromptRowsWith,
+  planPromptEngines,
+  type ImportPromptRow,
+} from '@/lib/prompt-writes';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
+import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
 import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
 import {
   linkSuggestionsToTopic,
@@ -465,8 +472,9 @@ export type AcceptSuggestionResult =
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
 /**
- * Where an accepted suggestion goes: the brand's first prompt set, with the
- * platforms and models of its newest active prompt unless the caller picks.
+ * Where an accepted suggestion goes: the brand's first prompt set, on the
+ * platforms the person picked, else every platform the plan includes
+ * (planPromptEngines; owner, 2026-12-23: never another prompt's).
  */
 async function promptTarget(
   supabase: ServerClient,
@@ -484,23 +492,10 @@ async function promptTarget(
     return { error: 'No prompt set exists for this brand. Create one first.' };
   }
 
-  const { data: defaults } = await supabase
-    .from('prompts')
-    .select('platforms, models')
-    .eq('prompt_set_id', ps.id)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const platforms =
-    options?.platforms ??
-    (Array.isArray(defaults?.platforms) && defaults!.platforms.length > 0
-      ? (defaults!.platforms as string[])
-      : ['chatgpt-web']);
-  const models =
-    options?.models ?? (Array.isArray(defaults?.models) ? (defaults!.models as string[]) : []);
-  return { promptSetId: ps.id, platforms, models };
+  const picked = cleanPickedEngines(options);
+  if (picked) return { promptSetId: ps.id, ...picked };
+  const { organizationId } = await getBrandContext(supabase, brandId);
+  return { promptSetId: ps.id, ...planPromptEngines(await getOrgPlan(organizationId, supabase)) };
 }
 
 /**
@@ -648,7 +643,7 @@ const MAX_TRACK_AT_ONCE = 25;
  */
 export async function trackSuggestions(
   suggestionIds: string[],
-  options?: { texts?: Record<string, string> },
+  options?: { texts?: Record<string, string>; platforms?: string[]; models?: string[] },
 ): Promise<TrackSuggestionsResult> {
   const ids = Array.isArray(suggestionIds)
     ? [...new Set(suggestionIds.filter((id) => typeof id === 'string'))]
@@ -684,7 +679,7 @@ export async function trackSuggestions(
   }
 
   const brandId = [...brandIds][0];
-  const target = await promptTarget(supabase, brandId);
+  const target = await promptTarget(supabase, brandId, options);
   if ('error' in target) return { trackedIds: [], skippedIds, error: target.error };
 
   // Read once: a suggestion's topic is made only when its prompt is added.
@@ -971,6 +966,7 @@ export async function trackPagePrompts(
   brandId: string,
   pageUrl: string | null,
   prompts: { text: string; topic: string }[],
+  engines?: PickedPromptEngines,
 ): Promise<TrackPagePromptsResult> {
   await assertWritable({ brandId });
   const wanted = (Array.isArray(prompts) ? prompts : [])
@@ -979,7 +975,7 @@ export async function trackPagePrompts(
   if (wanted.length === 0) return { promptIds: [], error: 'Pick at least one prompt.' };
 
   const supabase = await createClient();
-  const target = await promptTarget(supabase, brandId);
+  const target = await promptTarget(supabase, brandId, engines);
   if ('error' in target) return { promptIds: [], error: target.error };
 
   const keyOf = (t: string) => t.trim().toLowerCase().replace(/\s+/g, ' ');

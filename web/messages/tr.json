@@ -20100,7 +20100,14 @@
       "moreDays": "{count} gün daha göster",
       "platformsAnswered": "{count, plural, one {# platform} other {# platform}} yanıtladı"
     },
+    "platformConfirm": {
+      "title": "{count, plural, one {# prompt} other {# prompt}} bu platformlarda takip edilsin mi?",
+      "body": "Planınızdaki tüm platformlar seçili. İstemediklerinizi × ile çıkarın.",
+      "cancel": "İptal",
+      "confirm": "{count, plural, one {# prompt'u takip et} other {# prompt'u takip et}}"
+    },
     "platformChips": {
+      "label": "Takip edilecek platformlar",
       "remove": "{name} platformunu çıkar",
       "add": "{name} platformunu ekle",
       "none": "Takip için en az bir platform seçin."
