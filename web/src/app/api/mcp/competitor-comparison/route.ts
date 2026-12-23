@@ -1,6 +1,22 @@
 import { NextResponse } from 'next/server';
 import { authenticateMcpRequest } from '@/lib/mcp-auth';
+import { csvResponse, parseCsvFormat } from '@/lib/api/csv-response';
 import { getCompetitorComparisonFor } from '@/lib/mcp/data';
+
+const CSV_COLUMNS = [
+  'entity',
+  'id',
+  'name',
+  'type',
+  'avg_visibility_score',
+  'total_mentions',
+  'total_citations',
+  'appearance_count',
+  'visible_prompts',
+  'prompt_count',
+  'visibility_rate_pct',
+  'ai_visibility_score',
+];
 
 /**
  * GET /api/mcp/competitor-comparison
@@ -14,6 +30,9 @@ export async function GET(req: Request) {
   if (auth instanceof NextResponse) return auth;
 
   const url = new URL(req.url);
+  const format = parseCsvFormat(url);
+  if (format instanceof NextResponse) return format;
+
   const brandId = url.searchParams.get('brand_id');
   if (!brandId) {
     return NextResponse.json({ error: 'brand_id is required' }, { status: 400 });
@@ -31,6 +50,12 @@ export async function GET(req: Request) {
     });
     if (!result) {
       return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
+    }
+    if (format === 'csv') {
+      return csvResponse(url, 'competitor-comparison', CSV_COLUMNS, [
+        { entity: 'brand', ...result.brand },
+        ...result.competitors.map((c) => ({ entity: 'competitor', id: c.competitor_id, ...c })),
+      ]);
     }
     return NextResponse.json(result);
   } catch (err) {

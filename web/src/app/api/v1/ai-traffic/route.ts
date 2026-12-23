@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { authenticateMcpRequest } from '@/lib/mcp-auth';
+import { csvResponse, parseCsvFormat } from '@/lib/api/csv-response';
 import { getAiTrafficFor } from '@/lib/mcp/data';
+
+const CSV_COLUMNS = ['list', 'name', 'visits'];
 
 /**
  * GET /api/v1/ai-traffic
@@ -15,6 +18,9 @@ export async function GET(req: Request) {
   if (auth instanceof NextResponse) return auth;
 
   const url = new URL(req.url);
+  const format = parseCsvFormat(url);
+  if (format instanceof NextResponse) return format;
+
   const brandId = url.searchParams.get('brand_id');
   if (!brandId) {
     return NextResponse.json({ error: 'brand_id is required' }, { status: 400 });
@@ -28,6 +34,13 @@ export async function GET(req: Request) {
     });
     if (!result) {
       return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
+    }
+    if (format === 'csv') {
+      return csvResponse(url, 'ai-traffic', CSV_COLUMNS, [
+        ...result.platform_breakdown.map((p) => ({ list: 'platform', name: p.platform, ...p })),
+        ...result.top_pages.map((p) => ({ list: 'page', name: p.url, ...p })),
+        ...result.country_breakdown.map((c) => ({ list: 'country', name: c.country, ...c })),
+      ]);
     }
     return NextResponse.json(result);
   } catch (err) {

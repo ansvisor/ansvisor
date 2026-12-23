@@ -640,8 +640,6 @@
       "brandIntro": "Scopri come le piattaforme di IA parlano di te. Inizia scrivendo qui sotto il tuo brand.",
       "descriptionPlaceholder": "Una breve descrizione ci aiuta a generare suggerimenti migliori.",
       "customTopicPlaceholder": "Aggiungi argomento personalizzato...",
-      "marketTitle": "Seleziona il tuo mercato di riferimento",
-      "marketIntro": "Scegli l'area geografica e la lingua del tuo pubblico. Questo ci aiuta a fornire dati più accurati sulla Visibilità IA.",
       "stateHelp": "Localizza le risposte dell'IA in questo stato. Lascia vuoto per risultati a livello nazionale.",
       "languageHelp": "La lingua in cui vengono posti i tuoi prompt. Scegli quella che i tuoi clienti usano con l'IA.",
       "settingUp": "Configurazione in corso...",
@@ -719,10 +717,10 @@
     "steps": {
       "label": "Passo {current} di {total}",
       "brand": "Brand",
-      "market": "Mercato",
       "topics": "Temi",
       "prompts": "Prompt",
       "competitors": "Concorrenti",
+      "feed": "Feed di prodotti",
       "plan": "Piano"
     },
     "setupBar": {
@@ -730,7 +728,7 @@
       "describeBrand": "Descrivi il tuo brand",
       "optional": "(facoltativo)",
       "brandNeeded": "Inserisci il nome del brand e il sito web per continuare",
-      "brandReady": "Pronto: ora scegli il tuo mercato",
+      "brandReady": "Pronto: ora scegli i tuoi temi",
       "topicsSelected": "<b>{count}</b> di {max} argomenti selezionati",
       "topicsSaveFailed": "Impossibile salvare i tuoi argomenti. Riprova.",
       "promptsTicked": "<b>{count}</b> di {cap} prompt selezionati",
@@ -972,6 +970,7 @@
     "insights": "Visibilità",
     "traffic": "Traffico e ricavi IA",
     "ads": "Annunci",
+    "dashboards": "Dashboard",
     "adsEarlyAccess": "Accesso anticipato",
     "prompts": "Prompts",
     "content": "Contenuti",
@@ -1040,6 +1039,25 @@
     "keysMove": "↑↓ muoviti",
     "keysOpen": "Invio apri",
     "keysClose": "Esc chiudi"
+  },
+  "keyboardShortcuts": {
+    "title": "Scorciatoie da tastiera",
+    "description": "Funzionano quando non stai scrivendo in un campo. Le scorciatoie di Chat funzionano anche mentre scrivi.",
+    "then": "poi",
+    "general": {
+      "title": "Ovunque",
+      "help": "Mostra le scorciatoie da tastiera",
+      "search": "Vai alla casella di ricerca della pagina",
+      "prompts": "Apri Prompts",
+      "citations": "Apri Citazioni"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Nascondi o mostra il menu di Chat",
+      "new": "Nuova chat",
+      "search": "Cerca",
+      "panel": "Apri o chiudi Chat accanto alla pagina"
+    }
   },
   "connectAiApps": {
     "menuLabel": "MCP",
@@ -11326,6 +11344,22 @@
       "notScoredTitle": "Non incluso nel punteggio",
       "notScored": "{signals}: mostrato solo a scopo informativo."
     },
+    "comparison": {
+      "title": "Confronta con il precedente",
+      "improved": "Migliorati",
+      "worse": "Peggiorati",
+      "added": "Nuovi segnali",
+      "applicability": "Applicabilità cambiata",
+      "unchanged": "Invariati",
+      "missing": "Non controllato prima",
+      "none": "Nessuno stato dei segnali è cambiato.",
+      "before": "Risultato precedente",
+      "after": "Risultato attuale",
+      "fail": "Non superato",
+      "warn": "Avviso",
+      "na": "Non applicabile",
+      "pass": "Superato"
+    },
     "signalsEvaluated": "segnali valutati",
     "recent": {
       "question": "Audit completato {minutes} min fa. Vuoi aprirlo o eseguire di nuovo l'Audit?",
@@ -18846,6 +18880,71 @@
         "filter": "Domande di follow-up di ChatGPT",
         "tooltip": "ChatGPT ha suggerito «{question}» dopo {count, plural, one {# delle tue risposte monitorate} other {# delle tue risposte monitorate}} negli ultimi 30 giorni. Ansvisor l’ha scritta come un prompt da monitorare."
       },
+      "keywordImport": {
+        "button": "Importa",
+        "filter": "Importazione di parole chiave",
+        "badge": "Importazione di parole chiave",
+        "tooltip": "Scritto per il tuo gruppo di parole chiave «{group}»: {keywords}. Copre {count, plural, one {# parola chiave} other {# parole chiave}} del tuo file.",
+        "title": "Importa parole chiave",
+        "infoLabel": "Informazioni sull’importazione di parole chiave",
+        "info": "Ansvisor raggruppa le tue parole chiave senza AI, poi scrive alcuni prompt per ciascuno dei gruppi più cercati. Nulla viene monitorato finché non lo aggiungi.",
+        "infoLimit": "Ogni importazione scrive prompt per i gruppi principali fino al limite del tuo piano. Scrivi i gruppi successivi più tardi, fino a tre giri al giorno.",
+        "description": "Carica un file di parole chiave dal tuo rank tracker, da Search Console o da Google Ads, oppure incolla un elenco. Lo trasformiamo in prompt da rivedere in Suggerimenti.",
+        "modeFile": "Carica un file",
+        "modePaste": "Incolla un elenco",
+        "dropTitle": "Scegli o trascina un file",
+        "dropHint": "CSV, TSV, TXT o XLSX, fino a 50.000 parole chiave. Le colonne Keyword e Volume vengono trovate automaticamente.",
+        "pastePlaceholder": "Una parola chiave per riga, con il volume mensile dopo una tabulazione se ce l’hai",
+        "unreadable": "Impossibile leggere questo file. Salvalo come CSV o XLSX e riprova.",
+        "noKeywords": "Nessuna parola chiave trovata. Controlla che il file abbia una colonna Keyword o Query.",
+        "summary": "{count, plural, one {# parola chiave pronta da raggruppare} other {# parole chiave pronte da raggruppare}}",
+        "summaryRows": "{rows} righe lette · {repeated, plural, =0 {nessuna ripetizione} one {# ripetizione unita} other {# ripetizioni unite}} · {skipped, plural, =0 {nessuna saltata} one {# saltata} other {# saltate}}",
+        "volumeColumn": "Ordinato in base alla colonna «{column}»",
+        "noVolumeColumn": "Nessuna colonna del volume: i gruppi sono ordinati per numero di parole chiave",
+        "truncated": "{count, plural, one {# riga oltre 50.000 esclusa} other {# righe oltre 50.000 escluse}}",
+        "perGroup": "Prompt per gruppo",
+        "stage": "Fase del funnel",
+        "stageMixed": "Mista",
+        "usageNote": "La scrittura dei prompt conta nell’uso AI di questo mese. Il raggruppamento e il controllo delle ripetizioni non ne consumano.",
+        "cancel": "Annulla",
+        "import": "Importa",
+        "sending": "Invio di {sent} su {total}…",
+        "roundsUsed": "Questo brand ha usato i suoi {count} giri di parole chiave per oggi. Riprova domani.",
+        "doneToast": "{count, plural, one {# prompt scritto} other {# prompt scritti}} dalle tue parole chiave",
+        "runningTitle": "Importazione di {file}",
+        "pastedList": "il tuo elenco",
+        "stepGrouping": "Raggruppamento di {count, plural, one {# parola chiave} other {# parole chiave}}, senza AI…",
+        "stepWriting": "Scrittura dei prompt: {written} gruppi su {groups} completati. Puoi lasciare questa pagina.",
+        "doneTitle": "{count, plural, one {# prompt scritto} other {# prompt scritti}} per {groups, plural, one {# gruppo di parole chiave} other {# gruppi di parole chiave}}",
+        "doneDetail": "{keywords, plural, one {# parola chiave} other {# parole chiave}} in {groups, plural, one {# gruppo} other {# gruppi}} · {covered, plural, =0 {nessuna già monitorata} one {# già coperta dai prompt monitorati} other {# già coperte dai prompt monitorati}}",
+        "stop": "Ferma",
+        "writeNext": "Scrivi i prossimi",
+        "close": "Chiudi",
+        "aiLimit": "L’uso AI di questo mese è esaurito. I prompt scritti finora restano; scrivi il resto al rinnovo o con più uso AI.",
+        "stopped": "Fermato. I prompt scritti finora restano in Suggerimenti.",
+        "failed": "Qualcosa è andato storto durante la scrittura. I prompt scritti finora restano; prova Scrivi i prossimi.",
+        "groupsLeft": "{count, plural, one {# gruppo rimasto} other {# gruppi rimasti}}. Ogni brand scrive fino a {rounds} giri al giorno.",
+        "usage": "Utilizza circa il <b>{estimate}</b> del tuo {trial, select, yes {credito IA di prova} other {utilizzo mensile dell'IA}} · {used} utilizzato finora",
+        "usageSmall": "Utilizza meno dell'<b>1%</b> del tuo {trial, select, yes {credito IA di prova} other {utilizzo mensile dell'IA}} · {used} utilizzato finora",
+        "reviewButton": "Rivedi",
+        "review": {
+          "back": "Indietro",
+          "summary": "{groups, plural, one {# gruppo} other {# gruppi}} · {prompts, plural, one {# prompt} other {# prompt}} da rivedere",
+          "empty": "Non restano prompt da rivedere in questa importazione. Quelli monitorati e ignorati escono da questa vista.",
+          "pickGroup": "Scegli tutti i prompt di {group}",
+          "pickPrompt": "Scegli «{prompt}»",
+          "topicMatched": "il tuo argomento",
+          "topicNew": "nuovo argomento",
+          "groupVolume": "{count, plural, one {# parola chiave} other {# parole chiave}} · {volume} ricerche al mese",
+          "groupSize": "{count, plural, one {# parola chiave} other {# parole chiave}}",
+          "moreKeywords": "+{count} altre",
+          "covers": "Copre: {keywords}",
+          "picked": "{count, plural, one {# prompt scelto} other {# prompt scelti}}",
+          "pickAll": "Scegli tutti",
+          "pickNone": "Azzera",
+          "track": "Monitora"
+        }
+      },
       "edit": {
         "label": "Testo del prompt",
         "save": "Mantieni questo testo",
@@ -19404,6 +19503,22 @@
       "hideFanout": "Nascondi il fan-out di «{prompt}»",
       "toggleColumn": "Mostra fan-out"
     },
+    "findReplace": {
+      "title": "Trova e sostituisci",
+      "description": "Visualizza in anteprima le modifiche ai Prompt selezionati. Lascia vuoto Sostituisci per rimuovere il testo corrispondente.",
+      "find": "Trova",
+      "replace": "Sostituisci",
+      "matchCase": "Maiuscole/minuscole",
+      "wholeWord": "Parola intera",
+      "none": "Nessuna modifica da visualizzare.",
+      "invalid": "Saltato. Usa da 1 a {max} caratteri.",
+      "duplicate": "Saltato. Questo Prompt esiste già o coincide con un'altra modifica.",
+      "cancel": "Annulla",
+      "apply": "Applica ({count})",
+      "saving": "Salvataggio…",
+      "failed": "Salvati {saved}. Impossibile aggiornare {failed}.",
+      "saved": "{saved, plural, one {# Prompt aggiornato} other {# Prompt aggiornati}}."
+    },
     "bulkTags": {
       "bulkButton": "Tag",
       "bulkAdd": "Aggiungi tag",
@@ -19887,6 +20002,15 @@
         "tooLong": "Più lungo di {max} caratteri",
         "duplicate": "Già monitorato o ripetuto nel file"
       },
+      "similar": {
+        "notice": "{count, plural, one {# Prompt valido somiglia} other {# Prompt validi somigliano}} a Prompt che già monitori o elencati sopra. Verranno comunque importati, a meno che tu non li salti.",
+        "label": "Somiglia a: \"{match}\"",
+        "skip": "Salta",
+        "addAnyway": "Aggiungi comunque",
+        "skipped": "Saltato",
+        "skipAll": "Salta tutti i simili",
+        "addAll": "Aggiungi tutti i simili"
+      },
       "downloadNotImported": "Scarica i Prompt non importati (.csv)",
       "downloadErrors": "Scarica gli errori (.csv)",
       "importButton": "Importa {count, plural, one {# Prompt} other {# Prompt}}",
@@ -20094,6 +20218,11 @@
       "saveAndClose": "Salva e chiudi",
       "saveCountAndClose": "Salva {count} e chiudi",
       "duplicate": "Questo Prompt è già monitorato o nell'elenco.",
+      "similar": {
+        "label": "Somiglia a: \"{match}\"",
+        "skip": "Salta",
+        "addAnyway": "Aggiungi comunque"
+      },
       "noneAdded": "Non è stato aggiunto nulla: hai raggiunto il limite del piano, oppure questi Prompt sono già monitorati.",
       "addFailed": "Impossibile aggiungere i Prompt. Riprova.",
       "added": "{count, plural, one {{count} Prompt aggiunto} other {{count} Prompt aggiunti}}",
@@ -24926,8 +25055,6 @@
       },
       "step2": {
         "nationwide": "Nazionale (nessuno stato)",
-        "title": "Seleziona il tuo mercato di riferimento",
-        "subtitle": "Scegli l'area geografica e la lingua utilizzate dal tuo pubblico. Questo ci aiuta a fornire dati di Visibilità IA più accurati.",
         "region": "Regione",
         "state": "Stato (facoltativo)",
         "stateHint": "Localizza le risposte IA per questo stato. Lascia vuoto per risultati a livello nazionale.",
@@ -26541,5 +26668,172 @@
     "openCatalog": "Apri catalogo",
     "failedTitle": "Importazione del catalogo prodotti non riuscita",
     "failedBody": "Non è stato possibile leggere il catalogo. Apri il catalogo per vedere perché."
+  },
+  "dashboards": {
+    "title": "Dashboard",
+    "description": "Raccogli in un unico posto i numeri che riporti, con le schede che usi già.",
+    "dashboard": "Dashboard",
+    "new": "Nuova dashboard",
+    "range": "Periodo",
+    "ranges": {
+      "7d": "7 g",
+      "30d": "30 g",
+      "90d": "90 g",
+      "12m": "12 mesi"
+    },
+    "rangePhrase": {
+      "7d": "ultimi 7 giorni",
+      "30d": "ultimi 30 giorni",
+      "90d": "ultimi 90 giorni",
+      "12m": "ultimi 12 mesi"
+    },
+    "filters": {
+      "topic": "Argomento",
+      "allTopics": "Tutti gli argomenti",
+      "region": "Località",
+      "allRegions": "Tutte le località",
+      "platform": "Piattaforma IA",
+      "allPlatforms": "Tutte le piattaforme"
+    },
+    "visibility": {
+      "private": "Solo tu",
+      "team": "Condivisa con il team"
+    },
+    "empty": {
+      "title": "Raccogli in un unico posto i numeri che riporti",
+      "body": "Ogni widget è una scheda di Visibilità, Citazioni, Menzioni o Traffico IA, con gli stessi numeri. Inizia da un modello.",
+      "templates": "Inizia da un modello"
+    },
+    "noWidgets": "Questa dashboard non ha ancora widget.",
+    "templates": {
+      "board": {
+        "name": "Report settimanale per la direzione",
+        "description": "KPI, andamento della visibilità, share of voice, domini principali, traffico IA"
+      },
+      "competitors": {
+        "name": "Monitoraggio concorrenti",
+        "description": "Andamento della visibilità, share of voice, ripartizione per piattaforma"
+      },
+      "sources": {
+        "name": "Fonti e menzioni",
+        "description": "Domini più citati, andamento delle menzioni, traffico IA"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Andamento della visibilità",
+      "share-of-voice": "Share of voice",
+      "platform-breakdown": "Ripartizione per piattaforma",
+      "cited-domains": "Domini più citati",
+      "mentions-trend": "Andamento delle menzioni",
+      "ai-traffic": "Traffico IA",
+      "note": "Nota"
+    },
+    "widget": {
+      "loadFailed": "Impossibile caricare questo widget.",
+      "retry": "Riprova",
+      "noCompetitors": "Aggiungi concorrenti per confrontare la share of voice.",
+      "noData": "Ancora nessun dato per questo periodo.",
+      "noTraffic": "Ancora nessuna visita da IA in questo periodo."
+    },
+    "errors": {
+      "limit": "Un brand può avere fino a 10 dashboard.",
+      "createFailed": "Impossibile creare la dashboard. Riprova.",
+      "nameRequired": "Dai un nome alla dashboard.",
+      "conflict": "Qualcuno ha salvato questa dashboard mentre la modificavi. Ricarica per vedere la sua versione.",
+      "forbidden": "Non puoi modificare questa dashboard.",
+      "saveFailed": "Impossibile salvare la dashboard. Riprova.",
+      "deleteFailed": "Impossibile eliminare la dashboard. Riprova."
+    },
+    "blank": {
+      "name": "Dashboard vuota",
+      "description": "Parti da zero e aggiungi i widget che vuoi"
+    },
+    "edit": {
+      "start": "Modifica",
+      "name": "Nome della dashboard",
+      "add": "Aggiungi widget",
+      "hint": "Trascina un widget su un altro per spostarlo. I filtri scelti ora vengono salvati come predefiniti di questa dashboard.",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "empty": "Aggiungi un widget per iniziare.",
+      "moveEarlier": "Sposta {widget} prima",
+      "moveLater": "Sposta {widget} dopo",
+      "size": "Dimensione di {widget}",
+      "settings": "Impostazioni di {widget}",
+      "remove": "Rimuovi {widget}"
+    },
+    "sizes": {
+      "third": "Un terzo",
+      "half": "Metà",
+      "twoThirds": "Due terzi",
+      "full": "Larghezza piena"
+    },
+    "settings": {
+      "title": "Impostazioni di {widget}",
+      "description": "Le modifiche si applicano quando salvi la dashboard.",
+      "widgetTitle": "Titolo",
+      "text": "Testo",
+      "range": "Periodo",
+      "followDashboard": "Segui la dashboard",
+      "metric": "Metrica",
+      "scope": "Fonti",
+      "rows": "Righe",
+      "apply": "Applica"
+    },
+    "scopes": {
+      "all": "Tutte le fonti",
+      "own": "Il tuo sito",
+      "competitors": "Concorrenti",
+      "third_party": "Siti di terze parti"
+    },
+    "widgetHelp": {
+      "kpi": "Un numero dalla panoramica Visibilità",
+      "visibility-trend": "Il tuo punteggio nel tempo, con i concorrenti",
+      "share-of-voice": "Tu contro i tuoi concorrenti",
+      "platform-breakdown": "I tuoi numeri su ogni piattaforma IA",
+      "cited-domains": "I siti più citati dalle risposte IA",
+      "mentions-trend": "Risposte che nominano il tuo brand, nel tempo",
+      "ai-traffic": "Visite al tuo sito dalle piattaforme IA",
+      "note": "Una tua breve nota"
+    },
+    "csv": {
+      "download": "Scarica {widget} in CSV"
+    },
+    "menu": "Altro per {name}",
+    "delete": {
+      "action": "Elimina dashboard",
+      "title": "Eliminare «{name}»?",
+      "body": "La dashboard e il suo layout vengono eliminati per tutti quelli che la vedono. I tuoi dati restano invariati."
+    },
+    "saved": "Dashboard salvata",
+    "deleted": "Dashboard eliminata",
+    "reload": "Ricarica",
+    "public": {
+      "metaTitle": "Dashboard condivisa",
+      "unavailableTitle": "Questo link alla dashboard non funziona",
+      "unavailableBody": "Potrebbe essere scaduto o disattivato. Chiedi un nuovo link a chi te l’ha inviato.",
+      "failedTitle": "Impossibile aprire questa dashboard",
+      "failedBody": "Qualcosa è andato storto da parte nostra. Riprova tra qualche minuto.",
+      "byAnsvisor": "Dashboard creata con Ansvisor"
+    },
+    "share": {
+      "open": "Link pubblico",
+      "title": "Condividi un link pubblico",
+      "description": "Chiunque abbia il link vede questa dashboard con dati aggiornati, senza accedere, finché non scade o lo disattivi. Non vede nient’altro del tuo workspace.",
+      "ranges": "Periodi che chi guarda può scegliere",
+      "opensOn": "Si apre su",
+      "allowCsv": "Consenti download CSV",
+      "links": "Link a questa dashboard",
+      "notAllowed": "Solo gli amministratori e i gestori con accesso a questo brand possono condividerne le dashboard.",
+      "summary": "Periodi: {ranges}",
+      "csvOn": "CSV consentito"
+    },
+    "team": {
+      "share": "Condividi con il team",
+      "makePrivate": "Rendi privata",
+      "shared": "Condivisa con il tuo team",
+      "private": "Ora solo tu vedi questa dashboard"
+    }
   }
 }

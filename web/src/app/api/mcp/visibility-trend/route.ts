@@ -1,6 +1,17 @@
 import { NextResponse } from 'next/server';
 import { authenticateMcpRequest } from '@/lib/mcp-auth';
+import { csvResponse, parseCsvFormat } from '@/lib/api/csv-response';
 import { getVisibilityTrendFor, type VisibilityTrendGranularity } from '@/lib/mcp/data';
+
+const CSV_COLUMNS = [
+  'date',
+  'result_count',
+  'avg_visibility_score',
+  'total_mentions',
+  'total_citations',
+  'avg_competitor_score',
+  'ai_visibility_score',
+];
 
 /**
  * GET /api/mcp/visibility-trend
@@ -15,6 +26,9 @@ export async function GET(req: Request) {
   if (auth instanceof NextResponse) return auth;
 
   const url = new URL(req.url);
+  const format = parseCsvFormat(url);
+  if (format instanceof NextResponse) return format;
+
   const brandId = url.searchParams.get('brand_id');
   if (!brandId) {
     return NextResponse.json({ error: 'brand_id is required' }, { status: 400 });
@@ -41,6 +55,9 @@ export async function GET(req: Request) {
     });
     if (!result) {
       return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
+    }
+    if (format === 'csv') {
+      return csvResponse(url, 'visibility-trend', CSV_COLUMNS, result.buckets);
     }
     return NextResponse.json(result);
   } catch (err) {

@@ -42,6 +42,7 @@ describe('the menu’s sections', () => {
       'competitors',
       'traffic',
       'ads',
+      'dashboards',
       'action-center',
       'agents',
       'content',
