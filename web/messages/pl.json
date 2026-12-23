@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Czy nadal tu jesteś?",
+    "body": "Od dłuższego czasu nic nie robisz. Ze względów bezpieczeństwa zostaniesz wylogowany za <time></time>.",
+    "signOut": "Wyloguj",
+    "stay": "Pozostań zalogowany"
+  },
   "sheets": {
     "name": "Arkusze Google",
     "description": "Twoje własne konto Google do wysyłania przefiltrowanych raportów na Twój Dysk. Tylko Ty możesz z niego korzystać.",
@@ -11942,6 +11948,7 @@
         "generic": "Coś poszło nie tak. Spróbuj ponownie."
       }
     },
+    "signedOutIdle": "Wylogowano Cię po okresie bezczynności. Zaloguj się ponownie, aby wrócić na stronę, na której byłeś.",
     "sso": {
       "link": "Kontynuuj z kontem firmowym (SSO)",
       "found": "{domain} loguje się kontem firmowym. Hasło nie jest potrzebne: przejdziesz na stronę logowania swojej firmy i wrócisz do Ansvisor.",
@@ -22960,8 +22967,32 @@
     "team": "Zespół",
     "rolesAccess": "Role i dostęp",
     "teamRolesAccess": "Zespół, role i dostęp",
+    "idleSignOut": {
+      "title": "Wylogowanie po bezczynności",
+      "description": "Osoby nieaktywne przez pewien czas są wylogowywane, więc pozostawiony komputer nie zostawia otwartej przestrzeni roboczej.",
+      "on": "Włączone",
+      "off": "Wyłączone",
+      "label": "Wyloguj po takim czasie bez aktywności",
+      "hint": "Dotyczy wszystkich, także Adminów. Ruch myszą, pisanie, przewijanie lub dotyk w dowolnej karcie Ansvisor to aktywność; praca w jednej karcie utrzymuje otwarte wszystkie karty danej osoby.",
+      "duration": "{minutes, select, 15 {15 minut} 30 {30 minut} 60 {1 godzina} 120 {2 godziny} 240 {4 godziny} 480 {8 godzin} 720 {12 godzin} other {{minutes} min}}",
+      "note": "Ostrzeżenie pojawia się 1 minutę wcześniej i można wybrać „Pozostań zalogowany”. Wylogowanie kończy sesję tylko w tej przeglądarce. Klucze API i połączenia MCP nie są objęte.",
+      "applies": "Otwarte sesje stosują to od następnej strony, licząc od ostatniej aktywności każdej osoby.",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano",
+      "planOnly": "W planach Enterprise i agencyjnych",
+      "planOnlyHint": "Zmień plan na wyższy lub porozmawiaj z naszym działem sprzedaży.",
+      "comparePlans": "Porównaj plany",
+      "errors": {
+        "not_admin": "Tylko Admini mogą to zmienić.",
+        "plan": "Twój plan tego nie obejmuje.",
+        "invalid": "Wybierz jeden z podanych czasów.",
+        "failed": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    },
     "teamViews": {
-      "sso": "Logowanie (SSO)",
+      "sso": "Logowanie i bezpieczeństwo",
       "label": "Widoki zespołu",
       "members": "Członkowie",
       "roles": "Role i uprawnienia",
@@ -23224,6 +23255,8 @@
           "role_changed": "Zmieniono rolę {member} na {role}",
           "brand_access_changed": "Zmieniono dostęp {member} do marek",
           "custom_role_created": "Utworzył(a) rolę niestandardową",
+          "idle_sign_out_changed": "Ustawił(a) wylogowanie po bezczynności",
+          "idle_sign_out_off": "Wyłączył(a) wylogowanie po bezczynności",
           "custom_role_updated": "Zmienił(a) rolę niestandardową",
           "custom_role_deleted": "Usunął(-ęła) rolę niestandardową",
           "team_created": "Utworzono zespół",
@@ -25321,8 +25354,8 @@
       "lead": "Gdy ktoś dołącza lub odchodzi w Okta albo Microsoft Entra ID, jego dostęp do Ansvisor też się zmienia. Grupy mogą ustalać zespół i rolę.",
       "steps": {
         "sso": "Najpierw połącz logowanie kontem firmowym",
-        "ssoText": "SCIM dodaje osoby, które potem logują się przez Twoją firmę. Poproś nas o połączenie w sekcji Logowanie (SSO).",
-        "openSso": "Otwórz Logowanie (SSO)",
+        "ssoText": "SCIM dodaje osoby, które potem logują się przez Twoją firmę. Poproś nas o połączenie w sekcji Logowanie i bezpieczeństwo.",
+        "openSso": "Otwórz Logowanie i bezpieczeństwo",
         "token": "Utwórz token SCIM",
         "groups": "Przypisz grupy do zespołów i ról"
       },
@@ -25371,7 +25404,7 @@
         "title": "Grupy",
         "tipMapped": "Grupy, które dostawca tożsamości wysyła do Ansvisor. Zmapowana grupa ustala zespół i rolę swoich osób.",
         "tipOrder": "Osoba w kilku zmapowanych grupach dostaje tę najwyżej na liście (1 pierwsza).",
-        "tipUnmapped": "Osoby spoza zmapowanych grup dostają rolę pierwszego logowania z sekcji Logowanie (SSO).",
+        "tipUnmapped": "Osoby spoza zmapowanych grup dostają rolę pierwszego logowania z sekcji Logowanie i bezpieczeństwo.",
         "pushed": "{count, plural, one {Wysłane grupy: #} few {Wysłane grupy: #} many {Wysłane grupy: #} other {Wysłane grupy: #}}",
         "loading": "Ładowanie grup…",
         "empty": "Nie ma jeszcze grup. Przypisz grupy do Ansvisor u dostawcy tożsamości i wyślij je.",

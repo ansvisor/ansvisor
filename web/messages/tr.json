@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Hâlâ burada mısınız?",
+    "body": "Bir süredir işlem yapmadınız. Çalışma alanınızın güvenlik ayarı gereği <time></time> sonra çıkış yapılacak.",
+    "signOut": "Çıkış yap",
+    "stay": "Oturumda kal"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Filtrelenmiş raporları Drive'ınıza göndermek için kendi Google hesabınız. Yalnızca siz kullanabilirsiniz.",
@@ -11945,6 +11951,7 @@
         "generic": "Bir şeyler ters gitti. Tekrar deneyin."
       }
     },
+    "signedOutIdle": "Bir süre işlem yapılmadığı için çıkış yaptınız. Tekrar girince kaldığınız sayfaya dönersiniz.",
     "sso": {
       "link": "Şirket hesabıyla devam et (SSO)",
       "found": "{domain} şirket hesabıyla giriş kullanıyor. Şifre gerekmez; şirketinizin giriş sayfasına gidip Ansvisor'a döneceksiniz.",
@@ -23130,8 +23137,32 @@
     "team": "Ekip",
     "rolesAccess": "Roller ve erişim",
     "teamRolesAccess": "Ekip, roller ve erişim",
+    "idleSignOut": {
+      "title": "Hareketsizlikte çıkış",
+      "description": "Bir süre işlem yapmayan kişinin oturumu kapanır; masada açık bırakılan bir bilgisayarda çalışma alanınız açık kalmaz.",
+      "on": "Açık",
+      "off": "Kapalı",
+      "label": "Şu kadar işlem yapılmazsa çıkış yap",
+      "hint": "Herkes için geçerli, Admin'ler dahil. Ansvisor sekmelerinden birinde fareyi oynatmak, yazmak, kaydırmak ya da dokunmak işlem sayılır; birinde çalışan kişinin bütün sekmeleri açık kalır.",
+      "duration": "{minutes, select, 15 {15 dakika} 30 {30 dakika} 60 {1 saat} 120 {2 saat} 240 {4 saat} 480 {8 saat} 720 {12 saat} other {{minutes} dakika}}",
+      "note": "Süre dolmadan 1 dakika önce bir uyarı çıkar, kişi “Oturumda kal” diyebilir. Çıkış yalnızca o tarayıcıdaki oturumu kapatır. API anahtarları ve MCP bağlantıları bu ayardan etkilenmez.",
+      "applies": "Açık oturumlar bir sonraki sayfadan itibaren uyar; süre kişinin son işleminden sayılır.",
+      "cancel": "Vazgeç",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Kaydedildi",
+      "planOnly": "Enterprise ve ajans planlarında",
+      "planOnlyHint": "Planınızı yükseltin ya da satış ekibimizle konuşun.",
+      "comparePlans": "Planları karşılaştır",
+      "errors": {
+        "not_admin": "Bunu yalnızca Admin'ler değiştirebilir.",
+        "plan": "Planınızda bu yok.",
+        "invalid": "Listedeki sürelerden birini seçin.",
+        "failed": "Kaydedilemedi. Tekrar deneyin."
+      }
+    },
     "teamViews": {
-      "sso": "Giriş (SSO)",
+      "sso": "Giriş ve güvenlik",
       "label": "Ekip görünümleri",
       "members": "Üyeler",
       "roles": "Roller ve izinler",
@@ -23394,6 +23425,8 @@
           "role_changed": "{member} için rolü {role} olarak değiştirdi",
           "brand_access_changed": "{member} için marka erişimini değiştirdi",
           "custom_role_created": "Özel rol oluşturdu",
+          "idle_sign_out_changed": "Hareketsizlikte çıkış süresini ayarladı",
+          "idle_sign_out_off": "Hareketsizlikte çıkışı kapattı",
           "custom_role_updated": "Özel rolü değiştirdi",
           "custom_role_deleted": "Özel rolü sildi",
           "team_created": "Ekip oluşturdu",
@@ -25491,8 +25524,8 @@
       "lead": "Biri Okta'da veya Microsoft Entra ID'de katılınca ya da ayrılınca Ansvisor erişimi de buna uyar. Gruplar ekibi ve rolü belirleyebilir.",
       "steps": {
         "sso": "Önce şirket hesabıyla girişi bağlayın",
-        "ssoText": "SCIM, şirketiniz üzerinden giriş yapacak kişileri ekler. Giriş (SSO) bölümünden bağlamamızı isteyin.",
-        "openSso": "Giriş (SSO)'yu aç",
+        "ssoText": "SCIM, şirketiniz üzerinden giriş yapacak kişileri ekler. Giriş ve güvenlik bölümünden bağlamamızı isteyin.",
+        "openSso": "Giriş ve güvenlik'i aç",
         "token": "SCIM token'ı oluşturun",
         "groups": "Grupları ekiplerle ve rollerle eşleyin"
       },
@@ -25541,7 +25574,7 @@
         "title": "Gruplar",
         "tipMapped": "Kimlik sağlayıcınızın Ansvisor’a gönderdiği gruplar. Eşlenen bir grup, kişilerinin ekibini ve rolünü belirler.",
         "tipOrder": "Birden fazla eşlenmiş gruptaki kişi, listede en üstteki grubunkini alır (1 ilk).",
-        "tipUnmapped": "Eşlenmiş bir grupta olmayan kişiler, Giriş (SSO) bölümündeki ilk giriş rolünü alır.",
+        "tipUnmapped": "Eşlenmiş bir grupta olmayan kişiler, Giriş ve güvenlik bölümündeki ilk giriş rolünü alır.",
         "pushed": "{count, plural, other {# grup gönderildi}}",
         "loading": "Gruplar yükleniyor…",
         "empty": "Henüz grup yok. Kimlik sağlayıcınızda grupları Ansvisor’a atayın ve gönderin.",

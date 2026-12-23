@@ -33,6 +33,12 @@ const ssoSettings = vi.hoisted(() => ({
   saveSsoSettings: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/sso-settings', () => ssoSettings);
+// Sign-out after inactivity (00678): in the same tab, for every Admin.
+const idleSettings = vi.hoisted(() => ({
+  getIdleSignOutSettings: vi.fn(async (): Promise<unknown> => null),
+  saveIdleSignOut: vi.fn(async () => ({ ok: true })),
+}));
+vi.mock('@/lib/actions/idle-sign-out', () => idleSettings);
 // Provisioning (SCIM, 00674): its tab shows on the same plans.
 const scimSettings = vi.hoisted(() => ({
   getScimSettings: vi.fn(async (): Promise<unknown> => null),
@@ -716,11 +722,11 @@ describe('TeamSection: company sign-in (00639)', () => {
     brands: [{ id: 'b1', name: 'Acme' }],
   };
 
-  it('shows Sign-in (SSO) to an Admin of a plan with it, and saves Only company sign-in', async () => {
+  it('shows Sign-in & security to an Admin of a plan with it, and saves Only company sign-in', async () => {
     ssoSettings.getSsoSettings.mockResolvedValue(SSO);
     await render(false, true);
     const tab = [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-      (el) => el.textContent === 'Sign-in (SSO)',
+      (el) => el.textContent === 'Sign-in & security',
     )!;
     await act(async () => {
       tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
@@ -743,7 +749,21 @@ describe('TeamSection: company sign-in (00639)', () => {
     ssoSettings.getSsoSettings.mockResolvedValue({ ...SSO, allowed: false });
     await render(false, true);
     const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
-    expect(tabs.some((text) => text?.includes('SSO'))).toBe(false);
+    expect(tabs.some((text) => text?.includes('security'))).toBe(false);
+  });
+
+  it('shows the tab for sign-out after inactivity alone, locked without the plan', async () => {
+    ssoSettings.getSsoSettings.mockResolvedValue({ ...SSO, allowed: false });
+    idleSettings.getIdleSignOutSettings.mockResolvedValueOnce({ allowed: false, minutes: null });
+    window.history.replaceState(null, '', '/dashboard/settings/roles-access?view=sso');
+    await render(false, true);
+    const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
+    expect(tabs).toContain('Sign-in & security');
+    expect(document.querySelector('[data-slot="idle-sign-out"]')?.textContent).toContain(
+      'On Enterprise and agency plans',
+    );
+    expect(document.body.textContent).not.toContain('Only company sign-in');
+    window.history.replaceState(null, '', '/');
   });
 });
 

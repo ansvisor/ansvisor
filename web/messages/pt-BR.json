@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Você ainda está aí?",
+    "body": "Você está sem atividade há um tempo. Pela segurança do seu workspace, você será desconectado em <time></time>.",
+    "signOut": "Sair",
+    "stay": "Continuar conectado"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Sua própria conta do Google, para enviar relatórios filtrados ao seu Drive. Só você pode usá-la.",
@@ -11953,6 +11959,7 @@
         "generic": "Algo deu errado. Tente de novo."
       }
     },
+    "signedOutIdle": "Você foi desconectado após um período de inatividade. Entre novamente para voltar à página em que estava.",
     "sso": {
       "link": "Continuar com conta da empresa (SSO)",
       "found": "{domain} entra com uma conta da empresa. Não precisa de senha: você vai para a página de login da sua empresa e volta para o Ansvisor.",
@@ -22971,8 +22978,32 @@
     "team": "Equipe",
     "rolesAccess": "Funções e acesso",
     "teamRolesAccess": "Equipe, funções e acesso",
+    "idleSignOut": {
+      "title": "Sair por inatividade",
+      "description": "Quem fica inativo por um tempo é desconectado, assim um computador deixado aberto não deixa seu workspace aberto.",
+      "on": "Ativado",
+      "off": "Desativado",
+      "label": "Sair após este tempo sem atividade",
+      "hint": "Vale para todos, Admins incluídos. Mover o mouse, digitar, rolar ou tocar em qualquer aba do Ansvisor conta como atividade; trabalhar em uma aba mantém todas as abas da pessoa abertas.",
+      "duration": "{minutes, select, 15 {15 minutos} 30 {30 minutos} 60 {1 hora} 120 {2 horas} 240 {4 horas} 480 {8 horas} 720 {12 horas} other {{minutes} minutos}}",
+      "note": "Um aviso aparece 1 minuto antes e a pessoa pode escolher “Continuar conectado”. Sair encerra apenas a sessão naquele navegador. Chaves de API e conexões MCP não são afetadas.",
+      "applies": "Sessões abertas passam a seguir a partir da próxima página, contando da última atividade de cada pessoa.",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Salvo",
+      "planOnly": "Nos planos Enterprise e de agência",
+      "planOnlyHint": "Faça upgrade do plano ou fale com nossa equipe de vendas.",
+      "comparePlans": "Comparar planos",
+      "errors": {
+        "not_admin": "Somente Admins podem alterar isso.",
+        "plan": "Seu plano não inclui isso.",
+        "invalid": "Escolha um dos tempos da lista.",
+        "failed": "Não foi possível salvar. Tente novamente."
+      }
+    },
     "teamViews": {
-      "sso": "Login (SSO)",
+      "sso": "Login e segurança",
       "label": "Visões da equipe",
       "members": "Membros",
       "roles": "Funções e permissões",
@@ -23235,6 +23266,8 @@
           "role_changed": "Mudou a função de {member} para {role}",
           "brand_access_changed": "Mudou o acesso a marcas de {member}",
           "custom_role_created": "Criou uma função personalizada",
+          "idle_sign_out_changed": "Definiu a saída por inatividade",
+          "idle_sign_out_off": "Desativou a saída por inatividade",
           "custom_role_updated": "Alterou uma função personalizada",
           "custom_role_deleted": "Excluiu uma função personalizada",
           "team_created": "Criou uma equipe",
@@ -25332,8 +25365,8 @@
       "lead": "Quando alguém entra ou sai no Okta ou no Microsoft Entra ID, o acesso ao Ansvisor acompanha. Grupos podem definir a equipe e a função.",
       "steps": {
         "sso": "Conecte primeiro o login com conta da empresa",
-        "ssoText": "O SCIM adiciona pessoas que depois fazem login pela sua empresa. Peça para conectarmos em Login (SSO).",
-        "openSso": "Abrir Login (SSO)",
+        "ssoText": "O SCIM adiciona pessoas que depois fazem login pela sua empresa. Peça para conectarmos em Login e segurança.",
+        "openSso": "Abrir Login e segurança",
         "token": "Criar um token SCIM",
         "groups": "Associar grupos a equipes e funções"
       },
@@ -25382,7 +25415,7 @@
         "title": "Grupos",
         "tipMapped": "Grupos que seu provedor de identidade envia ao Ansvisor. Um grupo mapeado define a equipe e a função das pessoas dele.",
         "tipOrder": "Quem está em vários grupos mapeados recebe o mais alto da lista (1 primeiro).",
-        "tipUnmapped": "Pessoas sem grupo mapeado recebem a função do primeiro login definida em Login (SSO).",
+        "tipUnmapped": "Pessoas sem grupo mapeado recebem a função do primeiro login definida em Login e segurança.",
         "pushed": "{count, plural, one {# grupo enviado} other {# grupos enviados}}",
         "loading": "Carregando grupos…",
         "empty": "Ainda não há grupos. Atribua grupos ao Ansvisor no seu provedor de identidade e envie-os.",

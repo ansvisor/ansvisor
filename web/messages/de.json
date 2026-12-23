@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Sind Sie noch da?",
+    "body": "Sie waren eine Weile inaktiv. Aus Sicherheitsgründen werden Sie in <time></time> abgemeldet.",
+    "signOut": "Abmelden",
+    "stay": "Angemeldet bleiben"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Ihr eigenes Google-Konto, um gefilterte Berichte in Ihr Drive zu senden. Nur Sie können es verwenden.",
@@ -11958,6 +11964,7 @@
         "generic": "Etwas ist schiefgelaufen. Versuche es noch einmal."
       }
     },
+    "signedOutIdle": "Sie wurden nach einer Zeit der Inaktivität abgemeldet. Melden Sie sich erneut an, um zur vorherigen Seite zurückzukehren.",
     "sso": {
       "link": "Mit Firmenkonto fortfahren (SSO)",
       "found": "{domain} meldet sich mit einem Firmenkonto an. Kein Passwort nötig: Sie gehen zur Anmeldeseite Ihres Unternehmens und kommen zu Ansvisor zurück.",
@@ -22976,8 +22983,32 @@
     "team": "Team",
     "rolesAccess": "Rollen & Zugriff",
     "teamRolesAccess": "Team, Rollen & Zugriff",
+    "idleSignOut": {
+      "title": "Bei Inaktivität abmelden",
+      "description": "Wer eine Weile inaktiv ist, wird abgemeldet. So bleibt Ihr Workspace auf einem offen gelassenen Computer nicht offen.",
+      "on": "An",
+      "off": "Aus",
+      "label": "Abmelden nach so langer Inaktivität",
+      "hint": "Gilt für alle, auch für Admins. Mausbewegungen, Tippen, Scrollen oder Tippen auf dem Bildschirm in einem Ansvisor-Tab zählen als Aktivität; wer in einem Tab arbeitet, bleibt in allen Tabs angemeldet.",
+      "duration": "{minutes, select, 15 {15 Minuten} 30 {30 Minuten} 60 {1 Stunde} 120 {2 Stunden} 240 {4 Stunden} 480 {8 Stunden} 720 {12 Stunden} other {{minutes} Minuten}}",
+      "note": "1 Minute vorher erscheint eine Warnung, und man kann „Angemeldet bleiben“ wählen. Die Abmeldung beendet nur die Sitzung in diesem Browser. API-Schlüssel und MCP-Verbindungen sind nicht betroffen.",
+      "applies": "Offene Sitzungen folgen ab der nächsten Seite, gezählt ab der letzten Aktivität der Person.",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "planOnly": "In Enterprise- und Agenturplänen",
+      "planOnlyHint": "Führen Sie ein Upgrade durch oder sprechen Sie mit unserem Vertrieb.",
+      "comparePlans": "Pläne vergleichen",
+      "errors": {
+        "not_admin": "Nur Admins können das ändern.",
+        "plan": "Ihr Plan enthält das nicht.",
+        "invalid": "Wählen Sie eine der aufgeführten Zeiten.",
+        "failed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+      }
+    },
     "teamViews": {
-      "sso": "Anmeldung (SSO)",
+      "sso": "Anmeldung & Sicherheit",
       "label": "Team-Ansichten",
       "members": "Mitglieder",
       "roles": "Rollen & Rechte",
@@ -23240,6 +23271,8 @@
           "role_changed": "Die Rolle von {member} auf {role} geändert",
           "brand_access_changed": "Den Markenzugriff von {member} geändert",
           "custom_role_created": "Hat eine benutzerdefinierte Rolle erstellt",
+          "idle_sign_out_changed": "Abmeldung bei Inaktivität eingestellt",
+          "idle_sign_out_off": "Abmeldung bei Inaktivität ausgeschaltet",
           "custom_role_updated": "Hat eine benutzerdefinierte Rolle geändert",
           "custom_role_deleted": "Hat eine benutzerdefinierte Rolle gelöscht",
           "team_created": "Hat ein Team erstellt",
@@ -25337,8 +25370,8 @@
       "lead": "Wenn jemand in Okta oder Microsoft Entra ID hinzukommt oder geht, folgt der Ansvisor-Zugang. Gruppen können Team und Rolle festlegen.",
       "steps": {
         "sso": "Verbinden Sie zuerst die Anmeldung mit Firmenkonto",
-        "ssoText": "SCIM fügt Personen hinzu, die sich dann über Ihr Unternehmen anmelden. Bitten Sie uns unter Anmeldung (SSO), sie zu verbinden.",
-        "openSso": "Anmeldung (SSO) öffnen",
+        "ssoText": "SCIM fügt Personen hinzu, die sich dann über Ihr Unternehmen anmelden. Bitten Sie uns unter Anmeldung & Sicherheit, sie zu verbinden.",
+        "openSso": "Anmeldung & Sicherheit öffnen",
         "token": "Ein SCIM-Token erstellen",
         "groups": "Gruppen Teams und Rollen zuordnen"
       },
@@ -25387,7 +25420,7 @@
         "title": "Gruppen",
         "tipMapped": "Gruppen, die Ihr Identitätsanbieter an Ansvisor überträgt. Eine zugeordnete Gruppe legt Team und Rolle ihrer Personen fest.",
         "tipOrder": "Wer in mehreren zugeordneten Gruppen ist, erhält die oberste in der Liste (1 zuerst).",
-        "tipUnmapped": "Personen ohne zugeordnete Gruppe erhalten die Rolle für die erste Anmeldung aus Anmeldung (SSO).",
+        "tipUnmapped": "Personen ohne zugeordnete Gruppe erhalten die Rolle für die erste Anmeldung aus Anmeldung & Sicherheit.",
         "pushed": "{count, plural, one {# Gruppe übertragen} other {# Gruppen übertragen}}",
         "loading": "Gruppen werden geladen…",
         "empty": "Noch keine Gruppen. Weisen Sie Ansvisor in Ihrem Identitätsanbieter Gruppen zu und übertragen Sie sie.",

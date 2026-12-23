@@ -27,6 +27,8 @@ export const ACTIVITY_AREAS = {
     // SCIM groups (00676): mapped to a team and role, or no longer used.
     'team.scim_group_mapped',
     'team.scim_group_unmapped',
+    // Sign-out after inactivity (00678): the limit set, changed or turned off.
+    'team.idle_sign_out_changed',
   ],
   brand: [
     'brand.created',
