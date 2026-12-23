@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { hasFeature } from '@/config/plans';
 import { recordActivity } from '@/lib/activity-log/record';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
+import { readMemberEmails } from '@/lib/member-emails';
 import { generateScimToken } from '@/lib/scim/token';
 import { assertWritable } from '@/lib/subscription-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -116,16 +117,20 @@ export async function getScimSettings(): Promise<ScimSettings | null> {
   ]);
   let createdByName: string | null = null;
   if (token?.created_by) {
-    // Only someone still in the workspace is named.
+    // Only someone still in the workspace is named: by their name, else
+    // their e-mail (which lives in auth, not on the profile).
     const { data, error } = await supabaseAdmin
       .from('profiles')
-      .select('full_name, email')
+      .select('full_name')
       .eq('id', token.created_by)
       .eq('organization_id', me.organizationId)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    const row = data as { full_name: string | null; email: string | null } | null;
-    createdByName = row ? row.full_name || row.email : null;
+    const row = data as { full_name: string | null } | null;
+    createdByName = row
+      ? row.full_name ||
+        ((await readMemberEmails([token.created_by])).get(token.created_by) ?? null)
+      : null;
   }
   return {
     allowed,

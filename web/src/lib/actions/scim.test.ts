@@ -16,6 +16,8 @@ const OTHER_ORG = 'b0000000-0000-4000-8000-000000000002';
 
 type Row = Record<string, unknown>;
 
+const PROFILE_COLUMNS = new Set(['id', 'full_name', 'role', 'organization_id', 'avatar_url']);
+
 const db = vi.hoisted(() => ({
   role: 'admin',
   allowed: true,
@@ -33,7 +35,15 @@ function from(table: string) {
       filters.every(([col, val]) => (val === null ? row[col] == null : row[col] === val)),
     );
   const chain: Record<string, unknown> = {
-    select: () => chain,
+    // profiles has no e-mail: reading a column it lacks fails, as PostgREST does.
+    select: (columns = '*') => {
+      const unknown = columns
+        .split(',')
+        .map((c: string) => c.trim())
+        .filter((c: string) => table === 'profiles' && !PROFILE_COLUMNS.has(c));
+      if (unknown.length > 0) throw new Error(`column profiles.${unknown[0]} does not exist`);
+      return chain;
+    },
     eq: (col: string, val: unknown) => (filters.push([col, val]), chain),
     is: (col: string, val: unknown) => (filters.push([col, val]), chain),
     maybeSingle: async () => {
@@ -74,6 +84,11 @@ vi.mock('@/config/plans', () => ({
     feature === 'sso_saml' && plan.allowed,
 }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: vi.fn() }));
+// E-mails live in auth, not on profiles.
+vi.mock('@/lib/member-emails', () => ({
+  readMemberEmails: async (ids: string[]) =>
+    new Map(ids.map((id) => [id, `${id.slice(-1)}@acme.example`])),
+}));
 vi.mock('@/lib/activity-log/record', () => ({
   recordActivity: async (entry: Record<string, unknown>) => void db.activity.push(entry),
 }));
@@ -93,8 +108,8 @@ beforeEach(() => {
     sso_connections: [{ id: 'c1', organization_id: ORG }],
     scim_tokens: [],
     profiles: [
-      { id: ME, organization_id: ORG, full_name: 'Elif Kaya', email: 'elif@acme.example' },
-      { id: LEFT, organization_id: OTHER_ORG, full_name: 'Gone', email: 'gone@acme.example' },
+      { id: ME, organization_id: ORG, full_name: 'Elif Kaya' },
+      { id: LEFT, organization_id: OTHER_ORG, full_name: 'Gone' },
     ],
   };
 });
@@ -127,6 +142,12 @@ describe('getScimSettings', () => {
       },
     });
     for (const read of db.reads) expect(read.filters).toContainEqual(['organization_id', ORG]);
+  });
+
+  it('names someone without a name by their e-mail', async () => {
+    db.tables.profiles[0].full_name = null;
+    db.tables.scim_tokens = [token()];
+    expect(await getScimSettings()).toMatchObject({ token: { createdByName: '1@acme.example' } });
   });
 
   it('names no one who left the workspace, and says what is missing', async () => {
