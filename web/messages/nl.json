@@ -22877,7 +22877,8 @@
           "member_team_left": "Heeft {member} uit het team gehaald",
           "scim_token_created": "Heeft het SCIM-token gemaakt",
           "scim_token_replaced": "Heeft het SCIM-token vervangen",
-          "scim_token_revoked": "Heeft het SCIM-token ingetrokken"
+          "scim_token_revoked": "Heeft het SCIM-token ingetrokken",
+          "member_team_changed": "Heeft het team van iemand gewijzigd"
         },
         "brand": {
           "created": "Heeft een merk aangemaakt",

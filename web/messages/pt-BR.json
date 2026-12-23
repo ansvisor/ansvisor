@@ -22882,7 +22882,8 @@
           "member_team_left": "Tirou {member} da equipe",
           "scim_token_created": "Criou o token SCIM",
           "scim_token_replaced": "Substituiu o token SCIM",
-          "scim_token_revoked": "Revogou o token SCIM"
+          "scim_token_revoked": "Revogou o token SCIM",
+          "member_team_changed": "Alterou a equipe de uma pessoa"
         },
         "brand": {
           "created": "Criou uma marca",

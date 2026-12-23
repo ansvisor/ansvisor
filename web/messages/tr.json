@@ -23041,7 +23041,8 @@
           "member_team_left": "{member} kişisini ekibinden çıkardı",
           "scim_token_created": "SCIM token'ı oluşturdu",
           "scim_token_replaced": "SCIM token'ını yeniledi",
-          "scim_token_revoked": "SCIM token'ını iptal etti"
+          "scim_token_revoked": "SCIM token'ını iptal etti",
+          "member_team_changed": "Bir kişinin ekibini değiştirdi"
         },
         "brand": {
           "created": "Bir marka oluşturdu",

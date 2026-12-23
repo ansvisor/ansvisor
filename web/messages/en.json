@@ -22776,7 +22776,8 @@
           "member_team_left": "Took {member} out of their team",
           "scim_token_created": "Created the SCIM token",
           "scim_token_replaced": "Replaced the SCIM token",
-          "scim_token_revoked": "Revoked the SCIM token"
+          "scim_token_revoked": "Revoked the SCIM token",
+          "member_team_changed": "Changed someone’s team"
         },
         "brand": {
           "created": "Created a brand",

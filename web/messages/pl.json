@@ -22871,7 +22871,8 @@
           "member_team_left": "Usunięto {member} z zespołu",
           "scim_token_created": "Utworzył(a) token SCIM",
           "scim_token_replaced": "Wymienił(a) token SCIM",
-          "scim_token_revoked": "Unieważnił(a) token SCIM"
+          "scim_token_revoked": "Unieważnił(a) token SCIM",
+          "member_team_changed": "Zmienił(a) zespół osoby"
         },
         "brand": {
           "created": "Utworzono markę",

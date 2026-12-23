@@ -22876,7 +22876,8 @@
           "member_team_left": "{member}をチームから外しました",
           "scim_token_created": "SCIMトークンを作成しました",
           "scim_token_replaced": "SCIMトークンを置き換えました",
-          "scim_token_revoked": "SCIMトークンを無効にしました"
+          "scim_token_revoked": "SCIMトークンを無効にしました",
+          "member_team_changed": "メンバーのチームを変更しました"
         },
         "brand": {
           "created": "ブランドを作成しました",

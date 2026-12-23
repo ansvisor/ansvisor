@@ -22825,7 +22825,8 @@
           "member_team_left": "将 {member} 移出了团队",
           "scim_token_created": "创建了 SCIM 令牌",
           "scim_token_replaced": "替换了 SCIM 令牌",
-          "scim_token_revoked": "撤销了 SCIM 令牌"
+          "scim_token_revoked": "撤销了 SCIM 令牌",
+          "member_team_changed": "更改了成员的团队"
         },
         "brand": {
           "created": "创建了一个品牌",

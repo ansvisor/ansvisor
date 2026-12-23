@@ -22852,7 +22852,8 @@
           "member_team_left": "{member} 님을 팀에서 뺐습니다",
           "scim_token_created": "SCIM 토큰을 만들었습니다",
           "scim_token_replaced": "SCIM 토큰을 교체했습니다",
-          "scim_token_revoked": "SCIM 토큰을 해지했습니다"
+          "scim_token_revoked": "SCIM 토큰을 해지했습니다",
+          "member_team_changed": "구성원의 팀을 변경했습니다"
         },
         "brand": {
           "created": "브랜드를 만들었습니다",

@@ -22862,7 +22862,8 @@
           "member_team_left": "أخرج {member} من فريقه",
           "scim_token_created": "أنشأ رمز SCIM",
           "scim_token_replaced": "استبدل رمز SCIM",
-          "scim_token_revoked": "ألغى رمز SCIM"
+          "scim_token_revoked": "ألغى رمز SCIM",
+          "member_team_changed": "غيّر فريق شخص"
         },
         "brand": {
           "created": "أنشأ علامة تجارية",

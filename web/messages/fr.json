@@ -22890,7 +22890,8 @@
           "member_team_left": "A retiré {member} de son équipe",
           "scim_token_created": "A créé le jeton SCIM",
           "scim_token_replaced": "A remplacé le jeton SCIM",
-          "scim_token_revoked": "A révoqué le jeton SCIM"
+          "scim_token_revoked": "A révoqué le jeton SCIM",
+          "member_team_changed": "A changé l’équipe d’une personne"
         },
         "brand": {
           "created": "A créé une marque",
