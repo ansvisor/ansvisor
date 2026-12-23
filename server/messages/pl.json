@@ -639,5 +639,26 @@
       "cancel": "To nie dla Ciebie? Anuluj przed {date} w Ustawienia › Rozliczenia.",
       "why": "Otrzymujesz ten e-mail, ponieważ Twój okres próbny Ansvisor wkrótce się kończy, a plan startuje na Twojej karcie."
     }
+  },
+  "pitchProjects": {
+    "ending": {
+      "subject": "Twój projekt pitch dla {brand} kończy się {date}",
+      "title": "Twój projekt pitch dla {brand} kończy się {date}",
+      "body": "Wtedy śledzenie się zatrzyma. Odpowiedzi, raporty i link do udostępniania zostają przez 14 dni, potem projekt zostanie usunięty."
+    },
+    "ended": {
+      "subject": "Twój projekt pitch dla {brand} zakończył się",
+      "title": "Twój projekt pitch dla {brand} zakończył się",
+      "body": "Śledzenie zostało zatrzymane. Odpowiedzi, raporty i link do udostępniania zostają do {date}, potem projekt zostanie usunięty."
+    },
+    "deleting": {
+      "subject": "Twój projekt pitch dla {brand} zostanie usunięty {date}",
+      "title": "Twój projekt pitch dla {brand} zostanie usunięty {date}",
+      "body": "Wtedy odpowiedzi, raporty i link do udostępniania zostaną usunięte bez możliwości przywrócenia."
+    },
+    "convert": "Klient pozyskany? Zamień projekt w markę, aby zachować wszystko i dalej śledzić. Zajmuje jedną z marek Twojego planu.",
+    "button": "Otwórz Ansvisor",
+    "open": "Otwórz Ansvisor",
+    "why": "Otrzymujesz tę wiadomość, ponieważ Ty lub Twój zespół rozpoczęliście ten projekt pitch."
   }
 }

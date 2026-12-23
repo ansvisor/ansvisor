@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AlertTriangle, Check, Copy, KeyRound, Loader2, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -135,6 +135,7 @@ function ConnectionCard({
   const t = useTranslations('settings.scim');
   const tActions = useTranslations('readOnly.actions');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const caughtError = useCaughtErrorText();
   // A read-only workspace: making a token opens the upgrade dialog instead.
   const { guard } = useUpgradeGate();
@@ -218,7 +219,7 @@ function ConnectionCard({
           {token && (
             <span className="text-xs text-muted-foreground">
               {token.lastUsedAt
-                ? t('lastRequest', { time: format.relativeTime(new Date(token.lastUsedAt)) })
+                ? t('lastRequest', { time: format.relativeTime(new Date(token.lastUsedAt), now) })
                 : t('noRequestYet')}
             </span>
           )}

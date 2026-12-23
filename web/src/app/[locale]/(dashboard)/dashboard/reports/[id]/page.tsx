@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useBrandStore } from '@/stores/use-brand-store';
+import { pitchDeletesAt } from '@/lib/pitch-projects';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { Link } from '@/i18n/navigation';
@@ -37,7 +39,13 @@ export default function ReportDetailPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [downloading, setDownloading] = useState(false);
-  const [sharing, setSharing] = useState(false);
+  // Share with prospect (00677) opens the report with its share dialog: ?share=1.
+  const askedToShare = useSearchParams()?.get('share') === '1';
+  const [sharing, setSharing] = useState(askedToShare);
+  // A pitch project's report: its links end when the pitch is deleted (00677).
+  const pitchExpiresAt = useBrandStore(
+    (st) => st.brands.find((b) => b.id === report?.brandId)?.pitchExpiresAt ?? null,
+  );
   // The white label kit the report is shown and downloaded with (null: none);
   // undefined until it is read, or when it couldn't be.
   const [branding, setBranding] = useState<ReportBranding | null | undefined>(undefined);
@@ -217,7 +225,12 @@ export default function ReportDetailPage() {
       <ReportBody report={report} branding={branding} />
 
       {canManage && (
-        <ReportShareDialog reportId={report.id} open={sharing} onOpenChange={setSharing} />
+        <ReportShareDialog
+          reportId={report.id}
+          open={sharing}
+          onOpenChange={setSharing}
+          pitchDeletesAt={pitchExpiresAt ? pitchDeletesAt(new Date(pitchExpiresAt)) : null}
+        />
       )}
     </div>
   );

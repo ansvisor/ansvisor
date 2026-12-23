@@ -94,6 +94,7 @@ const {
   partOf,
   refreshBrandSuggestions,
   suggestionTarget,
+  suggestionCountMax,
 } = await import('./prompt-suggestion-refresh.js');
 const { getCatalogProductCandidates, getCatalogSuggestionCandidates } =
   await import('./catalog-suggestions.js');
@@ -124,6 +125,22 @@ beforeEach(() => {
   generateObject.mockReset().mockImplementation(async ({ system }) => {
     const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
     return { object: { suggestions: partList(part) }, usage: {} };
+  });
+});
+
+describe('suggestionCountMax', () => {
+  it('lets a plan tracking 1,000 prompts or more, or without a limit, pick 250', () => {
+    expect(suggestionCountMax({ limits: { maxPrompts: 3000 } })).toBe(250);
+    expect(suggestionCountMax({ limits: { maxPrompts: 1000 } })).toBe(250);
+    expect(suggestionCountMax({ limits: { maxPrompts: -1 } })).toBe(250);
+  });
+
+  it("keeps smaller plans and trials at the plan's list", () => {
+    expect(suggestionCountMax(growth)).toBe(100);
+    expect(suggestionCountMax(starter)).toBe(50);
+    expect(suggestionCountMax({ limits: { maxPrompts: 3000 }, trial: true })).toBe(100);
+    expect(suggestionCountMax({ limits: { maxPrompts: 3000 }, noCardTrial: true })).toBe(100);
+    expect(suggestionCountMax(null)).toBe(100);
   });
 });
 
@@ -216,6 +233,18 @@ describe('refreshBrandSuggestions', () => {
     generateObject.mockClear();
     await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, count: 100 });
     expect(generateObject).toHaveBeenCalledTimes(2);
+  });
+
+  it('writes 250 when picked on Enterprise, in parts of 25, and 100 on Growth', async () => {
+    const enterprise = { limits: { maxPrompts: 3000 } };
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: enterprise, count: 250 });
+    expect(generateObject).toHaveBeenCalledTimes(10);
+    generateObject.mockClear();
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: enterprise });
+    expect(generateObject).toHaveBeenCalledTimes(4);
+    generateObject.mockClear();
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: growth, count: 250 });
+    expect(generateObject).toHaveBeenCalledTimes(4);
   });
 
   it('writes from the catalog alone, without the other sources or store questions', async () => {

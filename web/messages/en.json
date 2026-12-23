@@ -22323,6 +22323,7 @@
     "description": "Anyone with the link can read this report without signing in, until it expires or you turn it off. They see nothing else in your workspace.",
     "lasts": "Link lasts",
     "days": "{days} days",
+    "untilDeleted": "Until {date}",
     "create": "Create link",
     "newLink": "New share link",
     "copy": "Copy",
@@ -22486,6 +22487,7 @@
         "s3Check1": "Check the role's trust policy still names account {account} and the External ID",
         "s3Check2": "Check its permission policy still allows s3:PutObject on the bucket and folder",
         "gcsCheck1": "Check {account} still has Storage Object Creator on the bucket",
+        "gcsCheckCondition": "Check its IAM condition still names your workspace's folder",
         "gcsCheck2": "Check the bucket wasn't renamed or deleted"
       },
       "errors": {
@@ -22499,6 +22501,7 @@
         "unreachable": "Couldn't reach the bucket. Try again in a moment.",
         "write_failed": "The file couldn't be written. Try again in a moment.",
         "read_failed": "The day's answers couldn't be read. It's tried again on the next run.",
+        "bucket_not_verified": "This bucket also lets our account add files outside your workspace's folder. Add the IAM condition from the setup steps, then try again.",
         "provider": "Pick Amazon S3 or Google Cloud Storage.",
         "bucket": "Enter the bucket's name: lower-case letters, digits, dots and dashes.",
         "prefix": "The folder can hold letters, digits and - _ . = / only.",
@@ -22575,12 +22578,14 @@
         "s3Tip2": "You create a role in your AWS account that only our account can use, and only with the External ID shown here.",
         "s3Tip3": "Delete the role and we lose access at once.",
         "gcsTip1": "We never ask for a key file.",
-        "gcsTip2": "You give our service account permission to add files to this one bucket.",
+        "gcsTip2": "You give our service account permission to add files to your workspace's folder in this one bucket.",
         "gcsTip3": "Remove it and we lose access at once.",
+        "gcsTip4": "Before each write we check the bucket refuses files outside that folder, so only your workspace can write here.",
         "bucketName": "Bucket name",
         "region": "Region",
         "folder": "Folder (optional)",
         "folderHint": "Files go under this folder in the bucket.",
+        "gcsFolderHint": "Files go to <mono>{url}</mono>: your workspace's own folder.",
         "awsConsole": "In your AWS console",
         "awsStep1": "Open <b>IAM › Roles › Create role</b> and pick <b>AWS account › Another AWS account</b>.",
         "awsStep2": "Paste our account ID:",
@@ -22589,10 +22594,11 @@
         "awsStep5": "Create the role and paste its ARN below.",
         "roleArn": "Role ARN",
         "gcsConsole": "In your Google Cloud console",
-        "gcsStep1": "Open <b>Cloud Storage › Buckets</b>, pick <b>{bucket}</b>, then <b>Permissions › Grant access</b>.",
+        "gcsStep1": "Open <b>Cloud Storage › Buckets</b> and pick <b>{bucket}</b>. Under <b>Configuration</b>, access control must be <b>Uniform</b>.",
         "gcsStep1Bucket": "your bucket",
-        "gcsStep2": "Under <b>New principals</b>, paste our service account:",
-        "gcsStep3": "Pick the role <b>Storage Object Creator</b>: it lets us add files, never read or delete them. Save.",
+        "gcsStep2": "Open <b>Permissions › Grant access</b>. Under <b>New principals</b>, paste our service account:",
+        "gcsStep3": "Pick the role <b>Storage Object Creator</b>: it lets us add files, never read or delete them.",
+        "gcsStep4": "Click <b>Add IAM condition</b>, name it <b>ansvisor-workspace</b>, and paste this in the <b>Condition editor</b>. It keeps our account to your workspace's folder, so no other Ansvisor workspace can write to your bucket. Save.",
         "notOnServer": "Not set up on this server yet",
         "copy": "Copy",
         "copied": "Copied",
@@ -26733,6 +26739,51 @@
         "unreachable": "Couldn't reach Supabase. Try again."
       }
     },
+    "pitches": {
+      "title": "Pitch projects",
+      "subtitle": "Pitches this account started, newest first",
+      "empty": "No pitch projects yet.",
+      "columns": {
+        "pitch": "Pitch",
+        "state": "State",
+        "started": "Started",
+        "ends": "Ends"
+      },
+      "state": {
+        "running": "Running",
+        "ended": "Ended",
+        "converted": "Converted",
+        "deleted": "Deleted"
+      },
+      "extendedOnce": "Extended once",
+      "deletes": "Deleted {date}",
+      "actionsLabel": "Extend, end or delete",
+      "extend": "Extend +{days} days",
+      "end": "End now",
+      "delete": "Delete now",
+      "confirmTitle": {
+        "extend": "Extend {brand}?",
+        "end": "End {brand} now?",
+        "delete": "Delete {brand} now?"
+      },
+      "confirmBody": {
+        "extend": "It runs {days} more days from its end, or from today if it has ended, and the customer gets the reminders again for the new end. A pitch can be extended once.",
+        "end": "Tracking stops today, as at its end. The customer can still convert it for 14 days; then it is deleted. No e-mail is sent: tell the customer.",
+        "delete": "The brand and everything in it are deleted now, for good. It still counts in this month's pitches and for its website's 90 days."
+      },
+      "confirmButton": {
+        "extend": "Extend +{days} days",
+        "end": "End now",
+        "delete": "Delete now"
+      },
+      "done": {
+        "extend": "{brand} is extended.",
+        "end": "{brand} has ended.",
+        "delete": "{brand} is deleted."
+      },
+      "notFound": "This pitch isn’t in this account any more.",
+      "notAllowed": "This can’t be done to this pitch any more. Refresh the page."
+    },
     "log": {
       "title": "Staff changes",
       "empty": "No changes yet.",
@@ -26754,6 +26805,9 @@
       "ssoConnected": "Connected company sign-in ({domains})",
       "ssoChanged": "Changed company sign-in ({domains})",
       "ssoDisconnected": "Removed company sign-in ({domains})",
+      "pitchExtended": "Pitch project {brand} extended until {date}",
+      "pitchEnded": "Pitch project {brand} ended",
+      "pitchDeleted": "Pitch project {brand} deleted",
       "planDefault": "the plan default"
     }
   },
@@ -27774,6 +27828,61 @@
       "makePrivate": "Make private",
       "shared": "Shared with your team",
       "private": "Only you see this dashboard now"
+    }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · ended",
+      "runningSub": "{count, plural, one {# day left} other {# days left}} · {domain}",
+      "endedSub": "Ended · deleted {date}",
+      "activeRunning": "Pitch · {count, plural, one {# day left} other {# days left}}",
+      "new": "New pitch project",
+      "room": "{running} of {atOnce} running · {started} of {perMonth} this month",
+      "runningFull": "{running} of {atOnce} running · convert or let one end",
+      "monthFull": "{started} of {perMonth} this month · more next month"
+    },
+    "create": {
+      "title": "New pitch project",
+      "subtitle": "Show a prospect how AI platforms talk about them before the deal. Fill in their basics to get started.",
+      "infoTitle": "Runs for {days} days and doesn't use your plan's brands or prompts.",
+      "infoBody": "Up to {prompts} prompts in one location, asked daily on your plan's platforms. Share it with the prospect by a report link; convert it to a brand to keep everything. Unconverted, it stops after {days} days and is deleted {grace} days later.",
+      "brandName": "Prospect's brand name",
+      "room": "{running} of {atOnce} pitch projects running · {started} of {perMonth} started this month",
+      "promptsNote": "A pitch project tracks up to {count} prompts of its own: your plan's prompts aren't used."
+    },
+    "refused": {
+      "not_offered": "Your plan doesn't include pitch projects.",
+      "running_full": "All of your pitch projects are running. Convert one or let it end first.",
+      "month_full": "You've started all of this month's pitch projects.",
+      "pitched_recently": "{domain} had a pitch project in the last 90 days. Convert that one, or add it as a brand.",
+      "no_website": "Add the prospect's website to start a pitch project."
+    },
+    "band": {
+      "running": "Pitch project for {brand} · {count, plural, one {# day left} other {# days left}}. It doesn't use your plan's brands or prompts; tracking stops on {date}.",
+      "ended": "The pitch for {brand} ended on {ended}. Tracking stopped; its numbers are from the last run. It's deleted on {deletes} unless you convert it.",
+      "convert": "Convert to brand",
+      "askManager": "An Admin or Manager can convert it to a brand.",
+      "share": "Share with prospect"
+    },
+    "convert": {
+      "title": "Convert {brand} to a brand?",
+      "body": "It becomes one of your plan's brands and keeps everything: its prompts, competitors, history, reports and share links. Tracking goes on every day, with no end date.",
+      "yourPlan": "Your plan",
+      "now": "Now",
+      "after": "After",
+      "brands": "Brands",
+      "locations": "Prompt locations",
+      "count": "{used} of {max}",
+      "unlimited": "{used}",
+      "note": "Once it's a brand, you can add prompts, locations and runs a day like any other brand.",
+      "brandsFull": "Your plan's {max} brands are in use. Remove one in Settings › Brands, then convert this pitch.",
+      "promptsFull": "Your plan doesn't have room for this pitch's {count} prompt locations. Pause or remove some prompts, then convert it.",
+      "openSettings": "Open Settings › Brands",
+      "cancel": "Cancel",
+      "confirm": "Convert to brand",
+      "done": "{brand} is now one of your brands.",
+      "failed": "Couldn't convert the pitch project. Try again."
     }
   }
 }

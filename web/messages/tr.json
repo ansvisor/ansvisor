@@ -22588,6 +22588,7 @@
     "description": "Linke sahip herkes bu raporu giriş yapmadan okuyabilir; süresi dolana ya da siz kapatana kadar. Çalışma alanınızdaki başka hiçbir şeyi göremez.",
     "lasts": "Link süresi",
     "days": "{days} gün",
+    "untilDeleted": "{date} tarihine kadar",
     "create": "Link oluştur",
     "newLink": "Yeni paylaşım linki",
     "copy": "Kopyala",
@@ -22751,6 +22752,7 @@
         "s3Check1": "Rolün güven ilkesinde hâlâ {account} hesabının ve External ID'nin yazdığını kontrol edin",
         "s3Check2": "İzin ilkesinin bucket ve klasör için hâlâ s3:PutObject iznini verdiğini kontrol edin",
         "gcsCheck1": "{account} hesabının bucket üzerinde hâlâ Storage Object Creator rolüne sahip olduğunu kontrol edin",
+        "gcsCheckCondition": "IAM koşulunun hâlâ çalışma alanınızın klasörünü gösterdiğini kontrol edin",
         "gcsCheck2": "Bucket'ın yeniden adlandırılmadığını ya da silinmediğini kontrol edin"
       },
       "errors": {
@@ -22764,6 +22766,7 @@
         "unreachable": "Bucket'a ulaşılamadı. Birazdan tekrar deneyin.",
         "write_failed": "Dosya yazılamadı. Birazdan tekrar deneyin.",
         "read_failed": "Günün cevapları okunamadı. Bir sonraki çalışmada tekrar denenir.",
+        "bucket_not_verified": "Bu bucket hesabımızın çalışma alanınızın klasörü dışına da dosya eklemesine izin veriyor. Kurulum adımlarındaki IAM koşulunu ekleyin, sonra yeniden deneyin.",
         "provider": "Amazon S3 veya Google Cloud Storage seçin.",
         "bucket": "Bucket'ın adını girin: küçük harfler, rakamlar, nokta ve tire.",
         "prefix": "Klasör adında yalnız harf, rakam ve - _ . = / olabilir.",
@@ -22840,12 +22843,14 @@
         "s3Tip2": "AWS hesabınızda yalnız bizim hesabımızın, yalnız burada gösterilen External ID ile kullanabileceği bir rol oluşturursunuz.",
         "s3Tip3": "Rolü silerseniz erişimimiz hemen biter.",
         "gcsTip1": "Hiçbir zaman anahtar dosyası istemeyiz.",
-        "gcsTip2": "Hizmet hesabımıza yalnız bu bucket'a dosya ekleme izni verirsiniz.",
+        "gcsTip2": "Hizmet hesabımıza yalnız bu bucket'taki çalışma alanınızın klasörüne dosya ekleme izni verirsiniz.",
         "gcsTip3": "İzni kaldırırsanız erişimimiz hemen biter.",
+        "gcsTip4": "Her yazmadan önce bucket'ın bu klasörün dışına dosya kabul etmediğini kontrol ederiz; böylece buraya yalnız sizin çalışma alanınız yazabilir.",
         "bucketName": "Bucket adı",
         "region": "Bölge",
         "folder": "Klasör (isteğe bağlı)",
         "folderHint": "Dosyalar bucket'ta bu klasörün altına yazılır.",
+        "gcsFolderHint": "Dosyalar <mono>{url}</mono> altına yazılır: çalışma alanınızın kendi klasörü.",
         "awsConsole": "AWS konsolunuzda",
         "awsStep1": "<b>IAM › Roles › Create role</b> sayfasını açın ve <b>AWS account › Another AWS account</b> seçin.",
         "awsStep2": "Hesap kimliğimizi yapıştırın:",
@@ -22854,10 +22859,11 @@
         "awsStep5": "Rolü oluşturun ve ARN'sini aşağıya yapıştırın.",
         "roleArn": "Rol ARN'si",
         "gcsConsole": "Google Cloud konsolunuzda",
-        "gcsStep1": "<b>Cloud Storage › Buckets</b> sayfasını açın, <b>{bucket}</b> seçin, ardından <b>Permissions › Grant access</b>.",
+        "gcsStep1": "<b>Cloud Storage › Buckets</b> sayfasını açın ve <b>{bucket}</b> seçin. <b>Configuration</b> altında erişim denetimi <b>Uniform</b> olmalı.",
         "gcsStep1Bucket": "bucket'ınızı",
-        "gcsStep2": "<b>New principals</b> altına hizmet hesabımızı yapıştırın:",
-        "gcsStep3": "<b>Storage Object Creator</b> rolünü seçin: dosya eklememize izin verir, okuma ya da silmeye asla. Kaydedin.",
+        "gcsStep2": "<b>Permissions › Grant access</b> açın. <b>New principals</b> altına hizmet hesabımızı yapıştırın:",
+        "gcsStep3": "<b>Storage Object Creator</b> rolünü seçin: dosya eklememize izin verir, okuma ya da silmeye asla.",
+        "gcsStep4": "<b>Add IAM condition</b> tıklayın, adını <b>ansvisor-workspace</b> koyun ve bunu <b>Condition editor</b> alanına yapıştırın. Hesabımızı çalışma alanınızın klasörüyle sınırlar; böylece başka hiçbir Ansvisor çalışma alanı bucket'ınıza yazamaz. Kaydedin.",
         "notOnServer": "Bu sunucuda henüz kurulmadı",
         "copy": "Kopyala",
         "copied": "Kopyalandı",
@@ -27381,6 +27387,61 @@
       "makePrivate": "Gizli yap",
       "shared": "Ekibinizle paylaşıldı",
       "private": "Bu dashboard’u artık yalnızca siz görüyorsunuz"
+    }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · bitti",
+      "runningSub": "{count} gün kaldı · {domain}",
+      "endedSub": "Bitti · {date} tarihinde silinir",
+      "activeRunning": "Pitch · {count} gün kaldı",
+      "new": "Yeni pitch projesi",
+      "room": "{running}/{atOnce} çalışıyor · bu ay {started}/{perMonth}",
+      "runningFull": "{running}/{atOnce} çalışıyor · birini dönüştürün ya da bitmesini bekleyin",
+      "monthFull": "Bu ay {started}/{perMonth} · gelecek ay yenilenir"
+    },
+    "create": {
+      "title": "Yeni pitch projesi",
+      "subtitle": "Anlaşmadan önce aday müşterinize AI platformlarının onlardan nasıl söz ettiğini gösterin. Başlamak için temel bilgilerini girin.",
+      "infoTitle": "{days} gün çalışır; planınızın markalarını ve prompt'larını kullanmaz.",
+      "infoBody": "Tek konumda, planınızın platformlarında her gün sorulan en çok {prompts} prompt. Aday müşteriyle bir rapor linkiyle paylaşın; her şeyi korumak için markaya dönüştürün. Dönüştürülmezse {days} gün sonra durur ve {grace} gün sonra silinir.",
+      "brandName": "Aday müşterinin marka adı",
+      "room": "{running}/{atOnce} pitch projesi çalışıyor · bu ay {started}/{perMonth} başlatıldı",
+      "promptsNote": "Bir pitch projesi kendi {count} prompt'unu izler: planınızın prompt'ları kullanılmaz."
+    },
+    "refused": {
+      "not_offered": "Planınızda pitch projeleri yok.",
+      "running_full": "Tüm pitch projeleriniz çalışıyor. Önce birini dönüştürün ya da bitmesini bekleyin.",
+      "month_full": "Bu ayın tüm pitch projelerini başlattınız.",
+      "pitched_recently": "{domain} için son 90 günde bir pitch projesi açıldı. O projeyi dönüştürün ya da marka olarak ekleyin.",
+      "no_website": "Pitch projesi başlatmak için aday müşterinin web sitesini girin."
+    },
+    "band": {
+      "running": "{brand} için pitch projesi · {count} gün kaldı. Planınızın markalarını ve prompt'larını kullanmaz; takip {date} tarihinde durur.",
+      "ended": "{brand} pitch'i {ended} tarihinde bitti. Takip durdu; sayılar son çalışmadan. Dönüştürmezseniz {deletes} tarihinde silinir.",
+      "convert": "Markaya dönüştür",
+      "askManager": "Bir Admin ya da Manager onu markaya dönüştürebilir.",
+      "share": "Potansiyel müşteriyle paylaş"
+    },
+    "convert": {
+      "title": "{brand} markaya dönüştürülsün mü?",
+      "body": "Planınızın markalarından biri olur ve her şeyini korur: prompt'ları, rakipleri, geçmişi, raporları ve paylaşım linkleri. Takip bitiş tarihi olmadan her gün devam eder.",
+      "yourPlan": "Planınız",
+      "now": "Şimdi",
+      "after": "Sonra",
+      "brands": "Markalar",
+      "locations": "Prompt konumları",
+      "count": "{used} / {max}",
+      "unlimited": "{used}",
+      "note": "Marka olunca, diğer markalar gibi prompt, konum ve günlük çalıştırma ekleyebilirsiniz.",
+      "brandsFull": "Planınızın {max} markası dolu. Settings › Brands'ten birini kaldırın, sonra bu pitch'i dönüştürün.",
+      "promptsFull": "Planınızda bu pitch'in {count} prompt konumu için yer yok. Bazı prompt'ları duraklatın ya da kaldırın, sonra dönüştürün.",
+      "openSettings": "Settings › Brands'i aç",
+      "cancel": "İptal",
+      "confirm": "Markaya dönüştür",
+      "done": "{brand} artık markalarınızdan biri.",
+      "failed": "Pitch projesi dönüştürülemedi. Tekrar deneyin."
     }
   }
 }

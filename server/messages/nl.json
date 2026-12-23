@@ -639,5 +639,26 @@
       "cancel": "Niets voor jou? Annuleer vóór {date} in Instellingen › Facturering.",
       "why": "Je ontvangt deze e-mail omdat je Ansvisor-proefperiode bijna afloopt en je plan op je kaart start."
     }
+  },
+  "pitchProjects": {
+    "ending": {
+      "subject": "Je pitchproject voor {brand} eindigt op {date}",
+      "title": "Je pitchproject voor {brand} eindigt op {date}",
+      "body": "Dan stopt het volgen. De antwoorden, rapporten en deellink blijven 14 dagen, daarna wordt het project verwijderd."
+    },
+    "ended": {
+      "subject": "Je pitchproject voor {brand} is afgelopen",
+      "title": "Je pitchproject voor {brand} is afgelopen",
+      "body": "Het volgen is gestopt. De antwoorden, rapporten en deellink blijven tot {date}, daarna wordt het project verwijderd."
+    },
+    "deleting": {
+      "subject": "Je pitchproject voor {brand} wordt op {date} verwijderd",
+      "title": "Je pitchproject voor {brand} wordt op {date} verwijderd",
+      "body": "Dan verdwijnen de antwoorden, rapporten en deellink, en ze zijn niet terug te halen."
+    },
+    "convert": "Klant binnengehaald? Zet het om in een merk om alles te houden en door te gaan met volgen. Het gebruikt een van de merken van je abonnement.",
+    "button": "Ansvisor openen",
+    "open": "Ansvisor openen",
+    "why": "Je ontvangt dit omdat jij of je team dit pitchproject heeft gestart."
   }
 }

@@ -45,11 +45,16 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function render() {
+async function render(pitchDeletesAt: Date | null = null) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <ReportShareDialog reportId="r1" open onOpenChange={() => {}} />
+        <ReportShareDialog
+          reportId="r1"
+          open
+          onOpenChange={() => {}}
+          pitchDeletesAt={pitchDeletesAt}
+        />
       </NextIntlClientProvider>,
     );
   });
@@ -93,5 +98,23 @@ describe('ReportShareDialog', () => {
     await act(async () => button(t.create).click());
     expect(toast.error).toHaveBeenCalledWith(t.notAllowed);
     expect(document.body.querySelector('input')).toBeNull();
+  });
+
+  it('offers a pitch’s report the lengths ending before it is deleted, then Until that day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-23T10:00:00Z'));
+    try {
+      await render(new Date('2027-01-10T10:00:00Z'));
+      const labels = [...document.body.querySelectorAll('button[aria-pressed]')].map((b) =>
+        b.textContent?.trim(),
+      );
+      expect(labels).toEqual(['7 days', 'Until Jan 10, 2027']);
+      // Picked first; the server ends the link on that day.
+      expect(button('Until Jan 10, 2027').getAttribute('aria-pressed')).toBe('true');
+      await act(async () => button(t.create).click());
+      expect(createReportShareLink).toHaveBeenCalledWith('r1', 90);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -1762,7 +1762,10 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
       ['25', 'false'],
       ['50', 'false'],
       ['100', 'true'],
+      // 250 is offered on a plan without a limit (the default context), never preselected.
+      ['250', 'false'],
     ]);
+    expect(counts()[3].disabled).toBe(false);
     await act(async () => counts()[0].click());
     // Picking a count leaves the menu open, for the stage.
     expect(counts()[0].getAttribute('aria-pressed')).toBe('true');

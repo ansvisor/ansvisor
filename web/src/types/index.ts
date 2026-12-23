@@ -58,6 +58,11 @@ export interface Brand {
    */
   staffStoppedAt?: string | null;
   /**
+   * A pitch project (00677): when it ends. Outside the plan's brands and
+   * prompts; null or absent on an ordinary brand and on a converted pitch.
+   */
+  pitchExpiresAt?: string | null;
+  /**
    * The workspace's demo brand: sample data in the real tables, shown as the
    * product is, with every action opening the plan dialog (00380).
    */

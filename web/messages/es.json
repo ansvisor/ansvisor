@@ -22428,6 +22428,7 @@
     "description": "Cualquiera con el enlace puede leer este informe sin iniciar sesión, hasta que caduque o lo desactives. No ve nada más de tu espacio de trabajo.",
     "lasts": "Duración del enlace",
     "days": "{days} días",
+    "untilDeleted": "Hasta el {date}",
     "create": "Crear enlace",
     "newLink": "Nuevo enlace para compartir",
     "copy": "Copiar",
@@ -22591,6 +22592,7 @@
         "s3Check1": "Comprueba que la política de confianza del rol sigue indicando la cuenta {account} y el External ID",
         "s3Check2": "Comprueba que su política de permisos sigue permitiendo s3:PutObject en el bucket y la carpeta",
         "gcsCheck1": "Comprueba que {account} sigue teniendo Storage Object Creator en el bucket",
+        "gcsCheckCondition": "Comprueba que su condición de IAM sigue nombrando la carpeta de tu espacio de trabajo",
         "gcsCheck2": "Comprueba que el bucket no se ha renombrado ni eliminado"
       },
       "errors": {
@@ -22604,6 +22606,7 @@
         "unreachable": "No se pudo conectar con el bucket. Inténtalo de nuevo en un momento.",
         "write_failed": "No se pudo escribir el archivo. Inténtalo de nuevo en un momento.",
         "read_failed": "No se pudieron leer las respuestas del día. Se reintentará en la próxima ejecución.",
+        "bucket_not_verified": "Este bucket también deja a nuestra cuenta añadir archivos fuera de la carpeta de tu espacio de trabajo. Añade la condición de IAM de los pasos de configuración y vuelve a intentarlo.",
         "provider": "Elige Amazon S3 o Google Cloud Storage.",
         "bucket": "Introduce el nombre del bucket: minúsculas, dígitos, puntos y guiones.",
         "prefix": "La carpeta solo puede contener letras, dígitos y - _ . = /.",
@@ -22680,12 +22683,14 @@
         "s3Tip2": "Creas en tu cuenta de AWS un rol que solo nuestra cuenta puede usar, y solo con el External ID que se muestra aquí.",
         "s3Tip3": "Elimina el rol y perdemos el acceso al instante.",
         "gcsTip1": "Nunca pedimos un archivo de clave.",
-        "gcsTip2": "Das permiso a nuestra cuenta de servicio para añadir archivos solo a este bucket.",
+        "gcsTip2": "Das permiso a nuestra cuenta de servicio para añadir archivos solo a la carpeta de tu espacio de trabajo en este bucket.",
         "gcsTip3": "Quítalo y perdemos el acceso al instante.",
+        "gcsTip4": "Antes de cada escritura comprobamos que el bucket rechaza archivos fuera de esa carpeta, así solo tu espacio de trabajo puede escribir aquí.",
         "bucketName": "Nombre del bucket",
         "region": "Región",
         "folder": "Carpeta (opcional)",
         "folderHint": "Los archivos van dentro de esta carpeta del bucket.",
+        "gcsFolderHint": "Los archivos van a <mono>{url}</mono>: la carpeta propia de tu espacio de trabajo.",
         "awsConsole": "En tu consola de AWS",
         "awsStep1": "Abre <b>IAM › Roles › Create role</b> y elige <b>AWS account › Another AWS account</b>.",
         "awsStep2": "Pega el ID de nuestra cuenta:",
@@ -22694,10 +22699,11 @@
         "awsStep5": "Crea el rol y pega su ARN abajo.",
         "roleArn": "ARN del rol",
         "gcsConsole": "En tu consola de Google Cloud",
-        "gcsStep1": "Abre <b>Cloud Storage › Buckets</b>, elige <b>{bucket}</b> y luego <b>Permissions › Grant access</b>.",
+        "gcsStep1": "Abre <b>Cloud Storage › Buckets</b> y elige <b>{bucket}</b>. En <b>Configuration</b>, el control de acceso debe ser <b>Uniform</b>.",
         "gcsStep1Bucket": "tu bucket",
-        "gcsStep2": "En <b>New principals</b>, pega nuestra cuenta de servicio:",
-        "gcsStep3": "Elige el rol <b>Storage Object Creator</b>: nos deja añadir archivos, nunca leerlos ni eliminarlos. Guarda.",
+        "gcsStep2": "Abre <b>Permissions › Grant access</b>. En <b>New principals</b>, pega nuestra cuenta de servicio:",
+        "gcsStep3": "Elige el rol <b>Storage Object Creator</b>: nos deja añadir archivos, nunca leerlos ni borrarlos.",
+        "gcsStep4": "Haz clic en <b>Add IAM condition</b>, llámala <b>ansvisor-workspace</b> y pega esto en el <b>Condition editor</b>. Limita nuestra cuenta a la carpeta de tu espacio de trabajo, así ningún otro espacio de trabajo de Ansvisor puede escribir en tu bucket. Guarda.",
         "notOnServer": "Aún no está configurado en este servidor",
         "copy": "Copiar",
         "copied": "Copiado",
@@ -27221,6 +27227,61 @@
       "makePrivate": "Hacer privado",
       "shared": "Compartido con tu equipo",
       "private": "Ahora solo tú ves este panel"
+    }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · terminado",
+      "runningSub": "{count, plural, one {Queda # día} other {Quedan # días}} · {domain}",
+      "endedSub": "Terminado · se elimina el {date}",
+      "activeRunning": "Pitch · {count, plural, one {Queda # día} other {Quedan # días}}",
+      "new": "Nuevo proyecto de pitch",
+      "room": "{running} de {atOnce} activos · {started} de {perMonth} este mes",
+      "runningFull": "{running} de {atOnce} activos · convierte uno o deja que termine",
+      "monthFull": "{started} de {perMonth} este mes · más el mes que viene"
+    },
+    "create": {
+      "title": "Nuevo proyecto de pitch",
+      "subtitle": "Muestra a un cliente potencial cómo hablan de él las plataformas de IA antes de cerrar el acuerdo. Rellena sus datos básicos para empezar.",
+      "infoTitle": "Dura {days} días y no usa las marcas ni los prompts de tu plan.",
+      "infoBody": "Hasta {prompts} prompts en una ubicación, preguntados a diario en las plataformas de tu plan. Compártelo con el cliente potencial mediante un enlace de informe; conviértelo en marca para conservarlo todo. Si no lo conviertes, se detiene a los {days} días y se elimina {grace} días después.",
+      "brandName": "Nombre de la marca del cliente potencial",
+      "room": "{running} de {atOnce} proyectos de pitch activos · {started} de {perMonth} iniciados este mes",
+      "promptsNote": "Un proyecto de pitch sigue hasta {count} prompts propios: no se usan los prompts de tu plan."
+    },
+    "refused": {
+      "not_offered": "Tu plan no incluye proyectos de pitch.",
+      "running_full": "Todos tus proyectos de pitch están activos. Convierte uno o deja que termine.",
+      "month_full": "Ya has iniciado todos los proyectos de pitch de este mes.",
+      "pitched_recently": "{domain} tuvo un proyecto de pitch en los últimos 90 días. Convierte ese o añádelo como marca.",
+      "no_website": "Añade el sitio web del cliente potencial para iniciar un proyecto de pitch."
+    },
+    "band": {
+      "running": "Proyecto de pitch para {brand} · {count, plural, one {Queda # día} other {Quedan # días}}. No usa las marcas ni los prompts de tu plan; el seguimiento se detiene el {date}.",
+      "ended": "El pitch para {brand} terminó el {ended}. El seguimiento se detuvo; sus cifras son de la última ejecución. Se elimina el {deletes} si no lo conviertes.",
+      "convert": "Convertir en marca",
+      "askManager": "Un Admin o Manager puede convertirlo en marca.",
+      "share": "Compartir con el cliente potencial"
+    },
+    "convert": {
+      "title": "¿Convertir {brand} en marca?",
+      "body": "Pasa a ser una de las marcas de tu plan y lo conserva todo: prompts, competidores, historial, informes y enlaces compartidos. El seguimiento continúa cada día, sin fecha de fin.",
+      "yourPlan": "Tu plan",
+      "now": "Ahora",
+      "after": "Después",
+      "brands": "Marcas",
+      "locations": "Ubicaciones de prompts",
+      "count": "{used} de {max}",
+      "unlimited": "{used}",
+      "note": "Como marca, puedes añadir prompts, ubicaciones y ejecuciones diarias como en cualquier otra marca.",
+      "brandsFull": "Las {max} marcas de tu plan están en uso. Elimina una en Settings › Brands y luego convierte este pitch.",
+      "promptsFull": "Tu plan no tiene espacio para las {count} ubicaciones de prompts de este pitch. Pausa o elimina algunos prompts y luego conviértelo.",
+      "openSettings": "Abrir Settings › Brands",
+      "cancel": "Cancelar",
+      "confirm": "Convertir en marca",
+      "done": "{brand} ya es una de tus marcas.",
+      "failed": "No se pudo convertir el proyecto de pitch. Inténtalo de nuevo."
     }
   }
 }

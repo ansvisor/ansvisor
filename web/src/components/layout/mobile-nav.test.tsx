@@ -38,7 +38,9 @@ const useAgentKeyStatus = vi.hoisted(() =>
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus }));
 vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
-vi.mock('@/components/layout/theme-toggle', () => ({ ThemeToggle: () => null }));
+vi.mock('@/components/layout/theme-toggle', () => ({
+  ThemeToggle: () => <button type="button" data-testid="theme-toggle" />,
+}));
 const navConfig = vi.hoisted(() => ({ dashboardNav: [] as unknown[] }));
 vi.mock('@/config/dashboard', () => {
   const Icon = () => <svg />;
@@ -159,6 +161,19 @@ describe('MobileNav', () => {
     // One Prompts entry, the menu's own.
     const prompts = [...document.querySelectorAll('a')].filter((a) => a.textContent === 'Prompts');
     expect(prompts.map((a) => a.getAttribute('href'))).toEqual(['/dashboard/prompts']);
+  });
+
+  it('keeps the theme at the foot of the menu, as the sidebar does, not at its top', async () => {
+    await open([]);
+    const toggles = document.querySelectorAll('[data-testid="theme-toggle"]');
+    expect(toggles).toHaveLength(1);
+    expect(toggles[0].closest('[data-slot="mobile-nav-foot-buttons"]')).not.toBeNull();
+    // After every link of the menu.
+    const links = [...document.querySelectorAll('a')];
+    const last = links[links.length - 1];
+    expect(
+      last.compareDocumentPosition(toggles[0]) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('leaves hidden sections off', async () => {

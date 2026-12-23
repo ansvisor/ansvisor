@@ -639,5 +639,26 @@
       "cancel": "Size göre değil mi? {date} tarihinden önce Ayarlar › Faturalandırma'dan iptal edin.",
       "why": "Bu e-postayı Ansvisor denemeniz yakında bittiği ve planınız kartınızla başlayacağı için alıyorsunuz."
     }
+  },
+  "pitchProjects": {
+    "ending": {
+      "subject": "{brand} pitch projeniz {date} tarihinde bitiyor",
+      "title": "{brand} pitch projeniz {date} tarihinde bitiyor",
+      "body": "O gün takip durur. Yanıtları, raporları ve paylaşım linki 14 gün kalır, sonra proje silinir."
+    },
+    "ended": {
+      "subject": "{brand} pitch projeniz bitti",
+      "title": "{brand} pitch projeniz bitti",
+      "body": "Takip durdu. Yanıtları, raporları ve paylaşım linki {date} tarihine kadar kalır, sonra proje silinir."
+    },
+    "deleting": {
+      "subject": "{brand} pitch projeniz {date} tarihinde siliniyor",
+      "title": "{brand} pitch projeniz {date} tarihinde siliniyor",
+      "body": "O gün yanıtları, raporları ve paylaşım linki silinir ve geri getirilemez."
+    },
+    "convert": "Müşteriyi kazandınız mı? Her şeyi korumak ve takibe devam etmek için markaya dönüştürün. Planınızdaki markalardan birini kullanır.",
+    "button": "Ansvisor'ı aç",
+    "open": "Ansvisor'ı aç",
+    "why": "Bu e-postayı siz ya da ekibiniz bu pitch projesini başlattığı için alıyorsunuz."
   }
 }

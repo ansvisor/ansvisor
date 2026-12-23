@@ -18,8 +18,9 @@ import { useBrandStore } from '@/stores/use-brand-store';
  * (the owner's mockup of 11 Dec 2026). An admin gets the way to resume it,
  * that card, which only admins can change; others are told to ask one. The
  * demo brand has its own band, and a read-only workspace the read-only one:
- * one band at a time. A brand Ansvisor staff stopped (00624) says so, with
- * no way to resume it: only Ansvisor starts it again.
+ * one band at a time, and a pitch project its own (00677). A brand Ansvisor
+ * staff stopped (00624) says so, with no way to resume it: only Ansvisor
+ * starts it again.
  */
 export function PausedBrandBanner() {
   const t = useTranslations('pausedBrand');
@@ -31,6 +32,8 @@ export function PausedBrandBanner() {
   const demoSelected = useBrandStore(isDemoSelected);
   const brand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId) ?? null);
   if (!loaded || demoSelected || !brand || brand.isActive) return null;
+  // A pitch project has its own band, ended or paused (00677).
+  if (brand.pitchExpiresAt) return null;
   // The read-only band is up (the plan ended, or a payment is being retried).
   if (upgrade?.isLocked && !upgrade.isDemo) return null;
   const stopped = Boolean(brand.staffStoppedAt);

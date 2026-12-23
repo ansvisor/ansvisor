@@ -8,9 +8,11 @@ import express from 'express';
 
 const putObject = vi.fn();
 const runWarehouseExports = vi.fn();
+const verifyOwnership = vi.fn();
 vi.mock('../lib/warehouse-export-worker.js', () => ({
   putObject: (...args) => putObject(...args),
   runWarehouseExports: (...args) => runWarehouseExports(...args),
+  verifyOwnership: (...args) => verifyOwnership(...args),
 }));
 
 const { default: router } = await import('./internal-warehouse-exports.js');
@@ -38,6 +40,7 @@ beforeEach(async () => {
   vi.stubEnv('CRON_SECRET', 'secret');
   putObject.mockReset().mockResolvedValue(undefined);
   runWarehouseExports.mockReset().mockResolvedValue({});
+  verifyOwnership.mockReset().mockResolvedValue(undefined);
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => {
@@ -101,6 +104,39 @@ describe('internal warehouse exports', () => {
       await call('/test', { method: 'POST', body: { organizationId: ORG, connection: S3 } })
     ).json();
     expect(body).toEqual({ success: true, ok: false, error: 'role_denied' });
+  });
+
+  it('writes a GCS test file in the workspace’s folder, after the ownership check', async () => {
+    const body = await (
+      await call('/test', {
+        method: 'POST',
+        body: {
+          organizationId: ORG,
+          connection: { provider: 'gcs', bucket: 'acme-analytics', prefix: 'ansvisor' },
+        },
+      })
+    ).json();
+    expect(body.ok).toBe(true);
+    expect(body.url).toMatch(
+      new RegExp(`^gs://acme-analytics/ansvisor/ansvisor-${ORG}/_ansvisor_test/.+\\.json$`),
+    );
+    expect(verifyOwnership.mock.calls[0][0]).toMatchObject({
+      provider: 'gcs',
+      prefix: `ansvisor/ansvisor-${ORG}`,
+      basePrefix: 'ansvisor',
+    });
+  });
+
+  it('writes no test file to a GCS bucket that isn’t the workspace’s', async () => {
+    verifyOwnership.mockRejectedValue(new BucketError('bucket_not_verified'));
+    const body = await (
+      await call('/test', {
+        method: 'POST',
+        body: { organizationId: ORG, connection: { provider: 'gcs', bucket: 'acme-analytics' } },
+      })
+    ).json();
+    expect(body).toEqual({ success: true, ok: false, error: 'bucket_not_verified' });
+    expect(putObject).not.toHaveBeenCalled();
   });
 
   it('refuses a connection that isn’t one before writing', async () => {

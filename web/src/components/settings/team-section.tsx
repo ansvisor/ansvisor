@@ -5,7 +5,7 @@ import { getSsoSettings, type SsoSettings } from '@/lib/actions/sso-settings';
 import { getScimSettings, type ScimSettings } from '@/lib/actions/scim';
 import { ScimSection } from '@/components/settings/scim-section';
 import { useCallback, useEffect, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -907,6 +907,7 @@ function MemberTableRow({
 }) {
   const tAccess = useTranslations('chatAccess');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const actions = useMemberActions(member, onChanged);
   const canEdit = isAdmin && !member.isCurrentUser;
   return (
@@ -957,7 +958,7 @@ function MemberTableRow({
             {!chat
               ? '–'
               : chat.lastActiveAt
-                ? format.relativeTime(new Date(chat.lastActiveAt))
+                ? format.relativeTime(new Date(chat.lastActiveAt), now)
                 : tAccess('roles.neverSignedIn')}
           </TableCell>
         </>
