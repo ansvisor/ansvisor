@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Are you still there?",
+    "body": "You haven't done anything for a while. For your workspace's security, you'll be signed out in <time></time>.",
+    "signOut": "Sign out",
+    "stay": "Stay signed in"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Your own Google account, for sending filtered reports to your Drive. Only you can use it.",
@@ -11677,6 +11683,7 @@
     }
   },
   "auth": {
+    "signedOutIdle": "You were signed out after a period of inactivity. Sign in again to return to the page you were on.",
     "sso": {
       "link": "Continue with company account (SSO)",
       "found": "{domain} signs in with a company account. No password needed: you'll go to your company's sign-in page and come back to Ansvisor.",
@@ -22807,8 +22814,32 @@
     "team": "Team",
     "rolesAccess": "Roles & access",
     "teamRolesAccess": "Team, roles & access",
+    "idleSignOut": {
+      "title": "Sign out when idle",
+      "description": "People who are inactive for a while are signed out, so a computer left open doesn't leave your workspace open.",
+      "on": "On",
+      "off": "Off",
+      "label": "Sign out after this long without activity",
+      "hint": "Applies to everyone, Admins included. Moving the mouse, typing, scrolling or touching in any Ansvisor tab counts as activity; working in one tab keeps all of a person's tabs open.",
+      "duration": "{minutes, select, 15 {15 minutes} 30 {30 minutes} 60 {1 hour} 120 {2 hours} 240 {4 hours} 480 {8 hours} 720 {12 hours} other {{minutes} minutes}}",
+      "note": "A warning appears 1 minute before, and people can choose Stay signed in. Signing out ends the session in that browser only. API keys and MCP connections aren't affected.",
+      "applies": "Open sessions follow it from their next page, counted from each person's last activity.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "planOnly": "On Enterprise and agency plans",
+      "planOnlyHint": "Upgrade your plan or talk to our sales team.",
+      "comparePlans": "Compare plans",
+      "errors": {
+        "not_admin": "Only Admins can change this.",
+        "plan": "Your plan doesn't include this.",
+        "invalid": "Pick one of the listed times.",
+        "failed": "Couldn't save. Try again."
+      }
+    },
     "teamViews": {
-      "sso": "Sign-in (SSO)",
+      "sso": "Sign-in & security",
       "label": "Team views",
       "members": "Members",
       "roles": "Roles & permissions",
@@ -23071,6 +23102,8 @@
           "role_changed": "Changed {member}’s role to {role}",
           "brand_access_changed": "Changed {member}’s brand access",
           "custom_role_created": "Created a custom role",
+          "idle_sign_out_changed": "Set sign-out after inactivity",
+          "idle_sign_out_off": "Turned off sign-out after inactivity",
           "custom_role_updated": "Changed a custom role",
           "custom_role_deleted": "Deleted a custom role",
           "team_created": "Created a team",
@@ -25173,8 +25206,8 @@
       "lead": "When someone joins or leaves in Okta or Microsoft Entra ID, their Ansvisor access follows. Groups can set the team and role.",
       "steps": {
         "sso": "Connect company sign-in first",
-        "ssoText": "SCIM adds people who then sign in through your company. Ask us to connect it under Sign-in (SSO).",
-        "openSso": "Open Sign-in (SSO)",
+        "ssoText": "SCIM adds people who then sign in through your company. Ask us to connect it under Sign-in & security.",
+        "openSso": "Open Sign-in & security",
         "token": "Create a SCIM token",
         "groups": "Map groups to teams and roles"
       },
@@ -25223,7 +25256,7 @@
         "title": "Groups",
         "tipMapped": "Groups your identity provider pushes to Ansvisor. A mapped group sets its people’s team and role.",
         "tipOrder": "Someone in several mapped groups gets the one highest on the list (1 first).",
-        "tipUnmapped": "People in no mapped group get the role for a first sign-in from Sign-in (SSO).",
+        "tipUnmapped": "People in no mapped group get the role for a first sign-in from Sign-in & security.",
         "pushed": "{count, plural, one {# group pushed} other {# groups pushed}}",
         "loading": "Loading groups…",
         "empty": "No groups yet. Assign groups to Ansvisor in your identity provider and push them.",

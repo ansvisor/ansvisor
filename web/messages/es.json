@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "¿Sigue ahí?",
+    "body": "Lleva un rato sin actividad. Por la seguridad de su espacio de trabajo, se cerrará la sesión en <time></time>.",
+    "signOut": "Cerrar sesión",
+    "stay": "Seguir conectado"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Tu propia cuenta de Google, para enviar informes filtrados a tu Drive. Solo tú puedes usarla.",
@@ -11935,6 +11941,7 @@
     }
   },
   "auth": {
+    "signedOutIdle": "Se cerró su sesión tras un periodo de inactividad. Vuelva a iniciar sesión para regresar a la página en la que estaba.",
     "sso": {
       "link": "Continuar con la cuenta de empresa (SSO)",
       "found": "{domain} inicia sesión con una cuenta de empresa. No necesitas contraseña: irás a la página de inicio de sesión de tu empresa y volverás a Ansvisor.",
@@ -22912,8 +22919,32 @@
     "team": "Equipo",
     "rolesAccess": "Roles y acceso",
     "teamRolesAccess": "Equipo, roles y acceso",
+    "idleSignOut": {
+      "title": "Cerrar sesión por inactividad",
+      "description": "Quien lleva un rato inactivo cierra sesión, así un ordenador abierto no deja abierto su espacio de trabajo.",
+      "on": "Activado",
+      "off": "Desactivado",
+      "label": "Cerrar sesión tras este tiempo sin actividad",
+      "hint": "Se aplica a todos, Admins incluidos. Mover el ratón, escribir, desplazarse o tocar en cualquier pestaña de Ansvisor cuenta como actividad; trabajar en una pestaña mantiene abiertas todas las de esa persona.",
+      "duration": "{minutes, select, 15 {15 minutos} 30 {30 minutos} 60 {1 hora} 120 {2 horas} 240 {4 horas} 480 {8 horas} 720 {12 horas} other {{minutes} minutos}}",
+      "note": "Un aviso aparece 1 minuto antes y se puede elegir «Seguir conectado». Cerrar sesión solo termina la sesión en ese navegador. Las claves de API y las conexiones MCP no se ven afectadas.",
+      "applies": "Las sesiones abiertas lo aplican desde su siguiente página, contando desde la última actividad de cada persona.",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "planOnly": "En los planes Enterprise y de agencia",
+      "planOnlyHint": "Mejore su plan o hable con nuestro equipo de ventas.",
+      "comparePlans": "Comparar planes",
+      "errors": {
+        "not_admin": "Solo los Admins pueden cambiar esto.",
+        "plan": "Su plan no lo incluye.",
+        "invalid": "Elija uno de los tiempos de la lista.",
+        "failed": "No se pudo guardar. Inténtelo de nuevo."
+      }
+    },
     "teamViews": {
-      "sso": "Inicio de sesión (SSO)",
+      "sso": "Inicio de sesión y seguridad",
       "label": "Vistas del equipo",
       "members": "Miembros",
       "roles": "Roles y permisos",
@@ -23176,6 +23207,8 @@
           "role_changed": "Cambió el rol de {member} a {role}",
           "brand_access_changed": "Cambió el acceso a marcas de {member}",
           "custom_role_created": "Creó un rol personalizado",
+          "idle_sign_out_changed": "Configuró el cierre de sesión por inactividad",
+          "idle_sign_out_off": "Desactivó el cierre de sesión por inactividad",
           "custom_role_updated": "Cambió un rol personalizado",
           "custom_role_deleted": "Eliminó un rol personalizado",
           "team_created": "Creó un equipo",
@@ -25273,8 +25306,8 @@
       "lead": "Cuando alguien entra o sale en Okta o Microsoft Entra ID, su acceso a Ansvisor lo sigue. Los grupos pueden fijar el equipo y el rol.",
       "steps": {
         "sso": "Conecte primero el inicio de sesión con cuenta de empresa",
-        "ssoText": "SCIM añade personas que luego inician sesión a través de su empresa. Pídanos conectarlo en Inicio de sesión (SSO).",
-        "openSso": "Abrir Inicio de sesión (SSO)",
+        "ssoText": "SCIM añade personas que luego inician sesión a través de su empresa. Pídanos conectarlo en Inicio de sesión y seguridad.",
+        "openSso": "Abrir Inicio de sesión y seguridad",
         "token": "Crear un token de SCIM",
         "groups": "Asignar grupos a equipos y roles"
       },
@@ -25323,7 +25356,7 @@
         "title": "Grupos",
         "tipMapped": "Grupos que tu proveedor de identidad envía a Ansvisor. Un grupo asignado define el equipo y el rol de sus personas.",
         "tipOrder": "Quien esté en varios grupos asignados recibe el más alto de la lista (1 primero).",
-        "tipUnmapped": "Las personas sin grupo asignado reciben el rol del primer inicio de sesión de Inicio de sesión (SSO).",
+        "tipUnmapped": "Las personas sin grupo asignado reciben el rol del primer inicio de sesión de Inicio de sesión y seguridad.",
         "pushed": "{count, plural, one {# grupo enviado} other {# grupos enviados}}",
         "loading": "Cargando grupos…",
         "empty": "Aún no hay grupos. Asigna grupos a Ansvisor en tu proveedor de identidad y envíalos.",

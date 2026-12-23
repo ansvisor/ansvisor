@@ -8041,6 +8041,7 @@ export type Database = {
           contract_plan: string | null
           created_at: string
           id: string
+          idle_timeout_minutes: number | null
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
           no_card_trial_card_at: string | null
@@ -8073,6 +8074,7 @@ export type Database = {
           contract_plan?: string | null
           created_at?: string
           id?: string
+          idle_timeout_minutes?: number | null
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null
@@ -8105,6 +8107,7 @@ export type Database = {
           contract_plan?: string | null
           created_at?: string
           id?: string
+          idle_timeout_minutes?: number | null
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null

@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Sei ancora lì?",
+    "body": "Non hai fatto nulla per un po'. Per la sicurezza del tuo workspace, verrai disconnesso tra <time></time>.",
+    "signOut": "Esci",
+    "stay": "Resta connesso"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Il tuo account Google, per inviare report filtrati al tuo Drive. Solo tu puoi usarlo.",
@@ -11940,6 +11946,7 @@
     }
   },
   "auth": {
+    "signedOutIdle": "Sei stato disconnesso dopo un periodo di inattività. Accedi di nuovo per tornare alla pagina in cui eri.",
     "sso": {
       "link": "Continua con l'account aziendale (SSO)",
       "found": "{domain} accede con un account aziendale. Nessuna password: andrai alla pagina di accesso della tua azienda e tornerai su Ansvisor.",
@@ -22917,8 +22924,32 @@
     "team": "Team",
     "rolesAccess": "Ruoli e accessi",
     "teamRolesAccess": "Team, ruoli e accessi",
+    "idleSignOut": {
+      "title": "Disconnessione per inattività",
+      "description": "Chi resta inattivo per un po' viene disconnesso, così un computer lasciato aperto non lascia aperto il tuo workspace.",
+      "on": "Attiva",
+      "off": "Disattiva",
+      "label": "Disconnetti dopo questo tempo senza attività",
+      "hint": "Vale per tutti, Admin compresi. Muovere il mouse, digitare, scorrere o toccare in una scheda di Ansvisor conta come attività; chi lavora in una scheda resta connesso in tutte.",
+      "duration": "{minutes, select, 15 {15 minuti} 30 {30 minuti} 60 {1 ora} 120 {2 ore} 240 {4 ore} 480 {8 ore} 720 {12 ore} other {{minutes} minuti}}",
+      "note": "Un avviso compare 1 minuto prima e si può scegliere «Resta connesso». La disconnessione chiude solo la sessione in quel browser. Chiavi API e connessioni MCP non sono interessate.",
+      "applies": "Le sessioni aperte la seguono dalla pagina successiva, contando dall'ultima attività di ciascuno.",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "saved": "Salvato",
+      "planOnly": "Nei piani Enterprise e agenzia",
+      "planOnlyHint": "Passa a un piano superiore o parla con il nostro team commerciale.",
+      "comparePlans": "Confronta i piani",
+      "errors": {
+        "not_admin": "Solo gli Admin possono modificarlo.",
+        "plan": "Il tuo piano non lo include.",
+        "invalid": "Scegli uno dei tempi in elenco.",
+        "failed": "Salvataggio non riuscito. Riprova."
+      }
+    },
     "teamViews": {
-      "sso": "Accesso (SSO)",
+      "sso": "Accesso e sicurezza",
       "label": "Viste del team",
       "members": "Membri",
       "roles": "Ruoli e permessi",
@@ -23181,6 +23212,8 @@
           "role_changed": "Ha cambiato il ruolo di {member} in {role}",
           "brand_access_changed": "Ha modificato l’accesso ai brand di {member}",
           "custom_role_created": "Ha creato un ruolo personalizzato",
+          "idle_sign_out_changed": "Ha impostato la disconnessione per inattività",
+          "idle_sign_out_off": "Ha disattivato la disconnessione per inattività",
           "custom_role_updated": "Ha modificato un ruolo personalizzato",
           "custom_role_deleted": "Ha eliminato un ruolo personalizzato",
           "team_created": "Ha creato un team",
@@ -25278,8 +25311,8 @@
       "lead": "Quando qualcuno entra o esce in Okta o Microsoft Entra ID, il suo accesso ad Ansvisor si adegua. I gruppi possono impostare team e ruolo.",
       "steps": {
         "sso": "Collega prima l’accesso con account aziendale",
-        "ssoText": "SCIM aggiunge persone che poi accedono tramite la tua azienda. Chiedici di collegarlo in Accesso (SSO).",
-        "openSso": "Apri Accesso (SSO)",
+        "ssoText": "SCIM aggiunge persone che poi accedono tramite la tua azienda. Chiedici di collegarlo in Accesso e sicurezza.",
+        "openSso": "Apri Accesso e sicurezza",
         "token": "Crea un token SCIM",
         "groups": "Associa i gruppi a team e ruoli"
       },
@@ -25328,7 +25361,7 @@
         "title": "Gruppi",
         "tipMapped": "I gruppi che il tuo provider di identità invia ad Ansvisor. Un gruppo associato imposta team e ruolo delle sue persone.",
         "tipOrder": "Chi è in più gruppi associati riceve quello più in alto nella lista (1 per primo).",
-        "tipUnmapped": "Le persone in nessun gruppo associato ricevono il ruolo del primo accesso da Accesso (SSO).",
+        "tipUnmapped": "Le persone in nessun gruppo associato ricevono il ruolo del primo accesso da Accesso e sicurezza.",
         "pushed": "{count, plural, one {# gruppo inviato} other {# gruppi inviati}}",
         "loading": "Caricamento dei gruppi…",
         "empty": "Ancora nessun gruppo. Assegna dei gruppi ad Ansvisor nel tuo provider di identità e inviali.",
