@@ -57,6 +57,7 @@ vi.mock('@/components/providers/chat-agentic-provider', () => ({
   useChatAgentic: () => chatAgentic,
 }));
 vi.mock('@/lib/actions/organization', () => ({ updateAccountName: vi.fn() }));
+vi.mock('@/components/settings/two-factor-card', () => ({ TwoFactorCard: () => null }));
 vi.mock('@/lib/actions/account', () => ({
   getAccountDeletionKind: async () => 'alone',
   deleteMyAccount: vi.fn(),

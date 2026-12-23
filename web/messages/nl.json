@@ -1178,7 +1178,7 @@
     "whatsNew": "Wat is er nieuw",
     "whatsNewUnread": "Nieuwe updates",
     "language": "Taal",
-    "help": "Help",
+    "askAnsvisor": "Vraag het Ansvisor",
     "signOut": "Uitloggen"
   },
   "settingsDots": {
@@ -7221,6 +7221,17 @@
     "historyFailed": "Kon uw chats niet laden. Probeer het zo opnieuw.",
     "allChats": "Alle chats",
     "loading": "Chat openen",
+    "help": {
+      "title": "Vraag wat u wilt, of kies er hieronder een",
+      "subtitle": "Antwoorden komen uit de Help-artikelen van Ansvisor.",
+      "allArticles": "Alle Help-artikelen",
+      "questions": {
+        "addPrompts": "Hoe voeg ik Prompts toe om te volgen?",
+        "visibilityScore": "Wat betekent de AI Visibility Score?",
+        "inviteTeam": "Hoe nodig ik mijn team uit?",
+        "connectSite": "Hoe koppel ik mijn site om pagina’s te publiceren?"
+      }
+    },
     "suggest": {
       "actions": "Zet deze pagina om in acties",
       "visibilityDrop": "Waarom is onze zichtbaarheid gedaald op {platform}?",
@@ -11937,6 +11948,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Tweestapsverificatie",
+      "subtitle": "Voer de 6-cijferige code uit je authenticator-app in.",
+      "codeLabel": "Verificatiecode",
+      "recoveryLabel": "Herstelcode",
+      "recoveryHint": "Elke code werkt één keer. Daarna stel je tweestapsverificatie opnieuw in op je nieuwe telefoon.",
+      "verify": "Verifiëren",
+      "verifying": "Controleren…",
+      "useRecovery": "Telefoon niet bij de hand? Gebruik een herstelcode",
+      "useApp": "Authenticator-app gebruiken",
+      "otherAccount": "Inloggen met een ander account",
+      "errors": {
+        "code": "Die code klopt niet of is verlopen. Voer de huidige code uit je app in.",
+        "recovery": "Die herstelcode klopt niet of is al gebruikt.",
+        "generic": "Er ging iets mis. Probeer het opnieuw."
+      }
+    },
     "signedOutIdle": "Je bent afgemeld na een periode van inactiviteit. Log opnieuw in om terug te gaan naar de pagina waar je was.",
     "sso": {
       "link": "Doorgaan met bedrijfsaccount (SSO)",
@@ -22549,6 +22577,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Tweestapsverificatie (2FA)",
+      "description": "Na je wachtwoord vraagt inloggen om een 6-cijferige code uit een authenticator-app op je telefoon.",
+      "on": "Aan",
+      "off": "Uit",
+      "turnOn": "Inschakelen",
+      "turnOff": "Uitschakelen",
+      "app": "Authenticator-app",
+      "appAdded": "Toegevoegd op {date}",
+      "recoveryCodes": "Herstelcodes",
+      "codesLeft": "Nog {left} van {total} codes over. Gebruik er een om in te loggen als je telefoon er niet is.",
+      "regenerate": "Opnieuw maken",
+      "requiredNote": "Je workspace vereist tweestapsverificatie, dus die kan niet uit. Heb je een andere telefoon? Vraag een Admin om het te resetten.",
+      "setupTitle": "Tweestapsverificatie inschakelen",
+      "setupDescription": "Eén keer instellen. Daarna vraagt elke login om de huidige code van de app.",
+      "qrAlt": "QR-code voor je authenticator-app",
+      "scan": "Scan deze code met een authenticator-app zoals Google Authenticator, Microsoft Authenticator of 1Password.",
+      "cantScan": "Lukt scannen niet? Typ deze sleutel in de app:",
+      "codeLabel": "De 6-cijferige code die de app toont",
+      "cancel": "Annuleren",
+      "verify": "Verifiëren",
+      "codesTitle": "Bewaar je herstelcodes",
+      "codesDescription": "Is je telefoon er niet, log dan in met een van deze codes. Elke code werkt één keer.",
+      "copy": "Kopiëren",
+      "download": "Downloaden (.txt)",
+      "copied": "Herstelcodes gekopieerd",
+      "savedCheck": "Ik heb deze codes veilig bewaard. Ze worden niet opnieuw getoond.",
+      "done": "Klaar",
+      "fileHeading": "Ansvisor-herstelcodes. Elke code werkt één keer.",
+      "offTitle": "Tweestapsverificatie uitschakelen?",
+      "offDescription": "Inloggen vraagt dan alleen je wachtwoord. Je herstelcodes worden ook verwijderd.",
+      "offCodeLabel": "Voer ter bevestiging de code uit je app in",
+      "keep": "Aan laten",
+      "turnedOff": "Tweestapsverificatie staat uit",
+      "errors": {
+        "start": "De instelling kon niet starten. Probeer het opnieuw.",
+        "code": "Die code klopt niet of is verlopen. Voer de huidige code uit je app in.",
+        "codeNeeded": "Log eerst opnieuw in met je code en probeer het dan nog eens.",
+        "generic": "Er ging iets mis. Probeer het opnieuw."
+      }
+    },
     "warehouseExport": {
       "name": "Export naar datawarehouse",
       "description": "Je AI-zichtbaarheidsdata elke ochtend in je eigen S3- of GCS-bucket.",
@@ -23182,7 +23251,8 @@
         "brand": "Merken",
         "prompt": "Prompts",
         "cms": "CMS",
-        "data": "Gegevensexport"
+        "data": "Gegevensexport",
+        "stream": "SIEM-stream"
       },
       "columns": {
         "when": "Wanneer",
@@ -23238,7 +23308,180 @@
           "drafts_sent": "Heeft {count, plural, one {# pagina} other {# pagina’s}} naar {provider} gestuurd",
           "connected": "Heeft {provider} gekoppeld",
           "disconnected": "Heeft {provider} ontkoppeld"
+        },
+        "stream": {
+          "created": "Is het log gaan streamen naar een SIEM",
+          "updated": "Heeft de SIEM-stream gewijzigd",
+          "paused": "Heeft de SIEM-stream gepauzeerd",
+          "resumed": "Heeft de SIEM-stream hervat",
+          "removed": "Heeft de SIEM-stream verwijderd"
         }
+      },
+      "streamHttps": "HTTPS-endpoint"
+    },
+    "logStream": {
+      "title": "Stream naar je SIEM",
+      "description": "Stuur dit log direct naar Splunk, Datadog, Elastic of je eigen HTTPS-endpoint.",
+      "lockedTitle": "Streamen naar een SIEM hoort bij het {plan}-abonnement",
+      "lockedDescription": "Je securityteam ziet elke wijziging in de workspace binnen een minuut in Splunk, Datadog of Elastic.",
+      "contactSales": "Neem contact op met sales",
+      "loadFailed": "De stream kon niet worden geladen.",
+      "retryLoad": "Opnieuw proberen",
+      "emptyTitle": "Geen stream ingesteld",
+      "emptyDescription": "Kies een bestemming, plak het token en stuur een testevent. Het kost een minuut.",
+      "setUp": "Stream instellen",
+      "httpsName": "HTTPS-endpoint",
+      "kinds": {
+        "splunk": "Splunk HEC",
+        "datadog": "Datadog Logs",
+        "elastic": "Elastic",
+        "https": "HTTPS (JSON lines)"
+      },
+      "status": {
+        "streaming": "Actief",
+        "retrying": "Opnieuw proberen",
+        "paused": "Gepauzeerd"
+      },
+      "sendTest": "Testevent sturen",
+      "edit": "Bewerken",
+      "pause": "Pauzeren",
+      "resume": "Hervatten",
+      "remove": "Verwijderen",
+      "replace": "Vervangen",
+      "replaceToken": "Token vervangen",
+      "tryNow": "Nu opnieuw proberen",
+      "token": "Token ••••{last4}",
+      "tokenTipLabel": "Over het token",
+      "tokenSet": "Opgeslagen op {date}.",
+      "tokenSetBy": "Opgeslagen op {date} door {name}.",
+      "tokenHidden": "Het kan niet opnieuw worden getoond: vervang het om het te wijzigen.",
+      "failingTitle": "{name} heeft {count, plural, one {de laatste levering} other {de laatste # leveringen}} niet aangenomen",
+      "failingTitleStatus": "{name} heeft {count, plural, one {de laatste levering} other {de laatste # leveringen}} geweigerd: HTTP {status}",
+      "failingWait": "{count, plural, one {# event wacht} other {# events wachten}} en er gaat niets verloren: zodra het weer werkt, worden ze op volgorde verstuurd.",
+      "failingNext": "Volgende poging {time}.",
+      "pausedNote": "Gepauzeerd: er wordt niets verstuurd. Wijzigingen in de tussentijd gaan op volgorde mee zodra je hervat.",
+      "stats": {
+        "lastDelivery": "Laatste levering",
+        "none": "Nog niet",
+        "lastSuccess": "Laatste succes",
+        "lastDeliverySub": "{count, plural, one {# event} other {# events}} · HTTP {status}",
+        "sent": "Verstuurd, laatste 24 uur",
+        "sentSub": "in {count, plural, one {# batch} other {# batches}}",
+        "waiting": "Wachtend",
+        "waitingTip": "Events die zijn vastgelegd maar nog niet verstuurd. Nieuwe gaan binnen ongeveer een minuut mee.",
+        "upToDate": "Up-to-date",
+        "soon": "Gaat binnen een minuut mee",
+        "sending": "Bezig met versturen",
+        "since": "Sinds {date}"
+      },
+      "sources": {
+        "activity": "Activiteitenlog",
+        "scim": "SCIM-synchronisatie",
+        "both": "Activiteit + SCIM"
+      },
+      "deliveries": {
+        "title": "Recente leveringen",
+        "kept": "7 dagen bewaard",
+        "none": "Nog geen leveringen. Nieuwe activiteit gaat binnen een minuut mee.",
+        "time": "Tijd",
+        "events": "Events",
+        "result": "Resultaat",
+        "took": "Duur",
+        "ms": "{ms} ms",
+        "http": "HTTP {status}",
+        "test": "Testevent"
+      },
+      "errors": {
+        "unauthorized": "Het token is onjuist, verlopen of uitgeschakeld, of mag daar niet schrijven.",
+        "not_found": "Er antwoordt niets op dat adres: controleer de URL.",
+        "too_large": "De batch was te groot: controleer de groottelimiet.",
+        "rate_limited": "Er werd gevraagd te vertragen; we proberen het zo opnieuw.",
+        "redirect": "Het adres verwijst elders naartoe: gebruik het uiteindelijke adres.",
+        "server_error": "Er is een probleem aan de andere kant (een 5xx-antwoord).",
+        "rejected": "De events zijn geweigerd: controleer de index of data stream en de rechten van het token.",
+        "timeout": "Er kwam binnen 15 seconden geen antwoord.",
+        "unreachable": "Niet bereikbaar: controleer het adres en of het verbindingen vanaf internet accepteert.",
+        "blocked": "Dat adres is privé of niet toegestaan.",
+        "invalid_url": "Vul een volledig https://-adres in.",
+        "token_required": "Plak het token: het is nodig voor een nieuwe bestemming of een nieuw adres.",
+        "token_unreadable": "Het opgeslagen token kan niet meer worden gelezen: vervang het.",
+        "not_configured": "Deze server is nog niet ingesteld om tokens te bewaren. Vraag wie hem beheert om de connectorsleutel in te stellen.",
+        "failed": "Er ging iets mis. Probeer het opnieuw."
+      },
+      "short": {
+        "unauthorized": "Geen toegang",
+        "not_found": "Niet gevonden",
+        "too_large": "Te groot",
+        "rate_limited": "Beperkt",
+        "redirect": "Doorverwijzing",
+        "server_error": "Serverfout",
+        "rejected": "Geweigerd",
+        "timeout": "Time-out",
+        "unreachable": "Onbereikbaar",
+        "blocked": "Geblokkeerd",
+        "invalid_url": "Ongeldig adres",
+        "token_required": "Geen token",
+        "token_unreadable": "Token onleesbaar",
+        "not_configured": "Niet ingesteld",
+        "failed": "Mislukt"
+      },
+      "removeTitle": "De stream verwijderen?",
+      "removeBody": "Er wordt niets meer verstuurd en het opgeslagen token wordt verwijderd. Je activiteitenlog blijft zoals het is.",
+      "toasts": {
+        "saved": "Stream opgeslagen. Nieuwe activiteit gaat binnen een minuut mee.",
+        "paused": "Stream gepauzeerd.",
+        "resumed": "Stream hervat.",
+        "removed": "Stream verwijderd.",
+        "retrying": "We proberen het nu opnieuw.",
+        "testOk": "Testevent geleverd: {name} antwoordde met HTTP {status} in {ms} ms.",
+        "failed": "Dat is niet gelukt. Probeer het opnieuw."
+      },
+      "dialog": {
+        "titleEdit": "Stream bewerken",
+        "description": "Nieuwe activiteit wordt elke minuut in batches verstuurd. Een mislukte levering wordt opnieuw geprobeerd en heeft nooit invloed op de wijziging die erin staat.",
+        "destination": "Bestemming",
+        "hints": {
+          "splunk": "HTTP Event Collector",
+          "datadog": "Logs intake",
+          "elastic": "Bulk API",
+          "https": "JSON lines"
+        },
+        "hecUrl": "HEC-URL",
+        "hecUrlHint": "Het adres van je HTTP Event Collector. We posten naar /services/collector/event.",
+        "hecToken": "HEC-token",
+        "index": "Index (optioneel)",
+        "indexPlaceholder": "De standaardindex van het token",
+        "site": "Datadog-site",
+        "siteHint": "De site waarop je Datadog-account staat: je vindt hem in je Datadog-adres.",
+        "apiKey": "API-sleutel",
+        "datadogKeyHint": "Een API-sleutel, geen applicatiesleutel. Versleuteld bewaard; na het opslaan zie je hem niet meer.",
+        "elasticUrl": "Elasticsearch-URL",
+        "elasticUrlHint": "We posten naar /_bulk.",
+        "elasticKeyHint": "Een gecodeerde API-sleutel die naar de onderstaande data stream mag schrijven. Versleuteld bewaard.",
+        "dataStream": "Data stream",
+        "endpoint": "Endpoint-URL",
+        "endpointHint": "Alleen HTTPS. Elk verzoek bevat maximaal 500 events, één JSON-object per regel.",
+        "headerName": "Headernaam",
+        "headerValue": "Headerwaarde",
+        "headerValueHint": "Versleuteld bewaard. Het ondertekent ook elk verzoek.",
+        "tokenHint": "Versleuteld bewaard. Na het opslaan zie je het niet meer.",
+        "tokenPlaceholder": "Plak het token",
+        "tokenKeep": "Laat leeg om ••••{last4} te behouden",
+        "invalidName": "Alleen letters, cijfers, punten, streepjes en underscores.",
+        "what": "Wat te sturen",
+        "sources": {
+          "activity": "Activiteitenlog: wijzigingen aan het team, rollen, merken, prompts, CMS en data-exports",
+          "scim": "SCIM-synchronisatie: mensen en groepen die je identity provider heeft toegevoegd, gewijzigd of uitgezet"
+        },
+        "whatHint": "Alleen wat het activiteitenlog al bewaart: id’s, rollen, aantallen en titels. Nooit een naam, e-mailadres of token.",
+        "sample": "Zo ziet een batch eruit",
+        "testOkTitle": "Testevent geleverd",
+        "testOk": "{name} antwoordde met HTTP {status} in {ms} ms. Zoek naar de actie stream.test.",
+        "testFail": "{name} heeft het testevent niet aangenomen",
+        "testFailStatus": "{name} heeft het testevent geweigerd: HTTP {status}",
+        "cancel": "Annuleren",
+        "save": "Opslaan",
+        "start": "Opslaan en starten"
       }
     },
     "content": {
