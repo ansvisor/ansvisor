@@ -4,8 +4,8 @@ route: /dashboard/prompts/tracked
 keywords: [add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
-updated: 2026-12-16
-last_checked: 2026-12-16
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.4.0
 approved: true
@@ -19,11 +19,11 @@ Prompts are grouped under topics, so a brand needs at least one topic before it 
 
 ## Add one prompt
 
-On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**.
+On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. If it looks similar to a tracked or queued prompt, Ansvisor warns you with **Skip** or **Add anyway**. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**.
 
 ## Add many at once
 
-In the same dialog, open the **Bulk import** tab. Upload an Excel or CSV file with a **Prompt** column, or paste prompts in the **Paste prompts** box, one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each prompt (separate tags with commas), and **Download template** has all three. A preview marks each row **Valid**, **Duplicate** or **Error**; a prompt the brand tracks or the file repeats, case and spacing aside, is skipped. Valid rows go in 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, the prompts before it stay saved: import the same file again to add the rest. Past your plan's limit, prompts are saved as **Waiting · plan full**. Each gets the dialog's platforms and models and the brand's location; a row without a topic gets the batch's **Topic**.
+In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **Valid**, **Duplicate** or **Error**, skipping exact repeats. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. Valid rows import 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use the dialog's platforms, models and brand location; rows without a topic take the batch's **Topic**.
 
 ## Add from suggestions
 

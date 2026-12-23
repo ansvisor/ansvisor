@@ -32,6 +32,7 @@ import { AUTHORITY_SIGNAL, AuthoritySources } from './authority-sources';
 import { BOT_ACCESS_SIGNAL, BotAccess } from './bot-access';
 import { NO_JS_SIGNAL, NoJsFinding, noJsEvidence } from './no-js-finding';
 import { GoogleEligibilitySection, type GoogleRecheck } from './google-eligibility';
+import { SignalComparison } from './signal-comparison';
 import { STATUS_COLOR, STATUS_ICON } from './status-icon';
 import { ScoreRangeMark, useScoreRangeTip } from './score-range';
 import { ScoreFormula } from './score-formula';
@@ -661,6 +662,14 @@ export function AuditReport({
           group={audit.googleEligibility}
           recheck={recheckGoogle}
           onChange={onGoogleEligibilityChange}
+        />
+      )}
+
+      {audit.previousSignals && (
+        <SignalComparison
+          previous={audit.previousSignals}
+          current={audit.signals}
+          date={previousDate}
         />
       )}
 

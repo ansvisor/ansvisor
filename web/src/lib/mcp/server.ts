@@ -409,7 +409,7 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
     {
       title: 'Tracked prompts',
       description:
-        'List the prompts tracked for a brand, optionally filtered by topic or active status. Returns each prompt with its text, topic, platforms, models, regions, and active flag. Use this when the user asks what is being tracked, wants to drill into a specific topic, or wants to spot inactive / mis-targeted prompts. ' +
+        'List the prompts tracked for a brand, optionally filtered by topic or active status. Returns each prompt with its text, topic, platforms, models, regions, active flag, and how often it is asked (frequency daily or weekly, with weekly_day 1 = Monday to 7 = Sunday). Use this when the user asks what is being tracked, wants to drill into a specific topic, or wants to spot inactive / mis-targeted prompts. ' +
         `When the person names a prompt by its words or its id, read that first with \`search\` (a few distinctive words of its text, in any order and case; a stem such as "subscri" finds "subscription" and "subscriptions") or \`ids\`. It returns { note, prompts, not_found } in place of the list, with total and next_offset for a search (read on with \`offset\`): every topic and state, active and paused, of this brand only; topic_id, is_active and limit don't apply. No prompt has the words: search once more with fewer or shorter words before you say the brand doesn't track it. ${LOOKUP_NOT_FOUND}`,
       inputSchema: {
         brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),

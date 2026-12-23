@@ -159,7 +159,8 @@
     "limit_check_failed": "Couldn't check your plan's prompt locations. Try again.",
     "too_many_prompts": "Import at most {max, number} prompts at a time.",
     "platforms_not_in_plan": "{platforms} {count, plural, one {isn't} other {aren't}} in your plan. Add platform slots in Settings › Billing.",
-    "daily_runs_not_allowed": "{max, plural, one {Your workspace's prompts run once a day. Contact us to run them more often.} other {Your workspace's prompts can run at most # times a day.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Your workspace's prompts run once a day. Contact us to run them more often.} other {Your workspace's prompts can run at most # times a day.}}",
+    "weekly_not_allowed": "Your plan doesn't include weekly tracking. Upgrade to Growth to run prompts weekly."
   },
   "aiUsage": {
     "meter": {
@@ -605,7 +606,7 @@
       "changeTags": "Changing tags needs a plan",
       "removeTags": "Removing tags needs a plan",
       "addActions": "Adding actions needs a plan",
-      "setDailyRuns": "Changing runs a day needs a plan"
+      "setFrequency": "Changing the frequency needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -645,8 +646,6 @@
       "brandIntro": "See how AI platforms talk about you. Start by typing your brand below.",
       "descriptionPlaceholder": "A brief description helps us generate better suggestions.",
       "customTopicPlaceholder": "Add custom topic...",
-      "marketTitle": "Select your target market",
-      "marketIntro": "Pick the region and language your audience uses. This helps us deliver more accurate AI visibility data.",
       "stateHelp": "Localizes AI answers to this state. Leave empty for nationwide results.",
       "languageHelp": "The language your prompts are asked in. Pick the one your customers use with AI.",
       "settingUp": "Setting up...",
@@ -724,10 +723,10 @@
     "steps": {
       "label": "Step {current} of {total}",
       "brand": "Brand",
-      "market": "Market",
       "topics": "Topics",
       "prompts": "Prompts",
       "competitors": "Competitors",
+      "feed": "Product feed",
       "plan": "Plan"
     },
     "setupBar": {
@@ -735,7 +734,7 @@
       "describeBrand": "Describe your brand",
       "optional": "(optional)",
       "brandNeeded": "Add your brand name and website to continue",
-      "brandReady": "Ready: next, pick your market",
+      "brandReady": "Ready: next, pick your topics",
       "topicsSelected": "<b>{count}</b> of {max} topics selected",
       "topicsSaveFailed": "Couldn't save your topics. Please try again.",
       "promptsTicked": "<b>{count}</b> of {cap} prompts ticked",
@@ -977,6 +976,7 @@
     "insights": "Visibility",
     "traffic": "AI Traffic & Revenue",
     "ads": "Ads",
+    "dashboards": "Dashboards",
     "adsEarlyAccess": "Early access",
     "prompts": "Prompts",
     "content": "Content",
@@ -1045,6 +1045,25 @@
     "keysMove": "↑↓ to move",
     "keysOpen": "Enter to open",
     "keysClose": "Esc to close"
+  },
+  "keyboardShortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "They work when you're not typing in a field. Chat's shortcuts work while you type too.",
+    "then": "then",
+    "general": {
+      "title": "Anywhere",
+      "help": "Show the keyboard shortcuts",
+      "search": "Go to the page's search box",
+      "prompts": "Open Prompts",
+      "citations": "Open Citations"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Hide or show the chat menu",
+      "new": "New chat",
+      "search": "Search",
+      "panel": "Open or close Chat beside the page"
+    }
   },
   "connectAiApps": {
     "menuLabel": "MCP",
@@ -2612,8 +2631,8 @@
         "description": "Your pages here are cited less than the week before."
       },
       "owned_page_citation_lost": {
-        "title": "Citations lost on {targets}",
-        "description": "Your pages here were cited and are now cited nowhere."
+        "title": "Stopped being cited: {targets}",
+        "description": "Your pages here were cited at least 5 times in a week, then not once in the last 7 tracking days."
       },
       "fanout_gap": {
         "title": "Absent from {targets}",
@@ -10960,6 +10979,22 @@
       "notScoredTitle": "Not in the score",
       "notScored": "{signals}: shown for information only."
     },
+    "comparison": {
+      "title": "Compare with previous",
+      "improved": "Improved",
+      "worse": "Got worse",
+      "added": "New signals",
+      "applicability": "Applicability changed",
+      "unchanged": "Unchanged",
+      "missing": "Not checked before",
+      "none": "No signal statuses changed.",
+      "before": "Previous result",
+      "after": "Current result",
+      "fail": "Fail",
+      "warn": "Warning",
+      "na": "Not applicable",
+      "pass": "Pass"
+    },
     "signalsEvaluated": "signals evaluated",
     "recent": {
       "question": "Audited {minutes} min ago. Open it or audit again?",
@@ -18641,6 +18676,71 @@
         "filter": "ChatGPT follow-ups",
         "tooltip": "ChatGPT suggested “{question}” after {count, plural, one {# of your tracked answers} other {# of your tracked answers}} in the last 30 days. Ansvisor wrote it as a prompt you can track."
       },
+      "keywordImport": {
+        "button": "Import",
+        "filter": "Keyword import",
+        "badge": "Keyword import",
+        "tooltip": "Written for your keyword group “{group}”: {keywords}. Covers {count, plural, one {# keyword} other {# keywords}} from your file.",
+        "title": "Import keywords",
+        "infoLabel": "About keyword imports",
+        "info": "Ansvisor groups your keywords without AI, then writes a few prompts for each of the most searched groups. Nothing is tracked until you add it.",
+        "infoLimit": "Each import writes prompts for the top groups up to your plan's limit. Write the next groups later, up to three rounds a day.",
+        "description": "Upload a keyword file from your rank tracker, Search Console or Google Ads, or paste a list. We turn it into prompts to review in Suggestions.",
+        "modeFile": "Upload a file",
+        "modePaste": "Paste a list",
+        "dropTitle": "Choose or drop a file",
+        "dropHint": "CSV, TSV, TXT or XLSX, up to 50,000 keywords. A Keyword column and a Volume column are found by themselves.",
+        "pastePlaceholder": "One keyword a line, with its monthly volume after a tab if you have it",
+        "unreadable": "This file couldn't be read. Save it as CSV or XLSX and try again.",
+        "noKeywords": "No keywords found. Check the file has a Keyword or Query column.",
+        "summary": "{count, plural, one {# keyword} other {# keywords}} ready to group",
+        "summaryRows": "{rows} rows read · {repeated, plural, =0 {no repeats} one {# repeat merged} other {# repeats merged}} · {skipped, plural, =0 {none skipped} other {# skipped}}",
+        "volumeColumn": "Ranked by the “{column}” column",
+        "noVolumeColumn": "No volume column: groups are ranked by their number of keywords",
+        "truncated": "{count, plural, one {# row} other {# rows}} past 50,000 left out",
+        "perGroup": "Prompts per group",
+        "stage": "Funnel stage",
+        "stageMixed": "Mixed",
+        "usageNote": "Writing prompts counts toward this month's AI usage. Grouping and checking for repeats use none.",
+        "cancel": "Cancel",
+        "import": "Import",
+        "sending": "Sending {sent} of {total}…",
+        "roundsUsed": "This brand has used its {count} keyword rounds for today. Try again tomorrow.",
+        "doneToast": "{count, plural, one {# prompt} other {# prompts}} written from your keywords",
+        "runningTitle": "Importing {file}",
+        "pastedList": "your list",
+        "stepGrouping": "Grouping {count, plural, one {# keyword} other {# keywords}}, without AI…",
+        "stepWriting": "Writing prompts: {written} of {groups} groups done. You can leave this page.",
+        "doneTitle": "{count, plural, one {# prompt} other {# prompts}} written for {groups, plural, one {# keyword group} other {# keyword groups}}",
+        "doneDetail": "{keywords, plural, one {# keyword} other {# keywords}} in {groups, plural, one {# group} other {# groups}} · {covered, plural, =0 {none already tracked} other {# already covered by tracked prompts}}",
+        "stop": "Stop",
+        "writeNext": "Write next",
+        "close": "Close",
+        "aiLimit": "This month's AI usage ran out. Prompts written so far stay; write the rest once it renews or with more AI usage.",
+        "stopped": "Stopped. Prompts written so far stay in Suggestions.",
+        "failed": "Something went wrong while writing. Prompts written so far stay; try Write next.",
+        "groupsLeft": "{count, plural, one {# group} other {# groups}} left. Each brand writes up to {rounds} rounds a day.",
+        "usage": "Uses about <b>{estimate}</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
+        "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
+        "reviewButton": "Review",
+        "review": {
+          "back": "Back",
+          "summary": "{groups, plural, one {# group} other {# groups}} · {prompts, plural, one {# prompt} other {# prompts}} to review",
+          "empty": "No prompts left to review from this import. Tracked and dismissed ones leave this view.",
+          "pickGroup": "Pick every prompt in {group}",
+          "pickPrompt": "Pick “{prompt}”",
+          "topicMatched": "your topic",
+          "topicNew": "new topic",
+          "groupVolume": "{count, plural, one {# keyword} other {# keywords}} · {volume} searches a month",
+          "groupSize": "{count, plural, one {# keyword} other {# keywords}}",
+          "moreKeywords": "+{count} more",
+          "covers": "Covers: {keywords}",
+          "picked": "{count, plural, one {# prompt picked} other {# prompts picked}}",
+          "pickAll": "Pick all",
+          "pickNone": "Clear",
+          "track": "Track"
+        }
+      },
       "edit": {
         "label": "Prompt text",
         "save": "Keep this text",
@@ -19245,6 +19345,22 @@
       "hideFanout": "Hide fan-out for \"{prompt}\"",
       "toggleColumn": "Show fan-out"
     },
+    "findReplace": {
+      "title": "Find and replace",
+      "description": "Preview edits to selected prompts. Leave Replace empty to remove matching text.",
+      "find": "Find",
+      "replace": "Replace",
+      "matchCase": "Match case",
+      "wholeWord": "Whole word",
+      "none": "No changes to preview.",
+      "invalid": "Skipped. Use 1 to {max} characters.",
+      "duplicate": "Skipped. This prompt already exists or matches another edit.",
+      "cancel": "Cancel",
+      "apply": "Apply ({count})",
+      "saving": "Saving…",
+      "failed": "Saved {saved}. Could not update {failed}.",
+      "saved": "Updated {saved, plural, one {# prompt} other {# prompts}}."
+    },
     "bulkTags": {
       "bulkButton": "Tags",
       "bulkAdd": "Add tags",
@@ -19291,7 +19407,7 @@
         "runs": "Runs",
         "added": "Added",
         "lastRun": "Last run",
-        "perDay": "Per day"
+        "perDay": "Frequency"
       },
       "picker": {
         "button": "Columns · {count}",
@@ -19335,7 +19451,7 @@
         "lastRun": "When this prompt was last checked.",
         "prompt": "What people ask AI.",
         "topic": "The subject people ask AI about.",
-        "perDay": "How many times a day this prompt is asked on each platform. Each run counts its locations once on your plan."
+        "perDay": "How often this prompt is asked on each platform: daily, more than once a day, or weekly on one day. A weekly prompt counts 1/5 of its locations on your plan."
       },
       "runsCell": {
         "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
@@ -19738,6 +19854,15 @@
         "tooLong": "Longer than {max} characters",
         "duplicate": "Already tracked or repeated in the file"
       },
+      "similar": {
+        "notice": "{count, plural, one {# valid prompt looks similar} other {# valid prompts look similar}} to prompts you already track or listed above. They will still be imported unless you skip them.",
+        "label": "Looks like: \"{match}\"",
+        "skip": "Skip",
+        "addAnyway": "Add anyway",
+        "skipped": "Skipped",
+        "skipAll": "Skip all similar",
+        "addAll": "Add all similar"
+      },
       "downloadNotImported": "Download not-imported prompts (.csv)",
       "downloadErrors": "Download errors (.csv)",
       "importButton": "Import {count, plural, one {# prompt} other {# prompts}}",
@@ -19882,7 +20007,9 @@
         "viewAll": "View all {total}"
       },
       "dailyRuns": "{count}× a day",
-      "dailyRunsTitle": "Asked {count} times a day on each platform. Visibility shows the day's average."
+      "dailyRunsTitle": "Asked {count} times a day on each platform. Visibility shows the day's average.",
+      "weekly": "Weekly · {day}",
+      "weeklyTitle": "Asked once a week on each platform. Charts keep its latest answer until the next run."
     },
     "outcomes": {
       "volumes": {
@@ -19943,6 +20070,11 @@
       "saveAndClose": "Save & close",
       "saveCountAndClose": "Save {count} & close",
       "duplicate": "This prompt is already tracked or in the list.",
+      "similar": {
+        "label": "Looks like: \"{match}\"",
+        "skip": "Skip",
+        "addAnyway": "Add anyway"
+      },
       "noneAdded": "Nothing was added: your plan limit is reached, or these prompts are already tracked.",
       "addFailed": "Failed to add prompts. Please try again.",
       "added": "{count, plural, one {{count} prompt} other {{count} prompts}} added",
@@ -19993,6 +20125,7 @@
       "label": "Actions for {prompt}",
       "pause": "Pause tracking",
       "resume": "Resume tracking",
+      "frequency": "Frequency…",
       "improve": "Improve position…",
       "openSuggestion": "Open content suggestion",
       "suggesting": "Writing a suggestion…",
@@ -20095,23 +20228,37 @@
       "share": "Share:"
     },
     "dailyRuns": {
-      "title": "Runs a day",
-      "lead": "How many times a day the selected prompts are asked on each platform. Visibility shows the day's average across runs.",
       "selected": "{count, plural, one {# prompt selected} other {# prompts selected}}",
       "times": "{count, plural, one {Once a day} other {# times a day}}",
       "default": "Default",
       "zone": "Approximate start times in {zone}.",
       "utc": "Approximate start times in UTC.",
       "usage": "Prompt locations",
-      "usageTip": "Each run counts a prompt's locations once on your plan. Paused prompts don't count until they are resumed.",
       "usageLine": "{before} → {after} of {max}",
       "over": "That's more than your plan's prompt locations. Pick fewer runs or pause some prompts.",
-      "saved": "{count, plural, one {# prompt now runs} other {# prompts now run}} {runs, plural, one {once a day} other {# times a day}}.",
-      "saveFailed": "Couldn't change the runs a day. Try again.",
       "cancel": "Cancel",
-      "save": "Save",
-      "cell": "{count}×",
-      "bulkButton": "Runs a day"
+      "save": "Save"
+    },
+    "frequency": {
+      "title": "Tracking frequency",
+      "lead": "How often the selected prompts are asked on each platform. Weekly prompts let your plan cover many more prompts.",
+      "leadDaily": "How many times a day the selected prompts are asked on each platform. Visibility shows the day's average across runs.",
+      "daily": "Daily",
+      "dailyHint": "every day · about {time}",
+      "weekly": "Weekly",
+      "weeklyHint": "once a week · about {time} on",
+      "weight": "counts 1/{divisor}",
+      "day": "Day of the week",
+      "carry": "Charts keep a weekly prompt's latest answer until its next run.",
+      "usageTip": "A daily prompt counts its locations once for each run on your plan; a weekly prompt counts 1/{divisor} of them. Paused prompts don't count until they are resumed.",
+      "frees": "Frees {freed} · room for {daily} more daily or {weekly} more weekly prompts.",
+      "savedDaily": "{count, plural, one {# prompt now runs} other {# prompts now run}} {runs, plural, one {daily} other {# times a day}}.",
+      "savedWeekly": "{count, plural, one {# prompt now runs} other {# prompts now run}} weekly, on {day}.",
+      "saveFailed": "Couldn't change how often these prompts run. Try again.",
+      "bulkButton": "Frequency",
+      "cellDaily": "{count, plural, one {Daily} other {#× a day}}",
+      "cellWeekly": "Weekly · {day}",
+      "next": "Next {day}"
     }
   },
   "promptDemand": {
@@ -21045,6 +21192,72 @@
         "empty": "No YouTube videos cited for these filters",
         "emptyBody": "AI answers cited no YouTube video in this period. Try a longer period or another platform.",
         "pagesEmpty": "No YouTube channel or page cited for these filters"
+      }
+    },
+    "decay": {
+      "tab": "Decay",
+      "readError": "Couldn't load the citation decay",
+      "filter": {
+        "all": "All pages",
+        "you": "Yours",
+        "competitor": "Competitors"
+      },
+      "owner": {
+        "you": "Yours",
+        "competitor": "Competitor",
+        "other": "Third party"
+      },
+      "status": {
+        "stopped": "Stopped",
+        "fading": "Fading"
+      },
+      "summary": "{pages, plural, one {# page} other {# pages}} lost citations · {yours} yours · {lost, plural, one {# citation} other {# citations}} a week fewer",
+      "summaryNone": "No page lost citations",
+      "method": "A page is listed when its citations fell by half or more from its best week in the period. That week needs at least 5 citations on 3 days. Citations are compared per answer, so fewer prompts or a missed run don't count as a fall, and days without a tracking run are skipped. Pages first cited in the last 14 tracking days are new and aren't judged. Stopped means not cited in the last 7 tracking days. Read from the citations Ansvisor already stores.",
+      "window": {
+        "widened": "Showing the last 28 days: a shorter period is too short to see a fall.",
+        "capped": "Showing the last 90 days."
+      },
+      "promptFilter": "Decay looks at all prompts",
+      "promptFilterBody": "Clear the prompt filter to see which pages lost citations.",
+      "notEnoughDays": "Not enough tracking days yet",
+      "notEnoughDaysBody": "Decay compares two weeks of tracking. Check back after 14 days of tracking, or pick a longer period.",
+      "empty": "No page lost its citations in this period",
+      "emptyBody": "Every page AI cited at least 5 times in a week is still cited at half that rate or more. Try 90 days to look further back.",
+      "columns": {
+        "page": "Page",
+        "peak": "Peak",
+        "lastCited": "Last cited",
+        "daily": "Last 30 days",
+        "decline": "Decline",
+        "status": "Status"
+      },
+      "peakWeek": "{count} that week",
+      "daysAgo": "{count, plural, =0 {today} one {# day ago} other {# days ago}}",
+      "inDays": "{count, plural, =0 {same day} one {in # day} other {in # days}}",
+      "overDays": "{count, plural, one {over # day} other {over # days}}",
+      "openPage": "Open the page",
+      "drawer": {
+        "label": "Page details",
+        "peak": "Peak · {count} that week",
+        "lastCited": "Last cited · {count, plural, =0 {today} one {# day ago} other {# days ago}}",
+        "declineIn": "Decline · {count, plural, =0 {same day} one {in # day} other {in # days}}",
+        "declineOver": "Decline · {count, plural, one {over # day} other {over # days}}",
+        "chart": "Daily citations, last {days} days. The peak is dark; a day without a run is dashed.",
+        "whereTitle": "Where it stopped",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# platform} other {# platforms}} · still cited on {still}",
+        "readError": "Couldn't load where the page stopped",
+        "whereEmpty": "No answer in this period cited this page.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Platform",
+          "lastCited": "Last cited",
+          "beforeNow": "Before → last 7 days",
+          "instead": "Cited there now"
+        },
+        "stillCited": "Still cited",
+        "noneCited": "No source cited",
+        "close": "Close"
       }
     }
   },
@@ -24737,8 +24950,6 @@
       },
       "step2": {
         "nationwide": "Nationwide (no state)",
-        "title": "Select your target market",
-        "subtitle": "Pick the region and language your audience uses. This helps us deliver more accurate AI visibility data.",
         "region": "Region",
         "state": "State (optional)",
         "stateHint": "Localizes AI answers to this state. Leave empty for nationwide results.",
@@ -27005,5 +27216,172 @@
     "openCatalog": "Open catalog",
     "failedTitle": "Product catalog import failed",
     "failedBody": "The catalog couldn't be read. Open the catalog to see why."
+  },
+  "dashboards": {
+    "title": "Dashboards",
+    "description": "Put the numbers you report on in one place, from the cards you already use.",
+    "dashboard": "Dashboard",
+    "new": "New dashboard",
+    "range": "Date range",
+    "ranges": {
+      "7d": "7d",
+      "30d": "30d",
+      "90d": "90d",
+      "12m": "12 months"
+    },
+    "rangePhrase": {
+      "7d": "last 7 days",
+      "30d": "last 30 days",
+      "90d": "last 90 days",
+      "12m": "last 12 months"
+    },
+    "filters": {
+      "topic": "Topic",
+      "allTopics": "All topics",
+      "region": "Location",
+      "allRegions": "All locations",
+      "platform": "AI platform",
+      "allPlatforms": "All platforms"
+    },
+    "visibility": {
+      "private": "Only you",
+      "team": "Shared with team"
+    },
+    "empty": {
+      "title": "Put the numbers you report on in one place",
+      "body": "Each widget is a card from Visibility, Citations, Mentions or AI Traffic, with the same numbers. Start from a template.",
+      "templates": "Start from a template"
+    },
+    "noWidgets": "This dashboard has no widgets yet.",
+    "templates": {
+      "board": {
+        "name": "Weekly board report",
+        "description": "KPIs, visibility trend, Share of Voice, top domains, AI traffic"
+      },
+      "competitors": {
+        "name": "Competitor watch",
+        "description": "Visibility trend, Share of Voice, platform breakdown"
+      },
+      "sources": {
+        "name": "Sources & mentions",
+        "description": "Top cited domains, mentions trend, AI traffic"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Visibility trend",
+      "share-of-voice": "Share of Voice",
+      "platform-breakdown": "Platform breakdown",
+      "cited-domains": "Top cited domains",
+      "mentions-trend": "Mentions trend",
+      "ai-traffic": "AI traffic",
+      "note": "Text note"
+    },
+    "widget": {
+      "loadFailed": "This widget couldn't load.",
+      "retry": "Retry",
+      "noCompetitors": "Add competitors to compare Share of Voice.",
+      "noData": "No data for this period yet.",
+      "noTraffic": "No AI visits in this period yet."
+    },
+    "errors": {
+      "limit": "A brand can have up to 10 dashboards.",
+      "createFailed": "Couldn't create the dashboard. Try again.",
+      "nameRequired": "Give the dashboard a name.",
+      "conflict": "Someone saved this dashboard while you were editing. Reload to see their version.",
+      "forbidden": "You can't change this dashboard.",
+      "saveFailed": "Couldn't save the dashboard. Try again.",
+      "deleteFailed": "Couldn't delete the dashboard. Try again."
+    },
+    "blank": {
+      "name": "Blank dashboard",
+      "description": "Start empty and add the widgets you want"
+    },
+    "edit": {
+      "start": "Edit",
+      "name": "Dashboard name",
+      "add": "Add widget",
+      "hint": "Drag a widget onto another to move it. The filters set now are saved as this dashboard’s defaults.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "empty": "Add a widget to start.",
+      "moveEarlier": "Move {widget} earlier",
+      "moveLater": "Move {widget} later",
+      "size": "Size of {widget}",
+      "settings": "Settings for {widget}",
+      "remove": "Remove {widget}"
+    },
+    "sizes": {
+      "third": "One third",
+      "half": "Half",
+      "twoThirds": "Two thirds",
+      "full": "Full width"
+    },
+    "settings": {
+      "title": "{widget} settings",
+      "description": "Changes apply when you save the dashboard.",
+      "widgetTitle": "Title",
+      "text": "Text",
+      "range": "Date range",
+      "followDashboard": "Follow the dashboard",
+      "metric": "Metric",
+      "scope": "Sources",
+      "rows": "Rows",
+      "apply": "Apply"
+    },
+    "scopes": {
+      "all": "All sources",
+      "own": "Your site",
+      "competitors": "Competitors",
+      "third_party": "Third-party sites"
+    },
+    "widgetHelp": {
+      "kpi": "One figure from the Visibility Overview",
+      "visibility-trend": "Your score over time, with competitors",
+      "share-of-voice": "You against your competitors",
+      "platform-breakdown": "Your numbers on each AI platform",
+      "cited-domains": "The sites AI answers cite most",
+      "mentions-trend": "Answers naming your brand, over time",
+      "ai-traffic": "Visits to your site from AI platforms",
+      "note": "A short note of your own"
+    },
+    "csv": {
+      "download": "Download {widget} as CSV"
+    },
+    "menu": "More for {name}",
+    "delete": {
+      "action": "Delete dashboard",
+      "title": "Delete “{name}”?",
+      "body": "The dashboard and its layout are deleted for everyone who sees it. Your data stays as it is."
+    },
+    "saved": "Dashboard saved",
+    "deleted": "Dashboard deleted",
+    "reload": "Reload",
+    "public": {
+      "metaTitle": "Shared dashboard",
+      "unavailableTitle": "This dashboard link doesn't work",
+      "unavailableBody": "It may have expired or been turned off. Ask the person who sent it for a new link.",
+      "failedTitle": "This dashboard couldn't be opened",
+      "failedBody": "Something went wrong on our side. Try again in a few minutes.",
+      "byAnsvisor": "Dashboard made with Ansvisor"
+    },
+    "share": {
+      "open": "Public link",
+      "title": "Share a public link",
+      "description": "Anyone with the link sees this dashboard with live data, without signing in, until it expires or you turn it off. They see nothing else in your workspace.",
+      "ranges": "Date ranges the viewer can pick",
+      "opensOn": "Opens on",
+      "allowCsv": "Allow CSV downloads",
+      "links": "Links to this dashboard",
+      "notAllowed": "Only Admins and Managers with access to this brand can share its dashboards.",
+      "summary": "Ranges: {ranges}",
+      "csvOn": "CSV allowed"
+    },
+    "team": {
+      "share": "Share with team",
+      "makePrivate": "Make private",
+      "shared": "Shared with your team",
+      "private": "Only you see this dashboard now"
+    }
   }
 }

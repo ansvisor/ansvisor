@@ -159,7 +159,8 @@
     "limit_check_failed": "Planınızdaki Prompt konumları kontrol edilemedi. Tekrar deneyin.",
     "too_many_prompts": "Tek seferde en fazla {max, number} Prompt içe aktarın.",
     "platforms_not_in_plan": "{platforms} planınızda yok. Ayarlar › Faturalandırma'dan platform slot'u ekleyin.",
-    "daily_runs_not_allowed": "{max, plural, one {Çalışma alanınızın Prompt'ları günde bir kez takip edilir. Daha sık takip için bizimle iletişime geçin.} other {Çalışma alanınızın Prompt'ları günde en fazla # kez takip edilebilir.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Çalışma alanınızın Prompt'ları günde bir kez takip edilir. Daha sık takip için bizimle iletişime geçin.} other {Çalışma alanınızın Prompt'ları günde en fazla # kez takip edilebilir.}}",
+    "weekly_not_allowed": "Planınızda haftalık takip yok. Prompt'ları haftalık çalıştırmak için Growth'a geçin."
   },
   "aiUsage": {
     "meter": {
@@ -604,7 +605,7 @@
       "changeTags": "Etiketleri değiştirmek bir plan gerektirir",
       "removeTags": "Etiketleri kaldırmak bir plan gerektirir",
       "addActions": "Aksiyon eklemek için bir plan gerekir",
-      "setDailyRuns": "Günlük takip sayısını değiştirmek bir plan gerektirir"
+      "setFrequency": "Sıklığı değiştirmek için bir plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -644,8 +645,6 @@
       "brandIntro": "AI platformlarının sizden nasıl bahsettiğini görün. Başlamak için markanızı aşağıya yazın.",
       "descriptionPlaceholder": "Kısa bir açıklama daha iyi öneriler üretmemize yardımcı olur.",
       "customTopicPlaceholder": "Özel konu ekle...",
-      "marketTitle": "Hedef pazarınızı seçin",
-      "marketIntro": "Hedef kitlenizin kullandığı bölgeyi ve dili seçin. Bu, daha doğru AI Görünürlük verileri sunmamıza yardımcı olur.",
       "stateHelp": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
       "languageHelp": "Prompt'larınızın sorulduğu dil. Müşterilerinizin AI ile kullandığı dili seçin.",
       "settingUp": "Ayarlanıyor...",
@@ -723,10 +722,10 @@
     "steps": {
       "label": "Adım {current}/{total}",
       "brand": "Marka",
-      "market": "Pazar",
       "topics": "Konular",
       "prompts": "Prompt'lar",
       "competitors": "Rakipler",
+      "feed": "Ürün feed'i",
       "plan": "Plan"
     },
     "setupBar": {
@@ -734,7 +733,7 @@
       "describeBrand": "Markanızı anlatın",
       "optional": "(isteğe bağlı)",
       "brandNeeded": "Devam etmek için marka adını ve web sitesini girin",
-      "brandReady": "Hazır: sırada pazarınızı seçmek var",
+      "brandReady": "Hazır: sırada konularınızı seçmek var",
       "topicsSelected": "{max} konudan <b>{count}</b> tanesi seçili",
       "topicsSaveFailed": "Konularınız kaydedilemedi. Lütfen tekrar deneyin.",
       "promptsTicked": "{cap} prompttan <b>{count}</b> tanesi işaretli",
@@ -976,6 +975,7 @@
     "insights": "Görünürlük",
     "traffic": "AI Trafik ve Gelir",
     "ads": "Reklamlar",
+    "dashboards": "Dashboard'lar",
     "adsEarlyAccess": "Erken erişim",
     "prompts": "Prompts",
     "content": "İçerik",
@@ -1044,6 +1044,25 @@
     "keysMove": "↑↓ gezin",
     "keysOpen": "Enter aç",
     "keysClose": "Esc kapat"
+  },
+  "keyboardShortcuts": {
+    "title": "Klavye kısayolları",
+    "description": "Bir alana yazı yazmıyorken çalışırlar. Chat'in kısayolları yazarken de çalışır.",
+    "then": "sonra",
+    "general": {
+      "title": "Her yerde",
+      "help": "Klavye kısayollarını göster",
+      "search": "Sayfanın arama kutusuna git",
+      "prompts": "Prompts'u aç",
+      "citations": "Atıfları aç"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Chat menüsünü gizle veya göster",
+      "new": "Yeni sohbet",
+      "search": "Ara",
+      "panel": "Chat'i sayfanın yanında aç veya kapat"
+    }
   },
   "connectAiApps": {
     "menuLabel": "MCP",
@@ -2610,8 +2629,8 @@
         "description": "Buradaki sayfalarınıza bir önceki haftaya göre daha az atıfta bulunuldu."
       },
       "owned_page_citation_lost": {
-        "title": "{targets} üzerinde Atıflar kaybedildi",
-        "description": "Buradaki sayfalarınıza daha önce atıfta bulunuluyordu, ancak artık hiçbir yerde atıfta bulunulmuyor."
+        "title": "Atıf almayı bıraktı: {targets}",
+        "description": "Buradaki sayfalarınız bir haftada en az 5 atıf aldı, son 7 tur gününde ise hiç atıf almadı."
       },
       "fanout_gap": {
         "title": "{targets} içinde yok",
@@ -11313,6 +11332,22 @@
       "notScoredTitle": "Puana dahil değil",
       "notScored": "{signals}: yalnızca bilgilendirme amaçlı gösterilmektedir."
     },
+    "comparison": {
+      "title": "Öncekiyle karşılaştır",
+      "improved": "İyileşti",
+      "worse": "Kötüleşti",
+      "added": "Yeni sinyaller",
+      "applicability": "Uygulanabilirlik değişti",
+      "unchanged": "Değişmedi",
+      "missing": "Daha önce kontrol edilmedi",
+      "none": "Hiçbir sinyalin durumu değişmedi.",
+      "before": "Önceki sonuç",
+      "after": "Güncel sonuç",
+      "fail": "Başarısız",
+      "warn": "Uyarı",
+      "na": "Uygulanamaz",
+      "pass": "Başarılı"
+    },
     "signalsEvaluated": "sinyal değerlendirildi",
     "recent": {
       "question": "{minutes} dakika önce denetlendi. Açılsın mı, yeniden mi denetlensin?",
@@ -18907,6 +18942,71 @@
         "filter": "ChatGPT takip soruları",
         "tooltip": "ChatGPT son 30 günde takip ettiğiniz cevaplardan {count} tanesinin ardından “{question}” sorusunu önerdi. Ansvisor bunu takip edebileceğiniz bir prompt olarak yazdı."
       },
+      "keywordImport": {
+        "button": "İçe aktar",
+        "filter": "Anahtar kelime içe aktarma",
+        "badge": "Anahtar kelime içe aktarma",
+        "tooltip": "“{group}” anahtar kelime grubunuz için yazıldı: {keywords}. Dosyanızdaki {count, plural, one {# anahtar kelimeyi} other {# anahtar kelimeyi}} kapsar.",
+        "title": "Anahtar kelimeleri içe aktar",
+        "infoLabel": "Anahtar kelime içe aktarma hakkında",
+        "info": "Ansvisor anahtar kelimelerinizi AI kullanmadan gruplar, ardından en çok aranan gruplar için birkaç prompt yazar. Siz eklemedikçe hiçbir şey takip edilmez.",
+        "infoLimit": "Her içe aktarma, planınızın sınırına kadar en üstteki gruplar için prompt yazar. Sonraki grupları daha sonra, günde en fazla üç tur yazabilirsiniz.",
+        "description": "Sıralama takip aracınızdan, Search Console’dan veya Google Ads’ten bir anahtar kelime dosyası yükleyin ya da bir liste yapıştırın. Bunu, Öneriler’de inceleyeceğiniz prompt’lara dönüştürürüz.",
+        "modeFile": "Dosya yükle",
+        "modePaste": "Liste yapıştır",
+        "dropTitle": "Bir dosya seçin veya bırakın",
+        "dropHint": "CSV, TSV, TXT veya XLSX, en fazla 50.000 anahtar kelime. Keyword ve Volume sütunları otomatik bulunur.",
+        "pastePlaceholder": "Her satırda bir anahtar kelime; varsa aylık hacmi sekmeden sonra yazın",
+        "unreadable": "Bu dosya okunamadı. CSV veya XLSX olarak kaydedip tekrar deneyin.",
+        "noKeywords": "Anahtar kelime bulunamadı. Dosyada Keyword veya Query sütunu olduğundan emin olun.",
+        "summary": "{count, plural, one {# anahtar kelime} other {# anahtar kelime}} gruplamaya hazır",
+        "summaryRows": "{rows} satır okundu · {repeated, plural, =0 {tekrar yok} one {# tekrar birleştirildi} other {# tekrar birleştirildi}} · {skipped, plural, =0 {atlanan yok} other {# atlandı}}",
+        "volumeColumn": "“{column}” sütununa göre sıralandı",
+        "noVolumeColumn": "Hacim sütunu yok: gruplar anahtar kelime sayısına göre sıralanır",
+        "truncated": "50.000’in üzerindeki {count, plural, one {# satır} other {# satır}} dışarıda bırakıldı",
+        "perGroup": "Grup başına prompt",
+        "stage": "Huni aşaması",
+        "stageMixed": "Karışık",
+        "usageNote": "Prompt yazmak bu ayki AI kullanımınızdan düşer. Gruplama ve tekrar kontrolü hiçbir kullanım harcamaz.",
+        "cancel": "Vazgeç",
+        "import": "İçe aktar",
+        "sending": "{total} içinden {sent} gönderiliyor…",
+        "roundsUsed": "Bu marka bugünkü {count} anahtar kelime turunu kullandı. Yarın tekrar deneyin.",
+        "doneToast": "Anahtar kelimelerinizden {count, plural, one {# prompt} other {# prompt}} yazıldı",
+        "runningTitle": "{file} içe aktarılıyor",
+        "pastedList": "listeniz",
+        "stepGrouping": "{count, plural, one {# anahtar kelime} other {# anahtar kelime}} AI kullanılmadan gruplanıyor…",
+        "stepWriting": "Prompt’lar yazılıyor: {groups} gruptan {written} tanesi tamamlandı. Bu sayfadan ayrılabilirsiniz.",
+        "doneTitle": "{groups, plural, one {# anahtar kelime grubu} other {# anahtar kelime grubu}} için {count, plural, one {# prompt} other {# prompt}} yazıldı",
+        "doneDetail": "{groups, plural, one {# grupta} other {# grupta}} {keywords, plural, one {# anahtar kelime} other {# anahtar kelime}} · {covered, plural, =0 {hiçbiri zaten takip edilmiyor} other {# tanesi takip edilen prompt’larca zaten kapsanıyor}}",
+        "stop": "Durdur",
+        "writeNext": "Sonrakini yaz",
+        "close": "Kapat",
+        "aiLimit": "Bu ayki AI kullanımınız bitti. Şimdiye kadar yazılan prompt’lar kalır; kalanını yenilendiğinde ya da daha fazla AI kullanımıyla yazın.",
+        "stopped": "Durduruldu. Şimdiye kadar yazılan prompt’lar Öneriler’de kalır.",
+        "failed": "Yazarken bir sorun oluştu. Şimdiye kadar yazılan prompt’lar kalır; Sonrakini yaz’ı deneyin.",
+        "groupsLeft": "{count, plural, one {# grup} other {# grup}} kaldı. Her marka günde en fazla {rounds} tur yazar.",
+        "usage": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} yaklaşık <b>{estimate}</b> kadarını harcar · Şimdiye kadar {used} kullanıldı",
+        "usageSmall": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} <b>%1</b>'inden azını harcar · Şimdiye kadar {used} kullanıldı",
+        "reviewButton": "İncele",
+        "review": {
+          "back": "Geri",
+          "summary": "{groups, plural, one {# grup} other {# grup}} · {prompts, plural, one {# prompt} other {# prompt}} incelenecek",
+          "empty": "Bu içe aktarmadan incelenecek prompt kalmadı. Takip edilenler ve kapatılanlar bu görünümden çıkar.",
+          "pickGroup": "{group} içindeki tüm prompt’ları seç",
+          "pickPrompt": "“{prompt}” prompt’unu seç",
+          "topicMatched": "konunuz",
+          "topicNew": "yeni konu",
+          "groupVolume": "{count, plural, one {# anahtar kelime} other {# anahtar kelime}} · ayda {volume} arama",
+          "groupSize": "{count, plural, one {# anahtar kelime} other {# anahtar kelime}}",
+          "moreKeywords": "+{count} tane daha",
+          "covers": "Kapsadığı: {keywords}",
+          "picked": "{count, plural, one {# prompt seçildi} other {# prompt seçildi}}",
+          "pickAll": "Tümünü seç",
+          "pickNone": "Temizle",
+          "track": "Takip et"
+        }
+      },
       "edit": {
         "label": "Prompt metni",
         "save": "Bu metni koru",
@@ -19511,6 +19611,22 @@
       "hideFanout": "\"{prompt}\" için fan-out'u gizle",
       "toggleColumn": "Fan-out'u göster"
     },
+    "findReplace": {
+      "title": "Bul ve değiştir",
+      "description": "Seçilen prompt'lardaki düzenlemeleri önizleyin. Eşleşen metni silmek için Değiştir alanını boş bırakın.",
+      "find": "Bul",
+      "replace": "Değiştir",
+      "matchCase": "Büyük/küçük harf eşleştir",
+      "wholeWord": "Tam sözcük",
+      "none": "Önizlenecek değişiklik yok.",
+      "invalid": "Atlandı. 1 ile {max} karakter arası kullanın.",
+      "duplicate": "Atlandı. Bu prompt zaten var ya da başka bir düzenlemeyle aynı.",
+      "cancel": "İptal",
+      "apply": "Uygula ({count})",
+      "saving": "Kaydediliyor…",
+      "failed": "{saved} kaydedildi. {failed} güncellenemedi.",
+      "saved": "{saved, plural, one {# prompt} other {# prompt}} güncellendi."
+    },
     "bulkTags": {
       "bulkButton": "Etiketler",
       "bulkAdd": "Etiket ekle",
@@ -19557,7 +19673,7 @@
         "runs": "Çalıştırmalar",
         "added": "Eklendi",
         "lastRun": "Son çalıştırma",
-        "perDay": "Günde"
+        "perDay": "Sıklık"
       },
       "picker": {
         "button": "Sütunlar · {count}",
@@ -19601,7 +19717,7 @@
         "lastRun": "Bu promptun en son kontrol edildiği tarih.",
         "prompt": "İnsanların AI'a sorduğu soru.",
         "topic": "İnsanların AI'a hangi konuda sorduğu.",
-        "perDay": "Bu Prompt'un her platformda günde kaç kez sorulduğu. Her takip, konumlarını planınızda bir kez sayar."
+        "perDay": "Bu Prompt'un her platformda ne sıklıkla sorulduğu: günlük, günde birden çok kez ya da haftada bir gün. Haftalık bir Prompt, planınızda konumlarının 1/5'ini sayar."
       },
       "improving": {
         "label": "{code} · İyileştiriliyor",
@@ -20004,6 +20120,15 @@
         "tooLong": "{max} karakterden uzun",
         "duplicate": "Zaten takip ediliyor veya dosyada tekrarlanıyor"
       },
+      "similar": {
+        "notice": "{count, plural, one {# geçerli prompt} other {# geçerli prompt}} takip ettiğiniz ya da yukarıda listelediğiniz prompt'lara benziyor. Atlamadığınız sürece yine de içe aktarılırlar.",
+        "label": "Şuna benziyor: \"{match}\"",
+        "skip": "Atla",
+        "addAnyway": "Yine de ekle",
+        "skipped": "Atlandı",
+        "skipAll": "Benzerlerin hepsini atla",
+        "addAll": "Benzerlerin hepsini ekle"
+      },
       "downloadNotImported": "İçe aktarılmayan Prompt'ları indir (.csv)",
       "downloadErrors": "Hataları indir (.csv)",
       "importButton": "{count, plural, one {# Prompt} other {# Prompt}} içe aktar",
@@ -20148,7 +20273,9 @@
         "viewAll": "Tümünü gör ({total})"
       },
       "dailyRuns": "Günde {count}×",
-      "dailyRunsTitle": "Her platformda günde {count} kez soruluyor. Görünürlük, günün ortalamasını gösterir."
+      "dailyRunsTitle": "Her platformda günde {count} kez soruluyor. Görünürlük, günün ortalamasını gösterir.",
+      "weekly": "Haftalık · {day}",
+      "weeklyTitle": "Her platformda haftada bir sorulur. Grafikler son cevabı bir sonraki çalıştırmaya kadar korur."
     },
     "outcomes": {
       "volumes": {
@@ -20209,6 +20336,11 @@
       "saveAndClose": "Kaydet ve kapat",
       "saveCountAndClose": "{count} kaydet ve kapat",
       "duplicate": "Bu Prompt zaten takipte veya listede.",
+      "similar": {
+        "label": "Şuna benziyor: \"{match}\"",
+        "skip": "Atla",
+        "addAnyway": "Yine de ekle"
+      },
       "noneAdded": "Hiçbir şey eklenmedi: plan limitine ulaşıldı ya da bu Prompt'lar zaten takipte.",
       "addFailed": "Prompt'lar eklenemedi. Lütfen tekrar deneyin.",
       "added": "{count, plural, one {{count} Prompt} other {{count} Prompt}} eklendi",
@@ -20259,6 +20391,7 @@
       "label": "{prompt} için işlemler",
       "pause": "Takibi duraklat",
       "resume": "Takibi sürdür",
+      "frequency": "Sıklık…",
       "improve": "Pozisyonu iyileştir…",
       "openSuggestion": "İçerik önerisini aç",
       "suggesting": "Öneri yazılıyor…",
@@ -20361,23 +20494,37 @@
       "share": "Pay:"
     },
     "dailyRuns": {
-      "title": "Günlük takip sayısı",
-      "lead": "Seçili Prompt'ların her platformda günde kaç kez sorulacağı. Görünürlük, günün takiplerinin ortalamasını gösterir.",
       "selected": "{count, plural, one {# Prompt seçili} other {# Prompt seçili}}",
       "times": "{count, plural, one {Günde bir kez} other {Günde # kez}}",
       "default": "Varsayılan",
       "zone": "Yaklaşık başlangıç saatleri, {zone} saatiyle.",
       "utc": "Yaklaşık başlangıç saatleri, UTC.",
       "usage": "Prompt konumları",
-      "usageTip": "Her takip, bir Prompt'un konumlarını planınızda bir kez sayar. Duraklatılan Prompt'lar devam ettirilene kadar sayılmaz.",
       "usageLine": "{before} → {after} / {max}",
       "over": "Bu, planınızdaki Prompt konum hakkını aşıyor. Daha az takip seçin veya bazı Prompt'ları duraklatın.",
-      "saved": "{count, plural, one {# Prompt artık} other {# Prompt artık}} {runs, plural, one {günde bir kez} other {günde # kez}} takip ediliyor.",
-      "saveFailed": "Günlük takip sayısı değiştirilemedi. Lütfen tekrar deneyin.",
       "cancel": "İptal",
-      "save": "Kaydet",
-      "cell": "{count}×",
-      "bulkButton": "Günlük takip"
+      "save": "Kaydet"
+    },
+    "frequency": {
+      "title": "Takip sıklığı",
+      "lead": "Seçili Prompt'ların her platformda ne sıklıkla sorulacağı. Haftalık Prompt'lar sayesinde planınız çok daha fazla Prompt'u kapsar.",
+      "leadDaily": "Seçili Prompt'ların her platformda günde kaç kez sorulacağı. Görünürlük, günün çalıştırmalarının ortalamasını gösterir.",
+      "daily": "Günlük",
+      "dailyHint": "her gün · yaklaşık {time}",
+      "weekly": "Haftalık",
+      "weeklyHint": "haftada bir · yaklaşık {time}, gün:",
+      "weight": "1/{divisor} sayılır",
+      "day": "Haftanın günü",
+      "carry": "Grafikler, haftalık bir Prompt'un son cevabını bir sonraki çalıştırmaya kadar korur.",
+      "usageTip": "Günlük bir Prompt, planınızda konumlarını her çalıştırma için bir kez sayar; haftalık bir Prompt bunların 1/{divisor}'ini sayar. Duraklatılan Prompt'lar devam ettirilene kadar sayılmaz.",
+      "frees": "{freed} yer açılır · {daily} günlük ya da {weekly} haftalık Prompt daha eklenebilir.",
+      "savedDaily": "{count, plural, one {# Prompt artık} other {# Prompt artık}} {runs, plural, one {her gün} other {günde # kez}} takip ediliyor.",
+      "savedWeekly": "{count, plural, one {# Prompt artık} other {# Prompt artık}} haftalık, {day} günü takip ediliyor.",
+      "saveFailed": "Bu Prompt'ların sıklığı değiştirilemedi. Tekrar deneyin.",
+      "bulkButton": "Sıklık",
+      "cellDaily": "{count, plural, one {Günlük} other {Günde #×}}",
+      "cellWeekly": "Haftalık · {day}",
+      "next": "Sonraki: {day}"
     }
   },
   "promptDemand": {
@@ -21310,6 +21457,72 @@
         "empty": "Bu filtrelerde atıf alan YouTube videosu yok",
         "emptyBody": "Bu dönemde yapay zekâ yanıtları hiçbir YouTube videosuna atıf yapmadı. Daha uzun bir dönem ya da başka bir platform deneyin.",
         "pagesEmpty": "Bu filtrelerde atıf alan YouTube kanalı veya sayfası yok"
+      }
+    },
+    "decay": {
+      "tab": "Düşüş",
+      "readError": "Atıf düşüşü yüklenemedi",
+      "filter": {
+        "all": "Tüm sayfalar",
+        "you": "Sizin",
+        "competitor": "Rakipler"
+      },
+      "owner": {
+        "you": "Sizin",
+        "competitor": "Rakip",
+        "other": "Üçüncü taraf"
+      },
+      "status": {
+        "stopped": "Durdu",
+        "fading": "Azalıyor"
+      },
+      "summary": "{pages} sayfa atıf kaybetti · {yours} tanesi sizin · haftada {lost} atıf daha az",
+      "summaryNone": "Atıf kaybeden sayfa yok",
+      "method": "Bir sayfa, atıfları dönemdeki en iyi haftasına göre yarı yarıya veya daha fazla düştüğünde listelenir. O haftada 3 günde en az 5 atıf olmalı. Atıflar cevap başına karşılaştırılır; daha az prompt veya kaçan bir tur düşüş sayılmaz, takip turu olmayan günler atlanır. İlk kez son 14 takip gününde atıf alan sayfalar yenidir ve değerlendirilmez. Durdu: son 7 takip gününde hiç atıf yok. Ansvisor'ın zaten sakladığı atıflardan okunur.",
+      "window": {
+        "widened": "Son 28 gün gösteriliyor: daha kısa bir dönem düşüşü görmeye yetmez.",
+        "capped": "Son 90 gün gösteriliyor."
+      },
+      "promptFilter": "Düşüş tüm promptlara bakar",
+      "promptFilterBody": "Atıf kaybeden sayfaları görmek için prompt filtresini kaldırın.",
+      "notEnoughDays": "Henüz yeterli takip günü yok",
+      "notEnoughDaysBody": "Düşüş iki haftalık takibi karşılaştırır. 14 günlük takipten sonra tekrar bakın veya daha uzun bir dönem seçin.",
+      "empty": "Bu dönemde atıf kaybeden sayfa yok",
+      "emptyBody": "Bir haftada en az 5 atıf alan her sayfa hâlâ o oranın en az yarısında atıf alıyor. Daha geriye bakmak için 90 günü deneyin.",
+      "columns": {
+        "page": "Sayfa",
+        "peak": "Zirve",
+        "lastCited": "Son atıf",
+        "daily": "Son 30 gün",
+        "decline": "Düşüş",
+        "status": "Durum"
+      },
+      "peakWeek": "o hafta {count}",
+      "daysAgo": "{count, plural, =0 {bugün} other {# gün önce}}",
+      "inDays": "{count, plural, =0 {aynı gün} other {# günde}}",
+      "overDays": "{count, plural, other {# gün içinde}}",
+      "openPage": "Sayfayı aç",
+      "drawer": {
+        "label": "Sayfa ayrıntıları",
+        "peak": "Zirve · o hafta {count}",
+        "lastCited": "Son atıf · {count, plural, =0 {bugün} other {# gün önce}}",
+        "declineIn": "Düşüş · {count, plural, =0 {aynı gün} other {# günde}}",
+        "declineOver": "Düşüş · {count, plural, other {# gün boyunca}}",
+        "chart": "Günlük atıflar, son {days} gün. Zirve koyu; tur olmayan gün kesik çizgi.",
+        "whereTitle": "Nerede durdu",
+        "whereSummary": "{prompts, plural, other {# prompt}} · {platforms, plural, other {# platform}} · {still} yerde hâlâ atıf alıyor",
+        "readError": "Sayfanın nerede durduğu yüklenemedi",
+        "whereEmpty": "Bu dönemde hiçbir cevap bu sayfaya atıf vermedi.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Platform",
+          "lastCited": "Son atıf",
+          "beforeNow": "Önce → son 7 gün",
+          "instead": "Şimdi atıf alan"
+        },
+        "stillCited": "Hâlâ atıf alıyor",
+        "noneCited": "Kaynak gösterilmedi",
+        "close": "Kapat"
       }
     }
   },
@@ -24997,8 +25210,6 @@
       },
       "step2": {
         "nationwide": "Ülke genelinde (eyalet yok)",
-        "title": "Hedef pazarınızı seçin",
-        "subtitle": "Hedef kitlenizin kullandığı bölgeyi ve dili seçin. Bu, daha doğru AI Görünürlük verileri sunmamıza yardımcı olur.",
         "region": "Bölge",
         "state": "Eyalet (isteğe bağlı)",
         "stateHint": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
@@ -26612,5 +26823,172 @@
     "openCatalog": "Kataloğu aç",
     "failedTitle": "Ürün kataloğu içe aktarılamadı",
     "failedBody": "Katalog okunamadı. Nedenini görmek için kataloğu açın."
+  },
+  "dashboards": {
+    "title": "Dashboard'lar",
+    "description": "Raporladığınız sayıları, zaten kullandığınız kartlarla tek yerde toplayın.",
+    "dashboard": "Dashboard",
+    "new": "Yeni dashboard",
+    "range": "Tarih aralığı",
+    "ranges": {
+      "7d": "7g",
+      "30d": "30g",
+      "90d": "90g",
+      "12m": "12 ay"
+    },
+    "rangePhrase": {
+      "7d": "son 7 gün",
+      "30d": "son 30 gün",
+      "90d": "son 90 gün",
+      "12m": "son 12 ay"
+    },
+    "filters": {
+      "topic": "Konu",
+      "allTopics": "Tüm konular",
+      "region": "Konum",
+      "allRegions": "Tüm konumlar",
+      "platform": "AI platformu",
+      "allPlatforms": "Tüm platformlar"
+    },
+    "visibility": {
+      "private": "Yalnız siz",
+      "team": "Ekiple paylaşıldı"
+    },
+    "empty": {
+      "title": "Raporladığınız sayıları tek yerde toplayın",
+      "body": "Her widget, Görünürlük, Atıflar, Bahsedilmeler veya AI Trafik sayfasındaki bir kart ve aynı sayıları gösterir. Bir şablonla başlayın.",
+      "templates": "Bir şablonla başlayın"
+    },
+    "noWidgets": "Bu dashboard'da henüz widget yok.",
+    "templates": {
+      "board": {
+        "name": "Haftalık yönetim raporu",
+        "description": "KPI'lar, görünürlük trendi, ses payı, öne çıkan alan adları, AI trafiği"
+      },
+      "competitors": {
+        "name": "Rakip takibi",
+        "description": "Görünürlük trendi, ses payı, platform dağılımı"
+      },
+      "sources": {
+        "name": "Kaynaklar ve bahsedilmeler",
+        "description": "En çok atıf alan alan adları, bahsedilme trendi, AI trafiği"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Görünürlük trendi",
+      "share-of-voice": "Ses payı",
+      "platform-breakdown": "Platform dağılımı",
+      "cited-domains": "En çok atıf alan alan adları",
+      "mentions-trend": "Bahsedilme trendi",
+      "ai-traffic": "AI trafiği",
+      "note": "Metin notu"
+    },
+    "widget": {
+      "loadFailed": "Bu widget yüklenemedi.",
+      "retry": "Tekrar dene",
+      "noCompetitors": "Ses payını karşılaştırmak için rakip ekleyin.",
+      "noData": "Bu dönem için henüz veri yok.",
+      "noTraffic": "Bu dönemde henüz AI ziyareti yok."
+    },
+    "errors": {
+      "limit": "Bir markanın en fazla 10 dashboard'u olabilir.",
+      "createFailed": "Dashboard oluşturulamadı. Tekrar deneyin.",
+      "nameRequired": "Dashboard’a bir ad verin.",
+      "conflict": "Siz düzenlerken biri bu dashboard’u kaydetti. Onun sürümünü görmek için yenileyin.",
+      "forbidden": "Bu dashboard’u değiştiremezsiniz.",
+      "saveFailed": "Dashboard kaydedilemedi. Tekrar deneyin.",
+      "deleteFailed": "Dashboard silinemedi. Tekrar deneyin."
+    },
+    "blank": {
+      "name": "Boş dashboard",
+      "description": "Boş başlayın, istediğiniz widget’ları ekleyin"
+    },
+    "edit": {
+      "start": "Düzenle",
+      "name": "Dashboard adı",
+      "add": "Widget ekle",
+      "hint": "Bir widget’ı taşımak için başka birinin üstüne sürükleyin. Şu an seçili filtreler bu dashboard’un varsayılanı olarak kaydedilir.",
+      "cancel": "Vazgeç",
+      "save": "Kaydet",
+      "empty": "Başlamak için bir widget ekleyin.",
+      "moveEarlier": "{widget} öğesini öne al",
+      "moveLater": "{widget} öğesini geriye al",
+      "size": "{widget} boyutu",
+      "settings": "{widget} ayarları",
+      "remove": "{widget} öğesini kaldır"
+    },
+    "sizes": {
+      "third": "Üçte bir",
+      "half": "Yarım",
+      "twoThirds": "Üçte iki",
+      "full": "Tam genişlik"
+    },
+    "settings": {
+      "title": "{widget} ayarları",
+      "description": "Değişiklikler dashboard’u kaydettiğinizde uygulanır.",
+      "widgetTitle": "Başlık",
+      "text": "Metin",
+      "range": "Tarih aralığı",
+      "followDashboard": "Dashboard’u izle",
+      "metric": "Metrik",
+      "scope": "Kaynaklar",
+      "rows": "Satır",
+      "apply": "Uygula"
+    },
+    "scopes": {
+      "all": "Tüm kaynaklar",
+      "own": "Sizin siteniz",
+      "competitors": "Rakipler",
+      "third_party": "Üçüncü taraf siteler"
+    },
+    "widgetHelp": {
+      "kpi": "Görünürlük Genel Bakış’tan bir sayı",
+      "visibility-trend": "Rakiplerle birlikte zaman içindeki skorunuz",
+      "share-of-voice": "Rakiplerinize karşı siz",
+      "platform-breakdown": "Her AI platformundaki sayılarınız",
+      "cited-domains": "AI yanıtlarının en çok atıf verdiği siteler",
+      "mentions-trend": "Markanızı anan yanıtlar, zaman içinde",
+      "ai-traffic": "AI platformlarından sitenize gelen ziyaretler",
+      "note": "Kendi kısa notunuz"
+    },
+    "csv": {
+      "download": "{widget} verisini CSV olarak indir"
+    },
+    "menu": "{name} için diğer seçenekler",
+    "delete": {
+      "action": "Dashboard’u sil",
+      "title": "“{name}” silinsin mi?",
+      "body": "Dashboard ve yerleşimi, onu gören herkes için silinir. Verileriniz olduğu gibi kalır."
+    },
+    "saved": "Dashboard kaydedildi",
+    "deleted": "Dashboard silindi",
+    "reload": "Yenile",
+    "public": {
+      "metaTitle": "Paylaşılan dashboard",
+      "unavailableTitle": "Bu dashboard linki çalışmıyor",
+      "unavailableBody": "Süresi dolmuş ya da kapatılmış olabilir. Linki gönderen kişiden yenisini isteyin.",
+      "failedTitle": "Bu dashboard açılamadı",
+      "failedBody": "Bizim tarafımızda bir sorun oluştu. Birkaç dakika sonra tekrar deneyin.",
+      "byAnsvisor": "Ansvisor ile hazırlanan dashboard"
+    },
+    "share": {
+      "open": "Herkese açık link",
+      "title": "Herkese açık link paylaşın",
+      "description": "Linke sahip herkes, süresi dolana ya da siz kapatana kadar bu dashboard’u giriş yapmadan güncel verilerle görür. Çalışma alanınızdaki başka hiçbir şeyi görmez.",
+      "ranges": "Görüntüleyenin seçebileceği tarih aralıkları",
+      "opensOn": "Açılış aralığı",
+      "allowCsv": "CSV indirmeye izin ver",
+      "links": "Bu dashboard’a verilen linkler",
+      "notAllowed": "Bu markanın dashboard’larını yalnızca markaya erişimi olan Admin ve Yöneticiler paylaşabilir.",
+      "summary": "Aralıklar: {ranges}",
+      "csvOn": "CSV açık"
+    },
+    "team": {
+      "share": "Ekiple paylaş",
+      "makePrivate": "Gizli yap",
+      "shared": "Ekibinizle paylaşıldı",
+      "private": "Bu dashboard’u artık yalnızca siz görüyorsunuz"
+    }
   }
 }
