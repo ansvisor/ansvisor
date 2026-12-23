@@ -354,10 +354,9 @@ describe('Ask Chat and Ctrl J', () => {
     root = createRoot(container);
     route.pathname = '/dashboard/insights';
     await render();
-    // Other pages: no ring or looping band, only the gold tint with its one hover band.
-    expect(ask()!.className).not.toContain('glow-pulse');
-    expect(ask()!.className).not.toMatch(/glow-shine(?!-hover)/);
-    expect(ask()!.className).toContain('glow-shine-hover');
+    // Other pages: no ring or looping band, only the gold tint with the brand's hover light.
+    expect(ask()!.className).not.toContain('glow-');
+    expect(ask()!.className).toContain('brand-shine');
   });
 
   it('toggles with Ctrl J from a page input, without the browser’s own action', async () => {
