@@ -9,6 +9,7 @@ import { chatAgenticForUser, chatPathOfAgentPath } from '@/lib/chat/legacy-route
 import {
   MFA_REQUIRED,
   MFA_VERIFY_PATH,
+  hasVerifiedTotp,
   needsMfaCode,
   openWhilePending,
   sessionClaims,
@@ -65,7 +66,8 @@ async function pendingMfa(
   user: MfaUserLike | null,
   supabase: Awaited<ReturnType<typeof updateSession>>['supabase'] | null,
 ): Promise<boolean> {
-  if (!user || !supabase) return false;
+  // Most people have no authenticator: nothing more to read for them.
+  if (!user || !supabase || !hasVerifiedTotp(user)) return false;
   const {
     data: { session },
   } = await supabase.auth.getSession();
