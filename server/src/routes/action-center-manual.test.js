@@ -93,7 +93,12 @@ describe('POST /api/action-center/actions', () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toMatchObject({ actionId: 'act-new', created: true });
     expect(assertBrandAccess).toHaveBeenCalledWith(BRAND, 'u1');
-    expect(assertRole).toHaveBeenCalledWith('u1', ['admin', 'manager'], expect.any(String));
+    expect(assertRole).toHaveBeenCalledWith(
+      'u1',
+      ['admin', 'manager'],
+      expect.any(String),
+      'daily',
+    );
     expect(createManualAction).toHaveBeenCalledWith(
       BRAND,
       expect.objectContaining({ title: body.title, priority: 'medium', userId: 'u1', tasks: [] }),

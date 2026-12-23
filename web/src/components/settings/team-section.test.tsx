@@ -33,6 +33,13 @@ const ssoSettings = vi.hoisted(() => ({
   saveSsoSettings: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/sso-settings', () => ssoSettings);
+// Provisioning (SCIM, 00674): its tab shows on the same plans.
+const scimSettings = vi.hoisted(() => ({
+  getScimSettings: vi.fn(async (): Promise<unknown> => null),
+  createScimToken: vi.fn(),
+  revokeScimToken: vi.fn(),
+}));
+vi.mock('@/lib/actions/scim', () => scimSettings);
 // The roles read Team, roles & access's one table adds (owner, 2026-11-09),
 // and the roles' facts the Roles & permissions tab and the plan line read.
 const access = vi.hoisted(() => ({ listRoleMembers: vi.fn(), getChatAccess: vi.fn() }));
@@ -52,6 +59,28 @@ vi.mock('@/components/chat-access/requests-section', () => ({
   ),
 }));
 vi.mock('@/lib/actions/chat-access-requests', () => ({ requestAccess: vi.fn() }));
+// Custom roles (00670): the workspace's, on Roles & permissions and in the role picker.
+const customRoles = vi.hoisted(() => ({
+  listCustomRoles: vi.fn(),
+  createCustomRole: vi.fn(),
+  updateCustomRole: vi.fn(),
+  deleteCustomRole: vi.fn(),
+}));
+vi.mock('@/lib/actions/custom-roles', () => customRoles);
+// Teams (00670, 00672): the Teams tab and Members' Team column.
+const teams = vi.hoisted(() => ({
+  listTeams: vi.fn(),
+  createTeam: vi.fn(),
+  updateTeam: vi.fn(),
+  deleteTeam: vi.fn(),
+  setMemberTeam: vi.fn(),
+}));
+vi.mock('@/lib/actions/teams', () => teams);
+// The month's AI usage, for the teams' shares used (00673).
+const aiUsage = vi.hoisted(() => ({ usage: null as Record<string, unknown> | null }));
+vi.mock('@/components/providers/ai-usage-provider', () => ({
+  useAiUsage: () => ({ usage: aiUsage.usage, refresh: () => {} }),
+}));
 const planContext = vi.hoisted(() => ({ isCloud: false }));
 vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => planContext }));
 vi.mock('@/i18n/navigation', () => ({
@@ -121,6 +150,8 @@ beforeEach(() => {
   team.setMemberBrands.mockResolvedValue({ brandAccess: { scope: 'selected', brandIds: ['b2'] } });
   team.removeMember.mockResolvedValue(undefined);
   team.revokeInvitation.mockResolvedValue(undefined);
+  customRoles.listCustomRoles.mockResolvedValue({ roles: [], available: false, canManage: true });
+  teams.listTeams.mockResolvedValue({ teams: [], available: false, canManage: true });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -434,6 +465,8 @@ describe('TeamSection: Team & access tabs', () => {
     expect([...container.querySelectorAll('[role="tab"]')].map((t) => t.textContent)).toEqual([
       'Members2',
       'Roles & permissions',
+      // On a plan without teams too, with the plan's lock.
+      'Teams',
       'Requests2',
     ]);
     expect(tab('Members')?.getAttribute('aria-selected')).toBe('true');
@@ -711,5 +744,272 @@ describe('TeamSection: company sign-in (00639)', () => {
     await render(false, true);
     const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
     expect(tabs.some((text) => text?.includes('SSO'))).toBe(false);
+  });
+});
+
+describe('TeamSection: provisioning (SCIM, 00674)', () => {
+  const tabs = () => [...document.querySelectorAll<HTMLElement>('[role="tab"]')];
+
+  it('shows Provisioning (SCIM) to an Admin of a plan with it, opening on ?view=scim', async () => {
+    scimSettings.getScimSettings.mockResolvedValue({
+      allowed: true,
+      ssoConnected: true,
+      token: null,
+    });
+    window.history.replaceState(null, '', '/dashboard/settings/roles-access?view=scim');
+    await render(false, true);
+    expect(tabs().some((el) => el.textContent === 'Provisioning (SCIM)')).toBe(true);
+    expect(document.querySelector('[data-slot="scim-connection"]')).not.toBeNull();
+  });
+
+  it('has no tab without the plan, and opens Members instead', async () => {
+    scimSettings.getScimSettings.mockResolvedValue({
+      allowed: false,
+      ssoConnected: false,
+      token: null,
+    });
+    window.history.replaceState(null, '', '/dashboard/settings/roles-access?view=scim');
+    await render(false, true);
+    expect(tabs().some((el) => el.textContent?.includes('SCIM'))).toBe(false);
+    expect(document.querySelector('[data-slot="scim"]')).toBeNull();
+  });
+});
+
+describe('TeamSection: custom roles (00670)', () => {
+  const EDITOR = {
+    id: 'r1',
+    name: 'Content editor',
+    description: 'Writes and publishes',
+    baseRole: 'manager',
+    permissions: ['view', 'daily', 'publish'],
+    members: 1,
+  };
+  beforeEach(() => {
+    access.listRoleMembers.mockResolvedValue({ ok: true, members: [] });
+    customRoles.listCustomRoles.mockResolvedValue({
+      roles: [EDITOR],
+      available: true,
+      canManage: true,
+    });
+  });
+  const tab = (name: string) =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) =>
+      t.textContent?.startsWith(name),
+    );
+  const permission = (name: string) => {
+    const label = [...document.querySelectorAll<HTMLLabelElement>('label')].find(
+      (l) => l.textContent === name,
+    );
+    return label ? document.getElementById(label.htmlFor)! : undefined;
+  };
+
+  it('shows the roles as cards with their base and holders, above the roles table', async () => {
+    await render(false, true);
+    await click(tab('Roles & permissions'));
+    const card = container.querySelector('[data-slot="custom-role-card"]')!;
+    expect(card.textContent).toContain('Content editor');
+    expect(card.textContent).toContain('Based on Manager · 1 member');
+    expect(card.querySelector('[data-role-dot="manager"]')).not.toBeNull();
+    expect(container.querySelector('[data-mock="RolesPanel"]')).not.toBeNull();
+  });
+
+  it('makes a role from the permissions picked, view always on', async () => {
+    customRoles.createCustomRole.mockResolvedValue({ role: { ...EDITOR, id: 'r2' } });
+    await render(false, true);
+    await click(tab('Roles & permissions'));
+    await click(byText('New role'));
+    const name = document.querySelector<HTMLInputElement>('#custom-role-name')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+        name,
+        'Publisher',
+      );
+      name.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(permission('See dashboards, prompts, citations and reports')).toHaveProperty(
+      'disabled',
+      true,
+    );
+    await click(permission('Publish and send external email'));
+    await click(byText('Create role'));
+    expect(customRoles.createCustomRole).toHaveBeenCalledWith({
+      name: 'Publisher',
+      description: '',
+      baseRole: 'manager',
+      permissions: ['view', 'daily', 'publish'],
+    });
+    expect(customRoles.listCustomRoles).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the plan’s lock instead, with no cards, on a plan without them', async () => {
+    customRoles.listCustomRoles.mockResolvedValue({ roles: [], available: false, canManage: true });
+    await render(false, true);
+    await click(tab('Roles & permissions'));
+    expect(container.querySelector('[data-slot="custom-roles-locked"]')?.textContent).toContain(
+      'Custom roles come with Enterprise and agency plans.',
+    );
+    expect(byText('New role')).toBeUndefined();
+  });
+
+  it('names the custom role a member holds, in the picker and to everyone else', async () => {
+    team.listMembers.mockResolvedValue([ME, { ...BOB, role: 'manager', customRoleId: 'r1' }]);
+    await render(false, true);
+    const picker = container
+      .querySelector('[data-member="u2"]')!
+      .querySelector('[aria-label="Role"]')!;
+    expect(picker.textContent).toContain('Content editor');
+  });
+});
+
+describe('TeamSection: teams (00670, 00672)', () => {
+  const EMEA = {
+    id: 't1',
+    name: 'EMEA',
+    brands: { scope: 'selected', brandIds: ['b1'] },
+    memberIds: ['u2'],
+    aiSharePct: null as number | null,
+  };
+  beforeEach(() => {
+    aiUsage.usage = null;
+    access.listRoleMembers.mockResolvedValue({ ok: true, members: [] });
+    teams.listTeams.mockResolvedValue({ teams: [EMEA], available: true, canManage: true });
+  });
+  const tab = (name: string) =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) =>
+      t.textContent?.startsWith(name),
+    );
+
+  it('lists the teams with their people and brands, and everyone without one', async () => {
+    await render(false, true);
+    expect(tab('Teams')?.textContent).toBe('Teams1');
+    await click(tab('Teams'));
+    const row = container.querySelector('[data-team="t1"]')!;
+    expect(row.textContent).toContain('EMEA');
+    expect(row.textContent).toContain('1 brand');
+    expect(container.querySelector('[data-slot="teams"]')?.textContent).toContain(
+      'People without a team1Their own brands',
+    );
+  });
+
+  it('shows each member’s team in Members, an Admin’s picker for it', async () => {
+    await render(false, true);
+    const picker = container
+      .querySelector('[data-member="u2"]')!
+      .querySelector('[aria-label="Bob’s team"]');
+    expect(picker?.textContent).toContain('EMEA');
+  });
+
+  it('makes a team with the brands picked', async () => {
+    teams.createTeam.mockResolvedValue({
+      team: { id: 't2', name: 'SEO', brands: { scope: 'all', brandIds: [] }, memberIds: [] },
+    });
+    await render(false, true);
+    await click(tab('Teams'));
+    await click(byText('New team'));
+    const name = document.querySelector<HTMLInputElement>('#team-name')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(name, 'SEO');
+      name.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    // Selected brands with none picked: nothing to save yet.
+    expect(byText('Create team')).toHaveProperty('disabled', true);
+    await click(
+      [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((r) =>
+        r.textContent?.startsWith('All brands'),
+      ),
+    );
+    await click(byText('Create team'));
+    expect(teams.createTeam).toHaveBeenCalledWith({
+      name: 'SEO',
+      brands: { scope: 'all', brandIds: [] },
+      aiSharePct: null,
+    });
+    expect(teams.setMemberTeam).not.toHaveBeenCalled();
+    expect(teams.listTeams).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens the upgrade dialog for New team on a read-only workspace', async () => {
+    await render(true, true);
+    await click(tab('Teams'));
+    await click(byText('New team'));
+    expect(openUpgrade).toHaveBeenLastCalledWith('Changing teams needs a plan');
+    expect(dialog()).toBeNull();
+  });
+
+  it('shows the plan’s lock, and no Team column, on a plan without teams', async () => {
+    teams.listTeams.mockResolvedValue({ teams: [], available: false, canManage: true });
+    await render(false, true);
+    expect(container.querySelector('[aria-label="Bob’s team"]')).toBeNull();
+    await click(tab('Teams'));
+    expect(container.querySelector('[data-slot="teams-locked"]')?.textContent).toContain(
+      'Teams come with Enterprise and agency plans.',
+    );
+    expect(byText('New team')).toBeUndefined();
+  });
+
+  it('shows each team’s AI share and how much of it is used, amber from 80%', async () => {
+    teams.listTeams.mockResolvedValue({
+      teams: [{ ...EMEA, aiSharePct: 20 }],
+      available: true,
+      canManage: true,
+    });
+    // The team used 17% of the allowance: 85% of its 20%; everyone else 3% of their 80%.
+    aiUsage.usage = {
+      unlimited: false,
+      percentUsed: 20,
+      features: [],
+      byTeam: [{ teamId: 't1', percent: 17 }],
+    };
+    await render(false, true);
+    await click(tab('Teams'));
+    const row = container.querySelector('[data-team="t1"]')!;
+    expect(row.textContent).toContain('20%');
+    expect(row.textContent).toContain('85% of its share');
+    expect(row.querySelector('[data-tone]')?.getAttribute('data-tone')).toBe('warning');
+    const others = container.querySelector('[data-slot="teams"]')!.textContent;
+    expect(others).toContain('Their own brands80%');
+    expect(others).toContain('3.8% of its share');
+  });
+
+  it('shows no share, and no use, for a team without one', async () => {
+    await render(false, true);
+    await click(tab('Teams'));
+    const row = container.querySelector('[data-team="t1"]')!;
+    expect(row.textContent).toContain('None');
+    expect(row.querySelector('[data-tone]')).toBeNull();
+  });
+
+  it('saves a share up to what the other teams leave free', async () => {
+    teams.listTeams.mockResolvedValue({
+      teams: [EMEA, { ...EMEA, id: 't2', name: 'SEO', memberIds: [], aiSharePct: 70 }],
+      available: true,
+      canManage: true,
+    });
+    teams.updateTeam.mockResolvedValue({ team: { ...EMEA, aiSharePct: 30 } });
+    await render(false, true);
+    await click(tab('Teams'));
+    await click(
+      container.querySelector('[data-team="t1"]')!.querySelector<HTMLElement>('button') ??
+        undefined,
+    );
+    expect(dialog()?.textContent).toContain('Up to 30% is free');
+    const share = document.querySelector<HTMLInputElement>('#team-share')!;
+    const type = (value: string) =>
+      act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+          share,
+          value,
+        );
+        share.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    await type('31');
+    expect(byText('Save')).toHaveProperty('disabled', true);
+    await type('30');
+    await click(byText('Save'));
+    expect(teams.updateTeam).toHaveBeenCalledWith('t1', {
+      name: 'EMEA',
+      brands: { scope: 'selected', brandIds: ['b1'] },
+      aiSharePct: 30,
+    });
   });
 });

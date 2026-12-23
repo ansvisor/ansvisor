@@ -13,6 +13,7 @@ import {
   contractPlanOverrides,
   endedContractPlanColumns,
   isContractPlanId,
+  withAgencyFeatures,
 } from './agency-plans';
 // The server's copy of the plans (no imports of its own): its Enterprise has the same keys.
 import { PLANS as SERVER_PLANS } from '../../../server/src/config/plans.js';
@@ -108,10 +109,10 @@ describe('contractPlanOverrides', () => {
     expect('allowedScrapers' in agency10).toBe(false);
   });
 
-  it("has Growth's features: no SSO, no Activity log", () => {
+  it("has Growth's features and custom roles: no SSO, no Activity log", () => {
     for (const id of CONTRACT_PLAN_IDS) {
       const { features } = contractPlanOverrides(id);
-      expect(features).toEqual(PLANS.growth.limits.features);
+      expect(features).toEqual([...PLANS.growth.limits.features, 'custom_roles']);
       expect(features).not.toContain('sso_saml');
       expect(features).not.toContain('audit_log');
     }
@@ -128,7 +129,9 @@ describe('contractPlanOverrides', () => {
   it('is a fresh copy each time, safe to store', () => {
     const a = contractPlanOverrides('agency_10');
     a.features = [];
-    expect(contractPlanOverrides('agency_10').features).toEqual(PLANS.growth.limits.features);
+    expect(contractPlanOverrides('agency_10').features).toEqual(
+      withAgencyFeatures(PLANS.growth.limits.features),
+    );
     expect(JSON.parse(JSON.stringify(contractPlanOverrides('agency_25')))).toEqual(
       contractPlanOverrides('agency_25'),
     );
@@ -152,7 +155,31 @@ describe('the workspace plan with a contract plan', () => {
     expect(plan.limits.maxPrompts).toBe(1000);
     expect(plan.limits.maxSiteAudits).toBe(1250);
     expect(plan.limits.maxStorageGb).toBe(PLANS.growth.limits.maxStorageGb);
-    expect(plan.limits.features).toEqual(PLANS.growth.limits.features);
+    expect(plan.limits.features).toEqual([...PLANS.growth.limits.features, 'custom_roles']);
+  });
+
+  it('gives a preset stored before custom roles existed custom roles when read', () => {
+    const stored = {
+      ...contractPlanOverrides('agency_25'),
+      features: [...PLANS.growth.limits.features],
+    };
+    const plan = planFromOrgRow({
+      plan: 'enterprise',
+      subscription_status: 'active',
+      plan_overrides: stored,
+      contract_plan: 'agency_25',
+    });
+    expect(plan.limits.features).toContain('custom_roles');
+    expect(plan.limits.features.filter((f) => f === 'custom_roles')).toHaveLength(1);
+  });
+
+  it('leaves a hand-made Enterprise contract’s own features as they are', () => {
+    const plan = planFromOrgRow({
+      plan: 'enterprise',
+      subscription_status: 'active',
+      plan_overrides: { features: ['basic_insights'] },
+    });
+    expect(plan.limits.features).toEqual(['basic_insights']);
   });
 
   it('names no contract plan on a hand-made Enterprise contract', () => {

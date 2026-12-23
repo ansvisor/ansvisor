@@ -154,7 +154,7 @@ router.post(
   async (req, res) => {
     try {
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
-      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai');
       const body = refreshBodySchema.safeParse(req.body ?? {});
       if (!body.success) {
         return res.status(400).json({ error: 'Unknown language, stage, count or source' });
@@ -208,7 +208,7 @@ router.post(
   async (req, res) => {
     try {
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
-      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai');
       const body = refreshBodySchema.safeParse(req.body ?? {});
       if (!body.success) return res.status(400).json({ error: 'Unknown language or stage' });
       if (!(await brandHasTopics(req.params.brandId))) return res.json({ refreshed: false });
@@ -243,7 +243,7 @@ router.post(
   async (req, res) => {
     try {
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
-      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai');
       const body = keepTopicPromptsBody.safeParse(req.body ?? {});
       if (!body.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
       const result = await keepTopicPrompts(req.params.brandId, {
@@ -288,7 +288,7 @@ router.post(
         return res.status(400).json({ error: 'Invalid request', details: parsed.error.message });
       }
       await assertBrandAccess(req.params.brandId, req.user.id);
-      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai');
       if (!(await brandHasTopics(req.params.brandId))) return refuseNoTopics(res);
       const context = await loadSuggestionContext(req.params.brandId);
       const result = await suggestPromptsForPage(req.params.brandId, { ...parsed.data, context });
@@ -355,7 +355,7 @@ router.post(
       }
       const brandId = req.params.brandId;
       const { brand } = await assertBrandAccess(brandId, req.user.id, BRAND_COLUMNS);
-      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai');
       if (!(await brandHasTopics(brandId))) return refuseNoTopics(res);
 
       const now = new Date();
@@ -560,6 +560,7 @@ router.post('/suggestions/:id/dismiss', async (req, res) => {
       req.user.id,
       DISMISS_SUGGESTION_ROLES,
       'Only admins, managers and analysts can dismiss prompt suggestions.',
+      'daily',
     );
 
     const { error } = await supabaseAdmin
@@ -591,7 +592,12 @@ router.post('/suggestions/:id/accept', async (req, res) => {
     if (!suggestion) return res.status(404).json({ error: 'Not found' });
     await assertBrandAccess(suggestion.brand_id, req.user.id);
     // The prompt itself is added by admins and managers only (the prompts table's rule).
-    await assertRole(req.user.id, MANAGER_ROLES, 'Only admins and managers can add prompts.');
+    await assertRole(
+      req.user.id,
+      MANAGER_ROLES,
+      'Only admins and managers can add prompts.',
+      'prompts',
+    );
 
     const { error } = await supabaseAdmin
       .from('prompt_suggestions')
@@ -687,7 +693,7 @@ router.post('/suggest', requireFeature('prompt_suggestions'), async (req, res) =
     if (!brandName) {
       return res.status(400).json({ error: 'brandName is required' });
     }
-    await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai');
 
     const userPrompt = `Brand context (DO NOT use the brand name "${brandName}" in any prompt):
 Industry: ${industry || 'Not specified'}
@@ -755,7 +761,7 @@ router.post('/from-topics', async (req, res) => {
       return res.status(400).json({ error: 'Invalid request', details: parsed.error.message });
     }
     // A model writing prompts: admins and managers, who set brands up (2026-11-03).
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai'))) return;
     const { brandName, industry, description, topics, language, siteType, brandId, stage } =
       parsed.data;
     const count = parsed.data.count ?? DEFAULT_TOPIC_PROMPT_COUNT;
@@ -1070,7 +1076,7 @@ router.post('/:promptId/improve', requireFeature('prompt_improve'), async (req, 
     const range = parseImproveRange(req.body);
     const promptId = req.params.promptId;
     const { prompt, brand, brandId } = await loadImprovePrompt(promptId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, IMPROVE_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, IMPROVE_REFUSAL, 'ai');
 
     const [
       rows,
@@ -1307,7 +1313,7 @@ export async function sendImproveAction({ promptId, userId, body }) {
   }
   const { prompt, brandId } = await loadImprovePrompt(promptId, userId);
   // The dashboard's Send Actions and an API key's create_improve_action alike.
-  await assertRole(userId, MANAGER_ROLES, IMPROVE_REFUSAL);
+  await assertRole(userId, MANAGER_ROLES, IMPROVE_REFUSAL, 'ai');
 
   const { data: set } = await supabaseAdmin
     .from('prompt_improve_suggestions')

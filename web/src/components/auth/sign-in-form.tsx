@@ -37,7 +37,12 @@ async function domainHasSso(domain: string): Promise<boolean> {
 }
 
 /** The sign-in page's `?error=` from a company sign-in that came back (auth callback). */
-const SSO_ERRORS = { sso: 'failed', sso_seats: 'seats', sso_required: 'required' } as const;
+const SSO_ERRORS = {
+  sso: 'failed',
+  sso_seats: 'seats',
+  sso_required: 'required',
+  sso_removed: 'removed',
+} as const;
 
 /**
  * The log-in form, top to bottom (the approved mockup, 2026-11-30): Google

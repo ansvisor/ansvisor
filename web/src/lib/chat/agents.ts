@@ -1,3 +1,4 @@
+import { customRolePermissionsOf } from '@/lib/custom-role-permissions';
 import { createTranslator } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { PLANS } from '@/config/plans';
@@ -180,9 +181,11 @@ export async function readAgentContext(actor: ChatActor): Promise<AgentContext |
   if (!role || profile?.organization_id !== actor.organizationId || !org.data) return null;
   // The brands they may use now (BRAND-ACCESS): what they see of agents, and where a run goes.
   const brandAccess = (await brandAccessOf(profile, actor.userId, actor.organizationId)) ?? [];
+  // A custom role's permissions (00670): making and running agents needs `agents`.
+  const permissions = await customRolePermissionsOf(actor.userId, actor.organizationId, role);
   return {
     actor,
-    viewer: { userId: actor.userId, role, brandAccess },
+    viewer: { userId: actor.userId, role, brandAccess, permissions },
     plan: planFactsFromOrgRow(org.data),
     settings: agentSettingsOf(settings.data as SettingsRow | null),
   };

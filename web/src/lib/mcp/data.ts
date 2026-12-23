@@ -668,7 +668,7 @@ export async function dismissTopicSuggestionFor(
   suggestionId: string,
 ): Promise<DismissedTopicSuggestion | null> {
   if (!auth.organizationId) return null;
-  requireManager(auth);
+  requireManager(auth, 'prompts');
 
   const { data: ownership } = await supabaseAdmin
     .from('topic_suggestions')
@@ -710,7 +710,7 @@ export async function acceptTopicSuggestionFor(
   suggestionId: string,
 ): Promise<AcceptedTopicSuggestion | null> {
   if (!auth.organizationId) return null;
-  requireManager(auth);
+  requireManager(auth, 'prompts');
 
   const { data: suggestion } = await supabaseAdmin
     .from('topic_suggestions')
@@ -840,7 +840,7 @@ export async function dismissPromptSuggestionFor(
   suggestionId: string,
 ): Promise<DismissedPromptSuggestion | null> {
   if (!auth.organizationId) return null;
-  requireRole(auth, MEMBER_ROLES);
+  requireRole(auth, MEMBER_ROLES, 'daily');
 
   const { data: owned, error: lookupError } = await supabaseAdmin
     .from('prompt_suggestions')
@@ -902,7 +902,7 @@ export async function acceptPromptSuggestionFor(
   suggestionId: string,
 ): Promise<AcceptPromptSuggestionResult | null> {
   if (!auth.organizationId) return null;
-  requireManager(auth);
+  requireManager(auth, 'prompts');
 
   const { data: suggestion, error: suggestionError } = await supabaseAdmin
     .from('prompt_suggestions')
@@ -1538,7 +1538,7 @@ export async function generateBriefFor(
 ): Promise<GeneratedBrief | null> {
   if (!auth.organizationId) return null;
   // Generating costs AI: an admin's or a manager's, as in the dashboard.
-  requireManager(auth);
+  requireManager(auth, 'ai');
 
   // Ownership check first — wrong-org or missing id returns null with no
   // outbound call, so no LLM cost or data leak for an attacker probing ids.
@@ -2058,7 +2058,7 @@ export async function updateOpportunityStatusFor(
     .eq('brands.organization_id', auth.organizationId)
     .maybeSingle();
   if (!ownership || !(await mayUseBrand(auth, ownership.brand_id))) return null;
-  if (status === 'dismissed' || ownership.status === 'dismissed') requireManager(auth);
+  if (status === 'dismissed' || ownership.status === 'dismissed') requireManager(auth, 'drafts');
 
   const updatedAt = new Date().toISOString();
 
@@ -5053,7 +5053,7 @@ export async function createImproveActionFor(
 ): Promise<CreatedImproveAction | null> {
   if (!auth.organizationId) return null;
   // Improve costs AI: an admin's or a manager's, as in the dashboard.
-  requireManager(auth);
+  requireManager(auth, 'ai');
 
   const { data: ownership } = await supabaseAdmin
     .from('prompts')

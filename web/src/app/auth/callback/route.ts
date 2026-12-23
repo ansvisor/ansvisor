@@ -13,8 +13,9 @@ import { joinSsoWorkspace } from '@/lib/sso-join';
  *
  * After an SSO sign-in the person is first put in their company's workspace
  * (lib/sso-join.ts). When that can't be done (no seat left, or the company's
- * connection was removed) they are signed out and told why on the sign-in
- * page, so nobody signed in by SSO ends up making a workspace of their own.
+ * connection was removed, or their company turned them off by SCIM) they
+ * are signed out and told why on the sign-in page, so nobody signed in by
+ * SSO ends up making a workspace of their own.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -36,11 +37,11 @@ export async function GET(request: NextRequest) {
           console.error('[auth/callback] SSO join failed', joinError);
           outcome = 'no_connection';
         }
-        if (outcome === 'seats' || outcome === 'no_connection') {
+        if (outcome === 'seats' || outcome === 'no_connection' || outcome === 'deactivated') {
           await supabase.auth.signOut();
-          return NextResponse.redirect(
-            `${origin}/sign-in?error=${outcome === 'seats' ? 'sso_seats' : 'sso'}`,
-          );
+          const reason =
+            outcome === 'seats' ? 'sso_seats' : outcome === 'deactivated' ? 'sso_removed' : 'sso';
+          return NextResponse.redirect(`${origin}/sign-in?error=${reason}`);
         }
       }
       const response = NextResponse.redirect(`${origin}${next}`);

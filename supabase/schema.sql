@@ -87797,6 +87797,276 @@ grant execute on function public.citation_position_summary(uuid, timestamptz, ti
 reset lock_timeout;
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00664_social_channel_citations.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00664: Citations › Social: channels and Reddit communities (#3647)
+-- ============================================================================
+-- Citations gets a Social tab: the social and community channels AI answers
+-- cite (Reddit, LinkedIn, TikTok, Instagram, Quora, Medium, X, Facebook,
+-- YouTube, other communities), with each channel's 30-day trend and its share
+-- of answers that name the brand against each competitor, and Reddit split by
+-- community. The page maps domains and addresses to channels (the channel
+-- list lives in web/src/lib/citations/social-channels.ts), so it sends the
+-- domains of each channel.
+--
+--   * citation_social_channels_daily(brand, day_from, day_to, trend_from,
+--     trend_to, channels, models, regions, topics, reddit_domains): from the
+--     daily rollups only. Each channel's citations per day over the trend
+--     window (citation_domain_daily); over the range, the answers citing it
+--     (citation_domain_daily.results), those where the brand is present
+--     (citation_gap_domain_daily.present_answers) and those naming each
+--     competitor (citation_gap_competitor_daily.answers). With Reddit's
+--     domains, each Reddit community's citations per day too, the community
+--     read from the stored address (`/r/<name>/`, citation_url_daily joined
+--     to citation_urls).
+--   * citation_reddit_communities(brand, domains, date_from, date_to,
+--     models, regions, prompts): per Reddit community, the answers citing one
+--     of its addresses, those naming the brand and those naming each
+--     competitor, from the answers of the range (the gap rollups are kept per
+--     domain, not per address). Read only when the Communities view opens.
+--
+-- Both are security definer because citation_urls has no select policy, and
+-- read nothing unless the caller can access the brand (can_access_brand) or
+-- is the service role, whose callers check the brand first (00541).
+--
+-- Schema and functions only (CLAUDE.md rule 2): nothing is stored or filled.
+
+create or replace function public.citation_social_channels_daily(
+  p_brand_id uuid,
+  p_day_from date,
+  p_day_to date,
+  p_trend_from date,
+  p_trend_to date,
+  p_channels jsonb,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_topic_ids uuid[] default null,
+  p_reddit_domains text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+as $$
+declare
+  result jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  with ch as (
+    select c.key as channel, d.value as domain
+    from jsonb_each(coalesce(p_channels, '{}'::jsonb)) c,
+    lateral jsonb_array_elements_text(
+      case when jsonb_typeof(c.value) = 'array' then c.value else '[]'::jsonb end
+    ) d
+  ),
+  trend as (
+    select ch.channel, x.day, sum(x.citations)::bigint as citations
+    from public.citation_domain_daily x
+    join ch on ch.domain = x.domain
+    where x.brand_id = p_brand_id
+      and x.day between p_trend_from and p_trend_to
+      and (p_models    is null or x.model_used = any (p_models))
+      and (p_regions   is null or x.region = any (p_regions))
+      and (p_topic_ids is null or x.topic_id = any (p_topic_ids))
+    group by ch.channel, x.day
+  ),
+  answers as (
+    select ch.channel, sum(x.results)::bigint as answers
+    from public.citation_domain_daily x
+    join ch on ch.domain = x.domain
+    where x.brand_id = p_brand_id
+      and (p_day_from  is null or x.day >= p_day_from)
+      and (p_day_to    is null or x.day <= p_day_to)
+      and (p_models    is null or x.model_used = any (p_models))
+      and (p_regions   is null or x.region = any (p_regions))
+      and (p_topic_ids is null or x.topic_id = any (p_topic_ids))
+    group by ch.channel
+  ),
+  brand as (
+    select ch.channel, sum(g.present_answers)::bigint as answers
+    from public.citation_gap_domain_daily g
+    join ch on ch.domain = g.domain
+    where g.brand_id = p_brand_id
+      and (p_day_from  is null or g.day >= p_day_from)
+      and (p_day_to    is null or g.day <= p_day_to)
+      and (p_models    is null or g.model_used = any (p_models))
+      and (p_regions   is null or g.region = any (p_regions))
+      and (p_topic_ids is null or g.topic_id = any (p_topic_ids))
+    group by ch.channel
+  ),
+  competitors as (
+    select ch.channel, g.competitor_id, sum(g.answers)::bigint as answers
+    from public.citation_gap_competitor_daily g
+    join ch on ch.domain = g.domain
+    where g.brand_id = p_brand_id
+      and g.competitor_id is not null
+      and (p_day_from  is null or g.day >= p_day_from)
+      and (p_day_to    is null or g.day <= p_day_to)
+      and (p_models    is null or g.model_used = any (p_models))
+      and (p_regions   is null or g.region = any (p_regions))
+      and (p_topic_ids is null or g.topic_id = any (p_topic_ids))
+    group by ch.channel, g.competitor_id
+  ),
+  community_trend as (
+    select s.community, s.day, sum(s.citations)::bigint as citations
+    from (
+      select lower(substring(lower(cu.url) from '^https?://[^/]+/r/([^/?#]+)')) as community,
+             u.day, u.citations
+      from public.citation_url_daily u
+      join public.citation_urls cu on cu.id = u.url_id
+      where p_reddit_domains is not null
+        and u.brand_id = p_brand_id
+        and cu.domain = any (p_reddit_domains)
+        and u.day between p_trend_from and p_trend_to
+        and (p_models    is null or u.model_used = any (p_models))
+        and (p_regions   is null or u.region = any (p_regions))
+        and (p_topic_ids is null or u.topic_id = any (p_topic_ids))
+    ) s
+    where s.community is not null
+    group by s.community, s.day
+  )
+  select jsonb_build_object(
+    'days', coalesce((select jsonb_agg(jsonb_build_object(
+        'channel', t.channel, 'day', t.day, 'citations', t.citations) order by t.day, t.channel)
+      from trend t), '[]'::jsonb),
+    'answers', coalesce((select jsonb_agg(jsonb_build_object(
+        'channel', a.channel, 'answers', a.answers)) from answers a), '[]'::jsonb),
+    'brand', coalesce((select jsonb_agg(jsonb_build_object(
+        'channel', b.channel, 'answers', b.answers)) from brand b), '[]'::jsonb),
+    'competitors', coalesce((select jsonb_agg(jsonb_build_object(
+        'channel', c.channel, 'competitor_id', c.competitor_id, 'answers', c.answers))
+      from competitors c), '[]'::jsonb),
+    'community_days', coalesce((select jsonb_agg(jsonb_build_object(
+        'community', r.community, 'day', r.day, 'citations', r.citations) order by r.day)
+      from community_trend r), '[]'::jsonb)
+  ) into result;
+
+  return result;
+end;
+$$;
+
+revoke all on function public.citation_social_channels_daily(
+  uuid, date, date, date, date, jsonb, text[], text[], uuid[], text[]) from public, anon;
+grant execute on function public.citation_social_channels_daily(
+  uuid, date, date, date, date, jsonb, text[], text[], uuid[], text[])
+  to authenticated, service_role;
+
+comment on function public.citation_social_channels_daily(
+  uuid, date, date, date, date, jsonb, text[], text[], uuid[], text[]) is
+  'Citations › Social (00664, #3647): per channel (the caller sends each channel''s domains), citations per day over the trend window, and over the range the answers citing it, those where the brand is present and those naming each competitor, from the daily rollups. With Reddit''s domains, each community''s citations per day (/r/<name>/ in the stored address). Security definer, for a person who can access the brand (can_access_brand), and for the service role, whose callers check the brand first. Anyone else reads null.';
+
+create or replace function public.citation_reddit_communities(
+  p_brand_id uuid,
+  p_domains text[],
+  p_date_from timestamptz default null,
+  p_date_to timestamptz default null,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_prompt_ids uuid[] default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  result jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+  -- An end bound at or after now() excludes nothing, but it makes the
+  -- planner estimate ~1 row for recent windows (as citation_gap_domains).
+  if p_date_to >= now() then
+    p_date_to := null;
+  end if;
+
+  with answers as materialized (
+    select pr.id as rid,
+           coalesce(pr.mention_count, 0) > 0 as named,
+           pr.competitor_mentions
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'
+      and (p_date_from  is null or pr.created_at >= p_date_from)
+      and (p_date_to    is null or pr.created_at <= p_date_to)
+      and (p_models     is null or pr.model_used = any (p_models))
+      and (p_regions    is null or pr.region = any (p_regions))
+      and (p_prompt_ids is null or pr.prompt_id = any (p_prompt_ids))
+  ),
+  cited as materialized (
+    select distinct s.rid, s.community
+    from (
+      select c.prompt_result_id as rid,
+             lower(substring(lower(cu.url) from '^https?://[^/]+/r/([^/?#]+)')) as community
+      from public.prompt_result_citations c
+      join public.citation_urls cu on cu.id = c.url_id
+      where c.brand_id = p_brand_id
+        and cu.domain = any (coalesce(p_domains, '{}'))
+        and c.prompt_result_id in (select rid from answers)
+    ) s
+    where s.community is not null
+  ),
+  per_community as (
+    select ci.community,
+           count(*)::bigint as answers,
+           (count(*) filter (where a.named))::bigint as brand
+    from cited ci
+    join answers a on a.rid = ci.rid
+    group by ci.community
+  ),
+  per_competitor as (
+    select ci.community, x.e ->> 'competitor_id' as competitor_id,
+           count(distinct ci.rid)::bigint as answers
+    from cited ci
+    join answers a on a.rid = ci.rid,
+    lateral jsonb_array_elements(
+      case when jsonb_typeof(a.competitor_mentions) = 'array'
+           then a.competitor_mentions else '[]'::jsonb end
+    ) x(e)
+    where coalesce((x.e ->> 'mention_count')::numeric, 0) > 0
+      and x.e ->> 'competitor_id' is not null
+    group by ci.community, x.e ->> 'competitor_id'
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'community', p.community,
+           'answers', p.answers,
+           'brand', p.brand,
+           'competitors', coalesce((
+             select jsonb_object_agg(pc.competitor_id, pc.answers)
+             from per_competitor pc where pc.community = p.community), '{}'::jsonb)
+         ) order by p.answers desc, p.community), '[]'::jsonb)
+  into result
+  from per_community p;
+
+  return result;
+end;
+$$;
+
+revoke all on function public.citation_reddit_communities(
+  uuid, text[], timestamptz, timestamptz, text[], text[], uuid[]) from public, anon;
+grant execute on function public.citation_reddit_communities(
+  uuid, text[], timestamptz, timestamptz, text[], text[], uuid[])
+  to authenticated, service_role;
+
+comment on function public.citation_reddit_communities(
+  uuid, text[], timestamptz, timestamptz, text[], text[], uuid[]) is
+  'Citations › Social › Reddit communities (00664, #3647): per community (/r/<name>/ in the stored address, on the given Reddit domains), the answers of the range citing it, those naming the brand and those naming each competitor (by competitor id). Security definer, for a person who can access the brand (can_access_brand), and for the service role, whose callers check the brand first. Anyone else reads null.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00665_dashboards.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
@@ -88393,10 +88663,1963 @@ reset lock_timeout;
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00669_pitch_projects.sql
+-- migrations/00670_custom_roles_teams.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00669: pitch projects — a 7-day prospect brand outside the plan's limits (#3644)
+-- 00670: Custom roles and teams (#3649), part 1: the schema
+-- ============================================================================
+-- Larger workspaces want finer control than the four built-in roles: who may
+-- change prompts, run tracking, use the AI, publish, invite people or see the
+-- bill, and teams that group people. This migration adds the tables and the
+-- permission rule only. Nothing reads them yet and nothing changes for anyone:
+-- every person keeps their built-in role, with no custom role and no team.
+--
+-- Schema and functions only: four new empty tables and one nullable column on
+-- profiles (null for everyone). Nothing is backfilled.
+--
+--   * permission_catalogue(): the ten permissions of v1. The web mirrors the
+--     list in lib/permissions.ts (a test compares them).
+--       view      see dashboards, prompts, citations and reports (always on)
+--       daily     Action Center work, writing in the Content Editor, Site Audit
+--       prompts   add and edit prompts, topics and competitors
+--       tracking  run tracking now, or stop a run
+--       ai        generate suggestions, opportunities, briefs, Improve, tasks
+--       drafts    briefs, schedules and CMS drafts
+--       agents    create triggered agents
+--       publish   publish and send external e-mail (always after a click)
+--       members   invite people, change their role or team
+--       billing   billing, plan, AI credit and storage packs
+--     Admin-only settings (roles and teams, company sign-in and SCIM, Chat
+--     policy, connections and keys, deleting a brand) are not permissions:
+--     they stay with the Admin role and never go into a custom role.
+--   * role_default_permissions(role): what each built-in role may do, as
+--     Settings › Team & access › Roles & permissions shows it.
+--   * custom_roles: a workspace's own roles. Each is built on a base role,
+--     Manager or Analyst, and holds a subset of what the base may do, plus,
+--     on a Manager base only, members and billing (server-side settings that
+--     the server checks itself; they give no data access). The base stays
+--     the person's profiles.role, so every row-level policy that reads the
+--     role reads the base: a custom role never sees or changes more data
+--     than its base. Never Admin: an Admin's settings stay the Admin's.
+--   * profiles.custom_role_id: the person's custom role, of their own
+--     workspace and on the base that is their role; null is the built-in
+--     role. Set by the server only (the profile guard), cleared when the
+--     person's role or workspace changes, or the role is deleted (on delete
+--     set null: the person falls back to the base role).
+--   * has_permission(permission, person): the rule, in one place. An Admin
+--     has every permission; a person with a custom role has its permissions;
+--     anyone else their built-in role's. Asking about someone else needs the
+--     service role, as can_access_brand (00388).
+--   * teams, team_members, team_brands: a workspace's teams, their people
+--     (one team per person in v1: team_members' key is the person) and the
+--     brands a team gives its people. ai_share_pct is the team's share of
+--     the workspace's monthly AI usage; all teams together share at most
+--     100%. Brand access and the AI share are not applied yet (later parts
+--     of #3649): today's brand rule (can_access_brand) doesn't read teams.
+--
+-- Who reads: a workspace's people read its roles, teams and team members
+-- (the Members list shows everyone's role and team); a team's brands are
+-- read brand by brand, by whoever can see the brand (an Admin sees all).
+-- Only the server writes (service role).
+--
+-- Plans (web/src/config/plans.ts, feature custom_roles): Enterprise, the
+-- agency plans and self-host may create them. A workspace that leaves those
+-- plans keeps its roles in force (a custom role only narrows its base, so
+-- dropping it would widen what people may do); only editing is locked.
+
+-- ─── The permissions ────────────────────────────────────────────────────────
+
+create or replace function public.permission_catalogue()
+returns text[]
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select array[
+    'view', 'daily', 'prompts', 'tracking', 'ai',
+    'drafts', 'agents', 'publish', 'members', 'billing'
+  ]::text[];
+$$;
+
+comment on function public.permission_catalogue() is
+  'Custom roles (00670): the permissions of v1, in display order. Mirrored by web/src/lib/permissions.ts.';
+
+-- What each built-in role may do. Admin: everything. Manager: everything but
+-- members and billing (Admin only today). Analyst and Agency partner: see
+-- everything and do the daily work. An unknown role: nothing.
+create or replace function public.role_default_permissions(p_role public.user_role)
+returns text[]
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select case p_role::text
+    when 'admin' then public.permission_catalogue()
+    when 'manager' then array[
+      'view', 'daily', 'prompts', 'tracking', 'ai', 'drafts', 'agents', 'publish'
+    ]::text[]
+    when 'analyst' then array['view', 'daily']::text[]
+    when 'agency_partner' then array['view', 'daily']::text[]
+    else array[]::text[]
+  end;
+$$;
+
+comment on function public.role_default_permissions(public.user_role) is
+  'Custom roles (00670): the permissions of a built-in role. Mirrored by web/src/lib/permissions.ts.';
+
+-- The permissions a custom role on this base may hold: the base's own, and
+-- on a Manager base also members and billing.
+create or replace function public.custom_role_allowed_permissions(p_base public.user_role)
+returns text[]
+language sql
+immutable
+parallel safe
+set search_path = ''
+as $$
+  select case p_base::text
+    when 'manager' then public.role_default_permissions(p_base) || array['members', 'billing']::text[]
+    when 'analyst' then public.role_default_permissions(p_base)
+    else array[]::text[]
+  end;
+$$;
+
+comment on function public.custom_role_allowed_permissions(public.user_role) is
+  'Custom roles (00670): what a custom role on this base (manager or analyst) may hold. Mirrored by web/src/lib/permissions.ts.';
+
+-- ─── custom_roles ───────────────────────────────────────────────────────────
+
+create table if not exists public.custom_roles (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  name text not null check (char_length(btrim(name)) between 1 and 60),
+  description text check (description is null or char_length(description) <= 300),
+  base_role public.user_role not null check (base_role in ('manager', 'analyst')),
+  permissions text[] not null default array['view']::text[],
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  -- Always sees: a role that can't see the workspace is no role.
+  constraint custom_roles_view_check check ('view' = any (permissions)),
+  -- Never more than its base allows, and never a permission v1 doesn't know.
+  constraint custom_roles_permissions_check
+    check (permissions <@ public.custom_role_allowed_permissions(base_role)),
+  constraint custom_roles_permissions_size_check check (cardinality(permissions) <= 10)
+);
+
+-- One name once per workspace, whatever its case.
+create unique index if not exists custom_roles_organization_name_key
+  on public.custom_roles (organization_id, lower(btrim(name)));
+
+comment on table public.custom_roles is
+  'Custom roles (00670): a workspace''s own roles, each on a base role (manager or analyst) with a subset of what it may do. People hold one through profiles.custom_role_id. Read by the workspace''s people; written by the server.';
+
+-- At most 20 per workspace (a guard against a runaway client; the server
+-- says so first). Locks the workspace's roles so two inserts can't both pass.
+create or replace function public.check_custom_roles_limit()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtext('custom_roles:' || new.organization_id::text)
+  );
+  if (
+    select count(*) from public.custom_roles r
+    where r.organization_id = new.organization_id and r.id <> new.id
+  ) >= 20 then
+    raise exception 'custom_roles: a workspace has at most 20 custom roles'
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists custom_roles_check_limit on public.custom_roles;
+create trigger custom_roles_check_limit
+  before insert on public.custom_roles
+  for each row execute function public.check_custom_roles_limit();
+
+-- A role keeps its workspace and its base: people hold it on that base, so a
+-- new base is a new role. updated_at follows every change.
+create or replace function public.guard_custom_role_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.organization_id is distinct from old.organization_id then
+    raise exception 'custom_roles: a role stays in its workspace' using errcode = '42501';
+  end if;
+  if new.base_role is distinct from old.base_role then
+    raise exception 'custom_roles: a role keeps its base role' using errcode = '42501';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists custom_roles_guard_update on public.custom_roles;
+create trigger custom_roles_guard_update
+  before update on public.custom_roles
+  for each row execute function public.guard_custom_role_update();
+
+-- ─── profiles.custom_role_id ────────────────────────────────────────────────
+
+alter table public.profiles
+  add column if not exists custom_role_id uuid references public.custom_roles (id) on delete set null;
+
+create index if not exists profiles_custom_role_id_idx
+  on public.profiles (custom_role_id)
+  where custom_role_id is not null;
+
+comment on column public.profiles.custom_role_id is
+  'Custom roles (00670): the person''s custom role, of their workspace and on the base that is their role; null = the built-in role. Set by the server; cleared when the role or workspace changes.';
+
+-- 00388's guard, plus custom_role_id: a person's own update can't give
+-- themself a custom role, or take theirs off.
+create or replace function public.guard_profile_server_columns()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (select rolbypassrls from pg_catalog.pg_roles where rolname = current_user) then
+    return new;
+  end if;
+  if new.role is distinct from old.role then
+    raise exception 'profile role is managed server-side' using errcode = '42501';
+  end if;
+  if new.organization_id is distinct from old.organization_id
+     and (
+       old.organization_id is not null
+       or new.organization_id is null
+       or public.organization_has_other_members(new.organization_id, new.id)
+     )
+  then
+    raise exception 'profile organization is managed server-side' using errcode = '42501';
+  end if;
+  if new.menu_shown is distinct from old.menu_shown
+     or new.menu_hidden is distinct from old.menu_hidden
+     or new.can_manage_menus is distinct from old.can_manage_menus
+  then
+    raise exception 'profile menu access is managed server-side' using errcode = '42501';
+  end if;
+  if new.brand_scope is distinct from old.brand_scope then
+    raise exception 'profile brand access is managed server-side' using errcode = '42501';
+  end if;
+  if new.custom_role_id is distinct from old.custom_role_id then
+    raise exception 'profile custom role is managed server-side' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+-- A new role or workspace ends the custom role: it belongs to the old
+-- workspace, on the old base. Fires after the guard (triggers run in name
+-- order), so the guard checks what the person asked for, not this reset.
+-- An update that sets a matching custom role in the same statement keeps it.
+create or replace function public.reset_profile_custom_role()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.custom_role_id is not null
+     and new.custom_role_id is not distinct from old.custom_role_id
+     and (
+       new.role is distinct from old.role
+       or new.organization_id is distinct from old.organization_id
+     )
+  then
+    new.custom_role_id := null;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_reset_custom_role on public.profiles;
+create trigger profiles_reset_custom_role
+  before update of organization_id, role on public.profiles
+  for each row execute function public.reset_profile_custom_role();
+
+-- The custom role is the person's workspace's, on the base that is their
+-- role. Runs last of the before triggers ("profiles_z…"), after the reset.
+create or replace function public.check_profile_custom_role()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.custom_role_id is null then
+    return new;
+  end if;
+  if not exists (
+    select 1 from public.custom_roles r
+    where r.id = new.custom_role_id
+      and r.organization_id = new.organization_id
+      and r.base_role = new.role
+  ) then
+    raise exception 'profiles: custom role % is not one of this workspace''s roles on base %',
+      new.custom_role_id, new.role
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_zcheck_custom_role on public.profiles;
+create trigger profiles_zcheck_custom_role
+  before insert or update of custom_role_id, role, organization_id on public.profiles
+  for each row execute function public.check_profile_custom_role();
+
+-- ─── The rule ───────────────────────────────────────────────────────────────
+
+-- May the person do this? An Admin: every permission. A custom role: its
+-- permissions (the role is checked to be the person's workspace's, on their
+-- role, as the trigger keeps it). Else the built-in role's. A person in no
+-- workspace, or a permission v1 doesn't know: false. Asking about someone
+-- else needs the service role (the API server, MCP, Chat); anyone else gets
+-- false.
+create or replace function public.has_permission(
+  p_permission text,
+  p_user_id uuid default auth.uid()
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case
+    when p_permission is null or p_user_id is null then false
+    when not (p_permission = any (public.permission_catalogue())) then false
+    when p_user_id is distinct from auth.uid()
+      and coalesce(auth.role(), '') <> 'service_role' then false
+    else coalesce((
+      select case
+        when p.role = 'admin' then true
+        when p.custom_role_id is null then p_permission = any (public.role_default_permissions(p.role))
+        else exists (
+          select 1 from public.custom_roles r
+          where r.id = p.custom_role_id
+            and r.organization_id = p.organization_id
+            and r.base_role = p.role
+            and p_permission = any (r.permissions)
+        )
+      end
+      from public.profiles p
+      where p.id = p_user_id and p.organization_id is not null
+    ), false)
+  end;
+$$;
+
+revoke all on function public.has_permission(text, uuid) from public, anon;
+grant execute on function public.has_permission(text, uuid) to authenticated, service_role;
+
+comment on function public.has_permission(text, uuid) is
+  'Custom roles (00670): whether the person (default: the caller) has the permission: every one for an Admin, their custom role''s, else their built-in role''s. Another person''s id only with the service role; false otherwise.';
+
+-- ─── teams ──────────────────────────────────────────────────────────────────
+
+create table if not exists public.teams (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  name text not null check (char_length(btrim(name)) between 1 and 60),
+  -- 'all': every brand of the workspace; 'selected': team_brands' brands.
+  brand_scope text not null default 'selected' check (brand_scope in ('all', 'selected')),
+  -- The team's share of the workspace's monthly AI usage; null = none of its
+  -- own (its people use what the teams leave).
+  ai_share_pct numeric(5, 2) check (ai_share_pct is null or ai_share_pct between 0 and 100),
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  -- For the composite keys of team_members and team_brands.
+  unique (id, organization_id)
+);
+
+create unique index if not exists teams_organization_name_key
+  on public.teams (organization_id, lower(btrim(name)));
+
+comment on table public.teams is
+  'Teams (00670): a workspace''s teams. brand_scope and team_brands give their people brands; ai_share_pct is their share of the monthly AI usage (all teams at most 100%). Read by the workspace''s people; written by the server.';
+
+-- At most 50 teams a workspace, all their AI shares at most 100%. Locks the
+-- workspace's teams so two writes can't both pass. A team stays in its
+-- workspace. updated_at follows every change.
+create or replace function public.check_team()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_shares numeric;
+begin
+  if tg_op = 'UPDATE' then
+    if new.organization_id is distinct from old.organization_id then
+      raise exception 'teams: a team stays in its workspace' using errcode = '42501';
+    end if;
+    new.updated_at := now();
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtext('teams:' || new.organization_id::text)
+  );
+  if tg_op = 'INSERT' and (
+    select count(*) from public.teams t where t.organization_id = new.organization_id
+  ) >= 50 then
+    raise exception 'teams: a workspace has at most 50 teams' using errcode = '23514';
+  end if;
+  select coalesce(sum(t.ai_share_pct), 0) into v_shares
+  from public.teams t
+  where t.organization_id = new.organization_id and t.id <> new.id;
+  if v_shares + coalesce(new.ai_share_pct, 0) > 100 then
+    raise exception 'teams: the AI shares of a workspace''s teams add up to at most 100%%'
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists teams_check on public.teams;
+create trigger teams_check
+  before insert or update on public.teams
+  for each row execute function public.check_team();
+
+-- ─── team_members ───────────────────────────────────────────────────────────
+
+create table if not exists public.team_members (
+  -- One team per person (v1).
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  team_id uuid not null,
+  added_by uuid references auth.users (id) on delete set null,
+  added_at timestamptz not null default now(),
+  foreign key (team_id, organization_id)
+    references public.teams (id, organization_id) on delete cascade
+);
+
+create index if not exists team_members_team_id_idx on public.team_members (team_id);
+create index if not exists team_members_organization_id_idx on public.team_members (organization_id);
+
+comment on table public.team_members is
+  'Teams (00670): who is in which team, one team per person. The person is in the row''s workspace (a trigger checks it); the row goes when they leave it. Read by the workspace''s people; written by the server.';
+
+-- The person is in the row's workspace (the team's, by the composite key).
+create or replace function public.check_team_member_organization()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1 from public.profiles p
+    where p.id = new.user_id and p.organization_id = new.organization_id
+  ) then
+    raise exception 'team_members: person % is not in organization %', new.user_id, new.organization_id
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists team_members_check_organization on public.team_members;
+create trigger team_members_check_organization
+  before insert or update on public.team_members
+  for each row execute function public.check_team_member_organization();
+
+-- A person who leaves or moves workspace leaves their team. Security definer,
+-- as 00388's forget_profile_member_brands: a person's own update (joining the
+-- workspace they just created, in onboarding) fires it, and people can't
+-- write team_members.
+create or replace function public.forget_profile_team()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.team_members tm
+  where tm.user_id = new.id
+    and tm.organization_id is distinct from new.organization_id;
+  return null;
+end;
+$$;
+
+revoke all on function public.forget_profile_team() from public, anon, authenticated;
+
+drop trigger if exists profiles_forget_team on public.profiles;
+create trigger profiles_forget_team
+  after update of organization_id on public.profiles
+  for each row
+  when (old.organization_id is distinct from new.organization_id)
+  execute function public.forget_profile_team();
+
+-- ─── team_brands ────────────────────────────────────────────────────────────
+
+create table if not exists public.team_brands (
+  team_id uuid not null,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  brand_id uuid not null references public.brands (id) on delete cascade,
+  added_by uuid references auth.users (id) on delete set null,
+  added_at timestamptz not null default now(),
+  primary key (team_id, brand_id),
+  foreign key (team_id, organization_id)
+    references public.teams (id, organization_id) on delete cascade
+);
+
+create index if not exists team_brands_brand_id_idx on public.team_brands (brand_id);
+create index if not exists team_brands_organization_id_idx on public.team_brands (organization_id);
+
+comment on table public.team_brands is
+  'Teams (00670): the brands a Selected-brands team gives its people, of the team''s workspace (a trigger checks it). Read, brand by brand, by whoever can see the brand (an Admin sees every one); written by the server.';
+
+create or replace function public.check_team_brand_organization()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1 from public.brands b
+    where b.id = new.brand_id and b.organization_id = new.organization_id
+  ) then
+    raise exception 'team_brands: brand % is not in organization %', new.brand_id, new.organization_id
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists team_brands_check_organization on public.team_brands;
+create trigger team_brands_check_organization
+  before insert or update on public.team_brands
+  for each row execute function public.check_team_brand_organization();
+
+-- ─── Row-level security ─────────────────────────────────────────────────────
+-- Reads as the header says; only the service role writes.
+
+alter table public.custom_roles enable row level security;
+alter table public.teams enable row level security;
+alter table public.team_members enable row level security;
+alter table public.team_brands enable row level security;
+
+revoke all on table public.custom_roles from anon, authenticated;
+revoke all on table public.teams from anon, authenticated;
+revoke all on table public.team_members from anon, authenticated;
+revoke all on table public.team_brands from anon, authenticated;
+
+grant select on table public.custom_roles to authenticated;
+grant select on table public.teams to authenticated;
+grant select on table public.team_members to authenticated;
+grant select on table public.team_brands to authenticated;
+
+grant all on table public.custom_roles to service_role;
+grant all on table public.teams to service_role;
+grant all on table public.team_members to service_role;
+grant all on table public.team_brands to service_role;
+
+drop policy if exists "custom_roles: workspace select" on public.custom_roles;
+create policy "custom_roles: workspace select" on public.custom_roles
+  for select to authenticated
+  using (
+    organization_id in (
+      select p.organization_id from public.profiles p where p.id = auth.uid()
+    )
+  );
+
+drop policy if exists "teams: workspace select" on public.teams;
+create policy "teams: workspace select" on public.teams
+  for select to authenticated
+  using (
+    organization_id in (
+      select p.organization_id from public.profiles p where p.id = auth.uid()
+    )
+  );
+
+drop policy if exists "team_members: workspace select" on public.team_members;
+create policy "team_members: workspace select" on public.team_members
+  for select to authenticated
+  using (
+    organization_id in (
+      select p.organization_id from public.profiles p where p.id = auth.uid()
+    )
+  );
+
+drop policy if exists "team_brands: brand select" on public.team_brands;
+create policy "team_brands: brand select" on public.team_brands
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00671_custom_role_write_checks.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00671: Custom roles (#3649), part 2a: the database holds a custom role's writes
+-- ============================================================================
+-- 00670 added custom roles: a role on a Manager or Analyst base that holds
+-- only some of what its base may do. Row-level security reads the base role,
+-- so on its own it would still let a "Content editor" (a Manager without
+-- prompts) change prompts. This migration makes the database refuse a
+-- signed-in person's own write to a table that belongs to a permission their
+-- custom role doesn't hold:
+--
+--   prompts  prompts, prompt_sets, topics, competitors, prompt_target_urls,
+--            prompt_notes
+--   drafts   content_opportunities, content_plan_marks, and deleting a draft
+--            (content_drafts)
+--   daily    Action Center work (actions, action_tasks, action_events) and
+--            writing in the Content Editor (content_drafts, its sources and
+--            inputs)
+--
+-- The rest of each permission (tracking, AI, publishing, agents, members,
+-- billing, Site Audit runs) goes through the server with the service role,
+-- which checks has_permission() itself (part 2b), as does Chat (part 2c).
+--
+-- Nothing changes for anyone without a custom role: the check runs only for
+-- a person who has one (profiles.custom_role_id), so the built-in roles keep
+-- exactly what their row-level policies give them today, silent no-ops
+-- included. Nobody has a custom role yet. Writes by the service role (the
+-- server, the workers) and by no one signed in are the server's own and
+-- pass: it checks before it writes.
+--
+-- One check per statement (a statement-level trigger), not per row: a bulk
+-- insert of a thousand prompts asks once. Only the statement the person ran
+-- is checked: a cascade or another trigger it sets off follows a write that
+-- was already allowed (pg_trigger_depth). Schema and functions only.
+
+-- Whether the database refuses the caller's write for this permission: they
+-- are signed in, it isn't the service role, they hold a custom role and the
+-- role hasn't the permission. Security definer, as has_permission (00670):
+-- it reads the caller's profile and role, nobody else's.
+create or replace function public.custom_role_denies(p_permission text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select auth.uid() is not null
+    and coalesce(auth.role(), '') <> 'service_role'
+    and exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.custom_role_id is not null
+    )
+    and not public.has_permission(p_permission);
+$$;
+
+-- Every role that can reach these tables' triggers runs it, anon included: a
+-- write by no one signed in gets false at once and meets the row rules as
+-- before, rather than a "permission denied" from the trigger.
+revoke all on function public.custom_role_denies(text) from public;
+grant execute on function public.custom_role_denies(text) to anon, authenticated, service_role;
+
+comment on function public.custom_role_denies(text) is
+  'Custom roles (00671): whether the signed-in caller holds a custom role without the permission, so their own write is refused. False for the service role, for no one signed in and for everyone without a custom role.';
+
+-- The trigger: refuses the statement when custom_role_denies(its permission).
+-- The permission is the trigger's argument.
+create or replace function public.enforce_custom_role_permission()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  -- Only the person's own statement: what it sets off in turn (a foreign
+  -- key's cascade, another table's trigger) follows a write already allowed.
+  if pg_catalog.pg_trigger_depth() > 1 then
+    return null;
+  end if;
+  if public.custom_role_denies(tg_argv[0]) then
+    raise exception 'Your role does not allow this (%).', tg_argv[0]
+      using errcode = '42501', hint = 'custom_role:' || tg_argv[0];
+  end if;
+  return null;
+end;
+$$;
+
+comment on function public.enforce_custom_role_permission() is
+  'Custom roles (00671): a statement trigger that refuses a signed-in person''s write when their custom role lacks the permission named in the trigger''s argument.';
+
+-- ─── prompts ────────────────────────────────────────────────────────────────
+
+drop trigger if exists prompts_custom_role_prompts on public.prompts;
+create trigger prompts_custom_role_prompts
+  before insert or update or delete on public.prompts
+  for each statement execute function public.enforce_custom_role_permission('prompts');
+
+drop trigger if exists prompt_sets_custom_role_prompts on public.prompt_sets;
+create trigger prompt_sets_custom_role_prompts
+  before insert or update or delete on public.prompt_sets
+  for each statement execute function public.enforce_custom_role_permission('prompts');
+
+drop trigger if exists topics_custom_role_prompts on public.topics;
+create trigger topics_custom_role_prompts
+  before insert or update or delete on public.topics
+  for each statement execute function public.enforce_custom_role_permission('prompts');
+
+drop trigger if exists competitors_custom_role_prompts on public.competitors;
+create trigger competitors_custom_role_prompts
+  before insert or update or delete on public.competitors
+  for each statement execute function public.enforce_custom_role_permission('prompts');
+
+drop trigger if exists prompt_target_urls_custom_role_prompts on public.prompt_target_urls;
+create trigger prompt_target_urls_custom_role_prompts
+  before insert or update or delete on public.prompt_target_urls
+  for each statement execute function public.enforce_custom_role_permission('prompts');
+
+drop trigger if exists prompt_notes_custom_role_prompts on public.prompt_notes;
+create trigger prompt_notes_custom_role_prompts
+  before insert or update or delete on public.prompt_notes
+  for each statement execute function public.enforce_custom_role_permission('prompts');
+
+-- ─── drafts ─────────────────────────────────────────────────────────────────
+
+drop trigger if exists content_opportunities_custom_role_drafts on public.content_opportunities;
+create trigger content_opportunities_custom_role_drafts
+  before insert or update or delete on public.content_opportunities
+  for each statement execute function public.enforce_custom_role_permission('drafts');
+
+drop trigger if exists content_plan_marks_custom_role_drafts on public.content_plan_marks;
+create trigger content_plan_marks_custom_role_drafts
+  before insert or update or delete on public.content_plan_marks
+  for each statement execute function public.enforce_custom_role_permission('drafts');
+
+drop trigger if exists content_drafts_custom_role_drafts on public.content_drafts;
+create trigger content_drafts_custom_role_drafts
+  before delete on public.content_drafts
+  for each statement execute function public.enforce_custom_role_permission('drafts');
+
+-- ─── daily ──────────────────────────────────────────────────────────────────
+
+drop trigger if exists actions_custom_role_daily on public.actions;
+create trigger actions_custom_role_daily
+  before insert or update or delete on public.actions
+  for each statement execute function public.enforce_custom_role_permission('daily');
+
+drop trigger if exists action_tasks_custom_role_daily on public.action_tasks;
+create trigger action_tasks_custom_role_daily
+  before insert or update or delete on public.action_tasks
+  for each statement execute function public.enforce_custom_role_permission('daily');
+
+drop trigger if exists action_events_custom_role_daily on public.action_events;
+create trigger action_events_custom_role_daily
+  before insert or update or delete on public.action_events
+  for each statement execute function public.enforce_custom_role_permission('daily');
+
+drop trigger if exists content_drafts_custom_role_daily on public.content_drafts;
+create trigger content_drafts_custom_role_daily
+  before insert or update on public.content_drafts
+  for each statement execute function public.enforce_custom_role_permission('daily');
+
+drop trigger if exists content_draft_sources_custom_role_daily on public.content_draft_sources;
+create trigger content_draft_sources_custom_role_daily
+  before insert or update or delete on public.content_draft_sources
+  for each statement execute function public.enforce_custom_role_permission('daily');
+
+drop trigger if exists content_draft_inputs_custom_role_daily on public.content_draft_inputs;
+create trigger content_draft_inputs_custom_role_daily
+  before insert or update or delete on public.content_draft_inputs
+  for each statement execute function public.enforce_custom_role_permission('daily');
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00672_team_brand_access.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Teams' brands (#3649, part 4a): a person reaches a brand their team gives.
+--
+-- 00670 made teams (teams, team_members, team_brands) but left brand access
+-- as 00388 has it. Here a person of a team also reaches:
+--   * every brand of the workspace, when the team has All brands
+--     (teams.brand_scope = 'all');
+--   * the team's brands (team_brands), when it has Selected brands.
+-- On top of what they had: an Admin, All brands, the demo brand and their
+-- own grants (member_brands) stay as they are. A team only ever adds brands.
+--
+-- The team must be the person's workspace's (team_members.organization_id is
+-- the team's, by its composite key, and the person's, by
+-- check_team_member_organization), and the brand the workspace's (the join
+-- on profiles.organization_id).
+--
+-- Functions only: no table changes, no rows written. The app's and the API
+-- server's own reads of brand access follow the same rule
+-- (web/src/lib/brand-access.ts, server/src/lib/access.js).
+
+create or replace function public.can_access_brand(
+  p_brand_id uuid,
+  p_user_id uuid default auth.uid()
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case
+    when p_brand_id is null or p_user_id is null then false
+    when p_user_id is distinct from auth.uid()
+      and coalesce(auth.role(), '') <> 'service_role' then false
+    else exists (
+      select 1
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where b.id = p_brand_id
+        and p.id = p_user_id
+        and (
+          p.role = 'admin'
+          or p.brand_scope = 'all'
+          or b.is_demo
+          or exists (
+            select 1 from public.member_brands mb
+            where mb.user_id = p.id and mb.brand_id = b.id
+          )
+          -- The person's team (00670): All brands, or this one among its brands.
+          or exists (
+            select 1
+            from public.team_members tm
+            join public.teams t on t.id = tm.team_id and t.organization_id = tm.organization_id
+            where tm.user_id = p.id
+              and tm.organization_id = p.organization_id
+              and (
+                t.brand_scope = 'all'
+                or exists (
+                  select 1 from public.team_brands tb
+                  where tb.team_id = t.id and tb.brand_id = b.id
+                )
+              )
+          )
+        )
+    )
+  end;
+$$;
+
+revoke all on function public.can_access_brand(uuid, uuid) from public, anon;
+grant execute on function public.can_access_brand(uuid, uuid) to authenticated, service_role;
+
+comment on function public.can_access_brand(uuid, uuid) is
+  'Brand access (00388, teams 00672): whether the person (default: the caller) may see the brand: their organization''s, and they are an admin, have All brands, have it shared (member_brands), their team gives it (All brands or team_brands) or it is the demo brand. Another person''s id only with the service role; false otherwise.';
+
+create or replace function public.user_brand_ids()
+returns setof uuid
+language sql
+stable
+security definer
+set search_path = ''
+rows 20
+as $$
+  select b.id
+  from public.profiles p
+  join public.brands b on b.organization_id = p.organization_id
+  where p.id = auth.uid()
+    and (
+      p.role = 'admin'
+      or p.brand_scope = 'all'
+      or b.is_demo
+      or exists (
+        select 1 from public.member_brands mb
+        where mb.user_id = p.id and mb.brand_id = b.id
+      )
+      -- The person's team (00670): All brands, or this one among its brands.
+      or exists (
+        select 1
+        from public.team_members tm
+        join public.teams t on t.id = tm.team_id and t.organization_id = tm.organization_id
+        where tm.user_id = p.id
+          and tm.organization_id = p.organization_id
+          and (
+            t.brand_scope = 'all'
+            or exists (
+              select 1 from public.team_brands tb
+              where tb.team_id = t.id and tb.brand_id = b.id
+            )
+          )
+      )
+    );
+$$;
+
+revoke all on function public.user_brand_ids() from public, anon;
+grant execute on function public.user_brand_ids() to authenticated, service_role;
+
+comment on function public.user_brand_ids() is
+  'Brand access (00388, teams 00672): the ids of the brands the caller (auth.uid()) may see, by can_access_brand''s rule. For policies: brand_id in (select public.user_brand_ids()).';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00673_team_ai_share.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- A team's AI share (#3649, part 4b): the most of the workspace's monthly AI
+-- usage a team's people may use.
+--
+-- 00670 gave teams ai_share_pct (all teams together at most 100%) without
+-- applying it. Here:
+--   * prompt_improve_usage.team_id: the team of the person a row's AI call
+--     was for. A new, empty column: rows already there stay without one, and
+--     no row is written here.
+--   * reserve_ai_usage takes the caller's team (p_team_id, from the server)
+--     and reserve_chat_ai_usage finds it from the chat's author (a scheduled
+--     chat has none). With a share, a hold that its team's spend this period
+--     can't take is refused, under the same per-workspace lock as the
+--     workspace's budget; the row keeps its team either way.
+--   * team_ai_usage: each team's spend in a period, for Settings and Billing.
+--
+-- A share is a ceiling for the team, never a reserve: the workspace's own
+-- budget still decides first, people without a team and work no person
+-- started (scheduled runs, tracking) draw on it as before, and tracking is
+-- never held by a share. Functions and one nullable column only, no
+-- backfill. No index: the period's rows are found through the existing
+-- (organization_id, used_at) index, and a workspace's rows of a month are few.
+
+alter table public.prompt_improve_usage
+  add column if not exists team_id uuid;
+
+comment on column public.prompt_improve_usage.team_id is
+  'Teams (00673): the team of the person the call was for, when they were in one (null: no team, or work no person started). No foreign key: a deleted team''s rows keep its id and count for no team.';
+
+-- ─── The team a hold is for ────────────────────────────────────────────────
+
+-- The team's share left: whether a hold of p_cost fits under its ceiling
+-- (p_budget × ai_share_pct / 100) with what its rows spent since p_since,
+-- own-key rows left out. True for no team, a team of another workspace, or
+-- one without a share. Call it under the workspace's lock.
+create or replace function public.team_ai_share_fits(
+  p_organization_id uuid,
+  p_team_id         uuid,
+  p_since           timestamptz,
+  p_budget          numeric,
+  p_cost            numeric
+)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_share numeric;
+  v_spent numeric;
+begin
+  if p_team_id is null or p_budget is null then
+    return true;
+  end if;
+  select t.ai_share_pct into v_share
+  from public.teams t
+  where t.id = p_team_id and t.organization_id = p_organization_id;
+  if v_share is null then
+    return true;
+  end if;
+  select coalesce(sum(u.cost_usd), 0) into v_spent
+  from public.prompt_improve_usage u
+  where u.organization_id = p_organization_id
+    and u.team_id = p_team_id
+    and u.used_at >= p_since
+    and not u.own_key;
+  return v_spent + greatest(coalesce(p_cost, 0), 0) <= p_budget * v_share / 100;
+end;
+$$;
+
+revoke all on function public.team_ai_share_fits(uuid, uuid, timestamptz, numeric, numeric)
+  from public, anon, authenticated;
+grant execute on function public.team_ai_share_fits(uuid, uuid, timestamptz, numeric, numeric)
+  to service_role;
+
+-- ─── The budget's hold (00243, 00405), with the team ───────────────────────
+
+drop function if exists public.reserve_ai_usage(
+  uuid, timestamptz, numeric, numeric, text, text, uuid, uuid, uuid);
+
+create or replace function public.reserve_ai_usage(
+  p_organization_id  uuid,
+  p_since            timestamptz,
+  p_budget           numeric,
+  p_cost             numeric,
+  p_feature          text,
+  p_model            text,
+  p_prompt_id        uuid default null,
+  p_action_id        uuid default null,
+  p_content_draft_id uuid default null,
+  p_team_id          uuid default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_spent numeric;
+  v_team  uuid;
+  v_id    uuid;
+begin
+  -- One reservation at a time per organization: the next waits and sees this one.
+  perform pg_advisory_xact_lock(hashtext('ai_usage:' || p_organization_id::text));
+
+  select coalesce(sum(cost_usd), 0) into v_spent
+  from public.prompt_improve_usage
+  where organization_id = p_organization_id
+    and used_at >= p_since
+    and not own_key;
+
+  if v_spent >= p_budget then
+    return null;
+  end if;
+
+  -- The team only when it is the workspace's.
+  select t.id into v_team
+  from public.teams t
+  where t.id = p_team_id and t.organization_id = p_organization_id;
+
+  if not public.team_ai_share_fits(p_organization_id, v_team, p_since, p_budget, p_cost) then
+    return null;
+  end if;
+
+  insert into public.prompt_improve_usage (
+    organization_id, feature, model, prompt_id, action_id, content_draft_id, cost_usd, team_id)
+  values (
+    p_organization_id, p_feature, p_model, p_prompt_id, p_action_id, p_content_draft_id,
+    greatest(p_cost, 0), v_team)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+revoke all on function public.reserve_ai_usage(
+  uuid, timestamptz, numeric, numeric, text, text, uuid, uuid, uuid, uuid)
+  from public, anon, authenticated;
+grant execute on function public.reserve_ai_usage(
+  uuid, timestamptz, numeric, numeric, text, text, uuid, uuid, uuid, uuid)
+  to service_role;
+
+-- ─── A Chat step's hold (00405, 00419, 00457), with the author's team ──────
+
+create or replace function public.reserve_chat_ai_usage(
+  p_organization_id  uuid,
+  p_chat_run_id      uuid,
+  p_chat_run_step_id uuid,
+  p_feature          text,
+  p_model            text,
+  p_cost             numeric,
+  p_own_key          boolean,
+  p_since            timestamptz,
+  p_budget           numeric,
+  p_agent_run_id     uuid default null,
+  p_run_cap          numeric default null,
+  p_schedule_id      uuid default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_parent_id uuid;
+  v_agent_run uuid;
+  v_schedule  uuid;
+  v_author    uuid;
+  v_team      uuid;
+  v_agent_id  uuid;
+  v_spent     numeric;
+  v_run_spent numeric;
+  v_id        uuid;
+begin
+  if p_feature is null or p_feature not in ('chat', 'agent', 'schedule', 'image') then
+    raise exception 'not a Chat feature: %', p_feature using errcode = '22023';
+  end if;
+  select r.parent_run_id, c.agent_run_id, c.schedule_id, c.user_id
+    into v_parent_id, v_agent_run, v_schedule, v_author
+  from public.chat_runs r
+  join public.chat_conversations c on c.id = r.conversation_id
+  where r.id = p_chat_run_id
+    and c.organization_id = p_organization_id;
+  if not found or (
+    p_chat_run_step_id is not null
+    and not exists (
+      select 1 from public.chat_run_steps s
+      where s.id = p_chat_run_step_id and s.run_id = p_chat_run_id
+    )
+  ) then
+    raise exception 'chat run not found' using errcode = 'P0002';
+  end if;
+  if p_agent_run_id is not null and p_agent_run_id is distinct from v_agent_run then
+    raise exception 'agent run is not the chat''s' using errcode = '22023';
+  end if;
+  if p_schedule_id is not null and p_schedule_id is distinct from v_schedule then
+    raise exception 'schedule is not the chat''s' using errcode = '22023';
+  end if;
+  if p_run_cap is not null and v_agent_run is null then
+    raise exception 'a run cap needs an agent run' using errcode = '22023';
+  end if;
+
+  if v_agent_run is not null then
+    select a.agent_id into v_agent_id
+    from public.chat_agent_runs a
+    where a.id = v_agent_run
+      and a.organization_id = p_organization_id;
+    if not found then
+      raise exception 'agent run not found' using errcode = 'P0002';
+    end if;
+  end if;
+
+  -- The author's team, in this workspace; a scheduled chat runs for no one.
+  if v_schedule is null then
+    select tm.team_id into v_team
+    from public.team_members tm
+    where tm.user_id = v_author and tm.organization_id = p_organization_id;
+  end if;
+
+  if (not coalesce(p_own_key, false) and p_budget is not null) or p_run_cap is not null then
+    -- The lock reserve_ai_usage takes: one hold at a time per organization.
+    perform pg_advisory_xact_lock(hashtext('ai_usage:' || p_organization_id::text));
+  end if;
+
+  if not coalesce(p_own_key, false) and p_budget is not null then
+    select coalesce(sum(cost_usd), 0) into v_spent
+    from public.prompt_improve_usage
+    where organization_id = p_organization_id
+      and used_at >= p_since
+      and not own_key;
+
+    if v_spent >= p_budget or v_spent + greatest(p_cost, 0) > p_budget then
+      return null;
+    end if;
+
+    if not public.team_ai_share_fits(p_organization_id, v_team, p_since, p_budget, p_cost) then
+      return null;
+    end if;
+  end if;
+
+  if p_run_cap is not null then
+    -- Own-key steps count too: the cap stops a runaway run on any key.
+    select coalesce(sum(cost_usd), 0) into v_run_spent
+    from public.prompt_improve_usage
+    where agent_run_id = v_agent_run;
+
+    if v_run_spent + greatest(p_cost, 0) > p_run_cap then
+      return null;
+    end if;
+  end if;
+
+  insert into public.prompt_improve_usage (
+    organization_id, feature, model, cost_usd, own_key, chat_run_id, chat_run_step_id,
+    agent_id, agent_run_id, parent_run_id, schedule_id, team_id)
+  values (
+    p_organization_id, p_feature, p_model, greatest(p_cost, 0), coalesce(p_own_key, false),
+    p_chat_run_id, p_chat_run_step_id, v_agent_id, v_agent_run, v_parent_id, v_schedule, v_team)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- ─── Each team's spend ─────────────────────────────────────────────────────
+
+-- What each of the workspace's teams spent since p_since, own-key rows left
+-- out: the teams with a row only.
+create or replace function public.team_ai_usage(
+  p_organization_id uuid,
+  p_since           timestamptz
+)
+returns table (team_id uuid, cost_usd numeric)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select u.team_id, sum(u.cost_usd) as cost_usd
+  from public.prompt_improve_usage u
+  join public.teams t on t.id = u.team_id and t.organization_id = u.organization_id
+  where u.organization_id = p_organization_id
+    and u.used_at >= p_since
+    and not u.own_key
+  group by u.team_id;
+$$;
+
+revoke all on function public.team_ai_usage(uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.team_ai_usage(uuid, timestamptz) to service_role;
+
+comment on function public.reserve_ai_usage(uuid, timestamptz, numeric, numeric, text, text, uuid, uuid, uuid, uuid) is
+  'Holds a call''s cost (p_cost) under the per-organization lock while the period''s spend since p_since (own-key rows left out, holds in flight in) is under p_budget and, for the caller''s team (p_team_id, the workspace''s), the team''s spend plus p_cost fits its share (00673); returns the row to settle, or null.';
+
+comment on function public.reserve_chat_ai_usage(uuid, uuid, uuid, text, text, numeric, boolean, timestamptz, numeric, uuid, numeric, uuid) is
+  'Holds a Chat step''s worst-case cost (p_cost) under the per-organization lock, only while the period''s spend since p_since (own-key rows left out, holds in flight in) plus p_cost stays within p_budget, the chat author''s team''s spend plus p_cost fits its share (00673; a scheduled chat has no team) and, given p_run_cap, the agent run''s spend (own-key rows in) plus p_cost stays within it; returns the row to settle, or null. Own-key steps and an unlimited budget (null) skip the budget and share checks. The row is named by its run''s parent, its agent run''s agent (00419), its chat''s scheduled job (00457) and the author''s team (00673).';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00674_scim.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00674: automatic provisioning (SCIM 2.0), #3483 part 5
+-- ============================================================================
+-- An Enterprise workspace with company sign-in (00639) can let its identity
+-- provider (Okta, Microsoft Entra ID) add and remove its people, and put them
+-- in teams and roles by group. The SCIM endpoints come in part 6 (Users) and
+-- part 7 (Groups, group mappings, the sync log); this migration holds all of
+-- the schema they use, and the token an Admin makes in Team & access:
+--
+--   * scim_tokens: the workspace's SCIM token. Only its SHA-256 (hex, of the
+--     whole token) and its last four characters are kept; the token is shown
+--     once. One token in use per workspace: replace_scim_token() stops the
+--     old one in the same transaction, revoke_scim_token() stops it.
+--   * scim_identities: a SCIM User, one per person (a person is in one
+--     workspace): its userName and externalId as the identity provider sent
+--     them, and whether it's active. A deactivated person leaves the
+--     workspace; their identity stays, so reactivating brings them back.
+--   * scim_groups, scim_group_members: the groups the provider pushes, and
+--     their SCIM Users.
+--   * scim_group_mappings: a group's team and role; someone in several mapped
+--     groups gets the lowest priority number's.
+--   * scim_events: what the provider asked for and what Ansvisor did, for the
+--     sync log (Admins, 30 days). No e-mail address in it.
+--
+-- Schema and functions only, applied in seconds: new, empty tables. Every
+-- table is written and read by the server alone (RLS on, no policies).
+
+set lock_timeout = '5s';
+
+-- ─── scim_tokens ────────────────────────────────────────────────────────────
+
+create table if not exists public.scim_tokens (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  token_hash text not null unique check (token_hash ~ '^[0-9a-f]{64}$'),
+  last_four text not null check (char_length(last_four) = 4),
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  last_used_at timestamptz,
+  revoked_at timestamptz,
+  revoked_by uuid references auth.users (id) on delete set null
+);
+
+-- One token in use per workspace.
+create unique index if not exists scim_tokens_one_active_key
+  on public.scim_tokens (organization_id) where revoked_at is null;
+
+comment on table public.scim_tokens is
+  'SCIM (00674): a workspace''s SCIM tokens. token_hash is the SHA-256 (hex) of the whole token, which is never stored; last_four shows which one it is. One in use (revoked_at null) per workspace. Server only.';
+
+-- ─── scim_identities ────────────────────────────────────────────────────────
+
+create table if not exists public.scim_identities (
+  -- The SCIM User's id.
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  -- One identity per person: a person is in one workspace.
+  user_id uuid not null unique references auth.users (id) on delete cascade,
+  user_name text not null check (char_length(user_name) between 1 and 320),
+  external_id text check (external_id is null or char_length(external_id) between 1 and 255),
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (id, organization_id)
+);
+
+create unique index if not exists scim_identities_user_name_key
+  on public.scim_identities (organization_id, lower(user_name));
+create unique index if not exists scim_identities_external_id_key
+  on public.scim_identities (organization_id, external_id) where external_id is not null;
+
+comment on table public.scim_identities is
+  'SCIM (00674): a SCIM User, one per person: userName and externalId as the identity provider sent them, and whether it is active. A deactivated person leaves the workspace and keeps the row, so reactivating brings them back. Server only.';
+
+-- ─── scim_groups and their members ──────────────────────────────────────────
+
+create table if not exists public.scim_groups (
+  -- The SCIM Group's id.
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  display_name text not null check (char_length(btrim(display_name)) between 1 and 256),
+  external_id text check (external_id is null or char_length(external_id) between 1 and 255),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (id, organization_id)
+);
+
+create unique index if not exists scim_groups_display_name_key
+  on public.scim_groups (organization_id, lower(btrim(display_name)));
+create unique index if not exists scim_groups_external_id_key
+  on public.scim_groups (organization_id, external_id) where external_id is not null;
+
+comment on table public.scim_groups is
+  'SCIM (00674): the groups a workspace''s identity provider pushes. Server only.';
+
+create table if not exists public.scim_group_members (
+  group_id uuid not null,
+  identity_id uuid not null,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  added_at timestamptz not null default now(),
+  primary key (group_id, identity_id),
+  foreign key (group_id, organization_id)
+    references public.scim_groups (id, organization_id) on delete cascade,
+  foreign key (identity_id, organization_id)
+    references public.scim_identities (id, organization_id) on delete cascade
+);
+
+create index if not exists scim_group_members_identity_idx
+  on public.scim_group_members (identity_id);
+
+comment on table public.scim_group_members is
+  'SCIM (00674): the SCIM Users in a SCIM Group, both of the row''s workspace (composite keys). Server only.';
+
+-- ─── scim_group_mappings ────────────────────────────────────────────────────
+
+create table if not exists public.scim_group_mappings (
+  group_id uuid primary key,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  -- The team its people join; null: no team.
+  team_id uuid references public.teams (id) on delete set null,
+  role public.user_role not null check (role in ('admin', 'manager', 'analyst')),
+  -- A custom role on the base role (00670); null: the base role itself.
+  custom_role_id uuid references public.custom_roles (id) on delete set null,
+  -- 1 first: someone in several mapped groups gets the first one's.
+  priority integer not null check (priority between 1 and 1000),
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  foreign key (group_id, organization_id)
+    references public.scim_groups (id, organization_id) on delete cascade,
+  unique (organization_id, priority)
+);
+
+comment on table public.scim_group_mappings is
+  'SCIM (00674): the team and role a mapped SCIM Group gives its people; the lowest priority wins for someone in several. Its team and custom role are the workspace''s (a trigger checks it). Server only.';
+
+-- The team and custom role are the mapping's workspace's, and the custom role
+-- is on the mapping's role.
+create or replace function public.check_scim_group_mapping()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.team_id is not null and not exists (
+    select 1 from public.teams t
+    where t.id = new.team_id and t.organization_id = new.organization_id
+  ) then
+    raise exception 'scim_group_mappings: team % is not one of this workspace''s', new.team_id
+      using errcode = '23514';
+  end if;
+  if new.custom_role_id is not null and not exists (
+    select 1 from public.custom_roles r
+    where r.id = new.custom_role_id
+      and r.organization_id = new.organization_id
+      and r.base_role = new.role
+  ) then
+    raise exception 'scim_group_mappings: custom role % is not one of this workspace''s roles on base %',
+      new.custom_role_id, new.role
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists scim_group_mappings_check on public.scim_group_mappings;
+create trigger scim_group_mappings_check
+  before insert or update on public.scim_group_mappings
+  for each row execute function public.check_scim_group_mapping();
+
+-- ─── scim_events ────────────────────────────────────────────────────────────
+
+create table if not exists public.scim_events (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  at timestamptz not null default now(),
+  -- What happened: token_created, token_replaced, token_revoked, user_created,
+  -- user_updated, user_deactivated, user_reactivated, user_skipped,
+  -- group_created, group_updated, group_deleted, group_members_added,
+  -- group_members_removed.
+  event text not null check (event ~ '^[a-z_]{1,40}$'),
+  outcome text not null default 'ok' check (outcome in ('ok', 'skipped', 'failed')),
+  -- Why it was skipped or failed, as a code (other_domain, other_workspace…).
+  reason text check (reason is null or reason ~ '^[a-z_]{1,40}$'),
+  identity_id uuid,
+  group_id uuid,
+  -- The person it was about, or the Admin who did it; names come from profiles.
+  user_id uuid,
+  -- Counts and short ids only: never an e-mail address or a token.
+  detail jsonb not null default '{}'::jsonb
+);
+
+create index if not exists scim_events_organization_at_idx
+  on public.scim_events (organization_id, at desc);
+
+comment on table public.scim_events is
+  'SCIM (00674): the sync log, what a workspace''s identity provider asked for and what Ansvisor did; Admins read the last 30 days. No e-mail address or token in it. Server only.';
+
+-- ─── Who reads and writes: the server alone ─────────────────────────────────
+
+alter table public.scim_tokens enable row level security;
+alter table public.scim_identities enable row level security;
+alter table public.scim_groups enable row level security;
+alter table public.scim_group_members enable row level security;
+alter table public.scim_group_mappings enable row level security;
+alter table public.scim_events enable row level security;
+
+revoke all on table public.scim_tokens from anon, authenticated, service_role;
+revoke all on table public.scim_identities from anon, authenticated, service_role;
+revoke all on table public.scim_groups from anon, authenticated, service_role;
+revoke all on table public.scim_group_members from anon, authenticated, service_role;
+revoke all on table public.scim_group_mappings from anon, authenticated, service_role;
+revoke all on table public.scim_events from anon, authenticated, service_role;
+
+grant select, insert, update, delete on table public.scim_tokens to service_role;
+grant select, insert, update, delete on table public.scim_identities to service_role;
+grant select, insert, update, delete on table public.scim_groups to service_role;
+grant select, insert, update, delete on table public.scim_group_members to service_role;
+grant select, insert, update, delete on table public.scim_group_mappings to service_role;
+grant select, insert, delete on table public.scim_events to service_role;
+
+revoke all on function public.check_scim_group_mapping() from public, anon, authenticated;
+
+-- ─── The token: replace and revoke in one step ──────────────────────────────
+
+-- Puts a new token in use for the workspace and stops the one before it, in
+-- one transaction, with the sync log's line. p_hash is the SHA-256 (hex) of
+-- the new token. Returns the new token's id.
+create or replace function public.replace_scim_token(
+  p_organization_id uuid,
+  p_hash            text,
+  p_last_four       text,
+  p_actor           uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_replaced integer;
+  v_id       uuid;
+begin
+  -- One change at a time per workspace.
+  perform pg_advisory_xact_lock(hashtext('scim_token:' || p_organization_id::text));
+
+  update public.scim_tokens
+  set revoked_at = now(), revoked_by = p_actor
+  where organization_id = p_organization_id and revoked_at is null;
+  get diagnostics v_replaced = row_count;
+
+  insert into public.scim_tokens (organization_id, token_hash, last_four, created_by)
+  values (p_organization_id, p_hash, p_last_four, p_actor)
+  returning id into v_id;
+
+  insert into public.scim_events (organization_id, event, user_id, detail)
+  values (
+    p_organization_id,
+    case when v_replaced > 0 then 'token_replaced' else 'token_created' end,
+    p_actor,
+    jsonb_build_object('last_four', p_last_four)
+  );
+  return v_id;
+end;
+$$;
+
+-- Stops the workspace's token. Returns whether there was one.
+create or replace function public.revoke_scim_token(
+  p_organization_id uuid,
+  p_actor           uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_last_four text;
+begin
+  perform pg_advisory_xact_lock(hashtext('scim_token:' || p_organization_id::text));
+
+  update public.scim_tokens
+  set revoked_at = now(), revoked_by = p_actor
+  where organization_id = p_organization_id and revoked_at is null
+  returning last_four into v_last_four;
+  if not found then
+    return false;
+  end if;
+
+  insert into public.scim_events (organization_id, event, user_id, detail)
+  values (p_organization_id, 'token_revoked', p_actor, jsonb_build_object('last_four', v_last_four));
+  return true;
+end;
+$$;
+
+revoke all on function public.replace_scim_token(uuid, text, text, uuid) from public, anon, authenticated;
+grant execute on function public.replace_scim_token(uuid, text, text, uuid) to service_role;
+revoke all on function public.revoke_scim_token(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.revoke_scim_token(uuid, uuid) to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00675_scim_users.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00675: SCIM Users, #3483 part 6
+-- ============================================================================
+-- The identity provider adds, changes and removes a workspace's people
+-- through /api/scim/v2/Users. Company sign-in (Supabase Auth SAML, 00639)
+-- makes a person's account on their first sign-in, so a SCIM User is kept as
+-- an identity first and tied to the account then:
+--
+--   * scim_identities.user_id may be empty until the person's first company
+--     sign-in, or tied at once to a member of the workspace with the same
+--     e-mail. The identity keeps the e-mail and the names the provider sent.
+--   * scim_deactivate_identity(): the provider turned someone off (or deleted
+--     them). Everyone in the workspace who is that identity (its account, and
+--     any account with its e-mail) leaves the workspace at once and is signed
+--     out; their work and history stay. Never the workspace's last Admin.
+--   * scim_member_for_email(): the workspace's member with an e-mail, a
+--     company sign-in account first.
+--   * scim_identity_at_sign_in(): what the auth callback asks before letting
+--     a company sign-in into the workspace: a turned-off identity keeps the
+--     person out; an active one is tied to the account.
+--
+-- Schema and functions only, applied in seconds: 00674's tables are new and
+-- empty when this runs.
+
+set lock_timeout = '5s';
+
+-- ─── scim_identities: before the first sign-in ──────────────────────────────
+
+alter table public.scim_identities
+  alter column user_id drop not null;
+
+alter table public.scim_identities
+  add column if not exists email text
+    check (email is null or (email = lower(email) and char_length(email) between 3 and 320)),
+  add column if not exists given_name text
+    check (given_name is null or char_length(given_name) <= 256),
+  add column if not exists family_name text
+    check (family_name is null or char_length(family_name) <= 256);
+
+create unique index if not exists scim_identities_email_key
+  on public.scim_identities (organization_id, email) where email is not null;
+
+comment on column public.scim_identities.user_id is
+  'SCIM (00675): the account this identity is, once known: a workspace member with its e-mail when the provider created it, else the account of its first company sign-in. Null until then.';
+comment on column public.scim_identities.email is
+  'SCIM (00675): the identity''s work e-mail, lower case, on one of the workspace''s company sign-in domains.';
+
+-- ─── The workspace's member with an e-mail ──────────────────────────────────
+
+create or replace function public.scim_member_for_email(
+  p_organization_id uuid,
+  p_email           text
+)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.id
+  from public.profiles p
+  join auth.users u on u.id = p.id
+  where p.organization_id = p_organization_id
+    and lower(u.email) = lower(p_email)
+  order by u.is_sso_user desc nulls last, p.created_at
+  limit 1;
+$$;
+
+-- ─── Turned off or deleted by the provider ──────────────────────────────────
+
+-- Turns the identity off and takes everyone in the workspace who is it (its
+-- account, and any account with its e-mail) out of the workspace, signed out.
+-- With p_delete the identity goes as well. Refused, changing nothing, when
+-- that would leave the workspace without an Admin. Returns
+-- {found, removed, refused, signed_out}.
+create or replace function public.scim_deactivate_identity(
+  p_organization_id uuid,
+  p_identity_id     uuid,
+  p_delete          boolean default false
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_identity   public.scim_identities%rowtype;
+  v_ids        uuid[];
+  v_signed_out boolean := true;
+begin
+  -- One change to the workspace's people at a time.
+  perform pg_advisory_xact_lock(hashtext('scim_member:' || p_organization_id::text));
+
+  select * into v_identity
+  from public.scim_identities i
+  where i.id = p_identity_id and i.organization_id = p_organization_id
+  for update;
+  if not found then
+    return jsonb_build_object('found', false);
+  end if;
+
+  select coalesce(array_agg(p.id), '{}') into v_ids
+  from public.profiles p
+  left join auth.users u on u.id = p.id
+  where p.organization_id = p_organization_id
+    and (
+      p.id = v_identity.user_id
+      or (v_identity.email is not null and lower(u.email) = v_identity.email)
+    );
+
+  if exists (
+    select 1 from public.profiles p
+    where p.id = any (v_ids) and p.role = 'admin'
+  ) and not exists (
+    select 1 from public.profiles p
+    where p.organization_id = p_organization_id
+      and p.role = 'admin'
+      and not (p.id = any (v_ids))
+  ) then
+    insert into public.scim_events (organization_id, event, outcome, reason, identity_id, user_id)
+    values (
+      p_organization_id,
+      case when p_delete then 'user_deleted' else 'user_deactivated' end,
+      'skipped', 'last_admin', p_identity_id, v_identity.user_id
+    );
+    return jsonb_build_object('found', true, 'removed', 0, 'refused', 'last_admin');
+  end if;
+
+  update public.profiles
+  set organization_id = null
+  where id = any (v_ids) and organization_id = p_organization_id;
+
+  -- Their author stays, no longer as them (as removing a member does).
+  update public.content_authors
+  set user_id = null
+  where organization_id = p_organization_id and user_id = any (v_ids);
+
+  -- Signed out everywhere. Where the auth schema can't be written, their
+  -- access still ends with the workspace.
+  if cardinality(v_ids) > 0 then
+    begin
+      delete from auth.sessions where user_id = any (v_ids);
+    exception when insufficient_privilege or undefined_table then
+      v_signed_out := false;
+    end;
+  end if;
+
+  if p_delete then
+    delete from public.scim_identities where id = p_identity_id;
+  else
+    update public.scim_identities
+    set active = false, updated_at = now()
+    where id = p_identity_id;
+  end if;
+
+  if p_delete or v_identity.active or cardinality(v_ids) > 0 then
+    insert into public.scim_events (organization_id, event, identity_id, user_id, detail)
+    values (
+      p_organization_id,
+      case when p_delete then 'user_deleted' else 'user_deactivated' end,
+      case when p_delete then null else p_identity_id end,
+      v_identity.user_id,
+      jsonb_build_object('removed', cardinality(v_ids))
+    );
+  end if;
+
+  return jsonb_build_object(
+    'found', true,
+    'removed', cardinality(v_ids),
+    'signed_out', v_signed_out
+  );
+end;
+$$;
+
+-- ─── A company sign-in ──────────────────────────────────────────────────────
+
+-- The workspace's identity for an account coming in through company
+-- sign-in: its own, else one with its e-mail not yet tied to an account.
+-- 'none' (no identity), 'active' or 'inactive'. With p_link, an active
+-- identity not yet tied is tied to the account, and gives an account with no
+-- name its names.
+create or replace function public.scim_identity_at_sign_in(
+  p_organization_id uuid,
+  p_user_id         uuid,
+  p_link            boolean default false
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_email    text;
+  v_identity public.scim_identities%rowtype;
+begin
+  select lower(u.email) into v_email from auth.users u where u.id = p_user_id;
+
+  select * into v_identity
+  from public.scim_identities i
+  where i.organization_id = p_organization_id
+    and (
+      i.user_id = p_user_id
+      or (v_email is not null and i.email = v_email)
+      or (v_email is not null and i.email is null and lower(i.user_name) = v_email)
+    )
+  order by (i.user_id = p_user_id) desc nulls last, i.created_at
+  limit 1
+  for update;
+  if not found then
+    return 'none';
+  end if;
+  if not v_identity.active then
+    return 'inactive';
+  end if;
+
+  if p_link and v_identity.user_id is null
+     and not exists (select 1 from public.scim_identities i where i.user_id = p_user_id)
+  then
+    update public.scim_identities
+    set user_id = p_user_id, updated_at = now()
+    where id = v_identity.id;
+
+    update public.profiles
+    set full_name = nullif(btrim(concat_ws(' ', v_identity.given_name, v_identity.family_name)), '')
+    where id = p_user_id
+      and organization_id = p_organization_id
+      and coalesce(btrim(full_name), '') = '';
+
+    insert into public.scim_events (organization_id, event, identity_id, user_id)
+    values (p_organization_id, 'user_linked', v_identity.id, p_user_id);
+  end if;
+  return 'active';
+end;
+$$;
+
+revoke all on function public.scim_member_for_email(uuid, text) from public, anon, authenticated;
+grant execute on function public.scim_member_for_email(uuid, text) to service_role;
+revoke all on function public.scim_deactivate_identity(uuid, uuid, boolean) from public, anon, authenticated;
+grant execute on function public.scim_deactivate_identity(uuid, uuid, boolean) to service_role;
+revoke all on function public.scim_identity_at_sign_in(uuid, uuid, boolean) from public, anon, authenticated;
+grant execute on function public.scim_identity_at_sign_in(uuid, uuid, boolean) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00676_scim_group_access.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00676: SCIM Groups give team and role, #3483 part 7
+-- ============================================================================
+-- The identity provider pushes groups (00674's scim_groups and
+-- scim_group_members) through /api/scim/v2/Groups. An Admin maps a group to a
+-- team and a role (scim_group_mappings); its people get them:
+--
+--   * scim_apply_access(): for each identity given, the mapping of its
+--     mapped group with the lowest priority number sets the role (and custom
+--     role) and the team of everyone in the workspace who is that identity
+--     (its account, and any account with its e-mail). No team in the mapping
+--     means no team. Someone the mappings stop covering goes back to the role
+--     for a first company sign-in (00639's default_role) and no team. People
+--     never covered by a mapping are left as they are. The workspace's last
+--     Admin is never moved off Admin.
+--   * scim_identities.access_from_group: whether a mapping set the person's
+--     access, so leaving every mapped group can undo it.
+--   * scim_identity_at_sign_in() (00675) applies it when someone comes in.
+--
+-- Schema and functions only, applied in seconds: one new column on a new,
+-- empty table.
+
+set lock_timeout = '5s';
+
+alter table public.scim_identities
+  add column if not exists access_from_group boolean not null default false;
+
+comment on column public.scim_identities.access_from_group is
+  'SCIM (00676): a group mapping set this person''s team and role; when no mapped group covers them any more, they go back to the role for a first company sign-in and no team.';
+
+-- ─── Applying the mappings ──────────────────────────────────────────────────
+
+create or replace function public.scim_apply_access(
+  p_organization_id uuid,
+  p_identity_ids    uuid[]
+)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_identity public.scim_identities%rowtype;
+  v_mapping  public.scim_group_mappings%rowtype;
+  v_default  public.user_role;
+  v_role     public.user_role;
+  v_custom   uuid;
+  v_team     uuid;
+  v_person   record;
+  v_changed  integer := 0;
+  v_did      boolean;
+  v_mapped   boolean;
+begin
+  perform pg_advisory_xact_lock(hashtext('scim_member:' || p_organization_id::text));
+
+  select c.default_role into v_default
+  from public.sso_connections c
+  where c.organization_id = p_organization_id;
+
+  for v_identity in
+    select * from public.scim_identities i
+    where i.organization_id = p_organization_id
+      and i.id = any (coalesce(p_identity_ids, '{}'))
+      and i.active
+    for update
+  loop
+    select m.* into v_mapping
+    from public.scim_group_mappings m
+    join public.scim_group_members gm
+      on gm.group_id = m.group_id and gm.organization_id = m.organization_id
+    where m.organization_id = p_organization_id
+      and gm.identity_id = v_identity.id
+    order by m.priority
+    limit 1;
+
+    v_mapped := found;
+    if v_mapped then
+      v_role := v_mapping.role;
+      v_custom := v_mapping.custom_role_id;
+      v_team := v_mapping.team_id;
+    elsif v_identity.access_from_group and v_default is not null then
+      v_role := v_default;
+      v_custom := null;
+      v_team := null;
+    else
+      continue;
+    end if;
+
+    v_did := false;
+    for v_person in
+      select p.id, p.role, p.custom_role_id
+      from public.profiles p
+      left join auth.users u on u.id = p.id
+      where p.organization_id = p_organization_id
+        and (
+          p.id = v_identity.user_id
+          or (v_identity.email is not null and lower(u.email) = v_identity.email)
+        )
+      for update of p
+    loop
+      if v_person.role is distinct from v_role
+         or v_person.custom_role_id is distinct from v_custom
+      then
+        if v_person.role = 'admin' and v_role <> 'admin' and not exists (
+          select 1 from public.profiles o
+          where o.organization_id = p_organization_id
+            and o.role = 'admin'
+            and o.id <> v_person.id
+        ) then
+          insert into public.scim_events (organization_id, event, outcome, reason, identity_id, user_id)
+          values (p_organization_id, 'access_changed', 'skipped', 'last_admin', v_identity.id, v_person.id);
+        else
+          update public.profiles
+          set role = v_role, custom_role_id = v_custom
+          where id = v_person.id and organization_id = p_organization_id;
+          v_did := true;
+        end if;
+      end if;
+
+      if v_team is null then
+        delete from public.team_members
+        where user_id = v_person.id and organization_id = p_organization_id;
+        v_did := v_did or found;
+      elsif not exists (
+        select 1 from public.team_members t
+        where t.user_id = v_person.id and t.team_id = v_team
+      ) then
+        insert into public.team_members (user_id, organization_id, team_id)
+        values (v_person.id, p_organization_id, v_team)
+        on conflict (user_id) do update
+          set team_id = excluded.team_id, organization_id = excluded.organization_id,
+              added_by = null, added_at = now();
+        v_did := true;
+      end if;
+
+      if v_did then
+        insert into public.scim_events (organization_id, event, identity_id, user_id, group_id, detail)
+        values (
+          p_organization_id, 'access_changed', v_identity.id, v_person.id,
+          case when v_mapped then v_mapping.group_id end,
+          jsonb_build_object('role', v_role, 'custom_role_id', v_custom, 'team_id', v_team)
+        );
+        v_changed := v_changed + 1;
+      end if;
+    end loop;
+
+    update public.scim_identities
+    set access_from_group = v_mapped
+    where id = v_identity.id and access_from_group is distinct from v_mapped;
+  end loop;
+
+  return v_changed;
+end;
+$$;
+
+-- ─── A company sign-in (00675), now with the mappings ──────────────────────
+
+create or replace function public.scim_identity_at_sign_in(
+  p_organization_id uuid,
+  p_user_id         uuid,
+  p_link            boolean default false
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_email    text;
+  v_identity public.scim_identities%rowtype;
+begin
+  select lower(u.email) into v_email from auth.users u where u.id = p_user_id;
+
+  select * into v_identity
+  from public.scim_identities i
+  where i.organization_id = p_organization_id
+    and (
+      i.user_id = p_user_id
+      or (v_email is not null and i.email = v_email)
+      or (v_email is not null and i.email is null and lower(i.user_name) = v_email)
+    )
+  order by (i.user_id = p_user_id) desc nulls last, i.created_at
+  limit 1
+  for update;
+  if not found then
+    return 'none';
+  end if;
+  if not v_identity.active then
+    return 'inactive';
+  end if;
+
+  if p_link then
+    if v_identity.user_id is null
+       and not exists (select 1 from public.scim_identities i where i.user_id = p_user_id)
+    then
+      update public.scim_identities
+      set user_id = p_user_id, updated_at = now()
+      where id = v_identity.id;
+
+      update public.profiles
+      set full_name = nullif(btrim(concat_ws(' ', v_identity.given_name, v_identity.family_name)), '')
+      where id = p_user_id
+        and organization_id = p_organization_id
+        and coalesce(btrim(full_name), '') = '';
+
+      insert into public.scim_events (organization_id, event, identity_id, user_id)
+      values (p_organization_id, 'user_linked', v_identity.id, p_user_id);
+    end if;
+
+    -- Their groups' team and role.
+    perform public.scim_apply_access(p_organization_id, array[v_identity.id]);
+  end if;
+  return 'active';
+end;
+$$;
+
+revoke all on function public.scim_apply_access(uuid, uuid[]) from public, anon, authenticated;
+grant execute on function public.scim_apply_access(uuid, uuid[]) to service_role;
+revoke all on function public.scim_identity_at_sign_in(uuid, uuid, boolean) from public, anon, authenticated;
+grant execute on function public.scim_identity_at_sign_in(uuid, uuid, boolean) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00677_pitch_projects.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00677: pitch projects — a 7-day prospect brand outside the plan's limits (#3644)
 -- ============================================================================
 -- An agency shows a prospect their AI visibility before the deal with a pitch
 -- project: a brand that tracks and reports like any other for 7 days, with a
@@ -88440,7 +90663,7 @@ alter table public.brands
   add column if not exists pitch_expires_at timestamptz;
 
 comment on column public.brands.pitch_expires_at is
-  'A pitch project (00669): when it ends. Null on an ordinary brand and on a converted pitch. A pitch brand never counts against the plan''s brands or prompt locations; once this has passed its tracking stops and it is deleted after the grace period. Set by the server only.';
+  'A pitch project (00677): when it ends. Null on an ordinary brand and on a converted pitch. A pitch brand never counts against the plan''s brands or prompt locations; once this has passed its tracking stops and it is deleted after the grace period. Set by the server only.';
 
 -- The workspace's pitches, for the counts and the server's sweep. Empty until one is started.
 create index if not exists idx_brands_pitch
@@ -88490,7 +90713,7 @@ revoke all on table public.brand_pitches from anon, authenticated;
 grant select, insert, update, delete on table public.brand_pitches to service_role;
 
 comment on table public.brand_pitches is
-  'Pitch projects (00669): one row per pitch a workspace started, kept after its brand is deleted, for the month''s count, the 90-day rule and the staff page. Service role only.';
+  'Pitch projects (00677): one row per pitch a workspace started, kept after its brand is deleted, for the month''s count, the 90-day rule and the staff page. Service role only.';
 
 -- ── 3. The plan's counts leave pitches out ──────────────────────────────────
 
@@ -88516,7 +90739,7 @@ as $$
 $$;
 
 comment on function public.org_brand_count(uuid) is
-  'Brand access (00390): the organization''s brands the plan counts (maxBrands), the demo brand (00380) and pitch projects (00669) left out, whatever brands the caller sees. For its members and the server; 0 for anyone else.';
+  'Brand access (00390): the organization''s brands the plan counts (maxBrands), the demo brand (00380) and pitch projects (00677) left out, whatever brands the caller sees. For its members and the server; 0 for anyone else.';
 
 create or replace function public.org_prompt_location_usage(p_organization_id uuid)
 returns table (brand_id uuid, locations bigint)
@@ -88639,7 +90862,7 @@ revoke all on function public.org_pitch_usage(uuid) from public, anon;
 grant execute on function public.org_pitch_usage(uuid) to authenticated, service_role;
 
 comment on function public.org_pitch_usage(uuid) is
-  'Pitch projects (00669): the workspace''s pitches running now and those started this calendar month (UTC), for its members and the server; no row for anyone else.';
+  'Pitch projects (00677): the workspace''s pitches running now and those started this calendar month (UTC), for its members and the server; no row for anyone else.';
 
 -- ── 5. A pitch's prompts ────────────────────────────────────────────────────
 
@@ -88651,7 +90874,7 @@ set search_path = ''
 as $$ select 25 $$;
 
 comment on function public.pitch_prompt_cap() is
-  'Active prompts a pitch project may track (00669), each in one location, once a day. Mirrored by PITCH_PROMPT_CAP in web/src/lib/pitch-projects.ts.';
+  'Active prompts a pitch project may track (00677), each in one location, once a day. Mirrored by PITCH_PROMPT_CAP in web/src/lib/pitch-projects.ts.';
 
 create or replace function public.guard_pitch_prompts()
 returns trigger
@@ -88751,7 +90974,7 @@ begin
   where ps.id = p_prompt_set_id;
 
   if v_pitch is not null then
-    -- A pitch (00669): its own active prompts against its own allowance.
+    -- A pitch (00677): its own active prompts against its own allowance.
     select count(*) into v_used
     from public.prompts p
     join public.prompt_sets ps on ps.id = p.prompt_set_id
@@ -88807,7 +91030,7 @@ end;
 $$;
 
 comment on function public.import_prompts(uuid, uuid, integer, jsonb, text) is
-  'Bulk-inserts prompts [{idx, text, category, topic_id, platforms, models, regions, funnel_stage?, tags?}] in order under a per-organization advisory lock, up to p_max_locations tracked locations for the org (-1 = unlimited); into a pitch project, up to pitch_prompt_cap() of its own, each in its first location (00669). Past the limit: p_over_limit ''skip'' (default) stops there, ''wait'' saves the rest waiting for a spot (inactive, waiting_since now; 00535). funnel_stage: learn, compare or choose, else null (00610). tags: text array, else none (00634). Returns (idx, id, waiting) for each saved row. PROMPT-005.';
+  'Bulk-inserts prompts [{idx, text, category, topic_id, platforms, models, regions, funnel_stage?, tags?}] in order under a per-organization advisory lock, up to p_max_locations tracked locations for the org (-1 = unlimited); into a pitch project, up to pitch_prompt_cap() of its own, each in its first location (00677). Past the limit: p_over_limit ''skip'' (default) stops there, ''wait'' saves the rest waiting for a spot (inactive, waiting_since now; 00535). funnel_stage: learn, compare or choose, else null (00610). tags: text array, else none (00634). Returns (idx, id, waiting) for each saved row. PROMPT-005.';
 
 -- 00627's guard, with the pitch: only the server sets pitch_expires_at, and
 -- an end user can't resume a pitch that has ended.

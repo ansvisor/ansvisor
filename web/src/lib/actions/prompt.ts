@@ -12,6 +12,7 @@ import { planBulkPlatformChange } from '@/lib/prompt-platform-change';
 import { slotPlatform } from '@/config/tracking-slots';
 import { platformLabel } from '@/config/platform-labels';
 import { dbClient } from '@/lib/supabase/scoped';
+import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 import { effectivePlanForBrand } from '@/lib/demo/demo-brand';
 import {
   activationDelta,
@@ -200,20 +201,47 @@ export type PromptErrorCode =
 /** The figures and names a refusal's words carry. */
 export type PromptErrorValues = Record<string, string | number>;
 
+/**
+ * A brand's prompt sets with every prompt in them. The prompts are read on
+ * their own, a page at a time: embedded in the sets' read, PostgREST cut a
+ * set at 1000 prompts without an error, and accepted suggestions all go to
+ * the brand's first set, so a large brand's newer prompts never reached the
+ * table (they couldn't be found, edited, paused or deleted there).
+ */
 export async function getPromptSets(brandId: string): Promise<PromptSet[]> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('prompt_sets')
-    .select('*, prompts(*, prompt_target_urls(cited_count))')
+    .select('*')
     .eq('brand_id', brandId)
     .order('created_at', { ascending: false });
 
   if (error) throw new Error(error.message);
+  const sets = (data ?? []) as Record<string, unknown>[];
+  if (sets.length === 0) return [];
 
-  return (data ?? []).map((ps) =>
-    mapPromptSetRow(ps as Record<string, unknown>, (ps.prompts as Record<string, unknown>[]) ?? []),
+  const prompts = await readAllRpcRows<Record<string, unknown>>((from, to) =>
+    supabase
+      .from('prompts')
+      .select('*, prompt_target_urls(cited_count)')
+      .in(
+        'prompt_set_id',
+        sets.map((ps) => ps.id as string),
+      )
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to),
   );
+  const bySet = new Map<string, Record<string, unknown>[]>();
+  for (const row of prompts) {
+    const setId = row.prompt_set_id as string;
+    const list = bySet.get(setId);
+    if (list) list.push(row);
+    else bySet.set(setId, [row]);
+  }
+
+  return sets.map((ps) => mapPromptSetRow(ps, bySet.get(ps.id as string) ?? []));
 }
 
 /** A prompt's funnel_stage column, when it was written for a known stage (00610). */
@@ -259,7 +287,7 @@ export async function getPromptCapacity(
 ): Promise<{ maxPrompts: number; used: number }> {
   const supabase = await createClient();
   const { organizationId: orgId } = await getBrandContext(supabase, brandId);
-  // A pitch project (00669) counts its own allowance, not the plan's.
+  // A pitch project (00677) counts its own allowance, not the plan's.
   const { plan, usage } = await brandPromptRoom(supabase, await getOrgPlan(orgId), orgId, brandId);
   return {
     maxPrompts: plan.limits.maxPrompts,
@@ -281,7 +309,7 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
     supabase,
     input.brandId,
   );
-  // A pitch project (00669) is measured against its own allowance instead.
+  // A pitch project (00677) is measured against its own allowance instead.
   const { plan, usage } = await brandPromptRoom(
     supabase,
     await getOrgPlan(orgId),
@@ -1022,7 +1050,7 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
     orgDailyRunsAllowance(supabase, orgId),
     orgWeeklyOverride(supabase, orgId),
   ]);
-  // A pitch project (00669): its own allowance.
+  // A pitch project (00677): its own allowance.
   const { plan, usage, pitch } = await brandPromptRoom(supabase, orgPlan, orgId, brandId);
   return {
     maxPrompts: plan.limits.maxPrompts,
@@ -1030,7 +1058,7 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
     planId: plan.id,
     planName: plan.name,
     region,
-    // A pitch tracks once a day, never weekly (the 00669 guard).
+    // A pitch tracks once a day, never weekly (the 00677 guard).
     maxDailyRuns: pitch ? 1 : effectiveMaxDailyRuns(plan.id, maxDailyRuns),
     weeklyTracking: pitch ? false : weeklyTrackingAllowed(plan, weeklyOverride),
   };
@@ -1109,7 +1137,7 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
 
   // A new prompt starts at exactly one location (the brand's region), so the
   // change adds one to the org's tracked-location total (#691), counted
-  // across every brand of the organization; in a pitch project (00669), one
+  // across every brand of the organization; in a pitch project (00677), one
   // to its own allowance.
   const room = await brandPromptRoom(supabase, orgPlan, orgId, ps.brand_id as string);
   const waiting = placeNewPrompt(room.plan, room.usage.total, 1) === 'wait';
@@ -1316,7 +1344,7 @@ async function resumeLimitError(
   let limitError: string | null;
   try {
     const orgPlan = await getOrgPlan(orgId);
-    // One brand's: a pitch project (00669) resumes against its own allowance.
+    // One brand's: a pitch project (00677) resumes against its own allowance.
     const { plan, usage } =
       brandIds.size === 1 && brandId
         ? await brandPromptRoom(supabase, orgPlan, orgId, brandId)

@@ -72,8 +72,11 @@ vi.mock('../lib/access.js', () => ({
     }
     return { orgId: brand.org };
   }),
-  assertRole: vi.fn(async (_user, roles, message) => {
-    if (!roles.includes(db.role)) throw Object.assign(new Error(message), { status: 403 });
+  // A custom role (00670) on a built-in role may lack the permission asked for.
+  assertRole: vi.fn(async (_user, roles, message, permission) => {
+    if (!roles.includes(db.role) || (permission && db.lacks.includes(permission))) {
+      throw Object.assign(new Error(message), { status: 403 });
+    }
   }),
 }));
 const job = vi.hoisted(() => ({ groupImport: vi.fn(), writeRound: vi.fn() }));
@@ -112,6 +115,7 @@ const imp = (over = {}) => ({
 beforeEach(async () => {
   db = {
     role: 'manager',
+    lacks: [],
     brands: { [BRAND]: { org: 'o1' }, b2: { org: 'o2' } },
     imports: [imp(), imp({ id: THEIRS, organization_id: 'o2', brand_id: 'b2' })],
     roundsToday: 0,
@@ -151,6 +155,12 @@ describe('POST /', () => {
     expect((await call('POST', '/', { brandId: BRAND, promptsPerGroup: 4 })).status).toBe(400);
     db.role = 'analyst';
     expect((await call('POST', '/', { brandId: BRAND })).status).toBe(403);
+  });
+
+  it('refuses a custom role without the Prompts permission', async () => {
+    db.lacks = ['prompts'];
+    expect((await call('POST', '/', { brandId: BRAND })).status).toBe(403);
+    expect(db.writes).toEqual([]);
   });
 });
 

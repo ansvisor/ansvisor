@@ -49,6 +49,7 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           ? CMS_NAMES[key as keyof typeof CMS_NAMES]
           : (key ?? t('areas.cms'));
       };
+      const lastFour = () => (str(d.lastFour) ? `…${str(d.lastFour)}` : null);
       const texts = () => {
         const list = Array.isArray(d.texts) ? d.texts.map(str).filter(Boolean) : [];
         return list.length > 0 ? list.join(' · ') : null;
@@ -66,11 +67,46 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           return { text: t('actions.team.member_removed', { member }), detail: null };
         case 'team.role_changed':
           return {
-            text: t('actions.team.role_changed', { member, role: role(d.role) }),
+            // A custom role (00670) by its name, else the built-in role's.
+            text: t('actions.team.role_changed', {
+              member,
+              role: str(d.customRole) ?? role(d.role),
+            }),
             detail: str(d.previousRole) ? t('previousRole', { role: role(d.previousRole) }) : null,
           };
         case 'team.brand_access_changed':
           return { text: t('actions.team.brand_access_changed', { member }), detail: brands() };
+        case 'team.custom_role_created':
+          return { text: t('actions.team.custom_role_created'), detail: str(d.name) };
+        case 'team.custom_role_updated':
+          return { text: t('actions.team.custom_role_updated'), detail: str(d.name) };
+        case 'team.custom_role_deleted':
+          return { text: t('actions.team.custom_role_deleted'), detail: str(d.name) };
+        // SCIM (00674): which token, by its last four characters.
+        case 'team.scim_token_created':
+          return { text: t('actions.team.scim_token_created'), detail: lastFour() };
+        case 'team.scim_token_replaced':
+          return { text: t('actions.team.scim_token_replaced'), detail: lastFour() };
+        case 'team.scim_token_revoked':
+          return { text: t('actions.team.scim_token_revoked'), detail: lastFour() };
+        // SCIM groups (00676): the group, by its name.
+        case 'team.scim_group_mapped':
+          return {
+            text: t('actions.team.scim_group_mapped', { role: role(d.role) }),
+            detail: str(d.name),
+          };
+        case 'team.scim_group_unmapped':
+          return { text: t('actions.team.scim_group_unmapped'), detail: str(d.name) };
+        case 'team.team_created':
+          return { text: t('actions.team.team_created'), detail: str(d.name) };
+        case 'team.team_updated':
+          return { text: t('actions.team.team_updated'), detail: str(d.name) };
+        case 'team.team_deleted':
+          return { text: t('actions.team.team_deleted'), detail: str(d.name) };
+        case 'team.member_team_changed':
+          return str(d.team)
+            ? { text: t('actions.team.member_team_joined', { member }), detail: str(d.team) }
+            : { text: t('actions.team.member_team_left', { member }), detail: null };
         case 'brand.created':
           return { text: t('actions.brand.created'), detail: str(d.name) };
         case 'brand.deleted':

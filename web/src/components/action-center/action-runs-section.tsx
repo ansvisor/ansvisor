@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { Bot, MessageSquare } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { ActionRun } from '@/lib/action-center/action-runs';
@@ -28,6 +28,7 @@ const TONE: Partial<Record<ActionRun['status'], string>> = {
 export function ActionRunsSection({ runs }: { runs: ActionRun[] }) {
   const t = useTranslations('actionCenter.actionsPage.drawer.runs');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   if (runs.length === 0) return null;
   return (
     <section aria-labelledby="action-runs-title">
@@ -52,7 +53,7 @@ export function ActionRunsSection({ runs }: { runs: ActionRun[] }) {
                   {t('status', { status: run.status })}
                 </span>{' '}
                 <span className="ms-1 text-muted-foreground">
-                  · {format.relativeTime(new Date(run.at))}
+                  · {format.relativeTime(new Date(run.at), now)}
                 </span>
               </span>
               {run.href && (

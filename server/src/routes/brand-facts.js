@@ -62,6 +62,7 @@ router.post('/fetch', brandFactsLimiter, async (req, res) => {
       req.user.id,
       MANAGER_ROLES,
       'Only admins and managers can read the brand facts again.',
+      'ai',
     );
     return res.json(await readBrandFacts(parsed.data.brandId, { orgId, refresh: true }));
   } catch (err) {

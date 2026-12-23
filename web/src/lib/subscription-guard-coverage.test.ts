@@ -116,6 +116,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   'team.ts:acceptInvitation': "the invited person's own account joins",
   'team.ts:revokeInvitation': 'takes back access, never gives it',
   'team.ts:removeMember': 'takes back access, never gives it',
+  'teams.ts:deleteTeam': 'takes away the brands a team gave, never gives any',
+  'scim.ts:revokeScimToken': 'stops the SCIM token, so the identity provider can change no one',
   'account.ts:deleteMyAccount':
     "deletes the person's own account and what they gave us: leaving needs no purchase",
   'getting-started.ts:markGettingStartedPageOpened': 'a trace of reading a page',
@@ -210,6 +212,19 @@ const OPEN_ROUTES: Record<string, string> = {
   'agent/conversations/[id]:DELETE': 'deleting a conversation starts no cost',
   'keys:POST': 'a key costs nothing and only reads while read-only (2026-10-14 decision)',
   'keys/[id]:DELETE': 'revoking a key takes back access',
+  // SCIM (#3483 part 6): authenticateScim('give') and scimPlanGives refuse
+  // adding or turning someone back on while read-only; the rest takes access away.
+  'scim/v2/Users:POST': 'adding someone is refused while read-only (authenticateScim give)',
+  'scim/v2/Users/[id]:PUT':
+    'turning someone back on is refused while read-only (scimPlanGives); the rest takes access away or renames',
+  'scim/v2/Users/[id]:PATCH':
+    'turning someone back on is refused while read-only (scimPlanGives); the rest takes access away or renames',
+  'scim/v2/Users/[id]:DELETE': 'takes someone out of the workspace: access away, none given',
+  // SCIM Groups (#3483 part 7): members get a mapped team and role.
+  'scim/v2/Groups:POST': 'a group is refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:PUT': 'members are refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:PATCH': 'members are refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:DELETE': 'deleting a group takes its access away, gives none',
   'mcp:POST': 'its tools are gated one by one (gateWriteTools)',
   'mcp:DELETE': 'ends an MCP session',
   // MCP over OAuth (#2141): no person is signed in here, and no workspace is

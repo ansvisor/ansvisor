@@ -60,6 +60,11 @@ export const FEATURES = [
   // Growth and Enterprise, agency plans included (owner, 2026-12-23), and
   // self-host; staff can give it to, or take it from, one account.
   'weekly_tracking',
+  // Custom roles and teams (00670, #3649): a workspace's own roles built from
+  // single permissions, and teams with their brands and AI usage share.
+  // Enterprise, the agency plans (lib/agency-plans.ts adds it to their
+  // Growth-based features) and self-host (owner, 2026-12-23).
+  'custom_roles',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -359,6 +364,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'warehouse_export',
         // Weekly tracking (00659): every plan of the operator's own.
         'weekly_tracking',
+        // Custom roles and teams (00670): the operator's own workspace.
+        'custom_roles',
       ],
       // Self-host runs against the operator's own infrastructure / API
       // keys — no platform quota to enforce.
@@ -559,6 +566,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'warehouse_export',
         // Weekly tracking (00659): Growth and above (owner, 2026-12-23).
         'weekly_tracking',
+        // Custom roles and teams (00670): Enterprise and the agency plans (owner, 2026-12-23).
+        'custom_roles',
       ],
       // Enterprise — no platform quota; usage governed by contract.
     },

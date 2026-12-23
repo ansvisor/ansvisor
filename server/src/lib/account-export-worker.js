@@ -20,6 +20,7 @@ import { RESULT_COLUMNS, dayRunCounter, exportRecord } from './answer-export.js'
 import { readPromptMap } from './answer-export-worker.js';
 import { sendAccountExportReadyEmail } from './account-export-email.js';
 import { logger } from './logger.js';
+import { teamReach } from './access.js';
 
 /**
  * The account exports' worker (00642, scale plan PR 20). The server's cron
@@ -192,19 +193,27 @@ async function* rowsByIds(table, columns, column, ids) {
   }
 }
 
-/** The team, with each person's e-mail and the brands they reach. */
+/**
+ * The team, with each person's e-mail and the brands they reach: their own
+ * and their team's (00672).
+ */
 async function* memberRows(job, brands) {
   const names = new Map(brands.map((b) => [b.id, b.name]));
-  const { data: grants, error: grantError } = await supabaseAdmin
-    .from('member_brands')
-    .select('user_id, brand_id')
-    .eq('organization_id', job.organization_id);
+  const [{ data: grants, error: grantError }, teams] = await Promise.all([
+    supabaseAdmin
+      .from('member_brands')
+      .select('user_id, brand_id')
+      .eq('organization_id', job.organization_id),
+    teamReach(job.organization_id),
+  ]);
   if (grantError) throw new Error(grantError.message);
   const granted = new Map();
-  for (const g of grants ?? []) {
-    if (!granted.has(g.user_id)) granted.set(g.user_id, []);
-    if (names.has(g.brand_id)) granted.get(g.user_id).push(names.get(g.brand_id));
-  }
+  const grant = (userId, brandId) => {
+    if (!granted.has(userId)) granted.set(userId, new Set());
+    if (names.has(brandId)) granted.get(userId).add(names.get(brandId));
+  };
+  for (const g of grants ?? []) grant(g.user_id, g.brand_id);
+  for (const [userId, team] of teams) for (const brandId of team.brandIds) grant(userId, brandId);
   for await (const page of pages(() =>
     supabaseAdmin
       .from('profiles')
@@ -218,9 +227,9 @@ async function* memberRows(job, brands) {
         ...p,
         email: data?.user?.email ?? '',
         brands:
-          p.role === 'admin' || p.brand_scope !== 'selected'
+          p.role === 'admin' || p.brand_scope !== 'selected' || teams.get(p.id)?.all
             ? 'All brands'
-            : (granted.get(p.id) ?? []).sort().join(', '),
+            : [...(granted.get(p.id) ?? [])].sort().join(', '),
       });
     }
     yield rows;

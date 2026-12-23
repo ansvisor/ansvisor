@@ -21,8 +21,8 @@ import {
 } from './pitch-projects';
 
 const dir = fileURLToPath(new URL('../../../supabase/migrations', import.meta.url));
-const file = readdirSync(dir).find((name) => name.startsWith('00669_'));
-if (!file) throw new Error('no migration 00669');
+const file = readdirSync(dir).find((name) => name.startsWith('00677_'));
+if (!file) throw new Error('no migration 00677');
 const SQL = readFileSync(`${dir}/${file}`, 'utf8')
   .replace(/--[^\n]*/g, '')
   .replace(/\s+/g, ' ')
@@ -41,7 +41,7 @@ const agency = (id: 'agency_10' | 'agency_25', overrides: Record<string, unknown
   limits: { ...PLANS.enterprise.limits, ...overrides } as Plan['limits'],
 });
 
-describe('pitch projects (00669)', () => {
+describe('pitch projects (00677)', () => {
   it('caps a pitch’s prompts as the database does', () => {
     expect(PITCH_PROMPT_CAP).toBe(25);
     expect(SQL).toContain(

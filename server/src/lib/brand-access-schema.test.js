@@ -66,7 +66,11 @@ function policiesOf(table) {
 
 /** The access rule inside a helper's body: admin, All brands, the demo brand, or shared. */
 const RULE =
-  /\( p\.role = 'admin' or p\.brand_scope = 'all' or b\.is_demo or exists \( select 1 from public\.member_brands mb where mb\.user_id = p\.id and mb\.brand_id = b\.id \) \)/;
+  /\( p\.role = 'admin' or p\.brand_scope = 'all' or b\.is_demo or exists \( select 1 from public\.member_brands mb where mb\.user_id = p\.id and mb\.brand_id = b\.id \) /;
+
+/** A person's team (00672): All brands, or the brand among its own, in the person's workspace. */
+const TEAM_RULE =
+  /or exists \( select 1 from public\.team_members tm join public\.teams t on t\.id = tm\.team_id and t\.organization_id = tm\.organization_id where tm\.user_id = p\.id and tm\.organization_id = p\.organization_id and \( t\.brand_scope = 'all' or exists \( select 1 from public\.team_brands tb where tb\.team_id = t\.id and tb\.brand_id = b\.id \) \) \) \)/;
 
 describe('profiles.brand_scope', () => {
   it('is All brands for everyone unless the server narrows it', () => {
@@ -237,6 +241,13 @@ describe('the access rule', () => {
       );
     }
     expect(brandIds.body).toMatch(/where p\.id = auth\.uid\(\)/);
+  });
+
+  it('adds the brands of the person’s team, within their workspace (00672)', () => {
+    for (const helper of [canAccess, brandIds]) {
+      expect(helper.file).toBe('00672_team_brand_access.sql');
+      expect(helper.body).toMatch(TEAM_RULE);
+    }
   });
 
   it('answers about someone else only for the service role', () => {
