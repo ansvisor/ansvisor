@@ -7206,7 +7206,7 @@
   },
   "chatPanel": {
     "label": "Chat-Seitenleiste",
-    "askChat": "Chat fragen",
+    "askChat": "Ansvisor fragen",
     "title": "Chat",
     "newChat": "Neuer Chat hier",
     "newChatToast": "Neuer Chat in der Seitenleiste · dieser bleibt in Ihrer Liste",
@@ -7385,7 +7385,7 @@
         "hours": "Ihre ersten Ergebnisse treffen noch ein (ca. {n} Std.); diese Seite füllt sich, sobald sie vorliegen."
       },
       "endAsk": "Tour beenden",
-      "endLine": "Das war die Tour. Der Chat ist auf jeder Seite verfügbar: Drücken Sie **Strg J** (**⌘J** auf einem Mac) oder klicken Sie oben rechts auf den Ausführungs- und Analyse-Seiten auf **Chat fragen**. Diese Tour bleibt in Ihren Chats gespeichert, falls Sie sie noch einmal lesen möchten."
+      "endLine": "Das war die Tour. Der Chat ist auf jeder Seite verfügbar: Drücken Sie **Strg J** (**⌘J** auf einem Mac) oder klicken Sie oben rechts auf den Ausführungs- und Analyse-Seiten auf **Ansvisor fragen**. Diese Tour bleibt in Ihren Chats gespeichert, falls Sie sie noch einmal lesen möchten."
     }
   },
   "chatShell": {
@@ -8116,7 +8116,7 @@
       },
       "everyPage": {
         "label": "Chat auf jeder Seite öffnen",
-        "note": "Chat fragen · Strg J in jeder Seitenkopfzeile"
+        "note": "Ansvisor fragen · Strg J in jeder Seitenkopfzeile"
       },
       "tour": {
         "label": "Produkttour",
@@ -14588,9 +14588,9 @@
         "empty": "Bitten Sie um Änderungen an dieser Seite. Sie erscheinen hier als Vorschläge zum Annehmen oder Ablehnen."
       },
       "askChat": {
-        "label": "Chat fragen",
-        "aria": "Chat zum ausgewählten Abschnitt befragen",
-        "title": "Chat zu diesem Abschnitt befragen ({keys})"
+        "label": "Ansvisor fragen",
+        "aria": "Ansvisor zum ausgewählten Abschnitt befragen",
+        "title": "Ansvisor zu diesem Abschnitt befragen ({keys})"
       },
       "panel": {
         "label": "Seitenleiste",
@@ -21075,7 +21075,7 @@
       "noDataDescription": "Führen Sie unter Sichtbarkeit eine Tracking-Überprüfung durch, um Vergleichsdaten für diesen Mitbewerber zu generieren.",
       "loadError": "Vergleichsdaten konnten nicht geladen werden.",
       "gapCreateAction": "Aktion erstellen",
-      "gapAskChat": "Chat fragen",
+      "gapAskChat": "Ansvisor fragen",
       "gapPanelTip": "Öffnet den Chat mit dieser Lücke im Eingabefeld, bereit zum Absenden",
       "gapCreateText": "Diese Lücke als Aktion an das Aktionszentrum senden, mit den Aufgaben zur Schließung: {competitor} erzielt {them} und wir erzielen {you} beim Prompt „{prompt}“ ({count, plural, one {Plattform} other {Plattformen}}: {platforms}).",
       "gapAskText": "Warum erzielt {competitor} {them} und wir erzielen {you} beim Prompt „{prompt}“ ({count, plural, one {Plattform} other {Plattformen}}: {platforms})? Was sollten wir zuerst ändern?",

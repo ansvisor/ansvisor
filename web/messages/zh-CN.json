@@ -7144,7 +7144,7 @@
   },
   "chatPanel": {
     "label": "聊天侧边栏",
-    "askChat": "询问 Chat",
+    "askChat": "询问 Ansvisor",
     "title": "聊天",
     "newChat": "在此新建聊天",
     "newChatToast": "已在侧边栏中新建聊天 · 当前聊天已保留在列表中",
@@ -7323,7 +7323,7 @@
         "hours": "您的首批结果仍在生成中（约需 {n} 小时）；收到结果后本页面将逐步填充。"
       },
       "endAsk": "结束导览",
-      "endLine": "导览结束。每个页面都配有 Chat：按 **Ctrl J**（Mac 上为 **⌘J**），或点击 Execution 和 Analytics 页面右上角的**咨询 Chat**。如果您想再次阅读，此导览会保留在您的聊天记录中。"
+      "endLine": "导览结束。每个页面都配有 Chat：按 **Ctrl J**（Mac 上为 **⌘J**），或点击 Execution 和 Analytics 页面右上角的**询问 Ansvisor**。如果您想再次阅读，此导览会保留在您的聊天记录中。"
     }
   },
   "chatShell": {
@@ -8054,7 +8054,7 @@
       },
       "everyPage": {
         "label": "在每个页面上均可打开聊天",
-        "note": "每个页面顶部均包含“向聊天提问 · Ctrl J”"
+        "note": "每个页面顶部均包含“询问 Ansvisor · Ctrl J”"
       },
       "tour": {
         "label": "产品导览",
@@ -14526,9 +14526,9 @@
         "empty": "提出对此页面的修改要求。建议将显示在此处以供采纳或拒绝。"
       },
       "askChat": {
-        "label": "询问 Chat",
-        "aria": "就所选段落询问 Chat",
-        "title": "就此段落询问 Chat ({keys})"
+        "label": "询问 Ansvisor",
+        "aria": "就所选段落询问 Ansvisor",
+        "title": "就此段落询问 Ansvisor ({keys})"
       },
       "panel": {
         "label": "侧边栏",
@@ -21013,7 +21013,7 @@
       "noDataDescription": "从“可见度”运行一次跟踪检查，以生成该竞争对手的对比数据。",
       "loadError": "加载对比数据失败。",
       "gapCreateAction": "创建行动",
-      "gapAskChat": "咨询 Chat",
+      "gapAskChat": "询问 Ansvisor",
       "gapPanelTip": "打开 Chat 并填入此差距内容，可直接发送",
       "gapCreateText": "将此差距作为行动发送至行动中心，并附上缩小差距的任务：在 Prompt“{prompt}”上，{competitor} 得分为 {them}，我们的得分为 {you}（{count, plural, other {平台}}：{platforms}）。",
       "gapAskText": "为什么在 Prompt“{prompt}”上，{competitor} 得分为 {them}，而我们的得分为 {you}（{count, plural, other {平台}}：{platforms}）？我们应该首先优化什么？",

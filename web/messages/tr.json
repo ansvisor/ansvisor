@@ -7193,7 +7193,7 @@
   },
   "chatPanel": {
     "label": "Sohbet yan paneli",
-    "askChat": "Sohbete Sorun",
+    "askChat": "Ansvisor’a sorun",
     "title": "Sohbet",
     "newChat": "Burada yeni sohbet başlat",
     "newChatToast": "Panelde yeni sohbet · bu sohbet listenizde kalır",
@@ -7372,7 +7372,7 @@
         "hours": "İlk sonuçlarınız henüz hazırlanıyor (yaklaşık {n} sa.); bu sayfa sonuçlar geldikçe dolacaktır."
       },
       "endAsk": "Turu sonlandır",
-      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac''te **⌘J**) tuşlarına basın veya Aksiyonlar ve Analitik sayfalarının sağ üst köşesindeki **Sohbete Sor** seçeneğine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
+      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac’te **⌘J**) tuşlarına basın veya Aksiyonlar ve Analitik sayfalarının sağ üst köşesindeki **Ansvisor’a sorun** düğmesine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
     }
   },
   "chatShell": {
@@ -8103,7 +8103,7 @@
       },
       "everyPage": {
         "label": "Chat'i her sayfada aç",
-        "note": "Her sayfa başlığında Chat'e Sor · Ctrl J"
+        "note": "Her sayfa başlığında Ansvisor’a sorun · Ctrl J"
       },
       "tour": {
         "label": "Ürün turu",
@@ -14649,9 +14649,9 @@
         "empty": "Bu sayfada değişiklik isteyin. Kabul edebileceğiniz veya reddedebileceğiniz öneriler olarak buraya gelirler."
       },
       "askChat": {
-        "label": "Sohbete Sor",
-        "aria": "Seçilen pasaj hakkında Sohbete sor",
-        "title": "Bu pasaj hakkında Sohbete sor ({keys})"
+        "label": "Ansvisor’a sorun",
+        "aria": "Seçilen pasaj hakkında Ansvisor’a sorun",
+        "title": "Bu pasaj hakkında Ansvisor’a sorun ({keys})"
       },
       "panel": {
         "label": "Yan panel",
@@ -21221,7 +21221,7 @@
       "noDataDescription": "Bu rakip için karşılaştırma verisi oluşturmak üzere Görünürlük bölümünden bir takip kontrolü çalıştırın.",
       "loadError": "Karşılaştırma verileri yüklenemedi.",
       "gapCreateAction": "Aksiyon oluştur",
-      "gapAskChat": "Chat'e sor",
+      "gapAskChat": "Ansvisor’a sorun",
       "gapPanelTip": "Kutuda bu fark hazır olacak şekilde Chat'i açar",
       "gapCreateText": "Bu farkı, kapatmaya yönelik görevlerle birlikte Aksiyon Merkezi'ne bir aksiyon olarak gönderin: \"{prompt}\" prompt'unda ({count, plural, one {platform} other {platformlar}}: {platforms}) {competitor} {them} puan aldı ve biz {you} puan aldık.",
       "gapAskText": "\"{prompt}\" prompt'unda ({count, plural, one {platform} other {platformlar}}: {platforms}) {competitor} neden {them} puan aldı ve biz neden {you} puan aldık? Önce neyi değiştirmeliyiz?",

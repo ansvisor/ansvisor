@@ -25,7 +25,7 @@ Both modes use warm tones, like ansvisor.com. Light mode has a warm stone page, 
 
 When you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.
 
-Each screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves.
+Each screen has at most one main button that shines: on **Action Center › Today** it is **Ask Ansvisor**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves.
 
 ## Your own brand
 

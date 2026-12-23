@@ -7209,7 +7209,7 @@
   },
   "chatPanel": {
     "label": "Volet latéral de discussion",
-    "askChat": "Demander au chat",
+    "askChat": "Demander à Ansvisor",
     "title": "Chat",
     "newChat": "Nouvelle discussion ici",
     "newChatToast": "Nouvelle discussion dans le panneau · celle-ci reste dans votre liste",
@@ -7388,7 +7388,7 @@
         "hours": "Vos premiers résultats sont en cours de traitement (environ {n} h) ; cette page se complétera dès leur arrivée."
       },
       "endAsk": "Terminer la visite",
-      "endLine": "La visite est terminée. Le chat est disponible sur chaque page : appuyez sur **Ctrl J** (**⌘J** sur Mac), ou cliquez sur **Demander au chat** en haut à droite des pages Exécution et Analytics. Cette visite reste accessible dans vos discussions si vous souhaitez la relire."
+      "endLine": "La visite est terminée. Le chat est disponible sur chaque page : appuyez sur **Ctrl J** (**⌘J** sur Mac), ou cliquez sur **Demander à Ansvisor** en haut à droite des pages Exécution et Analytics. Cette visite reste accessible dans vos discussions si vous souhaitez la relire."
     }
   },
   "chatShell": {
@@ -8119,7 +8119,7 @@
       },
       "everyPage": {
         "label": "Ouvrir le Chat sur chaque page",
-        "note": "Demander au Chat · Ctrl J dans l'en-tête de chaque page"
+        "note": "Demander à Ansvisor · Ctrl J dans l'en-tête de chaque page"
       },
       "tour": {
         "label": "Visite guidée du produit",
@@ -14591,9 +14591,9 @@
         "empty": "Demandez des modifications pour cette page. Elles apparaîtront ici sous forme de suggestions à accepter ou à rejeter."
       },
       "askChat": {
-        "label": "Demander au Chat",
-        "aria": "Demander au Chat à propos du passage sélectionné",
-        "title": "Demander au Chat à propos de ce passage ({keys})"
+        "label": "Demander à Ansvisor",
+        "aria": "Demander à Ansvisor à propos du passage sélectionné",
+        "title": "Demander à Ansvisor à propos de ce passage ({keys})"
       },
       "panel": {
         "label": "Panneau latéral",
@@ -21078,7 +21078,7 @@
       "noDataDescription": "Lancez une vérification de suivi depuis Visibilité pour générer des données de comparaison pour ce concurrent.",
       "loadError": "Échec du chargement des données de comparaison.",
       "gapCreateAction": "Créer une action",
-      "gapAskChat": "Demander au Chat",
+      "gapAskChat": "Demander à Ansvisor",
       "gapPanelTip": "Ouvre le Chat avec cet écart prérempli, prêt à être envoyé",
       "gapCreateText": "Envoyer cet écart au Centre d'actions comme action, avec les tâches pour le combler : {competitor} obtient {them} et nous obtenons {you} sur le prompt « {prompt} » ({count, plural, one {plateforme} other {plateformes}} : {platforms}).",
       "gapAskText": "Pourquoi {competitor} obtient-il {them} et nous {you} sur le prompt « {prompt} » ({count, plural, one {plateforme} other {plateformes}} : {platforms}) ? Que devrions-nous modifier en premier ?",

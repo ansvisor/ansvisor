@@ -7196,7 +7196,7 @@
   },
   "chatPanel": {
     "label": "Zijpaneel van chat",
-    "askChat": "Vraag het Chat",
+    "askChat": "Vraag het Ansvisor",
     "title": "Chat",
     "newChat": "Nieuwe chat hier",
     "newChatToast": "Nieuwe chat in het paneel · deze blijft in uw lijst",
@@ -7375,7 +7375,7 @@
         "hours": "Uw eerste resultaten komen nog binnen (ongeveer {n} uur); deze pagina wordt bijgewerkt zodra ze arriveren."
       },
       "endAsk": "Rondleiding beëindigen",
-      "endLine": "Dat was de rondleiding. De chat is op elke pagina beschikbaar: druk op **Ctrl J** (**⌘J** op een Mac), of klik rechtsboven op de pagina's Execution en Analytics op **Vraag het de chat**. Deze rondleiding blijft bewaard in uw chats voor als u deze nog eens wilt nalezen."
+      "endLine": "Dat was de rondleiding. De chat is op elke pagina beschikbaar: druk op **Ctrl J** (**⌘J** op een Mac), of klik rechtsboven op de pagina's Execution en Analytics op **Vraag het Ansvisor**. Deze rondleiding blijft bewaard in uw chats voor als u deze nog eens wilt nalezen."
     }
   },
   "chatShell": {
@@ -8106,7 +8106,7 @@
       },
       "everyPage": {
         "label": "Chat openen op elke pagina",
-        "note": "Vraag Chat · Ctrl J in elke paginakop"
+        "note": "Vraag het Ansvisor · Ctrl J in elke paginakop"
       },
       "tour": {
         "label": "Producttour",
@@ -14578,9 +14578,9 @@
         "empty": "Vraag om wijzigingen voor deze pagina. Ze verschijnen hier als suggesties om te accepteren of af te wijzen."
       },
       "askChat": {
-        "label": "Aan Chat vragen",
-        "aria": "Aan Chat vragen over het geselecteerde fragment",
-        "title": "Aan Chat vragen over dit fragment ({keys})"
+        "label": "Vraag het Ansvisor",
+        "aria": "Vraag het Ansvisor over het geselecteerde fragment",
+        "title": "Vraag het Ansvisor over dit fragment ({keys})"
       },
       "panel": {
         "label": "Zijpaneel",
@@ -21065,7 +21065,7 @@
       "noDataDescription": "Voer een trackingcontrole uit vanuit Zichtbaarheid om vergelijkingsgegevens voor deze concurrent te genereren.",
       "loadError": "Laden van vergelijkingsgegevens mislukt.",
       "gapCreateAction": "Actie maken",
-      "gapAskChat": "Vraag het aan Chat",
+      "gapAskChat": "Vraag het Ansvisor",
       "gapPanelTip": "Opent Chat met deze kloof in het invoerveld, klaar om te verzenden",
       "gapCreateText": "Stuur deze kloof naar het Actiecentrum als een actie, met de taken om deze te dichten: {competitor} scoort {them} en wij scoren {you} op de prompt “{prompt}” ({count, plural, one {platform} other {platforms}}: {platforms}).",
       "gapAskText": "Waarom scoort {competitor} {them} en scoren wij {you} op de prompt “{prompt}” ({count, plural, one {platform} other {platforms}}: {platforms})? Wat moeten we als eerste veranderen?",

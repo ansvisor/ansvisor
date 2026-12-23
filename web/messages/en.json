@@ -6870,7 +6870,7 @@
   },
   "chatPanel": {
     "label": "Chat side panel",
-    "askChat": "Ask Chat",
+    "askChat": "Ask Ansvisor",
     "title": "Chat",
     "newChat": "New chat here",
     "newChatToast": "New chat in the panel · this one stays in your list",
@@ -7049,7 +7049,7 @@
         "hours": "Your first results are still coming in (about {n} h); this page fills in as they arrive."
       },
       "endAsk": "End the tour",
-      "endLine": "That’s the tour. Chat is on every page: press **Ctrl J** (**⌘J** on a Mac), or click **Ask Chat** at the top right of the Execution and Analytics pages. This tour stays in your chats if you want to read it again."
+      "endLine": "That’s the tour. Chat is on every page: press **Ctrl J** (**⌘J** on a Mac), or click **Ask Ansvisor** at the top right of the Execution and Analytics pages. This tour stays in your chats if you want to read it again."
     }
   },
   "chatShell": {
@@ -7780,7 +7780,7 @@
       },
       "everyPage": {
         "label": "Open Chat on every page",
-        "note": "Ask Chat · Ctrl J in each page header"
+        "note": "Ask Ansvisor · Ctrl J in each page header"
       },
       "tour": {
         "label": "Product tour",
@@ -14376,9 +14376,9 @@
         "empty": "Ask for changes to this page. They come back here as suggestions to accept or reject."
       },
       "askChat": {
-        "label": "Ask Chat",
-        "aria": "Ask Chat about the selected passage",
-        "title": "Ask Chat about this passage ({keys})"
+        "label": "Ask Ansvisor",
+        "aria": "Ask Ansvisor about the selected passage",
+        "title": "Ask Ansvisor about this passage ({keys})"
       },
       "panel": {
         "label": "Side panel",
@@ -20956,7 +20956,7 @@
       "noDataDescription": "Run a tracking check from Visibility to generate comparison data for this competitor.",
       "loadError": "Failed to load comparison data.",
       "gapCreateAction": "Create action",
-      "gapAskChat": "Ask Chat",
+      "gapAskChat": "Ask Ansvisor",
       "gapPanelTip": "Opens Chat with this gap in the box, ready to send",
       "gapCreateText": "Send this gap to the Action Center as an action, with the tasks to close it: {competitor} scores {them} and we score {you} on the prompt “{prompt}” ({count, plural, one {platform} other {platforms}}: {platforms}).",
       "gapAskText": "Why does {competitor} score {them} and we score {you} on the prompt “{prompt}” ({count, plural, one {platform} other {platforms}}: {platforms})? What should we change first?",

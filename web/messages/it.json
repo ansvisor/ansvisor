@@ -7205,7 +7205,7 @@
   },
   "chatPanel": {
     "label": "Pannello laterale della chat",
-    "askChat": "Chiedi alla chat",
+    "askChat": "Chiedi ad Ansvisor",
     "title": "Chat",
     "newChat": "Nuova chat qui",
     "newChatToast": "Nuova chat nel pannello · questa rimane nel tuo elenco",
@@ -7384,7 +7384,7 @@
         "hours": "I tuoi primi risultati stanno ancora arrivando (circa {n} h); questa pagina si compilerà man mano che saranno disponibili."
       },
       "endAsk": "Termina il tour",
-      "endLine": "Il tour è terminato. La chat è disponibile in ogni pagina: premi **Ctrl J** (**⌘J** su Mac) oppure fai clic su **Chiedi alla chat** in alto a destra nelle pagine Esecuzione e Dati analitici. Questo tour rimarrà salvato nelle tue chat se desideri rileggerlo."
+      "endLine": "Il tour è terminato. La chat è disponibile in ogni pagina: premi **Ctrl J** (**⌘J** su Mac) oppure fai clic su **Chiedi ad Ansvisor** in alto a destra nelle pagine Esecuzione e Dati analitici. Questo tour rimarrà salvato nelle tue chat se desideri rileggerlo."
     }
   },
   "chatShell": {
@@ -8115,7 +8115,7 @@
       },
       "everyPage": {
         "label": "Apri Chat su ogni pagina",
-        "note": "Chiedi a Chat · Ctrl J nell'intestazione di ogni pagina"
+        "note": "Chiedi ad Ansvisor · Ctrl J nell'intestazione di ogni pagina"
       },
       "tour": {
         "label": "Tour del prodotto",
@@ -14587,9 +14587,9 @@
         "empty": "Richiedi modifiche per questa pagina. Verranno mostrate qui sotto forma di suggerimenti da accettare o rifiutare."
       },
       "askChat": {
-        "label": "Chiedi alla Chat",
-        "aria": "Chiedi alla Chat informazioni sul passaggio selezionato",
-        "title": "Chiedi alla Chat informazioni su questo passaggio ({keys})"
+        "label": "Chiedi ad Ansvisor",
+        "aria": "Chiedi ad Ansvisor informazioni sul passaggio selezionato",
+        "title": "Chiedi ad Ansvisor informazioni su questo passaggio ({keys})"
       },
       "panel": {
         "label": "Pannello laterale",
@@ -21074,7 +21074,7 @@
       "noDataDescription": "Esegui un controllo del monitoraggio da Visibilità per generare dati di confronto per questo concorrente.",
       "loadError": "Impossibile caricare i dati di confronto.",
       "gapCreateAction": "Crea azione",
-      "gapAskChat": "Chiedi alla Chat",
+      "gapAskChat": "Chiedi ad Ansvisor",
       "gapPanelTip": "Apre la Chat con questo divario già inserito, pronto per l'invio",
       "gapCreateText": "Invia questo divario al Centro azioni come azione, con le attività per colmarlo: {competitor} ottiene {them} e noi {you} sul prompt “{prompt}” ({count, plural, one {piattaforma} other {piattaforme}}: {platforms}).",
       "gapAskText": "Perché {competitor} ottiene {them} e noi {you} sul prompt “{prompt}” ({count, plural, one {piattaforma} other {piattaforme}}: {platforms})? Cosa dovremmo cambiare per prima cosa?",

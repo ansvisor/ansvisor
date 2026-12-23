@@ -4,7 +4,7 @@ route: /dashboard/competitors
 keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank]
 synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-12-20
+updated: 2026-12-23
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -84,7 +84,7 @@ At the top of the comparison, **Your Visibility score** and **Their Visibility s
 
 A prompt with several platforms opens to show each one.
 
-Each gap has two next steps. **Create action** opens Chat beside the page with a request to send the gap to the Action Center; Chat writes its tasks, checks for an action that already covers it and asks before creating it. **Ask Chat** asks why the competitor is ahead there and what to change first. Both wait in Chat's box for you to send.
+Each gap has two next steps. **Create action** opens Chat beside the page with a request to send the gap to the Action Center; Chat writes its tasks, checks for an action that already covers it and asks before creating it. **Ask Ansvisor** asks why the competitor is ahead there and what to change first. Both wait in Chat's box for you to send.
 
 ## Prompt-by-Prompt Comparison
 
