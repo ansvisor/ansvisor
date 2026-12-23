@@ -65,6 +65,10 @@ export const FEATURES = [
   // Enterprise, the agency plans (lib/agency-plans.ts adds it to their
   // Growth-based features) and self-host (owner, 2026-12-23).
   'custom_roles',
+  // Sign people out after a period of inactivity (00678, #3486): an Admin's
+  // choice in Settings › Team & access › Sign-in & security. Enterprise, the
+  // agency plans and self-host (owner, 2026-12-23).
+  'idle_sign_out',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -366,6 +370,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'weekly_tracking',
         // Custom roles and teams (00670): the operator's own workspace.
         'custom_roles',
+        // Sign-out after inactivity (00678): the operator's own workspace.
+        'idle_sign_out',
       ],
       // Self-host runs against the operator's own infrastructure / API
       // keys — no platform quota to enforce.
@@ -568,6 +574,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'weekly_tracking',
         // Custom roles and teams (00670): Enterprise and the agency plans (owner, 2026-12-23).
         'custom_roles',
+        // Sign-out after inactivity (00678): Enterprise and the agency plans (owner, 2026-12-23).
+        'idle_sign_out',
       ],
       // Enterprise — no platform quota; usage governed by contract.
     },

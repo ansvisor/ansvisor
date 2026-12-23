@@ -2,6 +2,8 @@
 
 import { SsoSettingsCard } from '@/components/settings/sso-settings-card';
 import { getSsoSettings, type SsoSettings } from '@/lib/actions/sso-settings';
+import { getIdleSignOutSettings, type IdleSignOutSettings } from '@/lib/actions/idle-sign-out';
+import { IdleSignOutCard } from '@/components/settings/idle-sign-out-card';
 import { getScimSettings, type ScimSettings } from '@/lib/actions/scim';
 import { ScimSection } from '@/components/settings/scim-section';
 import { useCallback, useEffect, useState } from 'react';
@@ -300,7 +302,27 @@ export function TeamSection({
       live = false;
     };
   }, [isAdmin, ssoVersion]);
-  const showSso = Boolean(sso?.allowed);
+  // Sign-out after inactivity (00678, #3486): every Admin sees it in Sign-in &
+  // security, locked where the plan doesn't have it.
+  const [idle, setIdle] = useState<IdleSignOutSettings | null>(null);
+  const [idleVersion, setIdleVersion] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let live = true;
+    getIdleSignOutSettings()
+      .then((read) => {
+        if (live) setIdle(read);
+      })
+      .catch(() => {
+        // Without it the card stays hidden; the rest of the page works.
+      });
+    return () => {
+      live = false;
+    };
+  }, [isAdmin, idleVersion]);
+  // The Sign-in & security tab (once Sign-in (SSO)): company sign-in where the
+  // plan has it, and sign-out after inactivity for every Admin.
+  const showSso = Boolean(sso?.allowed) || Boolean(idle);
   // Provisioning (SCIM, 00674): on the same plans, for the same Admins.
   const [scim, setScim] = useState<ScimSettings | null>(null);
   const [scimVersion, setScimVersion] = useState(0);
@@ -326,6 +348,13 @@ export function TeamSection({
     name: r.name,
     baseRole: r.baseRole as string,
   }));
+  const idleCard = idle ? (
+    <IdleSignOutCard
+      key={`idle-${idle.minutes ?? 'off'}`}
+      settings={idle}
+      onSaved={() => setIdleVersion((n) => n + 1)}
+    />
+  ) : null;
   const ssoCard = sso ? (
     <SsoSettingsCard key={ssoVersion} settings={sso} onSaved={() => setSsoVersion((n) => n + 1)} />
   ) : null;
@@ -604,7 +633,12 @@ export function TeamSection({
             <TabsContent value="requests">
               <RequestsSection version={requestsVersion} onChanged={onRequestsChanged} />
             </TabsContent>
-            {showSso && <TabsContent value="sso">{ssoCard}</TabsContent>}
+            {showSso && (
+              <TabsContent value="sso" className="space-y-4">
+                {ssoCard}
+                {idleCard}
+              </TabsContent>
+            )}
             {showScim && scim && (
               <TabsContent value="scim">
                 <ScimSection
@@ -621,6 +655,7 @@ export function TeamSection({
           <>
             {membersPanel}
             {showSso && ssoCard}
+            {showSso && idleCard}
             {showScim && scim && (
               <ScimSection
                 settings={scim}
