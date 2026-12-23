@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ilikeExact, parseUserFilter } from './filter';
+import { ilikeExact, parseGroupFilter, parseUserFilter } from './filter';
 
 describe('parseUserFilter', () => {
   it('reads what Okta and Microsoft Entra ID send', () => {
@@ -33,5 +33,20 @@ describe('parseUserFilter', () => {
 
   it('matches a userName only as itself', () => {
     expect(ilikeExact('a_b%c\\d')).toBe('a\\_b\\%c\\\\d');
+  });
+});
+
+describe('parseGroupFilter', () => {
+  it('reads displayName and externalId, and refuses the rest', () => {
+    expect(parseGroupFilter('displayName eq "Marketing \\"EU\\""')).toEqual({
+      attribute: 'displayName',
+      value: 'Marketing "EU"',
+    });
+    expect(parseGroupFilter('externalId eq "00g1"')).toEqual({
+      attribute: 'externalId',
+      value: '00g1',
+    });
+    expect(parseGroupFilter(null)).toBeNull();
+    expect(parseGroupFilter('members eq "x"')).toBe('invalid');
   });
 });

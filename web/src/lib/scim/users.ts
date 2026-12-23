@@ -2,6 +2,7 @@ import type { NextResponse } from 'next/server';
 import { planRefusal, scimPlanGives, type ScimContext } from '@/lib/scim/auth';
 import { ilikeExact, type ScimUserFilter } from '@/lib/scim/filter';
 import { isScimId, SCIM_SCHEMAS, scimError, scimJson } from '@/lib/scim/http';
+import { logScimEvent as logEvent } from '@/lib/scim/events';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 /**
@@ -287,30 +288,6 @@ const duplicate = () =>
     'A User with this userName, e-mail or externalId is already in this workspace.',
     'uniqueness',
   );
-
-/** A line in the sync log (Admins, part 7). Never an e-mail address. */
-async function logEvent(
-  ctx: ScimContext,
-  event: string,
-  extra: {
-    outcome?: 'ok' | 'skipped' | 'failed';
-    reason?: string;
-    identityId?: string | null;
-    userId?: string | null;
-    detail?: Record<string, unknown>;
-  } = {},
-) {
-  const { error } = await supabaseAdmin.from('scim_events').insert({
-    organization_id: ctx.organizationId,
-    event,
-    outcome: extra.outcome ?? 'ok',
-    reason: extra.reason ?? null,
-    identity_id: extra.identityId ?? null,
-    user_id: extra.userId ?? null,
-    detail: extra.detail ?? {},
-  });
-  if (error) console.error('[scim] could not log', event, error.message);
-}
 
 /** The work e-mail a User has, and whether it may come in. */
 function checkEmail(ctx: ScimContext, fields: ScimUserFields): string | Refusal {

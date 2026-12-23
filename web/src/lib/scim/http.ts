@@ -9,6 +9,7 @@ export const SCIM_CONTENT_TYPE = 'application/scim+json';
 
 export const SCIM_SCHEMAS = {
   user: 'urn:ietf:params:scim:schemas:core:2.0:User',
+  group: 'urn:ietf:params:scim:schemas:core:2.0:Group',
   list: 'urn:ietf:params:scim:api:messages:2.0:ListResponse',
   patch: 'urn:ietf:params:scim:api:messages:2.0:PatchOp',
   error: 'urn:ietf:params:scim:api:messages:2.0:Error',
@@ -27,8 +28,8 @@ export type ScimErrorType =
   | 'mutability'
   | 'noTarget';
 
-/** The most a request body may be: a User is a few hundred bytes. */
-export const SCIM_MAX_BODY_BYTES = 64 * 1024;
+/** The most a request body may be: a User is a few hundred bytes; a Group's members list more. */
+export const SCIM_MAX_BODY_BYTES = 512 * 1024;
 
 export function scimJson(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return new NextResponse(status === 204 ? null : JSON.stringify(body), {
@@ -81,6 +82,13 @@ export async function readScimBody(req: Request): Promise<Record<string, unknown
 export function scimBaseUrl(req: Request): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '');
   return `${configured || new URL(req.url).origin}/api/scim/v2`;
+}
+
+/** `excludedAttributes=members`, as Microsoft Entra ID asks when it only checks a group. */
+export function withoutMembers(params: URLSearchParams): boolean {
+  return (params.get('excludedAttributes') ?? '')
+    .split(',')
+    .some((name) => name.trim().toLowerCase() === 'members');
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
