@@ -226,7 +226,11 @@ export interface StaffChange {
     // Company sign-in (00639): before and after give its domains, role and brands.
     | 'sso_connected'
     | 'sso_changed'
-    | 'sso_disconnected';
+    | 'sso_disconnected'
+    // A pitch project extended, ended or deleted (00669): before and after name it.
+    | 'pitch_extended'
+    | 'pitch_ended'
+    | 'pitch_deleted';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;

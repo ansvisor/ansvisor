@@ -76,6 +76,8 @@ import { Count, EstCost, useUsd } from '../_usage';
 import { PlanLimitsCard } from './_plan-limits';
 import { SsoCard } from './_sso';
 import type { SsoConnectionState } from '@/lib/staff-sso';
+import type { StaffPitch } from '@/lib/staff-pitches';
+import { PitchProjectsCard } from './_pitch-projects';
 
 /** The limits the Now / After table compares, in the mockup's order. */
 const LIMIT_ROWS = [
@@ -123,6 +125,7 @@ export function AccountDetailView({
   dailyRuns,
   weeklyTracking,
   sso,
+  pitches = [],
   changes,
 }: {
   account: AccountDetail;
@@ -130,6 +133,8 @@ export function AccountDetailView({
   dailyRuns: DailyRunsState;
   weeklyTracking: WeeklyTrackingState;
   sso: SsoConnectionState;
+  /** Its pitch projects (00669), newest first. */
+  pitches?: StaffPitch[];
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -357,6 +362,7 @@ export function AccountDetailView({
 
       <UsageCard account={account} />
       <BrandsCard account={account} />
+      <PitchProjectsCard accountId={account.id} pitches={pitches} />
       <AutomationCard accountId={account.id} jobs={automation} />
       <DailyRunsCard accountId={account.id} planId={account.planId} state={dailyRuns} />
       <WeeklyTrackingCard accountId={account.id} planId={account.planId} state={weeklyTracking} />
@@ -1073,6 +1079,20 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'brand_started') {
     return t('brandStarted', { brand: String(after.brand_name ?? '—') });
+  }
+  if (
+    change.action === 'pitch_extended' ||
+    change.action === 'pitch_ended' ||
+    change.action === 'pitch_deleted'
+  ) {
+    const key =
+      change.action === 'pitch_extended'
+        ? 'pitchExtended'
+        : change.action === 'pitch_ended'
+          ? 'pitchEnded'
+          : 'pitchDeleted';
+    const until = typeof after.expires_at === 'string' ? formatDate(after.expires_at) : '—';
+    return t(key, { brand: String(after.brand_name ?? '—'), date: until });
   }
   if (change.action === 'account_stopped') {
     return t('accountStopped', { status: String(before.subscription_status ?? '—') });

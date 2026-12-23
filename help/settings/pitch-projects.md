@@ -23,7 +23,7 @@ A blue band across every page says how many days are left and when tracking stop
 
 ## When it ends
 
-After 7 days, tracking stops and its numbers stay as they were after the last run. The band turns amber and says the day the pitch is deleted: 14 days after it ended. Whoever started it and your Admins get an e-mail 2 days before it ends, when it ends, and 2 days before it is deleted. After that day, the pitch and everything in it are deleted for good.
+After 7 days, tracking stops and its numbers stay as they were after the last run. The band turns amber and says the day the pitch is deleted: 14 days after it ended. Whoever started it and your Admins get an e-mail 2 days before it ends, when it ends, and 2 days before it is deleted. After that day, the pitch and everything in it are deleted for good. Need a few more days? Ask Ansvisor support: a pitch can be extended once, by 7 days.
 
 ## Convert it to a brand
 
