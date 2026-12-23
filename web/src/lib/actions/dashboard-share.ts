@@ -12,6 +12,7 @@ import {
   readDatePolicy,
   type DatePolicy,
 } from '@/lib/dashboards/share-policy';
+import { pitchShareLinkExpiry } from '@/lib/pitch-usage';
 
 /**
  * Custom dashboards' public links (#3643, 00665), made and turned off by an
@@ -119,6 +120,12 @@ export async function createDashboardShareLink(
   } = await supabase.auth.getUser();
   const token = newShareToken();
   const now = new Date();
+  // A pitch project's link ends no later than the pitch is deleted (00669).
+  const expiresAt = await pitchShareLinkExpiry(
+    supabase,
+    dashboard.brandId,
+    shareLinkExpiry(days, now),
+  );
   const { data, error } = await (
     await admin()
   )
@@ -130,7 +137,7 @@ export async function createDashboardShareLink(
       allow_csv: allowCsv,
       created_by: user?.id ?? null,
       created_at: now.toISOString(),
-      expires_at: shareLinkExpiry(days, now).toISOString(),
+      expires_at: expiresAt.toISOString(),
     })
     .select(LINK_COLUMNS)
     .single();

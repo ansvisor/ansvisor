@@ -11,6 +11,7 @@ import {
   isClientDecision,
   type ClientReview,
 } from '@/lib/content/client-approval';
+import { pitchShareLinkExpiry } from '@/lib/pitch-usage';
 
 /**
  * Client approval links (00606), made and turned off from a draft in the
@@ -126,6 +127,8 @@ export async function createDraftShareLink(
   } = await supabase.auth.getUser();
   const token = newShareToken();
   const now = new Date();
+  // A pitch project's link ends no later than the pitch is deleted (00669).
+  const expiresAt = await pitchShareLinkExpiry(supabase, draft.brandId, shareLinkExpiry(days, now));
   const { data, error } = await (
     await admin()
   )
@@ -137,7 +140,7 @@ export async function createDraftShareLink(
       token_hash: hashShareToken(token),
       created_by: user?.id ?? null,
       created_at: now.toISOString(),
-      expires_at: shareLinkExpiry(days, now).toISOString(),
+      expires_at: expiresAt.toISOString(),
     })
     .select('id, created_at, expires_at, revoked_at')
     .single();

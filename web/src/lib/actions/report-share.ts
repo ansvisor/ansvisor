@@ -5,6 +5,7 @@ import { isManager } from '@/lib/session-role';
 import { assertWritable } from '@/lib/subscription-guard';
 import { hashShareToken, newShareToken } from '@/lib/reports/share-link';
 import { isShareLinkDays, shareLinkExpiry, SHARE_REPORT_PATH } from '@/lib/reports/share-link-days';
+import { pitchShareLinkExpiry } from '@/lib/pitch-usage';
 
 /**
  * Report share links (00599), made and turned off from a saved report's
@@ -88,6 +89,12 @@ export async function createReportShareLink(
   } = await supabase.auth.getUser();
   const token = newShareToken();
   const now = new Date();
+  // A pitch project's link ends no later than the pitch is deleted (00669).
+  const expiresAt = await pitchShareLinkExpiry(
+    supabase,
+    report.brandId,
+    shareLinkExpiry(days, now),
+  );
   const { data, error } = await (
     await admin()
   )
@@ -97,7 +104,7 @@ export async function createReportShareLink(
       token_hash: hashShareToken(token),
       created_by: user?.id ?? null,
       created_at: now.toISOString(),
-      expires_at: shareLinkExpiry(days, now).toISOString(),
+      expires_at: expiresAt.toISOString(),
     })
     .select('id, created_at, expires_at, revoked_at')
     .single();
