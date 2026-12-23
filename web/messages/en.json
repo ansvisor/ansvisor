@@ -10940,6 +10940,68 @@
       "informational": "Hygiene / informational"
     },
     "evidenceNote": "Evidence",
+    "brandEntity": {
+      "found": "Wikidata item <item>{name}</item> lists {domain} as its official website.",
+      "agree": "Its facts agree with this page.",
+      "complete": "It has every fact checked.",
+      "gaps": {
+        "both": "{differs, plural, one {# fact differs} other {# facts differ}} from this page and {missing, plural, one {# is} other {# are}} missing.",
+        "differs": "{differs, plural, one {# fact differs} other {# facts differ}} from this page.",
+        "missing": "{missing, plural, one {# fact is} other {# facts are}} missing."
+      },
+      "none": "No Wikidata item lists {domain} as its official website.",
+      "namesakes": "{count, plural, one {An item has a similar name, but it isn’t this brand: {items}.} other {# items have similar names, but none is this brand: {items}.}}",
+      "nameOnly": "Wikidata item <item>{name}</item> has the brand’s name, but its official website is {website}, not {domain}.",
+      "note": "Checked on Wikidata once a day per brand; compared with this page’s Organization markup.",
+      "noteNoPage": "Checked on Wikidata once a day per brand. This page has no Organization markup of the brand to compare with.",
+      "fact": {
+        "website": "Official website",
+        "founded": "Founded",
+        "logo": "Logo",
+        "country": "Country",
+        "x": "X",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "wikipedia": "Wikipedia"
+      },
+      "value": {
+        "missing": "Missing",
+        "missingPageHas": "Missing · page has {page}",
+        "differs": "{wikidata} · page says {page}",
+        "added": "Added",
+        "noArticle": "no {language}",
+        "noArticles": "None"
+      },
+      "inSentence": {
+        "founded": "the founding date",
+        "logo": "the logo",
+        "country": "the country",
+        "x": "the X account",
+        "instagram": "the Instagram account",
+        "linkedin": "the LinkedIn page",
+        "facebook": "the Facebook page",
+        "youtube": "the YouTube channel",
+        "tiktok": "the TikTok account"
+      },
+      "fix": {
+        "create": "Create a Wikidata item for {brand} if the brand meets Wikidata’s notability policy: it needs at least one serious, public source about it, such as a press article. Give it these facts, each with a source: instance of (business), official website (https://{domain}), logo, inception (founding date), country, and the brand’s social accounts. An item without sources is often deleted.",
+        "nameOnly": "If {qid} is this brand, add https://{domain} as its official website, with a source. If it isn’t, create an item for {brand}.",
+        "check": "On the Wikidata item, check {facts}: correct whichever is wrong, and give the Wikidata value a source.",
+        "checkFact": "{fact} (Wikidata {wikidata}, this page {page})",
+        "add": "Add {facts}.",
+        "sources": "Edit with sources, as Wikidata asks people close to a company to do."
+      },
+      "link": {
+        "notability": "Notability policy",
+        "createItem": "How to create an item",
+        "conflict": "Conflict of interest",
+        "open": "Open {qid} on Wikidata",
+        "sources": "Adding sources"
+      }
+    },
     "botAccess": {
       "firewall": "{count, plural, one {{bots} is} other {{bots} are}} blocked by your CDN or firewall, though robots.txt lets {count, plural, one {it} other {them}} in.",
       "robots": "robots.txt keeps out {bots}.",
@@ -11658,9 +11720,9 @@
       },
       "brand-entity": {
         "label": "Brand entity in Wikidata",
-        "what": "Brand has a Wikidata entity (Q-number) that AI engines can dereference.",
+        "what": "The brand has a Wikidata item whose official website is the brand’s domain, with its logo, founding date, country and social accounts filled in.",
         "why": "Wikidata is the canonical entity database — engines use it to validate brand identity. No entity = no trust anchor.",
-        "howToFix": "Get a Wikidata entry: requires 2–3 press mentions as citations. Submit at wikidata.org."
+        "howToFix": "Create or correct the brand’s Wikidata item: its official website (the brand’s domain), logo, inception, country and social accounts, each with a source. A new item needs at least one serious, public source about the brand, such as a press article."
       },
       "press-mentions": {
         "label": "Press mentions",

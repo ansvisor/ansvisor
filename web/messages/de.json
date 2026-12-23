@@ -11922,9 +11922,7 @@
       },
       "brand-entity": {
         "label": "Marken-Entität in Wikidata",
-        "what": "Die Marke hat eine Wikidata-Entität (Q-Nummer), die KI-Engines auflösen können.",
-        "why": "Wikidata ist die kanonische Entitätsdatenbank – Engines nutzen sie, um die Markenidentität zu validieren. Keine Entität = kein Vertrauensanker.",
-        "howToFix": "Legen Sie einen Wikidata-Eintrag an: Dafür sind 2–3 Presseerwähnungen als Quellen nötig. Einreichung auf wikidata.org."
+        "why": "Wikidata ist die kanonische Entitätsdatenbank – Engines nutzen sie, um die Markenidentität zu validieren. Keine Entität = kein Vertrauensanker."
       },
       "press-mentions": {
         "label": "Presseerwähnungen",

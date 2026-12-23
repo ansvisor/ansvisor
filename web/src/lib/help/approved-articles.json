@@ -8283,6 +8283,10 @@
         "social profiles in schema",
         "Wikidata link",
         "brand entity",
+        "Wikidata item",
+        "not on Wikidata",
+        "wrong founding date",
+        "knowledge graph",
         "official profiles",
         "article headline",
         "article image",
@@ -8294,7 +8298,7 @@
         "show notes"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
@@ -8330,7 +8334,7 @@
         },
         {
           "heading": "How the score is worked out",
-          "text": "A category's score is the average of its signals, each counting the same, and the total is the weighted average of the categories. A signal that couldn't be evaluated, shown as n/a, is left out, so it never lowers the score. **Formula**, beside **Category breakdown**, shows the weights and these rules.\n\nMost signals are read straight from the page, its robots.txt and its llms.txt. Thirteen, such as **Direct answer to query** and **Case study evidence**, are judged by an AI model that first works out what the page itself is about, so a page is never judged against a topic it isn't trying to cover. **Brand entity in Wikidata** looks your brand up in Wikidata."
+          "text": "A category's score is the average of its signals, each counting the same, and the total is the weighted average of the categories. A signal that couldn't be evaluated, shown as n/a, is left out, so it never lowers the score. **Formula**, beside **Category breakdown**, shows the weights and these rules.\n\nMost signals are read straight from the page, its robots.txt and its llms.txt. Thirteen, such as **Direct answer to query** and **Case study evidence**, are judged by an AI model that first works out what the page itself is about, so a page is never judged against a topic it isn't trying to cover. **Brand entity in Wikidata** looks your brand up in Wikidata, by its domain."
         },
         {
           "heading": "llms.txt",
@@ -8435,6 +8439,10 @@
         {
           "heading": "Organization profile links",
           "text": "**Organization profile links (sameAs)** checks the company details in your site's structured data (the Organization markup, or a type such as LocalBusiness). Its sameAs list should link to the brand's official profiles elsewhere, such as Wikidata, Wikipedia, LinkedIn or Instagram. AI engines use these links to tell your brand apart from others with a similar name. Links on two or more other sites pass, one raises a warning, and none fails. Only full https:// addresses count, and links to your own site don't. The finding names common profiles that are missing. A page without Organization markup shows n/a. Ansvisor reads the links but never opens them."
+        },
+        {
+          "heading": "Brand entity in Wikidata",
+          "text": "**Brand entity in Wikidata** checks whether Wikidata, the knowledge base AI engines use to tell brands apart, has an item for your brand. The item is found by your brand's domain: its official website must be on it, so a namesake never counts. With no such item the check fails and lists the items with a similar name. It warns when an item has your brand's name but another website, or when your item lacks the logo, founding date or country, or a social account your page links to. On your own pages it also compares the founding year and social accounts with the page's Organization markup, and shows each fact. The fix says what to create or correct on Wikidata, with links to Wikidata's guidelines. Ansvisor looks a brand up at most once a day and never edits Wikidata. If Wikidata can't be reached, the check shows n/a."
         },
         {
           "heading": "Article headline, image and publisher",

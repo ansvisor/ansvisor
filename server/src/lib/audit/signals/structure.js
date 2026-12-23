@@ -955,6 +955,15 @@ export const SAME_AS_PROFILES = [
   { name: 'YouTube', hosts: ['youtube.com'] },
 ];
 
+/**
+ * The page's own Organization nodes (or a subtype's): top-level ones only, in
+ * a @graph too. One nested as an article's publisher or a product's brand
+ * names it, not the site's own entity.
+ */
+export function organizationNodes(ctx) {
+  return jsonLd(ctx).nodes.filter((n) => typesOf(n).some((t) => ORGANIZATION_TYPES.has(t)));
+}
+
 /** Organization sameAs: a page passes with links on this many other hosts. */
 export const SAME_AS = { pass: 2, shown: 8 };
 
@@ -984,7 +993,7 @@ function sameAsHosts(node, siteHost) {
 export const organizationSameAs = {
   key: 'organization-same-as',
   evaluate(ctx) {
-    const orgs = jsonLd(ctx).nodes.filter((n) => typesOf(n).some((t) => ORGANIZATION_TYPES.has(t)));
+    const orgs = organizationNodes(ctx);
     if (orgs.length === 0) {
       return { status: 'na', score: null, evidence: { organizations: 0 } };
     }
