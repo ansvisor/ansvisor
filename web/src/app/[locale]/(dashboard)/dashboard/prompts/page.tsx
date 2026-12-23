@@ -5650,8 +5650,6 @@ function AllPromptsTab({
                               range: rangeLabel,
                               cited: vis.citationAnswers,
                               factor: vis.positionFactor?.toFixed(2) ?? '',
-                              rate: vis.visibilityRate,
-                              visible: vis.visibleRuns,
                             },
                           )}
                         >
