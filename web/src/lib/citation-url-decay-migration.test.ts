@@ -20,7 +20,10 @@ const oneLine = (sql: string) =>
     .trim()
     .toLowerCase();
 
-const STATEMENTS = oneLine(RAW.replace(/\$\$[\s\S]*?\$\$/g, '$$$$'))
+// Bodies and quoted text (the comment's ';') don't split statements.
+const STATEMENTS = oneLine(
+  RAW.replace(/\$\$[\s\S]*?\$\$/g, '$$$$').replace(/'(?:[^']|'')*'/g, "''"),
+)
   .split(';')
   .map((s) => s.trim())
   .filter(Boolean);

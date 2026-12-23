@@ -585,16 +585,17 @@ describe('CitationsPage: Export CSV', () => {
 // Source Types left the card: Source classes above it holds the same shares
 // (owner, 12 Dec 2026). Every tab left exports.
 describe('CitationsPage: Top Sources tabs', () => {
-  it('lists Domains, URLs, Competitor Gaps, Outreach list and YouTube', async () => {
+  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube and Decay', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
     const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map(
       (tab) => tab.textContent,
     );
-    expect(tabs.slice(-3)).toEqual([
+    expect(tabs.slice(-4)).toEqual([
       messages.citations.page.tabGaps,
       messages.citations.page.tabOutreach,
       messages.citations.page.tabYoutube,
+      messages.citations.decay.tab,
     ]);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabUrls))).toBe(true);
