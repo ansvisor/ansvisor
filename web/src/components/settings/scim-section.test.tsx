@@ -74,10 +74,14 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function render(value: ScimSettings, isLocked = false) {
+async function render(
+  value: ScimSettings,
+  isLocked = false,
+  onError?: (error: { code: string }) => void,
+) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC" onError={onError}>
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
@@ -146,6 +150,15 @@ describe('ScimSection', () => {
     await click([...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Replace'));
     expect(scim.createScimToken).toHaveBeenCalledTimes(1);
     expect(dialog()?.textContent).toContain(TOKEN);
+  });
+
+  it('says when the token was last used, against the current time', async () => {
+    const onError = vi.fn();
+    const lastUsedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    await render(settings({ token: { ...inUse, lastUsedAt } }), false, onError);
+    expect(container.textContent).toContain('Last request 2 hours ago');
+    // Without an explicit `now`, next-intl reports ENVIRONMENT_FALLBACK on every render.
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it('revokes the token after asking', async () => {
