@@ -21156,6 +21156,50 @@
         "emptyBody": "Le risposte dell'IA non hanno citato alcun video YouTube in questo periodo. Prova un periodo più lungo o un'altra piattaforma.",
         "pagesEmpty": "Nessun canale o pagina YouTube citati con questi filtri"
       }
+    },
+    "decay": {
+      "tab": "Calo",
+      "readError": "Impossibile caricare il calo delle citazioni",
+      "filter": {
+        "all": "Tutte le pagine",
+        "you": "Tue",
+        "competitor": "Concorrenti"
+      },
+      "owner": {
+        "you": "Tua",
+        "competitor": "Concorrente",
+        "other": "Terze parti"
+      },
+      "status": {
+        "stopped": "Interrotta",
+        "fading": "In calo"
+      },
+      "summary": "{pages, plural, one {# pagina ha perso} other {# pagine hanno perso}} citazioni · {yours} tue · {lost, plural, one {# citazione} other {# citazioni}} in meno a settimana",
+      "summaryNone": "Nessuna pagina ha perso citazioni",
+      "method": "Una pagina compare quando le sue citazioni sono scese della metà o più rispetto alla sua settimana migliore nel periodo. Quella settimana deve avere almeno 5 citazioni in 3 giorni. Le citazioni sono confrontate per risposta, quindi meno prompt o un monitoraggio saltato non contano come calo, e i giorni senza monitoraggio vengono ignorati. Le pagine citate per la prima volta negli ultimi 14 giorni di monitoraggio sono nuove e non vengono valutate. Interrotta: nessuna citazione negli ultimi 7 giorni di monitoraggio. Letto dalle citazioni che Ansvisor già salva.",
+      "window": {
+        "widened": "Mostrati gli ultimi 28 giorni: un periodo più breve non basta per vedere un calo.",
+        "capped": "Mostrati gli ultimi 90 giorni."
+      },
+      "promptFilter": "Il calo considera tutti i prompt",
+      "promptFilterBody": "Rimuovi il filtro prompt per vedere quali pagine hanno perso citazioni.",
+      "notEnoughDays": "Non ci sono ancora abbastanza giorni di monitoraggio",
+      "notEnoughDaysBody": "Il calo confronta due settimane di monitoraggio. Torna dopo 14 giorni di monitoraggio o scegli un periodo più lungo.",
+      "empty": "Nessuna pagina ha perso citazioni in questo periodo",
+      "emptyBody": "Ogni pagina citata dall'IA almeno 5 volte in una settimana è ancora citata ad almeno metà di quel ritmo. Prova 90 giorni per guardare più indietro.",
+      "columns": {
+        "page": "Pagina",
+        "peak": "Picco",
+        "lastCited": "Ultima citazione",
+        "daily": "Ultimi 30 giorni",
+        "decline": "Calo",
+        "status": "Stato"
+      },
+      "peakWeek": "{count} quella settimana",
+      "daysAgo": "{count, plural, =0 {oggi} one {# giorno fa} other {# giorni fa}}",
+      "inDays": "{count, plural, =0 {lo stesso giorno} one {in # giorno} other {in # giorni}}",
+      "overDays": "{count, plural, one {in # giorno} other {in # giorni}}",
+      "openPage": "Apri la pagina"
     }
   },
   "shopping": {

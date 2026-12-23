@@ -21152,6 +21152,50 @@
         "emptyBody": "As respostas de IA não citaram nenhum vídeo do YouTube neste período. Tente um período maior ou outra plataforma.",
         "pagesEmpty": "Nenhum canal ou página do YouTube citado com estes filtros"
       }
+    },
+    "decay": {
+      "tab": "Queda",
+      "readError": "Não foi possível carregar a queda de citações",
+      "filter": {
+        "all": "Todas as páginas",
+        "you": "Suas",
+        "competitor": "Concorrentes"
+      },
+      "owner": {
+        "you": "Sua",
+        "competitor": "Concorrente",
+        "other": "Terceiros"
+      },
+      "status": {
+        "stopped": "Parou",
+        "fading": "Em queda"
+      },
+      "summary": "{pages, plural, one {# página perdeu} other {# páginas perderam}} citações · {yours} suas · {lost, plural, one {# citação} other {# citações}} a menos por semana",
+      "summaryNone": "Nenhuma página perdeu citações",
+      "method": "Uma página aparece quando suas citações caíram pela metade ou mais em relação à melhor semana dela no período. Essa semana precisa de pelo menos 5 citações em 3 dias. As citações são comparadas por resposta, então menos prompts ou uma execução perdida não contam como queda, e dias sem monitoramento são ignorados. Páginas citadas pela primeira vez nos últimos 14 dias de monitoramento são novas e não são avaliadas. Parou: sem citações nos últimos 7 dias de monitoramento. Lido das citações que o Ansvisor já armazena.",
+      "window": {
+        "widened": "Mostrando os últimos 28 dias: um período mais curto não basta para ver uma queda.",
+        "capped": "Mostrando os últimos 90 dias."
+      },
+      "promptFilter": "A queda considera todos os prompts",
+      "promptFilterBody": "Remova o filtro de prompt para ver quais páginas perderam citações.",
+      "notEnoughDays": "Ainda não há dias de monitoramento suficientes",
+      "notEnoughDaysBody": "A queda compara duas semanas de monitoramento. Volte após 14 dias de monitoramento ou escolha um período maior.",
+      "empty": "Nenhuma página perdeu citações neste período",
+      "emptyBody": "Toda página que a IA citou pelo menos 5 vezes em uma semana ainda é citada a pelo menos metade desse ritmo. Tente 90 dias para olhar mais para trás.",
+      "columns": {
+        "page": "Página",
+        "peak": "Pico",
+        "lastCited": "Última citação",
+        "daily": "Últimos 30 dias",
+        "decline": "Queda",
+        "status": "Status"
+      },
+      "peakWeek": "{count} naquela semana",
+      "daysAgo": "{count, plural, =0 {hoje} one {há # dia} other {há # dias}}",
+      "inDays": "{count, plural, =0 {no mesmo dia} one {em # dia} other {em # dias}}",
+      "overDays": "{count, plural, one {em # dia} other {em # dias}}",
+      "openPage": "Abrir a página"
     }
   },
   "shopping": {

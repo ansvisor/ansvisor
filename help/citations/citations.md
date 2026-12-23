@@ -1,8 +1,8 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations]
-synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers]
+keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, citations dropping, page no longer cited, decay tab]
 plan: all
 updated: 2026-12-23
 last_checked: 2026-12-23
@@ -117,6 +117,18 @@ The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. 
 **Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.
 
 It follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube.
+
+## The Decay tab
+
+The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:
+
+- **Peak**: the day the page was cited most, and its citations that week.
+- **Last cited**: the last day an answer cited it.
+- **Last 30 days**: its daily citations; a dashed day had no tracking run.
+- **Decline**: how far it fell from its best week, and in how many days.
+- **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.
+
+A page counts after 5 citations on 3 days in a week. Citations are compared per answer, so fewer prompts don't count as a fall. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days.
 
 ## Search domains and URLs
 

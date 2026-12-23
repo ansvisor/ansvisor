@@ -21046,6 +21046,50 @@
         "emptyBody": "AI answers cited no YouTube video in this period. Try a longer period or another platform.",
         "pagesEmpty": "No YouTube channel or page cited for these filters"
       }
+    },
+    "decay": {
+      "tab": "Decay",
+      "readError": "Couldn't load the citation decay",
+      "filter": {
+        "all": "All pages",
+        "you": "Yours",
+        "competitor": "Competitors"
+      },
+      "owner": {
+        "you": "Yours",
+        "competitor": "Competitor",
+        "other": "Third party"
+      },
+      "status": {
+        "stopped": "Stopped",
+        "fading": "Fading"
+      },
+      "summary": "{pages, plural, one {# page} other {# pages}} lost citations · {yours} yours · {lost, plural, one {# citation} other {# citations}} a week fewer",
+      "summaryNone": "No page lost citations",
+      "method": "A page is listed when its citations fell by half or more from its best week in the period. That week needs at least 5 citations on 3 days. Citations are compared per answer, so fewer prompts or a missed run don't count as a fall, and days without a tracking run are skipped. Pages first cited in the last 14 tracking days are new and aren't judged. Stopped means not cited in the last 7 tracking days. Read from the citations Ansvisor already stores.",
+      "window": {
+        "widened": "Showing the last 28 days: a shorter period is too short to see a fall.",
+        "capped": "Showing the last 90 days."
+      },
+      "promptFilter": "Decay looks at all prompts",
+      "promptFilterBody": "Clear the prompt filter to see which pages lost citations.",
+      "notEnoughDays": "Not enough tracking days yet",
+      "notEnoughDaysBody": "Decay compares two weeks of tracking. Check back after 14 days of tracking, or pick a longer period.",
+      "empty": "No page lost its citations in this period",
+      "emptyBody": "Every page AI cited at least 5 times in a week is still cited at half that rate or more. Try 90 days to look further back.",
+      "columns": {
+        "page": "Page",
+        "peak": "Peak",
+        "lastCited": "Last cited",
+        "daily": "Last 30 days",
+        "decline": "Decline",
+        "status": "Status"
+      },
+      "peakWeek": "{count} that week",
+      "daysAgo": "{count, plural, =0 {today} one {# day ago} other {# days ago}}",
+      "inDays": "{count, plural, =0 {same day} one {in # day} other {in # days}}",
+      "overDays": "{count, plural, one {over # day} other {over # days}}",
+      "openPage": "Open the page"
     }
   },
   "shopping": {

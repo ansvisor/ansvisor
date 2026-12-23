@@ -21157,6 +21157,50 @@
         "emptyBody": "KI-Antworten haben in diesem Zeitraum kein YouTube-Video zitiert. Versuchen Sie einen längeren Zeitraum oder eine andere Plattform.",
         "pagesEmpty": "Kein zitierter YouTube-Kanal und keine Seite für diese Filter"
       }
+    },
+    "decay": {
+      "tab": "Rückgang",
+      "readError": "Der Zitationsrückgang konnte nicht geladen werden",
+      "filter": {
+        "all": "Alle Seiten",
+        "you": "Eigene",
+        "competitor": "Wettbewerber"
+      },
+      "owner": {
+        "you": "Eigene",
+        "competitor": "Wettbewerber",
+        "other": "Drittanbieter"
+      },
+      "status": {
+        "stopped": "Gestoppt",
+        "fading": "Rückläufig"
+      },
+      "summary": "{pages, plural, one {# Seite} other {# Seiten}} mit Zitationsverlust · {yours} eigene · {lost, plural, one {# Zitation} other {# Zitationen}} weniger pro Woche",
+      "summaryNone": "Keine Seite hat Zitationen verloren",
+      "method": "Eine Seite erscheint, wenn ihre Zitationen gegenüber ihrer besten Woche im Zeitraum um die Hälfte oder mehr gefallen sind. Diese Woche braucht mindestens 5 Zitationen an 3 Tagen. Verglichen wird pro Antwort, daher zählen weniger Prompts oder ein ausgefallener Lauf nicht als Rückgang; Tage ohne Tracking-Lauf werden übersprungen. Seiten, die erst in den letzten 14 Tracking-Tagen zitiert wurden, sind neu und werden nicht bewertet. Gestoppt heißt: in den letzten 7 Tracking-Tagen nicht zitiert. Gelesen aus den Zitationen, die Ansvisor bereits speichert.",
+      "window": {
+        "widened": "Die letzten 28 Tage: Ein kürzerer Zeitraum reicht nicht, um einen Rückgang zu sehen.",
+        "capped": "Die letzten 90 Tage."
+      },
+      "promptFilter": "Rückgang betrachtet alle Prompts",
+      "promptFilterBody": "Entferne den Prompt-Filter, um zu sehen, welche Seiten Zitationen verloren haben.",
+      "notEnoughDays": "Noch nicht genug Tracking-Tage",
+      "notEnoughDaysBody": "Rückgang vergleicht zwei Wochen Tracking. Schau nach 14 Tracking-Tagen wieder vorbei oder wähle einen längeren Zeitraum.",
+      "empty": "Keine Seite hat in diesem Zeitraum Zitationen verloren",
+      "emptyBody": "Jede Seite, die KI in einer Woche mindestens 5-mal zitiert hat, wird noch mit mindestens der Hälfte dieser Rate zitiert. Wähle 90 Tage, um weiter zurückzuschauen.",
+      "columns": {
+        "page": "Seite",
+        "peak": "Höchststand",
+        "lastCited": "Zuletzt zitiert",
+        "daily": "Letzte 30 Tage",
+        "decline": "Rückgang",
+        "status": "Status"
+      },
+      "peakWeek": "{count} in der Woche",
+      "daysAgo": "{count, plural, =0 {heute} one {vor # Tag} other {vor # Tagen}}",
+      "inDays": "{count, plural, =0 {am selben Tag} one {in # Tag} other {in # Tagen}}",
+      "overDays": "{count, plural, one {über # Tag} other {über # Tage}}",
+      "openPage": "Seite öffnen"
     }
   },
   "shopping": {

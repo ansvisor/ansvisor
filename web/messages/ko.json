@@ -21122,6 +21122,50 @@
         "emptyBody": "이 기간에 AI 답변이 YouTube 동영상을 인용하지 않았습니다. 더 긴 기간이나 다른 플랫폼을 사용해 보세요.",
         "pagesEmpty": "이 필터로 인용된 YouTube 채널이나 페이지가 없습니다"
       }
+    },
+    "decay": {
+      "tab": "감소",
+      "readError": "인용 감소를 불러오지 못했습니다",
+      "filter": {
+        "all": "모든 페이지",
+        "you": "내 페이지",
+        "competitor": "경쟁사"
+      },
+      "owner": {
+        "you": "내 페이지",
+        "competitor": "경쟁사",
+        "other": "제3자"
+      },
+      "status": {
+        "stopped": "중단",
+        "fading": "감소 중"
+      },
+      "summary": "인용이 줄어든 페이지 {pages}개 · 내 페이지 {yours}개 · 주당 인용 {lost}건 감소",
+      "summaryNone": "인용이 줄어든 페이지가 없습니다",
+      "method": "기간 중 가장 좋았던 주에 비해 인용이 절반 이상 줄어든 페이지를 보여 줍니다. 그 주에는 3일 동안 5건 이상의 인용이 있어야 합니다. 인용은 답변당으로 비교하므로 프롬프트가 줄거나 실행이 빠져도 감소로 보지 않으며, 추적이 없는 날은 건너뜁니다. 최근 14 추적일에 처음 인용된 페이지는 새 페이지로 판단하지 않습니다. 중단은 최근 7 추적일 동안 인용이 없다는 뜻입니다. Ansvisor가 이미 저장한 인용에서 읽습니다.",
+      "window": {
+        "widened": "최근 28일을 보여 줍니다. 더 짧은 기간으로는 감소를 판단할 수 없습니다.",
+        "capped": "최근 90일을 보여 줍니다."
+      },
+      "promptFilter": "감소는 모든 프롬프트를 봅니다",
+      "promptFilterBody": "프롬프트 필터를 지우면 인용이 줄어든 페이지를 볼 수 있습니다.",
+      "notEnoughDays": "아직 추적일이 부족합니다",
+      "notEnoughDaysBody": "감소는 2주간의 추적을 비교합니다. 14일 추적 후 다시 확인하거나 더 긴 기간을 선택하세요.",
+      "empty": "이 기간에 인용이 줄어든 페이지가 없습니다",
+      "emptyBody": "AI가 한 주에 5번 이상 인용한 페이지는 모두 여전히 그 절반 이상의 비율로 인용되고 있습니다. 더 이전을 보려면 90일을 선택하세요.",
+      "columns": {
+        "page": "페이지",
+        "peak": "최고",
+        "lastCited": "마지막 인용",
+        "daily": "최근 30일",
+        "decline": "감소",
+        "status": "상태"
+      },
+      "peakWeek": "그 주 {count}건",
+      "daysAgo": "{count, plural, =0 {오늘} other {#일 전}}",
+      "inDays": "{count, plural, =0 {같은 날} other {#일 만에}}",
+      "overDays": "{count, plural, other {#일 동안}}",
+      "openPage": "페이지 열기"
     }
   },
   "shopping": {

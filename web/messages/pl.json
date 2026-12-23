@@ -21141,6 +21141,50 @@
         "emptyBody": "W tym okresie odpowiedzi AI nie cytowały żadnego filmu z YouTube. Wybierz dłuższy okres lub inną platformę.",
         "pagesEmpty": "Brak cytowanych kanałów lub stron YouTube dla tych filtrów"
       }
+    },
+    "decay": {
+      "tab": "Spadek",
+      "readError": "Nie udało się wczytać spadku cytowań",
+      "filter": {
+        "all": "Wszystkie strony",
+        "you": "Twoje",
+        "competitor": "Konkurenci"
+      },
+      "owner": {
+        "you": "Twoja",
+        "competitor": "Konkurent",
+        "other": "Strona trzecia"
+      },
+      "status": {
+        "stopped": "Zatrzymana",
+        "fading": "Słabnie"
+      },
+      "summary": "Stron, które straciły cytowania: {pages} · Twoich: {yours} · cytowań mniej tygodniowo: {lost}",
+      "summaryNone": "Żadna strona nie straciła cytowań",
+      "method": "Strona pojawia się, gdy jej cytowania spadły o połowę lub więcej względem jej najlepszego tygodnia w okresie. Ten tydzień musi mieć co najmniej 5 cytowań w 3 dni. Cytowania porównuje się na odpowiedź, więc mniej promptów lub pominięte śledzenie nie liczą się jako spadek, a dni bez śledzenia są pomijane. Strony cytowane po raz pierwszy w ostatnich 14 dniach śledzenia są nowe i nie są oceniane. Zatrzymana: brak cytowań w ostatnich 7 dniach śledzenia. Odczytywane z cytowań, które Ansvisor już przechowuje.",
+      "window": {
+        "widened": "Pokazujemy ostatnie 28 dni: krótszy okres nie wystarczy, by zobaczyć spadek.",
+        "capped": "Pokazujemy ostatnie 90 dni."
+      },
+      "promptFilter": "Spadek dotyczy wszystkich promptów",
+      "promptFilterBody": "Usuń filtr promptu, aby zobaczyć, które strony straciły cytowania.",
+      "notEnoughDays": "Za mało dni śledzenia",
+      "notEnoughDaysBody": "Spadek porównuje dwa tygodnie śledzenia. Wróć po 14 dniach śledzenia lub wybierz dłuższy okres.",
+      "empty": "Żadna strona nie straciła cytowań w tym okresie",
+      "emptyBody": "Każda strona, którą AI cytowała co najmniej 5 razy w tygodniu, nadal jest cytowana w co najmniej połowie tego tempa. Wybierz 90 dni, aby spojrzeć dalej wstecz.",
+      "columns": {
+        "page": "Strona",
+        "peak": "Szczyt",
+        "lastCited": "Ostatnie cytowanie",
+        "daily": "Ostatnie 30 dni",
+        "decline": "Spadek",
+        "status": "Status"
+      },
+      "peakWeek": "{count} w tym tygodniu",
+      "daysAgo": "{count, plural, =0 {dziś} one {# dzień temu} other {# dni temu}}",
+      "inDays": "{count, plural, =0 {tego samego dnia} one {w # dzień} other {w # dni}}",
+      "overDays": "{count, plural, one {w ciągu # dnia} other {w ciągu # dni}}",
+      "openPage": "Otwórz stronę"
     }
   },
   "shopping": {

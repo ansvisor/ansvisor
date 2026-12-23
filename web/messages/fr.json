@@ -21160,6 +21160,50 @@
         "emptyBody": "Les réponses de l'IA n'ont cité aucune vidéo YouTube sur cette période. Essayez une période plus longue ou une autre plateforme.",
         "pagesEmpty": "Aucune chaîne ni page YouTube citée pour ces filtres"
       }
+    },
+    "decay": {
+      "tab": "Déclin",
+      "readError": "Impossible de charger le déclin des citations",
+      "filter": {
+        "all": "Toutes les pages",
+        "you": "Les vôtres",
+        "competitor": "Concurrents"
+      },
+      "owner": {
+        "you": "La vôtre",
+        "competitor": "Concurrent",
+        "other": "Tiers"
+      },
+      "status": {
+        "stopped": "Arrêtée",
+        "fading": "En baisse"
+      },
+      "summary": "{pages, plural, one {# page a perdu} other {# pages ont perdu}} des citations · {yours} à vous · {lost, plural, one {# citation} other {# citations}} de moins par semaine",
+      "summaryNone": "Aucune page n'a perdu de citations",
+      "method": "Une page apparaît quand ses citations ont baissé de moitié ou plus par rapport à sa meilleure semaine de la période. Cette semaine doit compter au moins 5 citations sur 3 jours. Les citations sont comparées par réponse : moins de prompts ou un suivi manqué ne comptent pas comme une baisse, et les jours sans suivi sont ignorés. Les pages citées pour la première fois dans les 14 derniers jours de suivi sont nouvelles et ne sont pas jugées. Arrêtée : aucune citation sur les 7 derniers jours de suivi. Lu à partir des citations déjà enregistrées par Ansvisor.",
+      "window": {
+        "widened": "Affichage des 28 derniers jours : une période plus courte ne suffit pas pour voir une baisse.",
+        "capped": "Affichage des 90 derniers jours."
+      },
+      "promptFilter": "Le déclin porte sur tous les prompts",
+      "promptFilterBody": "Retirez le filtre de prompt pour voir les pages qui ont perdu des citations.",
+      "notEnoughDays": "Pas encore assez de jours de suivi",
+      "notEnoughDaysBody": "Le déclin compare deux semaines de suivi. Revenez après 14 jours de suivi ou choisissez une période plus longue.",
+      "empty": "Aucune page n'a perdu de citations sur cette période",
+      "emptyBody": "Chaque page citée au moins 5 fois en une semaine par l'IA l'est encore à au moins la moitié de ce rythme. Essayez 90 jours pour remonter plus loin.",
+      "columns": {
+        "page": "Page",
+        "peak": "Pic",
+        "lastCited": "Dernière citation",
+        "daily": "30 derniers jours",
+        "decline": "Baisse",
+        "status": "Statut"
+      },
+      "peakWeek": "{count} cette semaine-là",
+      "daysAgo": "{count, plural, =0 {aujourd'hui} one {il y a # jour} other {il y a # jours}}",
+      "inDays": "{count, plural, =0 {le même jour} one {en # jour} other {en # jours}}",
+      "overDays": "{count, plural, one {sur # jour} other {sur # jours}}",
+      "openPage": "Ouvrir la page"
     }
   },
   "shopping": {

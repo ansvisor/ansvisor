@@ -21151,6 +21151,50 @@
         "emptyBody": "Las respuestas de IA no citaron ningún vídeo de YouTube en este periodo. Prueba un periodo más largo u otra plataforma.",
         "pagesEmpty": "No hay canales ni páginas de YouTube citados con estos filtros"
       }
+    },
+    "decay": {
+      "tab": "Declive",
+      "readError": "No se pudo cargar el declive de citas",
+      "filter": {
+        "all": "Todas las páginas",
+        "you": "Tuyas",
+        "competitor": "Competidores"
+      },
+      "owner": {
+        "you": "Tuya",
+        "competitor": "Competidor",
+        "other": "Terceros"
+      },
+      "status": {
+        "stopped": "Detenida",
+        "fading": "En descenso"
+      },
+      "summary": "{pages, plural, one {# página perdió} other {# páginas perdieron}} citas · {yours} tuyas · {lost, plural, one {# cita} other {# citas}} menos por semana",
+      "summaryNone": "Ninguna página perdió citas",
+      "method": "Una página aparece cuando sus citas cayeron a la mitad o más respecto a su mejor semana del periodo. Esa semana necesita al menos 5 citas en 3 días. Las citas se comparan por respuesta, así que menos prompts o una ejecución perdida no cuentan como caída, y se omiten los días sin seguimiento. Las páginas citadas por primera vez en los últimos 14 días de seguimiento son nuevas y no se evalúan. Detenida: sin citas en los últimos 7 días de seguimiento. Se lee de las citas que Ansvisor ya guarda.",
+      "window": {
+        "widened": "Mostrando los últimos 28 días: un periodo más corto no basta para ver una caída.",
+        "capped": "Mostrando los últimos 90 días."
+      },
+      "promptFilter": "El declive mira todos los prompts",
+      "promptFilterBody": "Quita el filtro de prompt para ver qué páginas perdieron citas.",
+      "notEnoughDays": "Aún no hay suficientes días de seguimiento",
+      "notEnoughDaysBody": "El declive compara dos semanas de seguimiento. Vuelve tras 14 días de seguimiento o elige un periodo más largo.",
+      "empty": "Ninguna página perdió citas en este periodo",
+      "emptyBody": "Toda página que la IA citó al menos 5 veces en una semana sigue citada a la mitad de ese ritmo o más. Prueba 90 días para mirar más atrás.",
+      "columns": {
+        "page": "Página",
+        "peak": "Pico",
+        "lastCited": "Última cita",
+        "daily": "Últimos 30 días",
+        "decline": "Caída",
+        "status": "Estado"
+      },
+      "peakWeek": "{count} esa semana",
+      "daysAgo": "{count, plural, =0 {hoy} one {hace # día} other {hace # días}}",
+      "inDays": "{count, plural, =0 {el mismo día} one {en # día} other {en # días}}",
+      "overDays": "{count, plural, one {en # día} other {en # días}}",
+      "openPage": "Abrir la página"
     }
   },
   "shopping": {

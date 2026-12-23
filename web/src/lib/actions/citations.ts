@@ -29,6 +29,17 @@ import {
   type YoutubePage,
   type YoutubeVideo,
 } from '@/lib/citations/youtube';
+import {
+  compareDecay,
+  dailySeries,
+  decayDayWindow,
+  fillDays,
+  hasEnoughTrackingDays,
+  pageDecay,
+  type DecayDay,
+  type DecayResult,
+  type DecayWindow,
+} from '@/lib/citations/decay';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1090,6 +1101,142 @@ export async function getCitationYoutubePrompts(
   return [...prompts.values()]
     .sort((a, b) => b.answers - a.answers || a.promptText.localeCompare(b.promptText))
     .slice(0, YOUTUBE_PROMPT_LIMIT);
+}
+
+// ─── Citation decay (#3648) ───────────────────────────────────────────────────
+
+/** Who a decaying page belongs to. */
+export type CitationDecayOwner = 'you' | 'competitor' | 'other';
+
+export interface CitationDecayPage extends DecayResult {
+  url: string;
+  domain: string;
+  title: string | null;
+  owner: CitationDecayOwner;
+  /** The competitor's name, for owner 'competitor'. */
+  competitor: string | null;
+  /** Daily citations over the last 30 days of the period; null where no run. */
+  daily: (number | null)[];
+  /** The peak day's index in `daily`, or -1 when it is older. */
+  peakIndex: number;
+}
+
+export interface CitationDecay {
+  /**
+   * 'ok', or why the rule can't judge: a single-prompt filter (the daily
+   * rollups carry no prompt) or too few tracking days.
+   */
+  status: 'ok' | 'promptFilter' | 'notEnoughDays';
+  window: DecayWindow;
+  pages: CitationDecayPage[];
+  totals: {
+    pages: number;
+    yours: number;
+    /** Citations a week fewer than at each page's peak, summed. */
+    lostPerWeek: number;
+  };
+}
+
+/** Pages read for the rule: past them a page never had 5 citations to lose. */
+const DECAY_URL_LIMIT = 1000;
+
+/**
+ * Citations › Decay (#3648): the cited pages whose citations fell over the
+ * period, with the day they peaked, the last day they were cited and how fast
+ * they declined. The daily rollups are read through citation_url_decay
+ * (00667), as the member: the function checks the brand is theirs. The rule
+ * (lib/citations/decay.ts) runs here. No fetching and no model.
+ */
+export async function getCitationDecay(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationDecay> {
+  const window = decayDayWindow(filters);
+  const empty = (status: CitationDecay['status']): CitationDecay => ({
+    status,
+    window,
+    pages: [],
+    totals: { pages: 0, yours: 0, lostPerWeek: 0 },
+  });
+  if (filters.promptIds && filters.promptIds.length > 0) return empty('promptFilter');
+
+  const supabase = await dbClient();
+  const [{ data: brandDomainRows }, { data: competitorRows }, merged, decayRes] = await Promise.all([
+    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+    supabase.from('competitors').select('name, domain').eq('brand_id', brandId),
+    mergedCompetitorDomains(supabase, brandId),
+    supabase.rpc('citation_url_decay', {
+      p_brand_id: brandId,
+      p_day_from: window.dayFrom,
+      p_day_to: window.dayTo,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+      p_limit: DECAY_URL_LIMIT,
+    }),
+  ]);
+  if (decayRes.error) throw new Error(decayRes.error.message);
+  const data = (decayRes.data ?? { days: [], urls: [] }) as {
+    days: DecayDay[];
+    urls: {
+      url: string;
+      domain: string;
+      title: string | null;
+      days: string[];
+      counts: number[];
+    }[];
+  };
+
+  const days = fillDays(window.dayFrom, window.dayTo, data.days ?? []);
+  if (!hasEnoughTrackingDays(days)) return empty('notEnoughDays');
+
+  const brandDomains = (brandDomainRows ?? [])
+    .map((r) => normalizeDomain((r as { domain: string }).domain))
+    .filter(Boolean);
+  const competitors = ((competitorRows ?? []) as { name: string | null; domain: string | null }[])
+    .map((c) => ({ name: (c.name || '').trim() || null, domain: normalizeDomain(c.domain) }))
+    .filter((c) => c.domain);
+  const classifyCtx = {
+    brandDomains,
+    competitorDomains: [...competitors.map((c) => c.domain), ...merged.map(normalizeDomain)].filter(
+      Boolean,
+    ),
+  };
+  const competitorName = (domain: string) =>
+    competitors.find((c) => domain === c.domain || domain.endsWith(`.${c.domain}`))?.name ?? null;
+
+  const pages: CitationDecayPage[] = [];
+  for (const row of data.urls ?? []) {
+    const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
+    const decay = pageDecay(days, cited);
+    if (!decay) continue;
+    const domain = normalizeDomain(row.domain);
+    const category = classifyDomain(domain, classifyCtx);
+    const owner: CitationDecayOwner =
+      category === 'you' ? 'you' : category === 'competitor' ? 'competitor' : 'other';
+    pages.push({
+      ...decay,
+      url: row.url,
+      domain,
+      title: row.title,
+      owner,
+      competitor: owner === 'competitor' ? competitorName(domain) : null,
+      daily: dailySeries(days, cited),
+      peakIndex: days.slice(-30).findIndex((d) => d.day === decay.peakDay),
+    });
+  }
+  pages.sort(compareDecay);
+
+  return {
+    status: 'ok',
+    window,
+    pages,
+    totals: {
+      pages: pages.length,
+      yours: pages.filter((p) => p.owner === 'you').length,
+      lostPerWeek: pages.reduce((sum, p) => sum + p.peakCitations - p.nowCitations, 0),
+    },
+  };
 }
 
 // ─── Existence check (#485) ───────────────────────────────────────────────────
