@@ -582,13 +582,17 @@ describe("server.js's mount", () => {
       .map((line) => line.trim())
       .filter((line) => /^app\.use\(.*\broutes\);$/.test(line));
     expect(mounts).toEqual([
-      "app.use('/api', requestScope, Middleware.decodeToken.bind(Middleware), refuseDemoBrandWrites, requireActiveSubscription, routes);",
+      "app.use('/api', requestScope, Middleware.decodeToken.bind(Middleware), refuseDemoBrandWrites, requireActiveSubscription, refuseCustomRoleWrites, routes);",
     ]);
     expect(source).toMatch(
       /import \{[^}]*\brefuseDemoBrandWrites\b[^}]*\} from '\.\/middleware\/demo-brand\.js';/,
     );
     expect(source).toMatch(
       /import \{ requireActiveSubscription \} from '\.\/middleware\/subscription\.js';/,
+    );
+    // A custom role's permissions (00670), last: after the plan, before any route.
+    expect(source).toMatch(
+      /import \{ refuseCustomRoleWrites \} from '\.\/middleware\/custom-role\.js';/,
     );
     expect(source).toMatch(/app\.use\('\/webhooks\/content-drafts', /);
   });
