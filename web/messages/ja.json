@@ -11316,6 +11316,22 @@
       "notScoredTitle": "スコア対象外",
       "notScored": "{signals}：参考情報としてのみ表示されています。"
     },
+    "comparison": {
+      "title": "前回と比較",
+      "improved": "改善",
+      "worse": "悪化",
+      "added": "新しいシグナル",
+      "applicability": "適用対象が変更",
+      "unchanged": "変更なし",
+      "missing": "前回は未チェック",
+      "none": "ステータスが変わったシグナルはありません。",
+      "before": "前回の結果",
+      "after": "現在の結果",
+      "fail": "不合格",
+      "warn": "警告",
+      "na": "対象外",
+      "pass": "合格"
+    },
     "signalsEvaluated": "件のシグナルを評価済み",
     "recent": {
       "question": "{minutes}分前に監査されました。前回の結果を開きますか、それとも再監査しますか？",

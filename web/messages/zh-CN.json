@@ -11265,6 +11265,22 @@
       "notScoredTitle": "未计入得分",
       "notScored": "{signals}：仅供参考。"
     },
+    "comparison": {
+      "title": "与上次比较",
+      "improved": "已改善",
+      "worse": "变差",
+      "added": "新信号",
+      "applicability": "适用性已变化",
+      "unchanged": "未变化",
+      "missing": "之前未检查",
+      "none": "没有信号状态发生变化。",
+      "before": "上次结果",
+      "after": "当前结果",
+      "fail": "未通过",
+      "warn": "警告",
+      "na": "不适用",
+      "pass": "通过"
+    },
     "signalsEvaluated": "项评估信号",
     "recent": {
       "question": "已于 {minutes} 分钟前审计。是否直接打开或重新审计？",

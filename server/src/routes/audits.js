@@ -2009,12 +2009,15 @@ router.get('/:id', async (req, res) => {
       req.log.warn({ err, auditId: id }, 'previous audit report read failed');
       return null;
     });
-    const previousSignals =
-      earlier?.audit_signal_results?.map((row) => ({
-        key: row.signal_key,
-        status: row.status,
-        score: row.score == null ? null : Number(row.score),
-      })) ?? null;
+    // An earlier audit without stored signal rows has nothing to compare:
+    // null, not [], so the report doesn't call every check new.
+    const previousSignals = earlier?.audit_signal_results?.length
+      ? earlier.audit_signal_results.map((row) => ({
+          key: row.signal_key,
+          status: row.status,
+          score: row.score == null ? null : Number(row.score),
+        }))
+      : null;
     const citationDrop =
       audit.google_eligibility?.mainHash && earlier
         ? await auditCitationDrop(audit, earlier).catch((err) => {

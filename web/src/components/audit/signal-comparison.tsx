@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRubricText } from '@/hooks/use-rubric-text';
 import { compareSignals } from '@/lib/audit/compare-signals';
@@ -56,9 +57,7 @@ export function SignalComparison({
             <span className="flex flex-wrap items-center gap-2 text-xs">
               <span className="sr-only">{t('before')}</span>
               <Verdict value={before} />
-              <span aria-hidden className="text-muted-foreground">
-                →
-              </span>
+              <ArrowRight aria-hidden className="text-muted-foreground size-3.5 rtl:rotate-180" />
               <span className="sr-only">{t('after')}</span>
               <Verdict value={after} />
             </span>

@@ -11317,6 +11317,22 @@
       "notScoredTitle": "Niet meegerekend in de score",
       "notScored": "{signals}: alleen ter informatie weergegeven."
     },
+    "comparison": {
+      "title": "Vergelijken met vorige",
+      "improved": "Verbeterd",
+      "worse": "Verslechterd",
+      "added": "Nieuwe signalen",
+      "applicability": "Toepasbaarheid gewijzigd",
+      "unchanged": "Ongewijzigd",
+      "missing": "Niet eerder gecontroleerd",
+      "none": "Geen signaalstatus is gewijzigd.",
+      "before": "Vorig resultaat",
+      "after": "Huidig resultaat",
+      "fail": "Niet geslaagd",
+      "warn": "Waarschuwing",
+      "na": "Niet van toepassing",
+      "pass": "Geslaagd"
+    },
     "signalsEvaluated": "signalen beoordeeld",
     "recent": {
       "question": "{minutes} min geleden gecontroleerd. Openen of opnieuw controleren?",

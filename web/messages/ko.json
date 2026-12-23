@@ -11292,6 +11292,22 @@
       "notScoredTitle": "점수 미반영",
       "notScored": "{signals}: 참고용으로만 표시됩니다."
     },
+    "comparison": {
+      "title": "이전 결과와 비교",
+      "improved": "개선됨",
+      "worse": "악화됨",
+      "added": "새 신호",
+      "applicability": "적용 여부 변경",
+      "unchanged": "변경 없음",
+      "missing": "이전에 확인 안 됨",
+      "none": "상태가 바뀐 신호가 없습니다.",
+      "before": "이전 결과",
+      "after": "현재 결과",
+      "fail": "실패",
+      "warn": "경고",
+      "na": "해당 없음",
+      "pass": "통과"
+    },
     "signalsEvaluated": "개의 시그널 평가됨",
     "recent": {
       "question": "{minutes}분 전에 감사했습니다. 기존 결과를 열까요, 아니면 다시 감사할까요?",

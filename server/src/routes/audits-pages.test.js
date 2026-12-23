@@ -455,6 +455,13 @@ describe('GET /api/audits/:id', () => {
     expect((await (await fetch(baseUrl + '/p1')).json()).audit.previousSignals).toBeNull();
   });
 
+  it('sends no comparison when the earlier audit has no stored signal rows', async () => {
+    signals = [{ audit_id: 'p2', signal_key: 'speed', status: 'pass', score: 1 }];
+    const { audit: report } = await (await fetch(baseUrl + '/p2')).json();
+    expect(report.previousScore).toBe(0.58);
+    expect(report.previousSignals).toBeNull();
+  });
+
   it('requires access before returning a comparison', async () => {
     brandAccess = async () => {
       throw Object.assign(new Error('Denied'), { status: 403 });

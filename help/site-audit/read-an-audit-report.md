@@ -19,7 +19,7 @@ The gauge shows the page's score out of 100 and a grade: **Good** (70 and above)
 
 ## Compare with previous
 
-Open **Compare with previous** to see which checks improved or got worse since the last comparable audit of this page. Each row shows the earlier result on the left and the current one on the right. A new check says **Not checked before**. Checks that became applicable or stopped applying appear separately. Expand **Unchanged** to see checks with the same status, even if their scores moved.
+Open **Compare with previous** to see which checks improved or got worse since the last comparable audit of this page. Each row shows the earlier result, then the current one. A new check says **Not checked before**. Checks that became applicable or stopped applying appear separately. Expand **Unchanged** to see checks with the same status, even if their scores moved.
 
 The comparison uses saved results. It does not visit the page or use another audit credit. Only checks in the current report appear.
 
