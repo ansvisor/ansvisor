@@ -6325,6 +6325,7 @@
         "first days",
         "first answers arriving",
         "first run progress",
+        "new answers arriving",
         "answers per platform",
         "progress bar",
         "segments",
@@ -6474,6 +6475,10 @@
         {
           "heading": "Track new prompts now",
           "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears. During a new brand's first run, the line is hidden; the rows fill in as answers come in.\n\nThe line then says **Tracking N prompts now**. Their rows say **Arriving now** and fill in as answers come in, also after you refresh the page. **See answers** opens **Visibility**, which counts the answers as they arrive. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either."
+        },
+        {
+          "heading": "New answers as they arrive",
+          "text": "While the prompts you tracked with **Track now** get their answers, a line above the table says **New answers are arriving**, with how many of them are in. Under it, the same bar as a new brand's first run has one segment per platform, and each fills as that platform answers those prompts. The line goes away once every platform has answered them all."
         },
         {
           "heading": "Once a day",

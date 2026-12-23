@@ -159,7 +159,7 @@ import { FirstResultsLine } from '@/components/prompts/first-results-line';
 import { getFirstResults } from '@/lib/actions/first-results';
 import { fixFirst, inFirstDays, type FirstResults, type PromptLeader } from '@/lib/first-results';
 import { useJustIn } from '@/hooks/use-just-in';
-import { platformFill } from '@/lib/first-run-fill';
+import { fillDone, fillProgress, platformFill } from '@/lib/first-run-fill';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -2193,6 +2193,18 @@ export default function PromptsPage() {
       firstRun && !firstRun.queued && !server ? platformFill(allPrompts, positions) : undefined,
     [firstRun, server, allPrompts, positions],
   );
+  // New prompts tracked with Track now, while their answers land: the same
+  // strip and bar as the first run, "New answers are arriving (3 of 12)",
+  // counting those prompts' answers only. Gone once every platform has all
+  // of them, or when they stop being said to be arriving.
+  const newAnswersPlatforms = useMemo(() => {
+    if (firstRun || server || trackNow.askedIds.size === 0) return undefined;
+    const fill = platformFill(
+      allPrompts.filter((p) => trackNow.askedIds.has(p.id)),
+      positions,
+    );
+    return fill.length > 0 && !fillDone(fill) ? fill : undefined;
+  }, [firstRun, server, trackNow.askedIds, allPrompts, positions]);
   const startTrackNow = guard((ids: string[]) => void trackNow.start(ids), {
     action: tActions('trackPrompts'),
   });
@@ -2551,6 +2563,18 @@ export default function PromptsPage() {
               )}
               {firstRun && promptCount > 0 && (
                 <FirstRunEmptyState run={firstRun} live platforms={firstRunPlatforms} />
+              )}
+              {newAnswersPlatforms && (
+                <FirstRunEmptyState
+                  run={{
+                    queued: false,
+                    progress: fillProgress(newAnswersPlatforms),
+                    left: null,
+                    first: false,
+                  }}
+                  live
+                  platforms={newAnswersPlatforms}
+                />
               )}
               {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && (
                 <FirstResultsLine

@@ -24,7 +24,8 @@ export type ArrivingRun = Pick<FirstRun, 'queued' | 'progress' | 'left'> & { fir
  * useFirstRun, the same reading as the Action Center's line, or from
  * Visibility's run (`first` false: "New answers are arriving (3 of 40)").
  * `live`: the page shows the answers as they land (Tracked Prompts), so it
- * says so in place of "This fills in when tracking finishes."
+ * says so in place of "This fills in when tracking finishes." or "The
+ * numbers here update when tracking finishes."
  * `platforms`: each platform's answers in so far (platformFill), shown as a
  * bar of one segment per platform (SegmentedProgress), its explanation
  * behind an (i); it keeps its room from the start, so the page below doesn't
@@ -67,7 +68,7 @@ export function FirstRunEmptyState({
             .
           </span>{' '}
           <span className="text-muted-foreground">
-            {t(first ? (live ? 'fillsLive' : 'fillsIn') : 'updates')}
+            {t(live ? 'fillsLive' : first ? 'fillsIn' : 'updates')}
           </span>
           {platforms && (
             <InfoTip label={t('segmentsLabel')} text={t('segmentsHint')} className="ms-1.5" />
