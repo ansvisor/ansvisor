@@ -22918,7 +22918,7 @@
     "rolesAccess": "Ruoli e accessi",
     "teamRolesAccess": "Team, ruoli e accessi",
     "teamViews": {
-      "sso": "Accesso (SSO)",
+      "sso": "Accesso e sicurezza",
       "label": "Viste del team",
       "members": "Membri",
       "roles": "Ruoli e permessi",
@@ -23160,7 +23160,8 @@
         "brand": "Brand",
         "prompt": "Prompt",
         "cms": "CMS",
-        "data": "Esportazione dati"
+        "data": "Esportazione dati",
+        "security": "Sicurezza"
       },
       "columns": {
         "when": "Quando",
@@ -23214,7 +23215,20 @@
           "drafts_sent": "Ha inviato {count, plural, one {# pagina} other {# pagine}} a {provider}",
           "connected": "Ha collegato {provider}",
           "disconnected": "Ha scollegato {provider}"
+        },
+        "security": {
+          "ip_allowlist_enabled": "Ha attivato l’elenco di IP consentiti",
+          "ip_allowlist_disabled": "Ha disattivato l’elenco di IP consentiti",
+          "ip_rule_added": "Ha aggiunto un indirizzo IP consentito",
+          "ip_rule_removed": "Ha rimosso un indirizzo IP consentito",
+          "ip_refused": "È stato rifiutato da una rete esterna all’elenco di IP consentiti"
         }
+      },
+      "rangesCount": "{count, plural, one {# indirizzo} other {# indirizzi}}",
+      "via": {
+        "dashboard": "Dalla dashboard",
+        "api": "Tramite la Public API",
+        "mcp": "Tramite MCP"
       }
     },
     "content": {
@@ -25446,7 +25460,65 @@
     "integrations_gaMappingDescription": "Scegli da quale proprietà GA4 provengono i dati di ogni brand. I brand il cui dominio corrisponde al flusso di dati web di una proprietà vengono associati automaticamente.",
     "integrations_gaNoProperties": "L'account collegato non ha proprietà GA4. Creane una in Google Analytics, poi riprova.",
     "integrations_propertySaveFailed": "Impossibile salvare la proprietà. Riprova.",
-    "integrations_propertiesLoadFailed": "Impossibile caricare le proprietà."
+    "integrations_propertiesLoadFailed": "Impossibile caricare le proprietà.",
+    "ipAllowlist": {
+      "title": "Indirizzi IP consentiti",
+      "planOnly": "Fai in modo che il tuo spazio di lavoro si apra solo dalla rete del tuo ufficio o dalla tua VPN: la dashboard, la Public API e MCP. È incluso nel piano Enterprise.",
+      "contactSales": "Contatta le vendite",
+      "on": "Attiva",
+      "description": "Quando è attiva, il tuo spazio di lavoro si apre solo da questi indirizzi: la dashboard, la Public API e MCP. Chi si trova su un’altra rete vede una pagina “accesso chiuso” e una chiave API riceve una risposta 403.",
+      "enforce": "Consenti l’accesso solo da questi indirizzi",
+      "enforceHint": "Prima di attivarla, il tuo indirizzo IP attuale deve essere nell’elenco, così non rimani bloccato fuori.",
+      "refusedLine": "{count, plural, =0 {Nessuna richiesta rifiutata negli ultimi 7 giorni.} one {# richiesta rifiutata negli ultimi 7 giorni.} other {# richieste rifiutate negli ultimi 7 giorni.}} <link>Vedile nel registro attività</link>",
+      "notListed": "Il tuo indirizzo IP attuale ({ip}) non è nell’elenco. Se la attivassi, rimarresti bloccato fuori anche tu. Aggiungilo prima con “Aggiungi il mio IP”.",
+      "unknownIp": "Ansvisor non riesce a leggere il tuo indirizzo IP su questo server, quindi l’elenco non può essere attivato. Un’installazione self-hosted imposta TRUSTED_CLIENT_IP_HEADER (vedi la documentazione).",
+      "yourIp": "Il tuo indirizzo IP attuale:",
+      "inList": "Nell’elenco",
+      "addMyIp": "Aggiungi il mio IP",
+      "myIpLabel": "Il mio IP",
+      "columns": {
+        "address": "Indirizzo IP o intervallo",
+        "label": "Etichetta",
+        "addedBy": "Aggiunto da",
+        "actions": "Azioni"
+      },
+      "youAreHere": "Sei qui",
+      "remove": "Rimuovi {address}",
+      "empty": "Ancora nessun indirizzo. Aggiungi l’indirizzo IP pubblico del tuo ufficio o della tua VPN.",
+      "addressPlaceholder": "203.0.113.7 o 203.0.113.0/24",
+      "labelPlaceholder": "Etichetta (es. Sede centrale)",
+      "add": "Aggiungi",
+      "added": "Indirizzo aggiunto",
+      "turnedOn": "L’accesso ora è limitato a questi indirizzi",
+      "turnedOff": "L’elenco di IP consentiti è disattivato",
+      "note": "Scrivi un indirizzo (203.0.113.7) o un intervallo CIDR (203.0.113.0/24, 2001:db8::/32), fino a 100. Anche le chiavi API usate in strumenti come Zapier o n8n funzionano solo da questi indirizzi. SCIM, l’accesso e le e-mail di Ansvisor non sono interessati. Una modifica raggiunge tutti i server entro 30 secondi.",
+      "confirm": {
+        "title": "Limitare l’accesso a questi indirizzi?",
+        "description": "Chiunque si trovi su una rete non presente nell’elenco, comprese le persone già connesse, vedrà la pagina “accesso chiuso” al prossimo clic. Le chiavi API e le connessioni MCP usate da altrove iniziano a ricevere una risposta 403.",
+        "yourIp": "Il tuo IP {ip} → {entry}",
+        "count": "{count, plural, one {# indirizzo} other {# indirizzi}} · Registrato nel registro attività.",
+        "cancel": "Annulla",
+        "submit": "Limita l’accesso"
+      },
+      "selfRefused": {
+        "title": "Questa voce non può essere rimossa",
+        "description": "Al momento sei connesso tramite {address}. Rimuoverla ti bloccherebbe fuori. Disattiva prima l’elenco, oppure rimuovila da un’altra rete presente nell’elenco.",
+        "ok": "Ho capito"
+      },
+      "errors": {
+        "failed": "Qualcosa è andato storto. Riprova.",
+        "plan": "L’elenco di IP consentiti è incluso nel piano Enterprise.",
+        "invalid": "Non è un indirizzo IP o un intervallo valido. Esempi: 203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "Questo intervallo comprende tutti gli indirizzi. Aggiungi l’intervallo specifico del tuo ufficio o della tua VPN.",
+        "duplicate": "Questo indirizzo è già nell’elenco.",
+        "limit": "L’elenco contiene fino a 100 indirizzi.",
+        "empty": "Aggiungi prima almeno un indirizzo.",
+        "unknown_ip": "Ansvisor non riesce a leggere il tuo indirizzo IP, quindi l’elenco non può essere attivato.",
+        "not_listed": "Il tuo indirizzo IP attuale non è nell’elenco. Aggiungilo prima.",
+        "self": "Questa voce è quella con cui sei connesso. Rimuoverla ti bloccherebbe fuori.",
+        "not_found": "Questo indirizzo non è più nell’elenco."
+      }
+    }
   },
   "brands": {
     "title": "Brand",
@@ -27305,5 +27377,15 @@
       "done": "{brand} ora è uno dei tuoi brand.",
       "failed": "Impossibile convertire il progetto pitch. Riprova."
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "Accesso chiuso da questa rete",
+    "title": "Accesso chiuso da questa rete",
+    "subtitle": "<strong>{workspace}</strong> si apre solo dalle reti consentite dalla tua azienda.",
+    "yourWorkspace": "Il tuo spazio di lavoro",
+    "yourIp": "Il tuo indirizzo IP attuale",
+    "unknownIp": "Sconosciuto",
+    "help": "Collegati alla VPN della tua azienda e riprova. Se hai bisogno di lavorare da questa rete, chiedi all’amministratore del tuo spazio di lavoro di aggiungere l’indirizzo qui sopra.",
+    "retry": "Riprova"
   }
 }

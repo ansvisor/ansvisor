@@ -4,14 +4,14 @@ route: /dashboard/settings/team
 keywords: [sso, saml, company sign-in, only company sign-in, enforce sso, okta, entra id, google workspace, default role]
 synonyms: [require sso, force company login, turn off passwords for my team, new people role sso, who can still log in with a password]
 plan: enterprise
-updated: 2026-12-16
+updated: 2026-12-23
 last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.4.0
 approved: false
 sources: [web/messages/en.json]
 ---
-With company sign-in, your team signs in to Ansvisor through your company's identity provider (Okta, Microsoft Entra ID, Google Workspace or another SAML 2.0 system). Admins manage it in **Settings › Team & access › Sign-in (SSO)**.
+With company sign-in, your team signs in to Ansvisor through your company's identity provider (Okta, Microsoft Entra ID, Google Workspace or another SAML 2.0 system). Admins manage it in **Settings › Team & access › Sign-in & security**.
 
 ## Connecting it
 

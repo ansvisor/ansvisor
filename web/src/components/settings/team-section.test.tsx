@@ -33,6 +33,15 @@ const ssoSettings = vi.hoisted(() => ({
   saveSsoSettings: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/sso-settings', () => ssoSettings);
+// The IP allowlist (00678): in the same tab, for the same Admins.
+const ipAllowlist = vi.hoisted(() => ({
+  getIpAllowlistSettings: vi.fn(async (): Promise<unknown> => null),
+  addIpRule: vi.fn(async () => ({ ok: true })),
+  removeIpRule: vi.fn(async () => ({ ok: true })),
+  enableIpAllowlist: vi.fn(async () => ({ ok: true })),
+  disableIpAllowlist: vi.fn(async () => ({ ok: true })),
+}));
+vi.mock('@/lib/actions/ip-allowlist', () => ipAllowlist);
 // Provisioning (SCIM, 00674): its tab shows on the same plans.
 const scimSettings = vi.hoisted(() => ({
   getScimSettings: vi.fn(async (): Promise<unknown> => null),
@@ -716,11 +725,11 @@ describe('TeamSection: company sign-in (00639)', () => {
     brands: [{ id: 'b1', name: 'Acme' }],
   };
 
-  it('shows Sign-in (SSO) to an Admin of a plan with it, and saves Only company sign-in', async () => {
+  it('shows Sign-in & security to an Admin of a plan with it, and saves Only company sign-in', async () => {
     ssoSettings.getSsoSettings.mockResolvedValue(SSO);
     await render(false, true);
     const tab = [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-      (el) => el.textContent === 'Sign-in (SSO)',
+      (el) => el.textContent === 'Sign-in & security',
     )!;
     await act(async () => {
       tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
@@ -743,7 +752,32 @@ describe('TeamSection: company sign-in (00639)', () => {
     ssoSettings.getSsoSettings.mockResolvedValue({ ...SSO, allowed: false });
     await render(false, true);
     const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
-    expect(tabs.some((text) => text?.includes('SSO'))).toBe(false);
+    expect(tabs.some((text) => text?.includes('Sign-in'))).toBe(false);
+  });
+
+  it('shows the tab for the IP allowlist alone, on a plan with it', async () => {
+    ipAllowlist.getIpAllowlistSettings.mockResolvedValue({
+      allowed: true,
+      enabled: false,
+      rules: [],
+      yourIp: '203.0.113.7',
+      yourRange: null,
+      refusedLast7Days: 0,
+    });
+    try {
+      await render(false, true);
+      const tab = [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+        (el) => el.textContent === 'Sign-in & security',
+      )!;
+      await act(async () => {
+        tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        tab.click();
+      });
+      expect(document.body.textContent).toContain('Allowed IP addresses');
+      expect(document.body.textContent).toContain('203.0.113.7');
+    } finally {
+      ipAllowlist.getIpAllowlistSettings.mockResolvedValue(null);
+    }
   });
 });
 

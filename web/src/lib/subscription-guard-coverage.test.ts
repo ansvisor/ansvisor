@@ -48,6 +48,10 @@ const OPEN_ACTIONS: Record<string, string> = {
   'account-exports.ts:retryAccountExport':
     "an Admin starts the workspace's own data export again (portability), under the same one-at-a-time and weekly limits",
   'organization.ts:updateAccountName': "the person's own profile",
+  // Settings › Team & access › Sign-in & security (00678): turning the IP allowlist
+  // off is how a workspace undoes the rule, so it stays open while read-only.
+  'ip-allowlist.ts:disableIpAllowlist':
+    "an Admin turns off the workspace's own IP allowlist (a lock-out's undo), nothing that runs or costs",
   'ga4-events.ts:claimGa4Events':
     "the person's own record of an analytics event handed out (sign_up, trial_start), nothing that runs or costs",
   'organization.ts:updateAccountTimeZone':

@@ -7995,6 +7995,41 @@ export type Database = {
           },
         ]
       }
+      organization_ip_rules: {
+        Row: {
+          cidr: unknown
+          created_at: string
+          created_by: string | null
+          id: string
+          label: string
+          organization_id: string
+        }
+        Insert: {
+          cidr: unknown
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string
+          organization_id: string
+        }
+        Update: {
+          cidr?: unknown
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_ip_rules_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_menu_roles: {
         Row: {
           hidden_sections: string[]
@@ -8041,6 +8076,7 @@ export type Database = {
           contract_plan: string | null
           created_at: string
           id: string
+          ip_allowlist_enabled: boolean
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
           no_card_trial_card_at: string | null
@@ -8073,6 +8109,7 @@ export type Database = {
           contract_plan?: string | null
           created_at?: string
           id?: string
+          ip_allowlist_enabled?: boolean
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null
@@ -8105,6 +8142,7 @@ export type Database = {
           contract_plan?: string | null
           created_at?: string
           id?: string
+          ip_allowlist_enabled?: boolean
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null

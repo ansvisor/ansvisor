@@ -22,6 +22,8 @@ export const SERVER_ACTIVITY_ACTIONS = [
   'cms.draft_sent',
   'cms.connected',
   'cms.disconnected',
+  // A dashboard request refused by the workspace's IP allowlist (00678).
+  'security.ip_refused',
 ];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

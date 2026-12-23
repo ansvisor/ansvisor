@@ -39,6 +39,15 @@ export const ACTIVITY_AREAS = {
   cms: ['cms.draft_sent', 'cms.connected', 'cms.disconnected'],
   // Settings › Organization › Export your data (00642): a package started, and taken.
   data: ['data.export_started', 'data.export_downloaded'],
+  // Settings › Team & access › Sign-in & security: the IP allowlist (00678)
+  // turned on or off, an address added or removed, and a request refused.
+  security: [
+    'security.ip_allowlist_enabled',
+    'security.ip_allowlist_disabled',
+    'security.ip_rule_added',
+    'security.ip_rule_removed',
+    'security.ip_refused',
+  ],
 } as const;
 
 export type ActivityArea = keyof typeof ACTIVITY_AREAS;
@@ -58,7 +67,8 @@ export type ActivityTargetType =
   | 'prompt'
   | 'draft'
   | 'cms'
-  | 'export';
+  | 'export'
+  | 'ip_rule';
 
 export const isActivityAction = (value: string): value is ActivityAction =>
   (ACTIVITY_ACTIONS as readonly string[]).includes(value);

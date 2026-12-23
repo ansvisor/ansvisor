@@ -6,6 +6,9 @@ import { START_PATH, nextFromRequest } from '@/lib/auth-next';
 import { UI_LOCALE_COOKIE, UI_LOCALE_COOKIE_MAX_AGE } from '@/lib/i18n/ui-locale-cookie';
 import { uiLocaleCookieOnSignIn } from '@/lib/i18n/sign-in-locale';
 import { chatAgenticForUser, chatPathOfAgentPath } from '@/lib/chat/legacy-route';
+import { ipAccessForUser, logIpRefusal } from '@/lib/ip-allowlist/access';
+import { clientIpFromHeaders } from '@/lib/ip-allowlist/client-ip';
+import { IP_BLOCKED_PATH, IP_REFUSED_CODE } from '@/lib/ip-allowlist/constants';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -18,6 +21,66 @@ function isProtected(pathname: string): boolean {
 
 function isAuthRoute(pathname: string): boolean {
   return authPathnames.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/**
+ * The app's /api routes the IP allowlist (#3491) leaves to their own checks:
+ * the Public API and MCP check it with their key (lib/mcp-auth.ts); MCP
+ * sign-in, SCIM, cron, the server's internal calls and webhooks come from
+ * other servers; SSO is how a person signs in; the rest are public.
+ */
+const IP_EXEMPT_API_PREFIXES = [
+  '/api/v1',
+  '/api/mcp',
+  '/api/oauth',
+  '/api/scim',
+  '/api/cron',
+  '/api/internal',
+  '/api/auth',
+  '/api/public',
+  '/api/well-known',
+  '/api/stripe/webhook',
+];
+
+function ipExemptApi(pathname: string): boolean {
+  return IP_EXEMPT_API_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** Whether the request carries a Supabase session cookie (sb-<ref>-auth-token, maybe in chunks). */
+function hasSessionCookie(request: NextRequest): boolean {
+  return request.cookies.getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name));
+}
+
+/**
+ * The app's own /api routes, as the dashboard calls them with the person's
+ * session: refused with a 403 when their workspace's IP allowlist doesn't
+ * hold the address the request came from. A route without a session cookie
+ * (an API key, another server) goes on to its own check, untouched.
+ */
+async function apiProxy(request: NextRequest): Promise<NextResponse> {
+  const { pathname } = request.nextUrl;
+  if (ipExemptApi(pathname) || !hasSessionCookie(request)) return NextResponse.next();
+  let session: Awaited<ReturnType<typeof updateSession>>;
+  try {
+    session = await updateSession(request);
+  } catch {
+    // The route reads the session itself and answers 401 without one.
+    return NextResponse.next();
+  }
+  if (session.user) {
+    const access = await ipAccessForUser(session.user.id, clientIpFromHeaders(request.headers));
+    if (!access.allowed) {
+      await logIpRefusal(access, { userId: session.user.id, via: 'dashboard' });
+      return NextResponse.json(
+        {
+          error: "Your workspace doesn't allow access from this network",
+          code: IP_REFUSED_CODE,
+        },
+        { status: 403 },
+      );
+    }
+  }
+  return session.supabaseResponse;
 }
 
 /**
@@ -45,6 +108,8 @@ async function uiLocaleCookieFor(
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith('/api/')) return apiProxy(request);
 
   const pathnameWithoutLocale = pathname.replace(/^\/(en)/, '') || '/';
 
@@ -92,6 +157,37 @@ export async function proxy(request: NextRequest) {
 
   if (isAuthRoute(pathnameWithoutLocale) && user) {
     return NextResponse.redirect(new URL(START_PATH, request.url));
+  }
+
+  // The IP allowlist (#3491): a signed-in person whose workspace limits
+  // where it's opened from, coming from elsewhere, gets the page that says
+  // so; a server action or a page's data request a 403. The page itself,
+  // signing in and signing out stay open.
+  const isRscOrAction = request.headers.has('rsc') || request.headers.has('next-action');
+  if (
+    user &&
+    pathnameWithoutLocale !== IP_BLOCKED_PATH &&
+    (isProtected(pathnameWithoutLocale) || isRscOrAction)
+  ) {
+    const access = await ipAccessForUser(user.id, clientIpFromHeaders(request.headers));
+    if (!access.allowed) {
+      await logIpRefusal(access, { userId: user.id, via: 'dashboard' });
+      if (request.headers.has('next-action')) {
+        return NextResponse.json(
+          {
+            error: "Your workspace doesn't allow access from this network",
+            code: IP_REFUSED_CODE,
+          },
+          { status: 403 },
+        );
+      }
+      const response = NextResponse.redirect(new URL(IP_BLOCKED_PATH, request.url));
+      response.headers.set('Cache-Control', 'no-store');
+      supabaseResponse?.cookies.getAll().forEach((cookie) => {
+        response.cookies.set(cookie.name, cookie.value, cookie);
+      });
+      return response;
+    }
   }
 
   // Agent Chat's old addresses open the new Chat, where it is on for the
@@ -146,7 +242,6 @@ export async function proxy(request: NextRequest) {
     return response;
   };
 
-  const isRscOrAction = request.headers.has('rsc') || request.headers.has('next-action');
   if (isRscOrAction) {
     const needsLocalePrefix = !(pathname === '/en' || pathname.startsWith('/en/'));
     const response = needsLocalePrefix
@@ -174,5 +269,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // Pages; and the app's /api routes, for the IP allowlist only (apiProxy).
+  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)', '/api/:path*'],
 };

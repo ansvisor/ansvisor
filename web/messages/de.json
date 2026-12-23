@@ -22919,7 +22919,7 @@
     "rolesAccess": "Rollen & Zugriff",
     "teamRolesAccess": "Team, Rollen & Zugriff",
     "teamViews": {
-      "sso": "Anmeldung (SSO)",
+      "sso": "Anmeldung & Sicherheit",
       "label": "Team-Ansichten",
       "members": "Mitglieder",
       "roles": "Rollen & Rechte",
@@ -23161,7 +23161,8 @@
         "brand": "Marken",
         "prompt": "Prompts",
         "cms": "CMS",
-        "data": "Datenexport"
+        "data": "Datenexport",
+        "security": "Sicherheit"
       },
       "columns": {
         "when": "Wann",
@@ -23215,7 +23216,20 @@
           "drafts_sent": "{count, plural, one {# Seite} other {# Seiten}} an {provider} gesendet",
           "connected": "{provider} verbunden",
           "disconnected": "{provider} getrennt"
+        },
+        "security": {
+          "ip_allowlist_enabled": "Hat die IP-Zulassungsliste eingeschaltet",
+          "ip_allowlist_disabled": "Hat die IP-Zulassungsliste ausgeschaltet",
+          "ip_rule_added": "Hat eine erlaubte IP-Adresse hinzugefügt",
+          "ip_rule_removed": "Hat eine erlaubte IP-Adresse entfernt",
+          "ip_refused": "Wurde aus einem Netzwerk außerhalb der IP-Zulassungsliste abgelehnt"
         }
+      },
+      "rangesCount": "{count, plural, one {# Adresse} other {# Adressen}}",
+      "via": {
+        "dashboard": "Über das Dashboard",
+        "api": "Über die Public API",
+        "mcp": "Über MCP"
       }
     },
     "content": {
@@ -25447,7 +25461,65 @@
     "integrations_gaMappingDescription": "Wählen Sie, aus welcher GA4-Property die Daten jeder Marke stammen. Marken, deren Domain zum Web-Datenstream einer Property passt, werden automatisch zugeordnet.",
     "integrations_gaNoProperties": "Das verbundene Konto hat keine GA4-Properties. Erstellen Sie zuerst eine in Google Analytics und versuchen Sie es dann erneut.",
     "integrations_propertySaveFailed": "Die Property konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-    "integrations_propertiesLoadFailed": "Die Properties konnten nicht geladen werden."
+    "integrations_propertiesLoadFailed": "Die Properties konnten nicht geladen werden.",
+    "ipAllowlist": {
+      "title": "Erlaubte IP-Adressen",
+      "planOnly": "Lassen Sie Ihren Workspace nur aus Ihrem Büronetzwerk oder per VPN öffnen: das Dashboard, die Public API und MCP. Das ist im Enterprise-Tarif enthalten.",
+      "contactSales": "Vertrieb kontaktieren",
+      "on": "An",
+      "description": "Solange die Liste aktiv ist, lässt sich Ihr Workspace nur von diesen Adressen aus öffnen: das Dashboard, die Public API und MCP. Wer sich in einem anderen Netzwerk befindet, sieht eine Seite „Zugriff gesperrt“, ein API-Schlüssel erhält die Antwort 403.",
+      "enforce": "Zugriff nur von diesen Adressen erlauben",
+      "enforceHint": "Bevor Sie die Liste aktivieren, muss Ihre aktuelle IP-Adresse darin stehen, damit Sie sich nicht aussperren.",
+      "refusedLine": "{count, plural, =0 {In den letzten 7 Tagen wurden keine Anfragen abgelehnt.} one {# Anfrage in den letzten 7 Tagen abgelehnt.} other {# Anfragen in den letzten 7 Tagen abgelehnt.}} <link>Im Aktivitätsprotokoll ansehen</link>",
+      "notListed": "Ihre aktuelle IP-Adresse ({ip}) steht nicht in der Liste. Wenn Sie sie aktivieren, wären auch Sie ausgesperrt. Fügen Sie sie zuerst mit „Meine IP hinzufügen“ hinzu.",
+      "unknownIp": "Ansvisor kann Ihre IP-Adresse auf diesem Server nicht ermitteln, daher lässt sich die Liste nicht aktivieren. Eine selbst gehostete Installation setzt TRUSTED_CLIENT_IP_HEADER (siehe Dokumentation).",
+      "yourIp": "Ihre aktuelle IP-Adresse:",
+      "inList": "In der Liste",
+      "addMyIp": "Meine IP hinzufügen",
+      "myIpLabel": "Meine IP",
+      "columns": {
+        "address": "IP-Adresse oder Bereich",
+        "label": "Bezeichnung",
+        "addedBy": "Hinzugefügt von",
+        "actions": "Aktionen"
+      },
+      "youAreHere": "Sie sind hier",
+      "remove": "{address} entfernen",
+      "empty": "Noch keine Adressen. Fügen Sie die öffentliche IP-Adresse Ihres Büros oder VPNs hinzu.",
+      "addressPlaceholder": "203.0.113.7 oder 203.0.113.0/24",
+      "labelPlaceholder": "Bezeichnung (z. B. Hauptsitz)",
+      "add": "Hinzufügen",
+      "added": "Adresse hinzugefügt",
+      "turnedOn": "Der Zugriff ist jetzt auf diese Adressen beschränkt",
+      "turnedOff": "Die IP-Zulassungsliste ist aus",
+      "note": "Geben Sie eine einzelne Adresse (203.0.113.7) oder einen CIDR-Bereich (203.0.113.0/24, 2001:db8::/32) ein, bis zu 100. API-Schlüssel in Tools wie Zapier oder n8n funktionieren ebenfalls nur von diesen Adressen aus. SCIM, die Anmeldung und die eigenen E-Mails von Ansvisor sind nicht betroffen. Eine Änderung erreicht alle Server innerhalb von 30 Sekunden.",
+      "confirm": {
+        "title": "Zugriff auf diese Adressen beschränken?",
+        "description": "Jeder in einem Netzwerk, das nicht in der Liste steht, auch bereits angemeldete Personen, sieht beim nächsten Klick die Seite „Zugriff gesperrt“. API-Schlüssel und MCP-Verbindungen, die von anderswo genutzt werden, erhalten ab dann die Antwort 403.",
+        "yourIp": "Ihre IP {ip} → {entry}",
+        "count": "{count, plural, one {# Adresse} other {# Adressen}} · Wird im Aktivitätsprotokoll festgehalten.",
+        "cancel": "Abbrechen",
+        "submit": "Zugriff beschränken"
+      },
+      "selfRefused": {
+        "title": "Dieser Eintrag kann nicht entfernt werden",
+        "description": "Sie sind gerade über {address} verbunden. Beim Entfernen wären Sie ausgesperrt. Schalten Sie die Liste zuerst aus oder entfernen Sie den Eintrag aus einem anderen Netzwerk in der Liste.",
+        "ok": "Verstanden"
+      },
+      "errors": {
+        "failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
+        "plan": "Die IP-Zulassungsliste ist im Enterprise-Tarif enthalten.",
+        "invalid": "Keine gültige IP-Adresse oder kein gültiger Bereich. Beispiele: 203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "Dieser Bereich umfasst alle Adressen. Fügen Sie den eigenen Bereich Ihres Büros oder VPNs hinzu.",
+        "duplicate": "Diese Adresse steht schon in der Liste.",
+        "limit": "Die Liste fasst bis zu 100 Adressen.",
+        "empty": "Fügen Sie zuerst mindestens eine Adresse hinzu.",
+        "unknown_ip": "Ansvisor kann Ihre IP-Adresse nicht ermitteln, daher lässt sich die Liste nicht aktivieren.",
+        "not_listed": "Ihre aktuelle IP-Adresse steht nicht in der Liste. Fügen Sie sie zuerst hinzu.",
+        "self": "Dieser Eintrag ist der, über den Sie verbunden sind. Beim Entfernen wären Sie ausgesperrt.",
+        "not_found": "Diese Adresse steht nicht mehr in der Liste."
+      }
+    }
   },
   "brands": {
     "title": "Marken",
@@ -27306,5 +27378,15 @@
       "done": "{brand} ist jetzt eine Ihrer Marken.",
       "failed": "Das Pitch-Projekt konnte nicht umgewandelt werden. Versuchen Sie es erneut."
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "Zugriff aus diesem Netzwerk gesperrt",
+    "title": "Zugriff aus diesem Netzwerk gesperrt",
+    "subtitle": "<strong>{workspace}</strong> lässt sich nur aus Netzwerken öffnen, die Ihr Unternehmen erlaubt.",
+    "yourWorkspace": "Ihr Workspace",
+    "yourIp": "Ihre aktuelle IP-Adresse",
+    "unknownIp": "Unbekannt",
+    "help": "Verbinden Sie sich mit dem VPN Ihres Unternehmens und versuchen Sie es erneut. Wenn Sie aus diesem Netzwerk arbeiten müssen, bitten Sie Ihren Workspace-Admin, die obige Adresse hinzuzufügen.",
+    "retry": "Erneut versuchen"
   }
 }

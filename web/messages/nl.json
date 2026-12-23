@@ -22909,7 +22909,7 @@
     "rolesAccess": "Rollen en toegang",
     "teamRolesAccess": "Team, rollen en toegang",
     "teamViews": {
-      "sso": "Inloggen (SSO)",
+      "sso": "Inloggen en beveiliging",
       "label": "Teamweergaven",
       "members": "Leden",
       "roles": "Rollen en rechten",
@@ -23151,7 +23151,8 @@
         "brand": "Merken",
         "prompt": "Prompts",
         "cms": "CMS",
-        "data": "Gegevensexport"
+        "data": "Gegevensexport",
+        "security": "Beveiliging"
       },
       "columns": {
         "when": "Wanneer",
@@ -23205,7 +23206,20 @@
           "drafts_sent": "Heeft {count, plural, one {# pagina} other {# pagina’s}} naar {provider} gestuurd",
           "connected": "Heeft {provider} gekoppeld",
           "disconnected": "Heeft {provider} ontkoppeld"
+        },
+        "security": {
+          "ip_allowlist_enabled": "Heeft de IP-toegestaan-lijst aangezet",
+          "ip_allowlist_disabled": "Heeft de IP-toegestaan-lijst uitgezet",
+          "ip_rule_added": "Heeft een toegestaan IP-adres toegevoegd",
+          "ip_rule_removed": "Heeft een toegestaan IP-adres verwijderd",
+          "ip_refused": "Is geweigerd vanaf een netwerk buiten de IP-toegestaan-lijst"
         }
+      },
+      "rangesCount": "{count, plural, one {# adres} other {# adressen}}",
+      "via": {
+        "dashboard": "Vanuit het dashboard",
+        "api": "Via de Public API",
+        "mcp": "Via MCP"
       }
     },
     "content": {
@@ -25437,7 +25451,65 @@
     "integrations_gaMappingDescription": "Kies uit welke GA4-property de gegevens van elk merk komen. Merken waarvan het domein overeenkomt met de webdatastream van een property worden automatisch gekoppeld.",
     "integrations_gaNoProperties": "Het gekoppelde account heeft geen GA4-properties. Maak er eerst een aan in Google Analytics en probeer het opnieuw.",
     "integrations_propertySaveFailed": "De property kon niet worden opgeslagen. Probeer het opnieuw.",
-    "integrations_propertiesLoadFailed": "De properties konden niet worden geladen."
+    "integrations_propertiesLoadFailed": "De properties konden niet worden geladen.",
+    "ipAllowlist": {
+      "title": "Toegestane IP-adressen",
+      "planOnly": "Laat uw workspace alleen openen vanaf uw kantoornetwerk of VPN: het dashboard, de Public API en MCP. Dit zit in het Enterprise-abonnement.",
+      "contactSales": "Neem contact op met sales",
+      "on": "Aan",
+      "description": "Zolang dit aan staat, opent uw workspace alleen vanaf deze adressen: het dashboard, de Public API en MCP. Iemand op een ander netwerk ziet een pagina “toegang gesloten” en een API-sleutel krijgt een 403-antwoord.",
+      "enforce": "Alleen toegang toestaan vanaf deze adressen",
+      "enforceHint": "Voordat u dit aanzet, moet uw huidige IP-adres in de lijst staan, zodat u uzelf niet buitensluit.",
+      "refusedLine": "{count, plural, =0 {Geen verzoeken geweigerd in de afgelopen 7 dagen.} one {# verzoek geweigerd in de afgelopen 7 dagen.} other {# verzoeken geweigerd in de afgelopen 7 dagen.}} <link>Bekijk ze in het activiteitenlogboek</link>",
+      "notListed": "Uw huidige IP-adres ({ip}) staat niet in de lijst. Als u dit aanzet, sluit u uzelf ook buiten. Voeg het eerst toe met “Mijn IP toevoegen”.",
+      "unknownIp": "Ansvisor kan uw IP-adres op deze server niet lezen, dus de lijst kan niet worden aangezet. Een zelf gehoste installatie stelt TRUSTED_CLIENT_IP_HEADER in (zie de documentatie).",
+      "yourIp": "Uw huidige IP-adres:",
+      "inList": "In de lijst",
+      "addMyIp": "Mijn IP toevoegen",
+      "myIpLabel": "Mijn IP",
+      "columns": {
+        "address": "IP-adres of bereik",
+        "label": "Label",
+        "addedBy": "Toegevoegd door",
+        "actions": "Acties"
+      },
+      "youAreHere": "U bent hier",
+      "remove": "{address} verwijderen",
+      "empty": "Nog geen adressen. Voeg het openbare IP-adres van uw kantoor of VPN toe.",
+      "addressPlaceholder": "203.0.113.7 of 203.0.113.0/24",
+      "labelPlaceholder": "Label (bijv. Hoofdkantoor)",
+      "add": "Toevoegen",
+      "added": "Adres toegevoegd",
+      "turnedOn": "Toegang is nu beperkt tot deze adressen",
+      "turnedOff": "De IP-toegestaan-lijst staat uit",
+      "note": "Voer één adres (203.0.113.7) of een CIDR-bereik (203.0.113.0/24, 2001:db8::/32) in, tot 100. API-sleutels die in tools als Zapier of n8n worden gebruikt, werken ook alleen vanaf deze adressen. SCIM, inloggen en de eigen e-mails van Ansvisor worden niet beïnvloed. Een wijziging bereikt alle servers binnen 30 seconden.",
+      "confirm": {
+        "title": "Toegang beperken tot deze adressen?",
+        "description": "Iedereen op een netwerk dat niet in de lijst staat, ook mensen die al zijn ingelogd, ziet bij de volgende klik de pagina “toegang gesloten”. API-sleutels en MCP-verbindingen die van elders worden gebruikt, krijgen vanaf dan een 403-antwoord.",
+        "yourIp": "Uw IP {ip} → {entry}",
+        "count": "{count, plural, one {# adres} other {# adressen}} · Wordt vastgelegd in het activiteitenlogboek.",
+        "cancel": "Annuleren",
+        "submit": "Toegang beperken"
+      },
+      "selfRefused": {
+        "title": "Deze vermelding kan niet worden verwijderd",
+        "description": "U bent nu verbonden via {address}. Als u die verwijdert, sluit u uzelf buiten. Zet eerst de lijst uit of verwijder de vermelding vanaf een ander netwerk in de lijst.",
+        "ok": "Begrepen"
+      },
+      "errors": {
+        "failed": "Er is iets misgegaan. Probeer het opnieuw.",
+        "plan": "De IP-toegestaan-lijst zit in het Enterprise-abonnement.",
+        "invalid": "Geen geldig IP-adres of bereik. Voorbeelden: 203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "Dat bereik omvat alle adressen. Voeg het eigen bereik van uw kantoor of VPN toe.",
+        "duplicate": "Dat adres staat al in de lijst.",
+        "limit": "De lijst bevat maximaal 100 adressen.",
+        "empty": "Voeg eerst minstens één adres toe.",
+        "unknown_ip": "Ansvisor kan uw IP-adres niet lezen, dus de lijst kan niet worden aangezet.",
+        "not_listed": "Uw huidige IP-adres staat niet in de lijst. Voeg het eerst toe.",
+        "self": "Die vermelding is degene waarmee u bent verbonden. Als u die verwijdert, sluit u uzelf buiten.",
+        "not_found": "Dat adres staat niet meer in de lijst."
+      }
+    }
   },
   "brands": {
     "title": "Merken",
@@ -27296,5 +27368,15 @@
       "done": "{brand} is nu een van je merken.",
       "failed": "Het pitchproject kon niet worden omgezet. Probeer het opnieuw."
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "Toegang gesloten vanaf dit netwerk",
+    "title": "Toegang gesloten vanaf dit netwerk",
+    "subtitle": "<strong>{workspace}</strong> opent alleen vanaf netwerken die uw bedrijf toestaat.",
+    "yourWorkspace": "Uw workspace",
+    "yourIp": "Uw huidige IP-adres",
+    "unknownIp": "Onbekend",
+    "help": "Maak verbinding met de VPN van uw bedrijf en probeer het opnieuw. Als u vanaf dit netwerk moet werken, vraag dan de beheerder van uw workspace het bovenstaande adres toe te voegen.",
+    "retry": "Opnieuw proberen"
   }
 }

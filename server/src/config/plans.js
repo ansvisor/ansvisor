@@ -63,6 +63,8 @@ export const PLANS = {
         'weekly_tracking',
         // Custom roles and teams (00670): the operator's own workspace.
         'custom_roles',
+        // IP allowlist (00678): Enterprise and self-host (owner, 2026-12-23).
+        'ip_allowlist',
       ],
     },
   },
@@ -258,6 +260,8 @@ export const PLANS = {
         'weekly_tracking',
         // Custom roles and teams (00670): Enterprise and the agency plans (owner, 2026-12-23).
         'custom_roles',
+        // IP allowlist (00678): Enterprise and self-host (owner, 2026-12-23).
+        'ip_allowlist',
       ],
     },
   },
