@@ -106,6 +106,27 @@ describe('SegmentedProgress', () => {
     );
   });
 
+  it('reads its own width: names under the segments when they fit, else in the legend', async () => {
+    const ids = ['chatgpt-web', 'gemini-web', 'google-aio', 'perplexity-web'];
+    const el = await draw(ids.map((id) => fill(id, id, 1)));
+    expect(el.querySelector('[data-testid="first-run-progress"]')?.className).toContain(
+      '@container',
+    );
+    // Four names need about 44rem: below it they sit in the legend instead.
+    const under = [...el.querySelectorAll('[data-slot="segment-label"]')];
+    expect(under).toHaveLength(4);
+    expect(under.every((u) => u.className.includes('@min-[44rem]:block'))).toBe(true);
+    const legend = el.querySelector('[data-slot="segment-legend"]');
+    expect(legend?.className).toContain('@min-[44rem]:hidden');
+    expect(legend?.querySelectorAll('li')).toHaveLength(4);
+  });
+
+  it('keeps the name of a single platform under its segment, with no legend', async () => {
+    const el = await draw([fill('chatgpt-web', 'ChatGPT', 3)]);
+    expect(el.querySelector('[data-slot="segment-legend"]')).toBeNull();
+    expect(el.querySelector('[data-slot="segment-label"]')?.textContent).toBe('ChatGPT3/10');
+  });
+
   it('draws nothing without platforms', async () => {
     expect((await draw([])).textContent).toBe('');
   });
