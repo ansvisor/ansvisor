@@ -2631,8 +2631,8 @@
         "description": "Your pages here are cited less than the week before."
       },
       "owned_page_citation_lost": {
-        "title": "Citations lost on {targets}",
-        "description": "Your pages here were cited and are now cited nowhere."
+        "title": "Stopped being cited: {targets}",
+        "description": "Your pages here were cited at least 5 times in a week, then not once in the last 7 tracking days."
       },
       "fanout_gap": {
         "title": "Absent from {targets}",

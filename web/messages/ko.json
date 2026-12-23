@@ -2624,8 +2624,8 @@
         "description": "이곳의 귀사 페이지 인용 수가 지난주보다 감소했습니다."
       },
       "owned_page_citation_lost": {
-        "title": "{targets}의 인용 손실",
-        "description": "이곳에서 인용되던 귀사 페이지가 이제 어디에서도 인용되지 않습니다."
+        "title": "인용이 멈춤: {targets}",
+        "description": "이곳의 귀사 페이지는 한 주에 5회 이상 인용되었지만 최근 7일의 추적일에는 한 번도 인용되지 않았습니다."
       },
       "fanout_gap": {
         "title": "{targets}에서 누락됨",

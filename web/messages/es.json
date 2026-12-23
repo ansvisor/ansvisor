@@ -2624,8 +2624,8 @@
         "description": "Sus páginas aquí se citan menos que la semana anterior."
       },
       "owned_page_citation_lost": {
-        "title": "Citas perdidas en {targets}",
-        "description": "Sus páginas aquí eran citadas y ahora no se citan en ningún sitio."
+        "title": "Dejó de citarse: {targets}",
+        "description": "Sus páginas aquí se citaron al menos 5 veces en una semana y ninguna en los últimos 7 días de seguimiento."
       },
       "fanout_gap": {
         "title": "Ausente de {targets}",

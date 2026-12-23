@@ -34,6 +34,7 @@ import { chooseProductPages } from '../../action-center/product-page-groups.js';
 import { pageKey } from '../../audit/history.js';
 import { siteTypeOf } from '../../content-page-types.js';
 import { ownDomainMatcher } from '../../response-parser.js';
+import { decayRule, fillDays as fillDecayDays, pageDecay } from '../../citations/decay.js';
 import { mergedCompetitorDomains } from '../../competitor-aliases.js';
 import { readSourceRules, sourceAllowed } from '../../content-rules.js';
 import { readPaidWatch } from '../../ads/paid-watch.js';
@@ -116,6 +117,78 @@ async function selectAll(build) {
     rows.push(...(data ?? []));
     if ((data ?? []).length < 1000) return rows;
   }
+}
+
+/** Owned pages whose "cited there now" pages are read, the biggest losses first. */
+const DECAY_DETAIL_PAGES = 5;
+/** Prompts a stopped page names, the ones it was cited on most first. */
+const DECAY_DETAIL_PROMPTS = 5;
+
+/**
+ * The brand's own pages that stopped being cited (#3648), by the rule
+ * Citations › Decay uses (lib/citations/decay.js), over the last
+ * decayLookbackDays of the daily rollups (citation_url_decay, 00667). For the
+ * biggest losses, the pages the same prompts and platforms cite since
+ * (citation_url_decay_detail, 00668). Only stored citations are read.
+ */
+async function stoppedOwnedPages(ctx) {
+  const dayTo = ctx.now.toISOString().slice(0, 10);
+  const dayFrom = new Date(ctx.now.getTime() - (t.decayLookbackDays - 1) * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+  const [read, domainRows] = await Promise.all([
+    rpc('citation_url_decay', {
+      p_brand_id: ctx.brandId,
+      p_day_from: dayFrom,
+      p_day_to: dayTo,
+      p_min_citations: t.decayMinPeakCitations,
+    }),
+    selectAll(() =>
+      supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', ctx.brandId).order('id'),
+    ),
+  ]);
+  const isOwn = ownDomainMatcher(domainRows.map((row) => row.domain));
+  const days = fillDecayDays(dayFrom, dayTo, read?.days ?? []);
+  const rule = decayRule(t);
+  const stopped = [];
+  for (const row of read?.urls ?? []) {
+    if (!isOwn(row.url)) continue;
+    const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
+    const decay = pageDecay(days, cited, rule);
+    if (decay?.status === 'stopped') {
+      stopped.push({ url: row.url, ...decay, citedInstead: [], prompts: [], platforms: [] });
+    }
+  }
+  stopped.sort((a, b) => b.peakCitations - a.peakCitations || a.url.localeCompare(b.url));
+
+  for (const page of stopped.slice(0, DECAY_DETAIL_PAGES)) {
+    const detail = await rpc('citation_url_decay_detail', {
+      p_brand_id: ctx.brandId,
+      p_url: page.url,
+      p_day_from: dayFrom,
+      p_day_to: dayTo,
+      p_recent_days: t.decayWindowDays,
+    });
+    const counts = new Map();
+    for (const rep of detail?.replacements ?? []) {
+      for (const u of rep.urls ?? []) counts.set(u.url, (counts.get(u.url) ?? 0) + u.citations);
+    }
+    // Where it stopped: the prompts and platforms not citing it lately.
+    const gone = (detail?.pairs ?? []).filter((pair) => pair.recent === 0);
+    const prompts = new Map();
+    for (const pair of gone) {
+      if (pair.prompt_id && !prompts.has(pair.prompt_id)) {
+        prompts.set(pair.prompt_id, { id: pair.prompt_id, text: pair.prompt_text ?? '' });
+      }
+    }
+    page.prompts = [...prompts.values()].slice(0, DECAY_DETAIL_PROMPTS);
+    page.platforms = [...new Set(gone.map((pair) => pair.model).filter(Boolean))];
+    page.citedInstead = [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 3)
+      .map(([url]) => url);
+  }
+  return stopped;
 }
 
 /**
@@ -778,30 +851,55 @@ const FAMILIES = [
     requires: ['tracking'],
     kinds: ['page_citation_slipping', 'owned_page_citation_lost'],
     async run(ctx) {
-      const urls = await rpc('ae_owned_citations', {
-        p_brand_id: ctx.brandId,
-        p_cur_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
-        p_prev_from: new Date(ctx.now.getTime() - 2 * t.windowDays * DAY_MS).toISOString(),
-      });
-      const groups = {};
-      for (const u of urls) {
-        const kind = c.classifyOwnedPage(u, t);
-        if (kind) (groups[kind] ??= []).push(u);
-      }
-      return Object.entries(groups).map(([kind, rows]) =>
-        group(
-          kind,
-          'pages',
-          rows,
-          (u) => ({
-            id: u.url,
-            label: u.url,
-            before: u.prev_citations,
-            now: u.cur_citations,
-          }),
-          AI,
-        ),
+      const [urls, stopped] = await Promise.all([
+        rpc('ae_owned_citations', {
+          p_brand_id: ctx.brandId,
+          p_cur_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
+          p_prev_from: new Date(ctx.now.getTime() - 2 * t.windowDays * DAY_MS).toISOString(),
+        }),
+        stoppedOwnedPages(ctx),
+      ]);
+      // "Lost" is Citations › Decay's Stopped (#3648): a page cited 5 times on
+      // 3 days in a week, then not once in the last 7 tracking days. The
+      // week-on-week read keeps only "slipping", for pages not already lost.
+      const lost = new Set(stopped.map((p) => p.url));
+      const slipping = urls.filter(
+        (u) => !lost.has(u.url) && c.classifyOwnedPage(u, t) === 'page_citation_slipping',
       );
+      const found = [];
+      if (slipping.length > 0) {
+        found.push(
+          group(
+            'page_citation_slipping',
+            'pages',
+            slipping,
+            (u) => ({ id: u.url, label: u.url, before: u.prev_citations, now: u.cur_citations }),
+            AI,
+          ),
+        );
+      }
+      if (stopped.length > 0) {
+        found.push(
+          group(
+            'owned_page_citation_lost',
+            'pages',
+            stopped,
+            (p) => ({
+              id: p.url,
+              label: p.url,
+              before: p.peakCitations,
+              now: 0,
+              peakDay: p.peakDay,
+              lastCited: p.lastCited,
+              ...(p.prompts.length > 0 ? { prompts: p.prompts } : {}),
+              ...(p.platforms.length > 0 ? { platforms: p.platforms } : {}),
+              ...(p.citedInstead.length > 0 ? { citedInstead: p.citedInstead } : {}),
+            }),
+            AI,
+          ),
+        );
+      }
+      return found;
     },
   },
 
