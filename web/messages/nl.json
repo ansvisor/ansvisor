@@ -23155,7 +23155,9 @@
           "scim_token_created": "Heeft het SCIM-token gemaakt",
           "scim_token_replaced": "Heeft het SCIM-token vervangen",
           "scim_token_revoked": "Heeft het SCIM-token ingetrokken",
-          "member_team_changed": "Heeft het team van iemand gewijzigd"
+          "member_team_changed": "Heeft het team van iemand gewijzigd",
+          "scim_group_mapped": "Heeft een SCIM-groep aan {role} gekoppeld",
+          "scim_group_unmapped": "Gebruikt een SCIM-groep niet meer"
         },
         "brand": {
           "created": "Heeft een merk aangemaakt",
@@ -25285,6 +25287,101 @@
         "plan": "SCIM hoort bij het Enterprise-abonnement.",
         "no_sso": "Koppel eerst inloggen met bedrijfsaccount.",
         "failed": "Het SCIM-token kon niet worden gewijzigd. Probeer het opnieuw."
+      },
+      "groups": {
+        "title": "Groepen",
+        "tipMapped": "Groepen die je identiteitsprovider naar Ansvisor stuurt. Een gekoppelde groep bepaalt het team en de rol van de mensen erin.",
+        "tipOrder": "Wie in meerdere gekoppelde groepen zit, krijgt de bovenste in de lijst (1 eerst).",
+        "tipUnmapped": "Mensen in geen enkele gekoppelde groep krijgen de rol voor een eerste aanmelding uit Aanmelden (SSO).",
+        "pushed": "{count, plural, one {# groep verstuurd} other {# groepen verstuurd}}",
+        "loading": "Groepen laden…",
+        "empty": "Nog geen groepen. Wijs in je identiteitsprovider groepen toe aan Ansvisor en stuur ze door.",
+        "edit": "Bewerken",
+        "noTeam": "Geen team",
+        "notUsed": "Niet gebruikt",
+        "map": "Koppelen",
+        "editLabel": "{name} bewerken",
+        "removeLabel": "{name} niet meer gebruiken",
+        "removed": "{name} bepaalt voor niemand meer team en rol",
+        "saved": "{name} gekoppeld. De mensen erin volgen meteen.",
+        "columns": {
+          "group": "Groep",
+          "people": "Mensen",
+          "team": "Team",
+          "role": "Rol",
+          "order": "Volgorde"
+        },
+        "dialog": {
+          "title": "“{name}” koppelen",
+          "description": "Iedereen in deze groep krijgt dit team en deze rol. Altijd te wijzigen: mensen volgen meteen.",
+          "team": "Team",
+          "role": "Rol",
+          "adminHint": "Bij Admin wordt voor het opslaan nog één keer gevraagd.",
+          "order": "Volgorde",
+          "orderHint": "Wie in meerdere gekoppelde groepen zit, krijgt die met het laagste nummer.",
+          "summary": "{count, plural, one {# persoon krijgt {role} en {team}.} other {# mensen krijgen {role} en {team}.}}",
+          "summaryNoTeam": "{count, plural, one {# persoon krijgt {role} en geen team.} other {# mensen krijgen {role} en geen team.}}",
+          "adminTitle": "Iedereen in deze groep Admin maken?",
+          "adminText": "{count, plural, one {# persoon, en iedereen die later aan de groep wordt toegevoegd, kan de hele workspace beheren: mensen, facturering en aanmelden.} other {# mensen, en iedereen die later aan de groep wordt toegevoegd, kunnen de hele workspace beheren: mensen, facturering en aanmelden.}}",
+          "confirmAdmin": "Als Admin koppelen",
+          "cancel": "Annuleren",
+          "save": "Opslaan"
+        },
+        "errors": {
+          "plan": "SCIM hoort bij het Enterprise-abonnement.",
+          "not_found": "Deze groep is er niet meer.",
+          "invalid": "Controleer team, rol en volgorde.",
+          "priority_taken": "Een andere groep heeft deze volgorde.",
+          "failed": "Opslaan mislukt. Probeer het opnieuw."
+        }
+      },
+      "log": {
+        "title": "Synclogboek",
+        "tip": "Wat je identiteitsprovider de afgelopen 30 dagen vroeg en wat Ansvisor deed.",
+        "tipAdmins": "Alleen Admins zien het.",
+        "all": "Alles",
+        "problems": "Problemen",
+        "loading": "Laden…",
+        "empty": "Nog niets. De verzoeken van je identiteitsprovider verschijnen hier.",
+        "noProblems": "Geen problemen in de afgelopen 30 dagen.",
+        "columns": {
+          "when": "Wanneer",
+          "event": "Gebeurtenis",
+          "who": "Wie",
+          "result": "Resultaat"
+        },
+        "events": {
+          "token_created": "Token aangemaakt",
+          "token_replaced": "Token vervangen",
+          "token_revoked": "Token ingetrokken",
+          "user_created": "Gebruiker aangemaakt",
+          "user_updated": "Gebruiker bijgewerkt",
+          "user_deactivated": "Gebruiker gedeactiveerd",
+          "user_reactivated": "Gebruiker opnieuw geactiveerd",
+          "user_deleted": "Gebruiker verwijderd",
+          "user_skipped": "Gebruiker overgeslagen",
+          "user_linked": "Eerste aanmelding",
+          "group_created": "Groep aangemaakt",
+          "group_updated": "Groep bijgewerkt",
+          "group_deleted": "Groep verwijderd",
+          "group_members_added": "Groepsleden toegevoegd",
+          "group_members_removed": "Groepsleden verwijderd",
+          "access_changed": "Team en rol ingesteld",
+          "other": "Overig"
+        },
+        "results": {
+          "removed": "Toegang verwijderd, geschiedenis blijft",
+          "people": "{count, plural, one {# persoon} other {# mensen}}",
+          "token": "Eindigt op …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · geen team",
+          "done": "Klaar"
+        },
+        "reasons": {
+          "other_domain": "E-mail buiten je aanmelddomeinen",
+          "last_admin": "Behouden als laatste Admin van de workspace",
+          "other": "Niet uitgevoerd"
+        }
       }
     },
     "teamErrors": {

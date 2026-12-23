@@ -24,6 +24,9 @@ export const ACTIVITY_AREAS = {
     'team.scim_token_created',
     'team.scim_token_replaced',
     'team.scim_token_revoked',
+    // SCIM groups (00676): mapped to a team and role, or no longer used.
+    'team.scim_group_mapped',
+    'team.scim_group_unmapped',
   ],
   brand: [
     'brand.created',
@@ -50,6 +53,7 @@ export type ActivityTargetType =
   | 'custom_role'
   | 'team'
   | 'scim_token'
+  | 'scim_group'
   | 'brand'
   | 'prompt'
   | 'draft'

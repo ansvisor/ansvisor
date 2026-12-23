@@ -23154,7 +23154,9 @@
           "scim_token_created": "SCIMトークンを作成しました",
           "scim_token_replaced": "SCIMトークンを置き換えました",
           "scim_token_revoked": "SCIMトークンを無効にしました",
-          "member_team_changed": "メンバーのチームを変更しました"
+          "member_team_changed": "メンバーのチームを変更しました",
+          "scim_group_mapped": "SCIM グループを {role} にマッピングしました",
+          "scim_group_unmapped": "SCIM グループの使用をやめました"
         },
         "brand": {
           "created": "ブランドを作成しました",
@@ -25284,6 +25286,101 @@
         "plan": "SCIMはEnterpriseプランに含まれます。",
         "no_sso": "まず会社アカウントでのログインを接続してください。",
         "failed": "SCIMトークンを変更できませんでした。もう一度お試しください。"
+      },
+      "groups": {
+        "title": "グループ",
+        "tipMapped": "IDプロバイダーが Ansvisor に送るグループです。マッピングしたグループは、メンバーのチームとロールを設定します。",
+        "tipOrder": "複数のマッピング済みグループに属する人は、リストで最も上のもの（1が最初）を受け取ります。",
+        "tipUnmapped": "マッピング済みグループに属さない人は、サインイン（SSO）の初回サインイン時のロールになります。",
+        "pushed": "{count, plural, other {#件のグループを受信}}",
+        "loading": "グループを読み込み中…",
+        "empty": "グループはまだありません。IDプロバイダーでグループを Ansvisor に割り当てて送信してください。",
+        "edit": "編集",
+        "noTeam": "チームなし",
+        "notUsed": "未使用",
+        "map": "マッピング",
+        "editLabel": "{name} を編集",
+        "removeLabel": "{name} の使用をやめる",
+        "removed": "{name} はもう誰のチームとロールも設定しません",
+        "saved": "{name} をマッピングしました。メンバーにすぐ反映されます。",
+        "columns": {
+          "group": "グループ",
+          "people": "人数",
+          "team": "チーム",
+          "role": "ロール",
+          "order": "順序"
+        },
+        "dialog": {
+          "title": "「{name}」をマッピング",
+          "description": "このグループの全員にこのチームとロールが付与されます。いつでも変更でき、すぐに反映されます。",
+          "team": "チーム",
+          "role": "ロール",
+          "adminHint": "Admin の場合は保存前にもう一度確認します。",
+          "order": "順序",
+          "orderHint": "複数のマッピング済みグループに属する人は、番号が最も小さいものを受け取ります。",
+          "summary": "{count, plural, other {#人に {role} と {team} が付与されます。}}",
+          "summaryNoTeam": "{count, plural, other {#人に {role} が付与され、チームはなしになります。}}",
+          "adminTitle": "このグループの全員を Admin にしますか？",
+          "adminText": "{count, plural, other {#人と、後からグループに追加される全員が、メンバー・請求・サインインを含むワークスペース全体を管理できるようになります。}}",
+          "confirmAdmin": "Admin としてマッピング",
+          "cancel": "キャンセル",
+          "save": "保存"
+        },
+        "errors": {
+          "plan": "SCIM は Enterprise プランで利用できます。",
+          "not_found": "このグループはもうありません。",
+          "invalid": "チーム、ロール、順序を確認してください。",
+          "priority_taken": "この順序は別のグループが使っています。",
+          "failed": "保存できませんでした。もう一度お試しください。"
+        }
+      },
+      "log": {
+        "title": "同期ログ",
+        "tip": "過去30日間にIDプロバイダーが要求したことと、Ansvisor が行ったこと。",
+        "tipAdmins": "Admin のみ表示されます。",
+        "all": "すべて",
+        "problems": "問題",
+        "loading": "読み込み中…",
+        "empty": "まだありません。IDプロバイダーの要求がここに表示されます。",
+        "noProblems": "過去30日間に問題はありません。",
+        "columns": {
+          "when": "日時",
+          "event": "イベント",
+          "who": "対象",
+          "result": "結果"
+        },
+        "events": {
+          "token_created": "トークンを作成",
+          "token_replaced": "トークンを置き換え",
+          "token_revoked": "トークンを取り消し",
+          "user_created": "ユーザーを作成",
+          "user_updated": "ユーザーを更新",
+          "user_deactivated": "ユーザーを無効化",
+          "user_reactivated": "ユーザーを再有効化",
+          "user_deleted": "ユーザーを削除",
+          "user_skipped": "ユーザーをスキップ",
+          "user_linked": "初回サインイン",
+          "group_created": "グループを作成",
+          "group_updated": "グループを更新",
+          "group_deleted": "グループを削除",
+          "group_members_added": "グループにメンバーを追加",
+          "group_members_removed": "グループからメンバーを削除",
+          "access_changed": "チームとロールを設定",
+          "other": "その他"
+        },
+        "results": {
+          "removed": "アクセスを削除、履歴は保持",
+          "people": "{count, plural, other {#人}}",
+          "token": "末尾 …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · チームなし",
+          "done": "完了"
+        },
+        "reasons": {
+          "other_domain": "会社のサインインドメイン外のメール",
+          "last_admin": "ワークスペース最後の Admin として保持",
+          "other": "未実行"
+        }
       }
     },
     "teamErrors": {

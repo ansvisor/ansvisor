@@ -23168,7 +23168,9 @@
           "scim_token_created": "A créé le jeton SCIM",
           "scim_token_replaced": "A remplacé le jeton SCIM",
           "scim_token_revoked": "A révoqué le jeton SCIM",
-          "member_team_changed": "A changé l’équipe d’une personne"
+          "member_team_changed": "A changé l’équipe d’une personne",
+          "scim_group_mapped": "A associé un groupe SCIM à {role}",
+          "scim_group_unmapped": "A cessé d’utiliser un groupe SCIM"
         },
         "brand": {
           "created": "A créé une marque",
@@ -25298,6 +25300,101 @@
         "plan": "SCIM est inclus dans le forfait Enterprise.",
         "no_sso": "Connectez d’abord la connexion avec le compte d’entreprise.",
         "failed": "Impossible de modifier le jeton SCIM. Réessayez."
+      },
+      "groups": {
+        "title": "Groupes",
+        "tipMapped": "Les groupes que votre fournisseur d’identité envoie à Ansvisor. Un groupe associé définit l’équipe et le rôle de ses personnes.",
+        "tipOrder": "Une personne dans plusieurs groupes associés reçoit celui le plus haut dans la liste (1 en premier).",
+        "tipUnmapped": "Les personnes sans groupe associé reçoivent le rôle de première connexion défini dans Connexion (SSO).",
+        "pushed": "{count, plural, one {# groupe envoyé} other {# groupes envoyés}}",
+        "loading": "Chargement des groupes…",
+        "empty": "Aucun groupe pour l’instant. Attribuez des groupes à Ansvisor dans votre fournisseur d’identité et envoyez-les.",
+        "edit": "Modifier",
+        "noTeam": "Aucune équipe",
+        "notUsed": "Non utilisé",
+        "map": "Associer",
+        "editLabel": "Modifier {name}",
+        "removeLabel": "Ne plus utiliser {name}",
+        "removed": "{name} ne définit plus l’équipe ni le rôle de personne",
+        "saved": "{name} associé. Ses personnes suivent aussitôt.",
+        "columns": {
+          "group": "Groupe",
+          "people": "Personnes",
+          "team": "Équipe",
+          "role": "Rôle",
+          "order": "Ordre"
+        },
+        "dialog": {
+          "title": "Associer « {name} »",
+          "description": "Toutes les personnes de ce groupe reçoivent cette équipe et ce rôle. Modifiable à tout moment : elles suivent aussitôt.",
+          "team": "Équipe",
+          "role": "Rôle",
+          "adminHint": "Pour Admin, une confirmation est demandée avant d’enregistrer.",
+          "order": "Ordre",
+          "orderHint": "Une personne dans plusieurs groupes associés reçoit celui au plus petit numéro.",
+          "summary": "{count, plural, one {# personne reçoit {role} et {team}.} other {# personnes reçoivent {role} et {team}.}}",
+          "summaryNoTeam": "{count, plural, one {# personne reçoit {role} et aucune équipe.} other {# personnes reçoivent {role} et aucune équipe.}}",
+          "adminTitle": "Rendre Admin toutes les personnes de ce groupe ?",
+          "adminText": "{count, plural, one {# personne, et toute personne ajoutée au groupe plus tard, pourra gérer tout l’espace de travail : personnes, facturation et connexion.} other {# personnes, et toute personne ajoutée au groupe plus tard, pourront gérer tout l’espace de travail : personnes, facturation et connexion.}}",
+          "confirmAdmin": "Associer à Admin",
+          "cancel": "Annuler",
+          "save": "Enregistrer"
+        },
+        "errors": {
+          "plan": "SCIM est inclus dans le forfait Enterprise.",
+          "not_found": "Ce groupe n’existe plus.",
+          "invalid": "Vérifiez l’équipe, le rôle et l’ordre.",
+          "priority_taken": "Un autre groupe a cet ordre.",
+          "failed": "Impossible d’enregistrer. Réessayez."
+        }
+      },
+      "log": {
+        "title": "Journal de synchronisation",
+        "tip": "Ce que votre fournisseur d’identité a demandé ces 30 derniers jours, et ce qu’Ansvisor a fait.",
+        "tipAdmins": "Seuls les Admin le voient.",
+        "all": "Tout",
+        "problems": "Problèmes",
+        "loading": "Chargement…",
+        "empty": "Rien pour l’instant. Les demandes de votre fournisseur d’identité s’affichent ici.",
+        "noProblems": "Aucun problème ces 30 derniers jours.",
+        "columns": {
+          "when": "Quand",
+          "event": "Événement",
+          "who": "Qui",
+          "result": "Résultat"
+        },
+        "events": {
+          "token_created": "Token créé",
+          "token_replaced": "Token remplacé",
+          "token_revoked": "Token révoqué",
+          "user_created": "Utilisateur créé",
+          "user_updated": "Utilisateur mis à jour",
+          "user_deactivated": "Utilisateur désactivé",
+          "user_reactivated": "Utilisateur réactivé",
+          "user_deleted": "Utilisateur supprimé",
+          "user_skipped": "Utilisateur ignoré",
+          "user_linked": "Première connexion",
+          "group_created": "Groupe créé",
+          "group_updated": "Groupe mis à jour",
+          "group_deleted": "Groupe supprimé",
+          "group_members_added": "Membres ajoutés au groupe",
+          "group_members_removed": "Membres retirés du groupe",
+          "access_changed": "Équipe et rôle définis",
+          "other": "Autre"
+        },
+        "results": {
+          "removed": "Accès retiré, historique conservé",
+          "people": "{count, plural, one {# personne} other {# personnes}}",
+          "token": "Se termine par …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · aucune équipe",
+          "done": "Fait"
+        },
+        "reasons": {
+          "other_domain": "E-mail hors de vos domaines de connexion",
+          "last_admin": "Conservé comme dernier Admin de l’espace de travail",
+          "other": "Non effectué"
+        }
       }
     },
     "teamErrors": {

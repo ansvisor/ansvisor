@@ -10,13 +10,18 @@ import type { ScimSettings } from '@/lib/actions/scim';
 /**
  * Settings › Team & access › Provisioning (SCIM), #3483 part 5: company
  * sign-in first, then the endpoint and the token, shown once; Replace and
- * Revoke ask first. A read-only workspace makes no token.
+ * Revoke ask first. A read-only workspace makes no token. With a token,
+ * part 7: the pushed groups, mapped to a team and role, and the sync log.
  */
 
 const scim = vi.hoisted(() => ({
   createScimToken: vi.fn(),
   revokeScimToken: vi.fn(),
   getScimSettings: vi.fn(),
+  getScimGroups: vi.fn(),
+  getScimLog: vi.fn(),
+  saveScimGroupMapping: vi.fn(),
+  removeScimGroupMapping: vi.fn(),
 }));
 vi.mock('@/lib/actions/scim', () => scim);
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -50,6 +55,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   scim.createScimToken.mockResolvedValue({ token: TOKEN, lastFour: 'k7Qz' });
   scim.revokeScimToken.mockResolvedValue({ ok: true });
+  scim.getScimGroups.mockResolvedValue([]);
+  scim.getScimLog.mockResolvedValue({ entries: [], problems: 0 });
+  scim.saveScimGroupMapping.mockResolvedValue({ ok: true, changed: 2 });
+  scim.removeScimGroupMapping.mockResolvedValue({ ok: true, changed: 1 });
   Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: vi.fn(async () => {}) },
     configurable: true,
@@ -72,7 +81,13 @@ async function render(value: ScimSettings, isLocked = false) {
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <ScimSection settings={value} onChanged={onChanged} onOpenSso={onOpenSso} />
+          <ScimSection
+            settings={value}
+            onChanged={onChanged}
+            onOpenSso={onOpenSso}
+            teams={[{ id: 'team-1', name: 'Growth' }]}
+            customRoles={[{ id: 'role-1', name: 'Writer', baseRole: 'analyst' }]}
+          />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -159,5 +174,143 @@ describe('ScimSection', () => {
     await click(byText('Revoke'));
     await click([...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Revoke'));
     expect(scim.revokeScimToken).toHaveBeenCalled();
+  });
+
+  it('shows no groups or log before there is a token', async () => {
+    await render(settings());
+    expect(scim.getScimGroups).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-slot="scim-groups"]')).toBeNull();
+    expect(container.querySelector('[data-slot="scim-log"]')).toBeNull();
+  });
+
+  it('lists the pushed groups and maps one with the next order', async () => {
+    scim.getScimGroups.mockResolvedValue([
+      {
+        id: 'g-sales',
+        displayName: 'Sales',
+        members: 4,
+        mapping: { teamId: 'team-1', role: 'analyst', customRoleId: 'role-1', priority: 1 },
+      },
+      { id: 'g-seo', displayName: 'SEO', members: 2, mapping: null },
+    ]);
+    await render(settings({ token: inUse }));
+    const groups = container.querySelector('[data-slot="scim-groups"]')!;
+    expect(groups.textContent).toContain('2 groups pushed');
+    const sales = groups.querySelector('[data-group="g-sales"]')!.textContent;
+    expect(sales).toContain('Growth');
+    expect(sales).toContain('Writer');
+    expect(groups.querySelector('[data-group="g-seo"]')!.textContent).toContain('Not used');
+
+    await click(byText('Map'));
+    expect(dialog()?.textContent).toContain('Map “SEO”');
+    expect(document.querySelector('[data-slot="scim-mapping-summary"]')?.textContent).toBe(
+      '2 people get Analyst and no team.',
+    );
+    await click(byText('Save'));
+    expect(scim.saveScimGroupMapping).toHaveBeenCalledWith({
+      groupId: 'g-seo',
+      teamId: null,
+      role: 'analyst',
+      customRoleId: null,
+      priority: 2,
+    });
+    expect(toast.success).toHaveBeenCalledWith('SEO mapped. Its people follow at once.');
+  });
+
+  it('asks once more before mapping a group to Admin', async () => {
+    scim.getScimGroups.mockResolvedValue([
+      {
+        id: 'g-it',
+        displayName: 'IT',
+        members: 3,
+        mapping: { teamId: null, role: 'admin', customRoleId: null, priority: 1 },
+      },
+    ]);
+    await render(settings({ token: inUse }));
+    await click(container.querySelector('[aria-label="Edit IT"]')!);
+    await click(byText('Save'));
+    expect(scim.saveScimGroupMapping).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="scim-admin-confirm"]')?.textContent).toContain(
+      'Make everyone in this group an Admin?',
+    );
+    await click(byText('Map to Admin'));
+    expect(scim.saveScimGroupMapping).toHaveBeenCalledWith(
+      expect.objectContaining({ groupId: 'g-it', role: 'admin', priority: 1 }),
+    );
+  });
+
+  it('stops using a group', async () => {
+    scim.getScimGroups.mockResolvedValue([
+      {
+        id: 'g-it',
+        displayName: 'IT',
+        members: 3,
+        mapping: { teamId: null, role: 'manager', customRoleId: null, priority: 1 },
+      },
+    ]);
+    await render(settings({ token: inUse }));
+    await click(container.querySelector('[aria-label="Stop using IT"]')!);
+    expect(scim.removeScimGroupMapping).toHaveBeenCalledWith('g-it');
+    expect(toast.success).toHaveBeenCalledWith('IT no longer sets anyone’s team and role');
+  });
+
+  it('opens the upgrade dialog instead of mapping while read-only', async () => {
+    scim.getScimGroups.mockResolvedValue([
+      { id: 'g-seo', displayName: 'SEO', members: 2, mapping: null },
+    ]);
+    await render(settings({ token: inUse }), true);
+    await click(byText('Map'));
+    expect(openUpgrade).toHaveBeenCalledWith('Changing SCIM needs a plan');
+    expect(dialog()).toBeNull();
+  });
+
+  it('shows the sync log, and only its problems on request', async () => {
+    const at = new Date().toISOString();
+    const line = {
+      at,
+      reason: null,
+      count: null,
+      lastFour: null,
+      role: null,
+      roleName: null,
+      teamName: null,
+    };
+    scim.getScimLog.mockResolvedValue({
+      problems: 1,
+      entries: [
+        {
+          ...line,
+          id: '1',
+          event: 'access_changed',
+          outcome: 'ok',
+          who: 'Ana Lima',
+          role: 'analyst',
+          roleName: 'Writer',
+          teamName: 'Growth',
+        },
+        {
+          ...line,
+          id: '2',
+          event: 'user_skipped',
+          outcome: 'skipped',
+          reason: 'other_domain',
+          who: 'x@other.example',
+        },
+        { ...line, id: '3', event: 'group_members_added', outcome: 'ok', who: 'SEO', count: 2 },
+      ],
+    });
+    await render(settings({ token: inUse }));
+    const log = () => container.querySelector('[data-slot="scim-log"]')!;
+    const rows = () => [...log().querySelectorAll('tbody tr')].map((r) => r.textContent);
+    expect(rows()).toHaveLength(3);
+    expect(rows()[0]).toContain('Team and role set');
+    expect(rows()[0]).toContain('Writer · Growth');
+    expect(rows()[2]).toContain('2 people');
+    await click(
+      [...log().querySelectorAll('button')].find((b) => b.textContent?.startsWith('Problems')),
+    );
+    expect(rows()).toEqual([
+      expect.stringContaining('E-mail outside your company sign-in domains'),
+    ]);
   });
 });

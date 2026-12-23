@@ -17,6 +17,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { InfoTip } from '@/components/settings/info-tip';
+import {
+  ScimGroupsCard,
+  ScimSyncLog,
+  type ScimCustomRoleOption,
+  type ScimTeamOption,
+} from '@/components/settings/scim-groups';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
 import {
@@ -32,26 +38,53 @@ import { cn } from '@/lib/utils';
  * Settings › Team & access › Provisioning (SCIM), #3483 part 5 (the approved
  * mockup, screens F and G): the SCIM endpoint and the workspace's token. An
  * Admin makes the token once company sign-in is connected; it is shown once,
- * and Replace or Revoke stops it at once. Groups and the sync log come with
- * part 7. Admins of a plan with company sign-in only.
+ * and Replace or Revoke stops it at once. With a token, the groups the
+ * provider pushed (mapped to a team and a role here) and the sync log
+ * follow (part 7, screen H). Admins of a plan with company sign-in only.
  */
 export function ScimSection({
   settings,
   onChanged,
   onOpenSso,
+  teams = [],
+  customRoles = [],
 }: {
   settings: ScimSettings;
   onChanged: () => void;
   /** Opens the Sign-in (SSO) tab, where the page has tabs. */
   onOpenSso?: () => void;
+  /** The workspace's teams and custom roles, for mapping a group. */
+  teams?: ScimTeamOption[];
+  customRoles?: ScimCustomRoleOption[];
 }) {
   const t = useTranslations('settings.scim');
+  // Reloads the groups and the log after a change here.
+  const [version, setVersion] = useState(0);
 
   return (
     <div className="space-y-4" data-slot="scim">
       <p className="text-sm text-muted-foreground">{t('lead')}</p>
       {settings.ssoConnected ? (
-        <ConnectionCard settings={settings} onChanged={onChanged} />
+        <>
+          <ConnectionCard
+            settings={settings}
+            onChanged={() => {
+              setVersion((n) => n + 1);
+              onChanged();
+            }}
+          />
+          {settings.token && (
+            <>
+              <ScimGroupsCard
+                teams={teams}
+                customRoles={customRoles}
+                version={version}
+                onChanged={() => setVersion((n) => n + 1)}
+              />
+              <ScimSyncLog version={version} />
+            </>
+          )}
+        </>
       ) : (
         <Card data-slot="scim-steps">
           <CardContent>

@@ -23130,7 +23130,9 @@
           "scim_token_created": "SCIM 토큰을 만들었습니다",
           "scim_token_replaced": "SCIM 토큰을 교체했습니다",
           "scim_token_revoked": "SCIM 토큰을 해지했습니다",
-          "member_team_changed": "구성원의 팀을 변경했습니다"
+          "member_team_changed": "구성원의 팀을 변경했습니다",
+          "scim_group_mapped": "SCIM 그룹을 {role}에 매핑함",
+          "scim_group_unmapped": "SCIM 그룹 사용을 중지함"
         },
         "brand": {
           "created": "브랜드를 만들었습니다",
@@ -25260,6 +25262,101 @@
         "plan": "SCIM은 Enterprise 요금제에 포함됩니다.",
         "no_sso": "먼저 회사 계정 로그인을 연결하세요.",
         "failed": "SCIM 토큰을 변경하지 못했습니다. 다시 시도하세요."
+      },
+      "groups": {
+        "title": "그룹",
+        "tipMapped": "ID 공급자가 Ansvisor로 보내는 그룹입니다. 매핑된 그룹은 구성원의 팀과 역할을 정합니다.",
+        "tipOrder": "여러 매핑된 그룹에 속한 사람은 목록에서 가장 위의 그룹(1이 먼저)을 받습니다.",
+        "tipUnmapped": "매핑된 그룹에 속하지 않은 사람은 로그인(SSO)의 첫 로그인 역할을 받습니다.",
+        "pushed": "{count, plural, other {그룹 #개 수신}}",
+        "loading": "그룹 불러오는 중…",
+        "empty": "아직 그룹이 없습니다. ID 공급자에서 그룹을 Ansvisor에 할당하고 보내세요.",
+        "edit": "편집",
+        "noTeam": "팀 없음",
+        "notUsed": "사용 안 함",
+        "map": "매핑",
+        "editLabel": "{name} 편집",
+        "removeLabel": "{name} 사용 중지",
+        "removed": "{name}은(는) 더 이상 누구의 팀과 역할도 정하지 않습니다",
+        "saved": "{name}을(를) 매핑했습니다. 구성원에게 바로 반영됩니다.",
+        "columns": {
+          "group": "그룹",
+          "people": "인원",
+          "team": "팀",
+          "role": "역할",
+          "order": "순서"
+        },
+        "dialog": {
+          "title": "“{name}” 매핑",
+          "description": "이 그룹의 모든 사람이 이 팀과 역할을 받습니다. 언제든 바꿀 수 있으며 바로 반영됩니다.",
+          "team": "팀",
+          "role": "역할",
+          "adminHint": "Admin이면 저장 전에 한 번 더 확인합니다.",
+          "order": "순서",
+          "orderHint": "여러 매핑된 그룹에 속한 사람은 번호가 가장 낮은 그룹을 받습니다.",
+          "summary": "{count, plural, other {#명이 {role} 역할과 {team} 팀을 받습니다.}}",
+          "summaryNoTeam": "{count, plural, other {#명이 {role} 역할을 받고 팀은 없습니다.}}",
+          "adminTitle": "이 그룹의 모든 사람을 Admin으로 할까요?",
+          "adminText": "{count, plural, other {#명과 나중에 그룹에 추가되는 모든 사람이 구성원, 결제, 로그인을 포함한 워크스페이스 전체를 관리할 수 있습니다.}}",
+          "confirmAdmin": "Admin으로 매핑",
+          "cancel": "취소",
+          "save": "저장"
+        },
+        "errors": {
+          "plan": "SCIM은 Enterprise 요금제에 포함됩니다.",
+          "not_found": "이 그룹은 더 이상 없습니다.",
+          "invalid": "팀, 역할, 순서를 확인하세요.",
+          "priority_taken": "다른 그룹이 이 순서를 사용 중입니다.",
+          "failed": "저장하지 못했습니다. 다시 시도하세요."
+        }
+      },
+      "log": {
+        "title": "동기화 로그",
+        "tip": "지난 30일 동안 ID 공급자가 요청한 내용과 Ansvisor가 한 일입니다.",
+        "tipAdmins": "Admin만 볼 수 있습니다.",
+        "all": "전체",
+        "problems": "문제",
+        "loading": "불러오는 중…",
+        "empty": "아직 없습니다. ID 공급자의 요청이 여기에 표시됩니다.",
+        "noProblems": "지난 30일 동안 문제가 없습니다.",
+        "columns": {
+          "when": "시간",
+          "event": "이벤트",
+          "who": "대상",
+          "result": "결과"
+        },
+        "events": {
+          "token_created": "토큰 생성됨",
+          "token_replaced": "토큰 교체됨",
+          "token_revoked": "토큰 취소됨",
+          "user_created": "사용자 생성됨",
+          "user_updated": "사용자 업데이트됨",
+          "user_deactivated": "사용자 비활성화됨",
+          "user_reactivated": "사용자 다시 활성화됨",
+          "user_deleted": "사용자 삭제됨",
+          "user_skipped": "사용자 건너뜀",
+          "user_linked": "첫 로그인",
+          "group_created": "그룹 생성됨",
+          "group_updated": "그룹 업데이트됨",
+          "group_deleted": "그룹 삭제됨",
+          "group_members_added": "그룹 구성원 추가됨",
+          "group_members_removed": "그룹 구성원 제거됨",
+          "access_changed": "팀과 역할 설정됨",
+          "other": "기타"
+        },
+        "results": {
+          "removed": "액세스 제거됨, 기록 유지",
+          "people": "{count, plural, other {#명}}",
+          "token": "끝자리 …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · 팀 없음",
+          "done": "완료"
+        },
+        "reasons": {
+          "other_domain": "회사 로그인 도메인 밖의 이메일",
+          "last_admin": "워크스페이스의 마지막 Admin으로 유지",
+          "other": "실행 안 됨"
+        }
       }
     },
     "teamErrors": {

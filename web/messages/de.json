@@ -23165,7 +23165,9 @@
           "scim_token_created": "Hat das SCIM-Token erstellt",
           "scim_token_replaced": "Hat das SCIM-Token ersetzt",
           "scim_token_revoked": "Hat das SCIM-Token widerrufen",
-          "member_team_changed": "Hat das Team einer Person geändert"
+          "member_team_changed": "Hat das Team einer Person geändert",
+          "scim_group_mapped": "Hat eine SCIM-Gruppe {role} zugeordnet",
+          "scim_group_unmapped": "Verwendet eine SCIM-Gruppe nicht mehr"
         },
         "brand": {
           "created": "Eine Marke angelegt",
@@ -25295,6 +25297,101 @@
         "plan": "SCIM ist im Enterprise-Tarif enthalten.",
         "no_sso": "Verbinden Sie zuerst die Anmeldung mit Firmenkonto.",
         "failed": "Das SCIM-Token konnte nicht geändert werden. Versuchen Sie es erneut."
+      },
+      "groups": {
+        "title": "Gruppen",
+        "tipMapped": "Gruppen, die Ihr Identitätsanbieter an Ansvisor überträgt. Eine zugeordnete Gruppe legt Team und Rolle ihrer Personen fest.",
+        "tipOrder": "Wer in mehreren zugeordneten Gruppen ist, erhält die oberste in der Liste (1 zuerst).",
+        "tipUnmapped": "Personen ohne zugeordnete Gruppe erhalten die Rolle für die erste Anmeldung aus Anmeldung (SSO).",
+        "pushed": "{count, plural, one {# Gruppe übertragen} other {# Gruppen übertragen}}",
+        "loading": "Gruppen werden geladen…",
+        "empty": "Noch keine Gruppen. Weisen Sie Ansvisor in Ihrem Identitätsanbieter Gruppen zu und übertragen Sie sie.",
+        "edit": "Bearbeiten",
+        "noTeam": "Kein Team",
+        "notUsed": "Nicht verwendet",
+        "map": "Zuordnen",
+        "editLabel": "{name} bearbeiten",
+        "removeLabel": "{name} nicht mehr verwenden",
+        "removed": "{name} legt für niemanden mehr Team und Rolle fest",
+        "saved": "{name} zugeordnet. Die Personen folgen sofort.",
+        "columns": {
+          "group": "Gruppe",
+          "people": "Personen",
+          "team": "Team",
+          "role": "Rolle",
+          "order": "Reihenfolge"
+        },
+        "dialog": {
+          "title": "„{name}“ zuordnen",
+          "description": "Alle in dieser Gruppe erhalten dieses Team und diese Rolle. Jederzeit änderbar: Die Personen folgen sofort.",
+          "team": "Team",
+          "role": "Rolle",
+          "adminHint": "Bei Admin wird vor dem Speichern noch einmal gefragt.",
+          "order": "Reihenfolge",
+          "orderHint": "Wer in mehreren zugeordneten Gruppen ist, erhält die mit der kleinsten Zahl.",
+          "summary": "{count, plural, one {# Person erhält {role} und {team}.} other {# Personen erhalten {role} und {team}.}}",
+          "summaryNoTeam": "{count, plural, one {# Person erhält {role} und kein Team.} other {# Personen erhalten {role} und kein Team.}}",
+          "adminTitle": "Alle in dieser Gruppe zu Admins machen?",
+          "adminText": "{count, plural, one {# Person und alle, die später zur Gruppe hinzukommen, können den ganzen Workspace verwalten: Personen, Abrechnung und Anmeldung.} other {# Personen und alle, die später zur Gruppe hinzukommen, können den ganzen Workspace verwalten: Personen, Abrechnung und Anmeldung.}}",
+          "confirmAdmin": "Als Admin zuordnen",
+          "cancel": "Abbrechen",
+          "save": "Speichern"
+        },
+        "errors": {
+          "plan": "SCIM ist im Enterprise-Plan enthalten.",
+          "not_found": "Diese Gruppe gibt es nicht mehr.",
+          "invalid": "Prüfen Sie Team, Rolle und Reihenfolge.",
+          "priority_taken": "Eine andere Gruppe hat diese Reihenfolge.",
+          "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+        }
+      },
+      "log": {
+        "title": "Sync-Protokoll",
+        "tip": "Was Ihr Identitätsanbieter in den letzten 30 Tagen angefragt hat und was Ansvisor getan hat.",
+        "tipAdmins": "Nur Admins sehen es.",
+        "all": "Alle",
+        "problems": "Probleme",
+        "loading": "Wird geladen…",
+        "empty": "Noch nichts. Die Anfragen Ihres Identitätsanbieters erscheinen hier.",
+        "noProblems": "Keine Probleme in den letzten 30 Tagen.",
+        "columns": {
+          "when": "Wann",
+          "event": "Ereignis",
+          "who": "Wer",
+          "result": "Ergebnis"
+        },
+        "events": {
+          "token_created": "Token erstellt",
+          "token_replaced": "Token ersetzt",
+          "token_revoked": "Token widerrufen",
+          "user_created": "Benutzer erstellt",
+          "user_updated": "Benutzer aktualisiert",
+          "user_deactivated": "Benutzer deaktiviert",
+          "user_reactivated": "Benutzer reaktiviert",
+          "user_deleted": "Benutzer gelöscht",
+          "user_skipped": "Benutzer übersprungen",
+          "user_linked": "Erste Anmeldung",
+          "group_created": "Gruppe erstellt",
+          "group_updated": "Gruppe aktualisiert",
+          "group_deleted": "Gruppe gelöscht",
+          "group_members_added": "Gruppenmitglieder hinzugefügt",
+          "group_members_removed": "Gruppenmitglieder entfernt",
+          "access_changed": "Team und Rolle gesetzt",
+          "other": "Sonstiges"
+        },
+        "results": {
+          "removed": "Zugang entfernt, Verlauf bleibt",
+          "people": "{count, plural, one {# Person} other {# Personen}}",
+          "token": "Endet auf …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · kein Team",
+          "done": "Erledigt"
+        },
+        "reasons": {
+          "other_domain": "E-Mail außerhalb Ihrer Anmelde-Domains",
+          "last_admin": "Als letzter Admin des Workspace behalten",
+          "other": "Nicht ausgeführt"
+        }
       }
     },
     "teamErrors": {

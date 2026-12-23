@@ -23149,7 +23149,9 @@
           "scim_token_created": "Utworzył(a) token SCIM",
           "scim_token_replaced": "Wymienił(a) token SCIM",
           "scim_token_revoked": "Unieważnił(a) token SCIM",
-          "member_team_changed": "Zmienił(a) zespół osoby"
+          "member_team_changed": "Zmienił(a) zespół osoby",
+          "scim_group_mapped": "Zmapował(a) grupę SCIM na {role}",
+          "scim_group_unmapped": "Przestał(a) używać grupy SCIM"
         },
         "brand": {
           "created": "Utworzono markę",
@@ -25279,6 +25281,101 @@
         "plan": "SCIM jest dostępny w planie Enterprise.",
         "no_sso": "Najpierw połącz logowanie kontem firmowym.",
         "failed": "Nie udało się zmienić tokenu SCIM. Spróbuj ponownie."
+      },
+      "groups": {
+        "title": "Grupy",
+        "tipMapped": "Grupy, które dostawca tożsamości wysyła do Ansvisor. Zmapowana grupa ustala zespół i rolę swoich osób.",
+        "tipOrder": "Osoba w kilku zmapowanych grupach dostaje tę najwyżej na liście (1 pierwsza).",
+        "tipUnmapped": "Osoby spoza zmapowanych grup dostają rolę pierwszego logowania z sekcji Logowanie (SSO).",
+        "pushed": "{count, plural, one {Wysłane grupy: #} few {Wysłane grupy: #} many {Wysłane grupy: #} other {Wysłane grupy: #}}",
+        "loading": "Ładowanie grup…",
+        "empty": "Nie ma jeszcze grup. Przypisz grupy do Ansvisor u dostawcy tożsamości i wyślij je.",
+        "edit": "Edytuj",
+        "noTeam": "Bez zespołu",
+        "notUsed": "Nieużywana",
+        "map": "Mapuj",
+        "editLabel": "Edytuj {name}",
+        "removeLabel": "Przestań używać {name}",
+        "removed": "{name} nie ustala już nikomu zespołu ani roli",
+        "saved": "Zmapowano {name}. Osoby z grupy zmieniają się od razu.",
+        "columns": {
+          "group": "Grupa",
+          "people": "Osoby",
+          "team": "Zespół",
+          "role": "Rola",
+          "order": "Kolejność"
+        },
+        "dialog": {
+          "title": "Mapuj „{name}”",
+          "description": "Wszyscy w tej grupie dostają ten zespół i rolę. Zmień to w dowolnej chwili: osoby zmieniają się od razu.",
+          "team": "Zespół",
+          "role": "Rola",
+          "adminHint": "Przy roli Admin przed zapisem pojawi się jeszcze jedno pytanie.",
+          "order": "Kolejność",
+          "orderHint": "Osoba w kilku zmapowanych grupach dostaje tę z najniższym numerem.",
+          "summary": "{count, plural, one {Osoby: # · {role} · {team}.} few {Osoby: # · {role} · {team}.} many {Osoby: # · {role} · {team}.} other {Osoby: # · {role} · {team}.}}",
+          "summaryNoTeam": "{count, plural, one {Osoby: # · {role} · bez zespołu.} few {Osoby: # · {role} · bez zespołu.} many {Osoby: # · {role} · bez zespołu.} other {Osoby: # · {role} · bez zespołu.}}",
+          "adminTitle": "Uczynić wszystkich w tej grupie Adminami?",
+          "adminText": "{count, plural, one {Osoby w grupie (#) i każdy dodany później będą mogli zarządzać całym workspace’em: osobami, rozliczeniami i logowaniem.} few {Osoby w grupie (#) i każdy dodany później będą mogli zarządzać całym workspace’em: osobami, rozliczeniami i logowaniem.} many {Osoby w grupie (#) i każdy dodany później będą mogli zarządzać całym workspace’em: osobami, rozliczeniami i logowaniem.} other {Osoby w grupie (#) i każdy dodany później będą mogli zarządzać całym workspace’em: osobami, rozliczeniami i logowaniem.}}",
+          "confirmAdmin": "Mapuj jako Admin",
+          "cancel": "Anuluj",
+          "save": "Zapisz"
+        },
+        "errors": {
+          "plan": "SCIM jest w planie Enterprise.",
+          "not_found": "Tej grupy już nie ma.",
+          "invalid": "Sprawdź zespół, rolę i kolejność.",
+          "priority_taken": "Inna grupa ma tę kolejność.",
+          "failed": "Nie udało się zapisać. Spróbuj ponownie."
+        }
+      },
+      "log": {
+        "title": "Dziennik synchronizacji",
+        "tip": "O co prosił dostawca tożsamości w ostatnich 30 dniach i co zrobił Ansvisor.",
+        "tipAdmins": "Widzą go tylko Admini.",
+        "all": "Wszystko",
+        "problems": "Problemy",
+        "loading": "Ładowanie…",
+        "empty": "Na razie nic. Tu pojawią się żądania dostawcy tożsamości.",
+        "noProblems": "Brak problemów w ostatnich 30 dniach.",
+        "columns": {
+          "when": "Kiedy",
+          "event": "Zdarzenie",
+          "who": "Kto",
+          "result": "Wynik"
+        },
+        "events": {
+          "token_created": "Utworzono token",
+          "token_replaced": "Zastąpiono token",
+          "token_revoked": "Unieważniono token",
+          "user_created": "Utworzono użytkownika",
+          "user_updated": "Zaktualizowano użytkownika",
+          "user_deactivated": "Dezaktywowano użytkownika",
+          "user_reactivated": "Ponownie aktywowano użytkownika",
+          "user_deleted": "Usunięto użytkownika",
+          "user_skipped": "Pominięto użytkownika",
+          "user_linked": "Pierwsze logowanie",
+          "group_created": "Utworzono grupę",
+          "group_updated": "Zaktualizowano grupę",
+          "group_deleted": "Usunięto grupę",
+          "group_members_added": "Dodano członków grupy",
+          "group_members_removed": "Usunięto członków grupy",
+          "access_changed": "Ustawiono zespół i rolę",
+          "other": "Inne"
+        },
+        "results": {
+          "removed": "Dostęp odebrany, historia zachowana",
+          "people": "{count, plural, one {Osoby: #} few {Osoby: #} many {Osoby: #} other {Osoby: #}}",
+          "token": "Kończy się na …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · bez zespołu",
+          "done": "Gotowe"
+        },
+        "reasons": {
+          "other_domain": "E-mail spoza Twoich domen logowania",
+          "last_admin": "Zachowano jako ostatniego Admina workspace’u",
+          "other": "Nie wykonano"
+        }
       }
     },
     "teamErrors": {
