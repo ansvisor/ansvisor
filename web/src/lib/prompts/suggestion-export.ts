@@ -132,8 +132,10 @@ export type SuggestionExportRow = Record<(typeof SUGGESTION_EXPORT_HEADERS)[numb
 /**
  * The file's rows: every suggestion the filters keep. Demand is a level,
  * never the guessed monthly searches (owner, 2026-12-14: no AI volume number
- * to a user): the top third of all the brand's open suggestions High, the
+ * to a user): the top third of the brand's open suggestions High, the
  * middle third Medium, the rest Low, so a filter doesn't move a level.
+ * Those Ansvisor Agents wrote get none, as on the screen (owner, 2026-12-24):
+ * their figure is the AI's guess, not a measurement.
  */
 export function suggestionExportRows(
   suggestions: readonly PromptSuggestion[],
@@ -148,11 +150,12 @@ export function suggestionExportRows(
     editedTexts?: Record<string, string>;
   },
 ): SuggestionExportRow[] {
-  const levelOf = demandThirds(suggestions.map((s) => s.estVolume ?? 0));
+  const measured = (s: PromptSuggestion) => suggestionSourceKind(s) !== 'agents';
+  const levelOf = demandThirds(suggestions.filter(measured).map((s) => s.estVolume ?? 0));
   return suggestions
     .filter((s) => matchesSuggestionFilters(s, filters, editedTexts[s.id]))
     .map((s) => {
-      const demand: DemandLevel | null = levelOf(s.estVolume ?? 0);
+      const demand: DemandLevel | null = measured(s) ? levelOf(s.estVolume ?? 0) : null;
       return {
         prompt: editedTexts[s.id]?.trim() || s.suggestedText,
         source: sourceLabel(suggestionSourceKind(s)),

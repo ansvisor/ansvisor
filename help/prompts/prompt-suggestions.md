@@ -109,7 +109,7 @@ The download icon (**Export CSV**) at the top of the page saves your suggestions
 
 - **prompt**, as edited if you changed it, and its **source**;
 - **topic** and **funnel_stage**;
-- **demand**: high, medium or low compared with the other suggestions waiting, blank when unknown. The file never shows search numbers;
+- **demand**: high, medium or low compared with the other suggestions waiting, blank when unknown and for **Ansvisor Agents** suggestions, as on the screen. The file never shows search numbers;
 - **reason**, **created_at** and **status**.
 
 When no suggestion is waiting, the icon is faded and says why. **Tracked**'s own icon still saves your tracked prompts.
