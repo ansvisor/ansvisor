@@ -67,6 +67,8 @@ const SERVER_ONLY = [
   'fast_rollups_ready',
   'insights_rollup_rebuilds',
   'jobs',
+  // A brand's keyword import rounds a day (00666): the API counts them.
+  'keyword_import_rounds',
   'mentions_entities_daily',
   'mentions_perception_snapshots',
   'mentions_terms_daily',

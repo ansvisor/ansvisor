@@ -120,6 +120,13 @@ export interface Prompt {
    * counts its locations against the plan. Absent on one run a day.
    */
   dailyRuns?: number;
+  /**
+   * 'weekly' when it is asked once a week (00659), on `weeklyDay`; absent
+   * on a daily prompt.
+   */
+  trackingFrequency?: 'weekly';
+  /** The ISO weekday a weekly prompt runs on: 1 is Monday, 7 Sunday. */
+  weeklyDay?: number;
 }
 
 export interface Topic {

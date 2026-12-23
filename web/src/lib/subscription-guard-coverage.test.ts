@@ -97,6 +97,9 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff account page (00638): staff allow a workspace's prompts more runs a day, or turn it off.
   'staff-daily-runs.ts:saveDailyRuns':
     "Ansvisor staff only (STAFF_EMAILS): how many runs a day a workspace's prompts may have, a column the client may not write; the customer's own prompts then count each run against their plan",
+  // The staff account page (00659): staff give a workspace weekly tracking, or take it away.
+  'staff-weekly-tracking.ts:saveWeeklyTracking':
+    "Ansvisor staff only (STAFF_EMAILS): whether a workspace's prompts may run weekly, a column the client may not write; taking it away moves weekly prompts back to daily",
   // A brand's page on the staff Accounts page (00624): staff stop a brand, or start it again.
   'staff-brand-stop.ts:setBrandStopped':
     'Ansvisor staff only (STAFF_EMAILS): stops a brand so nothing that costs runs for it, or starts it again; a column the client may not write',

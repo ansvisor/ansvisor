@@ -126,6 +126,7 @@ import {
   ArrowDown,
   MoreHorizontal,
   Pause,
+  Repeat,
   Play,
   Lightbulb,
   FilePlus,
@@ -173,7 +174,10 @@ import {
   updatePrompt,
   type LocationQuota,
 } from '@/lib/actions/prompt';
+import type { CitationPositionSummary } from '@/lib/citation-position';
+import { platformLabel } from '@/config/platform-labels';
 import {
+  readPromptCitationPositions,
   readPromptMoves,
   readPromptPlatformFigures,
   readPromptsPageData,
@@ -261,7 +265,8 @@ import {
 } from './_location-matrix';
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
-import { DailyRunsDialog } from './_daily-runs-dialog';
+import { FrequencyDialog } from './_frequency-dialog';
+import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
 import type { SlotMeter } from '@/lib/prompt-usage-summary';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
@@ -494,6 +499,8 @@ const promptExportHeaders = (suffix: string) => [
   `total_citations_${suffix}`,
   `runs_${suffix}`,
   'last_run_at',
+  // Citation position (#3646): where the brand's site ranks among the sources.
+  `avg_citation_position_${suffix}`,
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -2217,6 +2224,18 @@ export default function PromptsPage() {
       figures = page.visibility;
       demand = promptDemandDetails(prompts, volumeByPromptId);
     }
+    // Citation position (#3646) over the same window: empty when it can't be read.
+    const citationPositions = activeBrandId
+      ? await readPromptCitationPositions(activeBrandId, {
+          days: range?.days,
+          from: range?.from,
+          to: range?.to,
+          region: regionFilter || undefined,
+        }).catch((err) => {
+          console.error('Failed to read the citation positions for the export:', err);
+          return {} as Record<string, CitationPositionSummary>;
+        })
+      : {};
     const rows = prompts.map((p) => ({
       text: p.text,
       topic_id: p.topicId ?? '',
@@ -2236,6 +2255,7 @@ export default function PromptsPage() {
       [`total_citations_${rangeSuffix}`]: figures[p.id]?.totalCitations ?? '',
       [`runs_${rangeSuffix}`]: figures[p.id]?.runs ?? '',
       last_run_at: figures[p.id]?.lastRunAt ?? '',
+      [`avg_citation_position_${rangeSuffix}`]: citationPositions[p.id]?.avg ?? '',
     }));
     return { rows, headers: promptExportHeaders(rangeSuffix) };
   }, [
@@ -2742,6 +2762,64 @@ function PositionValue({
   );
 }
 
+/**
+ * The Citation position cell (#3646): the average rank of the brand's first
+ * source among the answers' sources, its change against the period before,
+ * and each platform's on hover; one platform's with the platform filter.
+ */
+function CitationPositionValue({
+  summary,
+  loading,
+  platform,
+}: {
+  summary: CitationPositionSummary | undefined;
+  loading: boolean;
+  platform: string | null;
+}) {
+  const t = useTranslations('prompts.citationPosition');
+  if (loading) return <span className="text-xs text-muted-foreground">…</span>;
+  const figure = platform ? summary?.platforms.find((p) => p.platform === platform) : summary;
+  if (!figure || figure.avg === null) {
+    return (
+      <span className="text-xs text-muted-foreground" title={t('noneTitle')}>
+        —
+      </span>
+    );
+  }
+  const delta = figure.delta;
+  const lines = [
+    t('answers', { count: figure.answers }),
+    ...(figure.previous !== null ? [t('previous', { position: figure.previous.toFixed(1) })] : []),
+    ...(platform
+      ? []
+      : (summary?.platforms ?? [])
+          .filter((p) => p.avg !== null)
+          .map((p) =>
+            t('platform', {
+              platform: platformLabel(p.platform),
+              position: p.avg!.toFixed(1),
+              count: p.answers,
+            }),
+          )),
+  ];
+  return (
+    <span className="inline-flex items-center gap-1 tabular-nums" title={lines.join('\n')}>
+      <span className="text-sm font-semibold">#{figure.avg.toFixed(1)}</span>
+      {delta !== null && delta !== 0 && (
+        <span
+          className={cn(
+            'inline-flex items-center text-[10px] font-medium',
+            delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
+          )}
+        >
+          {delta > 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+          {Math.abs(delta).toFixed(1)}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** Each dot state's words, under prompts.positions.dot. */
 const DOT_LABEL_KEY: Record<PlatformDotState, string> = {
   early: 'dot.early',
@@ -2874,6 +2952,7 @@ function RowActionsMenu({
   brandId,
   onEdit,
   onToggleActive,
+  onFrequency,
   workStatus,
   onWorkStatusChange,
   onImprove,
@@ -2889,6 +2968,8 @@ function RowActionsMenu({
   brandId: string;
   onEdit: () => void;
   onToggleActive: () => void;
+  /** Opens Frequency for this prompt (00638, 00659); absent where there is nothing to choose. */
+  onFrequency?: () => void;
   /** The prompt's work status, set from its own submenu (the Work column starts hidden). */
   workStatus: PromptWorkStatus | null;
   onWorkStatusChange: (status: PromptWorkStatus | null) => void;
@@ -2961,6 +3042,12 @@ function RowActionsMenu({
               ? tWaiting('track')
               : tMenu('resume')}
         </DropdownMenuItem>
+        {onFrequency && (
+          <DropdownMenuItem className="gap-2" onClick={onFrequency}>
+            <Repeat className="h-3.5 w-3.5" />
+            {tMenu('frequency')}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="gap-2">
             <ListChecks className="h-3.5 w-3.5" />
@@ -3426,12 +3513,16 @@ function AllPromptsTab({
   // The columns shown and their order (PROMPT-015a): the person's view, else
   // the brand's shared one, else today's. Read with the rows, so the table
   // opens on them.
-  // Runs a day (00638): its column and bulk action only where staff allowed
-  // the workspace more than one, or a prompt still has more.
+  // Frequency (00638, 00659): its column and action only where the workspace
+  // may run prompts more than once a day or weekly, or a prompt still does.
   const maxDailyRuns = locationQuota?.maxDailyRuns ?? 1;
+  const weeklyTracking = locationQuota?.weeklyTracking ?? false;
+  const frequencyChoices = maxDailyRuns > 1 || weeklyTracking;
   const runsShown =
-    maxDailyRuns > 1 ||
-    (server ? server.summary.multipleRuns : allRows.some((p) => (p.dailyRuns ?? 1) > 1));
+    frequencyChoices ||
+    (server
+      ? server.summary.multipleRuns || server.summary.weeklyPrompts
+      : allRows.some((p) => (p.dailyRuns ?? 1) > 1 || p.trackingFrequency === 'weekly'));
   const brandZone = useBrandStore(
     (st) => st.brands.find((b) => b.id === activeBrandId)?.trackingTimeZone ?? null,
   );
@@ -3441,6 +3532,45 @@ function AllPromptsTab({
   // The Improve link sits in the Work cell; with Work hidden (the default),
   // under the prompt's position, whose panel it opens.
   const workShown = columns.includes('work');
+  // Citation position (#3646): read only while its column shows, over the
+  // table's window and location; it reads — until then, and if it fails.
+  const citationPositionKey =
+    columns.includes('citationPosition') && activeBrandId
+      ? JSON.stringify([
+          activeBrandId,
+          positionsWindow.from,
+          positionsWindow.to ?? '',
+          regionFilter,
+        ])
+      : null;
+  const [citationPositionRead, setCitationPositionRead] = useState<{
+    key: string;
+    byPrompt: Record<string, CitationPositionSummary>;
+  } | null>(null);
+  useEffect(() => {
+    if (!citationPositionKey) return undefined;
+    let cancelled = false;
+    readPromptCitationPositions(activeBrandId, {
+      from: positionsWindow.from,
+      to: positionsWindow.to,
+      region: regionFilter || undefined,
+    }).then(
+      (byPrompt) => {
+        if (!cancelled) setCitationPositionRead({ key: citationPositionKey, byPrompt });
+      },
+      (err) => {
+        console.error('Failed to read the citation positions:', err);
+        if (!cancelled) setCitationPositionRead({ key: citationPositionKey, byPrompt: {} });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+    // The window and location are in the key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [citationPositionKey]);
+  const citationPositions =
+    citationPositionRead?.key === citationPositionKey ? citationPositionRead.byPrompt : null;
   const tLocations = useTranslations('prompts.locations');
   const tBoard = useTranslations('prompts.board');
   const tMetrics = useTranslations('prompts.locations.metrics');
@@ -3971,8 +4101,8 @@ function AllPromptsTab({
   }>({ open: false, preset: null });
   // Add or remove platforms on the selected prompts (00564), where the plan
   // has tracking slots.
-  // How many times a day the selected prompts run (00638).
-  const [dailyRunsOpen, setDailyRunsOpen] = useState(false);
+  // How often the selected prompts, or one row's, run (00638, 00659).
+  const [frequencyFor, setFrequencyFor] = useState<ReadonlySet<string> | null>(null);
   const [bulkPlatforms, setBulkPlatforms] = useState<{
     open: boolean;
     preset: BulkPlatformsPreset | null;
@@ -4554,6 +4684,15 @@ function AllPromptsTab({
         {tColumns('labels.positions')}
       </SortableHead>
     ),
+    citationPosition: (
+      <ColHead
+        key="citationPosition"
+        className="text-end"
+        tooltip={tTips('citationPosition', { range: rangeLabel })}
+      >
+        {tColumns('labels.citationPosition')}
+      </ColHead>
+    ),
     volume: (
       <SortableHead
         key="volume"
@@ -5057,9 +5196,11 @@ function AllPromptsTab({
             onSuggestContent={guard(() => void suggestFor(selectedPrompts), {
               action: tActions('suggestContent'),
             })}
-            onDailyRuns={
-              maxDailyRuns > 1
-                ? guard(() => setDailyRunsOpen(true), { action: tActions('setDailyRuns') })
+            onFrequency={
+              frequencyChoices
+                ? guard(() => setFrequencyFor(new Set(selectedIds)), {
+                    action: tActions('setFrequency'),
+                  })
                 : undefined
             }
             onAddLocations={guard(() => setAddLocations({ open: true, preset: { mode: 'add' } }), {
@@ -5325,12 +5466,22 @@ function AllPromptsTab({
                     <TableCell
                       key="perDay"
                       className={cn(
-                        'text-center text-xs tabular-nums',
-                        (p.dailyRuns ?? 1) > 1 ? 'font-medium' : 'text-muted-foreground',
+                        'whitespace-nowrap text-center text-xs tabular-nums',
+                        (p.dailyRuns ?? 1) > 1 || p.trackingFrequency === 'weekly'
+                          ? 'font-medium'
+                          : 'text-muted-foreground',
                       )}
                       data-daily-runs={p.dailyRuns ?? 1}
+                      data-frequency={p.trackingFrequency ?? 'daily'}
                     >
-                      {tPrompts('dailyRuns.cell', { count: p.dailyRuns ?? 1 })}
+                      {p.trackingFrequency === 'weekly'
+                        ? tPrompts('frequency.cellWeekly', {
+                            day: format.dateTime(weeklyDayDate(p.weeklyDay), {
+                              weekday: 'short',
+                              timeZone: 'UTC',
+                            }),
+                          })
+                        : tPrompts('frequency.cellDaily', { count: p.dailyRuns ?? 1 })}
                     </TableCell>
                   ),
                   work: (
@@ -5417,6 +5568,19 @@ function AllPromptsTab({
                         </div>
                       ) : (
                         noAnswers('visibility')
+                      )}
+                    </TableCell>
+                  ),
+                  citationPosition: (
+                    <TableCell key="citationPosition" className="text-end">
+                      {pendingAt === 'citationPosition' ? (
+                        noAnswers('citationPosition')
+                      ) : (
+                        <CitationPositionValue
+                          summary={citationPositions?.[p.id]}
+                          loading={citationPositions === null}
+                          platform={platformFilter}
+                        />
                       )}
                     </TableCell>
                   ),
@@ -5565,6 +5729,17 @@ function AllPromptsTab({
                       {pendingAt === 'lastRun'
                         ? noAnswers('lastRun')
                         : formatRelative(vis?.lastRunAt, tCommon)}
+                      {/* A weekly prompt (00659): the day it runs next. */}
+                      {p.trackingFrequency === 'weekly' && p.isActive && (
+                        <span className="block text-[11px]" data-slot="next-run">
+                          {tPrompts('frequency.next', {
+                            day: format.dateTime(weeklyDayDate(p.weeklyDay), {
+                              weekday: 'short',
+                              timeZone: 'UTC',
+                            }),
+                          })}
+                        </span>
+                      )}
                     </TableCell>
                   ),
                 };
@@ -5683,6 +5858,13 @@ function AllPromptsTab({
                           onToggleActive={guard(() => void toggleActive(p), {
                             action: tActions(p.isActive ? 'pausePrompts' : 'resumePrompts'),
                           })}
+                          onFrequency={
+                            frequencyChoices
+                              ? guard(() => setFrequencyFor(new Set([p.id])), {
+                                  action: tActions('setFrequency'),
+                                })
+                              : undefined
+                          }
                           workStatus={statusOf(p)}
                           onWorkStatusChange={guard(
                             (s: PromptWorkStatus | null) => handleStatusChange(p, s),
@@ -5802,13 +5984,16 @@ function AllPromptsTab({
             preset={bulkTags.preset}
             onDone={onChanged}
           />
-          {maxDailyRuns > 1 && (
-            <DailyRunsDialog
-              open={dailyRunsOpen}
-              onOpenChange={setDailyRunsOpen}
+          {frequencyChoices && (
+            <FrequencyDialog
+              open={frequencyFor !== null}
+              onOpenChange={(open) => {
+                if (!open) setFrequencyFor(null);
+              }}
               prompts={filtered}
-              selectedIds={selectedIds}
+              selectedIds={frequencyFor ?? selectedIds}
               maxRuns={maxDailyRuns}
+              weekly={weeklyTracking}
               zone={brandZone}
               quota={locationQuota}
               onDone={onChanged}

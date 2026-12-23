@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import {
+  getPromptCitationPositions,
   getPromptPlatformFigures,
   getPromptsPageData,
   type PromptsPageData,
@@ -119,6 +120,11 @@ const body = z.discriminatedUnion('read', [
   z.object({ read: z.literal('moves'), args: z.tuple([z.guid(), movesOptions]) }),
   z.object({
     read: z.literal('platformFigures'),
+    args: z.tuple([z.guid(), platformFigureOptions]),
+  }),
+  // The Citation position column (#3646): the same window and location.
+  z.object({
+    read: z.literal('citationPositions'),
     args: z.tuple([z.guid(), platformFigureOptions]),
   }),
   z.object({
@@ -301,6 +307,18 @@ export async function POST(req: Request) {
   } else if (parsed.data.read === 'platformFigures') {
     const [, options] = parsed.data.args;
     run = () => platformRowsFor(options);
+  } else if (parsed.data.read === 'citationPositions') {
+    const [, options] = parsed.data.args;
+    const key = {
+      days: orUndefined(options?.days),
+      from: orUndefined(options?.from),
+      to: orUndefined(options?.to),
+      region: orUndefined(options?.region),
+    };
+    run = () =>
+      cachedRead(readCacheKey(user.id, brandId, 'citationPositions', key), () =>
+        getPromptCitationPositions(brandId, key),
+      );
   } else {
     // The volumes and whether an analysis is running for the brand (null
     // when that can't be read: the page's "Analyzing…" on arrival), side by side.
