@@ -21294,6 +21294,50 @@
         "emptyBody": "AI-antwoorden citeerden in deze periode geen YouTube-video. Probeer een langere periode of een ander platform.",
         "pagesEmpty": "Geen geciteerd YouTube-kanaal of -pagina voor deze filters"
       }
+    },
+    "decay": {
+      "tab": "Daling",
+      "readError": "De citatiedaling kon niet worden geladen",
+      "filter": {
+        "all": "Alle pagina's",
+        "you": "Eigen",
+        "competitor": "Concurrenten"
+      },
+      "owner": {
+        "you": "Eigen",
+        "competitor": "Concurrent",
+        "other": "Derde partij"
+      },
+      "status": {
+        "stopped": "Gestopt",
+        "fading": "Dalend"
+      },
+      "summary": "{pages, plural, one {# pagina verloor} other {# pagina's verloren}} citaties · {yours} eigen · {lost, plural, one {# citatie} other {# citaties}} minder per week",
+      "summaryNone": "Geen pagina verloor citaties",
+      "method": "Een pagina verschijnt als haar citaties met de helft of meer zijn gedaald ten opzichte van haar beste week in de periode. Die week heeft minstens 5 citaties op 3 dagen nodig. Citaties worden per antwoord vergeleken, dus minder prompts of een gemiste run tellen niet als daling, en dagen zonder trackingrun worden overgeslagen. Pagina's die pas in de laatste 14 trackingdagen voor het eerst werden geciteerd, zijn nieuw en worden niet beoordeeld. Gestopt: niet geciteerd in de laatste 7 trackingdagen. Gelezen uit de citaties die Ansvisor al opslaat.",
+      "window": {
+        "widened": "De laatste 28 dagen: een kortere periode is te kort om een daling te zien.",
+        "capped": "De laatste 90 dagen."
+      },
+      "promptFilter": "Daling kijkt naar alle prompts",
+      "promptFilterBody": "Haal het promptfilter weg om te zien welke pagina's citaties verloren.",
+      "notEnoughDays": "Nog niet genoeg trackingdagen",
+      "notEnoughDaysBody": "Daling vergelijkt twee weken tracking. Kijk opnieuw na 14 dagen tracking of kies een langere periode.",
+      "empty": "Geen pagina verloor citaties in deze periode",
+      "emptyBody": "Elke pagina die AI in een week minstens 5 keer citeerde, wordt nog op minstens de helft van dat tempo geciteerd. Probeer 90 dagen om verder terug te kijken.",
+      "columns": {
+        "page": "Pagina",
+        "peak": "Piek",
+        "lastCited": "Laatst geciteerd",
+        "daily": "Laatste 30 dagen",
+        "decline": "Daling",
+        "status": "Status"
+      },
+      "peakWeek": "{count} die week",
+      "daysAgo": "{count, plural, =0 {vandaag} one {# dag geleden} other {# dagen geleden}}",
+      "inDays": "{count, plural, =0 {dezelfde dag} one {in # dag} other {in # dagen}}",
+      "overDays": "{count, plural, one {over # dag} other {over # dagen}}",
+      "openPage": "Pagina openen"
     }
   },
   "shopping": {

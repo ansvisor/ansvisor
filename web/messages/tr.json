@@ -21458,6 +21458,50 @@
         "emptyBody": "Bu dönemde yapay zekâ yanıtları hiçbir YouTube videosuna atıf yapmadı. Daha uzun bir dönem ya da başka bir platform deneyin.",
         "pagesEmpty": "Bu filtrelerde atıf alan YouTube kanalı veya sayfası yok"
       }
+    },
+    "decay": {
+      "tab": "Düşüş",
+      "readError": "Atıf düşüşü yüklenemedi",
+      "filter": {
+        "all": "Tüm sayfalar",
+        "you": "Sizin",
+        "competitor": "Rakipler"
+      },
+      "owner": {
+        "you": "Sizin",
+        "competitor": "Rakip",
+        "other": "Üçüncü taraf"
+      },
+      "status": {
+        "stopped": "Durdu",
+        "fading": "Azalıyor"
+      },
+      "summary": "{pages} sayfa atıf kaybetti · {yours} tanesi sizin · haftada {lost} atıf daha az",
+      "summaryNone": "Atıf kaybeden sayfa yok",
+      "method": "Bir sayfa, atıfları dönemdeki en iyi haftasına göre yarı yarıya veya daha fazla düştüğünde listelenir. O haftada 3 günde en az 5 atıf olmalı. Atıflar cevap başına karşılaştırılır; daha az prompt veya kaçan bir tur düşüş sayılmaz, takip turu olmayan günler atlanır. İlk kez son 14 takip gününde atıf alan sayfalar yenidir ve değerlendirilmez. Durdu: son 7 takip gününde hiç atıf yok. Ansvisor'ın zaten sakladığı atıflardan okunur.",
+      "window": {
+        "widened": "Son 28 gün gösteriliyor: daha kısa bir dönem düşüşü görmeye yetmez.",
+        "capped": "Son 90 gün gösteriliyor."
+      },
+      "promptFilter": "Düşüş tüm promptlara bakar",
+      "promptFilterBody": "Atıf kaybeden sayfaları görmek için prompt filtresini kaldırın.",
+      "notEnoughDays": "Henüz yeterli takip günü yok",
+      "notEnoughDaysBody": "Düşüş iki haftalık takibi karşılaştırır. 14 günlük takipten sonra tekrar bakın veya daha uzun bir dönem seçin.",
+      "empty": "Bu dönemde atıf kaybeden sayfa yok",
+      "emptyBody": "Bir haftada en az 5 atıf alan her sayfa hâlâ o oranın en az yarısında atıf alıyor. Daha geriye bakmak için 90 günü deneyin.",
+      "columns": {
+        "page": "Sayfa",
+        "peak": "Zirve",
+        "lastCited": "Son atıf",
+        "daily": "Son 30 gün",
+        "decline": "Düşüş",
+        "status": "Durum"
+      },
+      "peakWeek": "o hafta {count}",
+      "daysAgo": "{count, plural, =0 {bugün} other {# gün önce}}",
+      "inDays": "{count, plural, =0 {aynı gün} other {# günde}}",
+      "overDays": "{count, plural, other {# gün içinde}}",
+      "openPage": "Sayfayı aç"
     }
   },
   "shopping": {

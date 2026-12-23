@@ -49,6 +49,7 @@ import {
   type CitationGapDomain,
   type CitationOutreach,
   type CitationYoutube,
+  type CitationDecay,
 } from '@/lib/actions/citations';
 import {
   brandHasCitations,
@@ -122,6 +123,7 @@ import { DomainsTable, EmptyRows } from './_domains-table';
 import { MarketUgcCard, SourceClassesCard } from './_source-classes';
 import { OutreachListTab } from './_outreach-list';
 import { YoutubeTab, type YoutubeView } from './_youtube-tab';
+import { DecayTab } from './_decay-tab';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -629,7 +631,7 @@ function triggerDownload(csv: string, filename: string) {
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;
 
-type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'youtube';
+type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'youtube' | 'decay';
 
 /** One cell's list for the Outreach CSV: an entry a line. */
 const csvList = (values: string[]) => values.join('\n');
@@ -1078,6 +1080,9 @@ export default function CitationsPage() {
   const youtubeVideos = youtube?.videos ?? [];
   const youtubePager = usePagination(youtubeVideos.length, JSON.stringify(gapFilters));
 
+  // Citations › Decay (#3648): the tab reads its own list; kept here for the export.
+  const [decay, setDecay] = useState<CitationDecay | null>(null);
+
   const openSourceTab = (tab: SourceTab) => {
     if (tab === 'outreach') setOutreachOpened(true);
     if (tab === 'youtube') setYoutubeOpened(true);
@@ -1357,8 +1362,37 @@ export default function CitationsPage() {
         })),
       };
     }
+    if (sourceTab === 'decay' && decay) {
+      return {
+        headers: [
+          'url',
+          'title',
+          'owner',
+          'status',
+          'peak_day',
+          'peak_week_citations',
+          'last_cited',
+          'latest_week_citations',
+          'decline_pct',
+          'days',
+        ],
+        rows: decay.pages.map((p) => ({
+          url: p.url,
+          title: p.title ?? '',
+          owner: p.owner === 'competitor' ? (p.competitor ?? 'competitor') : p.owner,
+          status: p.status,
+          peak_day: p.peakDay,
+          peak_week_citations: p.peakCitations,
+          last_cited: p.lastCited,
+          latest_week_citations: p.nowCitations,
+          decline_pct: Math.round(p.decline * 100),
+          days: p.days,
+        })),
+      };
+    }
     throw new Error('No export for this tab.');
   }, [
+    decay,
     youtube,
     youtubeView,
     sourceTab,
@@ -1508,7 +1542,8 @@ export default function CitationsPage() {
     ((sourceTab === 'domains' || sourceTab === 'urls') && (loadFailed || !data)) ||
     (sourceTab === 'gaps' && (gapsLoading || gapsFailed || !gaps)) ||
     (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach)) ||
-    (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube));
+    (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube)) ||
+    (sourceTab === 'decay' && !decay);
 
   if (!brand) {
     return (
@@ -1666,6 +1701,7 @@ export default function CitationsPage() {
                     <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
                     <TabsTrigger value="outreach">{t('page.tabOutreach')}</TabsTrigger>
                     <TabsTrigger value="youtube">{t('page.tabYoutube')}</TabsTrigger>
+                    <TabsTrigger value="decay">{t('decay.tab')}</TabsTrigger>
                   </TabsList>
                   {/* keepMounted: data is already in memory, so mount these panels
                     once and make switching a pure CSS visibility toggle (#299).
@@ -1749,6 +1785,13 @@ export default function CitationsPage() {
                       start={youtubePager.start}
                       end={youtubePager.end}
                       onPage={youtubePager.setPage}
+                    />
+                  </TabsContent>
+                  <TabsContent value="decay" className="mt-4">
+                    <DecayTab
+                      brandId={activeBrandId ?? ''}
+                      filters={gapFilters}
+                      onLoaded={setDecay}
                     />
                   </TabsContent>
                 </Tabs>

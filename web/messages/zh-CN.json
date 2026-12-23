@@ -21242,6 +21242,50 @@
         "emptyBody": "在此期间，AI 回答没有引用任何 YouTube 视频。请尝试更长的时间段或其他平台。",
         "pagesEmpty": "在这些筛选条件下没有被引用的 YouTube 频道或页面"
       }
+    },
+    "decay": {
+      "tab": "衰减",
+      "readError": "无法加载引用衰减",
+      "filter": {
+        "all": "全部页面",
+        "you": "我的",
+        "competitor": "竞争对手"
+      },
+      "owner": {
+        "you": "我的",
+        "competitor": "竞争对手",
+        "other": "第三方"
+      },
+      "status": {
+        "stopped": "已停止",
+        "fading": "减弱中"
+      },
+      "summary": "{pages} 个页面引用减少 · 其中我的 {yours} 个 · 每周少 {lost} 次引用",
+      "summaryNone": "没有页面失去引用",
+      "method": "当页面的引用比其在该期间最好的一周下降一半或更多时，会列在这里。那一周需要在 3 天内至少有 5 次引用。引用按每个回答比较，因此提示词减少或漏跑一次不算下降，没有追踪的日子会被跳过。在最近 14 个追踪日内首次被引用的页面是新页面，不做判断。已停止表示最近 7 个追踪日没有引用。数据来自 Ansvisor 已保存的引用。",
+      "window": {
+        "widened": "显示最近 28 天：更短的期间不足以看出下降。",
+        "capped": "显示最近 90 天。"
+      },
+      "promptFilter": "衰减查看全部提示词",
+      "promptFilterBody": "清除提示词筛选，查看哪些页面失去了引用。",
+      "notEnoughDays": "追踪天数还不够",
+      "notEnoughDaysBody": "衰减比较两周的追踪数据。追踪 14 天后再来查看，或选择更长的期间。",
+      "empty": "此期间没有页面失去引用",
+      "emptyBody": "每个在一周内被 AI 引用至少 5 次的页面，仍以至少一半的频率被引用。选择 90 天可查看更早的数据。",
+      "columns": {
+        "page": "页面",
+        "peak": "峰值",
+        "lastCited": "最后引用",
+        "daily": "最近 30 天",
+        "decline": "下降",
+        "status": "状态"
+      },
+      "peakWeek": "当周 {count} 次",
+      "daysAgo": "{count, plural, =0 {今天} other {# 天前}}",
+      "inDays": "{count, plural, =0 {同一天} other {# 天内}}",
+      "overDays": "{count, plural, other {# 天内}}",
+      "openPage": "打开页面"
     }
   },
   "shopping": {
