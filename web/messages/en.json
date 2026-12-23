@@ -1184,7 +1184,7 @@
     "whatsNew": "What’s new",
     "whatsNewUnread": "New updates",
     "language": "Language",
-    "help": "Help",
+    "askAnsvisor": "Ask Ansvisor",
     "signOut": "Sign out",
     "staff": "Staff"
   },
@@ -6895,6 +6895,17 @@
     "historyFailed": "Couldn't load your chats. Try again in a moment.",
     "allChats": "All chats",
     "loading": "Opening the chat",
+    "help": {
+      "title": "Ask anything, or pick one below",
+      "subtitle": "Answers come from Ansvisor’s Help articles.",
+      "allArticles": "All Help articles",
+      "questions": {
+        "addPrompts": "How do I add prompts to track?",
+        "visibilityScore": "What does the AI Visibility Score mean?",
+        "inviteTeam": "How do I invite my team?",
+        "connectSite": "How do I connect my site to publish pages?"
+      }
+    },
     "suggest": {
       "actions": "Turn this page into actions",
       "visibilityDrop": "Why did our visibility drop on {platform}?",

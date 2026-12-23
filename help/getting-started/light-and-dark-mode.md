@@ -4,7 +4,7 @@ route: /dashboard
 keywords: [theme during setup, dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
 synonyms: [light across my brand, shiny brand, my brand shines, which one is selected, selected filter, list or board selected, change colors, warm colors, cream background, stone background, beige menu, off-white menu, white menu, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, why is it light now, log out, where is settings, menu under my name]
 plan: all
-updated: 2026-12-14
+updated: 2026-12-23
 last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
@@ -69,7 +69,7 @@ Your choice is kept in this browser, so each page opens in it. Another browser o
 
 ## The account menu
 
-Your name at the bottom of the main menu opens the account menu. At its top are your e-mail, your workspace and its plan, such as **Brewline · Growth**. Below are shortcuts into **Settings**: **Your account**, **Members & invites**, **Integrations**, **API & MCP** and, on Ansvisor Cloud, **Plans & billing**. Then come **What's new** (with Chat on), **Help**, **Send feedback** and **Sign out**. The gear beside your name opens **Settings** as before, and so does ⌘, on a Mac or Ctrl+, elsewhere. When the menu is folded to icons, your avatar opens the same menu. Enter or Space opens it, the arrow keys move through it and Esc closes it. Admins and managers see dots on its items: see **Dots in the menu**.
+Your name at the bottom of the main menu opens the account menu. At its top are your e-mail, your workspace and its plan, such as **Brewline · Growth**. Below are shortcuts into **Settings**: **Your account**, **Members & invites**, **Integrations**, **API & MCP** and, on Ansvisor Cloud, **Plans & billing**. Then come **What's new** (with Chat on), **Ask Ansvisor**, **Send feedback** and **Sign out**. **Ask Ansvisor** opens Chat on the right with how-to questions, and a link to all Help articles. The gear beside your name opens **Settings** as before, and so does ⌘, on a Mac or Ctrl+, elsewhere. When the menu is folded to icons, your avatar opens the same menu. Enter or Space opens it, the arrow keys move through it and Esc closes it. Admins and managers see dots on its items: see **Dots in the menu**.
 
 ## The browser tab
 

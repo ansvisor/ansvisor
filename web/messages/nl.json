@@ -1178,7 +1178,7 @@
     "whatsNew": "Wat is er nieuw",
     "whatsNewUnread": "Nieuwe updates",
     "language": "Taal",
-    "help": "Help",
+    "askAnsvisor": "Vraag het Ansvisor",
     "signOut": "Uitloggen"
   },
   "settingsDots": {
@@ -7221,6 +7221,17 @@
     "historyFailed": "Kon uw chats niet laden. Probeer het zo opnieuw.",
     "allChats": "Alle chats",
     "loading": "Chat openen",
+    "help": {
+      "title": "Vraag wat u wilt, of kies er hieronder een",
+      "subtitle": "Antwoorden komen uit de Help-artikelen van Ansvisor.",
+      "allArticles": "Alle Help-artikelen",
+      "questions": {
+        "addPrompts": "Hoe voeg ik Prompts toe om te volgen?",
+        "visibilityScore": "Wat betekent de AI Visibility Score?",
+        "inviteTeam": "Hoe nodig ik mijn team uit?",
+        "connectSite": "Hoe koppel ik mijn site om pagina’s te publiceren?"
+      }
+    },
     "suggest": {
       "actions": "Zet deze pagina om in acties",
       "visibilityDrop": "Waarom is onze zichtbaarheid gedaald op {platform}?",

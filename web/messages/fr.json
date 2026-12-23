@@ -1178,7 +1178,7 @@
     "whatsNew": "Nouveautés",
     "whatsNewUnread": "Nouvelles mises à jour",
     "language": "Langue",
-    "help": "Aide",
+    "askAnsvisor": "Demander à Ansvisor",
     "signOut": "Se déconnecter"
   },
   "settingsDots": {
@@ -7234,6 +7234,17 @@
     "historyFailed": "Impossible de charger vos discussions. Réessayez dans un instant.",
     "allChats": "Toutes les discussions",
     "loading": "Ouverture de la discussion",
+    "help": {
+      "title": "Posez votre question ou choisissez-en une ci-dessous",
+      "subtitle": "Les réponses proviennent des articles d’aide d’Ansvisor.",
+      "allArticles": "Tous les articles d’aide",
+      "questions": {
+        "addPrompts": "Comment ajouter des Prompts à suivre ?",
+        "visibilityScore": "Que signifie l’AI Visibility Score ?",
+        "inviteTeam": "Comment inviter mon équipe ?",
+        "connectSite": "Comment connecter mon site pour publier des pages ?"
+      }
+    },
     "suggest": {
       "actions": "Transformer cette page en actions",
       "visibilityDrop": "Pourquoi notre Visibilité a-t-elle baissé sur {platform} ?",

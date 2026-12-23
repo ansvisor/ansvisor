@@ -1183,7 +1183,7 @@
     "whatsNew": "Yenilikler",
     "whatsNewUnread": "Yeni güncellemeler",
     "language": "Dil",
-    "help": "Yardım",
+    "askAnsvisor": "Ansvisor’a sorun",
     "signOut": "Çıkış yap"
   },
   "settingsDots": {
@@ -7218,6 +7218,17 @@
     "historyFailed": "Sohbetleriniz yüklenemedi. Birazdan tekrar deneyin.",
     "allChats": "Tüm sohbetler",
     "loading": "Sohbet açılıyor",
+    "help": {
+      "title": "Dilediğinizi sorun ya da aşağıdan birini seçin",
+      "subtitle": "Cevaplar Ansvisor’ın Yardım makalelerinden gelir.",
+      "allArticles": "Tüm Yardım makaleleri",
+      "questions": {
+        "addPrompts": "Takip edilecek Prompt’ları nasıl eklerim?",
+        "visibilityScore": "AI Visibility Score ne demek?",
+        "inviteTeam": "Ekibimi nasıl davet ederim?",
+        "connectSite": "Sayfa yayınlamak için sitemi nasıl bağlarım?"
+      }
+    },
     "suggest": {
       "actions": "Bu sayfayı aksiyonlara dönüştür",
       "visibilityDrop": "{platform} üzerindeki Görünürlük seviyemiz neden düştü?",
