@@ -2,7 +2,6 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { isCloud, isWithinLimit } from '@/config/plans';
 import { assertWritable } from '@/lib/subscription-guard';
@@ -127,6 +126,9 @@ export async function convertPitchProject(brandId: string): Promise<ConvertPitch
 
   // An ended pitch was paused when it ended; it tracks again, unless staff stopped it.
   const resume = state.kind === 'ended' && !brand.staff_stopped_at;
+  // Loaded here only: the brand menu imports this module, and with it every
+  // page's tests, which have no Supabase settings.
+  const { supabaseAdmin } = await import('@/lib/supabase/admin');
   const { data: converted, error } = await supabaseAdmin
     .from('brands')
     .update({ pitch_expires_at: null, ...(resume && { is_active: true }) })
