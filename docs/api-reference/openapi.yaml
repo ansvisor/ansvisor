@@ -1049,6 +1049,49 @@ components:
         ]
       description: "`you` is the brand's own domain."
 
+    CitationPosition:
+      type: object
+      description: >-
+        Where the brand's own site ranks among the sources of the answers that
+        cite it: the rank of its first source in each answer (1 is the first
+        source shown; a page cited twice counts once), averaged over those
+        answers. Lower is better. Answers tracked before the metric shipped
+        count once their rank is filled in.
+      required: [avg, previous, change, cited_answers, by_platform]
+      properties:
+        avg:
+          type: [number, "null"]
+          description: Average rank over the window's cited answers; null when none cite the brand.
+        previous:
+          type: [number, "null"]
+          description: >-
+            The same over the period of the same length just before
+            `date_from`; null without `date_from` or cited answers then.
+        change:
+          type: [number, "null"]
+          description: "`previous` minus `avg`: above 0 means the brand's site moved up."
+        cited_answers:
+          type: integer
+          description: Answers in the window citing the brand, which the average is over.
+        by_platform:
+          type: array
+          description: The same per AI platform, best first.
+          items:
+            type: object
+            required: [platform, avg, previous, change, cited_answers]
+            properties:
+              platform:
+                type: string
+                example: chatgpt-web
+              avg:
+                type: [number, "null"]
+              previous:
+                type: [number, "null"]
+              change:
+                type: [number, "null"]
+              cited_answers:
+                type: integer
+
     CitationsOverview:
       type: object
       required: [totals, source_type_breakdown, top_domains, top_urls]
@@ -1062,6 +1105,7 @@ components:
               citations,
               results_with_citations,
               avg_citations_per_result,
+              citation_position,
             ]
           properties:
             domains:
@@ -1074,6 +1118,8 @@ components:
               type: integer
             avg_citations_per_result:
               type: number
+            citation_position:
+              $ref: "#/components/schemas/CitationPosition"
         source_type_breakdown:
           type: array
           items:
@@ -1257,6 +1303,8 @@ components:
               - total_mentions
               - total_citations
               - avg_competitor_score
+              - avg_citation_position
+              - citation_position_change
             properties:
               prompt_id:
                 type: string
@@ -1276,6 +1324,20 @@ components:
                 type: integer
               avg_competitor_score:
                 type: number
+              avg_citation_position:
+                type: [number, "null"]
+                description: >-
+                  Citation position: the average rank of the brand's first
+                  own-domain source among the sources of the prompt's answers
+                  that cite it (1 is the first source; lower is better). Null
+                  when no answer in the window cites the brand.
+              citation_position_change:
+                type: [number, "null"]
+                description: >-
+                  The previous period's citation position minus this one's,
+                  over a period of the same length just before `date_from`:
+                  above 0 means the brand's site moved up. Null without
+                  `date_from` or cited answers in both periods.
 
     ShoppingCard:
       type: object

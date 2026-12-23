@@ -1,5 +1,6 @@
 'use server';
 
+import { DEFAULT_WEEKLY_DAY, isWeeklyDay } from '@/lib/weekly-tracking';
 import { unstable_cache } from 'next/cache';
 import { dbClient, withDbClient } from '@/lib/supabase/scoped';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
@@ -194,6 +195,8 @@ export interface PromptDetailData {
     createdAt: string;
     /** How many times a day it is asked (00638); 1 for most. */
     dailyRuns: number;
+    /** A weekly prompt's ISO weekday (00659, 1 is Monday); null on a daily one. */
+    weeklyDay: number | null;
   };
   summary: {
     avgVisibilityScore: number;
@@ -2125,7 +2128,9 @@ export async function getPromptDetail(
 
   const { data: promptData, error: promptError } = await supabase
     .from('prompts')
-    .select('id, prompt_set_id, text, category, topic_id, is_active, created_at, daily_runs')
+    .select(
+      'id, prompt_set_id, text, category, topic_id, is_active, created_at, daily_runs, tracking_frequency, weekly_day',
+    )
     .eq('id', promptId)
     .single();
 
@@ -2324,6 +2329,12 @@ export async function getPromptDetail(
       isActive: Boolean(prompt.is_active),
       createdAt: prompt.created_at as string,
       dailyRuns: typeof prompt.daily_runs === 'number' ? prompt.daily_runs : 1,
+      weeklyDay:
+        prompt.tracking_frequency === 'weekly'
+          ? isWeeklyDay(prompt.weekly_day)
+            ? prompt.weekly_day
+            : DEFAULT_WEEKLY_DAY
+          : null,
     },
     summary: {
       avgVisibilityScore,

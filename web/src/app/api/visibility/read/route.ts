@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
   brandHasCitations,
   getCitationClassTrend,
+  getCitationPositionSummary,
   getCitationGaps,
   getCitationOutreach,
   getCitationsOverview,
@@ -77,6 +78,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   citationsOverview: getCitationsOverview,
   citationGaps: getCitationGaps,
   citationClassTrend: getCitationClassTrend,
+  citationPosition: getCitationPositionSummary,
   citationOutreach: getCitationOutreach,
   citationYoutube: getCitationYoutube,
   citationYoutubePrompts: getCitationYoutubePrompts,

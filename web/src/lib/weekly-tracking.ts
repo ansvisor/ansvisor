@@ -63,3 +63,11 @@ export function weightedLocations(dailyLocations: number, weeklyLocations: numbe
     Math.max(0, dailyLocations) + Math.ceil(Math.max(0, weeklyLocations) / WEEKLY_PROMPT_DIVISOR)
   );
 }
+
+/**
+ * A date on an ISO weekday, for naming the day in the person's language
+ * (format it with timeZone 'UTC'): 2026-12-21 was a Monday.
+ */
+export function weeklyDayDate(day: number | null | undefined): Date {
+  return new Date(Date.UTC(2026, 11, 20 + (isWeeklyDay(day) ? day : DEFAULT_WEEKLY_DAY)));
+}
