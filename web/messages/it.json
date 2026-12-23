@@ -22429,6 +22429,7 @@
     "description": "Chiunque abbia il link può leggere questo report senza accedere, finché non scade o non lo disattivi. Non vede nient'altro del tuo workspace.",
     "lasts": "Durata del link",
     "days": "{days} giorni",
+    "untilDeleted": "Fino al {date}",
     "create": "Crea link",
     "newLink": "Nuovo link di condivisione",
     "copy": "Copia",
@@ -27261,7 +27262,8 @@
       "running": "Progetto pitch per {brand} · {count, plural, one {# giorno rimasto} other {# giorni rimasti}}. Non usa i brand né i prompt del tuo piano; il monitoraggio si ferma il {date}.",
       "ended": "Il pitch per {brand} è terminato il {ended}. Il monitoraggio si è fermato; i numeri sono dell'ultima esecuzione. Viene eliminato il {deletes} se non lo converti.",
       "convert": "Converti in brand",
-      "askManager": "Un Admin o un Manager può convertirlo in brand."
+      "askManager": "Un Admin o un Manager può convertirlo in brand.",
+      "share": "Condividi con il potenziale cliente"
     },
     "convert": {
       "title": "Convertire {brand} in brand?",

@@ -22425,6 +22425,7 @@
     "description": "Qualquer pessoa com o link pode ler este relatório sem entrar, até ele expirar ou você desativá-lo. Ela não vê mais nada do seu workspace.",
     "lasts": "Validade do link",
     "days": "{days} dias",
+    "untilDeleted": "Até {date}",
     "create": "Criar link",
     "newLink": "Novo link de compartilhamento",
     "copy": "Copiar",
@@ -27257,7 +27258,8 @@
       "running": "Projeto de pitch para {brand} · {count, plural, one {# dia restante} other {# dias restantes}}. Não usa as marcas nem os prompts do seu plano; o monitoramento para em {date}.",
       "ended": "O pitch para {brand} terminou em {ended}. O monitoramento parou; os números são da última execução. Ele será excluído em {deletes} se você não convertê-lo.",
       "convert": "Converter em marca",
-      "askManager": "Um Admin ou Manager pode convertê-lo em marca."
+      "askManager": "Um Admin ou Manager pode convertê-lo em marca.",
+      "share": "Compartilhar com o cliente em potencial"
     },
     "convert": {
       "title": "Converter {brand} em marca?",

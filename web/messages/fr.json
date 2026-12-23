@@ -22433,6 +22433,7 @@
     "description": "Toute personne disposant du lien peut lire ce rapport sans se connecter, jusqu'à son expiration ou sa désactivation. Elle ne voit rien d'autre de votre espace de travail.",
     "lasts": "Durée du lien",
     "days": "{days} jours",
+    "untilDeleted": "Jusqu’au {date}",
     "create": "Créer un lien",
     "newLink": "Nouveau lien de partage",
     "copy": "Copier",
@@ -27265,7 +27266,8 @@
       "running": "Projet de pitch pour {brand} · {count, plural, one {# jour restant} other {# jours restants}}. Il n'utilise ni les marques ni les prompts de votre forfait ; le suivi s'arrête le {date}.",
       "ended": "Le pitch pour {brand} s'est terminé le {ended}. Le suivi est arrêté ; ses chiffres viennent de la dernière exécution. Il sera supprimé le {deletes} si vous ne le convertissez pas.",
       "convert": "Convertir en marque",
-      "askManager": "Un Admin ou un Manager peut le convertir en marque."
+      "askManager": "Un Admin ou un Manager peut le convertir en marque.",
+      "share": "Partager avec le prospect"
     },
     "convert": {
       "title": "Convertir {brand} en marque ?",

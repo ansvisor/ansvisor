@@ -9,7 +9,7 @@ last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/src/lib/pitch-projects.ts, web/src/components/layout/brand-switcher.tsx, web/src/components/layout/pitch-brand-banner.tsx, web/src/components/pitch/convert-pitch-dialog.tsx, server/src/lib/pitch-sweep.js]
+sources: [web/src/lib/pitch-projects.ts, web/src/lib/reports/pitch-report.ts, web/src/components/reports/report-share-dialog.tsx, web/src/components/layout/brand-switcher.tsx, web/src/components/layout/pitch-brand-banner.tsx, web/src/components/pitch/convert-pitch-dialog.tsx, server/src/lib/pitch-sweep.js]
 ---
 A pitch project shows a prospect how AI platforms talk about them before the deal. It is a brand that runs for 7 days and is tracked and reported like any other, with up to 25 prompts of its own. It doesn't use your plan's brands or prompts. Pitch projects come with the agency plans; your plan sets how many can run at once and how many you can start each month.
 
@@ -19,7 +19,7 @@ Open the brand menu at the top of the left menu and choose **New pitch project**
 
 ## While it runs
 
-A blue band across every page says how many days are left and when tracking stops. In the brand menu, the pitch has a **Pitch** badge and its days left. Share it with the prospect the same way as any brand: save a report and create a link in **Reports**. A pitch's link works until the pitch is deleted.
+A blue band across every page says how many days are left and when tracking stops. In the brand menu, the pitch has a **Pitch** badge and its days left. To show the prospect, choose **Share with prospect** in the band: it opens the pitch's Executive Summary for its days, made if it isn't there yet, with the share window open. A pitch's link lasts **Until** the day the pitch is deleted, or 7 days if you pick that.
 
 ## When it ends
 

@@ -22420,6 +22420,7 @@
     "description": "Iedereen met de link kan dit rapport lezen zonder in te loggen, tot de link verloopt of je hem uitzet. Verder zien ze niets van je workspace.",
     "lasts": "Link geldig",
     "days": "{days} dagen",
+    "untilDeleted": "Tot {date}",
     "create": "Link maken",
     "newLink": "Nieuwe deellink",
     "copy": "Kopiëren",
@@ -27252,7 +27253,8 @@
       "running": "Pitchproject voor {brand} · {count, plural, one {nog # dag} other {nog # dagen}}. Het gebruikt geen merken of prompts van je abonnement; het volgen stopt op {date}.",
       "ended": "De pitch voor {brand} is op {ended} afgelopen. Het volgen is gestopt; de cijfers komen van de laatste run. Het wordt op {deletes} verwijderd tenzij je het omzet.",
       "convert": "Omzetten in merk",
-      "askManager": "Een Admin of Manager kan het omzetten in een merk."
+      "askManager": "Een Admin of Manager kan het omzetten in een merk.",
+      "share": "Delen met prospect"
     },
     "convert": {
       "title": "{brand} omzetten in een merk?",

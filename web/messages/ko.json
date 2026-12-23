@@ -22395,6 +22395,7 @@
     "description": "링크가 있는 사람은 만료되거나 끌 때까지 로그인 없이 이 보고서를 볼 수 있습니다. 워크스페이스의 다른 내용은 볼 수 없습니다.",
     "lasts": "링크 유효 기간",
     "days": "{days}일",
+    "untilDeleted": "{date}까지",
     "create": "링크 만들기",
     "newLink": "새 공유 링크",
     "copy": "복사",
@@ -27227,7 +27228,8 @@
       "running": "{brand} 피치 프로젝트 · {count}일 남음. 플랜의 브랜드나 프롬프트를 사용하지 않으며, 추적은 {date}에 중지됩니다.",
       "ended": "{brand} 피치가 {ended}에 종료되었습니다. 추적이 중지되었고 수치는 마지막 실행 기준입니다. 전환하지 않으면 {deletes}에 삭제됩니다.",
       "convert": "브랜드로 전환",
-      "askManager": "Admin 또는 Manager가 브랜드로 전환할 수 있습니다."
+      "askManager": "Admin 또는 Manager가 브랜드로 전환할 수 있습니다.",
+      "share": "잠재 고객과 공유"
     },
     "convert": {
       "title": "{brand}을(를) 브랜드로 전환할까요?",

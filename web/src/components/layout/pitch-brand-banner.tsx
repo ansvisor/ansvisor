@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { Presentation } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ConvertPitchDialog } from '@/components/pitch/convert-pitch-dialog';
 import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { pitchState } from '@/lib/pitch-projects';
+import { pitchReportHref } from '@/lib/reports/pitch-report';
+import { Link } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { cn } from '@/lib/utils';
 
@@ -74,6 +76,14 @@ export function PitchBrandBanner() {
       </p>
       {canManage && (
         <>
+          {/* Its ready report, with the share dialog open (mockup D). */}
+          <Link
+            href={pitchReportHref(brand.id)}
+            data-action="pitch-band.share"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            {t('share')}
+          </Link>
           <Button
             variant="outline"
             size="sm"

@@ -22584,6 +22584,7 @@
     "description": "Linke sahip herkes bu raporu giriş yapmadan okuyabilir; süresi dolana ya da siz kapatana kadar. Çalışma alanınızdaki başka hiçbir şeyi göremez.",
     "lasts": "Link süresi",
     "days": "{days} gün",
+    "untilDeleted": "{date} tarihine kadar",
     "create": "Link oluştur",
     "newLink": "Yeni paylaşım linki",
     "copy": "Kopyala",
@@ -27416,7 +27417,8 @@
       "running": "{brand} için pitch projesi · {count} gün kaldı. Planınızın markalarını ve prompt'larını kullanmaz; takip {date} tarihinde durur.",
       "ended": "{brand} pitch'i {ended} tarihinde bitti. Takip durdu; sayılar son çalışmadan. Dönüştürmezseniz {deletes} tarihinde silinir.",
       "convert": "Markaya dönüştür",
-      "askManager": "Bir Admin ya da Manager onu markaya dönüştürebilir."
+      "askManager": "Bir Admin ya da Manager onu markaya dönüştürebilir.",
+      "share": "Potansiyel müşteriyle paylaş"
     },
     "convert": {
       "title": "{brand} markaya dönüştürülsün mü?",

@@ -22368,6 +22368,7 @@
     "description": "持有链接的任何人无需登录即可查看此报告，直到链接过期或你将其关闭。他们看不到你工作区中的其他内容。",
     "lasts": "链接有效期",
     "days": "{days} 天",
+    "untilDeleted": "至 {date}",
     "create": "创建链接",
     "newLink": "新的分享链接",
     "copy": "复制",
@@ -27200,7 +27201,8 @@
       "running": "{brand} 的提案项目 · 剩余 {count} 天。不占用您套餐的品牌和提示词；追踪将于 {date} 停止。",
       "ended": "{brand} 的提案已于 {ended} 结束。追踪已停止，数据来自最后一次运行。若不转换，将于 {deletes} 删除。",
       "convert": "转换为品牌",
-      "askManager": "Admin 或 Manager 可以将其转换为品牌。"
+      "askManager": "Admin 或 Manager 可以将其转换为品牌。",
+      "share": "与潜在客户共享"
     },
     "convert": {
       "title": "将 {brand} 转换为品牌？",
