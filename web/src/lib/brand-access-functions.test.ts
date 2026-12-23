@@ -127,6 +127,8 @@ const TO_CONVERT: Record<string, string> = {};
  */
 const NO_BRAND_CHECK: Record<string, string> = {
   can_access_brand: 'The access rule itself (00388): whether the caller may see one brand.',
+  has_permission:
+    "Custom roles (00670): whether the caller (or, for the service role, a person) may do one kind of thing; a yes or no, no brand's data.",
   org_brand_count:
     "The plan's brand count (maxBrands, 00390): the Account's total, no brand's name or figure (BRAND-ACCESS §9 Q3).",
   org_platform_slot_usage:

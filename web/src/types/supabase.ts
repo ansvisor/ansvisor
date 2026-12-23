@@ -6225,6 +6225,50 @@ export type Database = {
           },
         ]
       }
+      custom_roles: {
+        Row: {
+          base_role: Database["public"]["Enums"]["user_role"]
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          organization_id: string
+          permissions: string[]
+          updated_at: string
+        }
+        Insert: {
+          base_role: Database["public"]["Enums"]["user_role"]
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          permissions?: string[]
+          updated_at?: string
+        }
+        Update: {
+          base_role?: Database["public"]["Enums"]["user_role"]
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          permissions?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "custom_roles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dashboard_share_links: {
         Row: {
           allow_csv: boolean
@@ -8107,6 +8151,7 @@ export type Database = {
           brand_scope: string
           can_manage_menus: boolean
           created_at: string
+          custom_role_id: string | null
           full_name: string | null
           id: string
           kpi_pins: string[] | null
@@ -8126,6 +8171,7 @@ export type Database = {
           brand_scope?: string
           can_manage_menus?: boolean
           created_at?: string
+          custom_role_id?: string | null
           full_name?: string | null
           id: string
           kpi_pins?: string[] | null
@@ -8145,6 +8191,7 @@ export type Database = {
           brand_scope?: string
           can_manage_menus?: boolean
           created_at?: string
+          custom_role_id?: string | null
           full_name?: string | null
           id?: string
           kpi_pins?: string[] | null
@@ -9560,6 +9607,132 @@ export type Database = {
             columns: ["purchase_id"]
             isOneToOne: true
             referencedRelation: "add_on_purchases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_brands: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          brand_id: string
+          organization_id: string
+          team_id: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          brand_id: string
+          organization_id: string
+          team_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          brand_id?: string
+          organization_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_brands_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_brands_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_brands_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          organization_id: string
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          organization_id: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          organization_id?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          ai_share_pct: number | null
+          brand_scope: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+        }
+        Insert: {
+          ai_share_pct?: number | null
+          brand_scope?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          ai_share_pct?: number | null
+          brand_scope?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -11118,6 +11291,10 @@ export type Database = {
           since: string | null
           until: string | null
         }[]
+      }
+      has_permission: {
+        Args: { p_permission: string; p_user_id?: string }
+        Returns: boolean
       }
       head_to_head_daily: {
         Args: { p_brand_id: string; p_competitor_id: string }

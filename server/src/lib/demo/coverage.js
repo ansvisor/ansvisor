@@ -154,6 +154,8 @@ export const SKIPPED = {
     'The latest Generative AI report upload (00583): a demo brand never uploads, so it has none.',
   member_brands:
     "The brands shared with a Selected-brands person (00388): the organization's own people, set by its admins; everyone sees the demo brand without a row.",
+  team_brands:
+    "The brands a Selected-brands team gives its people (00670): the organization's own teams, set by its admins; everyone sees the demo brand without a row.",
   agent_conversations:
     "The old Agent chat's conversations (00009): with the new Chat on, the demo brand shows Chat's own sample chats (chat.js) and the old Agent chat page isn't shown.",
   brand_integrations:

@@ -6,7 +6,7 @@ import {
   isSubscriptionActive,
 } from '@/config/plans';
 import { includedSlots, slotPlatform } from '@/config/tracking-slots';
-import { contractPlanOf } from '@/lib/agency-plans';
+import { contractPlanOf, withAgencyFeatures } from '@/lib/agency-plans';
 
 /**
  * Reading an organization row's plan, with no database client: plan-guard.ts
@@ -168,9 +168,15 @@ function ownPlan(
   // Enterprise orgs can have custom limit overrides
   if (data?.plan === 'enterprise' && data.plan_overrides) {
     const overrides = data.plan_overrides as Record<string, unknown>;
+    const limits = { ...plan.limits, ...overrides } as typeof plan.limits;
+    // An agency preset stored before an agency extra existed (custom roles,
+    // 00670) gets it here, so stored presets never need rewriting.
     return {
       ...named,
-      limits: { ...plan.limits, ...overrides } as typeof plan.limits,
+      limits:
+        contractPlan && Array.isArray(limits.features)
+          ? { ...limits, features: withAgencyFeatures(limits.features) }
+          : limits,
     };
   }
 
