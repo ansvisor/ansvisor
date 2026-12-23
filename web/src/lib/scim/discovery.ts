@@ -2,7 +2,7 @@ import { SCIM_SCHEMAS } from '@/lib/scim/http';
 
 /**
  * SCIM discovery (RFC 7643 §5–7): what this server supports, read by the
- * identity provider when it connects. Users now; Groups come in part 7.
+ * identity provider when it connects: Users and Groups.
  */
 /** The most Users one page lists. */
 export const MAX_PAGE = 200;
@@ -38,6 +38,14 @@ export function resourceTypes(base: string) {
       endpoint: '/Users',
       schema: SCIM_SCHEMAS.user,
       meta: { resourceType: 'ResourceType', location: `${base}/ResourceTypes/User` },
+    },
+    {
+      schemas: [SCIM_SCHEMAS.resourceType],
+      id: 'Group',
+      name: 'Group',
+      endpoint: '/Groups',
+      schema: SCIM_SCHEMAS.group,
+      meta: { resourceType: 'ResourceType', location: `${base}/ResourceTypes/Group` },
     },
   ];
 }
@@ -81,6 +89,25 @@ export function schemas(base: string) {
         attribute('externalId', { caseExact: true }),
       ],
       meta: { resourceType: 'Schema', location: `${base}/Schemas/${SCIM_SCHEMAS.user}` },
+    },
+    {
+      schemas: [SCIM_SCHEMAS.schema],
+      id: SCIM_SCHEMAS.group,
+      name: 'Group',
+      description: 'A group the identity provider pushes; mapped, it gives a team and a role',
+      attributes: [
+        attribute('displayName', { required: true, uniqueness: 'server' }),
+        attribute('externalId', { caseExact: true }),
+        attribute('members', {
+          type: 'complex',
+          multiValued: true,
+          subAttributes: [
+            attribute('value', { mutability: 'immutable' }),
+            attribute('display', { mutability: 'readOnly' }),
+          ],
+        }),
+      ],
+      meta: { resourceType: 'Schema', location: `${base}/Schemas/${SCIM_SCHEMAS.group}` },
     },
   ];
 }

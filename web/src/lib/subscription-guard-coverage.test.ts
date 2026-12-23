@@ -220,6 +220,11 @@ const OPEN_ROUTES: Record<string, string> = {
   'scim/v2/Users/[id]:PATCH':
     'turning someone back on is refused while read-only (scimPlanGives); the rest takes access away or renames',
   'scim/v2/Users/[id]:DELETE': 'takes someone out of the workspace: access away, none given',
+  // SCIM Groups (#3483 part 7): members get a mapped team and role.
+  'scim/v2/Groups:POST': 'a group is refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:PUT': 'members are refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:PATCH': 'members are refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:DELETE': 'deleting a group takes its access away, gives none',
   'mcp:POST': 'its tools are gated one by one (gateWriteTools)',
   'mcp:DELETE': 'ends an MCP session',
   // MCP over OAuth (#2141): no person is signed in here, and no workspace is
