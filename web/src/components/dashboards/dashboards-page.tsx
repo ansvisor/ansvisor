@@ -2,7 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { LayoutDashboard, Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Link2,
+  Loader2,
+  Lock,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
@@ -31,6 +41,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { StageFilter } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_stage-filter';
 import { useServerErrorText } from '@/hooks/use-server-error';
+import { useUserRole } from '@/hooks/use-user-role';
 import {
   createDashboard,
   deleteDashboard,
@@ -58,6 +69,7 @@ import {
   dashboardNameSchema,
   type DashboardFilters,
   type DashboardTemplate,
+  type DashboardVisibility,
   type DashboardWidget,
 } from '@/lib/dashboards/schema';
 import { modelFamilies, modelLabel } from '@/lib/model-families';
@@ -69,6 +81,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import type { Topic } from '@/types';
 import { DashboardGrid } from './dashboard-grid';
 import { useDashboardReads } from './use-dashboard-reads';
+import { DashboardShareDialog } from './dashboard-share-dialog';
 import { WidgetSettingsDialog } from './widget-settings-dialog';
 
 const modelName = (value: string) => modelLabel(value.split(',')[0]);
@@ -102,6 +115,8 @@ export function DashboardsPage() {
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const { canManage } = useUserRole();
 
   // The brand's dashboards; the one in the address, else the most recent.
   useEffect(() => {
@@ -267,6 +282,43 @@ export function DashboardsPage() {
       toast.error(serverError(err, t('errors.saveFailed')));
     } finally {
       setSaving(false);
+    }
+  };
+
+  /** Only the creator changes who sees a dashboard (a trigger refuses anyone else). */
+  const setVisibility = async (visibility: DashboardVisibility) => {
+    if (!dashboard) return;
+    try {
+      const result = await saveDashboard(
+        dashboard.id,
+        {
+          name: dashboard.name,
+          visibility,
+          filters: dashboard.filters,
+          widgets: dashboard.widgets,
+        },
+        dashboard.updatedAt,
+      );
+      if (!result.ok) {
+        if (result.error === 'conflict') {
+          toast.error(t('errors.conflict'), {
+            action: { label: t('reload'), onClick: () => void reload(dashboard.id) },
+          });
+        } else {
+          toast.error(t('errors.saveFailed'));
+        }
+        return;
+      }
+      setDashboard({ ...dashboard, visibility, updatedAt: result.updatedAt });
+      setList(
+        (rows) =>
+          rows?.map((row) =>
+            row.id === dashboard.id ? { ...row, visibility, updatedAt: result.updatedAt } : row,
+          ) ?? rows,
+      );
+      toast.success(t(visibility === 'team' ? 'team.shared' : 'team.private'));
+    } catch (err) {
+      toast.error(serverError(err, t('errors.saveFailed')));
     }
   };
 
@@ -456,37 +508,70 @@ export function DashboardsPage() {
               )}
               <div className="ms-auto flex items-center gap-2">
                 {dashboard?.canEdit && (
-                  <>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="gap-1.5"
-                      onClick={guard(startEditing, { action: t('edit.start') })}
-                      data-action="dashboards.edit"
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5"
+                    onClick={guard(startEditing, { action: t('edit.start') })}
+                    data-action="dashboards.edit"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden />
+                    {t('edit.start')}
+                  </Button>
+                )}
+                {dashboard && (dashboard.canEdit || dashboard.mine || canManage) && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
+                      aria-label={t('menu', { name: dashboard.name })}
                     >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden />
-                      {t('edit.start')}
-                    </Button>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
-                        aria-label={t('menu', { name: dashboard.name })}
-                      >
-                        <MoreHorizontal className="h-4 w-4" aria-hidden />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-44">
+                      <MoreHorizontal className="h-4 w-4" aria-hidden />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      {dashboard.mine && (
                         <DropdownMenuItem
-                          variant="destructive"
-                          onClick={guard(() => setConfirmDelete(true), {
-                            action: t('delete.action'),
-                          })}
+                          data-action="dashboards.visibility"
+                          onClick={guard(
+                            () =>
+                              void setVisibility(
+                                dashboard.visibility === 'team' ? 'private' : 'team',
+                              ),
+                            { action: t('team.share') },
+                          )}
                         >
-                          <Trash2 className="h-4 w-4" aria-hidden />
-                          {t('delete.action')}
+                          {dashboard.visibility === 'team' ? (
+                            <Lock className="h-4 w-4" aria-hidden />
+                          ) : (
+                            <Users className="h-4 w-4" aria-hidden />
+                          )}
+                          {t(dashboard.visibility === 'team' ? 'team.makePrivate' : 'team.share')}
                         </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </>
+                      )}
+                      {canManage && (
+                        <DropdownMenuItem
+                          data-action="dashboards.publicLink"
+                          onClick={guard(() => setSharing(true), { action: t('share.open') })}
+                        >
+                          <Link2 className="h-4 w-4" aria-hidden />
+                          {t('share.open')}
+                        </DropdownMenuItem>
+                      )}
+                      {dashboard.canEdit && (
+                        <>
+                          {(dashboard.mine || canManage) && <DropdownMenuSeparator />}
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={guard(() => setConfirmDelete(true), {
+                              action: t('delete.action'),
+                            })}
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden />
+                            {t('delete.action')}
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 )}
                 {templateMenu}
               </div>
@@ -576,6 +661,10 @@ export function DashboardsPage() {
             />
           )}
         </>
+      )}
+
+      {dashboard && canManage && (
+        <DashboardShareDialog dashboardId={dashboard.id} open={sharing} onOpenChange={setSharing} />
       )}
 
       <WidgetSettingsDialog

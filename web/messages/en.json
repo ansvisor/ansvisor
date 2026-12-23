@@ -27229,6 +27229,32 @@
     },
     "saved": "Dashboard saved",
     "deleted": "Dashboard deleted",
-    "reload": "Reload"
+    "reload": "Reload",
+    "public": {
+      "metaTitle": "Shared dashboard",
+      "unavailableTitle": "This dashboard link doesn't work",
+      "unavailableBody": "It may have expired or been turned off. Ask the person who sent it for a new link.",
+      "failedTitle": "This dashboard couldn't be opened",
+      "failedBody": "Something went wrong on our side. Try again in a few minutes.",
+      "byAnsvisor": "Dashboard made with Ansvisor"
+    },
+    "share": {
+      "open": "Public link",
+      "title": "Share a public link",
+      "description": "Anyone with the link sees this dashboard with live data, without signing in, until it expires or you turn it off. They see nothing else in your workspace.",
+      "ranges": "Date ranges the viewer can pick",
+      "opensOn": "Opens on",
+      "allowCsv": "Allow CSV downloads",
+      "links": "Links to this dashboard",
+      "notAllowed": "Only Admins and Managers with access to this brand can share its dashboards.",
+      "summary": "Ranges: {ranges}",
+      "csvOn": "CSV allowed"
+    },
+    "team": {
+      "share": "Share with team",
+      "makePrivate": "Make private",
+      "shared": "Shared with your team",
+      "private": "Only you see this dashboard now"
+    }
   }
 }

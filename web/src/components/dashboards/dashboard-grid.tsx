@@ -40,6 +40,7 @@ export function DashboardGrid({
   reads,
   onRetry,
   editing,
+  shared,
 }: {
   brandId: string;
   dashboardName: string;
@@ -48,6 +49,7 @@ export function DashboardGrid({
   reads: Record<string, ReadState>;
   onRetry: () => void;
   editing?: GridEditing;
+  shared?: { allowCsv: boolean };
 }) {
   const [dragged, setDragged] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -113,6 +115,7 @@ export function DashboardGrid({
                 read={reads[widget.id]}
                 onRetry={onRetry}
                 editing={tools}
+                shared={shared}
               />
             </div>
           );

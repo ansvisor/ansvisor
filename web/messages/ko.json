@@ -26647,6 +26647,32 @@
     },
     "saved": "대시보드를 저장했습니다",
     "deleted": "대시보드를 삭제했습니다",
-    "reload": "새로고침"
+    "reload": "새로고침",
+    "public": {
+      "metaTitle": "공유된 대시보드",
+      "unavailableTitle": "이 대시보드 링크는 작동하지 않습니다",
+      "unavailableBody": "만료되었거나 비활성화되었을 수 있습니다. 링크를 보낸 사람에게 새 링크를 요청하세요.",
+      "failedTitle": "이 대시보드를 열 수 없습니다",
+      "failedBody": "저희 쪽에 문제가 발생했습니다. 몇 분 후 다시 시도하세요.",
+      "byAnsvisor": "Ansvisor로 만든 대시보드"
+    },
+    "share": {
+      "open": "공개 링크",
+      "title": "공개 링크 공유",
+      "description": "링크가 있는 사람은 만료되거나 비활성화될 때까지 로그인 없이 최신 데이터로 이 대시보드를 볼 수 있습니다. 워크스페이스의 다른 내용은 볼 수 없습니다.",
+      "ranges": "보는 사람이 고를 수 있는 기간",
+      "opensOn": "처음 열리는 기간",
+      "allowCsv": "CSV 다운로드 허용",
+      "links": "이 대시보드의 링크",
+      "notAllowed": "이 브랜드에 접근할 수 있는 관리자와 매니저만 대시보드를 공유할 수 있습니다.",
+      "summary": "기간: {ranges}",
+      "csvOn": "CSV 허용"
+    },
+    "team": {
+      "share": "팀과 공유",
+      "makePrivate": "비공개로 전환",
+      "shared": "팀과 공유했습니다",
+      "private": "이제 나만 이 대시보드를 볼 수 있습니다"
+    }
   }
 }

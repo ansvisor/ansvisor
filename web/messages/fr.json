@@ -26685,6 +26685,32 @@
     },
     "saved": "Tableau de bord enregistré",
     "deleted": "Tableau de bord supprimé",
-    "reload": "Recharger"
+    "reload": "Recharger",
+    "public": {
+      "metaTitle": "Tableau de bord partagé",
+      "unavailableTitle": "Ce lien de tableau de bord ne fonctionne pas",
+      "unavailableBody": "Il a peut-être expiré ou été désactivé. Demandez un nouveau lien à la personne qui l’a envoyé.",
+      "failedTitle": "Ce tableau de bord n'a pas pu s'ouvrir",
+      "failedBody": "Un problème est survenu de notre côté. Réessayez dans quelques minutes.",
+      "byAnsvisor": "Tableau de bord créé avec Ansvisor"
+    },
+    "share": {
+      "open": "Lien public",
+      "title": "Partager un lien public",
+      "description": "Toute personne disposant du lien voit ce tableau de bord avec des données à jour, sans se connecter, jusqu'à son expiration ou sa désactivation. Elle ne voit rien d'autre de votre espace de travail.",
+      "ranges": "Périodes que le lecteur peut choisir",
+      "opensOn": "S'ouvre sur",
+      "allowCsv": "Autoriser les téléchargements CSV",
+      "links": "Liens vers ce tableau de bord",
+      "notAllowed": "Seuls les administrateurs et gestionnaires ayant accès à cette marque peuvent partager ses tableaux de bord.",
+      "summary": "Périodes : {ranges}",
+      "csvOn": "CSV autorisé"
+    },
+    "team": {
+      "share": "Partager avec l'équipe",
+      "makePrivate": "Rendre privé",
+      "shared": "Partagé avec votre équipe",
+      "private": "Vous seul voyez désormais ce tableau de bord"
+    }
   }
 }

@@ -1,7 +1,7 @@
 ---
 title: Custom dashboards
 route: /dashboard/dashboards
-keywords: [dashboards, custom dashboard, widgets, board report, weekly report view, my own view, kpi board]
+keywords: [dashboards, custom dashboard, widgets, board report, weekly report view, my own view, kpi board, share dashboard, public dashboard link]
 synonyms: [build my own dashboard, saved view, report page, one page with my numbers]
 plan: all
 updated: 2026-12-23
@@ -9,7 +9,7 @@ last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/src/components/dashboards/dashboards-page.tsx, web/src/lib/dashboards/schema.ts, web/src/lib/dashboards/layout.ts, web/src/lib/dashboards/csv.ts]
+sources: [web/src/components/dashboards/dashboards-page.tsx, web/src/lib/dashboards/schema.ts, web/src/lib/dashboards/layout.ts, web/src/lib/dashboards/csv.ts, web/src/lib/actions/dashboard-share.ts, web/src/app/[locale]/share/dashboard/[token]/page.tsx]
 ---
 
 A dashboard puts the numbers you report on in one place. Each widget is a card you already know from **Visibility**, **Citations**, **Mentions** or **AI Traffic & Revenue**, with the same numbers as that page. Open **Dashboards** at the end of the **Analytics** group in the menu.
@@ -47,7 +47,21 @@ The filters set while editing become the dashboard's defaults. Press **Save**. I
 
 ## Download a widget's data
 
-The download button above a widget saves what it shows as a CSV file, built from the data already on the page.
+The download button above a widget saves what it shows as a CSV file, built from the data already on the page. On a public link it shows only when the link allows CSV downloads.
+
+## Share with your team
+
+A new dashboard is private. Its creator opens the **⋯** menu and chooses **Share with team**: everyone with access to the brand then sees it, and Admins and Managers can edit it. **Make private** takes it back. Only the creator changes this.
+
+## Share a public link
+
+Admins and Managers open the **⋯** menu and choose **Public link**. Anyone with the link sees the dashboard with live data, without signing in, and nothing else in your workspace. When you create a link, pick:
+
+- the date ranges the viewer can switch between, and the one it opens on;
+- whether the viewer may download each widget's CSV;
+- how long it lasts: 7, 30 or 90 days.
+
+A widget with its own range outside those follows the viewer's pick. Copy the link when it appears: it can't be shown again. **Turn off** stops a link at once. The data on a shared dashboard can be up to 15 minutes old.
 
 ## Delete a dashboard
 

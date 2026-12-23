@@ -26620,6 +26620,32 @@
     },
     "saved": "仪表板已保存",
     "deleted": "仪表板已删除",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "public": {
+      "metaTitle": "共享的仪表板",
+      "unavailableTitle": "此仪表板链接无法使用",
+      "unavailableBody": "它可能已过期或已关闭。请向发送者索取新链接。",
+      "failedTitle": "无法打开此仪表板",
+      "failedBody": "我们这边出了问题，请几分钟后重试。",
+      "byAnsvisor": "使用 Ansvisor 制作的仪表板"
+    },
+    "share": {
+      "open": "公开链接",
+      "title": "分享公开链接",
+      "description": "拥有链接的任何人无需登录即可查看此仪表板的实时数据，直到链接过期或被你关闭。他们看不到你工作区中的其他内容。",
+      "ranges": "查看者可选择的日期范围",
+      "opensOn": "默认打开",
+      "allowCsv": "允许下载 CSV",
+      "links": "此仪表板的链接",
+      "notAllowed": "只有可访问此品牌的管理员和经理才能分享其仪表板。",
+      "summary": "范围：{ranges}",
+      "csvOn": "允许 CSV"
+    },
+    "team": {
+      "share": "与团队共享",
+      "makePrivate": "设为私有",
+      "shared": "已与团队共享",
+      "private": "现在只有你能看到此仪表板"
+    }
   }
 }

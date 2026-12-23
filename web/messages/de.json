@@ -26682,6 +26682,32 @@
     },
     "saved": "Dashboard gespeichert",
     "deleted": "Dashboard gelöscht",
-    "reload": "Neu laden"
+    "reload": "Neu laden",
+    "public": {
+      "metaTitle": "Geteiltes Dashboard",
+      "unavailableTitle": "Dieser Dashboard-Link funktioniert nicht",
+      "unavailableBody": "Er ist vielleicht abgelaufen oder wurde deaktiviert. Bitten Sie die Person, die ihn gesendet hat, um einen neuen Link.",
+      "failedTitle": "Dieses Dashboard konnte nicht geöffnet werden",
+      "failedBody": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es in ein paar Minuten erneut.",
+      "byAnsvisor": "Dashboard erstellt mit Ansvisor"
+    },
+    "share": {
+      "open": "Öffentlicher Link",
+      "title": "Öffentlichen Link teilen",
+      "description": "Jeder mit dem Link sieht dieses Dashboard mit Live-Daten ohne Anmeldung, bis er abläuft oder Sie ihn deaktivieren. Sonst sieht er nichts aus Ihrem Workspace.",
+      "ranges": "Zeiträume, die der Betrachter wählen kann",
+      "opensOn": "Öffnet mit",
+      "allowCsv": "CSV-Downloads erlauben",
+      "links": "Links zu diesem Dashboard",
+      "notAllowed": "Nur Admins und Manager mit Zugriff auf diese Marke können ihre Dashboards teilen.",
+      "summary": "Zeiträume: {ranges}",
+      "csvOn": "CSV erlaubt"
+    },
+    "team": {
+      "share": "Mit dem Team teilen",
+      "makePrivate": "Privat machen",
+      "shared": "Mit Ihrem Team geteilt",
+      "private": "Nur Sie sehen dieses Dashboard jetzt"
+    }
   }
 }
