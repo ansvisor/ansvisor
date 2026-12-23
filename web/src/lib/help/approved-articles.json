@@ -3451,6 +3451,8 @@
       "route": "/dashboard/citations",
       "keywords": [
         "citations",
+        "citation position",
+        "rank among sources",
         "source classes",
         "who ai cites over time",
         "source class trend",
@@ -3488,7 +3490,7 @@
         "videos in AI answers"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -3504,7 +3506,7 @@
         },
         {
           "heading": "Summary cards",
-          "text": "Three cards sit at the top of the tab:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer."
+          "text": "Four cards sit at the top of the tab:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer.\n- **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice."
         },
         {
           "heading": "Source classes",
@@ -6229,6 +6231,7 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "citation position column",
         "visibility change",
         "visibility arrow",
         "score went up",
@@ -6359,7 +6362,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -6432,6 +6435,10 @@
         {
           "heading": "Choose your columns",
           "text": "**Columns**, first on the filters' line, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "Citation position column",
+          "text": "**Citation position** starts hidden: show it from **Columns** or the **+** at the end of the header. It shows where your site sits, on average, among the sources of the prompt's answers that cite it, over the selected range and location; 1 means your page is the first source. Lower is better. A green arrow shows it moved up against the period before, a red one that it moved down. Hover it for each platform's figure. With the platform filter set, it shows that platform's. A prompt whose answers don't cite your site shows a dash."
         },
         {
           "heading": "What each column means",
@@ -8846,6 +8853,8 @@
       "route": "/dashboard/insights",
       "keywords": [
         "visibility score",
+        "citation position",
+        "rank among sources",
         "platform filter",
         "position",
         "mentions",
@@ -8861,6 +8870,8 @@
       ],
       "synonyms": [
         "metrics explained",
+        "where is my site among the sources",
+        "first source",
         "what is visibility",
         "ranking in AI answers",
         "why is my score zero",
@@ -8870,7 +8881,7 @@
         "share of cited links"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -8903,6 +8914,10 @@
         {
           "heading": "Mentions and citations",
           "text": "A mention is each time an AI answer names your brand or your domain; one answer can add several. The **Mentions** card counts them. Mention detection ignores upper and lower case, so name the brand exactly as it's named in the wild, not by an abbreviation.\n\nA citation is a source page that comes with an AI answer. The **Citations** card counts how often answers cited your pages, and the **Citations** tab of the **Visibility** page shows which domains and pages AI engines cite for your prompts."
+        },
+        {
+          "heading": "Citation position",
+          "text": "Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.\n\nIt shows as the **Citation position** card on the **Citations** tab and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure."
         },
         {
           "heading": "Prompts that skew your metrics",

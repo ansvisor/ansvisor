@@ -18627,6 +18627,12 @@
         "withAverage": "{label}（#{avg}）"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, other {基于 # 个引用了您网站的回答}}",
+      "previous": "上一周期：#{position}",
+      "platform": "{platform}：#{position}（{count, plural, other {# 个回答}}）",
+      "noneTitle": "此期间没有回答引用您的网站"
+    },
     "title": "Prompt 搜索量",
     "showFullText": "显示全文",
     "description": "探索各大 AI 平台的查询量与趋势。",
@@ -19376,6 +19382,7 @@
         "mentions": "提及次数",
         "citations": "引用次数",
         "positions": "排名位置",
+        "citationPosition": "引用排名",
         "volume": "需求",
         "competition": "竞争度",
         "runs": "运行次数",
@@ -19417,6 +19424,7 @@
         "mentions": "{range} 内 AI 回答提及您品牌的频次。",
         "citations": "{range} 内 AI 回答引用您网页的频次。",
         "positions": "{range} 内 AI 回答提及您品牌的平均排名。越小越好。",
+        "citationPosition": "在 {range} 内，引用您网站的 AI 回答中，您的网站在来源中的平均排名。1 表示第一个来源。越小越好。",
         "volume": "需求表示与你的其他 Prompt 相比，此 Prompt 的主题在 Google 上被搜索的程度：条越多，搜索越多。将鼠标悬停在条上，可查看其 Google 关键词及每月搜索量。它不是 AI 搜索次数。",
         "competition": "其关键词在 Google Ads 中的竞争程度：低、中或高。",
         "runs": "{range}内收集的回答：每次提问该提示词，每个 AI 平台各返回一个回答。跟踪 5 个平台、每天一次 = 每天 5 个。",
@@ -20860,6 +20868,11 @@
     "kpiUniqueDomainsSub": "{urls} 个独立 URL",
     "kpiAvgPerResult": "每个结果平均引用数",
     "kpiAvgPerResultSub": "每个 AI 回答的链接数",
+    "kpiCitationPosition": "引用排名",
+    "kpiCitationPositionSub": "您网站在来源中的平均排名，基于 {count, plural, other {# 个引用了您网站的回答}}",
+    "kpiCitationPositionNone": "此期间没有回答引用您的网站",
+    "kpiCitationPositionPrevious": "上一周期：#{position}",
+    "kpiCitationPositionPlatform": "{platform}：#{position}（{count, plural, other {# 个回答}}）",
     "summary": {
       "label": "摘要",
       "citations": "覆盖 {results, plural, other {# 个已追踪的结果}}，共 {count, plural, other {<b>#</b> 次引用}}",

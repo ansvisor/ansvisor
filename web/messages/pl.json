@@ -18673,6 +18673,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {Na podstawie # odpowiedzi z cytowaniem} few {Na podstawie # odpowiedzi z cytowaniem} many {Na podstawie # odpowiedzi z cytowaniem} other {Na podstawie # odpowiedzi z cytowaniem}}",
+      "previous": "Poprzedni okres: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}})",
+      "noneTitle": "Żadna odpowiedź nie zacytowała Twojej witryny w tym okresie"
+    },
     "title": "Wolumeny Promptów",
     "showFullText": "Pokaż pełny tekst",
     "description": "Odkrywaj wolumeny zapytań i trendy na platformach AI.",
@@ -19422,6 +19428,7 @@
         "mentions": "Wzmianki",
         "citations": "Cytowania",
         "positions": "Pozycje",
+        "citationPosition": "Pozycja cytowania",
         "volume": "Popyt",
         "competition": "Konkurencja",
         "runs": "Uruchomienia",
@@ -19463,6 +19470,7 @@
         "mentions": "Jak często odpowiedzi AI wymieniały Twoją markę w okresie: {range}.",
         "citations": "Jak często odpowiedzi AI cytowały Twoje strony w okresie: {range}.",
         "positions": "Gdzie odpowiedzi AI średnio wymieniają Twoją markę w okresie: {range}. Im niższa wartość, tym lepiej.",
+        "citationPosition": "Średnie miejsce Twojej witryny wśród źródeł odpowiedzi AI, które ją cytują, w okresie: {range}. 1 to pierwsze źródło. Im niższa wartość, tym lepiej.",
         "volume": "Popyt pokazuje, jak często temat tego Promptu jest wyszukiwany w Google w porównaniu z Twoimi innymi Promptami: więcej słupków, więcej wyszukiwań. Najedź na słupki, aby zobaczyć słowa kluczowe Google i ich miesięczne wyszukiwania. To nie jest liczba wyszukiwań w AI.",
         "competition": "Konkurencja w Google Ads dla powiązanych słów kluczowych: Niska, Średnia lub Wysoka.",
         "runs": "Zebrane odpowiedzi ({range}): jedna z każdej platformy AI za każdym razem, gdy prompt jest zadawany. 5 platform raz dziennie = 5 dziennie.",
@@ -20906,6 +20914,11 @@
     "kpiUniqueDomainsSub": "{urls} unikalnych adresów URL",
     "kpiAvgPerResult": "Śr. liczba cytowań na wynik",
     "kpiAvgPerResultSub": "Liczba linków na odpowiedź AI",
+    "kpiCitationPosition": "Pozycja cytowania",
+    "kpiCitationPositionSub": "Średnie miejsce Twojej witryny wśród źródeł, na podstawie {count, plural, one {# odpowiedzi z cytowaniem} few {# odpowiedzi z cytowaniem} many {# odpowiedzi z cytowaniem} other {# odpowiedzi z cytowaniem}}",
+    "kpiCitationPositionNone": "Żadna odpowiedź nie zacytowała Twojej witryny w tym okresie",
+    "kpiCitationPositionPrevious": "Poprzedni okres: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}})",
     "summary": {
       "label": "Podsumowanie",
       "citations": "{count, plural, one {<b>#</b> cytowanie} few {<b>#</b> cytowania} many {<b>#</b> cytowań} other {<b>#</b> cytowania}} w {results, plural, one {# śledzonym wyniku} other {# śledzonych wynikach}}",

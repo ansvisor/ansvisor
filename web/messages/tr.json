@@ -18750,6 +18750,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {# atıflı yanıt üzerinden} other {# atıflı yanıt üzerinden}}",
+      "previous": "Önceki dönem: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, one {# yanıt} other {# yanıt}})",
+      "noneTitle": "Bu dönemde hiçbir yanıt sitenizi kaynak göstermedi"
+    },
     "title": "Prompt Hacimleri",
     "showFullText": "Tam metni göster",
     "description": "AI platformlarındaki sorgu hacimlerini ve trendleri keşfedin.",
@@ -19545,6 +19551,7 @@
         "mentions": "Bahsedilmeler",
         "citations": "Atıflar",
         "positions": "Pozisyonlar",
+        "citationPosition": "Atıf sırası",
         "volume": "Talep",
         "competition": "Rekabet",
         "runs": "Çalıştırmalar",
@@ -19586,6 +19593,7 @@
         "mentions": "{range} boyunca AI yanıtlarının markanızdan ne sıklıkla bahsettiği.",
         "citations": "{range} boyunca AI yanıtlarının sayfalarınıza ne sıklıkla atıfta bulunduğu.",
         "positions": "{range} boyunca AI yanıtlarının markanızı ortalama nerede andığı. Düşük olması daha iyidir.",
+        "citationPosition": "Sitenizin, onu kaynak gösteren AI yanıtlarının kaynakları arasında {range} boyunca ortalama kaçıncı sırada yer aldığı. 1 ilk kaynaktır. Düşük olması daha iyidir.",
         "volume": "Talep, bu Prompt'un konusunun Google'da diğer Prompt'larınıza göre ne kadar arandığını gösterir: çubuk ne kadar çoksa arama o kadar çok. Google anahtar kelimelerini ve aylık aramalarını görmek için çubukların üzerine gelin. AI aramalarının sayısı değildir.",
         "competition": "Anahtar kelimeleri için Google Ads rekabeti: Düşük, Orta veya Yüksek.",
         "runs": "{range} içinde toplanan yanıtlar: prompt her sorulduğunda her AI platformundan bir yanıt. 5 platform, günde bir kez = günde 5.",
@@ -21068,6 +21076,11 @@
     "kpiUniqueDomainsSub": "{urls} benzersiz URL",
     "kpiAvgPerResult": "Sonuç başına ortalama atıf",
     "kpiAvgPerResultSub": "AI yanıtı başına bağlantı sayısı",
+    "kpiCitationPosition": "Atıf sırası",
+    "kpiCitationPositionSub": "Sitenizin kaynaklar arasındaki ortalama sırası, {count, plural, one {# atıflı yanıt} other {# atıflı yanıt}} üzerinden",
+    "kpiCitationPositionNone": "Bu dönemde hiçbir yanıt sitenizi kaynak göstermedi",
+    "kpiCitationPositionPrevious": "Önceki dönem: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, one {# yanıt} other {# yanıt}})",
     "summary": {
       "label": "Özet",
       "citations": "Takip edilen {results, plural, other {# sonuç}} genelinde {count, plural, other {<b>#</b> atıf}}",
