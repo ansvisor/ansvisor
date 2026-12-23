@@ -156,7 +156,7 @@ export default function NewBrandPage() {
 
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
-  // A pitch project (00669), from the brand switcher's New pitch project: the
+  // A pitch project (00677), from the brand switcher's New pitch project: the
   // same steps, for a prospect, outside the plan's brands and prompts.
   // (No search params outside the app router, as in the page's tests.)
   const isPitch = useSearchParams()?.get('pitch') === '1';

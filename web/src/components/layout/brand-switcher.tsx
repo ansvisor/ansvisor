@@ -111,7 +111,7 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
     if (room.full) setFullRoom(room);
     else go('/dashboard/brands/new');
   };
-  // Pitch projects (00669): offered on a plan that has them, to whoever adds
+  // Pitch projects (00677): offered on a plan that has them, to whoever adds
   // brands, with what is left, read each time the menu opens.
   const tPitch = useTranslations('pitchProjects.switcher');
   const [pitchRoom, setPitchRoom] = useState<PitchRoom | null>(null);
@@ -411,7 +411,7 @@ export function BrandSwitchItems({
   return brands.map((brand) => {
     const isActive = brand.id === currentId;
     const domain = brand.domains.find((d) => d.isPrimary)?.domain;
-    // A pitch project (00669): its days left, or the day it is deleted.
+    // A pitch project (00677): its days left, or the day it is deleted.
     const pitch = pitchState(brand.pitchExpiresAt);
     const subline = brand.isDemo
       ? tDemo('sampleData')

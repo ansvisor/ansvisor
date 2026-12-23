@@ -1195,7 +1195,7 @@ server.listen(PORT, async () => {
     );
   });
 
-  // Pitch projects (00669, Cloud): hourly, the ended ones stop, their three
+  // Pitch projects (00677, Cloud): hourly, the ended ones stop, their three
   // e-mails go once each, and the unconverted ones go 14 days after their end.
   if (isCloud()) {
     cron.schedule('35 * * * *', () => {
