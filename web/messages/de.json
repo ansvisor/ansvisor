@@ -22337,6 +22337,7 @@
     "description": "Jeder mit dem Link kann diesen Bericht ohne Anmeldung lesen, bis er abläuft oder Sie ihn deaktivieren. Sonst ist nichts aus Ihrem Workspace sichtbar.",
     "lasts": "Gültig für",
     "days": "{days} Tage",
+    "untilDeleted": "Bis {date}",
     "create": "Link erstellen",
     "newLink": "Neuer Freigabelink",
     "copy": "Kopieren",
@@ -26869,7 +26870,8 @@
       "running": "Pitch-Projekt für {brand} · {count, plural, one {# Tag übrig} other {# Tage übrig}}. Es nutzt keine Marken oder Prompts Ihres Plans; das Tracking stoppt am {date}.",
       "ended": "Der Pitch für {brand} endete am {ended}. Das Tracking wurde gestoppt; die Zahlen stammen aus dem letzten Lauf. Ohne Umwandlung wird er am {deletes} gelöscht.",
       "convert": "In Marke umwandeln",
-      "askManager": "Ein Admin oder Manager kann es in eine Marke umwandeln."
+      "askManager": "Ein Admin oder Manager kann es in eine Marke umwandeln.",
+      "share": "Mit Interessent teilen"
     },
     "convert": {
       "title": "{brand} in eine Marke umwandeln?",

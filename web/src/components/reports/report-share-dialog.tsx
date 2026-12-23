@@ -23,6 +23,7 @@ import {
 import {
   DEFAULT_SHARE_LINK_DAYS,
   SHARE_LINK_DAYS,
+  shareLinkExpiry,
   type ShareLinkDays,
 } from '@/lib/reports/share-link-days';
 import { formatDate } from '@/lib/format';
@@ -31,20 +32,30 @@ import { cn } from '@/lib/utils';
 /**
  * Share a saved report (00599): a read-only link anyone can open without
  * signing in, for 7, 30 or 90 days, until an Admin or a Manager turns it
- * off. A new link's address shows once: only its hash is kept.
+ * off. A new link's address shows once: only its hash is kept. A pitch
+ * project's report (00669, mockup D) offers Until <its deletion day> instead
+ * of the choices that would outlast it, picked first: the server ends every
+ * link to a pitch by then.
  */
 export function ReportShareDialog({
   reportId,
   open,
   onOpenChange,
+  pitchDeletesAt = null,
 }: {
   reportId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** When the report's brand is a pitch project, the day it is deleted. */
+  pitchDeletesAt?: Date | null;
 }) {
   const t = useTranslations('reportShare');
   const serverError = useServerErrorText();
-  const [days, setDays] = useState<ShareLinkDays>(DEFAULT_SHARE_LINK_DAYS);
+  const longest = SHARE_LINK_DAYS[SHARE_LINK_DAYS.length - 1];
+  const deletesAt = pitchDeletesAt?.getTime() ?? null;
+  const [days, setDays] = useState<ShareLinkDays>(
+    deletesAt === null ? DEFAULT_SHARE_LINK_DAYS : longest,
+  );
   const [links, setLinks] = useState<ReportShareLink[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [revoking, setRevoking] = useState<string | null>(null);
@@ -54,6 +65,7 @@ export function ReportShareDialog({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    setDays(deletesAt === null ? DEFAULT_SHARE_LINK_DAYS : longest);
     setNewUrl(null);
     setCopied(false);
     getReportShareLinks(reportId)
@@ -65,7 +77,7 @@ export function ReportShareDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, reportId]);
+  }, [open, reportId, deletesAt, longest]);
 
   const create = async () => {
     setCreating(true);
@@ -117,6 +129,22 @@ export function ReportShareDialog({
 
   // A link's state is read when the list draws: it changes in days, not renders.
   const now = Date.now();
+  // A pitch's choices: the ones ending before it is deleted, then Until that day
+  // (the longest choice, which the server ends on that day).
+  const choices =
+    deletesAt === null
+      ? SHARE_LINK_DAYS
+      : [
+          ...SHARE_LINK_DAYS.filter(
+            (option) =>
+              option !== longest && shareLinkExpiry(option, new Date(now)).getTime() < deletesAt,
+          ),
+          longest,
+        ];
+  const choiceLabel = (option: ShareLinkDays) =>
+    deletesAt !== null && option === longest
+      ? t('untilDeleted', { date: formatDate(new Date(deletesAt).toISOString()) })
+      : t('days', { days: option });
 
   return (
     <Dialog open={open} onOpenChange={(v) => !creating && onOpenChange(v)}>
@@ -129,7 +157,7 @@ export function ReportShareDialog({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">{t('lasts')}</span>
-            {SHARE_LINK_DAYS.map((option) => (
+            {choices.map((option) => (
               <Button
                 key={option}
                 type="button"
@@ -139,7 +167,7 @@ export function ReportShareDialog({
                 onClick={() => setDays(option)}
                 disabled={creating}
               >
-                {t('days', { days: option })}
+                {choiceLabel(option)}
               </Button>
             ))}
             <Button

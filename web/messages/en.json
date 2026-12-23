@@ -22226,6 +22226,7 @@
     "description": "Anyone with the link can read this report without signing in, until it expires or you turn it off. They see nothing else in your workspace.",
     "lasts": "Link lasts",
     "days": "{days} days",
+    "untilDeleted": "Until {date}",
     "create": "Create link",
     "newLink": "New share link",
     "copy": "Copy",
@@ -27464,7 +27465,8 @@
       "running": "Pitch project for {brand} · {count, plural, one {# day left} other {# days left}}. It doesn't use your plan's brands or prompts; tracking stops on {date}.",
       "ended": "The pitch for {brand} ended on {ended}. Tracking stopped; its numbers are from the last run. It's deleted on {deletes} unless you convert it.",
       "convert": "Convert to brand",
-      "askManager": "An Admin or Manager can convert it to a brand."
+      "askManager": "An Admin or Manager can convert it to a brand.",
+      "share": "Share with prospect"
     },
     "convert": {
       "title": "Convert {brand} to a brand?",

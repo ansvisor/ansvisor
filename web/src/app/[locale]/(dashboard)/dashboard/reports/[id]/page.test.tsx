@@ -13,7 +13,10 @@ import { RoleContext } from '@/components/providers/role-provider';
  * that couldn't be read makes no PDF in Ansvisor's look.
  */
 
-vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'r1' }) }));
+vi.mock('next/navigation', () => ({
+  useParams: () => ({ id: 'r1' }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,

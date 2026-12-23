@@ -37,14 +37,18 @@ vi.mock('next/navigation', async (importOriginal) => ({
 }));
 const saveReportPdf = vi.hoisted(() => vi.fn());
 vi.mock('./_save-pdf', () => ({ saveReportPdf }));
-const brand = { id: 'b1', name: 'Acme', shoppingModeEnabled: false };
+const brand: { id: string; name: string; shoppingModeEnabled: boolean; pitchExpiresAt?: string } = {
+  id: 'b1',
+  name: 'Acme',
+  shoppingModeEnabled: false,
+};
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (select: (state: unknown) => unknown) =>
     select({ activeBrandId: 'b1', brands: [brand] }),
 }));
 const push = vi.hoisted(() => vi.fn());
 vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, replace: push }),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -693,5 +697,64 @@ describe('Scheduled (the owner’s mockup, 2026-11-30)', () => {
     );
     expect(getScheduledReports).toHaveBeenCalledTimes(2);
     expect(rows()).toHaveLength(1);
+  });
+});
+
+describe('Share with prospect (00669, mockup D)', () => {
+  const BRAND = '11111111-1111-4111-8111-111111111111';
+  beforeEach(() => {
+    brand.id = BRAND;
+    brand.pitchExpiresAt = '2026-12-28T10:00:00Z';
+    search.value = `make=pitch&brand=${BRAND}`;
+  });
+  afterEach(() => {
+    brand.id = 'b1';
+    delete brand.pitchExpiresAt;
+  });
+
+  it('makes the pitch’s Executive Summary over its days, then opens it to share', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-23T10:00:00Z'));
+    try {
+      reports.getReports.mockResolvedValue([]);
+      reports.createReport.mockResolvedValue({ id: 'r20' });
+      await render(false);
+      await act(async () => {});
+      expect(reports.createReport).toHaveBeenCalledTimes(1);
+      const [brandId, opts] = reports.createReport.mock.calls[0];
+      expect(brandId).toBe(BRAND);
+      expect(opts).toMatchObject({
+        template: 'executive_summary',
+        dateFrom: '2026-12-17T00:00:00.000Z',
+        dateTo: '2026-12-23T23:59:59.999Z',
+      });
+      expect(push).toHaveBeenCalledWith('/dashboard/reports/r20?share=1');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('opens the one made before instead', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-23T10:00:00Z'));
+    try {
+      reports.getReports.mockResolvedValue([
+        {
+          id: 'r21',
+          brandId: BRAND,
+          title: 'Pitch',
+          template: 'executive_summary',
+          dateFrom: '2026-12-17T00:00:00.000Z',
+          dateTo: '2026-12-23T23:59:59.999Z',
+          createdAt: '2026-12-23T09:00:00Z',
+        },
+      ]);
+      await render(false);
+      await act(async () => {});
+      expect(reports.createReport).not.toHaveBeenCalled();
+      expect(push).toHaveBeenCalledWith('/dashboard/reports/r21?share=1');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

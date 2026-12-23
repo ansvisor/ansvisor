@@ -22321,6 +22321,7 @@
     "description": "Każdy, kto ma link, może przeczytać ten raport bez logowania, dopóki link nie wygaśnie lub go nie wyłączysz. Nie widzi niczego innego z Twojego obszaru roboczego.",
     "lasts": "Ważność linku",
     "days": "{days} dni",
+    "untilDeleted": "Do {date}",
     "create": "Utwórz link",
     "newLink": "Nowy link do udostępniania",
     "copy": "Kopiuj",
@@ -26853,7 +26854,8 @@
       "running": "Projekt pitch dla {brand} · {count, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}}. Nie zużywa marek ani promptów Twojego planu; śledzenie kończy się {date}.",
       "ended": "Pitch dla {brand} zakończył się {ended}. Śledzenie zatrzymano; liczby pochodzą z ostatniego uruchomienia. Zostanie usunięty {deletes}, jeśli go nie zamienisz.",
       "convert": "Zamień w markę",
-      "askManager": "Admin lub Manager może zamienić go w markę."
+      "askManager": "Admin lub Manager może zamienić go w markę.",
+      "share": "Udostępnij potencjalnemu klientowi"
     },
     "convert": {
       "title": "Zamienić {brand} w markę?",

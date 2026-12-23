@@ -116,6 +116,10 @@ describe('PitchBrandBanner', () => {
       "Pitch project for Northwind Bikes · 5 days left. It doesn't use your plan's brands or prompts; tracking stops on December 28.",
     );
     expect(convertButton()).not.toBeNull();
+    // Share with prospect: its ready report, with the share dialog open.
+    expect(container.querySelector('[data-action="pitch-band.share"]')?.getAttribute('href')).toBe(
+      '/dashboard/reports?make=pitch&brand=b1',
+    );
   });
 
   it('says an ended pitch’s deletion day', () => {
@@ -133,6 +137,7 @@ describe('PitchBrandBanner', () => {
   it('tells an Analyst who can convert it, with no button', () => {
     render('analyst');
     expect(convertButton()).toBeNull();
+    expect(container.querySelector('[data-action="pitch-band.share"]')).toBeNull();
     expect(band()?.textContent).toContain('An Admin or Manager can convert it to a brand.');
   });
 
