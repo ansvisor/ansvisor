@@ -501,7 +501,7 @@ describe('AiUsageMeter in the Content Editor', () => {
 });
 
 describe('HeaderWithAiUsage', () => {
-  it('puts the meter after the page’s header row, under it on the right on a phone', async () => {
+  it('puts the meter after the page’s header row, under it on the right when the row is narrow', async () => {
     await render(
       'admin',
       <HeaderWithAiUsage>
@@ -511,10 +511,15 @@ describe('HeaderWithAiUsage', () => {
     const row = container.firstElementChild!;
     expect(row.firstElementChild!.textContent).toBe('Mentions');
     // The meter and Ask Chat share a group centred on each other.
-    expect(row.lastElementChild!.className).toContain('sm:items-center');
+    expect(row.lastElementChild!.className).toContain('items-center');
     expect(row.lastElementChild!.lastElementChild).toBe(trigger());
-    expect(trigger()!.className).toContain('self-end');
-    expect(row.className).toContain('sm:flex-row');
+    // By the row's own width, not the window's (owner, 24 Dec 2026): the
+    // title's side keeps 22rem, and the pair wraps under it, on the right,
+    // when the row has less; no window (sm:) breakpoint is left.
+    expect(row.className).toContain('flex-wrap');
+    expect(row.firstElementChild!.className).toContain('min-w-[min(100%,22rem)]');
+    expect(row.lastElementChild!.className).toContain('ms-auto');
+    for (const el of [row, ...row.children]) expect(el.className).not.toMatch(/\bsm:/);
   });
 
   it('lines Ask Chat and the meter up with the page’s header buttons, at the top or the bottom', async () => {
@@ -539,12 +544,12 @@ describe('HeaderWithAiUsage', () => {
     expect(heights(page)).toEqual(['h-8']);
     expect(heights(meter)).toEqual(['h-7']);
     expect(heights(ask)).toEqual(['h-8']);
-    expect(row.className).toContain('sm:items-start');
+    expect(row.className).toContain('items-start');
 
     // Beside a date range, whose label sits above its buttons.
     await render('admin', header('end'));
-    expect(container.firstElementChild!.className).toContain('sm:items-end');
-    expect(container.firstElementChild!.className).not.toContain('sm:items-start');
+    expect(container.firstElementChild!.className).toContain('items-end');
+    expect(container.firstElementChild!.className).not.toContain('items-start');
   });
 
   it('leaves room on the row for a drawer’s close button', async () => {
@@ -585,9 +590,9 @@ describe('HeaderWithAiUsage', () => {
 
     vi.mocked(readAiUsage).mockReturnValue(new Promise(() => {}));
     await render('admin', header);
-    expect(slot()!.className).toContain('sm:min-w-[5.5rem]');
-    // A phone keeps the meter under the row, as without it.
-    expect(slot()!.className).toContain('contents');
+    expect(slot()!.className).toContain('min-w-[5.5rem]');
+    // On a narrow row the slot goes under the title with Ask Chat, on the right.
+    expect(slot()!.parentElement!.className).toContain('ms-auto');
     expect(slot()!.querySelector('span[aria-hidden]')).not.toBeNull();
 
     vi.mocked(readAiUsage).mockResolvedValue(usage());
@@ -598,7 +603,7 @@ describe('HeaderWithAiUsage', () => {
     vi.mocked(readAiUsage).mockResolvedValue(null);
     await fresh();
     expect(trigger()).toBeNull();
-    expect(slot()!.className).toContain('sm:min-w-[5.5rem]');
+    expect(slot()!.className).toContain('min-w-[5.5rem]');
   });
 
   it('keeps no room without reserveMeter, or self-hosted', async () => {
