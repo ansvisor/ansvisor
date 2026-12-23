@@ -11924,9 +11924,7 @@
       },
       "brand-entity": {
         "label": "Merkentiteit in Wikidata",
-        "what": "Het merk heeft een Wikidata-entiteit (Q-nummer) die AI-engines kunnen opvragen.",
-        "why": "Wikidata is de canonieke entiteitendatabase: engines gebruiken die om merkidentiteit te valideren. Geen entiteit = geen vertrouwensanker.",
-        "howToFix": "Zorg voor een Wikidata-vermelding: hiervoor zijn 2–3 persvermeldingen als bronnen nodig. Dien in op wikidata.org."
+        "why": "Wikidata is de canonieke entiteitendatabase: engines gebruiken die om merkidentiteit te valideren. Geen entiteit = geen vertrouwensanker."
       },
       "press-mentions": {
         "label": "Vermeldingen in de pers",

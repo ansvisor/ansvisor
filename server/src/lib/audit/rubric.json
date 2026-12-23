@@ -727,9 +727,9 @@
       "key": "brand-entity",
       "category": "eeat",
       "label": "Brand entity in Wikidata",
-      "what": "Brand has a Wikidata entity (Q-number) that AI engines can dereference.",
+      "what": "The brand has a Wikidata item whose official website is the brand’s domain, with its logo, founding date, country and social accounts filled in.",
       "why": "Wikidata is the canonical entity database — engines use it to validate brand identity. No entity = no trust anchor.",
-      "howToFix": "Get a Wikidata entry: requires 2–3 press mentions as citations. Submit at wikidata.org.",
+      "howToFix": "Create or correct the brand’s Wikidata item: its official website (the brand’s domain), logo, inception, country and social accounts, each with a source. A new item needs at least one serious, public source about the brand, such as a press article.",
       "source": "Wikidata + knowledge graph literature",
       "impactTier": "medium",
       "evidenceLevel": "hygiene"

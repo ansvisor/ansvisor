@@ -240,14 +240,14 @@ async function countIssues(auditIds) {
 async function readAuditBrand(brandId) {
   const read = await supabaseAdmin
     .from('brands')
-    .select('name, description, trusted_sources')
+    .select('name, description, language, trusted_sources')
     .eq('id', brandId)
     .single();
   const missing =
     (read.error?.code === '42703' || read.error?.code === 'PGRST204') &&
     (read.error.message ?? '').includes('trusted_sources');
   return missing
-    ? supabaseAdmin.from('brands').select('name, description').eq('id', brandId).single()
+    ? supabaseAdmin.from('brands').select('name, description, language').eq('id', brandId).single()
     : read;
 }
 
@@ -363,7 +363,8 @@ async function runAuditJob(
   siteFiles = createSiteFiles(),
 ) {
   try {
-    // The brand name is needed for the Wikidata brand-entity lookup. The page
+    // The brand's name, domains and language are needed for the Wikidata
+    // brand-entity lookup, which matches the brand by its domain. The page
     // is otherwise evaluated entirely on its own terms — the LLM infers the
     // page's own target topic from its content, so an arbitrary URL (a
     // competitor blog, any page) is never judged against this brand's topics.
@@ -392,7 +393,13 @@ async function runAuditJob(
       evaluateLlmSignals(ctx, {
         lastVerdicts: () => lastPageVerdicts(brandId, ctx.url, LLM_SIGNAL_KEYS),
       }),
-      evaluateBrandEntity(brandRow?.name),
+      evaluateBrandEntity({
+        brandId,
+        name: brandRow?.name,
+        domains: domainRows,
+        language: brandRow?.language,
+        ctx,
+      }),
     ]);
     const results = [...deterministic, ...llm.results, brandEntity];
 

@@ -11937,9 +11937,7 @@
       },
       "brand-entity": {
         "label": "Entité de marque dans Wikidata",
-        "what": "La marque possède une entité Wikidata (numéro Q) que les moteurs d'IA peuvent résoudre.",
-        "why": "Wikidata est la base d'entités de référence : les moteurs l'utilisent pour valider l'identité d'une marque. Pas d'entité = pas d'ancrage de confiance.",
-        "howToFix": "Obtenez une fiche Wikidata : il faut 2 à 3 mentions presse comme sources. Soumettez-la sur wikidata.org."
+        "why": "Wikidata est la base d'entités de référence : les moteurs l'utilisent pour valider l'identité d'une marque. Pas d'entité = pas d'ancrage de confiance."
       },
       "press-mentions": {
         "label": "Mentions dans la presse",

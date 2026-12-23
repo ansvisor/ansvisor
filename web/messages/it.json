@@ -11933,9 +11933,7 @@
       },
       "brand-entity": {
         "label": "Entità del brand in Wikidata",
-        "what": "Il brand ha un'entità Wikidata (numero Q) che i motori IA possono risolvere.",
-        "why": "Wikidata è il database di entità di riferimento: i motori lo usano per validare l'identità del brand. Nessuna entità = nessun punto di ancoraggio di fiducia.",
-        "howToFix": "Ottenga una voce su Wikidata: richiede 2–3 menzioni sulla stampa come fonti. Invii la richiesta su wikidata.org."
+        "why": "Wikidata è il database di entità di riferimento: i motori lo usano per validare l'identità del brand. Nessuna entità = nessun punto di ancoraggio di fiducia."
       },
       "press-mentions": {
         "label": "Menzioni sulla stampa",

@@ -11872,9 +11872,7 @@
       },
       "brand-entity": {
         "label": "Wikidata 中的品牌实体",
-        "what": "品牌在 Wikidata 中有实体（Q 编号），AI 引擎可以解析。",
-        "why": "Wikidata 是权威的实体数据库，引擎用它来验证品牌身份。没有实体，就没有信任锚点。",
-        "howToFix": "创建 Wikidata 条目：需要 2–3 篇媒体报道作为引用来源。请在 wikidata.org 提交。"
+        "why": "Wikidata 是权威的实体数据库，引擎用它来验证品牌身份。没有实体，就没有信任锚点。"
       },
       "press-mentions": {
         "label": "媒体报道",

@@ -11918,9 +11918,7 @@
       },
       "brand-entity": {
         "label": "Encja marki w Wikidata",
-        "what": "Marka ma encję w Wikidata (numer Q), do której silniki AI mogą się odwołać.",
-        "why": "Wikidata to kanoniczna baza encji — silniki używają jej do weryfikacji tożsamości marki. Brak encji = brak punktu zaufania.",
-        "howToFix": "Uzyskaj wpis w Wikidata: wymaga 2–3 wzmianek w prasie jako źródeł. Zgłoś na wikidata.org."
+        "why": "Wikidata to kanoniczna baza encji — silniki używają jej do weryfikacji tożsamości marki. Brak encji = brak punktu zaufania."
       },
       "press-mentions": {
         "label": "Wzmianki w prasie",
