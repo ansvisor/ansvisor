@@ -13,6 +13,11 @@ import {
   type JobUsage,
 } from '@/lib/staff-automation';
 import { USAGE_DAYS } from '@/lib/staff-usage';
+import {
+  toWeeklyTrackingOverride,
+  weightedLocations,
+  type WeeklyTrackingOverride,
+} from '@/lib/weekly-tracking';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 /**
@@ -216,6 +221,8 @@ export interface StaffChange {
     | 'plan_limit_changed'
     // Its runs per day (00638): before and after give max_daily_runs, 1 for off.
     | 'daily_runs_changed'
+    // Weekly tracking (00659, 00661): before and after give weekly_tracking, null for the plan's.
+    | 'weekly_tracking_changed'
     // Company sign-in (00639): before and after give its domains, role and brands.
     | 'sso_connected'
     | 'sso_changed'
@@ -717,5 +724,58 @@ export async function loadDailyRuns(id: string): Promise<DailyRunsState | null> 
     allowance: isDailyRuns(allowance) ? allowance : 1,
     promptsOnMore,
     extraLocations,
+  };
+}
+
+/** A workspace's weekly tracking (00659), for its staff page. */
+export interface WeeklyTrackingState {
+  /** Staff's override: 'on', 'off', or null to follow the plan. */
+  override: WeeklyTrackingOverride;
+  /** Its active weekly prompts. */
+  weeklyPrompts: number;
+  /** The prompt locations they take on its plan: a fifth of theirs, rounded up. */
+  planLocations: number;
+}
+
+/**
+ * A workspace's weekly tracking for its staff page (00659): staff's
+ * override, and its active weekly prompts with the prompt locations they
+ * take. Null when there is no workspace with this id.
+ */
+export async function loadWeeklyTracking(id: string): Promise<WeeklyTrackingState | null> {
+  if (!isUuid(id)) return null;
+  const { data: org, error } = await supabaseAdmin
+    .from('organizations')
+    .select('weekly_tracking')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!org) return null;
+
+  let weeklyPrompts = 0;
+  let locations = 0;
+  for (let from = 0; ; from += DAILY_RUNS_PAGE) {
+    const { data, error: readError } = await supabaseAdmin
+      .from('prompts')
+      .select(
+        'regions, prompt_sets!prompts_prompt_set_id_fkey!inner(brands!prompt_sets_brand_id_fkey!inner(organization_id))',
+      )
+      .eq('prompt_sets.brands.organization_id', id)
+      .eq('is_active', true)
+      .eq('tracking_frequency', 'weekly')
+      .order('id')
+      .range(from, from + DAILY_RUNS_PAGE - 1);
+    if (readError) throw new Error(readError.message);
+    const rows = (data ?? []) as unknown as { regions: unknown[] | null }[];
+    for (const row of rows) {
+      weeklyPrompts += 1;
+      locations += promptLocationCount(row.regions);
+    }
+    if (rows.length < DAILY_RUNS_PAGE) break;
+  }
+  return {
+    override: toWeeklyTrackingOverride((org as { weekly_tracking?: unknown }).weekly_tracking),
+    weeklyPrompts,
+    planLocations: weightedLocations(0, locations),
   };
 }
