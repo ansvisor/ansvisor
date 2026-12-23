@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations]
+keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers]
 plan: all
-updated: 2026-12-22
-last_checked: 2026-12-22
+updated: 2026-12-23
+last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -30,11 +30,12 @@ Under the filters, one line on a dark card, as on Mentions, sums up the tab: the
 
 ## Summary cards
 
-Three cards sit at the top of the tab:
+Four cards sit at the top of the tab:
 
 - **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.
 - **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.
 - **Avg citations per result**: the number of links per AI answer.
+- **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice.
 
 ## Source classes
 

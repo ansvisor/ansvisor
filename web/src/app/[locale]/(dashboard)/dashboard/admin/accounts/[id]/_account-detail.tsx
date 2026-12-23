@@ -48,8 +48,16 @@ import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { setBrandStopped } from '@/lib/actions/staff-brand-stop';
 import { saveAutomationSettings } from '@/lib/actions/staff-automation';
 import { saveDailyRuns } from '@/lib/actions/staff-daily-runs';
+import { saveWeeklyTracking } from '@/lib/actions/staff-weekly-tracking';
+import { weeklyTrackingAllowed, type WeeklyTrackingOverride } from '@/lib/weekly-tracking';
 import { DAILY_RUNS_CHOICES, dailyRunsAllowedOn } from '@/lib/daily-runs';
-import type { AccountDetail, BrandUsage, DailyRunsState, StaffChange } from '@/lib/staff-accounts';
+import type {
+  AccountDetail,
+  BrandUsage,
+  DailyRunsState,
+  StaffChange,
+  WeeklyTrackingState,
+} from '@/lib/staff-accounts';
 import {
   AUTOMATION_JOBS,
   MAX_MONTHLY_CAP,
@@ -107,18 +115,20 @@ const CONFIRM_BUTTON = {
  * the agency plans switch (00621) changes at a click, as it charges nothing.
  * Stopping the whole account (00625) asks for its name too; starting it
  * again only to confirm. Below the brands, its automatic jobs (00631), saved
- * with one button, and its runs per day (00638).
+ * with one button, its runs per day (00638) and its weekly tracking (00659).
  */
 export function AccountDetailView({
   account,
   automation,
   dailyRuns,
+  weeklyTracking,
   sso,
   changes,
 }: {
   account: AccountDetail;
   automation: AutomationJobs;
   dailyRuns: DailyRunsState;
+  weeklyTracking: WeeklyTrackingState;
   sso: SsoConnectionState;
   changes: StaffChange[];
 }) {
@@ -349,6 +359,7 @@ export function AccountDetailView({
       <BrandsCard account={account} />
       <AutomationCard accountId={account.id} jobs={automation} />
       <DailyRunsCard accountId={account.id} planId={account.planId} state={dailyRuns} />
+      <WeeklyTrackingCard accountId={account.id} planId={account.planId} state={weeklyTracking} />
 
       <Card data-slot="staff-contract-plan">
         <CardHeader>
@@ -1067,6 +1078,14 @@ function ChangeLine({ change }: { change: StaffChange }) {
     return t('accountStopped', { status: String(before.subscription_status ?? '—') });
   }
   if (change.action === 'automation_settings_changed') return t('automationChanged');
+  if (change.action === 'weekly_tracking_changed') {
+    const side = (value: unknown) =>
+      value === 'on' || value === 'off' ? value : ('plan' as const);
+    return t('weeklyTrackingChanged', {
+      from: side(before.weekly_tracking),
+      to: side(after.weekly_tracking),
+    });
+  }
   if (change.action === 'daily_runs_changed') {
     const runs = (value: unknown) => (typeof value === 'number' && value > 1 ? value : 1);
     return t('dailyRunsChanged', {
@@ -1225,6 +1244,99 @@ function DailyRunsCard({
             </div>
           </div>
         )}
+        <p className="text-xs text-muted-foreground">{t('note')}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** The choices on the weekly tracking card, in order. */
+const WEEKLY_CHOICES = ['plan', 'on', 'off'] as const;
+type WeeklyChoice = (typeof WEEKLY_CHOICES)[number];
+
+/**
+ * Weekly tracking (00659), as the approved mockup lays it out: follow the
+ * plan (Growth and Enterprise have it), on, or off, with its weekly prompts
+ * now. Taking it away moves every weekly prompt back to daily, saved at a
+ * click like the runs per day.
+ */
+function WeeklyTrackingCard({
+  accountId,
+  planId,
+  state,
+}: {
+  accountId: string;
+  planId: PlanId;
+  state: WeeklyTrackingState;
+}) {
+  const t = useTranslations('staffAccounts.weeklyTracking');
+  const tErrors = useTranslations('staffAccounts.errors');
+  const router = useRouter();
+  const [choice, setChoice] = useState<WeeklyChoice>(state.override ?? 'plan');
+  const [saving, setSaving] = useState(false);
+  const planHas = weeklyTrackingAllowed(PLANS[planId], null);
+
+  async function save(next: WeeklyChoice) {
+    const before = choice;
+    setChoice(next);
+    setSaving(true);
+    try {
+      const result = await saveWeeklyTracking(accountId, next);
+      if (!result.ok) {
+        setChoice(before);
+        toast.error(tErrors(result.reason));
+        return;
+      }
+      const override: WeeklyTrackingOverride = next === 'plan' ? null : next;
+      toast.success(weeklyTrackingAllowed(PLANS[planId], override) ? t('savedOn') : t('savedOff'));
+      router.refresh();
+    } catch (err) {
+      setChoice(before);
+      toast.error(tErrors('failed', { error: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Card data-slot="staff-weekly-tracking">
+      <CardHeader>
+        <CardTitle>{t('title')}</CardTitle>
+        <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap gap-x-8 gap-y-3">
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">{t('allowed')}</p>
+            <div className="mt-1.5 flex gap-1.5" role="group" aria-label={t('allowed')}>
+              {WEEKLY_CHOICES.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={saving}
+                  aria-pressed={choice === id}
+                  onClick={() => void save(id)}
+                  data-choice={id}
+                  className={cn(
+                    'h-7 rounded-full px-2.5 text-xs disabled:cursor-not-allowed',
+                    choice === id ? SEGMENT_ON : SEGMENT_OFF,
+                  )}
+                >
+                  {id === 'plan' ? t('planDefault', { on: planHas ? 'on' : 'off' }) : t(id)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">{t('inUse')}</p>
+            <p className="mt-1.5 text-sm">
+              {t('inUseLine', {
+                prompts: formatNumber(state.weeklyPrompts),
+                locations: formatNumber(state.planLocations),
+              })}
+            </p>
+          </div>
+        </div>
         <p className="text-xs text-muted-foreground">{t('note')}</p>
       </CardContent>
     </Card>

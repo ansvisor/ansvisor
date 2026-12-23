@@ -4,7 +4,7 @@
  * the brand's tracking time zone, or 02:00 UTC for a brand without one, then
  * evenly over the day. Approximate: a run starts within its hour, and one
  * that would fall in the three hours before UTC midnight starts at 20:00 UTC.
- * Plain module, for the Runs a day dialog.
+ * Plain module, for the Frequency dialog.
  */
 
 /** A zoned brand's first run, its local hour. */
