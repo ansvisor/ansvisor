@@ -3599,6 +3599,9 @@ describe('keyboard and screen readers on Tracked (#3452)', () => {
 });
 
 describe('select all prompts matching the filters (owner, 23 Dec 2026)', () => {
+  // A full page of 100 rows renders and is ticked several times: about a second here, but
+  // past Vitest's 5 s on CI's runners, where it failed main twice (23 Dec 2026).
+  const SELECT_ALL_TIMEOUT = 20_000;
   const many: Prompt[] = Array.from({ length: 120 }, (_, i) => ({
     ...prompt,
     id: `p${i + 1}`,
@@ -3617,33 +3620,41 @@ describe('select all prompts matching the filters (owner, 23 Dec 2026)', () => {
     actions.setPromptsActive.mockResolvedValue({ updated: 120 });
   });
 
-  it('offers every matching prompt once the page is ticked, and pauses them all', async () => {
-    await render(false);
-    expect(strip()).toBeNull();
-    const head = container.querySelector<HTMLElement>(
-      '[aria-label="Select every prompt on this page"]',
-    )!;
-    await act(async () => head.click());
-    expect(strip()!.textContent).toContain('All 100 prompts on this page are selected.');
-    await act(async () => button('Select all 120 matching prompts')!.click());
-    expect(strip()!.textContent).toContain('All 120 matching prompts are selected.');
+  it(
+    'offers every matching prompt once the page is ticked, and pauses them all',
+    async () => {
+      await render(false);
+      expect(strip()).toBeNull();
+      const head = container.querySelector<HTMLElement>(
+        '[aria-label="Select every prompt on this page"]',
+      )!;
+      await act(async () => head.click());
+      expect(strip()!.textContent).toContain('All 100 prompts on this page are selected.');
+      await act(async () => button('Select all 120 matching prompts')!.click());
+      expect(strip()!.textContent).toContain('All 120 matching prompts are selected.');
 
-    await act(async () => button('Pause')!.click());
-    expect(actions.setPromptsActive).toHaveBeenCalledExactlyOnceWith(
-      many.map((p) => p.id),
-      false,
-    );
-  });
+      await act(async () => button('Pause')!.click());
+      expect(actions.setPromptsActive).toHaveBeenCalledExactlyOnceWith(
+        many.map((p) => p.id),
+        false,
+      );
+    },
+    SELECT_ALL_TIMEOUT,
+  );
 
-  it('clears every matching prompt at once', async () => {
-    await render(false);
-    const head = container.querySelector<HTMLElement>(
-      '[aria-label="Select every prompt on this page"]',
-    )!;
-    await act(async () => head.click());
-    await act(async () => button('Select all 120 matching prompts')!.click());
-    await act(async () => button('Clear selection')!.click());
-    expect(strip()).toBeNull();
-    expect(button('Pause')).toBeUndefined();
-  });
+  it(
+    'clears every matching prompt at once',
+    async () => {
+      await render(false);
+      const head = container.querySelector<HTMLElement>(
+        '[aria-label="Select every prompt on this page"]',
+      )!;
+      await act(async () => head.click());
+      await act(async () => button('Select all 120 matching prompts')!.click());
+      await act(async () => button('Clear selection')!.click());
+      expect(strip()).toBeNull();
+      expect(button('Pause')).toBeUndefined();
+    },
+    SELECT_ALL_TIMEOUT,
+  );
 });

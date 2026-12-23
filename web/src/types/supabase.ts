@@ -7785,6 +7785,169 @@ export type Database = {
           },
         ]
       }
+      log_stream_deliveries: {
+        Row: {
+          at: string
+          duration_ms: number | null
+          error: string | null
+          events: number
+          http_status: number | null
+          id: number
+          kind: string
+          ok: boolean
+          organization_id: string
+          stream_id: string
+        }
+        Insert: {
+          at?: string
+          duration_ms?: number | null
+          error?: string | null
+          events: number
+          http_status?: number | null
+          id?: number
+          kind?: string
+          ok: boolean
+          organization_id: string
+          stream_id: string
+        }
+        Update: {
+          at?: string
+          duration_ms?: number | null
+          error?: string | null
+          events?: number
+          http_status?: number | null
+          id?: number
+          kind?: string
+          ok?: boolean
+          organization_id?: string
+          stream_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "log_stream_deliveries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "log_stream_deliveries_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "log_streams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      log_streams: {
+        Row: {
+          activity_after_at: string
+          activity_after_id: string
+          claim: string | null
+          claimed_until: string | null
+          created_at: string
+          created_by: string | null
+          destination: string
+          failing_since: string | null
+          failures: number
+          id: string
+          last_error: string | null
+          last_error_status: number | null
+          last_success_at: string | null
+          next_attempt_at: string
+          options: Json
+          organization_id: string
+          scim_after_at: string
+          scim_after_id: string
+          secret: string
+          secret_last4: string
+          secret_set_at: string
+          secret_set_by: string | null
+          sources: string[]
+          status: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          activity_after_at?: string
+          activity_after_id?: string
+          claim?: string | null
+          claimed_until?: string | null
+          created_at?: string
+          created_by?: string | null
+          destination: string
+          failing_since?: string | null
+          failures?: number
+          id?: string
+          last_error?: string | null
+          last_error_status?: number | null
+          last_success_at?: string | null
+          next_attempt_at?: string
+          options?: Json
+          organization_id: string
+          scim_after_at?: string
+          scim_after_id?: string
+          secret: string
+          secret_last4: string
+          secret_set_at?: string
+          secret_set_by?: string | null
+          sources?: string[]
+          status?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          activity_after_at?: string
+          activity_after_id?: string
+          claim?: string | null
+          claimed_until?: string | null
+          created_at?: string
+          created_by?: string | null
+          destination?: string
+          failing_since?: string | null
+          failures?: number
+          id?: string
+          last_error?: string | null
+          last_error_status?: number | null
+          last_success_at?: string | null
+          next_attempt_at?: string
+          options?: Json
+          organization_id?: string
+          scim_after_at?: string
+          scim_after_id?: string
+          secret?: string
+          secret_last4?: string
+          secret_set_at?: string
+          secret_set_by?: string | null
+          sources?: string[]
+          status?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "log_streams_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "log_streams_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "log_streams_secret_set_by_fkey"
+            columns: ["secret_set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       member_brands: {
         Row: {
           brand_id: string
@@ -8041,6 +8204,7 @@ export type Database = {
           contract_plan: string | null
           created_at: string
           id: string
+          idle_timeout_minutes: number | null
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
           no_card_trial_card_at: string | null
@@ -8073,6 +8237,7 @@ export type Database = {
           contract_plan?: string | null
           created_at?: string
           id?: string
+          idle_timeout_minutes?: number | null
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null
@@ -8105,6 +8270,7 @@ export type Database = {
           contract_plan?: string | null
           created_at?: string
           id?: string
+          idle_timeout_minutes?: number | null
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
           no_card_trial_card_at?: string | null
@@ -10307,6 +10473,93 @@ export type Database = {
           },
         ]
       }
+      webhook_deliveries: {
+        Row: {
+          brand_id: string
+          created_at: string
+          duration_ms: number | null
+          error: string | null
+          event: string
+          id: string
+          organization_id: string
+          payload: string | null
+          redelivery_of: string | null
+          requested_by: string | null
+          response_excerpt: string | null
+          status_code: number | null
+          url_host: string | null
+          webhook_config_id: string | null
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          duration_ms?: number | null
+          error?: string | null
+          event: string
+          id?: string
+          organization_id: string
+          payload?: string | null
+          redelivery_of?: string | null
+          requested_by?: string | null
+          response_excerpt?: string | null
+          status_code?: number | null
+          url_host?: string | null
+          webhook_config_id?: string | null
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          duration_ms?: number | null
+          error?: string | null
+          event?: string
+          id?: string
+          organization_id?: string
+          payload?: string | null
+          redelivery_of?: string | null
+          requested_by?: string | null
+          response_excerpt?: string | null
+          status_code?: number | null
+          url_host?: string | null
+          webhook_config_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_redelivery_of_fkey"
+            columns: ["redelivery_of"]
+            isOneToOne: false
+            referencedRelation: "webhook_deliveries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_webhook_config_id_fkey"
+            columns: ["webhook_config_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       white_label_kits: {
         Row: {
           accent_color: string | null
@@ -11583,6 +11836,10 @@ export type Database = {
           p_topic_id?: string
         }
         Returns: Json
+      }
+      log_stream_waiting: {
+        Args: { p_cap?: number; p_stream: string }
+        Returns: number
       }
       mentions_overview: {
         Args: {

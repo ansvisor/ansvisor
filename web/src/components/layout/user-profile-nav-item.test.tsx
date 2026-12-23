@@ -6,6 +6,7 @@ import messages from '../../../messages/en.json';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import { StaffProvider } from '@/components/providers/staff-provider';
 import type { SettingsState } from '@/lib/settings-dots';
+import { ChatPanelContext, type ChatPanelState } from '@/components/chat/panel/chat-panel-context';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useSettingsStateStore } from '@/stores/use-settings-state-store';
@@ -72,15 +73,22 @@ const { UserProfileNavItem } = await import('./user-profile-nav-item');
 let container: HTMLDivElement;
 let root: Root;
 
-async function render(role: TeamRole, collapsed = false, staff = false) {
+async function render(
+  role: TeamRole,
+  collapsed = false,
+  staff = false,
+  panel: ChatPanelState | null = null,
+) {
   await act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <RoleProvider role={role}>
-          <StaffProvider staff={staff}>
-            <UserProfileNavItem collapsed={collapsed} />
-          </StaffProvider>
-        </RoleProvider>
+        <ChatPanelContext.Provider value={panel}>
+          <RoleProvider role={role}>
+            <StaffProvider staff={staff}>
+              <UserProfileNavItem collapsed={collapsed} />
+            </StaffProvider>
+          </RoleProvider>
+        </ChatPanelContext.Provider>
       </NextIntlClientProvider>,
     ),
   );
@@ -149,7 +157,7 @@ describe('UserProfileNavItem', () => {
       'API & MCP',
       'Plans & billing',
       'Language',
-      'Help',
+      'Ask Ansvisor',
       'Send feedback',
       'Sign out',
     ]);
@@ -241,6 +249,47 @@ describe('UserProfileNavItem', () => {
       expect(push).toHaveBeenCalledWith('/dashboard/chat/chat-9');
     } finally {
       globalThis.fetch = realFetch;
+    }
+  });
+
+  it("opens Chat's side panel on Help's questions from Ask Ansvisor, on the same page", async () => {
+    const openHelp = vi.fn();
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      await render('analyst', false, false, {
+        available: true,
+        openHelp,
+      } as unknown as ChatPanelState);
+      await openMenu();
+      const item = document.querySelector<HTMLElement>('[data-account-item="ask-ansvisor"]')!;
+      await act(async () => item.click());
+      expect(openHelp).toHaveBeenCalledTimes(1);
+      expect(open).not.toHaveBeenCalled();
+      expect(push).not.toHaveBeenCalled();
+    } finally {
+      open.mockRestore();
+    }
+  });
+
+  it('opens the Help site in a new tab where the panel is not available', async () => {
+    const openHelp = vi.fn();
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      await render('analyst', false, false, {
+        available: false,
+        openHelp,
+      } as unknown as ChatPanelState);
+      await openMenu();
+      const item = document.querySelector<HTMLElement>('[data-account-item="ask-ansvisor"]')!;
+      await act(async () => item.click());
+      expect(openHelp).not.toHaveBeenCalled();
+      expect(open).toHaveBeenCalledWith(
+        'https://docs.ansvisor.com',
+        '_blank',
+        'noopener,noreferrer',
+      );
+    } finally {
+      open.mockRestore();
     }
   });
 

@@ -4,7 +4,7 @@ route: /dashboard/settings/notifications
 keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-12-20
+updated: 2026-12-23
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -91,7 +91,7 @@ They come in your daytime, by the time zone in your profile, at most one a day, 
 
 ## The day-six Chat tip
 
-On day six, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day six.
+On day six, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Ansvisor** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day six.
 
 ## When the free trial ends
 

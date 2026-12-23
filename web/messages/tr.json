@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Hâlâ burada mısınız?",
+    "body": "Bir süredir işlem yapmadınız. Çalışma alanınızın güvenlik ayarı gereği <time></time> sonra çıkış yapılacak.",
+    "signOut": "Çıkış yap",
+    "stay": "Oturumda kal"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Filtrelenmiş raporları Drive'ınıza göndermek için kendi Google hesabınız. Yalnızca siz kullanabilirsiniz.",
@@ -482,6 +488,7 @@
       "generateOpportunities": "Fırsatlar oluşturmak bir plan gerektirir",
       "sendToWorkflow": "İş akışınıza göndermek bir plan gerektirir",
       "saveWorkflow": "İş akışı ayarlarını kaydetmek bir plan gerektirir",
+      "resendWebhook": "Bir webhook gönderimini yeniden göndermek için plan gerekir",
       "testWorkflow": "İş akışını test etmek bir plan gerektirir",
       "markOpportunitiesDone": "Fırsatları tamamlandı olarak işaretlemek bir plan gerektirir",
       "markOpportunityReviewed": "Bir fırsatı incelendi olarak işaretlemek bir plan gerektirir",
@@ -887,6 +894,9 @@
     "fillsIn": "Bu alan takip tamamlandığında doldurulur.",
     "fillsLive": "Satırlar cevaplar geldikçe dolar.",
     "platformCount": "{platform} {done}/{total}",
+    "fraction": "{done}/{total}",
+    "segmentsLabel": "İlerleme çubuğu hakkında",
+    "segmentsHint": "Her bölüm bir yapay zekâ platformudur. O platform promptlarınızı yanıtladıkça dolar, hepsi gelince yeşile döner. Kalan süre, şimdiye kadarki hıza göre bir tahmindir.",
     "justIn": "Az önce geldi",
     "ready": "İlk sonuçlarınız hazır",
     "moreArriving": "Yeni yanıtlarınız geliyor",
@@ -1177,7 +1187,7 @@
     "whatsNew": "Yenilikler",
     "whatsNewUnread": "Yeni güncellemeler",
     "language": "Dil",
-    "help": "Yardım",
+    "askAnsvisor": "Ansvisor’a sorun",
     "signOut": "Çıkış yap"
   },
   "settingsDots": {
@@ -7187,7 +7197,7 @@
   },
   "chatPanel": {
     "label": "Sohbet yan paneli",
-    "askChat": "Sohbete Sorun",
+    "askChat": "Ansvisor’a sorun",
     "title": "Sohbet",
     "newChat": "Burada yeni sohbet başlat",
     "newChatToast": "Panelde yeni sohbet · bu sohbet listenizde kalır",
@@ -7212,6 +7222,17 @@
     "historyFailed": "Sohbetleriniz yüklenemedi. Birazdan tekrar deneyin.",
     "allChats": "Tüm sohbetler",
     "loading": "Sohbet açılıyor",
+    "help": {
+      "title": "Dilediğinizi sorun ya da aşağıdan birini seçin",
+      "subtitle": "Cevaplar Ansvisor’ın Yardım makalelerinden gelir.",
+      "allArticles": "Tüm Yardım makaleleri",
+      "questions": {
+        "addPrompts": "Takip edilecek Prompt’ları nasıl eklerim?",
+        "visibilityScore": "AI Visibility Score ne demek?",
+        "inviteTeam": "Ekibimi nasıl davet ederim?",
+        "connectSite": "Sayfa yayınlamak için sitemi nasıl bağlarım?"
+      }
+    },
     "suggest": {
       "actions": "Bu sayfayı aksiyonlara dönüştür",
       "visibilityDrop": "{platform} üzerindeki Görünürlük seviyemiz neden düştü?",
@@ -7355,7 +7376,7 @@
         "hours": "İlk sonuçlarınız henüz hazırlanıyor (yaklaşık {n} sa.); bu sayfa sonuçlar geldikçe dolacaktır."
       },
       "endAsk": "Turu sonlandır",
-      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac''te **⌘J**) tuşlarına basın veya Aksiyonlar ve Analitik sayfalarının sağ üst köşesindeki **Sohbete Sor** seçeneğine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
+      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac’te **⌘J**) tuşlarına basın veya Aksiyonlar ve Analitik sayfalarının sağ üst köşesindeki **Ansvisor’a sorun** düğmesine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
     }
   },
   "chatShell": {
@@ -8086,7 +8107,7 @@
       },
       "everyPage": {
         "label": "Chat'i her sayfada aç",
-        "note": "Her sayfa başlığında Chat'e Sor · Ctrl J"
+        "note": "Her sayfa başlığında Ansvisor’a sorun · Ctrl J"
       },
       "tour": {
         "label": "Ürün turu",
@@ -11928,6 +11949,24 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "İki adımlı doğrulama",
+      "subtitle": "Doğrulama uygulamanızdaki 6 haneli kodu girin.",
+      "codeLabel": "Doğrulama kodu",
+      "recoveryLabel": "Kurtarma kodu",
+      "recoveryHint": "Her kod bir kez çalışır. Ardından iki adımlı doğrulamayı yeni telefonunuzda yeniden kurarsınız.",
+      "verify": "Doğrula",
+      "verifying": "Kontrol ediliyor…",
+      "useRecovery": "Telefonunuz yanınızda değil mi? Kurtarma kodu kullanın",
+      "useApp": "Doğrulama uygulamasını kullan",
+      "otherAccount": "Farklı bir hesapla giriş yap",
+      "errors": {
+        "code": "Kod doğru değil ya da süresi geçti. Uygulamadaki güncel kodu girin.",
+        "recovery": "Bu kurtarma kodu doğru değil ya da daha önce kullanıldı.",
+        "generic": "Bir şeyler ters gitti. Tekrar deneyin."
+      }
+    },
+    "signedOutIdle": "Bir süre işlem yapılmadığı için çıkış yaptınız. Tekrar girince kaldığınız sayfaya dönersiniz.",
     "sso": {
       "link": "Şirket hesabıyla devam et (SSO)",
       "found": "{domain} şirket hesabıyla giriş kullanıyor. Şifre gerekmez; şirketinizin giriş sayfasına gidip Ansvisor'a döneceksiniz.",
@@ -14614,9 +14653,9 @@
         "empty": "Bu sayfada değişiklik isteyin. Kabul edebileceğiniz veya reddedebileceğiniz öneriler olarak buraya gelirler."
       },
       "askChat": {
-        "label": "Sohbete Sor",
-        "aria": "Seçilen pasaj hakkında Sohbete sor",
-        "title": "Bu pasaj hakkında Sohbete sor ({keys})"
+        "label": "Ansvisor’a sorun",
+        "aria": "Seçilen pasaj hakkında Ansvisor’a sorun",
+        "title": "Bu pasaj hakkında Ansvisor’a sorun ({keys})"
       },
       "panel": {
         "label": "Yan panel",
@@ -16833,6 +16872,45 @@
       "urlRequired": "Webhook URL'si zorunludur",
       "urlRequiredTest": "Önce bir webhook URL'si girin",
       "saveError": "Webhook yapılandırması kaydedilemedi",
+      "tabsLabel": "Webhook ayarları bölümleri",
+      "tabSettings": "Ayarlar",
+      "tabHistory": "Gönderim geçmişi",
+      "history": {
+        "loading": "Gönderimler yükleniyor",
+        "loadError": "Gönderimler yüklenemedi. Tekrar deneyin.",
+        "summary": "{count, plural, one {Son gönderim} other {Son # gönderim}} · {failed} başarısız",
+        "kept": "30 gün saklanır",
+        "contentPagesNote": "İçerik sayfası gönderimleri Kütüphane'de listelenir.",
+        "emptyTitle": "Henüz gönderim yok",
+        "emptyBody": "Abone olduğunuz bir olay gönderildiğinde burada durumu, süresi ve gönderilen veriyle görünür.",
+        "redelivery": "yeniden gönderim",
+        "noAnswer": "Yanıt yok",
+        "succeeded": "Teslim edildi",
+        "failed": "Başarısız",
+        "durationMs": "{ms} ms",
+        "openDelivery": "{event} gönderimini aç",
+        "resend": "Yeniden gönder",
+        "resending": "Yeniden gönderiliyor...",
+        "back": "Tüm gönderimler",
+        "time": "Zaman",
+        "duration": "Süre",
+        "event": "Olay",
+        "address": "Adres",
+        "deliveryId": "Gönderim kimliği",
+        "request": "İstek",
+        "response": "Yanıt",
+        "responseKept": "Yanıtın ilk 2.000 karakteri saklanır.",
+        "noResponse": "Yanıt gelmedi: {error}",
+        "payloadNotKept": "Bu gönderim saklanamayacak kadar büyüktü; gösterilemez ve yeniden gönderilemez.",
+        "resendHint": "Aynı veriyi aynı başlıklarla kayıtlı adrese tekrar gönderir.",
+        "memberNote": "Gönderimleri görebilirsiniz. Yeniden göndermeyi yalnızca adminler ve yöneticiler yapabilir.",
+        "pausedNote": "Webhook duraklatıldı. Yeniden göndermek için Ayarlar'dan etkinleştirin.",
+        "resent": "Yeniden gönderildi: HTTP {status}",
+        "resendFailed": "Yeniden gönderilemedi: {error}",
+        "resendForbidden": "Gönderimleri yalnızca adminler ve yöneticiler yeniden gönderebilir.",
+        "resendInactive": "Webhook duraklatılmış ya da kaldırılmış.",
+        "detailError": "Bu gönderim yüklenemedi."
+      },
       "testNotRun": "Test çalıştırılamadı. Tekrar deneyin."
     },
     "loadError": "İçerik fırsatları yüklenemedi",
@@ -17282,9 +17360,9 @@
       }
     },
     "kpis": {
-      "visits": "Yapay zekâ kaynaklı ziyaretler",
+      "visits": "AI ziyaretleri",
       "visitsTip": "Yapay zekâ asistanlarından gelen ziyaretler, oturum başına bir tane: Gönderim yaptığı günlerde izleme kod parçacığından, diğer günlerde ise Google Analytics'ten alınır ve asla birbirine eklenmez. Bu dönemde veya bir öncekinde 30 ziyaretin altındaysa değişim Düşük örneklem olarak gösterilir.",
-      "topPlatform": "En çok ziyaret getiren platform",
+      "topPlatform": "En çok getiren",
       "topPlatformTip": "Bu tarih aralığında en çok ziyaret gönderen yapay zekâ platformu.",
       "topPlatformSub": "{visits, plural, one {# ziyaret} other {# ziyaret}}",
       "topPlatformSurfaceSub": "{visits, plural, one {# ziyaret} other {# ziyaret}} · {surface} üzerinden {surfaceVisits, number}",
@@ -17292,14 +17370,14 @@
       "platformsTip": "Bu tarih aralığında en az bir ziyaret gönderen yapay zekâ platformları.",
       "platformsSub": "benzersiz yapay zekâ kaynağı",
       "noData": "veri yok",
-      "aiShare": "Trafiğin yapay zekâ payı",
+      "aiShare": "AI payı",
       "aiShareTip": "Aralıktaki günlerde Google Analytics tarafından kaydedilen tüm oturumlar içinde yapay zekâ kaynaklı ziyaretlerin payı. Analytics tam günleri sayar, bu nedenle son 24 saat dün ve bugün ile karşılaştırılır.",
       "aiShareSub": "{sessions, plural, one {# oturumdan} other {# oturumdan}} {visits, number} tanesi",
-      "engaged": "Etkileşimli ziyaretler",
+      "engaged": "Etkileşimli",
       "engagedTip": "Google Analytics'in etkileşimli olarak saydığı yapay zekâ oturumlarının oranı (10 saniye veya daha uzun süren, önemli bir etkinlik içeren veya iki ya da daha fazla sayfa görüntülemesi olan) ve bunun yanında Google organik için aynı oran. 30 yapay zekâ oturumunun altında bu oran Düşük örneklem olarak gösterilir.",
       "engagedSub": "{sessions, plural, one {# yapay zekâ oturumundan} other {# yapay zekâ oturumundan}} {engaged, number} tanesi",
       "engagedVsOrganic": "Google organik için {rate} ile karşılaştırıldığında",
-      "keyEvents": "Yapay zekâ kaynaklı önemli etkinlikler",
+      "keyEvents": "AI etkinlikleri",
       "keyEventsTip": "Google Analytics'in yapay zekâ asistanlarından gelen oturumlarda kaydettiği önemli etkinlikler (dönüşümler). Bu oran, Google Analytics'in bildirdiği şekliyle önemli etkinlik içeren yapay zekâ oturumlarının payıdır; her ikisinde de 30 oturum ve 5 önemli etkinlik bulunduğunda Google organik ile karşılaştırılır. Mülk satın almaları bildiriyorsa gelir gösterilir.",
       "keyEventsSub": "{sessions, plural, one {# yapay zekâ oturumunda} other {# yapay zekâ oturumunda}}",
       "keyEventRate": "Yapay zekâ oturumlarının {rate} kadarı",
@@ -17307,7 +17385,7 @@
       "vsOrganic": "Organik trafiğe kıyasla {ratio}",
       "keyEventsNone": "{range} aralığında yok",
       "see30d": "30 günü gör",
-      "googleClicks": "Google tıklamaları",
+      "googleClicks": "Google tıkları",
       "googleClicksTip": "Google Search Console'dan alınan Google Arama tıklamaları. Google verileri yaklaşık iki gün gecikmeli bildirdiği için 24 saatlik ve 7 günlük aralıklar bildirilen en son günleri gösterir. Google'ın gizli tuttuğu aramalar dahil edilmez, bu nedenle toplam Search Console'dakinden biraz daha düşük olabilir.",
       "latestDay": "{days} · bildirilen en son gün",
       "latestDays": "{days} · bildirilen en son günler",
@@ -17321,7 +17399,7 @@
       "unmapped": "Bu marka için bir mülk seçin"
     },
     "aiValue": {
-      "aiRevenue": "Yapay zekâ geliri",
+      "aiRevenue": "AI geliri",
       "aiRevenueTip": "Bir yapay zekâ asistanından gelen ziyaretlerin geliri. Mülkünüz satın alma bildiriyorsa Google Analytics satın alma geliri (mülkün para biriminde); bildirmiyorsa izleme kodunun veya Shopify pikselinin bir yapay zekâ ziyaretine bağladığı siparişler, her para birimi ayrı. İkisi asla toplanmaz. Dönemlerden birinde 30 yapay zekâ oturumunun (5 siparişin) altında değişim gösterilmez.",
       "revenueSub": "{purchases, plural, other {# satın alma}} · yapay zekâ oturumu başına {amount}",
       "revenueSubNoSessions": "{purchases, plural, other {# satın alma}}",
@@ -17343,7 +17421,7 @@
       "freshOrdersNone": "{source} · canlı",
       "freshSnippet": "Ansvisor izleme · canlı · son dönüşüm {when}",
       "freshSnippetNone": "Ansvisor izleme · canlı · henüz dönüşüm yok",
-      "demand": "Yapay zekâdan talep",
+      "demand": "AI talebi",
       "demandTip": "Yapay zekâ ziyaretlerinden dönüşümler. Yapay zekâ ziyaretlerinden dönüşümler açıksa izleme kodunun kayıtları, formları, demo talepleri ve siparişleri, ziyaretçiyi ilk gönderen yapay zekâ asistanına bağlanarak; kapalıysa yapay zekâ oturumlarının Google Analytics önemli etkinlikleri. Bunlar farklı ölçümlerdir ve asla toplanmaz. Oran, önemli etkinlik içeren yapay zekâ oturumlarının payıdır; iki tarafta da 30 oturum ve 5 önemli etkinlik olunca Google organik ile karşılaştırılır.",
       "demandRate": "Yapay zekâ oturumlarının {rate} kadarı dönüştü",
       "demandRateVsOrganic": "Yapay zekâ oturumlarının {rate} kadarı dönüştü · Google organiğin {ratio} katı",
@@ -19535,6 +19613,7 @@
       "newHint": "Son 24 saatte eklendi"
     },
     "fanout": {
+      "exportHint": "Henüz dışa aktarılacak arama yok: tarih aralığını veya motoru değiştirin ya da önce takibi çalıştırın.",
       "words": {
         "title": "AI'nin promptlarınıza eklediği kelimeler",
         "description": "AI'nin promptlarınız için yaptığı web aramalarına koyduğu kelimeler. Bu kelimeleri taşıyan sayfalar bulunur; taşımayanlar atlanır.",
@@ -20459,8 +20538,8 @@
       "actions": "İşlemler",
       "citedTitle": "AI yanıtlarında {total} hedef URL'nin {cited} tanesi atıf aldı",
       "cited": "{cited}/{total} atıf",
-      "visibilityTitle": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · kapsam %{rate} ({visible}/{runs} çalıştırma)",
-      "visibilityTitleFactor": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · pozisyon faktörü {factor} · kapsam %{rate} ({visible}/{runs} çalıştırma)",
+      "visibilityTitle": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı",
+      "visibilityTitleFactor": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · pozisyon faktörü {factor}",
       "viewPositions": "{prompt} için pozisyonları gör",
       "morePlatforms": "+{count} daha",
       "morePlatformsLabel": "Şunlarda da izleniyor: {names}",
@@ -21186,7 +21265,7 @@
       "noDataDescription": "Bu rakip için karşılaştırma verisi oluşturmak üzere Görünürlük bölümünden bir takip kontrolü çalıştırın.",
       "loadError": "Karşılaştırma verileri yüklenemedi.",
       "gapCreateAction": "Aksiyon oluştur",
-      "gapAskChat": "Chat'e sor",
+      "gapAskChat": "Ansvisor’a sorun",
       "gapPanelTip": "Kutuda bu fark hazır olacak şekilde Chat'i açar",
       "gapCreateText": "Bu farkı, kapatmaya yönelik görevlerle birlikte Aksiyon Merkezi'ne bir aksiyon olarak gönderin: \"{prompt}\" prompt'unda ({count, plural, one {platform} other {platformlar}}: {platforms}) {competitor} {them} puan aldı ve biz {you} puan aldık.",
       "gapAskText": "\"{prompt}\" prompt'unda ({count, plural, one {platform} other {platformlar}}: {platforms}) {competitor} neden {them} puan aldı ve biz neden {you} puan aldık? Önce neyi değiştirmeliyiz?",
@@ -22706,6 +22785,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "İki adımlı doğrulama (2FA)",
+      "description": "Girişte şifrenizden sonra telefonunuzdaki doğrulama uygulamasından 6 haneli bir kod istenir.",
+      "on": "Açık",
+      "off": "Kapalı",
+      "turnOn": "Aç",
+      "turnOff": "Kapat",
+      "app": "Doğrulama uygulaması",
+      "appAdded": "{date} tarihinde eklendi",
+      "recoveryCodes": "Kurtarma kodları",
+      "codesLeft": "{total} kodun {left} tanesi duruyor. Telefonunuz yanınızda değilken biriyle giriş yapabilirsiniz.",
+      "regenerate": "Yenile",
+      "requiredNote": "Çalışma alanınız iki adımlı doğrulamayı zorunlu tuttuğu için kapatılamaz. Telefonunuzu değiştirdiyseniz bir Admin'den sıfırlamasını isteyin.",
+      "setupTitle": "İki adımlı doğrulamayı açın",
+      "setupDescription": "Bir kez kurarsınız; sonra her girişte uygulamanın o anki kodu istenir.",
+      "qrAlt": "Doğrulama uygulamanız için QR kodu",
+      "scan": "Bu kodu Google Authenticator, Microsoft Authenticator veya 1Password gibi bir doğrulama uygulamasıyla tarayın.",
+      "cantScan": "Tarayamıyor musunuz? Bu anahtarı uygulamaya yazın:",
+      "codeLabel": "Uygulamanın gösterdiği 6 haneli kod",
+      "cancel": "İptal",
+      "verify": "Doğrula",
+      "codesTitle": "Kurtarma kodlarınızı saklayın",
+      "codesDescription": "Telefonunuz yanınızda değilse bu kodlardan biriyle giriş yapabilirsiniz. Her kod bir kez çalışır.",
+      "copy": "Kopyala",
+      "download": "İndir (.txt)",
+      "copied": "Kurtarma kodları kopyalandı",
+      "savedCheck": "Kodları güvenli bir yere kaydettim. Bir daha gösterilmeyecekler.",
+      "done": "Bitti",
+      "fileHeading": "Ansvisor kurtarma kodları. Her kod bir kez çalışır.",
+      "offTitle": "İki adımlı doğrulama kapatılsın mı?",
+      "offDescription": "Girişte yalnızca şifreniz istenir. Kurtarma kodlarınız da silinir.",
+      "offCodeLabel": "Onaylamak için uygulamadaki kodu girin",
+      "keep": "Açık kalsın",
+      "turnedOff": "İki adımlı doğrulama kapatıldı",
+      "errors": {
+        "start": "Kurulum başlatılamadı. Tekrar deneyin.",
+        "code": "Kod doğru değil ya da süresi geçti. Uygulamadaki güncel kodu girin.",
+        "codeNeeded": "Önce kodunuzla yeniden giriş yapın, sonra tekrar deneyin.",
+        "generic": "Bir şeyler ters gitti. Tekrar deneyin."
+      }
+    },
     "warehouseExport": {
       "name": "Veri ambarına aktarım",
       "description": "AI görünürlük verileriniz her sabah kendi S3 veya GCS bucket'ınızda.",
@@ -23072,8 +23192,32 @@
     "team": "Ekip",
     "rolesAccess": "Roller ve erişim",
     "teamRolesAccess": "Ekip, roller ve erişim",
+    "idleSignOut": {
+      "title": "Hareketsizlikte çıkış",
+      "description": "Bir süre işlem yapmayan kişinin oturumu kapanır; masada açık bırakılan bir bilgisayarda çalışma alanınız açık kalmaz.",
+      "on": "Açık",
+      "off": "Kapalı",
+      "label": "Şu kadar işlem yapılmazsa çıkış yap",
+      "hint": "Herkes için geçerli, Admin'ler dahil. Ansvisor sekmelerinden birinde fareyi oynatmak, yazmak, kaydırmak ya da dokunmak işlem sayılır; birinde çalışan kişinin bütün sekmeleri açık kalır.",
+      "duration": "{minutes, select, 15 {15 dakika} 30 {30 dakika} 60 {1 saat} 120 {2 saat} 240 {4 saat} 480 {8 saat} 720 {12 saat} other {{minutes} dakika}}",
+      "note": "Süre dolmadan 1 dakika önce bir uyarı çıkar, kişi “Oturumda kal” diyebilir. Çıkış yalnızca o tarayıcıdaki oturumu kapatır. API anahtarları ve MCP bağlantıları bu ayardan etkilenmez.",
+      "applies": "Açık oturumlar bir sonraki sayfadan itibaren uyar; süre kişinin son işleminden sayılır.",
+      "cancel": "Vazgeç",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Kaydedildi",
+      "planOnly": "Enterprise ve ajans planlarında",
+      "planOnlyHint": "Planınızı yükseltin ya da satış ekibimizle konuşun.",
+      "comparePlans": "Planları karşılaştır",
+      "errors": {
+        "not_admin": "Bunu yalnızca Admin'ler değiştirebilir.",
+        "plan": "Planınızda bu yok.",
+        "invalid": "Listedeki sürelerden birini seçin.",
+        "failed": "Kaydedilemedi. Tekrar deneyin."
+      }
+    },
     "teamViews": {
-      "sso": "Giriş (SSO)",
+      "sso": "Giriş ve güvenlik",
       "label": "Ekip görünümleri",
       "members": "Üyeler",
       "roles": "Roller ve izinler",
@@ -23315,7 +23459,8 @@
         "brand": "Markalar",
         "prompt": "Prompt’lar",
         "cms": "CMS",
-        "data": "Veri dışa aktarma"
+        "data": "Veri dışa aktarma",
+        "stream": "SIEM aktarımı"
       },
       "columns": {
         "when": "Ne zaman",
@@ -23336,6 +23481,8 @@
           "role_changed": "{member} için rolü {role} olarak değiştirdi",
           "brand_access_changed": "{member} için marka erişimini değiştirdi",
           "custom_role_created": "Özel rol oluşturdu",
+          "idle_sign_out_changed": "Hareketsizlikte çıkış süresini ayarladı",
+          "idle_sign_out_off": "Hareketsizlikte çıkışı kapattı",
           "custom_role_updated": "Özel rolü değiştirdi",
           "custom_role_deleted": "Özel rolü sildi",
           "team_created": "Ekip oluşturdu",
@@ -23369,7 +23516,180 @@
           "drafts_sent": "{provider} sitesine {count, plural, one {# sayfa} other {# sayfa}} gönderdi",
           "connected": "{provider} bağlantısını kurdu",
           "disconnected": "{provider} bağlantısını kesti"
+        },
+        "stream": {
+          "created": "Kaydı bir SIEM’e aktarmaya başladı",
+          "updated": "SIEM aktarımını değiştirdi",
+          "paused": "SIEM aktarımını duraklattı",
+          "resumed": "SIEM aktarımını sürdürdü",
+          "removed": "SIEM aktarımını kaldırdı"
         }
+      },
+      "streamHttps": "HTTPS uç noktası"
+    },
+    "logStream": {
+      "title": "SIEM’inize aktarın",
+      "description": "Bu kaydı Splunk’a, Datadog’a, Elastic’e ya da kendi HTTPS uç noktanıza anında gönderin.",
+      "lockedTitle": "SIEM’e aktarım {plan} planı ile birlikte gelir",
+      "lockedDescription": "Güvenlik ekibiniz çalışma alanındaki her değişikliği bir dakika içinde Splunk, Datadog veya Elastic’te görür.",
+      "contactSales": "Satış ekibiyle görüşün",
+      "loadFailed": "Aktarım yüklenemedi.",
+      "retryLoad": "Tekrar deneyin",
+      "emptyTitle": "Kurulu bir aktarım yok",
+      "emptyDescription": "Bir hedef seçin, token’ı yapıştırın ve bir test olayı gönderin. Bir dakika sürer.",
+      "setUp": "Aktarımı kur",
+      "httpsName": "HTTPS uç noktası",
+      "kinds": {
+        "splunk": "Splunk HEC",
+        "datadog": "Datadog Logs",
+        "elastic": "Elastic",
+        "https": "HTTPS (JSON lines)"
+      },
+      "status": {
+        "streaming": "Aktarılıyor",
+        "retrying": "Tekrar deneniyor",
+        "paused": "Duraklatıldı"
+      },
+      "sendTest": "Test olayı gönder",
+      "edit": "Düzenle",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "remove": "Kaldır",
+      "replace": "Değiştir",
+      "replaceToken": "Token’ı değiştir",
+      "tryNow": "Şimdi tekrar dene",
+      "token": "Token ••••{last4}",
+      "tokenTipLabel": "Token hakkında",
+      "tokenSet": "{date} tarihinde kaydedildi.",
+      "tokenSetBy": "{date} tarihinde {name} tarafından kaydedildi.",
+      "tokenHidden": "Tekrar gösterilemez: değiştirmek için yenisiyle değiştirin.",
+      "failingTitle": "{name} son {count, plural, one {teslimatı} other {# teslimatı}} kabul etmedi",
+      "failingTitleStatus": "{name} son {count, plural, one {teslimatı} other {# teslimatı}} reddetti: HTTP {status}",
+      "failingWait": "{count, plural, one {# olay bekliyor} other {# olay bekliyor}} ve hiçbiri kaybolmaz: yeniden çalıştığında sırayla gönderilir.",
+      "failingNext": "Sonraki deneme {time}.",
+      "pausedNote": "Duraklatıldı: hiçbir şey gönderilmiyor. Bu sürede yapılan değişiklikler, siz sürdürünce sırayla gider.",
+      "stats": {
+        "lastDelivery": "Son teslimat",
+        "none": "Henüz yok",
+        "lastSuccess": "Son başarılı",
+        "lastDeliverySub": "{count, plural, one {# olay} other {# olay}} · HTTP {status}",
+        "sent": "Gönderilen, son 24 saat",
+        "sentSub": "{count, plural, one {# toplu gönderimde} other {# toplu gönderimde}}",
+        "waiting": "Bekleyen",
+        "waitingTip": "Yazılmış ama henüz gönderilmemiş olaylar. Yenileri yaklaşık bir dakika içinde gider.",
+        "upToDate": "Güncel",
+        "soon": "Bir dakika içinde gider",
+        "sending": "Gönderiliyor",
+        "since": "{date} tarihinden beri"
+      },
+      "sources": {
+        "activity": "Etkinlik kaydı",
+        "scim": "SCIM eşitlemesi",
+        "both": "Etkinlik + SCIM"
+      },
+      "deliveries": {
+        "title": "Son teslimatlar",
+        "kept": "7 gün saklanır",
+        "none": "Henüz teslimat yok. Yeni etkinlik bir dakika içinde gider.",
+        "time": "Zaman",
+        "events": "Olaylar",
+        "result": "Sonuç",
+        "took": "Süre",
+        "ms": "{ms} ms",
+        "http": "HTTP {status}",
+        "test": "Test olayı"
+      },
+      "errors": {
+        "unauthorized": "Token yanlış, süresi dolmuş ya da kapatılmış; veya oraya yazma izni yok.",
+        "not_found": "Bu adreste yanıt veren yok: URL’yi kontrol edin.",
+        "too_large": "Toplu gönderim hedef için çok büyüktü: boyut sınırını kontrol edin.",
+        "rate_limited": "Yavaşlamamız istendi; birazdan tekrar deniyoruz.",
+        "redirect": "Adres başka bir yere yönlendiriyor: son adresi kullanın.",
+        "server_error": "Hedefin kendi tarafında bir sorun var (5xx yanıtı).",
+        "rejected": "Olaylar reddedildi: index’i veya data stream’i ve token’ın izinlerini kontrol edin.",
+        "timeout": "15 saniye içinde yanıt vermedi.",
+        "unreachable": "Ulaşılamadı: adresi ve internetten gelen bağlantıları kabul edip etmediğini kontrol edin.",
+        "blocked": "Bu adres özel veya izin verilmiyor.",
+        "invalid_url": "Tam bir https:// adresi girin.",
+        "token_required": "Token’ı yapıştırın: yeni bir hedef veya adres için gerekli.",
+        "token_unreadable": "Kayıtlı token artık okunamıyor: değiştirin.",
+        "not_configured": "Bu sunucu henüz token saklayacak şekilde kurulmamış. Sunucuyu yönetenden bağlayıcı anahtarını (connector key) ayarlamasını isteyin.",
+        "failed": "Bir şeyler ters gitti. Tekrar deneyin."
+      },
+      "short": {
+        "unauthorized": "Yetkisiz",
+        "not_found": "Bulunamadı",
+        "too_large": "Çok büyük",
+        "rate_limited": "Sınırlandı",
+        "redirect": "Yönlendirme",
+        "server_error": "Sunucu hatası",
+        "rejected": "Reddedildi",
+        "timeout": "Zaman aşımı",
+        "unreachable": "Ulaşılamıyor",
+        "blocked": "Engellendi",
+        "invalid_url": "Geçersiz adres",
+        "token_required": "Token yok",
+        "token_unreadable": "Token okunamıyor",
+        "not_configured": "Kurulu değil",
+        "failed": "Başarısız"
+      },
+      "removeTitle": "Aktarım kaldırılsın mı?",
+      "removeBody": "Artık hiçbir şey gönderilmez ve kayıtlı token silinir. Etkinlik kaydınız olduğu gibi kalır.",
+      "toasts": {
+        "saved": "Aktarım kaydedildi. Yeni etkinlik bir dakika içinde gider.",
+        "paused": "Aktarım duraklatıldı.",
+        "resumed": "Aktarım sürdürüldü.",
+        "removed": "Aktarım kaldırıldı.",
+        "retrying": "Şimdi tekrar deneniyor.",
+        "testOk": "Test olayı teslim edildi: {name} {ms} ms içinde HTTP {status} ile yanıt verdi.",
+        "failed": "Olmadı. Tekrar deneyin."
+      },
+      "dialog": {
+        "titleEdit": "Aktarımı düzenle",
+        "description": "Yeni etkinlik her dakika toplu olarak gönderilir. Başarısız bir teslimat tekrar denenir ve kaydettiği değişikliği asla etkilemez.",
+        "destination": "Hedef",
+        "hints": {
+          "splunk": "HTTP Event Collector",
+          "datadog": "Logs intake",
+          "elastic": "Bulk API",
+          "https": "JSON lines"
+        },
+        "hecUrl": "HEC URL’si",
+        "hecUrlHint": "HTTP Event Collector’ınızın adresi. /services/collector/event adresine göndeririz.",
+        "hecToken": "HEC token’ı",
+        "index": "Index (isteğe bağlı)",
+        "indexPlaceholder": "Token’ın varsayılan index’i",
+        "site": "Datadog sitesi",
+        "siteHint": "Datadog hesabınızın bulunduğu site: Datadog adresinizde yazar.",
+        "apiKey": "API anahtarı",
+        "datadogKeyHint": "Bir API anahtarı, uygulama anahtarı değil. Şifreli saklanır; kaydettikten sonra tekrar görmezsiniz.",
+        "elasticUrl": "Elasticsearch URL’si",
+        "elasticUrlHint": "/_bulk adresine göndeririz.",
+        "elasticKeyHint": "Aşağıdaki data stream’e yazabilen, kodlanmış bir API anahtarı. Şifreli saklanır.",
+        "dataStream": "Data stream",
+        "endpoint": "Uç nokta URL’si",
+        "endpointHint": "Yalnızca HTTPS. Her istek en fazla 500 olay taşır, satır başına bir JSON nesnesi.",
+        "headerName": "Başlık adı",
+        "headerValue": "Başlık değeri",
+        "headerValueHint": "Şifreli saklanır. Her isteği ayrıca imzalar.",
+        "tokenHint": "Şifreli saklanır. Kaydettikten sonra tekrar görmezsiniz.",
+        "tokenPlaceholder": "Token’ı yapıştırın",
+        "tokenKeep": "••••{last4} kalsın diye boş bırakın",
+        "invalidName": "Yalnızca harf, rakam, nokta, tire ve alt çizgi.",
+        "what": "Ne gönderilsin",
+        "sources": {
+          "activity": "Etkinlik kaydı: ekip, roller, markalar, Prompt’lar, CMS ve veri dışa aktarmalarındaki değişiklikler",
+          "scim": "SCIM eşitlemesi: kimlik sağlayıcınızın eklediği, değiştirdiği veya kapattığı kişiler ve gruplar"
+        },
+        "whatHint": "Yalnızca etkinlik kaydının zaten tuttuğu veriler: kimlikler, roller, sayılar ve başlıklar. Asla bir ad, e-posta adresi veya token değil.",
+        "sample": "Bir toplu gönderim nasıl görünür",
+        "testOkTitle": "Test olayı teslim edildi",
+        "testOk": "{name} {ms} ms içinde HTTP {status} ile yanıt verdi. stream.test eylemini arayın.",
+        "testFail": "{name} test olayını kabul etmedi",
+        "testFailStatus": "{name} test olayını reddetti: HTTP {status}",
+        "cancel": "Vazgeç",
+        "save": "Kaydet",
+        "start": "Kaydet ve başlat"
       }
     },
     "content": {
@@ -25433,8 +25753,8 @@
       "lead": "Biri Okta'da veya Microsoft Entra ID'de katılınca ya da ayrılınca Ansvisor erişimi de buna uyar. Gruplar ekibi ve rolü belirleyebilir.",
       "steps": {
         "sso": "Önce şirket hesabıyla girişi bağlayın",
-        "ssoText": "SCIM, şirketiniz üzerinden giriş yapacak kişileri ekler. Giriş (SSO) bölümünden bağlamamızı isteyin.",
-        "openSso": "Giriş (SSO)'yu aç",
+        "ssoText": "SCIM, şirketiniz üzerinden giriş yapacak kişileri ekler. Giriş ve güvenlik bölümünden bağlamamızı isteyin.",
+        "openSso": "Giriş ve güvenlik'i aç",
         "token": "SCIM token'ı oluşturun",
         "groups": "Grupları ekiplerle ve rollerle eşleyin"
       },
@@ -25483,7 +25803,7 @@
         "title": "Gruplar",
         "tipMapped": "Kimlik sağlayıcınızın Ansvisor’a gönderdiği gruplar. Eşlenen bir grup, kişilerinin ekibini ve rolünü belirler.",
         "tipOrder": "Birden fazla eşlenmiş gruptaki kişi, listede en üstteki grubunkini alır (1 ilk).",
-        "tipUnmapped": "Eşlenmiş bir grupta olmayan kişiler, Giriş (SSO) bölümündeki ilk giriş rolünü alır.",
+        "tipUnmapped": "Eşlenmiş bir grupta olmayan kişiler, Giriş ve güvenlik bölümündeki ilk giriş rolünü alır.",
         "pushed": "{count, plural, other {# grup gönderildi}}",
         "loading": "Gruplar yükleniyor…",
         "empty": "Henüz grup yok. Kimlik sağlayıcınızda grupları Ansvisor’a atayın ve gönderin.",

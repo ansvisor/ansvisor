@@ -115,7 +115,7 @@ describe('ScimSection', () => {
       'Connect company sign-in first',
     );
     expect(container.querySelector('[data-slot="scim-connection"]')).toBeNull();
-    await click(byText('Open Sign-in (SSO)'));
+    await click(byText('Open Sign-in & security'));
     expect(onOpenSso).toHaveBeenCalled();
   });
 

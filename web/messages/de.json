@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Sind Sie noch da?",
+    "body": "Sie waren eine Weile inaktiv. Aus Sicherheitsgründen werden Sie in <time></time> abgemeldet.",
+    "signOut": "Abmelden",
+    "stay": "Angemeldet bleiben"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Ihr eigenes Google-Konto, um gefilterte Berichte in Ihr Drive zu senden. Nur Sie können es verwenden.",
@@ -477,6 +483,7 @@
       "generateOpportunities": "Das Generieren von Chancen erfordert einen Plan",
       "sendToWorkflow": "Das Senden an Ihren Workflow erfordert einen Plan",
       "saveWorkflow": "Das Speichern der Workflow-Einstellungen erfordert einen Plan",
+      "resendWebhook": "Zum erneuten Senden einer Webhook-Zustellung ist ein Tarif nötig",
       "testWorkflow": "Das Testen des Workflows erfordert einen Plan",
       "markOpportunitiesDone": "Das Markieren von Chancen als erledigt erfordert einen Plan",
       "markOpportunityReviewed": "Das Markieren einer Chance als überprüft erfordert einen Plan",
@@ -1172,7 +1179,7 @@
     "whatsNew": "Was gibt’s Neues",
     "whatsNewUnread": "Neue Updates",
     "language": "Sprache",
-    "help": "Hilfe",
+    "askAnsvisor": "Ansvisor fragen",
     "signOut": "Abmelden"
   },
   "settingsDots": {
@@ -7200,7 +7207,7 @@
   },
   "chatPanel": {
     "label": "Chat-Seitenleiste",
-    "askChat": "Chat fragen",
+    "askChat": "Ansvisor fragen",
     "title": "Chat",
     "newChat": "Neuer Chat hier",
     "newChatToast": "Neuer Chat in der Seitenleiste · dieser bleibt in Ihrer Liste",
@@ -7225,6 +7232,17 @@
     "historyFailed": "Ihre Chats konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
     "allChats": "Alle Chats",
     "loading": "Chat wird geöffnet",
+    "help": {
+      "title": "Fragen Sie alles oder wählen Sie unten eine Frage",
+      "subtitle": "Die Antworten stammen aus den Hilfeartikeln von Ansvisor.",
+      "allArticles": "Alle Hilfeartikel",
+      "questions": {
+        "addPrompts": "Wie füge ich Prompts zum Tracking hinzu?",
+        "visibilityScore": "Was bedeutet der AI Visibility Score?",
+        "inviteTeam": "Wie lade ich mein Team ein?",
+        "connectSite": "Wie verbinde ich meine Website, um Seiten zu veröffentlichen?"
+      }
+    },
     "suggest": {
       "actions": "Diese Seite in Aktionen umwandeln",
       "visibilityDrop": "Warum ist unsere Sichtbarkeit auf {platform} gesunken?",
@@ -7368,7 +7386,7 @@
         "hours": "Ihre ersten Ergebnisse treffen noch ein (ca. {n} Std.); diese Seite füllt sich, sobald sie vorliegen."
       },
       "endAsk": "Tour beenden",
-      "endLine": "Das war die Tour. Der Chat ist auf jeder Seite verfügbar: Drücken Sie **Strg J** (**⌘J** auf einem Mac) oder klicken Sie oben rechts auf den Ausführungs- und Analyse-Seiten auf **Chat fragen**. Diese Tour bleibt in Ihren Chats gespeichert, falls Sie sie noch einmal lesen möchten."
+      "endLine": "Das war die Tour. Der Chat ist auf jeder Seite verfügbar: Drücken Sie **Strg J** (**⌘J** auf einem Mac) oder klicken Sie oben rechts auf den Ausführungs- und Analyse-Seiten auf **Ansvisor fragen**. Diese Tour bleibt in Ihren Chats gespeichert, falls Sie sie noch einmal lesen möchten."
     }
   },
   "chatShell": {
@@ -8099,7 +8117,7 @@
       },
       "everyPage": {
         "label": "Chat auf jeder Seite öffnen",
-        "note": "Chat fragen · Strg J in jeder Seitenkopfzeile"
+        "note": "Ansvisor fragen · Strg J in jeder Seitenkopfzeile"
       },
       "tour": {
         "label": "Produkttour",
@@ -11941,6 +11959,24 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "subtitle": "Gib den 6-stelligen Code aus deiner Authenticator-App ein.",
+      "codeLabel": "Bestätigungscode",
+      "recoveryLabel": "Wiederherstellungscode",
+      "recoveryHint": "Jeder Code funktioniert einmal. Danach richtest du die Zwei-Faktor-Authentifizierung auf deinem neuen Telefon neu ein.",
+      "verify": "Bestätigen",
+      "verifying": "Wird geprüft…",
+      "useRecovery": "Telefon nicht dabei? Wiederherstellungscode verwenden",
+      "useApp": "Authenticator-App verwenden",
+      "otherAccount": "Mit einem anderen Konto anmelden",
+      "errors": {
+        "code": "Der Code ist falsch oder abgelaufen. Gib den aktuellen Code aus deiner App ein.",
+        "recovery": "Dieser Wiederherstellungscode ist falsch oder wurde schon verwendet.",
+        "generic": "Etwas ist schiefgelaufen. Versuche es noch einmal."
+      }
+    },
+    "signedOutIdle": "Sie wurden nach einer Zeit der Inaktivität abgemeldet. Melden Sie sich erneut an, um zur vorherigen Seite zurückzukehren.",
     "sso": {
       "link": "Mit Firmenkonto fortfahren (SSO)",
       "found": "{domain} meldet sich mit einem Firmenkonto an. Kein Passwort nötig: Sie gehen zur Anmeldeseite Ihres Unternehmens und kommen zu Ansvisor zurück.",
@@ -14553,9 +14589,9 @@
         "empty": "Bitten Sie um Änderungen an dieser Seite. Sie erscheinen hier als Vorschläge zum Annehmen oder Ablehnen."
       },
       "askChat": {
-        "label": "Chat fragen",
-        "aria": "Chat zum ausgewählten Abschnitt befragen",
-        "title": "Chat zu diesem Abschnitt befragen ({keys})"
+        "label": "Ansvisor fragen",
+        "aria": "Ansvisor zum ausgewählten Abschnitt befragen",
+        "title": "Ansvisor zu diesem Abschnitt befragen ({keys})"
       },
       "panel": {
         "label": "Seitenleiste",
@@ -16772,6 +16808,45 @@
       "urlRequired": "Webhook-URL ist erforderlich",
       "urlRequiredTest": "Geben Sie zuerst eine Webhook-URL ein",
       "saveError": "Webhook-Konfiguration konnte nicht gespeichert werden",
+      "tabsLabel": "Bereiche der Webhook-Einstellungen",
+      "tabSettings": "Einstellungen",
+      "tabHistory": "Zustellverlauf",
+      "history": {
+        "loading": "Zustellungen werden geladen",
+        "loadError": "Die Zustellungen konnten nicht geladen werden. Versuche es erneut.",
+        "summary": "{count, plural, one {Letzte Zustellung} other {Letzte # Zustellungen}} · {failed} fehlgeschlagen",
+        "kept": "30 Tage gespeichert",
+        "contentPagesNote": "Gesendete Content-Seiten stehen in der Bibliothek.",
+        "emptyTitle": "Noch keine Zustellungen",
+        "emptyBody": "Sobald ein abonniertes Ereignis gesendet wird, erscheint es hier mit Status, Dauer und gesendeten Daten.",
+        "redelivery": "erneut gesendet",
+        "noAnswer": "Keine Antwort",
+        "succeeded": "Zugestellt",
+        "failed": "Fehlgeschlagen",
+        "durationMs": "{ms} ms",
+        "openDelivery": "Zustellung {event} öffnen",
+        "resend": "Erneut senden",
+        "resending": "Wird erneut gesendet...",
+        "back": "Alle Zustellungen",
+        "time": "Zeit",
+        "duration": "Dauer",
+        "event": "Ereignis",
+        "address": "Adresse",
+        "deliveryId": "Zustell-ID",
+        "request": "Anfrage",
+        "response": "Antwort",
+        "responseKept": "Die ersten 2.000 Zeichen der Antwort werden gespeichert.",
+        "noResponse": "Keine Antwort erhalten: {error}",
+        "payloadNotKept": "Diese Zustellung war zu groß zum Speichern und kann nicht angezeigt oder erneut gesendet werden.",
+        "resendHint": "Sendet dieselben Daten mit denselben Headern an die gespeicherte Adresse.",
+        "memberNote": "Du kannst Zustellungen sehen. Nur Admins und Manager können sie erneut senden.",
+        "pausedNote": "Der Webhook ist pausiert. Aktiviere ihn in den Einstellungen, um erneut zu senden.",
+        "resent": "Erneut gesendet: HTTP {status}",
+        "resendFailed": "Erneutes Senden fehlgeschlagen: {error}",
+        "resendForbidden": "Nur Admins und Manager können Zustellungen erneut senden.",
+        "resendInactive": "Der Webhook ist pausiert oder entfernt.",
+        "detailError": "Diese Zustellung konnte nicht geladen werden."
+      },
       "testNotRun": "Der Test wurde nicht ausgeführt. Bitte versuchen Sie es erneut."
     },
     "loadError": "Inhaltschancen konnten nicht geladen werden",
@@ -19473,6 +19548,7 @@
       "newHint": "In den letzten 24 Stunden hinzugefügt"
     },
     "fanout": {
+      "exportHint": "Noch keine Suchanfragen zum Exportieren: Ändern Sie den Zeitraum oder die Engine, oder starten Sie zuerst das Tracking.",
       "engines": "Engines",
       "allEngines": "Alle Engines",
       "share": "{percent} der Antworten",
@@ -20342,8 +20418,8 @@
       "actions": "Aktionen",
       "citedTitle": "{cited} von {total} Ziel-URLs in KI-Antworten zitiert",
       "cited": "{cited}/{total} zitiert",
-      "visibilityTitle": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Abdeckung {rate}% ({visible}/{runs} Durchläufe)",
-      "visibilityTitleFactor": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Positionsfaktor {factor} · Abdeckung {rate}% ({visible}/{runs} Durchläufe)",
+      "visibilityTitle": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert",
+      "visibilityTitleFactor": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Positionsfaktor {factor}",
       "viewPositions": "Positionen für {prompt} ansehen",
       "morePlatforms": "+{count} weitere",
       "morePlatformsLabel": "Auch verfolgt auf: {names}",
@@ -21040,7 +21116,7 @@
       "noDataDescription": "Führen Sie unter Sichtbarkeit eine Tracking-Überprüfung durch, um Vergleichsdaten für diesen Mitbewerber zu generieren.",
       "loadError": "Vergleichsdaten konnten nicht geladen werden.",
       "gapCreateAction": "Aktion erstellen",
-      "gapAskChat": "Chat fragen",
+      "gapAskChat": "Ansvisor fragen",
       "gapPanelTip": "Öffnet den Chat mit dieser Lücke im Eingabefeld, bereit zum Absenden",
       "gapCreateText": "Diese Lücke als Aktion an das Aktionszentrum senden, mit den Aufgaben zur Schließung: {competitor} erzielt {them} und wir erzielen {you} beim Prompt „{prompt}“ ({count, plural, one {Plattform} other {Plattformen}}: {platforms}).",
       "gapAskText": "Warum erzielt {competitor} {them} und wir erzielen {you} beim Prompt „{prompt}“ ({count, plural, one {Plattform} other {Plattformen}}: {platforms})? Was sollten wir zuerst ändern?",
@@ -22552,6 +22628,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung (2FA)",
+      "description": "Nach deinem Passwort fragt die Anmeldung nach einem 6-stelligen Code aus einer Authenticator-App auf deinem Telefon.",
+      "on": "An",
+      "off": "Aus",
+      "turnOn": "Einschalten",
+      "turnOff": "Ausschalten",
+      "app": "Authenticator-App",
+      "appAdded": "Hinzugefügt am {date}",
+      "recoveryCodes": "Wiederherstellungscodes",
+      "codesLeft": "{left} von {total} Codes übrig. Damit meldest du dich an, wenn dein Telefon nicht dabei ist.",
+      "regenerate": "Neu erstellen",
+      "requiredNote": "Dein Workspace verlangt Zwei-Faktor-Authentifizierung, daher lässt sie sich nicht ausschalten. Wenn du das Telefon gewechselt hast, bitte einen Admin, sie zurückzusetzen.",
+      "setupTitle": "Zwei-Faktor-Authentifizierung einschalten",
+      "setupDescription": "Einmal einrichten. Danach fragt jede Anmeldung nach dem aktuellen Code der App.",
+      "qrAlt": "QR-Code für deine Authenticator-App",
+      "scan": "Scanne diesen Code mit einer Authenticator-App wie Google Authenticator, Microsoft Authenticator oder 1Password.",
+      "cantScan": "Scannen klappt nicht? Gib diesen Schlüssel in der App ein:",
+      "codeLabel": "Der 6-stellige Code aus der App",
+      "cancel": "Abbrechen",
+      "verify": "Bestätigen",
+      "codesTitle": "Wiederherstellungscodes speichern",
+      "codesDescription": "Wenn dein Telefon nicht dabei ist, meldest du dich mit einem dieser Codes an. Jeder funktioniert einmal.",
+      "copy": "Kopieren",
+      "download": "Herunterladen (.txt)",
+      "copied": "Wiederherstellungscodes kopiert",
+      "savedCheck": "Ich habe die Codes sicher gespeichert. Sie werden nicht noch einmal angezeigt.",
+      "done": "Fertig",
+      "fileHeading": "Ansvisor-Wiederherstellungscodes. Jeder Code funktioniert einmal.",
+      "offTitle": "Zwei-Faktor-Authentifizierung ausschalten?",
+      "offDescription": "Die Anmeldung fragt dann nur noch nach deinem Passwort. Deine Wiederherstellungscodes werden ebenfalls gelöscht.",
+      "offCodeLabel": "Gib zur Bestätigung den Code aus deiner App ein",
+      "keep": "Eingeschaltet lassen",
+      "turnedOff": "Zwei-Faktor-Authentifizierung ist aus",
+      "errors": {
+        "start": "Die Einrichtung konnte nicht starten. Versuche es noch einmal.",
+        "code": "Der Code ist falsch oder abgelaufen. Gib den aktuellen Code aus deiner App ein.",
+        "codeNeeded": "Melde dich zuerst mit deinem Code neu an und versuche es dann noch einmal.",
+        "generic": "Etwas ist schiefgelaufen. Versuche es noch einmal."
+      }
+    },
     "warehouseExport": {
       "name": "Data-Warehouse-Export",
       "description": "Ihre KI-Sichtbarkeitsdaten jeden Morgen in Ihrem eigenen S3- oder GCS-Bucket.",
@@ -22918,8 +23035,32 @@
     "team": "Team",
     "rolesAccess": "Rollen & Zugriff",
     "teamRolesAccess": "Team, Rollen & Zugriff",
+    "idleSignOut": {
+      "title": "Bei Inaktivität abmelden",
+      "description": "Wer eine Weile inaktiv ist, wird abgemeldet. So bleibt Ihr Workspace auf einem offen gelassenen Computer nicht offen.",
+      "on": "An",
+      "off": "Aus",
+      "label": "Abmelden nach so langer Inaktivität",
+      "hint": "Gilt für alle, auch für Admins. Mausbewegungen, Tippen, Scrollen oder Tippen auf dem Bildschirm in einem Ansvisor-Tab zählen als Aktivität; wer in einem Tab arbeitet, bleibt in allen Tabs angemeldet.",
+      "duration": "{minutes, select, 15 {15 Minuten} 30 {30 Minuten} 60 {1 Stunde} 120 {2 Stunden} 240 {4 Stunden} 480 {8 Stunden} 720 {12 Stunden} other {{minutes} Minuten}}",
+      "note": "1 Minute vorher erscheint eine Warnung, und man kann „Angemeldet bleiben“ wählen. Die Abmeldung beendet nur die Sitzung in diesem Browser. API-Schlüssel und MCP-Verbindungen sind nicht betroffen.",
+      "applies": "Offene Sitzungen folgen ab der nächsten Seite, gezählt ab der letzten Aktivität der Person.",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "planOnly": "In Enterprise- und Agenturplänen",
+      "planOnlyHint": "Führen Sie ein Upgrade durch oder sprechen Sie mit unserem Vertrieb.",
+      "comparePlans": "Pläne vergleichen",
+      "errors": {
+        "not_admin": "Nur Admins können das ändern.",
+        "plan": "Ihr Plan enthält das nicht.",
+        "invalid": "Wählen Sie eine der aufgeführten Zeiten.",
+        "failed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+      }
+    },
     "teamViews": {
-      "sso": "Anmeldung (SSO)",
+      "sso": "Anmeldung & Sicherheit",
       "label": "Team-Ansichten",
       "members": "Mitglieder",
       "roles": "Rollen & Rechte",
@@ -23161,7 +23302,8 @@
         "brand": "Marken",
         "prompt": "Prompts",
         "cms": "CMS",
-        "data": "Datenexport"
+        "data": "Datenexport",
+        "stream": "SIEM-Stream"
       },
       "columns": {
         "when": "Wann",
@@ -23182,6 +23324,8 @@
           "role_changed": "Die Rolle von {member} auf {role} geändert",
           "brand_access_changed": "Den Markenzugriff von {member} geändert",
           "custom_role_created": "Hat eine benutzerdefinierte Rolle erstellt",
+          "idle_sign_out_changed": "Abmeldung bei Inaktivität eingestellt",
+          "idle_sign_out_off": "Abmeldung bei Inaktivität ausgeschaltet",
           "custom_role_updated": "Hat eine benutzerdefinierte Rolle geändert",
           "custom_role_deleted": "Hat eine benutzerdefinierte Rolle gelöscht",
           "team_created": "Hat ein Team erstellt",
@@ -23215,7 +23359,180 @@
           "drafts_sent": "{count, plural, one {# Seite} other {# Seiten}} an {provider} gesendet",
           "connected": "{provider} verbunden",
           "disconnected": "{provider} getrennt"
+        },
+        "stream": {
+          "created": "Streaming des Protokolls an ein SIEM gestartet",
+          "updated": "SIEM-Stream geändert",
+          "paused": "SIEM-Stream pausiert",
+          "resumed": "SIEM-Stream fortgesetzt",
+          "removed": "SIEM-Stream entfernt"
         }
+      },
+      "streamHttps": "HTTPS-Endpunkt"
+    },
+    "logStream": {
+      "title": "An Ihr SIEM streamen",
+      "description": "Senden Sie dieses Protokoll in Echtzeit an Splunk, Datadog, Elastic oder Ihren eigenen HTTPS-Endpunkt.",
+      "lockedTitle": "Das Streaming an ein SIEM ist im {plan}-Tarif enthalten",
+      "lockedDescription": "Ihr Security-Team sieht jede Änderung im Workspace innerhalb einer Minute in Splunk, Datadog oder Elastic.",
+      "contactSales": "Vertrieb kontaktieren",
+      "loadFailed": "Der Stream konnte nicht geladen werden.",
+      "retryLoad": "Erneut versuchen",
+      "emptyTitle": "Kein Stream eingerichtet",
+      "emptyDescription": "Wählen Sie ein Ziel, fügen Sie dessen Token ein und senden Sie ein Testereignis. Das dauert eine Minute.",
+      "setUp": "Stream einrichten",
+      "httpsName": "HTTPS-Endpunkt",
+      "kinds": {
+        "splunk": "Splunk HEC",
+        "datadog": "Datadog Logs",
+        "elastic": "Elastic",
+        "https": "HTTPS (JSON Lines)"
+      },
+      "status": {
+        "streaming": "Wird gestreamt",
+        "retrying": "Neuer Versuch",
+        "paused": "Pausiert"
+      },
+      "sendTest": "Testereignis senden",
+      "edit": "Bearbeiten",
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "remove": "Entfernen",
+      "replace": "Ersetzen",
+      "replaceToken": "Token ersetzen",
+      "tryNow": "Jetzt erneut versuchen",
+      "token": "Token ••••{last4}",
+      "tokenTipLabel": "Über das Token",
+      "tokenSet": "Gespeichert am {date}.",
+      "tokenSetBy": "Gespeichert am {date} von {name}.",
+      "tokenHidden": "Es kann nicht erneut angezeigt werden: Ersetzen Sie es, um es zu ändern.",
+      "failingTitle": "{name} hat {count, plural, one {die letzte Übermittlung} other {die letzten # Übermittlungen}} nicht angenommen",
+      "failingTitleStatus": "{name} hat {count, plural, one {die letzte Übermittlung} other {die letzten # Übermittlungen}} abgelehnt: HTTP {status}",
+      "failingWait": "{count, plural, one {# Ereignis wartet} other {# Ereignisse warten}} und nichts geht verloren: Sobald es wieder funktioniert, werden sie der Reihe nach gesendet.",
+      "failingNext": "Nächster Versuch {time}.",
+      "pausedNote": "Pausiert: Es wird nichts gesendet. Zwischenzeitliche Änderungen werden beim Fortsetzen der Reihe nach gesendet.",
+      "stats": {
+        "lastDelivery": "Letzte Übermittlung",
+        "none": "Noch nicht",
+        "lastSuccess": "Letzter Erfolg",
+        "lastDeliverySub": "{count, plural, one {# Ereignis} other {# Ereignisse}} · HTTP {status}",
+        "sent": "Gesendet, letzte 24 Stunden",
+        "sentSub": "in {count, plural, one {# Batch} other {# Batches}}",
+        "waiting": "Wartend",
+        "waitingTip": "Ereignisse, die geschrieben, aber noch nicht gesendet wurden. Neue gehen innerhalb etwa einer Minute raus.",
+        "upToDate": "Auf dem neuesten Stand",
+        "soon": "Wird innerhalb einer Minute gesendet",
+        "sending": "Wird gesendet",
+        "since": "Seit {date}"
+      },
+      "sources": {
+        "activity": "Aktivitätsprotokoll",
+        "scim": "SCIM-Sync",
+        "both": "Aktivität + SCIM"
+      },
+      "deliveries": {
+        "title": "Letzte Übermittlungen",
+        "kept": "7 Tage aufbewahrt",
+        "none": "Noch keine Übermittlungen. Neue Aktivität wird innerhalb einer Minute gesendet.",
+        "time": "Zeit",
+        "events": "Ereignisse",
+        "result": "Ergebnis",
+        "took": "Dauer",
+        "ms": "{ms} ms",
+        "http": "HTTP {status}",
+        "test": "Testereignis"
+      },
+      "errors": {
+        "unauthorized": "Das Token ist falsch, abgelaufen oder deaktiviert oder darf dort nicht schreiben.",
+        "not_found": "Unter dieser Adresse antwortet nichts: Prüfen Sie die URL.",
+        "too_large": "Der Batch war zu groß: Prüfen Sie das Größenlimit.",
+        "rate_limited": "Es hat uns gebeten, langsamer zu senden; wir versuchen es in Kürze erneut.",
+        "redirect": "Die Adresse leitet weiter: Verwenden Sie die endgültige Adresse.",
+        "server_error": "Es hat ein eigenes Problem (eine 5xx-Antwort).",
+        "rejected": "Es hat die Ereignisse abgelehnt: Prüfen Sie den Index bzw. Data Stream und die Berechtigungen des Tokens.",
+        "timeout": "Es hat nicht innerhalb von 15 Sekunden geantwortet.",
+        "unreachable": "Es war nicht erreichbar: Prüfen Sie die Adresse und ob Verbindungen aus dem Internet zugelassen sind.",
+        "blocked": "Diese Adresse ist privat oder nicht erlaubt.",
+        "invalid_url": "Geben Sie eine vollständige https://-Adresse ein.",
+        "token_required": "Fügen Sie das Token ein: Es wird für ein neues Ziel oder eine neue Adresse benötigt.",
+        "token_unreadable": "Das gespeicherte Token ist nicht mehr lesbar: Ersetzen Sie es.",
+        "not_configured": "Dieser Server ist noch nicht zum Speichern von Tokens eingerichtet. Bitten Sie den Betreiber, den Connector-Schlüssel zu setzen.",
+        "failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+      },
+      "short": {
+        "unauthorized": "Nicht autorisiert",
+        "not_found": "Nicht gefunden",
+        "too_large": "Zu groß",
+        "rate_limited": "Drosselung",
+        "redirect": "Weiterleitung",
+        "server_error": "Serverfehler",
+        "rejected": "Abgelehnt",
+        "timeout": "Zeitüberschreitung",
+        "unreachable": "Nicht erreichbar",
+        "blocked": "Blockiert",
+        "invalid_url": "Ungültige Adresse",
+        "token_required": "Kein Token",
+        "token_unreadable": "Token nicht lesbar",
+        "not_configured": "Nicht eingerichtet",
+        "failed": "Fehlgeschlagen"
+      },
+      "removeTitle": "Stream entfernen?",
+      "removeBody": "Es wird nichts mehr gesendet und das gespeicherte Token wird gelöscht. Ihr Aktivitätsprotokoll bleibt unverändert.",
+      "toasts": {
+        "saved": "Stream gespeichert. Neue Aktivität wird innerhalb einer Minute gesendet.",
+        "paused": "Stream pausiert.",
+        "resumed": "Stream fortgesetzt.",
+        "removed": "Stream entfernt.",
+        "retrying": "Neuer Versuch läuft.",
+        "testOk": "Testereignis übermittelt: {name} antwortete mit HTTP {status} in {ms} ms.",
+        "failed": "Das hat nicht geklappt. Versuchen Sie es erneut."
+      },
+      "dialog": {
+        "titleEdit": "Stream bearbeiten",
+        "description": "Neue Aktivität wird jede Minute in Batches gesendet. Eine fehlgeschlagene Übermittlung wird erneut versucht und beeinträchtigt nie die Änderung, die sie protokolliert.",
+        "destination": "Ziel",
+        "hints": {
+          "splunk": "HTTP Event Collector",
+          "datadog": "Logs-Intake",
+          "elastic": "Bulk API",
+          "https": "JSON Lines"
+        },
+        "hecUrl": "HEC-URL",
+        "hecUrlHint": "Die Adresse Ihres HTTP Event Collectors. Wir senden an /services/collector/event.",
+        "hecToken": "HEC-Token",
+        "index": "Index (optional)",
+        "indexPlaceholder": "Standardindex des Tokens",
+        "site": "Datadog-Site",
+        "siteHint": "Die Site, auf der Ihr Datadog-Konto liegt: Sie steht in Ihrer Datadog-Adresse.",
+        "apiKey": "API-Schlüssel",
+        "datadogKeyHint": "Ein API-Schlüssel, kein Application Key. Wird verschlüsselt gespeichert; nach dem Speichern sehen Sie ihn nicht mehr.",
+        "elasticUrl": "Elasticsearch-URL",
+        "elasticUrlHint": "Wir senden an /_bulk.",
+        "elasticKeyHint": "Ein kodierter API-Schlüssel mit Schreibrecht für den unten genannten Data Stream. Wird verschlüsselt gespeichert.",
+        "dataStream": "Data Stream",
+        "endpoint": "Endpunkt-URL",
+        "endpointHint": "Nur HTTPS. Jede Anfrage enthält bis zu 500 Ereignisse, ein JSON-Objekt pro Zeile.",
+        "headerName": "Header-Name",
+        "headerValue": "Header-Wert",
+        "headerValueHint": "Wird verschlüsselt gespeichert. Er signiert auch jede Anfrage.",
+        "tokenHint": "Wird verschlüsselt gespeichert. Nach dem Speichern sehen Sie es nicht mehr.",
+        "tokenPlaceholder": "Token einfügen",
+        "tokenKeep": "Leer lassen, um ••••{last4} zu behalten",
+        "invalidName": "Nur Buchstaben, Zahlen, Punkte, Bindestriche und Unterstriche.",
+        "what": "Was gesendet wird",
+        "sources": {
+          "activity": "Aktivitätsprotokoll: Änderungen an Team, Rollen, Marken, Prompts, CMS und Datenexporten",
+          "scim": "SCIM-Sync: Personen und Gruppen, die Ihr Identitätsanbieter hinzugefügt, geändert oder deaktiviert hat"
+        },
+        "whatHint": "Nur das, was das Aktivitätsprotokoll bereits speichert: IDs, Rollen, Anzahlen und Titel. Nie ein Name, eine E-Mail-Adresse oder ein Token.",
+        "sample": "So sieht ein Batch aus",
+        "testOkTitle": "Testereignis übermittelt",
+        "testOk": "{name} antwortete mit HTTP {status} in {ms} ms. Suchen Sie nach der Aktion stream.test.",
+        "testFail": "{name} hat das Testereignis nicht angenommen",
+        "testFailStatus": "{name} hat das Testereignis abgelehnt: HTTP {status}",
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "start": "Speichern und starten"
       }
     },
     "content": {
@@ -25279,8 +25596,8 @@
       "lead": "Wenn jemand in Okta oder Microsoft Entra ID hinzukommt oder geht, folgt der Ansvisor-Zugang. Gruppen können Team und Rolle festlegen.",
       "steps": {
         "sso": "Verbinden Sie zuerst die Anmeldung mit Firmenkonto",
-        "ssoText": "SCIM fügt Personen hinzu, die sich dann über Ihr Unternehmen anmelden. Bitten Sie uns unter Anmeldung (SSO), sie zu verbinden.",
-        "openSso": "Anmeldung (SSO) öffnen",
+        "ssoText": "SCIM fügt Personen hinzu, die sich dann über Ihr Unternehmen anmelden. Bitten Sie uns unter Anmeldung & Sicherheit, sie zu verbinden.",
+        "openSso": "Anmeldung & Sicherheit öffnen",
         "token": "Ein SCIM-Token erstellen",
         "groups": "Gruppen Teams und Rollen zuordnen"
       },
@@ -25329,7 +25646,7 @@
         "title": "Gruppen",
         "tipMapped": "Gruppen, die Ihr Identitätsanbieter an Ansvisor überträgt. Eine zugeordnete Gruppe legt Team und Rolle ihrer Personen fest.",
         "tipOrder": "Wer in mehreren zugeordneten Gruppen ist, erhält die oberste in der Liste (1 zuerst).",
-        "tipUnmapped": "Personen ohne zugeordnete Gruppe erhalten die Rolle für die erste Anmeldung aus Anmeldung (SSO).",
+        "tipUnmapped": "Personen ohne zugeordnete Gruppe erhalten die Rolle für die erste Anmeldung aus Anmeldung & Sicherheit.",
         "pushed": "{count, plural, one {# Gruppe übertragen} other {# Gruppen übertragen}}",
         "loading": "Gruppen werden geladen…",
         "empty": "Noch keine Gruppen. Weisen Sie Ansvisor in Ihrem Identitätsanbieter Gruppen zu und übertragen Sie sie.",

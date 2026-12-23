@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { CMS_NAMES } from '@/lib/content/cms-names';
+import { LOG_STREAM_NAMES } from '@/lib/log-stream';
 import type { ActivityLogEntry } from '@/lib/actions/activity-log';
 
 export interface ActivityDescription {
@@ -48,6 +49,14 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
         return key && Object.hasOwn(CMS_NAMES, key)
           ? CMS_NAMES[key as keyof typeof CMS_NAMES]
           : (key ?? t('areas.cms'));
+      };
+      // Stream to your SIEM (00681): where it sends.
+      const destination = () => {
+        const key = str(d.destination);
+        if (key === 'https') return t('streamHttps');
+        return key && Object.hasOwn(LOG_STREAM_NAMES, key)
+          ? LOG_STREAM_NAMES[key as keyof typeof LOG_STREAM_NAMES]
+          : null;
       };
       const lastFour = () => (str(d.lastFour) ? `…${str(d.lastFour)}` : null);
       const texts = () => {
@@ -107,6 +116,16 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           return str(d.team)
             ? { text: t('actions.team.member_team_joined', { member }), detail: str(d.team) }
             : { text: t('actions.team.member_team_left', { member }), detail: null };
+        // Sign-out after inactivity (00678): the new limit, or off.
+        case 'team.idle_sign_out_changed': {
+          const minutes = num(d.minutes);
+          return minutes === null
+            ? { text: t('actions.team.idle_sign_out_off'), detail: null }
+            : {
+                text: t('actions.team.idle_sign_out_changed'),
+                detail: tSettings('idleSignOut.duration', { minutes }),
+              };
+        }
         case 'brand.created':
           return { text: t('actions.brand.created'), detail: str(d.name) };
         case 'brand.deleted':
@@ -163,6 +182,15 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           };
         case 'data.export_downloaded':
           return { text: t('actions.data.export_downloaded'), detail: brands() };
+        case 'stream.created':
+        case 'stream.updated':
+        case 'stream.paused':
+        case 'stream.resumed':
+        case 'stream.removed':
+          return {
+            text: t(`actions.stream.${entry.action.slice('stream.'.length) as 'created'}`),
+            detail: destination(),
+          };
       }
     },
     [t, tSettings],

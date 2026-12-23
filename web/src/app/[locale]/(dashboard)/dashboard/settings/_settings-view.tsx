@@ -24,6 +24,7 @@ import { MenuAccessSection } from '@/components/settings/menu-access-section';
 import { ActivityLogSection } from '@/components/settings/activity-log-section';
 import { WorkAreasCard } from '@/components/settings/work-areas-card';
 import { DeleteAccountCard } from '@/components/settings/delete-account-card';
+import { TwoFactorCard } from '@/components/settings/two-factor-card';
 import { LanguageTimeSection } from '@/components/settings/language-time-section';
 import { AppearanceSection } from '@/components/settings/appearance-section';
 import { BrandsSection, type BrandsSectionData } from '@/components/settings/brands-section';
@@ -341,6 +342,9 @@ export function SettingsView({
               </CardContent>
             </Card>
           )}
+
+          {/* Two-factor authentication (#3482), under the sign-in details. */}
+          {active === 'account' && <TwoFactorCard className="mt-6" />}
 
           {/* What the person may do, in the app and through Chat (CHAT-20 §4b). */}
           {active === 'account' && chatAgentic && <YourAccessSlot className="mt-6" />}

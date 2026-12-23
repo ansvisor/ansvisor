@@ -45,7 +45,7 @@ import { AppModeRecorder } from '@/components/layout/app-mode-recorder';
 import { ConnectAiAppsDialog } from '@/components/connect-ai-apps/connect-ai-apps-dialog';
 import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
-import { getPlan, isCloud, toPlanId } from '@/config/plans';
+import { getPlan, hasFeature, isCloud, toPlanId } from '@/config/plans';
 import { evaluateSubscriptionAccess } from '@/lib/billing/subscription-access';
 import {
   isSetupDeferred,
@@ -74,6 +74,30 @@ import { Ga4Events } from '@/components/analytics/ga4-events';
 import { ga4MeasurementId } from '@/lib/ga4/config';
 import { sendSignupEventOnce, signupAttributionFrom } from '@/lib/signup-event';
 import { mustUseSso } from '@/lib/sso-enforce';
+import { IdleSignOut } from '@/components/auth/idle-sign-out';
+import { isIdleTimeoutMinutes } from '@/lib/idle-sign-out';
+
+/**
+ * The workspace's sign-out after inactivity (00678), in minutes, or null for
+ * off, unread or unknown.
+ */
+async function readIdleTimeout(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  organizationId: string,
+): Promise<number | null> {
+  try {
+    const { data, error } = await supabase
+      .from('organizations')
+      .select('idle_timeout_minutes')
+      .eq('id', organizationId)
+      .maybeSingle();
+    if (error || !data) return null;
+    const minutes = (data as { idle_timeout_minutes: unknown }).idle_timeout_minutes;
+    return isIdleTimeoutMinutes(minutes) ? minutes : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Whether the organization's plan lapsed after a subscription (planLapsed),
@@ -161,6 +185,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // strings only (ExtensionsProvider): nothing of an extension that is off.
   const extensionIds = activeExtensionIds(profile.organization_id);
   const extensionMessages = extensionMessagesFor(extensionIds);
+
+  // Sign-out after inactivity (00678, #3486): the workspace's limit, read on
+  // its own so a database without the column yet leaves the page as it was.
+  const idleTimeoutRead = readIdleTimeout(supabase, profile.organization_id);
 
   const [
     { data: org, error: orgError },
@@ -361,6 +389,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     pageOpen: pageOpenOf(chatPrefs?.page_open),
   };
   const tour = tourRead;
+  // Only where the plan has it (Enterprise, the agency plans, self-host); a
+  // plan that lost it leaves the stored limit unused.
+  const idleTimeoutStored = await idleTimeoutRead;
+  const idleTimeout =
+    idleTimeoutStored !== null && org && hasFeature(planFromOrgRow(org), 'idle_sign_out')
+      ? idleTimeoutStored
+      : null;
+  const signedInAt = user.last_sign_in_at ? Date.parse(user.last_sign_in_at) : NaN;
   const tourTopic = tour?.tour_topic;
 
   return (
@@ -380,6 +416,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {ga4MeasurementId() && <Ga4Events />}
       {/* Cloud: a browser with no theme yet keeps light, the one shown (config/theme.ts). */}
       <KeepCurrentTheme />
+      {idleTimeout !== null && (
+        <IdleSignOut
+          minutes={idleTimeout}
+          signedInAt={Number.isFinite(signedInAt) ? signedInAt : null}
+        />
+      )}
       <PlanProvider
         planId={planId}
         allowedModelIds={allowedModelIds}

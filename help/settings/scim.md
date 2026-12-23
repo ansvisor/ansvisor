@@ -15,7 +15,7 @@ With SCIM, your identity provider (Okta or Microsoft Entra ID) adds people to An
 
 ## Before you start
 
-Admins open **Settings › Team & access** and the **Provisioning (SCIM)** tab. If company sign-in isn't connected yet, the tab says so first: ask us to connect it under **Sign-in (SSO)**.
+Admins open **Settings › Team & access** and the **Provisioning (SCIM)** tab. If company sign-in isn't connected yet, the tab says so first: ask us to connect it under **Sign-in & security**.
 
 ## Create the token
 

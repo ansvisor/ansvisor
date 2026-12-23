@@ -265,6 +265,10 @@ export const DEMO_GUARDED = [
   guard('PATCH /content/:id/status', rowIn('content_opportunities', 'path')),
   guard('POST /content/:id/send-webhook', rowIn('content_opportunities', 'path')),
   guard('POST /content/webhook-test', brandIn('body')),
+  guard(
+    'POST /content/webhook-deliveries/:deliveryId/resend',
+    rowIn('webhook_deliveries', 'path', 'deliveryId'),
+  ),
   guard('POST /content/:id/brief', rowIn('content_opportunities', 'path')),
   guard('POST /content/:id/action', rowIn('content_opportunities', 'path')),
 

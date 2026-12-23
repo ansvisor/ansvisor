@@ -3,6 +3,7 @@ import logger from '../lib/logger.js';
 import { markTokenVerified } from './verified-tokens.js';
 import { isAllowedOrigin } from './origin-check.js';
 import { ACTING_USER_HEADER, authenticateActingUser, carriesActingSecret } from './acting-user.js';
+import { MFA_REQUIRED, needsMfaCode } from '../lib/mfa.js';
 
 class Middleware {
   async decodeTokenForSocket(socket, next) {
@@ -22,6 +23,8 @@ class Middleware {
         logger.warn('unauthorized socket request');
         return next(new Error('Unauthorized'));
       }
+      // Two-factor (#3482): a session that hasn't entered its code yet.
+      if (needsMfaCode(user, token)) return next(new Error('Unauthorized'));
 
       socket.user = user;
       return next();
@@ -59,6 +62,12 @@ class Middleware {
 
       if (error || !user) {
         return res.status(401).json({ message: 'Unauthorized API Request' });
+      }
+
+      // Two-factor (#3482): a person with an authenticator whose session
+      // signed in with the password alone enters its code first.
+      if (needsMfaCode(user, token)) {
+        return res.status(401).json({ ...MFA_REQUIRED });
       }
 
       // Promote this token to a per-user rate-limit bucket (see rate-limiter.js)
