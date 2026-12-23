@@ -40,6 +40,7 @@ import { flushOutOfRunRollups, noteOutOfRunAnswer } from '../lib/out-of-run-roll
 import { effectiveMaxDailyRuns, promptRuns, runZoneOf, runsDueNow } from '../lib/daily-runs.js';
 import { slottedPlatforms } from '../config/tracking-slots.js';
 import { answerKey, answeredTodayKeys } from '../lib/answered-today.js';
+import { runPromptsFor, weeklyTrackingAllowed } from '../lib/weekly-tracking.js';
 import { claimAnswers } from '../lib/answer-claims.js';
 import { readActivePrompts } from '../lib/active-prompts.js';
 import { modelConcurrency, settlePool } from '../lib/concurrency.js';
@@ -94,10 +95,15 @@ export async function loadOrgPlanRow(orgId) {
   const trial =
     'subscription_status, trial_without_card, no_card_trial_plan, no_card_trial_extended_at';
   // Runs per day (00638): what staff allowed; 1 where the column isn't there yet.
+  // Weekly tracking (00659): staff's override; the plan's where it isn't there yet.
   const { data, error } = await read(
-    `plan, plan_overrides, add_on_slots, max_daily_runs, ${trial}`,
+    `plan, plan_overrides, add_on_slots, max_daily_runs, weekly_tracking, ${trial}`,
   );
   if (!error) return data;
+  if (/weekly_tracking/.test(error.message ?? '')) {
+    const again = await read(`plan, plan_overrides, add_on_slots, max_daily_runs, ${trial}`);
+    if (again.data) return { ...again.data, weekly_tracking: null };
+  }
   if (/max_daily_runs/.test(error.message ?? '')) {
     const again = await read(`plan, plan_overrides, add_on_slots, ${trial}`);
     if (again.data) return { ...again.data, max_daily_runs: 1 };
@@ -361,14 +367,44 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   const setIds = promptSets.map((s) => s.id);
 
   // Paged: one plain select stopped at PostgREST's 1,000 rows.
-  const { data: prompts, error: promptErr } = await readActivePrompts(supabaseAdmin, setIds, {
+  const { data: activePrompts, error: promptErr } = await readActivePrompts(supabaseAdmin, setIds, {
     promptId,
     promptIds,
   });
   if (promptErr) throw new Error(`Failed to fetch prompts: ${promptErr.message}`);
-  if (!prompts || prompts.length === 0) {
+  if (!activePrompts || activePrompts.length === 0) {
     logger.info({ brandId }, 'no active prompts for brand');
     return { resultCount: 0 };
+  }
+
+  // Weekly tracking (00659, weekly-tracking.js): a full run asks a weekly
+  // prompt only on its weekday in the brand's zone; Track now any day. Off
+  // the cloud every workspace has it; on it, the plan or staff decide, and
+  // a weekly prompt where they don't runs daily.
+  let prompts = activePrompts;
+  const fullRun = !promptId && (!promptIds || promptIds.length === 0);
+  if (fullRun && activePrompts.some((p) => p.tracking_frequency === 'weekly')) {
+    let allowed = true;
+    if (isCloud()) {
+      const org = await loadOrgPlanRow(brand.organization_id);
+      allowed = weeklyTrackingAllowed(org?.plan, org?.weekly_tracking);
+    }
+    prompts = runPromptsFor(activePrompts, {
+      fullRun,
+      allowed,
+      zone: runZoneOf(brand),
+      now: new Date(),
+    });
+    if (prompts.length < activePrompts.length) {
+      logger.info(
+        { brandId, notToday: activePrompts.length - prompts.length },
+        'weekly prompts whose day is not today, not asked',
+      );
+    }
+    if (prompts.length === 0) {
+      logger.info({ brandId }, 'every active prompt is weekly on another day');
+      return { resultCount: 0 };
+    }
   }
 
   // Tracking-run ledger (00044): FULL runs stamp a row so the insights 24h
@@ -382,7 +418,7 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   // mode is inline), so completion is stamped at the end of this function —
   // no webhook-side bookkeeping needed. The stall/deadline caps in the drain
   // loop bound how long a stuck Cloro queue can delay the stamp.
-  const isFullRun = !promptId && (!promptIds || promptIds.length === 0);
+  const isFullRun = fullRun;
   let trackingRunId = null;
   let trackingRunStartedAt = null;
   // A brand's first full run (no run of it ever stamped) fills the rollups as

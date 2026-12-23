@@ -6,7 +6,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * it, so a second run the same day costs nothing it already paid for.
  */
 
-const db = vi.hoisted(() => ({ rpc: [], answeredAt: null, dailyRuns: 1, maxRuns: 1 }));
+const db = vi.hoisted(() => ({
+  rpc: [],
+  answeredAt: null,
+  dailyRuns: 1,
+  maxRuns: 1,
+  // Weekly tracking (00659): p1's frequency and day, and staff's override.
+  frequency: 'daily',
+  weeklyDay: 1,
+  override: null,
+  plan: 'growth',
+}));
 
 vi.mock('../config/supabase.js', () => {
   const answer = (table, ops) => {
@@ -23,7 +33,14 @@ vi.mock('../config/supabase.js', () => {
       case 'prompts':
         return {
           data: [
-            { id: 'p1', text: 'best x', platforms: ['chatgpt-web'], daily_runs: db.dailyRuns },
+            {
+              id: 'p1',
+              text: 'best x',
+              platforms: ['chatgpt-web'],
+              daily_runs: db.dailyRuns,
+              tracking_frequency: db.frequency,
+              weekly_day: db.weeklyDay,
+            },
             { id: 'p2', text: 'cheap x', platforms: ['chatgpt-web'] },
           ],
           error: null,
@@ -35,10 +52,11 @@ vi.mock('../config/supabase.js', () => {
       case 'organizations':
         return {
           data: {
-            plan: 'growth',
+            plan: db.plan,
             plan_overrides: null,
             add_on_slots: {},
             max_daily_runs: db.maxRuns,
+            weekly_tracking: db.override,
           },
           error: null,
         };
@@ -145,6 +163,10 @@ beforeEach(() => {
   cloud.on = true;
   db.dailyRuns = 1;
   db.maxRuns = 1;
+  db.frequency = 'daily';
+  db.weeklyDay = 1;
+  db.override = null;
+  db.plan = 'growth';
   answeredToday.keys = new Set();
   answeredToday.fail = false;
   answeredToday.gate = null;
@@ -273,5 +295,74 @@ describe('two runs of a brand at once', () => {
     readTogether(2);
     await Promise.all([run({}), run({})]);
     expect(asked().sort()).toEqual(['p1', 'p1', 'p2', 'p2']);
+  });
+});
+
+/**
+ * Weekly tracking (00659, weekly-tracking.js): a full run asks a weekly
+ * prompt only on its weekday in the brand's zone (UTC here, a brand without
+ * one); Track now asks it any day. 2026-12-21 is a Monday.
+ */
+describe('a weekly prompt', () => {
+  afterEach(() => vi.useRealTimers());
+  const at = (iso) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(iso));
+  };
+
+  it('is asked by the daily run on its day', async () => {
+    at('2026-12-21T02:30:00Z');
+    db.frequency = 'weekly';
+    await run({ source: 'scheduled' });
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+  });
+
+  it('is not asked by a run of the whole brand on another day', async () => {
+    at('2026-12-23T02:30:00Z');
+    db.frequency = 'weekly';
+    await run({});
+    expect(asked()).toEqual(['p2']);
+  });
+
+  it('runs on the day it was given', async () => {
+    at('2026-12-24T02:30:00Z');
+    db.frequency = 'weekly';
+    db.weeklyDay = 4;
+    await run({});
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+  });
+
+  it('is asked by Track now any day, once a day', async () => {
+    at('2026-12-23T10:00:00Z');
+    db.frequency = 'weekly';
+    await run({ promptIds: ['p1'] });
+    expect(asked()).toContain('p1');
+    vi.mocked(submitPromptTask).mockClear();
+    answeredToday.keys = new Set([answerKey({ promptId: 'p1', platform: 'chatgpt-web' })]);
+    await run({ promptIds: ['p1'] });
+    expect(asked()).not.toContain('p1');
+  });
+
+  it('runs daily where the workspace may not have weekly tracking', async () => {
+    at('2026-12-23T02:30:00Z');
+    db.frequency = 'weekly';
+    db.override = 'off';
+    await run({});
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+    vi.mocked(submitPromptTask).mockClear();
+    db.override = null;
+    db.plan = 'starter';
+    // getPlan reads the plan on the cloud only.
+    vi.stubEnv('IS_CLOUD', 'true');
+    await run({});
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+  });
+
+  it('runs weekly off the cloud too', async () => {
+    at('2026-12-23T02:30:00Z');
+    cloud.on = false;
+    db.frequency = 'weekly';
+    await run({});
+    expect(asked()).toEqual(['p2']);
   });
 });
