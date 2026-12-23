@@ -31,6 +31,13 @@ describe('promptLocationCount', () => {
     expect(promptLocationCount(null)).toBe(1);
     expect(promptLocationCount(undefined)).toBe(1);
   });
+
+  it('counts a weekly prompt a fifth of its locations, whatever its runs (00659)', () => {
+    expect(promptLocationCount(['US'], 1, 'weekly')).toBe(0.2);
+    expect(promptLocationCount(['US', 'DE', 'TR', 'FR', 'GB'], 3, 'weekly')).toBe(1);
+    expect(promptLocationCount(['US', 'DE'], 2, 'daily')).toBe(4);
+    expect(promptLocationCount(['US'], 1, 'monthly')).toBe(1);
+  });
 });
 
 describe('summarizeLocationRows', () => {
@@ -125,6 +132,20 @@ describe('activationDelta', () => {
     // the old ten would need 10 more, which the plan doesn't have.
     const resuming = Array.from({ length: 10 }, () => ({ isActive: false, regions: ['US'] }));
     expect(locationLimitMessage(starter, 50, activationDelta(resuming))).not.toBeNull();
+  });
+
+  it('brings a weekly prompt back at a fifth (00659)', () => {
+    const resuming = Array.from({ length: 5 }, () => ({
+      isActive: false,
+      regions: ['US'],
+      trackingFrequency: 'weekly',
+    }));
+    expect(activationDelta(resuming)).toBeCloseTo(1);
+    // Room for fractions only while the whole count stays within the plan.
+    expect(locationLimitMessage(starter, 49, 0.4)).toBeNull();
+    expect(locationLimitMessage(starter, 50, 0.2)).toMatch(
+      /would use 51 \(50 in place \+ 1 added\)/,
+    );
   });
 });
 
