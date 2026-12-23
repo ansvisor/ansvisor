@@ -193,6 +193,34 @@ At 500 answers a page and 120 requests a minute, a key reads up to 60,000 answer
 
 On Ansvisor Cloud an answer's full text is kept for 13 months; `response` is empty for an older answer, while its scores, mentions and citations stay.
 
+## CSV
+
+Add `format=csv` to `visibility-trend`, `competitor-comparison`, `citations`, `ai-traffic`, `prompt-performance`, `shopping-cards` or `answers` to get a table instead of JSON:
+
+```bash
+curl "https://app.ansvisor.com/api/v1/visibility-trend?brand_id=<uuid>&format=csv" \
+  -H "Authorization: Bearer ans_..." -o visibility-trend.csv
+```
+
+The file is UTF-8 with a BOM, so Excel reads every language, and its header row is the same whatever the data. A nested field has a dot name (`prompt.text`), and a list such as `citations` in `answers` is one JSON cell. A text that starts like a formula (`=`, `+`, `-`, `@`) gets a leading `'`. Two or more lists come as one table with a first column that tells them apart: `entity` in `competitor-comparison` (`brand`, `competitor`), `list` in `citations` (`domain`, `url`) and in `ai-traffic` (`platform`, `page`, `country`). Totals and shares of voice are in the JSON only.
+
+`answers` and `shopping-cards` give the next page in the `Link` header (`rel="next"`), as a path on the same host; there is none on the last page.
+
+### Google Sheets
+
+`IMPORTDATA` can't send your API key, so use a small script. In the sheet, open **Extensions › Apps Script**, paste this and run it, or add a daily trigger:
+
+```js
+function importVisibility() {
+  const url = 'https://app.ansvisor.com/api/v1/visibility-trend?brand_id=<uuid>&format=csv';
+  const res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ans_...' } });
+  const rows = Utilities.parseCsv(res.getContentText().replace(/^\uFEFF/, ''));
+  const sheet = SpreadsheetApp.getActiveSheet();
+  sheet.clearContents();
+  sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+}
+```
+
 ## Using it from Looker Studio
 
 Until a native Community Connector ships, any generic JSON/API connector (or a small Apps Script that calls these endpoints with `UrlFetchApp`) works: point it at `/api/v1/visibility-trend` with your key in the `Authorization` header and join on the `date` column. The endpoints are also what a future official connector will consume.
