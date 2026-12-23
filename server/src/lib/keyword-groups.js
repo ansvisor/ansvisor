@@ -39,6 +39,17 @@ export const GROUPS_PER_CALL = 5;
 export const PROMPTS_PER_GROUP = [3, 5];
 /** Rounds of writing (the first and each "Write next") a brand may start a day. */
 export const ROUNDS_PER_DAY = 3;
+/** A keyword import's suggestions' source (prompt_suggestions.source, 00666). */
+export const KEYWORD_IMPORT_SOURCE = 'keyword_import';
+/**
+ * Whether a suggestion is a keyword import's, still within its import's 30
+ * days: a refresh keeps it (prompt-suggestion-refresh.js), as it keeps
+ * ChatGPT Business Hub's, and the list shows it apart from the batch.
+ */
+export function isLiveKeywordImportRow(row, now = Date.now()) {
+  return row?.source === KEYWORD_IMPORT_SOURCE && new Date(row.expires_at).getTime() > now;
+}
+
 /** The "other" group's key. */
 export const OTHER_GROUP = 'other';
 

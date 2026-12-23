@@ -13,6 +13,11 @@ export const SKIPPED = {
   answer_exports:
     'Answer exports (00633): files a person asks for; a demo brand starts none (its writes are refused).',
   jobs: 'The tracking and content job queue: no job runs for a demo brand.',
+  keyword_imports:
+    'Keyword imports (00666): files a person imports into Suggestions; a demo brand starts none (its writes are refused).',
+  keyword_import_groups:
+    "A keyword import's groups (00666): only an import makes them, and a demo brand has none.",
+  keyword_import_rounds: "A brand's keyword import rounds a day (00666): a demo brand runs none.",
   sent_pulses: 'Pulse e-mails sent: nobody is mailed about a demo brand.',
   slack_posts:
     "Messages posted to a brand's Slack channel (00515): a demo brand never posts to Slack; its card shows sample data from the web's own list (web lib/demo/integrations.ts).",
