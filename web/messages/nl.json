@@ -22865,7 +22865,8 @@
           "team_updated": "Heeft een team gewijzigd",
           "team_deleted": "Heeft een team verwijderd",
           "member_team_joined": "Heeft {member} aan een team toegevoegd",
-          "member_team_left": "Heeft {member} uit het team gehaald"
+          "member_team_left": "Heeft {member} uit het team gehaald",
+          "member_team_changed": "Heeft het team van iemand gewijzigd"
         },
         "brand": {
           "created": "Heeft een merk aangemaakt",

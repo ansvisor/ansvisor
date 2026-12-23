@@ -22859,7 +22859,8 @@
           "team_updated": "Zmieniono zespół",
           "team_deleted": "Usunięto zespół",
           "member_team_joined": "Dodano {member} do zespołu",
-          "member_team_left": "Usunięto {member} z zespołu"
+          "member_team_left": "Usunięto {member} z zespołu",
+          "member_team_changed": "Zmienił(a) zespół osoby"
         },
         "brand": {
           "created": "Utworzono markę",

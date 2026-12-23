@@ -22864,7 +22864,8 @@
           "team_updated": "チームを変更しました",
           "team_deleted": "チームを削除しました",
           "member_team_joined": "{member}をチームに追加しました",
-          "member_team_left": "{member}をチームから外しました"
+          "member_team_left": "{member}をチームから外しました",
+          "member_team_changed": "メンバーのチームを変更しました"
         },
         "brand": {
           "created": "ブランドを作成しました",

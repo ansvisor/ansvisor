@@ -22850,7 +22850,8 @@
           "team_updated": "غيّر فريقًا",
           "team_deleted": "حذف فريقًا",
           "member_team_joined": "أضاف {member} إلى فريق",
-          "member_team_left": "أخرج {member} من فريقه"
+          "member_team_left": "أخرج {member} من فريقه",
+          "member_team_changed": "غيّر فريق شخص"
         },
         "brand": {
           "created": "أنشأ علامة تجارية",

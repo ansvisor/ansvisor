@@ -22869,7 +22869,8 @@
           "team_updated": "Cambió un equipo",
           "team_deleted": "Eliminó un equipo",
           "member_team_joined": "Añadió a {member} a un equipo",
-          "member_team_left": "Sacó a {member} de su equipo"
+          "member_team_left": "Sacó a {member} de su equipo",
+          "member_team_changed": "Cambió el equipo de una persona"
         },
         "brand": {
           "created": "Creó una marca",
