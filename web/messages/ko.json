@@ -7172,7 +7172,7 @@
   },
   "chatPanel": {
     "label": "채팅 사이드 패널",
-    "askChat": "채팅에 물어보기",
+    "askChat": "Ansvisor에 질문",
     "title": "채팅",
     "newChat": "여기서 새 채팅",
     "newChatToast": "패널의 새 채팅 · 이 채팅은 목록에 유지됩니다",
@@ -7351,7 +7351,7 @@
         "hours": "첫 결과가 아직 수집되는 중입니다(약 {n}시간 소요). 도착하는 대로 이 페이지에 채워집니다."
       },
       "endAsk": "둘러보기 종료",
-      "endLine": "둘러보기가 끝났습니다. 채팅은 모든 페이지에서 이용할 수 있습니다. **Ctrl J**(Mac에서는 **⌘J**)를 누르거나 실행 및 분석 페이지 오른쪽 상단의 **채팅에 질문하기**를 클릭하세요. 다시 읽고 싶다면 이 둘러보기는 채팅에 그대로 유지됩니다."
+      "endLine": "둘러보기가 끝났습니다. 채팅은 모든 페이지에서 이용할 수 있습니다. **Ctrl J**(Mac에서는 **⌘J**)를 누르거나 실행 및 분석 페이지 오른쪽 상단의 **Ansvisor에 질문**를 클릭하세요. 다시 읽고 싶다면 이 둘러보기는 채팅에 그대로 유지됩니다."
     }
   },
   "chatShell": {
@@ -8082,7 +8082,7 @@
       },
       "everyPage": {
         "label": "모든 페이지에서 Chat 열기",
-        "note": "각 페이지 헤더의 Chat에 질문하기 · Ctrl J"
+        "note": "각 페이지 헤더의 Ansvisor에 질문 · Ctrl J"
       },
       "tour": {
         "label": "제품 둘러보기",
@@ -14554,9 +14554,9 @@
         "empty": "이 페이지에 대한 수정을 요청하세요. 수락하거나 거절할 수 있는 제안으로 여기에 표시됩니다."
       },
       "askChat": {
-        "label": "Chat에 물어보기",
-        "aria": "선택한 문구에 대해 Chat에 물어보기",
-        "title": "이 문구에 대해 Chat에 물어보기 ({keys})"
+        "label": "Ansvisor에 질문",
+        "aria": "선택한 문구에 대해 Ansvisor에 질문",
+        "title": "이 문구에 대해 Ansvisor에 질문 ({keys})"
       },
       "panel": {
         "label": "사이드 패널",
@@ -21080,7 +21080,7 @@
       "noDataDescription": "이 경쟁사에 대한 비교 데이터를 생성하려면 가시성에서 추적 확인을 실행하세요.",
       "loadError": "비교 데이터를 불러오지 못했습니다.",
       "gapCreateAction": "작업 생성",
-      "gapAskChat": "Chat에 문의",
+      "gapAskChat": "Ansvisor에 질문",
       "gapPanelTip": "입력란에 이 격차 정보가 입력된 채로 Chat을 열어 바로 전송할 수 있습니다",
       "gapCreateText": "이 격차를 해결하기 위한 하위 작업과 함께 액션 센터에 작업으로 전송합니다. \"{prompt}\" Prompt에서 {competitor} 점수는 {them}점이고 귀사 점수는 {you}점입니다({count, plural, other {플랫폼}}: {platforms}).",
       "gapAskText": "\"{prompt}\" Prompt에서 왜 {competitor} 점수는 {them}점이고 귀사 점수는 {you}점인가요({count, plural, other {플랫폼}}: {platforms})? 무엇을 먼저 변경해야 할까요?",

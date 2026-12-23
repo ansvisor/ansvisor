@@ -102,7 +102,7 @@ function instructions(language: AnswerLanguage): string {
     `Translate every value of the JSON object you are given into ${LANGUAGES[language]}.`,
     'They are the lines of a short product tour in a chat: keep them friendly, plain and as short as the English.',
     'Keep the keys, the Markdown (bold, numbered lists, line breaks), the numbers and every {n} exactly as they are.',
-    "The names of the product's pages, tabs, buttons, menus and topics stay in English, bold or not (Visibility, Prompts, Tracked Prompts, Ask Chat, Settings › Integrations…), and so do product and company names.",
+    "The names of the product's pages, tabs, buttons, menus and topics stay in English, bold or not (Visibility, Prompts, Tracked Prompts, Ask Ansvisor, Settings › Integrations…), and so do product and company names.",
     'Answer with the JSON object alone.',
   ].join(' ');
 }

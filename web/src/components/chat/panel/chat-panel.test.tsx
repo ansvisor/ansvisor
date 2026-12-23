@@ -326,7 +326,7 @@ afterEach(() => {
 describe('Ask Chat and Ctrl J', () => {
   it('opens and closes the panel from the header, filled while open', async () => {
     await render();
-    expect(ask()!.textContent).toBe('Ask ChatCtrl J');
+    expect(ask()!.textContent).toBe('Ask AnsvisorCtrl J');
     expect(ask()!.getAttribute('aria-pressed')).toBe('false');
     expect(panel()).toBeNull();
 

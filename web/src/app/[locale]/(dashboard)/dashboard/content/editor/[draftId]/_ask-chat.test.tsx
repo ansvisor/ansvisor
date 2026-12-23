@@ -108,7 +108,7 @@ describe('Ask Chat on a selection', () => {
     await settle();
     const ask = button()!;
     expect(ask).not.toBeNull();
-    expect(ask.getAttribute('aria-label')).toBe('Ask Chat about the selected passage');
+    expect(ask.getAttribute('aria-label')).toBe('Ask Ansvisor about the selected passage');
     expect(ask.title).toContain('Shift K');
 
     await act(async () => ask.click());

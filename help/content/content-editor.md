@@ -4,7 +4,7 @@ route: /dashboard/content/editor
 keywords: [content editor, draft, placeholders, your input needed, side panel, instructions, sources, live page, rebuild brief, mark ready, mark published, history, export, site audit estimate, health claims, supplements, chat in the editor, chat tab, continued from your chat, from your chat, this draft, ctrl j, accepted suggestions, rejected suggestions, read your choices in the editor]
 synonyms: [write an article, edit a draft, page editor, finish a page]
 plan: all
-updated: 2026-12-10
+updated: 2026-12-23
 last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
@@ -83,7 +83,7 @@ With Chat on, **Chat** is the side panel's first tab. A page Chat made opens on 
 
 The Content Agent leaves suggestions in the page, labelled "Content Agent · from your chat", with the same guards as Fix open rules; the page changes only when you **Accept** one. Remove **This draft** from the box to talk about something else. The expand icon opens the chat on Chat's own page. From Chat, **Open here** opens this editor beside the conversation instead, with its chip **Page:** and the page's title in the box.
 
-Select text in the page and **Ask Chat** beside it (**Ctrl Shift K**) quotes it in the Chat box, unsent, for you to say what to change there.
+Select text in the page and **Ask Ansvisor** beside it (**Ctrl Shift K**) quotes it in the Chat box, unsent, for you to say what to change there.
 
 ## Chat knows what you accepted
 

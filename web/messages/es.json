@@ -7201,7 +7201,7 @@
   },
   "chatPanel": {
     "label": "Panel lateral de chat",
-    "askChat": "Preguntar al chat",
+    "askChat": "Preguntar a Ansvisor",
     "title": "Chat",
     "newChat": "Nuevo chat aquí",
     "newChatToast": "Nuevo chat en el panel · este se mantiene en su lista",
@@ -7380,7 +7380,7 @@
         "hours": "Sus primeros resultados aún se están procesando (aprox. {n} h); esta página se completará a medida que lleguen."
       },
       "endAsk": "Finalizar el recorrido",
-      "endLine": "Aquí termina el recorrido. El chat está en cada página: pulse **Ctrl J** (**⌘J** en Mac), o haga clic en **Preguntar al chat** en la parte superior derecha de las páginas de Ejecución y Analítica. Este recorrido se conservará en sus chats si desea leerlo de nuevo."
+      "endLine": "Aquí termina el recorrido. El chat está en cada página: pulse **Ctrl J** (**⌘J** en Mac), o haga clic en **Preguntar a Ansvisor** en la parte superior derecha de las páginas de Ejecución y Analítica. Este recorrido se conservará en sus chats si desea leerlo de nuevo."
     }
   },
   "chatShell": {
@@ -8111,7 +8111,7 @@
       },
       "everyPage": {
         "label": "Abrir el Chat en cada página",
-        "note": "Preguntar al Chat · Ctrl J en el encabezado de cada página"
+        "note": "Preguntar a Ansvisor · Ctrl J en el encabezado de cada página"
       },
       "tour": {
         "label": "Recorrido por el producto",
@@ -14583,9 +14583,9 @@
         "empty": "Solicite cambios para esta página. Aparecerán aquí como sugerencias para aceptar o rechazar."
       },
       "askChat": {
-        "label": "Preguntar a Chat",
-        "aria": "Preguntar a Chat sobre el fragmento seleccionado",
-        "title": "Preguntar a Chat sobre este fragmento ({keys})"
+        "label": "Preguntar a Ansvisor",
+        "aria": "Preguntar a Ansvisor sobre el fragmento seleccionado",
+        "title": "Preguntar a Ansvisor sobre este fragmento ({keys})"
       },
       "panel": {
         "label": "Panel lateral",
@@ -21109,7 +21109,7 @@
       "noDataDescription": "Ejecute una comprobación de seguimiento desde Visibilidad para generar datos de comparación para este competidor.",
       "loadError": "Error al cargar los datos de comparación.",
       "gapCreateAction": "Crear acción",
-      "gapAskChat": "Preguntar al Chat",
+      "gapAskChat": "Preguntar a Ansvisor",
       "gapPanelTip": "Abre el Chat con esta brecha en el cuadro, lista para enviar",
       "gapCreateText": "Enviar esta brecha al Centro de acciones como una acción, con las tareas para cerrarla: {competitor} obtiene {them} y nosotros obtenemos {you} en el prompt “{prompt}” ({count, plural, one {plataforma} other {plataformas}}: {platforms}).",
       "gapAskText": "¿Por qué {competitor} obtiene {them} y nosotros obtenemos {you} en el prompt “{prompt}” ({count, plural, one {plataforma} other {plataformas}}: {platforms})? ¿Qué deberíamos cambiar primero?",

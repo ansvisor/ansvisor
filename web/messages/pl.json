@@ -7191,7 +7191,7 @@
   },
   "chatPanel": {
     "label": "Panel boczny czatu",
-    "askChat": "Zapytaj czat",
+    "askChat": "Zapytaj Ansvisor",
     "title": "Czat",
     "newChat": "Nowy czat tutaj",
     "newChatToast": "Nowy czat w panelu · ten pozostaje na Twojej liście",
@@ -7370,7 +7370,7 @@
         "hours": "Twoje pierwsze wyniki jeszcze spływają (około {n} godz.); ta strona zapełni się, gdy będą gotowe."
       },
       "endAsk": "Zakończ przewodnik",
-      "endLine": "To już koniec przewodnika. Czat jest dostępny na każdej stronie: naciśnij **Ctrl J** (**⌘J** na Macu) lub kliknij **Zapytaj czat** w prawym górnym rogu stron Realizacja i Analityka. Ten przewodnik pozostanie w Twoich czatach, jeśli zechcesz przeczytać go ponownie."
+      "endLine": "To już koniec przewodnika. Czat jest dostępny na każdej stronie: naciśnij **Ctrl J** (**⌘J** na Macu) lub kliknij **Zapytaj Ansvisor** w prawym górnym rogu stron Realizacja i Analityka. Ten przewodnik pozostanie w Twoich czatach, jeśli zechcesz przeczytać go ponownie."
     }
   },
   "chatShell": {
@@ -8101,7 +8101,7 @@
       },
       "everyPage": {
         "label": "Otwieraj Czat na każdej stronie",
-        "note": "Zapytaj Czat · Ctrl J w nagłówku każdej strony"
+        "note": "Zapytaj Ansvisor · Ctrl J w nagłówku każdej strony"
       },
       "tour": {
         "label": "Przewodnik po produkcie",
@@ -14573,9 +14573,9 @@
         "empty": "Poproś o zmiany na tej stronie. Pojawią się tutaj jako sugestie do zaakceptowania lub odrzucenia."
       },
       "askChat": {
-        "label": "Zapytaj na Czacie",
-        "aria": "Zapytaj na Czacie o zaznaczony fragment",
-        "title": "Zapytaj na Czacie o ten fragment ({keys})"
+        "label": "Zapytaj Ansvisor",
+        "aria": "Zapytaj Ansvisor o zaznaczony fragment",
+        "title": "Zapytaj Ansvisor o ten fragment ({keys})"
       },
       "panel": {
         "label": "Panel boczny",
@@ -21099,7 +21099,7 @@
       "noDataDescription": "Uruchom sprawdzanie monitorowania w zakładce Widoczność, aby wygenerować dane porównawcze dla tego konkurenta.",
       "loadError": "Nie udało się załadować danych porównawczych.",
       "gapCreateAction": "Utwórz działanie",
-      "gapAskChat": "Zapytaj na czacie",
+      "gapAskChat": "Zapytaj Ansvisor",
       "gapPanelTip": "Otwiera czat z tą luką w polu wprowadzania, gotową do wysłania",
       "gapCreateText": "Wyślij tę lukę do Centrum działań jako działanie wraz z zadaniami do jej zniwelowania: {competitor} uzyskuje wynik {them}, a my {you} w Prompcie „{prompt}” ({count, plural, one {platforma} few {platformy} many {platform} other {platform}}: {platforms}).",
       "gapAskText": "Dlaczego {competitor} uzyskuje wynik {them}, a my {you} w Prompcie „{prompt}” ({count, plural, one {platforma} few {platformy} many {platform} other {platform}}: {platforms})? Co powinniśmy zmienić w pierwszej kolejności?",

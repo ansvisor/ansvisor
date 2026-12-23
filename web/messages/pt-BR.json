@@ -7202,7 +7202,7 @@
   },
   "chatPanel": {
     "label": "Painel lateral do chat",
-    "askChat": "Perguntar ao Chat",
+    "askChat": "Pergunte ao Ansvisor",
     "title": "Chat",
     "newChat": "Novo chat aqui",
     "newChatToast": "Novo chat no painel · este permanece na sua lista",
@@ -7381,7 +7381,7 @@
         "hours": "Seus primeiros resultados ainda estão chegando (cerca de {n} h); esta página será preenchida assim que eles chegarem."
       },
       "endAsk": "Encerrar o tour",
-      "endLine": "Este é o tour. O chat está em todas as páginas: pressione **Ctrl J** (**⌘J** no Mac) ou clique em **Perguntar ao chat** no canto superior direito das páginas de Execução e Analytics. Este tour permanece em seus chats caso queira lê-lo novamente."
+      "endLine": "Este é o tour. O chat está em todas as páginas: pressione **Ctrl J** (**⌘J** no Mac) ou clique em **Pergunte ao Ansvisor** no canto superior direito das páginas de Execução e Analytics. Este tour permanece em seus chats caso queira lê-lo novamente."
     }
   },
   "chatShell": {
@@ -8112,7 +8112,7 @@
       },
       "everyPage": {
         "label": "Abrir o Chat em todas as páginas",
-        "note": "Pergunte ao Chat · Ctrl J no cabeçalho de cada página"
+        "note": "Pergunte ao Ansvisor · Ctrl J no cabeçalho de cada página"
       },
       "tour": {
         "label": "Tour pelo produto",
@@ -14584,9 +14584,9 @@
         "empty": "Peça alterações para esta página. Elas retornam aqui como sugestões para você aceitar ou rejeitar."
       },
       "askChat": {
-        "label": "Perguntar ao Chat",
-        "aria": "Perguntar ao Chat sobre o trecho selecionado",
-        "title": "Perguntar ao Chat sobre este trecho ({keys})"
+        "label": "Pergunte ao Ansvisor",
+        "aria": "Pergunte ao Ansvisor sobre o trecho selecionado",
+        "title": "Pergunte ao Ansvisor sobre este trecho ({keys})"
       },
       "panel": {
         "label": "Painel lateral",
@@ -21110,7 +21110,7 @@
       "noDataDescription": "Execute uma verificação de rastreamento em Visibilidade para gerar dados de comparação para este concorrente.",
       "loadError": "Falha ao carregar dados de comparação.",
       "gapCreateAction": "Criar ação",
-      "gapAskChat": "Perguntar ao Chat",
+      "gapAskChat": "Pergunte ao Ansvisor",
       "gapPanelTip": "Abre o Chat com esta lacuna preenchida, pronta para enviar",
       "gapCreateText": "Enviar esta lacuna para a Central de ações como uma ação, com as tarefas para resolvê-la: {competitor} pontua {them} e nós pontuamos {you} no prompt “{prompt}” ({count, plural, one {plataforma} other {plataformas}}: {platforms}).",
       "gapAskText": "Por que {competitor} pontua {them} e nós pontuamos {you} no prompt “{prompt}” ({count, plural, one {plataforma} other {plataformas}}: {platforms})? O que devemos mudar primeiro?",
