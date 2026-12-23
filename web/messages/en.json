@@ -279,6 +279,13 @@
       "notTrialing": "Your plan has already started.",
       "offerGone": "The first-month offer isn't available any more. Check the full price and confirm again.",
       "failed": "Couldn't start the plan. Try again, or start it from Settings › Billing."
+    },
+    "teamBanner": {
+      "warning": "Your team ({team}) has used {percent} of its AI share this month.",
+      "exhausted": "Your team ({team}) has used its AI share for this month. Your AI features pause until {date}; tracking goes on.",
+      "exhaustedNoDate": "Your team ({team}) has used its AI share for this month. Your AI features pause until it renews; tracking goes on.",
+      "askAdmin": "To raise it, ask an Admin of your workspace.",
+      "changeShare": "Change share"
     }
   },
   "chatBudget": {
@@ -25070,7 +25077,9 @@
       "columns": {
         "team": "Team",
         "members": "Members",
-        "brands": "Brands"
+        "brands": "Brands",
+        "aiShare": "AI share",
+        "used": "Used this period"
       },
       "noTeamRow": "People without a team",
       "ownBrands": "Their own brands",
@@ -25104,7 +25113,12 @@
         "created": "Team created",
         "saved": "Team saved",
         "deleted": "Team deleted",
-        "failed": "Couldn’t save the team. Try again."
+        "failed": "Couldn’t save the team. Try again.",
+        "share": "AI usage share",
+        "shareTip": "The most of the workspace’s monthly AI usage this team’s people can use: Improve, the Content Editor, Action Center tasks and Chat.",
+        "shareTipTotal": "All teams together can share up to 100%. Leave it empty for no share of its own.",
+        "sharePlaceholder": "None",
+        "shareFree": "Up to {percent}% is free"
       },
       "errors": {
         "invalid": "Check the team’s name and brands.",
@@ -25113,8 +25127,12 @@
         "not_found": "This team is no longer there. Reload the page.",
         "plan": "Teams come with Enterprise and agency plans.",
         "no_brands": "Choose at least one brand.",
-        "member_not_found": "This person is no longer in the workspace."
-      }
+        "member_not_found": "This person is no longer in the workspace.",
+        "share_total": "The teams’ AI shares add up to more than 100%. Lower another team’s share first."
+      },
+      "leadShare": "With an AI share, its people can use up to that part of the workspace’s monthly AI usage. Once it’s used, their AI features pause until the period renews; tracking never pauses.",
+      "noShare": "None",
+      "ofShare": "{percent} of its share"
     },
     "teamErrors": {
       "invalid_email": "Enter a valid email address.",

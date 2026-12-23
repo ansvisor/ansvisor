@@ -274,6 +274,13 @@
       "notTrialing": "Votre forfait a déjà commencé.",
       "offerGone": "L'offre sur le premier mois n'est plus disponible. Vérifiez le tarif standard et confirmez à nouveau.",
       "failed": "Impossible d'activer le forfait. Réessayez ou activez-le depuis Paramètres › Facturation."
+    },
+    "teamBanner": {
+      "warning": "Votre équipe ({team}) a utilisé {percent} de sa part d’IA ce mois-ci.",
+      "exhausted": "Votre équipe ({team}) a épuisé sa part d’IA de ce mois-ci. Vos fonctionnalités d’IA sont en pause jusqu’au {date} ; le suivi continue.",
+      "exhaustedNoDate": "Votre équipe ({team}) a épuisé sa part d’IA de ce mois-ci. Vos fonctionnalités d’IA sont en pause jusqu’à son renouvellement ; le suivi continue.",
+      "askAdmin": "Pour l’augmenter, demandez à un Administrateur de votre espace de travail.",
+      "changeShare": "Modifier la part"
     }
   },
   "chatBudget": {
@@ -25179,7 +25186,9 @@
       "columns": {
         "team": "Équipe",
         "members": "Membres",
-        "brands": "Marques"
+        "brands": "Marques",
+        "aiShare": "Part d’IA",
+        "used": "Utilisé sur la période"
       },
       "noTeamRow": "Personnes sans équipe",
       "ownBrands": "Leurs propres marques",
@@ -25213,7 +25222,12 @@
         "created": "Équipe créée",
         "saved": "Équipe enregistrée",
         "deleted": "Équipe supprimée",
-        "failed": "Impossible d’enregistrer l’équipe. Réessayez."
+        "failed": "Impossible d’enregistrer l’équipe. Réessayez.",
+        "share": "Part de l’utilisation de l’IA",
+        "shareTip": "Le maximum de l’utilisation mensuelle de l’IA de l’espace de travail que les membres de cette équipe peuvent utiliser : Improve, le Content Editor, les tâches Action Center et Chat.",
+        "shareTipTotal": "Ensemble, les équipes peuvent se partager jusqu’à 100 %. Laissez vide pour aucune part propre.",
+        "sharePlaceholder": "Aucune",
+        "shareFree": "Jusqu’à {percent} % disponibles"
       },
       "errors": {
         "invalid": "Vérifiez le nom et les marques de l’équipe.",
@@ -25222,8 +25236,12 @@
         "not_found": "Cette équipe n’existe plus. Rechargez la page.",
         "plan": "Les équipes sont incluses dans les forfaits Enterprise et agence.",
         "no_brands": "Choisissez au moins une marque.",
-        "member_not_found": "Cette personne ne fait plus partie de l’espace de travail."
-      }
+        "member_not_found": "Cette personne ne fait plus partie de l’espace de travail.",
+        "share_total": "Les parts d’IA des équipes dépassent 100 % au total. Réduisez d’abord la part d’une autre équipe."
+      },
+      "leadShare": "Avec une part d’IA, les membres d’une équipe peuvent utiliser jusqu’à cette part de l’utilisation mensuelle de l’IA de l’espace de travail. Une fois épuisée, leurs fonctionnalités d’IA sont en pause jusqu’au renouvellement de la période ; le suivi ne s’arrête jamais.",
+      "noShare": "Aucune",
+      "ofShare": "{percent} de sa part"
     },
     "teamErrors": {
       "invalid_email": "Saisissez une adresse e-mail valide.",

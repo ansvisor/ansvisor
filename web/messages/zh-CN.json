@@ -274,6 +274,13 @@
       "notTrialing": "您的方案已开始。",
       "offerGone": "首月优惠已失效。请查看全价后重新确认。",
       "failed": "无法开始方案。请重试，或前往“设置 › 账单”开始方案。"
+    },
+    "teamBanner": {
+      "warning": "您的团队（{team}）本月已使用 AI 配额的 {percent}。",
+      "exhausted": "您的团队（{team}）已用完本月的 AI 配额。您的 AI 功能将暂停至 {date}；追踪会继续。",
+      "exhaustedNoDate": "您的团队（{team}）已用完本月的 AI 配额。您的 AI 功能将暂停至续期；追踪会继续。",
+      "askAdmin": "如需提高配额，请联系工作区管理员。",
+      "changeShare": "更改配额"
     }
   },
   "chatBudget": {
@@ -25114,7 +25121,9 @@
       "columns": {
         "team": "团队",
         "members": "成员",
-        "brands": "品牌"
+        "brands": "品牌",
+        "aiShare": "AI 配额",
+        "used": "本周期已用"
       },
       "noTeamRow": "没有团队的人",
       "ownBrands": "各自的品牌",
@@ -25148,7 +25157,12 @@
         "created": "团队已创建",
         "saved": "团队已保存",
         "deleted": "团队已删除",
-        "failed": "无法保存团队，请重试。"
+        "failed": "无法保存团队，请重试。",
+        "share": "AI 用量配额",
+        "shareTip": "此团队成员最多可使用的工作区每月 AI 用量：Improve、Content Editor、Action Center 任务和 Chat。",
+        "shareTipTotal": "所有团队合计最多可分配 100%。留空表示不设单独配额。",
+        "sharePlaceholder": "无",
+        "shareFree": "最多还有 {percent}% 可分配"
       },
       "errors": {
         "invalid": "请检查团队名称和品牌。",
@@ -25157,8 +25171,12 @@
         "not_found": "该团队已不存在，请刷新页面。",
         "plan": "团队功能包含在 Enterprise 和代理商套餐中。",
         "no_brands": "请至少选择一个品牌。",
-        "member_not_found": "此人已不在工作区中。"
-      }
+        "member_not_found": "此人已不在工作区中。",
+        "share_total": "各团队的 AI 配额合计超过 100%。请先降低其他团队的配额。"
+      },
+      "leadShare": "设置 AI 配额后，团队成员最多可使用工作区每月 AI 用量的这一部分。用完后，其 AI 功能将暂停，直到周期续期；追踪永不暂停。",
+      "noShare": "无",
+      "ofShare": "配额的 {percent}"
     },
     "teamErrors": {
       "invalid_email": "请输入有效的电子邮件地址。",

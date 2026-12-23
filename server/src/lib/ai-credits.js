@@ -159,7 +159,7 @@ async function takeFromGrants(grants, wanted) {
 
 /** The ledger row's columns a split copies onto each grant's part. */
 const ROW_COLUMNS =
-  'id, organization_id, feature, model, cost_usd, own_key, grant_id, used_at, prompt_id, action_id, content_draft_id, chat_run_id, chat_run_step_id, agent_id, agent_run_id, parent_run_id';
+  'id, organization_id, feature, model, cost_usd, own_key, grant_id, used_at, prompt_id, action_id, content_draft_id, chat_run_id, chat_run_step_id, agent_id, agent_run_id, parent_run_id, team_id';
 
 /**
  * The row keeps the included part and each grant's part becomes its own row
@@ -185,6 +185,8 @@ async function splitRow(row, costMicros, portions) {
     agent_id: row.agent_id ?? null,
     agent_run_id: row.agent_run_id ?? null,
     parent_run_id: row.parent_run_id ?? null,
+    // And its team's (00673): a team's share counts every part.
+    team_id: row.team_id ?? null,
     own_key: false,
     used_at: row.used_at,
     cost_usd: dollars(p.micros),

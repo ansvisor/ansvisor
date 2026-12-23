@@ -27,7 +27,7 @@ Four cards sum up each role in a sentence. Below them, a table lists what each r
 
 On Enterprise and the agency plans, **Custom roles** sit at the top of this tab, above the four cards: roles an Admin builds from single permissions, each on Manager or Analyst. See the Custom roles article for how they work.
 
-The **Teams** tab, on the same plans, groups people and gives each team its brands. See the Teams article.
+The **Teams** tab, on the same plans, gives each team its brands and an AI share; see Teams.
 
 **Admin switches** sit under the table: **Managers can publish and send** and **Members can use Full auto**. Only admins flip them; everyone else sees how they stand. Point at a switch's **(i)** for what it does. When some publishing groups are off, the switch says which; turning it on allows them all. **Settings › Chat** has a switch for each group.
 

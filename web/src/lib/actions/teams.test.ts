@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 /**
  * Teams (00670, 00672; #3649 part 4a) in Settings › Team & access: Admins
  * make, change and delete them and put people in one, on a plan with teams,
- * always within their own workspace; everyone reads them.
+ * always within their own workspace; everyone reads them. Part 4b (00673):
+ * a team's AI share, which the database keeps at 100% for all teams.
  */
 
 const ME = 'a0000000-0000-4000-8000-000000000001';
@@ -33,6 +34,7 @@ const db = vi.hoisted(() => ({
   tables: {} as Record<string, Row[]>,
   writes: [] as Write[],
   insertError: null as { code?: string; message: string } | null,
+  updateError: null as { code?: string; message: string } | null,
   activity: [] as Record<string, unknown>[],
 }));
 
@@ -57,6 +59,7 @@ function from(table: string) {
       return { data: gone, error: null };
     }
     if (op === 'update') {
+      if (db.updateError) return { data: null, error: db.updateError };
       const changed = rows();
       for (const row of changed) Object.assign(row, payload);
       return { data: changed, error: null };
@@ -138,6 +141,7 @@ beforeEach(() => {
   db.available = true;
   db.writes = [];
   db.insertError = null;
+  db.updateError = null;
   db.activity = [];
   vi.mocked(assertWritable).mockClear();
   db.tables = {
@@ -179,12 +183,14 @@ describe('createTeam', () => {
         name: 'EMEA',
         brands: { scope: 'selected', brandIds: [B1] },
         memberIds: [],
+        aiSharePct: null,
       },
     });
     expect(db.writes.find((w) => w.table === 'teams')?.payload).toEqual({
       organization_id: ORG,
       name: 'EMEA',
       brand_scope: 'selected',
+      ai_share_pct: null,
       created_by: ME,
     });
     // Another workspace's brand, and the demo brand, are left out.
@@ -243,7 +249,13 @@ describe('updateTeam', () => {
     expect(result).toMatchObject({ team: { name: 'Europe', brands: { brandIds: [B2] } } });
     expect(teamBrands()).toEqual([B2]);
     const order = db.writes.map((w) => `${w.table}.${w.op}`);
-    expect(order).toEqual(['team_brands.upsert', 'teams.update', 'team_brands.delete']);
+    // The name and share first (the database may refuse the share), then the brands.
+    expect(order).toEqual([
+      'teams.update',
+      'team_brands.upsert',
+      'teams.update',
+      'team_brands.delete',
+    ]);
     // Every write is kept to the Admin's workspace.
     for (const write of db.writes) {
       if (write.op === 'upsert') {
@@ -348,10 +360,83 @@ describe('listTeams', () => {
           name: 'EMEA',
           brands: { scope: 'selected', brandIds: [B1, B2] },
           memberIds: [PERSON],
+          aiSharePct: null,
         },
       ],
       available: true,
       canManage: false,
     });
+  });
+});
+
+describe('a team’s AI share (00673)', () => {
+  it('makes a team with its share, and lists it as a number', async () => {
+    const result = await createTeam({
+      name: 'EMEA',
+      brands: { scope: 'all', brandIds: [] },
+      aiSharePct: 25,
+    });
+    expect(result).toMatchObject({ team: { aiSharePct: 25 } });
+    expect(db.writes.find((w) => w.table === 'teams')?.payload).toMatchObject({ ai_share_pct: 25 });
+    expect(db.activity[0]).toMatchObject({ details: { aiSharePct: 25 } });
+    // The database answers numeric as a string.
+    db.tables.teams[0].ai_share_pct = '25.00';
+    expect((await listTeams()).teams[0].aiSharePct).toBe(25);
+  });
+
+  it('takes whole percents from 1 to 100, or none', async () => {
+    for (const aiSharePct of [0, 101, 12.5]) {
+      expect(
+        await createTeam({ name: 'X', brands: { scope: 'all', brandIds: [] }, aiSharePct }),
+      ).toMatchObject({ code: 'invalid' });
+    }
+    expect(db.writes).toEqual([]);
+  });
+
+  it('says the shares go over 100% when the database refuses them, changing no brand', async () => {
+    existingTeam('selected', [B1]);
+    db.updateError = {
+      code: '23514',
+      message: 'teams: the AI shares of a workspace’s teams add up to at most 100%',
+    };
+    expect(
+      await updateTeam(TEAM, {
+        name: 'EMEA',
+        brands: { scope: 'selected', brandIds: [B2] },
+        aiSharePct: 60,
+      }),
+    ).toMatchObject({ code: 'share_total' });
+    expect(teamBrands()).toEqual([B1]);
+    expect(db.writes.map((w) => `${w.table}.${w.op}`)).toEqual(['teams.update']);
+
+    db.insertError = {
+      code: '23514',
+      message: 'teams: the AI shares of a workspace’s teams add up to at most 100%',
+    };
+    expect(
+      await createTeam({ name: 'Y', brands: { scope: 'all', brandIds: [] }, aiSharePct: 60 }),
+    ).toMatchObject({ code: 'share_total' });
+  });
+
+  it('says the name is taken when another team took it at the same time', async () => {
+    db.insertError = { code: '23505', message: 'duplicate key value' };
+    expect(await createTeam({ name: 'Y', brands: { scope: 'all', brandIds: [] } })).toMatchObject({
+      code: 'name_taken',
+    });
+  });
+
+  it('keeps the share when a change leaves it out, and drops it on none', async () => {
+    existingTeam('all', []);
+    db.tables.teams[0].ai_share_pct = '30.00';
+    const kept = await updateTeam(TEAM, { name: 'EMEA', brands: { scope: 'all', brandIds: [] } });
+    expect(kept).toMatchObject({ team: { aiSharePct: 30 } });
+    expect(db.tables.teams[0].ai_share_pct).toBe(30);
+    const dropped = await updateTeam(TEAM, {
+      name: 'EMEA',
+      brands: { scope: 'all', brandIds: [] },
+      aiSharePct: null,
+    });
+    expect(dropped).toMatchObject({ team: { aiSharePct: null } });
+    expect(db.tables.teams[0].ai_share_pct).toBeNull();
   });
 });

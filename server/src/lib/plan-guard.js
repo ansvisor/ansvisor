@@ -19,6 +19,7 @@ import {
 import { logger } from './logger.js';
 import { chatAgenticEnabled } from './chat-flag.js';
 import { creditRoomUsd, creditsLeftUsd, drawCredits } from './ai-credits.js';
+import { actorTeam, teamOf, teamShareFits } from './team-ai-share.js';
 import { RELEVANCE_BUDGET_SHARE } from './suggestion-relevance.js';
 import { AUDIT_RUN_TIMEOUT_MS } from './audit/history.js';
 import {
@@ -476,30 +477,54 @@ export async function getImproveQuotaStatus(orgId, modelId, { readOnly = false }
  * §F) are on the budget too: the hold passes on them once the included
  * budget is spent, and the held row's cost past the included budget is drawn
  * from them when it is charged or kept.
+ *
+ * The call's team (00673): the team of `userId`, else of the person the
+ * request is for (team-ai-share.js). Its rows keep the team, and with a share
+ * the hold must fit the team's part too: past it, teamShareUsedUp (429).
  */
 export async function reserveAiBudget(
   orgId,
-  { feature, modelId, promptId = null, actionId = null, draftId = null, holdUsd = null },
+  {
+    feature,
+    modelId,
+    promptId = null,
+    actionId = null,
+    draftId = null,
+    holdUsd = null,
+    userId = undefined,
+  },
 ) {
   const plan = await resolveOrgPlanByOrgId(orgId);
   const budget = plan.limits.improveMonthlyBudgetUsd ?? -1;
+  const team = await actorTeam(orgId, userId);
+  // Only with a team: a server deployed with an older database never sends it.
+  const teamId = team ? { team_id: team.id } : {};
   let reservedId = null;
   let since = null;
   if (budget !== -1) {
     since = (await quotaPeriodStart(orgId)).toISOString();
+    const budgetUsd = budget + (await creditRoomUsd(orgId, since));
+    const costUsd = holdUsd ?? (await holdCostUsd(orgId, modelId, since));
     const { data, error } = await supabaseAdmin.rpc('reserve_ai_usage', {
       p_organization_id: orgId,
       p_since: since,
-      p_budget: budget + (await creditRoomUsd(orgId, since)),
-      p_cost: holdUsd ?? (await holdCostUsd(orgId, modelId, since)),
+      p_budget: budgetUsd,
+      p_cost: costUsd,
       p_feature: feature,
       p_model: modelId,
       p_prompt_id: promptId,
       p_action_id: actionId,
       p_content_draft_id: draftId,
+      ...(team ? { p_team_id: team.id } : {}),
     });
     if (error) throw new Error(error.message);
-    if (!data) throw aiBudgetUsedUp(plan);
+    if (!data) {
+      // Which limit: the team's share, or the workspace's budget.
+      if (!(await teamShareFits(orgId, team, { since, budgetUsd, costUsd }))) {
+        throw teamShareUsedUp(team);
+      }
+      throw aiBudgetUsedUp(plan);
+    }
     reservedId = data;
   }
 
@@ -522,6 +547,7 @@ export async function reserveAiBudget(
             prompt_id: promptId,
             action_id: actionId,
             content_draft_id: draftId,
+            ...teamId,
             ...cost,
           });
       if (error) logger.error({ err: error, orgId, feature }, '[ai-budget] usage write failed');
@@ -557,6 +583,7 @@ export async function reserveAiBudget(
         prompt_id: promptId,
         action_id: actionId,
         content_draft_id: draftId,
+        ...teamId,
         model: modelId,
         cost_usd: holdUsd ?? (await holdCostUsd(orgId, modelId, periodStart)),
       });
@@ -577,6 +604,20 @@ export function aiBudgetUsedUp(plan) {
     429,
   );
   err.trial = plan.trial === true;
+  return err;
+}
+
+/**
+ * A team's share of the AI usage is used up (00673; 429, code
+ * `team_ai_share`): only its people's AI pauses, until the period renews or
+ * an Admin raises the share. Tracking never stops for it.
+ */
+export function teamShareUsedUp(team) {
+  const err = new PlanLimitError(
+    `Your team (${team.name}) has used its share of this month's AI usage. It resets when the period renews, or an Admin can raise it in Team & access.`,
+    429,
+  );
+  err.code = 'team_ai_share';
   return err;
 }
 
@@ -702,8 +743,13 @@ const tenths = (n) => Math.round(n * 10) / 10;
  * pages' own read (agentSharesSince), scaled as the features are; a null
  * agentId is the deleted agents' runs together. `chat` is what Chat used
  * outside any agent's run: Chat's features less the agents' share.
+ * With `userId` (the page's person, 00673): `byTeam`, each team that used
+ * some, its share of the budget, scaled as the features are (Settings'
+ * Teams tab shows it against the team's share); and `team`, when they are in
+ * a team with a share: its name, the share and how much of it is used (100
+ * once used up), for their banner. Without, neither is read.
  */
-export async function getAiUsage(orgId, { estimates = {} } = {}) {
+export async function getAiUsage(orgId, { estimates = {}, userId = null } = {}) {
   const plan = await resolveOrgPlanByOrgId(orgId);
   const periodStart = await quotaPeriodStart(orgId);
   const base = {
@@ -719,14 +765,22 @@ export async function getAiUsage(orgId, { estimates = {} } = {}) {
   if (budget === -1) return { ...base, unlimited: true, percentUsed: null, features: [] };
 
   const byAgentShown = base.chatMetered && !base.trial && budget > 0;
-  const [{ data, error }, agentShares] = await Promise.all([
+  const [{ data, error }, agentShares, teamSpend, myTeam] = await Promise.all([
     supabaseAdmin.rpc('ai_usage_by_feature', {
       p_organization_id: orgId,
       p_since: base.periodStart,
     }),
     byAgentShown ? agentSharesSince(orgId, base.periodStart, budget) : null,
+    userId
+      ? supabaseAdmin.rpc('team_ai_usage', { p_organization_id: orgId, p_since: base.periodStart })
+      : null,
+    teamOf(orgId, userId),
   ]);
   if (error) throw new Error(error.message);
+  if (teamSpend?.error) throw new Error(teamSpend.error.message);
+  const spentByTeam = new Map(
+    (teamSpend?.data ?? []).map((r) => [r.team_id, Number(r.cost_usd) || 0]),
+  );
   const spentOn = new Map((data ?? []).map((r) => [r.feature, Number(r.cost_usd) || 0]));
   const spent = [...spentOn.values()].reduce((a, b) => a + b, 0);
   const scale = budget > 0 && spent > budget ? budget / spent : 1;
@@ -746,6 +800,22 @@ export async function getAiUsage(orgId, { estimates = {} } = {}) {
     key,
     budget > 0 ? tenths((usd * 100) / budget) : 0,
   ]);
+  const byTeam = [...spentByTeam]
+    .filter(([, usd]) => usd > 0)
+    .map(([teamId, usd]) => ({ teamId, percent: percentOf(usd) }))
+    .sort((a, b) => b.percent - a.percent);
+  // The caller's team's share used: 100 only once it's spent, as the hold stops there.
+  let team;
+  if (myTeam && myTeam.sharePct !== null) {
+    const capUsd = (budget * myTeam.sharePct) / 100;
+    const usedUsd = spentByTeam.get(myTeam.id) ?? 0;
+    team = {
+      name: myTeam.name,
+      sharePct: myTeam.sharePct,
+      percentUsed:
+        capUsd <= 0 || usedUsd >= capUsd ? 100 : Math.min(99.9, tenths((usedUsd * 100) / capUsd)),
+    };
+  }
   const features = Object.entries(AI_USAGE_FEATURES)
     .map(([feature, from]) => [feature, from.reduce((usd, f) => usd + (spentOn.get(f) ?? 0), 0)])
     .filter(([, usd]) => usd > 0)
@@ -762,6 +832,8 @@ export async function getAiUsage(orgId, { estimates = {} } = {}) {
     percentUsed:
       budget <= 0 || spent >= budget ? 100 : Math.min(99.9, tenths((spent * 100) / budget)),
     features,
+    ...(userId ? { byTeam } : {}),
+    ...(team ? { team } : {}),
     ...(byAgent ? { byAgent } : {}),
     ...(shares.length ? { estimates: Object.fromEntries(shares) } : {}),
   };

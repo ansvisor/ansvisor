@@ -279,6 +279,13 @@
       "notTrialing": "Planınız zaten başlatıldı.",
       "offerGone": "İlk ay teklifi artık geçerli değil. Tam fiyatı kontrol edip tekrar onaylayın.",
       "failed": "Plan başlatılamadı. Tekrar deneyin veya Ayarlar › Faturalandırma bölümünden başlatın."
+    },
+    "teamBanner": {
+      "warning": "Ekibiniz ({team}) bu ay AI payının {percent} kadarını kullandı.",
+      "exhausted": "Ekibiniz ({team}) bu ayki AI payını kullandı. AI özellikleriniz {date} tarihine kadar durur; takip devam eder.",
+      "exhaustedNoDate": "Ekibiniz ({team}) bu ayki AI payını kullandı. AI özellikleriniz dönem yenilenene kadar durur; takip devam eder.",
+      "askAdmin": "Payı artırmak için çalışma alanınızın bir yöneticisine başvurun.",
+      "changeShare": "Payı değiştir"
     }
   },
   "chatBudget": {
@@ -25330,7 +25337,9 @@
       "columns": {
         "team": "Ekip",
         "members": "Üyeler",
-        "brands": "Markalar"
+        "brands": "Markalar",
+        "aiShare": "AI payı",
+        "used": "Bu dönem kullanılan"
       },
       "noTeamRow": "Ekibi olmayanlar",
       "ownBrands": "Kendi markaları",
@@ -25364,7 +25373,12 @@
         "created": "Ekip oluşturuldu",
         "saved": "Ekip kaydedildi",
         "deleted": "Ekip silindi",
-        "failed": "Ekip kaydedilemedi. Tekrar deneyin."
+        "failed": "Ekip kaydedilemedi. Tekrar deneyin.",
+        "share": "AI kullanım payı",
+        "shareTip": "Bu ekibin üyelerinin kullanabileceği en fazla aylık AI kullanımı: Improve, Content Editor, Action Center görevleri ve Chat.",
+        "shareTipTotal": "Tüm ekipler birlikte en fazla %100 paylaşabilir. Ekibe ayrı bir pay vermemek için boş bırakın.",
+        "sharePlaceholder": "Yok",
+        "shareFree": "En fazla %{percent} boşta"
       },
       "errors": {
         "invalid": "Ekibin adını ve markalarını kontrol edin.",
@@ -25373,8 +25387,12 @@
         "not_found": "Bu ekip artık yok. Sayfayı yenileyin.",
         "plan": "Ekipler Enterprise ve ajans planlarında var.",
         "no_brands": "En az bir marka seçin.",
-        "member_not_found": "Bu kişi artık çalışma alanında değil."
-      }
+        "member_not_found": "Bu kişi artık çalışma alanında değil.",
+        "share_total": "Ekiplerin AI payları toplamı %100'ü geçiyor. Önce başka bir ekibin payını düşürün."
+      },
+      "leadShare": "AI payı olan bir ekibin üyeleri, çalışma alanının aylık AI kullanımının en fazla bu kısmını kullanabilir. Pay bitince üyelerin AI özellikleri dönem yenilenene kadar durur; takip hiç durmaz.",
+      "noShare": "Yok",
+      "ofShare": "payının {percent} kadarı"
     },
     "teamErrors": {
       "invalid_email": "Geçerli bir e-posta adresi girin.",
