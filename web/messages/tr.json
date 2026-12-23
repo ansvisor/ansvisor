@@ -1183,7 +1183,7 @@
     "whatsNew": "Yenilikler",
     "whatsNewUnread": "Yeni güncellemeler",
     "language": "Dil",
-    "help": "Yardım",
+    "askAnsvisor": "Ansvisor’a sorun",
     "signOut": "Çıkış yap"
   },
   "settingsDots": {
@@ -7218,6 +7218,17 @@
     "historyFailed": "Sohbetleriniz yüklenemedi. Birazdan tekrar deneyin.",
     "allChats": "Tüm sohbetler",
     "loading": "Sohbet açılıyor",
+    "help": {
+      "title": "Dilediğinizi sorun ya da aşağıdan birini seçin",
+      "subtitle": "Cevaplar Ansvisor’ın Yardım makalelerinden gelir.",
+      "allArticles": "Tüm Yardım makaleleri",
+      "questions": {
+        "addPrompts": "Takip edilecek Prompt’ları nasıl eklerim?",
+        "visibilityScore": "AI Visibility Score ne demek?",
+        "inviteTeam": "Ekibimi nasıl davet ederim?",
+        "connectSite": "Sayfa yayınlamak için sitemi nasıl bağlarım?"
+      }
+    },
     "suggest": {
       "actions": "Bu sayfayı aksiyonlara dönüştür",
       "visibilityDrop": "{platform} üzerindeki Görünürlük seviyemiz neden düştü?",
@@ -11934,6 +11945,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "İki adımlı doğrulama",
+      "subtitle": "Doğrulama uygulamanızdaki 6 haneli kodu girin.",
+      "codeLabel": "Doğrulama kodu",
+      "recoveryLabel": "Kurtarma kodu",
+      "recoveryHint": "Her kod bir kez çalışır. Ardından iki adımlı doğrulamayı yeni telefonunuzda yeniden kurarsınız.",
+      "verify": "Doğrula",
+      "verifying": "Kontrol ediliyor…",
+      "useRecovery": "Telefonunuz yanınızda değil mi? Kurtarma kodu kullanın",
+      "useApp": "Doğrulama uygulamasını kullan",
+      "otherAccount": "Farklı bir hesapla giriş yap",
+      "errors": {
+        "code": "Kod doğru değil ya da süresi geçti. Uygulamadaki güncel kodu girin.",
+        "recovery": "Bu kurtarma kodu doğru değil ya da daha önce kullanıldı.",
+        "generic": "Bir şeyler ters gitti. Tekrar deneyin."
+      }
+    },
     "signedOutIdle": "Bir süre işlem yapılmadığı için çıkış yaptınız. Tekrar girince kaldığınız sayfaya dönersiniz.",
     "sso": {
       "link": "Şirket hesabıyla devam et (SSO)",
@@ -22713,6 +22741,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "İki adımlı doğrulama (2FA)",
+      "description": "Girişte şifrenizden sonra telefonunuzdaki doğrulama uygulamasından 6 haneli bir kod istenir.",
+      "on": "Açık",
+      "off": "Kapalı",
+      "turnOn": "Aç",
+      "turnOff": "Kapat",
+      "app": "Doğrulama uygulaması",
+      "appAdded": "{date} tarihinde eklendi",
+      "recoveryCodes": "Kurtarma kodları",
+      "codesLeft": "{total} kodun {left} tanesi duruyor. Telefonunuz yanınızda değilken biriyle giriş yapabilirsiniz.",
+      "regenerate": "Yenile",
+      "requiredNote": "Çalışma alanınız iki adımlı doğrulamayı zorunlu tuttuğu için kapatılamaz. Telefonunuzu değiştirdiyseniz bir Admin'den sıfırlamasını isteyin.",
+      "setupTitle": "İki adımlı doğrulamayı açın",
+      "setupDescription": "Bir kez kurarsınız; sonra her girişte uygulamanın o anki kodu istenir.",
+      "qrAlt": "Doğrulama uygulamanız için QR kodu",
+      "scan": "Bu kodu Google Authenticator, Microsoft Authenticator veya 1Password gibi bir doğrulama uygulamasıyla tarayın.",
+      "cantScan": "Tarayamıyor musunuz? Bu anahtarı uygulamaya yazın:",
+      "codeLabel": "Uygulamanın gösterdiği 6 haneli kod",
+      "cancel": "İptal",
+      "verify": "Doğrula",
+      "codesTitle": "Kurtarma kodlarınızı saklayın",
+      "codesDescription": "Telefonunuz yanınızda değilse bu kodlardan biriyle giriş yapabilirsiniz. Her kod bir kez çalışır.",
+      "copy": "Kopyala",
+      "download": "İndir (.txt)",
+      "copied": "Kurtarma kodları kopyalandı",
+      "savedCheck": "Kodları güvenli bir yere kaydettim. Bir daha gösterilmeyecekler.",
+      "done": "Bitti",
+      "fileHeading": "Ansvisor kurtarma kodları. Her kod bir kez çalışır.",
+      "offTitle": "İki adımlı doğrulama kapatılsın mı?",
+      "offDescription": "Girişte yalnızca şifreniz istenir. Kurtarma kodlarınız da silinir.",
+      "offCodeLabel": "Onaylamak için uygulamadaki kodu girin",
+      "keep": "Açık kalsın",
+      "turnedOff": "İki adımlı doğrulama kapatıldı",
+      "errors": {
+        "start": "Kurulum başlatılamadı. Tekrar deneyin.",
+        "code": "Kod doğru değil ya da süresi geçti. Uygulamadaki güncel kodu girin.",
+        "codeNeeded": "Önce kodunuzla yeniden giriş yapın, sonra tekrar deneyin.",
+        "generic": "Bir şeyler ters gitti. Tekrar deneyin."
+      }
+    },
     "warehouseExport": {
       "name": "Veri ambarına aktarım",
       "description": "AI görünürlük verileriniz her sabah kendi S3 veya GCS bucket'ınızda.",

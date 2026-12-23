@@ -1178,7 +1178,7 @@
     "whatsNew": "Novidades",
     "whatsNewUnread": "Novas atualizações",
     "language": "Idioma",
-    "help": "Ajuda",
+    "askAnsvisor": "Pergunte ao Ansvisor",
     "signOut": "Sair"
   },
   "settingsDots": {
@@ -7226,6 +7226,17 @@
     "historyFailed": "Não foi possível carregar suas conversas. Tente novamente em instantes.",
     "allChats": "Todas as conversas",
     "loading": "Abrindo a conversa",
+    "help": {
+      "title": "Pergunte o que quiser ou escolha uma opção abaixo",
+      "subtitle": "As respostas vêm dos artigos de ajuda do Ansvisor.",
+      "allArticles": "Todos os artigos de ajuda",
+      "questions": {
+        "addPrompts": "Como adiciono Prompts para acompanhar?",
+        "visibilityScore": "O que significa o AI Visibility Score?",
+        "inviteTeam": "Como convido minha equipe?",
+        "connectSite": "Como conecto meu site para publicar páginas?"
+      }
+    },
     "suggest": {
       "actions": "Transformar esta página em ações",
       "visibilityDrop": "Por que nossa Visibilidade caiu no {platform}?",
@@ -11942,6 +11953,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Autenticação em dois fatores",
+      "subtitle": "Digite o código de 6 dígitos do seu app autenticador.",
+      "codeLabel": "Código de verificação",
+      "recoveryLabel": "Código de recuperação",
+      "recoveryHint": "Cada código funciona uma vez. Depois você configura a autenticação em dois fatores de novo no seu novo celular.",
+      "verify": "Verificar",
+      "verifying": "Verificando…",
+      "useRecovery": "Está sem o celular? Use um código de recuperação",
+      "useApp": "Usar o app autenticador",
+      "otherAccount": "Entrar com outra conta",
+      "errors": {
+        "code": "O código está errado ou expirou. Digite o código atual do app.",
+        "recovery": "Esse código de recuperação está errado ou já foi usado.",
+        "generic": "Algo deu errado. Tente de novo."
+      }
+    },
     "signedOutIdle": "Você foi desconectado após um período de inatividade. Entre novamente para voltar à página em que estava.",
     "sso": {
       "link": "Continuar com conta da empresa (SSO)",
@@ -22554,6 +22582,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Autenticação em dois fatores (2FA)",
+      "description": "Depois da senha, o login pede um código de 6 dígitos de um app autenticador no seu celular.",
+      "on": "Ativada",
+      "off": "Desativada",
+      "turnOn": "Ativar",
+      "turnOff": "Desativar",
+      "app": "App autenticador",
+      "appAdded": "Adicionado em {date}",
+      "recoveryCodes": "Códigos de recuperação",
+      "codesLeft": "Restam {left} de {total} códigos. Use um para entrar quando estiver sem o celular.",
+      "regenerate": "Gerar novos",
+      "requiredNote": "Seu workspace exige autenticação em dois fatores, então ela não pode ser desativada. Se você trocou de celular, peça a um Admin para redefini-la.",
+      "setupTitle": "Ative a autenticação em dois fatores",
+      "setupDescription": "Configure uma vez. Depois, cada login pede o código atual do app.",
+      "qrAlt": "Código QR para o seu app autenticador",
+      "scan": "Escaneie este código com um app autenticador como Google Authenticator, Microsoft Authenticator ou 1Password.",
+      "cantScan": "Não consegue escanear? Digite esta chave no app:",
+      "codeLabel": "O código de 6 dígitos que o app mostra",
+      "cancel": "Cancelar",
+      "verify": "Verificar",
+      "codesTitle": "Guarde seus códigos de recuperação",
+      "codesDescription": "Se estiver sem o celular, entre com um destes códigos. Cada um funciona uma vez.",
+      "copy": "Copiar",
+      "download": "Baixar (.txt)",
+      "copied": "Códigos de recuperação copiados",
+      "savedCheck": "Guardei estes códigos em um lugar seguro. Eles não serão mostrados de novo.",
+      "done": "Concluir",
+      "fileHeading": "Códigos de recuperação do Ansvisor. Cada código funciona uma vez.",
+      "offTitle": "Desativar a autenticação em dois fatores?",
+      "offDescription": "O login vai pedir só a sua senha. Seus códigos de recuperação também são apagados.",
+      "offCodeLabel": "Digite o código do app para confirmar",
+      "keep": "Manter ativada",
+      "turnedOff": "A autenticação em dois fatores está desativada",
+      "errors": {
+        "start": "Não foi possível iniciar a configuração. Tente de novo.",
+        "code": "O código está errado ou expirou. Digite o código atual do app.",
+        "codeNeeded": "Entre de novo com o seu código primeiro e tente outra vez.",
+        "generic": "Algo deu errado. Tente de novo."
+      }
+    },
     "warehouseExport": {
       "name": "Exportação para data warehouse",
       "description": "Seus dados de visibilidade em IA no seu próprio bucket S3 ou GCS toda manhã.",

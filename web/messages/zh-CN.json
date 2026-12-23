@@ -1178,7 +1178,7 @@
     "whatsNew": "最新动态",
     "whatsNewUnread": "新更新",
     "language": "语言",
-    "help": "帮助",
+    "askAnsvisor": "询问 Ansvisor",
     "signOut": "退出登录"
   },
   "settingsDots": {
@@ -7169,6 +7169,17 @@
     "historyFailed": "无法加载您的聊天记录。请稍后重试。",
     "allChats": "所有聊天",
     "loading": "正在打开聊天",
+    "help": {
+      "title": "随便问，或从下面选一个",
+      "subtitle": "回答来自 Ansvisor 的帮助文章。",
+      "allArticles": "所有帮助文章",
+      "questions": {
+        "addPrompts": "如何添加要追踪的 Prompts？",
+        "visibilityScore": "AI Visibility Score 是什么意思？",
+        "inviteTeam": "如何邀请我的团队？",
+        "connectSite": "如何连接我的网站以发布页面？"
+      }
+    },
     "suggest": {
       "actions": "将本页内容转化为行动建议",
       "visibilityDrop": "为什么我们在 {platform} 上的可见度下降了？",
@@ -11885,6 +11896,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "双重验证",
+      "subtitle": "输入身份验证器应用中的 6 位验证码。",
+      "codeLabel": "验证码",
+      "recoveryLabel": "恢复码",
+      "recoveryHint": "每个恢复码只能用一次。之后请在新手机上重新设置双重验证。",
+      "verify": "验证",
+      "verifying": "正在验证…",
+      "useRecovery": "手机不在身边？使用恢复码",
+      "useApp": "使用身份验证器应用",
+      "otherAccount": "使用其他账号登录",
+      "errors": {
+        "code": "验证码不正确或已过期。请输入应用中当前的验证码。",
+        "recovery": "该恢复码不正确或已被使用。",
+        "generic": "出错了，请重试。"
+      }
+    },
     "signedOutIdle": "由于一段时间没有操作，你已被退出登录。重新登录后会回到你之前所在的页面。",
     "sso": {
       "link": "使用公司账号继续（SSO）",
@@ -22497,6 +22525,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "双重验证（2FA）",
+      "description": "输入密码后，登录还需要手机上身份验证器应用中的 6 位验证码。",
+      "on": "已开启",
+      "off": "已关闭",
+      "turnOn": "开启",
+      "turnOff": "关闭",
+      "app": "身份验证器应用",
+      "appAdded": "添加于 {date}",
+      "recoveryCodes": "恢复码",
+      "codesLeft": "剩余 {left}/{total} 个恢复码。手机不在身边时可用其中一个登录。",
+      "regenerate": "重新生成",
+      "requiredNote": "你的工作区要求双重验证，因此无法关闭。如果你换了手机，请让 Admin 重置。",
+      "setupTitle": "开启双重验证",
+      "setupDescription": "只需设置一次。之后每次登录都需要输入应用中当前的验证码。",
+      "qrAlt": "身份验证器应用的二维码",
+      "scan": "使用 Google Authenticator、Microsoft Authenticator 或 1Password 等身份验证器应用扫描此二维码。",
+      "cantScan": "无法扫描？在应用中输入此密钥：",
+      "codeLabel": "应用中显示的 6 位验证码",
+      "cancel": "取消",
+      "verify": "验证",
+      "codesTitle": "保存你的恢复码",
+      "codesDescription": "手机不在身边时，可以用其中一个恢复码登录。每个只能用一次。",
+      "copy": "复制",
+      "download": "下载（.txt）",
+      "copied": "已复制恢复码",
+      "savedCheck": "我已将这些恢复码保存在安全的地方。它们不会再次显示。",
+      "done": "完成",
+      "fileHeading": "Ansvisor 恢复码。每个只能用一次。",
+      "offTitle": "要关闭双重验证吗？",
+      "offDescription": "登录时将只需要密码。你的恢复码也会被删除。",
+      "offCodeLabel": "输入应用中的验证码以确认",
+      "keep": "保持开启",
+      "turnedOff": "双重验证已关闭",
+      "errors": {
+        "start": "无法开始设置，请重试。",
+        "code": "验证码不正确或已过期。请输入应用中当前的验证码。",
+        "codeNeeded": "请先用验证码重新登录，然后再试一次。",
+        "generic": "出错了，请重试。"
+      }
+    },
     "warehouseExport": {
       "name": "数据仓库导出",
       "description": "每天早上将你的 AI 可见度数据写入你自己的 S3 或 GCS 存储桶。",

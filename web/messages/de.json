@@ -1178,7 +1178,7 @@
     "whatsNew": "Was gibt’s Neues",
     "whatsNewUnread": "Neue Updates",
     "language": "Sprache",
-    "help": "Hilfe",
+    "askAnsvisor": "Ansvisor fragen",
     "signOut": "Abmelden"
   },
   "settingsDots": {
@@ -7231,6 +7231,17 @@
     "historyFailed": "Ihre Chats konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
     "allChats": "Alle Chats",
     "loading": "Chat wird geöffnet",
+    "help": {
+      "title": "Fragen Sie alles oder wählen Sie unten eine Frage",
+      "subtitle": "Die Antworten stammen aus den Hilfeartikeln von Ansvisor.",
+      "allArticles": "Alle Hilfeartikel",
+      "questions": {
+        "addPrompts": "Wie füge ich Prompts zum Tracking hinzu?",
+        "visibilityScore": "Was bedeutet der AI Visibility Score?",
+        "inviteTeam": "Wie lade ich mein Team ein?",
+        "connectSite": "Wie verbinde ich meine Website, um Seiten zu veröffentlichen?"
+      }
+    },
     "suggest": {
       "actions": "Diese Seite in Aktionen umwandeln",
       "visibilityDrop": "Warum ist unsere Sichtbarkeit auf {platform} gesunken?",
@@ -11947,6 +11958,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "subtitle": "Gib den 6-stelligen Code aus deiner Authenticator-App ein.",
+      "codeLabel": "Bestätigungscode",
+      "recoveryLabel": "Wiederherstellungscode",
+      "recoveryHint": "Jeder Code funktioniert einmal. Danach richtest du die Zwei-Faktor-Authentifizierung auf deinem neuen Telefon neu ein.",
+      "verify": "Bestätigen",
+      "verifying": "Wird geprüft…",
+      "useRecovery": "Telefon nicht dabei? Wiederherstellungscode verwenden",
+      "useApp": "Authenticator-App verwenden",
+      "otherAccount": "Mit einem anderen Konto anmelden",
+      "errors": {
+        "code": "Der Code ist falsch oder abgelaufen. Gib den aktuellen Code aus deiner App ein.",
+        "recovery": "Dieser Wiederherstellungscode ist falsch oder wurde schon verwendet.",
+        "generic": "Etwas ist schiefgelaufen. Versuche es noch einmal."
+      }
+    },
     "signedOutIdle": "Sie wurden nach einer Zeit der Inaktivität abgemeldet. Melden Sie sich erneut an, um zur vorherigen Seite zurückzukehren.",
     "sso": {
       "link": "Mit Firmenkonto fortfahren (SSO)",
@@ -22559,6 +22587,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung (2FA)",
+      "description": "Nach deinem Passwort fragt die Anmeldung nach einem 6-stelligen Code aus einer Authenticator-App auf deinem Telefon.",
+      "on": "An",
+      "off": "Aus",
+      "turnOn": "Einschalten",
+      "turnOff": "Ausschalten",
+      "app": "Authenticator-App",
+      "appAdded": "Hinzugefügt am {date}",
+      "recoveryCodes": "Wiederherstellungscodes",
+      "codesLeft": "{left} von {total} Codes übrig. Damit meldest du dich an, wenn dein Telefon nicht dabei ist.",
+      "regenerate": "Neu erstellen",
+      "requiredNote": "Dein Workspace verlangt Zwei-Faktor-Authentifizierung, daher lässt sie sich nicht ausschalten. Wenn du das Telefon gewechselt hast, bitte einen Admin, sie zurückzusetzen.",
+      "setupTitle": "Zwei-Faktor-Authentifizierung einschalten",
+      "setupDescription": "Einmal einrichten. Danach fragt jede Anmeldung nach dem aktuellen Code der App.",
+      "qrAlt": "QR-Code für deine Authenticator-App",
+      "scan": "Scanne diesen Code mit einer Authenticator-App wie Google Authenticator, Microsoft Authenticator oder 1Password.",
+      "cantScan": "Scannen klappt nicht? Gib diesen Schlüssel in der App ein:",
+      "codeLabel": "Der 6-stellige Code aus der App",
+      "cancel": "Abbrechen",
+      "verify": "Bestätigen",
+      "codesTitle": "Wiederherstellungscodes speichern",
+      "codesDescription": "Wenn dein Telefon nicht dabei ist, meldest du dich mit einem dieser Codes an. Jeder funktioniert einmal.",
+      "copy": "Kopieren",
+      "download": "Herunterladen (.txt)",
+      "copied": "Wiederherstellungscodes kopiert",
+      "savedCheck": "Ich habe die Codes sicher gespeichert. Sie werden nicht noch einmal angezeigt.",
+      "done": "Fertig",
+      "fileHeading": "Ansvisor-Wiederherstellungscodes. Jeder Code funktioniert einmal.",
+      "offTitle": "Zwei-Faktor-Authentifizierung ausschalten?",
+      "offDescription": "Die Anmeldung fragt dann nur noch nach deinem Passwort. Deine Wiederherstellungscodes werden ebenfalls gelöscht.",
+      "offCodeLabel": "Gib zur Bestätigung den Code aus deiner App ein",
+      "keep": "Eingeschaltet lassen",
+      "turnedOff": "Zwei-Faktor-Authentifizierung ist aus",
+      "errors": {
+        "start": "Die Einrichtung konnte nicht starten. Versuche es noch einmal.",
+        "code": "Der Code ist falsch oder abgelaufen. Gib den aktuellen Code aus deiner App ein.",
+        "codeNeeded": "Melde dich zuerst mit deinem Code neu an und versuche es dann noch einmal.",
+        "generic": "Etwas ist schiefgelaufen. Versuche es noch einmal."
+      }
+    },
     "warehouseExport": {
       "name": "Data-Warehouse-Export",
       "description": "Ihre KI-Sichtbarkeitsdaten jeden Morgen in Ihrem eigenen S3- oder GCS-Bucket.",
