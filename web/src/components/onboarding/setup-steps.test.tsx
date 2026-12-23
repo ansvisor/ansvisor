@@ -15,7 +15,7 @@ describe('SetupSteps', () => {
     act(() =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages}>
-          <SetupSteps current={3} steps={['brand', 'market', 'topics', 'prompts', 'competitors']} />
+          <SetupSteps current={3} steps={['brand', 'topics', 'prompts', 'competitors', 'plan']} />
         </NextIntlClientProvider>,
       ),
     );
@@ -24,10 +24,10 @@ describe('SetupSteps', () => {
     const steps = [...list.querySelectorAll('li')];
     expect(steps.map((li) => li.textContent)).toEqual([
       'Brand',
-      'Market',
-      '3Topics',
-      '4Prompts',
-      '5Competitors',
+      'Topics',
+      '3Prompts',
+      '4Competitors',
+      '5Plan',
     ]);
     expect(steps.map((li) => li.getAttribute('aria-current'))).toEqual([
       null,

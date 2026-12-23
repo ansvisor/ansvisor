@@ -699,7 +699,7 @@ describe('topic suggestions', () => {
     expect(five.filter(ticked)).toEqual(['Espresso', 'Cold brew', 'Oat milk', 'Grinders']);
   });
 
-  it('are fetched once on the way from the target market to the topics step', async () => {
+  it('are fetched once on the way from the brand step, its market included, to the topics step', async () => {
     db.ownBrand = false;
     createBrand.mockResolvedValueOnce({
       brand: {
@@ -727,9 +727,13 @@ describe('topic suggestions', () => {
     expect(current()).toBe('2WebsiteStart here');
     await type('website', 'acme.com');
     expect(current()).toBeUndefined();
-    expect(summary()).toBe('Ready: next, pick your market');
-    await act(async () => button('Continue')!.click());
-    expect(text()).toContain('Select your target market');
+    expect(summary()).toBe('Ready: next, pick your topics');
+    // The market is asked on this step, between the website and the
+    // description (owner, 23 Dec 2026): no Market step.
+    const fields = [...container.querySelectorAll('[data-slot="setup-field"] label')].map((l) =>
+      l.getAttribute('for'),
+    );
+    expect(fields).toEqual(['brandName', 'website', 'region', 'language', 'description']);
     // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
     expect(text()).toContain(
       'The language your prompts are asked in. Pick the one your customers use with AI.',
@@ -762,12 +766,11 @@ describe('topic suggestions', () => {
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
     await act(async () => button('Continue')!.click());
-    await act(async () => button('Continue')!.click());
     await act(async () => {});
     expect(text()).toContain('Find the topics your customers ask AI about');
 
     await act(async () => button('Back')!.click());
-    expect(text()).toContain('Select your target market');
+    expect(text()).toContain('Set up your brand');
     await act(async () => button('Continue')!.click());
     await act(async () => {});
     expect(createBrand).toHaveBeenCalledOnce();
@@ -793,7 +796,7 @@ describe('topic suggestions', () => {
 });
 
 /**
- * Rivals are looked for from Market's Continue on, beside the topics, so the
+ * Rivals are looked for from the brand step's Continue on, beside the topics, so the
  * last step has them ready instead of a wait (owner, 14 Dec 2026).
  */
 describe('competitor suggestions, found early', () => {
@@ -834,12 +837,11 @@ describe('competitor suggestions, found early', () => {
     vi.mocked(savePromptSet).mockResolvedValue({} as never);
   });
 
-  /** Brand and Market filled in, then on to Topics. */
+  /** The brand and its market filled in, then on to Topics. */
   async function toTopics() {
     await render();
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
-    await act(async () => button('Continue')!.click());
     await act(async () => button('Continue')!.click());
     await act(async () => {});
     expect(text()).toContain('Find the topics your customers ask AI about');
@@ -852,7 +854,7 @@ describe('competitor suggestions, found early', () => {
     expect(text()).toContain('Who do you want to beat in AI answers?');
   }
 
-  it("are asked for at Market's Continue, and ready on the last step with no second search", async () => {
+  it("are asked for at the brand step's Continue, and ready on the last step with no second search", async () => {
     setup.suggestCompetitors.mockResolvedValue(rivals);
     await toTopics();
     expect(setup.suggestCompetitors).toHaveBeenCalledExactlyOnceWith(
@@ -894,9 +896,7 @@ describe('competitor suggestions, found early', () => {
     });
     updateBrand.mockResolvedValue({ ...brand, name: 'Acme Coffee' });
     await act(async () => button('Back')!.click());
-    await act(async () => button('Back')!.click());
     await type('brandName', 'Acme Coffee');
-    await act(async () => button('Continue')!.click());
     await act(async () => button('Continue')!.click());
     await act(async () => {});
     expect(setup.suggestCompetitors).toHaveBeenCalledTimes(2);
@@ -1028,7 +1028,7 @@ describe('the plan step', () => {
     getCompetitors.mockResolvedValue([]);
   });
 
-  it('comes straight after the competitors, the last of six steps, with no "What do you work on?"', async () => {
+  it('comes straight after the competitors, the last of five steps, with no "What do you work on?"', async () => {
     db.onboarded = false;
     db.promptSets = [{ id: 's1' }];
     setup.suggestCompetitors.mockResolvedValue({
@@ -1045,17 +1045,16 @@ describe('the plan step', () => {
     await act(async () => {});
     expect(text()).toContain('Choose how to start');
     expect(text()).not.toContain('What do you work on?');
-    // The named steps: six, the plan's the current one.
+    // The named steps: five (the market is on Brand), the plan's the current one.
     const steps = [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
     expect(steps.map((li) => li.textContent?.replace(/^\d/, ''))).toEqual([
       'Brand',
-      'Market',
       'Topics',
       'Prompts',
       'Competitors',
       'Plan',
     ]);
-    expect(steps.findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(5);
+    expect(steps.findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(4);
     // Today's flow: no setup after purchase, and its events as they were.
     expect(finishSetup).not.toHaveBeenCalled();
     expect(container.querySelector('[data-slot="manage-plan"]')).toBeNull();
@@ -1739,7 +1738,6 @@ describe('the plan step', () => {
       await act(async () => input('brandName', 'Acme'));
       await act(async () => input('website', 'acme.com'));
       await act(async () => button('Continue')!.click());
-      await act(async () => button('Continue')!.click());
       expect(inserted()).toEqual([
         { organizations: { insert: { id: db.orgId, name: 'Acme', slug: 'acme' } } },
       ]);
@@ -1851,8 +1849,6 @@ describe('setup after purchase', () => {
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
     await act(async () => button('Continue')!.click());
-    expectSameCard('Select your target market');
-    await act(async () => button('Continue')!.click());
     await act(async () => {});
     expectSameCard('Find the topics your customers ask AI about');
     await act(async () => button(TOPICS_NEXT)!.click());
@@ -1862,13 +1858,13 @@ describe('setup after purchase', () => {
     expectSameCard('Who do you want to beat in AI answers?');
   });
 
-  it('opens at the website step, never the plan step, with five steps', async () => {
+  it('opens at the website step, never the plan step, with four steps', async () => {
     const push = vi.spyOn(stable.router, 'push');
     await render();
     expect(push).not.toHaveBeenCalled();
     expect(text()).toContain('Set up your brand');
     expect(text()).not.toContain('Choose how to start');
-    expect(stepDots()).toHaveLength(5);
+    expect(stepDots()).toHaveLength(4);
     expect(track).toHaveBeenCalledWith('onboarding_step_viewed', {
       step: 1,
       step_name: 'brand_setup',
@@ -1902,7 +1898,6 @@ describe('setup after purchase', () => {
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
     await act(async () => button('Continue')!.click());
-    await act(async () => button('Continue')!.click());
     await act(async () => {});
     // Onboarding stays as it is: left half-way, setup resumes from the brand's own data.
     expect(db.log).toEqual(['createBrand']);
@@ -1925,7 +1920,7 @@ describe('setup after purchase', () => {
     expect(text()).toContain(
       "AI answers often name several brands. We'll track how often each rival shows up next to you or instead of you, so you see where you lead and where to catch up.",
     );
-    expect(stepDots()).toHaveLength(5);
+    expect(stepDots()).toHaveLength(4);
     expect(container.querySelector('[data-slot="tracking-starts"]')?.textContent).toBe(
       'Your free trial plan is active. Tracking starts as soon as you finish, and the first answers arrive within minutes.',
     );
@@ -1940,12 +1935,12 @@ describe('setup after purchase', () => {
     expect(text()).not.toContain('Choose how to start');
     // The page writes nothing to the profile: the server marks onboarding completed.
     expect(db.log).toEqual(['createBrand']);
-    // Today's events and step names, with the property.
+    // The events and step names as they were, with the property; the
+    // market is on step 1, so no step 2 event (its numbers kept, 23 Dec 2026).
     expect(flowEvents()).toEqual(
       expect.arrayContaining([
         ['onboarding_step_viewed', 1],
         ['onboarding_step_completed', 1],
-        ['onboarding_step_completed', 2],
         ['onboarding_step_completed', 3],
         ['onboarding_step_completed', 4],
         ['onboarding_step_viewed', 5],
@@ -1953,6 +1948,7 @@ describe('setup after purchase', () => {
         ['onboarding_finished', undefined],
       ]),
     );
+    expect(flowEvents()).not.toContainEqual(['onboarding_step_completed', 2]);
     expect(track).toHaveBeenCalledWith('onboarding_finished', {
       paid: true,
       setup_after_purchase: true,
@@ -1987,11 +1983,10 @@ describe('setup after purchase', () => {
     await render();
     expect(text()).toContain('Set up your brand');
     expect(text()).not.toContain('How do you want to start?');
-    expect(stepDots()).toHaveLength(5);
+    expect(stepDots()).toHaveLength(4);
 
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
-    await act(async () => button('Continue')!.click());
     await act(async () => button('Continue')!.click());
     await act(async () => {});
     // The workspace takes the brand's name, once the brand is there.
@@ -2021,7 +2016,6 @@ describe('setup after purchase', () => {
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
     await act(async () => button('Continue')!.click());
-    await act(async () => button('Continue')!.click());
     expect(db.log).toEqual([]);
   });
 
@@ -2035,7 +2029,7 @@ describe('setup after purchase', () => {
     await render();
     expect(push).not.toHaveBeenCalled();
     expect(text()).toContain('Who do you want to beat in AI answers?');
-    expect(stepDots()).toHaveLength(5);
+    expect(stepDots()).toHaveLength(4);
     expect(track).toHaveBeenCalledWith('onboarding_step_viewed', {
       step: 5,
       step_name: 'competitors',
@@ -2068,7 +2062,7 @@ describe('setup after purchase', () => {
     db.promptSets = [{ id: 's1' }];
     await render();
     expect(text()).toContain('Who do you want to beat in AI answers?');
-    expect(stepDots()).toHaveLength(5);
+    expect(stepDots()).toHaveLength(4);
   });
 
   it.each([
@@ -2125,7 +2119,6 @@ describe('setup after purchase', () => {
       expect(text()).toContain('Set up your brand');
       await type('brandName', 'Acme');
       await type('website', 'acme.com');
-      await act(async () => button('Continue')!.click());
       lapse();
       vi.stubGlobal('location', { href: '' });
       await act(async () => button('Continue')!.click());
@@ -2177,7 +2170,7 @@ describe('setup after purchase', () => {
     await act(async () => button('Start tracking with 1 competitor')!.click());
     await act(async () => {});
     expect(text()).toContain('Choose Your Plan');
-    expect(stepDots()).toHaveLength(6);
+    expect(stepDots()).toHaveLength(5);
     expect(db.log).toEqual([{ profiles: { onboarding_completed: true } }]);
   });
 
@@ -2315,11 +2308,11 @@ describe('setup after purchase', () => {
       db.trackingCode = 'abc123';
     });
 
-    it('lands on the dashboard with the run at Finish, the last of five steps', async () => {
+    it('lands on the dashboard with the run at Finish, the last of four steps', async () => {
       await render();
       expect(text()).toContain('Who do you want to beat in AI answers?');
-      expect(stepDots()).toHaveLength(5);
-      expect(stepDots().findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(4);
+      expect(stepDots()).toHaveLength(4);
+      expect(stepDots().findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(3);
       vi.stubGlobal('location', { href: '' });
       await act(async () => button('Start tracking with 1 competitor')!.click());
       expect(finishSetup).toHaveBeenCalledWith('b1');
@@ -2359,7 +2352,7 @@ describe('setup after purchase', () => {
       vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://aeo.example.test');
       db.org = null;
       await render();
-      expect(stepDots()).toHaveLength(5);
+      expect(stepDots()).toHaveLength(4);
       vi.stubGlobal('location', { href: '' });
       await act(async () => button('Start tracking with 1 competitor')!.click());
       expect(finishSetup).not.toHaveBeenCalled();
