@@ -146,8 +146,9 @@ describe('00670', () => {
       expect(SQL).toContain(`grant select on table public.${table} to authenticated;`);
     }
     expect(SQL).not.toMatch(/grant [^;]*(insert|update|delete|all)[^;]* to authenticated/);
-    expect(SQL).toMatch(
-      /"team_brands: admin or brand select".*p\.role = 'admin'.*user_brand_ids\(\)/,
+    // A team's brands: brand by brand, by whoever sees the brand (an Admin sees every one).
+    expect(SQL).toContain(
+      '"team_brands: brand select" on public.team_brands for select to authenticated using (brand_id in (select public.user_brand_ids()));',
     );
   });
 });

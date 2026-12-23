@@ -87692,7 +87692,7 @@ notify pgrst, 'reload schema';
 --
 -- Who reads: a workspace's people read its roles, teams and team members
 -- (the Members list shows everyone's role and team); a team's brands are
--- read by the workspace's Admins and, of each brand, by whoever can see it.
+-- read brand by brand, by whoever can see the brand (an Admin sees all).
 -- Only the server writes (service role).
 --
 -- Plans (web/src/config/plans.ts, feature custom_roles): Enterprise, the
@@ -88146,7 +88146,7 @@ create index if not exists team_brands_brand_id_idx on public.team_brands (brand
 create index if not exists team_brands_organization_id_idx on public.team_brands (organization_id);
 
 comment on table public.team_brands is
-  'Teams (00670): the brands a Selected-brands team gives its people, of the team''s workspace (a trigger checks it). Read by the workspace''s Admins and, of each brand, by whoever can see it; written by the server.';
+  'Teams (00670): the brands a Selected-brands team gives its people, of the team''s workspace (a trigger checks it). Read, brand by brand, by whoever can see the brand (an Admin sees every one); written by the server.';
 
 create or replace function public.check_team_brand_organization()
 returns trigger
@@ -88220,14 +88220,8 @@ create policy "team_members: workspace select" on public.team_members
     )
   );
 
-drop policy if exists "team_brands: admin or brand select" on public.team_brands;
-create policy "team_brands: admin or brand select" on public.team_brands
+drop policy if exists "team_brands: brand select" on public.team_brands;
+create policy "team_brands: brand select" on public.team_brands
   for select to authenticated
-  using (
-    organization_id in (
-      select p.organization_id from public.profiles p
-      where p.id = auth.uid() and p.role = 'admin'
-    )
-    or brand_id in (select public.user_brand_ids())
-  );
+  using (brand_id in (select public.user_brand_ids()));
 
