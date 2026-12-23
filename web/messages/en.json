@@ -11654,7 +11654,8 @@
         "failed": "Company sign-in didn't work. Try again, or ask your company's Ansvisor admin.",
         "seats": "Your company's Ansvisor workspace has no seats left. Ask its admin to add seats.",
         "required": "Your company asks you to sign in with your company account. Type your work e-mail and choose Continue with company account.",
-        "start": "Couldn't open your company's sign-in. Try again."
+        "start": "Couldn't open your company's sign-in. Try again.",
+        "removed": "Your company turned off your Ansvisor access. Ask your company’s admin if you need it again."
       }
     },
     "signIn": "Sign in",

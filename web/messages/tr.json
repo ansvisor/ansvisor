@@ -11905,7 +11905,8 @@
         "failed": "Şirket hesabıyla giriş olmadı. Tekrar deneyin ya da şirketinizin Ansvisor yöneticisine sorun.",
         "seats": "Şirketinizin Ansvisor çalışma alanında boş kullanıcı yeri kalmadı. Yöneticisinden yer eklemesini isteyin.",
         "required": "Şirketiniz şirket hesabıyla giriş yapmanızı istiyor. İş e-postanızı yazıp Şirket hesabıyla devam et'i seçin.",
-        "start": "Şirketinizin giriş sayfası açılamadı. Tekrar deneyin."
+        "start": "Şirketinizin giriş sayfası açılamadı. Tekrar deneyin.",
+        "removed": "Şirketiniz Ansvisor erişiminizi kapattı. Yeniden gerekirse şirketinizin yöneticisine sorun."
       }
     },
     "signIn": "Giriş yap",

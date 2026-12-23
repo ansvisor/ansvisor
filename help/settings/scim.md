@@ -23,6 +23,12 @@ Under **Connection**, copy the **SCIM endpoint** and select **Create token**. Th
 
 We keep only a fingerprint of the token, never the token itself, so we can't show it again.
 
+## What your identity provider does
+
+When you assign someone to Ansvisor, your identity provider adds them, with their work e-mail on one of your company sign-in domains. They join the workspace the first time they sign in with their company account; someone already a member with that e-mail is matched to them at once.
+
+When you unassign or turn someone off, they leave the workspace at once and are signed out. Their work, comments and history stay. Turned back on, they come in again at their next company sign-in. The workspace's last Admin is never removed this way.
+
 ## Replace or revoke it
 
 **Replace** makes a new token and stops the old one at once; paste the new one in your identity provider. **Revoke** stops it: your identity provider can no longer add or remove anyone, and people already in the workspace stay. Both ask first, and both show in the activity log.

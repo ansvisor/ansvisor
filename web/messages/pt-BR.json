@@ -11913,7 +11913,8 @@
         "failed": "O login com a conta da empresa não funcionou. Tente de novo ou fale com o admin do Ansvisor da sua empresa.",
         "seats": "O workspace do Ansvisor da sua empresa não tem mais vagas. Peça ao admin para adicionar vagas.",
         "required": "Sua empresa pede que você entre com a conta da empresa. Digite seu e-mail de trabalho e escolha Continuar com conta da empresa.",
-        "start": "Não foi possível abrir o login da sua empresa. Tente de novo."
+        "start": "Não foi possível abrir o login da sua empresa. Tente de novo.",
+        "removed": "Sua empresa desativou seu acesso ao Ansvisor. Peça ao administrador da sua empresa se precisar dele de novo."
       }
     },
     "signIn": "Entrar",

@@ -212,6 +212,14 @@ const OPEN_ROUTES: Record<string, string> = {
   'agent/conversations/[id]:DELETE': 'deleting a conversation starts no cost',
   'keys:POST': 'a key costs nothing and only reads while read-only (2026-10-14 decision)',
   'keys/[id]:DELETE': 'revoking a key takes back access',
+  // SCIM (#3483 part 6): authenticateScim('give') and scimPlanGives refuse
+  // adding or turning someone back on while read-only; the rest takes access away.
+  'scim/v2/Users:POST': 'adding someone is refused while read-only (authenticateScim give)',
+  'scim/v2/Users/[id]:PUT':
+    'turning someone back on is refused while read-only (scimPlanGives); the rest takes access away or renames',
+  'scim/v2/Users/[id]:PATCH':
+    'turning someone back on is refused while read-only (scimPlanGives); the rest takes access away or renames',
+  'scim/v2/Users/[id]:DELETE': 'takes someone out of the workspace: access away, none given',
   'mcp:POST': 'its tools are gated one by one (gateWriteTools)',
   'mcp:DELETE': 'ends an MCP session',
   // MCP over OAuth (#2141): no person is signed in here, and no workspace is
