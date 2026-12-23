@@ -65,6 +65,10 @@ create table if not exists public.brand_pitches (
   ended_at timestamptz,
   ended_by text,
   deleted_at timestamptz,
+  -- The reminders the server sent (PR 2's sweep): one each, at most.
+  ending_mailed_at timestamptz,
+  ended_mailed_at timestamptz,
+  deleting_mailed_at timestamptz,
   constraint brand_pitches_expires_after_start check (expires_at > started_at),
   constraint brand_pitches_ended_by_check
     check (ended_by is null or ended_by in ('expiry', 'staff')),
@@ -78,6 +82,10 @@ create index if not exists brand_pitches_org_started_idx
   on public.brand_pitches (organization_id, started_at desc);
 create index if not exists brand_pitches_org_domain_idx
   on public.brand_pitches (organization_id, domain, started_at desc);
+-- The server's sweep: pitches neither converted nor deleted, by their end.
+create index if not exists brand_pitches_open_idx
+  on public.brand_pitches (expires_at)
+  where converted_at is null and deleted_at is null;
 
 alter table public.brand_pitches enable row level security;
 

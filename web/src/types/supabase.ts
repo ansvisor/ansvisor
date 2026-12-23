@@ -1199,6 +1199,9 @@ export type Database = {
           converted_at: string | null
           created_by: string | null
           deleted_at: string | null
+          deleting_mailed_at: string | null
+          ended_mailed_at: string | null
+          ending_mailed_at: string | null
           domain: string
           ended_at: string | null
           ended_by: string | null
@@ -1214,6 +1217,9 @@ export type Database = {
           converted_at?: string | null
           created_by?: string | null
           deleted_at?: string | null
+          deleting_mailed_at?: string | null
+          ended_mailed_at?: string | null
+          ending_mailed_at?: string | null
           domain: string
           ended_at?: string | null
           ended_by?: string | null
@@ -1229,6 +1235,9 @@ export type Database = {
           converted_at?: string | null
           created_by?: string | null
           deleted_at?: string | null
+          deleting_mailed_at?: string | null
+          ended_mailed_at?: string | null
+          ending_mailed_at?: string | null
           domain?: string
           ended_at?: string | null
           ended_by?: string | null
