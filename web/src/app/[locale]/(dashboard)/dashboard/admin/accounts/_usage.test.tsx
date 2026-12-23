@@ -46,6 +46,11 @@ const saveRuns = vi.hoisted(() =>
 vi.mock('@/lib/actions/staff-daily-runs', () => ({ saveDailyRuns: saveRuns }));
 const saveWeekly = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-weekly-tracking', () => ({ saveWeeklyTracking: saveWeekly }));
+vi.mock('@/lib/actions/staff-pitch-projects', () => ({
+  extendPitchProject: vi.fn(),
+  endPitchProject: vi.fn(),
+  deletePitchProject: vi.fn(),
+}));
 vi.mock('@/lib/actions/staff-sso', () => ({
   saveSsoConnection: vi.fn(),
   removeSsoConnection: vi.fn(),

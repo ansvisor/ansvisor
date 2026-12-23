@@ -11208,6 +11208,10 @@ export type Database = {
         Args: { p_permission: string }
         Returns: boolean
       }
+      delete_brand_results_batch: {
+        Args: { p_brand_id: string; p_limit?: number }
+        Returns: number
+      }
       finish_agent_go_live: {
         Args: {
           p_delivery_id?: string

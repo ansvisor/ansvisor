@@ -26734,6 +26734,51 @@
         "unreachable": "Couldn't reach Supabase. Try again."
       }
     },
+    "pitches": {
+      "title": "Pitch projects",
+      "subtitle": "Pitches this account started, newest first",
+      "empty": "No pitch projects yet.",
+      "columns": {
+        "pitch": "Pitch",
+        "state": "State",
+        "started": "Started",
+        "ends": "Ends"
+      },
+      "state": {
+        "running": "Running",
+        "ended": "Ended",
+        "converted": "Converted",
+        "deleted": "Deleted"
+      },
+      "extendedOnce": "Extended once",
+      "deletes": "Deleted {date}",
+      "actionsLabel": "Extend, end or delete",
+      "extend": "Extend +{days} days",
+      "end": "End now",
+      "delete": "Delete now",
+      "confirmTitle": {
+        "extend": "Extend {brand}?",
+        "end": "End {brand} now?",
+        "delete": "Delete {brand} now?"
+      },
+      "confirmBody": {
+        "extend": "It runs {days} more days from its end, or from today if it has ended, and the customer gets the reminders again for the new end. A pitch can be extended once.",
+        "end": "Tracking stops today, as at its end. The customer can still convert it for 14 days; then it is deleted. No e-mail is sent: tell the customer.",
+        "delete": "The brand and everything in it are deleted now, for good. It still counts in this month's pitches and for its website's 90 days."
+      },
+      "confirmButton": {
+        "extend": "Extend +{days} days",
+        "end": "End now",
+        "delete": "Delete now"
+      },
+      "done": {
+        "extend": "{brand} is extended.",
+        "end": "{brand} has ended.",
+        "delete": "{brand} is deleted."
+      },
+      "notFound": "This pitch isn’t in this account any more.",
+      "notAllowed": "This can’t be done to this pitch any more. Refresh the page."
+    },
     "log": {
       "title": "Staff changes",
       "empty": "No changes yet.",
@@ -26755,6 +26800,9 @@
       "ssoConnected": "Connected company sign-in ({domains})",
       "ssoChanged": "Changed company sign-in ({domains})",
       "ssoDisconnected": "Removed company sign-in ({domains})",
+      "pitchExtended": "Pitch project {brand} extended until {date}",
+      "pitchEnded": "Pitch project {brand} ended",
+      "pitchDeleted": "Pitch project {brand} deleted",
       "planDefault": "the plan default"
     }
   },
