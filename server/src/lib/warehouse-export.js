@@ -47,6 +47,52 @@ const DAY_MS = 86_400_000;
 /** The External ID a workspace's S3 role must require: ours, one per workspace, never the customer's. */
 export const externalIdOf = (organizationId) => `ansvisor-${organizationId}`;
 
+/**
+ * Google Cloud Storage has no External ID: every workspace grants the same
+ * service account. So on GCS each workspace writes only under its own
+ * folder, `{folder}/ansvisor-{workspace id}/`, and the customer's grant is
+ * limited to that folder with an IAM condition (the dialog gives it to
+ * copy). Only the bucket's owner can add that condition, so it proves the
+ * bucket is the workspace's. Before writing, a file is tried in another
+ * workspace's folder (ownershipProbeKey): a bucket that takes it isn't
+ * limited to this workspace, and nothing is written there.
+ */
+export const workspaceFolderOf = (organizationId) => externalIdOf(organizationId);
+
+/** No workspace has this id: the folder the ownership check tries. */
+export const PROBE_WORKSPACE_ID = '00000000-0000-0000-0000-000000000000';
+
+const joinPath = (...parts) => parts.filter(Boolean).join('/');
+
+/** The ownership check's file: in another workspace's folder, one name, so at most one is ever left. */
+export const ownershipProbeKey = (prefix) =>
+  joinPath(
+    cleanPrefix(prefix),
+    workspaceFolderOf(PROBE_WORKSPACE_ID),
+    '_ansvisor_ownership_check.json',
+  );
+
+/**
+ * Where a connection writes, as the writers need it: on S3 the folder as
+ * typed with the workspace's External ID; on GCS the workspace's folder
+ * under it, and the folder as typed for the ownership check.
+ *
+ * @param {{ provider: string, bucket: string, prefix?: string, region?: string, roleArn?: string }} conn
+ * @param {string} organizationId
+ */
+export function writeConnection(conn, organizationId) {
+  const prefix = cleanPrefix(conn.prefix);
+  if (conn.provider === 'gcs') {
+    return {
+      provider: 'gcs',
+      bucket: conn.bucket,
+      prefix: joinPath(prefix, workspaceFolderOf(organizationId)),
+      basePrefix: prefix,
+    };
+  }
+  return { ...conn, prefix, externalId: externalIdOf(organizationId) };
+}
+
 /** The answer columns read from prompt_results. */
 export const RESULT_COLUMNS =
   'id, created_at, prompt_id, platform, model_used, region, response, citations, mention_count, mention_position, mentioned_entity_count, citation_count, citation_position, competitor_mentions, visibility_score, sentiment';
@@ -466,9 +512,11 @@ export const ERROR_CODES = [
   'unreachable',
   'write_failed',
   'read_failed',
+  'bucket_not_verified',
 ];
 
 const CONNECTION_ERRORS = new Set([
+  'bucket_not_verified',
   'not_configured',
   'server_credentials',
   'role_denied',

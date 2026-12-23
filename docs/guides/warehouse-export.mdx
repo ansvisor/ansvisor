@@ -5,7 +5,15 @@ description: "Each brand's AI visibility data, every morning, as files in your o
 
 On the Enterprise plan, Ansvisor writes each brand's day to your own bucket after its daily tracking: every AI answer, and a small summary per platform. Snowflake, BigQuery, Databricks, Redshift, Looker or Power BI read the files from there.
 
-Set it up in **Settings → Integrations → Data warehouse export**. No key or password is shared: on Amazon S3 you create a role our AWS account can take with your workspace's External ID; on Google Cloud Storage you give our service account **Storage Object Creator** on the bucket. Both only let us add files, never read or delete them.
+Set it up in **Settings → Integrations → Data warehouse export**. No key or password is shared: on Amazon S3 you create a role our AWS account can take with your workspace's External ID; on Google Cloud Storage you give our service account **Storage Object Creator** on the bucket, with an IAM condition that limits it to your workspace's own folder. Both only let us add files, never read or delete them.
+
+On Google Cloud Storage every workspace grants the same service account, so the condition is what proves the bucket is yours. Files go under `{folder}/ansvisor-{workspace id}/`, and the condition (shown in the dialog, ready to copy) looks like this:
+
+```
+resource.name.startsWith("projects/_/buckets/{bucket}/objects/{folder}/ansvisor-{workspace id}/")
+```
+
+IAM conditions need the bucket's access control set to **Uniform**. Before each run's first file, and on **Send test file**, Ansvisor checks the bucket refuses a file outside your workspace's folder. A bucket that accepts it isn't written to, and the panel asks you to add the condition.
 
 ## Files
 

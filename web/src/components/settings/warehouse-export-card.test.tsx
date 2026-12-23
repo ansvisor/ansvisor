@@ -200,6 +200,58 @@ describe('WarehouseExportCard', () => {
     expect(toast.success).toHaveBeenCalledWith('Trying again now');
   });
 
+  it('on GCS, shows the workspace’s folder and asks for the IAM condition', async () => {
+    actions.getWarehouseExport.mockResolvedValue({
+      ok: true,
+      view: view({
+        connection: {
+          ...connection,
+          provider: 'gcs',
+          region: null,
+          roleArn: null,
+          status: 'failed',
+          lastError: 'bucket_not_verified',
+        },
+      }),
+    });
+    await render();
+    expect(text()).toContain('gs://acme-analytics/ansvisor/ansvisor-org1/');
+    expect(text()).toContain('outside your workspace');
+    expect(text()).toContain('IAM condition still names your workspace');
+  });
+
+  it('gives the GCS IAM condition to copy and says when the bucket isn’t verified', async () => {
+    actions.getWarehouseExport.mockResolvedValue({ ok: true, view: view() });
+    actions.testWarehouseExport.mockResolvedValue({ ok: false, error: 'bucket_not_verified' });
+    await render();
+    await act(async () => button('Connect a bucket')!.click());
+    const radio = document.body.querySelector<HTMLInputElement>(
+      'input[name="warehouse-provider"][value="gcs"]',
+    );
+    await act(async () => radio!.click());
+    const bucket = document.body.querySelector<HTMLInputElement>('#warehouse-bucket')!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(bucket, 'acme-analytics');
+      bucket.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const body = () => document.body.textContent ?? '';
+    expect(body()).toContain('Add IAM condition');
+    expect(body()).toContain(
+      'resource.name.startsWith("projects/_/buckets/acme-analytics/objects/ansvisor-org1/")',
+    );
+    const send = [...document.body.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Send test file',
+    );
+    await act(async () => send!.click());
+    expect(actions.testWarehouseExport).toHaveBeenCalledWith({
+      provider: 'gcs',
+      bucket: 'acme-analytics',
+      prefix: '',
+    });
+    expect(body()).toContain('outside your workspace');
+  });
+
   it('tells a non-Admin only Admins set it up', async () => {
     actions.getWarehouseExport.mockResolvedValue({ ok: false, failure: 'forbidden' });
     await render();
