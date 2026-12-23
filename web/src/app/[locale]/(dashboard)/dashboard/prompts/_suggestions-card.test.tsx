@@ -62,6 +62,13 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(
 vi.mock('sonner', () => ({ toast }));
 // The catalog's focus strip reads the API on its own (_catalog-focus.test.tsx).
 vi.mock('./_catalog-focus', () => ({ CatalogFocus: () => null }));
+// The keyword import's window, card and review read the API on their own
+// (_keyword-import.test.tsx, _keyword-import-review.test.tsx).
+vi.mock('./_keyword-import', () => ({
+  KeywordImportDialog: () => null,
+  KeywordImportCard: () => null,
+}));
+vi.mock('./_keyword-import-review', () => ({ KeywordImportReview: () => null }));
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,

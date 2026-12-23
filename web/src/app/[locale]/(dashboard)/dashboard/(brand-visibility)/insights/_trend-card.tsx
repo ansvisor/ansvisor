@@ -101,6 +101,7 @@ export function TrendCard({
   rangeLabel,
   answers,
   onPinnedChange,
+  savePins = true,
   className,
 }: {
   brandId: string;
@@ -112,6 +113,11 @@ export function TrendCard({
   /** The period's answers: under 20 the headline is a low sample (VIS-005). */
   answers?: number;
   onPinnedChange: (pinned: string[]) => void;
+  /**
+   * Whether a pin is saved as the brand's (the Overview's pins). A custom
+   * dashboard's trend (#3643) keeps its own pins: only onPinnedChange.
+   */
+  savePins?: boolean;
   className?: string;
 }) {
   const t = useTranslations('insights.trend');
@@ -154,6 +160,7 @@ export function TrendCard({
     if (saving || !next) return;
     const previous = data.pinned;
     onPinnedChange(next);
+    if (!savePins) return;
     setSaving(true);
     try {
       onPinnedChange(await setPinnedCompetitors(brandId, next));

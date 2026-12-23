@@ -73,6 +73,7 @@ const MAIN_ITEMS = [
   ['Competitors', 'nudge'],
   ['AI Referral Traffic', 'draw'],
   ['Ads', 'call'],
+  ['Dashboards', 'lift'],
   ['Action Center', 'pulse'],
   ['Content', 'write'],
   ['Site Audit', 'swing'],

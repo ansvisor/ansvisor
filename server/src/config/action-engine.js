@@ -222,6 +222,21 @@ export const ENGINE_THRESHOLDS = Object.freeze({
     // Owned pages
     ownedPageMinCitations: 5,
     ownedPageSlipRatio: 0.7,
+    /**
+     * Citation decay (#3648): an owned page that "stopped being cited". The
+     * same rule as Citations › Decay (web/src/lib/citations/decay.ts), over
+     * the last decayLookbackDays: windows of decayWindowDays tracking days,
+     * compared by citations per answer; the best one needs
+     * decayMinPeakCitations on decayMinPeakDays days, the fall
+     * decayMinDecline; pages first cited in the last decayNewPageDays
+     * tracking days aren't judged. Stopped = no citation in the latest window.
+     */
+    decayLookbackDays: 30,
+    decayWindowDays: 7,
+    decayMinPeakCitations: 5,
+    decayMinPeakDays: 3,
+    decayMinDecline: 0.5,
+    decayNewPageDays: 14,
 
     // Fan-outs
     fanoutMinPrompts: 2,
