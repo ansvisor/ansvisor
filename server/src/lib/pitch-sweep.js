@@ -9,10 +9,10 @@ import { orgAdmins } from './lifecycle-emails/reads.js';
 import { button, heading, lifecycleHtml, paragraph } from './lifecycle-emails/shell.js';
 
 /**
- * Pitch projects (00669, #3644): what the server does with them, each hour.
+ * Pitch projects (00677, #3644): what the server does with them, each hour.
  *
  *   1. A pitch whose end has passed stops: its brand is paused (tracking
- *      stops; the 00669 guard keeps people from resuming it) and its
+ *      stops; the 00677 guard keeps people from resuming it) and its
  *      brand_pitches row ended, by 'expiry'.
  *   2. Three e-mails, each once per pitch (brand_pitches.*_mailed_at, taken
  *      before sending and given back when nothing went out): ENDING_DAYS

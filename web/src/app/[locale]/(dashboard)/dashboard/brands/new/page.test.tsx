@@ -18,7 +18,7 @@ const brandActions = vi.hoisted(() => ({
   updateBrand: vi.fn(),
 }));
 vi.mock('@/lib/actions/brand', () => brandActions);
-// Pitch projects (00669): none offered unless a test says so.
+// Pitch projects (00677): none offered unless a test says so.
 const pitchRoom = vi.hoisted(() => ({ get: vi.fn(async () => null as unknown) }));
 vi.mock('@/lib/actions/pitch-projects', () => ({ getPitchRoom: pitchRoom.get }));
 // The page's address: ?pitch=1 is New pitch project.
@@ -521,7 +521,7 @@ describe("the new brand page's landing", () => {
   });
 });
 
-describe('the new brand page as a pitch project (00669)', () => {
+describe('the new brand page as a pitch project (00677)', () => {
   beforeEach(() => {
     search.params = new URLSearchParams('pitch=1');
     pitchRoom.get.mockReset().mockResolvedValue({

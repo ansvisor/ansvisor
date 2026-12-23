@@ -120,7 +120,7 @@ export async function createDashboardShareLink(
   } = await supabase.auth.getUser();
   const token = newShareToken();
   const now = new Date();
-  // A pitch project's link ends no later than the pitch is deleted (00669).
+  // A pitch project's link ends no later than the pitch is deleted (00677).
   const expiresAt = await pitchShareLinkExpiry(
     supabase,
     dashboard.brandId,

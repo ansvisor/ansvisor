@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * The band across the top of the dashboard while a pitch project is on
- * screen (00669, the owner's mockup C and F), in the paused band's place and
+ * screen (00677, the owner's mockup C and F), in the paused band's place and
  * shape: one band at a time. Running, it says the days left and when
  * tracking stops; ended, that tracking stopped and the day it is deleted.
  * Admins and Managers get Convert to brand; the others are told who can.

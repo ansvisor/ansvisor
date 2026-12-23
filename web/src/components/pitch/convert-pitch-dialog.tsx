@@ -25,7 +25,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { cn } from '@/lib/utils';
 
 /**
- * Convert to brand (00669, the owner's mockup E): what converting takes of
+ * Convert to brand (00677, the owner's mockup E): what converting takes of
  * the plan, now and after, before anything happens. Without a free brand or
  * room for the pitch's prompts, Convert stays off and a red line says why,
  * with the way to Settings › Brands. The pitch keeps its row and everything

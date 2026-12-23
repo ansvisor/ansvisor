@@ -7,7 +7,7 @@ import {
   type StaffPitch,
 } from './staff-pitches';
 
-/** The staff card's rules for a pitch project (00669, mockup G). */
+/** The staff card's rules for a pitch project (00677, mockup G). */
 
 const NOW = new Date('2026-12-23T12:00:00Z');
 const pitch = (over: Partial<StaffPitch> = {}): StaffPitch => ({

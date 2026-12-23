@@ -6,7 +6,7 @@ import messages from '../../../messages/en.json';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 
 /**
- * Pitch projects (00669): the band while a pitch is on screen. Running, its
+ * Pitch projects (00677): the band while a pitch is on screen. Running, its
  * days left and the day tracking stops; ended, the day it is deleted. Admins
  * and Managers get Convert to brand, whose dialog shows Now and After and
  * stays off without room; nothing for an ordinary brand, nor beside the

@@ -133,7 +133,7 @@ export function AccountDetailView({
   dailyRuns: DailyRunsState;
   weeklyTracking: WeeklyTrackingState;
   sso: SsoConnectionState;
-  /** Its pitch projects (00669), newest first. */
+  /** Its pitch projects (00677), newest first. */
   pitches?: StaffPitch[];
   changes: StaffChange[];
 }) {

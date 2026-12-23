@@ -15,7 +15,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
 /**
- * Ansvisor staff's actions on a workspace's pitch project (00669, the
+ * Ansvisor staff's actions on a workspace's pitch project (00677, the
  * owner's mockup G), from the staff page for its account:
  *
  * - Extend: once, by PITCH_EXTENSION_DAYS (from its end, or from now for an

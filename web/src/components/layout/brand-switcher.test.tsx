@@ -51,7 +51,7 @@ vi.mock('@/components/demo/demo-setup-dialog', () => ({ DemoSetupDialog: () => n
 const getBrandById = vi.hoisted(() => vi.fn());
 const getBrandRoom = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/brand', () => ({ getBrandById, getBrandRoom }));
-// Pitch projects (00669): none offered unless a test says so.
+// Pitch projects (00677): none offered unless a test says so.
 const pitchRoom = vi.hoisted(() => ({ get: vi.fn(async () => null as unknown) }));
 vi.mock('@/lib/actions/pitch-projects', () => ({ getPitchRoom: pitchRoom.get }));
 const toastError = vi.hoisted(() => vi.fn());
@@ -428,7 +428,7 @@ describe('BrandSwitcher in a workspace without a demo brand', () => {
   });
 });
 
-describe('BrandSwitcher and pitch projects (00669)', () => {
+describe('BrandSwitcher and pitch projects (00677)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-23T10:00:00Z'));
