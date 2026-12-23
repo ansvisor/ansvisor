@@ -65,6 +65,11 @@ export const FEATURES = [
   // Enterprise, the agency plans (lib/agency-plans.ts adds it to their
   // Growth-based features) and self-host (owner, 2026-12-23).
   'custom_roles',
+  // Settings › Activity log › Stream to your SIEM (00681, #3488): the
+  // activity and SCIM logs sent to Splunk, Datadog, Elastic or an HTTPS
+  // endpoint as they are written. Enterprise (owner, 2026-12-23) and
+  // self-host; other plans see the card locked, with Contact sales.
+  'log_stream',
   // Sign people out after a period of inactivity (00678, #3486): an Admin's
   // choice in Settings › Team & access › Sign-in & security. Enterprise, the
   // agency plans and self-host (owner, 2026-12-23).
@@ -370,6 +375,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'weekly_tracking',
         // Custom roles and teams (00670): the operator's own workspace.
         'custom_roles',
+        // Stream to your SIEM (00681): the operator's own workspace.
+        'log_stream',
         // Sign-out after inactivity (00678): the operator's own workspace.
         'idle_sign_out',
       ],
@@ -574,6 +581,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'weekly_tracking',
         // Custom roles and teams (00670): Enterprise and the agency plans (owner, 2026-12-23).
         'custom_roles',
+        // Stream to your SIEM (00681, #3488): Enterprise only (owner, 2026-12-23).
+        'log_stream',
         // Sign-out after inactivity (00678): Enterprise and the agency plans (owner, 2026-12-23).
         'idle_sign_out',
       ],
