@@ -6,6 +6,9 @@ import {
   WEEKLY_PROMPT_DIVISOR,
   isWeeklyDay,
   isWeeklyPrompt,
+  isoWeekdayIn,
+  runPromptsFor,
+  weeklyDayIsToday,
   weeklyTrackingAllowed,
 } from './weekly-tracking.js';
 
@@ -53,5 +56,43 @@ describe('weekly tracking (00659)', () => {
     expect(DEFAULT_WEEKLY_DAY).toBe(1);
     for (const day of [1, 4, 7]) expect(isWeeklyDay(day)).toBe(true);
     for (const bad of [0, 8, 1.5, '1', null]) expect(isWeeklyDay(bad)).toBe(false);
+  });
+});
+
+describe('which prompts a run asks (00659)', () => {
+  // 2026-12-21 is a Monday.
+  const monday = new Date('2026-12-21T01:30:00Z');
+  const weekly = (id, weekly_day) => ({ id, tracking_frequency: 'weekly', weekly_day });
+  const daily = (id) => ({ id, tracking_frequency: 'daily' });
+  const ids = (list) => list.map((p) => p.id);
+
+  it('reads the weekday in the brand’s zone', () => {
+    expect(isoWeekdayIn(monday, null)).toBe(1);
+    // Still Sunday evening in New York.
+    expect(isoWeekdayIn(monday, 'America/New_York')).toBe(7);
+    // Already Monday morning in Istanbul.
+    expect(isoWeekdayIn(new Date('2026-12-20T22:30:00Z'), 'Europe/Istanbul')).toBe(1);
+    expect(isoWeekdayIn(new Date('2026-12-27T12:00:00Z'), null)).toBe(7);
+  });
+
+  it('leaves the weekly prompts of other days out of a full run', () => {
+    const prompts = [daily('a'), weekly('mon', 1), weekly('thu', 4), weekly('none', null)];
+    const run = (opts) =>
+      ids(
+        runPromptsFor(prompts, { fullRun: true, allowed: true, zone: null, now: monday, ...opts }),
+      );
+    expect(run({})).toEqual(['a', 'mon', 'none']);
+    expect(run({ now: new Date('2026-12-24T03:00:00Z') })).toEqual(['a', 'thu']);
+    expect(weeklyDayIsToday(weekly('x', 1), 'America/New_York', monday)).toBe(false);
+  });
+
+  it('asks every chosen prompt, and every prompt where weekly isn’t allowed', () => {
+    const prompts = [daily('a'), weekly('thu', 4)];
+    expect(
+      ids(runPromptsFor(prompts, { fullRun: false, allowed: true, zone: null, now: monday })),
+    ).toEqual(['a', 'thu']);
+    expect(
+      ids(runPromptsFor(prompts, { fullRun: true, allowed: false, zone: null, now: monday })),
+    ).toEqual(['a', 'thu']);
   });
 });
