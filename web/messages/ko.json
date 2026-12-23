@@ -600,7 +600,8 @@
       "changeTags": "태그를 변경하려면 플랜이 필요합니다",
       "removeTags": "태그를 삭제하려면 플랜이 필요합니다",
       "addActions": "액션을 추가하려면 요금제가 필요합니다",
-      "setFrequency": "빈도를 변경하려면 플랜이 필요합니다"
+      "setFrequency": "빈도를 변경하려면 플랜이 필요합니다",
+      "changeTeams": "팀을 변경하려면 요금제가 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -22575,7 +22576,8 @@
       "label": "팀 보기",
       "members": "멤버",
       "roles": "역할 및 권한",
-      "requests": "요청"
+      "requests": "요청",
+      "teams": "팀"
     },
     "chatSettings": "채팅",
     "brandsSection": {
@@ -22833,7 +22835,12 @@
           "brand_access_changed": "{member}의 브랜드 접근 권한을 변경했습니다",
           "custom_role_created": "사용자 지정 역할을 만들었습니다",
           "custom_role_updated": "사용자 지정 역할을 변경했습니다",
-          "custom_role_deleted": "사용자 지정 역할을 삭제했습니다"
+          "custom_role_deleted": "사용자 지정 역할을 삭제했습니다",
+          "team_created": "팀을 만들었습니다",
+          "team_updated": "팀을 변경했습니다",
+          "team_deleted": "팀을 삭제했습니다",
+          "member_team_joined": "{member} 님을 팀에 추가했습니다",
+          "member_team_left": "{member} 님을 팀에서 뺐습니다"
         },
         "brand": {
           "created": "브랜드를 만들었습니다",
@@ -24844,6 +24851,63 @@
         "limit": "워크스페이스에는 사용자 지정 역할을 최대 20개까지 만들 수 있습니다.",
         "not_found": "이 역할은 더 이상 없습니다. 페이지를 새로고침하세요.",
         "plan": "사용자 지정 역할은 Enterprise 및 에이전시 요금제에서 제공됩니다."
+      }
+    },
+    "teams": {
+      "title": "팀",
+      "lead": "팀은 구성원에게 각자의 브랜드에 더해 팀의 브랜드를 줍니다.",
+      "leadOne": "한 사람은 한 번에 한 팀에만 속합니다. 팀을 만들고 사람을 추가하는 것은 Admin만 할 수 있습니다.",
+      "newTeam": "새 팀",
+      "edit": "편집",
+      "empty": "아직 팀이 없습니다. 여러 사람에게 같은 브랜드를 주려면 팀을 만드세요.",
+      "emptyNotAdmin": "아직 팀이 없습니다. Admin이 만들 수 있습니다.",
+      "columns": {
+        "team": "팀",
+        "members": "구성원",
+        "brands": "브랜드"
+      },
+      "noTeamRow": "팀이 없는 사람",
+      "ownBrands": "각자의 브랜드",
+      "footnote": "구성원의 브랜드는 본인의 브랜드와 팀의 브랜드를 합친 것입니다.",
+      "noTeam": "팀 없음",
+      "memberTeamLabel": "{name} 님의 팀",
+      "memberTeamChanged": "팀을 업데이트했습니다",
+      "locked": {
+        "title": "팀은 Enterprise 및 에이전시 요금제에서 제공됩니다.",
+        "text": "사람들을 그룹으로 묶고 팀마다 브랜드를 주세요.",
+        "cta": "요금제 비교"
+      },
+      "editor": {
+        "newTitle": "새 팀",
+        "editTitle": "팀 편집",
+        "description": "팀 이름을 정하고 브랜드와 구성원을 고르세요.",
+        "name": "이름",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "구성원은 자신의 브랜드에 더해 이 브랜드들을 봅니다.",
+        "members": "구성원",
+        "noMembers": "아직 아무도 없습니다.",
+        "addPeople": "사람 추가",
+        "removeMember": "{name} 님을 팀에서 빼기",
+        "inTeam": "현재 {team}",
+        "oneTeam": "한 사람은 한 번에 한 팀에만 속합니다. 추가하면 현재 팀에서 빠집니다.",
+        "deleteConfirm": "{name} 팀을 삭제할까요? 구성원 {count}명은 자신의 브랜드는 유지하지만 팀의 브랜드는 잃습니다.",
+        "delete": "팀 삭제",
+        "cancel": "취소",
+        "save": "저장",
+        "create": "팀 만들기",
+        "created": "팀을 만들었습니다",
+        "saved": "팀을 저장했습니다",
+        "deleted": "팀을 삭제했습니다",
+        "failed": "팀을 저장하지 못했습니다. 다시 시도해 주세요."
+      },
+      "errors": {
+        "invalid": "팀 이름과 브랜드를 확인하세요.",
+        "name_taken": "같은 이름의 팀이 이미 있습니다.",
+        "limit": "워크스페이스에는 팀을 최대 50개까지 만들 수 있습니다.",
+        "not_found": "이 팀은 더 이상 없습니다. 페이지를 새로고침하세요.",
+        "plan": "팀은 Enterprise 및 에이전시 요금제에서 제공됩니다.",
+        "no_brands": "브랜드를 하나 이상 고르세요.",
+        "member_not_found": "이 사람은 더 이상 워크스페이스에 없습니다."
       }
     },
     "teamErrors": {

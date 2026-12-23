@@ -49,6 +49,9 @@ function seed(db: FakeSupabase) {
     ],
     profiles: [{ id: PERSON, organization_id: ORG, role: 'manager', brand_scope: 'all' }],
     member_brands: [],
+    team_members: [],
+    teams: [],
+    team_brands: [],
   });
   db.rpcs.can_access_brand = ({ p_brand_id, p_user_id }) => {
     const brand = db.tables.brands.find((b) => b.id === p_brand_id);
@@ -293,5 +296,38 @@ describe('brandReaders', () => {
   it('throws on a read that fails', async () => {
     fake.db.failures.profiles = { message: 'timeout' };
     await expect(brandReaders(ORG, [BRAND])).rejects.toThrow(/timeout/);
+  });
+});
+
+describe('a team’s brands (00672)', () => {
+  const TEAM = '55555555-5555-4555-8555-555555555555';
+  const team = (scope: 'all' | 'selected', brandIds: string[] = []) => {
+    fake.db.tables.teams = [{ id: TEAM, organization_id: ORG, brand_scope: scope }];
+    fake.db.tables.team_brands = brandIds.map((brand_id) => ({
+      team_id: TEAM,
+      organization_id: ORG,
+      brand_id,
+    }));
+    fake.db.tables.team_members = [{ user_id: PERSON, team_id: TEAM, organization_id: ORG }];
+  };
+
+  it('adds the team’s brands to a Selected-brands person’s, with their own and the demo brand', async () => {
+    person({ brand_scope: 'selected' });
+    share(BRAND);
+    team('selected', [SHARED]);
+    expect(new Set(await readBrandAccess(PERSON, ORG))).toEqual(new Set([BRAND, SHARED, DEMO]));
+  });
+
+  it('gives All brands through a team with All brands', async () => {
+    person({ brand_scope: 'selected' });
+    team('all');
+    expect(await readBrandAccess(PERSON, ORG)).toBe('all');
+  });
+
+  it('counts the team in brandReaders', async () => {
+    person({ brand_scope: 'selected' });
+    team('selected', [SHARED]);
+    const readers = await brandReaders(ORG, [BRAND, SHARED]);
+    expect(readers.get(PERSON)).toEqual(new Set([SHARED]));
   });
 });

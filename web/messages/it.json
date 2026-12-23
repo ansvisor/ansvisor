@@ -600,7 +600,8 @@
       "changeTags": "La modifica dei tag richiede un piano",
       "removeTags": "La rimozione dei tag richiede un piano",
       "addActions": "Aggiungere azioni richiede un piano",
-      "setFrequency": "Per cambiare la frequenza serve un piano"
+      "setFrequency": "Per cambiare la frequenza serve un piano",
+      "changeTeams": "Per modificare i team serve un piano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mese, con fatturazione annuale",
@@ -22609,7 +22610,8 @@
       "label": "Viste del team",
       "members": "Membri",
       "roles": "Ruoli e permessi",
-      "requests": "Richieste"
+      "requests": "Richieste",
+      "teams": "Team"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -22867,7 +22869,12 @@
           "brand_access_changed": "Ha modificato l’accesso ai brand di {member}",
           "custom_role_created": "Ha creato un ruolo personalizzato",
           "custom_role_updated": "Ha modificato un ruolo personalizzato",
-          "custom_role_deleted": "Ha eliminato un ruolo personalizzato"
+          "custom_role_deleted": "Ha eliminato un ruolo personalizzato",
+          "team_created": "Ha creato un team",
+          "team_updated": "Ha modificato un team",
+          "team_deleted": "Ha eliminato un team",
+          "member_team_joined": "Ha aggiunto {member} a un team",
+          "member_team_left": "Ha tolto {member} dal suo team"
         },
         "brand": {
           "created": "Ha creato un brand",
@@ -24878,6 +24885,63 @@
         "limit": "Un workspace ha al massimo 20 ruoli personalizzati.",
         "not_found": "Questo ruolo non esiste più. Ricarica la pagina.",
         "plan": "I ruoli personalizzati sono inclusi nei piani Enterprise e agenzia."
+      }
+    },
+    "teams": {
+      "title": "Team",
+      "lead": "Un team dà alle sue persone i suoi brand, oltre ai loro.",
+      "leadOne": "Una persona è in un solo team alla volta. Solo gli Admin creano i team e vi aggiungono persone.",
+      "newTeam": "Nuovo team",
+      "edit": "Modifica",
+      "empty": "Ancora nessun team. Creane uno per dare gli stessi brand a un gruppo di persone.",
+      "emptyNotAdmin": "Ancora nessun team. Un Admin può crearli.",
+      "columns": {
+        "team": "Team",
+        "members": "Membri",
+        "brands": "Brand"
+      },
+      "noTeamRow": "Persone senza team",
+      "ownBrands": "I loro brand",
+      "footnote": "I brand di un membro sono i suoi più quelli del suo team.",
+      "noTeam": "Nessun team",
+      "memberTeamLabel": "Team di {name}",
+      "memberTeamChanged": "Team aggiornato",
+      "locked": {
+        "title": "I team sono inclusi nei piani Enterprise e per agenzie.",
+        "text": "Raggruppa le persone e dai a ogni team i suoi brand.",
+        "cta": "Confronta i piani"
+      },
+      "editor": {
+        "newTitle": "Nuovo team",
+        "editTitle": "Modifica team",
+        "description": "Dai un nome al team, scegli i suoi brand e chi ne fa parte.",
+        "name": "Nome",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "Le sue persone vedono questi brand oltre ai loro.",
+        "members": "Membri",
+        "noMembers": "Ancora nessuno.",
+        "addPeople": "Aggiungi persone",
+        "removeMember": "Togli {name} dal team",
+        "inTeam": "ora in {team}",
+        "oneTeam": "Una persona è in un solo team alla volta: aggiungerla la toglie dal team attuale.",
+        "deleteConfirm": "Eliminare {name}? {count, plural, one {Il suo # membro mantiene i propri brand ma perde quelli del team.} other {I suoi # membri mantengono i propri brand ma perdono quelli del team.}}",
+        "delete": "Elimina team",
+        "cancel": "Annulla",
+        "save": "Salva",
+        "create": "Crea team",
+        "created": "Team creato",
+        "saved": "Team salvato",
+        "deleted": "Team eliminato",
+        "failed": "Impossibile salvare il team. Riprova."
+      },
+      "errors": {
+        "invalid": "Controlla il nome e i brand del team.",
+        "name_taken": "Esiste già un team con questo nome.",
+        "limit": "Uno spazio di lavoro può avere fino a 50 team.",
+        "not_found": "Questo team non c’è più. Ricarica la pagina.",
+        "plan": "I team sono inclusi nei piani Enterprise e per agenzie.",
+        "no_brands": "Scegli almeno un brand.",
+        "member_not_found": "Questa persona non è più nello spazio di lavoro."
       }
     },
     "teamErrors": {

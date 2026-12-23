@@ -600,7 +600,8 @@
       "changeTags": "Das Ändern von Tags erfordert ein Abo",
       "removeTags": "Das Entfernen von Tags erfordert ein Abo",
       "addActions": "Aktionen hinzufügen erfordert einen Plan",
-      "setFrequency": "Zum Ändern der Häufigkeit ist ein Plan nötig"
+      "setFrequency": "Zum Ändern der Häufigkeit ist ein Plan nötig",
+      "changeTeams": "Für das Ändern von Teams ist ein Tarif erforderlich"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -22610,7 +22611,8 @@
       "label": "Team-Ansichten",
       "members": "Mitglieder",
       "roles": "Rollen & Rechte",
-      "requests": "Anfragen"
+      "requests": "Anfragen",
+      "teams": "Teams"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -22868,7 +22870,12 @@
           "brand_access_changed": "Den Markenzugriff von {member} geändert",
           "custom_role_created": "Hat eine benutzerdefinierte Rolle erstellt",
           "custom_role_updated": "Hat eine benutzerdefinierte Rolle geändert",
-          "custom_role_deleted": "Hat eine benutzerdefinierte Rolle gelöscht"
+          "custom_role_deleted": "Hat eine benutzerdefinierte Rolle gelöscht",
+          "team_created": "Hat ein Team erstellt",
+          "team_updated": "Hat ein Team geändert",
+          "team_deleted": "Hat ein Team gelöscht",
+          "member_team_joined": "Hat {member} einem Team zugeordnet",
+          "member_team_left": "Hat {member} aus dem Team genommen"
         },
         "brand": {
           "created": "Eine Marke angelegt",
@@ -24879,6 +24886,63 @@
         "limit": "Ein Workspace hat höchstens 20 benutzerdefinierte Rollen.",
         "not_found": "Diese Rolle gibt es nicht mehr. Laden Sie die Seite neu.",
         "plan": "Benutzerdefinierte Rollen gibt es mit Enterprise- und Agenturplänen."
+      }
+    },
+    "teams": {
+      "title": "Teams",
+      "lead": "Ein Team gibt seinen Mitgliedern seine Marken, zusätzlich zu ihren eigenen.",
+      "leadOne": "Eine Person ist jeweils in einem Team. Nur Admins erstellen Teams und ordnen Personen zu.",
+      "newTeam": "Neues Team",
+      "edit": "Bearbeiten",
+      "empty": "Noch keine Teams. Erstellen Sie eines, um mehreren Personen dieselben Marken zu geben.",
+      "emptyNotAdmin": "Noch keine Teams. Ein Admin kann sie erstellen.",
+      "columns": {
+        "team": "Team",
+        "members": "Mitglieder",
+        "brands": "Marken"
+      },
+      "noTeamRow": "Personen ohne Team",
+      "ownBrands": "Ihre eigenen Marken",
+      "footnote": "Die Marken eines Mitglieds sind seine eigenen plus die seines Teams.",
+      "noTeam": "Kein Team",
+      "memberTeamLabel": "Team von {name}",
+      "memberTeamChanged": "Team aktualisiert",
+      "locked": {
+        "title": "Teams gibt es in Enterprise- und Agenturtarifen.",
+        "text": "Gruppieren Sie Personen und geben Sie jedem Team seine Marken.",
+        "cta": "Pläne vergleichen"
+      },
+      "editor": {
+        "newTitle": "Neues Team",
+        "editTitle": "Team bearbeiten",
+        "description": "Benennen Sie das Team und wählen Sie seine Marken und Mitglieder.",
+        "name": "Name",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "Seine Mitglieder sehen diese Marken zusätzlich zu ihren eigenen.",
+        "members": "Mitglieder",
+        "noMembers": "Noch niemand.",
+        "addPeople": "Personen hinzufügen",
+        "removeMember": "{name} aus dem Team nehmen",
+        "inTeam": "jetzt in {team}",
+        "oneTeam": "Eine Person ist jeweils in einem Team: Wer hinzugefügt wird, verlässt sein bisheriges Team.",
+        "deleteConfirm": "{name} löschen? {count, plural, one {# Mitglied behält seine eigenen Marken, verliert aber die des Teams.} other {# Mitglieder behalten ihre eigenen Marken, verlieren aber die des Teams.}}",
+        "delete": "Team löschen",
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "create": "Team erstellen",
+        "created": "Team erstellt",
+        "saved": "Team gespeichert",
+        "deleted": "Team gelöscht",
+        "failed": "Das Team konnte nicht gespeichert werden. Versuchen Sie es erneut."
+      },
+      "errors": {
+        "invalid": "Prüfen Sie den Namen und die Marken des Teams.",
+        "name_taken": "Ein Team mit diesem Namen gibt es schon.",
+        "limit": "Ein Workspace kann bis zu 50 Teams haben.",
+        "not_found": "Dieses Team gibt es nicht mehr. Laden Sie die Seite neu.",
+        "plan": "Teams gibt es in Enterprise- und Agenturtarifen.",
+        "no_brands": "Wählen Sie mindestens eine Marke.",
+        "member_not_found": "Diese Person ist nicht mehr im Workspace."
       }
     },
     "teamErrors": {

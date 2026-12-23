@@ -606,7 +606,8 @@
       "changeTags": "Changing tags needs a plan",
       "removeTags": "Removing tags needs a plan",
       "addActions": "Adding actions needs a plan",
-      "setFrequency": "Changing the frequency needs a plan"
+      "setFrequency": "Changing the frequency needs a plan",
+      "changeTeams": "Changing teams needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -22499,7 +22500,8 @@
       "label": "Team views",
       "members": "Members",
       "roles": "Roles & permissions",
-      "requests": "Requests"
+      "requests": "Requests",
+      "teams": "Teams"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -22757,7 +22759,12 @@
           "brand_access_changed": "Changed {member}’s brand access",
           "custom_role_created": "Created a custom role",
           "custom_role_updated": "Changed a custom role",
-          "custom_role_deleted": "Deleted a custom role"
+          "custom_role_deleted": "Deleted a custom role",
+          "team_created": "Created a team",
+          "team_updated": "Changed a team",
+          "team_deleted": "Deleted a team",
+          "member_team_joined": "Put {member} in a team",
+          "member_team_left": "Took {member} out of their team"
         },
         "brand": {
           "created": "Created a brand",
@@ -24773,6 +24780,63 @@
         "limit": "A workspace has at most 20 custom roles.",
         "not_found": "This role no longer exists. Reload the page.",
         "plan": "Custom roles come with Enterprise and agency plans."
+      }
+    },
+    "teams": {
+      "title": "Teams",
+      "lead": "A team gives its people its brands, on top of their own.",
+      "leadOne": "A person is in one team at a time. Only Admins make teams and put people in them.",
+      "newTeam": "New team",
+      "edit": "Edit",
+      "empty": "No teams yet. Make one to give a group of people the same brands.",
+      "emptyNotAdmin": "No teams yet. An Admin can make them.",
+      "columns": {
+        "team": "Team",
+        "members": "Members",
+        "brands": "Brands"
+      },
+      "noTeamRow": "People without a team",
+      "ownBrands": "Their own brands",
+      "footnote": "A member’s brands are their own plus their team’s.",
+      "noTeam": "No team",
+      "memberTeamLabel": "{name}’s team",
+      "memberTeamChanged": "Team updated",
+      "locked": {
+        "title": "Teams come with Enterprise and agency plans.",
+        "text": "Group people and give each team its brands.",
+        "cta": "Compare plans"
+      },
+      "editor": {
+        "newTitle": "New team",
+        "editTitle": "Edit team",
+        "description": "Name the team, choose its brands and who is in it.",
+        "name": "Name",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "Its people see these brands on top of their own.",
+        "members": "Members",
+        "noMembers": "No one yet.",
+        "addPeople": "Add people",
+        "removeMember": "Take {name} out of the team",
+        "inTeam": "now in {team}",
+        "oneTeam": "A person is in one team at a time: adding someone moves them out of their current team.",
+        "deleteConfirm": "Delete {name}? {count, plural, one {Its # member keeps their own brands but loses the team’s.} other {Its # members keep their own brands but lose the team’s.}}",
+        "delete": "Delete team",
+        "cancel": "Cancel",
+        "save": "Save",
+        "create": "Create team",
+        "created": "Team created",
+        "saved": "Team saved",
+        "deleted": "Team deleted",
+        "failed": "Couldn’t save the team. Try again."
+      },
+      "errors": {
+        "invalid": "Check the team’s name and brands.",
+        "name_taken": "A team with this name already exists.",
+        "limit": "A workspace can have up to 50 teams.",
+        "not_found": "This team is no longer there. Reload the page.",
+        "plan": "Teams come with Enterprise and agency plans.",
+        "no_brands": "Choose at least one brand.",
+        "member_not_found": "This person is no longer in the workspace."
       }
     },
     "teamErrors": {

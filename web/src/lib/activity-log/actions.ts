@@ -15,6 +15,11 @@ export const ACTIVITY_AREAS = {
     'team.custom_role_created',
     'team.custom_role_updated',
     'team.custom_role_deleted',
+    // Teams (00670, 00672): made, changed, deleted, and who is in which.
+    'team.team_created',
+    'team.team_updated',
+    'team.team_deleted',
+    'team.member_team_changed',
   ],
   brand: [
     'brand.created',
@@ -39,6 +44,7 @@ export type ActivityTargetType =
   | 'member'
   | 'invitation'
   | 'custom_role'
+  | 'team'
   | 'brand'
   | 'prompt'
   | 'draft'

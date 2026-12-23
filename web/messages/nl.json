@@ -600,7 +600,8 @@
       "changeTags": "Voor het wijzigen van tags is een abonnement vereist",
       "removeTags": "Voor het verwijderen van tags is een abonnement vereist",
       "addActions": "Acties toevoegen vereist een abonnement",
-      "setFrequency": "Voor het wijzigen van de frequentie is een abonnement nodig"
+      "setFrequency": "Voor het wijzigen van de frequentie is een abonnement nodig",
+      "changeTeams": "Voor het wijzigen van teams is een abonnement nodig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -22600,7 +22601,8 @@
       "label": "Teamweergaven",
       "members": "Leden",
       "roles": "Rollen en rechten",
-      "requests": "Verzoeken"
+      "requests": "Verzoeken",
+      "teams": "Teams"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -22858,7 +22860,12 @@
           "brand_access_changed": "Heeft de merktoegang van {member} gewijzigd",
           "custom_role_created": "Heeft een aangepaste rol gemaakt",
           "custom_role_updated": "Heeft een aangepaste rol gewijzigd",
-          "custom_role_deleted": "Heeft een aangepaste rol verwijderd"
+          "custom_role_deleted": "Heeft een aangepaste rol verwijderd",
+          "team_created": "Heeft een team gemaakt",
+          "team_updated": "Heeft een team gewijzigd",
+          "team_deleted": "Heeft een team verwijderd",
+          "member_team_joined": "Heeft {member} aan een team toegevoegd",
+          "member_team_left": "Heeft {member} uit het team gehaald"
         },
         "brand": {
           "created": "Heeft een merk aangemaakt",
@@ -24869,6 +24876,63 @@
         "limit": "Een workspace heeft maximaal 20 aangepaste rollen.",
         "not_found": "Deze rol bestaat niet meer. Laad de pagina opnieuw.",
         "plan": "Aangepaste rollen horen bij Enterprise- en bureauplannen."
+      }
+    },
+    "teams": {
+      "title": "Teams",
+      "lead": "Een team geeft zijn mensen zijn merken, naast hun eigen merken.",
+      "leadOne": "Iemand zit in één team tegelijk. Alleen Admins maken teams en voegen mensen toe.",
+      "newTeam": "Nieuw team",
+      "edit": "Bewerken",
+      "empty": "Nog geen teams. Maak er een om een groep mensen dezelfde merken te geven.",
+      "emptyNotAdmin": "Nog geen teams. Een Admin kan ze maken.",
+      "columns": {
+        "team": "Team",
+        "members": "Leden",
+        "brands": "Merken"
+      },
+      "noTeamRow": "Mensen zonder team",
+      "ownBrands": "Hun eigen merken",
+      "footnote": "De merken van een lid zijn hun eigen merken plus die van hun team.",
+      "noTeam": "Geen team",
+      "memberTeamLabel": "Team van {name}",
+      "memberTeamChanged": "Team bijgewerkt",
+      "locked": {
+        "title": "Teams horen bij Enterprise- en bureau-abonnementen.",
+        "text": "Groepeer mensen en geef elk team zijn merken.",
+        "cta": "Abonnementen vergelijken"
+      },
+      "editor": {
+        "newTitle": "Nieuw team",
+        "editTitle": "Team bewerken",
+        "description": "Geef het team een naam en kies de merken en wie erin zit.",
+        "name": "Naam",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "De mensen in het team zien deze merken naast hun eigen merken.",
+        "members": "Leden",
+        "noMembers": "Nog niemand.",
+        "addPeople": "Mensen toevoegen",
+        "removeMember": "{name} uit het team halen",
+        "inTeam": "nu in {team}",
+        "oneTeam": "Iemand zit in één team tegelijk: wie je toevoegt, verlaat zijn huidige team.",
+        "deleteConfirm": "{name} verwijderen? {count, plural, one {Het # lid houdt de eigen merken, maar verliest die van het team.} other {De # leden houden hun eigen merken, maar verliezen die van het team.}}",
+        "delete": "Team verwijderen",
+        "cancel": "Annuleren",
+        "save": "Opslaan",
+        "create": "Team maken",
+        "created": "Team gemaakt",
+        "saved": "Team opgeslagen",
+        "deleted": "Team verwijderd",
+        "failed": "Het team kon niet worden opgeslagen. Probeer het opnieuw."
+      },
+      "errors": {
+        "invalid": "Controleer de naam en merken van het team.",
+        "name_taken": "Er bestaat al een team met deze naam.",
+        "limit": "Een werkruimte kan maximaal 50 teams hebben.",
+        "not_found": "Dit team bestaat niet meer. Laad de pagina opnieuw.",
+        "plan": "Teams horen bij Enterprise- en bureau-abonnementen.",
+        "no_brands": "Kies minstens één merk.",
+        "member_not_found": "Deze persoon zit niet meer in de werkruimte."
       }
     },
     "teamErrors": {

@@ -605,7 +605,8 @@
       "changeTags": "Etiketleri değiştirmek bir plan gerektirir",
       "removeTags": "Etiketleri kaldırmak bir plan gerektirir",
       "addActions": "Aksiyon eklemek için bir plan gerekir",
-      "setFrequency": "Sıklığı değiştirmek için bir plan gerekir"
+      "setFrequency": "Sıklığı değiştirmek için bir plan gerekir",
+      "changeTeams": "Ekipleri değiştirmek için bir plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -22764,7 +22765,8 @@
       "label": "Ekip görünümleri",
       "members": "Üyeler",
       "roles": "Roller ve izinler",
-      "requests": "İstekler"
+      "requests": "İstekler",
+      "teams": "Ekipler"
     },
     "chatSettings": "Sohbet",
     "brandsSection": {
@@ -23022,7 +23024,12 @@
           "brand_access_changed": "{member} için marka erişimini değiştirdi",
           "custom_role_created": "Özel rol oluşturdu",
           "custom_role_updated": "Özel rolü değiştirdi",
-          "custom_role_deleted": "Özel rolü sildi"
+          "custom_role_deleted": "Özel rolü sildi",
+          "team_created": "Ekip oluşturdu",
+          "team_updated": "Ekibi değiştirdi",
+          "team_deleted": "Ekibi sildi",
+          "member_team_joined": "{member} kişisini bir ekibe ekledi",
+          "member_team_left": "{member} kişisini ekibinden çıkardı"
         },
         "brand": {
           "created": "Bir marka oluşturdu",
@@ -25033,6 +25040,63 @@
         "limit": "Bir çalışma alanında en fazla 20 özel rol olabilir.",
         "not_found": "Bu rol artık yok. Sayfayı yenileyin.",
         "plan": "Özel roller Enterprise ve ajans planlarıyla gelir."
+      }
+    },
+    "teams": {
+      "title": "Ekipler",
+      "lead": "Bir ekip, üyelerine kendi markalarına ek olarak ekibin markalarını verir.",
+      "leadOne": "Bir kişi aynı anda tek bir ekipte olur. Ekipleri yalnızca Admin'ler oluşturur ve kişileri ekiplere ekler.",
+      "newTeam": "Yeni ekip",
+      "edit": "Düzenle",
+      "empty": "Henüz ekip yok. Bir grup kişiye aynı markaları vermek için bir ekip oluşturun.",
+      "emptyNotAdmin": "Henüz ekip yok. Bir Admin oluşturabilir.",
+      "columns": {
+        "team": "Ekip",
+        "members": "Üyeler",
+        "brands": "Markalar"
+      },
+      "noTeamRow": "Ekibi olmayanlar",
+      "ownBrands": "Kendi markaları",
+      "footnote": "Bir üyenin markaları, kendi markaları ile ekibinin markalarıdır.",
+      "noTeam": "Ekip yok",
+      "memberTeamLabel": "{name} kişisinin ekibi",
+      "memberTeamChanged": "Ekip güncellendi",
+      "locked": {
+        "title": "Ekipler Enterprise ve ajans planlarında var.",
+        "text": "Kişileri gruplayın ve her ekibe kendi markalarını verin.",
+        "cta": "Planları karşılaştır"
+      },
+      "editor": {
+        "newTitle": "Yeni ekip",
+        "editTitle": "Ekibi düzenle",
+        "description": "Ekibe bir ad verin, markalarını ve üyelerini seçin.",
+        "name": "Ad",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "Üyeleri bu markaları kendi markalarına ek olarak görür.",
+        "members": "Üyeler",
+        "noMembers": "Henüz kimse yok.",
+        "addPeople": "Kişi ekle",
+        "removeMember": "{name} kişisini ekipten çıkar",
+        "inTeam": "şu an {team} ekibinde",
+        "oneTeam": "Bir kişi aynı anda tek bir ekipte olur: birini eklemek onu mevcut ekibinden çıkarır.",
+        "deleteConfirm": "{name} silinsin mi? {count, plural, one {# üyesi} other {# üyesi}} kendi markalarını korur ama ekibin markalarını kaybeder.",
+        "delete": "Ekibi sil",
+        "cancel": "Vazgeç",
+        "save": "Kaydet",
+        "create": "Ekip oluştur",
+        "created": "Ekip oluşturuldu",
+        "saved": "Ekip kaydedildi",
+        "deleted": "Ekip silindi",
+        "failed": "Ekip kaydedilemedi. Tekrar deneyin."
+      },
+      "errors": {
+        "invalid": "Ekibin adını ve markalarını kontrol edin.",
+        "name_taken": "Bu adda bir ekip zaten var.",
+        "limit": "Bir çalışma alanında en fazla 50 ekip olabilir.",
+        "not_found": "Bu ekip artık yok. Sayfayı yenileyin.",
+        "plan": "Ekipler Enterprise ve ajans planlarında var.",
+        "no_brands": "En az bir marka seçin.",
+        "member_not_found": "Bu kişi artık çalışma alanında değil."
       }
     },
     "teamErrors": {

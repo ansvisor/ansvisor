@@ -60,6 +60,15 @@ const customRoles = vi.hoisted(() => ({
   deleteCustomRole: vi.fn(),
 }));
 vi.mock('@/lib/actions/custom-roles', () => customRoles);
+// Teams (00670, 00672): the Teams tab and Members' Team column.
+const teams = vi.hoisted(() => ({
+  listTeams: vi.fn(),
+  createTeam: vi.fn(),
+  updateTeam: vi.fn(),
+  deleteTeam: vi.fn(),
+  setMemberTeam: vi.fn(),
+}));
+vi.mock('@/lib/actions/teams', () => teams);
 const planContext = vi.hoisted(() => ({ isCloud: false }));
 vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => planContext }));
 vi.mock('@/i18n/navigation', () => ({
@@ -130,6 +139,7 @@ beforeEach(() => {
   team.removeMember.mockResolvedValue(undefined);
   team.revokeInvitation.mockResolvedValue(undefined);
   customRoles.listCustomRoles.mockResolvedValue({ roles: [], available: false, canManage: true });
+  teams.listTeams.mockResolvedValue({ teams: [], available: false, canManage: true });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -443,6 +453,8 @@ describe('TeamSection: Team & access tabs', () => {
     expect([...container.querySelectorAll('[role="tab"]')].map((t) => t.textContent)).toEqual([
       'Members2',
       'Roles & permissions',
+      // On a plan without teams too, with the plan's lock.
+      'Teams',
       'Requests2',
     ]);
     expect(tab('Members')?.getAttribute('aria-selected')).toBe('true');
@@ -806,5 +818,89 @@ describe('TeamSection: custom roles (00670)', () => {
       .querySelector('[data-member="u2"]')!
       .querySelector('[aria-label="Role"]')!;
     expect(picker.textContent).toContain('Content editor');
+  });
+});
+
+describe('TeamSection: teams (00670, 00672)', () => {
+  const EMEA = {
+    id: 't1',
+    name: 'EMEA',
+    brands: { scope: 'selected', brandIds: ['b1'] },
+    memberIds: ['u2'],
+  };
+  beforeEach(() => {
+    access.listRoleMembers.mockResolvedValue({ ok: true, members: [] });
+    teams.listTeams.mockResolvedValue({ teams: [EMEA], available: true, canManage: true });
+  });
+  const tab = (name: string) =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) =>
+      t.textContent?.startsWith(name),
+    );
+
+  it('lists the teams with their people and brands, and everyone without one', async () => {
+    await render(false, true);
+    expect(tab('Teams')?.textContent).toBe('Teams1');
+    await click(tab('Teams'));
+    const row = container.querySelector('[data-team="t1"]')!;
+    expect(row.textContent).toContain('EMEA');
+    expect(row.textContent).toContain('1 brand');
+    expect(container.querySelector('[data-slot="teams"]')?.textContent).toContain(
+      'People without a team1Their own brands',
+    );
+  });
+
+  it('shows each member’s team in Members, an Admin’s picker for it', async () => {
+    await render(false, true);
+    const picker = container
+      .querySelector('[data-member="u2"]')!
+      .querySelector('[aria-label="Bob’s team"]');
+    expect(picker?.textContent).toContain('EMEA');
+  });
+
+  it('makes a team with the brands picked', async () => {
+    teams.createTeam.mockResolvedValue({
+      team: { id: 't2', name: 'SEO', brands: { scope: 'all', brandIds: [] }, memberIds: [] },
+    });
+    await render(false, true);
+    await click(tab('Teams'));
+    await click(byText('New team'));
+    const name = document.querySelector<HTMLInputElement>('#team-name')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(name, 'SEO');
+      name.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    // Selected brands with none picked: nothing to save yet.
+    expect(byText('Create team')).toHaveProperty('disabled', true);
+    await click(
+      [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((r) =>
+        r.textContent?.startsWith('All brands'),
+      ),
+    );
+    await click(byText('Create team'));
+    expect(teams.createTeam).toHaveBeenCalledWith({
+      name: 'SEO',
+      brands: { scope: 'all', brandIds: [] },
+    });
+    expect(teams.setMemberTeam).not.toHaveBeenCalled();
+    expect(teams.listTeams).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens the upgrade dialog for New team on a read-only workspace', async () => {
+    await render(true, true);
+    await click(tab('Teams'));
+    await click(byText('New team'));
+    expect(openUpgrade).toHaveBeenLastCalledWith('Changing teams needs a plan');
+    expect(dialog()).toBeNull();
+  });
+
+  it('shows the plan’s lock, and no Team column, on a plan without teams', async () => {
+    teams.listTeams.mockResolvedValue({ teams: [], available: false, canManage: true });
+    await render(false, true);
+    expect(container.querySelector('[aria-label="Bob’s team"]')).toBeNull();
+    await click(tab('Teams'));
+    expect(container.querySelector('[data-slot="teams-locked"]')?.textContent).toContain(
+      'Teams come with Enterprise and agency plans.',
+    );
+    expect(byText('New team')).toBeUndefined();
   });
 });
