@@ -980,7 +980,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -1004,7 +1004,7 @@
         },
         {
           "heading": "Waiting for you and Where you stand",
-          "text": "Under the loop strip sit two cards (stacked on a narrow screen):\n\n- **Waiting for you**: this brand's agent work waiting for your OK, drafts waiting for your review (whoever wrote them, linked to **Library › In review**), tasks due today or overdue, weekly reminders, and for admins and managers, tasks in **Needs review** and new prompt ideas from Search Console or Analytics. Sections off your menu are left out.\n- **Where you stand**: your Visibility score out of 100 from the latest run, dated, its change since the run before, your rank among primary rivals (marked **Direct competitor**) or, with none marked, competitors named in 10+ prompts, and the gap to the next brand. Before a score is in, it says so.\n\nEach card keeps its place and fills in once its own data is in. To ask about any of it, use **Ask Chat** in the header, on every page."
+          "text": "Under the loop strip sit two cards (stacked on a narrow screen):\n\n- **Waiting for you**: this brand's agent work waiting for your OK, drafts waiting for your review (whoever wrote them, linked to **Library › In review**), tasks due today or overdue, weekly reminders, and for admins and managers, tasks in **Needs review** and new prompt ideas from Search Console or Analytics. Sections off your menu are left out.\n- **Where you stand**: your Visibility score out of 100 from the latest run, dated, its change since the run before, your rank among primary rivals (marked **Direct competitor**) or, with none marked, competitors named in 10+ prompts, and the gap to the next brand. Before a score is in, it says so.\n\nEach card keeps its place and fills in once its own data is in. To ask about any of it, use **Ask Ansvisor** in the header, on every page."
         },
         {
           "heading": "A paused brand, or no new run",
@@ -2226,7 +2226,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -2254,7 +2254,7 @@
         },
         {
           "heading": "Chat beside any page",
-          "text": "On most pages **Ask Chat** sits at the top right, next to the AI usage meter. Click it, or press **Ctrl J** (**⌘J** on a Mac), to open Chat in a panel on the right without leaving the page. Press it again, or click **✕**, to close the panel: the page stays exactly as you left it.\n\nAt the top of the panel, start a **New chat**, open a recent one from **Chat history**, or pick **Compact**, **Wide** or **Full screen**. The panel keeps the size you picked. On a wide screen the page moves aside so nothing is covered; on a smaller screen the panel opens over the page."
+          "text": "On most pages **Ask Ansvisor** sits at the top right, next to the AI usage meter. Click it, or press **Ctrl J** (**⌘J** on a Mac), to open Chat in a panel on the right without leaving the page. Press it again, or click **✕**, to close the panel: the page stays exactly as you left it.\n\nAt the top of the panel, start a **New chat**, open a recent one from **Chat history**, or pick **Compact**, **Wide** or **Full screen**. The panel keeps the size you picked. On a wide screen the page moves aside so nothing is covered; on a smaller screen the panel opens over the page."
         },
         {
           "heading": "What the panel looks at",
@@ -2562,7 +2562,7 @@
         "run mode default"
       ],
       "plan": "all",
-      "updated": "2026-11-16",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -2598,7 +2598,7 @@
         },
         {
           "heading": "Chat on every page",
-          "text": "**Open Chat on every page** shows or hides **Ask Chat** with Ctrl J in each page's header."
+          "text": "**Open Chat on every page** shows or hides **Ask Ansvisor** with Ctrl J in each page's header."
         },
         {
           "heading": "Product tour",
@@ -3812,7 +3812,7 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -3856,7 +3856,7 @@
         },
         {
           "heading": "Where they win and where you win",
-          "text": "- **Where Acme wins**, named after the competitor, lists up to 10 prompt and platform combinations where the competitor scores higher, grouped by prompt, the widest gap first.\n- **Where you win** lists up to 10 where you score higher, your biggest lead first.\n\nA prompt with several platforms opens to show each one.\n\nEach gap has two next steps. **Create action** opens Chat beside the page with a request to send the gap to the Action Center; Chat writes its tasks, checks for an action that already covers it and asks before creating it. **Ask Chat** asks why the competitor is ahead there and what to change first. Both wait in Chat's box for you to send."
+          "text": "- **Where Acme wins**, named after the competitor, lists up to 10 prompt and platform combinations where the competitor scores higher, grouped by prompt, the widest gap first.\n- **Where you win** lists up to 10 where you score higher, your biggest lead first.\n\nA prompt with several platforms opens to show each one.\n\nEach gap has two next steps. **Create action** opens Chat beside the page with a request to send the gap to the Action Center; Chat writes its tasks, checks for an action that already covers it and asks before creating it. **Ask Ansvisor** asks why the competitor is ahead there and what to change first. Both wait in Chat's box for you to send."
         },
         {
           "heading": "Prompt-by-Prompt Comparison",
@@ -4138,7 +4138,7 @@
         "finish a page"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -4190,7 +4190,7 @@
         },
         {
           "heading": "Chat beside the page",
-          "text": "With Chat on, **Chat** is the side panel's first tab. A page Chat made opens on it and continues that chat: \"Continued from your chat\". Otherwise it continues the chat you last had here about the page, or starts one. **Ctrl J** opens it.\n\nThe Content Agent leaves suggestions in the page, labelled \"Content Agent · from your chat\", with the same guards as Fix open rules; the page changes only when you **Accept** one. Remove **This draft** from the box to talk about something else. The expand icon opens the chat on Chat's own page. From Chat, **Open here** opens this editor beside the conversation instead, with its chip **Page:** and the page's title in the box.\n\nSelect text in the page and **Ask Chat** beside it (**Ctrl Shift K**) quotes it in the Chat box, unsent, for you to say what to change there."
+          "text": "With Chat on, **Chat** is the side panel's first tab. A page Chat made opens on it and continues that chat: \"Continued from your chat\". Otherwise it continues the chat you last had here about the page, or starts one. **Ctrl J** opens it.\n\nThe Content Agent leaves suggestions in the page, labelled \"Content Agent · from your chat\", with the same guards as Fix open rules; the page changes only when you **Accept** one. Remove **This draft** from the box to talk about something else. The expand icon opens the chat on Chat's own page. From Chat, **Open here** opens this editor beside the conversation instead, with its chip **Page:** and the page's title in the box.\n\nSelect text in the page and **Ask Ansvisor** beside it (**Ctrl Shift K**) quotes it in the Chat box, unsent, for you to say what to change there."
         },
         {
           "heading": "Chat knows what you accepted",
@@ -5273,7 +5273,7 @@
         },
         {
           "heading": "The colours",
-          "text": "Both modes use warm tones, like ansvisor.com. Light mode has a warm stone page, an off-white menu a shade lighter, and white cards on top; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.\n\nWhen you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.\n\nEach screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves."
+          "text": "Both modes use warm tones, like ansvisor.com. Light mode has a warm stone page, an off-white menu a shade lighter, and white cards on top; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.\n\nWhen you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.\n\nEach screen has at most one main button that shines: on **Action Center › Today** it is **Ask Ansvisor**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves."
         },
         {
           "heading": "Your own brand",
@@ -7613,7 +7613,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -7665,7 +7665,7 @@
         },
         {
           "heading": "The day-six Chat tip",
-          "text": "On day six, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day six."
+          "text": "On day six, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Ansvisor** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day six."
         },
         {
           "heading": "When the free trial ends",
