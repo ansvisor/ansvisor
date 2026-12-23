@@ -3481,7 +3481,9 @@
         "stopped being cited",
         "lost citations",
         "fading pages",
-        "pages AI stopped citing"
+        "pages AI stopped citing",
+        "where it stopped",
+        "cited there now"
       ],
       "synonyms": [
         "owned earned social sources",
@@ -3555,6 +3557,10 @@
         {
           "heading": "The Decay tab",
           "text": "The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:\n\n- **Peak**: the day the page was cited most, and its citations that week.\n- **Last cited**: the last day an answer cited it.\n- **Last 30 days**: its daily citations; a dashed day had no tracking run.\n- **Decline**: how far it fell from its best week, and in how many days.\n- **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.\n\nA page counts after 5 citations on 3 days in a week. Citations are compared per answer, so fewer prompts don't count as a fall. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days."
+        },
+        {
+          "heading": "A decaying page's details",
+          "text": "Click a row on the **Decay** tab to open the page's details: its peak, last citation and decline, and its daily citations over the last 30 days.\n\n**Where it stopped** lists each prompt and platform whose answers cited the page, with the last day they did and its citations before and in the last 7 days. Where answers stopped citing it, **Cited there now** shows the page those answers cite most since, marked as yours, a competitor's or a third party's. **Still cited** means it was cited there in the last 7 days.\n\nIt reads the citations Ansvisor already stores."
         },
         {
           "heading": "Search domains and URLs",

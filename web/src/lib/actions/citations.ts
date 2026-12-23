@@ -1303,7 +1303,8 @@ export async function getCitationDecayDetail(
   url: string,
   filters: CitationsFilters,
 ): Promise<CitationDecayDetail> {
-  if (typeof url !== 'string' || !url) return { pairs: [], prompts: 0, platforms: 0, stillCited: 0 };
+  if (typeof url !== 'string' || !url)
+    return { pairs: [], prompts: 0, platforms: 0, stillCited: 0 };
   const window = decayDayWindow(filters);
   const supabase = await dbClient();
   const [ownerOf, res] = await Promise.all([
@@ -1315,7 +1316,8 @@ export async function getCitationDecayDetail(
       p_day_to: window.dayTo,
       p_models: modelFilterList(filters.platforms) ?? undefined,
       p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
-      p_prompt_ids: filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
+      p_prompt_ids:
+        filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
       p_recent_days: DECAY_WINDOW_DAYS,
     }),
   ]);
