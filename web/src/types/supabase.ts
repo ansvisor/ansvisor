@@ -6225,6 +6225,114 @@ export type Database = {
           },
         ]
       }
+      dashboard_share_links: {
+        Row: {
+          allow_csv: boolean
+          created_at: string
+          created_by: string | null
+          dashboard_id: string
+          date_policy: Json
+          expires_at: string
+          id: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          allow_csv?: boolean
+          created_at?: string
+          created_by?: string | null
+          dashboard_id: string
+          date_policy?: Json
+          expires_at: string
+          id?: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          allow_csv?: boolean
+          created_at?: string
+          created_by?: string | null
+          dashboard_id?: string
+          date_policy?: Json
+          expires_at?: string
+          id?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboard_share_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dashboard_share_links_dashboard_id_fkey"
+            columns: ["dashboard_id"]
+            isOneToOne: false
+            referencedRelation: "dashboards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dashboards: {
+        Row: {
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          filters: Json
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          visibility: string
+          widgets: Json
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          filters?: Json
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility?: string
+          widgets?: Json
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          filters?: Json
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility?: string
+          widgets?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboards_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dashboards_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dataforseo_competition_cache: {
         Row: {
           competition: string | null
