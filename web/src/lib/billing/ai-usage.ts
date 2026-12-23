@@ -91,6 +91,12 @@ export interface AiUsage {
     editorFix?: number;
     editorRewrite?: number;
     editorWrite?: number;
+    /**
+     * A keyword import's round on the plan's cap per import (#3645), at 3 and
+     * at 5 prompts a group.
+     */
+    keywordImport3?: number;
+    keywordImport5?: number;
   };
 }
 

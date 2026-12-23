@@ -14,6 +14,9 @@ import { useSyncExternalStore } from 'react';
 
 export type ChatShortcut = 'menu' | 'new' | 'search' | 'panel';
 
+/** The Chat shortcuts, in the order to show them. */
+export const CHAT_SHORTCUTS: readonly ChatShortcut[] = ['menu', 'new', 'search', 'panel'];
+
 /** Which shortcut a key press is, or null. */
 export function chatShortcutOf(event: {
   key: string;

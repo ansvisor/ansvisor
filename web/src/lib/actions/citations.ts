@@ -29,6 +29,18 @@ import {
   type YoutubePage,
   type YoutubeVideo,
 } from '@/lib/citations/youtube';
+import {
+  compareDecay,
+  dailySeries,
+  DECAY_WINDOW_DAYS,
+  decayDayWindow,
+  fillDays,
+  hasEnoughTrackingDays,
+  pageDecay,
+  type DecayDay,
+  type DecayResult,
+  type DecayWindow,
+} from '@/lib/citations/decay';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1090,6 +1102,276 @@ export async function getCitationYoutubePrompts(
   return [...prompts.values()]
     .sort((a, b) => b.answers - a.answers || a.promptText.localeCompare(b.promptText))
     .slice(0, YOUTUBE_PROMPT_LIMIT);
+}
+
+// ─── Citation decay (#3648) ───────────────────────────────────────────────────
+
+/** Who a decaying page belongs to. */
+export type CitationDecayOwner = 'you' | 'competitor' | 'other';
+
+export interface CitationDecayPage extends DecayResult {
+  url: string;
+  domain: string;
+  title: string | null;
+  owner: CitationDecayOwner;
+  /** The competitor's name, for owner 'competitor'. */
+  competitor: string | null;
+  /** Daily citations over the last 30 days of the period; null where no run. */
+  daily: (number | null)[];
+  /** The peak day's index in `daily`, or -1 when it is older. */
+  peakIndex: number;
+}
+
+export interface CitationDecay {
+  /**
+   * 'ok', or why the rule can't judge: a single-prompt filter (the daily
+   * rollups carry no prompt) or too few tracking days.
+   */
+  status: 'ok' | 'promptFilter' | 'notEnoughDays';
+  window: DecayWindow;
+  pages: CitationDecayPage[];
+  totals: {
+    pages: number;
+    yours: number;
+    /** Citations a week fewer than at each page's peak, summed. */
+    lostPerWeek: number;
+  };
+}
+
+/** Pages read for the rule: past them a page never had 5 citations to lose. */
+const DECAY_URL_LIMIT = 1000;
+
+/**
+ * Who a domain belongs to, for Decay's badges: the brand, a tracked (or
+ * merged) competitor, with its name, or anyone else.
+ */
+async function decayOwnership(
+  supabase: Awaited<ReturnType<typeof dbClient>>,
+  brandId: string,
+): Promise<(domain: string) => { owner: CitationDecayOwner; competitor: string | null }> {
+  const [{ data: brandDomainRows }, { data: competitorRows }, merged] = await Promise.all([
+    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+    supabase.from('competitors').select('name, domain').eq('brand_id', brandId),
+    mergedCompetitorDomains(supabase, brandId),
+  ]);
+  const brandDomains = (brandDomainRows ?? [])
+    .map((r) => normalizeDomain((r as { domain: string }).domain))
+    .filter(Boolean);
+  const competitors = ((competitorRows ?? []) as { name: string | null; domain: string | null }[])
+    .map((c) => ({ name: (c.name || '').trim() || null, domain: normalizeDomain(c.domain) }))
+    .filter((c) => c.domain);
+  const classifyCtx = {
+    brandDomains,
+    competitorDomains: [...competitors.map((c) => c.domain), ...merged.map(normalizeDomain)].filter(
+      Boolean,
+    ),
+  };
+  return (domain) => {
+    const category = classifyDomain(domain, classifyCtx);
+    const owner: CitationDecayOwner =
+      category === 'you' ? 'you' : category === 'competitor' ? 'competitor' : 'other';
+    const competitor =
+      owner === 'competitor'
+        ? (competitors.find((c) => domain === c.domain || domain.endsWith(`.${c.domain}`))?.name ??
+          null)
+        : null;
+    return { owner, competitor };
+  };
+}
+
+/**
+ * Citations › Decay (#3648): the cited pages whose citations fell over the
+ * period, with the day they peaked, the last day they were cited and how fast
+ * they declined. The daily rollups are read through citation_url_decay
+ * (00667), as the member: the function checks the brand is theirs. The rule
+ * (lib/citations/decay.ts) runs here. No fetching and no model.
+ */
+export async function getCitationDecay(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationDecay> {
+  const window = decayDayWindow(filters);
+  const empty = (status: CitationDecay['status']): CitationDecay => ({
+    status,
+    window,
+    pages: [],
+    totals: { pages: 0, yours: 0, lostPerWeek: 0 },
+  });
+  if (filters.promptIds && filters.promptIds.length > 0) return empty('promptFilter');
+
+  const supabase = await dbClient();
+  const [ownerOf, decayRes] = await Promise.all([
+    decayOwnership(supabase, brandId),
+    supabase.rpc('citation_url_decay', {
+      p_brand_id: brandId,
+      p_day_from: window.dayFrom,
+      p_day_to: window.dayTo,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+      p_limit: DECAY_URL_LIMIT,
+    }),
+  ]);
+  if (decayRes.error) throw new Error(decayRes.error.message);
+  const data = (decayRes.data ?? { days: [], urls: [] }) as unknown as {
+    days: DecayDay[];
+    urls: {
+      url: string;
+      domain: string;
+      title: string | null;
+      days: string[];
+      counts: number[];
+    }[];
+  };
+
+  const days = fillDays(window.dayFrom, window.dayTo, data.days ?? []);
+  if (!hasEnoughTrackingDays(days)) return empty('notEnoughDays');
+
+  const pages: CitationDecayPage[] = [];
+  for (const row of data.urls ?? []) {
+    const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
+    const decay = pageDecay(days, cited);
+    if (!decay) continue;
+    const domain = normalizeDomain(row.domain);
+    pages.push({
+      ...decay,
+      url: row.url,
+      domain,
+      title: row.title,
+      ...ownerOf(domain),
+      daily: dailySeries(days, cited),
+      peakIndex: days.slice(-30).findIndex((d) => d.day === decay.peakDay),
+    });
+  }
+  pages.sort(compareDecay);
+
+  return {
+    status: 'ok',
+    window,
+    pages,
+    totals: {
+      pages: pages.length,
+      yours: pages.filter((p) => p.owner === 'you').length,
+      lostPerWeek: pages.reduce((sum, p) => sum + p.peakCitations - p.nowCitations, 0),
+    },
+  };
+}
+
+/** A page cited instead, in Decay's drawer. */
+export interface CitationDecayInstead {
+  url: string;
+  domain: string;
+  title: string | null;
+  citations: number;
+  owner: CitationDecayOwner;
+  competitor: string | null;
+}
+
+/** One prompt on one platform in Decay's drawer. */
+export interface CitationDecayPair {
+  promptId: string;
+  promptText: string;
+  /** The model the answers were stored under (prompt_results.model_used). */
+  model: string;
+  /** The page's citations there before its latest 7 days, and in them. */
+  before: number;
+  now: number;
+  lastCited: string;
+  /** Where it is no longer cited: the answers since its last citation and the
+   *  3 pages they cite most (empty: they cite nothing). Null while still cited. */
+  answersSince: number | null;
+  instead: CitationDecayInstead[];
+}
+
+export interface CitationDecayDetail {
+  pairs: CitationDecayPair[];
+  prompts: number;
+  platforms: number;
+  /** Pairs on which the page is still cited in its latest 7 days. */
+  stillCited: number;
+}
+
+/**
+ * Decay's drawer (#3648): for one page, on which prompts and platforms
+ * answers stopped citing it, the last day each did and the pages those
+ * answers cite now. Read through citation_url_decay_detail (00668) as the
+ * member, over the window the list used; the function checks the brand is
+ * theirs. Only stored citations: no fetching and no model.
+ */
+export async function getCitationDecayDetail(
+  brandId: string,
+  url: string,
+  filters: CitationsFilters,
+): Promise<CitationDecayDetail> {
+  if (typeof url !== 'string' || !url)
+    return { pairs: [], prompts: 0, platforms: 0, stillCited: 0 };
+  const window = decayDayWindow(filters);
+  const supabase = await dbClient();
+  const [ownerOf, res] = await Promise.all([
+    decayOwnership(supabase, brandId),
+    supabase.rpc('citation_url_decay_detail', {
+      p_brand_id: brandId,
+      p_url: url,
+      p_day_from: window.dayFrom,
+      p_day_to: window.dayTo,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_prompt_ids:
+        filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
+      p_recent_days: DECAY_WINDOW_DAYS,
+    }),
+  ]);
+  if (res.error) throw new Error(res.error.message);
+  const data = (res.data ?? { pairs: [], replacements: [] }) as unknown as {
+    pairs: {
+      prompt_id: string;
+      prompt_text: string | null;
+      model: string | null;
+      citations: number;
+      recent: number;
+      last_cited: string;
+    }[];
+    replacements: {
+      prompt_id: string;
+      model: string | null;
+      answers: number;
+      urls: { url: string; domain: string | null; title: string | null; citations: number }[];
+    }[];
+  };
+
+  const pairKey = (promptId: string, model: string | null) => `${promptId}|${model ?? ''}`;
+  const replacements = new Map(
+    (data.replacements ?? []).map((r) => [pairKey(r.prompt_id, r.model), r]),
+  );
+  const pairs: CitationDecayPair[] = (data.pairs ?? []).map((p) => {
+    const replaced = p.recent > 0 ? undefined : replacements.get(pairKey(p.prompt_id, p.model));
+    return {
+      promptId: p.prompt_id,
+      promptText: p.prompt_text ?? '',
+      model: p.model ?? '',
+      before: p.citations - p.recent,
+      now: p.recent,
+      lastCited: p.last_cited,
+      answersSince: p.recent > 0 ? null : (replaced?.answers ?? 0),
+      instead: (replaced?.urls ?? []).map((u) => {
+        const domain = normalizeDomain(u.domain ?? extractHostname(u.url) ?? '');
+        return {
+          url: u.url,
+          domain,
+          title: u.title,
+          citations: u.citations,
+          ...ownerOf(domain),
+        };
+      }),
+    };
+  });
+
+  return {
+    pairs,
+    prompts: new Set(pairs.map((p) => p.promptId)).size,
+    platforms: new Set(pairs.map((p) => p.model)).size,
+    stillCited: pairs.filter((p) => p.now > 0).length,
+  };
 }
 
 // ─── Existence check (#485) ───────────────────────────────────────────────────

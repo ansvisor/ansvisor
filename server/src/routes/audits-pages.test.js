@@ -33,13 +33,17 @@ function query(table) {
   let range = null;
   let insertRows = null;
   let writeOp = null;
+  let selection = '';
   let one = false;
   const builder = {
     insert: (rows) => {
       insertRows = Array.isArray(rows) ? rows : [rows];
       return builder;
     },
-    select: () => builder,
+    select: (columns) => {
+      selection = columns;
+      return builder;
+    },
     single: () => {
       one = true;
       return builder;
@@ -89,6 +93,11 @@ function query(table) {
         data = audits.filter((a) => filters.in.id.includes(a.id));
       } else if (table === 'site_audits' && filters.eq.id) {
         data = audits.find((a) => a.id === filters.eq.id) ?? null;
+        if (selection?.includes('audit_signal_results(')) {
+          if (!data || data.brand_id !== filters.eq.brand_id)
+            return resolve({ data: null, error: null });
+          data = { ...data, audit_signal_results: signals.filter((s) => s.audit_id === data.id) };
+        }
       } else if (table === 'audit_signal_results' && filters.eq.audit_id) {
         data = signals.filter((s) => s.audit_id === filters.eq.audit_id);
       } else if (table === 'site_audits') {
@@ -424,6 +433,44 @@ describe('PUT /api/audits/pages/work-status', () => {
 });
 
 describe('GET /api/audits/:id', () => {
+  it('reads only stored signal values from the nearest earlier audit of this brand and page', async () => {
+    audits.splice(1, 0, {
+      ...audit('foreign', 'https://acme.com/pricing', 12, '0.9'),
+      brand_id: 'other',
+    });
+    signals = [
+      { audit_id: 'foreign', signal_key: 'private', status: 'fail' },
+      {
+        audit_id: 'p1',
+        signal_key: 'speed',
+        status: 'warn',
+        score: '0.5',
+        evidence: { secret: true },
+      },
+      { audit_id: 'p2', signal_key: 'speed', status: 'pass', score: 1 },
+    ];
+    const { audit: report } = await (await fetch(baseUrl + '/p2')).json();
+    expect(report.previousSignals).toEqual([{ key: 'speed', status: 'warn', score: 0.5 }]);
+    expect(report.signals[0].status).toBe('pass');
+    expect((await (await fetch(baseUrl + '/p1')).json()).audit.previousSignals).toBeNull();
+  });
+
+  it('sends no comparison when the earlier audit has no stored signal rows', async () => {
+    signals = [{ audit_id: 'p2', signal_key: 'speed', status: 'pass', score: 1 }];
+    const { audit: report } = await (await fetch(baseUrl + '/p2')).json();
+    expect(report.previousScore).toBe(0.58);
+    expect(report.previousSignals).toBeNull();
+  });
+
+  it('requires access before returning a comparison', async () => {
+    brandAccess = async () => {
+      throw Object.assign(new Error('Denied'), { status: 403 });
+    };
+    const res = await fetch(baseUrl + '/p2');
+    expect(res.status).toBe(403);
+    expect(await res.json()).not.toHaveProperty('audit');
+  });
+
   it("sends the page's trend up to the audit, for the score's range", async () => {
     // An older spelling of the same page, read last (newest first).
     audits.push(audit('p0', 'https://www.acme.com/pricing', 1, '0.6'));

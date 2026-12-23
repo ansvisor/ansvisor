@@ -21,6 +21,7 @@ import {
 } from './catalog-suggestions.js';
 import { pickedCandidates } from './catalog/suggestion-picks.js';
 import { storeChoiceRule } from './setup-buying-questions.js';
+import { isLiveKeywordImportRow } from './keyword-groups.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { yearRule } from './current-year.js';
 import {
@@ -930,7 +931,8 @@ async function brandTopicIds(brandId, log) {
  * Suggestions from ChatGPT Business Hub's topics (00527) stay their 30 days:
  * a refresh never removes or rewrites one, a refreshed text one of them has
  * is left out, and they are listed after the batch. One past its 30 days
- * goes with the old batch.
+ * goes with the old batch. A keyword import's suggestions (#3645) are kept
+ * the same way, for their import's 30 days.
  *
  * `keep`: a top-up (suggestion-top-up.js). The old batch stays, listed
  * after the new rows; a text it has is still refreshed in its row.
@@ -944,9 +946,10 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
   if (currentError) throw currentError;
   const textKey = (text) => text.toLowerCase();
   const now = Date.now();
-  const kept = (current ?? []).filter((row) => isLiveBusinessHubRow(row, now));
+  const isKept = (row) => isLiveBusinessHubRow(row, now) || isLiveKeywordImportRow(row, now);
+  const kept = (current ?? []).filter(isKept);
   const keptTexts = new Set(kept.map((row) => textKey(row.suggested_text)));
-  const replaceable = (current ?? []).filter((row) => !isLiveBusinessHubRow(row, now));
+  const replaceable = (current ?? []).filter((row) => !isKept(row));
   const rows = generated.filter((row) => !keptTexts.has(textKey(row.suggested_text)));
   const currentByText = new Map(replaceable.map((row) => [textKey(row.suggested_text), row]));
 

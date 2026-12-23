@@ -5,6 +5,7 @@ import {
   FileText,
   Gauge,
   Globe,
+  LayoutDashboard,
   LineChart,
   Megaphone,
   MessageCircleMore,
@@ -217,6 +218,13 @@ export const dashboardNav: NavGroup[] = [
         icon: Megaphone,
         requiresAds: true,
         newPill: true,
+      },
+      // Dashboards (#3643): a brand's own views built from the cards above.
+      // Last of Analytics, every plan.
+      {
+        title: 'Dashboards',
+        href: '/dashboard/dashboards',
+        icon: LayoutDashboard,
       },
     ],
   },

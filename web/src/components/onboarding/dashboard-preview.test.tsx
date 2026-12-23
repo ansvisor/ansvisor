@@ -75,6 +75,7 @@ describe('DashboardPreview', () => {
       'Competitors',
       'AI Traffic & Revenue',
       'Ads',
+      'Dashboards',
       'Action Center',
       'Content',
       'Audit',
