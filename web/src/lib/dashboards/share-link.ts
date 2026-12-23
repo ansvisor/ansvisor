@@ -98,7 +98,8 @@ async function runRead(brandId: string, read: DashboardRead): Promise<unknown> {
     ]);
   // As the visibility cache's prewarm reads: every loader takes the brand
   // and scopes its own queries to it; the brand here is the dashboard's.
-  return withDbClient(supabaseAdmin as never, () => {
+  // Typed as the reads' union: each case returns its own loader's data.
+  return withDbClient<unknown>(supabaseAdmin as never, () => {
     switch (read.kind) {
       case 'insights':
         return tracking.getInsightsData(
