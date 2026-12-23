@@ -23106,7 +23106,10 @@
           "invite_revoked": "초대를 취소했습니다",
           "member_removed": "{member}을(를) 워크스페이스에서 제거했습니다",
           "role_changed": "{member}의 역할을 {role}(으)로 변경했습니다",
-          "brand_access_changed": "{member}의 브랜드 접근 권한을 변경했습니다"
+          "brand_access_changed": "{member}의 브랜드 접근 권한을 변경했습니다",
+          "custom_role_created": "사용자 지정 역할을 만들었습니다",
+          "custom_role_updated": "사용자 지정 역할을 변경했습니다",
+          "custom_role_deleted": "사용자 지정 역할을 삭제했습니다"
         },
         "brand": {
           "created": "브랜드를 만들었습니다",
@@ -25055,6 +25058,70 @@
     "org_loadFailed": "조직 세부 정보를 불러올 수 없습니다.",
     "org_saveFailed": "조직 이름을 저장할 수 없습니다. 다시 시도해 주세요.",
     "accountSaveFailed": "계정 세부 정보를 저장할 수 없습니다. 다시 시도해 주세요.",
+    "customRoles": {
+      "title": "사용자 지정 역할",
+      "lead": "개별 권한으로 역할을 만듭니다. 예를 들어 콘텐츠는 게시하지만 프롬프트는 변경하지 않는 역할입니다. 사용자 지정 역할은 Manager 또는 Analyst를 기반으로 하며 기반 역할보다 더 많은 일을 할 수 없습니다.",
+      "badge": "사용자 지정",
+      "basedOn": "기반: {base} · {count, plural, other {멤버 #명}}",
+      "newRole": "새 역할",
+      "edit": "편집",
+      "empty": "아직 사용자 지정 역할이 없습니다. 역할의 일부만 부여하려면 하나 만드세요.",
+      "emptyNotAdmin": "아직 사용자 지정 역할이 없습니다. 관리자가 여기서 만듭니다.",
+      "locked": {
+        "title": "사용자 지정 역할은 Enterprise 및 에이전시 요금제에서 제공됩니다.",
+        "text": "개별 권한으로 역할을 만듭니다. 예를 들어 콘텐츠는 게시하지만 프롬프트는 변경하지 않는 역할입니다.",
+        "cta": "요금제 비교"
+      },
+      "groups": {
+        "everyone": "모두",
+        "workspace": "워크스페이스 변경",
+        "people": "멤버 및 결제"
+      },
+      "permissions": {
+        "view": "대시보드, 프롬프트, 출처, 보고서 보기",
+        "daily": "Action Center 작업, Content Editor에서 작성, Site Audit 실행",
+        "prompts": "프롬프트, 주제, 경쟁사 추가 및 편집",
+        "tracking": "지금 추적 실행 또는 실행 중지",
+        "ai": "제안, 기회, 브리프, Improve, 작업 생성",
+        "drafts": "브리프, 일정, CMS 초안",
+        "agents": "트리거 에이전트 만들기",
+        "publish": "게시 및 외부 이메일 발송",
+        "members": "멤버 초대 및 역할 변경(자신의 권한을 넘지 않음)",
+        "billing": "결제, 요금제, AI 크레딧, 저장 공간 팩"
+      },
+      "editor": {
+        "newTitle": "새 역할",
+        "editTitle": "역할 편집",
+        "description": "사용자 지정 역할은 기본 제공 역할에서 시작하며 그 역할이 할 수 있는 것만 할 수 있습니다.",
+        "name": "이름",
+        "namePlaceholder": "콘텐츠 편집자",
+        "base": "기반 역할",
+        "baseHint": "이 역할이 할 수 있는 최대 범위입니다. 데이터 접근은 기반 역할을 따르므로 사용자 지정 역할은 그 이상을 보거나 변경할 수 없습니다. Admin은 기반이 될 수 없습니다.",
+        "baseFixed": "역할의 기반은 바뀌지 않습니다. 다른 기반이 필요하면 새 역할을 만드세요.",
+        "about": "설명(선택)",
+        "permissions": "권한",
+        "always": "항상",
+        "needsManager": "기반 역할로 Manager 필요",
+        "adminOnly": "관리자 전용이며 사용자 지정 역할에는 넣을 수 없음: 역할과 팀, 회사 로그인, Chat 정책, 연결과 키, 브랜드 삭제.",
+        "holders": "{count, plural, other {멤버 #명}}이 이 역할을 가지고 있습니다. 다음 페이지부터 변경 사항이 적용됩니다.",
+        "create": "역할 만들기",
+        "save": "저장",
+        "cancel": "취소",
+        "delete": "역할 삭제",
+        "deleteConfirm": "{name} 역할을 삭제할까요? {count, plural, =0 {이 역할을 가진 멤버가 없습니다.} other {이 역할을 가진 멤버 #명은 {base} 역할로 돌아가 그 역할의 모든 작업을 할 수 있게 됩니다.}}",
+        "created": "역할을 만들었습니다",
+        "saved": "역할을 저장했습니다",
+        "deleted": "역할을 삭제했습니다",
+        "failed": "역할을 저장하지 못했습니다. 다시 시도하세요."
+      },
+      "errors": {
+        "invalid": "역할의 이름과 권한을 확인하세요.",
+        "name_taken": "이 이름의 역할이 이미 있습니다.",
+        "limit": "워크스페이스에는 사용자 지정 역할을 최대 20개까지 만들 수 있습니다.",
+        "not_found": "이 역할은 더 이상 없습니다. 페이지를 새로고침하세요.",
+        "plan": "사용자 지정 역할은 Enterprise 및 에이전시 요금제에서 제공됩니다."
+      }
+    },
     "teamErrors": {
       "invalid_email": "유효한 이메일 주소를 입력해 주세요.",
       "no_brands": "브랜드를 하나 이상 선택해 주세요.",

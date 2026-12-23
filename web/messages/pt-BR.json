@@ -23136,7 +23136,10 @@
           "invite_revoked": "Cancelou um convite",
           "member_removed": "Removeu {member} do workspace",
           "role_changed": "Mudou a função de {member} para {role}",
-          "brand_access_changed": "Mudou o acesso a marcas de {member}"
+          "brand_access_changed": "Mudou o acesso a marcas de {member}",
+          "custom_role_created": "Criou uma função personalizada",
+          "custom_role_updated": "Alterou uma função personalizada",
+          "custom_role_deleted": "Excluiu uma função personalizada"
         },
         "brand": {
           "created": "Criou uma marca",
@@ -25085,6 +25088,70 @@
     "org_loadFailed": "Não foi possível carregar os detalhes da organização.",
     "org_saveFailed": "Não foi possível salvar o nome da organização. Tente novamente.",
     "accountSaveFailed": "Não foi possível salvar os detalhes da conta. Tente novamente.",
+    "customRoles": {
+      "title": "Funções personalizadas",
+      "lead": "Monte uma função a partir de permissões individuais, por exemplo uma que publica conteúdo mas não altera prompts. Uma função personalizada parte de Manager ou Analyst e nunca faz mais que sua base.",
+      "badge": "Personalizada",
+      "basedOn": "Baseada em {base} · {count, plural, one {# membro} other {# membros}}",
+      "newRole": "Nova função",
+      "edit": "Editar",
+      "empty": "Ainda não há funções personalizadas. Crie uma para dar às pessoas só parte do que a função delas permite.",
+      "emptyNotAdmin": "Ainda não há funções personalizadas. Administradores as criam aqui.",
+      "locked": {
+        "title": "Funções personalizadas vêm com os planos Enterprise e de agência.",
+        "text": "Monte funções a partir de permissões individuais, por exemplo uma que publica conteúdo mas não altera prompts.",
+        "cta": "Comparar planos"
+      },
+      "groups": {
+        "everyone": "Todos",
+        "workspace": "Alterações no workspace",
+        "people": "Pessoas e cobrança"
+      },
+      "permissions": {
+        "view": "Ver painéis, prompts, fontes e relatórios",
+        "daily": "Tarefas do Action Center, escrever no Content Editor, executar um Site Audit",
+        "prompts": "Adicionar e editar prompts, tópicos e concorrentes",
+        "tracking": "Executar o rastreamento agora ou parar uma execução",
+        "ai": "Gerar sugestões, oportunidades, briefs, Improve e tarefas",
+        "drafts": "Briefs, agendamentos e rascunhos de CMS",
+        "agents": "Criar agentes acionados",
+        "publish": "Publicar e enviar e-mail externo",
+        "members": "Convidar pessoas e alterar a função delas, nunca para mais que a própria",
+        "billing": "Cobrança, plano, crédito de IA e pacotes de armazenamento"
+      },
+      "editor": {
+        "newTitle": "Nova função",
+        "editTitle": "Editar função",
+        "description": "Uma função personalizada parte de uma função integrada e só pode fazer o que essa função faz.",
+        "name": "Nome",
+        "namePlaceholder": "Editor de conteúdo",
+        "base": "Baseada em",
+        "baseHint": "O máximo que esta função poderá fazer. O acesso aos dados segue a função base, então uma função personalizada nunca vê nem altera mais. Admin não pode ser base.",
+        "baseFixed": "Uma função mantém sua base. Para outra base, crie uma nova função.",
+        "about": "Descrição (opcional)",
+        "permissions": "Permissões",
+        "always": "Sempre",
+        "needsManager": "Requer Manager como base",
+        "adminOnly": "Somente administradores, nunca em uma função personalizada: funções e equipes, login corporativo, política do Chat, conexões e chaves, excluir uma marca.",
+        "holders": "{count, plural, one {# membro tem} other {# membros têm}} esta função. Eles verão a mudança na próxima página.",
+        "create": "Criar função",
+        "save": "Salvar",
+        "cancel": "Cancelar",
+        "delete": "Excluir função",
+        "deleteConfirm": "Excluir {name}? {count, plural, =0 {Ninguém tem esta função.} one {O membro que a tem volta para {base}, com tudo o que essa função permite.} other {Os # membros que a têm voltam para {base}, com tudo o que essa função permite.}}",
+        "created": "Função criada",
+        "saved": "Função salva",
+        "deleted": "Função excluída",
+        "failed": "Não foi possível salvar a função. Tente novamente."
+      },
+      "errors": {
+        "invalid": "Verifique o nome e as permissões da função.",
+        "name_taken": "Já existe uma função com este nome.",
+        "limit": "Um workspace tem no máximo 20 funções personalizadas.",
+        "not_found": "Esta função não existe mais. Recarregue a página.",
+        "plan": "Funções personalizadas vêm com os planos Enterprise e de agência."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Insira um endereço de e-mail válido.",
       "no_brands": "Escolha pelo menos uma marca.",

@@ -15,6 +15,7 @@ import {
 import { customRolePermissionsOf, mayDoAdminWork } from '@/lib/custom-role-permissions';
 import { ROLE_DEFAULT_PERMISSIONS, type Permission } from '@/lib/permissions';
 import { enforceLimit, getOrgPlan } from '@/lib/guards/plan-guard';
+import { hasFeature } from '@/config/plans';
 import { assertWritable } from '@/lib/subscription-guard';
 import { recordActivity } from '@/lib/activity-log/record';
 import { sendInviteEmail } from '@/lib/invite-email';
@@ -40,6 +41,8 @@ export interface TeamMember {
   fullName: string | null;
   avatarUrl: string | null;
   role: TeamRole;
+  /** The custom role they hold on that role (00670), or null. */
+  customRoleId: string | null;
   createdAt: string;
   isCurrentUser: boolean;
   /**
@@ -173,17 +176,18 @@ async function memberRoleFor(
   organizationId: string,
   userId: string,
   limits: TeamManagerLimits,
-): Promise<TeamRole | null> {
+): Promise<{ role: TeamRole; customRoleId: string | null } | null> {
   const { data, error } = await supabaseAdmin
     .from('profiles')
-    .select('role')
+    .select('role, custom_role_id')
     .eq('id', userId)
     .eq('organization_id', organizationId)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  const role = (data?.role as TeamRole | undefined) ?? null;
+  if (!data) return null;
+  const role = data.role as TeamRole;
   if (limits && role === 'admin') throw adminRequired();
-  return role;
+  return { role, customRoleId: (data.custom_role_id as string | null) ?? null };
 }
 
 export async function getTeamInfo(): Promise<TeamInfo> {
@@ -373,7 +377,7 @@ async function readMembers(
 ): Promise<Omit<TeamMember, 'brandAccess'>[]> {
   const { data, error } = await supabaseAdmin
     .from('profiles')
-    .select('id, full_name, avatar_url, role, created_at')
+    .select('id, full_name, avatar_url, role, custom_role_id, created_at')
     .eq('organization_id', organizationId)
     .order('created_at', { ascending: true });
 
@@ -390,6 +394,7 @@ async function readMembers(
     fullName: (p.full_name as string | null) ?? null,
     avatarUrl: (p.avatar_url as string | null) ?? null,
     role: p.role as TeamRole,
+    customRoleId: (p.custom_role_id as string | null) ?? null,
     createdAt: p.created_at as string,
     isCurrentUser: p.id === userId,
   }));
@@ -696,37 +701,86 @@ export async function resendInvitation(invitationId: string) {
   return { inviteLink, emailSent };
 }
 
-export async function updateMemberRole(userId: string, role: TeamRole) {
+/**
+ * A member's role: a built-in role, or a custom role of the workspace
+ * (00670), which sets its base as their role. A built-in role takes their
+ * custom role away. A custom role needs the plan's custom roles; a Manager
+ * who manages the team gives only one whose permissions are all theirs.
+ */
+export async function updateMemberRole(
+  userId: string,
+  role: TeamRole,
+  customRoleId: string | null = null,
+) {
   await assertWritable();
   const { user, profile, limits } = await requireTeamManager();
 
   if (userId === user.id) {
     throw new Error('You cannot change your own role');
   }
-  if (!mayGiveRole(limits, role)) throw adminRequired();
+
+  let customRole: { name: string } | null = null;
+  if (customRoleId) {
+    const picked = await readCustomRole(profile.organization_id, customRoleId);
+    if (!picked) throw new Error('Role not found');
+    if (!hasFeature(await getOrgPlan(profile.organization_id), 'custom_roles')) {
+      throw new Error('Custom roles come with Enterprise and agency plans');
+    }
+    if (limits && !picked.permissions.every((p) => limits.permissions.includes(p))) {
+      throw adminRequired();
+    }
+    role = picked.baseRole;
+    customRole = { name: picked.name };
+  } else if (!mayGiveRole(limits, role)) {
+    throw adminRequired();
+  }
 
   // The role before, for the activity log: only a member of this workspace
   // (never an Admin for a Manager who manages the team).
-  const previousRole = await memberRoleFor(profile.organization_id, userId, limits);
-  const before = previousRole ? { role: previousRole } : null;
+  const before = await memberRoleFor(profile.organization_id, userId, limits);
 
   const { error } = await supabaseAdmin
     .from('profiles')
-    .update({ role })
+    .update({ role, custom_role_id: customRoleId })
     .eq('id', userId)
     .eq('organization_id', profile.organization_id);
 
   if (error) throw new Error(error.message);
-  if (before && before.role !== role) {
+  if (before && (before.role !== role || before.customRoleId !== customRoleId)) {
     await recordActivity({
       organizationId: profile.organization_id,
       actorId: user.id,
       action: 'team.role_changed',
       target: { type: 'member', id: userId },
-      details: { role, previousRole: before.role as string },
+      details: {
+        role,
+        previousRole: before.role as string,
+        ...(customRole ? { customRole: customRole.name } : {}),
+      },
     });
   }
   revalidatePath('/dashboard/settings');
+}
+
+/** One of the workspace's custom roles, as a member is given it; null when it isn't one. */
+async function readCustomRole(
+  organizationId: string,
+  roleId: string,
+): Promise<{ name: string; baseRole: TeamRole; permissions: Permission[] } | null> {
+  if (!z.guid().safeParse(roleId).success) return null;
+  const { data, error } = await supabaseAdmin
+    .from('custom_roles')
+    .select('name, base_role, permissions')
+    .eq('id', roleId)
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  return {
+    name: data.name as string,
+    baseRole: data.base_role as TeamRole,
+    permissions: (data.permissions as Permission[] | null) ?? [],
+  };
 }
 
 export type SetMemberBrandsResult =

@@ -23141,7 +23141,10 @@
           "invite_revoked": "Eine Einladung zurückgezogen",
           "member_removed": "{member} aus dem Workspace entfernt",
           "role_changed": "Die Rolle von {member} auf {role} geändert",
-          "brand_access_changed": "Den Markenzugriff von {member} geändert"
+          "brand_access_changed": "Den Markenzugriff von {member} geändert",
+          "custom_role_created": "Hat eine benutzerdefinierte Rolle erstellt",
+          "custom_role_updated": "Hat eine benutzerdefinierte Rolle geändert",
+          "custom_role_deleted": "Hat eine benutzerdefinierte Rolle gelöscht"
         },
         "brand": {
           "created": "Eine Marke angelegt",
@@ -25090,6 +25093,70 @@
     "org_loadFailed": "Organisationsdetails konnten nicht geladen werden.",
     "org_saveFailed": "Organisationsname konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
     "accountSaveFailed": "Kontodetails konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "customRoles": {
+      "title": "Benutzerdefinierte Rollen",
+      "lead": "Stellen Sie eine Rolle aus einzelnen Berechtigungen zusammen, zum Beispiel eine, die Inhalte veröffentlicht, aber keine Prompts ändert. Eine benutzerdefinierte Rolle basiert auf Manager oder Analyst und kann nie mehr als ihre Basis.",
+      "badge": "Benutzerdefiniert",
+      "basedOn": "Basiert auf {base} · {count, plural, one {# Mitglied} other {# Mitglieder}}",
+      "newRole": "Neue Rolle",
+      "edit": "Bearbeiten",
+      "empty": "Noch keine benutzerdefinierten Rollen. Erstellen Sie eine, um Personen nur einen Teil dessen zu geben, was ihre Rolle kann.",
+      "emptyNotAdmin": "Noch keine benutzerdefinierten Rollen. Admins erstellen sie hier.",
+      "locked": {
+        "title": "Benutzerdefinierte Rollen gibt es mit Enterprise- und Agenturplänen.",
+        "text": "Stellen Sie Rollen aus einzelnen Berechtigungen zusammen, zum Beispiel eine, die Inhalte veröffentlicht, aber keine Prompts ändert.",
+        "cta": "Pläne vergleichen"
+      },
+      "groups": {
+        "everyone": "Alle",
+        "workspace": "Änderungen am Workspace",
+        "people": "Personen und Abrechnung"
+      },
+      "permissions": {
+        "view": "Dashboards, Prompts, Quellen und Berichte sehen",
+        "daily": "Action-Center-Aufgaben, im Content Editor schreiben, einen Site Audit starten",
+        "prompts": "Prompts, Themen und Wettbewerber hinzufügen und bearbeiten",
+        "tracking": "Tracking jetzt starten oder einen Lauf stoppen",
+        "ai": "Vorschläge, Chancen, Briefings, Improve und Aufgaben erzeugen",
+        "drafts": "Briefings, Zeitpläne und CMS-Entwürfe",
+        "agents": "Ausgelöste Agenten erstellen",
+        "publish": "Veröffentlichen und externe E-Mails senden",
+        "members": "Personen einladen und ihre Rolle ändern, nie über die eigene hinaus",
+        "billing": "Abrechnung, Plan, KI-Guthaben und Speicherpakete"
+      },
+      "editor": {
+        "newTitle": "Neue Rolle",
+        "editTitle": "Rolle bearbeiten",
+        "description": "Eine benutzerdefinierte Rolle beginnt mit einer integrierten Rolle und kann nur, was diese kann.",
+        "name": "Name",
+        "namePlaceholder": "Content-Redaktion",
+        "base": "Basiert auf",
+        "baseHint": "Das Höchste, was diese Rolle je kann. Der Datenzugriff folgt der Basisrolle, daher sieht oder ändert eine benutzerdefinierte Rolle nie mehr. Admin kann keine Basis sein.",
+        "baseFixed": "Eine Rolle behält ihre Basis. Für eine andere Basis erstellen Sie eine neue Rolle.",
+        "about": "Beschreibung (optional)",
+        "permissions": "Berechtigungen",
+        "always": "Immer",
+        "needsManager": "Braucht Manager als Basis",
+        "adminOnly": "Nur Admins, nie in einer benutzerdefinierten Rolle: Rollen und Teams, Firmenanmeldung, Chat-Richtlinie, Verbindungen und Schlüssel, eine Marke löschen.",
+        "holders": "{count, plural, one {# Mitglied hat} other {# Mitglieder haben}} diese Rolle. Sie sehen die Änderung auf ihrer nächsten Seite.",
+        "create": "Rolle erstellen",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "delete": "Rolle löschen",
+        "deleteConfirm": "{name} löschen? {count, plural, =0 {Niemand hat diese Rolle.} one {Das Mitglied mit dieser Rolle erhält wieder {base} mit allem, was diese Rolle kann.} other {Die # Mitglieder mit dieser Rolle erhalten wieder {base} mit allem, was diese Rolle kann.}}",
+        "created": "Rolle erstellt",
+        "saved": "Rolle gespeichert",
+        "deleted": "Rolle gelöscht",
+        "failed": "Die Rolle konnte nicht gespeichert werden. Versuchen Sie es erneut."
+      },
+      "errors": {
+        "invalid": "Prüfen Sie den Namen und die Berechtigungen der Rolle.",
+        "name_taken": "Eine Rolle mit diesem Namen gibt es bereits.",
+        "limit": "Ein Workspace hat höchstens 20 benutzerdefinierte Rollen.",
+        "not_found": "Diese Rolle gibt es nicht mehr. Laden Sie die Seite neu.",
+        "plan": "Benutzerdefinierte Rollen gibt es mit Enterprise- und Agenturplänen."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",
       "no_brands": "Wählen Sie mindestens eine Marke aus.",

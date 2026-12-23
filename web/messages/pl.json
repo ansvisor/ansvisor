@@ -23125,7 +23125,10 @@
           "invite_revoked": "Anulowano zaproszenie",
           "member_removed": "Usunięto {member} z obszaru roboczego",
           "role_changed": "Zmieniono rolę {member} na {role}",
-          "brand_access_changed": "Zmieniono dostęp {member} do marek"
+          "brand_access_changed": "Zmieniono dostęp {member} do marek",
+          "custom_role_created": "Utworzył(a) rolę niestandardową",
+          "custom_role_updated": "Zmienił(a) rolę niestandardową",
+          "custom_role_deleted": "Usunął(-ęła) rolę niestandardową"
         },
         "brand": {
           "created": "Utworzono markę",
@@ -25074,6 +25077,70 @@
     "org_loadFailed": "Nie udało się załadować danych organizacji.",
     "org_saveFailed": "Nie udało się zapisać nazwy organizacji. Spróbuj ponownie.",
     "accountSaveFailed": "Nie udało się zapisać danych konta. Spróbuj ponownie.",
+    "customRoles": {
+      "title": "Role niestandardowe",
+      "lead": "Zbuduj rolę z pojedynczych uprawnień, na przykład taką, która publikuje treści, ale nie zmienia promptów. Rola niestandardowa wychodzi od Managera lub Analityka i nigdy nie może więcej niż jej rola bazowa.",
+      "badge": "Niestandardowa",
+      "basedOn": "Na bazie: {base} · {count, plural, one {# członek} few {# członków} many {# członków} other {# członka}}",
+      "newRole": "Nowa rola",
+      "edit": "Edytuj",
+      "empty": "Brak ról niestandardowych. Utwórz rolę, aby dać osobom tylko część tego, co może ich rola.",
+      "emptyNotAdmin": "Brak ról niestandardowych. Administratorzy tworzą je tutaj.",
+      "locked": {
+        "title": "Role niestandardowe są dostępne w planach Enterprise i dla agencji.",
+        "text": "Buduj role z pojedynczych uprawnień, na przykład taką, która publikuje treści, ale nie zmienia promptów.",
+        "cta": "Porównaj plany"
+      },
+      "groups": {
+        "everyone": "Wszyscy",
+        "workspace": "Zmiany w przestrzeni roboczej",
+        "people": "Osoby i rozliczenia"
+      },
+      "permissions": {
+        "view": "Wyświetlanie pulpitów, promptów, źródeł i raportów",
+        "daily": "Zadania w Action Center, pisanie w Content Editor, uruchamianie Site Audit",
+        "prompts": "Dodawanie i edycja promptów, tematów i konkurentów",
+        "tracking": "Uruchamianie śledzenia teraz lub zatrzymywanie przebiegu",
+        "ai": "Generowanie sugestii, okazji, briefów, Improve i zadań",
+        "drafts": "Briefy, harmonogramy i szkice CMS",
+        "agents": "Tworzenie agentów wyzwalanych",
+        "publish": "Publikowanie i wysyłanie e-maili na zewnątrz",
+        "members": "Zapraszanie osób i zmiana ich roli, nigdy ponad własną",
+        "billing": "Rozliczenia, plan, kredyt AI i pakiety miejsca"
+      },
+      "editor": {
+        "newTitle": "Nowa rola",
+        "editTitle": "Edytuj rolę",
+        "description": "Rola niestandardowa wychodzi od wbudowanej roli i może tylko to, co ta rola.",
+        "name": "Nazwa",
+        "namePlaceholder": "Redaktor treści",
+        "base": "Na bazie",
+        "baseHint": "Najwięcej, co ta rola kiedykolwiek może. Dostęp do danych wynika z roli bazowej, więc rola niestandardowa nigdy nie widzi ani nie zmienia więcej. Admin nie może być bazą.",
+        "baseFixed": "Rola zachowuje swoją bazę. Dla innej bazy utwórz nową rolę.",
+        "about": "Opis (opcjonalnie)",
+        "permissions": "Uprawnienia",
+        "always": "Zawsze",
+        "needsManager": "Wymaga Managera jako bazy",
+        "adminOnly": "Tylko administratorzy, nigdy w roli niestandardowej: role i zespoły, logowanie firmowe, zasady Chatu, połączenia i klucze, usuwanie marki.",
+        "holders": "Tę rolę {count, plural, one {ma # członek} few {ma # członków} many {ma # członków} other {ma # członka}}. Zmianę zobaczą na następnej stronie.",
+        "create": "Utwórz rolę",
+        "save": "Zapisz",
+        "cancel": "Anuluj",
+        "delete": "Usuń rolę",
+        "deleteConfirm": "Usunąć {name}? {count, plural, =0 {Nikt jej nie ma.} one {Członek z tą rolą wraca do roli {base} ze wszystkim, co ona może.} few {# członków z tą rolą wraca do roli {base} ze wszystkim, co ona może.} many {# członków z tą rolą wraca do roli {base} ze wszystkim, co ona może.} other {# członka z tą rolą wraca do roli {base} ze wszystkim, co ona może.}}",
+        "created": "Rola utworzona",
+        "saved": "Rola zapisana",
+        "deleted": "Rola usunięta",
+        "failed": "Nie udało się zapisać roli. Spróbuj ponownie."
+      },
+      "errors": {
+        "invalid": "Sprawdź nazwę i uprawnienia roli.",
+        "name_taken": "Rola o tej nazwie już istnieje.",
+        "limit": "Przestrzeń robocza może mieć najwyżej 20 ról niestandardowych.",
+        "not_found": "Ta rola już nie istnieje. Odśwież stronę.",
+        "plan": "Role niestandardowe są dostępne w planach Enterprise i dla agencji."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Wpisz prawidłowy adres e-mail.",
       "no_brands": "Wybierz co najmniej jedną markę.",

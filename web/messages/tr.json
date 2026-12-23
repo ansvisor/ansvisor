@@ -23295,7 +23295,10 @@
           "invite_revoked": "Bir daveti iptal etti",
           "member_removed": "Çalışma alanından çıkardı: {member}",
           "role_changed": "{member} için rolü {role} olarak değiştirdi",
-          "brand_access_changed": "{member} için marka erişimini değiştirdi"
+          "brand_access_changed": "{member} için marka erişimini değiştirdi",
+          "custom_role_created": "Özel rol oluşturdu",
+          "custom_role_updated": "Özel rolü değiştirdi",
+          "custom_role_deleted": "Özel rolü sildi"
         },
         "brand": {
           "created": "Bir marka oluşturdu",
@@ -25244,6 +25247,70 @@
     "org_loadFailed": "Organizasyon detayları yüklenemedi.",
     "org_saveFailed": "Organizasyon adı kaydedilemedi. Lütfen tekrar deneyin.",
     "accountSaveFailed": "Hesap detayları kaydedilemedi. Lütfen tekrar deneyin.",
+    "customRoles": {
+      "title": "Özel roller",
+      "lead": "Tek tek izinlerden bir rol oluşturun; örneğin içerik yayınlayan ama promptları değiştirmeyen bir rol. Özel rol Manager ya da Analyst'ten türer ve temel rolünden fazlasını asla yapamaz.",
+      "badge": "Özel",
+      "basedOn": "Temel: {base} · {count, plural, one {# üye} other {# üye}}",
+      "newRole": "Yeni rol",
+      "edit": "Düzenle",
+      "empty": "Henüz özel rol yok. Kişilere rollerinin yalnızca bir kısmını vermek için bir tane oluşturun.",
+      "emptyNotAdmin": "Henüz özel rol yok. Adminler burada oluşturur.",
+      "locked": {
+        "title": "Özel roller Enterprise ve ajans planlarıyla gelir.",
+        "text": "Tek tek izinlerden roller oluşturun; örneğin içerik yayınlayan ama promptları değiştirmeyen bir rol.",
+        "cta": "Planları karşılaştır"
+      },
+      "groups": {
+        "everyone": "Herkes",
+        "workspace": "Çalışma alanı değişiklikleri",
+        "people": "Kişiler ve faturalama"
+      },
+      "permissions": {
+        "view": "Panoları, promptları, kaynakları ve raporları görmek",
+        "daily": "Action Center işleri, Content Editor'da yazmak, Site Audit çalıştırmak",
+        "prompts": "Prompt, konu ve rakip eklemek ve düzenlemek",
+        "tracking": "Takibi hemen çalıştırmak ya da durdurmak",
+        "ai": "Öneri, fırsat, brief, Improve ve görev üretmek",
+        "drafts": "Brief, zamanlama ve CMS taslakları",
+        "agents": "Tetiklenen ajan oluşturmak",
+        "publish": "Yayınlamak ve dışarıya e-posta göndermek",
+        "members": "Kişi davet etmek ve rollerini değiştirmek, asla kendi yetkisinden fazlasına değil",
+        "billing": "Faturalama, plan, AI kredisi ve depolama paketleri"
+      },
+      "editor": {
+        "newTitle": "Yeni rol",
+        "editTitle": "Rolü düzenle",
+        "description": "Özel rol yerleşik bir rolden başlar ve yalnızca o rolün yapabildiklerini yapabilir.",
+        "name": "Ad",
+        "namePlaceholder": "İçerik editörü",
+        "base": "Temel rol",
+        "baseHint": "Bu rolün en fazla yapabileceği. Veri erişimi temel rolü izler; özel rol ondan fazlasını asla göremez ya da değiştiremez. Admin temel rol olamaz.",
+        "baseFixed": "Bir rol temel rolünü korur. Başka bir temel için yeni bir rol oluşturun.",
+        "about": "Açıklama (isteğe bağlı)",
+        "permissions": "İzinler",
+        "always": "Her zaman",
+        "needsManager": "Temel rol olarak Manager gerekir",
+        "adminOnly": "Yalnızca Admin, özel role asla verilmez: roller ve takımlar, şirket girişi, Chat politikası, bağlantılar ve anahtarlar, marka silmek.",
+        "holders": "{count, plural, one {# üyede} other {# üyede}} bu rol var. Değişikliği bir sonraki sayfada görürler.",
+        "create": "Rolü oluştur",
+        "save": "Kaydet",
+        "cancel": "Vazgeç",
+        "delete": "Rolü sil",
+        "deleteConfirm": "{name} silinsin mi? {count, plural, =0 {Bu rol kimsede yok.} one {Bu roldeki üye, yapabildiği her şeyle {base} rolüne döner.} other {Bu roldeki # üye, yapabildiği her şeyle {base} rolüne döner.}}",
+        "created": "Rol oluşturuldu",
+        "saved": "Rol kaydedildi",
+        "deleted": "Rol silindi",
+        "failed": "Rol kaydedilemedi. Tekrar deneyin."
+      },
+      "errors": {
+        "invalid": "Rolün adını ve izinlerini kontrol edin.",
+        "name_taken": "Bu adda bir rol zaten var.",
+        "limit": "Bir çalışma alanında en fazla 20 özel rol olabilir.",
+        "not_found": "Bu rol artık yok. Sayfayı yenileyin.",
+        "plan": "Özel roller Enterprise ve ajans planlarıyla gelir."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Geçerli bir e-posta adresi girin.",
       "no_brands": "Lütfen en az bir marka seçin.",
