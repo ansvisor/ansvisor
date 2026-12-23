@@ -12,7 +12,7 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
 import { DataSourcesPanel } from './_data-sources-panel';
 import { DiscoverTopicsCard, useTopicIdeas } from './_discover-topics';
-import { SuggestionsCard } from './_suggestions-card';
+import { SuggestionsCard, type SuggestionsExporter } from './_suggestions-card';
 
 /** A mapped source whose first sync has not landed yet. */
 export function isAwaitingData(s: SourceState): boolean {
@@ -39,6 +39,7 @@ export function SuggestionsTab({
   onAddTopic,
   limitActions,
   onCountChange,
+  exportRef,
 }: {
   brandId: string;
   onAccepted?: () => void;
@@ -47,6 +48,8 @@ export function SuggestionsTab({
   limitActions?: React.ReactNode;
   /** The open suggestions, counted: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
+  /** Set to read the list's export (Export CSV), with its filters, while the list is open. */
+  exportRef?: React.RefObject<SuggestionsExporter | null>;
 }) {
   // undefined while loading; null when the read failed — both render nothing
   // source-related, so a status failure never gets in the way of suggestions.
@@ -113,6 +116,7 @@ export function SuggestionsTab({
         onAddTopic={onAddTopic}
         sourceStates={states ?? null}
         limitActions={limitActions}
+        exportRef={exportRef}
         onCountChange={(count) => {
           setListRead(brandId);
           onCountChange?.(count);
