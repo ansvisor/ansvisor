@@ -27,6 +27,10 @@ When you click into a field or move with the Tab key, the field or button you ar
 
 Each screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves.
 
+## The Ask Chat button
+
+On every page except **Action Center › Today**, **Ask Chat** at the top right has a soft gold tint while the side panel is closed, so it stands out from the plain buttons beside it. A band of light crosses it once when you point at it. While the panel is open the button turns dark. If your device is set to reduce motion, nothing moves.
+
 ## Your own brand
 
 A white light with gold edges crosses your own brand the first time you see it in a session, and again each time you point at it: the brand switcher at the top of the menu, your row on the **Leaderboard**, your card on **Competitors**, and your logo in setup. If your device is set to reduce motion, it doesn't move.
