@@ -188,7 +188,9 @@ export function ValueCards({
       )}
       {gone.length > 0 && (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-2 text-sm text-muted-foreground">
-          <span className="min-w-0 truncate">
+          {/* The whole line, wrapped between words: cut on one line on a
+              narrow page (owner, 24 Dec 2026). */}
+          <span data-slot="value-cards-hidden" className="min-w-0 break-words">
             {t('hiddenLine', { cards: gone.map((card) => titles[card]).join(' · ') })}
           </span>
           <Button
