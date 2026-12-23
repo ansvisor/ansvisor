@@ -2219,7 +2219,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -2484,6 +2484,10 @@
         {
           "heading": "Move around Chat",
           "text": "Pages under Chat, such as **Inbox** and **All chats**, show **← Back to Chat** at the top left, next to where you are, such as Chat › All chats. It takes you back to the chat you last had open in this tab, or to Chat Home. Click **Chat** in the path for Chat Home; the **Chat** icon at the top of the menu always opens Chat Home too.\n\nEsc closes only the box or menu on top, such as search or a **⋯** menu, and never leaves the page."
+        },
+        {
+          "heading": "Keyboard shortcuts",
+          "text": "Press **?** on any page, outside a text field, to see the keyboard shortcuts. **/** goes to the page's search box, and **G** then **P** or **C** opens **Prompts** or **Citations**."
         },
         {
           "heading": "Chat and Workspace",

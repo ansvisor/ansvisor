@@ -1507,6 +1507,7 @@ export default function ContentPage() {
                   <div className="relative w-full max-w-80">
                     <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
+                      type="search"
                       placeholder={t('filters.search')}
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
