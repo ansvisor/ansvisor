@@ -28,7 +28,7 @@ import { brandNoOf } from './action-code.js';
 import { acceptedOnCreate } from './accepted.js';
 
 export const PRODUCT_ACTION_KIND = 'shopping_product';
-export const CATEGORY_ACTION_KIND = 'shopping_category';
+const CATEGORY_ACTION_KIND = 'shopping_category';
 export const PRODUCT_WORK_TYPES = ['optimize_page', 'create_content', 'get_listed', 'technical'];
 
 /** The library tasks each work type plans, in order. */

@@ -88,7 +88,7 @@ const CATEGORY_PLAY_DEFINITION = 'create_content_for_topics';
 const { noise, maturity: maturityThresholds } = resolve();
 
 /** Watched findings a night's record keeps for Today, the most important first. */
-export const MAX_WATCHED = 10;
+const MAX_WATCHED = 10;
 
 /**
  * What data maturity is judged from (maturity-read.js), read once a night.
@@ -110,10 +110,10 @@ async function maturityFactsOrNone(brandId, available, now) {
 const IMPACT_RANK = { high: 3, medium: 2, low: 1 };
 
 /** Between a definition's id and a further open cycle's number in its dedup key. */
-export const CYCLE_SEPARATOR = '#';
+const CYCLE_SEPARATOR = '#';
 
 /** Whether an active action holds one of a definition's slots (its own key, or `#n`). */
-export function holdsSlot(row, definitionId) {
+function holdsSlot(row, definitionId) {
   const key = row.dedup_key ?? '';
   return key === definitionId || key.startsWith(`${definitionId}${CYCLE_SEPARATOR}`);
 }
@@ -165,7 +165,7 @@ function groupByKind(signals) {
  * here. A page a specific fix names is that fix's, whether or not an action
  * holds it yet.
  */
-export function coveredTargets(fallback, definitions, signals, available) {
+function coveredTargets(fallback, definitions, signals, available) {
   const keys = new Set();
   for (const other of definitions) {
     if (other === fallback || other.fallback || other.enabled === false) continue;

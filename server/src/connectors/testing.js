@@ -26,7 +26,7 @@ import { requestJson } from './http.js';
  * exits without its env (see connectors/__example__/example.test.js).
  */
 
-export const FAKE_HOST = 'store.test';
+const FAKE_HOST = 'store.test';
 
 /**
  * @typedef {{ method: string, path: string, query: Record<string, string>, headers: Record<string, string|string[]|undefined>, body: unknown }} FakeRequest

@@ -105,7 +105,7 @@ const isAddress = (value) => /^https?:\/\//i.test(text(value));
 const measures = (taskKey) => /^(validate_|measure_)/.test(taskKey ?? '');
 
 /** Whether the payload names what the action is about. */
-export function namesTargets(payload = {}) {
+function namesTargets(payload = {}) {
   return (
     list(payload.targets).some((target) => text(target?.label) || text(target?.id)) ||
     list(payload.targetIds).some((id) => text(String(id ?? ''))) ||

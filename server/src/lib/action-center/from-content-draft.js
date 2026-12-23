@@ -19,7 +19,7 @@ import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 import { acceptedOnCreate } from './accepted.js';
 
-export const CONTENT_DRAFT_ACTION_KIND = 'content_draft';
+const CONTENT_DRAFT_ACTION_KIND = 'content_draft';
 
 const ACTIVE = ['new', 'in_progress', 'on_hold'];
 const KPI_KEYS = ['ai_visibility', 'citations', 'mentions'];
@@ -33,7 +33,7 @@ function httpError(message, status) {
 }
 
 /** One action per draft: sending it again finds the one still open. */
-export function contentDraftDedupKey(draftId) {
+function contentDraftDedupKey(draftId) {
   return `${CONTENT_DRAFT_ACTION_KIND}:${draftId}`;
 }
 

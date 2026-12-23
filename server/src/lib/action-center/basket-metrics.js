@@ -174,7 +174,7 @@ export async function measureBasket(brandId, scope, from, to) {
 }
 
 /** Fewest prompts a control basket is read from: fewer, and one prompt's swing is its result. */
-export const CONTROL_MIN_PROMPTS = 5;
+const CONTROL_MIN_PROMPTS = 5;
 /** Most prompts it is read from. */
 const CONTROL_MAX_PROMPTS = 300;
 

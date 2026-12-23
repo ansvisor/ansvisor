@@ -180,7 +180,7 @@ const OPEN_SIGNAL_STATUSES = ['new', 'acknowledged'];
  * @param {Map<string, { improved: number, results: number }>} [track] the brand's, when read already
  * @returns {Promise<boolean>} whether the score was saved
  */
-export async function rescoreAction(action, now = new Date(), track = null) {
+async function rescoreAction(action, now = new Date(), track = null) {
   const { data: signals, error } = await supabaseAdmin
     .from('signals')
     .select('id, kind, impact, payload, current_value, source, detected_at, last_detected_at')

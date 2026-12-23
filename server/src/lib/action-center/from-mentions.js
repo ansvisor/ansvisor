@@ -22,7 +22,7 @@ import { brandNoOf } from './action-code.js';
 import { priorityOnCreate } from './priority-data.js';
 import { acceptedOnCreate } from './accepted.js';
 
-export const MENTION_ACTION_KIND = 'mention_review';
+const MENTION_ACTION_KIND = 'mention_review';
 
 const ACTIVE = ['new', 'in_progress', 'on_hold'];
 const KPI_KEYS = ['mentions', 'ai_visibility', 'positive_sentiment'];

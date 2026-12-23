@@ -15,7 +15,7 @@ import { taskLanguageName } from '../tasks/language.js';
  * retry for the whole set, while a task that fails the rule is replaced on
  * its own.
  */
-export const writtenTaskSchema = z.object({
+const writtenTaskSchema = z.object({
   title: z.string().min(1).max(200),
   url: z.string().max(500),
   where: z.string().max(300),

@@ -23,7 +23,7 @@
 import { candidatePages, fold } from '../../page-matching.js';
 
 /** The kinds of site a page's folder can follow (brands.site_type; playbooks). */
-export const NEW_PAGE_SITE_TYPES = Object.freeze(['ecommerce', 'b2b', 'b2c', 'app']);
+const NEW_PAGE_SITE_TYPES = Object.freeze(['ecommerce', 'b2b', 'b2c', 'app']);
 
 /**
  * A folder kind's names, in the languages the app writes, as sites name them
