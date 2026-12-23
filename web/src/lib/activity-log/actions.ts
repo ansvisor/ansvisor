@@ -41,6 +41,8 @@ export const ACTIVITY_AREAS = {
   cms: ['cms.draft_sent', 'cms.connected', 'cms.disconnected'],
   // Settings › Organization › Export your data (00642): a package started, and taken.
   data: ['data.export_started', 'data.export_downloaded'],
+  // Settings › Activity log › Stream to your SIEM (00681): set up, changed, paused, resumed, removed.
+  stream: ['stream.created', 'stream.updated', 'stream.paused', 'stream.resumed', 'stream.removed'],
 } as const;
 
 export type ActivityArea = keyof typeof ACTIVITY_AREAS;
@@ -60,7 +62,8 @@ export type ActivityTargetType =
   | 'prompt'
   | 'draft'
   | 'cms'
-  | 'export';
+  | 'export'
+  | 'log_stream';
 
 export const isActivityAction = (value: string): value is ActivityAction =>
   (ACTIVITY_ACTIONS as readonly string[]).includes(value);

@@ -63,6 +63,8 @@ export const PLANS = {
         'weekly_tracking',
         // Custom roles and teams (00670): the operator's own workspace.
         'custom_roles',
+        // Stream to your SIEM (00681): the operator's own workspace.
+        'log_stream',
       ],
     },
   },
@@ -258,6 +260,8 @@ export const PLANS = {
         'weekly_tracking',
         // Custom roles and teams (00670): Enterprise and the agency plans (owner, 2026-12-23).
         'custom_roles',
+        // Stream to your SIEM (00681, #3488): Enterprise only (owner, 2026-12-23).
+        'log_stream',
       ],
     },
   },
