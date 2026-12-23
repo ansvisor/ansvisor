@@ -978,6 +978,7 @@
     "insights": "Visibility",
     "traffic": "AI Traffic & Revenue",
     "ads": "Ads",
+    "dashboards": "Dashboards",
     "adsEarlyAccess": "Early access",
     "prompts": "Prompts",
     "content": "Content",
@@ -27088,5 +27089,77 @@
     "openCatalog": "Open catalog",
     "failedTitle": "Product catalog import failed",
     "failedBody": "The catalog couldn't be read. Open the catalog to see why."
+  },
+  "dashboards": {
+    "title": "Dashboards",
+    "description": "Put the numbers you report on in one place, from the cards you already use.",
+    "dashboard": "Dashboard",
+    "new": "New dashboard",
+    "range": "Date range",
+    "ranges": {
+      "7d": "7d",
+      "30d": "30d",
+      "90d": "90d",
+      "12m": "12 months"
+    },
+    "rangePhrase": {
+      "7d": "last 7 days",
+      "30d": "last 30 days",
+      "90d": "last 90 days",
+      "12m": "last 12 months"
+    },
+    "filters": {
+      "topic": "Topic",
+      "allTopics": "All topics",
+      "region": "Location",
+      "allRegions": "All locations",
+      "platform": "AI platform",
+      "allPlatforms": "All platforms"
+    },
+    "visibility": {
+      "private": "Only you",
+      "team": "Shared with team"
+    },
+    "empty": {
+      "title": "Put the numbers you report on in one place",
+      "body": "Each widget is a card from Visibility, Citations, Mentions or AI Traffic, with the same numbers. Start from a template.",
+      "templates": "Start from a template"
+    },
+    "noWidgets": "This dashboard has no widgets yet.",
+    "templates": {
+      "board": {
+        "name": "Weekly board report",
+        "description": "KPIs, visibility trend, Share of Voice, top domains, AI traffic"
+      },
+      "competitors": {
+        "name": "Competitor watch",
+        "description": "Visibility trend, Share of Voice, platform breakdown"
+      },
+      "sources": {
+        "name": "Sources & mentions",
+        "description": "Top cited domains, mentions trend, AI traffic"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Visibility trend",
+      "share-of-voice": "Share of Voice",
+      "platform-breakdown": "Platform breakdown",
+      "cited-domains": "Top cited domains",
+      "mentions-trend": "Mentions trend",
+      "ai-traffic": "AI traffic",
+      "note": "Text note"
+    },
+    "widget": {
+      "loadFailed": "This widget couldn't load.",
+      "retry": "Retry",
+      "noCompetitors": "Add competitors to compare Share of Voice.",
+      "noData": "No data for this period yet.",
+      "noTraffic": "No AI visits in this period yet."
+    },
+    "errors": {
+      "limit": "A brand can have up to 10 dashboards.",
+      "createFailed": "Couldn't create the dashboard. Try again."
+    }
   }
 }

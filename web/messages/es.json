@@ -972,6 +972,7 @@
     "insights": "Visibilidad",
     "traffic": "Tráfico e ingresos de IA",
     "ads": "Anuncios",
+    "dashboards": "Paneles",
     "adsEarlyAccess": "Acceso anticipado",
     "prompts": "Prompts",
     "content": "Contenido",
@@ -26535,5 +26536,77 @@
     "openCatalog": "Abrir catálogo",
     "failedTitle": "La importación del catálogo de productos falló",
     "failedBody": "No se pudo leer el catálogo. Abre el catálogo para ver por qué."
+  },
+  "dashboards": {
+    "title": "Paneles",
+    "description": "Reúne en un solo lugar las cifras que reportas, con las tarjetas que ya usas.",
+    "dashboard": "Panel",
+    "new": "Nuevo panel",
+    "range": "Periodo",
+    "ranges": {
+      "7d": "7 d",
+      "30d": "30 d",
+      "90d": "90 d",
+      "12m": "12 meses"
+    },
+    "rangePhrase": {
+      "7d": "últimos 7 días",
+      "30d": "últimos 30 días",
+      "90d": "últimos 90 días",
+      "12m": "últimos 12 meses"
+    },
+    "filters": {
+      "topic": "Tema",
+      "allTopics": "Todos los temas",
+      "region": "Ubicación",
+      "allRegions": "Todas las ubicaciones",
+      "platform": "Plataforma de IA",
+      "allPlatforms": "Todas las plataformas"
+    },
+    "visibility": {
+      "private": "Solo tú",
+      "team": "Compartido con el equipo"
+    },
+    "empty": {
+      "title": "Reúne en un solo lugar las cifras que reportas",
+      "body": "Cada widget es una tarjeta de Visibilidad, Citas, Menciones o Tráfico de IA, con las mismas cifras. Empieza con una plantilla.",
+      "templates": "Empezar con una plantilla"
+    },
+    "noWidgets": "Este panel aún no tiene widgets.",
+    "templates": {
+      "board": {
+        "name": "Informe semanal para dirección",
+        "description": "KPI, tendencia de visibilidad, cuota de voz, dominios principales, tráfico de IA"
+      },
+      "competitors": {
+        "name": "Seguimiento de competidores",
+        "description": "Tendencia de visibilidad, cuota de voz, desglose por plataforma"
+      },
+      "sources": {
+        "name": "Fuentes y menciones",
+        "description": "Dominios más citados, tendencia de menciones, tráfico de IA"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Tendencia de visibilidad",
+      "share-of-voice": "Cuota de voz",
+      "platform-breakdown": "Desglose por plataforma",
+      "cited-domains": "Dominios más citados",
+      "mentions-trend": "Tendencia de menciones",
+      "ai-traffic": "Tráfico de IA",
+      "note": "Nota"
+    },
+    "widget": {
+      "loadFailed": "Este widget no se pudo cargar.",
+      "retry": "Reintentar",
+      "noCompetitors": "Añade competidores para comparar la cuota de voz.",
+      "noData": "Aún no hay datos para este periodo.",
+      "noTraffic": "Aún no hay visitas de IA en este periodo."
+    },
+    "errors": {
+      "limit": "Una marca puede tener hasta 10 paneles.",
+      "createFailed": "No se pudo crear el panel. Inténtalo de nuevo."
+    }
   }
 }

@@ -972,6 +972,7 @@
     "insights": "Visibilità",
     "traffic": "Traffico e ricavi IA",
     "ads": "Annunci",
+    "dashboards": "Dashboard",
     "adsEarlyAccess": "Accesso anticipato",
     "prompts": "Prompts",
     "content": "Contenuti",
@@ -26540,5 +26541,77 @@
     "openCatalog": "Apri catalogo",
     "failedTitle": "Importazione del catalogo prodotti non riuscita",
     "failedBody": "Non è stato possibile leggere il catalogo. Apri il catalogo per vedere perché."
+  },
+  "dashboards": {
+    "title": "Dashboard",
+    "description": "Raccogli in un unico posto i numeri che riporti, con le schede che usi già.",
+    "dashboard": "Dashboard",
+    "new": "Nuova dashboard",
+    "range": "Periodo",
+    "ranges": {
+      "7d": "7 g",
+      "30d": "30 g",
+      "90d": "90 g",
+      "12m": "12 mesi"
+    },
+    "rangePhrase": {
+      "7d": "ultimi 7 giorni",
+      "30d": "ultimi 30 giorni",
+      "90d": "ultimi 90 giorni",
+      "12m": "ultimi 12 mesi"
+    },
+    "filters": {
+      "topic": "Argomento",
+      "allTopics": "Tutti gli argomenti",
+      "region": "Località",
+      "allRegions": "Tutte le località",
+      "platform": "Piattaforma IA",
+      "allPlatforms": "Tutte le piattaforme"
+    },
+    "visibility": {
+      "private": "Solo tu",
+      "team": "Condivisa con il team"
+    },
+    "empty": {
+      "title": "Raccogli in un unico posto i numeri che riporti",
+      "body": "Ogni widget è una scheda di Visibilità, Citazioni, Menzioni o Traffico IA, con gli stessi numeri. Inizia da un modello.",
+      "templates": "Inizia da un modello"
+    },
+    "noWidgets": "Questa dashboard non ha ancora widget.",
+    "templates": {
+      "board": {
+        "name": "Report settimanale per la direzione",
+        "description": "KPI, andamento della visibilità, share of voice, domini principali, traffico IA"
+      },
+      "competitors": {
+        "name": "Monitoraggio concorrenti",
+        "description": "Andamento della visibilità, share of voice, ripartizione per piattaforma"
+      },
+      "sources": {
+        "name": "Fonti e menzioni",
+        "description": "Domini più citati, andamento delle menzioni, traffico IA"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Andamento della visibilità",
+      "share-of-voice": "Share of voice",
+      "platform-breakdown": "Ripartizione per piattaforma",
+      "cited-domains": "Domini più citati",
+      "mentions-trend": "Andamento delle menzioni",
+      "ai-traffic": "Traffico IA",
+      "note": "Nota"
+    },
+    "widget": {
+      "loadFailed": "Impossibile caricare questo widget.",
+      "retry": "Riprova",
+      "noCompetitors": "Aggiungi concorrenti per confrontare la share of voice.",
+      "noData": "Ancora nessun dato per questo periodo.",
+      "noTraffic": "Ancora nessuna visita da IA in questo periodo."
+    },
+    "errors": {
+      "limit": "Un brand può avere fino a 10 dashboard.",
+      "createFailed": "Impossibile creare la dashboard. Riprova."
+    }
   }
 }

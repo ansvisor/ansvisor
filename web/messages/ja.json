@@ -972,6 +972,7 @@
     "insights": "視認性",
     "traffic": "AIトラフィックと収益",
     "ads": "広告",
+    "dashboards": "ダッシュボード",
     "adsEarlyAccess": "早期アクセス",
     "prompts": "Prompts",
     "content": "コンテンツ",
@@ -26530,5 +26531,77 @@
     "openCatalog": "カタログを開く",
     "failedTitle": "商品カタログのインポートに失敗しました",
     "failedBody": "カタログを読み込めませんでした。カタログを開いて理由を確認してください。"
+  },
+  "dashboards": {
+    "title": "ダッシュボード",
+    "description": "報告する数値を、いつものカードで1か所にまとめます。",
+    "dashboard": "ダッシュボード",
+    "new": "新しいダッシュボード",
+    "range": "期間",
+    "ranges": {
+      "7d": "7日",
+      "30d": "30日",
+      "90d": "90日",
+      "12m": "12か月"
+    },
+    "rangePhrase": {
+      "7d": "過去7日間",
+      "30d": "過去30日間",
+      "90d": "過去90日間",
+      "12m": "過去12か月"
+    },
+    "filters": {
+      "topic": "トピック",
+      "allTopics": "すべてのトピック",
+      "region": "地域",
+      "allRegions": "すべての地域",
+      "platform": "AIプラットフォーム",
+      "allPlatforms": "すべてのプラットフォーム"
+    },
+    "visibility": {
+      "private": "自分のみ",
+      "team": "チームと共有"
+    },
+    "empty": {
+      "title": "報告する数値を1か所にまとめましょう",
+      "body": "各ウィジェットは可視性、引用、言及、AIトラフィックのカードで、同じ数値を表示します。テンプレートから始めましょう。",
+      "templates": "テンプレートから始める"
+    },
+    "noWidgets": "このダッシュボードにはまだウィジェットがありません。",
+    "templates": {
+      "board": {
+        "name": "週次経営レポート",
+        "description": "KPI、可視性の推移、シェア・オブ・ボイス、主要ドメイン、AIトラフィック"
+      },
+      "competitors": {
+        "name": "競合ウォッチ",
+        "description": "可視性の推移、シェア・オブ・ボイス、プラットフォーム別内訳"
+      },
+      "sources": {
+        "name": "参照元と言及",
+        "description": "よく引用されるドメイン、言及の推移、AIトラフィック"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "可視性の推移",
+      "share-of-voice": "シェア・オブ・ボイス",
+      "platform-breakdown": "プラットフォーム別内訳",
+      "cited-domains": "よく引用されるドメイン",
+      "mentions-trend": "言及の推移",
+      "ai-traffic": "AIトラフィック",
+      "note": "テキストメモ"
+    },
+    "widget": {
+      "loadFailed": "このウィジェットを読み込めませんでした。",
+      "retry": "再試行",
+      "noCompetitors": "シェア・オブ・ボイスを比較するには競合を追加してください。",
+      "noData": "この期間のデータはまだありません。",
+      "noTraffic": "この期間のAI経由の訪問はまだありません。"
+    },
+    "errors": {
+      "limit": "1つのブランドにつきダッシュボードは最大10個です。",
+      "createFailed": "ダッシュボードを作成できませんでした。もう一度お試しください。"
+    }
   }
 }

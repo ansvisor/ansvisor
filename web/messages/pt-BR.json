@@ -972,6 +972,7 @@
     "insights": "Visibilidade",
     "traffic": "Tráfego e receita de IA",
     "ads": "Anúncios",
+    "dashboards": "Painéis",
     "adsEarlyAccess": "Acesso antecipado",
     "prompts": "Prompts",
     "content": "Conteúdo",
@@ -26536,5 +26537,77 @@
     "openCatalog": "Abrir catálogo",
     "failedTitle": "Falha na importação do catálogo de produtos",
     "failedBody": "Não foi possível ler o catálogo. Abra o catálogo para ver o motivo."
+  },
+  "dashboards": {
+    "title": "Painéis",
+    "description": "Reúna em um só lugar os números que você reporta, com os cards que você já usa.",
+    "dashboard": "Painel",
+    "new": "Novo painel",
+    "range": "Período",
+    "ranges": {
+      "7d": "7 d",
+      "30d": "30 d",
+      "90d": "90 d",
+      "12m": "12 meses"
+    },
+    "rangePhrase": {
+      "7d": "últimos 7 dias",
+      "30d": "últimos 30 dias",
+      "90d": "últimos 90 dias",
+      "12m": "últimos 12 meses"
+    },
+    "filters": {
+      "topic": "Tópico",
+      "allTopics": "Todos os tópicos",
+      "region": "Localização",
+      "allRegions": "Todas as localizações",
+      "platform": "Plataforma de IA",
+      "allPlatforms": "Todas as plataformas"
+    },
+    "visibility": {
+      "private": "Só você",
+      "team": "Compartilhado com a equipe"
+    },
+    "empty": {
+      "title": "Reúna em um só lugar os números que você reporta",
+      "body": "Cada widget é um card de Visibilidade, Citações, Menções ou Tráfego de IA, com os mesmos números. Comece com um modelo.",
+      "templates": "Começar com um modelo"
+    },
+    "noWidgets": "Este painel ainda não tem widgets.",
+    "templates": {
+      "board": {
+        "name": "Relatório semanal da diretoria",
+        "description": "KPIs, tendência de visibilidade, share of voice, principais domínios, tráfego de IA"
+      },
+      "competitors": {
+        "name": "Monitoramento de concorrentes",
+        "description": "Tendência de visibilidade, share of voice, divisão por plataforma"
+      },
+      "sources": {
+        "name": "Fontes e menções",
+        "description": "Domínios mais citados, tendência de menções, tráfego de IA"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Tendência de visibilidade",
+      "share-of-voice": "Share of voice",
+      "platform-breakdown": "Divisão por plataforma",
+      "cited-domains": "Domínios mais citados",
+      "mentions-trend": "Tendência de menções",
+      "ai-traffic": "Tráfego de IA",
+      "note": "Nota"
+    },
+    "widget": {
+      "loadFailed": "Não foi possível carregar este widget.",
+      "retry": "Tentar novamente",
+      "noCompetitors": "Adicione concorrentes para comparar o share of voice.",
+      "noData": "Ainda não há dados para este período.",
+      "noTraffic": "Ainda não há visitas de IA neste período."
+    },
+    "errors": {
+      "limit": "Uma marca pode ter até 10 painéis.",
+      "createFailed": "Não foi possível criar o painel. Tente novamente."
+    }
   }
 }

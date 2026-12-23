@@ -977,6 +977,7 @@
     "insights": "Görünürlük",
     "traffic": "AI Trafik ve Gelir",
     "ads": "Reklamlar",
+    "dashboards": "Dashboard'lar",
     "adsEarlyAccess": "Erken erişim",
     "prompts": "Prompts",
     "content": "İçerik",
@@ -26695,5 +26696,77 @@
     "openCatalog": "Kataloğu aç",
     "failedTitle": "Ürün kataloğu içe aktarılamadı",
     "failedBody": "Katalog okunamadı. Nedenini görmek için kataloğu açın."
+  },
+  "dashboards": {
+    "title": "Dashboard'lar",
+    "description": "Raporladığınız sayıları, zaten kullandığınız kartlarla tek yerde toplayın.",
+    "dashboard": "Dashboard",
+    "new": "Yeni dashboard",
+    "range": "Tarih aralığı",
+    "ranges": {
+      "7d": "7g",
+      "30d": "30g",
+      "90d": "90g",
+      "12m": "12 ay"
+    },
+    "rangePhrase": {
+      "7d": "son 7 gün",
+      "30d": "son 30 gün",
+      "90d": "son 90 gün",
+      "12m": "son 12 ay"
+    },
+    "filters": {
+      "topic": "Konu",
+      "allTopics": "Tüm konular",
+      "region": "Konum",
+      "allRegions": "Tüm konumlar",
+      "platform": "AI platformu",
+      "allPlatforms": "Tüm platformlar"
+    },
+    "visibility": {
+      "private": "Yalnız siz",
+      "team": "Ekiple paylaşıldı"
+    },
+    "empty": {
+      "title": "Raporladığınız sayıları tek yerde toplayın",
+      "body": "Her widget, Görünürlük, Atıflar, Bahsedilmeler veya AI Trafik sayfasındaki bir kart ve aynı sayıları gösterir. Bir şablonla başlayın.",
+      "templates": "Bir şablonla başlayın"
+    },
+    "noWidgets": "Bu dashboard'da henüz widget yok.",
+    "templates": {
+      "board": {
+        "name": "Haftalık yönetim raporu",
+        "description": "KPI'lar, görünürlük trendi, ses payı, öne çıkan alan adları, AI trafiği"
+      },
+      "competitors": {
+        "name": "Rakip takibi",
+        "description": "Görünürlük trendi, ses payı, platform dağılımı"
+      },
+      "sources": {
+        "name": "Kaynaklar ve bahsedilmeler",
+        "description": "En çok atıf alan alan adları, bahsedilme trendi, AI trafiği"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Görünürlük trendi",
+      "share-of-voice": "Ses payı",
+      "platform-breakdown": "Platform dağılımı",
+      "cited-domains": "En çok atıf alan alan adları",
+      "mentions-trend": "Bahsedilme trendi",
+      "ai-traffic": "AI trafiği",
+      "note": "Metin notu"
+    },
+    "widget": {
+      "loadFailed": "Bu widget yüklenemedi.",
+      "retry": "Tekrar dene",
+      "noCompetitors": "Ses payını karşılaştırmak için rakip ekleyin.",
+      "noData": "Bu dönem için henüz veri yok.",
+      "noTraffic": "Bu dönemde henüz AI ziyareti yok."
+    },
+    "errors": {
+      "limit": "Bir markanın en fazla 10 dashboard'u olabilir.",
+      "createFailed": "Dashboard oluşturulamadı. Tekrar deneyin."
+    }
   }
 }

@@ -972,6 +972,7 @@
     "insights": "Sichtbarkeit",
     "traffic": "KI-Traffic & Umsatz",
     "ads": "Anzeigen",
+    "dashboards": "Dashboards",
     "adsEarlyAccess": "Früher Zugang",
     "prompts": "Prompts",
     "content": "Inhalte",
@@ -26541,5 +26542,77 @@
     "openCatalog": "Katalog öffnen",
     "failedTitle": "Import des Produktkatalogs fehlgeschlagen",
     "failedBody": "Der Katalog konnte nicht gelesen werden. Öffnen Sie den Katalog, um den Grund zu sehen."
+  },
+  "dashboards": {
+    "title": "Dashboards",
+    "description": "Bündeln Sie die Zahlen, über die Sie berichten, an einem Ort – mit den Karten, die Sie schon nutzen.",
+    "dashboard": "Dashboard",
+    "new": "Neues Dashboard",
+    "range": "Zeitraum",
+    "ranges": {
+      "7d": "7 T",
+      "30d": "30 T",
+      "90d": "90 T",
+      "12m": "12 Monate"
+    },
+    "rangePhrase": {
+      "7d": "letzte 7 Tage",
+      "30d": "letzte 30 Tage",
+      "90d": "letzte 90 Tage",
+      "12m": "letzte 12 Monate"
+    },
+    "filters": {
+      "topic": "Thema",
+      "allTopics": "Alle Themen",
+      "region": "Standort",
+      "allRegions": "Alle Standorte",
+      "platform": "KI-Plattform",
+      "allPlatforms": "Alle Plattformen"
+    },
+    "visibility": {
+      "private": "Nur Sie",
+      "team": "Mit dem Team geteilt"
+    },
+    "empty": {
+      "title": "Bündeln Sie die Zahlen, über die Sie berichten",
+      "body": "Jedes Widget ist eine Karte aus Sichtbarkeit, Zitierungen, Erwähnungen oder KI-Traffic, mit denselben Zahlen. Starten Sie mit einer Vorlage.",
+      "templates": "Mit einer Vorlage starten"
+    },
+    "noWidgets": "Dieses Dashboard hat noch keine Widgets.",
+    "templates": {
+      "board": {
+        "name": "Wöchentlicher Vorstandsbericht",
+        "description": "KPIs, Sichtbarkeitstrend, Share of Voice, Top-Domains, KI-Traffic"
+      },
+      "competitors": {
+        "name": "Wettbewerberbeobachtung",
+        "description": "Sichtbarkeitstrend, Share of Voice, Plattformaufteilung"
+      },
+      "sources": {
+        "name": "Quellen & Erwähnungen",
+        "description": "Meistzitierte Domains, Erwähnungstrend, KI-Traffic"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Sichtbarkeitstrend",
+      "share-of-voice": "Share of Voice",
+      "platform-breakdown": "Plattformaufteilung",
+      "cited-domains": "Meistzitierte Domains",
+      "mentions-trend": "Erwähnungstrend",
+      "ai-traffic": "KI-Traffic",
+      "note": "Textnotiz"
+    },
+    "widget": {
+      "loadFailed": "Dieses Widget konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "noCompetitors": "Fügen Sie Wettbewerber hinzu, um den Share of Voice zu vergleichen.",
+      "noData": "Noch keine Daten für diesen Zeitraum.",
+      "noTraffic": "Noch keine KI-Besuche in diesem Zeitraum."
+    },
+    "errors": {
+      "limit": "Eine Marke kann bis zu 10 Dashboards haben.",
+      "createFailed": "Das Dashboard konnte nicht erstellt werden. Versuchen Sie es erneut."
+    }
   }
 }

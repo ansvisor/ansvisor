@@ -972,6 +972,7 @@
     "insights": "可见度",
     "traffic": "AI 流量与收入",
     "ads": "广告",
+    "dashboards": "仪表板",
     "adsEarlyAccess": "抢先体验",
     "prompts": "Prompts",
     "content": "内容",
@@ -26479,5 +26480,77 @@
     "openCatalog": "打开目录",
     "failedTitle": "商品目录导入失败",
     "failedBody": "无法读取目录。打开目录查看原因。"
+  },
+  "dashboards": {
+    "title": "仪表板",
+    "description": "用你已经在用的卡片，把需要汇报的数字集中到一处。",
+    "dashboard": "仪表板",
+    "new": "新建仪表板",
+    "range": "日期范围",
+    "ranges": {
+      "7d": "7天",
+      "30d": "30天",
+      "90d": "90天",
+      "12m": "12个月"
+    },
+    "rangePhrase": {
+      "7d": "过去 7 天",
+      "30d": "过去 30 天",
+      "90d": "过去 90 天",
+      "12m": "过去 12 个月"
+    },
+    "filters": {
+      "topic": "主题",
+      "allTopics": "所有主题",
+      "region": "地区",
+      "allRegions": "所有地区",
+      "platform": "AI 平台",
+      "allPlatforms": "所有平台"
+    },
+    "visibility": {
+      "private": "仅自己",
+      "team": "已与团队共享"
+    },
+    "empty": {
+      "title": "把需要汇报的数字集中到一处",
+      "body": "每个小组件都是可见度、引用、提及或 AI 流量页面中的卡片，数字完全一致。从模板开始吧。",
+      "templates": "从模板开始"
+    },
+    "noWidgets": "此仪表板还没有小组件。",
+    "templates": {
+      "board": {
+        "name": "每周管理层报告",
+        "description": "KPI、可见度趋势、声量份额、热门域名、AI 流量"
+      },
+      "competitors": {
+        "name": "竞品观察",
+        "description": "可见度趋势、声量份额、平台分布"
+      },
+      "sources": {
+        "name": "来源与提及",
+        "description": "被引用最多的域名、提及趋势、AI 流量"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "可见度趋势",
+      "share-of-voice": "声量份额",
+      "platform-breakdown": "平台分布",
+      "cited-domains": "被引用最多的域名",
+      "mentions-trend": "提及趋势",
+      "ai-traffic": "AI 流量",
+      "note": "文本备注"
+    },
+    "widget": {
+      "loadFailed": "此小组件无法加载。",
+      "retry": "重试",
+      "noCompetitors": "添加竞品以比较声量份额。",
+      "noData": "此期间暂无数据。",
+      "noTraffic": "此期间暂无 AI 访问。"
+    },
+    "errors": {
+      "limit": "每个品牌最多可有 10 个仪表板。",
+      "createFailed": "无法创建仪表板，请重试。"
+    }
   }
 }
