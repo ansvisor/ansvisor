@@ -56,6 +56,31 @@ afterEach(() => {
 });
 
 describe('TopicHeatmap', () => {
+  it('writes rival brands as they write themselves, up to two lines, never cut (owner, 24 Dec 2026)', () => {
+    act(() =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <TopicHeatmap
+            topics={topics}
+            columns={[
+              { key: 'you', name: 'Hoka' },
+              { key: 'n', name: 'Nike' },
+            ]}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    const names = [...container.querySelectorAll<HTMLElement>('[data-slot="heatmap-brand"]')];
+    expect(names.map((n) => n.textContent)).toEqual(['You', 'Nike']);
+    for (const name of names) {
+      expect(name.className).toContain('line-clamp-2');
+      expect(name.className).not.toContain('truncate');
+    }
+    // The rival is not in capitals; "You" keeps the heading's.
+    expect(names[1].className).toContain('normal-case');
+    expect(names[0].className).not.toContain('normal-case');
+  });
+
   it('shows each score as the amber pill You vs. rivals uses, strongest for the best', () => {
     act(() =>
       root.render(

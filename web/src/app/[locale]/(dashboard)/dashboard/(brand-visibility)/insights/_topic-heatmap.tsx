@@ -50,20 +50,31 @@ export function TopicHeatmap({
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
       </CardHeader>
-      <CardContent className="overflow-x-auto">
+      <CardContent className="@container overflow-x-auto">
         {/* Fixed layout: every brand column gets the same width, as in the mockup. */}
         <table className="w-full min-w-[520px] table-fixed text-sm" aria-label={t('tableLabel')}>
           <thead>
             <tr className="border-b text-[11px] uppercase tracking-wide text-muted-foreground">
-              <th className="w-[30%] py-2 pe-3 text-start font-medium">{t('topic')}</th>
+              <th className="w-[26%] py-2 pe-3 text-start font-medium @2xl:w-[30%]">
+                {t('topic')}
+              </th>
               {columns.map((c) => (
-                <th key={c.key} className="px-1 py-2 text-center font-medium">
-                  <span className="block truncate" title={c.name}>
+                <th key={c.key} className="px-1 py-2 text-center align-bottom font-medium">
+                  {/* A brand as it writes itself, not in capitals, which made
+                      "PROFOUND" too wide for a narrow card (sidebar and Chat
+                      open); up to two lines, broken between words. */}
+                  <span
+                    data-slot="heatmap-brand"
+                    className={cn('line-clamp-2', c.key !== 'you' && 'normal-case tracking-normal')}
+                    title={c.name}
+                  >
                     {c.key === 'you' ? t('you') : c.name}
                   </span>
                 </th>
               ))}
-              <th className="w-24 py-2 ps-2 text-end font-medium">{t('gap')}</th>
+              <th className="w-16 py-2 ps-2 text-end align-bottom font-medium @2xl:w-24">
+                {t('gap')}
+              </th>
             </tr>
           </thead>
           <tbody>
