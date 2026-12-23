@@ -1,6 +1,29 @@
 import { NextResponse } from 'next/server';
 import { authenticateMcpRequest } from '@/lib/mcp-auth';
+import { csvResponse, parseCsvFormat } from '@/lib/api/csv-response';
 import { NOT_IN_PLAN, SHOPPING_NOT_IN_PLAN, listShoppingCards } from '@/lib/mcp/data';
+
+const CSV_COLUMNS = [
+  'id',
+  'prompt_result_id',
+  'brand_id',
+  'position',
+  'product_title',
+  'product_brand',
+  'price_amount',
+  'price_currency',
+  'image_url',
+  'merchant_url',
+  'merchant_domain',
+  'rating',
+  'review_count',
+  'matched_brand_id',
+  'matched_brand_role',
+  'platform',
+  'region',
+  'created_at',
+  'raw',
+];
 
 /**
  * GET /api/mcp/shopping-cards (and /api/v1/shopping-cards)
@@ -13,6 +36,9 @@ export async function GET(req: Request) {
   if (auth instanceof NextResponse) return auth;
 
   const url = new URL(req.url);
+  const format = parseCsvFormat(url);
+  if (format instanceof NextResponse) return format;
+
   const brandId = url.searchParams.get('brand_id');
   if (!brandId) {
     return NextResponse.json({ error: 'brand_id is required' }, { status: 400 });
@@ -44,6 +70,9 @@ export async function GET(req: Request) {
     }
     if (result === null) {
       return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
+    }
+    if (format === 'csv') {
+      return csvResponse(url, 'shopping-cards', CSV_COLUMNS, result.cards, result.next_cursor);
     }
     return NextResponse.json(result);
   } catch (err) {

@@ -690,6 +690,11 @@ interface KpiRowsProps {
    */
   platform?: string | null;
   onAllPlatforms?: () => void;
+  /**
+   * One card alone, without the rail, pins or the platform note: a custom
+   * dashboard's KPI widget (#3643) shows the same card the Overview does.
+   */
+  only?: KpiKey | null;
 }
 
 /**
@@ -717,6 +722,7 @@ export function KpiRows({
   firstDays = false,
   platform = null,
   onAllPlatforms,
+  only = null,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
   const locale = useLocale();
@@ -861,6 +867,8 @@ export function KpiRows({
     }
   });
   useEffect(() => {
+    // One card alone has no row, so it needs no pins.
+    if (only) return;
     let live = true;
     void readKpiPins().then((saved) => {
       if (!live || !saved) return;
@@ -876,7 +884,7 @@ export function KpiRows({
     return () => {
       live = false;
     };
-  }, []);
+  }, [only]);
   // No Net sentiment card, pinned or not, when staff turned the brand's
   // sentiment off (00622): every answer is saved neutral then.
   const sentimentShown = useSentimentShown();
@@ -1183,6 +1191,23 @@ export function KpiRows({
       />
     ),
   };
+
+  if (only) {
+    if (hidden(only)) return null;
+    return (
+      <>
+        {CARDS[only]({ openActions: actionsFor(only), tint: tintOf(only) })}
+        <FormulaDialog
+          open={formula !== null}
+          onOpenChange={(next) => {
+            if (!next) setFormula(null);
+          }}
+          section={formula}
+          samples={formulaSamples}
+        />
+      </>
+    );
+  }
 
   return (
     <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">

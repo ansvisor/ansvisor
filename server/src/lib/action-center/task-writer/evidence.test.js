@@ -183,6 +183,44 @@ describe('buildEvidence', () => {
     });
   });
 
+  it("reads a stopped page's peak target and the sites cited there now (#3648)", () => {
+    const evidence = buildEvidence([
+      {
+        id: 's9',
+        kind: 'owned_page_citation_lost',
+        payload: {
+          entity: 'pages',
+          targets: [
+            {
+              id: 'https://acme.example/guides/boots',
+              label: 'https://acme.example/guides/boots',
+              before: 19,
+              now: 0,
+              peakDay: '2026-12-04',
+              lastCited: '2026-12-13',
+              citedInstead: ['https://rival.example/blog/boot-care', 'https://forum.example/t/1'],
+              prompts: [{ id: 'p1', text: 'how to waterproof leather boots' }],
+              platforms: ['chatgpt-web'],
+            },
+          ],
+        },
+      },
+    ]);
+    expect(evidence.pages).toHaveLength(1);
+    const [page] = evidence.pages;
+    expect(page.url).toBe('https://acme.example/guides/boots');
+    expect([...page.citedInstead].map((d) => d.domain)).toEqual(['rival.example', 'forum.example']);
+    expect([...evidence.domains[0].urls]).toEqual(['https://rival.example/blog/boot-care']);
+    expect([...page.platforms]).toEqual(['chatgpt-web']);
+    expect([...evidence.prompts[0].lostPages]).toEqual([page]);
+    expect(evidenceForPrompt(evidence).pages[0]).toMatchObject({
+      lostOnPrompts: ['prompt:1'],
+      citedInstead: ['domain:1', 'domain:2'],
+      citedMostOn: '2026-12-04',
+      lastCitedOn: '2026-12-13',
+    });
+  });
+
   it('has nothing to write about without targets', () => {
     expect(hasTargets(buildEvidence([{ id: 's', kind: 'sharp_drop', payload: {} }]))).toBe(false);
   });
