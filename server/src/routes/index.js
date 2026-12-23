@@ -20,6 +20,7 @@ import billingRoutes from './billing.js';
 import brandFactRoutes from './brand-facts.js';
 import businessHubRoutes from './business-hub.js';
 import catalogRoutes from './catalog.js';
+import keywordImportRoutes from './keyword-imports.js';
 import cmsRoutes from './cms.js';
 import cmsWordPressRoutes from './cms-wordpress.js';
 import cmsFramerRoutes from './cms-framer.js';
@@ -57,6 +58,7 @@ router.use('/brand-facts', brandFactRoutes);
 // ChatGPT Business Hub numbers: not found unless the server's BUSINESS_HUB_ENABLED is on.
 router.use('/business-hub', businessHubRoutes);
 router.use('/catalog', catalogRoutes);
+router.use('/keyword-imports', keywordImportRoutes);
 router.use('/cms', cmsRoutes);
 router.use('/cms', cmsWordPressRoutes);
 router.use('/cms', cmsFramerRoutes);

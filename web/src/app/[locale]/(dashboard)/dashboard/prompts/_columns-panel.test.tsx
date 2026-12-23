@@ -86,15 +86,15 @@ afterEach(() => {
 });
 
 describe('ColumnsPanel', () => {
-  it('lists Per day only where the workspace has runs a day (00638)', async () => {
+  it('lists Frequency only where the workspace has runs a day or weekly tracking (00638, 00659)', async () => {
     await open();
-    expect(document.body.textContent).not.toContain('Per day');
+    expect(document.body.textContent).not.toContain('Frequency');
     act(() => root.unmount());
     root = createRoot(container);
     runsShown = true;
     await open();
     expect(container.textContent).toContain('Columns · 14');
-    expect(item('Per day').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
+    expect(item('Frequency').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
       'true',
     );
   });

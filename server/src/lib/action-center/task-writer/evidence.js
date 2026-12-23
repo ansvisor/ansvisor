@@ -105,6 +105,8 @@ export function buildEvidence(
         lostPosition: null,
         sessions: null,
         before: null,
+        peakDay: null,
+        lastCited: null,
         evidence: 0,
       };
       pages.set(key, entry);
@@ -286,6 +288,26 @@ export function buildEvidence(
           ? list(target.issues).map((i) => str(i?.label) || str(i?.check))
           : list(target.checks).map(str);
         for (const issue of issues) if (issue) entry.issues.add(issue);
+        // A page that stopped being cited (#3648): when it peaked and was
+        // last cited, the prompts and platforms where it stopped, and the
+        // sites of the pages cited there now, as a lost citation names them.
+        entry.peakDay ??= str(target.peakDay) || null;
+        entry.lastCited ??= str(target.lastCited) || null;
+        for (const slug of list(target.platforms)) if (str(slug)) entry.platforms.add(str(slug));
+        for (const item of list(target.prompts)) {
+          const row = prompt(item?.id, item?.text);
+          if (!row) continue;
+          entry.prompts.add(row);
+          row.lostPages.add(entry);
+        }
+        // The sites of the pages
+        // cited there now, as a lost citation names them.
+        for (const url of list(target.citedInstead)) {
+          const site = domain(extractHostname(str(url)));
+          if (!site) continue;
+          site.urls.add(str(url));
+          entry.citedInstead.add(site);
+        }
       } else if (entity === 'competitors') {
         competitor(label);
       } else if (entity === 'topics') {
@@ -384,6 +406,8 @@ export function evidenceForPrompt(evidence) {
       ...(entry.prompts.size ? { lostOnPrompts: refsOf(entry.prompts) } : {}),
       ...(entry.platforms.size ? { platforms: names(entry.platforms) } : {}),
       ...(entry.lostPosition !== null ? { citedAtBefore: entry.lostPosition } : {}),
+      ...(entry.peakDay ? { citedMostOn: entry.peakDay } : {}),
+      ...(entry.lastCited ? { lastCitedOn: entry.lastCited } : {}),
       ...(entry.citedInstead.size ? { citedInstead: refsOf(entry.citedInstead) } : {}),
       ...(entry.sessions !== null ? { aiVisitsNow: entry.sessions } : {}),
       ...(entry.before !== null ? { aiVisitsBefore: entry.before } : {}),
