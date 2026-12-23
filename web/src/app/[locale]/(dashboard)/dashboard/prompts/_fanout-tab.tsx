@@ -633,7 +633,8 @@ function HighFrequencyView({
   const pageRows = subQueries.slice(pager.start, pager.end);
 
   return (
-    <div className="space-y-4">
+    // A container, so the sourced-prompt chips narrow with the card.
+    <div className="@container space-y-4">
       <FanoutSearchInput
         value={searchText}
         onChange={onSearchChange}
@@ -656,7 +657,9 @@ function HighFrequencyView({
               <TableRow>
                 <TableHead>{t('columns.subQuery')}</TableHead>
                 <TableHead className="w-[160px]">{t('columns.engine')}</TableHead>
-                <TableHead className="w-[120px] text-end">{t('columns.timesSearched')}</TableHead>
+                <TableHead className="w-[120px] text-end whitespace-normal">
+                  {t('columns.timesSearched')}
+                </TableHead>
                 <TableHead className="w-[220px]">{t('columns.sourcedPrompts')}</TableHead>
                 <TableHead className="w-[130px]">{tVolumes('intent')}</TableHead>
                 <TableHead className="w-[64px] text-end">{t('columns.track')}</TableHead>
@@ -667,7 +670,7 @@ function HighFrequencyView({
                 const key = sq.query.toLowerCase();
                 return (
                   <TableRow key={key}>
-                    <TableCell className="font-medium">{sq.query}</TableCell>
+                    <TableCell className={TEXT_CELL}>{sq.query}</TableCell>
                     <TableCell>
                       <PlatformsCell models={sq.engines} />
                     </TableCell>
@@ -796,10 +799,12 @@ function ByPromptView({
                 <TableHead className="w-[150px]" title={t('enginesLegend')}>
                   {t('engines')}
                 </TableHead>
-                <TableHead className="w-[170px] text-end">
+                <TableHead className="w-[170px] text-end whitespace-normal">
                   {t('columns.answersWithFanout')}
                 </TableHead>
-                <TableHead className="w-[110px] text-end">{t('columns.subQueries')}</TableHead>
+                <TableHead className="w-[110px] text-end whitespace-normal">
+                  {t('columns.subQueries')}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -842,7 +847,7 @@ function ByPromptView({
                             </button>
                           )}
                         </TableCell>
-                        <TableCell className="font-medium">{prompt.text}</TableCell>
+                        <TableCell className={TEXT_CELL}>{prompt.text}</TableCell>
                         <TableCell>
                           <PromptEnginesCell
                             platforms={platforms}
@@ -873,7 +878,7 @@ function ByPromptView({
                                     <TableHead className="w-[160px]">
                                       {t('columns.engine')}
                                     </TableHead>
-                                    <TableHead className="w-[120px] text-end">
+                                    <TableHead className="w-[120px] text-end whitespace-normal">
                                       {t('columns.timesSearched')}
                                     </TableHead>
                                     <TableHead className="w-[130px] ps-6">
@@ -889,7 +894,7 @@ function ByPromptView({
                                     const key = sq.query.toLowerCase();
                                     return (
                                       <TableRow key={key} className="align-middle">
-                                        <TableCell className="align-middle font-medium">
+                                        <TableCell className={cn(TEXT_CELL, 'align-middle')}>
                                           {sq.query}
                                         </TableCell>
                                         <TableCell className="align-middle">
@@ -937,6 +942,15 @@ function ByPromptView({
     </div>
   );
 }
+
+/**
+ * A prompt's or sub-query's text: it wraps by words. Table cells don't wrap
+ * on their own, so with the sidebar and Chat open a long prompt pushed the
+ * table past the card and hid the numbers (owner, 24 Dec 2026). A long token
+ * such as "site:developers.google.com/search/docs" may break inside itself;
+ * the 9rem floor keeps ordinary words whole.
+ */
+const TEXT_CELL = 'min-w-36 font-medium whitespace-normal wrap-anywhere';
 
 function TrackCell({
   sq,
@@ -1000,7 +1014,7 @@ function SourcedPrompts({ prompts }: { prompts: { id: string; text: string }[] }
           key={p.id}
           href={`/dashboard/prompts/${p.id}`}
           title={p.text}
-          className="max-w-[160px] truncate rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+          className="max-w-28 truncate rounded bg-muted @3xl:max-w-[160px] px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
         >
           {p.text}
         </Link>
