@@ -608,7 +608,8 @@
       "removeTags": "La suppression des tags nécessite un forfait",
       "addActions": "Ajouter des actions nécessite un forfait",
       "setFrequency": "Modifier la fréquence nécessite un plan",
-      "changeTeams": "Modifier les équipes nécessite un forfait"
+      "changeTeams": "Modifier les équipes nécessite un forfait",
+      "changeScim": "Modifier SCIM nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -22622,7 +22623,8 @@
       "members": "Membres",
       "roles": "Rôles et autorisations",
       "requests": "Demandes",
-      "teams": "Équipes"
+      "teams": "Équipes",
+      "scim": "Provisionnement (SCIM)"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -22885,7 +22887,10 @@
           "team_updated": "A modifié une équipe",
           "team_deleted": "A supprimé une équipe",
           "member_team_joined": "A ajouté {member} à une équipe",
-          "member_team_left": "A retiré {member} de son équipe"
+          "member_team_left": "A retiré {member} de son équipe",
+          "scim_token_created": "A créé le jeton SCIM",
+          "scim_token_replaced": "A remplacé le jeton SCIM",
+          "scim_token_revoked": "A révoqué le jeton SCIM"
         },
         "brand": {
           "created": "A créé une marque",
@@ -24965,6 +24970,57 @@
       "leadShare": "Avec une part d’IA, les membres d’une équipe peuvent utiliser jusqu’à cette part de l’utilisation mensuelle de l’IA de l’espace de travail. Une fois épuisée, leurs fonctionnalités d’IA sont en pause jusqu’au renouvellement de la période ; le suivi ne s’arrête jamais.",
       "noShare": "Aucune",
       "ofShare": "{percent} de sa part"
+    },
+    "scim": {
+      "lead": "Quand quelqu’un arrive ou part dans Okta ou Microsoft Entra ID, son accès à Ansvisor suit. Les groupes peuvent définir l’équipe et le rôle.",
+      "steps": {
+        "sso": "Connectez d’abord la connexion avec le compte d’entreprise",
+        "ssoText": "SCIM ajoute des personnes qui se connectent ensuite via votre entreprise. Demandez-nous de la connecter dans Connexion (SSO).",
+        "openSso": "Ouvrir Connexion (SSO)",
+        "token": "Créer un jeton SCIM",
+        "groups": "Associer les groupes aux équipes et aux rôles"
+      },
+      "connection": "Connexion",
+      "active": "Actif",
+      "notSetUp": "Non configuré",
+      "lastRequest": "Dernière requête {time}",
+      "noRequestYet": "Aucune requête pour l’instant",
+      "endpoint": "Point de terminaison SCIM (URL de base)",
+      "copyEndpoint": "Copier le point de terminaison SCIM",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible. Sélectionnez-le et copiez-le vous-même.",
+      "token": "Jeton",
+      "tokenTip": "Nous ne gardons qu’une empreinte du jeton, jamais le jeton. S’il est perdu, remplacez-le.",
+      "tokenTipReplace": "Le remplacer arrête l’ancien immédiatement : collez le nouveau dans votre fournisseur d’identité.",
+      "created": "Créé le {date}",
+      "createdBy": "Créé le {date} par {name}",
+      "replace": "Remplacer",
+      "revoke": "Révoquer",
+      "create": "Créer un jeton",
+      "createHint": "Affiché une seule fois. Collez-le dans votre fournisseur d’identité.",
+      "removed": "Quand quelqu’un est retiré de votre fournisseur d’identité",
+      "removedText": "Son accès prend fin immédiatement. Son travail, ses commentaires et son historique restent.",
+      "removeAccess": "Retirer l’accès",
+      "confirmReplaceTitle": "Remplacer le jeton SCIM ?",
+      "confirmReplaceText": "Le jeton actuel s’arrête immédiatement. Collez le nouveau dans votre fournisseur d’identité ; d’ici là, il ne peut ajouter ni retirer personne.",
+      "confirmRevokeTitle": "Révoquer le jeton SCIM ?",
+      "confirmRevokeText": "Votre fournisseur d’identité ne pourra plus ajouter ni retirer personne ici. Les personnes de l’espace de travail restent.",
+      "cancel": "Annuler",
+      "revoked": "Jeton SCIM révoqué",
+      "dialog": {
+        "title": "Votre jeton SCIM",
+        "description": "Copiez-le maintenant et collez-le dans Okta ou Microsoft Entra ID. Vous ne le reverrez plus.",
+        "copy": "Copier le jeton",
+        "scope": "Il ne fonctionne que pour cet espace de travail, et uniquement pour SCIM.",
+        "keepTitle": "Gardez-le comme un mot de passe",
+        "keepText": "Quiconque l’a peut ajouter et retirer des personnes dans cet espace de travail. S’il fuite, remplacez-le.",
+        "done": "Terminé"
+      },
+      "errors": {
+        "plan": "SCIM est inclus dans le forfait Enterprise.",
+        "no_sso": "Connectez d’abord la connexion avec le compte d’entreprise.",
+        "failed": "Impossible de modifier le jeton SCIM. Réessayez."
+      }
     },
     "teamErrors": {
       "invalid_email": "Saisissez une adresse e-mail valide.",

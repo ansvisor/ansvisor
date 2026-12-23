@@ -608,7 +608,8 @@
       "removeTags": "Usuwanie tagów wymaga planu",
       "addActions": "Dodawanie działań wymaga planu",
       "setFrequency": "Zmiana częstotliwości wymaga planu",
-      "changeTeams": "Zmiana zespołów wymaga planu"
+      "changeTeams": "Zmiana zespołów wymaga planu",
+      "changeScim": "Zmiana SCIM wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -22603,7 +22604,8 @@
       "members": "Członkowie",
       "roles": "Role i uprawnienia",
       "requests": "Prośby",
-      "teams": "Zespoły"
+      "teams": "Zespoły",
+      "scim": "Udostępnianie (SCIM)"
     },
     "chatSettings": "Czat",
     "brandsSection": {
@@ -22866,7 +22868,10 @@
           "team_updated": "Zmieniono zespół",
           "team_deleted": "Usunięto zespół",
           "member_team_joined": "Dodano {member} do zespołu",
-          "member_team_left": "Usunięto {member} z zespołu"
+          "member_team_left": "Usunięto {member} z zespołu",
+          "scim_token_created": "Utworzył(a) token SCIM",
+          "scim_token_replaced": "Wymienił(a) token SCIM",
+          "scim_token_revoked": "Unieważnił(a) token SCIM"
         },
         "brand": {
           "created": "Utworzono markę",
@@ -24946,6 +24951,57 @@
       "leadShare": "Dzięki udziałowi w AI osoby z zespołu mogą wykorzystać do tej części miesięcznego wykorzystania AI przestrzeni roboczej. Gdy się wyczerpie, ich funkcje AI wstrzymują się do odnowienia okresu; śledzenie nigdy się nie zatrzymuje.",
       "noShare": "Brak",
       "ofShare": "{percent} jego udziału"
+    },
+    "scim": {
+      "lead": "Gdy ktoś dołącza lub odchodzi w Okta albo Microsoft Entra ID, jego dostęp do Ansvisor też się zmienia. Grupy mogą ustalać zespół i rolę.",
+      "steps": {
+        "sso": "Najpierw połącz logowanie kontem firmowym",
+        "ssoText": "SCIM dodaje osoby, które potem logują się przez Twoją firmę. Poproś nas o połączenie w sekcji Logowanie (SSO).",
+        "openSso": "Otwórz Logowanie (SSO)",
+        "token": "Utwórz token SCIM",
+        "groups": "Przypisz grupy do zespołów i ról"
+      },
+      "connection": "Połączenie",
+      "active": "Aktywne",
+      "notSetUp": "Nieskonfigurowane",
+      "lastRequest": "Ostatnie żądanie {time}",
+      "noRequestYet": "Brak żądań",
+      "endpoint": "Endpoint SCIM (bazowy URL)",
+      "copyEndpoint": "Kopiuj endpoint SCIM",
+      "copied": "Skopiowano",
+      "copyFailed": "Nie udało się skopiować. Zaznacz i skopiuj samodzielnie.",
+      "token": "Token",
+      "tokenTip": "Przechowujemy tylko odcisk tokenu, nigdy sam token. Jeśli go zgubisz, wymień go.",
+      "tokenTipReplace": "Wymiana od razu zatrzymuje stary token: wklej nowy u dostawcy tożsamości.",
+      "created": "Utworzono {date}",
+      "createdBy": "Utworzono {date}, {name}",
+      "replace": "Wymień",
+      "revoke": "Unieważnij",
+      "create": "Utwórz token",
+      "createHint": "Wyświetlany raz. Wklej go u dostawcy tożsamości.",
+      "removed": "Gdy ktoś zostanie usunięty u dostawcy tożsamości",
+      "removedText": "Jego dostęp kończy się od razu. Praca, komentarze i historia zostają.",
+      "removeAccess": "Usuń dostęp",
+      "confirmReplaceTitle": "Wymienić token SCIM?",
+      "confirmReplaceText": "Obecny token przestanie działać od razu. Wklej nowy u dostawcy tożsamości; do tego czasu nie doda ani nie usunie nikogo.",
+      "confirmRevokeTitle": "Unieważnić token SCIM?",
+      "confirmRevokeText": "Dostawca tożsamości nie będzie już mógł nikogo tu dodawać ani usuwać. Osoby w przestrzeni roboczej zostają.",
+      "cancel": "Anuluj",
+      "revoked": "Token SCIM unieważniony",
+      "dialog": {
+        "title": "Twój token SCIM",
+        "description": "Skopiuj go teraz i wklej w Okta lub Microsoft Entra ID. Nie zobaczysz go ponownie.",
+        "copy": "Kopiuj token",
+        "scope": "Działa tylko w tej przestrzeni roboczej i tylko dla SCIM.",
+        "keepTitle": "Chroń go jak hasło",
+        "keepText": "Każdy, kto go ma, może dodawać i usuwać osoby w tej przestrzeni roboczej. Jeśli wycieknie, wymień go.",
+        "done": "Gotowe"
+      },
+      "errors": {
+        "plan": "SCIM jest dostępny w planie Enterprise.",
+        "no_sso": "Najpierw połącz logowanie kontem firmowym.",
+        "failed": "Nie udało się zmienić tokenu SCIM. Spróbuj ponownie."
+      }
     },
     "teamErrors": {
       "invalid_email": "Wpisz prawidłowy adres e-mail.",

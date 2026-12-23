@@ -614,7 +614,8 @@
       "removeTags": "Removing tags needs a plan",
       "addActions": "Adding actions needs a plan",
       "setFrequency": "Changing the frequency needs a plan",
-      "changeTeams": "Changing teams needs a plan"
+      "changeTeams": "Changing teams needs a plan",
+      "changeScim": "Changing SCIM needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -22508,7 +22509,8 @@
       "members": "Members",
       "roles": "Roles & permissions",
       "requests": "Requests",
-      "teams": "Teams"
+      "teams": "Teams",
+      "scim": "Provisioning (SCIM)"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -22771,7 +22773,10 @@
           "team_updated": "Changed a team",
           "team_deleted": "Deleted a team",
           "member_team_joined": "Put {member} in a team",
-          "member_team_left": "Took {member} out of their team"
+          "member_team_left": "Took {member} out of their team",
+          "scim_token_created": "Created the SCIM token",
+          "scim_token_replaced": "Replaced the SCIM token",
+          "scim_token_revoked": "Revoked the SCIM token"
         },
         "brand": {
           "created": "Created a brand",
@@ -24856,6 +24861,57 @@
       "leadShare": "With an AI share, its people can use up to that part of the workspace’s monthly AI usage. Once it’s used, their AI features pause until the period renews; tracking never pauses.",
       "noShare": "None",
       "ofShare": "{percent} of its share"
+    },
+    "scim": {
+      "lead": "When someone joins or leaves in Okta or Microsoft Entra ID, their Ansvisor access follows. Groups can set the team and role.",
+      "steps": {
+        "sso": "Connect company sign-in first",
+        "ssoText": "SCIM adds people who then sign in through your company. Ask us to connect it under Sign-in (SSO).",
+        "openSso": "Open Sign-in (SSO)",
+        "token": "Create a SCIM token",
+        "groups": "Map groups to teams and roles"
+      },
+      "connection": "Connection",
+      "active": "Active",
+      "notSetUp": "Not set up",
+      "lastRequest": "Last request {time}",
+      "noRequestYet": "No request yet",
+      "endpoint": "SCIM endpoint (base URL)",
+      "copyEndpoint": "Copy the SCIM endpoint",
+      "copied": "Copied",
+      "copyFailed": "Couldn’t copy. Select it and copy it yourself.",
+      "token": "Token",
+      "tokenTip": "We keep only a fingerprint of the token, never the token. If it’s lost, replace it.",
+      "tokenTipReplace": "Replacing it stops the old one at once: paste the new one in your identity provider.",
+      "created": "Created {date}",
+      "createdBy": "Created {date} by {name}",
+      "replace": "Replace",
+      "revoke": "Revoke",
+      "create": "Create token",
+      "createHint": "Shown once. Paste it in your identity provider.",
+      "removed": "When someone is removed in your identity provider",
+      "removedText": "Their access ends at once. Their work, comments and history stay.",
+      "removeAccess": "Remove access",
+      "confirmReplaceTitle": "Replace the SCIM token?",
+      "confirmReplaceText": "The current token stops at once. Paste the new one in your identity provider, or it can’t add or remove anyone until you do.",
+      "confirmRevokeTitle": "Revoke the SCIM token?",
+      "confirmRevokeText": "Your identity provider can no longer add or remove anyone here. People already in the workspace stay.",
+      "cancel": "Cancel",
+      "revoked": "SCIM token revoked",
+      "dialog": {
+        "title": "Your SCIM token",
+        "description": "Copy it now and paste it in Okta or Microsoft Entra ID. You won’t see it again.",
+        "copy": "Copy token",
+        "scope": "It works for this workspace only, and only for SCIM.",
+        "keepTitle": "Keep it like a password",
+        "keepText": "Anyone with it can add and remove people in this workspace. If it leaks, replace it.",
+        "done": "Done"
+      },
+      "errors": {
+        "plan": "SCIM comes with the Enterprise plan.",
+        "no_sso": "Connect company sign-in first.",
+        "failed": "Couldn’t change the SCIM token. Try again."
+      }
     },
     "teamErrors": {
       "invalid_email": "Enter a valid email address.",

@@ -608,7 +608,8 @@
       "removeTags": "La rimozione dei tag richiede un piano",
       "addActions": "Aggiungere azioni richiede un piano",
       "setFrequency": "Per cambiare la frequenza serve un piano",
-      "changeTeams": "Per modificare i team serve un piano"
+      "changeTeams": "Per modificare i team serve un piano",
+      "changeScim": "Per modificare SCIM serve un piano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mese, con fatturazione annuale",
@@ -22618,7 +22619,8 @@
       "members": "Membri",
       "roles": "Ruoli e permessi",
       "requests": "Richieste",
-      "teams": "Team"
+      "teams": "Team",
+      "scim": "Provisioning (SCIM)"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -22881,7 +22883,10 @@
           "team_updated": "Ha modificato un team",
           "team_deleted": "Ha eliminato un team",
           "member_team_joined": "Ha aggiunto {member} a un team",
-          "member_team_left": "Ha tolto {member} dal suo team"
+          "member_team_left": "Ha tolto {member} dal suo team",
+          "scim_token_created": "Ha creato il token SCIM",
+          "scim_token_replaced": "Ha sostituito il token SCIM",
+          "scim_token_revoked": "Ha revocato il token SCIM"
         },
         "brand": {
           "created": "Ha creato un brand",
@@ -24961,6 +24966,57 @@
       "leadShare": "Con una quota IA, le persone del team possono usare fino a quella parte dell’utilizzo IA mensile dello spazio di lavoro. Una volta esaurita, le loro funzioni IA si mettono in pausa fino al rinnovo del periodo; il monitoraggio non si ferma mai.",
       "noShare": "Nessuna",
       "ofShare": "{percent} della sua quota"
+    },
+    "scim": {
+      "lead": "Quando qualcuno entra o esce in Okta o Microsoft Entra ID, il suo accesso ad Ansvisor si adegua. I gruppi possono impostare team e ruolo.",
+      "steps": {
+        "sso": "Collega prima l’accesso con account aziendale",
+        "ssoText": "SCIM aggiunge persone che poi accedono tramite la tua azienda. Chiedici di collegarlo in Accesso (SSO).",
+        "openSso": "Apri Accesso (SSO)",
+        "token": "Crea un token SCIM",
+        "groups": "Associa i gruppi a team e ruoli"
+      },
+      "connection": "Connessione",
+      "active": "Attivo",
+      "notSetUp": "Non configurato",
+      "lastRequest": "Ultima richiesta {time}",
+      "noRequestYet": "Nessuna richiesta finora",
+      "endpoint": "Endpoint SCIM (URL di base)",
+      "copyEndpoint": "Copia l’endpoint SCIM",
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare. Selezionalo e copialo tu.",
+      "token": "Token",
+      "tokenTip": "Conserviamo solo un’impronta del token, mai il token. Se lo perdi, sostituiscilo.",
+      "tokenTipReplace": "Sostituendolo, il vecchio smette subito di funzionare: incolla il nuovo nel tuo provider di identità.",
+      "created": "Creato il {date}",
+      "createdBy": "Creato il {date} da {name}",
+      "replace": "Sostituisci",
+      "revoke": "Revoca",
+      "create": "Crea token",
+      "createHint": "Mostrato una sola volta. Incollalo nel tuo provider di identità.",
+      "removed": "Quando qualcuno viene rimosso dal tuo provider di identità",
+      "removedText": "Il suo accesso termina subito. Lavoro, commenti e cronologia restano.",
+      "removeAccess": "Rimuovi accesso",
+      "confirmReplaceTitle": "Sostituire il token SCIM?",
+      "confirmReplaceText": "Il token attuale smette subito di funzionare. Incolla il nuovo nel tuo provider di identità; fino ad allora non potrà aggiungere né rimuovere nessuno.",
+      "confirmRevokeTitle": "Revocare il token SCIM?",
+      "confirmRevokeText": "Il tuo provider di identità non potrà più aggiungere né rimuovere nessuno qui. Le persone dello spazio di lavoro restano.",
+      "cancel": "Annulla",
+      "revoked": "Token SCIM revocato",
+      "dialog": {
+        "title": "Il tuo token SCIM",
+        "description": "Copialo ora e incollalo in Okta o Microsoft Entra ID. Non lo vedrai più.",
+        "copy": "Copia token",
+        "scope": "Funziona solo per questo spazio di lavoro e solo per SCIM.",
+        "keepTitle": "Custodiscilo come una password",
+        "keepText": "Chiunque lo abbia può aggiungere e rimuovere persone in questo spazio di lavoro. Se viene divulgato, sostituiscilo.",
+        "done": "Fatto"
+      },
+      "errors": {
+        "plan": "SCIM è incluso nel piano Enterprise.",
+        "no_sso": "Collega prima l’accesso con account aziendale.",
+        "failed": "Impossibile modificare il token SCIM. Riprova."
+      }
     },
     "teamErrors": {
       "invalid_email": "Inserisci un indirizzo email valido.",

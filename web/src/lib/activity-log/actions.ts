@@ -20,6 +20,10 @@ export const ACTIVITY_AREAS = {
     'team.team_updated',
     'team.team_deleted',
     'team.member_team_changed',
+    // SCIM (00674): the workspace's token made, replaced, stopped.
+    'team.scim_token_created',
+    'team.scim_token_replaced',
+    'team.scim_token_revoked',
   ],
   brand: [
     'brand.created',
@@ -45,6 +49,7 @@ export type ActivityTargetType =
   | 'invitation'
   | 'custom_role'
   | 'team'
+  | 'scim_token'
   | 'brand'
   | 'prompt'
   | 'draft'

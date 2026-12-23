@@ -613,7 +613,8 @@
       "removeTags": "Etiketleri kaldırmak bir plan gerektirir",
       "addActions": "Aksiyon eklemek için bir plan gerekir",
       "setFrequency": "Sıklığı değiştirmek için bir plan gerekir",
-      "changeTeams": "Ekipleri değiştirmek için bir plan gerekir"
+      "changeTeams": "Ekipleri değiştirmek için bir plan gerekir",
+      "changeScim": "SCIM'i değiştirmek için bir plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -22773,7 +22774,8 @@
       "members": "Üyeler",
       "roles": "Roller ve izinler",
       "requests": "İstekler",
-      "teams": "Ekipler"
+      "teams": "Ekipler",
+      "scim": "Otomatik ekleme (SCIM)"
     },
     "chatSettings": "Sohbet",
     "brandsSection": {
@@ -23036,7 +23038,10 @@
           "team_updated": "Ekibi değiştirdi",
           "team_deleted": "Ekibi sildi",
           "member_team_joined": "{member} kişisini bir ekibe ekledi",
-          "member_team_left": "{member} kişisini ekibinden çıkardı"
+          "member_team_left": "{member} kişisini ekibinden çıkardı",
+          "scim_token_created": "SCIM token'ı oluşturdu",
+          "scim_token_replaced": "SCIM token'ını yeniledi",
+          "scim_token_revoked": "SCIM token'ını iptal etti"
         },
         "brand": {
           "created": "Bir marka oluşturdu",
@@ -25116,6 +25121,57 @@
       "leadShare": "AI payı olan bir ekibin üyeleri, çalışma alanının aylık AI kullanımının en fazla bu kısmını kullanabilir. Pay bitince üyelerin AI özellikleri dönem yenilenene kadar durur; takip hiç durmaz.",
       "noShare": "Yok",
       "ofShare": "payının {percent} kadarı"
+    },
+    "scim": {
+      "lead": "Biri Okta'da veya Microsoft Entra ID'de katılınca ya da ayrılınca Ansvisor erişimi de buna uyar. Gruplar ekibi ve rolü belirleyebilir.",
+      "steps": {
+        "sso": "Önce şirket hesabıyla girişi bağlayın",
+        "ssoText": "SCIM, şirketiniz üzerinden giriş yapacak kişileri ekler. Giriş (SSO) bölümünden bağlamamızı isteyin.",
+        "openSso": "Giriş (SSO)'yu aç",
+        "token": "SCIM token'ı oluşturun",
+        "groups": "Grupları ekiplerle ve rollerle eşleyin"
+      },
+      "connection": "Bağlantı",
+      "active": "Etkin",
+      "notSetUp": "Kurulmadı",
+      "lastRequest": "Son istek {time}",
+      "noRequestYet": "Henüz istek yok",
+      "endpoint": "SCIM uç noktası (temel URL)",
+      "copyEndpoint": "SCIM uç noktasını kopyala",
+      "copied": "Kopyalandı",
+      "copyFailed": "Kopyalanamadı. Seçip kendiniz kopyalayın.",
+      "token": "Token",
+      "tokenTip": "Token'ın kendisini değil, yalnızca parmak izini saklarız. Kaybolursa yenileyin.",
+      "tokenTipReplace": "Yenilemek eskisini hemen durdurur: yenisini kimlik sağlayıcınıza yapıştırın.",
+      "created": "{date} tarihinde oluşturuldu",
+      "createdBy": "{date} tarihinde {name} oluşturdu",
+      "replace": "Yenile",
+      "revoke": "İptal et",
+      "create": "Token oluştur",
+      "createHint": "Bir kez gösterilir. Kimlik sağlayıcınıza yapıştırın.",
+      "removed": "Biri kimlik sağlayıcınızdan çıkarıldığında",
+      "removedText": "Erişimi hemen biter. Çalışmaları, yorumları ve geçmişi kalır.",
+      "removeAccess": "Erişimi kaldır",
+      "confirmReplaceTitle": "SCIM token'ı yenilensin mi?",
+      "confirmReplaceText": "Mevcut token hemen durur. Yenisini kimlik sağlayıcınıza yapıştırın; yapıştırana kadar kimseyi ekleyemez veya çıkaramaz.",
+      "confirmRevokeTitle": "SCIM token'ı iptal edilsin mi?",
+      "confirmRevokeText": "Kimlik sağlayıcınız artık burada kimseyi ekleyemez veya çıkaramaz. Çalışma alanındaki kişiler kalır.",
+      "cancel": "Vazgeç",
+      "revoked": "SCIM token'ı iptal edildi",
+      "dialog": {
+        "title": "SCIM token'ınız",
+        "description": "Şimdi kopyalayıp Okta'ya veya Microsoft Entra ID'ye yapıştırın. Bir daha göremezsiniz.",
+        "copy": "Token'ı kopyala",
+        "scope": "Yalnızca bu çalışma alanında ve yalnızca SCIM için çalışır.",
+        "keepTitle": "Bir şifre gibi saklayın",
+        "keepText": "Ona sahip olan herkes bu çalışma alanına kişi ekleyip çıkarabilir. Sızarsa yenileyin.",
+        "done": "Tamam"
+      },
+      "errors": {
+        "plan": "SCIM, Enterprise planıyla gelir.",
+        "no_sso": "Önce şirket hesabıyla girişi bağlayın.",
+        "failed": "SCIM token'ı değiştirilemedi. Tekrar deneyin."
+      }
     },
     "teamErrors": {
       "invalid_email": "Geçerli bir e-posta adresi girin.",
