@@ -383,6 +383,68 @@ async function tinyfishResearch(modelString, prompt, query) {
 }
 
 /**
+ * Research via SearchApi's Google engine when `SEARCHAPI_API_KEY` is set, only
+ * when `WEB_RESEARCH_PROVIDERS` names `searchapi`. One page of results, cut to
+ * 8 rows like the others. `WEB_RESEARCH_COUNTRY` is sent as `gl` and the
+ * language is pinned to English, as for Scrape.do. Some links are Google
+ * redirects that hide the site, so those rows name it in the title. A key a
+ * header cannot hold is refused before the request, since fetch would echo it
+ * in the error. Same distill-search-synthesize shape as Tavily; any failure
+ * returns null so the caller falls through.
+ */
+async function searchapiResearch(modelString, prompt, query) {
+  if (!process.env.SEARCHAPI_API_KEY) return null;
+  const key = process.env.SEARCHAPI_API_KEY.trim();
+  try {
+    if (!key) throw new Error('SEARCHAPI_API_KEY is blank');
+    if (!/^[!-~]+$/.test(key)) throw new Error('SEARCHAPI_API_KEY has invalid characters');
+    if (!query) throw new Error('empty search query');
+    const params = new URLSearchParams({ engine: 'google', q: query });
+    params.set('gl', process.env.WEB_RESEARCH_COUNTRY?.trim().toLowerCase() || 'us');
+    params.set('hl', 'en');
+    const res = await fetch(`https://www.searchapi.io/api/v1/search?${params}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+      redirect: 'error',
+    });
+    if (!res.ok) throw new Error(`SearchApi search HTTP ${res.status}`);
+    let data;
+    try {
+      data = await res.json();
+    } catch (err) {
+      // A JSON parse error quotes the body; a timeout keeps its own message.
+      throw err instanceof SyntaxError ? new Error('SearchApi returned invalid JSON') : err;
+    }
+    // A search that matched nothing also arrives as `error` on a 200.
+    if (data?.error && data.error !== "Google didn't return any results.") {
+      throw new Error('SearchApi reported an error');
+    }
+    const rows = (Array.isArray(data?.organic_results) ? data.organic_results : [])
+      .flatMap((r) => {
+        if (typeof r?.link !== 'string' || !URL.canParse(r.link)) return [];
+        const url = new URL(r.link);
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return [];
+        const title = typeof r.title === 'string' ? r.title : '';
+        const site = typeof r.domain === 'string' ? r.domain.trim() : '';
+        const redirect = url.pathname === '/goto' && /(^|\.)google\.com$/.test(url.hostname);
+        return [
+          [
+            redirect && site ? `${title} (${site})`.trim() : title,
+            r.link,
+            typeof r.snippet === 'string' ? r.snippet : '',
+          ],
+        ];
+      })
+      .slice(0, 8);
+    if (!rows.length) throw new Error('SearchApi returned no results');
+    return await synthesize(modelString, prompt, rows, rows.length);
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'searchapi research failed; falling back');
+    return null;
+  }
+}
+
+/**
  * The plain-model synthesis every SERP provider shares: turn the fetched
  * results into the research answer the caller asked for.
  */
@@ -411,13 +473,14 @@ const SERP_PROVIDERS = [
   { name: 'keenable', keyEnv: 'KEENABLE_API_KEY', keyless: true, search: keenableResearch },
   { name: 'specstream', keyEnv: 'SPECSTREAM_API_KEY', search: specstreamResearch },
   { name: 'tinyfish', keyEnv: 'TINYFISH_API_KEY', search: tinyfishResearch },
+  { name: 'searchapi', keyEnv: 'SEARCHAPI_API_KEY', search: searchapiResearch },
 ];
 
 /**
  * The providers that will actually run, in order: `WEB_RESEARCH_PROVIDERS`
  * (comma-separated, default `tavily`) names them and their
- * order, so Cloro, Context, Scrape.do, Firecrawl, Keenable, SpecStream and TinyFish are opt-in
- * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable,specstream,tinyfish`): an install that
+ * order, so Cloro, Context, Scrape.do, Firecrawl, Keenable, SpecStream, TinyFish and SearchApi are opt-in
+ * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable,specstream,tinyfish,searchapi`): an install that
  * already holds one of those keys for tracking or Site Audit should not start
  * spending those credits on suggestion research it never signed up for.
  * Unknown names are ignored and a provider without its API key is skipped
@@ -441,7 +504,7 @@ export function serpProviderOrder() {
  * The research phase of the suggestion routes: one generateText call, with web
  * search attached when available — the SERP providers in
  * `WEB_RESEARCH_PROVIDERS` order (Tavily by default; Cloro, Context, Scrape.do,
- * Firecrawl, Keenable, SpecStream and TinyFish opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
+ * Firecrawl, Keenable, SpecStream, TinyFish and SearchApi opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
  * provider, so a quota wall on that call cannot repeat itself down the line.
  * Returns the text plus how many sources the answer drew on, so callers can
  * log it — a research step that silently stops searching shows up as
