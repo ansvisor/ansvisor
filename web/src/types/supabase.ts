@@ -10535,6 +10535,33 @@ export type Database = {
           total_domains: number
         }[]
       }
+      citation_reddit_communities: {
+        Args: {
+          p_brand_id: string
+          p_date_from?: string
+          p_date_to?: string
+          p_domains: string[]
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+        }
+        Returns: Json
+      }
+      citation_social_channels_daily: {
+        Args: {
+          p_brand_id: string
+          p_channels: Json
+          p_day_from: string
+          p_day_to: string
+          p_models?: string[]
+          p_reddit_domains?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+          p_trend_from: string
+          p_trend_to: string
+        }
+        Returns: Json
+      }
       citation_url_candidates: {
         Args: { p_brand_id: string; p_domain: string }
         Returns: {
