@@ -22820,7 +22820,8 @@
           "team_updated": "更改了一个团队",
           "team_deleted": "删除了一个团队",
           "member_team_joined": "将 {member} 加入了团队",
-          "member_team_left": "将 {member} 移出了团队"
+          "member_team_left": "将 {member} 移出了团队",
+          "member_team_changed": "更改了成员的团队"
         },
         "brand": {
           "created": "创建了一个品牌",

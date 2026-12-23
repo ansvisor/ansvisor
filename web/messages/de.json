@@ -22882,7 +22882,8 @@
           "team_updated": "Hat ein Team geändert",
           "team_deleted": "Hat ein Team gelöscht",
           "member_team_joined": "Hat {member} einem Team zugeordnet",
-          "member_team_left": "Hat {member} aus dem Team genommen"
+          "member_team_left": "Hat {member} aus dem Team genommen",
+          "member_team_changed": "Hat das Team einer Person geändert"
         },
         "brand": {
           "created": "Eine Marke angelegt",

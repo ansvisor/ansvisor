@@ -22771,7 +22771,8 @@
           "team_updated": "Changed a team",
           "team_deleted": "Deleted a team",
           "member_team_joined": "Put {member} in a team",
-          "member_team_left": "Took {member} out of their team"
+          "member_team_left": "Took {member} out of their team",
+          "member_team_changed": "Changed someone’s team"
         },
         "brand": {
           "created": "Created a brand",

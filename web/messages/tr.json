@@ -23036,7 +23036,8 @@
           "team_updated": "Ekibi değiştirdi",
           "team_deleted": "Ekibi sildi",
           "member_team_joined": "{member} kişisini bir ekibe ekledi",
-          "member_team_left": "{member} kişisini ekibinden çıkardı"
+          "member_team_left": "{member} kişisini ekibinden çıkardı",
+          "member_team_changed": "Bir kişinin ekibini değiştirdi"
         },
         "brand": {
           "created": "Bir marka oluşturdu",
