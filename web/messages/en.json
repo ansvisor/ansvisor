@@ -22754,7 +22754,10 @@
           "invite_revoked": "Cancelled an invitation",
           "member_removed": "Removed {member} from the workspace",
           "role_changed": "Changed {member}’s role to {role}",
-          "brand_access_changed": "Changed {member}’s brand access"
+          "brand_access_changed": "Changed {member}’s brand access",
+          "custom_role_created": "Created a custom role",
+          "custom_role_updated": "Changed a custom role",
+          "custom_role_deleted": "Deleted a custom role"
         },
         "brand": {
           "created": "Created a brand",
@@ -24708,6 +24711,70 @@
     "org_loadFailed": "Could not load organization details.",
     "org_saveFailed": "Could not save organization name. Please try again.",
     "accountSaveFailed": "Could not save account details. Please try again.",
+    "customRoles": {
+      "title": "Custom roles",
+      "lead": "Build a role from single permissions, for example one that publishes content but doesn't change prompts. A custom role starts from Manager or Analyst and never does more than its base.",
+      "badge": "Custom",
+      "basedOn": "Based on {base} · {count, plural, one {# member} other {# members}}",
+      "newRole": "New role",
+      "edit": "Edit",
+      "empty": "No custom roles yet. Make one to give people only some of what their role can do.",
+      "emptyNotAdmin": "No custom roles yet. Admins make them here.",
+      "locked": {
+        "title": "Custom roles come with Enterprise and agency plans.",
+        "text": "Build roles from single permissions, for example one that publishes content but doesn't change prompts.",
+        "cta": "Compare plans"
+      },
+      "groups": {
+        "everyone": "Everyone",
+        "workspace": "Workspace changes",
+        "people": "People and billing"
+      },
+      "permissions": {
+        "view": "See dashboards, prompts, citations and reports",
+        "daily": "Action Center work, writing in the Content Editor, running a Site Audit",
+        "prompts": "Add and edit prompts, topics and competitors",
+        "tracking": "Run tracking now, or stop a run",
+        "ai": "Generate suggestions, opportunities, briefs, Improve and tasks",
+        "drafts": "Briefs, schedules and CMS drafts",
+        "agents": "Create triggered agents",
+        "publish": "Publish and send external email",
+        "members": "Invite people and change their role, never to more than their own",
+        "billing": "Billing, plan, AI credit and storage packs"
+      },
+      "editor": {
+        "newTitle": "New role",
+        "editTitle": "Edit role",
+        "description": "A custom role starts from a built-in role and can only do what that role can.",
+        "name": "Name",
+        "namePlaceholder": "Content editor",
+        "base": "Based on",
+        "baseHint": "The most this role can ever do. Data access follows the base role, so a custom role never sees or changes more than it. Admin can't be a base.",
+        "baseFixed": "A role keeps its base. For another base, make a new role.",
+        "about": "Description (optional)",
+        "permissions": "Permissions",
+        "always": "Always",
+        "needsManager": "Needs Manager as base",
+        "adminOnly": "Admin only, never in a custom role: roles and teams, company sign-in, Chat policy, connections and keys, deleting a brand.",
+        "holders": "{count, plural, one {# member has} other {# members have}} this role. They see the change on their next page.",
+        "create": "Create role",
+        "save": "Save",
+        "cancel": "Cancel",
+        "delete": "Delete role",
+        "deleteConfirm": "Delete {name}? {count, plural, =0 {Nobody holds it.} one {The member who holds it goes back to {base}, with all it can do.} other {The # members who hold it go back to {base}, with all it can do.}}",
+        "created": "Role created",
+        "saved": "Role saved",
+        "deleted": "Role deleted",
+        "failed": "Couldn't save the role. Try again."
+      },
+      "errors": {
+        "invalid": "Check the role's name and permissions.",
+        "name_taken": "A role with this name already exists.",
+        "limit": "A workspace has at most 20 custom roles.",
+        "not_found": "This role no longer exists. Reload the page.",
+        "plan": "Custom roles come with Enterprise and agency plans."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Enter a valid email address.",
       "no_brands": "Choose at least one brand.",

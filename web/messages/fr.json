@@ -22868,7 +22868,10 @@
           "invite_revoked": "A annulé une invitation",
           "member_removed": "A retiré {member} de l’espace de travail",
           "role_changed": "A changé le rôle de {member} en {role}",
-          "brand_access_changed": "A modifié l’accès aux marques de {member}"
+          "brand_access_changed": "A modifié l’accès aux marques de {member}",
+          "custom_role_created": "A créé un rôle personnalisé",
+          "custom_role_updated": "A modifié un rôle personnalisé",
+          "custom_role_deleted": "A supprimé un rôle personnalisé"
         },
         "brand": {
           "created": "A créé une marque",
@@ -24817,6 +24820,70 @@
     "org_loadFailed": "Impossible de charger les détails de l'organisation.",
     "org_saveFailed": "Impossible d'enregistrer le nom de l'organisation. Veuillez réessayer.",
     "accountSaveFailed": "Impossible d'enregistrer les détails du compte. Veuillez réessayer.",
+    "customRoles": {
+      "title": "Rôles personnalisés",
+      "lead": "Composez un rôle à partir de permissions une à une, par exemple un rôle qui publie du contenu sans modifier les prompts. Un rôle personnalisé part de Manager ou d'Analyst et n'en fait jamais plus que sa base.",
+      "badge": "Personnalisé",
+      "basedOn": "Basé sur {base} · {count, plural, one {# membre} other {# membres}}",
+      "newRole": "Nouveau rôle",
+      "edit": "Modifier",
+      "empty": "Aucun rôle personnalisé pour l'instant. Créez-en un pour ne donner qu'une partie de ce que permet un rôle.",
+      "emptyNotAdmin": "Aucun rôle personnalisé pour l'instant. Les administrateurs les créent ici.",
+      "locked": {
+        "title": "Les rôles personnalisés sont inclus dans les offres Enterprise et agence.",
+        "text": "Composez des rôles à partir de permissions une à une, par exemple un rôle qui publie du contenu sans modifier les prompts.",
+        "cta": "Comparer les offres"
+      },
+      "groups": {
+        "everyone": "Tout le monde",
+        "workspace": "Modifications de l'espace de travail",
+        "people": "Personnes et facturation"
+      },
+      "permissions": {
+        "view": "Voir les tableaux de bord, prompts, sources et rapports",
+        "daily": "Tâches de l'Action Center, écrire dans le Content Editor, lancer un Site Audit",
+        "prompts": "Ajouter et modifier des prompts, sujets et concurrents",
+        "tracking": "Lancer le suivi maintenant ou arrêter une exécution",
+        "ai": "Générer suggestions, opportunités, briefs, Improve et tâches",
+        "drafts": "Briefs, planifications et brouillons CMS",
+        "agents": "Créer des agents déclenchés",
+        "publish": "Publier et envoyer des e-mails externes",
+        "members": "Inviter des personnes et changer leur rôle, jamais au-delà du sien",
+        "billing": "Facturation, offre, crédit IA et packs de stockage"
+      },
+      "editor": {
+        "newTitle": "Nouveau rôle",
+        "editTitle": "Modifier le rôle",
+        "description": "Un rôle personnalisé part d'un rôle intégré et ne peut faire que ce que ce rôle permet.",
+        "name": "Nom",
+        "namePlaceholder": "Rédaction de contenu",
+        "base": "Basé sur",
+        "baseHint": "Le maximum que ce rôle pourra faire. L'accès aux données suit le rôle de base : un rôle personnalisé ne voit ni ne modifie jamais davantage. Admin ne peut pas servir de base.",
+        "baseFixed": "Un rôle garde sa base. Pour une autre base, créez un nouveau rôle.",
+        "about": "Description (facultative)",
+        "permissions": "Permissions",
+        "always": "Toujours",
+        "needsManager": "Nécessite Manager comme base",
+        "adminOnly": "Réservé aux administrateurs, jamais dans un rôle personnalisé : rôles et équipes, connexion d'entreprise, règles du Chat, connexions et clés, suppression d'une marque.",
+        "holders": "{count, plural, one {# membre a} other {# membres ont}} ce rôle. Ils verront la modification à leur prochaine page.",
+        "create": "Créer le rôle",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "delete": "Supprimer le rôle",
+        "deleteConfirm": "Supprimer {name} ? {count, plural, =0 {Personne ne l'a.} one {Le membre qui l'a revient à {base}, avec tout ce que ce rôle permet.} other {Les # membres qui l'ont reviennent à {base}, avec tout ce que ce rôle permet.}}",
+        "created": "Rôle créé",
+        "saved": "Rôle enregistré",
+        "deleted": "Rôle supprimé",
+        "failed": "Impossible d'enregistrer le rôle. Réessayez."
+      },
+      "errors": {
+        "invalid": "Vérifiez le nom et les permissions du rôle.",
+        "name_taken": "Un rôle porte déjà ce nom.",
+        "limit": "Un espace de travail compte au plus 20 rôles personnalisés.",
+        "not_found": "Ce rôle n'existe plus. Rechargez la page.",
+        "plan": "Les rôles personnalisés sont inclus dans les offres Enterprise et agence."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Saisissez une adresse e-mail valide.",
       "no_brands": "Choisissez au moins une marque.",

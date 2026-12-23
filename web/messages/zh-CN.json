@@ -22803,7 +22803,10 @@
           "invite_revoked": "取消了一项邀请",
           "member_removed": "将{member}移出了工作区",
           "role_changed": "将{member}的角色更改为{role}",
-          "brand_access_changed": "更改了{member}的品牌访问权限"
+          "brand_access_changed": "更改了{member}的品牌访问权限",
+          "custom_role_created": "创建了自定义角色",
+          "custom_role_updated": "更改了自定义角色",
+          "custom_role_deleted": "删除了自定义角色"
         },
         "brand": {
           "created": "创建了一个品牌",
@@ -24752,6 +24755,70 @@
     "org_loadFailed": "无法加载组织详情。",
     "org_saveFailed": "无法保存组织名称。请重试。",
     "accountSaveFailed": "无法保存账户详情。请重试。",
+    "customRoles": {
+      "title": "自定义角色",
+      "lead": "用单项权限组合出一个角色,例如可以发布内容但不能修改提示词的角色。自定义角色基于 Manager 或 Analyst,永远不会超出其基础角色的权限。",
+      "badge": "自定义",
+      "basedOn": "基于 {base} · {count, plural, other {# 位成员}}",
+      "newRole": "新建角色",
+      "edit": "编辑",
+      "empty": "还没有自定义角色。创建一个,只给成员其角色的部分权限。",
+      "emptyNotAdmin": "还没有自定义角色。管理员在此创建。",
+      "locked": {
+        "title": "自定义角色包含在 Enterprise 和代理商套餐中。",
+        "text": "用单项权限组合出角色,例如可以发布内容但不能修改提示词的角色。",
+        "cta": "比较套餐"
+      },
+      "groups": {
+        "everyone": "所有人",
+        "workspace": "工作区更改",
+        "people": "成员与账单"
+      },
+      "permissions": {
+        "view": "查看仪表板、提示词、来源和报告",
+        "daily": "Action Center 任务、在 Content Editor 中写作、运行 Site Audit",
+        "prompts": "添加和编辑提示词、主题和竞争对手",
+        "tracking": "立即运行追踪或停止运行",
+        "ai": "生成建议、机会、简报、Improve 和任务",
+        "drafts": "简报、计划任务和 CMS 草稿",
+        "agents": "创建触发式智能体",
+        "publish": "发布并发送外部邮件",
+        "members": "邀请成员并更改其角色,但不能超出自己的权限",
+        "billing": "账单、套餐、AI 额度和存储包"
+      },
+      "editor": {
+        "newTitle": "新建角色",
+        "editTitle": "编辑角色",
+        "description": "自定义角色从内置角色开始,只能做该角色能做的事。",
+        "name": "名称",
+        "namePlaceholder": "内容编辑",
+        "base": "基础角色",
+        "baseHint": "此角色能做的上限。数据访问遵循基础角色,因此自定义角色永远不会看到或更改更多内容。Admin 不能作为基础角色。",
+        "baseFixed": "角色的基础不可更改。如需其他基础,请新建角色。",
+        "about": "描述(可选)",
+        "permissions": "权限",
+        "always": "始终",
+        "needsManager": "需要以 Manager 为基础",
+        "adminOnly": "仅限管理员,不能放入自定义角色:角色和团队、企业登录、Chat 策略、连接和密钥、删除品牌。",
+        "holders": "{count, plural, other {# 位成员}}拥有此角色。他们将在下一个页面看到更改。",
+        "create": "创建角色",
+        "save": "保存",
+        "cancel": "取消",
+        "delete": "删除角色",
+        "deleteConfirm": "删除 {name}?{count, plural, =0 {没有成员拥有此角色。} other {拥有此角色的 # 位成员将恢复为 {base},并拥有该角色的全部权限。}}",
+        "created": "角色已创建",
+        "saved": "角色已保存",
+        "deleted": "角色已删除",
+        "failed": "无法保存角色,请重试。"
+      },
+      "errors": {
+        "invalid": "请检查角色的名称和权限。",
+        "name_taken": "已存在同名角色。",
+        "limit": "一个工作区最多有 20 个自定义角色。",
+        "not_found": "此角色已不存在,请刷新页面。",
+        "plan": "自定义角色包含在 Enterprise 和代理商套餐中。"
+      }
+    },
     "teamErrors": {
       "invalid_email": "请输入有效的电子邮件地址。",
       "no_brands": "请至少选择一个品牌。",

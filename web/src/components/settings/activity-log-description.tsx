@@ -66,11 +66,21 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           return { text: t('actions.team.member_removed', { member }), detail: null };
         case 'team.role_changed':
           return {
-            text: t('actions.team.role_changed', { member, role: role(d.role) }),
+            // A custom role (00670) by its name, else the built-in role's.
+            text: t('actions.team.role_changed', {
+              member,
+              role: str(d.customRole) ?? role(d.role),
+            }),
             detail: str(d.previousRole) ? t('previousRole', { role: role(d.previousRole) }) : null,
           };
         case 'team.brand_access_changed':
           return { text: t('actions.team.brand_access_changed', { member }), detail: brands() };
+        case 'team.custom_role_created':
+          return { text: t('actions.team.custom_role_created'), detail: str(d.name) };
+        case 'team.custom_role_updated':
+          return { text: t('actions.team.custom_role_updated'), detail: str(d.name) };
+        case 'team.custom_role_deleted':
+          return { text: t('actions.team.custom_role_deleted'), detail: str(d.name) };
         case 'brand.created':
           return { text: t('actions.brand.created'), detail: str(d.name) };
         case 'brand.deleted':

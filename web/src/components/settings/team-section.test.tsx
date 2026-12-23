@@ -52,6 +52,14 @@ vi.mock('@/components/chat-access/requests-section', () => ({
   ),
 }));
 vi.mock('@/lib/actions/chat-access-requests', () => ({ requestAccess: vi.fn() }));
+// Custom roles (00670): the workspace's, on Roles & permissions and in the role picker.
+const customRoles = vi.hoisted(() => ({
+  listCustomRoles: vi.fn(),
+  createCustomRole: vi.fn(),
+  updateCustomRole: vi.fn(),
+  deleteCustomRole: vi.fn(),
+}));
+vi.mock('@/lib/actions/custom-roles', () => customRoles);
 const planContext = vi.hoisted(() => ({ isCloud: false }));
 vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => planContext }));
 vi.mock('@/i18n/navigation', () => ({
@@ -121,6 +129,7 @@ beforeEach(() => {
   team.setMemberBrands.mockResolvedValue({ brandAccess: { scope: 'selected', brandIds: ['b2'] } });
   team.removeMember.mockResolvedValue(undefined);
   team.revokeInvitation.mockResolvedValue(undefined);
+  customRoles.listCustomRoles.mockResolvedValue({ roles: [], available: false, canManage: true });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -711,5 +720,91 @@ describe('TeamSection: company sign-in (00639)', () => {
     await render(false, true);
     const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
     expect(tabs.some((text) => text?.includes('SSO'))).toBe(false);
+  });
+});
+
+describe('TeamSection: custom roles (00670)', () => {
+  const EDITOR = {
+    id: 'r1',
+    name: 'Content editor',
+    description: 'Writes and publishes',
+    baseRole: 'manager',
+    permissions: ['view', 'daily', 'publish'],
+    members: 1,
+  };
+  beforeEach(() => {
+    access.listRoleMembers.mockResolvedValue({ ok: true, members: [] });
+    customRoles.listCustomRoles.mockResolvedValue({
+      roles: [EDITOR],
+      available: true,
+      canManage: true,
+    });
+  });
+  const tab = (name: string) =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) =>
+      t.textContent?.startsWith(name),
+    );
+  const permission = (name: string) => {
+    const label = [...document.querySelectorAll<HTMLLabelElement>('label')].find(
+      (l) => l.textContent === name,
+    );
+    return label ? document.getElementById(label.htmlFor)! : undefined;
+  };
+
+  it('shows the roles as cards with their base and holders, above the roles table', async () => {
+    await render(false, true);
+    await click(tab('Roles & permissions'));
+    const card = container.querySelector('[data-slot="custom-role-card"]')!;
+    expect(card.textContent).toContain('Content editor');
+    expect(card.textContent).toContain('Based on Manager · 1 member');
+    expect(card.querySelector('[data-role-dot="manager"]')).not.toBeNull();
+    expect(container.querySelector('[data-mock="RolesPanel"]')).not.toBeNull();
+  });
+
+  it('makes a role from the permissions picked, view always on', async () => {
+    customRoles.createCustomRole.mockResolvedValue({ role: { ...EDITOR, id: 'r2' } });
+    await render(false, true);
+    await click(tab('Roles & permissions'));
+    await click(byText('New role'));
+    const name = document.querySelector<HTMLInputElement>('#custom-role-name')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+        name,
+        'Publisher',
+      );
+      name.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(permission('See dashboards, prompts, citations and reports')).toHaveProperty(
+      'disabled',
+      true,
+    );
+    await click(permission('Publish and send external email'));
+    await click(byText('Create role'));
+    expect(customRoles.createCustomRole).toHaveBeenCalledWith({
+      name: 'Publisher',
+      description: '',
+      baseRole: 'manager',
+      permissions: ['view', 'daily', 'publish'],
+    });
+    expect(customRoles.listCustomRoles).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the plan’s lock instead, with no cards, on a plan without them', async () => {
+    customRoles.listCustomRoles.mockResolvedValue({ roles: [], available: false, canManage: true });
+    await render(false, true);
+    await click(tab('Roles & permissions'));
+    expect(container.querySelector('[data-slot="custom-roles-locked"]')?.textContent).toContain(
+      'Custom roles come with Enterprise and agency plans.',
+    );
+    expect(byText('New role')).toBeUndefined();
+  });
+
+  it('names the custom role a member holds, in the picker and to everyone else', async () => {
+    team.listMembers.mockResolvedValue([ME, { ...BOB, role: 'manager', customRoleId: 'r1' }]);
+    await render(false, true);
+    const picker = container
+      .querySelector('[data-member="u2"]')!
+      .querySelector('[aria-label="Role"]')!;
+    expect(picker.textContent).toContain('Content editor');
   });
 });

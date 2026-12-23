@@ -22864,7 +22864,10 @@
           "invite_revoked": "Ha annullato un invito",
           "member_removed": "Ha rimosso {member} dal workspace",
           "role_changed": "Ha cambiato il ruolo di {member} in {role}",
-          "brand_access_changed": "Ha modificato l’accesso ai brand di {member}"
+          "brand_access_changed": "Ha modificato l’accesso ai brand di {member}",
+          "custom_role_created": "Ha creato un ruolo personalizzato",
+          "custom_role_updated": "Ha modificato un ruolo personalizzato",
+          "custom_role_deleted": "Ha eliminato un ruolo personalizzato"
         },
         "brand": {
           "created": "Ha creato un brand",
@@ -24813,6 +24816,70 @@
     "org_loadFailed": "Impossibile caricare i dettagli dell'organizzazione.",
     "org_saveFailed": "Impossibile salvare il nome dell'organizzazione. Riprova.",
     "accountSaveFailed": "Impossibile salvare i dettagli dell'account. Riprova.",
+    "customRoles": {
+      "title": "Ruoli personalizzati",
+      "lead": "Crea un ruolo da singoli permessi, ad esempio uno che pubblica contenuti ma non modifica i prompt. Un ruolo personalizzato parte da Manager o Analyst e non fa mai più della sua base.",
+      "badge": "Personalizzato",
+      "basedOn": "Basato su {base} · {count, plural, one {# membro} other {# membri}}",
+      "newRole": "Nuovo ruolo",
+      "edit": "Modifica",
+      "empty": "Ancora nessun ruolo personalizzato. Creane uno per dare alle persone solo parte di ciò che il loro ruolo può fare.",
+      "emptyNotAdmin": "Ancora nessun ruolo personalizzato. Gli amministratori li creano qui.",
+      "locked": {
+        "title": "I ruoli personalizzati sono inclusi nei piani Enterprise e agenzia.",
+        "text": "Crea ruoli da singoli permessi, ad esempio uno che pubblica contenuti ma non modifica i prompt.",
+        "cta": "Confronta i piani"
+      },
+      "groups": {
+        "everyone": "Tutti",
+        "workspace": "Modifiche al workspace",
+        "people": "Persone e fatturazione"
+      },
+      "permissions": {
+        "view": "Vedere dashboard, prompt, fonti e report",
+        "daily": "Attività dell'Action Center, scrivere nel Content Editor, avviare un Site Audit",
+        "prompts": "Aggiungere e modificare prompt, argomenti e concorrenti",
+        "tracking": "Avviare subito il tracciamento o fermare un'esecuzione",
+        "ai": "Generare suggerimenti, opportunità, brief, Improve e attività",
+        "drafts": "Brief, programmazioni e bozze CMS",
+        "agents": "Creare agenti attivati",
+        "publish": "Pubblicare e inviare email esterne",
+        "members": "Invitare persone e cambiarne il ruolo, mai oltre il proprio",
+        "billing": "Fatturazione, piano, credito IA e pacchetti di spazio"
+      },
+      "editor": {
+        "newTitle": "Nuovo ruolo",
+        "editTitle": "Modifica ruolo",
+        "description": "Un ruolo personalizzato parte da un ruolo integrato e può fare solo ciò che quel ruolo può.",
+        "name": "Nome",
+        "namePlaceholder": "Editor dei contenuti",
+        "base": "Basato su",
+        "baseHint": "Il massimo che questo ruolo potrà fare. L'accesso ai dati segue il ruolo di base, quindi un ruolo personalizzato non vede né modifica mai di più. Admin non può essere una base.",
+        "baseFixed": "Un ruolo mantiene la sua base. Per un'altra base, crea un nuovo ruolo.",
+        "about": "Descrizione (facoltativa)",
+        "permissions": "Permessi",
+        "always": "Sempre",
+        "needsManager": "Richiede Manager come base",
+        "adminOnly": "Solo amministratori, mai in un ruolo personalizzato: ruoli e team, accesso aziendale, regole della Chat, connessioni e chiavi, eliminazione di un brand.",
+        "holders": "{count, plural, one {# membro ha} other {# membri hanno}} questo ruolo. Vedranno la modifica alla prossima pagina.",
+        "create": "Crea ruolo",
+        "save": "Salva",
+        "cancel": "Annulla",
+        "delete": "Elimina ruolo",
+        "deleteConfirm": "Eliminare {name}? {count, plural, =0 {Nessuno ce l'ha.} one {Il membro che ce l'ha torna a {base}, con tutto ciò che quel ruolo può fare.} other {I # membri che ce l'hanno tornano a {base}, con tutto ciò che quel ruolo può fare.}}",
+        "created": "Ruolo creato",
+        "saved": "Ruolo salvato",
+        "deleted": "Ruolo eliminato",
+        "failed": "Impossibile salvare il ruolo. Riprova."
+      },
+      "errors": {
+        "invalid": "Controlla il nome e i permessi del ruolo.",
+        "name_taken": "Esiste già un ruolo con questo nome.",
+        "limit": "Un workspace ha al massimo 20 ruoli personalizzati.",
+        "not_found": "Questo ruolo non esiste più. Ricarica la pagina.",
+        "plan": "I ruoli personalizzati sono inclusi nei piani Enterprise e agenzia."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Inserisci un indirizzo email valido.",
       "no_brands": "Scegli almeno un brand.",

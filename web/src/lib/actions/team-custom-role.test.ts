@@ -30,6 +30,8 @@ const db = vi.hoisted(() => ({
   invitation: null as Record<string, unknown> | null,
   permissions: null as string[] | null,
   ownBrands: 'all' as 'all' | string[],
+  customRole: null as Record<string, unknown> | null,
+  customRolesOnPlan: true,
 }));
 
 function from(table: string) {
@@ -59,6 +61,7 @@ function from(table: string) {
       };
     }
     if (table === 'invitations') return { data: db.invitation, error: null, count: 0 };
+    if (table === 'custom_roles') return { data: db.customRole, error: null };
     return { data: [], error: null, count: 0 };
   };
   const chain: Record<string, unknown> = {
@@ -144,6 +147,11 @@ vi.mock('@/lib/guards/plan-guard', () => ({
   getOrgPlan: async () => ({ name: 'Growth', limits: { maxTeamMembers: 5, maxBrands: 4 } }),
 }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: vi.fn() }));
+vi.mock('@/config/plans', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  hasFeature: (_plan: unknown, feature: string) =>
+    feature === 'custom_roles' && db.customRolesOnPlan,
+}));
 vi.mock('@/lib/custom-role-permissions', () => ({
   customRolePermissionsOf: async (_user: string, _org: string, role: string) =>
     role === 'admin' ? null : db.permissions,
@@ -172,6 +180,8 @@ beforeEach(() => {
   db.invitation = null;
   db.permissions = ['view', 'daily', 'members'];
   db.ownBrands = [ACME];
+  db.customRole = null;
+  db.customRolesOnPlan = true;
 });
 
 const wrote = (table: string, op: 'insert' | 'update') =>
@@ -228,7 +238,7 @@ describe('a Manager whose custom role holds members', () => {
 
   it('changes and removes people, but never an Admin, and never gives Admin', async () => {
     await updateMemberRole(BOB, 'analyst');
-    expect(wrote('profiles', 'update')?.payload).toEqual({ role: 'analyst' });
+    expect(wrote('profiles', 'update')?.payload).toEqual({ role: 'analyst', custom_role_id: null });
     await expect(updateMemberRole(BOB, 'admin')).rejects.toMatchObject({ code: 'admin_required' });
     db.calls = [];
     db.targetRole = 'admin';
@@ -275,5 +285,55 @@ describe('without members', () => {
       await expect(removeMember(BOB)).rejects.toMatchObject({ code: 'admin_required' });
     }
     expect(db.calls.filter((c) => c.op !== 'select')).toEqual([]);
+  });
+});
+
+describe('giving a custom role (00670)', () => {
+  const ROLE_ID = 'd0000000-0000-4000-8000-000000000001';
+
+  beforeEach(() => {
+    db.viewerRole = 'admin';
+    db.permissions = null;
+  });
+
+  it('sets its base as the role, with it, and logs its name', async () => {
+    db.customRole = {
+      name: 'Content editor',
+      base_role: 'manager',
+      permissions: ['view', 'publish'],
+    };
+    await updateMemberRole(BOB, 'analyst', ROLE_ID);
+    expect(wrote('profiles', 'update')?.payload).toEqual({
+      role: 'manager',
+      custom_role_id: ROLE_ID,
+    });
+  });
+
+  it('takes a custom role away with a built-in role', async () => {
+    await updateMemberRole(BOB, 'manager');
+    expect(wrote('profiles', 'update')?.payload).toEqual({ role: 'manager', custom_role_id: null });
+  });
+
+  it('refuses another workspace’s role, or one without the plan', async () => {
+    await expect(updateMemberRole(BOB, 'manager', ROLE_ID)).rejects.toThrow('Role not found');
+    db.customRole = { name: 'Content editor', base_role: 'manager', permissions: ['view'] };
+    db.customRolesOnPlan = false;
+    await expect(updateMemberRole(BOB, 'manager', ROLE_ID)).rejects.toThrow(/Enterprise/);
+    expect(wrote('profiles', 'update')).toBeUndefined();
+  });
+
+  it('lets a Manager who manages the team give only a role whose permissions are theirs', async () => {
+    db.viewerRole = 'manager';
+    db.permissions = ['view', 'daily', 'members'];
+    db.customRole = { name: 'Publisher', base_role: 'manager', permissions: ['view', 'publish'] };
+    await expect(updateMemberRole(BOB, 'manager', ROLE_ID)).rejects.toMatchObject({
+      code: 'admin_required',
+    });
+    db.customRole = { name: 'Helper', base_role: 'analyst', permissions: ['view', 'daily'] };
+    await updateMemberRole(BOB, 'manager', ROLE_ID);
+    expect(wrote('profiles', 'update')?.payload).toEqual({
+      role: 'analyst',
+      custom_role_id: ROLE_ID,
+    });
   });
 });

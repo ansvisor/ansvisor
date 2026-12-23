@@ -22859,7 +22859,10 @@
           "invite_revoked": "Canceló una invitación",
           "member_removed": "Quitó a {member} del espacio de trabajo",
           "role_changed": "Cambió el rol de {member} a {role}",
-          "brand_access_changed": "Cambió el acceso a marcas de {member}"
+          "brand_access_changed": "Cambió el acceso a marcas de {member}",
+          "custom_role_created": "Creó un rol personalizado",
+          "custom_role_updated": "Cambió un rol personalizado",
+          "custom_role_deleted": "Eliminó un rol personalizado"
         },
         "brand": {
           "created": "Creó una marca",
@@ -24808,6 +24811,70 @@
     "org_loadFailed": "No se pudieron cargar los detalles de la organización.",
     "org_saveFailed": "No se pudo guardar el nombre de la organización. Inténtelo de nuevo.",
     "accountSaveFailed": "No se pudieron guardar los detalles de la cuenta. Inténtelo de nuevo.",
+    "customRoles": {
+      "title": "Roles personalizados",
+      "lead": "Crea un rol a partir de permisos sueltos, por ejemplo uno que publica contenido pero no cambia los prompts. Un rol personalizado parte de Manager o Analyst y nunca hace más que su base.",
+      "badge": "Personalizado",
+      "basedOn": "Basado en {base} · {count, plural, one {# miembro} other {# miembros}}",
+      "newRole": "Nuevo rol",
+      "edit": "Editar",
+      "empty": "Aún no hay roles personalizados. Crea uno para dar a las personas solo parte de lo que puede hacer su rol.",
+      "emptyNotAdmin": "Aún no hay roles personalizados. Los administradores los crean aquí.",
+      "locked": {
+        "title": "Los roles personalizados vienen con los planes Enterprise y de agencia.",
+        "text": "Crea roles a partir de permisos sueltos, por ejemplo uno que publica contenido pero no cambia los prompts.",
+        "cta": "Comparar planes"
+      },
+      "groups": {
+        "everyone": "Todos",
+        "workspace": "Cambios en el espacio de trabajo",
+        "people": "Personas y facturación"
+      },
+      "permissions": {
+        "view": "Ver paneles, prompts, fuentes e informes",
+        "daily": "Tareas del Action Center, escribir en el Content Editor, ejecutar un Site Audit",
+        "prompts": "Añadir y editar prompts, temas y competidores",
+        "tracking": "Ejecutar el seguimiento ahora o detener una ejecución",
+        "ai": "Generar sugerencias, oportunidades, briefs, Improve y tareas",
+        "drafts": "Briefs, programaciones y borradores de CMS",
+        "agents": "Crear agentes activados",
+        "publish": "Publicar y enviar correo externo",
+        "members": "Invitar a personas y cambiar su rol, nunca a más que el propio",
+        "billing": "Facturación, plan, crédito de IA y paquetes de almacenamiento"
+      },
+      "editor": {
+        "newTitle": "Nuevo rol",
+        "editTitle": "Editar rol",
+        "description": "Un rol personalizado parte de un rol integrado y solo puede hacer lo que ese rol puede.",
+        "name": "Nombre",
+        "namePlaceholder": "Editor de contenido",
+        "base": "Basado en",
+        "baseHint": "Lo máximo que este rol puede hacer. El acceso a datos sigue al rol base, así que un rol personalizado nunca ve ni cambia más. Admin no puede ser base.",
+        "baseFixed": "Un rol conserva su base. Para otra base, crea un rol nuevo.",
+        "about": "Descripción (opcional)",
+        "permissions": "Permisos",
+        "always": "Siempre",
+        "needsManager": "Requiere Manager como base",
+        "adminOnly": "Solo administradores, nunca en un rol personalizado: roles y equipos, inicio de sesión de empresa, política de Chat, conexiones y claves, eliminar una marca.",
+        "holders": "{count, plural, one {# miembro tiene} other {# miembros tienen}} este rol. Verán el cambio en su próxima página.",
+        "create": "Crear rol",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "delete": "Eliminar rol",
+        "deleteConfirm": "¿Eliminar {name}? {count, plural, =0 {Nadie lo tiene.} one {El miembro que lo tiene vuelve a {base}, con todo lo que ese rol puede hacer.} other {Los # miembros que lo tienen vuelven a {base}, con todo lo que ese rol puede hacer.}}",
+        "created": "Rol creado",
+        "saved": "Rol guardado",
+        "deleted": "Rol eliminado",
+        "failed": "No se pudo guardar el rol. Inténtalo de nuevo."
+      },
+      "errors": {
+        "invalid": "Revisa el nombre y los permisos del rol.",
+        "name_taken": "Ya existe un rol con este nombre.",
+        "limit": "Un espacio de trabajo tiene como máximo 20 roles personalizados.",
+        "not_found": "Este rol ya no existe. Recarga la página.",
+        "plan": "Los roles personalizados vienen con los planes Enterprise y de agencia."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Introduzca una dirección de correo electrónico válida.",
       "no_brands": "Elija al menos una marca.",

@@ -11,6 +11,10 @@ export const ACTIVITY_AREAS = {
     'team.member_removed',
     'team.role_changed',
     'team.brand_access_changed',
+    // Custom roles (00670): made, changed, deleted.
+    'team.custom_role_created',
+    'team.custom_role_updated',
+    'team.custom_role_deleted',
   ],
   brand: [
     'brand.created',
@@ -34,6 +38,7 @@ export const ACTIVITY_ACTIONS: readonly ActivityAction[] = Object.values(ACTIVIT
 export type ActivityTargetType =
   | 'member'
   | 'invitation'
+  | 'custom_role'
   | 'brand'
   | 'prompt'
   | 'draft'

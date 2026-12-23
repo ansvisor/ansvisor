@@ -22855,7 +22855,10 @@
           "invite_revoked": "Heeft een uitnodiging ingetrokken",
           "member_removed": "Heeft {member} uit de workspace verwijderd",
           "role_changed": "Heeft de rol van {member} gewijzigd in {role}",
-          "brand_access_changed": "Heeft de merktoegang van {member} gewijzigd"
+          "brand_access_changed": "Heeft de merktoegang van {member} gewijzigd",
+          "custom_role_created": "Heeft een aangepaste rol gemaakt",
+          "custom_role_updated": "Heeft een aangepaste rol gewijzigd",
+          "custom_role_deleted": "Heeft een aangepaste rol verwijderd"
         },
         "brand": {
           "created": "Heeft een merk aangemaakt",
@@ -24804,6 +24807,70 @@
     "org_loadFailed": "Kan organisatiegegevens niet laden.",
     "org_saveFailed": "Kan organisatienaam niet opslaan. Probeer het opnieuw.",
     "accountSaveFailed": "Kan accountgegevens niet opslaan. Probeer het opnieuw.",
+    "customRoles": {
+      "title": "Aangepaste rollen",
+      "lead": "Stel een rol samen uit losse rechten, bijvoorbeeld een rol die content publiceert maar geen prompts wijzigt. Een aangepaste rol gaat uit van Manager of Analyst en kan nooit meer dan die basis.",
+      "badge": "Aangepast",
+      "basedOn": "Gebaseerd op {base} · {count, plural, one {# lid} other {# leden}}",
+      "newRole": "Nieuwe rol",
+      "edit": "Bewerken",
+      "empty": "Nog geen aangepaste rollen. Maak er een om mensen maar een deel te geven van wat hun rol kan.",
+      "emptyNotAdmin": "Nog geen aangepaste rollen. Beheerders maken ze hier.",
+      "locked": {
+        "title": "Aangepaste rollen horen bij Enterprise- en bureauplannen.",
+        "text": "Stel rollen samen uit losse rechten, bijvoorbeeld een rol die content publiceert maar geen prompts wijzigt.",
+        "cta": "Plannen vergelijken"
+      },
+      "groups": {
+        "everyone": "Iedereen",
+        "workspace": "Wijzigingen in de workspace",
+        "people": "Mensen en facturering"
+      },
+      "permissions": {
+        "view": "Dashboards, prompts, bronnen en rapporten bekijken",
+        "daily": "Action Center-taken, schrijven in de Content Editor, een Site Audit starten",
+        "prompts": "Prompts, onderwerpen en concurrenten toevoegen en bewerken",
+        "tracking": "Tracking nu starten of een run stoppen",
+        "ai": "Suggesties, kansen, briefs, Improve en taken genereren",
+        "drafts": "Briefs, planningen en CMS-concepten",
+        "agents": "Getriggerde agents maken",
+        "publish": "Publiceren en externe e-mail versturen",
+        "members": "Mensen uitnodigen en hun rol wijzigen, nooit tot meer dan de eigen rol",
+        "billing": "Facturering, plan, AI-tegoed en opslagpakketten"
+      },
+      "editor": {
+        "newTitle": "Nieuwe rol",
+        "editTitle": "Rol bewerken",
+        "description": "Een aangepaste rol gaat uit van een ingebouwde rol en kan alleen wat die rol kan.",
+        "name": "Naam",
+        "namePlaceholder": "Contentredacteur",
+        "base": "Gebaseerd op",
+        "baseHint": "Het meeste wat deze rol ooit kan. Toegang tot gegevens volgt de basisrol, dus een aangepaste rol ziet of wijzigt nooit meer. Admin kan geen basis zijn.",
+        "baseFixed": "Een rol houdt zijn basis. Maak voor een andere basis een nieuwe rol.",
+        "about": "Beschrijving (optioneel)",
+        "permissions": "Rechten",
+        "always": "Altijd",
+        "needsManager": "Vereist Manager als basis",
+        "adminOnly": "Alleen beheerders, nooit in een aangepaste rol: rollen en teams, bedrijfsaanmelding, Chat-beleid, koppelingen en sleutels, een merk verwijderen.",
+        "holders": "{count, plural, one {# lid heeft} other {# leden hebben}} deze rol. Ze zien de wijziging op hun volgende pagina.",
+        "create": "Rol maken",
+        "save": "Opslaan",
+        "cancel": "Annuleren",
+        "delete": "Rol verwijderen",
+        "deleteConfirm": "{name} verwijderen? {count, plural, =0 {Niemand heeft deze rol.} one {Het lid met deze rol krijgt weer {base}, met alles wat die rol kan.} other {De # leden met deze rol krijgen weer {base}, met alles wat die rol kan.}}",
+        "created": "Rol gemaakt",
+        "saved": "Rol opgeslagen",
+        "deleted": "Rol verwijderd",
+        "failed": "De rol kon niet worden opgeslagen. Probeer het opnieuw."
+      },
+      "errors": {
+        "invalid": "Controleer de naam en rechten van de rol.",
+        "name_taken": "Er bestaat al een rol met deze naam.",
+        "limit": "Een workspace heeft maximaal 20 aangepaste rollen.",
+        "not_found": "Deze rol bestaat niet meer. Laad de pagina opnieuw.",
+        "plan": "Aangepaste rollen horen bij Enterprise- en bureauplannen."
+      }
+    },
     "teamErrors": {
       "invalid_email": "Voer een geldig e-mailadres in.",
       "no_brands": "Kies ten minste één merk.",

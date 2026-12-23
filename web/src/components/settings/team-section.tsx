@@ -53,6 +53,15 @@ import { usePlanContext } from '@/components/providers/plan-provider';
 import { HoverDetail, InfoTip } from '@/components/settings/info-tip';
 import { RoleDot } from '@/components/settings/role-dot';
 import {
+  CustomRolesContext,
+  CustomRolesSection,
+  customRoleIdOf,
+  customRoleValue,
+  useCustomRole,
+  useGivableCustomRoles,
+} from '@/components/settings/custom-roles-section';
+import { listCustomRoles, type CustomRolesView } from '@/lib/actions/custom-roles';
+import {
   listMembers,
   listInvitations,
   listShareableBrands,
@@ -169,6 +178,17 @@ export function TeamSection({
   const [currentRole, setCurrentRole] = useState<TeamRole | null>(null);
   // The brands an admin may share (BRAND-ACCESS §3.2); none for anyone else.
   const [brands, setBrands] = useState<ShareableBrand[]>([]);
+  // The workspace's custom roles (00670): Roles & permissions' cards and the
+  // Members role picker. One that fails to read leaves both without them.
+  const [customRoles, setCustomRoles] = useState<CustomRolesView | null>(null);
+  const loadCustomRoles = useCallback(() => {
+    listCustomRoles()
+      .then(setCustomRoles)
+      .catch(() => setCustomRoles(null));
+  }, []);
+  useEffect(() => {
+    loadCustomRoles();
+  }, [loadCustomRoles]);
 
   const loadData = useCallback(async () => {
     try {
@@ -423,82 +443,95 @@ export function TeamSection({
   );
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-60 flex-1 space-y-1">
-          <h2 className="text-lg font-semibold">
-            {withChatAccess ? t('nav.rolesAccess') : t('team')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {withChatAccess ? t('team_subtitleAccess') : t('team_description')}
-          </p>
+    <CustomRolesContext.Provider value={customRoles}>
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="min-w-60 flex-1 space-y-1">
+            <h2 className="text-lg font-semibold">
+              {withChatAccess ? t('nav.rolesAccess') : t('team')}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {withChatAccess ? t('team_subtitleAccess') : t('team_description')}
+            </p>
+          </div>
+          {isAdmin && info && (
+            <InviteDialog
+              canInvite={info.canInvite}
+              brands={multiBrand ? brands : []}
+              onInvited={() => {
+                loadData();
+              }}
+            />
+          )}
         </div>
-        {isAdmin && info && (
-          <InviteDialog
-            canInvite={info.canInvite}
-            brands={multiBrand ? brands : []}
-            onInvited={() => {
-              loadData();
-            }}
-          />
+
+        {withChatAccess ? (
+          <Tabs
+            value={view === 'sso' && !showSso ? 'members' : view}
+            onValueChange={(next) => showView(next as TeamView)}
+            className="gap-4"
+          >
+            <TabsList variant="area" aria-label={t('teamViews.label')}>
+              <TabsTrigger value="members">
+                {t('teamViews.members')}
+                {!isLoading && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {members.length}
+                  </span>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="roles">{t('teamViews.roles')}</TabsTrigger>
+              <TabsTrigger value="requests">
+                {t('teamViews.requests')}
+                {pendingRequests > 0 && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {pendingRequests}
+                  </span>
+                )}
+              </TabsTrigger>
+              {showSso && <TabsTrigger value="sso">{t('teamViews.sso')}</TabsTrigger>}
+            </TabsList>
+            <TabsContent value="members">{membersPanel}</TabsContent>
+            <TabsContent value="roles" className="space-y-6">
+              {customRoles && (
+                <CustomRolesSection
+                  view={customRoles}
+                  onChanged={() => {
+                    loadCustomRoles();
+                    loadData();
+                  }}
+                />
+              )}
+              {access === undefined ? (
+                <Skeleton className="h-96 w-full" />
+              ) : access === 'failed' ? (
+                <div role="status" className="space-y-2 text-sm text-muted-foreground">
+                  <p>{tAccess('roles.loadError')}</p>
+                  <Button size="sm" variant="outline" onClick={reloadAccess}>
+                    {tAccess('roles.retry')}
+                  </Button>
+                </div>
+              ) : (
+                <RolesPanel
+                  access={access}
+                  onChanged={reloadAccess}
+                  onRequestSent={() => setRequestsVersion((n) => n + 1)}
+                />
+              )}
+            </TabsContent>
+            <TabsContent value="requests">
+              <RequestsSection version={requestsVersion} onChanged={onRequestsChanged} />
+            </TabsContent>
+            {showSso && <TabsContent value="sso">{ssoCard}</TabsContent>}
+          </Tabs>
+        ) : (
+          <>
+            {membersPanel}
+            {showSso && ssoCard}
+          </>
         )}
       </div>
-
-      {withChatAccess ? (
-        <Tabs
-          value={view === 'sso' && !showSso ? 'members' : view}
-          onValueChange={(next) => showView(next as TeamView)}
-          className="gap-4"
-        >
-          <TabsList variant="area" aria-label={t('teamViews.label')}>
-            <TabsTrigger value="members">
-              {t('teamViews.members')}
-              {!isLoading && (
-                <span className="text-xs text-muted-foreground tabular-nums">{members.length}</span>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="roles">{t('teamViews.roles')}</TabsTrigger>
-            <TabsTrigger value="requests">
-              {t('teamViews.requests')}
-              {pendingRequests > 0 && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {pendingRequests}
-                </span>
-              )}
-            </TabsTrigger>
-            {showSso && <TabsTrigger value="sso">{t('teamViews.sso')}</TabsTrigger>}
-          </TabsList>
-          <TabsContent value="members">{membersPanel}</TabsContent>
-          <TabsContent value="roles">
-            {access === undefined ? (
-              <Skeleton className="h-96 w-full" />
-            ) : access === 'failed' ? (
-              <div role="status" className="space-y-2 text-sm text-muted-foreground">
-                <p>{tAccess('roles.loadError')}</p>
-                <Button size="sm" variant="outline" onClick={reloadAccess}>
-                  {tAccess('roles.retry')}
-                </Button>
-              </div>
-            ) : (
-              <RolesPanel
-                access={access}
-                onChanged={reloadAccess}
-                onRequestSent={() => setRequestsVersion((n) => n + 1)}
-              />
-            )}
-          </TabsContent>
-          <TabsContent value="requests">
-            <RequestsSection version={requestsVersion} onChanged={onRequestsChanged} />
-          </TabsContent>
-          {showSso && <TabsContent value="sso">{ssoCard}</TabsContent>}
-        </Tabs>
-      ) : (
-        <>
-          {membersPanel}
-          {showSso && ssoCard}
-        </>
-      )}
-    </div>
+    </CustomRolesContext.Provider>
   );
 }
 
@@ -523,15 +556,23 @@ function useTeamErrorText() {
 function useMemberActions(member: TeamMember, onChanged: () => void) {
   const t = useTranslations('settings');
   const caughtError = useCaughtErrorText();
-  const [pendingRole, setPendingRole] = useState<TeamRole | null>(null);
+  const [pendingRole, setPendingRole] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
 
-  async function changeRole(role: TeamRole) {
-    if (role === member.role) return;
-    setPendingRole(role);
+  /** A built-in role, or a custom role's picker value (customRoleValue). */
+  async function changeRole(value: string) {
+    const customRoleId = customRoleIdOf(value);
+    if (
+      customRoleId
+        ? customRoleId === member.customRoleId
+        : value === member.role && !member.customRoleId
+    ) {
+      return;
+    }
+    setPendingRole(value);
     try {
-      await updateMemberRole(member.userId, role);
+      await updateMemberRole(member.userId, value as TeamRole, customRoleId);
       toast.success(t('team_roleUpdated'));
       onChanged();
     } catch (error) {
@@ -604,19 +645,27 @@ function MemberRole({
   // instead. Remove stays open: it ends a member's access.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const held = useCustomRole(member.customRoleId);
+  const custom = useGivableCustomRoles();
+  // The custom roles (00670) after the built-in ones, and the one they hold
+  // even on a plan without them, so it reads as theirs.
+  const customOptions = [...custom, ...(held && !custom.includes(held) ? [held] : [])].map(
+    (role) => ({ value: customRoleValue(role.id), label: role.name, base: role.baseRole }),
+  );
+  const options = [...roleOptions(t), ...customOptions];
   if (!canEdit) {
     return (
       <span data-slot="member-role" className="inline-flex items-center gap-2 text-sm">
         <RoleDot role={member.role} />
-        {roleLabel(t, member.role)}
+        {held ? held.name : roleLabel(t, member.role)}
       </span>
     );
   }
   return (
     <Select
-      items={roleOptions(t)}
-      value={member.role}
-      onValueChange={guard((v: string | null) => void actions.changeRole(v as TeamRole), {
+      items={options}
+      value={held ? customRoleValue(held.id) : member.role}
+      onValueChange={guard((v: string | null) => v && void actions.changeRole(v), {
         action: tActions('changeRoles'),
       })}
       disabled={actions.pendingRole !== null}
@@ -637,6 +686,15 @@ function MemberRole({
             <span className="inline-flex items-center gap-2">
               <RoleDot role={opt.value} />
               {opt.label}
+            </span>
+          </SelectItem>
+        ))}
+        {customOptions.map((opt) => (
+          <SelectItem key={opt.value} value={opt.value}>
+            <span className="inline-flex items-center gap-2">
+              <RoleDot role={opt.base} />
+              {opt.label}
+              <span className="text-xs text-muted-foreground">{t('customRoles.badge')}</span>
             </span>
           </SelectItem>
         ))}
