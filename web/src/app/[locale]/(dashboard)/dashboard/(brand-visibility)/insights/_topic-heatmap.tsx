@@ -80,10 +80,13 @@ export function TopicHeatmap({
           <tbody>
             {shown.map((row) => (
               <tr key={row.topicId} className="border-b last:border-b-0">
-                <td className="truncate py-1.5 pe-3 font-medium" title={row.name}>
+                <td className="py-1.5 pe-3 font-medium" title={row.name}>
+                  {/* The whole name, broken between words: one line cut a
+                      long topic to "AI visibility softwa…" on a narrow card. */}
                   <Link
                     href={`/dashboard/prompts/topics/${row.topicId}`}
-                    className="hover:underline"
+                    data-slot="heatmap-topic"
+                    className="break-words hover:underline"
                   >
                     {row.name}
                   </Link>

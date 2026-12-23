@@ -79,6 +79,14 @@ describe('TopicHeatmap', () => {
     // The rival is not in capitals; "You" keeps the heading's.
     expect(names[1].className).toContain('normal-case');
     expect(names[0].className).not.toContain('normal-case');
+    // Topic names in full, wrapped between words, never cut on one line.
+    const topicNames = [...container.querySelectorAll<HTMLElement>('[data-slot="heatmap-topic"]')];
+    expect(topicNames.map((n) => n.textContent)).toEqual(['Trail', 'Road']);
+    for (const name of topicNames) {
+      expect(name.className).toContain('break-words');
+      expect(name.className).not.toMatch(/truncate|line-clamp/);
+      expect(name.closest('td')!.className).not.toContain('truncate');
+    }
   });
 
   it('shows each score as the amber pill You vs. rivals uses, strongest for the best', () => {
