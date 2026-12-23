@@ -24924,8 +24924,6 @@
       },
       "step2": {
         "nationwide": "Landesweit (kein Bundesland)",
-        "title": "Wählen Sie Ihren Zielmarkt",
-        "subtitle": "Wählen Sie die Region und Sprache Ihrer Zielgruppe. So können wir genauere Daten zur KI-Sichtbarkeit liefern.",
         "region": "Region",
         "state": "Bundesland/Kanton (optional)",
         "stateHint": "Lokalisiert KI-Antworten auf diese Region. Für bundesweite Ergebnisse leer lassen.",

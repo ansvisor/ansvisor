@@ -25078,8 +25078,6 @@
       },
       "step2": {
         "nationwide": "Ülke genelinde (eyalet yok)",
-        "title": "Hedef pazarınızı seçin",
-        "subtitle": "Hedef kitlenizin kullandığı bölgeyi ve dili seçin. Bu, daha doğru AI Görünürlük verileri sunmamıza yardımcı olur.",
         "region": "Bölge",
         "state": "Eyalet (isteğe bağlı)",
         "stateHint": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",

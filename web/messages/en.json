@@ -24818,8 +24818,6 @@
       },
       "step2": {
         "nationwide": "Nationwide (no state)",
-        "title": "Select your target market",
-        "subtitle": "Pick the region and language your audience uses. This helps us deliver more accurate AI visibility data.",
         "region": "Region",
         "state": "State (optional)",
         "stateHint": "Localizes AI answers to this state. Leave empty for nationwide results.",

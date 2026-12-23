@@ -24914,8 +24914,6 @@
       },
       "step2": {
         "nationwide": "Landelijk (geen staat)",
-        "title": "Selecteer uw doelmarkt",
-        "subtitle": "Kies de regio en taal die uw doelgroep gebruikt. Dit helpt ons nauwkeurigere gegevens over AI-zichtbaarheid te leveren.",
         "region": "Regio",
         "state": "Staat/provincie (optioneel)",
         "stateHint": "Stem AI-antwoorden af op deze regio. Laat leeg voor landelijke resultaten.",
