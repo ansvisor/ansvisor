@@ -6,7 +6,7 @@ import messages from '../../../../../../../../messages/en.json';
 import type { StaffPitch } from '@/lib/staff-pitches';
 
 /**
- * The staff page's Pitch projects card (00669, mockup G): each pitch with its
+ * The staff page's Pitch projects card (00677, mockup G): each pitch with its
  * state, what staff may still do, a confirmation before each action, and
  * nothing to do to a converted one.
  */

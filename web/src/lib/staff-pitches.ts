@@ -2,7 +2,7 @@ import { PITCH_EXTENSION_DAYS, pitchDeletesAt } from '@/lib/pitch-projects';
 
 /**
  * A workspace's pitch projects on Ansvisor staff's page for its account
- * (00669, the owner's mockup G): every pitch it started, newest first, with
+ * (00677, the owner's mockup G): every pitch it started, newest first, with
  * what staff may still do to each. Staff extend a pitch once by
  * PITCH_EXTENSION_DAYS, end it now, or delete it now; the server's hourly
  * sweep (pitch-sweep.js) does the rest. The rules only: the page reads the

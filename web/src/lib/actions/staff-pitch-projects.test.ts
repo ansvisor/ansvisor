@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Staff's actions on a pitch project (00669): staff only, the account's own
+ * Staff's actions on a pitch project (00677): staff only, the account's own
  * pitch (never another workspace's), extend once, end a running one, delete
  * one with its answers in batches first, and one log row each. Supabase is a
  * stand-in that keeps rows per table and applies eq/is/not filters.

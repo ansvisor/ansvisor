@@ -227,7 +227,7 @@ export interface StaffChange {
     | 'sso_connected'
     | 'sso_changed'
     | 'sso_disconnected'
-    // A pitch project extended, ended or deleted (00669): before and after name it.
+    // A pitch project extended, ended or deleted (00677): before and after name it.
     | 'pitch_extended'
     | 'pitch_ended'
     | 'pitch_deleted';

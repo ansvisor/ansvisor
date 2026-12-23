@@ -53,7 +53,7 @@ const TONE = {
 } as const;
 
 /**
- * Pitch projects (00669, the owner's mockup G): the workspace's pitches on
+ * Pitch projects (00677, the owner's mockup G): the workspace's pitches on
  * its staff page, newest first, each with its state and dates. Staff extend
  * one once by PITCH_EXTENSION_DAYS, end a running one now, or delete one now,
  * each after a confirmation; converted and deleted ones are history.
