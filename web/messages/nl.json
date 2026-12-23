@@ -1042,6 +1042,25 @@
     "keysOpen": "Enter openen",
     "keysClose": "Esc sluiten"
   },
+  "keyboardShortcuts": {
+    "title": "Sneltoetsen",
+    "description": "Ze werken als je niet in een veld typt. De sneltoetsen van Chat werken ook tijdens het typen.",
+    "then": "dan",
+    "general": {
+      "title": "Overal",
+      "help": "Sneltoetsen tonen",
+      "search": "Naar het zoekvak van de pagina",
+      "prompts": "Prompts openen",
+      "citations": "Citaten openen"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Chatmenu verbergen of tonen",
+      "new": "Nieuwe chat",
+      "search": "Zoeken",
+      "panel": "Chat naast de pagina openen of sluiten"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

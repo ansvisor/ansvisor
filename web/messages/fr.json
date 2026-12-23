@@ -1042,6 +1042,25 @@
     "keysOpen": "Entrée ouvrir",
     "keysClose": "Échap fermer"
   },
+  "keyboardShortcuts": {
+    "title": "Raccourcis clavier",
+    "description": "Ils fonctionnent lorsque vous ne tapez pas dans un champ. Les raccourcis de Chat fonctionnent aussi pendant la saisie.",
+    "then": "puis",
+    "general": {
+      "title": "Partout",
+      "help": "Afficher les raccourcis clavier",
+      "search": "Aller au champ de recherche de la page",
+      "prompts": "Ouvrir Prompts",
+      "citations": "Ouvrir Citations"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Masquer ou afficher le menu de Chat",
+      "new": "Nouveau chat",
+      "search": "Rechercher",
+      "panel": "Ouvrir ou fermer Chat à côté de la page"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

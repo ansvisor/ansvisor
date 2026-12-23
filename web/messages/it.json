@@ -1042,6 +1042,25 @@
     "keysOpen": "Invio apri",
     "keysClose": "Esc chiudi"
   },
+  "keyboardShortcuts": {
+    "title": "Scorciatoie da tastiera",
+    "description": "Funzionano quando non stai scrivendo in un campo. Le scorciatoie di Chat funzionano anche mentre scrivi.",
+    "then": "poi",
+    "general": {
+      "title": "Ovunque",
+      "help": "Mostra le scorciatoie da tastiera",
+      "search": "Vai alla casella di ricerca della pagina",
+      "prompts": "Apri Prompts",
+      "citations": "Apri Citazioni"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Nascondi o mostra il menu di Chat",
+      "new": "Nuova chat",
+      "search": "Cerca",
+      "panel": "Apri o chiudi Chat accanto alla pagina"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

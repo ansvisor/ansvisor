@@ -1048,6 +1048,25 @@
     "keysOpen": "Enter to open",
     "keysClose": "Esc to close"
   },
+  "keyboardShortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "They work when you're not typing in a field. Chat's shortcuts work while you type too.",
+    "then": "then",
+    "general": {
+      "title": "Anywhere",
+      "help": "Show the keyboard shortcuts",
+      "search": "Go to the page's search box",
+      "prompts": "Open Prompts",
+      "citations": "Open Citations"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Hide or show the chat menu",
+      "new": "New chat",
+      "search": "Search",
+      "panel": "Open or close Chat beside the page"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

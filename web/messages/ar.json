@@ -1042,6 +1042,25 @@
     "keysOpen": "Enter للفتح",
     "keysClose": "Esc للإغلاق"
   },
+  "keyboardShortcuts": {
+    "title": "اختصارات لوحة المفاتيح",
+    "description": "تعمل عندما لا تكتب في حقل. اختصارات Chat تعمل أثناء الكتابة أيضًا.",
+    "then": "ثم",
+    "general": {
+      "title": "في أي مكان",
+      "help": "عرض اختصارات لوحة المفاتيح",
+      "search": "الانتقال إلى مربع البحث في الصفحة",
+      "prompts": "فتح Prompts",
+      "citations": "فتح الاستشهادات"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "إخفاء قائمة Chat أو إظهارها",
+      "new": "محادثة جديدة",
+      "search": "بحث",
+      "panel": "فتح Chat بجانب الصفحة أو إغلاقه"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

@@ -1042,6 +1042,25 @@
     "keysOpen": "Enter otwórz",
     "keysClose": "Esc zamknij"
   },
+  "keyboardShortcuts": {
+    "title": "Skróty klawiszowe",
+    "description": "Działają, gdy nie piszesz w polu. Skróty Chatu działają także podczas pisania.",
+    "then": "potem",
+    "general": {
+      "title": "Wszędzie",
+      "help": "Pokaż skróty klawiszowe",
+      "search": "Przejdź do pola wyszukiwania strony",
+      "prompts": "Otwórz Prompts",
+      "citations": "Otwórz Cytowania"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Ukryj lub pokaż menu Chatu",
+      "new": "Nowy czat",
+      "search": "Szukaj",
+      "panel": "Otwórz lub zamknij Chat obok strony"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

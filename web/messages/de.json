@@ -1042,6 +1042,25 @@
     "keysOpen": "Enter öffnen",
     "keysClose": "Esc schließen"
   },
+  "keyboardShortcuts": {
+    "title": "Tastenkürzel",
+    "description": "Sie funktionieren, wenn Sie nicht in ein Feld tippen. Die Kürzel von Chat funktionieren auch beim Tippen.",
+    "then": "dann",
+    "general": {
+      "title": "Überall",
+      "help": "Tastenkürzel anzeigen",
+      "search": "Zum Suchfeld der Seite springen",
+      "prompts": "Prompts öffnen",
+      "citations": "Zitierungen öffnen"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Chat-Menü aus- oder einblenden",
+      "new": "Neuer Chat",
+      "search": "Suchen",
+      "panel": "Chat neben der Seite öffnen oder schließen"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",
