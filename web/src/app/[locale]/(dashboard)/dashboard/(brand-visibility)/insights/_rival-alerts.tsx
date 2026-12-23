@@ -205,7 +205,13 @@ function AlertText({
       : null;
   const parts = [rates, seen].filter(Boolean).join(' · ');
   return (
-    <p className="min-w-0 flex-1 truncate" title={parts ? `${title} · ${parts}` : title}>
+    // The whole line, wrapped between words: one line cut it to "their 7-day
+    // visibility 23.3% vs your 19.5…" on a narrow page (owner, 24 Dec 2026).
+    <p
+      data-slot="rival-alert-text"
+      className="min-w-0 flex-1 break-words"
+      title={parts ? `${title} · ${parts}` : title}
+    >
       <span className="font-semibold">{title}</span>
       {parts && <span className="text-muted-foreground"> · {parts}</span>}
     </p>

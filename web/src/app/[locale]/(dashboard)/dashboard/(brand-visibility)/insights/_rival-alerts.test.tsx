@@ -86,6 +86,13 @@ describe('RivalAlerts', () => {
     expect(recover.getAttribute('href')).toBe('/dashboard/action-center/actions?action=a1');
   });
 
+  it('wraps the whole line on a narrow page instead of cutting it (owner, 24 Dec 2026)', async () => {
+    await render({ ok: true, now: NOW, runs: RUNS, signals: [pass()] });
+    const text = container.querySelector('[data-slot="rival-alert-text"]')!;
+    expect(text.className).toContain('break-words');
+    expect(text.className).not.toContain('truncate');
+  });
+
   it('offers Why? until the pass has an action, and +N more for the others', async () => {
     await render({
       ok: true,
