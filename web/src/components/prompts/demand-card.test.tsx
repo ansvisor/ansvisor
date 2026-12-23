@@ -296,6 +296,7 @@ describe('+ Track on a People Also Ask question', () => {
       'b1',
       'How do I track my brand in ChatGPT?',
       'Monitoring',
+      expect.objectContaining({ platforms: expect.any(Array) }),
     );
     expect(toast.success).toHaveBeenCalledWith(
       '“How do I track my brand in ChatGPT?” is now a tracked prompt.',

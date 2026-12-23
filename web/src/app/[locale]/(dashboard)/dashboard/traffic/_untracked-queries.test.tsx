@@ -133,9 +133,12 @@ describe('UntrackedQueriesCard', () => {
   it('tracks one query as a prompt, then reads the list again', async () => {
     await render();
     await act(async () => button('Track')!.click());
-    expect(trackPagePrompts).toHaveBeenCalledWith('b1', null, [
-      { text: 'cold brew ratio', topic: '' },
-    ]);
+    expect(trackPagePrompts).toHaveBeenCalledWith(
+      'b1',
+      null,
+      [{ text: 'cold brew ratio', topic: '' }],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(toast.success).toHaveBeenCalledWith('Tracking 1 query as a prompt');
     expect(getUntrackedGoogleQueries).toHaveBeenCalledTimes(2);
     expect(onTracked).toHaveBeenCalledTimes(1);
@@ -194,11 +197,16 @@ describe('UntrackedQueriesCard', () => {
     expect(all).toBeTruthy();
     expect(all!.disabled).toBe(false);
     await act(async () => all!.click());
-    expect(trackPagePrompts).toHaveBeenCalledWith('b1', null, [
-      { text: 'cold brew ratio', topic: '' },
-      { text: 'how to descale an espresso machine', topic: '' },
-      { text: 'oat milk latte', topic: '' },
-    ]);
+    expect(trackPagePrompts).toHaveBeenCalledWith(
+      'b1',
+      null,
+      [
+        { text: 'cold brew ratio', topic: '' },
+        { text: 'how to descale an espresso machine', topic: '' },
+        { text: 'oat milk latte', topic: '' },
+      ],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
   });
 
   it('turns tracking off for members', async () => {

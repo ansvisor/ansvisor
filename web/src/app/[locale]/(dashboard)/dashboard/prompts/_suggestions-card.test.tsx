@@ -615,7 +615,10 @@ describe('SuggestionsCard on a read-only workspace (plan not active)', () => {
     await render(1);
     actions.acceptSuggestion.mockResolvedValue({ success: true });
     await act(async () => button('Add to tracked prompts').click());
-    expect(actions.acceptSuggestion).toHaveBeenCalledWith('s1');
+    expect(actions.acceptSuggestion).toHaveBeenCalledWith(
+      's1',
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(openUpgrade).not.toHaveBeenCalled();
   });
 });
@@ -1405,9 +1408,10 @@ describe('SuggestionsCard — editing before adding', () => {
     await act(async () =>
       rows()[0].querySelector<HTMLButtonElement>('[aria-label="Add to tracked prompts"]')!.click(),
     );
-    expect(actions.acceptSuggestion).toHaveBeenCalledExactlyOnceWith('s1', {
-      text: 'Prompt one, better',
-    });
+    expect(actions.acceptSuggestion).toHaveBeenCalledExactlyOnceWith(
+      's1',
+      expect.objectContaining({ platforms: expect.any(Array), text: 'Prompt one, better' }),
+    );
   });
 
   it('drops the change on Esc, and + adds the suggestion as written', async () => {
@@ -1417,7 +1421,10 @@ describe('SuggestionsCard — editing before adding', () => {
     expect(rowText(0)).toBe('Prompt 1');
     actions.acceptSuggestion.mockResolvedValue({ promptId: 'p1' });
     await act(async () => button('Add to tracked prompts')!.click());
-    expect(actions.acceptSuggestion).toHaveBeenCalledExactlyOnceWith('s1');
+    expect(actions.acceptSuggestion).toHaveBeenCalledExactlyOnceWith(
+      's1',
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
   });
 
   it('won’t keep an empty text', async () => {
