@@ -38,6 +38,9 @@ vi.mock('../config/supabase.js', () => ({
         select: () => chain,
         eq: (column, value) => (where.push([column, [value]]), chain),
         in: (column, values) => (where.push([column, values]), chain),
+        // Paged reads (team_members, team_brands): one page here.
+        order: () => chain,
+        range: () => chain,
         maybeSingle: async () => {
           const { data, error } = run();
           return { data: data?.[0] ?? null, error };
