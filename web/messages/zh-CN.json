@@ -18822,7 +18822,9 @@
         "aiLimit": "本月 AI 用量已用完。已撰写的 提示词 会保留；续期后或增加 AI 用量后再写剩余部分。",
         "stopped": "已停止。已撰写的 提示词 会保留在建议中。",
         "failed": "撰写时出了问题。已撰写的 提示词 会保留；请尝试“继续撰写”。",
-        "groupsLeft": "还剩 {count, plural, other {# 个分组}}。每个品牌每天最多撰写 {rounds} 轮。"
+        "groupsLeft": "还剩 {count, plural, other {# 个分组}}。每个品牌每天最多撰写 {rounds} 轮。",
+        "usage": "大约消耗 <b>{estimate}</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
+        "usageSmall": "消耗不足 <b>1%</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}"
       },
       "edit": {
         "label": "Prompt 文本",

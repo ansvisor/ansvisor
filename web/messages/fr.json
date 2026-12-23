@@ -18887,7 +18887,9 @@
         "aiLimit": "L’usage AI de ce mois est épuisé. Les prompts déjà rédigés sont conservés ; rédigez le reste au renouvellement ou avec plus d’usage AI.",
         "stopped": "Arrêté. Les prompts déjà rédigés restent dans Suggestions.",
         "failed": "Un problème est survenu pendant la rédaction. Les prompts déjà rédigés sont conservés ; essayez Rédiger la suite.",
-        "groupsLeft": "{count, plural, one {# groupe restant} other {# groupes restants}}. Chaque marque rédige jusqu’à {rounds} tours par jour."
+        "groupsLeft": "{count, plural, one {# groupe restant} other {# groupes restants}}. Chaque marque rédige jusqu’à {rounds} tours par jour.",
+        "usage": "Utilise environ <b>{estimate}</b> de votre {trial, select, yes {crédit IA d'essai} other {consommation IA mensuelle}} · {used} utilisé jusqu'ici",
+        "usageSmall": "Utilise moins de <b>1%</b> de votre {trial, select, yes {crédit IA d'essai} other {consommation IA mensuelle}} · {used} utilisé jusqu'ici"
       },
       "edit": {
         "label": "Texte du prompt",

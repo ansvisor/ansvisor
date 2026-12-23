@@ -8,6 +8,7 @@
 import { LLM_SIGNALS_TYPICAL_TOKENS, auditLlmModel } from './audit/llm-signals.js';
 import { contentReadModelId, contentWriteModelId } from './content-brief.js';
 import { generationCostUsd, searchCostUsd } from './improve-cost.js';
+import { KEYWORD_IMPORT_CALL, importCaps, keywordImportModelId } from './keyword-groups.js';
 
 /**
  * A typical Write this (content-writer.js briefThenWrite): the brief, read
@@ -33,8 +34,19 @@ const EDITOR_RUNS = {
   write: { inputTokens: 20_000, outputTokens: 8_000, searches: 5 },
 };
 
-/** Each estimate's cost in USD, by the key the web reads it under. */
-export function aiEstimateCosts() {
+/** A keyword import's round on the plan: its calls, each a typical one. */
+function keywordImportRound(plan, promptsPerGroup) {
+  const { calls } = importCaps(plan, promptsPerGroup);
+  return calls * generationCostUsd(keywordImportModelId(), KEYWORD_IMPORT_CALL);
+}
+
+/**
+ * Each estimate's cost in USD, by the key the web reads it under. With the
+ * workspace's `plan` (plan-guard getOrgPlan), a keyword import's round too
+ * (#3645): the calls the plan's cap per import takes, at 3 and at 5 prompts
+ * a group (keyword-groups.js importCaps).
+ */
+export function aiEstimateCosts({ plan } = {}) {
   const write = (run) =>
     generationCostUsd(contentWriteModelId(), run) + searchCostUsd(run.searches ?? 0);
   return {
@@ -48,5 +60,11 @@ export function aiEstimateCosts() {
       searchCostUsd(WRITE_THIS.searches),
     // A draft's Site Audit estimate with its AI checks: its views' calls (llm-signals.js).
     auditAiChecks: generationCostUsd(auditLlmModel(), LLM_SIGNALS_TYPICAL_TOKENS),
+    ...(plan
+      ? {
+          keywordImport3: keywordImportRound(plan, 3),
+          keywordImport5: keywordImportRound(plan, 5),
+        }
+      : {}),
   };
 }

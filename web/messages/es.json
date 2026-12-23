@@ -18878,7 +18878,9 @@
         "aiLimit": "Se agotó el uso de AI de este mes. Los prompts escritos hasta ahora se conservan; escribe el resto cuando se renueve o con más uso de AI.",
         "stopped": "Detenido. Los prompts escritos hasta ahora se quedan en Sugerencias.",
         "failed": "Algo salió mal al escribir. Los prompts escritos hasta ahora se conservan; prueba Escribir siguientes.",
-        "groupsLeft": "Quedan {count, plural, one {# grupo} other {# grupos}}. Cada marca escribe hasta {rounds} rondas al día."
+        "groupsLeft": "Quedan {count, plural, one {# grupo} other {# grupos}}. Cada marca escribe hasta {rounds} rondas al día.",
+        "usage": "Usa alrededor de <b>{estimate}</b> de su {trial, select, yes {crédito de IA de prueba} other {uso mensual de IA}} · {used} usado hasta ahora",
+        "usageSmall": "Usa menos del <b>1%</b> de su {trial, select, yes {crédito de IA de prueba} other {uso mensual de IA}} · {used} usado hasta ahora"
       },
       "edit": {
         "label": "Texto del prompt",

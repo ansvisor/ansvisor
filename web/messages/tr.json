@@ -18945,7 +18945,9 @@
         "aiLimit": "Bu ayki AI kullanımınız bitti. Şimdiye kadar yazılan prompt’lar kalır; kalanını yenilendiğinde ya da daha fazla AI kullanımıyla yazın.",
         "stopped": "Durduruldu. Şimdiye kadar yazılan prompt’lar Öneriler’de kalır.",
         "failed": "Yazarken bir sorun oluştu. Şimdiye kadar yazılan prompt’lar kalır; Sonrakini yaz’ı deneyin.",
-        "groupsLeft": "{count, plural, one {# grup} other {# grup}} kaldı. Her marka günde en fazla {rounds} tur yazar."
+        "groupsLeft": "{count, plural, one {# grup} other {# grup}} kaldı. Her marka günde en fazla {rounds} tur yazar.",
+        "usage": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} yaklaşık <b>{estimate}</b> kadarını harcar · Şimdiye kadar {used} kullanıldı",
+        "usageSmall": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} <b>%1</b>'inden azını harcar · Şimdiye kadar {used} kullanıldı"
       },
       "edit": {
         "label": "Prompt metni",

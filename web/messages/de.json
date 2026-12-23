@@ -18884,7 +18884,9 @@
         "aiLimit": "Die AI-Nutzung dieses Monats ist aufgebraucht. Bereits geschriebene Prompts bleiben erhalten; schreiben Sie den Rest nach der Erneuerung oder mit mehr AI-Nutzung.",
         "stopped": "Gestoppt. Bereits geschriebene Prompts bleiben in den Vorschlägen.",
         "failed": "Beim Schreiben ist etwas schiefgelaufen. Bereits geschriebene Prompts bleiben erhalten; versuchen Sie „Nächste schreiben“.",
-        "groupsLeft": "{count, plural, one {# Gruppe} other {# Gruppen}} übrig. Jede Marke schreibt bis zu {rounds} Runden pro Tag."
+        "groupsLeft": "{count, plural, one {# Gruppe} other {# Gruppen}} übrig. Jede Marke schreibt bis zu {rounds} Runden pro Tag.",
+        "usage": "Verbraucht etwa <b>{estimate}</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",
+        "usageSmall": "Verbraucht weniger als <b>1%</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht"
       },
       "edit": {
         "label": "Prompt-Text",

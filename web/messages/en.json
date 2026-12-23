@@ -18679,7 +18679,9 @@
         "aiLimit": "This month's AI usage ran out. Prompts written so far stay; write the rest once it renews or with more AI usage.",
         "stopped": "Stopped. Prompts written so far stay in Suggestions.",
         "failed": "Something went wrong while writing. Prompts written so far stay; try Write next.",
-        "groupsLeft": "{count, plural, one {# group} other {# groups}} left. Each brand writes up to {rounds} rounds a day."
+        "groupsLeft": "{count, plural, one {# group} other {# groups}} left. Each brand writes up to {rounds} rounds a day.",
+        "usage": "Uses about <b>{estimate}</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
+        "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far"
       },
       "edit": {
         "label": "Prompt text",

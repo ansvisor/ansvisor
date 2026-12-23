@@ -45,6 +45,8 @@ import {
 } from '@/lib/actions/keyword-imports';
 import { ROUNDS_PER_DAY, ROUNDS_PER_DAY_USED } from '@/lib/prompts/keyword-import-rounds';
 import { useFailureToast } from '@/hooks/use-failure-toast';
+import { useAiUsage } from '@/components/providers/ai-usage-provider';
+import { percentLabel } from '@/lib/billing/ai-usage';
 
 /**
  * Prompts › Suggestions › Import (#3645): a keyword file, or a pasted list,
@@ -104,6 +106,7 @@ export function KeywordImportDialog({
   const t = useTranslations('prompts.suggestions.keywordImport');
   const tFunnel = useTranslations('insights.funnel');
   const failed = useImportFailure();
+  const { usage } = useAiUsage();
   const [mode, setMode] = useState<Mode>('file');
   const [fileName, setFileName] = useState<string | null>(null);
   const [pasted, setPasted] = useState('');
@@ -144,6 +147,12 @@ export function KeywordImportDialog({
   };
 
   const keywords = read?.keywords ?? [];
+  // What a round takes of the month's AI usage, as Write this says it (customer
+  // priorities item 9): the plan's cap per import, at the count picked.
+  const estimate =
+    usage && !usage.unlimited
+      ? usage.estimates?.[perGroup === 3 ? 'keywordImport3' : 'keywordImport5']
+      : undefined;
 
   const handleImport = async () => {
     if (keywords.length === 0) return;
@@ -344,6 +353,19 @@ export function KeywordImportDialog({
         </div>
 
         <p className="text-xs text-muted-foreground">{t('usageNote')}</p>
+        {estimate !== undefined && usage && (
+          <p
+            className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+            data-slot="keyword-import-usage"
+          >
+            {t.rich(estimate >= 1 ? 'usage' : 'usageSmall', {
+              estimate: `${Math.round(estimate)}%`,
+              used: percentLabel(usage.percentUsed ?? 0),
+              trial: usage.trial ? 'yes' : 'no',
+              b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+            })}
+          </p>
+        )}
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={!!sending}>

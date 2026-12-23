@@ -18874,7 +18874,9 @@
         "aiLimit": "Het AI-gebruik van deze maand is op. Tot nu toe geschreven prompts blijven staan; schrijf de rest na de verlenging of met meer AI-gebruik.",
         "stopped": "Gestopt. Tot nu toe geschreven prompts blijven in Suggesties.",
         "failed": "Er ging iets mis tijdens het schrijven. Tot nu toe geschreven prompts blijven staan; probeer Volgende schrijven.",
-        "groupsLeft": "{count, plural, one {# groep} other {# groepen}} over. Elk merk schrijft tot {rounds} rondes per dag."
+        "groupsLeft": "{count, plural, one {# groep} other {# groepen}} over. Elk merk schrijft tot {rounds} rondes per dag.",
+        "usage": "Verbruikt ongeveer <b>{estimate}</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
+        "usageSmall": "Verbruikt minder dan <b>1%</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt"
       },
       "edit": {
         "label": "Prompt-tekst",

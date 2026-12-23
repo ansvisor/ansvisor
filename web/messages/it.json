@@ -18883,7 +18883,9 @@
         "aiLimit": "L’uso AI di questo mese è esaurito. I prompt scritti finora restano; scrivi il resto al rinnovo o con più uso AI.",
         "stopped": "Fermato. I prompt scritti finora restano in Suggerimenti.",
         "failed": "Qualcosa è andato storto durante la scrittura. I prompt scritti finora restano; prova Scrivi i prossimi.",
-        "groupsLeft": "{count, plural, one {# gruppo rimasto} other {# gruppi rimasti}}. Ogni brand scrive fino a {rounds} giri al giorno."
+        "groupsLeft": "{count, plural, one {# gruppo rimasto} other {# gruppi rimasti}}. Ogni brand scrive fino a {rounds} giri al giorno.",
+        "usage": "Utilizza circa il <b>{estimate}</b> del tuo {trial, select, yes {credito IA di prova} other {utilizzo mensile dell'IA}} · {used} utilizzato finora",
+        "usageSmall": "Utilizza meno dell'<b>1%</b> del tuo {trial, select, yes {credito IA di prova} other {utilizzo mensile dell'IA}} · {used} utilizzato finora"
       },
       "edit": {
         "label": "Testo del prompt",

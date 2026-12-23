@@ -27,4 +27,4 @@ A card above the list shows the import as it groups and writes. You can leave th
 
 ## Limits and AI usage
 
-Each import writes prompts for the top groups, up to your plan's limit for one import. **Write next** writes the following groups; a brand can run up to three rounds a day. Writing prompts counts toward this month's AI usage; reading and grouping the file use none. If the AI usage runs out, prompts written so far stay and the rest wait. An import is kept for 30 days.
+Each import writes prompts for the top groups, up to your plan's limit for one import. **Write next** writes the following groups; a brand can run up to three rounds a day. Writing prompts counts toward this month's AI usage, and the **Import** window says about how much one round takes; reading and grouping the file use none. If the AI usage runs out, prompts written so far stay and the rest wait. An import is kept for 30 days.

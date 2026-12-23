@@ -18873,7 +18873,9 @@
         "aiLimit": "今月の AI 使用量を使い切りました。これまでに作成した プロンプト は残ります。残りは更新後、または AI 使用量を増やして作成してください。",
         "stopped": "停止しました。これまでに作成した プロンプト は提案に残ります。",
         "failed": "作成中に問題が発生しました。これまでに作成した プロンプト は残ります。「次を作成」をお試しください。",
-        "groupsLeft": "残り {count, plural, other {# グループ}}。各ブランドは 1 日に最大 {rounds} 回作成できます。"
+        "groupsLeft": "残り {count, plural, other {# グループ}}。各ブランドは 1 日に最大 {rounds} 回作成できます。",
+        "usage": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の約<b>{estimate}</b>を消費 · 現在まで{used}使用済み",
+        "usageSmall": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の<b>1%未満</b>を消費 · 現在まで{used}使用済み"
       },
       "edit": {
         "label": "Promptのテキスト",
