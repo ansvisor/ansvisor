@@ -1950,17 +1950,20 @@ router.get('/:id/target-prompts', async (req, res) => {
   }
 });
 
-/** The previous audit's text hash, then the drop between the two, or null. */
-async function readAuditCitationDrop(audit, previous) {
-  if (!previous?.auditId || !audit.google_eligibility?.mainHash) return null;
+// Use the same brand-scoped predecessor for the score, citations and checks.
+// Read only stored signal values, never the previous audit's evidence.
+async function readPreviousReport(audit, previous) {
+  if (!previous?.auditId) return null;
   const { data, error } = await supabaseAdmin
     .from('site_audits')
-    .select('id, created_at, status, google_eligibility')
+    .select(
+      'id, created_at, status, google_eligibility, audit_signal_results(signal_key, status, score)',
+    )
     .eq('id', previous.auditId)
     .eq('brand_id', audit.brand_id)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return auditCitationDrop(audit, data ?? null);
+  return data;
 }
 
 // GET /api/audits/:id — fetch one stored audit with its signals
@@ -2002,15 +2005,29 @@ router.get('/:id', async (req, res) => {
     const previous = history ? findPreviousCompletedAudit(history, id) : null;
     // Citations that dropped after the page's text changed since its previous
     // audit (#3534). Best-effort: the report never fails over it.
-    const citationDrop = await readAuditCitationDrop(audit, previous).catch((dropErr) => {
-      req.log.warn({ err: dropErr, auditId: id }, 'audit citation drop read failed');
+    const earlier = await readPreviousReport(audit, previous).catch((err) => {
+      req.log.warn({ err, auditId: id }, 'previous audit report read failed');
       return null;
     });
+    const previousSignals =
+      earlier?.audit_signal_results?.map((row) => ({
+        key: row.signal_key,
+        status: row.status,
+        score: row.score == null ? null : Number(row.score),
+      })) ?? null;
+    const citationDrop =
+      audit.google_eligibility?.mainHash && earlier
+        ? await auditCitationDrop(audit, earlier).catch((err) => {
+            req.log.warn({ err, auditId: id }, 'audit citation drop read failed');
+            return null;
+          })
+        : null;
 
     return res.json({
       success: true,
       audit: {
         ...assembleAudit(audit, signalRows ?? []),
+        previousSignals,
         previousScore: previous?.totalScore ?? null,
         previousCreatedAt: previous?.createdAt ?? null,
         // The page's scores up to this audit, for the score's range (customer priorities item 1).

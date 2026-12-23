@@ -10961,6 +10961,22 @@
       "notScoredTitle": "Not in the score",
       "notScored": "{signals}: shown for information only."
     },
+    "comparison": {
+      "title": "Compare with previous",
+      "improved": "Improved",
+      "worse": "Got worse",
+      "added": "New signals",
+      "applicability": "Applicability changed",
+      "unchanged": "Unchanged",
+      "missing": "Not checked before",
+      "none": "No signal statuses changed.",
+      "before": "Previous result",
+      "after": "Current result",
+      "fail": "Fail",
+      "warn": "Warning",
+      "na": "Not applicable",
+      "pass": "Pass"
+    },
     "signalsEvaluated": "signals evaluated",
     "recent": {
       "question": "Audited {minutes} min ago. Open it or audit again?",

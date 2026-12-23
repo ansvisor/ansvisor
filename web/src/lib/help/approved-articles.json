@@ -8225,6 +8225,10 @@
           "text": "The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as \"+8 since\" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the rubric's signals were evaluated."
         },
         {
+          "heading": "Compare with previous",
+          "text": "Open **Compare with previous** to see which checks improved or got worse since the last comparable audit of this page. Each row shows the earlier result on the left and the current one on the right. A new check says **Not checked before**. Checks that became applicable or stopped applying appear separately. Expand **Unchanged** to see checks with the same status, even if their scores moved.\n\nThe comparison uses saved results. It does not visit the page or use another audit credit. Only checks in the current report appear."
+        },
+        {
           "heading": "Citations dropped after the text changed",
           "text": "Each audit keeps a fingerprint of the page's main text. When it differs from the page's previous audit, the text changed between the two. If AI answers then cited the page clearly less, an amber note under the score says so: the citations in the days before the previous audit, and in as many days after this one (up to 14 each). **Compare with the … audit** opens the previous report.\n\nThe note needs a drop of at least 40% and at least 5 citations, and a week of answers after this audit. A page audited once has none. The same line shows on a lost page in **Recover Lost Citations** in the Action Center, with **See the audits**. Nothing is read again for it: only your stored audits and citations."
         },
