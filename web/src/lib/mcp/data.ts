@@ -1,4 +1,5 @@
 import { createTranslator } from 'next-intl';
+import { DEFAULT_WEEKLY_DAY } from '@/lib/weekly-tracking';
 import messages from '../../../messages/en.json';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { readCitationList } from '@/lib/citations/aggregate-reads';
@@ -128,6 +129,13 @@ import type { ScoreRange } from '@/lib/audit/score-range';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { signalCode } from '@/lib/signals/signal-code';
 import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
+import {
+  citationPositionsByPrompt,
+  summarizeCitationPositions,
+  type CitationPositionSummary,
+} from '@/lib/citation-position';
+import { readCitationPositions } from '@/lib/citation-position-read';
+import { previousWindow } from '@/lib/prompt-position-summary';
 
 /**
  * Pure data-fetch functions shared by the MCP route and the parallel REST
@@ -1086,6 +1094,10 @@ export interface PromptRow {
   models: string[];
   regions: string[];
   is_active: boolean;
+  /** How often it is asked (00659): 'daily', or 'weekly' on weekly_day. */
+  frequency: 'daily' | 'weekly';
+  /** A weekly prompt's ISO weekday (1 is Monday); null on a daily one. */
+  weekly_day: number | null;
   created_at: string;
 }
 
@@ -1156,8 +1168,8 @@ export async function promptsPageFor(
       .from('prompts')
       .select(
         lookup
-          ? 'id, text, topic_id, platforms, models, regions, is_active, created_at, prompt_sets!inner(brand_id, brands!inner(organization_id)), topics(name)'
-          : 'id, text, topic_id, platforms, models, regions, is_active, created_at, prompt_sets!inner(brand_id), topics(name)',
+          ? 'id, text, topic_id, platforms, models, regions, is_active, tracking_frequency, weekly_day, created_at, prompt_sets!inner(brand_id, brands!inner(organization_id)), topics(name)'
+          : 'id, text, topic_id, platforms, models, regions, is_active, tracking_frequency, weekly_day, created_at, prompt_sets!inner(brand_id), topics(name)',
         { count: 'exact', head },
       )
       .eq('prompt_sets.brand_id', params.brandId);
@@ -1197,6 +1209,8 @@ export async function promptsPageFor(
       models: string[] | null;
       regions: string[] | null;
       is_active: boolean;
+      tracking_frequency?: string | null;
+      weekly_day?: number | null;
       created_at: string;
       topics: Array<{ name: string }> | { name: string } | null;
     }> | null) ?? [];
@@ -1212,6 +1226,8 @@ export async function promptsPageFor(
       models: r.models ?? [],
       regions: r.regions ?? [],
       is_active: r.is_active,
+      frequency: r.tracking_frequency === 'weekly' ? ('weekly' as const) : ('daily' as const),
+      weekly_day: r.tracking_frequency === 'weekly' ? (r.weekly_day ?? DEFAULT_WEEKLY_DAY) : null,
       created_at: r.created_at,
     };
   });
@@ -2447,6 +2463,72 @@ export interface AllSourcesTotals {
   avg_citations_per_result: number;
 }
 
+/** Citation position (#3646) as the API gives it. */
+export interface CitationPositionOutput {
+  /** Average rank of the brand's first source among cited answers' sources; null when none cite it. */
+  avg: number | null;
+  /** The same over the period of the same length before; null without a start date or cited answers then. */
+  previous: number | null;
+  /** previous − avg: above 0 means the brand's site moved up. */
+  change: number | null;
+  cited_answers: number;
+  by_platform: Array<{
+    platform: string;
+    avg: number | null;
+    previous: number | null;
+    change: number | null;
+    cited_answers: number;
+  }>;
+}
+
+function citationPositionOutput(summary: CitationPositionSummary): CitationPositionOutput {
+  return {
+    avg: summary.avg,
+    previous: summary.previous,
+    change: summary.delta,
+    cited_answers: summary.answers,
+    by_platform: summary.platforms.map((p) => ({
+      platform: p.platform,
+      avg: p.avg,
+      previous: p.previous,
+      change: p.delta,
+      cited_answers: p.answers,
+    })),
+  };
+}
+
+/**
+ * Citation position rows for the API (#3646), through the service role: only
+ * after the caller's own brand check. The window as the other reads take it
+ * (no start: all time, with no previous period).
+ */
+async function readApiCitationPositions(
+  brandId: string,
+  params: {
+    dateFrom?: string;
+    dateTo?: string;
+    models?: string[] | null;
+    region?: string | null;
+    promptIds?: string[] | null;
+    byPrompt?: boolean;
+  },
+) {
+  const to = expandDateToEndOfDay(params.dateTo) ?? new Date().toISOString();
+  const from = params.dateFrom
+    ? new Date(Date.parse(params.dateFrom)).toISOString()
+    : new Date(0).toISOString();
+  return readCitationPositions(supabaseAdmin, {
+    brandId,
+    from,
+    to,
+    prevFrom: params.dateFrom ? previousWindow({ from, to }).from : null,
+    models: params.models ?? null,
+    regions: params.region ? [params.region] : null,
+    promptIds: params.promptIds ?? null,
+    byPrompt: params.byPrompt,
+  });
+}
+
 export interface CitationsOverviewOutput {
   totals: {
     domains: number;
@@ -2454,6 +2536,8 @@ export interface CitationsOverviewOutput {
     citations: number;
     results_with_citations: number;
     avg_citations_per_result: number;
+    /** Where the brand's site ranks among the cited answers' sources (#3646). */
+    citation_position: CitationPositionOutput;
   };
   source_type_breakdown: Array<{
     category: SourceCategory;
@@ -2918,6 +3002,31 @@ export async function listCitationsFor(
 ): Promise<CitationsOverviewOutput | null> {
   const agg = await readCitationAggregates(auth, params);
   if (!agg) return null;
+  // The brand checked above: where its site ranks among the sources (#3646).
+  const positionModels = params.model
+    ?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const positionPromptIds = params.topicId
+    ? (
+        ((
+          await supabaseAdmin
+            .from('prompts')
+            .select('id, prompt_sets!inner(brand_id)')
+            .eq('topic_id', params.topicId)
+            .eq('prompt_sets.brand_id', params.brandId)
+        ).data ?? []) as { id: string }[]
+      ).map((p) => p.id)
+    : null;
+  const citationPosition = summarizeCitationPositions(
+    await readApiCitationPositions(params.brandId, {
+      dateFrom: params.dateFrom,
+      dateTo: params.dateTo,
+      models: positionModels && positionModels.length > 0 ? positionModels : null,
+      region: params.region ?? null,
+      promptIds: positionPromptIds,
+    }),
+  );
 
   const totalResults = agg.results;
   const limit = Math.min(Math.max(params.limit ?? CITATIONS_DEFAULT_LIMIT, 1), CITATIONS_MAX_LIMIT);
@@ -2959,6 +3068,7 @@ export async function listCitationsFor(
       citations: agg.totalCitations,
       results_with_citations: agg.resultsWithCitations,
       avg_citations_per_result: perResult(agg.totalCitations),
+      citation_position: citationPositionOutput(citationPosition),
     },
     source_type_breakdown: sourceTypeBreakdown,
     top_domains: topDomains,
@@ -3807,6 +3917,10 @@ export interface PromptPerformanceOutput {
     ai_visibility_score?: number | null;
     /** The Prompts page's Coverage: visible runs of runs, in percent (withScore only). */
     coverage_pct?: number;
+    /** Average rank of the brand's first source among cited answers' sources (#3646); null when none cite it. */
+    avg_citation_position: number | null;
+    /** Its change against the period before (above 0: moved up); null without a start date. */
+    citation_position_change: number | null;
   }>;
 }
 
@@ -3859,6 +3973,17 @@ export async function getPromptPerformanceFor(
 
   if (error) throw new Error(error.message);
 
+  // Where the brand's site ranks among each prompt's cited sources (#3646), the brand checked above.
+  const citationPositions = citationPositionsByPrompt(
+    await readApiCitationPositions(params.brandId, {
+      dateFrom: params.dateFrom,
+      dateTo: params.dateTo,
+      models: p_models && p_models.length > 0 ? p_models : null,
+      region: params.region ?? null,
+      byPrompt: true,
+    }),
+  );
+
   // The Prompts page's Visibility and Coverage over the same window and region: its own
   // function, which counts every platform's answers as the page does (prompt-scores.ts).
   const scored = params.withScore
@@ -3895,6 +4020,8 @@ export async function getPromptPerformanceFor(
       total_mentions: Number(item.total_mentions),
       total_citations: Number(item.total_citations),
       avg_competitor_score,
+      avg_citation_position: citationPositions[item.prompt_id]?.avg ?? null,
+      citation_position_change: citationPositions[item.prompt_id]?.delta ?? null,
       ...(scored
         ? { ai_visibility_score: score?.score ?? null, coverage_pct: score?.coverage_pct ?? 0 }
         : {}),

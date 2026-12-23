@@ -3247,6 +3247,7 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
         locations: ['US'],
         texts: [],
         multipleRuns: false,
+        weeklyPrompts: false,
       },
     });
     pageReads.readPromptTablePage.mockResolvedValue(tablePage([prompt], 1500));

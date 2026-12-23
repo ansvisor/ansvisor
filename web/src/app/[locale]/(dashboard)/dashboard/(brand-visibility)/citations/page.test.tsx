@@ -32,12 +32,14 @@ const {
   getCitationYoutube,
   getCitationYoutubePrompts,
   getCitationClassTrend,
+  getCitationPositionSummary,
   getTopics,
   getBrandPrompts,
 } = vi.hoisted(() => ({
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
   getCitationClassTrend: vi.fn(async (): Promise<unknown> => null),
+  getCitationPositionSummary: vi.fn(async (): Promise<unknown> => null),
   getCitationsOverview: vi.fn(),
   getBrandFilterOptions: vi.fn(),
   getCitationGaps: vi.fn(),
@@ -52,6 +54,7 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationYoutube,
   getCitationYoutubePrompts,
   getCitationClassTrend,
+  getCitationPositionSummary,
   brandHasCitations: vi.fn(async () => true),
   getTopics,
   getBrandPrompts,
@@ -201,6 +204,8 @@ function card(title: string): string {
 
 beforeEach(() => {
   getCitationsOverview.mockReset();
+  getCitationPositionSummary.mockReset();
+  getCitationPositionSummary.mockResolvedValue(null);
   getCitationGaps.mockReset().mockResolvedValue(noGaps);
   getCitationOutreach.mockReset().mockResolvedValue(outreachList);
   getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
@@ -327,6 +332,39 @@ describe('CitationsPage: Unique Domains', () => {
     getCitationsOverview.mockResolvedValue(overview(12));
     await render('third_party');
     expect(card('Unique Domains')).toBe('Unique Domains212 unique URLs');
+  });
+});
+
+describe('CitationsPage: Citation position (#3646)', () => {
+  it("shows the site's average rank among sources, its change and each platform's", async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationPositionSummary.mockResolvedValue({
+      avg: 2.3,
+      previous: 3.1,
+      delta: 0.8,
+      answers: 12,
+      platforms: [
+        { platform: 'chatgpt-web', avg: 1.5, previous: null, delta: null, answers: 8 },
+        { platform: 'gemini-web', avg: 4, previous: null, delta: null, answers: 4 },
+      ],
+    });
+    await render('own');
+    await act(async () => {});
+    expect(getCitationPositionSummary).toHaveBeenCalledWith(
+      'b1',
+      expect.not.objectContaining({ sourceScope: expect.anything() }),
+    );
+    const text = card('Citation position');
+    expect(text).toContain('#2.3');
+    expect(text).toContain('0.8');
+    expect(text).toContain('12 cited answers');
+  });
+
+  it('reads — when no answer cites the site', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationPositionSummary.mockResolvedValue(null);
+    await render('all');
+    expect(card('Citation position')).toContain('—');
   });
 });
 
