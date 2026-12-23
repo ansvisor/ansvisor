@@ -7,6 +7,7 @@ import type {
   CitationDomainRow,
   CitationOutreach,
   CitationsOverview,
+  CitationSocial,
   CitationYoutube,
 } from '@/lib/actions/citations';
 import type { SourceCategory } from '@/lib/citations/classify';
@@ -33,12 +34,18 @@ const {
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationSocial,
+  getCitationSocialPrompts,
+  getCitationRedditCommunities,
   getCitationClassTrend,
   getCitationPositionSummary,
   getTopics,
   getBrandPrompts,
 } = vi.hoisted(() => ({
   getCitationDecay: vi.fn(),
+  getCitationSocial: vi.fn(),
+  getCitationSocialPrompts: vi.fn(),
+  getCitationRedditCommunities: vi.fn(),
   getCitationDecayDetail: vi.fn(),
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
@@ -59,6 +66,9 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationSocial,
+  getCitationSocialPrompts,
+  getCitationRedditCommunities,
   getCitationClassTrend,
   getCitationPositionSummary,
   brandHasCitations: vi.fn(async () => true),
@@ -268,6 +278,29 @@ const decayList = {
   totals: { pages: 2, yours: 1, lostPerWeek: 32 },
 };
 
+const THREAD = 'https://www.reddit.com/r/running/comments/abc123/acme_vs_rival/';
+const socialList: CitationSocial = {
+  posts: [
+    {
+      channel: 'reddit',
+      key: 'abc123',
+      url: THREAD,
+      title: 'Acme vs Rival for marathons?',
+      community: 'running',
+      citations: 6,
+      answers: 4,
+      models: ['gpt-5'],
+      urls: [THREAD, 'https://redd.it/abc123'],
+      isShort: false,
+    },
+  ],
+  pages: [],
+  trends: { reddit: { days: [1, 2, 3], last: 6, previous: 3 } },
+  shares: { reddit: { answers: 4, brand: 1, competitors: { c1: 2 } } },
+  communityTrends: { running: { days: [1, 2, 3], last: 6, previous: 0 } },
+  competitors: [{ id: 'c1', name: 'Rival' }],
+};
+
 function card(title: string): string {
   const cards = [...container.querySelectorAll('[data-slot="card"]')];
   const found = cards.find((c) => c.textContent?.startsWith(title));
@@ -284,6 +317,22 @@ beforeEach(() => {
   getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
   getCitationDecay.mockReset().mockResolvedValue(decayList);
   getCitationDecayDetail.mockReset().mockResolvedValue(decayDetail);
+  getCitationSocial.mockReset().mockResolvedValue(socialList);
+  getCitationSocialPrompts.mockReset().mockResolvedValue([
+    {
+      promptId: 'p1',
+      promptText: 'best marathon shoes',
+      answers: 3,
+      named: 1,
+      models: ['gpt-5'],
+    },
+  ]);
+  getCitationRedditCommunities
+    .mockReset()
+    .mockResolvedValue([{ name: 'running', answers: 4, brand: 1, competitors: { c1: 2 } }]);
+  getCitationYoutubePrompts
+    .mockReset()
+    .mockResolvedValue([{ promptId: 'p1', promptText: 'how to pick running shoes', answers: 3 }]);
   getCitationYoutubePrompts
     .mockReset()
     .mockResolvedValue([{ promptId: 'p1', promptText: 'how to pick running shoes', answers: 3 }]);
@@ -625,16 +674,17 @@ describe('CitationsPage: Export CSV', () => {
 // Source Types left the card: Source classes above it holds the same shares
 // (owner, 12 Dec 2026). Every tab left exports.
 describe('CitationsPage: Top Sources tabs', () => {
-  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube and Decay', async () => {
+  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube, Social and Decay', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
     const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map(
       (tab) => tab.textContent,
     );
-    expect(tabs.slice(-4)).toEqual([
+    expect(tabs.slice(-5)).toEqual([
       messages.citations.page.tabGaps,
       messages.citations.page.tabOutreach,
       messages.citations.page.tabYoutube,
+      messages.citations.page.tabSocial,
       messages.citations.decay.tab,
     ]);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
@@ -1187,5 +1237,82 @@ describe('CitationsPage: Decay', () => {
     await act(async () => button('Retry')!.click());
     expect(getCitationDecay).toHaveBeenCalledTimes(2);
     expect(rows()).toHaveLength(2);
+  });
+});
+
+/**
+ * Citations › Social (#3647): read only once its tab opens, with Competitor
+ * Gaps' filters and the cited channels' domains from the overview; a post's
+ * prompts when shown; Reddit's community shares when Communities opens.
+ */
+describe('CitationsPage: Social', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'Social',
+    )!;
+  const button = (label: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+
+  it('is read when its tab opens, and lists the channels, posts and communities', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationSocial).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationSocial).toHaveBeenCalledTimes(1);
+    expect(getCitationSocial).toHaveBeenCalledWith('b1', getCitationGaps.mock.lastCall![1], {
+      reddit: ['reddit.com'],
+    });
+    const channel = container.querySelector('[data-social-channel="reddit"]')!;
+    expect(channel.textContent).toContain('Reddit');
+    expect(channel.textContent).toContain('▲ 100%');
+    expect(channel.textContent).toContain('25%');
+    expect(container.textContent).toContain('8 citations from 1 channel');
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="Open Reddit"]')!.click(),
+    );
+    const post = container.querySelector('[data-social-post="reddit:abc123"]')!;
+    expect(post.textContent).toContain('Acme vs Rival for marathons?');
+    expect(post.textContent).toContain('Named in title');
+    expect(post.textContent).toContain('2 addresses');
+    expect(getCitationSocialPrompts).not.toHaveBeenCalled();
+
+    await act(async () => button('Show')!.click());
+    expect(getCitationSocialPrompts).toHaveBeenCalledWith(
+      'b1',
+      [THREAD, 'https://redd.it/abc123'],
+      getCitationGaps.mock.lastCall![1],
+    );
+    expect(container.textContent).toContain('best marathon shoes');
+    expect(container.textContent).toContain('Named you in 1');
+
+    expect(getCitationRedditCommunities).not.toHaveBeenCalled();
+    await act(async () => button('Communities')!.click());
+    expect(getCitationRedditCommunities).toHaveBeenCalledWith(
+      'b1',
+      getCitationGaps.mock.lastCall![1],
+      ['reddit.com'],
+    );
+    const community = container.querySelector('[data-reddit-community="running"]')!;
+    expect(community.textContent).toContain('r/running');
+    expect(community.textContent).toContain('New');
+    expect(community.textContent).toContain('25%');
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationSocial.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the social citations");
+
+    await act(async () => button('Retry')!.click());
+    expect(getCitationSocial).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('[data-social-channel="reddit"]')).not.toBeNull();
   });
 });

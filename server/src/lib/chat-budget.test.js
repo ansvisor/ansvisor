@@ -139,7 +139,12 @@ const tables = () => ({
   chat_agent_runs: agentRuns,
   chat_schedule_runs: scheduleRuns,
   chat_settings: chatSettings,
+  // Teams (00673): the chat's author and their team, when a test sets them.
+  ...extraTables,
 });
+let extraTables = {};
+// What team_ai_share_fits answers.
+let teamFits = true;
 
 /** What PostgREST's filters do, on a row's value: numbers by value, times as ISO strings. */
 const same = (a, b) => a === b || (typeof a === 'number' && Number(b) === a);
@@ -248,6 +253,8 @@ beforeEach(async () => {
   runs = new Set([RUN]);
   nextId = 1;
   agentShareRows = [];
+  extraTables = {};
+  teamFits = true;
   drafts = [
     { id: 'draft-1', brand_id: 'brand-1' },
     { id: 'draft-other', brand_id: 'brand-other' },
@@ -267,6 +274,7 @@ beforeEach(async () => {
         if (fn === 'ai_usage_by_feature') return aiUsageByFeature(args);
         if (fn === 'chat_agent_usage_shares') return { data: agentShareRows, error: null };
         if (fn === 'chat_own_key_agent_spend') return ownKeyAgentSpend(args);
+        if (fn === 'team_ai_share_fits') return { data: teamFits, error: null };
         return { data: null, error: { message: `no ${fn}` } };
       },
     },
@@ -1502,5 +1510,45 @@ describe('a Content Quality read for an agent run (AUTONOMOUS-GO-LIVE §6.2)', (
     expect(args).not.toHaveProperty('p_schedule_id');
     await meter.charge({ inputTokens: 1000, outputTokens: 200 });
     expect(ledger).toEqual([expect.objectContaining({ feature: 'chat', cost_usd: 0.002 })]);
+  });
+});
+
+describe('a team’s AI share (00673)', () => {
+  const teamOf = (schedule_id = null) => {
+    extraTables = {
+      chat_runs: [{ id: RUN, conversation_id: 'c1' }],
+      chat_conversations: [{ id: 'c1', organization_id: 'o1', user_id: 'p1', schedule_id }],
+      team_members: [{ user_id: 'p1', organization_id: 'o1', team_id: 't1' }],
+      teams: [{ id: 't1', organization_id: 'o1', name: 'EMEA', ai_share_pct: '10.00' }],
+    };
+  };
+
+  it('says the chat author’s team’s share is used up when that refused the step', async () => {
+    teamOf();
+    spent(1000);
+    teamFits = false;
+    await expect(budget.reserveChatStep('o1', step())).rejects.toMatchObject({
+      statusCode: 429,
+      code: 'team_ai_share',
+    });
+    expect(rpcCalls.find((c) => c.fn === 'team_ai_share_fits')?.args).toMatchObject({
+      p_organization_id: 'o1',
+      p_team_id: 't1',
+    });
+  });
+
+  it('says the month’s budget when the team’s share still fits, or the chat is scheduled', async () => {
+    teamOf();
+    spent(1000);
+    const refusal = await budget.reserveChatStep('o1', step()).catch((err) => err);
+    expect(refusal).toMatchObject({ statusCode: 429 });
+    expect(refusal.code).toBeUndefined();
+
+    teamOf('schedule-1');
+    teamFits = false;
+    rpcCalls = [];
+    const scheduled = await budget.reserveChatStep('o1', step()).catch((err) => err);
+    expect(scheduled.code).toBeUndefined();
+    expect(rpcCalls.map((c) => c.fn)).not.toContain('team_ai_share_fits');
   });
 });

@@ -14,7 +14,8 @@ const scope = new AsyncLocalStorage();
 
 /** Express middleware: the request's store for the routes after it, closed with its response. */
 export function requestScope(req, res, next) {
-  const store = { open: true, kept: new Map() };
+  // The request too: who it is for, once the token is read (requestUserId).
+  const store = { open: true, kept: new Map(), req };
   const close = () => {
     store.open = false;
     store.kept.clear();
@@ -45,4 +46,15 @@ export function oncePerRequest(key, read) {
     kept.set(key, promise);
   }
   return kept.get(key);
+}
+
+/**
+ * The person the current request is for (req.user, once the token is read),
+ * also in work it started that runs on after its response; null outside a
+ * request, or before the person is known. Who an AI call's team share is
+ * charged to (lib/team-ai-share.js).
+ * @returns {string|null}
+ */
+export function requestUserId() {
+  return scope.getStore()?.req?.user?.id ?? null;
 }

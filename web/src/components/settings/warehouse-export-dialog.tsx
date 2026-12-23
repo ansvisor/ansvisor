@@ -26,9 +26,12 @@ import {
 import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { saveWarehouseExport, testWarehouseExport } from '@/lib/actions/warehouse-export';
 import {
+  WAREHOUSE_BUCKET_PLACEHOLDER,
   WAREHOUSE_S3_REGIONS,
   cleanWarehousePrefix,
+  warehouseGcsCondition,
   warehouseS3Policy,
+  warehouseWriteUrl,
   type WarehouseErrorCode,
   type WarehouseExportView,
   type WarehouseFormat,
@@ -278,7 +281,7 @@ export function WarehouseExportDialog({
                 text={
                   s3
                     ? [td('s3Tip1'), td('s3Tip2'), td('s3Tip3')]
-                    : [td('gcsTip1'), td('gcsTip2'), td('gcsTip3')]
+                    : [td('gcsTip1'), td('gcsTip2'), td('gcsTip4'), td('gcsTip3')]
                 }
               />
             </StepTitle>
@@ -322,7 +325,21 @@ export function WarehouseExportDialog({
                 autoComplete="off"
                 spellCheck={false}
               />
-              <p className="text-xs text-muted-foreground">{td('folderHint')}</p>
+              <p className="text-xs break-all text-muted-foreground">
+                {s3
+                  ? td('folderHint')
+                  : td.rich('gcsFolderHint', {
+                      url: warehouseWriteUrl(
+                        {
+                          provider: 'gcs',
+                          bucket: bucket.trim() || WAREHOUSE_BUCKET_PLACEHOLDER,
+                          prefix,
+                        },
+                        view.organizationId,
+                      ),
+                      mono: (chunks) => <span className="font-mono">{chunks}</span>,
+                    })}
+              </p>
             </div>
 
             <div className="rounded-lg border bg-muted/30 p-3.5">
@@ -361,6 +378,16 @@ export function WarehouseExportDialog({
                     <CopyBox value={view.gcsServiceAccount ?? notOnServer} />
                   </li>
                   <li>{td.rich('gcsStep3', { b: bold })}</li>
+                  <li>
+                    {td.rich('gcsStep4', { b: bold })}
+                    <CopyBox
+                      value={warehouseGcsCondition(
+                        bucket.trim(),
+                        cleanWarehousePrefix(prefix),
+                        view.organizationId,
+                      )}
+                    />
+                  </li>
                 </ol>
               )}
             </div>

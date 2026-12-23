@@ -48,7 +48,8 @@ router.post('/check', async (req, res) => {
     // The caller's brand, and whether it is paused.
     const brand = await brandFor(res, brandId, req.user.id, 'is_active');
     if (!brand) return;
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, RUN_TRACKING_REFUSAL))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, RUN_TRACKING_REFUSAL, 'tracking')))
+      return;
 
     // A paused brand spends nothing — block on-demand runs too, not just the
     // daily cron. Resume the brand to track it again.
@@ -108,7 +109,8 @@ router.post('/analyze-new', async (req, res) => {
 
     const brand = await brandFor(res, brandId, req.user.id, 'is_active');
     if (!brand) return;
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, RUN_TRACKING_REFUSAL))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, RUN_TRACKING_REFUSAL, 'tracking')))
+      return;
 
     // A paused brand spends nothing — block on-demand runs too, not just the
     // daily cron. Resume the brand to track it again.
@@ -365,7 +367,7 @@ router.delete('/job/:jobId', async (req, res) => {
     if (job) {
       await assertBrandAccess(job.brand_id, req.user.id);
     }
-    await assertRole(req.user.id, MANAGER_ROLES, STOP_TRACKING_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, STOP_TRACKING_REFUSAL, 'tracking');
     await cancelJob(req.params.jobId);
     return res.json({ success: true, message: 'Job cancelled' });
   } catch (error) {

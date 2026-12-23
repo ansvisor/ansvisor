@@ -1,8 +1,8 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now]
-synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, citations dropping, page no longer cited, decay tab]
+keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
 updated: 2026-12-23
 last_checked: 2026-12-23
@@ -59,7 +59,7 @@ This card lists the main forums and review sites of each market your answers wer
 
 ## Top Sources and the source choice
 
-The **Top Sources** card has five tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list** and **YouTube**. It opens on **URLs**.
+The **Top Sources** card has seven tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social** and **Decay**. It opens on **URLs**.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 
@@ -68,7 +68,7 @@ Above the Domains and URLs tables, four buttons choose which sources they list:
 - **Third-Party**: every other site.
 - **All** (the default): every source.
 
-The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list** or **YouTube**.
+The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**.
 
 ## The Domains tab
 
@@ -138,6 +138,14 @@ Click a row on the **Decay** tab to open the page's details: its peak, last cita
 
 It reads the citations Ansvisor already stores.
 
+## The Social tab
+
+The **Social** tab puts the social and community channels AI answers cite side by side: Reddit, LinkedIn, TikTok, Instagram, Quora, Medium, X, Facebook, YouTube, and the other forums and social sites as **Other communities**. **Channels** shows each one's citations, the answers citing it, a 30-day trend, and its share: of the answers citing it, how many name you and your top competitors. The share needs whole days, so it's hidden for a single prompt.
+
+**Posts** lists a channel's most cited posts. A post reached by several addresses counts once; short links whose target is unknown keep their own row. **Named in title** means the stored title names your brand. **Show** lists the prompts citing it. On Reddit, **Communities** groups the threads by subreddit, with trend and share. **Profiles & pages** lists profiles and company pages.
+
+It reads only stored citations and never calls a social site.
+
 ## Search domains and URLs
 
 Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains and URLs tabs count what matches, while the summary cards and line above keep counting every source in your choice. **Export CSV** downloads only what matches. **Clear search** shows every row again.
@@ -151,6 +159,7 @@ Beside the source buttons, the search box narrows the Domains and URLs tables to
 - **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.
 - **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.
 - **YouTube**: each video with its id, address, title, citations, answers, platforms and every cited address of it; or, on **Channels & pages**, each page with its channel.
+- **Social**: the view on screen: the channels, a channel's posts, Reddit's communities or its pages.
 
 ## Source types
 

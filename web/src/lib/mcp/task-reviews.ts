@@ -113,7 +113,7 @@ export async function listTaskReviewsFor(
   params: { brandId: string; limit?: number },
 ): Promise<McpTaskReview[] | null> {
   if (!(await brandAllowed(auth, params.brandId))) return null;
-  requireManager(auth);
+  requireManager(auth, 'daily');
 
   const limit = Math.min(Math.max(params.limit ?? LIST_DEFAULT, 1), LIST_MAX);
   const { data, error } = await supabaseAdmin
@@ -217,7 +217,7 @@ export async function approveTaskReviewFor(
   reviewId: string,
   input: TaskReviewEdit,
 ): Promise<{ task_id: string; action_id: string; title: string } | TaskReviewError> {
-  requireManager(auth);
+  requireManager(auth, 'daily');
   const review = await ownedReview(auth, reviewId);
   if (!review) return MISSING;
 
@@ -276,7 +276,7 @@ export async function dismissTaskReviewFor(
   auth: McpAuthContext,
   reviewId: string,
 ): Promise<{ id: string; dismissed: true } | TaskReviewError> {
-  requireManager(auth);
+  requireManager(auth, 'daily');
   const review = await ownedReview(auth, reviewId);
   if (!review) return MISSING;
   const { data, error } = await supabaseAdmin

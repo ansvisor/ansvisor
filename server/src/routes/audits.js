@@ -2171,7 +2171,12 @@ router.delete('/:id', async (req, res) => {
 
     await assertBrandAccess(audit.brand_id, userId);
     // Deleting for good is admins' and managers' (2026-11-03); running audits stays everyone's.
-    await assertRole(userId, MANAGER_ROLES, 'Only admins and managers can delete an audit.');
+    await assertRole(
+      userId,
+      MANAGER_ROLES,
+      'Only admins and managers can delete an audit.',
+      'daily',
+    );
 
     const { error } = await supabaseAdmin.from('site_audits').delete().eq('id', id);
     if (error) throw error;

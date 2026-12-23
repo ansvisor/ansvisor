@@ -1,6 +1,7 @@
 import { createVerify, generateKeyPairSync } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  checkGcsOwnership,
   clearGcsToken,
   gcsToken,
   gcsUploadUrl,
@@ -102,5 +103,38 @@ describe('putGcsObject', () => {
         fetchImpl,
       }),
     ).rejects.toMatchObject({ code });
+  });
+});
+
+describe('checkGcsOwnership', () => {
+  beforeEach(() => clearGcsToken());
+
+  const probe = (status) => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(json(200, { access_token: 'tok' }))
+      .mockResolvedValueOnce(json(status, {}));
+    const run = checkGcsOwnership(
+      { bucket: 'acme' },
+      'ansvisor-00000000-0000-0000-0000-000000000000/_ansvisor_ownership_check.json',
+      { env: ENV, fetchImpl },
+    );
+    return { run, fetchImpl };
+  };
+
+  it('passes when the bucket refuses a file outside the workspace’s folder', async () => {
+    const { run, fetchImpl } = probe(403);
+    await expect(run).resolves.toBeUndefined();
+    expect(fetchImpl.mock.calls[1][0]).toContain(
+      'name=ansvisor-00000000-0000-0000-0000-000000000000%2F_ansvisor_ownership_check.json',
+    );
+  });
+
+  it.each([200, 412])('refuses a bucket that takes it (%s)', async (status) => {
+    await expect(probe(status).run).rejects.toMatchObject({ code: 'bucket_not_verified' });
+  });
+
+  it('passes on the bucket’s own errors', async () => {
+    await expect(probe(404).run).rejects.toMatchObject({ code: 'bucket_not_found' });
   });
 });

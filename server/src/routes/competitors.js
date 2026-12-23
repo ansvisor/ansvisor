@@ -65,7 +65,7 @@ router.post('/suggest', async (req, res) => {
     }
     // A web search and a model: admins and managers, who set brands up (2026-11-03).
     const refusal = 'Only admins and managers can suggest competitors.';
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal, 'ai'))) return;
     const { brandName, industry, description, website, region, language } = parsed.data;
     const langName = getLanguageName(language);
     const country = countryName(region);
