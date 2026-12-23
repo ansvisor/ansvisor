@@ -15,6 +15,12 @@ import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
 import { followUpKey, getFollowUpSuggestionCandidates } from './follow-up-suggestions.js';
 import {
+  allBrandPromptTexts,
+  brandPromptsById,
+  fanoutSuggestionRows,
+  getFanoutSuggestionCandidates,
+} from './fanout-suggestions.js';
+import {
   advanceCatalogRotation,
   getCatalogProductCandidates,
   getCatalogSuggestionCandidates,
@@ -222,8 +228,19 @@ export const SUGGESTION_COUNTS = [25, 50, 100, 250];
 export const LARGE_SUGGESTION_LIST = 250;
 export const LARGE_LIST_MIN_PROMPTS = 1000;
 
-/** Where Find New Prompts writes a list from (owner, 2026-12-22, option A). */
-export const SUGGESTION_SOURCES = ['all', 'catalog', 'picked'];
+/**
+ * Where Find New Prompts writes a list from (owner, 2026-12-22, option A):
+ * every source, the catalog alone or the items picked; or one of the brand's
+ * data sources alone (owner, 2026-12-24): Search Console, Analytics, ChatGPT's
+ * fan-out searches or its follow-up questions.
+ */
+export const SUGGESTION_SOURCES = ['all', 'catalog', 'picked', 'gsc', 'ga', 'fanout', 'follow_up'];
+/** The sources a model writes a list from alone, and the source their rows keep. */
+export const DATA_ONLY_SOURCES = { gsc: 'gsc', ga: 'ga', follow_up: 'chatgpt' };
+/** ChatGPT's fan-out searches, brought in as ChatGPT searched them (fanout-suggestions.js). */
+export const FANOUT_SOURCE = 'fanout';
+/** The refusal of a list from one data source when it has nothing to write from. */
+export const NO_SOURCE_DATA = 'no_source_data';
 /** The refusal of a list from the catalog alone when it has nothing to write from. */
 export const NO_CATALOG = 'no_catalog';
 
@@ -515,12 +532,16 @@ async function generateSuggestions(
   // Catalog only, or the items picked (owner, 2026-12-22): the list comes
   // from the catalog alone, with none of the other sources read.
   const catalogOnly = source === 'catalog' || source === 'picked';
+  // One data source alone (owner, 2026-12-24): only its candidates are read,
+  // and every suggestion is asked to come from them.
+  const only = Object.hasOwn(DATA_ONLY_SOURCES, source) ? source : null;
+  const skip = (from) => catalogOnly || (only !== null && only !== from);
   ctx.waitingTexts = waitingTexts.slice(0, WAITING_SHOWN);
   const langName = getLanguageName(language || ctx.brand.language);
 
   // Real Search Console demand (#648) — [] for brands without GSC, which
   // keeps every prompt block below byte-identical to the pre-GSC behavior.
-  const gscCandidates = catalogOnly
+  const gscCandidates = skip('gsc')
     ? []
     : await getGscSuggestionCandidates(brandId, ctx.brand, ctx.existingPromptTexts);
 
@@ -531,16 +552,21 @@ async function generateSuggestions(
   const picked = source === 'picked' ? await pickedCandidates(brandId, picks ?? {}) : null;
   const gaCandidates = picked
     ? picked.pages
-    : catalogOnly
+    : skip('ga')
       ? []
       : await getGaSuggestionCandidates(brandId, ctx.existingPromptTexts);
 
   // The follow-up questions ChatGPT suggested after the brand's answers
   // (#3530), read from stored answers — [] without any, which keeps every
   // prompt block below unchanged.
-  const followUpCandidates = catalogOnly
+  // From the follow-ups alone, as many as the list asks for.
+  const followUpCandidates = skip('follow_up')
     ? []
-    : await getFollowUpSuggestionCandidates(brandId, ctx.existingPromptTexts);
+    : await getFollowUpSuggestionCandidates(
+        brandId,
+        ctx.existingPromptTexts,
+        only === 'follow_up' ? { limit: target } : undefined,
+      );
 
   // What the brand sells (ECOM-003): its catalog's categories and price bands
   // — [] without a catalog, which keeps every prompt block below unchanged.
@@ -551,10 +577,12 @@ async function generateSuggestions(
   const trackedTexts = await brandPromptTexts(brandId, log);
   const [catalogCandidates, productCandidates] = picked
     ? [picked.categories, picked.products]
-    : await Promise.all([
-        getCatalogSuggestionCandidates(brandId, { plan }),
-        getCatalogProductCandidates(brandId, { trackedTexts, waiting: keep }),
-      ]);
+    : only
+      ? [[], []]
+      : await Promise.all([
+          getCatalogSuggestionCandidates(brandId, { plan }),
+          getCatalogProductCandidates(brandId, { trackedTexts, waiting: keep }),
+        ]);
   if (
     catalogOnly &&
     catalogCandidates.length === 0 &&
@@ -567,6 +595,22 @@ async function generateSuggestions(
     });
   }
 
+  // One data source alone: as many suggestions as it has candidates, at most
+  // the list's size; none, and nothing is asked of the model.
+  const onlyCount =
+    only === 'gsc'
+      ? gscCandidates.length
+      : only === 'ga'
+        ? gaCandidates.length
+        : followUpCandidates.length;
+  if (only && onlyCount === 0) {
+    throw Object.assign(new Error('That source has nothing to write suggestions from yet.'), {
+      status: 409,
+      code: NO_SOURCE_DATA,
+    });
+  }
+  const listTarget = only ? Math.min(target, onlyCount) : target;
+
   // Two of those products, one category, compared (scale PR 23).
   const pairCandidates = productCandidates.pairs ?? [];
 
@@ -575,13 +619,14 @@ async function generateSuggestions(
   // Not in a list from the catalog alone: those name no category or product.
   const store =
     !catalogOnly &&
+    !only &&
     (ctx.brand?.site_type === 'ecommerce' ||
       catalogCandidates.length > 0 ||
       productCandidates.length > 0);
 
   const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const aiModel = resolveModel(promptModel);
-  const parts = Math.max(1, Math.ceil(target / SUGGESTIONS_PER_CALL));
+  const parts = Math.max(1, Math.ceil(listTarget / SUGGESTIONS_PER_CALL));
   const results = await Promise.allSettled(
     Array.from({ length: parts }, (_, part) =>
       generatePart({
@@ -608,6 +653,7 @@ async function generateSuggestions(
         productCandidates: catalogOnly ? productCandidates : partOf(productCandidates, part, parts),
         pairCandidates: partOf(pairCandidates, part, parts),
         catalogOnly,
+        only,
       }),
     ),
   );
@@ -621,7 +667,7 @@ async function generateSuggestions(
     );
   }
   return {
-    suggestions: mergeParts(written, target),
+    suggestions: mergeParts(written, listTarget),
     gscCandidates,
     gaCandidates,
     followUpCandidates,
@@ -631,6 +677,16 @@ async function generateSuggestions(
     trackedTexts,
   };
 }
+
+/** What a list from one data source alone is written from, and the field each suggestion names it by. */
+const ONLY_FROM = {
+  gsc: { list: 'the Google Search Console queries listed below', field: 'sourceQuery' },
+  ga: { list: "the brand's Google Analytics pages listed below", field: 'sourcePage' },
+  follow_up: {
+    list: 'the follow-up questions ChatGPT suggested, listed below',
+    field: 'sourceFollowUp',
+  },
+};
 
 /**
  * One part of a refresh (generateSuggestions): one model call, retried, for
@@ -657,6 +713,7 @@ async function generatePart({
   productCandidates,
   pairCandidates = [],
   catalogOnly = false,
+  only = null,
 }) {
   const reservation = await reserveRating(orgId, brandId, promptModel, log);
   const rate = reservation !== null;
@@ -706,6 +763,11 @@ ${
     followUpCandidates.length
       ? `
 - CHATGPT'S FOLLOW-UP QUESTIONS: a list of the follow-up questions ChatGPT itself suggested to people after answering this brand's tracked prompts is provided, each with how many answers suggested it. Derive at least ${Math.min(MIN_FROM_FOLLOW_UPS, followUpCandidates.length)} suggestions from those questions: write each as a standalone question a person would ask an AI assistant, keeping its subject exactly. ChatGPT often words them as offers ("Would you like me to compare…?", "Want a checklist for…?"): ask the underlying question instead ("How do … compare?"). Skip one that only makes sense inside its conversation. For each such suggestion set sourceFollowUp to the EXACT question as listed, verbatim. Never set sourceFollowUp on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
+      : ''
+  }${
+    only
+      ? `
+- ONLY FROM WHAT IS LISTED: the person asked for suggestions from ${ONLY_FROM[only].list} alone, and nothing else. Write one suggestion for each item listed, in the list's order, and no others; set ${ONLY_FROM[only].field} on each.`
       : ''
   }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogOnly
@@ -1028,6 +1090,39 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
 }
 
 /**
+ * A list of ChatGPT's fan-out searches, as ChatGPT searched them (owner,
+ * 2026-12-24): the `target` most searched, none a tracked prompt covers or a
+ * waiting suggestion repeats, each under the topic of the prompts it ran for.
+ * No model call. Throws 409 `no_source_data` when there is none to bring in.
+ */
+async function writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep }) {
+  // Every tracked prompt, so a brand tracking thousands gets none repeated.
+  const trackedTexts = await allBrandPromptTexts(brandId);
+  const candidates = await getFanoutSuggestionCandidates(brandId, {
+    trackedTexts,
+    waitingTexts,
+    limit: target,
+  });
+  if (candidates.length === 0) {
+    throw Object.assign(new Error('ChatGPT has run no new searches for your prompts yet.'), {
+      status: 409,
+      code: NO_SOURCE_DATA,
+    });
+  }
+  const own = await brandPromptsById(
+    brandId,
+    candidates.flatMap((c) => c.promptIds),
+  );
+  const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
+  return replaceNewSuggestions(
+    brandId,
+    fanoutSuggestionRows(brandId, candidates, own, expiresAt),
+    log,
+    { keep },
+  );
+}
+
+/**
  * Generates a fresh batch of prompt suggestions for the brand and puts it in
  * place of its undecided ones (replaceNewSuggestions), or, with `append`,
  * on top of them. Shared by the Prompts page's Find New Prompts
@@ -1053,7 +1148,11 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
  *   ('all', the default), the catalog alone ('catalog'), or the categories
  *   and products in `picks` ('picked': { categoryIds, productIds }). From
  *   the catalog, it throws 409 `no_catalog` when there is nothing to write
- *   from, before any model call.
+ *   from, before any model call. One data source alone ('gsc', 'ga',
+ *   'follow_up', DATA_ONLY_SOURCES): only its candidates, one suggestion
+ *   each up to the list's size; 'fanout': ChatGPT's searches as it ran them,
+ *   with no model call (writeFanoutSuggestions). Either throws 409
+ *   `no_source_data` when its source has nothing.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
 export async function refreshBrandSuggestions(
@@ -1083,6 +1182,9 @@ export async function refreshBrandSuggestions(
     : keep
       ? Math.max(1, fullList - keeping)
       : fullList;
+  if (source === FANOUT_SOURCE) {
+    return writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep });
+  }
   const {
     suggestions,
     gscCandidates,
@@ -1126,6 +1228,8 @@ export async function refreshBrandSuggestions(
   const topicIds = await brandTopicIds(brandId, log);
 
   const rows = [];
+  // From one data source alone, only the suggestions it is behind.
+  const onlyRowSource = Object.hasOwn(DATA_ONLY_SOURCES, source) ? DATA_ONLY_SOURCES[source] : null;
   for (const s of suggestions) {
     if (tracked.has(promptKey(s.text))) continue;
     const topicId = topicIds.get(topicKey(s.topic)) ?? null;
@@ -1241,7 +1345,12 @@ export async function refreshBrandSuggestions(
     });
   }
 
-  const written = await replaceNewSuggestions(brandId, rows, log, { keep });
+  const written = await replaceNewSuggestions(
+    brandId,
+    onlyRowSource ? rows.filter((row) => row.source === onlyRowSource) : rows,
+    log,
+    { keep },
+  );
   // The list is written: the catalog's next categories take the next turn.
   await advanceCatalogRotation(brandId, catalogCandidates);
   return written;
