@@ -98,12 +98,16 @@ describe('suggestionExportRows', () => {
     expect(rows.map((r) => r.prompt)).toEqual(['rewritten prompt']);
   });
 
+  // A source other than Ansvisor Agents: its demand is shown.
+  const fromImport = (id: string, over: Partial<PromptSuggestion> = {}) =>
+    suggestion(id, { source: 'business_hub', ...over });
+
   it('gives demand as a level among all open suggestions, never a number', () => {
     const list = [
-      suggestion('a', { estVolume: 900 }),
-      suggestion('b', { estVolume: 500, funnelStage: 'learn' }),
-      suggestion('c', { estVolume: 100 }),
-      suggestion('d', { estVolume: null }),
+      fromImport('a', { estVolume: 900 }),
+      fromImport('b', { estVolume: 500, funnelStage: 'learn' }),
+      fromImport('c', { estVolume: 100 }),
+      fromImport('d', { estVolume: null }),
     ];
     const rows = suggestionExportRows(list, ALL, { sourceLabel: label });
     expect(rows.map((r) => r.demand)).toEqual(['high', 'medium', 'low', '']);
@@ -111,6 +115,22 @@ describe('suggestionExportRows', () => {
     // A filter doesn't move a level: b stays Medium on its own.
     const learn = suggestionExportRows(list, { ...ALL, stage: 'learn' }, { sourceLabel: label });
     expect(learn.map((r) => r.demand)).toEqual(['medium']);
+  });
+
+  it('leaves demand empty for those Ansvisor Agents wrote, and ranks the others without them', () => {
+    const list = [
+      suggestion('agent-high', { estVolume: 5000 }),
+      fromImport('a', { estVolume: 900 }),
+      fromImport('b', { estVolume: 500 }),
+      fromImport('c', { estVolume: 100 }),
+    ];
+    const rows = suggestionExportRows(list, ALL, { sourceLabel: label });
+    expect(rows.map((r) => [r.source, r.demand])).toEqual([
+      ['label:agents', ''],
+      ['label:business_hub', 'high'],
+      ['label:business_hub', 'medium'],
+      ['label:business_hub', 'low'],
+    ]);
   });
 });
 
