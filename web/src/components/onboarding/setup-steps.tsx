@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type SetupStepName = 'brand' | 'topics' | 'prompts' | 'competitors' | 'plan';
+export type SetupStepName = 'brand' | 'topics' | 'prompts' | 'competitors' | 'feed' | 'plan';
 
 /**
  * Setup's steps, named, across the top of the card as one white box split

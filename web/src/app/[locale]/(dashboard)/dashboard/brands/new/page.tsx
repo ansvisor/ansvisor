@@ -60,6 +60,7 @@ import { toast } from 'sonner';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { ArrowLeft, Check, Globe, Loader2, Plus, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SetupSteps, type SetupStepName } from '@/components/onboarding/setup-steps';
 import {
   BRAND_SETUP_LIMITS,
   detectSiteType,
@@ -71,24 +72,15 @@ import {
 
 // ── Step indicator ─────────────────────────────────────────────────────────────
 
-function StepDots({ current, total }: { current: number; total: number }) {
-  return (
-    <div data-slot="step-dots" className="flex items-center gap-1.5">
-      {Array.from({ length: total }, (_, i) => (
-        <div
-          key={i}
-          className={cn(
-            'h-1.5 rounded-full transition-all',
-            i + 1 === current
-              ? 'w-6 bg-foreground'
-              : i + 1 < current
-                ? 'w-1.5 bg-foreground'
-                : 'w-1.5 bg-muted-foreground/30',
-          )}
-        />
-      ))}
-    </div>
-  );
+/**
+ * Add Brand's steps, named, across the top: the same segmented control as
+ * the first brand's setup (owner, 23 Dec 2026). An online store's product
+ * feed is a fifth step.
+ */
+function StepTabs({ current, feed }: { current: number; feed: boolean }) {
+  const steps: SetupStepName[] = ['brand', 'topics', 'prompts', 'competitors'];
+  if (feed) steps.push('feed');
+  return <SetupSteps current={current} steps={steps} />;
 }
 
 // ── Brand header (Steps 3-6) ───────────────────────────────────────────────────
@@ -127,14 +119,12 @@ const COMPETITOR_LOADING_MESSAGES = [
 ] as const;
 
 /**
- * The steps shown, 4 (5 with an online store's product feed). The market is
- * asked on the first step (owner, 23 Dec 2026), so there is no step 2: the
- * others keep their numbers (3 topics, 4 prompts, 5 competitors, 6 feed).
+ * The market is asked on the first step (owner, 23 Dec 2026), so there is no
+ * step 2: the others keep their numbers (3 topics, 4 prompts, 5 competitors,
+ * 6 an online store's product feed). People see 4 steps, or 5 with the feed.
  */
-const TOTAL_STEPS = 4;
-/** An online store's optional last step, its product feed. */
 const FEED_STEP = 6;
-/** The position the dots show for a step number. */
+/** The position the step tabs show for a step number. */
 const stepPosition = (step: number) => (step === 1 ? 1 : step - 1);
 
 /** brand_add: from this page's first step to Finish. */
@@ -692,7 +682,6 @@ export default function NewBrandPage() {
     sellsOnline ||
     createdBrand?.shoppingModeEnabled === true ||
     createdBrand?.siteType === 'ecommerce';
-  const totalSteps = isOnlineStore ? stepPosition(FEED_STEP) : TOTAL_STEPS;
 
   // ── Step 6: the product feed, as Settings › Integrations › Product catalog adds one ──
 
@@ -826,6 +815,9 @@ export default function NewBrandPage() {
   if (step === 1) {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+        <div className="w-full max-w-2xl">
+          <StepTabs current={stepPosition(1)} feed={isOnlineStore} />
+        </div>
         <div className="flex w-full max-w-md flex-col gap-6">
           <div className="flex flex-col items-center gap-2 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -960,8 +952,6 @@ export default function NewBrandPage() {
             </Button>
           </div>
         </div>
-
-        <StepDots current={stepPosition(1)} total={totalSteps} />
       </div>
     );
   }
@@ -972,6 +962,9 @@ export default function NewBrandPage() {
     return (
       <div className="flex min-h-svh flex-col p-6 md:p-10">
         <div className="mx-auto w-full max-w-4xl flex-1">
+          <div className="mb-8">
+            <StepTabs current={stepPosition(3)} feed={isOnlineStore} />
+          </div>
           <BrandHeader name={brandName} domain={domain} />
 
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
@@ -1114,7 +1107,6 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={stepPosition(3)} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1127,6 +1119,9 @@ export default function NewBrandPage() {
     return (
       <div className="flex min-h-svh flex-col p-6 md:p-10">
         <div className="mx-auto w-full max-w-4xl flex-1">
+          <div className="mb-8">
+            <StepTabs current={stepPosition(4)} feed={isOnlineStore} />
+          </div>
           <BrandHeader name={brandName} domain={domain} />
 
           <div className="mb-6">
@@ -1228,7 +1223,6 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={stepPosition(4)} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1243,6 +1237,9 @@ export default function NewBrandPage() {
     return (
       <div className="flex min-h-svh flex-col p-6 md:p-10">
         <div className="mx-auto w-full max-w-lg flex-1">
+          <div className="mb-8">
+            <StepTabs current={stepPosition(5)} feed={isOnlineStore} />
+          </div>
           <BrandHeader name={brandName} domain={domain} />
 
           <div className="mb-6">
@@ -1386,7 +1383,6 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={stepPosition(5)} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1400,6 +1396,9 @@ export default function NewBrandPage() {
     return (
       <div className="flex min-h-svh flex-col p-6 md:p-10">
         <div className="mx-auto w-full max-w-lg flex-1">
+          <div className="mb-8">
+            <StepTabs current={stepPosition(FEED_STEP)} feed={true} />
+          </div>
           <BrandHeader name={brandName} domain={domain} />
 
           <div className="mb-6">
@@ -1465,7 +1464,6 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={stepPosition(FEED_STEP)} total={stepPosition(FEED_STEP)} />
           <div className="w-12" />
         </div>
       </div>

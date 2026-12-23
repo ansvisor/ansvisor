@@ -197,13 +197,20 @@ describe("the new brand page's market, on its first step", () => {
     await type('brandName', 'Acme');
     await type('website', website);
   }
-  const dots = () => container.querySelectorAll('[data-slot="step-dots"] > div');
+  const tabs = () => [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
+  const currentTab = () => tabs().findIndex((li) => li.getAttribute('aria-current') === 'step');
 
   it('asks for it between the website and the description, one step of four', async () => {
     await render(false);
     const fields = [...container.querySelectorAll('label[for]')].map((l) => l.getAttribute('for'));
     expect(fields).toEqual(['brandName', 'website', 'region', 'language', 'description']);
-    expect(dots()).toHaveLength(4);
+    // The named step tabs, as on the first brand's setup.
+    expect(tabs().map((li) => li.textContent)).toEqual([
+      '1Brand',
+      '2Topics',
+      '3Prompts',
+      '4Competitors',
+    ]);
     // Continue waits for the name and the website.
     const cont = () =>
       [...container.querySelectorAll('button')].find((b) => b.textContent === 'Continue')!;
@@ -246,16 +253,16 @@ describe("the new brand page's market, on its first step", () => {
     expect(container.textContent).toContain('German (de)');
   });
 
-  it('comes back to it from the topics, with the second dot gone', async () => {
+  it('comes back to it from the topics, the tabs following', async () => {
     suggestTopics.mockResolvedValue({ topics: ['Coffee'] });
     await render(false);
     await fill('acme.com');
     await clickContinue();
     expect(container.textContent).toContain('Looks good');
-    expect([...dots()].findIndex((d) => d.className.includes('w-6'))).toBe(1);
+    expect(currentTab()).toBe(1);
     await clickButton('Back');
     expect(container.querySelector('#region')).not.toBeNull();
-    expect([...dots()].findIndex((d) => d.className.includes('w-6'))).toBe(0);
+    expect(currentTab()).toBe(0);
   });
 });
 
@@ -431,6 +438,16 @@ describe("an online store's product feed step", () => {
     expect(container.textContent).toContain(
       'Prices, stock and your products in AI shopping answers from day one.',
     );
+    // The feed is a fifth named step, the current one.
+    const tabs = [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
+    expect(tabs.map((li) => li.textContent?.replace(/^\d/, ''))).toEqual([
+      'Brand',
+      'Topics',
+      'Prompts',
+      'Competitors',
+      'Product feed',
+    ]);
+    expect(tabs[4].getAttribute('aria-current')).toBe('step');
     expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
     await type('feedUrl', feedUrl);
     await clickButton('Add feed & start tracking');
