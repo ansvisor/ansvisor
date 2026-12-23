@@ -26577,7 +26577,76 @@
     },
     "errors": {
       "limit": "브랜드당 대시보드는 최대 10개입니다.",
-      "createFailed": "대시보드를 만들지 못했습니다. 다시 시도하세요."
-    }
+      "createFailed": "대시보드를 만들지 못했습니다. 다시 시도하세요.",
+      "nameRequired": "대시보드 이름을 입력하세요.",
+      "conflict": "편집하는 동안 다른 사람이 이 대시보드를 저장했습니다. 새로고침해 해당 버전을 확인하세요.",
+      "forbidden": "이 대시보드는 변경할 수 없습니다.",
+      "saveFailed": "대시보드를 저장하지 못했습니다. 다시 시도하세요.",
+      "deleteFailed": "대시보드를 삭제하지 못했습니다. 다시 시도하세요."
+    },
+    "blank": {
+      "name": "빈 대시보드",
+      "description": "빈 상태로 시작해 원하는 위젯을 추가하세요"
+    },
+    "edit": {
+      "start": "편집",
+      "name": "대시보드 이름",
+      "add": "위젯 추가",
+      "hint": "위젯을 다른 위젯 위로 끌어 옮기세요. 지금 설정한 필터는 이 대시보드의 기본값으로 저장됩니다.",
+      "cancel": "취소",
+      "save": "저장",
+      "empty": "위젯을 추가해 시작하세요.",
+      "moveEarlier": "{widget} 앞으로 이동",
+      "moveLater": "{widget} 뒤로 이동",
+      "size": "{widget} 크기",
+      "settings": "{widget} 설정",
+      "remove": "{widget} 제거"
+    },
+    "sizes": {
+      "third": "3분의 1",
+      "half": "절반",
+      "twoThirds": "3분의 2",
+      "full": "전체 너비"
+    },
+    "settings": {
+      "title": "{widget} 설정",
+      "description": "변경 사항은 대시보드를 저장할 때 적용됩니다.",
+      "widgetTitle": "제목",
+      "text": "텍스트",
+      "range": "기간",
+      "followDashboard": "대시보드 따르기",
+      "metric": "지표",
+      "scope": "출처",
+      "rows": "행 수",
+      "apply": "적용"
+    },
+    "scopes": {
+      "all": "모든 출처",
+      "own": "내 사이트",
+      "competitors": "경쟁사",
+      "third_party": "제3자 사이트"
+    },
+    "widgetHelp": {
+      "kpi": "가시성 개요의 숫자 하나",
+      "visibility-trend": "경쟁사와 함께 보는 점수 추이",
+      "share-of-voice": "경쟁사 대비 나",
+      "platform-breakdown": "AI 플랫폼별 내 숫자",
+      "cited-domains": "AI 답변이 가장 많이 인용하는 사이트",
+      "mentions-trend": "내 브랜드를 언급한 답변 추이",
+      "ai-traffic": "AI 플랫폼에서 내 사이트로 온 방문",
+      "note": "짧은 메모"
+    },
+    "csv": {
+      "download": "{widget}을(를) CSV로 다운로드"
+    },
+    "menu": "{name} 더보기",
+    "delete": {
+      "action": "대시보드 삭제",
+      "title": "“{name}”을(를) 삭제할까요?",
+      "body": "대시보드와 레이아웃이 이를 보는 모든 사람에게서 삭제됩니다. 데이터는 그대로 유지됩니다."
+    },
+    "saved": "대시보드를 저장했습니다",
+    "deleted": "대시보드를 삭제했습니다",
+    "reload": "새로고침"
   }
 }

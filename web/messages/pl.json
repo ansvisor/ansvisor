@@ -26596,7 +26596,76 @@
     },
     "errors": {
       "limit": "Marka może mieć maksymalnie 10 pulpitów.",
-      "createFailed": "Nie udało się utworzyć pulpitu. Spróbuj ponownie."
-    }
+      "createFailed": "Nie udało się utworzyć pulpitu. Spróbuj ponownie.",
+      "nameRequired": "Nadaj pulpitowi nazwę.",
+      "conflict": "Ktoś zapisał ten pulpit, gdy go edytowałeś. Odśwież, aby zobaczyć jego wersję.",
+      "forbidden": "Nie możesz zmienić tego pulpitu.",
+      "saveFailed": "Nie udało się zapisać pulpitu. Spróbuj ponownie.",
+      "deleteFailed": "Nie udało się usunąć pulpitu. Spróbuj ponownie."
+    },
+    "blank": {
+      "name": "Pusty pulpit",
+      "description": "Zacznij od zera i dodaj potrzebne widżety"
+    },
+    "edit": {
+      "start": "Edytuj",
+      "name": "Nazwa pulpitu",
+      "add": "Dodaj widżet",
+      "hint": "Przeciągnij widżet na inny, aby go przenieść. Ustawione teraz filtry zostaną zapisane jako domyślne dla tego pulpitu.",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "empty": "Dodaj widżet, aby zacząć.",
+      "moveEarlier": "Przesuń {widget} wcześniej",
+      "moveLater": "Przesuń {widget} dalej",
+      "size": "Rozmiar: {widget}",
+      "settings": "Ustawienia: {widget}",
+      "remove": "Usuń {widget}"
+    },
+    "sizes": {
+      "third": "Jedna trzecia",
+      "half": "Połowa",
+      "twoThirds": "Dwie trzecie",
+      "full": "Pełna szerokość"
+    },
+    "settings": {
+      "title": "Ustawienia: {widget}",
+      "description": "Zmiany zostaną zastosowane po zapisaniu pulpitu.",
+      "widgetTitle": "Tytuł",
+      "text": "Tekst",
+      "range": "Zakres dat",
+      "followDashboard": "Jak na pulpicie",
+      "metric": "Wskaźnik",
+      "scope": "Źródła",
+      "rows": "Wiersze",
+      "apply": "Zastosuj"
+    },
+    "scopes": {
+      "all": "Wszystkie źródła",
+      "own": "Twoja witryna",
+      "competitors": "Konkurenci",
+      "third_party": "Witryny zewnętrzne"
+    },
+    "widgetHelp": {
+      "kpi": "Jedna liczba z przeglądu Widoczności",
+      "visibility-trend": "Twój wynik w czasie, z konkurentami",
+      "share-of-voice": "Ty na tle konkurentów",
+      "platform-breakdown": "Twoje liczby na każdej platformie AI",
+      "cited-domains": "Witryny najczęściej cytowane w odpowiedziach AI",
+      "mentions-trend": "Odpowiedzi wymieniające Twoją markę, w czasie",
+      "ai-traffic": "Wizyty w Twojej witrynie z platform AI",
+      "note": "Krótka notatka od Ciebie"
+    },
+    "csv": {
+      "download": "Pobierz {widget} jako CSV"
+    },
+    "menu": "Więcej dla: {name}",
+    "delete": {
+      "action": "Usuń pulpit",
+      "title": "Usunąć „{name}”?",
+      "body": "Pulpit i jego układ zostaną usunięte dla wszystkich, którzy go widzą. Twoje dane pozostaną bez zmian."
+    },
+    "saved": "Pulpit zapisany",
+    "deleted": "Pulpit usunięty",
+    "reload": "Odśwież"
   }
 }

@@ -36,7 +36,8 @@ export const MAX_DASHBOARDS_PER_BRAND = 10;
 export const MAX_DASHBOARD_NAME = 80;
 export const MAX_WIDGET_TITLE = 60;
 export const MAX_NOTE_TEXT = 500;
-export const MAX_TREND_COMPETITORS = 3;
+/** As many as the Overview's trend chart pins (MAX_PINNED_COMPETITORS). */
+export const MAX_TREND_COMPETITORS = 5;
 
 /** Date ranges a dashboard or a widget can follow (the shared control's, less custom). */
 export const DASHBOARD_RANGES = ['7d', '30d', '90d', '12m'] as const;

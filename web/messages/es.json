@@ -26606,7 +26606,76 @@
     },
     "errors": {
       "limit": "Una marca puede tener hasta 10 paneles.",
-      "createFailed": "No se pudo crear el panel. Inténtalo de nuevo."
-    }
+      "createFailed": "No se pudo crear el panel. Inténtalo de nuevo.",
+      "nameRequired": "Ponle un nombre al panel.",
+      "conflict": "Alguien guardó este panel mientras lo editabas. Recarga para ver su versión.",
+      "forbidden": "No puedes cambiar este panel.",
+      "saveFailed": "No se pudo guardar el panel. Inténtalo de nuevo.",
+      "deleteFailed": "No se pudo eliminar el panel. Inténtalo de nuevo."
+    },
+    "blank": {
+      "name": "Panel en blanco",
+      "description": "Empieza vacío y añade los widgets que quieras"
+    },
+    "edit": {
+      "start": "Editar",
+      "name": "Nombre del panel",
+      "add": "Añadir widget",
+      "hint": "Arrastra un widget sobre otro para moverlo. Los filtros elegidos ahora se guardan como predeterminados de este panel.",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "empty": "Añade un widget para empezar.",
+      "moveEarlier": "Mover {widget} antes",
+      "moveLater": "Mover {widget} después",
+      "size": "Tamaño de {widget}",
+      "settings": "Ajustes de {widget}",
+      "remove": "Quitar {widget}"
+    },
+    "sizes": {
+      "third": "Un tercio",
+      "half": "Mitad",
+      "twoThirds": "Dos tercios",
+      "full": "Ancho completo"
+    },
+    "settings": {
+      "title": "Ajustes de {widget}",
+      "description": "Los cambios se aplican al guardar el panel.",
+      "widgetTitle": "Título",
+      "text": "Texto",
+      "range": "Periodo",
+      "followDashboard": "Seguir el panel",
+      "metric": "Métrica",
+      "scope": "Fuentes",
+      "rows": "Filas",
+      "apply": "Aplicar"
+    },
+    "scopes": {
+      "all": "Todas las fuentes",
+      "own": "Tu sitio",
+      "competitors": "Competidores",
+      "third_party": "Sitios de terceros"
+    },
+    "widgetHelp": {
+      "kpi": "Una cifra del resumen de Visibilidad",
+      "visibility-trend": "Tu puntuación en el tiempo, con competidores",
+      "share-of-voice": "Tú frente a tus competidores",
+      "platform-breakdown": "Tus cifras en cada plataforma de IA",
+      "cited-domains": "Los sitios que más citan las respuestas de IA",
+      "mentions-trend": "Respuestas que nombran tu marca, en el tiempo",
+      "ai-traffic": "Visitas a tu sitio desde plataformas de IA",
+      "note": "Una nota breve tuya"
+    },
+    "csv": {
+      "download": "Descargar {widget} como CSV"
+    },
+    "menu": "Más para {name}",
+    "delete": {
+      "action": "Eliminar panel",
+      "title": "¿Eliminar «{name}»?",
+      "body": "El panel y su diseño se eliminan para todos los que lo ven. Tus datos no cambian."
+    },
+    "saved": "Panel guardado",
+    "deleted": "Panel eliminado",
+    "reload": "Recargar"
   }
 }

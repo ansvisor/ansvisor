@@ -2,11 +2,30 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { RotateCw } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Columns3,
+  Download,
+  GripVertical,
+  RotateCw,
+  Settings2,
+  Trash2,
+} from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
+import { BYTE_ORDER_MARK } from '@/lib/action-center/export';
+import { saveBlob } from '@/lib/download';
+import { widgetCsv, widgetCsvName } from '@/lib/dashboards/csv';
 import { cn } from '@/lib/utils';
 import { KpiRows } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_kpi-cards';
 import { TrendCard } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_trend-card';
@@ -17,52 +36,190 @@ import { DomainsTable } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibi
 import { ReferralTrendChart } from '@/app/[locale]/(dashboard)/dashboard/traffic/_charts';
 import { inSourceScope } from '@/lib/citations/scope';
 import { DEFAULT_DASHBOARD_RANGE, hasOwnFilters, widgetFilters } from '@/lib/dashboards/reads';
-import type { DashboardFilters, DashboardWidget } from '@/lib/dashboards/schema';
+import {
+  MAX_TREND_COMPETITORS,
+  type DashboardFilters,
+  type DashboardWidget,
+} from '@/lib/dashboards/schema';
 import type { InsightsData } from '@/lib/actions/tracking';
 import type { CitationsOverview } from '@/lib/actions/citations';
 import type { TrafficTrendPoint } from '@/lib/actions/traffic';
 import type { MentionsOverview } from '@/lib/mentions-overview';
 import type { ReadState } from './use-dashboard-reads';
 
+/** What the editor can do to a widget; absent when the dashboard is only viewed. */
+export interface WidgetEditing {
+  first: boolean;
+  last: boolean;
+  onMove: (delta: -1 | 1) => void;
+  onResize: (w: DashboardWidget['w']) => void;
+  onSettings: () => void;
+  onRemove: () => void;
+  /** The widget with settings changed on its card (the trend's pins). */
+  onChange: (next: DashboardWidget) => void;
+}
+
+/** Widths offered, as a share of the row. */
+const SIZES: { w: DashboardWidget['w']; key: 'third' | 'half' | 'twoThirds' | 'full' }[] = [
+  { w: 4, key: 'third' },
+  { w: 6, key: 'half' },
+  { w: 8, key: 'twoThirds' },
+  { w: 12, key: 'full' },
+];
+
+const ICON_BUTTON =
+  'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
+
 /**
  * One widget of a custom dashboard (#3643): the same card its page shows,
- * on the data the dashboard read for it. A widget with its own filters says
- * which above its card; one whose read failed offers Retry.
+ * on the data the dashboard read for it. The line above the card names a
+ * widget's own title and range, and holds its tools: Download CSV when
+ * viewed; move, size, settings and remove when edited. A widget whose read
+ * failed offers Retry.
  */
 export function DashboardWidgetView({
   brandId,
+  dashboardName,
   widget,
   bar,
   read,
   onRetry,
+  editing,
 }: {
   brandId: string;
+  dashboardName: string;
   widget: DashboardWidget;
   bar: DashboardFilters;
   read: ReadState | undefined;
   onRetry: () => void;
+  editing?: WidgetEditing;
 }) {
   const t = useTranslations('dashboards');
   const own = hasOwnFilters(widget);
   const f = widgetFilters(widget, bar);
+  const name = widget.settings.title || t(`widgets.${widget.type}`);
   const caption = [
     widget.settings.title,
     own ? t(`ranges.${f.range ?? DEFAULT_DASHBOARD_RANGE}`) : null,
   ].filter(Boolean);
+  const data = read?.status === 'ok' ? read.data : null;
+  const csv = widget.type !== 'note' && data !== null;
+
+  const download = () => {
+    const text = widgetCsv(widget, data);
+    if (text === null) return;
+    const day = new Date().toISOString().slice(0, 10);
+    saveBlob(
+      new Blob([BYTE_ORDER_MARK, text], { type: 'text/csv;charset=utf-8;' }),
+      widgetCsvName(dashboardName, name, day),
+    );
+  };
+
+  const showLine = editing || caption.length > 0 || csv;
 
   return (
     <div
       data-slot="dashboard-widget"
       data-widget={widget.type}
-      className="flex min-w-0 flex-1 flex-col gap-1.5"
+      className="flex min-w-0 flex-1 flex-col gap-1"
     >
-      {caption.length > 0 && widget.type !== 'note' && (
-        <p className="truncate px-1 text-xs text-muted-foreground" data-slot="widget-caption">
-          {caption.join(' · ')}
-        </p>
+      {showLine && (
+        <div className="flex min-h-7 items-center gap-0.5 ps-1" data-slot="widget-line">
+          {editing && (
+            <GripVertical
+              className="size-4 shrink-0 cursor-grab text-muted-foreground"
+              aria-hidden
+              data-slot="widget-drag-handle"
+            />
+          )}
+          <p
+            className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+            data-slot="widget-caption"
+          >
+            {editing ? name : widget.type === 'note' ? '' : caption.join(' · ')}
+          </p>
+          {editing ? (
+            <>
+              <button
+                type="button"
+                className={ICON_BUTTON}
+                disabled={editing.first}
+                aria-label={t('edit.moveEarlier', { widget: name })}
+                onClick={() => editing.onMove(-1)}
+              >
+                <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
+              </button>
+              <button
+                type="button"
+                className={ICON_BUTTON}
+                disabled={editing.last}
+                aria-label={t('edit.moveLater', { widget: name })}
+                onClick={() => editing.onMove(1)}
+              >
+                <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
+              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  className={ICON_BUTTON}
+                  aria-label={t('edit.size', { widget: name })}
+                >
+                  <Columns3 className="size-3.5" aria-hidden />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-40">
+                  <DropdownMenuRadioGroup
+                    value={String(widget.w)}
+                    onValueChange={(v) => editing.onResize(Number(v) as DashboardWidget['w'])}
+                  >
+                    {SIZES.map((size) => (
+                      <DropdownMenuRadioItem key={size.w} value={String(size.w)}>
+                        {t(`sizes.${size.key}`)}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <button
+                type="button"
+                className={ICON_BUTTON}
+                aria-label={t('edit.settings', { widget: name })}
+                onClick={editing.onSettings}
+              >
+                <Settings2 className="size-3.5" aria-hidden />
+              </button>
+              <button
+                type="button"
+                className={cn(ICON_BUTTON, 'hover:text-destructive')}
+                aria-label={t('edit.remove', { widget: name })}
+                onClick={editing.onRemove}
+              >
+                <Trash2 className="size-3.5" aria-hidden />
+              </button>
+            </>
+          ) : (
+            csv && (
+              <button
+                type="button"
+                className={ICON_BUTTON}
+                aria-label={t('csv.download', { widget: name })}
+                title={t('csv.download', { widget: name })}
+                onClick={download}
+                data-action="dashboards.csv"
+              >
+                <Download className="size-3.5" aria-hidden />
+              </button>
+            )
+          )}
+        </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col [&>*]:flex-1">
-        <WidgetBody brandId={brandId} widget={widget} filters={f} read={read} onRetry={onRetry} />
+        <WidgetBody
+          brandId={brandId}
+          widget={widget}
+          filters={f}
+          read={read}
+          onRetry={onRetry}
+          onChange={editing?.onChange}
+        />
       </div>
     </div>
   );
@@ -74,12 +231,14 @@ function WidgetBody({
   filters,
   read,
   onRetry,
+  onChange,
 }: {
   brandId: string;
   widget: DashboardWidget;
   filters: DashboardFilters;
   read: ReadState | undefined;
   onRetry: () => void;
+  onChange?: (next: DashboardWidget) => void;
 }) {
   const t = useTranslations('dashboards');
   const router = useRouter();
@@ -155,7 +314,20 @@ function WidgetBody({
             markers={insights.trendMarkers}
             rangeLabel={t(`rangePhrase.${range}`)}
             answers={insights.summary.totalResults}
-            onPinnedChange={setPinned}
+            // The widget's own pins: never the brand's (the Overview's).
+            savePins={false}
+            onPinnedChange={(next) => {
+              setPinned(next);
+              // While editing, the pins become the widget's, saved with the dashboard.
+              if (onChange && widget.type === 'visibility-trend')
+                onChange({
+                  ...widget,
+                  settings: {
+                    ...widget.settings,
+                    competitorIds: next.slice(0, MAX_TREND_COMPETITORS),
+                  },
+                });
+            }}
           />
         );
       }

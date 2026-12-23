@@ -26602,7 +26602,76 @@
     },
     "errors": {
       "limit": "Een merk kan maximaal 10 dashboards hebben.",
-      "createFailed": "Het dashboard kon niet worden gemaakt. Probeer het opnieuw."
-    }
+      "createFailed": "Het dashboard kon niet worden gemaakt. Probeer het opnieuw.",
+      "nameRequired": "Geef het dashboard een naam.",
+      "conflict": "Iemand heeft dit dashboard opgeslagen terwijl u het bewerkte. Laad opnieuw om die versie te zien.",
+      "forbidden": "U kunt dit dashboard niet wijzigen.",
+      "saveFailed": "Het dashboard kon niet worden opgeslagen. Probeer het opnieuw.",
+      "deleteFailed": "Het dashboard kon niet worden verwijderd. Probeer het opnieuw."
+    },
+    "blank": {
+      "name": "Leeg dashboard",
+      "description": "Begin leeg en voeg de widgets toe die u wilt"
+    },
+    "edit": {
+      "start": "Bewerken",
+      "name": "Naam van het dashboard",
+      "add": "Widget toevoegen",
+      "hint": "Sleep een widget op een andere om hem te verplaatsen. De filters die nu zijn ingesteld, worden als standaard van dit dashboard opgeslagen.",
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "empty": "Voeg een widget toe om te beginnen.",
+      "moveEarlier": "{widget} naar voren",
+      "moveLater": "{widget} naar achteren",
+      "size": "Grootte van {widget}",
+      "settings": "Instellingen van {widget}",
+      "remove": "{widget} verwijderen"
+    },
+    "sizes": {
+      "third": "Een derde",
+      "half": "Half",
+      "twoThirds": "Twee derde",
+      "full": "Volledige breedte"
+    },
+    "settings": {
+      "title": "Instellingen: {widget}",
+      "description": "Wijzigingen gelden zodra u het dashboard opslaat.",
+      "widgetTitle": "Titel",
+      "text": "Tekst",
+      "range": "Periode",
+      "followDashboard": "Het dashboard volgen",
+      "metric": "Statistiek",
+      "scope": "Bronnen",
+      "rows": "Rijen",
+      "apply": "Toepassen"
+    },
+    "scopes": {
+      "all": "Alle bronnen",
+      "own": "Uw site",
+      "competitors": "Concurrenten",
+      "third_party": "Sites van derden"
+    },
+    "widgetHelp": {
+      "kpi": "Eén cijfer uit het Zichtbaarheidsoverzicht",
+      "visibility-trend": "Uw score in de tijd, met concurrenten",
+      "share-of-voice": "U tegenover uw concurrenten",
+      "platform-breakdown": "Uw cijfers per AI-platform",
+      "cited-domains": "De sites die AI-antwoorden het vaakst citeren",
+      "mentions-trend": "Antwoorden die uw merk noemen, in de tijd",
+      "ai-traffic": "Bezoeken aan uw site vanaf AI-platforms",
+      "note": "Een korte eigen notitie"
+    },
+    "csv": {
+      "download": "{widget} downloaden als CSV"
+    },
+    "menu": "Meer voor {name}",
+    "delete": {
+      "action": "Dashboard verwijderen",
+      "title": "“{name}” verwijderen?",
+      "body": "Het dashboard en de indeling worden verwijderd voor iedereen die het ziet. Uw gegevens blijven zoals ze zijn."
+    },
+    "saved": "Dashboard opgeslagen",
+    "deleted": "Dashboard verwijderd",
+    "reload": "Opnieuw laden"
   }
 }

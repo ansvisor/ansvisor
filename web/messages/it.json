@@ -26611,7 +26611,76 @@
     },
     "errors": {
       "limit": "Un brand può avere fino a 10 dashboard.",
-      "createFailed": "Impossibile creare la dashboard. Riprova."
-    }
+      "createFailed": "Impossibile creare la dashboard. Riprova.",
+      "nameRequired": "Dai un nome alla dashboard.",
+      "conflict": "Qualcuno ha salvato questa dashboard mentre la modificavi. Ricarica per vedere la sua versione.",
+      "forbidden": "Non puoi modificare questa dashboard.",
+      "saveFailed": "Impossibile salvare la dashboard. Riprova.",
+      "deleteFailed": "Impossibile eliminare la dashboard. Riprova."
+    },
+    "blank": {
+      "name": "Dashboard vuota",
+      "description": "Parti da zero e aggiungi i widget che vuoi"
+    },
+    "edit": {
+      "start": "Modifica",
+      "name": "Nome della dashboard",
+      "add": "Aggiungi widget",
+      "hint": "Trascina un widget su un altro per spostarlo. I filtri scelti ora vengono salvati come predefiniti di questa dashboard.",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "empty": "Aggiungi un widget per iniziare.",
+      "moveEarlier": "Sposta {widget} prima",
+      "moveLater": "Sposta {widget} dopo",
+      "size": "Dimensione di {widget}",
+      "settings": "Impostazioni di {widget}",
+      "remove": "Rimuovi {widget}"
+    },
+    "sizes": {
+      "third": "Un terzo",
+      "half": "Metà",
+      "twoThirds": "Due terzi",
+      "full": "Larghezza piena"
+    },
+    "settings": {
+      "title": "Impostazioni di {widget}",
+      "description": "Le modifiche si applicano quando salvi la dashboard.",
+      "widgetTitle": "Titolo",
+      "text": "Testo",
+      "range": "Periodo",
+      "followDashboard": "Segui la dashboard",
+      "metric": "Metrica",
+      "scope": "Fonti",
+      "rows": "Righe",
+      "apply": "Applica"
+    },
+    "scopes": {
+      "all": "Tutte le fonti",
+      "own": "Il tuo sito",
+      "competitors": "Concorrenti",
+      "third_party": "Siti di terze parti"
+    },
+    "widgetHelp": {
+      "kpi": "Un numero dalla panoramica Visibilità",
+      "visibility-trend": "Il tuo punteggio nel tempo, con i concorrenti",
+      "share-of-voice": "Tu contro i tuoi concorrenti",
+      "platform-breakdown": "I tuoi numeri su ogni piattaforma IA",
+      "cited-domains": "I siti più citati dalle risposte IA",
+      "mentions-trend": "Risposte che nominano il tuo brand, nel tempo",
+      "ai-traffic": "Visite al tuo sito dalle piattaforme IA",
+      "note": "Una tua breve nota"
+    },
+    "csv": {
+      "download": "Scarica {widget} in CSV"
+    },
+    "menu": "Altro per {name}",
+    "delete": {
+      "action": "Elimina dashboard",
+      "title": "Eliminare «{name}»?",
+      "body": "La dashboard e il suo layout vengono eliminati per tutti quelli che la vedono. I tuoi dati restano invariati."
+    },
+    "saved": "Dashboard salvata",
+    "deleted": "Dashboard eliminata",
+    "reload": "Ricarica"
   }
 }

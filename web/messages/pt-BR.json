@@ -26607,7 +26607,76 @@
     },
     "errors": {
       "limit": "Uma marca pode ter até 10 painéis.",
-      "createFailed": "Não foi possível criar o painel. Tente novamente."
-    }
+      "createFailed": "Não foi possível criar o painel. Tente novamente.",
+      "nameRequired": "Dê um nome ao painel.",
+      "conflict": "Alguém salvou este painel enquanto você editava. Recarregue para ver a versão dessa pessoa.",
+      "forbidden": "Você não pode alterar este painel.",
+      "saveFailed": "Não foi possível salvar o painel. Tente novamente.",
+      "deleteFailed": "Não foi possível excluir o painel. Tente novamente."
+    },
+    "blank": {
+      "name": "Painel em branco",
+      "description": "Comece vazio e adicione os widgets que quiser"
+    },
+    "edit": {
+      "start": "Editar",
+      "name": "Nome do painel",
+      "add": "Adicionar widget",
+      "hint": "Arraste um widget sobre outro para movê-lo. Os filtros definidos agora são salvos como padrão deste painel.",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "empty": "Adicione um widget para começar.",
+      "moveEarlier": "Mover {widget} para antes",
+      "moveLater": "Mover {widget} para depois",
+      "size": "Tamanho de {widget}",
+      "settings": "Configurações de {widget}",
+      "remove": "Remover {widget}"
+    },
+    "sizes": {
+      "third": "Um terço",
+      "half": "Metade",
+      "twoThirds": "Dois terços",
+      "full": "Largura total"
+    },
+    "settings": {
+      "title": "Configurações de {widget}",
+      "description": "As alterações valem quando você salva o painel.",
+      "widgetTitle": "Título",
+      "text": "Texto",
+      "range": "Período",
+      "followDashboard": "Seguir o painel",
+      "metric": "Métrica",
+      "scope": "Fontes",
+      "rows": "Linhas",
+      "apply": "Aplicar"
+    },
+    "scopes": {
+      "all": "Todas as fontes",
+      "own": "Seu site",
+      "competitors": "Concorrentes",
+      "third_party": "Sites de terceiros"
+    },
+    "widgetHelp": {
+      "kpi": "Um número da visão geral de Visibilidade",
+      "visibility-trend": "Sua pontuação ao longo do tempo, com concorrentes",
+      "share-of-voice": "Você contra seus concorrentes",
+      "platform-breakdown": "Seus números em cada plataforma de IA",
+      "cited-domains": "Os sites mais citados nas respostas de IA",
+      "mentions-trend": "Respostas que citam sua marca, ao longo do tempo",
+      "ai-traffic": "Visitas ao seu site vindas de plataformas de IA",
+      "note": "Uma nota curta sua"
+    },
+    "csv": {
+      "download": "Baixar {widget} em CSV"
+    },
+    "menu": "Mais opções para {name}",
+    "delete": {
+      "action": "Excluir painel",
+      "title": "Excluir “{name}”?",
+      "body": "O painel e seu layout são excluídos para todos que o veem. Seus dados continuam como estão."
+    },
+    "saved": "Painel salvo",
+    "deleted": "Painel excluído",
+    "reload": "Recarregar"
   }
 }

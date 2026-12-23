@@ -26615,7 +26615,76 @@
     },
     "errors": {
       "limit": "Une marque peut avoir jusqu'à 10 tableaux de bord.",
-      "createFailed": "Impossible de créer le tableau de bord. Réessayez."
-    }
+      "createFailed": "Impossible de créer le tableau de bord. Réessayez.",
+      "nameRequired": "Donnez un nom au tableau de bord.",
+      "conflict": "Quelqu'un a enregistré ce tableau de bord pendant votre modification. Rechargez pour voir sa version.",
+      "forbidden": "Vous ne pouvez pas modifier ce tableau de bord.",
+      "saveFailed": "Impossible d'enregistrer le tableau de bord. Réessayez.",
+      "deleteFailed": "Impossible de supprimer le tableau de bord. Réessayez."
+    },
+    "blank": {
+      "name": "Tableau de bord vide",
+      "description": "Commencez vide et ajoutez les widgets voulus"
+    },
+    "edit": {
+      "start": "Modifier",
+      "name": "Nom du tableau de bord",
+      "add": "Ajouter un widget",
+      "hint": "Faites glisser un widget sur un autre pour le déplacer. Les filtres choisis maintenant sont enregistrés par défaut pour ce tableau de bord.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "empty": "Ajoutez un widget pour commencer.",
+      "moveEarlier": "Avancer {widget}",
+      "moveLater": "Reculer {widget}",
+      "size": "Taille de {widget}",
+      "settings": "Paramètres de {widget}",
+      "remove": "Retirer {widget}"
+    },
+    "sizes": {
+      "third": "Un tiers",
+      "half": "Moitié",
+      "twoThirds": "Deux tiers",
+      "full": "Pleine largeur"
+    },
+    "settings": {
+      "title": "Paramètres : {widget}",
+      "description": "Les modifications s'appliquent quand vous enregistrez le tableau de bord.",
+      "widgetTitle": "Titre",
+      "text": "Texte",
+      "range": "Période",
+      "followDashboard": "Suivre le tableau de bord",
+      "metric": "Indicateur",
+      "scope": "Sources",
+      "rows": "Lignes",
+      "apply": "Appliquer"
+    },
+    "scopes": {
+      "all": "Toutes les sources",
+      "own": "Votre site",
+      "competitors": "Concurrents",
+      "third_party": "Sites tiers"
+    },
+    "widgetHelp": {
+      "kpi": "Un chiffre de la vue d'ensemble Visibilité",
+      "visibility-trend": "Votre score dans le temps, avec les concurrents",
+      "share-of-voice": "Vous face à vos concurrents",
+      "platform-breakdown": "Vos chiffres sur chaque plateforme IA",
+      "cited-domains": "Les sites les plus cités par les réponses IA",
+      "mentions-trend": "Les réponses qui citent votre marque, dans le temps",
+      "ai-traffic": "Les visites de votre site depuis les plateformes IA",
+      "note": "Une courte note personnelle"
+    },
+    "csv": {
+      "download": "Télécharger {widget} en CSV"
+    },
+    "menu": "Plus pour {name}",
+    "delete": {
+      "action": "Supprimer le tableau de bord",
+      "title": "Supprimer « {name} » ?",
+      "body": "Le tableau de bord et sa disposition sont supprimés pour tous ceux qui le voient. Vos données restent inchangées."
+    },
+    "saved": "Tableau de bord enregistré",
+    "deleted": "Tableau de bord supprimé",
+    "reload": "Recharger"
   }
 }

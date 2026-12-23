@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { LayoutDashboard, Loader2, Plus } from 'lucide-react';
+import { LayoutDashboard, Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
@@ -11,28 +11,54 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { StageFilter } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_stage-filter';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import {
   createDashboard,
+  deleteDashboard,
   getDashboard,
   listDashboards,
+  saveDashboard,
   type Dashboard,
   type DashboardSummary,
 } from '@/lib/actions/dashboards';
 import { DEFAULT_DASHBOARD_RANGE } from '@/lib/dashboards/reads';
 import {
+  addWidget,
+  moveWidget,
+  moveWidgetTo,
+  removeWidget,
+  resizeWidget,
+  updateWidget,
+} from '@/lib/dashboards/layout';
+import {
   DASHBOARD_RANGES,
   DASHBOARD_TEMPLATES,
+  MAX_DASHBOARD_NAME,
+  MAX_WIDGETS,
+  WIDGET_TYPES,
+  dashboardNameSchema,
   type DashboardFilters,
   type DashboardTemplate,
+  type DashboardWidget,
 } from '@/lib/dashboards/schema';
 import { modelFamilies, modelLabel } from '@/lib/model-families';
 import { formatRegionDisplay } from '@/lib/region';
@@ -43,6 +69,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import type { Topic } from '@/types';
 import { DashboardGrid } from './dashboard-grid';
 import { useDashboardReads } from './use-dashboard-reads';
+import { WidgetSettingsDialog } from './widget-settings-dialog';
 
 const modelName = (value: string) => modelLabel(value.split(',')[0]);
 
@@ -69,12 +96,19 @@ export function DashboardsPage() {
   const [creating, setCreating] = useState(false);
   const [options, setOptions] = useState<{ models: string[]; regions: string[] } | null>(null);
   const [topics, setTopics] = useState<Topic[]>([]);
+  // The editor's draft (PR 3): null while the dashboard is only viewed.
+  const [draft, setDraft] = useState<{ name: string; widgets: DashboardWidget[] } | null>(null);
+  const [settingsId, setSettingsId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // The brand's dashboards; the one in the address, else the most recent.
   useEffect(() => {
     if (!brandId) return;
     let live = true;
     setList(null);
+    setDraft(null);
     void listDashboards(brandId).then((rows) => {
       if (!live) return;
       setList(rows);
@@ -123,7 +157,7 @@ export function DashboardsPage() {
     };
   }, [brandId]);
 
-  const widgets = useMemo(() => dashboard?.widgets ?? [], [dashboard]);
+  const widgets = useMemo(() => draft?.widgets ?? dashboard?.widgets ?? [], [draft, dashboard]);
   const reads = useDashboardReads(brandId, widgets, bar, attempt);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const set = (patch: Partial<DashboardFilters>) => {
@@ -152,6 +186,112 @@ export function DashboardsPage() {
     }
   };
 
+  const createBlank = async () => {
+    if (!brandId) return;
+    setCreating(true);
+    try {
+      const result = await createDashboard(brandId, t('blank.name'));
+      if (!result.ok) {
+        toast.error(t(result.error === 'limit' ? 'errors.limit' : 'errors.createFailed'));
+        return;
+      }
+      setList(await listDashboards(brandId));
+      setOpenId(result.id);
+    } catch (err) {
+      toast.error(serverError(err, t('errors.createFailed')));
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const startEditing = () => {
+    if (!dashboard) return;
+    setDraft({ name: dashboard.name, widgets: dashboard.widgets });
+  };
+  const cancelEditing = () => {
+    setDraft(null);
+    setBar(dashboard?.filters ?? {});
+  };
+  const changeWidgets = (change: (ws: DashboardWidget[]) => DashboardWidget[]) =>
+    setDraft((d) => (d ? { ...d, widgets: change(d.widgets) } : d));
+
+  const reload = async (id: string) => {
+    const fresh = await getDashboard(id);
+    setDashboard(fresh);
+    setBar(fresh?.filters ?? {});
+    setDraft(null);
+  };
+
+  const save = async () => {
+    if (!dashboard || !draft) return;
+    const name = dashboardNameSchema.safeParse(draft.name);
+    if (!name.success) {
+      toast.error(t('errors.nameRequired'));
+      return;
+    }
+    setSaving(true);
+    try {
+      const result = await saveDashboard(
+        dashboard.id,
+        { name: name.data, visibility: dashboard.visibility, filters: bar, widgets: draft.widgets },
+        dashboard.updatedAt,
+      );
+      if (!result.ok) {
+        if (result.error === 'conflict') {
+          toast.error(t('errors.conflict'), {
+            action: { label: t('reload'), onClick: () => void reload(dashboard.id) },
+          });
+        } else {
+          toast.error(t(result.error === 'forbidden' ? 'errors.forbidden' : 'errors.saveFailed'));
+        }
+        return;
+      }
+      setDashboard({
+        ...dashboard,
+        name: name.data,
+        filters: bar,
+        widgets: draft.widgets,
+        updatedAt: result.updatedAt,
+      });
+      setList(
+        (rows) =>
+          rows?.map((row) =>
+            row.id === dashboard.id
+              ? { ...row, name: name.data, updatedAt: result.updatedAt }
+              : row,
+          ) ?? rows,
+      );
+      setDraft(null);
+      toast.success(t('saved'));
+    } catch (err) {
+      toast.error(serverError(err, t('errors.saveFailed')));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!dashboard) return;
+    setDeleting(true);
+    try {
+      const result = await deleteDashboard(dashboard.id);
+      if (!result.ok) {
+        toast.error(t('errors.deleteFailed'));
+        return;
+      }
+      setConfirmDelete(false);
+      setDraft(null);
+      const rows = await listDashboards(brandId);
+      setList(rows);
+      setOpenId(rows[0]?.id ?? '');
+      toast.success(t('deleted'));
+    } catch (err) {
+      toast.error(serverError(err, t('errors.deleteFailed')));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const models = useMemo(
     () => modelFamilies(options?.models ?? []).sort((a, b) => a.localeCompare(b)),
     [options],
@@ -173,6 +313,16 @@ export function DashboardsPage() {
         }
       />
       <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuItem
+          data-template="blank"
+          onClick={guard(() => void createBlank(), { action: t('new') })}
+        >
+          <div className="flex flex-col">
+            <span className="text-sm">{t('blank.name')}</span>
+            <span className="text-xs text-muted-foreground">{t('blank.description')}</span>
+          </div>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         {DASHBOARD_TEMPLATES.map((template) => (
           <DropdownMenuItem
             key={template}
@@ -234,20 +384,114 @@ export function DashboardsPage() {
         </Card>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2" data-slot="dashboards-toolbar">
-            <FilterSelect
-              label={t('dashboard')}
-              value={openId}
-              options={list.map((d) => ({ value: d.id, label: d.name }))}
-              onChange={(id) => id && setOpenId(id)}
-            />
-            {dashboard && (
-              <Badge variant="outline" className="text-xs font-normal">
-                {t(`visibility.${dashboard.visibility}`)}
-              </Badge>
-            )}
-            <div className="ms-auto">{templateMenu}</div>
-          </div>
+          {draft ? (
+            <div
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed bg-muted/30 p-2"
+              data-slot="dashboards-editbar"
+            >
+              <Input
+                aria-label={t('edit.name')}
+                value={draft.name}
+                maxLength={MAX_DASHBOARD_NAME}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                className="h-8 w-64 max-w-full bg-card text-sm"
+              />
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5"
+                      disabled={draft.widgets.length >= MAX_WIDGETS}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden />
+                      {t('edit.add')}
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="start" className="w-72">
+                  {WIDGET_TYPES.map((type) => (
+                    <DropdownMenuItem
+                      key={type}
+                      data-widget-type={type}
+                      onClick={() => changeWidgets((ws) => addWidget(ws, type))}
+                    >
+                      <div className="flex flex-col">
+                        <span className="text-sm">{t(`widgets.${type}`)}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {t(`widgetHelp.${type}`)}
+                        </span>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <p className="min-w-0 flex-1 text-xs text-muted-foreground">{t('edit.hint')}</p>
+              <Button size="sm" variant="outline" onClick={cancelEditing} disabled={saving}>
+                {t('edit.cancel')}
+              </Button>
+              <Button
+                size="sm"
+                onClick={guard(() => void save(), { action: t('edit.save') })}
+                disabled={saving || !draft.name.trim()}
+                data-action="dashboards.save"
+              >
+                {saving && <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />}
+                {t('edit.save')}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2" data-slot="dashboards-toolbar">
+              <FilterSelect
+                label={t('dashboard')}
+                value={openId}
+                options={list.map((d) => ({ value: d.id, label: d.name }))}
+                onChange={(id) => id && setOpenId(id)}
+              />
+              {dashboard && (
+                <Badge variant="outline" className="text-xs font-normal">
+                  {t(`visibility.${dashboard.visibility}`)}
+                </Badge>
+              )}
+              <div className="ms-auto flex items-center gap-2">
+                {dashboard?.canEdit && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5"
+                      onClick={guard(startEditing, { action: t('edit.start') })}
+                      data-action="dashboards.edit"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden />
+                      {t('edit.start')}
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
+                        aria-label={t('menu', { name: dashboard.name })}
+                      >
+                        <MoreHorizontal className="h-4 w-4" aria-hidden />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={guard(() => setConfirmDelete(true), {
+                            action: t('delete.action'),
+                          })}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                          {t('delete.action')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </>
+                )}
+                {templateMenu}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2" data-slot="dashboards-filters">
             <div
@@ -303,23 +547,68 @@ export function DashboardsPage() {
 
           {loadingDashboard || !dashboard ? (
             <Skeleton className="h-64 rounded-xl" />
-          ) : dashboard.widgets.length === 0 ? (
+          ) : widgets.length === 0 ? (
             <Card className="border-dashed">
               <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                {t('noWidgets')}
+                {t(draft ? 'edit.empty' : 'noWidgets')}
               </CardContent>
             </Card>
           ) : (
             <DashboardGrid
               brandId={brandId}
-              widgets={dashboard.widgets}
+              dashboardName={draft?.name || dashboard.name}
+              widgets={widgets}
               bar={bar}
               reads={reads}
               onRetry={retry}
+              editing={
+                draft
+                  ? {
+                      onMove: (id, delta) => changeWidgets((ws) => moveWidget(ws, id, delta)),
+                      onDrop: (id, target) => changeWidgets((ws) => moveWidgetTo(ws, id, target)),
+                      onResize: (id, w) => changeWidgets((ws) => resizeWidget(ws, id, w)),
+                      onSettings: setSettingsId,
+                      onRemove: (id) => changeWidgets((ws) => removeWidget(ws, id)),
+                      onChange: (next) => changeWidgets((ws) => updateWidget(ws, next)),
+                    }
+                  : undefined
+              }
             />
           )}
         </>
       )}
+
+      <WidgetSettingsDialog
+        widget={draft?.widgets.find((w) => w.id === settingsId) ?? null}
+        onClose={() => setSettingsId(null)}
+        onApply={(next) => changeWidgets((ws) => updateWidget(ws, next))}
+      />
+
+      <Dialog
+        open={confirmDelete}
+        onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t('delete.title', { name: dashboard?.name ?? '' })}</DialogTitle>
+            <DialogDescription>{t('delete.body')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" disabled={deleting} />}>
+              {t('edit.cancel')}
+            </DialogClose>
+            <Button
+              variant="destructive"
+              disabled={deleting}
+              onClick={() => void remove()}
+              data-action="dashboards.delete"
+            >
+              {deleting && <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />}
+              {t('delete.action')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

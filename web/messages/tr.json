@@ -26766,7 +26766,76 @@
     },
     "errors": {
       "limit": "Bir markanın en fazla 10 dashboard'u olabilir.",
-      "createFailed": "Dashboard oluşturulamadı. Tekrar deneyin."
-    }
+      "createFailed": "Dashboard oluşturulamadı. Tekrar deneyin.",
+      "nameRequired": "Dashboard’a bir ad verin.",
+      "conflict": "Siz düzenlerken biri bu dashboard’u kaydetti. Onun sürümünü görmek için yenileyin.",
+      "forbidden": "Bu dashboard’u değiştiremezsiniz.",
+      "saveFailed": "Dashboard kaydedilemedi. Tekrar deneyin.",
+      "deleteFailed": "Dashboard silinemedi. Tekrar deneyin."
+    },
+    "blank": {
+      "name": "Boş dashboard",
+      "description": "Boş başlayın, istediğiniz widget’ları ekleyin"
+    },
+    "edit": {
+      "start": "Düzenle",
+      "name": "Dashboard adı",
+      "add": "Widget ekle",
+      "hint": "Bir widget’ı taşımak için başka birinin üstüne sürükleyin. Şu an seçili filtreler bu dashboard’un varsayılanı olarak kaydedilir.",
+      "cancel": "Vazgeç",
+      "save": "Kaydet",
+      "empty": "Başlamak için bir widget ekleyin.",
+      "moveEarlier": "{widget} öğesini öne al",
+      "moveLater": "{widget} öğesini geriye al",
+      "size": "{widget} boyutu",
+      "settings": "{widget} ayarları",
+      "remove": "{widget} öğesini kaldır"
+    },
+    "sizes": {
+      "third": "Üçte bir",
+      "half": "Yarım",
+      "twoThirds": "Üçte iki",
+      "full": "Tam genişlik"
+    },
+    "settings": {
+      "title": "{widget} ayarları",
+      "description": "Değişiklikler dashboard’u kaydettiğinizde uygulanır.",
+      "widgetTitle": "Başlık",
+      "text": "Metin",
+      "range": "Tarih aralığı",
+      "followDashboard": "Dashboard’u izle",
+      "metric": "Metrik",
+      "scope": "Kaynaklar",
+      "rows": "Satır",
+      "apply": "Uygula"
+    },
+    "scopes": {
+      "all": "Tüm kaynaklar",
+      "own": "Sizin siteniz",
+      "competitors": "Rakipler",
+      "third_party": "Üçüncü taraf siteler"
+    },
+    "widgetHelp": {
+      "kpi": "Görünürlük Genel Bakış’tan bir sayı",
+      "visibility-trend": "Rakiplerle birlikte zaman içindeki skorunuz",
+      "share-of-voice": "Rakiplerinize karşı siz",
+      "platform-breakdown": "Her AI platformundaki sayılarınız",
+      "cited-domains": "AI yanıtlarının en çok atıf verdiği siteler",
+      "mentions-trend": "Markanızı anan yanıtlar, zaman içinde",
+      "ai-traffic": "AI platformlarından sitenize gelen ziyaretler",
+      "note": "Kendi kısa notunuz"
+    },
+    "csv": {
+      "download": "{widget} verisini CSV olarak indir"
+    },
+    "menu": "{name} için diğer seçenekler",
+    "delete": {
+      "action": "Dashboard’u sil",
+      "title": "“{name}” silinsin mi?",
+      "body": "Dashboard ve yerleşimi, onu gören herkes için silinir. Verileriniz olduğu gibi kalır."
+    },
+    "saved": "Dashboard kaydedildi",
+    "deleted": "Dashboard silindi",
+    "reload": "Yenile"
   }
 }
