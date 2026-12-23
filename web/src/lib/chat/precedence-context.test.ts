@@ -51,6 +51,10 @@ vi.mock('@/lib/supabase/admin', () => ({
           read.filters.push([column, value]);
           return builder;
         },
+        // Paged reads (team_members, team_brands): one page here.
+        in: () => builder,
+        order: () => builder,
+        range: () => builder,
         maybeSingle: async () => result(),
         then: (resolve: (r: Result) => unknown) =>
           resolve({ ...result(), data: (rows() as unknown[]) ?? [] }),

@@ -170,6 +170,8 @@ describe('requireActiveSubscription', () => {
       ['DELETE', '/bots/connections/b1/c1'],
       // A store's sign-in is revoked at the store as it is removed.
       ['DELETE', '/catalog/sources/9b2c1e40-0000-4000-8000-000000000003'],
+      // A keyword import's round of writing (#3645): no more model calls.
+      ['POST', '/keyword-imports/9b2c1e40-0000-4000-8000-000000000005/stop'],
     ];
     for (const [method, path] of open) {
       const { res, next } = await run({ method, path });
@@ -215,13 +217,18 @@ describe('requireActiveSubscription', () => {
       ['PUT', '/catalog/sources/s1/credentials'],
       ['DELETE', '/catalog/sources/s1/extra'],
       ['POST', '/catalog/upload'],
+      ['POST', '/keyword-imports'],
+      ['POST', '/keyword-imports/k1/start'],
+      ['POST', '/keyword-imports/k1/next'],
+      ['PUT', '/keyword-imports/k1/chunks/0'],
+      ['POST', '/keyword-imports/k1/stop/again'],
     ]) {
       const { res, next } = await run({ method, path });
       expect(next, `${method} ${path}`).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(402);
     }
     // Both Google disconnects are one route.
-    expect(COST_STOPPING).toHaveLength(12);
+    expect(COST_STOPPING).toHaveLength(13);
   });
 
   it('lets an organization off a plan delete a brand, and nothing near it', async () => {

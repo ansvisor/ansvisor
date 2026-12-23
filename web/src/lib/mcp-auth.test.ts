@@ -36,6 +36,10 @@ vi.mock('@/lib/supabase/admin', () => ({
       const query = {
         select: () => query,
         eq: () => query,
+        // Paged reads (team_members, team_brands): one page here.
+        in: () => query,
+        order: () => query,
+        range: () => query,
         update: () => query,
         then: (resolve: (value: unknown) => void) =>
           resolve({ data: lists[table] ?? null, error: null }),

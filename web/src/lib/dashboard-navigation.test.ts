@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Bot, Megaphone, Target } from 'lucide-react';
+import { Bot, LayoutDashboard, Megaphone, Target } from 'lucide-react';
 import messages from '../../messages/en.json';
 import { dashboardNav } from '@/config/dashboard';
 import {
@@ -131,13 +131,14 @@ describe('shouldShowDashboardNavItem', () => {
 describe('the Ads item', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
 
-  it('closes Analytics, right after AI Referral Traffic, before Execution', () => {
+  it('follows AI Referral Traffic in Analytics, before Execution', () => {
     expect(analytics.map((item) => item.title)).toEqual([
       'Visibility',
       'Prompts',
       'Competitors',
       'AI Referral Traffic',
       'Ads',
+      'Dashboards',
     ]);
     const hrefs = dashboardNav.flatMap((group) => group.items.map((item) => item.href));
     expect(hrefs.indexOf('/dashboard/ads')).toBe(hrefs.indexOf('/dashboard/traffic') + 1);
@@ -477,6 +478,7 @@ describe('the simplified menu', () => {
         '/dashboard/competitors',
         '/dashboard/traffic',
         '/dashboard/ads',
+        '/dashboard/dashboards',
       ],
       ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit', '/dashboard/reports'],
     ]);
@@ -511,7 +513,7 @@ describe('the simplified menu', () => {
       if (item.href === '/dashboard/action-center') continue;
       expect(classic).toContain(item);
     }
-    const ads = dashboardNav[1].items.at(-1)!;
+    const ads = dashboardNav[1].items.find((item) => item.href === '/dashboard/ads')!;
     expect(ads).toMatchObject({ href: '/dashboard/ads', requiresAds: true, newPill: true });
   });
 
@@ -626,5 +628,20 @@ describe('the Connect AI apps line', () => {
       'nav.connectAiAppsSection',
     );
     expect(messages.nav.connectAiAppsSection).toBe('Connect AI apps (MCP)');
+  });
+});
+
+// Dashboards (#3643): a brand's own views, last of Analytics, on every plan.
+describe('the Dashboards item', () => {
+  const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
+
+  it('closes Analytics, on every plan, with its own label', () => {
+    expect(analytics.at(-1)).toEqual({
+      title: 'Dashboards',
+      href: '/dashboard/dashboards',
+      icon: LayoutDashboard,
+    });
+    expect(getDashboardNavLabel('Dashboards', translateNav)).toBe('nav.dashboards');
+    expect(messages.nav.dashboards).toBe('Dashboards');
   });
 });
