@@ -2,6 +2,8 @@
 
 import { SsoSettingsCard } from '@/components/settings/sso-settings-card';
 import { getSsoSettings, type SsoSettings } from '@/lib/actions/sso-settings';
+import { getScimSettings, type ScimSettings } from '@/lib/actions/scim';
+import { ScimSection } from '@/components/settings/scim-section';
 import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -133,7 +135,7 @@ function initials(name: string | null, email: string): string {
 }
 
 /** Team & access's views (the redesign), each a tab; the address keeps the one shown. */
-const TEAM_VIEWS = ['members', 'roles', 'teams', 'requests', 'sso'] as const;
+const TEAM_VIEWS = ['members', 'roles', 'teams', 'requests', 'sso', 'scim'] as const;
 type TeamView = (typeof TEAM_VIEWS)[number];
 const VIEW_PARAM = 'view';
 
@@ -299,6 +301,24 @@ export function TeamSection({
     };
   }, [isAdmin, ssoVersion]);
   const showSso = Boolean(sso?.allowed);
+  // Provisioning (SCIM, 00674): on the same plans, for the same Admins.
+  const [scim, setScim] = useState<ScimSettings | null>(null);
+  const [scimVersion, setScimVersion] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let live = true;
+    getScimSettings()
+      .then((read) => {
+        if (live) setScim(read);
+      })
+      .catch(() => {
+        // Without it the tab stays hidden; the rest of the page works.
+      });
+    return () => {
+      live = false;
+    };
+  }, [isAdmin, scimVersion]);
+  const showScim = Boolean(scim?.allowed);
   const ssoCard = sso ? (
     <SsoSettingsCard key={ssoVersion} settings={sso} onSaved={() => setSsoVersion((n) => n + 1)} />
   ) : null;
@@ -496,7 +516,11 @@ export function TeamSection({
         {withChatAccess ? (
           <Tabs
             value={
-              (view === 'sso' && !showSso) || (view === 'teams' && !teamsView) ? 'members' : view
+              (view === 'sso' && !showSso) ||
+              (view === 'scim' && !showScim) ||
+              (view === 'teams' && !teamsView)
+                ? 'members'
+                : view
             }
             onValueChange={(next) => showView(next as TeamView)}
             className="gap-4"
@@ -530,6 +554,7 @@ export function TeamSection({
                 )}
               </TabsTrigger>
               {showSso && <TabsTrigger value="sso">{t('teamViews.sso')}</TabsTrigger>}
+              {showScim && <TabsTrigger value="scim">{t('teamViews.scim')}</TabsTrigger>}
             </TabsList>
             <TabsContent value="members">{membersPanel}</TabsContent>
             <TabsContent value="roles" className="space-y-6">
@@ -573,11 +598,23 @@ export function TeamSection({
               <RequestsSection version={requestsVersion} onChanged={onRequestsChanged} />
             </TabsContent>
             {showSso && <TabsContent value="sso">{ssoCard}</TabsContent>}
+            {showScim && scim && (
+              <TabsContent value="scim">
+                <ScimSection
+                  settings={scim}
+                  onChanged={() => setScimVersion((n) => n + 1)}
+                  onOpenSso={() => showView('sso')}
+                />
+              </TabsContent>
+            )}
           </Tabs>
         ) : (
           <>
             {membersPanel}
             {showSso && ssoCard}
+            {showScim && scim && (
+              <ScimSection settings={scim} onChanged={() => setScimVersion((n) => n + 1)} />
+            )}
           </>
         )}
       </div>

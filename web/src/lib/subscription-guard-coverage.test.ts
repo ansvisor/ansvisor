@@ -117,6 +117,7 @@ const OPEN_ACTIONS: Record<string, string> = {
   'team.ts:revokeInvitation': 'takes back access, never gives it',
   'team.ts:removeMember': 'takes back access, never gives it',
   'teams.ts:deleteTeam': 'takes away the brands a team gave, never gives any',
+  'scim.ts:revokeScimToken': 'stops the SCIM token, so the identity provider can change no one',
   'account.ts:deleteMyAccount':
     "deletes the person's own account and what they gave us: leaving needs no purchase",
   'getting-started.ts:markGettingStartedPageOpened': 'a trace of reading a page',

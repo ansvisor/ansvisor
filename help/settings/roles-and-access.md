@@ -55,4 +55,4 @@ Through Chat, they make changes to the workspace, each after a card they confirm
 
 ## What only admins do
 
-Only Admins change billing and the plan, invite people, change roles and remove people, and set Chat's rules and the AI provider keys. They can let Managers change menus in **Menu access**.
+Only Admins change billing and the plan, invite people, change roles and remove people, and set Chat's rules and the AI provider keys. They can let Managers change menus in **Menu access**. On Enterprise, they also set up **Provisioning (SCIM)**, so your identity provider adds and removes people; see Provisioning (SCIM).

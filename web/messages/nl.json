@@ -608,7 +608,8 @@
       "removeTags": "Voor het verwijderen van tags is een abonnement vereist",
       "addActions": "Acties toevoegen vereist een abonnement",
       "setFrequency": "Voor het wijzigen van de frequentie is een abonnement nodig",
-      "changeTeams": "Voor het wijzigen van teams is een abonnement nodig"
+      "changeTeams": "Voor het wijzigen van teams is een abonnement nodig",
+      "changeScim": "Voor het wijzigen van SCIM is een abonnement nodig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -22885,7 +22886,8 @@
       "members": "Leden",
       "roles": "Rollen en rechten",
       "requests": "Verzoeken",
-      "teams": "Teams"
+      "teams": "Teams",
+      "scim": "Provisioning (SCIM)"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -23149,6 +23151,9 @@
           "team_deleted": "Heeft een team verwijderd",
           "member_team_joined": "Heeft {member} aan een team toegevoegd",
           "member_team_left": "Heeft {member} uit het team gehaald",
+          "scim_token_created": "Heeft het SCIM-token gemaakt",
+          "scim_token_replaced": "Heeft het SCIM-token vervangen",
+          "scim_token_revoked": "Heeft het SCIM-token ingetrokken",
           "member_team_changed": "Heeft het team van iemand gewijzigd"
         },
         "brand": {
@@ -25229,6 +25234,57 @@
       "leadShare": "Met een AI-aandeel kunnen de mensen van een team tot dat deel van het maandelijkse AI-verbruik van de workspace gebruiken. Is het op, dan pauzeren hun AI-functies tot de periode vernieuwt; tracking pauzeert nooit.",
       "noShare": "Geen",
       "ofShare": "{percent} van zijn aandeel"
+    },
+    "scim": {
+      "lead": "Als iemand in Okta of Microsoft Entra ID erbij komt of vertrekt, volgt hun Ansvisor-toegang. Groepen kunnen het team en de rol bepalen.",
+      "steps": {
+        "sso": "Koppel eerst inloggen met bedrijfsaccount",
+        "ssoText": "SCIM voegt mensen toe die daarna via uw bedrijf inloggen. Vraag ons het te koppelen onder Inloggen (SSO).",
+        "openSso": "Inloggen (SSO) openen",
+        "token": "Een SCIM-token maken",
+        "groups": "Groepen aan teams en rollen koppelen"
+      },
+      "connection": "Verbinding",
+      "active": "Actief",
+      "notSetUp": "Niet ingesteld",
+      "lastRequest": "Laatste verzoek {time}",
+      "noRequestYet": "Nog geen verzoek",
+      "endpoint": "SCIM-endpoint (basis-URL)",
+      "copyEndpoint": "SCIM-endpoint kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren mislukt. Selecteer en kopieer het zelf.",
+      "token": "Token",
+      "tokenTip": "We bewaren alleen een vingerafdruk van het token, nooit het token zelf. Kwijt? Vervang het.",
+      "tokenTipReplace": "Vervangen stopt het oude meteen: plak het nieuwe in uw identiteitsprovider.",
+      "created": "Gemaakt op {date}",
+      "createdBy": "Gemaakt op {date} door {name}",
+      "replace": "Vervangen",
+      "revoke": "Intrekken",
+      "create": "Token maken",
+      "createHint": "Eén keer getoond. Plak het in uw identiteitsprovider.",
+      "removed": "Als iemand uit uw identiteitsprovider wordt verwijderd",
+      "removedText": "Hun toegang stopt meteen. Hun werk, opmerkingen en geschiedenis blijven.",
+      "removeAccess": "Toegang verwijderen",
+      "confirmReplaceTitle": "SCIM-token vervangen?",
+      "confirmReplaceText": "Het huidige token stopt meteen. Plak het nieuwe in uw identiteitsprovider; tot dan kan die niemand toevoegen of verwijderen.",
+      "confirmRevokeTitle": "SCIM-token intrekken?",
+      "confirmRevokeText": "Uw identiteitsprovider kan hier niemand meer toevoegen of verwijderen. Mensen in de workspace blijven.",
+      "cancel": "Annuleren",
+      "revoked": "SCIM-token ingetrokken",
+      "dialog": {
+        "title": "Uw SCIM-token",
+        "description": "Kopieer het nu en plak het in Okta of Microsoft Entra ID. U ziet het niet nog eens.",
+        "copy": "Token kopiëren",
+        "scope": "Het werkt alleen voor deze workspace, en alleen voor SCIM.",
+        "keepTitle": "Bewaar het als een wachtwoord",
+        "keepText": "Wie het heeft, kan mensen in deze workspace toevoegen en verwijderen. Uitgelekt? Vervang het.",
+        "done": "Klaar"
+      },
+      "errors": {
+        "plan": "SCIM hoort bij het Enterprise-abonnement.",
+        "no_sso": "Koppel eerst inloggen met bedrijfsaccount.",
+        "failed": "Het SCIM-token kon niet worden gewijzigd. Probeer het opnieuw."
+      }
     },
     "teamErrors": {
       "invalid_email": "Voer een geldig e-mailadres in.",

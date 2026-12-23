@@ -49,6 +49,7 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           ? CMS_NAMES[key as keyof typeof CMS_NAMES]
           : (key ?? t('areas.cms'));
       };
+      const lastFour = () => (str(d.lastFour) ? `…${str(d.lastFour)}` : null);
       const texts = () => {
         const list = Array.isArray(d.texts) ? d.texts.map(str).filter(Boolean) : [];
         return list.length > 0 ? list.join(' · ') : null;
@@ -81,6 +82,13 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           return { text: t('actions.team.custom_role_updated'), detail: str(d.name) };
         case 'team.custom_role_deleted':
           return { text: t('actions.team.custom_role_deleted'), detail: str(d.name) };
+        // SCIM (00674): which token, by its last four characters.
+        case 'team.scim_token_created':
+          return { text: t('actions.team.scim_token_created'), detail: lastFour() };
+        case 'team.scim_token_replaced':
+          return { text: t('actions.team.scim_token_replaced'), detail: lastFour() };
+        case 'team.scim_token_revoked':
+          return { text: t('actions.team.scim_token_revoked'), detail: lastFour() };
         case 'team.team_created':
           return { text: t('actions.team.team_created'), detail: str(d.name) };
         case 'team.team_updated':

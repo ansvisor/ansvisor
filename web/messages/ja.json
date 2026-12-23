@@ -608,7 +608,8 @@
       "removeTags": "タグの削除にはプランが必要です",
       "addActions": "アクションの追加にはプランが必要です",
       "setFrequency": "頻度を変更するにはプランが必要です",
-      "changeTeams": "チームを変更するにはプランが必要です"
+      "changeTeams": "チームを変更するにはプランが必要です",
+      "changeScim": "SCIMを変更するにはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -22884,7 +22885,8 @@
       "members": "メンバー",
       "roles": "ロールと権限",
       "requests": "リクエスト",
-      "teams": "チーム"
+      "teams": "チーム",
+      "scim": "プロビジョニング（SCIM）"
     },
     "chatSettings": "チャット",
     "brandsSection": {
@@ -23148,6 +23150,9 @@
           "team_deleted": "チームを削除しました",
           "member_team_joined": "{member}をチームに追加しました",
           "member_team_left": "{member}をチームから外しました",
+          "scim_token_created": "SCIMトークンを作成しました",
+          "scim_token_replaced": "SCIMトークンを置き換えました",
+          "scim_token_revoked": "SCIMトークンを無効にしました",
           "member_team_changed": "メンバーのチームを変更しました"
         },
         "brand": {
@@ -25228,6 +25233,57 @@
       "leadShare": "AIの割り当てがあるチームのメンバーは、ワークスペースの月間AI利用枠のうちその割合まで使えます。使い切ると、期間が更新されるまでAI機能が停止します。トラッキングは停止しません。",
       "noShare": "なし",
       "ofShare": "割り当ての{percent}"
+    },
+    "scim": {
+      "lead": "OktaやMicrosoft Entra IDでメンバーが追加・削除されると、Ansvisorのアクセスもそれに従います。グループでチームとロールを設定できます。",
+      "steps": {
+        "sso": "まず会社アカウントでのログインを接続してください",
+        "ssoText": "SCIMは会社経由でログインする人を追加します。ログイン（SSO）から接続をご依頼ください。",
+        "openSso": "ログイン（SSO）を開く",
+        "token": "SCIMトークンを作成",
+        "groups": "グループをチームとロールに割り当てる"
+      },
+      "connection": "接続",
+      "active": "有効",
+      "notSetUp": "未設定",
+      "lastRequest": "最終リクエスト：{time}",
+      "noRequestYet": "まだリクエストはありません",
+      "endpoint": "SCIMエンドポイント（ベースURL）",
+      "copyEndpoint": "SCIMエンドポイントをコピー",
+      "copied": "コピーしました",
+      "copyFailed": "コピーできませんでした。選択して手動でコピーしてください。",
+      "token": "トークン",
+      "tokenTip": "保存するのはトークンのフィンガープリントのみで、トークン自体は保存しません。紛失した場合は置き換えてください。",
+      "tokenTipReplace": "置き換えると古いトークンはすぐに使えなくなります。新しいトークンをIDプロバイダーに貼り付けてください。",
+      "created": "{date}に作成",
+      "createdBy": "{date}に{name}が作成",
+      "replace": "置き換え",
+      "revoke": "無効にする",
+      "create": "トークンを作成",
+      "createHint": "一度だけ表示されます。IDプロバイダーに貼り付けてください。",
+      "removed": "IDプロバイダーで誰かが削除されたとき",
+      "removedText": "アクセスはすぐに終了します。作業、コメント、履歴は残ります。",
+      "removeAccess": "アクセスを削除",
+      "confirmReplaceTitle": "SCIMトークンを置き換えますか？",
+      "confirmReplaceText": "現在のトークンはすぐに使えなくなります。新しいトークンをIDプロバイダーに貼り付けるまで、誰も追加・削除できません。",
+      "confirmRevokeTitle": "SCIMトークンを無効にしますか？",
+      "confirmRevokeText": "IDプロバイダーはここで誰も追加・削除できなくなります。ワークスペースの既存メンバーはそのまま残ります。",
+      "cancel": "キャンセル",
+      "revoked": "SCIMトークンを無効にしました",
+      "dialog": {
+        "title": "SCIMトークン",
+        "description": "今すぐコピーしてOktaまたはMicrosoft Entra IDに貼り付けてください。再表示はできません。",
+        "copy": "トークンをコピー",
+        "scope": "このワークスペースのSCIMでのみ使えます。",
+        "keepTitle": "パスワードのように保管してください",
+        "keepText": "このトークンを持つ人は誰でも、このワークスペースでメンバーを追加・削除できます。漏れた場合は置き換えてください。",
+        "done": "完了"
+      },
+      "errors": {
+        "plan": "SCIMはEnterpriseプランに含まれます。",
+        "no_sso": "まず会社アカウントでのログインを接続してください。",
+        "failed": "SCIMトークンを変更できませんでした。もう一度お試しください。"
+      }
     },
     "teamErrors": {
       "invalid_email": "有効なメールアドレスを入力してください。",

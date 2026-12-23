@@ -608,7 +608,8 @@
       "removeTags": "Das Entfernen von Tags erfordert ein Abo",
       "addActions": "Aktionen hinzufügen erfordert einen Plan",
       "setFrequency": "Zum Ändern der Häufigkeit ist ein Plan nötig",
-      "changeTeams": "Für das Ändern von Teams ist ein Tarif erforderlich"
+      "changeTeams": "Für das Ändern von Teams ist ein Tarif erforderlich",
+      "changeScim": "Für das Ändern von SCIM ist ein Tarif erforderlich"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -22895,7 +22896,8 @@
       "members": "Mitglieder",
       "roles": "Rollen & Rechte",
       "requests": "Anfragen",
-      "teams": "Teams"
+      "teams": "Teams",
+      "scim": "Bereitstellung (SCIM)"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -23159,6 +23161,9 @@
           "team_deleted": "Hat ein Team gelöscht",
           "member_team_joined": "Hat {member} einem Team zugeordnet",
           "member_team_left": "Hat {member} aus dem Team genommen",
+          "scim_token_created": "Hat das SCIM-Token erstellt",
+          "scim_token_replaced": "Hat das SCIM-Token ersetzt",
+          "scim_token_revoked": "Hat das SCIM-Token widerrufen",
           "member_team_changed": "Hat das Team einer Person geändert"
         },
         "brand": {
@@ -25239,6 +25244,57 @@
       "leadShare": "Mit einem KI-Anteil können die Personen eines Teams bis zu diesem Teil der monatlichen KI-Nutzung des Arbeitsbereichs verwenden. Ist er verbraucht, pausieren ihre KI-Funktionen bis zum neuen Zeitraum; das Tracking pausiert nie.",
       "noShare": "Keiner",
       "ofShare": "{percent} seines Anteils"
+    },
+    "scim": {
+      "lead": "Wenn jemand in Okta oder Microsoft Entra ID hinzukommt oder geht, folgt der Ansvisor-Zugang. Gruppen können Team und Rolle festlegen.",
+      "steps": {
+        "sso": "Verbinden Sie zuerst die Anmeldung mit Firmenkonto",
+        "ssoText": "SCIM fügt Personen hinzu, die sich dann über Ihr Unternehmen anmelden. Bitten Sie uns unter Anmeldung (SSO), sie zu verbinden.",
+        "openSso": "Anmeldung (SSO) öffnen",
+        "token": "Ein SCIM-Token erstellen",
+        "groups": "Gruppen Teams und Rollen zuordnen"
+      },
+      "connection": "Verbindung",
+      "active": "Aktiv",
+      "notSetUp": "Nicht eingerichtet",
+      "lastRequest": "Letzte Anfrage {time}",
+      "noRequestYet": "Noch keine Anfrage",
+      "endpoint": "SCIM-Endpunkt (Basis-URL)",
+      "copyEndpoint": "SCIM-Endpunkt kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen. Markieren und selbst kopieren.",
+      "token": "Token",
+      "tokenTip": "Wir speichern nur einen Fingerabdruck des Tokens, nie das Token selbst. Geht es verloren, ersetzen Sie es.",
+      "tokenTipReplace": "Beim Ersetzen funktioniert das alte sofort nicht mehr: Fügen Sie das neue in Ihrem Identitätsanbieter ein.",
+      "created": "Erstellt am {date}",
+      "createdBy": "Erstellt am {date} von {name}",
+      "replace": "Ersetzen",
+      "revoke": "Widerrufen",
+      "create": "Token erstellen",
+      "createHint": "Wird einmal angezeigt. Fügen Sie es in Ihrem Identitätsanbieter ein.",
+      "removed": "Wenn jemand in Ihrem Identitätsanbieter entfernt wird",
+      "removedText": "Der Zugang endet sofort. Arbeit, Kommentare und Verlauf bleiben erhalten.",
+      "removeAccess": "Zugang entfernen",
+      "confirmReplaceTitle": "SCIM-Token ersetzen?",
+      "confirmReplaceText": "Das aktuelle Token funktioniert sofort nicht mehr. Fügen Sie das neue in Ihrem Identitätsanbieter ein, sonst kann er bis dahin niemanden hinzufügen oder entfernen.",
+      "confirmRevokeTitle": "SCIM-Token widerrufen?",
+      "confirmRevokeText": "Ihr Identitätsanbieter kann hier niemanden mehr hinzufügen oder entfernen. Personen im Arbeitsbereich bleiben.",
+      "cancel": "Abbrechen",
+      "revoked": "SCIM-Token widerrufen",
+      "dialog": {
+        "title": "Ihr SCIM-Token",
+        "description": "Kopieren Sie es jetzt und fügen Sie es in Okta oder Microsoft Entra ID ein. Sie sehen es nicht noch einmal.",
+        "copy": "Token kopieren",
+        "scope": "Es gilt nur für diesen Arbeitsbereich und nur für SCIM.",
+        "keepTitle": "Bewahren Sie es wie ein Passwort auf",
+        "keepText": "Wer es hat, kann Personen in diesem Arbeitsbereich hinzufügen und entfernen. Wird es bekannt, ersetzen Sie es.",
+        "done": "Fertig"
+      },
+      "errors": {
+        "plan": "SCIM ist im Enterprise-Tarif enthalten.",
+        "no_sso": "Verbinden Sie zuerst die Anmeldung mit Firmenkonto.",
+        "failed": "Das SCIM-Token konnte nicht geändert werden. Versuchen Sie es erneut."
+      }
     },
     "teamErrors": {
       "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",

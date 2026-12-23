@@ -33,6 +33,13 @@ const ssoSettings = vi.hoisted(() => ({
   saveSsoSettings: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/sso-settings', () => ssoSettings);
+// Provisioning (SCIM, 00674): its tab shows on the same plans.
+const scimSettings = vi.hoisted(() => ({
+  getScimSettings: vi.fn(async (): Promise<unknown> => null),
+  createScimToken: vi.fn(),
+  revokeScimToken: vi.fn(),
+}));
+vi.mock('@/lib/actions/scim', () => scimSettings);
 // The roles read Team, roles & access's one table adds (owner, 2026-11-09),
 // and the roles' facts the Roles & permissions tab and the plan line read.
 const access = vi.hoisted(() => ({ listRoleMembers: vi.fn(), getChatAccess: vi.fn() }));
@@ -737,6 +744,34 @@ describe('TeamSection: company sign-in (00639)', () => {
     await render(false, true);
     const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
     expect(tabs.some((text) => text?.includes('SSO'))).toBe(false);
+  });
+});
+
+describe('TeamSection: provisioning (SCIM, 00674)', () => {
+  const tabs = () => [...document.querySelectorAll<HTMLElement>('[role="tab"]')];
+
+  it('shows Provisioning (SCIM) to an Admin of a plan with it, opening on ?view=scim', async () => {
+    scimSettings.getScimSettings.mockResolvedValue({
+      allowed: true,
+      ssoConnected: true,
+      token: null,
+    });
+    window.history.replaceState(null, '', '/dashboard/settings/roles-access?view=scim');
+    await render(false, true);
+    expect(tabs().some((el) => el.textContent === 'Provisioning (SCIM)')).toBe(true);
+    expect(document.querySelector('[data-slot="scim-connection"]')).not.toBeNull();
+  });
+
+  it('has no tab without the plan, and opens Members instead', async () => {
+    scimSettings.getScimSettings.mockResolvedValue({
+      allowed: false,
+      ssoConnected: false,
+      token: null,
+    });
+    window.history.replaceState(null, '', '/dashboard/settings/roles-access?view=scim');
+    await render(false, true);
+    expect(tabs().some((el) => el.textContent?.includes('SCIM'))).toBe(false);
+    expect(document.querySelector('[data-slot="scim"]')).toBeNull();
   });
 });
 

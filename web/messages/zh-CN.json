@@ -608,7 +608,8 @@
       "removeTags": "移除标签需要订阅方案",
       "addActions": "添加操作需要订阅方案",
       "setFrequency": "更改频率需要套餐",
-      "changeTeams": "更改团队需要订阅套餐"
+      "changeTeams": "更改团队需要订阅套餐",
+      "changeScim": "更改 SCIM 需要订阅套餐"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -22833,7 +22834,8 @@
       "members": "成员",
       "roles": "角色与权限",
       "requests": "申请",
-      "teams": "团队"
+      "teams": "团队",
+      "scim": "自动配置（SCIM）"
     },
     "chatSettings": "聊天",
     "brandsSection": {
@@ -23097,6 +23099,9 @@
           "team_deleted": "删除了一个团队",
           "member_team_joined": "将 {member} 加入了团队",
           "member_team_left": "将 {member} 移出了团队",
+          "scim_token_created": "创建了 SCIM 令牌",
+          "scim_token_replaced": "替换了 SCIM 令牌",
+          "scim_token_revoked": "撤销了 SCIM 令牌",
           "member_team_changed": "更改了成员的团队"
         },
         "brand": {
@@ -25177,6 +25182,57 @@
       "leadShare": "设置 AI 配额后，团队成员最多可使用工作区每月 AI 用量的这一部分。用完后，其 AI 功能将暂停，直到周期续期；追踪永不暂停。",
       "noShare": "无",
       "ofShare": "配额的 {percent}"
+    },
+    "scim": {
+      "lead": "当有人在 Okta 或 Microsoft Entra ID 中加入或离开时，其 Ansvisor 访问权限会随之变化。群组可以设置团队和角色。",
+      "steps": {
+        "sso": "请先连接公司账号登录",
+        "ssoText": "SCIM 添加的人员之后会通过贵公司登录。请在登录（SSO）中请我们为您连接。",
+        "openSso": "打开登录（SSO）",
+        "token": "创建 SCIM 令牌",
+        "groups": "将群组映射到团队和角色"
+      },
+      "connection": "连接",
+      "active": "已启用",
+      "notSetUp": "未设置",
+      "lastRequest": "最近请求：{time}",
+      "noRequestYet": "尚无请求",
+      "endpoint": "SCIM 端点（基础 URL）",
+      "copyEndpoint": "复制 SCIM 端点",
+      "copied": "已复制",
+      "copyFailed": "无法复制。请选中后自行复制。",
+      "token": "令牌",
+      "tokenTip": "我们只保存令牌的指纹，从不保存令牌本身。如果丢失，请替换。",
+      "tokenTipReplace": "替换后旧令牌立即失效：请将新令牌粘贴到您的身份提供商中。",
+      "created": "创建于 {date}",
+      "createdBy": "由 {name} 创建于 {date}",
+      "replace": "替换",
+      "revoke": "撤销",
+      "create": "创建令牌",
+      "createHint": "只显示一次。请将其粘贴到您的身份提供商中。",
+      "removed": "当有人在您的身份提供商中被移除时",
+      "removedText": "其访问权限立即结束。其工作、评论和历史记录会保留。",
+      "removeAccess": "移除访问权限",
+      "confirmReplaceTitle": "替换 SCIM 令牌？",
+      "confirmReplaceText": "当前令牌将立即失效。在您将新令牌粘贴到身份提供商之前，它无法添加或移除任何人。",
+      "confirmRevokeTitle": "撤销 SCIM 令牌？",
+      "confirmRevokeText": "您的身份提供商将无法再在这里添加或移除任何人。工作区中已有的人员会保留。",
+      "cancel": "取消",
+      "revoked": "SCIM 令牌已撤销",
+      "dialog": {
+        "title": "您的 SCIM 令牌",
+        "description": "请立即复制并粘贴到 Okta 或 Microsoft Entra ID 中。之后将无法再次查看。",
+        "copy": "复制令牌",
+        "scope": "它仅适用于此工作区，且仅用于 SCIM。",
+        "keepTitle": "请像密码一样保管",
+        "keepText": "任何持有它的人都可以在此工作区中添加和移除人员。如有泄露，请替换。",
+        "done": "完成"
+      },
+      "errors": {
+        "plan": "SCIM 包含在 Enterprise 套餐中。",
+        "no_sso": "请先连接公司账号登录。",
+        "failed": "无法更改 SCIM 令牌。请重试。"
+      }
     },
     "teamErrors": {
       "invalid_email": "请输入有效的电子邮件地址。",

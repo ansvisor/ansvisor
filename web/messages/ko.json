@@ -608,7 +608,8 @@
       "removeTags": "태그를 삭제하려면 플랜이 필요합니다",
       "addActions": "액션을 추가하려면 요금제가 필요합니다",
       "setFrequency": "빈도를 변경하려면 플랜이 필요합니다",
-      "changeTeams": "팀을 변경하려면 요금제가 필요합니다"
+      "changeTeams": "팀을 변경하려면 요금제가 필요합니다",
+      "changeScim": "SCIM을 변경하려면 요금제가 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -22860,7 +22861,8 @@
       "members": "멤버",
       "roles": "역할 및 권한",
       "requests": "요청",
-      "teams": "팀"
+      "teams": "팀",
+      "scim": "프로비저닝 (SCIM)"
     },
     "chatSettings": "채팅",
     "brandsSection": {
@@ -23124,6 +23126,9 @@
           "team_deleted": "팀을 삭제했습니다",
           "member_team_joined": "{member} 님을 팀에 추가했습니다",
           "member_team_left": "{member} 님을 팀에서 뺐습니다",
+          "scim_token_created": "SCIM 토큰을 만들었습니다",
+          "scim_token_replaced": "SCIM 토큰을 교체했습니다",
+          "scim_token_revoked": "SCIM 토큰을 해지했습니다",
           "member_team_changed": "구성원의 팀을 변경했습니다"
         },
         "brand": {
@@ -25204,6 +25209,57 @@
       "leadShare": "AI 할당량이 있는 팀의 구성원은 워크스페이스 월간 AI 사용량 중 그 비율까지 사용할 수 있습니다. 모두 사용하면 기간이 갱신될 때까지 AI 기능이 일시 중지되며, 추적은 중지되지 않습니다.",
       "noShare": "없음",
       "ofShare": "할당량의 {percent}"
+    },
+    "scim": {
+      "lead": "Okta나 Microsoft Entra ID에서 누군가 합류하거나 떠나면 Ansvisor 접근 권한도 그대로 따라갑니다. 그룹으로 팀과 역할을 정할 수 있습니다.",
+      "steps": {
+        "sso": "먼저 회사 계정 로그인을 연결하세요",
+        "ssoText": "SCIM은 회사를 통해 로그인할 사람을 추가합니다. 로그인 (SSO)에서 연결을 요청하세요.",
+        "openSso": "로그인 (SSO) 열기",
+        "token": "SCIM 토큰 만들기",
+        "groups": "그룹을 팀과 역할에 연결하기"
+      },
+      "connection": "연결",
+      "active": "활성",
+      "notSetUp": "설정되지 않음",
+      "lastRequest": "마지막 요청 {time}",
+      "noRequestYet": "아직 요청 없음",
+      "endpoint": "SCIM 엔드포인트 (기본 URL)",
+      "copyEndpoint": "SCIM 엔드포인트 복사",
+      "copied": "복사됨",
+      "copyFailed": "복사하지 못했습니다. 선택해서 직접 복사하세요.",
+      "token": "토큰",
+      "tokenTip": "토큰 자체가 아니라 지문만 보관합니다. 잃어버렸다면 교체하세요.",
+      "tokenTipReplace": "교체하면 이전 토큰은 즉시 중지됩니다. 새 토큰을 ID 공급자에 붙여 넣으세요.",
+      "created": "{date}에 생성",
+      "createdBy": "{date}에 {name}님이 생성",
+      "replace": "교체",
+      "revoke": "해지",
+      "create": "토큰 만들기",
+      "createHint": "한 번만 표시됩니다. ID 공급자에 붙여 넣으세요.",
+      "removed": "ID 공급자에서 누군가 제거되면",
+      "removedText": "접근 권한이 즉시 종료됩니다. 작업, 댓글, 기록은 남습니다.",
+      "removeAccess": "접근 권한 제거",
+      "confirmReplaceTitle": "SCIM 토큰을 교체할까요?",
+      "confirmReplaceText": "현재 토큰은 즉시 중지됩니다. 새 토큰을 ID 공급자에 붙여 넣을 때까지 아무도 추가하거나 제거할 수 없습니다.",
+      "confirmRevokeTitle": "SCIM 토큰을 해지할까요?",
+      "confirmRevokeText": "ID 공급자는 더 이상 여기에서 누구도 추가하거나 제거할 수 없습니다. 워크스페이스의 기존 사람들은 그대로 남습니다.",
+      "cancel": "취소",
+      "revoked": "SCIM 토큰이 해지되었습니다",
+      "dialog": {
+        "title": "SCIM 토큰",
+        "description": "지금 복사해 Okta 또는 Microsoft Entra ID에 붙여 넣으세요. 다시 볼 수 없습니다.",
+        "copy": "토큰 복사",
+        "scope": "이 워크스페이스의 SCIM에서만 작동합니다.",
+        "keepTitle": "비밀번호처럼 보관하세요",
+        "keepText": "이 토큰이 있으면 누구나 이 워크스페이스에서 사람을 추가하고 제거할 수 있습니다. 유출되면 교체하세요.",
+        "done": "완료"
+      },
+      "errors": {
+        "plan": "SCIM은 Enterprise 요금제에 포함됩니다.",
+        "no_sso": "먼저 회사 계정 로그인을 연결하세요.",
+        "failed": "SCIM 토큰을 변경하지 못했습니다. 다시 시도하세요."
+      }
     },
     "teamErrors": {
       "invalid_email": "유효한 이메일 주소를 입력해 주세요.",

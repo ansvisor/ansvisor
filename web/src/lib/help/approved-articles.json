@@ -7709,7 +7709,7 @@
         },
         {
           "heading": "What only admins do",
-          "text": "Only Admins change billing and the plan, invite people, change roles and remove people, and set Chat's rules and the AI provider keys. They can let Managers change menus in **Menu access**."
+          "text": "Only Admins change billing and the plan, invite people, change roles and remove people, and set Chat's rules and the AI provider keys. They can let Managers change menus in **Menu access**. On Enterprise, they also set up **Provisioning (SCIM)**, so your identity provider adds and removes people; see Provisioning (SCIM)."
         }
       ]
     },
