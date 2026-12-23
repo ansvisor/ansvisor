@@ -2336,15 +2336,29 @@ export default function PromptsPage() {
     view,
   ]);
 
+  // Suggestions' Export CSV: the Suggestions card sets it, with the list's
+  // filters, while it's open. It reads every open suggestion of the brand.
+  const suggestionsExport = useRef<(() => Promise<ExportTable>) | null>(null);
+  const onSuggestions = tab === 'all' && view === 'suggestions';
+  const canExportSuggestions = (listCounts.suggestions ?? 0) > 0;
+
   const handleExportCsv = useCallback(async () => {
-    if (!canExport) return;
+    const exportSuggestions = onSuggestions;
+    if (exportSuggestions ? !canExportSuggestions : !canExport) return;
+    const readTable = exportSuggestions ? suggestionsExport.current : exportTable;
+    if (!readTable) return;
 
     let table: ExportTable;
     try {
-      table = await exportTable();
+      table = await readTable();
     } catch (err) {
-      console.error('Failed to read the prompts for the export:', err);
-      toast.error(tPrompts('page.loadFailed'));
+      console.error(
+        `Failed to read the ${exportSuggestions ? 'suggestions' : 'prompts'} for the export:`,
+        err,
+      );
+      toast.error(
+        exportSuggestions ? tPrompts('suggestions.exportFailed') : tPrompts('page.loadFailed'),
+      );
       return;
     }
     const csv = toCsv(table.rows, table.headers);
@@ -2355,11 +2369,13 @@ export default function PromptsPage() {
     const slug = activeBrand?.slug ?? 'brand';
 
     link.href = url;
-    link.download = await exportFileName(`${slug}_prompts_${date}.csv`);
+    link.download = await exportFileName(
+      `${slug}_${exportSuggestions ? 'suggestions' : 'prompts'}_${date}.csv`,
+    );
     link.click();
 
     URL.revokeObjectURL(url);
-  }, [activeBrand?.slug, canExport, exportTable, tPrompts]);
+  }, [activeBrand?.slug, canExport, canExportSuggestions, exportTable, onSuggestions, tPrompts]);
 
   // Chat's side panel sees the page (W1-08): its range, its location where
   // the tab reads one, and a tracked prompt the brand doesn't show up for
@@ -2488,7 +2504,11 @@ export default function PromptsPage() {
               />
             )}
             {tab === 'all' && (
-              <PromptsExportButton onExport={handleExportCsv} disabled={!canExport} />
+              <PromptsExportButton
+                onExport={handleExportCsv}
+                disabled={onSuggestions ? !canExportSuggestions : !canExport}
+                reason={onSuggestions ? tPrompts('suggestions.exportHint') : undefined}
+              />
             )}
             {tab === 'all' && (
               <PromptsMoreMenu
@@ -2527,6 +2547,7 @@ export default function PromptsPage() {
                   onAccepted={reloadAfterChange}
                   onAddTopic={addTopicInPlace}
                   onCountChange={(count) => listCounts.report('suggestions', count)}
+                  exportRef={suggestionsExport}
                   limitActions={
                     locationQuota ? (
                       <PlanLimitButtons
