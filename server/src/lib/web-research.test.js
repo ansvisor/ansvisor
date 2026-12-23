@@ -922,3 +922,153 @@ describe('TinyFish research', () => {
     expect(state.fetch.mock.calls[0][1].headers['X-API-Key']).toBe('tf_test');
   });
 });
+
+describe('SearchApi research', () => {
+  const SEARCHAPI_RESULTS = {
+    search_metadata: { status: 'Success' },
+    organic_results: [
+      { position: 1, title: 'A', link: 'https://a', domain: 'a', snippet: 'a' },
+      { position: 2, title: 'B', link: 'https://b', domain: 'b', snippet: 'b' },
+    ],
+  };
+  /** The chain is SearchApi alone, so a failure ends in the provider's own tool. */
+  const research = async (answer) => {
+    state.generateText
+      .mockResolvedValueOnce({ text: 'aeo tools & brands' })
+      .mockResolvedValueOnce({ text: 'the synthesis', sources: [] });
+    if (answer) state.fetch.mockResolvedValueOnce(answer);
+    return webResearch('google/gemini-3-flash', 'research this');
+  };
+  const ok = (body) => ({ ok: true, json: async () => body });
+  const lastPrompt = () => state.generateText.mock.calls[1][0].prompt;
+
+  beforeEach(() => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'searchapi');
+    vi.stubEnv('SEARCHAPI_API_KEY', 'sa_test');
+  });
+
+  it('carries the search with SearchApi when it is named and keyed', async () => {
+    const out = await research(ok(SEARCHAPI_RESULTS));
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
+    expect(state.fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = state.fetch.mock.calls[0];
+    expect(url).toBe(
+      'https://www.searchapi.io/api/v1/search?engine=google&q=aeo+tools+%26+brands&gl=us&hl=en',
+    );
+    expect(init.method).toBeUndefined();
+    expect(init.headers).toEqual({ Authorization: 'Bearer sa_test' });
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.redirect).toBe('error');
+    expect(lastPrompt()).toContain('[A](https://a)\na');
+    expect(lastPrompt()).toContain('[B](https://b)\nb');
+  });
+
+  it('sends WEB_RESEARCH_COUNTRY to SearchApi as a lower-case gl, in English', async () => {
+    vi.stubEnv('WEB_RESEARCH_COUNTRY', ' BR ');
+    await research(ok(SEARCHAPI_RESULTS));
+
+    const url = new URL(state.fetch.mock.calls[0][0]);
+    expect(url.searchParams.get('gl')).toBe('br');
+    expect(url.searchParams.get('hl')).toBe('en');
+  });
+
+  it('names the site of a Google redirect in the title, and only there', async () => {
+    const goto = 'https://www.google.com/goto?url=x';
+    await research(
+      ok({
+        organic_results: [
+          { title: 'Hidden', link: goto, domain: 'hidden.example', snippet: 'h' },
+          { title: 'Unknown', link: goto, snippet: 'u' },
+          { title: 'Odd', link: goto, domain: { a: 1 }, snippet: 'o' },
+          { title: 'Direct', link: 'https://direct.example/goto', domain: 'direct.example' },
+          { title: 'Own', link: 'https://www.google.com/maps', domain: 'google.com' },
+          { title: 'Lookalike', link: 'https://notgoogle.com/goto', domain: 'notgoogle.com' },
+        ],
+      }),
+    );
+
+    expect(lastPrompt()).toContain(`[Hidden (hidden.example)](${goto})\nh`);
+    expect(lastPrompt()).toContain(`[Unknown](${goto})\nu`);
+    expect(lastPrompt()).toContain(`[Odd](${goto})\no`);
+    expect(lastPrompt()).toContain('[Direct](https://direct.example/goto)\n');
+    expect(lastPrompt()).toContain('[Own](https://www.google.com/maps)\n');
+    expect(lastPrompt()).toContain('[Lookalike](https://notgoogle.com/goto)\n');
+  });
+
+  it('drops SearchApi rows without a usable link and sends at most 8', async () => {
+    const out = await research(
+      ok({
+        organic_results: [
+          null,
+          'row',
+          { title: 'x', link: 42 },
+          { title: 'y' },
+          { title: 'j', link: 'javascript:alert(1)' },
+          { title: 'c', link: 'https://u:p@c.example' },
+          { title: 'c', link: 'https://u@c.example' },
+          { title: 'c', link: 'https://:p@c.example' },
+          { title: null, link: 'https://z', snippet: null },
+          ...Array.from({ length: 9 }, (_, i) => ({
+            title: `T${i}`,
+            link: `https://r${i}.example`,
+          })),
+        ],
+      }),
+    );
+
+    expect(out.sources).toBe(8);
+    expect(lastPrompt()).toContain('[](https://z)\n');
+    expect(lastPrompt()).toContain('r6.example');
+    expect(lastPrompt()).not.toContain('r7.example');
+    expect(lastPrompt()).not.toContain('javascript:');
+    expect(lastPrompt()).not.toContain('c.example');
+  });
+
+  it.each([
+    ['HTTP 401', { ok: false, status: 401 }, 'SearchApi search HTTP 401'],
+    [
+      'no matches',
+      ok({ search_metadata: {}, error: "Google didn't return any results." }),
+      'SearchApi returned no results',
+    ],
+    ['an empty answer', ok({ search_metadata: {} }), 'SearchApi returned no results'],
+    ['another error on a 200', ok({ error: 'PAYLOAD' }), 'SearchApi reported an error'],
+    [
+      'a body that is not JSON',
+      { ok: true, json: async () => JSON.parse('PAYLOAD') },
+      'SearchApi returned invalid JSON',
+    ],
+  ])('logs %s from SearchApi and falls through', async (_, answer, err) => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'searchapi,tavily');
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    state.fetch.mockResolvedValueOnce(answer).mockResolvedValueOnce(ok(TAVILY_RESULTS));
+
+    const out = await research();
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
+    expect(state.fetch).toHaveBeenCalledTimes(2);
+    expect(logger.warn).toHaveBeenCalledWith({ err }, 'searchapi research failed; falling back');
+  });
+
+  it.each([
+    ['   ', 'SEARCHAPI_API_KEY is blank'],
+    ['sa_se\ncret', 'SEARCHAPI_API_KEY has invalid characters'],
+  ])('refuses the SearchApi key %j without a request or an echo', async (key, err) => {
+    vi.stubEnv('SEARCHAPI_API_KEY', key);
+    await research();
+
+    expect(state.fetch).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalledWith({ err }, 'searchapi research failed; falling back');
+    expect(JSON.stringify(vi.mocked(logger.warn).mock.calls)).not.toContain('cret');
+  });
+
+  it('skips searchapi without its key and trims a padded one', async () => {
+    vi.stubEnv('SEARCHAPI_API_KEY', '');
+    expect(serpProviderOrder()).toEqual([]);
+
+    vi.stubEnv('SEARCHAPI_API_KEY', '  sa_test\n');
+    await research(ok(SEARCHAPI_RESULTS));
+    expect(state.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer sa_test');
+  });
+});
