@@ -81,7 +81,7 @@ describe('planFactsFromOrgRow on the cloud', () => {
     }
   });
 
-  it("gives an agency contract plan (00618) Growth's features and Chat caps, no step up", () => {
+  it("gives an agency contract plan (00618) Growth's features with custom roles, Growth's Chat caps, no step up", () => {
     const agency = planFactsFromOrgRow({
       plan: 'enterprise',
       subscription_status: 'active',
@@ -94,7 +94,7 @@ describe('planFactsFromOrgRow on the cloud', () => {
       contractPlan: 'agency_25',
       nextPlan: null,
     });
-    expect(agency.features).toEqual(PLANS.growth.limits.features);
+    expect(agency.features).toEqual([...PLANS.growth.limits.features, 'custom_roles']);
     expect(agency.limits.maxBrands).toBe(25);
     expect(capsPlanId(agency)).toBe('growth');
     expect(capsPlanId(growth)).toBe('growth');
