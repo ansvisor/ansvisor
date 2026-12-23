@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { McpAuthContext } from '@/lib/mcp-auth';
+import type { Permission } from '@/lib/permissions';
 import type { UserRole } from '@/types';
 
 /**
@@ -48,14 +49,41 @@ export class RoleRequiredError extends Error {
   }
 }
 
-/** Refuse the call unless the connection's user has one of `roles`. */
-export function requireRole(auth: Pick<McpAuthContext, 'role'>, roles: readonly UserRole[]): void {
-  if (!auth.role || !roles.includes(auth.role)) throw new RoleRequiredError(roles, auth.role);
+/**
+ * A call the connection's user's custom role (00670, #3649) doesn't allow,
+ * though their built-in role would. A RoleRequiredError, so it answers the
+ * same way (a tool error, or 403 role_required).
+ */
+export class PermissionRequiredError extends RoleRequiredError {
+  constructor(permission: Permission) {
+    super(MANAGER_ROLES, null);
+    this.message = `This connection's user has a custom role without the "${permission}" permission: ask an admin of the organization to do it, or to change the role.`;
+    this.name = 'PermissionRequiredError';
+  }
 }
 
-/** Refuse the call unless the connection's user is an admin or a manager. */
-export function requireManager(auth: Pick<McpAuthContext, 'role'>): void {
-  requireRole(auth, MANAGER_ROLES);
+/**
+ * Refuse the call unless the connection's user has one of `roles` and, when
+ * they hold a custom role, its `permission` too. A custom role only narrows
+ * its base, so the role rule comes first.
+ */
+export function requireRole(
+  auth: Pick<McpAuthContext, 'role' | 'permissions'>,
+  roles: readonly UserRole[],
+  permission?: Permission,
+): void {
+  if (!auth.role || !roles.includes(auth.role)) throw new RoleRequiredError(roles, auth.role);
+  if (permission && auth.permissions && !auth.permissions.includes(permission)) {
+    throw new PermissionRequiredError(permission);
+  }
+}
+
+/** Refuse the call unless the connection's user is an admin or a manager (with `permission`, as requireRole). */
+export function requireManager(
+  auth: Pick<McpAuthContext, 'role' | 'permissions'>,
+  permission?: Permission,
+): void {
+  requireRole(auth, MANAGER_ROLES, permission);
 }
 
 /** The REST routes' answer to a call refused for the role. */

@@ -36,7 +36,8 @@ router.post('/:id/send', async (req, res) => {
     return res.status(400).json({ success: false, message: 'Invalid request' });
   }
   try {
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, ONLY_MANAGERS))) return undefined;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, ONLY_MANAGERS, 'publish')))
+      return undefined;
     return answer(res, await sendOutsideEmail({ userId: req.user.id, id: req.params.id }));
   } catch (err) {
     req.log.error({ err }, 'outside e-mail send failed');
@@ -49,7 +50,8 @@ router.post('/:id/cancel', async (req, res) => {
     return res.status(400).json({ success: false, message: 'Invalid request' });
   }
   try {
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, ONLY_MANAGERS))) return undefined;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, ONLY_MANAGERS, 'publish')))
+      return undefined;
     return answer(res, await cancelOutsideEmail({ userId: req.user.id, id: req.params.id }));
   } catch (err) {
     req.log.error({ err }, 'outside e-mail cancel failed');

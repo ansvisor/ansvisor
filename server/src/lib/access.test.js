@@ -31,6 +31,8 @@ const state = vi.hoisted(() => ({
   brandsError: null,
   reads: [],
   filters: [],
+  rpcs: [],
+  hasPermission: true,
 }));
 
 /** The rows a read's filters keep: each `eq`/`in` as the database applies it. */
@@ -42,6 +44,10 @@ vi.mock('./logger.js', () => ({ logger, default: logger }));
 
 vi.mock('../config/supabase.js', () => ({
   default: {
+    rpc: async (fn, args) => (
+      state.rpcs.push([fn, args]),
+      { data: state.hasPermission, error: null }
+    ),
     from: (table) => {
       let selected = '';
       const where = [];
@@ -145,6 +151,8 @@ const profileReads = () => state.reads.filter(([table]) => table === 'profiles')
 const grantReads = () => state.reads.filter(([table]) => table === 'member_brands').length;
 
 beforeEach(() => {
+  state.rpcs = [];
+  state.hasPermission = true;
   state.brand = { id: 'b1', organization_id: 'org-1', is_demo: false };
   state.brandError = null;
   state.brands = [];
@@ -459,6 +467,35 @@ describe('assertRole', () => {
   it('fails, not refuses, when the profile cannot be read', async () => {
     state.profileError = { message: 'connection reset' };
     await expect(assertRole('u1', MANAGER_ROLES, 'No.')).rejects.toThrow('connection reset');
+  });
+  it('asks nothing more of someone without a custom role (00670)', async () => {
+    state.hasPermission = false;
+    await expect(assertRole('u1', MANAGER_ROLES, 'No.', 'prompts')).resolves.toBe('manager');
+    expect(state.rpcs).toEqual([]);
+  });
+
+  it("refuses a custom role without the permission, asking the database's rule", async () => {
+    state.profile = { role: 'manager', custom_role_id: 'r1' };
+    state.hasPermission = false;
+    await expect(assertRole('u1', MANAGER_ROLES, 'No.', 'tracking')).rejects.toMatchObject({
+      message: 'No.',
+      status: 403,
+      code: 'forbidden',
+    });
+    expect(state.rpcs).toEqual([['has_permission', { p_permission: 'tracking', p_user_id: 'u1' }]]);
+  });
+
+  it('lets a custom role with the permission through', async () => {
+    state.profile = { role: 'manager', custom_role_id: 'r1' };
+    await expect(assertRole('u1', MANAGER_ROLES, 'No.', 'tracking')).resolves.toBe('manager');
+  });
+
+  it('keeps the role rule first: a custom role never widens its base', async () => {
+    state.profile = { role: 'analyst', custom_role_id: 'r1' };
+    await expect(assertRole('u1', MANAGER_ROLES, 'No.', 'daily')).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(state.rpcs).toEqual([]);
   });
 });
 

@@ -32,7 +32,7 @@ const admin = supabaseAdmin as unknown as TopicClient & CompetitorClient & Promp
 
 async function allowed(auth: McpAuthContext, brandId: string): Promise<boolean> {
   if (!auth.organizationId) return false;
-  requireManager(auth);
+  requireManager(auth, 'prompts');
   return brandAllowed(auth, brandId);
 }
 
@@ -56,7 +56,7 @@ export async function renameTopicFor(
   params: { topicId: string; name: string },
 ) {
   if (!auth.organizationId) return null;
-  requireManager(auth);
+  requireManager(auth, 'prompts');
   const topic = await readActiveTopic(admin, params.topicId);
   if (!topic || !(await brandAllowed(auth, topic.brand_id))) return null;
   return answer(await renameTopicWith(admin, topic.id, params.name));

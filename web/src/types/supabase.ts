@@ -11129,6 +11129,10 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: Json
       }
+      custom_role_denies: {
+        Args: { p_permission: string }
+        Returns: boolean
+      }
       finish_agent_go_live: {
         Args: {
           p_delivery_id?: string

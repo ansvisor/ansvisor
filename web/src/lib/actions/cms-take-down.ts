@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { API_BASE_URL } from '@/config/api';
 import type { PublishCmsTarget } from '@/lib/actions/cms-send';
 import { unpublishDraftWork } from '@/lib/content/action-drafts';
+import { signedInHasPermission } from '@/lib/signed-in-permission';
 import { createClient } from '@/lib/supabase/server';
 
 export type TakeDownDraftResult =
@@ -60,12 +61,18 @@ async function takeDown(id: string): Promise<TakeDownDraftResult> {
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, reason: 'forbidden_role', message: 'Sign in again.' };
   const [{ data: profile, error: profileError }, { data: draft, error }] = await Promise.all([
-    supabase.from('profiles').select('role').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('role, custom_role_id').eq('id', user.id).maybeSingle(),
     supabase.from('content_drafts').select('id, brand_id, action_id').eq('id', id).maybeSingle(),
   ]);
   if (profileError) throw new Error(profileError.message);
   if (error) throw new Error(error.message);
-  if (profile?.role !== 'admin' && profile?.role !== 'manager') {
+  if (
+    (profile?.role !== 'admin' && profile?.role !== 'manager') ||
+    // A custom role on the Manager base without publishing (00670).
+    (profile.role === 'manager' &&
+      profile.custom_role_id &&
+      !(await signedInHasPermission(supabase, 'publish')))
+  ) {
     return {
       ok: false,
       reason: 'forbidden_role',

@@ -108,6 +108,7 @@ describe('regenerateTasks', () => {
       'u1',
       ['admin', 'manager'],
       'Only admins and managers can write the tasks again.',
+      'ai',
     );
     expect(writeTasksForAction).not.toHaveBeenCalled();
   });
@@ -217,6 +218,7 @@ describe('sendTask', () => {
       'u1',
       ['admin', 'manager'],
       'Only admins and managers can send tasks to the webhook.',
+      'publish',
     );
     expect(sendTaskToWebhook).not.toHaveBeenCalled();
 

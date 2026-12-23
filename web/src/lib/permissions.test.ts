@@ -191,3 +191,66 @@ describe('permissions', () => {
     expect(isCustomRoleBase('agency_partner')).toBe(false);
   });
 });
+
+describe('00671', () => {
+  const file71 = readdirSync(dir).find((name) => name.startsWith('00671_'));
+  if (!file71) throw new Error('no migration 00671');
+  const SQL71 = readFileSync(`${dir}/${file71}`, 'utf8')
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+  it('adds functions and triggers only, no backfill', () => {
+    expect(SQL71.replace(/\$\$.*?\$\$/g, '')).not.toMatch(
+      /\b(?:insert into|update public|delete from|truncate|alter table)\b/,
+    );
+  });
+
+  it('asks only about someone who holds a custom role, never the server', () => {
+    const start = SQL71.indexOf('create or replace function public.custom_role_denies(');
+    const fn = SQL71.slice(start, SQL71.indexOf('$$;', start));
+    expect(fn).toContain('auth.uid() is not null');
+    expect(fn).toContain("coalesce(auth.role(), '') <> 'service_role'");
+    expect(fn).toContain('p.id = auth.uid() and p.custom_role_id is not null');
+    expect(fn).toContain('not public.has_permission(p_permission)');
+    expect(SQL71).toContain(
+      'grant execute on function public.custom_role_denies(text) to anon, authenticated, service_role;',
+    );
+    // Only the person's own statement: a cascade follows a write already allowed.
+    expect(SQL71).toContain('if pg_catalog.pg_trigger_depth() > 1 then return null;');
+  });
+
+  it("holds each table's writes to its permission, once a statement", () => {
+    const held = (table: string, permission: string) =>
+      new RegExp(
+        `create trigger \\w+ before [a-z ]+ on public\\.${table} for each statement execute function public\\.enforce_custom_role_permission\\('${permission}'\\);`,
+      );
+    for (const table of [
+      'prompts',
+      'prompt_sets',
+      'topics',
+      'competitors',
+      'prompt_target_urls',
+      'prompt_notes',
+    ]) {
+      expect(SQL71).toMatch(held(table, 'prompts'));
+    }
+    for (const table of ['content_opportunities', 'content_plan_marks', 'content_drafts']) {
+      expect(SQL71).toMatch(held(table, 'drafts'));
+    }
+    for (const table of [
+      'actions',
+      'action_tasks',
+      'action_events',
+      'content_drafts',
+      'content_draft_sources',
+      'content_draft_inputs',
+    ]) {
+      expect(SQL71).toMatch(held(table, 'daily'));
+    }
+    // Every permission named is one of v1.
+    for (const [, permission] of SQL71.matchAll(/enforce_custom_role_permission\('([a-z_]+)'\)/g)) {
+      expect(isPermission(permission)).toBe(true);
+    }
+  });
+});
