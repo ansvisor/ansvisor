@@ -264,6 +264,7 @@ import {
   loadLocationMatrix,
 } from './_location-matrix';
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
+import { FindReplaceDialog } from './_find-replace-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
@@ -4095,6 +4096,7 @@ function AllPromptsTab({
   }>({ open: false, preset: null });
   // Add or remove custom tags on the selected prompts (#2378), from the bulk
   // bar; each opener is guarded, as the locations dialog's.
+  const [replacing, setReplacing] = useState(false);
   const [bulkTags, setBulkTags] = useState<{
     open: boolean;
     preset: BulkTagsPreset | null;
@@ -5210,6 +5212,7 @@ function AllPromptsTab({
               () => setAddLocations({ open: true, preset: { mode: 'remove' } }),
               { action: tActions('removeLocations') },
             )}
+            onReplace={guard(() => setReplacing(true), { action: tActions('editPrompts') })}
             onAddTags={guard(() => setBulkTags({ open: true, preset: { mode: 'add' } }), {
               action: tActions('changeTags'),
             })}
@@ -5976,6 +5979,14 @@ function AllPromptsTab({
               onChanged();
             }}
           />
+          {replacing && (
+            <FindReplaceDialog
+              selected={selectedPrompts}
+              existing={server ? server.summary.texts : rosterRows.map((p) => p.text)}
+              onClose={() => setReplacing(false)}
+              onDone={onChanged}
+            />
+          )}
           <BulkTagsDialog
             open={bulkTags.open}
             onOpenChange={(open) => setBulkTags((prev) => ({ ...prev, open }))}

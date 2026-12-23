@@ -19455,6 +19455,22 @@
       "hideFanout": "Ukryj fan-out dla „{prompt}”",
       "toggleColumn": "Pokaż fan-out"
     },
+    "findReplace": {
+      "title": "Znajdź i zamień",
+      "description": "Podgląd zmian w wybranych Promptach. Zostaw pole Zamień puste, aby usunąć pasujący tekst.",
+      "find": "Znajdź",
+      "replace": "Zamień",
+      "matchCase": "Uwzględniaj wielkość liter",
+      "wholeWord": "Całe słowo",
+      "none": "Brak zmian do podglądu.",
+      "invalid": "Pominięto. Użyj od 1 do {max} znaków.",
+      "duplicate": "Pominięto. Ten Prompt już istnieje lub pokrywa się z inną zmianą.",
+      "cancel": "Anuluj",
+      "apply": "Zastosuj ({count})",
+      "saving": "Zapisywanie…",
+      "failed": "Zapisano {saved}. Nie udało się zaktualizować {failed}.",
+      "saved": "Zaktualizowano {saved, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}."
+    },
     "bulkTags": {
       "bulkButton": "Tagi",
       "bulkAdd": "Dodaj tagi",

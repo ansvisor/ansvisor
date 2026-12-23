@@ -19446,6 +19446,22 @@
       "hideFanout": "إخفاء fan-out لـ \"{prompt}\"",
       "toggleColumn": "عرض التوسيع"
     },
+    "findReplace": {
+      "title": "بحث واستبدال",
+      "description": "عاين التعديلات على الـ Prompts المحددة. اترك حقل الاستبدال فارغًا لحذف النص المطابق.",
+      "find": "بحث",
+      "replace": "استبدال",
+      "matchCase": "مطابقة حالة الأحرف",
+      "wholeWord": "الكلمة كاملة",
+      "none": "لا توجد تغييرات للمعاينة.",
+      "invalid": "تم التخطي. استخدم من 1 إلى {max} حرفًا.",
+      "duplicate": "تم التخطي. هذا الـ Prompt موجود بالفعل أو يطابق تعديلاً آخر.",
+      "cancel": "إلغاء",
+      "apply": "تطبيق ({count})",
+      "saving": "جارٍ الحفظ…",
+      "failed": "تم حفظ {saved}. تعذّر تحديث {failed}.",
+      "saved": "تم تحديث {saved, plural, zero {# Prompt} one {Prompt واحد} two {اثنين من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}."
+    },
     "bulkTags": {
       "bulkButton": "الوسوم",
       "bulkAdd": "إضافة وسوم",

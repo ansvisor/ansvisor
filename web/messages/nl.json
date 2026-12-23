@@ -19461,6 +19461,22 @@
       "hideFanout": "Fan-out verbergen voor \"{prompt}\"",
       "toggleColumn": "Fan-out tonen"
     },
+    "findReplace": {
+      "title": "Zoeken en vervangen",
+      "description": "Bekijk de wijzigingen in de geselecteerde Prompts vooraf. Laat Vervangen leeg om overeenkomende tekst te verwijderen.",
+      "find": "Zoeken",
+      "replace": "Vervangen",
+      "matchCase": "Hoofdlettergevoelig",
+      "wholeWord": "Heel woord",
+      "none": "Geen wijzigingen om te tonen.",
+      "invalid": "Overgeslagen. Gebruik 1 tot {max} tekens.",
+      "duplicate": "Overgeslagen. Deze Prompt bestaat al of komt overeen met een andere wijziging.",
+      "cancel": "Annuleren",
+      "apply": "Toepassen ({count})",
+      "saving": "Opslaan…",
+      "failed": "{saved} opgeslagen. {failed} konden niet worden bijgewerkt.",
+      "saved": "{saved, plural, one {# Prompt bijgewerkt} other {# Prompts bijgewerkt}}."
+    },
     "bulkTags": {
       "bulkButton": "Tags",
       "bulkAdd": "Tags toevoegen",

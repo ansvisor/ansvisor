@@ -19312,6 +19312,22 @@
       "hideFanout": "Hide fan-out for \"{prompt}\"",
       "toggleColumn": "Show fan-out"
     },
+    "findReplace": {
+      "title": "Find and replace",
+      "description": "Preview edits to selected prompts. Leave Replace empty to remove matching text.",
+      "find": "Find",
+      "replace": "Replace",
+      "matchCase": "Match case",
+      "wholeWord": "Whole word",
+      "none": "No changes to preview.",
+      "invalid": "Skipped. Use 1 to {max} characters.",
+      "duplicate": "Skipped. This prompt already exists or matches another edit.",
+      "cancel": "Cancel",
+      "apply": "Apply ({count})",
+      "saving": "Saving…",
+      "failed": "Saved {saved}. Could not update {failed}.",
+      "saved": "Updated {saved, plural, one {# prompt} other {# prompts}}."
+    },
     "bulkTags": {
       "bulkButton": "Tags",
       "bulkAdd": "Add tags",

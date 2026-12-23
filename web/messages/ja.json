@@ -19460,6 +19460,22 @@
       "hideFanout": "「{prompt}」のfan-outを非表示",
       "toggleColumn": "ファンアウトを表示"
     },
+    "findReplace": {
+      "title": "検索と置換",
+      "description": "選択したPromptへの変更をプレビューします。一致するテキストを削除するには、置換を空欄のままにしてください。",
+      "find": "検索",
+      "replace": "置換",
+      "matchCase": "大文字と小文字を区別",
+      "wholeWord": "単語単位",
+      "none": "プレビューする変更はありません。",
+      "invalid": "スキップしました。1〜{max}文字にしてください。",
+      "duplicate": "スキップしました。このPromptはすでに存在するか、別の変更と重複しています。",
+      "cancel": "キャンセル",
+      "apply": "適用（{count}）",
+      "saving": "保存中…",
+      "failed": "{saved}件を保存しました。{failed}件を更新できませんでした。",
+      "saved": "{saved}件のPromptを更新しました。"
+    },
     "bulkTags": {
       "bulkButton": "タグ",
       "bulkAdd": "タグを追加",

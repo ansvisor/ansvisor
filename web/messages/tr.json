@@ -19578,6 +19578,22 @@
       "hideFanout": "\"{prompt}\" için fan-out'u gizle",
       "toggleColumn": "Fan-out'u göster"
     },
+    "findReplace": {
+      "title": "Bul ve değiştir",
+      "description": "Seçilen prompt'lardaki düzenlemeleri önizleyin. Eşleşen metni silmek için Değiştir alanını boş bırakın.",
+      "find": "Bul",
+      "replace": "Değiştir",
+      "matchCase": "Büyük/küçük harf eşleştir",
+      "wholeWord": "Tam sözcük",
+      "none": "Önizlenecek değişiklik yok.",
+      "invalid": "Atlandı. 1 ile {max} karakter arası kullanın.",
+      "duplicate": "Atlandı. Bu prompt zaten var ya da başka bir düzenlemeyle aynı.",
+      "cancel": "İptal",
+      "apply": "Uygula ({count})",
+      "saving": "Kaydediliyor…",
+      "failed": "{saved} kaydedildi. {failed} güncellenemedi.",
+      "saved": "{saved, plural, one {# prompt} other {# prompt}} güncellendi."
+    },
     "bulkTags": {
       "bulkButton": "Etiketler",
       "bulkAdd": "Etiket ekle",
