@@ -5,6 +5,7 @@ import {
   countBrandMentions,
   parseResponse,
   mentionExcerpt,
+  ownCitationPosition,
   rescoreForSentiment,
   sentimentBonus,
   unanalysedSentiment,
@@ -669,5 +670,91 @@ describe("the brand's other names (00575)", () => {
     const text = 'Acme is great. Visit acme.com. ACME again.';
     expect(countBrandMentions(text, brand)).toBe(4);
     expect(countBrandMentions(text, { ...brand, aliases: [] })).toBe(4);
+  });
+
+  describe('ownCitationPosition (#3646)', () => {
+    const domains = ['acme.com'];
+    const cite = (url) => ({ url, title: '' });
+
+    it('is the 1-based rank of the first source on the brand domains', () => {
+      expect(
+        ownCitationPosition(
+          [cite('https://a.com/x'), cite('https://b.org/y'), cite('https://acme.com/z')],
+          domains,
+        ),
+      ).toBe(3);
+      expect(ownCitationPosition([cite('https://www.acme.com/')], domains)).toBe(1);
+    });
+
+    it('is null when the answer cites none of them, or has no sources', () => {
+      expect(ownCitationPosition([cite('https://a.com/x')], domains)).toBeNull();
+      expect(ownCitationPosition([], domains)).toBeNull();
+      expect(ownCitationPosition(undefined, domains)).toBeNull();
+      expect(ownCitationPosition([cite('https://acme.com/')], [])).toBeNull();
+    });
+
+    it('counts a page cited twice once, at its first place', () => {
+      expect(
+        ownCitationPosition(
+          [
+            cite('https://a.com/x'),
+            cite('https://www.a.com/x/'),
+            cite('https://a.com/x#part'),
+            cite('https://acme.com/z'),
+          ],
+          domains,
+        ),
+      ).toBe(2);
+    });
+
+    it('takes the first of several brand pages, and its subdomains', () => {
+      expect(
+        ownCitationPosition(
+          [cite('https://a.com'), cite('https://blog.acme.com/p'), cite('https://acme.com/')],
+          domains,
+        ),
+      ).toBe(2);
+      expect(
+        ownCitationPosition(
+          [cite('https://shop.acme.com/1'), cite('https://acme.com/2')],
+          ['acme.com', 'acme.de'],
+        ),
+      ).toBe(1);
+    });
+
+    it("keeps the provider's order for sources at the same spot (ties)", () => {
+      const tied = [
+        { url: 'https://a.com/1', startIndex: 10, endIndex: 20 },
+        { url: 'https://acme.com/1', startIndex: 10, endIndex: 20 },
+      ];
+      expect(ownCitationPosition(tied, domains)).toBe(2);
+    });
+
+    it("skips entries with no URL, and ignores the domain in another site's path", () => {
+      expect(
+        ownCitationPosition(
+          [
+            { title: 'no url' },
+            cite(''),
+            cite('https://a.com/?ref=acme.com'),
+            cite('https://acme.com'),
+          ],
+          domains,
+        ),
+      ).toBe(2);
+    });
+
+    it('is set exactly when parseResponse counts a citation', () => {
+      const brand = { brandName: 'Acme', domains };
+      const cited = parseResponse(
+        { text: 'See sources.', citations: [cite('https://a.com'), cite('https://acme.com/p')] },
+        brand,
+      );
+      expect(cited.citationCount).toBe(1);
+      expect(cited.citationPosition).toBe(2);
+      const uncited = parseResponse({ text: 'x', citations: [cite('https://a.com')] }, brand);
+      expect(uncited.citationCount).toBe(0);
+      expect(uncited.citationPosition).toBeNull();
+    });
   });
 });

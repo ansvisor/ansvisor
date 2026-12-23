@@ -46,6 +46,8 @@ import {
   type PromptVisibilitySummary,
 } from '@/lib/actions/tracking';
 import { POSITION_PLATFORMS, platformAccess } from '@/lib/prompt-positions';
+import { citationPositionsByPrompt, type CitationPositionSummary } from '@/lib/citation-position';
+import { readCitationPositions } from '@/lib/citation-position-read';
 import {
   buildPositionCell,
   previousWindow,
@@ -2191,6 +2193,41 @@ export async function getPromptPlatformFigures(
     current: record(current),
     previous: record(previous),
   };
+}
+
+/**
+ * Tracked Prompts' Citation position column (#3646): each prompt's average
+ * rank of the brand's first source among its answers' sources, over the
+ * table's window and location, with the change against the period of the
+ * same length before, and per platform. Only the platforms the plan
+ * includes count, as in Positions. Read when the column shows, through the
+ * member's session: the function checks brand access.
+ */
+export async function getPromptCitationPositions(
+  brandId: string,
+  opts?: { days?: number; from?: string; to?: string; region?: string },
+): Promise<Record<string, CitationPositionSummary>> {
+  if (!z.guid().safeParse(brandId).success) throw new Error('invalid');
+  const days = opts?.days ?? DEFAULT_PROMPT_RANGE_DAYS;
+  const window = {
+    from: opts?.from ?? new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString(),
+    to: opts?.to,
+  };
+  const before = previousWindow(window);
+  const supabase = await dbClient();
+  const [included, rows] = await Promise.all([
+    includedPositionPlatforms(brandId),
+    readCitationPositions(supabase, {
+      brandId,
+      from: window.from,
+      to: window.to ?? new Date().toISOString(),
+      prevFrom: before.from,
+      regions: opts?.region ? [opts.region] : null,
+      byPrompt: true,
+    }),
+  ]);
+  if (!included) return {};
+  return citationPositionsByPrompt(rows, new Set(included.map((p) => p.id)));
 }
 
 /**

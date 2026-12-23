@@ -10,6 +10,7 @@ import type {
   AccountSummary,
   DailyRunsState,
   UsageFigures,
+  WeeklyTrackingState,
 } from '@/lib/staff-accounts';
 import { AUTOMATION_JOBS, type AutomationJobs } from '@/lib/staff-automation';
 
@@ -43,6 +44,8 @@ const saveRuns = vi.hoisted(() =>
   vi.fn(async (): Promise<{ ok: true } | { ok: false; reason: 'plan' }> => ({ ok: true })),
 );
 vi.mock('@/lib/actions/staff-daily-runs', () => ({ saveDailyRuns: saveRuns }));
+const saveWeekly = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
+vi.mock('@/lib/actions/staff-weekly-tracking', () => ({ saveWeeklyTracking: saveWeekly }));
 vi.mock('@/lib/actions/staff-sso', () => ({
   saveSsoConnection: vi.fn(),
   removeSsoConnection: vi.fn(),
@@ -94,6 +97,7 @@ const SUMMARY: AccountSummary = {
 
 /** Runs per day off: no prompt on more than one run. */
 const DAILY_RUNS: DailyRunsState = { allowance: 1, promptsOnMore: 0, extraLocations: 0 };
+const WEEKLY: WeeklyTrackingState = { override: null, weeklyPrompts: 0, planLocations: 0 };
 const SSO: SsoConnectionState = {
   allowed: false,
   configured: false,
@@ -304,6 +308,7 @@ describe('AccountDetailView', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -320,6 +325,7 @@ describe('AccountDetailView', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -364,6 +370,7 @@ describe('AccountDetailView', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={stopped}
@@ -405,6 +412,7 @@ describe('AccountDetailView', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -435,6 +443,7 @@ describe('stopping the whole account (00625)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -460,6 +469,7 @@ describe('stopping the whole account (00625)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={stopped}
@@ -485,6 +495,7 @@ describe('stopping the whole account (00625)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, status: 'canceled' }}
@@ -522,6 +533,7 @@ describe('stopping the whole account (00625)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -548,6 +560,7 @@ describe('stopping the whole account (00625)', () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
+          weeklyTracking={WEEKLY}
           sso={SSO}
           automation={automation({
             action_center: { enabled: true, monthlyCap: 150 },
@@ -604,6 +617,7 @@ describe('stopping the whole account (00625)', () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
+          weeklyTracking={WEEKLY}
           sso={SSO}
           automation={AUTOMATION}
           account={DETAIL}
@@ -632,6 +646,7 @@ describe('stopping the whole account (00625)', () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
+          weeklyTracking={WEEKLY}
           sso={SSO}
           automation={AUTOMATION}
           account={DETAIL}
@@ -647,6 +662,7 @@ describe('stopping the whole account (00625)', () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
+          weeklyTracking={WEEKLY}
           sso={SSO}
           automation={AUTOMATION}
           account={DETAIL}
@@ -679,6 +695,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -698,6 +715,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={{ allowance: 4, promptsOnMore: 186, extraLocations: 412 }}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -716,6 +734,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, planId: 'starter' }}
@@ -733,6 +752,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -747,6 +767,7 @@ describe('runs per day (00638)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}
@@ -762,6 +783,56 @@ describe('runs per day (00638)', () => {
       />,
     );
     expect(container.textContent).toContain('Changed runs per day from 1 to 3');
+  });
+});
+
+describe('weekly tracking (00659)', () => {
+  const card = () => $('[data-slot="staff-weekly-tracking"]')!;
+  const choice = (id: string) => card().querySelector<HTMLButtonElement>(`[data-choice="${id}"]`)!;
+
+  it('follows the plan by default and shows the weekly prompts in use', async () => {
+    saveWeekly.mockClear();
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        weeklyTracking={{ override: null, weeklyPrompts: 120, planLocations: 48 }}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        changes={[]}
+      />,
+    );
+    expect(card().textContent).toContain('Weekly tracking');
+    expect(choice('plan').textContent).toBe('Plan default · on');
+    expect(choice('plan').getAttribute('aria-pressed')).toBe('true');
+    expect(card().textContent).toContain('120 weekly prompts · use 48 prompt locations');
+    await act(async () => choice('off').click());
+    expect(saveWeekly).toHaveBeenCalledWith(DETAIL.id, 'off');
+    expect(choice('off').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('says a plan without it is off by default, and logs a change', async () => {
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        weeklyTracking={{ override: 'on', weeklyPrompts: 0, planLocations: 0 }}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={{ ...DETAIL, planId: 'starter' }}
+        changes={[
+          {
+            id: 'weekly',
+            staffEmail: 'staff@ansvisor.example',
+            action: 'weekly_tracking_changed',
+            details: { before: { weekly_tracking: null }, after: { weekly_tracking: 'on' } },
+            createdAt: '2026-12-23T10:00:00Z',
+          },
+        ]}
+      />,
+    );
+    expect(choice('plan').textContent).toBe('Plan default · off');
+    expect(choice('on').getAttribute('aria-pressed')).toBe('true');
+    expect(container.textContent).toContain('Changed weekly tracking from the plan’s to on');
   });
 });
 
@@ -785,6 +856,7 @@ describe('custom limits (scale PR 8)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, planOverrides: { maxBrands: 4, maxPrompts: -1, allowedModels: [] } }}
@@ -806,6 +878,7 @@ describe('custom limits (scale PR 8)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, planOverrides: { maxBrands: 4 } }}
@@ -830,6 +903,7 @@ describe('custom limits (scale PR 8)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={{ ...DETAIL, handMadeEnterprise: false, contractPlan: 'agency_10' }}
@@ -850,6 +924,7 @@ describe('custom limits (scale PR 8)', () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
         account={DETAIL}

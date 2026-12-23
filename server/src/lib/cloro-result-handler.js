@@ -148,6 +148,7 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     citations: aiResponse.citations,
     mention_count: metrics.mentionCount,
     citation_count: metrics.citationCount,
+    citation_position: metrics.citationPosition ?? null,
     sentiment: metrics.sentiment,
     visibility_score: metrics.visibilityScore,
     model_used: aiResponse.model,
