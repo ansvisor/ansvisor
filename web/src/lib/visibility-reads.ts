@@ -53,6 +53,7 @@ export const VISIBILITY_READS = [
   'citationYoutubePrompts',
   // Citations › Decay (#3648): the pages AI stopped citing.
   'citationDecay',
+  'citationDecayDetail',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -119,6 +120,8 @@ export const getCitationYoutube = via<typeof citations.getCitationYoutube>('cita
 export const getCitationYoutubePrompts =
   via<typeof citations.getCitationYoutubePrompts>('citationYoutubePrompts');
 export const getCitationDecay = via<typeof citations.getCitationDecay>('citationDecay');
+export const getCitationDecayDetail =
+  via<typeof citations.getCitationDecayDetail>('citationDecayDetail');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

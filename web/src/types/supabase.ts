@@ -10569,6 +10569,19 @@ export type Database = {
         }
         Returns: Json
       }
+      citation_url_decay_detail: {
+        Args: {
+          p_brand_id: string
+          p_day_from: string
+          p_day_to: string
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_recent_days?: number
+          p_regions?: string[]
+          p_url: string
+        }
+        Returns: Json
+      }
       citation_url_ids: {
         Args: { p_urls: Json }
         Returns: {

@@ -21236,7 +21236,29 @@
       "daysAgo": "{count, plural, =0 {today} one {# day ago} other {# days ago}}",
       "inDays": "{count, plural, =0 {same day} one {in # day} other {in # days}}",
       "overDays": "{count, plural, one {over # day} other {over # days}}",
-      "openPage": "Open the page"
+      "openPage": "Open the page",
+      "drawer": {
+        "label": "Page details",
+        "peak": "Peak · {count} that week",
+        "lastCited": "Last cited · {count, plural, =0 {today} one {# day ago} other {# days ago}}",
+        "declineIn": "Decline · {count, plural, =0 {same day} one {in # day} other {in # days}}",
+        "declineOver": "Decline · {count, plural, one {over # day} other {over # days}}",
+        "chart": "Daily citations, last {days} days. The peak is dark; a day without a run is dashed.",
+        "whereTitle": "Where it stopped",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# platform} other {# platforms}} · still cited on {still}",
+        "readError": "Couldn't load where the page stopped",
+        "whereEmpty": "No answer in this period cited this page.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Platform",
+          "lastCited": "Last cited",
+          "beforeNow": "Before → last 7 days",
+          "instead": "Cited there now"
+        },
+        "stillCited": "Still cited",
+        "noneCited": "No source cited",
+        "close": "Close"
+      }
     }
   },
   "shopping": {

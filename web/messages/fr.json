@@ -21350,7 +21350,29 @@
       "daysAgo": "{count, plural, =0 {aujourd'hui} one {il y a # jour} other {il y a # jours}}",
       "inDays": "{count, plural, =0 {le même jour} one {en # jour} other {en # jours}}",
       "overDays": "{count, plural, one {sur # jour} other {sur # jours}}",
-      "openPage": "Ouvrir la page"
+      "openPage": "Ouvrir la page",
+      "drawer": {
+        "label": "Détails de la page",
+        "peak": "Pic · {count} cette semaine-là",
+        "lastCited": "Dernière citation · {count, plural, =0 {aujourd’hui} one {il y a # jour} other {il y a # jours}}",
+        "declineIn": "Baisse · {count, plural, =0 {le jour même} one {en # jour} other {en # jours}}",
+        "declineOver": "Baisse · {count, plural, one {sur # jour} other {sur # jours}}",
+        "chart": "Citations par jour, {days} derniers jours. Le pic en foncé ; un jour sans exécution en pointillé.",
+        "whereTitle": "Où elle n’est plus citée",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# plateforme} other {# plateformes}} · encore citée sur {still}",
+        "readError": "Impossible de charger où la page n’est plus citée",
+        "whereEmpty": "Aucune réponse de cette période n’a cité cette page.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Plateforme",
+          "lastCited": "Dernière citation",
+          "beforeNow": "Avant → 7 derniers jours",
+          "instead": "Citée là maintenant"
+        },
+        "stillCited": "Encore citée",
+        "noneCited": "Aucune source citée",
+        "close": "Fermer"
+      }
     }
   },
   "shopping": {

@@ -50,6 +50,7 @@ import {
   type CitationOutreach,
   type CitationYoutube,
   type CitationDecay,
+  type CitationDecayPage,
 } from '@/lib/actions/citations';
 import {
   brandHasCitations,
@@ -123,6 +124,7 @@ import { DomainsTable, EmptyRows } from './_domains-table';
 import { MarketUgcCard, SourceClassesCard } from './_source-classes';
 import { OutreachListTab } from './_outreach-list';
 import { YoutubeTab, type YoutubeView } from './_youtube-tab';
+import { DecayDrawer } from './_decay-drawer';
 import { DecayTab } from './_decay-tab';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -1082,6 +1084,7 @@ export default function CitationsPage() {
 
   // Citations › Decay (#3648): the tab reads its own list; kept here for the export.
   const [decay, setDecay] = useState<CitationDecay | null>(null);
+  const [decayPage, setDecayPage] = useState<CitationDecayPage | null>(null);
 
   const openSourceTab = (tab: SourceTab) => {
     if (tab === 'outreach') setOutreachOpened(true);
@@ -1792,6 +1795,13 @@ export default function CitationsPage() {
                       brandId={activeBrandId ?? ''}
                       filters={gapFilters}
                       onLoaded={setDecay}
+                      onOpenPage={setDecayPage}
+                    />
+                    <DecayDrawer
+                      brandId={activeBrandId ?? ''}
+                      filters={gapFilters}
+                      page={decayPage}
+                      onClose={() => setDecayPage(null)}
                     />
                   </TabsContent>
                 </Tabs>

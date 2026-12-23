@@ -32,12 +32,14 @@ const {
   getCitationYoutube,
   getCitationYoutubePrompts,
   getCitationDecay,
+  getCitationDecayDetail,
   getCitationClassTrend,
   getCitationPositionSummary,
   getTopics,
   getBrandPrompts,
 } = vi.hoisted(() => ({
   getCitationDecay: vi.fn(),
+  getCitationDecayDetail: vi.fn(),
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
   getCitationClassTrend: vi.fn(async (): Promise<unknown> => null),
@@ -56,6 +58,7 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationYoutube,
   getCitationYoutubePrompts,
   getCitationDecay,
+  getCitationDecayDetail,
   getCitationClassTrend,
   getCitationPositionSummary,
   brandHasCitations: vi.fn(async () => true),
@@ -219,6 +222,42 @@ const decayPage = (
   daily: [2, null, 3, 0, 0],
   peakIndex: 2,
 });
+const decayDetail = {
+  pairs: [
+    {
+      promptId: 'p1',
+      promptText: 'how to waterproof leather boots',
+      model: 'chatgpt-web',
+      before: 6,
+      now: 0,
+      lastCited: '2026-12-13',
+      answersSince: 9,
+      instead: [
+        {
+          url: 'https://northpeak.com/blog/boot-care',
+          domain: 'northpeak.com',
+          title: null,
+          citations: 5,
+          owner: 'competitor',
+          competitor: 'Northpeak',
+        },
+      ],
+    },
+    {
+      promptId: 'p2',
+      promptText: 'leather boots wet weather tips',
+      model: 'perplexity-web',
+      before: 2,
+      now: 1,
+      lastCited: '2026-12-21',
+      answersSince: null,
+      instead: [],
+    },
+  ],
+  prompts: 2,
+  platforms: 2,
+  stillCited: 1,
+};
 const decayList = {
   status: 'ok',
   window: { dayFrom: '2026-11-24', dayTo: '2026-12-23', adjusted: null },
@@ -244,6 +283,7 @@ beforeEach(() => {
   getCitationOutreach.mockReset().mockResolvedValue(outreachList);
   getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
   getCitationDecay.mockReset().mockResolvedValue(decayList);
+  getCitationDecayDetail.mockReset().mockResolvedValue(decayDetail);
   getCitationYoutubePrompts
     .mockReset()
     .mockResolvedValue([{ promptId: 'p1', promptText: 'how to pick running shoes', answers: 3 }]);
@@ -1099,6 +1139,29 @@ describe('CitationsPage: Decay', () => {
     expect(rows()).toEqual(['https://northpeak.com/blog/tents']);
     expect(unnamedControls(container)).toEqual([]);
     expect(emptyHeaders(container)).toEqual([]);
+  });
+
+  it("opens a page's details on its row: where it stopped, and what is cited there now", async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    await act(async () => tab().click());
+    expect(getCitationDecayDetail).not.toHaveBeenCalled();
+
+    const row = container.querySelector<HTMLElement>(`[data-decay-page="${DECAY_URL}"]`)!;
+    await act(async () => row.click());
+    expect(getCitationDecayDetail).toHaveBeenCalledWith(
+      'b1',
+      DECAY_URL,
+      getCitationGaps.mock.lastCall![1],
+    );
+    const drawer = document.body.querySelector<HTMLElement>('[data-decay-where]')!;
+    expect(drawer.textContent).toContain('Where it stopped');
+    expect(drawer.textContent).toContain('2 prompts · 2 platforms · still cited on 1');
+    expect(drawer.textContent).toContain('how to waterproof leather boots');
+    expect(drawer.textContent).toContain('6 → 0');
+    expect(drawer.textContent).toContain('northpeak.com/blog/boot-care');
+    expect(drawer.textContent).toContain('Northpeak');
+    expect(drawer.textContent).toContain('Still cited');
   });
 
   it('says why when the rule cannot judge', async () => {

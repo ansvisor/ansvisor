@@ -21347,7 +21347,29 @@
       "daysAgo": "{count, plural, =0 {heute} one {vor # Tag} other {vor # Tagen}}",
       "inDays": "{count, plural, =0 {am selben Tag} one {in # Tag} other {in # Tagen}}",
       "overDays": "{count, plural, one {über # Tag} other {über # Tage}}",
-      "openPage": "Seite öffnen"
+      "openPage": "Seite öffnen",
+      "drawer": {
+        "label": "Seitendetails",
+        "peak": "Höchststand · {count} in der Woche",
+        "lastCited": "Zuletzt zitiert · {count, plural, =0 {heute} one {vor # Tag} other {vor # Tagen}}",
+        "declineIn": "Rückgang · {count, plural, =0 {am selben Tag} one {in # Tag} other {in # Tagen}}",
+        "declineOver": "Rückgang · {count, plural, one {über # Tag} other {über # Tage}}",
+        "chart": "Tägliche Zitate, letzte {days} Tage. Der Höchststand ist dunkel; ein Tag ohne Lauf ist gestrichelt.",
+        "whereTitle": "Wo es aufhörte",
+        "whereSummary": "{prompts, plural, one {# Prompt} other {# Prompts}} · {platforms, plural, one {# Plattform} other {# Plattformen}} · noch zitiert bei {still}",
+        "readError": "Konnte nicht laden, wo die Seite aufhörte",
+        "whereEmpty": "Keine Antwort in diesem Zeitraum hat diese Seite zitiert.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Plattform",
+          "lastCited": "Zuletzt zitiert",
+          "beforeNow": "Vorher → letzte 7 Tage",
+          "instead": "Jetzt dort zitiert"
+        },
+        "stillCited": "Noch zitiert",
+        "noneCited": "Keine Quelle zitiert",
+        "close": "Schließen"
+      }
     }
   },
   "shopping": {

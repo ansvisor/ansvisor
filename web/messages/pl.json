@@ -21331,7 +21331,29 @@
       "daysAgo": "{count, plural, =0 {dziś} one {# dzień temu} other {# dni temu}}",
       "inDays": "{count, plural, =0 {tego samego dnia} one {w # dzień} other {w # dni}}",
       "overDays": "{count, plural, one {w ciągu # dnia} other {w ciągu # dni}}",
-      "openPage": "Otwórz stronę"
+      "openPage": "Otwórz stronę",
+      "drawer": {
+        "label": "Szczegóły strony",
+        "peak": "Szczyt · {count} w tym tygodniu",
+        "lastCited": "Ostatni cytat · {count, plural, =0 {dziś} one {# dzień temu} other {# dni temu}}",
+        "declineIn": "Spadek · {count, plural, =0 {tego samego dnia} one {w # dzień} other {w # dni}}",
+        "declineOver": "Spadek · {count, plural, one {przez # dzień} other {przez # dni}}",
+        "chart": "Cytaty dziennie, ostatnie {days} dni. Szczyt jest ciemny; dzień bez przebiegu jest przerywany.",
+        "whereTitle": "Gdzie przestała być cytowana",
+        "whereSummary": "{prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}} · {platforms, plural, one {# platforma} few {# platformy} many {# platform} other {# platformy}} · nadal cytowana w {still}",
+        "readError": "Nie udało się wczytać, gdzie strona przestała być cytowana",
+        "whereEmpty": "Żadna odpowiedź w tym okresie nie cytowała tej strony.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Platforma",
+          "lastCited": "Ostatni cytat",
+          "beforeNow": "Wcześniej → ostatnie 7 dni",
+          "instead": "Cytowane tam teraz"
+        },
+        "stillCited": "Nadal cytowana",
+        "noneCited": "Brak cytowanego źródła",
+        "close": "Zamknij"
+      }
     }
   },
   "shopping": {

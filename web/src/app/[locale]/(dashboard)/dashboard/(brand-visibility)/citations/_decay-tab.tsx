@@ -32,13 +32,13 @@ export type DecayOwnerFilter = 'all' | 'you' | 'competitor';
 const DAY_MS = 86_400_000;
 
 /** A read's filters as picked: a preset's dates come from the clock on each read. */
-function picked(filters: CitationsFilters): CitationsFilters {
+export function picked(filters: CitationsFilters): CitationsFilters {
   if (filters.datePreset === 'custom') return filters;
   return { ...filters, dateFrom: undefined, dateTo: undefined };
 }
 
 /** A page's label without a title: its path. */
-function pageLabel(url: string): string {
+export function pageLabel(url: string): string {
   try {
     const u = new URL(url);
     const path = `${u.pathname}${u.search}`;
@@ -49,12 +49,12 @@ function pageLabel(url: string): string {
 }
 
 /** Whole UTC days from `day` to today. */
-function daysAgo(day: string): number {
+export function daysAgo(day: string): number {
   const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
   return Math.max(0, Math.round((today - Date.parse(`${day}T00:00:00Z`)) / DAY_MS));
 }
 
-const dayLabel = (day: string) => formatMonthDay(`${day}T00:00:00Z`, 'UTC');
+export const dayLabel = (day: string) => formatMonthDay(`${day}T00:00:00Z`, 'UTC');
 
 /** The last 30 days as bars: the peak dark, a day without a run dashed. */
 export function DecayBars({

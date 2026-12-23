@@ -21501,7 +21501,29 @@
       "daysAgo": "{count, plural, =0 {bugün} other {# gün önce}}",
       "inDays": "{count, plural, =0 {aynı gün} other {# günde}}",
       "overDays": "{count, plural, other {# gün içinde}}",
-      "openPage": "Sayfayı aç"
+      "openPage": "Sayfayı aç",
+      "drawer": {
+        "label": "Sayfa ayrıntıları",
+        "peak": "Zirve · o hafta {count}",
+        "lastCited": "Son atıf · {count, plural, =0 {bugün} other {# gün önce}}",
+        "declineIn": "Düşüş · {count, plural, =0 {aynı gün} other {# günde}}",
+        "declineOver": "Düşüş · {count, plural, other {# gün boyunca}}",
+        "chart": "Günlük atıflar, son {days} gün. Zirve koyu; tur olmayan gün kesik çizgi.",
+        "whereTitle": "Nerede durdu",
+        "whereSummary": "{prompts, plural, other {# prompt}} · {platforms, plural, other {# platform}} · {still} yerde hâlâ atıf alıyor",
+        "readError": "Sayfanın nerede durduğu yüklenemedi",
+        "whereEmpty": "Bu dönemde hiçbir cevap bu sayfaya atıf vermedi.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Platform",
+          "lastCited": "Son atıf",
+          "beforeNow": "Önce → son 7 gün",
+          "instead": "Şimdi atıf alan"
+        },
+        "stillCited": "Hâlâ atıf alıyor",
+        "noneCited": "Kaynak gösterilmedi",
+        "close": "Kapat"
+      }
     }
   },
   "shopping": {
