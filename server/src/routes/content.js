@@ -141,7 +141,7 @@ router.post('/generate', requireFeature('content_optimization'), async (req, res
     }
 
     await assertBrandAccess(brandId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL, 'ai');
 
     const job = await createJob({
       type: 'content',
@@ -209,7 +209,7 @@ router.post('/opportunities/generate', requireFeature('content_optimization'), a
 
   try {
     const { orgId } = await assertBrandAccess(brandId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL, 'ai');
 
     const previous = await startedJob(brandId, idempotencyKey);
     if (previous) {
@@ -290,7 +290,7 @@ router.post('/:id/alternative', requireFeature('content_optimization'), async (r
 
   try {
     const opp = await assertOpportunityAccess(req.params.id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL, 'ai');
     const previous = await startedJob(opp.brand_id, idempotencyKey);
     if (previous) return res.status(202).json({ jobId: previous.id });
 
@@ -399,7 +399,7 @@ router.post(
 
     try {
       const [prompt] = await assertPromptAccess(promptId, req.user.id);
-      await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL);
+      await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL, 'ai');
       const { brand_id: brandId, brands } = prompt.prompt_sets;
 
       const previous = await startedJob(brandId, idempotencyKey);
@@ -925,6 +925,7 @@ router.post('/bulk/status', async (req, res) => {
       req.user.id,
       MANAGER_ROLES,
       'Only admins and managers can change opportunities in bulk.',
+      'drafts',
     );
 
     const { data, error } = await supabaseAdmin
@@ -971,6 +972,7 @@ router.post('/bulk/delete', async (req, res) => {
       req.user.id,
       MANAGER_ROLES,
       'Only admins and managers can delete opportunities.',
+      'drafts',
     );
 
     const { data, error } = await supabaseAdmin
@@ -1006,7 +1008,7 @@ router.post('/bulk/send-webhook', async (req, res) => {
     await assertOpportunitiesAccess(ids, req.user.id);
     // Sends them out to the brand's automation: admins and managers, who set the webhook (2026-11-03).
     const refusal = 'Only admins and managers can send opportunities to the webhook.';
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal, 'publish'))) return;
 
     const { data: opportunities, error: oppErr } = await supabaseAdmin
       .from('content_opportunities')
@@ -1170,6 +1172,7 @@ router.patch('/:id/status', async (req, res) => {
         req.user.id,
         MANAGER_ROLES,
         'Only admins and managers can dismiss an opportunity or bring one back.',
+        'drafts',
       );
     }
 
@@ -1228,7 +1231,7 @@ router.post('/:id/send-webhook', async (req, res) => {
     const stored = await assertOpportunityAccess(id, req.user.id);
     // Out to the brand's automation: admins and managers, who set the webhook (2026-11-03).
     const refusal = 'Only admins and managers can send opportunities to the webhook.';
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal, 'publish'))) return;
     const opportunity = cleanStoredOpportunity(stored, await competitorNames(stored.brand_id));
 
     const { data: webhookConfig } = await supabaseAdmin
@@ -1774,7 +1777,7 @@ router.post('/:id/brief', async (req, res) => {
     // The caller's organization, which the brief is charged to: a caller
     // without one reaches no brand (lib/access.js).
     const { orgId: userOrgId } = await assertBrandAccess(opp.brand_id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_BRIEF_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_BRIEF_REFUSAL, 'ai');
 
     // No model from the request: a brief isn't on the workspace's AI budget
     // (its count is), so the server's default runs, whatever a caller sends.

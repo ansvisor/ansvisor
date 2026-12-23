@@ -7,6 +7,7 @@ import type { CmsDelivery } from '@/lib/content/cms-send-client';
 import { readCmsSources } from '@/lib/content/cms-sources';
 import { withContentDom } from '@/lib/content/server-dom';
 import { assertWritable } from '@/lib/subscription-guard';
+import { signedInHasPermission } from '@/lib/signed-in-permission';
 import { createClient } from '@/lib/supabase/server';
 
 export type SendDraftToCmsResult =
@@ -132,12 +133,16 @@ async function sendAccess(
   if (!user) return 'forbidden_role';
   const { data: profile, error } = await supabase
     .from('profiles')
-    .select('role, organization_id')
+    .select('role, organization_id, custom_role_id')
     .eq('id', user.id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (profile?.role === 'admin') return 'ok';
   if (profile?.role !== 'manager' || !profile.organization_id) return 'forbidden_role';
+  // A custom role on the Manager base without publishing (00670).
+  if (profile.custom_role_id && !(await signedInHasPermission(supabase, 'publish'))) {
+    return 'forbidden_role';
+  }
   const { data: settings, error: settingsError } = await supabase
     .from('chat_settings')
     .select('manager_execute_off')

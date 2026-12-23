@@ -33,7 +33,7 @@ router.post('/suggest', async (req, res) => {
       return res.status(400).json({ error: 'Invalid request', details: parsed.error.message });
     }
     const { brandName, industry, description, website, language, siteType } = parsed.data;
-    await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_TOPICS_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_TOPICS_REFUSAL, 'ai');
 
     const topics = await generateTopicIdeas({
       brandName,
@@ -99,7 +99,7 @@ router.post(
     try {
       const brandId = req.params.brandId;
       await assertBrandAccess(brandId, req.user.id);
-      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_TOPICS_REFUSAL);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_TOPICS_REFUSAL, 'ai');
 
       const inserted = await refreshBrandTopicIdeas(brandId, { log: req.log });
       if (!inserted) return res.status(404).json({ error: 'Brand not found' });
@@ -131,7 +131,7 @@ router.post('/suggestions/:id/dismiss', async (req, res) => {
       .single();
     if (!suggestion) return res.status(404).json({ error: 'Not found' });
     await assertBrandAccess(suggestion.brand_id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, TOPIC_SUGGESTION_ROLE_MESSAGE);
+    await assertRole(req.user.id, MANAGER_ROLES, TOPIC_SUGGESTION_ROLE_MESSAGE, 'prompts');
 
     const { error } = await supabaseAdmin
       .from('topic_suggestions')
@@ -166,7 +166,7 @@ router.post('/suggestions/:id/accept', async (req, res) => {
       .single();
     if (!suggestion) return res.status(404).json({ error: 'Not found' });
     await assertBrandAccess(suggestion.brand_id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, TOPIC_SUGGESTION_ROLE_MESSAGE);
+    await assertRole(req.user.id, MANAGER_ROLES, TOPIC_SUGGESTION_ROLE_MESSAGE, 'prompts');
 
     const { error } = await supabaseAdmin
       .from('topic_suggestions')

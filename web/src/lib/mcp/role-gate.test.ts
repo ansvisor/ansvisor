@@ -2,6 +2,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Permission } from '@/lib/permissions';
 import type { UserRole } from '@/types';
 
 /**
@@ -49,18 +50,19 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 const { createMcpServer } = await import('./server');
-const { RoleRequiredError, requireManager, requireRole, MEMBER_ROLES } =
+const { PermissionRequiredError, RoleRequiredError, requireManager, requireRole, MEMBER_ROLES } =
   await import('./role-gate');
 
 const ID = '11111111-2222-3333-4444-555555555555';
 
-/** A client on a server built for a key whose user has `role`. */
-async function connect(role: UserRole | null) {
+/** A client on a server built for a key whose user has `role` (and a custom role's `permissions`). */
+async function connect(role: UserRole | null, permissions?: readonly Permission[]) {
   const server = createMcpServer({
     userId: 'user-1',
     email: null,
     organizationId: 'org-1',
     role,
+    permissions,
     apiKeyId: 'key-1',
     brandAccess: 'all',
   });
@@ -105,6 +107,36 @@ describe('requireManager', () => {
       'Only an admin, a manager or an analyst can do this. This connection acts as an agency partner',
     );
     expect(() => requireRole({ role: 'analyst' }, MEMBER_ROLES)).not.toThrow();
+  });
+});
+
+describe('a custom role (00670)', () => {
+  it('needs the permission on top of the role, and never widens the role', () => {
+    const editor = { role: 'manager', permissions: ['view', 'drafts', 'publish'] } as const;
+    expect(() => requireManager(editor, 'drafts')).not.toThrow();
+    expect(() => requireManager(editor, 'prompts')).toThrow(PermissionRequiredError);
+    expect(() => requireManager(editor, 'prompts')).toThrow(RoleRequiredError);
+    expect(() => requireManager(editor, 'prompts')).toThrow(
+      'custom role without the "prompts" permission',
+    );
+    // An analyst's custom role can't hold what an analyst can't do.
+    expect(() =>
+      requireManager({ role: 'analyst', permissions: ['view', 'daily'] }, 'daily'),
+    ).toThrow(/^Only an admin or a manager can do this/);
+    // Without a custom role, the role is the whole answer.
+    expect(() => requireManager({ role: 'manager', permissions: null }, 'prompts')).not.toThrow();
+    expect(() => requireManager({ role: 'manager' }, 'prompts')).not.toThrow();
+  });
+
+  it('refuses a tool before anything is read or written', async () => {
+    const client = await connect('manager', ['view', 'drafts', 'publish']);
+    const result = await client.callTool({
+      name: 'accept_prompt_suggestion',
+      arguments: { suggestion_id: ID },
+    });
+    expect(result.isError).toBe(true);
+    expect(text(result)).toMatch(/custom role without the "prompts" permission/);
+    expect(calls).toEqual([]);
   });
 });
 
