@@ -107,6 +107,7 @@ import { readWithOneRetry, type ReadFailure } from '@/lib/api-failure';
 import { NO_TOPICS, isNoTopics } from '@/lib/topics-required';
 import {
   SUGGESTION_COUNTS,
+  suggestionCountMax,
   suggestionListMax,
   type SuggestionCount,
 } from '@/lib/prompts/suggestion-counts';
@@ -546,9 +547,12 @@ export function SuggestionsCard({
   const formatBatch = useFormatter();
   // How many Find New Prompts writes (owner, 2026-12-22): the plan's list
   // unless the person picks fewer.
-  const listMax = suggestionListMax(usePlanContext());
+  const planContext = usePlanContext();
+  // The list starts on the plan's own size; 250 only when picked (countMax).
+  const listMax = suggestionListMax(planContext);
+  const countMax = suggestionCountMax(planContext);
   const [listCount, setListCount] = useState<SuggestionCount | null>(null);
-  const count = listCount !== null && listCount <= listMax ? listCount : listMax;
+  const count = listCount !== null && listCount <= countMax ? listCount : listMax;
   // Where it writes from (owner, 2026-12-22, option A): every source, the
   // catalog alone, or the items picked in the dialog.
   const [listSource, setListSource] = useState<SuggestionSource>('all');
@@ -1291,7 +1295,7 @@ export function SuggestionsCard({
                             key={n}
                             type="button"
                             aria-pressed={count === n}
-                            disabled={n > listMax}
+                            disabled={n > countMax}
                             onClick={() => setListCount(n)}
                             className={cn(
                               'min-w-9 rounded-md px-2.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
@@ -1304,7 +1308,7 @@ export function SuggestionsCard({
                       </div>
                       <InfoTip
                         label={t('count.aboutLabel')}
-                        text={t('count.about', { max: listMax })}
+                        text={t('count.about', { max: countMax })}
                       />
                     </div>
                     <DropdownMenuSeparator />
