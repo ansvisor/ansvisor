@@ -12,6 +12,9 @@ vi.mock('@/lib/actions/content', () => ({
   getWebhookConfig,
   saveWebhookConfig: vi.fn(),
   testWebhook,
+  getWebhookDeliveries: vi.fn().mockResolvedValue([]),
+  getWebhookDelivery: vi.fn(),
+  resendWebhookDelivery: vi.fn(),
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
@@ -130,5 +133,18 @@ describe('WebhookSettingsDialog – Test Webhook', () => {
       }),
     ).toContain('The webhook could not be reached (ENOTFOUND)');
     expect(await runTest({ success: false, status: 500 })).toContain('HTTP 500');
+  });
+});
+
+describe('WebhookSettingsDialog – tabs (#3468)', () => {
+  it('opens on Settings and shows the delivery history on its own tab', async () => {
+    await render();
+    expect(dialog().textContent).toContain('Webhook URL');
+    const historyTab = [...dialog().querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (tab) => tab.textContent === 'Delivery history',
+    )!;
+    await act(async () => historyTab.click());
+    await act(async () => {});
+    expect(dialog().textContent).toContain('No deliveries yet');
   });
 });

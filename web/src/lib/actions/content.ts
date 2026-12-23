@@ -11,6 +11,14 @@ import { workflowDestination, type WorkflowDestination } from '@/lib/content/wor
 import type { OpportunityMaturity } from '@/lib/content/maturity';
 import type { OpportunityStageCounts } from '@/lib/content/opportunity-stage';
 import type { FunnelStage } from '@/lib/funnel-stages';
+import {
+  WEBHOOK_DELIVERY_LIST_LIMIT,
+  deliveriesSince,
+  toDeliveryDetail,
+  toDeliverySummary,
+  type WebhookDeliveryDetail,
+  type WebhookDeliverySummary,
+} from '@/lib/content/webhook-deliveries';
 
 const AEO_SERVER_URL = API_BASE_URL;
 
@@ -647,6 +655,102 @@ export async function testWebhook(
       success: false,
       status: 0,
       failure: body.code === 'forbidden' ? 'forbidden' : apiFailure(res.status, body),
+    };
+  }
+
+  return res.json();
+}
+
+/**
+ * The brand's latest webhook sends (#3468), newest first, from the last 30
+ * days. Read as the person (RLS): another workspace's brand reads as none.
+ */
+export async function getWebhookDeliveries(brandId: string): Promise<WebhookDeliverySummary[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('webhook_deliveries')
+    .select('id, event, status_code, error, duration_ms, created_at, redelivery_of')
+    .eq('brand_id', brandId)
+    .gte('created_at', deliveriesSince())
+    .order('created_at', { ascending: false })
+    .limit(WEBHOOK_DELIVERY_LIST_LIMIT);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(toDeliverySummary);
+}
+
+/** One send with its body and answer, as the person may read it (RLS); null when not theirs. */
+export async function getWebhookDelivery(
+  brandId: string,
+  deliveryId: string,
+): Promise<WebhookDeliveryDetail | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('webhook_deliveries')
+    .select(
+      'id, event, status_code, error, duration_ms, created_at, redelivery_of, url_host, payload, response_excerpt',
+    )
+    .eq('brand_id', brandId)
+    .eq('id', deliveryId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? toDeliveryDetail(data) : null;
+}
+
+/** Why the API didn't resend: not an admin or manager, the webhook is off, the body wasn't kept… */
+export type WebhookResendFailure =
+  | 'forbidden'
+  | 'webhook_inactive'
+  | 'payload_not_kept'
+  | 'not_found'
+  | ApiFailure;
+
+export interface WebhookResendResult {
+  success: boolean;
+  /** The webhook's HTTP status; 0 when it wasn't reached or nothing was sent. */
+  status: number;
+  /** The new send's id, when one was made. */
+  deliveryId?: string;
+  error?: string;
+  location?: string;
+  failure?: WebhookResendFailure;
+}
+
+/**
+ * Resend a kept webhook delivery (#3468). The API checks the delivery is the
+ * caller's workspace's and brand's, and that the caller can edit its webhook.
+ */
+export async function resendWebhookDelivery(
+  brandId: string,
+  deliveryId: string,
+): Promise<WebhookResendResult> {
+  await assertWritable({ brandId });
+  const session = await sessionOrNull();
+  if (!session) return { success: false, status: 0, failure: 'session' };
+
+  const res = await fetch(
+    `${AEO_SERVER_URL}/api/content/webhook-deliveries/${encodeURIComponent(deliveryId)}/resend`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({}),
+    },
+  );
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const known: Record<string, WebhookResendFailure> = {
+      forbidden: 'forbidden',
+      webhook_inactive: 'webhook_inactive',
+      payload_not_kept: 'payload_not_kept',
+      delivery_not_found: 'not_found',
+    };
+    return {
+      success: false,
+      status: 0,
+      failure: known[body.code] ?? apiFailure(res.status, body),
     };
   }
 

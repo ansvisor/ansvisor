@@ -220,7 +220,9 @@ describe('dispatchBrandWebhook', () => {
         events: ['action_task.sent'],
       },
     ];
-    postJson.mockRejectedValueOnce(Object.assign(new Error('connect failed'), { errno: 'ECONNREFUSED' }));
+    postJson.mockRejectedValueOnce(
+      Object.assign(new Error('connect failed'), { errno: 'ECONNREFUSED' }),
+    );
 
     await expect(dispatchBrandWebhook('brand-1', { event: 'action_task.sent' })).resolves.toEqual({
       sent: 0,

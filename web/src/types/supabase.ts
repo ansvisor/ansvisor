@@ -10473,6 +10473,93 @@ export type Database = {
           },
         ]
       }
+      webhook_deliveries: {
+        Row: {
+          brand_id: string
+          created_at: string
+          duration_ms: number | null
+          error: string | null
+          event: string
+          id: string
+          organization_id: string
+          payload: string | null
+          redelivery_of: string | null
+          requested_by: string | null
+          response_excerpt: string | null
+          status_code: number | null
+          url_host: string | null
+          webhook_config_id: string | null
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          duration_ms?: number | null
+          error?: string | null
+          event: string
+          id?: string
+          organization_id: string
+          payload?: string | null
+          redelivery_of?: string | null
+          requested_by?: string | null
+          response_excerpt?: string | null
+          status_code?: number | null
+          url_host?: string | null
+          webhook_config_id?: string | null
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          duration_ms?: number | null
+          error?: string | null
+          event?: string
+          id?: string
+          organization_id?: string
+          payload?: string | null
+          redelivery_of?: string | null
+          requested_by?: string | null
+          response_excerpt?: string | null
+          status_code?: number | null
+          url_host?: string | null
+          webhook_config_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_redelivery_of_fkey"
+            columns: ["redelivery_of"]
+            isOneToOne: false
+            referencedRelation: "webhook_deliveries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_webhook_config_id_fkey"
+            columns: ["webhook_config_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       white_label_kits: {
         Row: {
           accent_color: string | null

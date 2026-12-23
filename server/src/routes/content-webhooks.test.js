@@ -502,7 +502,9 @@ describe('POST /api/content/webhook-deliveries/:id/resend', () => {
   });
 
   it('reports a send that got no answer, with its error', async () => {
-    postJson.mockRejectedValue(Object.assign(new Error('connect failed'), { errno: 'ECONNREFUSED' }));
+    postJson.mockRejectedValue(
+      Object.assign(new Error('connect failed'), { errno: 'ECONNREFUSED' }),
+    );
     const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
     expect(await res.json()).toMatchObject({
       success: false,
