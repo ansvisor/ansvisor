@@ -109,6 +109,7 @@ describe('an app signed in at the MCP endpoint', () => {
       email: 'a@example.com',
       organizationId: 'org-1',
       role: 'manager',
+      permissions: null,
       apiKeyId: 'oauth:grant-1',
       brandAccess: 'all',
       via: 'oauth',

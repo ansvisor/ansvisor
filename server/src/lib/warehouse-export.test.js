@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ANSWER_CSV_HEADERS,
   CATCH_UP_DAYS,
+  PROBE_WORKSPACE_ID,
   answerRecord,
   bucketUrl,
   checkConnection,
@@ -14,9 +15,11 @@ import {
   headerText,
   isConnectionError,
   objectKey,
+  ownershipProbeKey,
   summaryCounter,
   sweepDays,
   testKey,
+  writeConnection,
 } from './warehouse-export.js';
 
 const S3 = {
@@ -302,5 +305,48 @@ describe('errors', () => {
     expect(isConnectionError('write_denied')).toBe(true);
     expect(isConnectionError('already_exists')).toBe(false);
     expect(isConnectionError('read_failed')).toBe(false);
+  });
+});
+
+describe('writeConnection', () => {
+  const ORG = '22222222-2222-2222-2222-222222222222';
+
+  it('keeps S3 as typed, with the workspace’s External ID', () => {
+    expect(
+      writeConnection(
+        { provider: 's3', bucket: 'b', prefix: '/x/', region: 'eu-west-1', roleArn: 'r' },
+        ORG,
+      ),
+    ).toEqual({
+      provider: 's3',
+      bucket: 'b',
+      prefix: 'x',
+      region: 'eu-west-1',
+      roleArn: 'r',
+      externalId: `ansvisor-${ORG}`,
+    });
+  });
+
+  it('puts GCS files in the workspace’s own folder', () => {
+    expect(writeConnection({ provider: 'gcs', bucket: 'b', prefix: 'x' }, ORG)).toEqual({
+      provider: 'gcs',
+      bucket: 'b',
+      prefix: `x/ansvisor-${ORG}`,
+      basePrefix: 'x',
+    });
+  });
+
+  it('tries the ownership check in another workspace’s folder', () => {
+    expect(ownershipProbeKey('x')).toBe(
+      `x/ansvisor-${PROBE_WORKSPACE_ID}/_ansvisor_ownership_check.json`,
+    );
+    expect(ownershipProbeKey('')).toBe(
+      `ansvisor-${PROBE_WORKSPACE_ID}/_ansvisor_ownership_check.json`,
+    );
+  });
+
+  it('stops the connection when the bucket isn’t the workspace’s', () => {
+    expect(errorCodeOf({ code: 'bucket_not_verified' })).toBe('bucket_not_verified');
+    expect(isConnectionError('bucket_not_verified')).toBe(true);
   });
 });

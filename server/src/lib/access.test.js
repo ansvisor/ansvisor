@@ -31,6 +31,12 @@ const state = vi.hoisted(() => ({
   brandsError: null,
   reads: [],
   filters: [],
+  rpcs: [],
+  hasPermission: true,
+  // Teams (00670, 00672): who is in which, each team's scope, and its brands.
+  teamMembers: [],
+  teams: [],
+  teamBrands: [],
 }));
 
 /** The rows a read's filters keep: each `eq`/`in` as the database applies it. */
@@ -42,6 +48,10 @@ vi.mock('./logger.js', () => ({ logger, default: logger }));
 
 vi.mock('../config/supabase.js', () => ({
   default: {
+    rpc: async (fn, args) => (
+      state.rpcs.push([fn, args]),
+      { data: state.hasPermission, error: null }
+    ),
     from: (table) => {
       let selected = '';
       const where = [];
@@ -105,13 +115,19 @@ vi.mock('../config/supabase.js', () => ({
                         : state.grants.map((brand_id) => ({ brand_id })),
                       error: state.grantsError,
                     }
-                  : table === 'brands'
-                    ? state.brandsError
-                      ? { data: null, error: state.brandsError }
-                      : { data: filtered(state.brands, where), error: null }
-                    : table === 'content_opportunities'
-                      ? { data: state.opps, error: null }
-                      : { data: state.prompts, error: null },
+                  : table === 'team_members'
+                    ? { data: filtered(state.teamMembers, where), error: null }
+                    : table === 'teams'
+                      ? { data: filtered(state.teams, where), error: null }
+                      : table === 'team_brands'
+                        ? { data: filtered(state.teamBrands, where), error: null }
+                        : table === 'brands'
+                          ? state.brandsError
+                            ? { data: null, error: state.brandsError }
+                            : { data: filtered(state.brands, where), error: null }
+                          : table === 'content_opportunities'
+                            ? { data: state.opps, error: null }
+                            : { data: state.prompts, error: null },
           ),
       };
       return chain;
@@ -145,6 +161,8 @@ const profileReads = () => state.reads.filter(([table]) => table === 'profiles')
 const grantReads = () => state.reads.filter(([table]) => table === 'member_brands').length;
 
 beforeEach(() => {
+  state.rpcs = [];
+  state.hasPermission = true;
   state.brand = { id: 'b1', organization_id: 'org-1', is_demo: false };
   state.brandError = null;
   state.brands = [];
@@ -162,6 +180,9 @@ beforeEach(() => {
   state.brandsError = null;
   state.reads = [];
   state.filters = [];
+  state.teamMembers = [];
+  state.teams = [];
+  state.teamBrands = [];
   logger.warn.mockClear();
 });
 
@@ -460,6 +481,35 @@ describe('assertRole', () => {
     state.profileError = { message: 'connection reset' };
     await expect(assertRole('u1', MANAGER_ROLES, 'No.')).rejects.toThrow('connection reset');
   });
+  it('asks nothing more of someone without a custom role (00670)', async () => {
+    state.hasPermission = false;
+    await expect(assertRole('u1', MANAGER_ROLES, 'No.', 'prompts')).resolves.toBe('manager');
+    expect(state.rpcs).toEqual([]);
+  });
+
+  it("refuses a custom role without the permission, asking the database's rule", async () => {
+    state.profile = { role: 'manager', custom_role_id: 'r1' };
+    state.hasPermission = false;
+    await expect(assertRole('u1', MANAGER_ROLES, 'No.', 'tracking')).rejects.toMatchObject({
+      message: 'No.',
+      status: 403,
+      code: 'forbidden',
+    });
+    expect(state.rpcs).toEqual([['has_permission', { p_permission: 'tracking', p_user_id: 'u1' }]]);
+  });
+
+  it('lets a custom role with the permission through', async () => {
+    state.profile = { role: 'manager', custom_role_id: 'r1' };
+    await expect(assertRole('u1', MANAGER_ROLES, 'No.', 'tracking')).resolves.toBe('manager');
+  });
+
+  it('keeps the role rule first: a custom role never widens its base', async () => {
+    state.profile = { role: 'analyst', custom_role_id: 'r1' };
+    await expect(assertRole('u1', MANAGER_ROLES, 'No.', 'daily')).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(state.rpcs).toEqual([]);
+  });
 });
 
 describe('brandReaders', () => {
@@ -590,5 +640,65 @@ describe('brandOutsiders', () => {
     state.members = state.members.map((m) => ({ ...m, brand_scope: 'all' }));
     expect(await brandOutsiders('org-1', 'b1')).toEqual([]);
     expect(grantReads()).toBe(0);
+  });
+});
+
+describe('a team’s brands (00672)', () => {
+  beforeEach(() => {
+    state.profile = { organization_id: 'org-1', role: 'analyst', brand_scope: 'selected' };
+    state.teams = [
+      { id: 't-sel', organization_id: 'org-1', brand_scope: 'selected' },
+      { id: 't-all', organization_id: 'org-1', brand_scope: 'all' },
+    ];
+    state.teamBrands = [{ team_id: 't-sel', brand_id: 'b2', organization_id: 'org-1' }];
+  });
+
+  it('lets a Selected-brands person reach their team’s brands, and only those', async () => {
+    state.teamMembers = [{ user_id: 'u1', team_id: 't-sel', organization_id: 'org-1' }];
+    await expect(assertBrandAccess('b1', 'u1')).rejects.toMatchObject({ code: 'no_brand_access' });
+    state.brand = { id: 'b2', organization_id: 'org-1', is_demo: false };
+    await expect(assertBrandAccess('b2', 'u1')).resolves.toMatchObject({ brand: { id: 'b2' } });
+    // Read within the person's own workspace.
+    expect(state.filters).toContainEqual(['team_members', 'organization_id', 'org-1']);
+    expect(state.filters).toContainEqual(['team_members', 'user_id', 'u1']);
+    expect(state.filters).toContainEqual(['teams', 'organization_id', 'org-1']);
+  });
+
+  it('gives every brand of the workspace to a team with All brands, never another’s', async () => {
+    state.teamMembers = [{ user_id: 'u1', team_id: 't-all', organization_id: 'org-1' }];
+    await expect(assertBrandAccess('b1', 'u1')).resolves.toMatchObject({ brand: { id: 'b1' } });
+    state.brand = { id: 'b9', organization_id: 'org-2', is_demo: false };
+    await expect(assertBrandAccess('b9', 'u1')).rejects.toMatchObject({
+      code: 'not_in_workspace',
+    });
+  });
+
+  it('reads no team or team brands for someone in no team', async () => {
+    state.grants = ['b1'];
+    await expect(assertBrandAccess('b1', 'u1')).resolves.toMatchObject({ brand: { id: 'b1' } });
+    expect(state.reads.filter(([table]) => table === 'teams' || table === 'team_brands')).toEqual(
+      [],
+    );
+  });
+
+  it('counts a team in brandReaders as in one person’s check', async () => {
+    state.brands = [
+      { id: 'b1', organization_id: 'org-1', is_demo: false },
+      { id: 'b2', organization_id: 'org-1', is_demo: false },
+    ];
+    state.members = [
+      { id: 'sel', role: 'analyst', brand_scope: 'selected', organization_id: 'org-1' },
+      { id: 'all', role: 'analyst', brand_scope: 'selected', organization_id: 'org-1' },
+      { id: 'none', role: 'analyst', brand_scope: 'selected', organization_id: 'org-1' },
+    ];
+    state.teamMembers = [
+      { user_id: 'sel', team_id: 't-sel', organization_id: 'org-1' },
+      { user_id: 'all', team_id: 't-all', organization_id: 'org-1' },
+    ];
+    const readers = await brandReaders('org-1', ['b1', 'b2']);
+    expect(Object.fromEntries([...readers].map(([id, b]) => [id, [...b].sort()]))).toEqual({
+      sel: ['b2'],
+      all: ['b1', 'b2'],
+    });
   });
 });

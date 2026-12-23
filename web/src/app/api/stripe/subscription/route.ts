@@ -1,3 +1,4 @@
+import { mayDoAdminWork } from '@/lib/custom-role-permissions';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -73,7 +74,14 @@ async function getOrgStripeIds() {
     .eq('id', profile.organization_id)
     .single();
 
-  return org ? { ...org, role: profile.role as string | null } : null;
+  return org
+    ? {
+        ...org,
+        role: profile.role as string | null,
+        userId: user.id,
+        organizationId: profile.organization_id as string,
+      }
+    : null;
 }
 
 /** What the plan's subscription adds (00546), for the plan switcher to say what a change does to it. */
@@ -192,7 +200,7 @@ export async function PATCH(req: NextRequest) {
     }
     // Buying, changing or reactivating the plan charges the organization's
     // card: admins only, as the Anthropic key and team management are.
-    if (org.role !== 'admin') {
+    if (!(await mayDoAdminWork(org.userId, org.organizationId, org.role, 'billing'))) {
       return NextResponse.json(
         { error: 'Only admins can change the plan', code: 'admin_only' },
         { status: 403 },
@@ -405,7 +413,7 @@ export async function DELETE() {
     if (!org) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    if (org.role !== 'admin') {
+    if (!(await mayDoAdminWork(org.userId, org.organizationId, org.role, 'billing'))) {
       return NextResponse.json(
         { error: 'Only admins can cancel the plan', code: 'admin_only' },
         { status: 403 },

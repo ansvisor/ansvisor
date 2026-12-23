@@ -1,4 +1,4 @@
-import { PLANS, type PlanLimits } from '@/config/plans';
+import { PLANS, type Feature, type PlanLimits } from '@/config/plans';
 
 /**
  * Agency contract plans (00618; owner, 2026-12-13): Agency 10 and Agency 25,
@@ -97,18 +97,34 @@ const AGENCY_ANNUAL_USD: Record<ContractPlanId, number> = {
   agency_25: 17184,
 };
 
+/**
+ * What an agency plan has on top of Growth's features: custom roles and teams
+ * (00670; owner, 2026-12-23), for an agency's teams per client.
+ */
+export const AGENCY_EXTRA_FEATURES: readonly Feature[] = ['custom_roles'];
+
+/**
+ * Features with the agency plans' extras added, once each. A preset stored
+ * before an extra existed lacks it: the plan readers add it when they read
+ * the row (plan-row.ts), so no stored preset needs rewriting.
+ */
+export function withAgencyFeatures(features: readonly Feature[]): Feature[] {
+  return [...features, ...AGENCY_EXTRA_FEATURES.filter((f) => !features.includes(f))];
+}
+
 /** A preset as plan_overrides stores it. */
 export type ContractPlanOverrides = PlanLimits & { contractMonthlyUsd: number };
 
 /**
  * The plan_overrides a contract plan writes: Growth's limits and features
- * (its platforms and Run now a day too), with the agency's values on top.
+ * (its platforms and Run now a day too), with the agency's values and extra
+ * features (AGENCY_EXTRA_FEATURES) on top.
  */
 export function contractPlanOverrides(id: ContractPlanId): ContractPlanOverrides {
   const growth = PLANS.growth.limits;
   return {
     ...growth,
-    features: [...growth.features],
+    features: withAgencyFeatures(growth.features),
     ...(growth.allowedModels ? { allowedModels: [...growth.allowedModels] } : {}),
     ...AGENCY_VALUES[id],
   };

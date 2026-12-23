@@ -1,5 +1,6 @@
 'use server';
 
+import { mayDoAdminWork } from '@/lib/custom-role-permissions';
 import { createHash } from 'node:crypto';
 import type Stripe from 'stripe';
 import { z } from 'zod';
@@ -500,7 +501,9 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
     .maybeSingle();
   const organizationId = profile?.organization_id as string | undefined;
   if (!organizationId) return refuse('failed');
-  if (profile?.role !== 'admin') return refuse('admin_only');
+  if (!(await mayDoAdminWork(user.id, organizationId, profile?.role, 'billing'))) {
+    return refuse('admin_only');
+  }
 
   const { data: org } = await supabaseAdmin
     .from('organizations')
@@ -916,7 +919,7 @@ export async function readPlanAddOns(): Promise<PlanAddOnsRead> {
           ? 'no_plan'
           : org.cancel_at_period_end
             ? 'ending'
-            : profile?.role !== 'admin'
+            : !(await mayDoAdminWork(user.id, organizationId, profile?.role, 'billing'))
               ? 'not_admin'
               : 'open';
     const state: PlanAddOnsState =

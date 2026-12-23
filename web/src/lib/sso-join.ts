@@ -16,8 +16,39 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
  *   * no_connection: the connection was removed; signed out.
  *   * other_workspace: they already belong to another workspace and stay
  *     there (go on).
+ *   * deactivated: the company's identity provider turned them off by SCIM
+ *     (00675); they aren't added and are signed out.
+ *
+ * With SCIM, someone the provider added is tied to their account here
+ * (scim_identity_at_sign_in), and gets the names it sent.
  */
-export type SsoJoinOutcome = 'joined' | 'member' | 'other_workspace' | 'seats' | 'no_connection';
+export type SsoJoinOutcome =
+  | 'joined'
+  | 'member'
+  | 'other_workspace'
+  | 'seats'
+  | 'no_connection'
+  | 'deactivated';
+
+/** Postgres' code for a function that isn't there, and PostgREST's for one not in its cache. */
+const MISSING_FUNCTION = new Set(['42883', 'PGRST202']);
+
+/** The person's SCIM identity in the workspace: none, active or turned off. */
+async function scimIdentity(
+  organizationId: string,
+  userId: string,
+  link: boolean,
+): Promise<'none' | 'active' | 'inactive'> {
+  const { data, error } = await supabaseAdmin.rpc('scim_identity_at_sign_in', {
+    p_organization_id: organizationId,
+    p_user_id: userId,
+    p_link: link,
+  });
+  // Before 00675 is applied there is no SCIM to ask.
+  if (error && MISSING_FUNCTION.has(error.code ?? '')) return 'none';
+  if (error) throw new Error(error.message);
+  return data === 'inactive' || data === 'active' ? data : 'none';
+}
 
 export async function joinSsoWorkspace(
   userId: string,
@@ -32,6 +63,9 @@ export async function joinSsoWorkspace(
   if (!connection) return 'no_connection';
   const organizationId = (connection as { organization_id: string }).organization_id;
 
+  // Turned off by the company's identity provider: kept out.
+  if ((await scimIdentity(organizationId, userId, false)) === 'inactive') return 'deactivated';
+
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
     .select('organization_id')
@@ -39,7 +73,10 @@ export async function joinSsoWorkspace(
     .maybeSingle();
   if (profileError) throw new Error(profileError.message);
   const current = (profile as { organization_id: string | null } | null)?.organization_id ?? null;
-  if (current === organizationId) return 'member';
+  if (current === organizationId) {
+    await scimIdentity(organizationId, userId, true);
+    return 'member';
+  }
   if (current) return 'other_workspace';
 
   const [{ count: members, error: countError }, { count: invites }] = await Promise.all([
@@ -63,8 +100,10 @@ export async function joinSsoWorkspace(
   });
   if (joinError) throw new Error(joinError.message);
   const result = joined as { joined?: boolean; reason?: string } | null;
-  if (result?.joined) return 'joined';
-  if (result?.reason === 'already_member') return 'member';
+  if (result?.joined || result?.reason === 'already_member') {
+    await scimIdentity(organizationId, userId, true);
+    return result.joined ? 'joined' : 'member';
+  }
   if (result?.reason === 'other_workspace') return 'other_workspace';
   return 'no_connection';
 }

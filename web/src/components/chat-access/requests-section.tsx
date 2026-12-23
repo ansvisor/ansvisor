@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,7 @@ export function RequestsSection({
 }) {
   const t = useTranslations('chatAccess.requests');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const [data, setData] = useState<
     { isAdmin: boolean; requests: AccessRequest[] } | 'failed' | null
   >(null);
@@ -127,7 +128,7 @@ export function RequestsSection({
                   {[
                     data.isAdmin && t('from', { name: request.requester }),
                     request.ruleDetail,
-                    format.relativeTime(new Date(request.createdAt)),
+                    format.relativeTime(new Date(request.createdAt), now),
                   ]
                     .filter(Boolean)
                     .join(' · ')}

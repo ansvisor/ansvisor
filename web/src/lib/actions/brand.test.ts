@@ -35,7 +35,7 @@ vi.mock('@/lib/guards/plan-guard', () => ({
   getOrgPlan: vi.fn(async () => plan),
 }));
 
-// Pitch projects (00669): the limits and the marking, decided by the test.
+// Pitch projects (00677): the limits and the marking, decided by the test.
 const pitch = vi.hoisted(() => ({
   refusal: { reason: null as string | null, domain: 'northwind.bike' as string | null },
   started: [] as unknown[],
@@ -337,7 +337,7 @@ describe('updateBrand shopping cards (00577)', () => {
   });
 });
 
-describe('createBrand pitch project (00669)', () => {
+describe('createBrand pitch project (00677)', () => {
   const pitchInput = {
     ...input,
     name: 'Northwind Bikes',

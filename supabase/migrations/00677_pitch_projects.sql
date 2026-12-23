@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00669: pitch projects — a 7-day prospect brand outside the plan's limits (#3644)
+-- 00677: pitch projects — a 7-day prospect brand outside the plan's limits (#3644)
 -- ============================================================================
 -- An agency shows a prospect their AI visibility before the deal with a pitch
 -- project: a brand that tracks and reports like any other for 7 days, with a
@@ -43,7 +43,7 @@ alter table public.brands
   add column if not exists pitch_expires_at timestamptz;
 
 comment on column public.brands.pitch_expires_at is
-  'A pitch project (00669): when it ends. Null on an ordinary brand and on a converted pitch. A pitch brand never counts against the plan''s brands or prompt locations; once this has passed its tracking stops and it is deleted after the grace period. Set by the server only.';
+  'A pitch project (00677): when it ends. Null on an ordinary brand and on a converted pitch. A pitch brand never counts against the plan''s brands or prompt locations; once this has passed its tracking stops and it is deleted after the grace period. Set by the server only.';
 
 -- The workspace's pitches, for the counts and the server's sweep. Empty until one is started.
 create index if not exists idx_brands_pitch
@@ -93,7 +93,7 @@ revoke all on table public.brand_pitches from anon, authenticated;
 grant select, insert, update, delete on table public.brand_pitches to service_role;
 
 comment on table public.brand_pitches is
-  'Pitch projects (00669): one row per pitch a workspace started, kept after its brand is deleted, for the month''s count, the 90-day rule and the staff page. Service role only.';
+  'Pitch projects (00677): one row per pitch a workspace started, kept after its brand is deleted, for the month''s count, the 90-day rule and the staff page. Service role only.';
 
 -- ── 3. The plan's counts leave pitches out ──────────────────────────────────
 
@@ -119,7 +119,7 @@ as $$
 $$;
 
 comment on function public.org_brand_count(uuid) is
-  'Brand access (00390): the organization''s brands the plan counts (maxBrands), the demo brand (00380) and pitch projects (00669) left out, whatever brands the caller sees. For its members and the server; 0 for anyone else.';
+  'Brand access (00390): the organization''s brands the plan counts (maxBrands), the demo brand (00380) and pitch projects (00677) left out, whatever brands the caller sees. For its members and the server; 0 for anyone else.';
 
 create or replace function public.org_prompt_location_usage(p_organization_id uuid)
 returns table (brand_id uuid, locations bigint)
@@ -242,7 +242,7 @@ revoke all on function public.org_pitch_usage(uuid) from public, anon;
 grant execute on function public.org_pitch_usage(uuid) to authenticated, service_role;
 
 comment on function public.org_pitch_usage(uuid) is
-  'Pitch projects (00669): the workspace''s pitches running now and those started this calendar month (UTC), for its members and the server; no row for anyone else.';
+  'Pitch projects (00677): the workspace''s pitches running now and those started this calendar month (UTC), for its members and the server; no row for anyone else.';
 
 -- ── 5. A pitch's prompts ────────────────────────────────────────────────────
 
@@ -254,7 +254,7 @@ set search_path = ''
 as $$ select 25 $$;
 
 comment on function public.pitch_prompt_cap() is
-  'Active prompts a pitch project may track (00669), each in one location, once a day. Mirrored by PITCH_PROMPT_CAP in web/src/lib/pitch-projects.ts.';
+  'Active prompts a pitch project may track (00677), each in one location, once a day. Mirrored by PITCH_PROMPT_CAP in web/src/lib/pitch-projects.ts.';
 
 create or replace function public.guard_pitch_prompts()
 returns trigger
@@ -354,7 +354,7 @@ begin
   where ps.id = p_prompt_set_id;
 
   if v_pitch is not null then
-    -- A pitch (00669): its own active prompts against its own allowance.
+    -- A pitch (00677): its own active prompts against its own allowance.
     select count(*) into v_used
     from public.prompts p
     join public.prompt_sets ps on ps.id = p.prompt_set_id
@@ -410,7 +410,7 @@ end;
 $$;
 
 comment on function public.import_prompts(uuid, uuid, integer, jsonb, text) is
-  'Bulk-inserts prompts [{idx, text, category, topic_id, platforms, models, regions, funnel_stage?, tags?}] in order under a per-organization advisory lock, up to p_max_locations tracked locations for the org (-1 = unlimited); into a pitch project, up to pitch_prompt_cap() of its own, each in its first location (00669). Past the limit: p_over_limit ''skip'' (default) stops there, ''wait'' saves the rest waiting for a spot (inactive, waiting_since now; 00535). funnel_stage: learn, compare or choose, else null (00610). tags: text array, else none (00634). Returns (idx, id, waiting) for each saved row. PROMPT-005.';
+  'Bulk-inserts prompts [{idx, text, category, topic_id, platforms, models, regions, funnel_stage?, tags?}] in order under a per-organization advisory lock, up to p_max_locations tracked locations for the org (-1 = unlimited); into a pitch project, up to pitch_prompt_cap() of its own, each in its first location (00677). Past the limit: p_over_limit ''skip'' (default) stops there, ''wait'' saves the rest waiting for a spot (inactive, waiting_since now; 00535). funnel_stage: learn, compare or choose, else null (00610). tags: text array, else none (00634). Returns (idx, id, waiting) for each saved row. PROMPT-005.';
 
 -- 00627's guard, with the pitch: only the server sets pitch_expires_at, and
 -- an end user can't resume a pitch that has ended.

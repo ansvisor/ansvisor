@@ -122,6 +122,7 @@ describe('POST /api/action-center/chat-actions', () => {
       'u1',
       ['admin', 'manager'],
       'Only admins and managers can send findings to the Action Center.',
+      'daily',
     );
     expect(sendChatAction).toHaveBeenCalledWith(BRAND, {
       proposal: expect.objectContaining({ title: 'Win back pricing citations', impact: 'medium' }),

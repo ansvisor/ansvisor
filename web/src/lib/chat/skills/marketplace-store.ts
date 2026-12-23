@@ -112,7 +112,7 @@ export function marketplaceQuery(params: URLSearchParams): MarketplaceQuery {
 
 /** Whether the person adds (an Admin), asks (a Manager) or only browses, while the workspace isn't read-only. */
 export function marketplaceAdd(viewer: Pick<SkillViewer, 'role' | 'plan'>): MarketplaceAdd {
-  if (!canSaveSkills(viewer.role) || !viewer.plan.writable) return null;
+  if (!canSaveSkills(viewer) || !viewer.plan.writable) return null;
   return 'add';
 }
 

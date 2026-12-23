@@ -48,6 +48,7 @@ export const WAREHOUSE_ERROR_CODES = [
   'unreachable',
   'write_failed',
   'read_failed',
+  'bucket_not_verified',
   'provider',
   'bucket',
   'prefix',
@@ -65,9 +66,36 @@ export const warehouseErrorOf = (code: string | null | undefined): WarehouseErro
 /** The External ID a workspace's S3 role requires (server externalIdOf): ours, one per workspace. */
 export const warehouseExternalId = (organizationId: string) => `ansvisor-${organizationId}`;
 
+/** The bucket's name in an address or policy before one is typed. */
+export const WAREHOUSE_BUCKET_PLACEHOLDER = 'your-bucket';
+
 /** The folder as stored: no slashes at the ends, none doubled. */
 export const cleanWarehousePrefix = (prefix: string) =>
   prefix.trim().split('/').filter(Boolean).join('/');
+
+/**
+ * Where the files go under the bucket (server writeConnection): on S3 the
+ * folder as typed; on GCS the workspace's own folder under it, the one the
+ * customer's IAM condition names, so only this workspace can write there.
+ */
+export function warehouseWritePrefix(
+  c: { provider: WarehouseProvider; prefix: string },
+  organizationId: string,
+): string {
+  const prefix = cleanWarehousePrefix(c.prefix);
+  if (c.provider !== 'gcs') return prefix;
+  return [prefix, warehouseExternalId(organizationId)].filter(Boolean).join('/');
+}
+
+/** The IAM condition that keeps our GCS service account to the workspace's folder. */
+export function warehouseGcsCondition(
+  bucket: string,
+  prefix: string,
+  organizationId: string,
+): string {
+  const folder = warehouseWritePrefix({ provider: 'gcs', prefix }, organizationId);
+  return `resource.name.startsWith("projects/_/buckets/${bucket || WAREHOUSE_BUCKET_PLACEHOLDER}/objects/${folder}/")`;
+}
 
 /** The bucket's address: s3://bucket/folder/ */
 export function warehouseBucketUrl(c: {
@@ -78,6 +106,12 @@ export function warehouseBucketUrl(c: {
   const scheme = c.provider === 'gcs' ? 'gs' : 's3';
   return `${scheme}://${c.bucket}/${c.prefix ? `${c.prefix}/` : ''}`;
 }
+
+/** Where the files go, as the panel shows it: gs://bucket/folder/ansvisor-{workspace}/ on GCS. */
+export const warehouseWriteUrl = (
+  c: { provider: WarehouseProvider; bucket: string; prefix: string },
+  organizationId: string,
+) => warehouseBucketUrl({ ...c, prefix: warehouseWritePrefix(c, organizationId) });
 
 const slugOf = (slug: string) =>
   slug
@@ -98,7 +132,7 @@ export function warehouseFileKey(c: {
 
 /** The S3 permission policy the customer adds: add files under the folder only. */
 export function warehouseS3Policy(bucket: string, prefix: string): string {
-  const resource = `arn:aws:s3:::${bucket || 'your-bucket'}/${prefix ? `${prefix}/` : ''}*`;
+  const resource = `arn:aws:s3:::${bucket || WAREHOUSE_BUCKET_PLACEHOLDER}/${prefix ? `${prefix}/` : ''}*`;
   return JSON.stringify({ Effect: 'Allow', Action: 's3:PutObject', Resource: resource });
 }
 

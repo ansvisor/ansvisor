@@ -123,7 +123,7 @@ describe('import_prompts (00535, 00610, 00634)', () => {
 
   it('skips the rows past the limit, or saves them waiting, in the order given', () => {
     expect(fn).toContain('v_over := v_over or (v_max <> -1 and v_used + v_cost > v_max);');
-    // The plan's allowance, or a pitch project's own (00669).
+    // The plan's allowance, or a pitch project's own (00677).
     expect(fn).toContain('v_max integer := p_max_locations;');
     expect(fn).toContain("exit when v_over and p_over_limit = 'skip';");
     expect(fn).toContain('v_regions, not v_over, case when v_over then now() end,');

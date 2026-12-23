@@ -11,6 +11,9 @@
  *   service account (null when this server isn't set up for one).
  * POST /test { organizationId, connection } → 200 { success, ok, url } | { success, ok: false, error }
  *   Write a small test file to the bucket as typed (a new name each time).
+ *   On GCS, in the workspace's own folder, after the ownership check
+ *   (warehouse-export-worker.js verifyOwnership): 'bucket_not_verified'
+ *   when the bucket also takes files outside it.
  * POST /run { organizationId } → 202
  *   A pass over the workspace's connection now (warehouse-export-worker.js),
  *   after a connect, a "Try again now" or a "Write a past day…".
@@ -27,11 +30,11 @@ import {
   bucketUrl,
   checkConnection,
   errorCodeOf,
-  externalIdOf,
   testFileBody,
   testKey,
+  writeConnection,
 } from '../lib/warehouse-export.js';
-import { putObject, runWarehouseExports } from '../lib/warehouse-export-worker.js';
+import { putObject, runWarehouseExports, verifyOwnership } from '../lib/warehouse-export-worker.js';
 import { webhookSecretsMatch } from '../lib/webhook-secret.js';
 
 const router = Router();
@@ -74,10 +77,11 @@ router.post('/test', async (req, res) => {
   }
   const checked = checkConnection(parsed.data.connection);
   if (!checked.ok) return res.json({ success: true, ok: false, error: checked.error });
-  const conn = { ...checked.value, externalId: externalIdOf(parsed.data.organizationId) };
+  const conn = writeConnection(checked.value, parsed.data.organizationId);
   const now = new Date();
   const key = testKey(conn.prefix, now);
   try {
+    await verifyOwnership(conn);
     await putObject(conn, key, Buffer.from(testFileBody(now), 'utf8'), 'application/json');
     return res.json({
       success: true,

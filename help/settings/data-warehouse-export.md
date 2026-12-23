@@ -4,8 +4,8 @@ route: /dashboard/settings/integrations
 keywords: [data warehouse export, s3 export, gcs export, bucket, snowflake, bigquery, daily export]
 synonyms: [export to s3, export to google cloud storage, warehouse sync, databricks, redshift, send data to my bucket]
 plan: enterprise
-updated: 2026-12-20
-last_checked: 2026-12-20
+updated: 2026-12-23
+last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.4.0
 approved: false
@@ -18,7 +18,7 @@ sources: [web/src/components/settings/warehouse-export-card.tsx, web/src/compone
 Admins open **Settings › Integrations** and click the **Data warehouse export** card, under **Data**. Click **Connect a bucket** and pick **Amazon S3** or **Google Cloud Storage**.
 
 - **Amazon S3**: enter the bucket and its region. In your AWS console, create a role for another AWS account with the account ID and External ID shown, add the permission policy shown, then paste the role's ARN.
-- **Google Cloud Storage**: enter the bucket, then give the service account shown the **Storage Object Creator** role on it.
+- **Google Cloud Storage**: enter the bucket, then give the service account shown the **Storage Object Creator** role on it, with the IAM condition shown. The condition keeps Ansvisor to your workspace's own folder, so no other workspace can write to your bucket. The bucket's access control must be **Uniform**.
 
 No key or password is shared: Ansvisor can only add files. Click **Send test file**, then **Start daily export**.
 
@@ -34,4 +34,4 @@ The panel shows the last file, where files go, and every file of the last 30 day
 
 ## When a file fails
 
-If your bucket refuses a file, the card says **Needs attention** and the panel says why and what to check. Fix the access, then click **Try again now**: the missed days, up to 7 back, are written. **Pause** stops new files; **Disconnect** removes the connection. Files already in your bucket stay.
+If your bucket refuses a file, the card says **Needs attention** and the panel says why and what to check. On Google Cloud Storage, Ansvisor writes nothing to a bucket that also accepts files outside your workspace's folder: add the IAM condition, then try again. Fix the access, then click **Try again now**: the missed days, up to 7 back, are written. **Pause** stops new files; **Disconnect** removes the connection. Files already in your bucket stay.
