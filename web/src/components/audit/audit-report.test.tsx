@@ -43,6 +43,7 @@ const audit = (
     Pick<
       AuditResult,
       | 'previousScore'
+      | 'previousSignals'
       | 'previousCreatedAt'
       | 'signals'
       | 'partial'
@@ -93,6 +94,7 @@ function render(
     Pick<
       AuditResult,
       | 'previousScore'
+      | 'previousSignals'
       | 'previousCreatedAt'
       | 'signals'
       | 'partial'
@@ -170,6 +172,23 @@ describe('AuditReport recommendations', () => {
 });
 
 describe('AuditReport score change', () => {
+  it('offers a collapsed comparison only with stored earlier signals', () => {
+    render([], { signals: [signal({})] });
+    expect(container.textContent).not.toContain('Compare with previous');
+    render([], {
+      previousScore: 0.5,
+      previousCreatedAt: '2026-09-28T09:00:00.000Z',
+      previousSignals: [{ key: 'readability', status: 'fail', score: 0 }],
+      signals: [signal({})],
+    });
+    const summary = Array.from(container.querySelectorAll('summary')).find((el) =>
+      el.textContent?.includes('Compare with previous'),
+    );
+    expect(summary?.closest('details')?.open).toBe(false);
+    expect(summary?.closest('details')?.textContent).toContain('Improved');
+    expect(summary?.closest('details')?.textContent).toContain('Fail');
+  });
+
   it('shows a positive percentage-point delta and the previous audit date', () => {
     render([], {
       previousScore: 0.56,

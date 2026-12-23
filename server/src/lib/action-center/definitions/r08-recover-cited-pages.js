@@ -1,7 +1,9 @@
 /**
  * R08 — Recover Previously Cited Pages.
  *
- * Signal: Owned pages that were cited, now cited nowhere.
+ * Signal: owned pages that stopped being cited, by Citations › Decay's rule
+ * (#3648): 5 citations on 3 days in a week over the last 30 days, then none in
+ * the last 7 tracking days.
  */
 
 import { targetPayload } from './_helpers.js';

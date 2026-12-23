@@ -1,10 +1,25 @@
 import { NextResponse } from 'next/server';
 import { authenticateMcpRequest } from '@/lib/mcp-auth';
+import { csvResponse, parseCsvFormat } from '@/lib/api/csv-response';
 import {
   listCitationsFor,
   CITATION_SOURCE_FILTERS,
   type CitationSourceFilter,
 } from '@/lib/mcp/data';
+
+const CSV_COLUMNS = [
+  'list',
+  'domain',
+  'url',
+  'title',
+  'category',
+  'total_citations',
+  'results_citing',
+  'usage_pct',
+  'models',
+  'article_types',
+  'article_type',
+];
 
 /**
  * GET /api/v1/citations
@@ -20,6 +35,9 @@ export async function GET(req: Request) {
   if (auth instanceof NextResponse) return auth;
 
   const url = new URL(req.url);
+  const format = parseCsvFormat(url);
+  if (format instanceof NextResponse) return format;
+
   const brandId = url.searchParams.get('brand_id');
   if (!brandId) {
     return NextResponse.json({ error: 'brand_id is required' }, { status: 400 });
@@ -61,6 +79,12 @@ export async function GET(req: Request) {
     });
     if (!result) {
       return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
+    }
+    if (format === 'csv') {
+      return csvResponse(url, 'citations', CSV_COLUMNS, [
+        ...result.top_domains.map((d) => ({ list: 'domain', ...d })),
+        ...result.top_urls.map((u) => ({ list: 'url', ...u })),
+      ]);
     }
     return NextResponse.json(result);
   } catch (err) {

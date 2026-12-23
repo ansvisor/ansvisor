@@ -51,6 +51,9 @@ export const VISIBILITY_READS = [
   // Citations › YouTube (#3535): the videos, and one video's prompts.
   'citationYoutube',
   'citationYoutubePrompts',
+  // Citations › Decay (#3648): the pages AI stopped citing.
+  'citationDecay',
+  'citationDecayDetail',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -116,6 +119,9 @@ export const getCitationOutreach = via<typeof citations.getCitationOutreach>('ci
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
 export const getCitationYoutubePrompts =
   via<typeof citations.getCitationYoutubePrompts>('citationYoutubePrompts');
+export const getCitationDecay = via<typeof citations.getCitationDecay>('citationDecay');
+export const getCitationDecayDetail =
+  via<typeof citations.getCitationDecayDetail>('citationDecayDetail');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.
