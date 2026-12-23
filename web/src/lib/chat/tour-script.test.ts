@@ -77,7 +77,7 @@ describe('the English script', () => {
     // Next never leads to the first topic: its own line stands in.
     expect(topicTurn(texts, 'visibility', 'next').question).toBe('Show me Visibility');
     expect(endTurn(texts)).toEqual({ question: 'End the tour', answer: texts.endLine });
-    expect(texts.endLine).toContain('**Ask Chat**');
+    expect(texts.endLine).toContain('**Ask Ansvisor**');
   });
 
   it('hashes the texts, so a changed text is a new translation', () => {

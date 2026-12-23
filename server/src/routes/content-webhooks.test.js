@@ -15,6 +15,7 @@ import { PageFetchError } from '../lib/safe-fetch.js';
 const postJson = vi.fn();
 const assertOpportunityAccess = vi.fn();
 const assertBrandAccess = vi.fn();
+const rpc = vi.fn();
 let rows = {};
 let updates = [];
 
@@ -76,7 +77,9 @@ async function startApp() {
     MANAGER_ROLES: ['admin', 'manager'],
     allowRole: vi.fn(async () => true),
   }));
-  vi.doMock('../config/supabase.js', () => ({ default: { from: (table) => query(table) } }));
+  vi.doMock('../config/supabase.js', () => ({
+    default: { from: (table) => query(table), rpc: (...args) => rpc(...args) },
+  }));
   vi.doMock('../lib/prompt-clusters.js', () => ({ loadClusters: vi.fn() }));
   vi.doMock('../lib/action-center/from-opportunity.js', () => ({
     OPPORTUNITY_ACTION_KIND: 'content_opportunity',
@@ -112,6 +115,8 @@ const post = (path, body = {}) =>
   });
 
 const BRAND_ID = '11111111-1111-4111-8111-111111111111';
+const DELIVERY_ID = '22222222-2222-4222-8222-222222222222';
+const SENT_HEADERS = { 'X-Webhook-Secret': 'shh', 'X-Ansvisor-Delivery': expect.any(String) };
 
 const OPPORTUNITY = {
   id: 'o1',
@@ -147,6 +152,7 @@ beforeEach(async () => {
   assertOpportunityAccess.mockResolvedValue(OPPORTUNITY);
   assertBrandAccess.mockResolvedValue({ brand: { id: BRAND_ID }, orgId: 'org-1' });
   postJson.mockResolvedValue({ status: 200, answer: '{"ok":true}' });
+  rpc.mockResolvedValue({ data: null, error: null });
   await startApp();
 });
 
@@ -302,7 +308,20 @@ describe('POST /api/content/:id/send-webhook', () => {
       opportunity: { id: 'o1', title: 'Pricing comparison' },
       brand: { name: 'Acme', domain: 'acme.example' },
     });
-    expect(opts).toEqual({ headers: { 'X-Webhook-Secret': 'shh' } });
+    expect(opts).toEqual({
+      headers: { 'X-Webhook-Secret': 'shh', 'X-Ansvisor-Delivery': expect.any(String) },
+    });
+    // Kept in the brand's delivery history (#3468).
+    expect(rpc).toHaveBeenCalledWith(
+      'record_webhook_delivery',
+      expect.objectContaining({
+        p_brand_id: 'b1',
+        p_event: 'opportunity.sent',
+        p_status_code: 200,
+        p_url_host: 'hooks.example',
+        p_payload: body,
+      }),
+    );
     const write = updates.find((u) => u.table === 'content_opportunities');
     expect(write.values).toMatchObject({
       status: 'sent',
@@ -360,8 +379,13 @@ describe('POST /api/content/bulk/send-webhook', () => {
         opts,
       ]),
     ).toEqual([
-      ['https://hooks.example/abc', 'o1', { headers: { 'X-Webhook-Secret': 'shh' } }],
-      ['https://hooks.example/abc', 'o2', { headers: { 'X-Webhook-Secret': 'shh' } }],
+      ['https://hooks.example/abc', 'o1', { headers: SENT_HEADERS }],
+      ['https://hooks.example/abc', 'o2', { headers: SENT_HEADERS }],
+    ]);
+    // Both are kept: the delivered one and the one that got no answer.
+    expect(rpc.mock.calls.map(([, args]) => [args.p_status_code, args.p_error])).toEqual([
+      [200, null],
+      [null, 'The webhook could not be reached'],
     ]);
     const writes = updates.filter((u) => u.table === 'content_opportunities');
     expect(writes).toHaveLength(1);
@@ -378,5 +402,114 @@ describe('POST /api/content/bulk/send-webhook', () => {
     const writes = updates.filter((u) => u.table === 'content_opportunities');
     expect(writes).toHaveLength(1);
     expect(writes[0].values.webhook_response).toEqual({ status: 200, body: 'ok' });
+  });
+});
+
+describe('POST /api/content/webhook-deliveries/:id/resend', () => {
+  const DELIVERY = {
+    id: DELIVERY_ID,
+    organization_id: 'org-1',
+    brand_id: BRAND_ID,
+    event: 'daily_pulse.created',
+    payload: '{"event":"daily_pulse.created","pulse":{"id":"p1"}}',
+    redelivery_of: null,
+  };
+
+  beforeEach(() => {
+    rows.webhook_deliveries = DELIVERY;
+  });
+
+  it('posts the kept body again, with the current secret and the first send’s id, and records it', async () => {
+    const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json).toMatchObject({ success: true, status: 200 });
+    expect(assertBrandAccess).toHaveBeenCalledWith(BRAND_ID, 'u1');
+    const [address, body, opts] = postJson.mock.calls[0];
+    expect(address).toBe('https://hooks.example/abc');
+    expect(body).toBe(DELIVERY.payload);
+    expect(opts).toEqual({
+      headers: { 'X-Webhook-Secret': 'shh', 'X-Ansvisor-Delivery': DELIVERY_ID },
+    });
+    expect(rpc).toHaveBeenCalledWith(
+      'record_webhook_delivery',
+      expect.objectContaining({
+        p_id: json.deliveryId,
+        p_event: 'daily_pulse.created',
+        p_redelivery_of: DELIVERY_ID,
+        p_requested_by: 'u1',
+      }),
+    );
+  });
+
+  it('keeps the first send’s id when a resend is resent', async () => {
+    rows.webhook_deliveries = { ...DELIVERY, redelivery_of: 'first-send' };
+    await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(postJson.mock.calls[0][2].headers['X-Ansvisor-Delivery']).toBe('first-send');
+    expect(rpc.mock.calls[0][1].p_redelivery_of).toBe('first-send');
+  });
+
+  it('answers 404 for a delivery that is not there', async () => {
+    rows.webhook_deliveries = null;
+    const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(res.status).toBe(404);
+    expect(postJson).not.toHaveBeenCalled();
+  });
+
+  it.each(['not_in_workspace', 'no_brand_access'])(
+    'answers 404, not 403, for a delivery of a brand the caller cannot open (%s)',
+    async (code) => {
+      assertBrandAccess.mockRejectedValue(Object.assign(new Error('no'), { status: 403, code }));
+      const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+      expect(res.status).toBe(404);
+      expect(await res.json()).toMatchObject({ code: 'delivery_not_found' });
+      expect(postJson).not.toHaveBeenCalled();
+    },
+  );
+
+  it('answers 404 when the row belongs to another workspace than the brand check', async () => {
+    rows.webhook_deliveries = { ...DELIVERY, organization_id: 'org-2' };
+    const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(res.status).toBe(404);
+    expect(postJson).not.toHaveBeenCalled();
+  });
+
+  it('refuses a member, who can see but not change the webhook', async () => {
+    rows.profiles = { role: 'member' };
+    const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(res.status).toBe(403);
+    expect(postJson).not.toHaveBeenCalled();
+  });
+
+  it('answers 409 when the webhook is paused or removed', async () => {
+    rows.webhook_configs = null;
+    const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'webhook_inactive' });
+    expect(postJson).not.toHaveBeenCalled();
+  });
+
+  it('answers 409 when the body was too large to keep', async () => {
+    rows.webhook_deliveries = { ...DELIVERY, payload: null };
+    const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'payload_not_kept' });
+  });
+
+  it('answers 400 for an id that is not one', async () => {
+    const res = await post('/webhook-deliveries/not-a-uuid/resend');
+    expect(res.status).toBe(400);
+  });
+
+  it('reports a send that got no answer, with its error', async () => {
+    postJson.mockRejectedValue(
+      Object.assign(new Error('connect failed'), { errno: 'ECONNREFUSED' }),
+    );
+    const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(await res.json()).toMatchObject({
+      success: false,
+      status: 0,
+      error: 'connect failed (ECONNREFUSED)',
+    });
   });
 });

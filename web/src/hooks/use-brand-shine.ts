@@ -13,13 +13,14 @@ const INTRO_DELAY_MS = 400;
  * browser session, then again each time the pointer comes onto it. Spread the
  * result on the element with the `brand-shine` class (globals.css). `place`
  * keeps the first light to one a session per place; until `enabled` (the
- * brand is there to show), nothing plays and nothing is counted.
+ * brand is there to show), nothing plays and nothing is counted. With
+ * `intro` off (a button, not a brand), only the pointer plays it.
  */
-export function useBrandShine(place: string, enabled = true) {
+export function useBrandShine(place: string, enabled = true, intro = true) {
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !intro) return;
     const key = SEEN_KEY + place;
     try {
       if (sessionStorage.getItem(key)) return;
@@ -37,7 +38,7 @@ export function useBrandShine(place: string, enabled = true) {
       setPlaying(true);
     }, INTRO_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [place, enabled]);
+  }, [place, enabled, intro]);
 
   return {
     'data-brand-shine': enabled && playing ? 'play' : undefined,

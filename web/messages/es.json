@@ -483,6 +483,7 @@
       "generateOpportunities": "Generar oportunidades requiere un plan",
       "sendToWorkflow": "Enviar a su flujo de trabajo requiere un plan",
       "saveWorkflow": "Guardar la configuración del flujo de trabajo requiere un plan",
+      "resendWebhook": "Reenviar un envío del webhook requiere un plan",
       "testWorkflow": "Probar el flujo de trabajo requiere un plan",
       "markOpportunitiesDone": "Marcar oportunidades como completadas requiere un plan",
       "markOpportunityReviewed": "Marcar una oportunidad como revisada requiere un plan",
@@ -1178,7 +1179,7 @@
     "whatsNew": "Novedades",
     "whatsNewUnread": "Nuevas actualizaciones",
     "language": "Idioma",
-    "help": "Ayuda",
+    "askAnsvisor": "Preguntar a Ansvisor",
     "signOut": "Cerrar sesión"
   },
   "settingsDots": {
@@ -7200,7 +7201,7 @@
   },
   "chatPanel": {
     "label": "Panel lateral de chat",
-    "askChat": "Preguntar al chat",
+    "askChat": "Preguntar a Ansvisor",
     "title": "Chat",
     "newChat": "Nuevo chat aquí",
     "newChatToast": "Nuevo chat en el panel · este se mantiene en su lista",
@@ -7225,6 +7226,17 @@
     "historyFailed": "No se pudieron cargar sus chats. Inténtelo de nuevo en un momento.",
     "allChats": "Todos los chats",
     "loading": "Abriendo el chat",
+    "help": {
+      "title": "Pregunte lo que quiera o elija una opción",
+      "subtitle": "Las respuestas provienen de los artículos de ayuda de Ansvisor.",
+      "allArticles": "Todos los artículos de ayuda",
+      "questions": {
+        "addPrompts": "¿Cómo añado Prompts para hacer seguimiento?",
+        "visibilityScore": "¿Qué significa el AI Visibility Score?",
+        "inviteTeam": "¿Cómo invito a mi equipo?",
+        "connectSite": "¿Cómo conecto mi sitio para publicar páginas?"
+      }
+    },
     "suggest": {
       "actions": "Convertir esta página en acciones",
       "visibilityDrop": "¿Por qué cayó nuestra Visibilidad en {platform}?",
@@ -7368,7 +7380,7 @@
         "hours": "Sus primeros resultados aún se están procesando (aprox. {n} h); esta página se completará a medida que lleguen."
       },
       "endAsk": "Finalizar el recorrido",
-      "endLine": "Aquí termina el recorrido. El chat está en cada página: pulse **Ctrl J** (**⌘J** en Mac), o haga clic en **Preguntar al chat** en la parte superior derecha de las páginas de Ejecución y Analítica. Este recorrido se conservará en sus chats si desea leerlo de nuevo."
+      "endLine": "Aquí termina el recorrido. El chat está en cada página: pulse **Ctrl J** (**⌘J** en Mac), o haga clic en **Preguntar a Ansvisor** en la parte superior derecha de las páginas de Ejecución y Analítica. Este recorrido se conservará en sus chats si desea leerlo de nuevo."
     }
   },
   "chatShell": {
@@ -8099,7 +8111,7 @@
       },
       "everyPage": {
         "label": "Abrir el Chat en cada página",
-        "note": "Preguntar al Chat · Ctrl J en el encabezado de cada página"
+        "note": "Preguntar a Ansvisor · Ctrl J en el encabezado de cada página"
       },
       "tour": {
         "label": "Recorrido por el producto",
@@ -11939,6 +11951,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Autenticación en dos pasos",
+      "subtitle": "Introduce el código de 6 dígitos de tu app de autenticación.",
+      "codeLabel": "Código de verificación",
+      "recoveryLabel": "Código de recuperación",
+      "recoveryHint": "Cada código funciona una vez. Después vuelves a configurar la autenticación en dos pasos en tu nuevo teléfono.",
+      "verify": "Verificar",
+      "verifying": "Comprobando…",
+      "useRecovery": "¿No tienes el teléfono? Usa un código de recuperación",
+      "useApp": "Usar la app de autenticación",
+      "otherAccount": "Iniciar sesión con otra cuenta",
+      "errors": {
+        "code": "El código no es correcto o ha caducado. Introduce el código actual de tu app.",
+        "recovery": "Ese código de recuperación no es correcto o ya se usó.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
+      }
+    },
     "signedOutIdle": "Se cerró su sesión tras un periodo de inactividad. Vuelva a iniciar sesión para regresar a la página en la que estaba.",
     "sso": {
       "link": "Continuar con la cuenta de empresa (SSO)",
@@ -14552,9 +14581,9 @@
         "empty": "Solicite cambios para esta página. Aparecerán aquí como sugerencias para aceptar o rechazar."
       },
       "askChat": {
-        "label": "Preguntar a Chat",
-        "aria": "Preguntar a Chat sobre el fragmento seleccionado",
-        "title": "Preguntar a Chat sobre este fragmento ({keys})"
+        "label": "Preguntar a Ansvisor",
+        "aria": "Preguntar a Ansvisor sobre el fragmento seleccionado",
+        "title": "Preguntar a Ansvisor sobre este fragmento ({keys})"
       },
       "panel": {
         "label": "Panel lateral",
@@ -16771,6 +16800,45 @@
       "urlRequired": "La URL del webhook es obligatoria",
       "urlRequiredTest": "Introduzca primero una URL de webhook",
       "saveError": "Error al guardar la configuración del webhook",
+      "tabsLabel": "Secciones de la configuración del webhook",
+      "tabSettings": "Configuración",
+      "tabHistory": "Historial de envíos",
+      "history": {
+        "loading": "Cargando envíos",
+        "loadError": "No se pudieron cargar los envíos. Inténtalo de nuevo.",
+        "summary": "{count, plural, one {Último envío} other {Últimos # envíos}} · {failed} fallidos",
+        "kept": "Se guardan 30 días",
+        "contentPagesNote": "Los envíos de páginas de contenido aparecen en la Biblioteca.",
+        "emptyTitle": "Aún no hay envíos",
+        "emptyBody": "Cuando se envíe un evento al que te suscribiste, aparecerá aquí con su estado, duración y los datos enviados.",
+        "redelivery": "reenvío",
+        "noAnswer": "Sin respuesta",
+        "succeeded": "Entregado",
+        "failed": "Fallido",
+        "durationMs": "{ms} ms",
+        "openDelivery": "Abrir el envío de {event}",
+        "resend": "Reenviar",
+        "resending": "Reenviando...",
+        "back": "Todos los envíos",
+        "time": "Hora",
+        "duration": "Duración",
+        "event": "Evento",
+        "address": "Dirección",
+        "deliveryId": "ID de envío",
+        "request": "Solicitud",
+        "response": "Respuesta",
+        "responseKept": "Se guardan los primeros 2000 caracteres de la respuesta.",
+        "noResponse": "No llegó respuesta: {error}",
+        "payloadNotKept": "Este envío era demasiado grande para guardarlo, así que no se puede mostrar ni reenviar.",
+        "resendHint": "Envía los mismos datos con los mismos encabezados a la dirección guardada.",
+        "memberNote": "Puedes ver los envíos. Solo los administradores y gestores pueden reenviarlos.",
+        "pausedNote": "El webhook está en pausa. Actívalo en Configuración para reenviar.",
+        "resent": "Reenviado: HTTP {status}",
+        "resendFailed": "No se pudo reenviar: {error}",
+        "resendForbidden": "Solo los administradores y gestores pueden reenviar envíos.",
+        "resendInactive": "El webhook está en pausa o se eliminó.",
+        "detailError": "No se pudo cargar este envío."
+      },
       "testNotRun": "La prueba no se ejecutó. Inténtelo de nuevo."
     },
     "loadError": "Error al cargar las oportunidades de Contenido",
@@ -19152,6 +19220,9 @@
       "clearAllTitle": "Descartar todas las sugerencias de abajo",
       "clearAll": "Borrar todo",
       "generateNew": "Generar nuevas sugerencias",
+      "exportHint": "Aún no hay sugerencias para exportar: usa primero Buscar nuevos prompts.",
+      "exportFailed": "No se pudieron leer las sugerencias para exportar. Inténtalo de nuevo.",
+      "exportAgentsSource": "Ansvisor Agents",
       "emptyTitle": "Ninguna sugerencia por ahora",
       "emptyBody": "Haga clic en actualizar para generar nuevas ideas de Prompts adaptadas a su marca y a la actividad de sus competidores.",
       "firstListTitle": "Escribiendo sus primeras sugerencias",
@@ -19472,6 +19543,7 @@
       "newHint": "Añadidos en las últimas 24 horas"
     },
     "fanout": {
+      "exportHint": "Aún no hay búsquedas para exportar: cambia el rango de fechas o el motor, o ejecuta primero el seguimiento.",
       "engines": "Motores",
       "allEngines": "Todos los motores",
       "share": "{percent} de las respuestas",
@@ -20341,8 +20413,8 @@
       "actions": "Acciones",
       "citedTitle": "{cited} de {total} URL objetivo citadas en respuestas de IA",
       "cited": "{cited}/{total} citadas",
-      "visibilityTitle": "Mencionada en {mentioned} de {runs} respuestas ({range}) · citada en {cited} · cobertura {rate}% ({visible}/{runs} ejecuciones)",
-      "visibilityTitleFactor": "Mencionada en {mentioned} de {runs} respuestas ({range}) · citada en {cited} · factor de posición {factor} · cobertura {rate}% ({visible}/{runs} ejecuciones)",
+      "visibilityTitle": "Mencionada en {mentioned} de {runs} respuestas ({range}) · citada en {cited}",
+      "visibilityTitleFactor": "Mencionada en {mentioned} de {runs} respuestas ({range}) · citada en {cited} · factor de posición {factor}",
       "viewPositions": "Ver posiciones de {prompt}",
       "morePlatforms": "+{count} más",
       "morePlatformsLabel": "También se sigue en: {names}",
@@ -21039,7 +21111,7 @@
       "noDataDescription": "Ejecute una comprobación de seguimiento desde Visibilidad para generar datos de comparación para este competidor.",
       "loadError": "Error al cargar los datos de comparación.",
       "gapCreateAction": "Crear acción",
-      "gapAskChat": "Preguntar al Chat",
+      "gapAskChat": "Preguntar a Ansvisor",
       "gapPanelTip": "Abre el Chat con esta brecha en el cuadro, lista para enviar",
       "gapCreateText": "Enviar esta brecha al Centro de acciones como una acción, con las tareas para cerrarla: {competitor} obtiene {them} y nosotros obtenemos {you} en el prompt “{prompt}” ({count, plural, one {plataforma} other {plataformas}}: {platforms}).",
       "gapAskText": "¿Por qué {competitor} obtiene {them} y nosotros obtenemos {you} en el prompt “{prompt}” ({count, plural, one {plataforma} other {plataformas}}: {platforms})? ¿Qué deberíamos cambiar primero?",
@@ -22551,6 +22623,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Autenticación en dos pasos (2FA)",
+      "description": "Después de tu contraseña, al iniciar sesión se pide un código de 6 dígitos de una app de autenticación en tu teléfono.",
+      "on": "Activada",
+      "off": "Desactivada",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "app": "App de autenticación",
+      "appAdded": "Añadida el {date}",
+      "recoveryCodes": "Códigos de recuperación",
+      "codesLeft": "Quedan {left} de {total} códigos. Usa uno para iniciar sesión cuando no tengas el teléfono.",
+      "regenerate": "Regenerar",
+      "requiredNote": "Tu espacio de trabajo exige la autenticación en dos pasos, así que no se puede desactivar. Si cambiaste de teléfono, pide a un Admin que la restablezca.",
+      "setupTitle": "Activa la autenticación en dos pasos",
+      "setupDescription": "Se configura una vez. Después, cada inicio de sesión pide el código actual de la app.",
+      "qrAlt": "Código QR para tu app de autenticación",
+      "scan": "Escanea este código con una app de autenticación como Google Authenticator, Microsoft Authenticator o 1Password.",
+      "cantScan": "¿No puedes escanearlo? Escribe esta clave en la app:",
+      "codeLabel": "El código de 6 dígitos que muestra la app",
+      "cancel": "Cancelar",
+      "verify": "Verificar",
+      "codesTitle": "Guarda tus códigos de recuperación",
+      "codesDescription": "Si no tienes el teléfono, inicia sesión con uno de estos códigos. Cada uno funciona una vez.",
+      "copy": "Copiar",
+      "download": "Descargar (.txt)",
+      "copied": "Códigos de recuperación copiados",
+      "savedCheck": "Guardé estos códigos en un lugar seguro. No se volverán a mostrar.",
+      "done": "Listo",
+      "fileHeading": "Códigos de recuperación de Ansvisor. Cada código funciona una vez.",
+      "offTitle": "¿Desactivar la autenticación en dos pasos?",
+      "offDescription": "Al iniciar sesión solo se pedirá tu contraseña. También se eliminan tus códigos de recuperación.",
+      "offCodeLabel": "Introduce el código de tu app para confirmar",
+      "keep": "Mantenerla activada",
+      "turnedOff": "La autenticación en dos pasos está desactivada",
+      "errors": {
+        "start": "No se pudo iniciar la configuración. Inténtalo de nuevo.",
+        "code": "El código no es correcto o ha caducado. Introduce el código actual de tu app.",
+        "codeNeeded": "Primero vuelve a iniciar sesión con tu código y luego inténtalo de nuevo.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
+      }
+    },
     "warehouseExport": {
       "name": "Exportación al almacén de datos",
       "description": "Tus datos de visibilidad en IA en tu propio bucket de S3 o GCS cada mañana.",
@@ -23184,7 +23297,8 @@
         "brand": "Marcas",
         "prompt": "Prompts",
         "cms": "CMS",
-        "data": "Exportación de datos"
+        "data": "Exportación de datos",
+        "stream": "Transmisión SIEM"
       },
       "columns": {
         "when": "Cuándo",
@@ -23240,7 +23354,180 @@
           "drafts_sent": "Envió {count, plural, one {# página} other {# páginas}} a {provider}",
           "connected": "Conectó {provider}",
           "disconnected": "Desconectó {provider}"
+        },
+        "stream": {
+          "created": "Empezó a transmitir el registro a un SIEM",
+          "updated": "Cambió la transmisión SIEM",
+          "paused": "Pausó la transmisión SIEM",
+          "resumed": "Reanudó la transmisión SIEM",
+          "removed": "Quitó la transmisión SIEM"
         }
+      },
+      "streamHttps": "Endpoint HTTPS"
+    },
+    "logStream": {
+      "title": "Transmitir a tu SIEM",
+      "description": "Envía este registro a Splunk, Datadog, Elastic o a tu propio endpoint HTTPS a medida que ocurre.",
+      "lockedTitle": "La transmisión a un SIEM viene con el plan {plan}",
+      "lockedDescription": "Tu equipo de seguridad ve cada cambio del espacio de trabajo en Splunk, Datadog o Elastic en menos de un minuto.",
+      "contactSales": "Contactar con ventas",
+      "loadFailed": "No se pudo cargar la transmisión.",
+      "retryLoad": "Reintentar",
+      "emptyTitle": "Ninguna transmisión configurada",
+      "emptyDescription": "Elige un destino, pega su token y envía un evento de prueba. Lleva un minuto.",
+      "setUp": "Configurar transmisión",
+      "httpsName": "Endpoint HTTPS",
+      "kinds": {
+        "splunk": "Splunk HEC",
+        "datadog": "Datadog Logs",
+        "elastic": "Elastic",
+        "https": "HTTPS (líneas JSON)"
+      },
+      "status": {
+        "streaming": "Transmitiendo",
+        "retrying": "Reintentando",
+        "paused": "En pausa"
+      },
+      "sendTest": "Enviar evento de prueba",
+      "edit": "Editar",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "remove": "Quitar",
+      "replace": "Reemplazar",
+      "replaceToken": "Reemplazar token",
+      "tryNow": "Reintentar ahora",
+      "token": "Token ••••{last4}",
+      "tokenTipLabel": "Sobre el token",
+      "tokenSet": "Guardado el {date}.",
+      "tokenSetBy": "Guardado el {date} por {name}.",
+      "tokenHidden": "No se puede volver a mostrar: reemplázalo para cambiarlo.",
+      "failingTitle": "{name} no ha aceptado {count, plural, one {el último envío} other {los últimos # envíos}}",
+      "failingTitleStatus": "{name} ha rechazado {count, plural, one {el último envío} other {los últimos # envíos}}: HTTP {status}",
+      "failingWait": "{count, plural, one {# evento está esperando} other {# eventos están esperando}} y no se pierde nada: en cuanto vuelva a funcionar, saldrán en orden.",
+      "failingNext": "Próximo intento {time}.",
+      "pausedNote": "En pausa: no se envía nada. Los cambios hechos mientras tanto saldrán, en orden, cuando reanudes.",
+      "stats": {
+        "lastDelivery": "Último envío",
+        "none": "Aún no",
+        "lastSuccess": "Último éxito",
+        "lastDeliverySub": "{count, plural, one {# evento} other {# eventos}} · HTTP {status}",
+        "sent": "Enviados, últimas 24 horas",
+        "sentSub": "en {count, plural, one {# lote} other {# lotes}}",
+        "waiting": "En espera",
+        "waitingTip": "Eventos escritos pero aún no enviados. Los nuevos salen en aproximadamente un minuto.",
+        "upToDate": "Al día",
+        "soon": "Sale en menos de un minuto",
+        "sending": "Enviando",
+        "since": "Desde el {date}"
+      },
+      "sources": {
+        "activity": "Registro de actividad",
+        "scim": "Sincronización SCIM",
+        "both": "Actividad + SCIM"
+      },
+      "deliveries": {
+        "title": "Envíos recientes",
+        "kept": "Se conservan 7 días",
+        "none": "Aún no hay envíos. La actividad nueva sale en menos de un minuto.",
+        "time": "Hora",
+        "events": "Eventos",
+        "result": "Resultado",
+        "took": "Duración",
+        "ms": "{ms} ms",
+        "http": "HTTP {status}",
+        "test": "Evento de prueba"
+      },
+      "errors": {
+        "unauthorized": "El token es incorrecto, ha caducado o está desactivado, o no puede escribir ahí.",
+        "not_found": "Nada responde en esa dirección: revisa la URL.",
+        "too_large": "El lote era demasiado grande: revisa su límite de tamaño.",
+        "rate_limited": "Nos pidió que fuéramos más despacio; reintentaremos en breve.",
+        "redirect": "La dirección redirige a otra parte: usa la dirección final.",
+        "server_error": "Tuvo un problema propio (una respuesta 5xx).",
+        "rejected": "Rechazó los eventos: revisa el índice o el data stream y los permisos del token.",
+        "timeout": "No respondió en 15 segundos.",
+        "unreachable": "No se pudo alcanzar: revisa la dirección y que acepte conexiones desde internet.",
+        "blocked": "Esa dirección es privada o no está permitida.",
+        "invalid_url": "Introduce una dirección https:// completa.",
+        "token_required": "Pega el token: es necesario para un destino o una dirección nuevos.",
+        "token_unreadable": "El token guardado ya no se puede leer: reemplázalo.",
+        "not_configured": "Este servidor aún no está configurado para guardar tokens. Pide a quien lo administra que defina su clave de conector.",
+        "failed": "Algo salió mal. Inténtalo de nuevo."
+      },
+      "short": {
+        "unauthorized": "No autorizado",
+        "not_found": "No encontrado",
+        "too_large": "Demasiado grande",
+        "rate_limited": "Limitado",
+        "redirect": "Redirección",
+        "server_error": "Error del servidor",
+        "rejected": "Rechazado",
+        "timeout": "Tiempo agotado",
+        "unreachable": "Inaccesible",
+        "blocked": "Bloqueado",
+        "invalid_url": "Dirección no válida",
+        "token_required": "Sin token",
+        "token_unreadable": "Token ilegible",
+        "not_configured": "Sin configurar",
+        "failed": "Error"
+      },
+      "removeTitle": "¿Quitar la transmisión?",
+      "removeBody": "Ya no se envía nada y se elimina el token guardado. Tu registro de actividad se queda como está.",
+      "toasts": {
+        "saved": "Transmisión guardada. La actividad nueva sale en menos de un minuto.",
+        "paused": "Transmisión en pausa.",
+        "resumed": "Transmisión reanudada.",
+        "removed": "Transmisión quitada.",
+        "retrying": "Reintentando ahora.",
+        "testOk": "Evento de prueba entregado: {name} respondió HTTP {status} en {ms} ms.",
+        "failed": "No ha funcionado. Inténtalo de nuevo."
+      },
+      "dialog": {
+        "titleEdit": "Editar transmisión",
+        "description": "La actividad nueva se envía cada minuto, en lotes. Un envío fallido se reintenta y nunca afecta al cambio que registra.",
+        "destination": "Destino",
+        "hints": {
+          "splunk": "HTTP Event Collector",
+          "datadog": "Ingesta de logs",
+          "elastic": "Bulk API",
+          "https": "Líneas JSON"
+        },
+        "hecUrl": "URL de HEC",
+        "hecUrlHint": "La dirección de tu HTTP Event Collector. Enviamos a /services/collector/event.",
+        "hecToken": "Token de HEC",
+        "index": "Índice (opcional)",
+        "indexPlaceholder": "El índice por defecto del token",
+        "site": "Sitio de Datadog",
+        "siteHint": "El sitio en el que está tu cuenta de Datadog: aparece en tu dirección de Datadog.",
+        "apiKey": "Clave de API",
+        "datadogKeyHint": "Una clave de API, no una clave de aplicación. Se guarda cifrada; no la volverás a ver tras guardar.",
+        "elasticUrl": "URL de Elasticsearch",
+        "elasticUrlHint": "Enviamos a /_bulk.",
+        "elasticKeyHint": "Una clave de API codificada que pueda escribir en el data stream indicado abajo. Se guarda cifrada.",
+        "dataStream": "Data stream",
+        "endpoint": "URL del endpoint",
+        "endpointHint": "Solo HTTPS. Cada solicitud contiene hasta 500 eventos, un objeto JSON por línea.",
+        "headerName": "Nombre del encabezado",
+        "headerValue": "Valor del encabezado",
+        "headerValueHint": "Se guarda cifrado. También firma cada solicitud.",
+        "tokenHint": "Se guarda cifrado. No lo volverás a ver tras guardar.",
+        "tokenPlaceholder": "Pega el token",
+        "tokenKeep": "Déjalo vacío para conservar ••••{last4}",
+        "invalidName": "Solo letras, números, puntos, guiones y guiones bajos.",
+        "what": "Qué enviar",
+        "sources": {
+          "activity": "Registro de actividad: cambios en el equipo, los roles, las marcas, los prompts, el CMS y las exportaciones de datos",
+          "scim": "Sincronización SCIM: personas y grupos que tu proveedor de identidad añadió, cambió o desactivó"
+        },
+        "whatHint": "Solo lo que el registro de actividad ya guarda: ids, roles, recuentos y títulos. Nunca un nombre, un correo electrónico ni un token.",
+        "sample": "Cómo es un lote",
+        "testOkTitle": "Evento de prueba entregado",
+        "testOk": "{name} respondió HTTP {status} en {ms} ms. Busca la acción stream.test.",
+        "testFail": "{name} no ha aceptado el evento de prueba",
+        "testFailStatus": "{name} ha rechazado el evento de prueba: HTTP {status}",
+        "cancel": "Cancelar",
+        "save": "Guardar",
+        "start": "Guardar y empezar"
       }
     },
     "content": {

@@ -297,7 +297,7 @@ export function DiscoverTopicsCard({
     <Card
       id={DISCOVER_TOPICS_ID}
       data-slot="discover-topics"
-      className="mb-4 scroll-mt-20 gap-0 px-4 py-3"
+      className="@container mb-4 scroll-mt-20 gap-0 px-4 py-3"
     >
       <div className="flex items-center gap-2">
         {heading}
@@ -357,7 +357,9 @@ export function DiscoverTopicsCard({
         />
       ) : (
         <>
-          <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
+          {/* Two columns only when the card itself is wide: with the sidebar
+              and Chat open it is not, whatever the window (owner, 24 Dec 2026). */}
+          <ul className="mt-3 grid gap-2.5 @3xl:grid-cols-2">
             {shown.map((idea) => (
               <IdeaRow
                 key={idea.id}
@@ -491,9 +493,11 @@ function IdeaRow({
   return (
     <li
       data-discover-idea={idea.id}
-      className="flex min-w-0 items-center gap-3 rounded-lg border bg-card px-3.5 py-3"
+      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-3.5 py-3"
     >
-      <div className="min-w-0 flex-1">
+      {/* The text keeps room for its words; too narrow, and the buttons go
+          under it instead of over it. */}
+      <div className="min-w-0 flex-[1_1_14rem]">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <p className="text-sm font-semibold break-words">{idea.name}</p>
           <ReasonBadge idea={idea} />
@@ -502,20 +506,22 @@ function IdeaRow({
           {why}
         </p>
       </div>
-      <Button type="button" size="sm" onClick={onOpen} className="shrink-0">
-        {t('getPrompts')}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        onClick={onDismiss}
-        aria-label={tSuggestions('dismissOne')}
-        title={tSuggestions('dismissOne')}
-        className="shrink-0 text-muted-foreground"
-      >
-        <X className="h-3.5 w-3.5" />
-      </Button>
+      <div className="ms-auto flex shrink-0 items-center gap-3">
+        <Button type="button" size="sm" onClick={onOpen} className="shrink-0">
+          {t('getPrompts')}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={onDismiss}
+          aria-label={tSuggestions('dismissOne')}
+          title={tSuggestions('dismissOne')}
+          className="shrink-0 text-muted-foreground"
+        >
+          <X className="h-3.5 w-3.5" />
+        </Button>
+      </div>
     </li>
   );
 }

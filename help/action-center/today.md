@@ -4,7 +4,7 @@ route: /dashboard/action-center/today
 keywords: [today, action center, status box, result will be measured, list or board, today board, to do, in progress, done today, let the agent do it, review and approve, start the first task, agent can do, assigned to me, done yesterday, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, changes in the last 7 days, lasting change, seen in runs, 30 days, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, lasts 3 runs, one-night drop, why no action yet, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-23
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -38,7 +38,7 @@ Under the loop strip sit two cards (stacked on a narrow screen):
 - **Waiting for you**: this brand's agent work waiting for your OK, drafts waiting for your review (whoever wrote them, linked to **Library › In review**), tasks due today or overdue, weekly reminders, and for admins and managers, tasks in **Needs review** and new prompt ideas from Search Console or Analytics. Sections off your menu are left out.
 - **Where you stand**: your Visibility score out of 100 from the latest run, dated, its change since the run before, your rank among primary rivals (marked **Direct competitor**) or, with none marked, competitors named in 10+ prompts, and the gap to the next brand. Before a score is in, it says so.
 
-Each card keeps its place and fills in once its own data is in. To ask about any of it, use **Ask Chat** in the header, on every page.
+Each card keeps its place and fills in once its own data is in. To ask about any of it, use **Ask Ansvisor** in the header, on every page.
 
 ## A paused brand, or no new run
 

@@ -4,7 +4,7 @@ route: /dashboard/chat/settings
 keywords: [chat settings, general settings, settings tabs, activity tab, what chat can do, tool policy tab, date range, default date range, time range, ask me before the first analysis, default mode, product tour, take the tour, your focus, answer language, chat language, notify me, agent needs me, email when an agent waits, slack when an agent waits, thought for, thinking time, ask chat on every page, full auto]
 synonyms: [chat preferences, chat options, run mode default]
 plan: all
-updated: 2026-11-16
+updated: 2026-12-23
 last_checked: 2026-11-16
 owner: Cihan
 app_version: 0.3.0
@@ -43,7 +43,7 @@ When one of your agents stops to ask you something or to wait for your OK on a c
 
 ## Chat on every page
 
-**Open Chat on every page** shows or hides **Ask Chat** with Ctrl J in each page's header.
+**Open Chat on every page** shows or hides **Ask Ansvisor** with Ctrl J in each page's header.
 
 ## Product tour
 

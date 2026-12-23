@@ -1,6 +1,6 @@
 import supabaseAdmin from '../config/supabase.js';
 import { logger } from './logger.js';
-import { postJson } from './safe-post.js';
+import { deliverWebhook } from './webhook-deliveries.js';
 
 /**
  * Deliver an event payload to a brand's active webhook configs.
@@ -9,7 +9,8 @@ import { postJson } from './safe-post.js';
  * payload with an `event` field, plus the shared secret echoed in the
  * `X-Webhook-Secret` header when one is configured. Posted as Send to CMS
  * posts (postJson): no private address on Cloud, no redirect followed, 15 s.
- * Delivery is best-effort — failures are logged, never thrown.
+ * Delivery is best-effort — failures are logged, never thrown. Each send is
+ * kept in the brand's delivery history (webhook-deliveries.js, #3468).
  *
  * Returns { sent, failed } delivery counts.
  */
@@ -28,27 +29,25 @@ export async function dispatchBrandWebhook(brandId, payload) {
   const body = JSON.stringify(payload);
 
   for (const config of configs) {
-    const headers = {};
-    if (config.webhook_secret) {
-      headers['X-Webhook-Secret'] = config.webhook_secret;
-    }
-
-    try {
-      const res = await postJson(config.webhook_url, body, { headers });
-      if (res.status >= 200 && res.status < 300) {
-        sent++;
-      } else {
-        failed++;
-        logger.warn(
-          { brandId, configId: config.id, status: res.status, event: payload?.event },
-          'webhook delivery got non-2xx response',
-        );
-      }
-    } catch (err) {
+    const { response, error } = await deliverWebhook({
+      brandId,
+      config,
+      event: payload.event,
+      body,
+    });
+    if (error) {
       failed++;
       logger.warn(
-        { err, brandId, configId: config.id, event: payload?.event },
+        { err: error, brandId, configId: config.id, event: payload?.event },
         'webhook delivery failed',
+      );
+    } else if (response.status >= 200 && response.status < 300) {
+      sent++;
+    } else {
+      failed++;
+      logger.warn(
+        { brandId, configId: config.id, status: response.status, event: payload?.event },
+        'webhook delivery got non-2xx response',
       );
     }
   }

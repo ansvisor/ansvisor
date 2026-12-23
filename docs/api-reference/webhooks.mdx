@@ -313,7 +313,8 @@ The test uses the URL and secret currently in the form, so you can check an endp
 
 ## Delivery
 
-- Each event is sent **once**. There are no automatic retries.
+- Each event is sent **once**. There are no automatic retries, but an admin or manager can resend a delivery from the delivery history (below).
+- `opportunity.sent`, `daily_pulse.created`, `action_task.sent` and `tracking_run.completed` requests carry `X-Ansvisor-Delivery: <id>`, a unique ID per delivery. A resend carries the ID of the delivery it repeats, so store the IDs you have handled and skip a repeat.
 - Every request carries `User-Agent: Ansvisor-Webhook/1.0 (+https://ansvisor.com)`, so a firewall or WAF in front of your endpoint can let it through.
 - Ansvisor waits up to 15 seconds for a response (10 seconds for `webhook.test`).
 - Respond with a 2xx status quickly and do slow work after responding. Once the status has arrived, it counts, even if the rest of the answer is cut off or doesn't arrive in time.
@@ -325,6 +326,20 @@ The test uses the URL and secret currently in the form, so you can check an endp
   - A 2xx answer marks the send **sent**. Anything else, or no answer, marks it **failed**, and the Library shows why. The first 2,000 characters of the answer are kept.
   - A single page is sent while the person waits. A bulk send (up to 25 pages) goes on in the background, one page after another, with a 2-second pause between pages.
   - A workspace can send 200 pages in 24 hours.
+
+## Delivery history
+
+**Content → Configure Webhook → Delivery history** lists a brand's latest 20 deliveries of `opportunity.sent`, `daily_pulse.created`, `action_task.sent` and `tracking_run.completed` (migration 00682): the event, the HTTP status or the error, when it was sent and how long it took. Select one to see its request headers (the secret masked), the body sent and the first 2,000 characters of the answer.
+
+- Ansvisor keeps a brand's last 200 deliveries of the last 30 days. Older ones are removed as new ones are recorded.
+- The secret is never stored, and only the address's host is kept.
+- A body larger than 512 KB is sent but not kept, so it can't be shown or resent.
+- `content_draft.sent` keeps its own status in the Library. `webhook.test` is not recorded.
+- Members of the brand's workspace can read its history. A delivery of another workspace, or of a brand someone wasn't given, is never shown to them.
+
+### Resend
+
+**Resend** posts the stored body again, with the same event, to the brand's saved webhook, with its current secret (`X-Webhook-Secret`) and the original `X-Ansvisor-Delivery` ID. The resend is recorded as a new delivery. Only admins and managers can resend, sharing **Test**'s limit of 10 a minute, and only while the webhook is active. As with every send, a resend fails while the workspace's plan has ended.
 
 ## When the plan has ended
 

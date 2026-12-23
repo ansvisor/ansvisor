@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [n8n, webhook, workflow, automation, brand events, data ready]
 synonyms: [connect n8n, send events to n8n, n8n integration]
 plan: all
-updated: 2026-12-17
-last_checked: 2026-12-17
+updated: 2026-12-23
+last_checked: 2026-12-23
 owner: Ansvisor
 app_version: 0.3.0
 approved: false
@@ -23,7 +23,7 @@ In n8n, add **Ansvisor Trigger** and create a credential containing the same sec
 
 ## Choose which events to receive
 
-Select the events in **Content › Webhook Settings**. Ansvisor can send content opportunities, Daily Pulse updates, Action Center tasks, Content Editor pages, **Tracking data ready** and a test event. The test option lets you check the connection before relying on it. Each event is delivered once, so check the workflow's execution history if a delivery does not arrive.
+Select the events in **Content › Webhook Settings**. Ansvisor can send content opportunities, Daily Pulse updates, Action Center tasks, Content Editor pages, **Tracking data ready** and a test event. The test option lets you check the connection before relying on it. Each event is delivered once. If one does not arrive, check the workflow's execution history and the **Delivery history** tab in **Webhook Settings**, where you can resend it.
 
 ## Know when the day's data is ready
 

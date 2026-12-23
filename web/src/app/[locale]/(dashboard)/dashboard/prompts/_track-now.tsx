@@ -98,6 +98,13 @@ export function useTrackNow({
     return new Set(withoutAnswers.filter((id) => asked.ids.has(id) && activeIds.has(id)));
   }, [brandId, withoutAnswers, asked, activeIds, now]);
   const settling = asked?.brandId === brandId && now - asked.at < TRACK_NOW_SETTLE_MS;
+  // Every prompt asked for here, answered or not, for as long as they are
+  // said to be arriving: the platforms' bar counts their answers in.
+  const askedIds = useMemo(() => {
+    if (!brandId || asked?.brandId !== brandId || now - asked.at > TRACK_NOW_ARRIVING_MS)
+      return NONE;
+    return new Set([...asked.ids].filter((id) => activeIds.has(id)));
+  }, [brandId, asked, activeIds, now]);
 
   const start = useCallback(
     async (promptIds: string[], { resumed = false }: { resumed?: boolean } = {}) => {
@@ -157,6 +164,8 @@ export function useTrackNow({
     arriving,
     /** Asked for here in the last TRACK_NOW_SETTLE_MS: its later answers still land. */
     settling,
+    /** Every active prompt asked for here, answered or not, for TRACK_NOW_ARRIVING_MS. */
+    askedIds,
     starting,
     /** How many the run started from here tracks, on this brand; null before one. */
     startedCount: started && started.brandId === brandId ? started.count : null,
