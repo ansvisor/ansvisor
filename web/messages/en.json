@@ -11694,6 +11694,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Two-factor authentication",
+      "subtitle": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Authentication code",
+      "recoveryLabel": "Recovery code",
+      "recoveryHint": "Each code works once. Afterwards you set up two-factor again on your new phone.",
+      "verify": "Verify",
+      "verifying": "Checking…",
+      "useRecovery": "Don't have your phone? Use a recovery code",
+      "useApp": "Use your authenticator app",
+      "otherAccount": "Sign in with a different account",
+      "errors": {
+        "code": "That code isn't right or has expired. Enter the current code from your app.",
+        "recovery": "That recovery code isn't right or was already used.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
     "signedOutIdle": "You were signed out after a period of inactivity. Sign in again to return to the page you were on.",
     "sso": {
       "link": "Continue with company account (SSO)",
@@ -22459,6 +22476,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Two-factor authentication (2FA)",
+      "description": "After your password, signing in asks for a 6-digit code from an authenticator app on your phone.",
+      "on": "On",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "app": "Authenticator app",
+      "appAdded": "Added on {date}",
+      "recoveryCodes": "Recovery codes",
+      "codesLeft": "{left} of {total} codes left. Use one to sign in when your phone isn't with you.",
+      "regenerate": "Regenerate",
+      "requiredNote": "Your workspace requires two-factor, so it can't be turned off. If you changed phones, ask an Admin to reset it.",
+      "setupTitle": "Turn on two-factor authentication",
+      "setupDescription": "Set it up once. Then each sign-in asks for the app's current code.",
+      "qrAlt": "QR code for your authenticator app",
+      "scan": "Scan this code with an authenticator app such as Google Authenticator, Microsoft Authenticator or 1Password.",
+      "cantScan": "Can't scan it? Type this key into the app:",
+      "codeLabel": "The 6-digit code the app shows",
+      "cancel": "Cancel",
+      "verify": "Verify",
+      "codesTitle": "Save your recovery codes",
+      "codesDescription": "If your phone isn't with you, sign in with one of these codes. Each one works once.",
+      "copy": "Copy",
+      "download": "Download (.txt)",
+      "copied": "Recovery codes copied",
+      "savedCheck": "I saved these codes somewhere safe. They won't be shown again.",
+      "done": "Done",
+      "fileHeading": "Ansvisor recovery codes. Each code works once.",
+      "offTitle": "Turn off two-factor?",
+      "offDescription": "Signing in will ask only for your password. Your recovery codes are deleted too.",
+      "offCodeLabel": "Enter the code from your app to confirm",
+      "keep": "Keep it on",
+      "turnedOff": "Two-factor is off",
+      "errors": {
+        "start": "Couldn't start the set-up. Try again.",
+        "code": "That code isn't right or has expired. Enter the current code from your app.",
+        "codeNeeded": "Sign in again with your code first, then try again.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
     "warehouseExport": {
       "name": "Data warehouse export",
       "description": "Your AI visibility data in your own S3 or GCS bucket every morning.",

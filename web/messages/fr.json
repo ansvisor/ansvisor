@@ -11961,6 +11961,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Authentification à deux facteurs",
+      "subtitle": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+      "codeLabel": "Code de vérification",
+      "recoveryLabel": "Code de récupération",
+      "recoveryHint": "Chaque code fonctionne une fois. Vous configurerez ensuite à nouveau l'authentification à deux facteurs sur votre nouveau téléphone.",
+      "verify": "Vérifier",
+      "verifying": "Vérification…",
+      "useRecovery": "Pas votre téléphone ? Utilisez un code de récupération",
+      "useApp": "Utiliser l'application d'authentification",
+      "otherAccount": "Se connecter avec un autre compte",
+      "errors": {
+        "code": "Ce code est incorrect ou a expiré. Saisissez le code actuel de votre application.",
+        "recovery": "Ce code de récupération est incorrect ou a déjà été utilisé.",
+        "generic": "Un problème est survenu. Réessayez."
+      }
+    },
     "signedOutIdle": "Vous avez été déconnecté après une période d'inactivité. Reconnectez-vous pour revenir à la page où vous étiez.",
     "sso": {
       "link": "Continuer avec le compte d'entreprise (SSO)",
@@ -22573,6 +22590,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Authentification à deux facteurs (2FA)",
+      "description": "Après votre mot de passe, la connexion demande un code à 6 chiffres d'une application d'authentification sur votre téléphone.",
+      "on": "Activée",
+      "off": "Désactivée",
+      "turnOn": "Activer",
+      "turnOff": "Désactiver",
+      "app": "Application d'authentification",
+      "appAdded": "Ajoutée le {date}",
+      "recoveryCodes": "Codes de récupération",
+      "codesLeft": "Il reste {left} codes sur {total}. Utilisez-en un pour vous connecter sans votre téléphone.",
+      "regenerate": "Régénérer",
+      "requiredNote": "Votre espace de travail exige l'authentification à deux facteurs : elle ne peut pas être désactivée. Si vous avez changé de téléphone, demandez à un Admin de la réinitialiser.",
+      "setupTitle": "Activer l'authentification à deux facteurs",
+      "setupDescription": "Configurez-la une fois. Ensuite, chaque connexion demande le code actuel de l'application.",
+      "qrAlt": "Code QR pour votre application d'authentification",
+      "scan": "Scannez ce code avec une application d'authentification comme Google Authenticator, Microsoft Authenticator ou 1Password.",
+      "cantScan": "Impossible de le scanner ? Saisissez cette clé dans l'application :",
+      "codeLabel": "Le code à 6 chiffres affiché par l'application",
+      "cancel": "Annuler",
+      "verify": "Vérifier",
+      "codesTitle": "Enregistrez vos codes de récupération",
+      "codesDescription": "Sans votre téléphone, connectez-vous avec l'un de ces codes. Chacun fonctionne une fois.",
+      "copy": "Copier",
+      "download": "Télécharger (.txt)",
+      "copied": "Codes de récupération copiés",
+      "savedCheck": "J'ai enregistré ces codes en lieu sûr. Ils ne seront plus affichés.",
+      "done": "Terminé",
+      "fileHeading": "Codes de récupération Ansvisor. Chaque code fonctionne une fois.",
+      "offTitle": "Désactiver l'authentification à deux facteurs ?",
+      "offDescription": "La connexion ne demandera plus que votre mot de passe. Vos codes de récupération sont aussi supprimés.",
+      "offCodeLabel": "Saisissez le code de votre application pour confirmer",
+      "keep": "La garder activée",
+      "turnedOff": "L'authentification à deux facteurs est désactivée",
+      "errors": {
+        "start": "Impossible de lancer la configuration. Réessayez.",
+        "code": "Ce code est incorrect ou a expiré. Saisissez le code actuel de votre application.",
+        "codeNeeded": "Reconnectez-vous d'abord avec votre code, puis réessayez.",
+        "generic": "Un problème est survenu. Réessayez."
+      }
+    },
     "warehouseExport": {
       "name": "Export vers l'entrepôt de données",
       "description": "Vos données de visibilité IA dans votre propre bucket S3 ou GCS, chaque matin.",

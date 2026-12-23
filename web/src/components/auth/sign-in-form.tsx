@@ -17,6 +17,7 @@ import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
 import { track } from '@/lib/analytics';
 import { signInNextPath } from '@/lib/auth-next';
 import { emailDomain } from '@/lib/sso';
+import { MFA_VERIFY_PATH } from '@/lib/mfa/gate';
 
 /** How long typing pauses before the e-mail's domain is looked up. */
 const SSO_LOOKUP_MS = 350;
@@ -147,6 +148,13 @@ export function SignInForm() {
     // so the form just needs to capture the funnel event.
     track('signin_completed', { source: 'email' });
     setState('done');
+
+    // Two-factor (#3482): with an authenticator, its code comes first.
+    const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (level?.nextLevel === 'aal2' && level.currentLevel !== 'aal2') {
+      router.push(`${MFA_VERIFY_PATH}?next=${encodeURIComponent(nextPath)}`);
+      return;
+    }
 
     router.push(nextPath);
     router.refresh();

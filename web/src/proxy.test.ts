@@ -10,7 +10,8 @@ import { NextRequest, NextResponse } from 'next/server';
 // The locale routing isn't what's tested here (and its ESM build doesn't load in Vitest).
 vi.mock('next-intl/middleware', () => ({ default: () => () => NextResponse.next() }));
 const session = vi.hoisted(() => ({
-  user: null as { id: string } | null,
+  user: null as { id: string; factors?: { factor_type: string; status: string }[] } | null,
+  aal: 'aal1',
   organizationId: 'org-1' as string | null,
 }));
 vi.mock('@/lib/supabase/middleware', () => ({
@@ -18,6 +19,11 @@ vi.mock('@/lib/supabase/middleware', () => ({
     supabaseResponse: NextResponse.next(),
     user: session.user,
     supabase: {
+      auth: {
+        getSession: async () => ({
+          data: { session: { access_token: `h.${btoa(JSON.stringify({ aal: session.aal }))}.s` } },
+        }),
+      },
       from: () => ({
         select: () => ({
           eq: () => ({
@@ -125,5 +131,47 @@ describe('proxy: the old Agent addresses', () => {
     const res = await proxy(new NextRequest('https://app.example.com/dashboard/agent'));
     expect(res.status).toBe(307);
     expect(new URL(res.headers.get('location')!).pathname).toBe('/sign-in');
+  });
+});
+
+describe('proxy: two-factor (#3482)', () => {
+  const withApp = { id: 'user-1', factors: [{ factor_type: 'totp', status: 'verified' }] };
+  afterEach(() => {
+    session.user = null;
+    session.aal = 'aal1';
+  });
+
+  it('sends a session that has not entered its code to the code page, and back after', async () => {
+    session.user = withApp;
+    const res = await proxy(new NextRequest('https://app.example.com/dashboard/traffic?x=1'));
+    expect(res.status).toBe(307);
+    const location = new URL(res.headers.get('location')!);
+    expect(location.pathname).toBe('/two-factor');
+    expect(location.searchParams.get('next')).toBe('/dashboard/traffic?x=1');
+  });
+
+  it('refuses its server actions with mfa_required', async () => {
+    session.user = withApp;
+    const res = await proxy(
+      new NextRequest('https://app.example.com/dashboard', {
+        method: 'POST',
+        headers: { 'next-action': 'abc' },
+      }),
+    );
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ code: 'mfa_required' });
+  });
+
+  it('keeps the code page open, and lets an aal2 session or a person without an app through', async () => {
+    session.user = withApp;
+    expect((await proxy(new NextRequest('https://app.example.com/two-factor'))).status).toBe(200);
+    const goesTo = async () =>
+      (await proxy(new NextRequest('https://app.example.com/dashboard'))).headers.get('location') ??
+      '';
+    session.aal = 'aal2';
+    expect(await goesTo()).not.toContain('/two-factor');
+    session.aal = 'aal1';
+    session.user = { id: 'user-2' };
+    expect(await goesTo()).not.toContain('/two-factor');
   });
 });

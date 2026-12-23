@@ -11948,6 +11948,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Tweestapsverificatie",
+      "subtitle": "Voer de 6-cijferige code uit je authenticator-app in.",
+      "codeLabel": "Verificatiecode",
+      "recoveryLabel": "Herstelcode",
+      "recoveryHint": "Elke code werkt één keer. Daarna stel je tweestapsverificatie opnieuw in op je nieuwe telefoon.",
+      "verify": "Verifiëren",
+      "verifying": "Controleren…",
+      "useRecovery": "Telefoon niet bij de hand? Gebruik een herstelcode",
+      "useApp": "Authenticator-app gebruiken",
+      "otherAccount": "Inloggen met een ander account",
+      "errors": {
+        "code": "Die code klopt niet of is verlopen. Voer de huidige code uit je app in.",
+        "recovery": "Die herstelcode klopt niet of is al gebruikt.",
+        "generic": "Er ging iets mis. Probeer het opnieuw."
+      }
+    },
     "signedOutIdle": "Je bent afgemeld na een periode van inactiviteit. Log opnieuw in om terug te gaan naar de pagina waar je was.",
     "sso": {
       "link": "Doorgaan met bedrijfsaccount (SSO)",
@@ -22560,6 +22577,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Tweestapsverificatie (2FA)",
+      "description": "Na je wachtwoord vraagt inloggen om een 6-cijferige code uit een authenticator-app op je telefoon.",
+      "on": "Aan",
+      "off": "Uit",
+      "turnOn": "Inschakelen",
+      "turnOff": "Uitschakelen",
+      "app": "Authenticator-app",
+      "appAdded": "Toegevoegd op {date}",
+      "recoveryCodes": "Herstelcodes",
+      "codesLeft": "Nog {left} van {total} codes over. Gebruik er een om in te loggen als je telefoon er niet is.",
+      "regenerate": "Opnieuw maken",
+      "requiredNote": "Je workspace vereist tweestapsverificatie, dus die kan niet uit. Heb je een andere telefoon? Vraag een Admin om het te resetten.",
+      "setupTitle": "Tweestapsverificatie inschakelen",
+      "setupDescription": "Eén keer instellen. Daarna vraagt elke login om de huidige code van de app.",
+      "qrAlt": "QR-code voor je authenticator-app",
+      "scan": "Scan deze code met een authenticator-app zoals Google Authenticator, Microsoft Authenticator of 1Password.",
+      "cantScan": "Lukt scannen niet? Typ deze sleutel in de app:",
+      "codeLabel": "De 6-cijferige code die de app toont",
+      "cancel": "Annuleren",
+      "verify": "Verifiëren",
+      "codesTitle": "Bewaar je herstelcodes",
+      "codesDescription": "Is je telefoon er niet, log dan in met een van deze codes. Elke code werkt één keer.",
+      "copy": "Kopiëren",
+      "download": "Downloaden (.txt)",
+      "copied": "Herstelcodes gekopieerd",
+      "savedCheck": "Ik heb deze codes veilig bewaard. Ze worden niet opnieuw getoond.",
+      "done": "Klaar",
+      "fileHeading": "Ansvisor-herstelcodes. Elke code werkt één keer.",
+      "offTitle": "Tweestapsverificatie uitschakelen?",
+      "offDescription": "Inloggen vraagt dan alleen je wachtwoord. Je herstelcodes worden ook verwijderd.",
+      "offCodeLabel": "Voer ter bevestiging de code uit je app in",
+      "keep": "Aan laten",
+      "turnedOff": "Tweestapsverificatie staat uit",
+      "errors": {
+        "start": "De instelling kon niet starten. Probeer het opnieuw.",
+        "code": "Die code klopt niet of is verlopen. Voer de huidige code uit je app in.",
+        "codeNeeded": "Log eerst opnieuw in met je code en probeer het dan nog eens.",
+        "generic": "Er ging iets mis. Probeer het opnieuw."
+      }
+    },
     "warehouseExport": {
       "name": "Export naar datawarehouse",
       "description": "Je AI-zichtbaarheidsdata elke ochtend in je eigen S3- of GCS-bucket.",
