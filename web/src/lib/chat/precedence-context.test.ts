@@ -129,10 +129,16 @@ describe('readPrecedenceContext', () => {
       kind: 'deny',
       denial: { code: 'forbidden_role', role: 'analyst', roles: ['admin', 'manager'] },
     });
-    // From the profile, by the person's id, each time.
-    const profileReads = db.reads.filter((read) => read.table === 'profiles');
-    expect(profileReads).toHaveLength(2);
-    expect(profileReads[1].filters).toEqual([['id', USER]]);
+    // From the profile, by the person's id, each time (with their custom role, 00670).
+    const roleReads = (db.reads as { table: string; columns?: string; filters: unknown }[]).filter(
+      (read) => read.table === 'profiles' && /\brole\b/.test(read.columns ?? ''),
+    );
+    expect(roleReads).toHaveLength(2);
+    expect(roleReads[1].filters).toEqual([['id', USER]]);
+    const customRoleReads = db.reads.filter(
+      (read) => read.table === 'profiles' && !roleReads.includes(read),
+    );
+    expect(customRoleReads).toHaveLength(2);
   });
 
   it('acts with live roles only, and only in the workspace the person belongs to now', async () => {
