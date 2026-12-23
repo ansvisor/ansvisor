@@ -1,0 +1,172 @@
+{
+  "pages": [
+    {
+      "store": {
+        "name": "Acme Outdoor",
+        "url": "https://shop.example/",
+        "currency": "USD",
+        "language": "en-gb",
+        "opencart": "4.1.0.3",
+        "extension": "1.0.0"
+      },
+      "page": 1,
+      "limit": 50,
+      "total": 54,
+      "products": [
+        {
+          "id": 28,
+          "master": null,
+          "variant": [],
+          "name": "Trail Lantern",
+          "description": "<p>\r\n\tA rechargeable lantern for the trail &amp; the tent.</p>\r\n<ul>\r\n\t<li>\r\n\t\t300 lumens</li>\r\n</ul>\r\n",
+          "url": "https://shop.example/index.php?route=product/product&language=en-gb&product_id=28",
+          "model": "LANTERN-1",
+          "sku": "TL-300",
+          "upc": "",
+          "ean": "4006381333931",
+          "jan": "",
+          "isbn": "",
+          "mpn": "ACM-TL300",
+          "manufacturer": "Acme",
+          "price": 122,
+          "special": 98,
+          "quantity": 939,
+          "stock_status": "In Stock",
+          "images": [
+            "https://shop.example/image/catalog/demo/lantern_1.jpg",
+            "https://shop.example/image/catalog/demo/lantern_2.jpg"
+          ],
+          "categories": ["Lighting", "Camping > Tents & Shelter"],
+          "options": [],
+          "date_modified": "2026-11-30 01:05:39"
+        },
+        {
+          "id": 42,
+          "master": null,
+          "variant": [],
+          "name": "Summit Jacket",
+          "description": "<p>A waterproof shell.</p>",
+          "url": "https://shop.example/index.php?route=product/product&language=en-gb&product_id=42",
+          "model": "JACKET-15",
+          "sku": "",
+          "upc": "",
+          "ean": "",
+          "jan": "",
+          "isbn": "",
+          "mpn": "",
+          "manufacturer": "Acme",
+          "price": 122,
+          "special": null,
+          "quantity": 990,
+          "stock_status": "Out Of Stock",
+          "images": ["https://shop.example/image/catalog/demo/jacket.jpg"],
+          "categories": ["Clothing > Jackets"],
+          "options": [
+            {
+              "id": 218,
+              "name": "Size",
+              "type": "radio",
+              "required": true,
+              "values": [
+                { "id": 5, "name": "Small", "price": 0, "available": true },
+                { "id": 6, "name": "Large", "price": 12, "available": true }
+              ]
+            },
+            {
+              "id": 223,
+              "name": "Gift wrap",
+              "type": "checkbox",
+              "required": false,
+              "values": [{ "id": 8, "name": "Wrapped", "price": 6, "available": true }]
+            },
+            {
+              "id": 217,
+              "name": "Colour",
+              "type": "select",
+              "required": true,
+              "values": [
+                { "id": 4, "name": "Red", "price": 4.8, "available": true },
+                { "id": 3, "name": "Blue", "price": 0, "available": true }
+              ]
+            }
+          ],
+          "date_modified": "2026-11-30 00:46:19"
+        }
+      ]
+    },
+    {
+      "store": {
+        "name": "Acme Outdoor",
+        "url": "https://shop.example/",
+        "currency": "USD",
+        "language": "en-gb",
+        "opencart": "4.1.0.3",
+        "extension": "1.0.0"
+      },
+      "page": 2,
+      "limit": 50,
+      "total": 54,
+      "products": [
+        {
+          "id": 49,
+          "master": null,
+          "variant": [],
+          "name": "Ridge Tent",
+          "description": "<p>Sleeps two.</p>",
+          "url": "https://shop.example/index.php?route=product/product&language=en-gb&product_id=49",
+          "model": "TENT1",
+          "sku": "",
+          "upc": "",
+          "ean": "",
+          "jan": "",
+          "isbn": "",
+          "mpn": "",
+          "manufacturer": "",
+          "price": 241.99,
+          "special": null,
+          "quantity": 0,
+          "stock_status": "Pre-Order",
+          "images": [],
+          "categories": ["Camping > Tents & Shelter"],
+          "options": [],
+          "date_modified": "2026-11-30 01:06:23"
+        },
+        {
+          "id": 50,
+          "master": { "id": 42, "name": "Summit Jacket" },
+          "variant": [{ "name": "Colour", "value": "Green" }],
+          "name": "Summit Jacket Green",
+          "description": "<p>A waterproof shell, in green.</p>",
+          "url": "https://shop.example/index.php?route=product/product&language=en-gb&product_id=50",
+          "model": "JACKET-15-G",
+          "sku": "",
+          "upc": "",
+          "ean": "",
+          "jan": "",
+          "isbn": "",
+          "mpn": "",
+          "manufacturer": "Acme",
+          "price": 130,
+          "special": null,
+          "quantity": 4,
+          "stock_status": "Out Of Stock",
+          "images": ["https://shop.example/image/catalog/demo/jacket_green.jpg"],
+          "categories": ["Clothing > Jackets"],
+          "options": [
+            {
+              "id": 218,
+              "name": "Size",
+              "type": "radio",
+              "required": true,
+              "values": [
+                { "id": 5, "name": "Small", "price": 0, "available": true },
+                { "id": 6, "name": "Large", "price": 12, "available": false }
+              ]
+            }
+          ],
+          "date_modified": "2026-12-01 09:00:00"
+        }
+      ]
+    }
+  ]
+}

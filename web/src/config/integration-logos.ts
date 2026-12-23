@@ -19,6 +19,7 @@ const LOGOS: Record<string, IntegrationLogo> = {
   woocommerce: { src: `${DIR}/woocommerce.svg` },
   bigcommerce: { src: `${DIR}/bigcommerce.svg`, invertInDark: true },
   squarespace: { src: `${DIR}/squarespace.svg`, invertInDark: true },
+  opencart: { src: `${DIR}/opencart.png` },
   webflow: { src: `${DIR}/webflow.svg` },
   wordpress: { src: `${DIR}/wordpress.png` },
   framer: { src: `${DIR}/framer.svg` },
