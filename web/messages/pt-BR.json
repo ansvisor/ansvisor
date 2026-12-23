@@ -19874,6 +19874,15 @@
         "tooLong": "Mais de {max} caracteres",
         "duplicate": "Já monitorado ou repetido no arquivo"
       },
+      "similar": {
+        "notice": "{count, plural, one {# Prompt válido parece} other {# Prompts válidos parecem}} com Prompts que você já acompanha ou listou acima. Eles serão importados mesmo assim, a menos que você os ignore.",
+        "label": "Parece com: \"{match}\"",
+        "skip": "Ignorar",
+        "addAnyway": "Adicionar mesmo assim",
+        "skipped": "Ignorado",
+        "skipAll": "Ignorar todos os semelhantes",
+        "addAll": "Adicionar todos os semelhantes"
+      },
       "downloadNotImported": "Baixar Prompts não importados (.csv)",
       "downloadErrors": "Baixar erros (.csv)",
       "importButton": "Importar {count, plural, one {# Prompt} other {# Prompts}}",
@@ -20079,6 +20088,11 @@
       "saveAndClose": "Salvar e fechar",
       "saveCountAndClose": "Salvar {count} e fechar",
       "duplicate": "Este Prompt já está rastreado ou na lista.",
+      "similar": {
+        "label": "Parece com: \"{match}\"",
+        "skip": "Ignorar",
+        "addAnyway": "Adicionar mesmo assim"
+      },
       "noneAdded": "Nada foi adicionado: o limite do seu plano foi atingido, ou estes Prompts já estão rastreados.",
       "addFailed": "Não foi possível adicionar os Prompts. Tente de novo.",
       "added": "{count, plural, one {{count} Prompt adicionado} other {{count} Prompts adicionados}}",

@@ -19869,6 +19869,15 @@
         "tooLong": "Langer dan {max} tekens",
         "duplicate": "Al gevolgd of herhaald in het bestand"
       },
+      "similar": {
+        "notice": "{count, plural, one {# geldige Prompt lijkt} other {# geldige Prompts lijken}} op Prompts die je al volgt of hierboven hebt vermeld. Ze worden toch geïmporteerd, tenzij je ze overslaat.",
+        "label": "Lijkt op: \"{match}\"",
+        "skip": "Overslaan",
+        "addAnyway": "Toch toevoegen",
+        "skipped": "Overgeslagen",
+        "skipAll": "Alle vergelijkbare overslaan",
+        "addAll": "Alle vergelijkbare toevoegen"
+      },
       "downloadNotImported": "Niet-geïmporteerde Prompts downloaden (.csv)",
       "downloadErrors": "Fouten downloaden (.csv)",
       "importButton": "{count, plural, one {# Prompt} other {# Prompts}} importeren",
@@ -20074,6 +20083,11 @@
       "saveAndClose": "Opslaan en sluiten",
       "saveCountAndClose": "{count} opslaan en sluiten",
       "duplicate": "Deze Prompt wordt al gevolgd of staat al in de lijst.",
+      "similar": {
+        "label": "Lijkt op: \"{match}\"",
+        "skip": "Overslaan",
+        "addAnyway": "Toch toevoegen"
+      },
       "noneAdded": "Er is niets toegevoegd: uw abonnementslimiet is bereikt, of deze Prompts worden al gevolgd.",
       "addFailed": "Prompts toevoegen mislukt. Probeer het opnieuw.",
       "added": "{count, plural, one {{count} Prompt} other {{count} Prompts}} toegevoegd",

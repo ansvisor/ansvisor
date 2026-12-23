@@ -19735,7 +19735,9 @@
         "label": "Looks like: \"{match}\"",
         "skip": "Skip",
         "addAnyway": "Add anyway",
-        "skipped": "Skipped"
+        "skipped": "Skipped",
+        "skipAll": "Skip all similar",
+        "addAll": "Add all similar"
       },
       "downloadNotImported": "Download not-imported prompts (.csv)",
       "downloadErrors": "Download errors (.csv)",

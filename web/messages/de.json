@@ -19879,6 +19879,15 @@
         "tooLong": "Länger als {max} Zeichen",
         "duplicate": "Bereits erfasst oder in der Datei wiederholt"
       },
+      "similar": {
+        "notice": "{count, plural, one {# gültiger Prompt ähnelt} other {# gültige Prompts ähneln}} Prompts, die Sie bereits tracken oder oben aufgeführt haben. Sie werden trotzdem importiert, sofern Sie sie nicht überspringen.",
+        "label": "Ähnelt: „{match}“",
+        "skip": "Überspringen",
+        "addAnyway": "Trotzdem hinzufügen",
+        "skipped": "Übersprungen",
+        "skipAll": "Alle ähnlichen überspringen",
+        "addAll": "Alle ähnlichen hinzufügen"
+      },
       "downloadNotImported": "Nicht importierte Prompts herunterladen (.csv)",
       "downloadErrors": "Fehler herunterladen (.csv)",
       "importButton": "{count, plural, one {# Prompt} other {# Prompts}} importieren",
@@ -20084,6 +20093,11 @@
       "saveAndClose": "Speichern & schließen",
       "saveCountAndClose": "{count} speichern & schließen",
       "duplicate": "Dieser Prompt wird bereits getrackt oder steht in der Liste.",
+      "similar": {
+        "label": "Ähnelt: „{match}“",
+        "skip": "Überspringen",
+        "addAnyway": "Trotzdem hinzufügen"
+      },
       "noneAdded": "Nichts wurde hinzugefügt: Ihr Tariflimit ist erreicht, oder diese Prompts werden bereits getrackt.",
       "addFailed": "Prompts konnten nicht hinzugefügt werden. Bitte erneut versuchen.",
       "added": "{count, plural, one {{count} Prompt} other {{count} Prompts}} hinzugefügt",

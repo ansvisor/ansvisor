@@ -301,4 +301,34 @@ describe('BulkImportPrompts', () => {
     const sent = importPrompts.mock.calls[0][1] as { text: string }[];
     expect(sent.map((r) => r.text)).toEqual(['Top yoga mat brands', 'Top yoga mat brand?']);
   });
+
+  it('skips every similar row at once, also past the preview', async () => {
+    await act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <BulkImportPrompts
+            brandId="b1"
+            existingTexts={['best running shoes for women']}
+            topics={TOPICS}
+            defaults={{ platforms: ['chatgpt-web'], models: [] }}
+            defaultRegion="US"
+            quota={null}
+            limitActions={null}
+            onImported={onImported}
+            onDone={onDone}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    // 500 distinct rows fill the preview; the similar one is row 501.
+    const filler = Array.from({ length: 500 }, (_, i) => `Question number ${i} about topic ${i}`);
+    await paste([...filler, "Best women's running shoes?"].join('\n'));
+    expect(container.textContent).not.toContain('Looks like: "best running shoes for women"');
+    expect(button('Import 501 prompts')).toBeDefined();
+
+    await act(async () => button('Skip all similar')!.click());
+    expect(button('Import 500 prompts')).toBeDefined();
+    await act(async () => button('Add all similar')!.click());
+    expect(button('Import 501 prompts')).toBeDefined();
+  });
 });

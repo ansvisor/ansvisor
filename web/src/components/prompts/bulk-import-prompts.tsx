@@ -195,6 +195,13 @@ export function BulkImportPrompts({
   const waitingRows =
     planSlots !== -1 && preview ? Math.max(0, activeImportable.length - planSlots) : 0;
 
+  // Rows past the preview's first PREVIEW_ROWS have no Skip of their own:
+  // this skips (or adds back) every similar row at once.
+  const allSimilarSkipped =
+    nearMatches.size > 0 && [...nearMatches.keys()].every((row) => skippedRows.has(row));
+  const toggleSkipAllSimilar = () =>
+    setSkippedRows(allSimilarSkipped ? new Set() : new Set(nearMatches.keys()));
+
   const toggleSkipRow = (rowNum: number) => {
     setSkippedRows((prev) => {
       const next = new Set(prev);
@@ -521,7 +528,15 @@ export function BulkImportPrompts({
           {nearMatches.size > 0 && (
             <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-500" />
-              <p>{t('similar.notice', { count: nearMatches.size })}</p>
+              <p className="min-w-0 flex-1">{t('similar.notice', { count: nearMatches.size })}</p>
+              <button
+                type="button"
+                onClick={toggleSkipAllSimilar}
+                disabled={importing}
+                className="shrink-0 font-medium underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-100"
+              >
+                {t(allSimilarSkipped ? 'similar.addAll' : 'similar.skipAll')}
+              </button>
             </div>
           )}
 

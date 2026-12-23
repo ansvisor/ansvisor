@@ -1950,6 +1950,12 @@ export default function PromptsPage() {
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
   const server = serverRead?.brandId === activeBrandId ? serverRead : null;
+  // One array per change, so the add dialog's similarity index isn't rebuilt
+  // on every render of the page.
+  const existingPromptTexts = useMemo(
+    () => (server ? server.summary.texts : allPrompts.map((p) => p.text)),
+    [server, allPrompts],
+  );
 
   // Performance › Lost and Won: the prompts lost and won over the period
   // closest to the range (a day, 7 days or 30 days against the ones before),
@@ -2686,7 +2692,7 @@ export default function PromptsPage() {
           brandId={activeBrandId}
           shoppingEnabled={!!activeBrand?.shoppingModeEnabled}
           locationQuota={locationQuota}
-          existingTexts={server ? server.summary.texts : allPrompts.map((p) => p.text)}
+          existingTexts={existingPromptTexts}
           defaultRegion={brandLocation(activeBrand?.region, activeBrand?.state)}
           open={addPromptOpen}
           onClose={() => setAddPromptOpen(false)}

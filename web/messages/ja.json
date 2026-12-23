@@ -19868,6 +19868,15 @@
         "tooLong": "{max}文字を超えています",
         "duplicate": "すでに追跡中、またはファイル内で重複しています"
       },
+      "similar": {
+        "notice": "有効なPromptのうち{count}件が、すでにトラッキング中または上に入力したPromptと似ています。スキップしない限り、そのままインポートされます。",
+        "label": "類似：「{match}」",
+        "skip": "スキップ",
+        "addAnyway": "このまま追加",
+        "skipped": "スキップ済み",
+        "skipAll": "類似をすべてスキップ",
+        "addAll": "類似をすべて追加"
+      },
       "downloadNotImported": "インポートされなかった Prompt をダウンロード(.csv)",
       "downloadErrors": "エラーをダウンロード(.csv)",
       "importButton": "{count, plural, other {#件のPrompt}}をインポート",
@@ -20073,6 +20082,11 @@
       "saveAndClose": "保存して閉じる",
       "saveCountAndClose": "{count}件を保存して閉じる",
       "duplicate": "このPromptはすでに追跡中か、リストに含まれています。",
+      "similar": {
+        "label": "類似：「{match}」",
+        "skip": "スキップ",
+        "addAnyway": "このまま追加"
+      },
       "noneAdded": "何も追加されませんでした。プランの上限に達したか、これらのPromptはすでに追跡中です。",
       "addFailed": "Promptを追加できませんでした。もう一度お試しください。",
       "added": "{count, plural, other {{count}件のPrompt}}を追加しました",
