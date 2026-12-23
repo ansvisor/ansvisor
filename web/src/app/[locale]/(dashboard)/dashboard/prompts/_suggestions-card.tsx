@@ -36,6 +36,7 @@ import {
   ListChecks,
   Check,
   Layers,
+  FileUp,
 } from 'lucide-react';
 import { Filter, Languages } from 'lucide-react';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
@@ -91,7 +92,9 @@ import {
   fromBusinessHub,
   fromChatGptFollowUps,
   fromCatalog,
+  fromKeywordImport,
   fromYourData,
+  keywordImportSourceData,
   gaSourceData,
   gscSourceData,
   type GaSuggestionSourceData,
@@ -128,6 +131,8 @@ import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { SuggestionsLoadError } from './_suggestions-load-error';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
+import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
+import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionText } from './_suggestion-text';
 import {
   trackSavedWaiting,
@@ -250,6 +255,7 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
   const tCatalog = useTranslations('prompts.suggestions.catalog');
   const tHub = useTranslations('prompts.suggestions.businessHub');
   const tFollowUp = useTranslations('prompts.suggestions.chatGptFollowUp');
+  const tKeywords = useTranslations('prompts.suggestions.keywordImport');
   const tSource = useTranslations('prompts.suggestions.sources');
   const format = useFormatter();
   const hub = businessHubSourceData(suggestion);
@@ -271,6 +277,7 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
   const gsc = gscSourceData(suggestion);
   const ga = gaSourceData(suggestion);
   const followUp = chatGptFollowUpSourceData(suggestion);
+  const keywordGroup = keywordImportSourceData(suggestion);
   const catalog = catalogSourceData(suggestion);
   const product = catalogProductSourceData(suggestion);
   const catalogTip = product?.pairWith
@@ -357,6 +364,20 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
           </Badge>
         </HoverTip>
       )}
+      {keywordGroup && (
+        <HoverTip
+          content={tKeywords('tooltip', {
+            group: keywordGroup.groupLabel,
+            keywords: keywordGroup.keywords.slice(0, 5).join(', '),
+            count: keywordGroup.keywords.length + keywordGroup.coversMore,
+          })}
+        >
+          <Badge variant="outline" className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.yours)}>
+            <FileUp className={cn('h-3.5 w-3.5', LABEL_ICON.yours)} />
+            {tKeywords('badge')}
+          </Badge>
+        </HoverTip>
+      )}
       {hubTip && (
         <HoverTip content={hubTip}>
           <Badge
@@ -387,6 +408,7 @@ type SourceFilter =
   | 'shopping'
   | 'business_hub'
   | 'chatgpt'
+  | 'keyword_import'
   | 'agents';
 
 const SOURCE_FILTERS: SourceFilter[] = [
@@ -397,6 +419,7 @@ const SOURCE_FILTERS: SourceFilter[] = [
   'shopping',
   'business_hub',
   'chatgpt',
+  'keyword_import',
   'agents',
 ];
 
@@ -404,7 +427,7 @@ const SOURCE_FILTERS: SourceFilter[] = [
 // Hub's and ChatGPT follow-ups' have their own (catalog.filter,
 // businessHub.filter, chatGptFollowUp.filter).
 const SOURCE_FILTER_LABELS: Record<
-  Exclude<SourceFilter, 'shopping' | 'business_hub' | 'chatgpt'>,
+  Exclude<SourceFilter, 'shopping' | 'business_hub' | 'chatgpt' | 'keyword_import'>,
   string
 > = {
   all: 'filters.all',
@@ -561,6 +584,11 @@ export function SuggestionsCard({
   const [hubOpen, setHubOpen] = useState(false);
   // Generate by topic's picker (moved from the brand's Manage prompts page).
   const [byTopicOpen, setByTopicOpen] = useState(false);
+  // Import (#3645): the keyword file dialog, and a count that has the card read the new import.
+  const [importOpen, setImportOpen] = useState(false);
+  const [importStarted, setImportStarted] = useState(0);
+  // The import whose prompts are reviewed by group, in place of the list.
+  const [reviewing, setReviewing] = useState<string | null>(null);
   // Suggestions edited before they are added, by id: + and Add All save these texts.
   const [editedTexts, setEditedTexts] = useState<Record<string, string>>({});
   const textOf = (s: PromptSuggestion) => editedTexts[s.id] ?? s.suggestedText;
@@ -781,7 +809,9 @@ export function SuggestionsCard({
   useEffect(() => {
     if (!loaded || everGenerated || firstListAsked.current) return;
     if (!canManage || isLocked || refreshing) return;
-    if (suggestions.some((s) => s.source !== 'business_hub')) return;
+    if (suggestions.some((s) => s.source !== 'business_hub' && s.source !== 'keyword_import')) {
+      return;
+    }
     firstListAsked.current = true;
     void runRefresh(true, 'balanced');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -821,7 +851,10 @@ export function SuggestionsCard({
   useEffect(() => {
     if (!addedFromList.current || topUpAsked.current) return;
     if (!canManage || isLocked || refreshing || adding) return;
-    if (suggestions.filter((s) => s.source !== 'business_hub').length >= TOP_UP_BELOW) return;
+    const batch = suggestions.filter(
+      (s) => s.source !== 'business_hub' && s.source !== 'keyword_import',
+    );
+    if (batch.length >= TOP_UP_BELOW) return;
     topUpAsked.current = true;
     void runTopUp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -838,9 +871,14 @@ export function SuggestionsCard({
       if (sourceFilter === 'shopping' && !fromCatalog(s)) return false;
       if (sourceFilter === 'business_hub' && !fromBusinessHub(s)) return false;
       if (sourceFilter === 'chatgpt' && !fromChatGptFollowUps(s)) return false;
+      if (sourceFilter === 'keyword_import' && !fromKeywordImport(s)) return false;
       if (
         sourceFilter === 'agents' &&
-        (fromYourData(s) || fromCatalog(s) || fromBusinessHub(s) || fromChatGptFollowUps(s))
+        (fromYourData(s) ||
+          fromCatalog(s) ||
+          fromBusinessHub(s) ||
+          fromChatGptFollowUps(s) ||
+          fromKeywordImport(s))
       ) {
         return false;
       }
@@ -879,7 +917,9 @@ export function SuggestionsCard({
         ? sourceFilter === 'business_hub' || suggestions.some(fromBusinessHub)
         : key === 'chatgpt'
           ? sourceFilter === 'chatgpt' || suggestions.some(fromChatGptFollowUps)
-          : true,
+          : key === 'keyword_import'
+            ? sourceFilter === 'keyword_import' || suggestions.some(fromKeywordImport)
+            : true,
   );
   const filterLabel = (key: SourceFilter) =>
     key === 'shopping'
@@ -888,7 +928,9 @@ export function SuggestionsCard({
         ? t('businessHub.filter')
         : key === 'chatgpt'
           ? t('chatGptFollowUp.filter')
-          : t(SOURCE_FILTER_LABELS[key]);
+          : key === 'keyword_import'
+            ? t('keywordImport.filter')
+            : t(SOURCE_FILTER_LABELS[key]);
 
   const notice = useMemo(
     () => sourceNotice(sourceStates, suggestions),
@@ -949,7 +991,14 @@ export function SuggestionsCard({
    */
   const handleAddAll = async () => {
     setConfirmAdd(false);
-    const ids = visible.map((s) => s.id);
+    await trackIds(visible.map((s) => s.id));
+  };
+
+  /**
+   * Tracks the suggestions given, as Add All does: a keyword import's review
+   * (#3645) tracks the ones ticked the same way.
+   */
+  const trackIds = async (ids: string[]) => {
     if (ids.length === 0) return;
     // The texts edited before adding; the rest keep the suggestion's own.
     const edited = new Map(
@@ -1168,6 +1217,21 @@ export function SuggestionsCard({
                 >
                   <Tags className="h-3.5 w-3.5" />
                   {t('byTopic.button')}
+                </Button>
+              )}
+
+              {canManage && (
+                <Button
+                  onClick={guard(() => setImportOpen(true), {
+                    action: tActions('generatePrompts'),
+                  })}
+                  size="sm"
+                  variant="outline"
+                  className="gap-2"
+                  data-action="suggestions.openKeywordImport"
+                >
+                  <FileUp className="h-3.5 w-3.5" />
+                  {t('keywordImport.button')}
                 </Button>
               )}
 
@@ -1446,6 +1510,20 @@ export function SuggestionsCard({
           onAddTopic={onAddTopic}
           onNoTopics={topicFirst.show}
         />
+        <KeywordImportDialog
+          brandId={brandId}
+          language={language === brandLanguage ? undefined : language}
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          onStarted={() => setImportStarted((n) => n + 1)}
+        />
+        <KeywordImportCard
+          brandId={brandId}
+          reloadKey={importStarted}
+          canManage={canManage}
+          onWritten={() => void load({ quiet: true })}
+          onReview={setReviewing}
+        />
         {/* A store's focus categories and the next in turn (scale PR 24). */}
         <CatalogFocus brandId={brandId} canManage={canManage} />
         {limitNote && (
@@ -1555,7 +1633,17 @@ export function SuggestionsCard({
             )}
           </div>
         )}
-        {loading ? (
+        {reviewing ? (
+          <KeywordImportReview
+            importId={reviewing}
+            suggestions={suggestions}
+            roomLeft={room.left}
+            tracking={adding}
+            canManage={canManage}
+            onTrack={(ids) => void trackIds(ids)}
+            onClose={() => setReviewing(null)}
+          />
+        ) : loading ? (
           <div className="flex items-center justify-center py-10">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>

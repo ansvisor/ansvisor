@@ -58,6 +58,7 @@ export function BulkActionBar({
   onRemoveTags,
   onAddPlatforms,
   onRemovePlatforms,
+  onReplace,
   onDelete,
   onClear,
 }: {
@@ -95,6 +96,7 @@ export function BulkActionBar({
   /** Open the platforms dialog on the selection (00564); undefined hides it. */
   onAddPlatforms?: () => void;
   onRemovePlatforms?: () => void;
+  onReplace?: () => void;
   onDelete: () => void;
   onClear: () => void;
 }) {
@@ -263,6 +265,17 @@ export function BulkActionBar({
           )}
           {tPrompts('rowMenu.suggest')}
         </Button>
+        {onReplace && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs"
+            disabled={busy}
+            onClick={onReplace}
+          >
+            {tPrompts('findReplace.title')}
+          </Button>
+        )}
         <Button
           variant="outline"
           size="sm"

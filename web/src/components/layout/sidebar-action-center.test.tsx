@@ -152,6 +152,7 @@ describe('the menu', () => {
       'Prompts',
       'Competitors',
       'AI Traffic & Revenue',
+      'Dashboards',
       '# Execution',
       'Action Center',
       'Content',
@@ -178,11 +179,12 @@ describe('the menu', () => {
     expect(reports?.nextElementSibling).toBe(mcp);
   });
 
-  it('keeps Ads last in ANALYTICS, with its New pill, only with Ads on', async () => {
+  it('keeps Ads after AI Traffic & Revenue, Dashboards closing ANALYTICS, with its New pill, only with Ads on', async () => {
     await render({ ads: true });
     const all = rows();
     expect(all.indexOf('Ads')).toBe(all.indexOf('AI Traffic & Revenue') + 1);
-    expect(all.indexOf('# Execution')).toBe(all.indexOf('Ads') + 1);
+    expect(all.indexOf('Dashboards')).toBe(all.indexOf('Ads') + 1);
+    expect(all.indexOf('# Execution')).toBe(all.indexOf('Dashboards') + 1);
     expect(link('/dashboard/ads')?.querySelector('[data-slot="new-pill"]')?.textContent).toBe(
       'New',
     );
@@ -221,6 +223,7 @@ describe('the menu', () => {
         'shopping',
         'competitors',
         'traffic',
+        'dashboards',
       ],
     });
     // Execution keeps the Action Center, so its title stays; Analytics goes.
@@ -286,7 +289,7 @@ describe('the menu', () => {
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/content');
     await press('ArrowUp');
     await press('ArrowUp');
-    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/traffic');
+    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/dashboards');
     link('/dashboard/reports')!.focus();
     await press('ArrowDown');
     expect(document.activeElement?.getAttribute('data-action')).toBe('connect-ai-apps.open');
@@ -330,6 +333,7 @@ describe('the menu', () => {
       '/dashboard/prompts',
       '/dashboard/competitors',
       '/dashboard/traffic',
+      '/dashboard/dashboards',
       '/dashboard/action-center',
       '/dashboard/content',
       '/dashboard/audit',

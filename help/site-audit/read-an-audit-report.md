@@ -17,6 +17,12 @@ Each audit has its own report. It opens right after you run an audit, or from a 
 
 The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as "+8 since" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the rubric's signals were evaluated.
 
+## Compare with previous
+
+Open **Compare with previous** to see which checks improved or got worse since the last comparable audit of this page. Each row shows the earlier result, then the current one. A new check says **Not checked before**. Checks that became applicable or stopped applying appear separately. Expand **Unchanged** to see checks with the same status, even if their scores moved.
+
+The comparison uses saved results. It does not visit the page or use another audit credit. Only checks in the current report appear.
+
 ## Citations dropped after the text changed
 
 Each audit keeps a fingerprint of the page's main text. When it differs from the page's previous audit, the text changed between the two. If AI answers then cited the page clearly less, an amber note under the score says so: the citations in the days before the previous audit, and in as many days after this one (up to 14 each). **Compare with the … audit** opens the previous report.

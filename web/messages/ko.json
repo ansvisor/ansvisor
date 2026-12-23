@@ -648,8 +648,6 @@
       "brandIntro": "AI 플랫폼이 내 브랜드를 어떻게 언급하는지 확인해 보세요. 먼저 아래에 브랜드를 입력하세요.",
       "descriptionPlaceholder": "간단한 설명을 입력하면 더 나은 추천을 생성하는 데 도움이 됩니다.",
       "customTopicPlaceholder": "맞춤 토픽 추가...",
-      "marketTitle": "타깃 시장 선택",
-      "marketIntro": "타깃 고객이 사용하는 지역과 언어를 선택하세요. 더 정확한 AI 검색 가시성 데이터를 제공하는 데 도움이 됩니다.",
       "stateHelp": "AI 답변을 이 주(지역)로 한정합니다. 전국 단위 결과를 원하시면 비워 두세요.",
       "languageHelp": "프롬프트를 질문하는 언어입니다. 고객이 AI에서 사용하는 언어를 선택하세요.",
       "settingUp": "설정 중...",
@@ -727,10 +725,10 @@
     "steps": {
       "label": "{total}단계 중 {current}단계",
       "brand": "브랜드",
-      "market": "시장",
       "topics": "주제",
       "prompts": "Prompt",
       "competitors": "경쟁사",
+      "feed": "제품 피드",
       "plan": "플랜"
     },
     "setupBar": {
@@ -738,7 +736,7 @@
       "describeBrand": "브랜드 설명",
       "optional": "(선택 사항)",
       "brandNeeded": "계속하려면 브랜드 이름과 웹사이트를 입력하세요",
-      "brandReady": "준비 완료: 다음으로 시장을 선택하세요",
+      "brandReady": "준비 완료: 다음으로 주제를 선택하세요",
       "topicsSelected": "{max}개 중 <b>{count}</b>개 주제 선택됨",
       "topicsSaveFailed": "주제를 저장하지 못했습니다. 다시 시도하세요.",
       "promptsTicked": "{cap}개 중 <b>{count}</b>개 Prompt 선택됨",
@@ -980,6 +978,7 @@
     "insights": "가시성",
     "traffic": "AI 트래픽 및 매출",
     "ads": "광고",
+    "dashboards": "대시보드",
     "adsEarlyAccess": "얼리 액세스",
     "prompts": "Prompts",
     "content": "콘텐츠",
@@ -1048,6 +1047,25 @@
     "keysMove": "↑↓ 이동",
     "keysOpen": "Enter 열기",
     "keysClose": "Esc 닫기"
+  },
+  "keyboardShortcuts": {
+    "title": "키보드 단축키",
+    "description": "입력란에 입력하고 있지 않을 때 작동합니다. Chat 단축키는 입력 중에도 작동합니다.",
+    "then": "다음",
+    "general": {
+      "title": "모든 곳",
+      "help": "키보드 단축키 표시",
+      "search": "페이지 검색창으로 이동",
+      "prompts": "Prompts 열기",
+      "citations": "인용 열기"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Chat 메뉴 숨기기/표시",
+      "new": "새 채팅",
+      "search": "검색",
+      "panel": "페이지 옆에서 Chat 열기/닫기"
+    }
   },
   "connectAiApps": {
     "menuLabel": "MCP",
@@ -2614,8 +2632,8 @@
         "description": "이곳의 귀사 페이지 인용 수가 지난주보다 감소했습니다."
       },
       "owned_page_citation_lost": {
-        "title": "{targets}의 인용 손실",
-        "description": "이곳에서 인용되던 귀사 페이지가 이제 어디에서도 인용되지 않습니다."
+        "title": "인용이 멈춤: {targets}",
+        "description": "이곳의 귀사 페이지는 한 주에 5회 이상 인용되었지만 최근 7일의 추적일에는 한 번도 인용되지 않았습니다."
       },
       "fanout_gap": {
         "title": "{targets}에서 누락됨",
@@ -11302,6 +11320,22 @@
       "notScoredTitle": "점수 미반영",
       "notScored": "{signals}: 참고용으로만 표시됩니다."
     },
+    "comparison": {
+      "title": "이전 결과와 비교",
+      "improved": "개선됨",
+      "worse": "악화됨",
+      "added": "새 신호",
+      "applicability": "적용 여부 변경",
+      "unchanged": "변경 없음",
+      "missing": "이전에 확인 안 됨",
+      "none": "상태가 바뀐 신호가 없습니다.",
+      "before": "이전 결과",
+      "after": "현재 결과",
+      "fail": "실패",
+      "warn": "경고",
+      "na": "해당 없음",
+      "pass": "통과"
+    },
     "signalsEvaluated": "개의 시그널 평가됨",
     "recent": {
       "question": "{minutes}분 전에 감사했습니다. 기존 결과를 열까요, 아니면 다시 감사할까요?",
@@ -18822,6 +18856,71 @@
         "filter": "ChatGPT 후속 질문",
         "tooltip": "ChatGPT가 지난 30일 동안 추적 중인 답변 {count}개 뒤에 “{question}”을(를) 제안했습니다. Ansvisor가 이를 추적할 수 있는 프롬프트로 작성했습니다."
       },
+      "keywordImport": {
+        "button": "가져오기",
+        "filter": "키워드 가져오기",
+        "badge": "키워드 가져오기",
+        "tooltip": "키워드 그룹 “{group}”용으로 작성됨: {keywords}. 파일의 {count, plural, other {# 개 키워드}}를 포함합니다.",
+        "title": "키워드 가져오기",
+        "infoLabel": "키워드 가져오기 안내",
+        "info": "Ansvisor는 AI 없이 키워드를 그룹으로 묶은 뒤, 검색량이 많은 그룹마다 프롬프트 몇 개를 작성합니다. 추가하기 전에는 아무것도 추적되지 않습니다.",
+        "infoLimit": "가져오기를 할 때마다 플랜 한도까지 상위 그룹의 프롬프트를 작성합니다. 나머지 그룹은 나중에 하루 최대 세 번까지 작성할 수 있습니다.",
+        "description": "순위 추적 도구, Search Console 또는 Google Ads의 키워드 파일을 업로드하거나 목록을 붙여넣으세요. 추천에서 검토할 수 있는 프롬프트로 만들어 드립니다.",
+        "modeFile": "파일 업로드",
+        "modePaste": "목록 붙여넣기",
+        "dropTitle": "파일을 선택하거나 끌어다 놓으세요",
+        "dropHint": "CSV, TSV, TXT, XLSX 지원, 최대 50,000개 키워드. 키워드 열과 검색량 열은 자동으로 찾습니다.",
+        "pastePlaceholder": "한 줄에 키워드 하나, 월간 검색량이 있으면 탭 뒤에 입력",
+        "unreadable": "이 파일을 읽을 수 없습니다. CSV 또는 XLSX로 저장한 뒤 다시 시도하세요.",
+        "noKeywords": "키워드를 찾지 못했습니다. 파일에 Keyword 또는 Query 열이 있는지 확인하세요.",
+        "summary": "{count, plural, other {# 개 키워드를 그룹으로 묶을 준비가 됐습니다}}",
+        "summaryRows": "{rows}개 행을 읽음 · {repeated, plural, =0 {중복 없음} other {중복 #개 병합}} · {skipped, plural, =0 {건너뜀 없음} other {#개 건너뜀}}",
+        "volumeColumn": "“{column}” 열 기준으로 순위 지정",
+        "noVolumeColumn": "검색량 열 없음: 그룹은 키워드 수로 순위를 매깁니다",
+        "truncated": "50,000개를 넘는 {count, plural, other {# 개 행}}은 제외됨",
+        "perGroup": "그룹당 프롬프트 수",
+        "stage": "퍼널 단계",
+        "stageMixed": "혼합",
+        "usageNote": "프롬프트 작성은 이번 달 AI 사용량에 포함됩니다. 그룹화와 중복 확인은 사용량을 쓰지 않습니다.",
+        "cancel": "취소",
+        "import": "가져오기",
+        "sending": "{total}개 중 {sent}개 전송 중…",
+        "roundsUsed": "이 브랜드는 오늘 키워드 작성 {count}회를 모두 사용했습니다. 내일 다시 시도하세요.",
+        "doneToast": "키워드로 {count, plural, other {# 개 프롬프트}}를 작성했습니다",
+        "runningTitle": "{file} 가져오는 중",
+        "pastedList": "붙여넣은 목록",
+        "stepGrouping": "{count, plural, other {# 개 키워드}}를 AI 없이 그룹으로 묶는 중…",
+        "stepWriting": "프롬프트 작성 중: {groups}개 그룹 중 {written}개 완료. 이 페이지를 떠나도 됩니다.",
+        "doneTitle": "키워드 그룹 {groups, plural, other {# 개}}에 대해 프롬프트 {count, plural, other {# 개}}를 작성했습니다",
+        "doneDetail": "그룹 {groups, plural, other {# 개}}에 키워드 {keywords, plural, other {# 개}} · {covered, plural, =0 {이미 추적 중인 항목 없음} other {추적 중인 프롬프트가 이미 다루는 항목 #개}}",
+        "stop": "중지",
+        "writeNext": "다음 작성",
+        "close": "닫기",
+        "aiLimit": "이번 달 AI 사용량을 모두 썼습니다. 지금까지 작성한 프롬프트는 유지됩니다. 갱신 후 또는 AI 사용량을 늘린 뒤 나머지를 작성하세요.",
+        "stopped": "중지됨. 지금까지 작성한 프롬프트는 추천에 남아 있습니다.",
+        "failed": "작성 중 문제가 생겼습니다. 지금까지 작성한 프롬프트는 유지됩니다. 다음 작성을 눌러 보세요.",
+        "groupsLeft": "{count, plural, other {# 개 그룹}} 남음. 각 브랜드는 하루 최대 {rounds}회 작성할 수 있습니다.",
+        "usage": "{trial, select, yes {체험판 AI 크레딧} other {월간 AI 사용량}}의 약 <b>{estimate}</b> 소진 · 현재까지 {used} 사용됨",
+        "usageSmall": "{trial, select, yes {체험판 AI 크레딧} other {월간 AI 사용량}}의 <b>1% 미만</b> 소진 · 현재까지 {used} 사용됨",
+        "reviewButton": "검토",
+        "review": {
+          "back": "뒤로",
+          "summary": "{groups, plural, other {그룹 #개}} · 검토할 {prompts, plural, other {프롬프트 #개}}",
+          "empty": "이 가져오기에서 검토할 프롬프트가 남아 있지 않습니다. 추적했거나 닫은 항목은 이 화면에서 사라집니다.",
+          "pickGroup": "{group}의 프롬프트 모두 선택",
+          "pickPrompt": "“{prompt}” 선택",
+          "topicMatched": "내 토픽",
+          "topicNew": "새 토픽",
+          "groupVolume": "{count, plural, other {키워드 #개}} · 월 검색량 {volume}회",
+          "groupSize": "{count, plural, other {키워드 #개}}",
+          "moreKeywords": "외 {count}개",
+          "covers": "포함: {keywords}",
+          "picked": "{count, plural, other {프롬프트 #개 선택됨}}",
+          "pickAll": "전체 선택",
+          "pickNone": "지우기",
+          "track": "추적"
+        }
+      },
       "edit": {
         "label": "Prompt 텍스트",
         "save": "이 텍스트 유지",
@@ -19380,6 +19479,22 @@
       "hideFanout": "\"{prompt}\"의 fan-out 숨기기",
       "toggleColumn": "팬아웃 보기"
     },
+    "findReplace": {
+      "title": "찾아 바꾸기",
+      "description": "선택한 Prompt의 변경 사항을 미리 봅니다. 일치하는 텍스트를 삭제하려면 바꾸기를 비워 두세요.",
+      "find": "찾기",
+      "replace": "바꾸기",
+      "matchCase": "대/소문자 구분",
+      "wholeWord": "단어 단위",
+      "none": "미리 볼 변경 사항이 없습니다.",
+      "invalid": "건너뜀. 1~{max}자로 입력하세요.",
+      "duplicate": "건너뜀. 이 Prompt는 이미 있거나 다른 변경과 겹칩니다.",
+      "cancel": "취소",
+      "apply": "적용 ({count})",
+      "saving": "저장 중…",
+      "failed": "{saved}개를 저장했습니다. {failed}개를 업데이트하지 못했습니다.",
+      "saved": "Prompt {saved}개를 업데이트했습니다."
+    },
     "bulkTags": {
       "bulkButton": "태그",
       "bulkAdd": "태그 추가",
@@ -19863,6 +19978,15 @@
         "tooLong": "{max}자 초과",
         "duplicate": "이미 추적 중이거나 파일 내 중복"
       },
+      "similar": {
+        "notice": "유효한 Prompt {count}개가 이미 추적 중이거나 위에 입력한 Prompt와 비슷합니다. 건너뛰지 않으면 그대로 가져옵니다.",
+        "label": "비슷한 항목: \"{match}\"",
+        "skip": "건너뛰기",
+        "addAnyway": "그래도 추가",
+        "skipped": "건너뜀",
+        "skipAll": "비슷한 항목 모두 건너뛰기",
+        "addAll": "비슷한 항목 모두 추가"
+      },
       "downloadNotImported": "가져오지 않은 Prompts 다운로드 (.csv)",
       "downloadErrors": "오류 다운로드 (.csv)",
       "importButton": "{count, plural, other {Prompt #개}} 가져오기",
@@ -20070,6 +20194,11 @@
       "saveAndClose": "저장 후 닫기",
       "saveCountAndClose": "{count}개 저장 후 닫기",
       "duplicate": "이 Prompt는 이미 추적 중이거나 목록에 있습니다.",
+      "similar": {
+        "label": "비슷한 항목: \"{match}\"",
+        "skip": "건너뛰기",
+        "addAnyway": "그래도 추가"
+      },
       "noneAdded": "추가된 항목이 없습니다. 플랜 한도에 도달했거나 이미 추적 중인 Prompt입니다.",
       "addFailed": "Prompt를 추가하지 못했습니다. 다시 시도해 주세요.",
       "added": "{count, plural, other {Prompt {count}개}}를 추가했습니다",
@@ -21149,6 +21278,72 @@
         "empty": "이 필터로 인용된 YouTube 동영상이 없습니다",
         "emptyBody": "이 기간에 AI 답변이 YouTube 동영상을 인용하지 않았습니다. 더 긴 기간이나 다른 플랫폼을 사용해 보세요.",
         "pagesEmpty": "이 필터로 인용된 YouTube 채널이나 페이지가 없습니다"
+      }
+    },
+    "decay": {
+      "tab": "감소",
+      "readError": "인용 감소를 불러오지 못했습니다",
+      "filter": {
+        "all": "모든 페이지",
+        "you": "내 페이지",
+        "competitor": "경쟁사"
+      },
+      "owner": {
+        "you": "내 페이지",
+        "competitor": "경쟁사",
+        "other": "제3자"
+      },
+      "status": {
+        "stopped": "중단",
+        "fading": "감소 중"
+      },
+      "summary": "인용이 줄어든 페이지 {pages}개 · 내 페이지 {yours}개 · 주당 인용 {lost}건 감소",
+      "summaryNone": "인용이 줄어든 페이지가 없습니다",
+      "method": "기간 중 가장 좋았던 주에 비해 인용이 절반 이상 줄어든 페이지를 보여 줍니다. 그 주에는 3일 동안 5건 이상의 인용이 있어야 합니다. 인용은 답변당으로 비교하므로 프롬프트가 줄거나 실행이 빠져도 감소로 보지 않으며, 추적이 없는 날은 건너뜁니다. 최근 14 추적일에 처음 인용된 페이지는 새 페이지로 판단하지 않습니다. 중단은 최근 7 추적일 동안 인용이 없다는 뜻입니다. Ansvisor가 이미 저장한 인용에서 읽습니다.",
+      "window": {
+        "widened": "최근 28일을 보여 줍니다. 더 짧은 기간으로는 감소를 판단할 수 없습니다.",
+        "capped": "최근 90일을 보여 줍니다."
+      },
+      "promptFilter": "감소는 모든 프롬프트를 봅니다",
+      "promptFilterBody": "프롬프트 필터를 지우면 인용이 줄어든 페이지를 볼 수 있습니다.",
+      "notEnoughDays": "아직 추적일이 부족합니다",
+      "notEnoughDaysBody": "감소는 2주간의 추적을 비교합니다. 14일 추적 후 다시 확인하거나 더 긴 기간을 선택하세요.",
+      "empty": "이 기간에 인용이 줄어든 페이지가 없습니다",
+      "emptyBody": "AI가 한 주에 5번 이상 인용한 페이지는 모두 여전히 그 절반 이상의 비율로 인용되고 있습니다. 더 이전을 보려면 90일을 선택하세요.",
+      "columns": {
+        "page": "페이지",
+        "peak": "최고",
+        "lastCited": "마지막 인용",
+        "daily": "최근 30일",
+        "decline": "감소",
+        "status": "상태"
+      },
+      "peakWeek": "그 주 {count}건",
+      "daysAgo": "{count, plural, =0 {오늘} other {#일 전}}",
+      "inDays": "{count, plural, =0 {같은 날} other {#일 만에}}",
+      "overDays": "{count, plural, other {#일 동안}}",
+      "openPage": "페이지 열기",
+      "drawer": {
+        "label": "페이지 세부 정보",
+        "peak": "최고점 · 그 주 {count}",
+        "lastCited": "마지막 인용 · {count, plural, =0 {오늘} other {#일 전}}",
+        "declineIn": "감소 · {count, plural, =0 {같은 날} other {#일 만에}}",
+        "declineOver": "감소 · {count, plural, other {#일 동안}}",
+        "chart": "일별 인용, 최근 {days}일. 최고점은 진하게, 실행이 없는 날은 점선.",
+        "whereTitle": "인용이 멈춘 곳",
+        "whereSummary": "{prompts, plural, other {프롬프트 #개}} · {platforms, plural, other {플랫폼 #개}} · {still}곳에서 아직 인용",
+        "readError": "페이지 인용이 멈춘 곳을 불러오지 못했습니다",
+        "whereEmpty": "이 기간에 이 페이지를 인용한 답변이 없습니다.",
+        "columns": {
+          "prompt": "프롬프트",
+          "platform": "플랫폼",
+          "lastCited": "마지막 인용",
+          "beforeNow": "이전 → 최근 7일",
+          "instead": "지금 그곳에서 인용"
+        },
+        "stillCited": "아직 인용됨",
+        "noneCited": "인용된 출처 없음",
+        "close": "닫기"
       }
     }
   },
@@ -24979,8 +25174,6 @@
       },
       "step2": {
         "nationwide": "전국(주 선택 안 함)",
-        "title": "타겟 시장 선택",
-        "subtitle": "오디언스가 사용하는 지역과 언어를 선택하세요. 더욱 정확한 AI 가시성 데이터를 제공하는 데 도움이 됩니다.",
         "region": "지역",
         "state": "주/도(선택 사항)",
         "stateHint": "AI 답변을 이 주/도로 지역화합니다. 전국 단위 결과를 보려면 비워 두세요.",
@@ -26594,5 +26787,172 @@
     "openCatalog": "카탈로그 열기",
     "failedTitle": "상품 카탈로그 가져오기 실패",
     "failedBody": "카탈로그를 읽을 수 없습니다. 카탈로그를 열어 이유를 확인하세요."
+  },
+  "dashboards": {
+    "title": "대시보드",
+    "description": "보고하는 숫자를 이미 쓰는 카드로 한곳에 모으세요.",
+    "dashboard": "대시보드",
+    "new": "새 대시보드",
+    "range": "기간",
+    "ranges": {
+      "7d": "7일",
+      "30d": "30일",
+      "90d": "90일",
+      "12m": "12개월"
+    },
+    "rangePhrase": {
+      "7d": "최근 7일",
+      "30d": "최근 30일",
+      "90d": "최근 90일",
+      "12m": "최근 12개월"
+    },
+    "filters": {
+      "topic": "주제",
+      "allTopics": "모든 주제",
+      "region": "위치",
+      "allRegions": "모든 위치",
+      "platform": "AI 플랫폼",
+      "allPlatforms": "모든 플랫폼"
+    },
+    "visibility": {
+      "private": "나만 보기",
+      "team": "팀과 공유됨"
+    },
+    "empty": {
+      "title": "보고하는 숫자를 한곳에 모으세요",
+      "body": "각 위젯은 가시성, 인용, 언급, AI 트래픽 페이지의 카드이며 같은 숫자를 보여줍니다. 템플릿으로 시작하세요.",
+      "templates": "템플릿으로 시작"
+    },
+    "noWidgets": "이 대시보드에는 아직 위젯이 없습니다.",
+    "templates": {
+      "board": {
+        "name": "주간 경영 보고서",
+        "description": "KPI, 가시성 추이, 점유율, 주요 도메인, AI 트래픽"
+      },
+      "competitors": {
+        "name": "경쟁사 모니터링",
+        "description": "가시성 추이, 점유율, 플랫폼별 분포"
+      },
+      "sources": {
+        "name": "출처와 언급",
+        "description": "가장 많이 인용된 도메인, 언급 추이, AI 트래픽"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "가시성 추이",
+      "share-of-voice": "점유율",
+      "platform-breakdown": "플랫폼별 분포",
+      "cited-domains": "가장 많이 인용된 도메인",
+      "mentions-trend": "언급 추이",
+      "ai-traffic": "AI 트래픽",
+      "note": "텍스트 메모"
+    },
+    "widget": {
+      "loadFailed": "이 위젯을 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "noCompetitors": "점유율을 비교하려면 경쟁사를 추가하세요.",
+      "noData": "이 기간의 데이터가 아직 없습니다.",
+      "noTraffic": "이 기간에 AI 방문이 아직 없습니다."
+    },
+    "errors": {
+      "limit": "브랜드당 대시보드는 최대 10개입니다.",
+      "createFailed": "대시보드를 만들지 못했습니다. 다시 시도하세요.",
+      "nameRequired": "대시보드 이름을 입력하세요.",
+      "conflict": "편집하는 동안 다른 사람이 이 대시보드를 저장했습니다. 새로고침해 해당 버전을 확인하세요.",
+      "forbidden": "이 대시보드는 변경할 수 없습니다.",
+      "saveFailed": "대시보드를 저장하지 못했습니다. 다시 시도하세요.",
+      "deleteFailed": "대시보드를 삭제하지 못했습니다. 다시 시도하세요."
+    },
+    "blank": {
+      "name": "빈 대시보드",
+      "description": "빈 상태로 시작해 원하는 위젯을 추가하세요"
+    },
+    "edit": {
+      "start": "편집",
+      "name": "대시보드 이름",
+      "add": "위젯 추가",
+      "hint": "위젯을 다른 위젯 위로 끌어 옮기세요. 지금 설정한 필터는 이 대시보드의 기본값으로 저장됩니다.",
+      "cancel": "취소",
+      "save": "저장",
+      "empty": "위젯을 추가해 시작하세요.",
+      "moveEarlier": "{widget} 앞으로 이동",
+      "moveLater": "{widget} 뒤로 이동",
+      "size": "{widget} 크기",
+      "settings": "{widget} 설정",
+      "remove": "{widget} 제거"
+    },
+    "sizes": {
+      "third": "3분의 1",
+      "half": "절반",
+      "twoThirds": "3분의 2",
+      "full": "전체 너비"
+    },
+    "settings": {
+      "title": "{widget} 설정",
+      "description": "변경 사항은 대시보드를 저장할 때 적용됩니다.",
+      "widgetTitle": "제목",
+      "text": "텍스트",
+      "range": "기간",
+      "followDashboard": "대시보드 따르기",
+      "metric": "지표",
+      "scope": "출처",
+      "rows": "행 수",
+      "apply": "적용"
+    },
+    "scopes": {
+      "all": "모든 출처",
+      "own": "내 사이트",
+      "competitors": "경쟁사",
+      "third_party": "제3자 사이트"
+    },
+    "widgetHelp": {
+      "kpi": "가시성 개요의 숫자 하나",
+      "visibility-trend": "경쟁사와 함께 보는 점수 추이",
+      "share-of-voice": "경쟁사 대비 나",
+      "platform-breakdown": "AI 플랫폼별 내 숫자",
+      "cited-domains": "AI 답변이 가장 많이 인용하는 사이트",
+      "mentions-trend": "내 브랜드를 언급한 답변 추이",
+      "ai-traffic": "AI 플랫폼에서 내 사이트로 온 방문",
+      "note": "짧은 메모"
+    },
+    "csv": {
+      "download": "{widget}을(를) CSV로 다운로드"
+    },
+    "menu": "{name} 더보기",
+    "delete": {
+      "action": "대시보드 삭제",
+      "title": "“{name}”을(를) 삭제할까요?",
+      "body": "대시보드와 레이아웃이 이를 보는 모든 사람에게서 삭제됩니다. 데이터는 그대로 유지됩니다."
+    },
+    "saved": "대시보드를 저장했습니다",
+    "deleted": "대시보드를 삭제했습니다",
+    "reload": "새로고침",
+    "public": {
+      "metaTitle": "공유된 대시보드",
+      "unavailableTitle": "이 대시보드 링크는 작동하지 않습니다",
+      "unavailableBody": "만료되었거나 비활성화되었을 수 있습니다. 링크를 보낸 사람에게 새 링크를 요청하세요.",
+      "failedTitle": "이 대시보드를 열 수 없습니다",
+      "failedBody": "저희 쪽에 문제가 발생했습니다. 몇 분 후 다시 시도하세요.",
+      "byAnsvisor": "Ansvisor로 만든 대시보드"
+    },
+    "share": {
+      "open": "공개 링크",
+      "title": "공개 링크 공유",
+      "description": "링크가 있는 사람은 만료되거나 비활성화될 때까지 로그인 없이 최신 데이터로 이 대시보드를 볼 수 있습니다. 워크스페이스의 다른 내용은 볼 수 없습니다.",
+      "ranges": "보는 사람이 고를 수 있는 기간",
+      "opensOn": "처음 열리는 기간",
+      "allowCsv": "CSV 다운로드 허용",
+      "links": "이 대시보드의 링크",
+      "notAllowed": "이 브랜드에 접근할 수 있는 관리자와 매니저만 대시보드를 공유할 수 있습니다.",
+      "summary": "기간: {ranges}",
+      "csvOn": "CSV 허용"
+    },
+    "team": {
+      "share": "팀과 공유",
+      "makePrivate": "비공개로 전환",
+      "shared": "팀과 공유했습니다",
+      "private": "이제 나만 이 대시보드를 볼 수 있습니다"
+    }
   }
 }

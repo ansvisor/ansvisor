@@ -7,7 +7,7 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 
 /**
  * A new brand on a read-only workspace (plan not active), also when the page
- * is opened directly: the second step's Continue, which creates the brand,
+ * is opened directly: the first step's Continue, which creates the brand,
  * opens the upgrade dialog and creates nothing. On an active plan it creates
  * the brand.
  */
@@ -119,11 +119,10 @@ const clickButton = (label: string) =>
   );
 const clickContinue = () => clickButton('Continue');
 
-/** Fills the first step and goes on to the second, which creates the brand. */
+/** Fills the first step, whose Continue creates the brand. */
 async function reachCreate() {
   await type('brandName', 'Acme');
   await type('website', 'acme.com');
-  await clickContinue();
 }
 
 describe('the new brand page', () => {
@@ -193,16 +192,36 @@ describe('the new brand page', () => {
   });
 });
 
-describe("the new brand page's market step", () => {
-  async function reachMarket(website: string) {
+describe("the new brand page's market, on its first step", () => {
+  async function fill(website: string) {
     await type('brandName', 'Acme');
     await type('website', website);
-    await clickContinue();
   }
+  const tabs = () => [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
+  const currentTab = () => tabs().findIndex((li) => li.getAttribute('aria-current') === 'step');
+
+  it('asks for it between the website and the description, one step of four', async () => {
+    await render(false);
+    const fields = [...container.querySelectorAll('label[for]')].map((l) => l.getAttribute('for'));
+    expect(fields).toEqual(['brandName', 'website', 'region', 'language', 'description']);
+    // The named step tabs, as on the first brand's setup.
+    expect(tabs().map((li) => li.textContent)).toEqual([
+      '1Brand',
+      '2Topics',
+      '3Prompts',
+      '4Competitors',
+    ]);
+    // Continue waits for the name and the website.
+    const cont = () =>
+      [...container.querySelectorAll('button')].find((b) => b.textContent === 'Continue')!;
+    expect(cont().disabled).toBe(true);
+    await fill('acme.com');
+    expect(cont().disabled).toBe(false);
+  });
 
   it("starts on the region and language of the website's country ending", async () => {
     await render(false);
-    await reachMarket('www.lacoste.com.tr');
+    await fill('www.lacoste.com.tr');
     expect(container.textContent).toContain('Türkiye');
     expect(container.textContent).toContain('Turkish (tr)');
     await clickContinue();
@@ -213,7 +232,7 @@ describe("the new brand page's market step", () => {
 
   it('keeps the United States and English for a generic ending', async () => {
     await render(false);
-    await reachMarket('acme.com');
+    await fill('acme.com');
     expect(container.textContent).toContain('United States');
     expect(container.textContent).toContain('English (en)');
     // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
@@ -226,14 +245,24 @@ describe("the new brand page's market step", () => {
     );
   });
 
-  it('follows a website changed on the way back', async () => {
+  it('follows the website as it changes', async () => {
     await render(false);
-    await reachMarket('www.lacoste.com.tr');
-    await clickButton('Back');
+    await fill('www.lacoste.com.tr');
     await type('website', 'acme.de');
-    await clickContinue();
     expect(container.textContent).toContain('Germany');
     expect(container.textContent).toContain('German (de)');
+  });
+
+  it('comes back to it from the topics, the tabs following', async () => {
+    suggestTopics.mockResolvedValue({ topics: ['Coffee'] });
+    await render(false);
+    await fill('acme.com');
+    await clickContinue();
+    expect(container.textContent).toContain('Looks good');
+    expect(currentTab()).toBe(1);
+    await clickButton('Back');
+    expect(container.querySelector('#region')).not.toBeNull();
+    expect(currentTab()).toBe(0);
   });
 });
 
@@ -409,6 +438,16 @@ describe("an online store's product feed step", () => {
     expect(container.textContent).toContain(
       'Prices, stock and your products in AI shopping answers from day one.',
     );
+    // The feed is a fifth named step, the current one.
+    const tabs = [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
+    expect(tabs.map((li) => li.textContent?.replace(/^\d/, ''))).toEqual([
+      'Brand',
+      'Topics',
+      'Prompts',
+      'Competitors',
+      'Product feed',
+    ]);
+    expect(tabs[4].getAttribute('aria-current')).toBe('step');
     expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
     await type('feedUrl', feedUrl);
     await clickButton('Add feed & start tracking');

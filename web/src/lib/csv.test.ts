@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { csvLine, spreadsheetCell, toCsv } from './csv.js';
+import { csvLine, jsonToCsv, spreadsheetCell, toCsv } from './csv.js';
 
 test('plain values pass through unquoted', () => {
   const result = toCsv([{ name: 'hello', value: 'world' }], ['name', 'value']);
@@ -75,6 +75,37 @@ test('string values starting with formula injection triggers get prefixed with s
 test('string with leading formula trigger and comma is prefixed and quoted', () => {
   const result = toCsv([{ val: '=a,b' }], ['val']);
   expect(result).toBe('val\n"\'=a,b"');
+});
+
+test('jsonToCsv starts with a BOM and reads nested fields by dot name', () => {
+  const rows = [
+    { id: 1, prompt: { id: 'p1', text: 'hello' }, score: 9.5, hidden: 'x' },
+    { id: 2, prompt: null, score: null },
+  ];
+  expect(jsonToCsv(rows, ['id', 'prompt.text', 'score'])).toBe(
+    '\uFEFFid,prompt.text,score\n1,hello,9.5\n2,,',
+  );
+});
+
+test('jsonToCsv keeps the header when there are no rows', () => {
+  expect(jsonToCsv([], ['id', 'prompt.text'])).toBe('\uFEFFid,prompt.text');
+});
+
+test('jsonToCsv writes lists and objects as JSON cells', () => {
+  expect(jsonToCsv([{ tags: ['a', 'b'], raw: { x: 1 } }], ['tags', 'raw'])).toBe(
+    '\uFEFFtags,raw\n"[""a"",""b""]","{""x"":1}"',
+  );
+});
+
+test('jsonToCsv quotes commas, quotes and newlines, and keeps non-Latin text', () => {
+  const rows = [{ name: 'a,b', note: 'she said "hi"', line: 'one\r\ntwo', city: 'Zürich 東京' }];
+  expect(jsonToCsv(rows, ['name', 'note', 'line', 'city'])).toBe(
+    '\uFEFFname,note,line,city\n"a,b","she said ""hi""","one\r\ntwo",Zürich 東京',
+  );
+});
+
+test('jsonToCsv guards formula-like strings', () => {
+  expect(jsonToCsv([{ value: '=1+1' }], ['value'])).toBe("\uFEFFvalue\n'=1+1");
 });
 
 test('negative numbers remain untouched as numeric values', () => {

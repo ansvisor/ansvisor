@@ -1,0 +1,30 @@
+---
+title: "Open demo dataset"
+description: "A deterministic monthly AI visibility CSV built solely from synthetic Brewline Coffee demo data."
+---
+
+Ansvisor publishes a small, reproducible AI visibility dataset generated entirely from the fictional **Brewline Coffee** demo brand. It contains no customer data, no live tracking logs, and only RFC 2606 `.example` domains.
+
+## Where to find it
+
+- **CSV dataset**: [`datasets/ai-visibility-demo/ai-visibility-demo.csv`](https://github.com/ansvisor/ansvisor/blob/main/datasets/ai-visibility-demo/ai-visibility-demo.csv)
+- **Column dictionary and licence**: [`datasets/ai-visibility-demo/README.md`](https://github.com/ansvisor/ansvisor/blob/main/datasets/ai-visibility-demo/README.md)
+- **Generator script**: [`scripts/open-dataset.mjs`](https://github.com/ansvisor/ansvisor/blob/main/scripts/open-dataset.mjs)
+
+## What is inside
+
+The CSV contains 120 aggregate rows: 30 days (`2026-10-02` to `2026-10-31`) across four AI platforms (`chatgpt-web`, `gemini-web`, `google-aimode`, `google-aio`). Each row reports the daily mention rate (the share of answers that name the brand), share of voice, sentiment counts, average brand position, each competitor's mention rate, and citation counts grouped by source class (`brand`, `competitor`, `editorial`, `review`, `forum`). The mention rate columns end in `_mention_rate_pct`; they are not Ansvisor's 0–100 Visibility score, which blends mentions, citations and position.
+
+## Rebuild locally
+
+Run the script with Node.js 20+ from the repository root:
+
+```bash
+node scripts/open-dataset.mjs
+```
+
+Use `--output <path>` to write to a different location. The generator requires no environment variables, no database connection, and no network access, and produces byte-for-byte identical output every time.
+
+## Licence
+
+The synthetic dataset is released under **CC BY 4.0**. You may share and adapt it with attribution to Ansvisor.
