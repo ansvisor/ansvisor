@@ -3586,3 +3586,53 @@ describe('keyboard and screen readers on Tracked (#3452)', () => {
     expect(open.querySelector('button[aria-label^="Remove "]')).not.toBeNull();
   });
 });
+
+describe('select all prompts matching the filters (owner, 23 Dec 2026)', () => {
+  const many: Prompt[] = Array.from({ length: 120 }, (_, i) => ({
+    ...prompt,
+    id: `p${i + 1}`,
+    text: `Coffee question ${i + 1}?`,
+  }));
+  const strip = () => container.querySelector('[data-slot="select-all-matching"]');
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: many }],
+      visibility: {},
+      positions: {},
+    });
+    actions.setPromptsActive.mockResolvedValue({ updated: 120 });
+  });
+
+  it('offers every matching prompt once the page is ticked, and pauses them all', async () => {
+    await render(false);
+    expect(strip()).toBeNull();
+    const head = container.querySelector<HTMLElement>(
+      '[aria-label="Select every prompt on this page"]',
+    )!;
+    await act(async () => head.click());
+    expect(strip()!.textContent).toContain('All 100 prompts on this page are selected.');
+    await act(async () => button('Select all 120 matching prompts')!.click());
+    expect(strip()!.textContent).toContain('All 120 matching prompts are selected.');
+
+    await act(async () => button('Pause')!.click());
+    expect(actions.setPromptsActive).toHaveBeenCalledExactlyOnceWith(
+      many.map((p) => p.id),
+      false,
+    );
+  });
+
+  it('clears every matching prompt at once', async () => {
+    await render(false);
+    const head = container.querySelector<HTMLElement>(
+      '[aria-label="Select every prompt on this page"]',
+    )!;
+    await act(async () => head.click());
+    await act(async () => button('Select all 120 matching prompts')!.click());
+    await act(async () => button('Clear selection')!.click());
+    expect(strip()).toBeNull();
+    expect(button('Pause')).toBeUndefined();
+  });
+});

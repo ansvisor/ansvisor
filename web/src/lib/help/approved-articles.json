@@ -6297,6 +6297,11 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "select all matching",
+        "select all prompts",
+        "every page",
+        "bulk pause all",
+        "clear selection",
         "tracked prompts",
         "citation position column",
         "visibility change",
@@ -6574,6 +6579,10 @@
         {
           "heading": "Find and replace text in several prompts",
           "text": "Select prompts and choose **Find and replace**. For example, find **Paris** and replace it with **Lyon**. Turn on **Match case** or **Whole word** to narrow the matches. Review the before and after text, uncheck any edits you want to leave out, and choose **Apply**. Duplicate and invalid prompts are skipped."
+        },
+        {
+          "heading": "Select every prompt matching the filters",
+          "text": "The box at the top of the **Prompt** column ticks every prompt on the page. When more prompts match your search and filters than one page shows, a line above the table says so: **Select all N matching prompts** ticks them all, on every page. Then **Pause**, **Resume**, **Tags**, **Platforms**, **Locations** and **Delete** act on all of them, and the selection stays while the table reloads after a change. **Clear selection**, or changing a filter or the search, starts over."
         },
         {
           "heading": "Pause or resume several prompts",
