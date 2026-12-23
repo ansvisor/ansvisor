@@ -1,0 +1,146 @@
+---
+title: "Data flows and residency"
+description: "Every outside service a self-hosted Ansvisor can call, what each receives, the env var that turns it on, and how to keep an install in one region."
+---
+
+A self-hosted Ansvisor talks to the outside only through the services you give keys for. This page lists every outbound destination in the code, so you can answer "where does our data go?" for your own install, and keep it in one region (EU or US, for example).
+
+Ansvisor itself has no region setting. **Residency is decided by which services you configure and where each one runs.** For most of them you choose the region on the vendor's side (the project, the account or the endpoint); Ansvisor only needs the key or URL.
+
+<Note>
+This page covers a self-hosted install. For Ansvisor Cloud, see [Security and trust](/security).
+</Note>
+
+## The minimal install
+
+The smallest install that works keeps almost everything inside your own network:
+
+- **Required:** your Supabase project (the database and sign-in), the web app and the API server. Both apps run where you run them. Pick the Supabase region when you create the project, or run Supabase yourself. See [Supabase setup](/self-host/supabase-setup).
+- **Required to track:** at least one **tracking engine**, the service that asks the AI platforms your prompts. Either the answer provider (`PLATFORM_PROVIDER`: Cloro or Anakin) or the first-party AI keys (OpenAI, Anthropic, Google). Prompts and their locations leave your install here, and nothing else can replace this step.
+- **Needed once you use AI features:** at least one AI model key, for suggestions, sentiment and Site Audit's AI checks.
+
+Everything else below is optional. Unset, it makes no call. A self-hosted install sends no telemetry: PostHog and Google Analytics stay off unless you set their keys (Google Analytics also needs the cloud build).
+
+## How the data flows
+
+```mermaid
+flowchart LR
+  U[Browser] --> W[Web app]
+  W --> S[API server]
+  W --> DB[(Supabase)]
+  S --> DB
+  S -->|prompts, locations| T[Tracking engines]
+  S -->|prompt and page text| A[AI model providers]
+  S -.->|optional| R[Web research, keywords, page fetching]
+  S -.->|optional| E[E-mail]
+  S -.->|optional| I[Integrations: Composio, stores, CMS, bucket export]
+  S -.->|optional| H[Your webhooks]
+  W -.->|optional| P[Product analytics]
+  S -->|page addresses| B[Brand websites]
+```
+
+Solid lines are the minimal install. Dotted lines happen only when you set the variable named in the tables.
+
+## Required services
+
+| Service | What it receives | Set with | Region | Code |
+|---|---|---|---|---|
+| Supabase (database, sign-in, row-level security) | All workspace data: accounts, brands, prompts, AI answers, content | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (web); `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server) | You choose it when the Supabase project is created, or run Supabase on your own infrastructure. Use the same project for web and server. | [`server/src/config/supabase.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/config/supabase.js) |
+| Web app to API server | Your own traffic between the two apps | `NEXT_PUBLIC_API_URL` (and `PUBLIC_APP_URL`, `PUBLIC_SERVER_URL`) | Wherever you deploy them | [`web/src/config/api.ts`](https://github.com/ansvisor/ansvisor/blob/main/web/src/config/api.ts) |
+
+## Tracking engines (one is required to track)
+
+| Service | What it receives | Set with | Region | Code |
+|---|---|---|---|---|
+| Answer provider: Cloro | Each tracked prompt and its location; sends results back by webhook or polling | `PLATFORM_PROVIDER=cloro` (default), `CLORO_API_KEY`, `CLORO_WEBHOOK_URL`, `CLORO_WEBHOOK_SECRET` | None in Ansvisor. The provider's own location is fixed on its side; ask the provider where it runs. | [`server/src/lib/cloro-scraper.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/cloro-scraper.js) |
+| Answer provider: Anakin | The same | `PLATFORM_PROVIDER=anakin`, `ANAKIN_API_KEY`, `ANAKIN_WEBHOOK_URL`, `ANAKIN_WEBHOOK_SECRET` | The same | [`server/src/lib/anakin-scraper.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/anakin-scraper.js) |
+| First-party AI platforms (ChatGPT, Claude, Gemini through their own APIs) | The prompt text | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` (server) | See AI model providers below | [`server/src/lib/openai-tracker.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/openai-tracker.js), [`anthropic-tracker.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/anthropic-tracker.js) |
+
+`PLATFORM_PROVIDER_OVERRIDES` moves single platforms to the other answer provider. Keep both in the same region choice if you use it.
+
+## AI model providers (optional until you use AI features)
+
+| Service | What it receives | Set with | Region | Code |
+|---|---|---|---|---|
+| OpenAI | The text each task needs: your prompts, AI answers, page text, brand details, Chat messages | `OPENAI_API_KEY` (server). A workspace can also save its own key in **Settings › AI Providers** for Chat. | Chosen on OpenAI's side: use a key from a project that has a data region set, where your account offers it. The app does not set an endpoint; the OpenAI SDK reads `OPENAI_BASE_URL` if you set it, for example to point at a regional endpoint or a gateway you run. | [`server/src/lib/ai-provider.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/ai-provider.js) |
+| Anthropic | The same | `ANTHROPIC_API_KEY` (server and web, which runs Chat and the Agent on it) | Chosen on Anthropic's side; `ANTHROPIC_BASE_URL` is read by the SDK for a gateway or regional endpoint. | same file |
+| Google (Gemini) | The same | `GOOGLE_GENERATIVE_AI_API_KEY` (server; the web app's Agent reads the same name) | Chosen on Google's side. Note that Google's free tier may use submitted content to improve its products. | same file |
+| OpenRouter | Analysis tasks only (suggestions, audit signals, sentiment) and Chat images | `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` | Not selectable by region in Ansvisor. To avoid it, leave the key unset: model ids with the `openrouter/` prefix then fail instead of leaving the region. Ansvisor's Chat sets OpenRouter routing so that requests go only to providers that don't keep them. | [`server/src/lib/ai-provider.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/ai-provider.js), [`web/src/lib/agent/openrouter.ts`](https://github.com/ansvisor/ansvisor/blob/main/web/src/lib/agent/openrouter.ts) |
+| Azure OpenAI (a workspace's own key, in **Settings › AI Providers**) | Chat messages | Per workspace: endpoint, deployment, key. The endpoint must be an Azure OpenAI host. | **You choose it:** the endpoint is your own Azure resource, in the region you created it. This is the one provider where the region is a setting in the app. | [`web/src/lib/agent/providers.ts`](https://github.com/ansvisor/ansvisor/blob/main/web/src/lib/agent/providers.ts) |
+| Decision models | Answer text, for sentiment and fan-out intents | `DECIDER_PROVIDER` (`openrouter` or `google`), `DECIDER_MODEL` | Follows the provider you pick | [`server/src/lib/decider.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/decider.js) |
+
+Which model a task uses is set with the `*_MODEL` variables in `server/.env.example` (`DEFAULT_SUGGESTION_MODEL`, `SENTIMENT_MODEL`, `AUDIT_LLM_MODEL` and others). **To keep every model call in one region, set every one of them to a provider you have placed in that region, and leave the other providers' keys unset.** A model id whose provider has no key never leaves your install: it fails with "Provider is not configured".
+
+<Warning>
+The default model id in `server/.env.example` is a Google model. If you set only another provider's key, change every `*_MODEL` variable to a model of that provider, or the tasks that use the defaults will fail.
+</Warning>
+
+`PERPLEXITY_API_KEY` and `GROK_API_KEY` appear in `web/.env.example`, but no code in `web/src` or `server/src` reads them today, so they cause no outbound call.
+
+## Web research, keywords and page fetching (optional)
+
+| Service | What it receives | Set with | Region | Code |
+|---|---|---|---|---|
+| Tavily | Search queries from suggestions research | `TAVILY_API_KEY` | None in Ansvisor | [`server/src/lib/web-research.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/web-research.js) |
+| Other search providers: Cloro, Context, Scrape.do, Firecrawl, Keenable, SpecStream, TinyFish, SearchApi | Search queries | `WEB_RESEARCH_PROVIDERS` lists the ones used, in order, each with its key. Default: `tavily`. | None in Ansvisor. `WEB_RESEARCH_COUNTRY` sets the **search** country, not where the call runs. | same file |
+| Scrape.do or Firecrawl (Site Audit page fetching) | The addresses of the pages audited | `SCRAPEDO_API_KEY`, `FIRECRAWL_API_KEY`, `AUDIT_FETCHER` | None in Ansvisor | [`server/src/lib/audit/fetcher.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/audit/fetcher.js) |
+| DataForSEO | Keywords from your prompts, for search volume | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`, `DEMAND_SIGNALS` | None in Ansvisor | [`server/src/lib/dataforseo.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/dataforseo.js) |
+| Wikidata | The brand's name, for the brand-entity check in Site Audit | None: runs with Site Audit | Not selectable. With no outbound access to `www.wikidata.org` the check reports "not applicable" and the audit goes on. | [`server/src/lib/audit/external-signals.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/audit/external-signals.js), called from [`routes/audits.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/routes/audits.js) |
+| IndexNow | A page address, when you press **Ping** in Settings › Integrations | Used only on request | Not selectable | [`server/src/lib/indexnow.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/indexnow.js) |
+| Brand websites and feeds | The server reads pages of the brand's own site, competitors' pages and product feeds you add, through a request filter that blocks private addresses | None | They answer from wherever they are hosted | [`server/src/lib/safe-fetch.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/safe-fetch.js) |
+
+## E-mail (optional)
+
+| Service | What it receives | Set with | Region | Code |
+|---|---|---|---|---|
+| Resend | The recipient's address and the e-mail's content: reports, alerts, invites, the Daily Pulse. The web app also sends Resend a `user.signed_up` event. | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (web and server) | Set on the sending domain in your Resend account, not in Ansvisor | [`server/src/lib/email.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/email.js), [`web/src/lib/resend-event.ts`](https://github.com/ansvisor/ansvisor/blob/main/web/src/lib/resend-event.ts) |
+
+To turn e-mail off, leave `RESEND_API_KEY` unset: nothing is sent and the app logs it once.
+
+## Integrations you connect (optional)
+
+| Service | What it receives | Set with | Region | Code |
+|---|---|---|---|---|
+| Composio (Google Search Console, Google Analytics, Merchant Center, Google Ads, Google Sheets, Webflow, Slack, HubSpot) | The sign-in to each account, and the data read from or sent to it | `COMPOSIO_API_KEY` and one `COMPOSIO_*_AUTH_CONFIG_ID` per service | None in Ansvisor. Without the key the cards show "not configured". | [`server/src/lib/composio.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/composio.js) |
+| Store and CMS connections (WordPress, Framer, Wix, Squarespace, BigCommerce, Merchant Center feeds) | Content you send, and catalog data you read, with sign-ins encrypted by `CONNECTOR_CREDENTIALS_KEY` | `CONNECTOR_CREDENTIALS_KEY`, then each brand connects its own site | The site's own | [`server/src/connectors/`](https://github.com/ansvisor/ansvisor/tree/main/server/src/connectors) |
+| Webhooks | What the event says (a finished run, a daily pulse, an Action Center task, a published page), sent to the address you enter | Per brand or workspace in **Settings** | Wherever your receiver runs | [`server/src/lib/webhook-dispatch.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/webhook-dispatch.js) |
+| Warehouse export (Enterprise) | Each brand's day, written to your S3 or GCS bucket | `WAREHOUSE_EXPORT_*` on the server; the bucket and its region are yours | The bucket's region, which you pick. The S3 role is assumed through AWS's global STS endpoint, which carries only the role request, not your data. | [`server/src/lib/bucket-s3.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/bucket-s3.js), [`bucket-gcs.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/bucket-gcs.js) |
+| ChatGPT Ads | A customer's own key, for reading their ad account | `ADS_ENABLED` (preview, leave unset) | OpenAI's | [`server/src/lib/ads/chatgpt-ads.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/ads/chatgpt-ads.js) |
+| GitHub (Chat skill import) | A public repository's address and its files, read with `GITHUB_TOKEN` or anonymously | `GITHUB_TOKEN`; used only when someone imports a skill | Not selectable | [`web/src/lib/chat/skills/github.ts`](https://github.com/ansvisor/ansvisor/blob/main/web/src/lib/chat/skills/github.ts) |
+| Model price catalog | Nothing but the request: the server reads OpenRouter's public list of model prices, daily | Only with Chat on (`CHAT_AGENTIC`) | Not selectable | [`server/src/lib/model-prices.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/model-prices.js) |
+
+## Analytics and telemetry (off by default)
+
+| Service | What it receives | Set with | Region | Code |
+|---|---|---|---|---|
+| PostHog | Page views, product events, masked session replays and click heatmaps, keyed to the account | `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` (web); `POSTHOG_KEY`, `POSTHOG_HOST` (server) | **You choose it:** the host defaults to the US cloud (`us.i.posthog.com`); set it to the EU host, or to a PostHog you run yourself. Unset key: PostHog never loads. | [`web/src/components/providers/posthog-provider.tsx`](https://github.com/ansvisor/ansvisor/blob/main/web/src/components/providers/posthog-provider.tsx), [`server/src/lib/product-events.js`](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/product-events.js) |
+| Google Analytics 4 | Sign-up and trial events, keyed to the account id | `NEXT_PUBLIC_GA4_MEASUREMENT_ID`, only with `NEXT_PUBLIC_IS_CLOUD=true` | Not selectable. A self-hosted install loads no Google script. | [`web/src/components/analytics/ga4-script.tsx`](https://github.com/ansvisor/ansvisor/blob/main/web/src/components/analytics/ga4-script.tsx) |
+| Vercel Analytics | Page views, only when the app is deployed on Vercel | Active only on Vercel | Vercel's. Not loaded when you run the app yourself. | [`web/src/app/layout.tsx`](https://github.com/ansvisor/ansvisor/blob/main/web/src/app/layout.tsx) |
+| Brand logos | The brand's domain, asked by each person's **browser** from Google's favicon service, then from the brand's own site if that fails | A brand's own logo URL, when set, is used first and the Google service is skipped | Not selectable. It is an image request from the browser, not from the server. To avoid it, set a logo URL on each brand, or block `www.google.com/s2/favicons` at your proxy (logos then fall back to a letter). | [`web/src/lib/favicon.ts`](https://github.com/ansvisor/ansvisor/blob/main/web/src/lib/favicon.ts) |
+| Fonts | None at run time: Next.js fetches the Google fonts when you **build** the web image and serves them from your own host | Build time only | Build machine's | [`web/src/app/layout.tsx`](https://github.com/ansvisor/ansvisor/blob/main/web/src/app/layout.tsx) |
+
+## Cloud-only services
+
+These are for Ansvisor Cloud and do nothing on a self-hosted install. Leave them unset.
+
+| Service | What it is for | Set with |
+|---|---|---|
+| Stripe | Payments and invoices | `STRIPE_*`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` |
+| Cloudflare Turnstile | Bot check for the free report card on ansvisor.com | `TURNSTILE_SECRET_KEY` |
+| Supabase Management API | Staff add a workspace's SAML provider | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` |
+
+## Keep an install in one region
+
+1. **Database:** create the Supabase project in the region you want, or run Supabase yourself, and deploy the web app and the API server in the same region.
+2. **Models:** configure only providers you have placed in that region (OpenAI project data region, Azure OpenAI resource, a gateway you run through `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL`). Set every `*_MODEL` variable to one of them. Leave `OPENROUTER_API_KEY` unset unless its routing meets your policy.
+3. **Tracking:** pick the answer provider whose location suits you and ask it where tasks run. It receives your prompts and their locations either way.
+4. **Optional services:** leave unset every key you don't need. A service with no key is never called. Check `WEB_RESEARCH_PROVIDERS`, which defaults to Tavily.
+5. **Analytics:** leave `NEXT_PUBLIC_POSTHOG_KEY` unset, or set its host to the EU host or your own PostHog.
+6. **E-mail and webhooks:** leave `RESEND_API_KEY` unset, or choose the region on the sending domain at Resend, and point webhooks only at receivers in your region.
+7. **Check it:** run the install with outbound access limited to the hosts you allowed (a firewall allow-list or an egress proxy), and watch what the proxy refuses. A refused host you didn't expect means a variable is set that you didn't mean to set.
+
+<Note>
+Region and legal status are your vendors' to confirm. Check each provider's current documentation and contract before you tell a buyer that an install is residency-compliant. This page lists where Ansvisor sends data; it can't tell you where a vendor processes it.
+</Note>
+
+For every variable, see [Environment variables](/self-host/env-variables). For the services Ansvisor Cloud uses, see [Security and trust](/security).

@@ -138,6 +138,7 @@
         "self-host/docker-compose",
         "self-host/supabase-setup",
         "self-host/env-variables",
+        "self-host/data-flows",
         "self-host/observability",
         "self-host/upgrading"
       ]
