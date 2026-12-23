@@ -1,3 +1,4 @@
+import { mayDoAdminWork } from '@/lib/custom-role-permissions';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -82,7 +83,7 @@ export async function POST(req: NextRequest) {
     }
     // Buying a plan charges the organization's card: admins only, as the
     // subscription route has it (a new account's creator is its admin).
-    if (callerProfile.role !== 'admin') {
+    if (!(await mayDoAdminWork(user.id, organizationId, callerProfile.role, 'billing'))) {
       return NextResponse.json(
         { error: 'Only admins can change the plan', code: 'admin_only' },
         { status: 403 },

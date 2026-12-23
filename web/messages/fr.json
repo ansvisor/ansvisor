@@ -24822,7 +24822,8 @@
       "no_brands": "Choisissez au moins une marque.",
       "already_member": "Cette personne est déjà membre de votre équipe.",
       "already_invited": "Une invitation est déjà en attente pour cette adresse e-mail.",
-      "admin_all_brands": "Les administrateurs ont toujours accès à toutes les marques."
+      "admin_all_brands": "Les administrateurs ont toujours accès à toutes les marques.",
+      "beyond_own_access": "Vous ne pouvez donner que l'accès dont vous disposez vous-même."
     },
     "changePlanFailed": "Impossible de modifier le forfait. Réessayez.",
     "cancelFailed": "Impossible de résilier l'abonnement. Réessayez.",

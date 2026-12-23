@@ -24819,7 +24819,8 @@
       "no_brands": "Wählen Sie mindestens eine Marke aus.",
       "already_member": "Diese Person ist bereits Mitglied Ihres Teams.",
       "already_invited": "Für diese E-Mail-Adresse liegt bereits eine ausstehende Einladung vor.",
-      "admin_all_brands": "Admins haben immer Zugriff auf alle Marken."
+      "admin_all_brands": "Admins haben immer Zugriff auf alle Marken.",
+      "beyond_own_access": "Sie können nur Zugriff vergeben, den Sie selbst haben."
     },
     "changePlanFailed": "Der Tarif konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
     "cancelFailed": "Das Abonnement konnte nicht gekündigt werden. Bitte versuchen Sie es erneut.",

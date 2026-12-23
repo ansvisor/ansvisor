@@ -24973,7 +24973,8 @@
       "no_brands": "Lütfen en az bir marka seçin.",
       "already_member": "Bu kişi zaten ekibinizin bir üyesi.",
       "already_invited": "Bu e-posta adresi için bekleyen bir davet zaten var.",
-      "admin_all_brands": "Adminler her zaman Tüm markalara sahiptir."
+      "admin_all_brands": "Adminler her zaman Tüm markalara sahiptir.",
+      "beyond_own_access": "Yalnızca kendinizde olan erişimi verebilirsiniz."
     },
     "changePlanFailed": "Plan değiştirilemedi. Lütfen tekrar deneyin.",
     "cancelFailed": "Abonelik iptal edilemedi. Lütfen tekrar deneyin.",

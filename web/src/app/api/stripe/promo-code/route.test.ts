@@ -26,6 +26,10 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 
 const listCodes = vi.hoisted(() => vi.fn());
+// No custom role here (00670): billing is the Admins'.
+vi.mock('@/lib/custom-role-permissions', () => ({
+  mayDoAdminWork: async (_user: string, _org: string, role: string) => role === 'admin',
+}));
 vi.mock('@/lib/stripe', () => ({ stripe: { promotionCodes: { list: listCodes } } }));
 
 const { POST } = await import('./route');

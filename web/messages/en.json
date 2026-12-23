@@ -24713,7 +24713,8 @@
       "no_brands": "Choose at least one brand.",
       "already_member": "This person is already a member of your team.",
       "already_invited": "There's already a pending invitation for this email.",
-      "admin_all_brands": "Admins always have All brands."
+      "admin_all_brands": "Admins always have All brands.",
+      "beyond_own_access": "You can only give access you have yourself."
     },
     "changePlanFailed": "Couldn't change the plan. Try again.",
     "cancelFailed": "Couldn't cancel the subscription. Try again.",

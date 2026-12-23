@@ -40,3 +40,21 @@ export async function customRolePermissionsOf(
   // Gone, or not the person's workspace's: their built-in role's (as has_permission).
   return permissionsOf(role, customRole);
 }
+
+/**
+ * Whether the person may do an Admin's `members` or `billing` work: an
+ * Admin, or a Manager whose custom role (00670) holds it. These two widen the
+ * built-in Manager, so nobody without a custom role but an Admin has them.
+ * Throws when the custom role can't be read.
+ */
+export async function mayDoAdminWork(
+  userId: string,
+  organizationId: string | null | undefined,
+  role: string | null | undefined,
+  permission: 'members' | 'billing',
+): Promise<boolean> {
+  if (role === 'admin') return true;
+  if (role !== 'manager' || !organizationId) return false;
+  const permissions = await customRolePermissionsOf(userId, organizationId, role);
+  return !!permissions?.includes(permission);
+}

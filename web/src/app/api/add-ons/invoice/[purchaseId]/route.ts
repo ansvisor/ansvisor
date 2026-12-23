@@ -1,3 +1,4 @@
+import { mayDoAdminWork } from '@/lib/custom-role-permissions';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -33,7 +34,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ purchas
     if (!organizationId || !chatAgenticEnabled(organizationId)) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
-    if (profile?.role !== 'admin') {
+    if (!(await mayDoAdminWork(user.id, organizationId, profile?.role, 'billing'))) {
       return NextResponse.json({ error: 'Only admins can see invoices' }, { status: 403 });
     }
 

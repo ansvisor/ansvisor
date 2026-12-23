@@ -24757,7 +24757,8 @@
       "no_brands": "请至少选择一个品牌。",
       "already_member": "此人已是您团队的成员。",
       "already_invited": "此邮箱已有待处理的邀请。",
-      "admin_all_brands": "管理员始终拥有所有品牌的权限。"
+      "admin_all_brands": "管理员始终拥有所有品牌的权限。",
+      "beyond_own_access": "您只能授予自己拥有的权限。"
     },
     "changePlanFailed": "无法更改套餐，请重试。",
     "cancelFailed": "无法取消订阅，请重试。",
