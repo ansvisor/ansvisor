@@ -27,6 +27,8 @@ export const ACTIVITY_AREAS = {
     // SCIM groups (00676): mapped to a team and role, or no longer used.
     'team.scim_group_mapped',
     'team.scim_group_unmapped',
+    // Sign-out after inactivity (00678): the limit set, changed or turned off.
+    'team.idle_sign_out_changed',
   ],
   brand: [
     'brand.created',
@@ -39,7 +41,7 @@ export const ACTIVITY_AREAS = {
   cms: ['cms.draft_sent', 'cms.connected', 'cms.disconnected'],
   // Settings › Organization › Export your data (00642): a package started, and taken.
   data: ['data.export_started', 'data.export_downloaded'],
-  // Settings › Team & access › Sign-in & security: the IP allowlist (00678)
+  // Settings › Team & access › Sign-in & security: the IP allowlist (00679)
   // turned on or off, an address added or removed, and a request refused.
   security: [
     'security.ip_allowlist_enabled',

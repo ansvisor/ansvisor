@@ -5,7 +5,7 @@ import logger from '../lib/logger.js';
 import { carriesActingSecret } from './acting-user.js';
 
 /**
- * The IP allowlist (00678, #3491) on the API server. The dashboard calls this
+ * The IP allowlist (00679, #3491) on the API server. The dashboard calls this
  * API from the browser with the person's session, so a workspace that limits
  * where it's opened from must be checked here too, not only by the web app
  * (web/src/lib/ip-allowlist/access.ts, which this mirrors).

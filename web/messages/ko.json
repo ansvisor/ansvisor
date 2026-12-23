@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "아직 계신가요?",
+    "body": "한동안 활동이 없었습니다. 워크스페이스 보안을 위해 <time></time> 후 로그아웃됩니다.",
+    "signOut": "로그아웃",
+    "stay": "로그인 유지"
+  },
   "sheets": {
     "name": "Google 스프레드시트",
     "description": "필터링한 보고서를 내 드라이브로 보내는 나만의 Google 계정입니다. 나만 사용할 수 있습니다.",
@@ -11906,6 +11912,7 @@
     }
   },
   "auth": {
+    "signedOutIdle": "일정 시간 활동이 없어 로그아웃되었습니다. 다시 로그인하면 보던 페이지로 돌아갑니다.",
     "sso": {
       "link": "회사 계정으로 계속 (SSO)",
       "found": "{domain}은(는) 회사 계정으로 로그인합니다. 비밀번호는 필요 없습니다. 회사 로그인 페이지로 이동한 뒤 Ansvisor로 돌아옵니다.",
@@ -22883,6 +22890,30 @@
     "team": "팀",
     "rolesAccess": "역할 및 액세스",
     "teamRolesAccess": "팀, 역할 및 액세스",
+    "idleSignOut": {
+      "title": "활동이 없으면 로그아웃",
+      "description": "한동안 활동이 없는 사람은 로그아웃됩니다. 켜 둔 컴퓨터에서 워크스페이스가 열린 채로 남지 않습니다.",
+      "on": "켜짐",
+      "off": "꺼짐",
+      "label": "이 시간 동안 활동이 없으면 로그아웃",
+      "hint": "Admin을 포함한 모든 사람에게 적용됩니다. Ansvisor 탭에서 마우스를 움직이거나 입력, 스크롤, 터치하면 활동으로 간주되며, 한 탭에서 작업하면 그 사람의 모든 탭이 열린 채로 유지됩니다.",
+      "duration": "{minutes, select, 15 {15분} 30 {30분} 60 {1시간} 120 {2시간} 240 {4시간} 480 {8시간} 720 {12시간} other {{minutes}분}}",
+      "note": "1분 전에 경고가 표시되며 '로그인 유지'를 선택할 수 있습니다. 로그아웃은 해당 브라우저의 세션만 종료합니다. API 키와 MCP 연결은 영향을 받지 않습니다.",
+      "applies": "열려 있는 세션에는 다음 페이지부터 적용되며, 각자의 마지막 활동부터 계산합니다.",
+      "cancel": "취소",
+      "save": "저장",
+      "saving": "저장 중…",
+      "saved": "저장됨",
+      "planOnly": "Enterprise 및 에이전시 플랜에서 제공",
+      "planOnlyHint": "플랜을 업그레이드하거나 영업팀에 문의하세요.",
+      "comparePlans": "플랜 비교",
+      "errors": {
+        "not_admin": "Admin만 변경할 수 있습니다.",
+        "plan": "현재 플랜에는 포함되어 있지 않습니다.",
+        "invalid": "목록의 시간 중 하나를 선택하세요.",
+        "failed": "저장하지 못했습니다. 다시 시도하세요."
+      }
+    },
     "teamViews": {
       "sso": "로그인 및 보안",
       "label": "팀 보기",
@@ -23148,6 +23179,8 @@
           "role_changed": "{member}의 역할을 {role}(으)로 변경했습니다",
           "brand_access_changed": "{member}의 브랜드 접근 권한을 변경했습니다",
           "custom_role_created": "사용자 지정 역할을 만들었습니다",
+          "idle_sign_out_changed": "활동이 없을 때 로그아웃을 설정함",
+          "idle_sign_out_off": "활동이 없을 때 로그아웃을 끔",
           "custom_role_updated": "사용자 지정 역할을 변경했습니다",
           "custom_role_deleted": "사용자 지정 역할을 삭제했습니다",
           "team_created": "팀을 만들었습니다",
@@ -25258,8 +25291,8 @@
       "lead": "Okta나 Microsoft Entra ID에서 누군가 합류하거나 떠나면 Ansvisor 접근 권한도 그대로 따라갑니다. 그룹으로 팀과 역할을 정할 수 있습니다.",
       "steps": {
         "sso": "먼저 회사 계정 로그인을 연결하세요",
-        "ssoText": "SCIM은 회사를 통해 로그인할 사람을 추가합니다. 로그인 (SSO)에서 연결을 요청하세요.",
-        "openSso": "로그인 (SSO) 열기",
+        "ssoText": "SCIM은 회사를 통해 로그인할 사람을 추가합니다. 로그인 및 보안에서 연결을 요청하세요.",
+        "openSso": "로그인 및 보안 열기",
         "token": "SCIM 토큰 만들기",
         "groups": "그룹을 팀과 역할에 연결하기"
       },

@@ -99,9 +99,10 @@ const AGENCY_ANNUAL_USD: Record<ContractPlanId, number> = {
 
 /**
  * What an agency plan has on top of Growth's features: custom roles and teams
- * (00670; owner, 2026-12-23), for an agency's teams per client.
+ * (00670; owner, 2026-12-23), for an agency's teams per client, and sign-out
+ * after inactivity (00678, #3486; owner, 2026-12-23).
  */
-export const AGENCY_EXTRA_FEATURES: readonly Feature[] = ['custom_roles'];
+export const AGENCY_EXTRA_FEATURES: readonly Feature[] = ['custom_roles', 'idle_sign_out'];
 
 /**
  * Features with the agency plans' extras added, once each. A preset stored

@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Ben je er nog?",
+    "body": "Je hebt een tijdje niets gedaan. Voor de beveiliging van je workspace word je over <time></time> afgemeld.",
+    "signOut": "Afmelden",
+    "stay": "Ingelogd blijven"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Uw eigen Google-account, om gefilterde rapporten naar uw Drive te sturen. Alleen u kunt het gebruiken.",
@@ -11931,6 +11937,7 @@
     }
   },
   "auth": {
+    "signedOutIdle": "Je bent afgemeld na een periode van inactiviteit. Log opnieuw in om terug te gaan naar de pagina waar je was.",
     "sso": {
       "link": "Doorgaan met bedrijfsaccount (SSO)",
       "found": "{domain} logt in met een bedrijfsaccount. Geen wachtwoord nodig: je gaat naar de inlogpagina van je bedrijf en komt terug bij Ansvisor.",
@@ -22908,6 +22915,30 @@
     "team": "Team",
     "rolesAccess": "Rollen en toegang",
     "teamRolesAccess": "Team, rollen en toegang",
+    "idleSignOut": {
+      "title": "Afmelden bij inactiviteit",
+      "description": "Wie een tijd inactief is, wordt afgemeld. Zo blijft je workspace niet open op een computer die openstaat.",
+      "on": "Aan",
+      "off": "Uit",
+      "label": "Afmelden na zo lang zonder activiteit",
+      "hint": "Geldt voor iedereen, ook voor Admins. De muis bewegen, typen, scrollen of tikken in een Ansvisor-tab telt als activiteit; wie in één tab werkt, blijft in al zijn tabs ingelogd.",
+      "duration": "{minutes, select, 15 {15 minuten} 30 {30 minuten} 60 {1 uur} 120 {2 uur} 240 {4 uur} 480 {8 uur} 720 {12 uur} other {{minutes} minuten}}",
+      "note": "1 minuut vooraf verschijnt een waarschuwing en kan iemand kiezen voor ‘Ingelogd blijven’. Afmelden beëindigt alleen de sessie in die browser. API-sleutels en MCP-verbindingen worden niet geraakt.",
+      "applies": "Open sessies volgen dit vanaf hun volgende pagina, geteld vanaf ieders laatste activiteit.",
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "saved": "Opgeslagen",
+      "planOnly": "In Enterprise- en bureauplannen",
+      "planOnlyHint": "Upgrade je plan of praat met ons salesteam.",
+      "comparePlans": "Plannen vergelijken",
+      "errors": {
+        "not_admin": "Alleen Admins kunnen dit wijzigen.",
+        "plan": "Je plan bevat dit niet.",
+        "invalid": "Kies een van de genoemde tijden.",
+        "failed": "Opslaan mislukt. Probeer het opnieuw."
+      }
+    },
     "teamViews": {
       "sso": "Inloggen en beveiliging",
       "label": "Teamweergaven",
@@ -23173,6 +23204,8 @@
           "role_changed": "Heeft de rol van {member} gewijzigd in {role}",
           "brand_access_changed": "Heeft de merktoegang van {member} gewijzigd",
           "custom_role_created": "Heeft een aangepaste rol gemaakt",
+          "idle_sign_out_changed": "Stelde afmelden bij inactiviteit in",
+          "idle_sign_out_off": "Zette afmelden bij inactiviteit uit",
           "custom_role_updated": "Heeft een aangepaste rol gewijzigd",
           "custom_role_deleted": "Heeft een aangepaste rol verwijderd",
           "team_created": "Heeft een team gemaakt",
@@ -25283,8 +25316,8 @@
       "lead": "Als iemand in Okta of Microsoft Entra ID erbij komt of vertrekt, volgt hun Ansvisor-toegang. Groepen kunnen het team en de rol bepalen.",
       "steps": {
         "sso": "Koppel eerst inloggen met bedrijfsaccount",
-        "ssoText": "SCIM voegt mensen toe die daarna via uw bedrijf inloggen. Vraag ons het te koppelen onder Inloggen (SSO).",
-        "openSso": "Inloggen (SSO) openen",
+        "ssoText": "SCIM voegt mensen toe die daarna via uw bedrijf inloggen. Vraag ons het te koppelen onder Inloggen en beveiliging.",
+        "openSso": "Inloggen en beveiliging openen",
         "token": "Een SCIM-token maken",
         "groups": "Groepen aan teams en rollen koppelen"
       },

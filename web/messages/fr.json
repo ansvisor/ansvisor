@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Êtes-vous toujours là ?",
+    "body": "Vous n'avez rien fait depuis un moment. Pour la sécurité de votre espace de travail, vous serez déconnecté dans <time></time>.",
+    "signOut": "Se déconnecter",
+    "stay": "Rester connecté"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Votre propre compte Google, pour envoyer des rapports filtrés vers votre Drive. Vous seul pouvez l’utiliser.",
@@ -11944,6 +11950,7 @@
     }
   },
   "auth": {
+    "signedOutIdle": "Vous avez été déconnecté après une période d'inactivité. Reconnectez-vous pour revenir à la page où vous étiez.",
     "sso": {
       "link": "Continuer avec le compte d'entreprise (SSO)",
       "found": "{domain} se connecte avec un compte d'entreprise. Pas besoin de mot de passe : vous irez sur la page de connexion de votre entreprise, puis reviendrez sur Ansvisor.",
@@ -22921,6 +22928,30 @@
     "team": "Équipe",
     "rolesAccess": "Rôles et accès",
     "teamRolesAccess": "Équipe, rôles et accès",
+    "idleSignOut": {
+      "title": "Déconnexion après inactivité",
+      "description": "Les personnes inactives depuis un moment sont déconnectées : un ordinateur laissé ouvert ne laisse pas votre espace de travail ouvert.",
+      "on": "Activée",
+      "off": "Désactivée",
+      "label": "Déconnecter après cette durée sans activité",
+      "hint": "S'applique à tous, Admins compris. Bouger la souris, taper, faire défiler ou toucher l'écran dans un onglet Ansvisor compte comme activité ; travailler dans un onglet garde tous les onglets de la personne ouverts.",
+      "duration": "{minutes, select, 15 {15 minutes} 30 {30 minutes} 60 {1 heure} 120 {2 heures} 240 {4 heures} 480 {8 heures} 720 {12 heures} other {{minutes} minutes}}",
+      "note": "Un avertissement s'affiche 1 minute avant, et chacun peut choisir « Rester connecté ». La déconnexion ne ferme que la session de ce navigateur. Les clés API et les connexions MCP ne sont pas concernées.",
+      "applies": "Les sessions ouvertes s'y conforment dès leur page suivante, à compter de la dernière activité de chacun.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "planOnly": "Dans les forfaits Enterprise et agence",
+      "planOnlyHint": "Passez à un forfait supérieur ou contactez notre équipe commerciale.",
+      "comparePlans": "Comparer les forfaits",
+      "errors": {
+        "not_admin": "Seuls les Admins peuvent modifier ce réglage.",
+        "plan": "Votre forfait ne l'inclut pas.",
+        "invalid": "Choisissez l'une des durées proposées.",
+        "failed": "Enregistrement impossible. Réessayez."
+      }
+    },
     "teamViews": {
       "sso": "Connexion et sécurité",
       "label": "Vues de l'équipe",
@@ -23186,6 +23217,8 @@
           "role_changed": "A changé le rôle de {member} en {role}",
           "brand_access_changed": "A modifié l’accès aux marques de {member}",
           "custom_role_created": "A créé un rôle personnalisé",
+          "idle_sign_out_changed": "A réglé la déconnexion après inactivité",
+          "idle_sign_out_off": "A désactivé la déconnexion après inactivité",
           "custom_role_updated": "A modifié un rôle personnalisé",
           "custom_role_deleted": "A supprimé un rôle personnalisé",
           "team_created": "A créé une équipe",
@@ -25296,8 +25329,8 @@
       "lead": "Quand quelqu’un arrive ou part dans Okta ou Microsoft Entra ID, son accès à Ansvisor suit. Les groupes peuvent définir l’équipe et le rôle.",
       "steps": {
         "sso": "Connectez d’abord la connexion avec le compte d’entreprise",
-        "ssoText": "SCIM ajoute des personnes qui se connectent ensuite via votre entreprise. Demandez-nous de la connecter dans Connexion (SSO).",
-        "openSso": "Ouvrir Connexion (SSO)",
+        "ssoText": "SCIM ajoute des personnes qui se connectent ensuite via votre entreprise. Demandez-nous de la connecter dans Connexion et sécurité.",
+        "openSso": "Ouvrir Connexion et sécurité",
         "token": "Créer un jeton SCIM",
         "groups": "Associer les groupes aux équipes et aux rôles"
       },
@@ -25346,7 +25379,7 @@
         "title": "Groupes",
         "tipMapped": "Les groupes que votre fournisseur d’identité envoie à Ansvisor. Un groupe associé définit l’équipe et le rôle de ses personnes.",
         "tipOrder": "Une personne dans plusieurs groupes associés reçoit celui le plus haut dans la liste (1 en premier).",
-        "tipUnmapped": "Les personnes sans groupe associé reçoivent le rôle de première connexion défini dans Connexion (SSO).",
+        "tipUnmapped": "Les personnes sans groupe associé reçoivent le rôle de première connexion défini dans Connexion et sécurité.",
         "pushed": "{count, plural, one {# groupe envoyé} other {# groupes envoyés}}",
         "loading": "Chargement des groupes…",
         "empty": "Aucun groupe pour l’instant. Attribuez des groupes à Ansvisor dans votre fournisseur d’identité et envoyez-les.",

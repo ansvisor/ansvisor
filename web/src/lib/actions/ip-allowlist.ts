@@ -17,7 +17,7 @@ import { createClient } from '@/lib/supabase/server';
 
 /**
  * Settings › Team & access › Sign-in & security: the workspace's IP
- * allowlist (00678, #3491). An Admin of a plan with it (ip_allowlist,
+ * allowlist (00679, #3491). An Admin of a plan with it (ip_allowlist,
  * Enterprise) lists the addresses and CIDR ranges the dashboard, Public API
  * and MCP may be used from, and turns the list on.
  *

@@ -107,6 +107,16 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           return str(d.team)
             ? { text: t('actions.team.member_team_joined', { member }), detail: str(d.team) }
             : { text: t('actions.team.member_team_left', { member }), detail: null };
+        // Sign-out after inactivity (00678): the new limit, or off.
+        case 'team.idle_sign_out_changed': {
+          const minutes = num(d.minutes);
+          return minutes === null
+            ? { text: t('actions.team.idle_sign_out_off'), detail: null }
+            : {
+                text: t('actions.team.idle_sign_out_changed'),
+                detail: tSettings('idleSignOut.duration', { minutes }),
+              };
+        }
         case 'brand.created':
           return { text: t('actions.brand.created'), detail: str(d.name) };
         case 'brand.deleted':

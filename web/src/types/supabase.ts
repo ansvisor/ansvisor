@@ -8076,6 +8076,7 @@ export type Database = {
           contract_plan: string | null
           created_at: string
           id: string
+          idle_timeout_minutes: number | null
           ip_allowlist_enabled: boolean
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
@@ -8109,6 +8110,7 @@ export type Database = {
           contract_plan?: string | null
           created_at?: string
           id?: string
+          idle_timeout_minutes?: number | null
           ip_allowlist_enabled?: boolean
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
@@ -8142,6 +8144,7 @@ export type Database = {
           contract_plan?: string | null
           created_at?: string
           id?: string
+          idle_timeout_minutes?: number | null
           ip_allowlist_enabled?: boolean
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null

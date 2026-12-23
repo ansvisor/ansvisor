@@ -1033,7 +1033,7 @@ app.use('/webhooks/content-drafts', webhookContentDraftCallbackRoutes);
 app.use('/webhooks/slack', slackInteractivityRoutes);
 
 // --- Authenticated API routes ---
-// A workspace's IP allowlist (middleware/ip-allowlist.js, 00678) is checked
+// A workspace's IP allowlist (middleware/ip-allowlist.js, 00679) is checked
 // first, once the person is known. The demo brand is read-only
 // (middleware/demo-brand.js), and so is a
 // workspace whose plan has ended (middleware/subscription.js): both checked

@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00678: organization IP allowlist (#3491)
+-- 00679: organization IP allowlist (#3491)
 -- ============================================================================
 -- An Enterprise workspace can limit its dashboard, Public API and MCP to the
 -- networks it lists (its office, its VPN). An Admin keeps the list in
@@ -24,7 +24,7 @@ alter table public.organizations
   add column if not exists ip_allowlist_enabled boolean not null default false;
 
 comment on column public.organizations.ip_allowlist_enabled is
-  'IP allowlist (00678): when true, signed-in requests (dashboard, Public API, MCP) are refused unless they come from an address in organization_ip_rules. Server only: turning it on checks the Admin''s own address is listed.';
+  'IP allowlist (00679): when true, signed-in requests (dashboard, Public API, MCP) are refused unless they come from an address in organization_ip_rules. Server only: turning it on checks the Admin''s own address is listed.';
 
 create table if not exists public.organization_ip_rules (
   id uuid primary key default gen_random_uuid(),
@@ -38,7 +38,7 @@ create table if not exists public.organization_ip_rules (
 );
 
 comment on table public.organization_ip_rules is
-  'IP allowlist (00678): the addresses and CIDR ranges a workspace''s signed-in requests may come from while organizations.ip_allowlist_enabled is on. At most 100 a workspace (checked by the server). Server only.';
+  'IP allowlist (00679): the addresses and CIDR ranges a workspace''s signed-in requests may come from while organizations.ip_allowlist_enabled is on. At most 100 a workspace (checked by the server). Server only.';
 
 -- Written and read by the server alone.
 alter table public.organization_ip_rules enable row level security;

@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * What a signed-in person sees when their workspace's IP allowlist (00678,
+ * What a signed-in person sees when their workspace's IP allowlist (00679,
  * #3491) doesn't hold the network they're on: their address, what to do,
  * and a way out. The proxy sends them here; signed out it's sign-in, and
  * once the address is allowed (on the VPN now) it's the dashboard.

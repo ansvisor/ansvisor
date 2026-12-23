@@ -33,7 +33,7 @@ const ssoSettings = vi.hoisted(() => ({
   saveSsoSettings: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/sso-settings', () => ssoSettings);
-// The IP allowlist (00678): in the same tab, for the same Admins.
+// The IP allowlist (00679): in the same tab, for the same Admins.
 const ipAllowlist = vi.hoisted(() => ({
   getIpAllowlistSettings: vi.fn(async (): Promise<unknown> => null),
   addIpRule: vi.fn(async () => ({ ok: true })),
@@ -42,6 +42,12 @@ const ipAllowlist = vi.hoisted(() => ({
   disableIpAllowlist: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/ip-allowlist', () => ipAllowlist);
+// Sign-out after inactivity (00678): in the same tab, for every Admin.
+const idleSettings = vi.hoisted(() => ({
+  getIdleSignOutSettings: vi.fn(async (): Promise<unknown> => null),
+  saveIdleSignOut: vi.fn(async () => ({ ok: true })),
+}));
+vi.mock('@/lib/actions/idle-sign-out', () => idleSettings);
 // Provisioning (SCIM, 00674): its tab shows on the same plans.
 const scimSettings = vi.hoisted(() => ({
   getScimSettings: vi.fn(async (): Promise<unknown> => null),
@@ -752,7 +758,21 @@ describe('TeamSection: company sign-in (00639)', () => {
     ssoSettings.getSsoSettings.mockResolvedValue({ ...SSO, allowed: false });
     await render(false, true);
     const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
-    expect(tabs.some((text) => text?.includes('Sign-in'))).toBe(false);
+    expect(tabs.some((text) => text?.includes('security'))).toBe(false);
+  });
+
+  it('shows the tab for sign-out after inactivity alone, locked without the plan', async () => {
+    ssoSettings.getSsoSettings.mockResolvedValue({ ...SSO, allowed: false });
+    idleSettings.getIdleSignOutSettings.mockResolvedValueOnce({ allowed: false, minutes: null });
+    window.history.replaceState(null, '', '/dashboard/settings/roles-access?view=sso');
+    await render(false, true);
+    const tabs = [...document.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
+    expect(tabs).toContain('Sign-in & security');
+    expect(document.querySelector('[data-slot="idle-sign-out"]')?.textContent).toContain(
+      'On Enterprise and agency plans',
+    );
+    expect(document.body.textContent).not.toContain('Only company sign-in');
+    window.history.replaceState(null, '', '/');
   });
 
   it('shows the tab for the IP allowlist alone, on a plan with it', async () => {

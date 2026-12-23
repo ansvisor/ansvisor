@@ -91110,10 +91110,43 @@ alter table public.staff_account_changes
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00678_ip_allowlist.sql
+-- migrations/00678_idle_sign_out.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00678: organization IP allowlist (#3491)
+-- 00678: sign members out after a period of inactivity (#3486)
+-- ============================================================================
+-- An Admin of a workspace can have Ansvisor sign people out of the dashboard
+-- after N minutes without activity (Settings › Team & access › Sign-in &
+-- security). The browser keeps the timer; this column only holds the choice.
+-- Null is off. The allowed values are the presets the card offers.
+--
+-- Schema only, applied in seconds: a nullable column with no default, so no
+-- row is rewritten.
+
+set lock_timeout = '5s';
+
+alter table public.organizations
+  add column if not exists idle_timeout_minutes integer;
+
+alter table public.organizations
+  drop constraint if exists organizations_idle_timeout_minutes_check;
+
+alter table public.organizations
+  add constraint organizations_idle_timeout_minutes_check
+  check (idle_timeout_minutes is null or idle_timeout_minutes in (15, 30, 60, 120, 240, 480, 720))
+  not valid;
+
+alter table public.organizations
+  validate constraint organizations_idle_timeout_minutes_check;
+
+comment on column public.organizations.idle_timeout_minutes is
+  'Sign people out of the dashboard after this many minutes without activity (#3486); null = off.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00679_ip_allowlist.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00679: organization IP allowlist (#3491)
 -- ============================================================================
 -- An Enterprise workspace can limit its dashboard, Public API and MCP to the
 -- networks it lists (its office, its VPN). An Admin keeps the list in
@@ -91138,7 +91171,7 @@ alter table public.organizations
   add column if not exists ip_allowlist_enabled boolean not null default false;
 
 comment on column public.organizations.ip_allowlist_enabled is
-  'IP allowlist (00678): when true, signed-in requests (dashboard, Public API, MCP) are refused unless they come from an address in organization_ip_rules. Server only: turning it on checks the Admin''s own address is listed.';
+  'IP allowlist (00679): when true, signed-in requests (dashboard, Public API, MCP) are refused unless they come from an address in organization_ip_rules. Server only: turning it on checks the Admin''s own address is listed.';
 
 create table if not exists public.organization_ip_rules (
   id uuid primary key default gen_random_uuid(),
@@ -91152,7 +91185,7 @@ create table if not exists public.organization_ip_rules (
 );
 
 comment on table public.organization_ip_rules is
-  'IP allowlist (00678): the addresses and CIDR ranges a workspace''s signed-in requests may come from while organizations.ip_allowlist_enabled is on. At most 100 a workspace (checked by the server). Server only.';
+  'IP allowlist (00679): the addresses and CIDR ranges a workspace''s signed-in requests may come from while organizations.ip_allowlist_enabled is on. At most 100 a workspace (checked by the server). Server only.';
 
 -- Written and read by the server alone.
 alter table public.organization_ip_rules enable row level security;

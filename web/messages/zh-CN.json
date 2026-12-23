@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "你还在吗？",
+    "body": "你已有一段时间没有操作。为了工作区的安全，将在 <time></time> 后退出登录。",
+    "signOut": "退出登录",
+    "stay": "保持登录"
+  },
   "sheets": {
     "name": "Google 表格",
     "description": "您自己的 Google 账号，用于将筛选后的报告发送到您的云端硬盘。只有您可以使用。",
@@ -11879,6 +11885,7 @@
     }
   },
   "auth": {
+    "signedOutIdle": "由于一段时间没有操作，你已被退出登录。重新登录后会回到你之前所在的页面。",
     "sso": {
       "link": "使用公司账号继续（SSO）",
       "found": "{domain} 使用公司账号登录。无需密码：你将前往公司的登录页面，然后返回 Ansvisor。",
@@ -22856,6 +22863,30 @@
     "team": "团队",
     "rolesAccess": "角色与权限",
     "teamRolesAccess": "团队、角色与权限",
+    "idleSignOut": {
+      "title": "闲置时退出登录",
+      "description": "一段时间没有操作的人会被退出登录，这样留在桌上开着的电脑不会让你的工作区一直开着。",
+      "on": "已开启",
+      "off": "已关闭",
+      "label": "超过此时长没有操作即退出登录",
+      "hint": "适用于所有人，包括 Admin。在任一 Ansvisor 标签页中移动鼠标、输入、滚动或触摸都算作操作；在一个标签页中工作会让此人的所有标签页保持打开。",
+      "duration": "{minutes, select, 15 {15 分钟} 30 {30 分钟} 60 {1 小时} 120 {2 小时} 240 {4 小时} 480 {8 小时} 720 {12 小时} other {{minutes} 分钟}}",
+      "note": "提前 1 分钟会显示提醒，可选择“保持登录”。退出登录只结束该浏览器中的会话。API 密钥和 MCP 连接不受影响。",
+      "applies": "已打开的会话从下一个页面起生效，从每个人最后一次操作开始计时。",
+      "cancel": "取消",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saved": "已保存",
+      "planOnly": "Enterprise 和代理商方案提供",
+      "planOnlyHint": "升级方案或联系我们的销售团队。",
+      "comparePlans": "比较方案",
+      "errors": {
+        "not_admin": "只有 Admin 可以更改此设置。",
+        "plan": "你的方案不包含此功能。",
+        "invalid": "请选择列表中的一个时长。",
+        "failed": "无法保存，请重试。"
+      }
+    },
     "teamViews": {
       "sso": "登录与安全",
       "label": "团队视图",
@@ -23121,6 +23152,8 @@
           "role_changed": "将{member}的角色更改为{role}",
           "brand_access_changed": "更改了{member}的品牌访问权限",
           "custom_role_created": "创建了自定义角色",
+          "idle_sign_out_changed": "设置了闲置时退出登录",
+          "idle_sign_out_off": "关闭了闲置时退出登录",
           "custom_role_updated": "更改了自定义角色",
           "custom_role_deleted": "删除了自定义角色",
           "team_created": "创建了一个团队",
@@ -25231,8 +25264,8 @@
       "lead": "当有人在 Okta 或 Microsoft Entra ID 中加入或离开时，其 Ansvisor 访问权限会随之变化。群组可以设置团队和角色。",
       "steps": {
         "sso": "请先连接公司账号登录",
-        "ssoText": "SCIM 添加的人员之后会通过贵公司登录。请在登录（SSO）中请我们为您连接。",
-        "openSso": "打开登录（SSO）",
+        "ssoText": "SCIM 添加的人员之后会通过贵公司登录。请在登录与安全中请我们为您连接。",
+        "openSso": "打开登录与安全",
         "token": "创建 SCIM 令牌",
         "groups": "将群组映射到团队和角色"
       },
@@ -25281,7 +25314,7 @@
         "title": "群组",
         "tipMapped": "你的身份提供商推送到 Ansvisor 的群组。已映射的群组会设置其成员的团队和角色。",
         "tipOrder": "同时属于多个已映射群组的人，获得列表中最靠上的那个（1 最先）。",
-        "tipUnmapped": "不在任何已映射群组中的人，获得“登录（SSO）”中首次登录的角色。",
+        "tipUnmapped": "不在任何已映射群组中的人，获得“登录与安全”中首次登录的角色。",
         "pushed": "{count, plural, other {已推送 # 个群组}}",
         "loading": "正在加载群组…",
         "empty": "还没有群组。请在身份提供商中将群组分配给 Ansvisor 并推送。",
