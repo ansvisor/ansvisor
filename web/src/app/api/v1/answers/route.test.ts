@@ -346,3 +346,20 @@ describe('GET /api/v1/answers: filters and limits', () => {
     expect(await res.json()).toEqual({ error: 'statement timeout' });
   });
 });
+
+describe('GET /api/v1/answers: format=csv', () => {
+  it('gives a row per answer, and the next page in the Link header', async () => {
+    const res = await get(`brand_id=${BRAND}&format=csv&limit=2`);
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="answers.csv"');
+    const lines = (await res.text()).split('\n');
+    expect(lines[0]).toBe(
+      'id,prompt.id,prompt.text,platform,model,region,created_at,run,brand.mention_count,brand.position,brand.brands_named,visibility_score,sentiment,response,citations,competitors',
+    );
+    expect(lines[1]).toContain('best running shoes');
+
+    const json = await (await get(`brand_id=${BRAND}&limit=2`)).json();
+    const next = new URL(res.headers.get('link')!.match(/^<(.+)>; rel="next"$/)![1], 'http://x');
+    expect(next.searchParams.get('cursor')).toBe(json.next_cursor);
+    expect(next.searchParams.get('format')).toBe('csv');
+  });
+});

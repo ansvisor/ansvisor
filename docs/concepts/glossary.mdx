@@ -1,0 +1,158 @@
+---
+title: "Glossary"
+description: "Plain-English definitions of AI visibility, AEO, and GEO terms — written to match how Ansvisor actually measures them."
+---
+
+Every definition below reflects how Ansvisor defines and measures the term in the product, with a link to the page where it appears.
+
+## A
+
+### AEO (Answer Engine Optimization)
+The practice of earning mentions and citations inside direct AI answers rather than ranking only among traditional search results. AEO focuses on topical authority, citation-friendly content structure, and third-party validation. See [What is AEO?](/concepts/what-is-aeo).
+
+### AI Bot Logs
+Verified requests from AI crawlers and user-fetch bots read from your CDN or server logs (such as Cloudflare, Vercel, Fastly, Netlify, Akamai, or a webhook/upload). Ansvisor verifies both the user agent and the operator's published IP range, then groups hits into **Training**, **Search index**, and **User fetch**. See [AI Traffic & Revenue](/guides/ai-traffic-analytics#ai-bots-reading-your-site).
+
+### AI Mode (Google AI Mode)
+Google's conversational search experience that returns a full synthesized answer naming brands and citing sources, often without traditional blue links above it. Ansvisor tracks Google AI Mode daily by country, US state, or city, since it can recommend different brands than AI Overviews for the same query. See [Track Google AI Mode](/guides/track-google-ai-mode).
+
+### AI Overviews (Google AI Overviews)
+Google's AI-generated summary displayed at the top of search results above organic links. Ansvisor tracks whether an AI Overview appears for each prompt and location, whether your brand is mentioned or cited, your position, and which competitors win instead. See [Track Google AI Overviews](/guides/track-google-ai-overviews).
+
+### AI Referral Traffic
+Website visits sent by AI assistants, separated from generic "direct" or "referral" buckets using Ansvisor's tracking snippet and optional Google Analytics integration. Counts one visit per session and uses the snippet or Google Analytics per day — never both — to avoid double-counting. See [AI Traffic & Revenue](/guides/ai-traffic-analytics).
+
+### AI Visibility
+How often and how prominently AI answers include your brand across your tracked prompts, platforms, and locations. Ansvisor combines mention rate, citation rate, and position into a single 0–100 score alongside coverage, share of voice, and sentiment. See [AI Visibility](/guides/answer-engine-insights).
+
+### Answer Engine
+An AI platform or search surface that generates a direct, synthesized response with cited sources instead of only returning a list of links. Examples Ansvisor tracks include ChatGPT, Gemini, Google AI Overviews, Google AI Mode, Claude, Grok, Perplexity, Microsoft Copilot, and Bing AI Mode. See [What is AEO?](/concepts/what-is-aeo).
+
+## B
+
+### Brand Mention
+An AI answer that names your brand or one of its domains at least once. Ansvisor distinguishes **Mentions** (unique answers naming you at least once) from **Times named** (every occurrence across those answers). See [Mentions & Sentiment](/guides/mentions#how-the-numbers-are-counted).
+
+## C
+
+### Citation
+A link to a web page that an AI engine includes as a source in its answer. Ansvisor stores every cited domain and URL for each answer so you can see which of your pages, competitor pages, and third-party sites AI trusts. See [Citations](/guides/citations).
+
+### Citation Rate
+The share of tracked AI answers in your date range and filters that cite at least one page on your brand's domain. Citation rate accounts for 25% of the AI Visibility Score. See [Visibility scoring](/concepts/visibility-scoring).
+
+### Competitor Gap
+A third-party domain cited in at least two AI answers that name a competitor while leaving your brand unnamed and uncited — and never cited in answers where you appear. Ansvisor ranks gap domains by **Strength**, weighting citations in smaller source lists more heavily. See [Citations](/guides/citations#find-outreach-targets-in-competitor-gaps).
+
+### Coverage
+The share of answered prompts in your date range and filters where your brand appears at least once. Coverage shows how broadly your brand participates across your tracked questions, independent of how often it is named on any single prompt. See [AI Visibility](/guides/answer-engine-insights).
+
+## D
+
+### Demand
+A relative 1–5 bar indicator showing how heavily each active tracked prompt is searched on Google compared with your other prompts. Ansvisor ranks prompts in fifths using the monthly Google search total of each prompt's own keywords — it does not show estimated AI search volume. See [Prompts](/guides/prompts#demand).
+
+## E
+
+### E-E-A-T
+Experience, Expertise, Authoritativeness, and Trustworthiness — quality signals indicating a page comes from credible, knowledgeable sources. In Ansvisor's Site Audit, **E-E-A-T** is a scored category (20% of the total) checking first-person evidence, case studies, author credentials, Wikidata entity presence, and privacy/contact pages. See [Site Audit](/guides/site-audit#categories).
+
+### Entity
+A distinct brand, person, product, or concept that AI engines recognize and link to factual sources. Ansvisor checks entity clarity in Site Audit through signals such as `Organization` JSON-LD `sameAs` profile links and whether your brand appears in Wikidata. See [Site Audit](/guides/site-audit#categories).
+
+## G
+
+### GEO (Generative Engine Optimization)
+A widely used companion term to AEO describing optimization for generative AI answers across chat assistants and AI search features. In Ansvisor, GEO and AEO cover the same loop: track visibility, find citation and content gaps, publish structured updates, and measure lift. See [What is AEO?](/concepts/what-is-aeo).
+
+## H
+
+### Hallucination / Factual Check
+A hallucination occurs when an AI engine states an unsupported or inaccurate claim; third-party citations help reduce that risk. In Ansvisor's Content Editor, the Content Agent verifies facts and numbers against trusted sources and leaves unverified or brand-only details as `[bracket]` placeholders for you to fill. See [Content Editor](/guides/content-editor#the-editor).
+
+## I
+
+### Impact Ledger
+Ansvisor's measurement system for evaluating whether a shipped change — such as a page published to your CMS or an Action Center action marked live — moved visibility on its target prompts. It compares target prompts against matched control prompts over a 14-day baseline and reads results at days 7, 14, 30, and 90. See [How Ansvisor measures impact](/concepts/measuring-impact).
+
+## L
+
+### Lift
+The difference-in-differences change measured by the Impact Ledger: `(after − before) − (control after − control before)`, in percentage points. From day 14 onward, a lift of at least +3 or −3 points with `p < 0.2` produces an **Improved** or **Declined** verdict. See [How Ansvisor measures impact](/concepts/measuring-impact#the-lift-a-difference-in-differences).
+
+### LLM SEO
+Tracking and optimizing how large language models and AI assistants mention, cite, and rank your brand compared with classic blue-link SEO. Ansvisor measures LLM visibility daily from public AI interfaces and live-search APIs using exact text matching for mentions and positions. See [LLM rank tracking](/guides/llm-rank-tracking).
+
+### llms.txt
+A proposed markdown file placed at a site's root to summarize key pages for AI systems. Ansvisor's Site Audit checks whether `llms.txt` exists for information only — it does **not** count toward the audit score because evidence that AI crawlers rely on it is limited. See [Site Audit](/guides/site-audit#categories).
+
+## M
+
+### Mention Rate
+The share of tracked AI answers that name your brand at least once (responses naming you divided by total tracked responses). Mention rate accounts for 60% of the AI Visibility Score. See [Mentions & Sentiment](/guides/mentions#how-the-numbers-are-counted).
+
+## N
+
+### Net Sentiment
+The positive share minus the negative share of tracked AI answers that name your brand, reported as a signed number from −100 to +100 (neutral answers count in the denominator). Figures based on fewer than 20 responses naming you are marked **Low sample**. See [Mentions & Sentiment](/guides/mentions#how-the-numbers-are-counted).
+
+## P
+
+### Perception
+The words and phrases AI answers use next to your brand compared with your top competitors, extracted by fixed rules from sentences that name each brand (not by an LLM). Ansvisor displays these associations, a brand-shape radar chart, and the **Biggest gap** where a competitor leads by 20+ points. See [Mentions & Sentiment](/guides/mentions#perception).
+
+### Position / Rank
+Where your brand is first named among all brands listed in an AI answer (`1` = named first, `#2 of 5` = second of five). In the AI Visibility Score, position is averaged as `1` for first, `½` for second, `⅓` for third, and so on (15% weight), damped when sample size is small. See [AI Visibility](/guides/answer-engine-insights).
+
+### Prompt
+A single natural-language question that your buyers ask AI engines (for example, *"best CRM for small business"*). Prompts are the core measurement unit in Ansvisor and run on a schedule across your selected platforms and locations. See [Topics and Prompts](/concepts/topics-and-prompts).
+
+### Prompt Intent
+The question type Ansvisor assigns to each tracked prompt during nightly analysis: **Comparison**, **How-to**, **What is**, **Best / Top**, **vs. / Review**, **Recommendation**, **Problem Solving**, or **Other**. Grouping by intent helps balance informational and buying prompts. See [Prompts](/guides/prompts#how-prompts-are-analyzed).
+
+## Q
+
+### Query Fan-out
+The background web searches an AI engine executes before composing its final answer. Ansvisor captures fan-out searches for OpenAI API models automatically and samples ChatGPT fan-outs one day per week per prompt; engines that do not expose their searches show none. See [Prompts](/guides/prompts#query-fan-out).
+
+## R
+
+### Recommendation
+A page-specific, prioritized fix generated by Ansvisor's Site Audit (**high**, **medium**, or **low** priority) to resolve failing content signals. Recommendations include ready-to-paste drafts or code (such as meta descriptions, opening paragraphs, or FAQ JSON-LD) grounded only in facts already on the page or brand profile. See [Site Audit](/guides/site-audit#ai-recommendations).
+
+### robots.txt
+A file at a site's root that tells crawlers which paths they may access. Ansvisor's Site Audit inspects `robots.txt` for AI bots (GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, and Google-Extended), and the Action Center's cited-page reads respect `Disallow: /` for `AnsvisorBot`. See [AnsvisorBot](/guides/ansvisor-bot#robotstxt).
+
+## S
+
+### Sentiment
+The tone an AI answer takes toward your brand: **Positive**, **Neutral**, or **Negative** (answers that do not name you have no sentiment). Admins and managers can correct a misclassified answer directly from the Mentions panel, keeping the original rating in history. See [Mentions & Sentiment](/guides/mentions#correct-a-sentiment).
+
+### Share of Voice
+Your brand's mentions divided by the total mentions of all tracked brands (your brand plus every tracked competitor) across the selected answers. Comparing share of voice by platform or topic reveals where competitors dominate the conversation. See [AI Visibility](/guides/answer-engine-insights).
+
+### Shopping Cards
+Product tiles — showing photo, price, merchant, and link — rendered in AI shopping responses such as ChatGPT Shopping. Ansvisor's Product Visibility tracks your shelf share, categories, catalog readiness, and competitor products, and exposes normalized cards via the Metrics API. See [Product Visibility](/guides/product-visibility).
+
+### Site Audit
+Ansvisor's 0–100 readiness check that evaluates any URL across 50+ signals in five weighted categories: **Structure** (25%), **Content** (25%), **Authority** (20%), **E-E-A-T** (20%), and **Trust** (10%). Scores of 70+ are **Good**, 40–69 are **Needs work**, and below 40 are **Poor**. See [Site Audit](/guides/site-audit).
+
+### Source Classification
+The category Ansvisor assigns to every cited domain from eight fixed types: **You**, **Competitor**, **Editorial**, **Forum**, **Social**, **Review**, **Institutional**, and **Other**. Your brand's and tracked competitors' domains always take precedence over the remaining lists. See [Citations](/guides/citations#source-classification).
+
+### Structured Data / JSON-LD
+Machine-readable schema markup embedded in a page's HTML (such as `Organization`, `Article`, `FAQPage`, `BreadcrumbList`, or `Product`). Site Audit verifies both that the JSON-LD is valid and that its key facts (dates, authors, prices, ratings) are visible in the page text. See [Site Audit](/guides/site-audit#categories).
+
+## T
+
+### Topic
+A label grouping related tracked prompts by theme, intent, or product area (for example, *Reliability* or *Pricing*). Each prompt belongs to one topic at a time, letting you aggregate visibility, share of voice, and content planning above the individual prompt level. See [Topics and Prompts](/concepts/topics-and-prompts).
+
+## V
+
+### Visibility Score
+Ansvisor's headline 0–100 metric for a brand, prompt, or platform, calculated as `100 × (0.6 × mention rate + 0.25 × citation rate + 0.15 × position)` to one decimal place. Each individual answer also carries a 0–100 score combining mentions (up to 40), citations (up to 30), citation share (up to 15), and tone (up to 15). See [Visibility scoring](/concepts/visibility-scoring).
+
+<Card title="Explore how Ansvisor scores visibility" icon="arrow-right" href="/concepts/visibility-scoring">
+  Dive into the full formula, single-answer scoring, and period comparisons.
+</Card>

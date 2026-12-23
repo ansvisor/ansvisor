@@ -193,10 +193,10 @@ describe('MenuPeopleCard', () => {
     expect(row('deniz').textContent).toContain('Brand & PR');
     expect(row('deniz').textContent).toContain("Manager's menu");
     // Manager's 10 sections narrowed to Brand & PR's: Action Center, Chat,
-    // Brand Visibility, Competitors, Mentions, Citations, Reports.
-    expect(row('deniz').textContent).toContain('8 of 13 sections');
+    // Brand Visibility, Competitors, Mentions, Citations, Reports, and Dashboards (in no area).
+    expect(row('deniz').textContent).toContain('9 of 14 sections');
     expect(row('ece').textContent).toContain('Custom: +Audit');
-    expect(row('ece').textContent).toContain('12 of 13 sections');
+    expect(row('ece').textContent).toContain('13 of 14 sections');
     expect(row('mert').textContent).toContain('All sections');
   });
 
@@ -276,7 +276,7 @@ describe('MenuPeopleCard', () => {
 describe('MenuPeopleCard and Agents', () => {
   it('names Agent Center Agents · in Action Center, the same section counted the same', async () => {
     await render(true);
-    expect(row('deniz').textContent).toContain('9 of 14 sections');
+    expect(row('deniz').textContent).toContain('10 of 15 sections');
     await act(async () => buttonIn(row('mert'), 'Customize').click());
     expect(
       el('[aria-label="Mert Aydın sees Agents · in Action Center"]').getAttribute('aria-checked'),
@@ -286,7 +286,7 @@ describe('MenuPeopleCard and Agents', () => {
     expect(boxes[0]).toBe('Chat');
     // The Action Center first in Execution, Agents right under it.
     const at = boxes.indexOf('Action Centeralways on');
-    expect(boxes[at - 1]).toBe('AI Traffic & Revenue');
+    expect(boxes[at - 1]).toBe('Dashboards');
     expect(boxes.slice(at, at + 2)).toEqual([
       'Action Centeralways on',
       'Agents · in Action Center',
