@@ -1046,6 +1046,25 @@
     "keysOpen": "Enter aç",
     "keysClose": "Esc kapat"
   },
+  "keyboardShortcuts": {
+    "title": "Klavye kısayolları",
+    "description": "Bir alana yazı yazmıyorken çalışırlar. Chat'in kısayolları yazarken de çalışır.",
+    "then": "sonra",
+    "general": {
+      "title": "Her yerde",
+      "help": "Klavye kısayollarını göster",
+      "search": "Sayfanın arama kutusuna git",
+      "prompts": "Prompts'u aç",
+      "citations": "Atıfları aç"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Chat menüsünü gizle veya göster",
+      "new": "Yeni sohbet",
+      "search": "Ara",
+      "panel": "Chat'i sayfanın yanında aç veya kapat"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

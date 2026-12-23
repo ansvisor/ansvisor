@@ -1041,6 +1041,25 @@
     "keysOpen": "Enter 打开",
     "keysClose": "Esc 关闭"
   },
+  "keyboardShortcuts": {
+    "title": "键盘快捷键",
+    "description": "在未于输入框中输入时可用。Chat 的快捷键在输入时也可用。",
+    "then": "然后",
+    "general": {
+      "title": "任意位置",
+      "help": "显示键盘快捷键",
+      "search": "转到页面的搜索框",
+      "prompts": "打开 Prompts",
+      "citations": "打开引用"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "隐藏或显示 Chat 菜单",
+      "new": "新建聊天",
+      "search": "搜索",
+      "panel": "在页面旁打开或关闭 Chat"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

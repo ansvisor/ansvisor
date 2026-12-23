@@ -1041,6 +1041,25 @@
     "keysOpen": "Enter 開く",
     "keysClose": "Esc 閉じる"
   },
+  "keyboardShortcuts": {
+    "title": "キーボードショートカット",
+    "description": "入力欄で入力していないときに使えます。Chatのショートカットは入力中も使えます。",
+    "then": "次に",
+    "general": {
+      "title": "どこでも",
+      "help": "キーボードショートカットを表示",
+      "search": "ページの検索ボックスへ移動",
+      "prompts": "Promptsを開く",
+      "citations": "引用を開く"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Chatメニューの表示/非表示",
+      "new": "新しいチャット",
+      "search": "検索",
+      "panel": "ページの横でChatを開く/閉じる"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",

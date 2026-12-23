@@ -1041,6 +1041,25 @@
     "keysOpen": "Enter abrir",
     "keysClose": "Esc cerrar"
   },
+  "keyboardShortcuts": {
+    "title": "Atajos de teclado",
+    "description": "Funcionan cuando no estás escribiendo en un campo. Los atajos de Chat también funcionan mientras escribes.",
+    "then": "luego",
+    "general": {
+      "title": "En cualquier lugar",
+      "help": "Mostrar los atajos de teclado",
+      "search": "Ir al cuadro de búsqueda de la página",
+      "prompts": "Abrir Prompts",
+      "citations": "Abrir Citas"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Ocultar o mostrar el menú de Chat",
+      "new": "Nuevo chat",
+      "search": "Buscar",
+      "panel": "Abrir o cerrar Chat junto a la página"
+    }
+  },
   "connectAiApps": {
     "menuLabel": "MCP",
     "mcpTag": "MCP",
