@@ -40,6 +40,12 @@ const auth = vi.hoisted(() => ({
       return { error: null };
     },
   ),
+  mfa: {
+    getAuthenticatorAssuranceLevel: vi.fn(async () => ({
+      data: { currentLevel: 'aal1', nextLevel: 'aal1' },
+      error: null,
+    })),
+  },
 }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -184,6 +190,19 @@ describe('SignInForm', () => {
     expect(track).toHaveBeenCalledWith('signin_completed', { source: 'email' });
     expect(router.push).toHaveBeenCalledWith('/en/dashboard/chat');
     expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the authenticator code first when the person has two-factor on (#3482)', async () => {
+    window.history.replaceState(null, '', '/en/sign-in?next=%2Fen%2Fdashboard%2Fchat');
+    auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal1', nextLevel: 'aal2' },
+      error: null,
+    });
+    render();
+    await fill({ email: 'cal@acme.test', password: 'long enough' });
+    await submit();
+    expect(router.push).toHaveBeenCalledWith('/two-factor?next=%2Fen%2Fdashboard%2Fchat');
+    expect(router.refresh).not.toHaveBeenCalled();
   });
 
   it('opens the landing the person chose (Open Ansvisor in) when no page is asked for', async () => {

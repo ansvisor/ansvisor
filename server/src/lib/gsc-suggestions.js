@@ -197,36 +197,7 @@ async function enrichCompetition(candidates, brand) {
  */
 export async function getGscSuggestionCandidates(brandId, brand, existingPromptTexts) {
   try {
-    const since = new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .slice(0, 10);
-    const { data: rows, error } = await supabaseAdmin.rpc('gsc_candidate_queries', {
-      p_brand_id: brandId,
-      p_since: since,
-      // The long-tail floor, not the head's: anything the RPC drops never
-      // reaches composeCandidates, so the lower long-tail threshold was dead.
-      p_min_impressions: LONGTAIL_MIN_IMPRESSIONS,
-    });
-    if (error) throw new Error(error.message);
-    if (!rows || rows.length === 0) return [];
-
-    // Queries behind recently dismissed GSC suggestions stay off the table.
-    const dismissedCutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: dismissed } = await supabaseAdmin
-      .from('prompt_suggestions')
-      .select('source_data')
-      .eq('brand_id', brandId)
-      .eq('source', 'gsc')
-      .eq('status', 'dismissed')
-      .gte('updated_at', dismissedCutoff);
-    const excludedQueries = new Set(
-      (dismissed || [])
-        .map((d) => d.source_data?.query)
-        .filter(Boolean)
-        .map((q) => q.trim().toLowerCase()),
-    );
-
-    const composed = composeCandidates(rows, existingPromptTexts, excludedQueries);
+    const composed = await readGscCandidates(brandId, existingPromptTexts);
     if (composed.length === 0) return [];
 
     try {
@@ -240,4 +211,45 @@ export async function getGscSuggestionCandidates(brandId, brand, existingPromptT
     logger.error({ err, brandId }, '[gsc-suggestions] candidate mining failed');
     return [];
   }
+}
+
+/**
+ * How many Search Console queries a list from them would be written from
+ * (Find New Prompts' source menu): the candidates, without the competition
+ * look-up. Throws when they can't be read.
+ */
+export async function countGscSuggestionCandidates(brandId, existingPromptTexts) {
+  return (await readGscCandidates(brandId, existingPromptTexts)).length;
+}
+
+/** The brand's candidates from its stored Search Console data (composeCandidates). */
+async function readGscCandidates(brandId, existingPromptTexts) {
+  const since = new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const { data: rows, error } = await supabaseAdmin.rpc('gsc_candidate_queries', {
+    p_brand_id: brandId,
+    p_since: since,
+    // The long-tail floor, not the head's: anything the RPC drops never
+    // reaches composeCandidates, so the lower long-tail threshold was dead.
+    p_min_impressions: LONGTAIL_MIN_IMPRESSIONS,
+  });
+  if (error) throw new Error(error.message);
+  if (!rows || rows.length === 0) return [];
+
+  // Queries behind recently dismissed GSC suggestions stay off the table.
+  const dismissedCutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const { data: dismissed } = await supabaseAdmin
+    .from('prompt_suggestions')
+    .select('source_data')
+    .eq('brand_id', brandId)
+    .eq('source', 'gsc')
+    .eq('status', 'dismissed')
+    .gte('updated_at', dismissedCutoff);
+  const excludedQueries = new Set(
+    (dismissed || [])
+      .map((d) => d.source_data?.query)
+      .filter(Boolean)
+      .map((q) => q.trim().toLowerCase()),
+  );
+
+  return composeCandidates(rows, existingPromptTexts, excludedQueries);
 }

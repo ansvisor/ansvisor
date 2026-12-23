@@ -91143,10 +91143,516 @@ comment on column public.organizations.idle_timeout_minutes is
   'Sign people out of the dashboard after this many minutes without activity (#3486); null = off.';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00680_gsc_fresh_clicks.sql
+-- migrations/00679_two_factor.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00680: Search Console's fresh clicks for the Google clicks card
+-- 00679: two-factor authentication (TOTP), #3482
+-- ============================================================================
+-- Supabase Auth keeps the authenticator apps themselves (auth.mfa_factors):
+-- a person adds one in Settings › Profile, and signing in then asks for its
+-- code (the session's aal2). This migration adds what Supabase doesn't have:
+--
+--   * mfa_recovery_codes: ten one-time codes a person saves when they turn
+--     two-factor on, for when their phone isn't with them. Only the SHA-256
+--     (hex) of each code is kept; the codes are shown once. Using one marks
+--     it used and removes the person's authenticator, so they set it up
+--     again on their new phone.
+--   * organizations.require_mfa: an Admin's "Require two-factor for
+--     everyone" (part 2 of #3482 reads and writes it). Off by default.
+--     Written by the server alone, which checks the plan and that the Admin
+--     has two-factor on first: a client update of it is refused.
+--
+-- Schema and functions only, applied in seconds: a new, empty table and a
+-- column with a constant default (no table rewrite).
+
+set lock_timeout = '5s';
+
+-- ─── mfa_recovery_codes ─────────────────────────────────────────────────────
+
+create table if not exists public.mfa_recovery_codes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  code_hash text not null check (code_hash ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now(),
+  used_at timestamptz,
+  unique (user_id, code_hash)
+);
+
+comment on table public.mfa_recovery_codes is
+  'Two-factor (00679): a person''s one-time recovery codes. code_hash is the SHA-256 (hex) of the normalized code, which is never stored. used_at is set when one is used. Server only.';
+
+alter table public.mfa_recovery_codes enable row level security;
+revoke all on public.mfa_recovery_codes from anon, authenticated;
+
+-- ─── organizations.require_mfa ──────────────────────────────────────────────
+
+alter table public.organizations
+  add column if not exists require_mfa boolean not null default false;
+
+comment on column public.organizations.require_mfa is
+  'Two-factor (00679): everyone in the workspace must sign in with an authenticator code; company sign-in (SSO) sessions pass with their own. Server only.';
+
+create or replace function public.guard_organization_require_mfa()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (select rolbypassrls from pg_catalog.pg_roles where rolname = current_user) then
+    return new;
+  end if;
+
+  if (tg_op = 'INSERT' and new.require_mfa is distinct from false)
+     or (tg_op = 'UPDATE' and new.require_mfa is distinct from old.require_mfa)
+  then
+    raise exception 'organization column is managed server-side and cannot be set from the client'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists organizations_guard_require_mfa on public.organizations;
+
+create trigger organizations_guard_require_mfa
+  before insert or update on public.organizations
+  for each row
+  execute function public.guard_organization_require_mfa();
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00681_log_streams.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00681: Stream the activity log to a SIEM (#3488)
+-- ============================================================================
+-- A workspace's Admin (Enterprise, and self-host) sends its activity log
+-- (00602) and its SCIM sync log (00674) to Splunk, Datadog, Elastic or an
+-- HTTPS endpoint of their own, as it is written. Settings › Activity log ›
+-- Stream to your SIEM; the API server sends (lib/log-stream-worker.js).
+--
+--   * One stream per workspace. Its token is sealed by the API with a key
+--     only the API holds (CONNECTOR_CREDENTIALS_KEY, AES-256-GCM, the
+--     stream's id as associated data), so the database never sees it in the
+--     clear; only its last four characters are kept readable.
+--   * No trigger and no queue: the logs are read after the stream's cursor,
+--     (created_at, id) of the last row sent from each log, over their
+--     (organization_id, created_at) indexes, at most p_limit rows a call. A
+--     change is never held up by its stream, and a stream that fails keeps
+--     its place: the rows wait in the logs, which keep them 18 months.
+--   * claim_log_streams() takes the streams that are due for one pass, so two
+--     servers never send the same rows; the pass gives them back with the
+--     claim it got.
+--   * log_stream_deliveries: each request sent, for the panel; kept 7 days
+--     (the worker deletes older ones).
+--
+-- Schema and functions only: nothing is backfilled. Server only: the web
+-- app reads and writes through the service role after checking the Admin
+-- and the plan (web lib/actions/log-stream.ts).
+
+create table if not exists public.log_streams (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null unique references public.organizations (id) on delete cascade,
+  destination text not null check (destination in ('splunk', 'datadog', 'elastic', 'https')),
+  -- Where it posts: the HEC's or Elasticsearch's base address, the endpoint
+  -- itself, or Datadog's intake for the site picked.
+  url text not null check (url ~ '^https://' and char_length(url) <= 500),
+  -- Splunk's index, Datadog's site, Elastic's data stream, the HTTPS
+  -- endpoint's header name: short strings only.
+  options jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(options) = 'object' and octet_length(options::text) <= 1024),
+  -- The token, sealed by the API: { v, iv, tag, ct } as text.
+  secret text not null check (char_length(secret) <= 4096),
+  secret_last4 text not null check (char_length(secret_last4) <= 4),
+  secret_set_at timestamptz not null default now(),
+  secret_set_by uuid references public.profiles (id) on delete set null,
+  -- Which logs it sends: the activity log, the SCIM sync log, or both.
+  sources text[] not null default array['activity', 'scim']
+    check (cardinality(sources) between 1 and 2 and sources <@ array['activity', 'scim']),
+  status text not null default 'streaming' check (status in ('streaming', 'retrying', 'paused')),
+  -- The last row sent from each log; the stream starts when it is made.
+  activity_after_at timestamptz not null default now(),
+  activity_after_id uuid not null default '00000000-0000-0000-0000-000000000000',
+  scim_after_at timestamptz not null default now(),
+  scim_after_id uuid not null default '00000000-0000-0000-0000-000000000000',
+  -- Failed requests in a row, and when the next one may go.
+  failures integer not null default 0 check (failures >= 0),
+  next_attempt_at timestamptz not null default now(),
+  failing_since timestamptz,
+  last_error text check (last_error is null or last_error ~ '^[a-z0-9_]{1,40}$'),
+  last_error_status integer,
+  last_success_at timestamptz,
+  -- Held by one pass (claim_log_streams) until it is given back or expires.
+  claim uuid,
+  claimed_until timestamptz,
+  created_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists log_streams_due_idx
+  on public.log_streams (next_attempt_at)
+  where status <> 'paused';
+
+create table if not exists public.log_stream_deliveries (
+  id bigint generated always as identity primary key,
+  stream_id uuid not null references public.log_streams (id) on delete cascade,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  at timestamptz not null default now(),
+  kind text not null default 'batch' check (kind in ('batch', 'test')),
+  events integer not null check (events >= 0),
+  ok boolean not null,
+  http_status integer,
+  error text check (error is null or error ~ '^[a-z0-9_]{1,40}$'),
+  duration_ms integer check (duration_ms is null or duration_ms >= 0)
+);
+
+create index if not exists log_stream_deliveries_stream_at_idx
+  on public.log_stream_deliveries (stream_id, at desc);
+create index if not exists log_stream_deliveries_at_idx
+  on public.log_stream_deliveries (at);
+
+comment on table public.log_streams is
+  'Stream to your SIEM (00681, #3488): a workspace''s destination for its activity log and SCIM sync log, with its sealed token and its place in each log. Server only.';
+comment on table public.log_stream_deliveries is
+  'Stream to your SIEM (00681): each request a stream sent, its event count and answer; kept 7 days. Server only.';
+
+-- ─── The passes ─────────────────────────────────────────────────────────────
+
+-- The streams due now, at most p_limit, each held for p_hold_seconds by the
+-- claim this call returns; one another pass holds is skipped.
+create or replace function public.claim_log_streams(
+  p_limit integer default 20,
+  p_hold_seconds integer default 120,
+  p_organization uuid default null
+)
+returns setof public.log_streams
+language sql
+security definer
+set search_path = public
+as $$
+  update public.log_streams s
+  set claim = gen_random_uuid(),
+      claimed_until = now() + make_interval(secs => greatest(10, least(coalesce(p_hold_seconds, 120), 600)))
+  where s.id in (
+    select id from public.log_streams
+    where status <> 'paused'
+      and next_attempt_at <= now()
+      and (claimed_until is null or claimed_until < now())
+      and (p_organization is null or organization_id = p_organization)
+    order by next_attempt_at
+    limit greatest(1, least(coalesce(p_limit, 20), 100))
+    for update skip locked
+  )
+  returning s.*;
+$$;
+
+-- A workspace's activity log rows after (p_after_at, p_after_id), written
+-- before p_until, oldest first, at most p_limit.
+create or replace function public.log_stream_activity_rows(
+  p_organization uuid,
+  p_after_at timestamptz,
+  p_after_id uuid,
+  p_until timestamptz,
+  p_limit integer default 500
+)
+returns setof public.workspace_activity_log
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select * from public.workspace_activity_log
+  where organization_id = p_organization
+    and (created_at, id) > (p_after_at, p_after_id)
+    and created_at < p_until
+  order by created_at, id
+  limit greatest(1, least(coalesce(p_limit, 500), 1000));
+$$;
+
+-- The same for the SCIM sync log.
+create or replace function public.log_stream_scim_rows(
+  p_organization uuid,
+  p_after_at timestamptz,
+  p_after_id uuid,
+  p_until timestamptz,
+  p_limit integer default 500
+)
+returns setof public.scim_events
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select * from public.scim_events
+  where organization_id = p_organization
+    and (at, id) > (p_after_at, p_after_id)
+    and at < p_until
+  order by at, id
+  limit greatest(1, least(coalesce(p_limit, 500), 1000));
+$$;
+
+-- How many rows a stream has still to send, counted up to p_cap.
+create or replace function public.log_stream_waiting(p_stream uuid, p_cap integer default 10000)
+returns integer
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((
+    select
+      (case when 'activity' = any (s.sources) then (
+        select count(*) from (
+          select 1 from public.workspace_activity_log a
+          where a.organization_id = s.organization_id
+            and (a.created_at, a.id) > (s.activity_after_at, s.activity_after_id)
+          limit greatest(1, least(coalesce(p_cap, 10000), 100000))
+        ) x) else 0 end)
+      +
+      (case when 'scim' = any (s.sources) then (
+        select count(*) from (
+          select 1 from public.scim_events e
+          where e.organization_id = s.organization_id
+            and (e.at, e.id) > (s.scim_after_at, s.scim_after_id)
+          limit greatest(1, least(coalesce(p_cap, 10000), 100000))
+        ) y) else 0 end)
+    from public.log_streams s
+    where s.id = p_stream
+  ), 0)::integer;
+$$;
+
+-- ─── Who reads and writes: the server alone ─────────────────────────────────
+
+alter table public.log_streams enable row level security;
+alter table public.log_stream_deliveries enable row level security;
+
+revoke all on table public.log_streams from anon, authenticated;
+revoke all on table public.log_stream_deliveries from anon, authenticated;
+grant all on table public.log_streams to service_role;
+grant all on table public.log_stream_deliveries to service_role;
+
+revoke all on function public.claim_log_streams(integer, integer, uuid) from public, anon, authenticated;
+revoke all on function public.log_stream_activity_rows(uuid, timestamptz, uuid, timestamptz, integer) from public, anon, authenticated;
+revoke all on function public.log_stream_scim_rows(uuid, timestamptz, uuid, timestamptz, integer) from public, anon, authenticated;
+revoke all on function public.log_stream_waiting(uuid, integer) from public, anon, authenticated;
+grant execute on function public.claim_log_streams(integer, integer, uuid) to service_role;
+grant execute on function public.log_stream_activity_rows(uuid, timestamptz, uuid, timestamptz, integer) to service_role;
+grant execute on function public.log_stream_scim_rows(uuid, timestamptz, uuid, timestamptz, integer) to service_role;
+grant execute on function public.log_stream_waiting(uuid, integer) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00682_webhook_deliveries.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00682: Webhook delivery history (#3468)
+-- ============================================================================
+-- Content › Webhook Settings › Delivery history lists a brand's last webhook
+-- sends (daily_pulse.created, tracking_run.completed, action_task.sent,
+-- opportunity.sent): the event, the HTTP status or the error, how long it
+-- took, the body sent and the start of the answer. An admin or a manager can
+-- resend one: the API posts the stored body again to the saved webhook.
+-- content_draft.sent keeps its own records (content_draft_deliveries), and
+-- webhook.test is never recorded.
+--
+--   - webhook_deliveries: one row per send. The body is kept as sent (text,
+--     so a resend posts the same bytes); a body over 512 KB is not kept and
+--     can't be resent. The secret is never stored: a resend sends the saved
+--     webhook's current one. Only the address's host is kept.
+--     redelivery_of names the first send a resend repeats, so every resend
+--     of one event carries the same X-Ansvisor-Delivery id.
+--   - record_webhook_delivery(): the API's one write. It inserts the row,
+--     with the brand's organization, and trims the brand's history to the
+--     last 200 sends and 30 days, so it never grows without bound and no
+--     sweep is needed.
+--
+-- A new table and a function: schema only, applies in seconds. Members read
+-- through RLS, as webhook_configs (00198); only the API (service role) writes.
+
+create table if not exists public.webhook_deliveries (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  webhook_config_id uuid references public.webhook_configs(id) on delete set null,
+  event text not null check (char_length(event) <= 64),
+  url_host text check (url_host is null or char_length(url_host) <= 255),
+  status_code smallint check (status_code is null or status_code between 100 and 599),
+  error text check (error is null or char_length(error) <= 500),
+  duration_ms integer check (duration_ms is null or duration_ms >= 0),
+  payload text check (payload is null or octet_length(payload) <= 524288),
+  response_excerpt text check (response_excerpt is null or char_length(response_excerpt) <= 2000),
+  redelivery_of uuid references public.webhook_deliveries(id) on delete set null,
+  requested_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists webhook_deliveries_brand_created_idx
+  on public.webhook_deliveries (brand_id, created_at desc);
+
+-- The foreign keys' own lookups when a send, a person or a webhook goes.
+create index if not exists webhook_deliveries_redelivery_of_idx
+  on public.webhook_deliveries (redelivery_of)
+  where redelivery_of is not null;
+
+comment on table public.webhook_deliveries is
+  'Webhook sends per brand (#3468): last 200 and 30 days, trimmed by record_webhook_delivery().';
+
+alter table public.webhook_deliveries enable row level security;
+revoke all on table public.webhook_deliveries from anon, authenticated;
+grant select on table public.webhook_deliveries to authenticated;
+grant all on table public.webhook_deliveries to service_role;
+
+drop policy if exists "webhook_deliveries: member select" on public.webhook_deliveries;
+create policy "webhook_deliveries: member select"
+  on public.webhook_deliveries
+  for select
+  to authenticated
+  using (
+    brand_id in (
+      select b.id from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+create or replace function public.record_webhook_delivery(
+  p_id uuid,
+  p_brand_id uuid,
+  p_webhook_config_id uuid,
+  p_event text,
+  p_url_host text,
+  p_status_code integer,
+  p_error text,
+  p_duration_ms integer,
+  p_payload text,
+  p_response_excerpt text,
+  p_redelivery_of uuid default null,
+  p_requested_by uuid default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.webhook_deliveries (
+    id, organization_id, brand_id, webhook_config_id, event, url_host,
+    status_code, error, duration_ms, payload, response_excerpt,
+    redelivery_of, requested_by
+  )
+  select
+    p_id, b.organization_id, b.id, p_webhook_config_id, left(p_event, 64), left(p_url_host, 255),
+    p_status_code, left(p_error, 500), p_duration_ms,
+    case when octet_length(p_payload) <= 524288 then p_payload end,
+    left(p_response_excerpt, 2000), p_redelivery_of, p_requested_by
+  from public.brands b
+  where b.id = p_brand_id;
+
+  -- Keep the brand's last 200 sends of the last 30 days. Uses the
+  -- (brand_id, created_at desc) index; at most a few rows go each time.
+  delete from public.webhook_deliveries d
+  where d.brand_id = p_brand_id
+    and (
+      d.created_at < now() - interval '30 days'
+      or d.id in (
+        select k.id from public.webhook_deliveries k
+        where k.brand_id = p_brand_id
+        order by k.created_at desc, k.id desc
+        offset 200
+      )
+    );
+
+  return p_id;
+end;
+$$;
+
+revoke all on function public.record_webhook_delivery(
+  uuid, uuid, uuid, text, text, integer, text, integer, text, text, uuid, uuid
+) from public, anon, authenticated;
+grant execute on function public.record_webhook_delivery(
+  uuid, uuid, uuid, text, text, integer, text, integer, text, text, uuid, uuid
+) to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00683_fanout_prompt_suggestions.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00683: Prompt suggestions from ChatGPT's fan-out searches
+-- ============================================================================
+-- Prompts › Suggestions › Find New Prompts can bring in the web searches
+-- ChatGPT ran while answering a brand's tracked prompts
+-- (prompt_results.search_queries, 00021) as suggestions, as ChatGPT searched
+-- them, with no model call (server/src/lib/fanout-suggestions.js).
+--
+--   - prompt_suggestions.source gains 'fanout'. Its source_data keeps the
+--     search, how many answers ran it and the tracked prompts it ran for.
+--   - fanout_suggestion_candidates(): the brand's ChatGPT searches in a
+--     window, one row per search (case and spacing aside), most answers
+--     first, with up to 20 of the prompts each ran for. Read by the API
+--     only (service role).
+--
+-- A check and a function: schema only, applies in seconds. The check is
+-- added NOT VALID and validated after, as 00666 did.
+
+alter table public.prompt_suggestions drop constraint if exists prompt_suggestions_source_check;
+alter table public.prompt_suggestions add constraint prompt_suggestions_source_check
+  check (source = any (array['llm', 'heuristic', 'gsc', 'ga', 'catalog', 'business_hub', 'chatgpt', 'keyword_import', 'fanout']))
+  not valid;
+alter table public.prompt_suggestions validate constraint prompt_suggestions_source_check;
+
+comment on column public.prompt_suggestions.source is
+  'Where the suggestion came from: llm, heuristic, gsc, ga, catalog, business_hub (00527), chatgpt (a ChatGPT follow-up question, #3530), keyword_import (00666) or fanout (a search ChatGPT ran for a tracked prompt, 00683).';
+
+create or replace function public.fanout_suggestion_candidates(
+  p_brand_id uuid,
+  p_since timestamptz,
+  p_limit integer default 5000
+)
+returns table (
+  query text,
+  answers bigint,
+  prompt_ids uuid[]
+)
+language sql
+stable
+set search_path = public
+as $$
+  with items as (
+    select
+      pr.id as result_id,
+      pr.prompt_id,
+      btrim(regexp_replace(it->>'query', '\s+', ' ', 'g')) as display
+    from prompt_results pr
+    cross join lateral jsonb_array_elements(pr.search_queries) it
+    where pr.brand_id = p_brand_id
+      and pr.created_at >= p_since
+      and pr.platform like 'chatgpt%'
+      and jsonb_typeof(pr.search_queries) = 'array'
+      and it->>'query' is not null
+  )
+  select
+    min(display) as query,
+    count(distinct result_id) as answers,
+    (array_agg(distinct prompt_id) filter (where prompt_id is not null))[1:20] as prompt_ids
+  from items
+  where display <> ''
+  group by lower(display)
+  order by count(distinct result_id) desc, min(display)
+  limit least(greatest(coalesce(p_limit, 5000), 1), 5000);
+$$;
+
+revoke all on function public.fanout_suggestion_candidates(uuid, timestamptz, integer) from public, anon, authenticated;
+grant execute on function public.fanout_suggestion_candidates(uuid, timestamptz, integer) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00685_gsc_fresh_clicks.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00685: Search Console's fresh clicks for the Google clicks card
 -- ============================================================================
 -- The AI Traffic page's Google clicks card summed gsc_query_stats, which the
 -- nightly sync reads with Search Console's final data only. Two things kept
@@ -91213,9 +91719,9 @@ grant select on public.gsc_daily_clicks to authenticated;
 grant select on public.gsc_hourly_clicks to authenticated;
 
 comment on table public.gsc_daily_clicks is
-  'Search Console clicks and impressions for a brand''s property by day (00680), all queries included. is_final false = Google is still collecting that day; the next sync rewrites it.';
+  'Search Console clicks and impressions for a brand''s property by day (00685), all queries included. is_final false = Google is still collecting that day; the next sync rewrites it.';
 comment on table public.gsc_hourly_clicks is
-  'Search Console clicks and impressions for a brand''s property by hour (00680), the last few days only: the Google clicks card''s 24-hour range.';
+  'Search Console clicks and impressions for a brand''s property by hour (00685), the last few days only: the Google clicks card''s 24-hour range.';
 
 -- ─── Totals by day ─────────────────────────────────────────────────────────
 
@@ -91303,7 +91809,7 @@ grant execute on function public.gsc_click_totals(uuid, date, date, boolean)
   to authenticated, service_role;
 
 comment on function public.gsc_click_totals(uuid, date, date, boolean) is
-  'AI Traffic KPIs (AT-017, 00680): Search Console clicks for one brand and the same-length period before, from gsc_daily_clicks once the brand has rows there (gsc_query_stats before). p_latest ends the window on the latest reported day; provisional_from is the window''s first day Google is still collecting. Security invoker: RLS decides the brand.';
+  'AI Traffic KPIs (AT-017, 00685): Search Console clicks for one brand and the same-length period before, from gsc_daily_clicks once the brand has rows there (gsc_query_stats before). p_latest ends the window on the latest reported day; provisional_from is the window''s first day Google is still collecting. Security invoker: RLS decides the brand.';
 
 -- ─── The latest 24 hours ───────────────────────────────────────────────────
 
@@ -91356,7 +91862,7 @@ revoke all on function public.gsc_hourly_totals(uuid) from public, anon;
 grant execute on function public.gsc_hourly_totals(uuid) to authenticated, service_role;
 
 comment on function public.gsc_hourly_totals(uuid) is
-  'AI Traffic KPIs (00680): Search Console clicks in the latest 24 hours Google has reported for one brand, and in the 24 before (null when those weren''t read). No row without hourly data. Security invoker: RLS decides the brand.';
+  'AI Traffic KPIs (00685): Search Console clicks in the latest 24 hours Google has reported for one brand, and in the 24 before (null when those weren''t read). No row without hourly data. Security invoker: RLS decides the brand.';
 
 notify pgrst, 'reload schema';
 

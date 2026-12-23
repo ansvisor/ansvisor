@@ -195,7 +195,7 @@ describe('TrafficKpis', () => {
   it('shows the snippet and Google cards in the spec order, the AI Overviews card hidden', async () => {
     await render();
     const labels = [...container.querySelectorAll('[data-slot="card"]')].map(
-      (c) => c.querySelector('.truncate')?.textContent,
+      (c) => c.querySelector('[data-slot="kpi-label"]')?.textContent,
     );
     expect(labels).toEqual([
       // What AI visits are worth, first (00570).

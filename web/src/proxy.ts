@@ -6,6 +6,15 @@ import { START_PATH, nextFromRequest } from '@/lib/auth-next';
 import { UI_LOCALE_COOKIE, UI_LOCALE_COOKIE_MAX_AGE } from '@/lib/i18n/ui-locale-cookie';
 import { uiLocaleCookieOnSignIn } from '@/lib/i18n/sign-in-locale';
 import { chatAgenticForUser, chatPathOfAgentPath } from '@/lib/chat/legacy-route';
+import {
+  MFA_REQUIRED,
+  MFA_VERIFY_PATH,
+  hasVerifiedTotp,
+  needsMfaCode,
+  openWhilePending,
+  sessionClaims,
+  type MfaUserLike,
+} from '@/lib/mfa/gate';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -43,13 +52,77 @@ async function uiLocaleCookieFor(
   }
 }
 
+/** Whether a request carries a Supabase session cookie (sb-<project>-auth-token, maybe in parts). */
+function hasSessionCookie(request: NextRequest): boolean {
+  return request.cookies.getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name));
+}
+
+/**
+ * Two-factor (#3482): whether this signed-in session has to enter its
+ * authenticator code first (lib/mfa/gate.ts). `user` is the one getUser
+ * just checked, so its factors are current; the level is the same session's.
+ */
+async function pendingMfa(
+  user: MfaUserLike | null,
+  supabase: Awaited<ReturnType<typeof updateSession>>['supabase'] | null,
+): Promise<boolean> {
+  // Most people have no authenticator: nothing more to read for them.
+  if (!user || !supabase || !hasVerifiedTotp(user)) return false;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  return needsMfaCode(user, sessionClaims(session?.access_token));
+}
+
+/** A refused call's answer: 401 with the code the browser reads. */
+function mfaRequiredResponse(): NextResponse {
+  const response = NextResponse.json(MFA_REQUIRED, { status: 401 });
+  response.headers.set('Cache-Control', 'no-store');
+  return response;
+}
+
+/**
+ * The web's API routes with a session cookie (the dashboard's own calls):
+ * refused while the session waits for its code. A call without the cookie
+ * (an API key, a webhook, SCIM, the MCP) goes on untouched; its route
+ * checks what it carries.
+ */
+async function proxyApi(request: NextRequest): Promise<NextResponse> {
+  if (!hasSessionCookie(request)) return NextResponse.next();
+  // A token that says aal2 needs no more: the route checks the token itself.
+  const token = request.cookies.getAll().find((c) => /^sb-.+-auth-token$/.test(c.name));
+  if (token && tokenSaysAal2(token.value)) return NextResponse.next();
+  try {
+    const session = await updateSession(request);
+    if (await pendingMfa(session.user, session.supabase)) return mfaRequiredResponse();
+    return session.supabaseResponse;
+  } catch {
+    return NextResponse.next();
+  }
+}
+
+/** Whether an unsplit session cookie's access token says aal2 (base64- or JSON-encoded). */
+function tokenSaysAal2(value: string): boolean {
+  try {
+    const raw = value.startsWith('base64-')
+      ? atob(value.slice(7).replace(/-/g, '+').replace(/_/g, '/'))
+      : value;
+    const parsed = JSON.parse(raw) as { access_token?: string } | null;
+    return sessionClaims(parsed?.access_token)?.aal === 'aal2';
+  } catch {
+    return false;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname === '/api' || pathname.startsWith('/api/')) return proxyApi(request);
 
   const pathnameWithoutLocale = pathname.replace(/^\/(en)/, '') || '/';
 
   let supabaseResponse: NextResponse | undefined;
-  let user: { id: string } | null = null;
+  let user: ({ id: string } & MfaUserLike) | null = null;
   let supabase: Awaited<ReturnType<typeof updateSession>>['supabase'] | null = null;
 
   try {
@@ -88,6 +161,26 @@ export async function proxy(request: NextRequest) {
       nextFromRequest(pathnameWithoutLocale, request.nextUrl.search),
     );
     return NextResponse.redirect(signInUrl);
+  }
+
+  // Two-factor (#3482): a session that signed in with its password alone,
+  // for a person with an authenticator, enters its code before anything
+  // else. Pages go to the code page and come back; server actions and RSC
+  // calls are refused (lib/mfa/gate.ts).
+  if (user && !openWhilePending(pathnameWithoutLocale) && (await pendingMfa(user, supabase))) {
+    if (request.headers.has('next-action') || request.method !== 'GET') {
+      return mfaRequiredResponse();
+    }
+    const verifyUrl = new URL(MFA_VERIFY_PATH, request.url);
+    if (isProtected(pathnameWithoutLocale)) {
+      verifyUrl.searchParams.set(
+        'next',
+        nextFromRequest(pathnameWithoutLocale, request.nextUrl.search),
+      );
+    }
+    const response = NextResponse.redirect(verifyUrl);
+    response.headers.set('Cache-Control', 'no-store');
+    return response;
   }
 
   if (isAuthRoute(pathnameWithoutLocale) && user) {
@@ -174,5 +267,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // The API routes too, for two-factor alone (proxyApi): nothing else here
+  // runs for them.
+  matcher: ['/api/:path*', '/((?!api|_next|_vercel|.*\\..*).*)'],
 };

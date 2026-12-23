@@ -4,8 +4,8 @@ route: /dashboard/settings/activity-log
 keywords: [activity log, audit log, who changed what, change history, download activity csv, team changes]
 synonyms: [audit trail, history of changes, who deleted, who invited, security log, compliance log]
 plan: enterprise
-updated: 2026-12-17
-last_checked: 2026-12-10
+updated: 2026-12-23
+last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.4.0
 approved: false
@@ -32,3 +32,7 @@ Pick a **Person**, a **Type** (Team, Brands, Prompts or CMS) and **From** and **
 ## How long changes are kept
 
 Each change is kept for 18 months, then removed. Nobody can edit or delete a change in the log, admins included. A person who left the workspace shows as **Former member**. When a brand is deleted, its changes stay in the log, without its name; only the rows of its creation and deletion still name it.
+
+## Send it to your SIEM
+
+On Enterprise, Admins can also send each change to Splunk, Datadog, Elastic or an HTTPS endpoint within a minute: **Stream to your SIEM**, at the top of this page. Setting up, pausing and removing the stream are logged here too.

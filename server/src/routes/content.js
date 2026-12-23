@@ -19,6 +19,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { selectInChunks } from '../lib/chunked-in.js';
 import { isRedirect, postJson } from '../lib/safe-post.js';
 import { webhookTestLimiter } from '../middleware/rate-limiter.js';
+import { deliverWebhook } from '../lib/webhook-deliveries.js';
 import {
   MANAGER_ROLES,
   allowRole,
@@ -1055,12 +1056,6 @@ router.post('/bulk/send-webhook', async (req, res) => {
 
     const serverUrl =
       process.env.PUBLIC_SERVER_URL || `http://localhost:${process.env.PORT || 3001}`;
-    // The content type is postJson's own.
-    const headers = {};
-    if (webhookConfig.webhook_secret) {
-      headers['X-Webhook-Secret'] = webhookConfig.webhook_secret;
-    }
-
     let sent = 0;
     let failed = 0;
     // Failed because the address redirects: every row meets the same one.
@@ -1103,10 +1098,15 @@ router.post('/bulk/send-webhook', async (req, res) => {
           callback_method: 'POST',
         };
 
-        // As Send to CMS posts: no private address on Cloud, no redirect followed, 15 s.
-        const webhookRes = await postJson(webhookConfig.webhook_url, JSON.stringify(payload), {
-          headers,
+        // As Send to CMS posts: no private address on Cloud, no redirect
+        // followed, 15 s; kept in the brand's delivery history (#3468).
+        const { response: webhookRes, error: sendError } = await deliverWebhook({
+          brandId,
+          config: webhookConfig,
+          event: payload.event,
+          body: JSON.stringify(payload),
         });
+        if (sendError) throw sendError;
         // A redirect isn't followed, so nothing arrived: not sent.
         if (isRedirect(webhookRes.status)) {
           failed++;
@@ -1300,15 +1300,14 @@ router.post('/:id/send-webhook', async (req, res) => {
       callback_method: 'POST',
     };
 
-    const headers = {};
-    if (webhookConfig.webhook_secret) {
-      headers['X-Webhook-Secret'] = webhookConfig.webhook_secret;
-    }
-
-    // As the bulk send above posts.
-    const webhookRes = await postJson(webhookConfig.webhook_url, JSON.stringify(payload), {
-      headers,
+    // As the bulk send above posts, and kept in the delivery history.
+    const { response: webhookRes, error: sendError } = await deliverWebhook({
+      brandId: opportunity.brand_id,
+      config: webhookConfig,
+      event: payload.event,
+      body: JSON.stringify(payload),
     });
+    if (sendError) throw sendError;
     // A redirect isn't followed, so the payload never arrived: the
     // opportunity keeps its status, as Send to CMS fails a 3xx.
     if (isRedirect(webhookRes.status)) {
@@ -1367,9 +1366,9 @@ router.post('/:id/send-webhook', async (req, res) => {
 /** Who can set up a brand's webhook, and so test one for it. */
 const WEBHOOK_ROLES = ['admin', 'manager'];
 
-/** The brand is the caller's, and the caller can edit its webhook; else 404 / 403. */
+/** The brand is the caller's, and the caller can edit its webhook; else 404 / 403. Answers the brand access. */
 async function assertWebhookEditor(brandId, userId) {
-  await assertBrandAccess(brandId, userId);
+  const access = await assertBrandAccess(brandId, userId);
   const { data: profile } = await supabaseAdmin
     .from('profiles')
     .select('role')
@@ -1381,6 +1380,7 @@ async function assertWebhookEditor(brandId, userId) {
     err.code = 'forbidden';
     throw err;
   }
+  return access;
 }
 
 const webhookTestSchema = z.object({
@@ -1454,6 +1454,104 @@ router.post('/webhook-test', webhookTestLimiter, async (req, res) => {
           ? `${error.message} (${error.errno})`
           : error.message,
     });
+  }
+});
+
+const webhookResendSchema = z.object({ deliveryId: z.guid() });
+
+/**
+ * POST /api/content/webhook-deliveries/:deliveryId/resend
+ * Sends a kept webhook delivery again (#3468): the same body and event, to
+ * the brand's saved, active webhook with its current secret, carrying the
+ * first send's X-Ansvisor-Delivery id. For those who can edit the brand's
+ * webhook (admins and managers), sharing the test's 10 a minute. A delivery
+ * of another workspace, or of a brand the caller can't open, is not found.
+ * Answers { success, status, deliveryId }, with `error` when it got no
+ * answer and `location` for a redirect.
+ */
+router.post('/webhook-deliveries/:deliveryId/resend', webhookTestLimiter, async (req, res) => {
+  const parsed = webhookResendSchema.safeParse(req.params);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Invalid request', details: parsed.error.issues });
+  }
+  const notFound = () =>
+    res.status(404).json({ error: 'Delivery not found', code: 'delivery_not_found' });
+
+  try {
+    const { data: delivery, error: readError } = await supabaseAdmin
+      .from('webhook_deliveries')
+      .select('id, organization_id, brand_id, event, payload, redelivery_of')
+      .eq('id', parsed.data.deliveryId)
+      .maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (!delivery) return notFound();
+
+    let access;
+    try {
+      access = await assertWebhookEditor(delivery.brand_id, req.user.id);
+    } catch (error) {
+      // Another workspace's delivery, or a brand not given to the caller, is not found.
+      if (error.status === 404 || (error.status === 403 && error.code !== 'forbidden')) {
+        return notFound();
+      }
+      if (error.status) {
+        return res.status(error.status).json({ error: error.message, code: error.code });
+      }
+      throw error;
+    }
+    // The row's own workspace must be the caller's, too: payloads never cross.
+    if (access?.orgId && delivery.organization_id !== access.orgId) return notFound();
+
+    if (delivery.payload == null) {
+      return res.status(409).json({
+        error: 'This delivery was too large to keep, so it cannot be resent.',
+        code: 'payload_not_kept',
+      });
+    }
+
+    const { data: config } = await supabaseAdmin
+      .from('webhook_configs')
+      .select('id, webhook_url, webhook_secret')
+      .eq('brand_id', delivery.brand_id)
+      .eq('is_active', true)
+      .limit(1)
+      .maybeSingle();
+    if (!config) {
+      return res
+        .status(409)
+        .json({ error: 'The webhook is paused or removed.', code: 'webhook_inactive' });
+    }
+
+    const { id, response, error } = await deliverWebhook({
+      brandId: delivery.brand_id,
+      config,
+      event: delivery.event,
+      body: delivery.payload,
+      redeliveryOf: delivery.redelivery_of ?? delivery.id,
+      requestedBy: req.user.id,
+    });
+
+    if (error) {
+      return res.json({
+        success: false,
+        status: 0,
+        deliveryId: id,
+        error:
+          typeof error.errno === 'string' && error.errno
+            ? `${error.message} (${error.errno})`
+            : error.message,
+      });
+    }
+    return res.json({
+      success: response.status >= 200 && response.status < 300,
+      status: response.status,
+      deliveryId: id,
+      ...(isRedirect(response.status) ? { error: WEBHOOK_REDIRECT_ERROR } : {}),
+      ...(response.location ? { location: response.location } : {}),
+    });
+  } catch (error) {
+    req.log.error({ err: error }, 'webhook resend error');
+    return res.status(500).json({ error: 'Failed to resend webhook' });
   }
 });
 

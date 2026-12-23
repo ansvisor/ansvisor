@@ -585,6 +585,9 @@ describe('coverage of the write routes', () => {
       'internal-chat-schedules.js',
       // An invitation's e-mail (CRON_SECRET, called by the web): no brand, only the invitation.
       'internal-invite-email.js',
+      // Stream to your SIEM (CRON_SECRET, after the web checked the Admin and the plan): a
+      // workspace's own stream and log; no brand's write.
+      'internal-log-streams.js',
       // Saved prompts' keyword analysis (CRON_SECRET, called by the web): refuses a demo, paused
       // or stopped brand itself, before claiming it.
       'internal-new-prompt-volumes.js',

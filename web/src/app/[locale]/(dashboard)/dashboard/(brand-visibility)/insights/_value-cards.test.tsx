@@ -115,6 +115,10 @@ describe('ValueCards', () => {
     expect(container.textContent).toContain(
       'Hidden: Ansvisor this month for you · What we earned you',
     );
+    // Wrapped between words on a narrow page, never cut (owner, 24 Dec 2026).
+    const line = container.querySelector('[data-slot="value-cards-hidden"]')!;
+    expect(line.className).toContain('break-words');
+    expect(line.className).not.toContain('truncate');
   });
 
   it('puts the card back when hiding does not save', async () => {

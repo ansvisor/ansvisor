@@ -12,8 +12,8 @@ import { useBrandShine } from './use-brand-shine';
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-function Brand({ place, enabled }: { place: string; enabled?: boolean }) {
-  const shine = useBrandShine(place, enabled);
+function Brand({ place, enabled, intro }: { place: string; enabled?: boolean; intro?: boolean }) {
+  const shine = useBrandShine(place, enabled, intro);
   return (
     <div data-brand className="brand-shine" {...shine}>
       <span data-inner />
@@ -24,8 +24,10 @@ function Brand({ place, enabled }: { place: string; enabled?: boolean }) {
 let container: HTMLDivElement;
 let root: Root;
 
-async function render(place = 'sidebar', enabled?: boolean) {
-  await act(async () => root.render(<Brand key={place} place={place} enabled={enabled} />));
+async function render(place = 'sidebar', enabled?: boolean, intro?: boolean) {
+  await act(async () =>
+    root.render(<Brand key={place} place={place} enabled={enabled} intro={intro} />),
+  );
 }
 const brand = () => container.querySelector<HTMLElement>('[data-brand]')!;
 const light = () => brand().getAttribute('data-brand-shine');
@@ -68,6 +70,15 @@ describe('useBrandShine', () => {
     expect(light()).toBe('play');
     await animationEnds('brand-shine');
     expect(light()).toBeNull();
+  });
+
+  it('plays only for the pointer when the first light is off (a button)', async () => {
+    await render('button', true, false);
+    await wait(2000);
+    expect(light()).toBeNull();
+    expect(sessionStorage.getItem('aeo:brand-shine-seen:button')).toBeNull();
+    await pointerOn();
+    expect(light()).toBe('play');
   });
 
   it('plays that first light once a session for each place', async () => {
