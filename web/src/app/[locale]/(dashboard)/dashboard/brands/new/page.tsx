@@ -73,7 +73,7 @@ import {
 
 function StepDots({ current, total }: { current: number; total: number }) {
   return (
-    <div className="flex items-center gap-1.5">
+    <div data-slot="step-dots" className="flex items-center gap-1.5">
       {Array.from({ length: total }, (_, i) => (
         <div
           key={i}
@@ -91,7 +91,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
   );
 }
 
-// ── Brand header (Steps 2-5) ───────────────────────────────────────────────────
+// ── Brand header (Steps 3-6) ───────────────────────────────────────────────────
 
 function BrandHeader({ name, domain }: { name: string; domain: string }) {
   return (
@@ -126,9 +126,16 @@ const COMPETITOR_LOADING_MESSAGES = [
   'loading.competitors.finalizing',
 ] as const;
 
-const TOTAL_STEPS = 5;
-/** An online store's optional last step, its product feed (FEED_STEP), makes six. */
+/**
+ * The steps shown, 4 (5 with an online store's product feed). The market is
+ * asked on the first step (owner, 23 Dec 2026), so there is no step 2: the
+ * others keep their numbers (3 topics, 4 prompts, 5 competitors, 6 feed).
+ */
+const TOTAL_STEPS = 4;
+/** An online store's optional last step, its product feed. */
 const FEED_STEP = 6;
+/** The position the dots show for a step number. */
+const stepPosition = (step: number) => (step === 1 ? 1 : step - 1);
 
 /** brand_add: from this page's first step to Finish. */
 const BRAND_ADD = frictionFlow('brand_add');
@@ -158,12 +165,10 @@ export default function NewBrandPage() {
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => BRAND_ADD.started(), []);
 
-  // Step 1
+  // Step 1: the brand and its market
   const [brandName, setBrandName] = useState('');
   const [website, setWebsite] = useState('');
   const [description, setDescription] = useState('');
-
-  // Step 2
   const [region, setRegion] = useState<string>(DEFAULT_MARKET.region);
   const [usState, setUsState] = useState('');
   const [language, setLanguage] = useState<string>(DEFAULT_MARKET.language);
@@ -319,19 +324,22 @@ export default function NewBrandPage() {
     .replace(/\/.*$/, '')
     .trim();
 
-  // ── Step 1 → Step 2: the market the website's country ending names ──
+  // ── The market the website's country ending names, as it is typed ──
 
-  const goToMarket = () => {
-    if (!marketChosen.current) {
-      const market = marketFromDomain(domain) ?? DEFAULT_MARKET;
-      setRegion(market.region);
-      setLanguage(market.language);
-      if (market.region !== 'US') setUsState('');
-    }
-    setStep(2);
+  const changeWebsite = (value: string) => {
+    setWebsite(value);
+    if (marketChosen.current) return;
+    const typed = value
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '')
+      .trim();
+    const market = marketFromDomain(typed) ?? DEFAULT_MARKET;
+    setRegion(market.region);
+    setLanguage(market.language);
+    if (market.region !== 'US') setUsState('');
   };
 
-  // ── Step 2 → Step 3 transition: create brand ──
+  // ── Step 1 → Step 3 transition: create brand ──
 
   const handleCreateBrand = async () => {
     setIsLoading(true);
@@ -684,7 +692,7 @@ export default function NewBrandPage() {
     sellsOnline ||
     createdBrand?.shoppingModeEnabled === true ||
     createdBrand?.siteType === 'ecommerce';
-  const totalSteps = isOnlineStore ? FEED_STEP : TOTAL_STEPS;
+  const totalSteps = isOnlineStore ? stepPosition(FEED_STEP) : TOTAL_STEPS;
 
   // ── Step 6: the product feed, as Settings › Integrations › Product catalog adds one ──
 
@@ -813,7 +821,7 @@ export default function NewBrandPage() {
   const promptLimit = promptRoom(promptCapacity);
   const overPrompts = promptLimit !== null ? Math.max(0, totalPrompts - promptLimit) : 0;
 
-  // ── Step 1: Brand Info ──
+  // ── Step 1: Brand info and market ──
 
   if (step === 1) {
     return (
@@ -849,63 +857,19 @@ export default function NewBrandPage() {
                   id="website"
                   placeholder={t('step1.websitePlaceholder')}
                   value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
+                  onChange={(e) => changeWebsite(e.target.value)}
                   className="rounded-s-none"
                 />
               </div>
             </div>
 
+            {/* The market, between the website and the description: one step
+                fewer (owner, 23 Dec 2026). It follows the website's country
+                ending until the person picks one. */}
             <div className="space-y-2">
-              <Label htmlFor="description">
-                {t.rich('step1.describe', {
-                  optional: (chunks) => <span className="text-muted-foreground">{chunks}</span>,
-                })}
-              </Label>
-              <Textarea
-                id="description"
-                placeholder={t('step1.descriptionPlaceholder')}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-              />
-              <ul className="text-xs text-muted-foreground space-y-1 list-disc ms-4">
-                <li>{t('step1.hintIndustry')}</li>
-                <li>{t('step1.hintAudience')}</li>
-              </ul>
-            </div>
-
-            <Button
-              className="w-full"
-              disabled={!brandName.trim() || !website.trim()}
-              onClick={goToMarket}
-            >
-              {t('continue')}
-            </Button>
-          </div>
-        </div>
-
-        <StepDots current={1} total={totalSteps} />
-      </div>
-    );
-  }
-
-  // ── Step 2: Region & Language ──
-
-  if (step === 2) {
-    return (
-      <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-        <div className="flex w-full max-w-md flex-col gap-6">
-          <BrandHeader name={brandName} domain={domain} />
-
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t('step2.title')}</h1>
-            <p className="text-sm text-muted-foreground mt-1">{t('step2.subtitle')}</p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>{t('step2.region')}</Label>
+              <Label htmlFor="region">{t('step2.region')}</Label>
               <SearchSelect
+                id="region"
                 options={countryOptions(locale, region)}
                 value={region}
                 onChange={(v) => {
@@ -944,8 +908,9 @@ export default function NewBrandPage() {
             )}
 
             <div className="space-y-2">
-              <Label>{t('step2.language')}</Label>
+              <Label htmlFor="language">{t('step2.language')}</Label>
               <SearchSelect
+                id="language"
                 options={languageOptions(locale, language)}
                 value={language}
                 onChange={(v) => {
@@ -960,10 +925,29 @@ export default function NewBrandPage() {
               <p className="text-xs text-muted-foreground">{t('step2.languageHint')}</p>
             </div>
 
+            <div className="space-y-2">
+              <Label htmlFor="description">
+                {t.rich('step1.describe', {
+                  optional: (chunks) => <span className="text-muted-foreground">{chunks}</span>,
+                })}
+              </Label>
+              <Textarea
+                id="description"
+                placeholder={t('step1.descriptionPlaceholder')}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+              />
+              <ul className="text-xs text-muted-foreground space-y-1 list-disc ms-4">
+                <li>{t('step1.hintIndustry')}</li>
+                <li>{t('step1.hintAudience')}</li>
+              </ul>
+            </div>
+
             <Button
               className="w-full"
               onClick={guard(handleCreateBrand, { action: tActions('addBrands') })}
-              disabled={isLoading}
+              disabled={!brandName.trim() || !website.trim() || isLoading}
             >
               {isLoading ? (
                 <>
@@ -977,17 +961,7 @@ export default function NewBrandPage() {
           </div>
         </div>
 
-        <div className="flex w-full max-w-md items-center justify-between">
-          <button
-            onClick={() => setStep(1)}
-            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {t('back')}
-          </button>
-          <StepDots current={2} total={totalSteps} />
-          <div className="w-12" />
-        </div>
+        <StepDots current={stepPosition(1)} total={totalSteps} />
       </div>
     );
   }
@@ -1134,13 +1108,13 @@ export default function NewBrandPage() {
 
         <div className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8">
           <button
-            onClick={() => setStep(2)}
+            onClick={() => setStep(1)}
             className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={3} total={totalSteps} />
+          <StepDots current={stepPosition(3)} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1254,7 +1228,7 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={4} total={totalSteps} />
+          <StepDots current={stepPosition(4)} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1412,7 +1386,7 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={5} total={totalSteps} />
+          <StepDots current={stepPosition(5)} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1491,7 +1465,7 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={FEED_STEP} total={FEED_STEP} />
+          <StepDots current={stepPosition(FEED_STEP)} total={stepPosition(FEED_STEP)} />
           <div className="w-12" />
         </div>
       </div>

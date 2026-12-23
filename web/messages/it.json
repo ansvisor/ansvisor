@@ -24988,8 +24988,6 @@
       },
       "step2": {
         "nationwide": "Nazionale (nessuno stato)",
-        "title": "Seleziona il tuo mercato di riferimento",
-        "subtitle": "Scegli l'area geografica e la lingua utilizzate dal tuo pubblico. Questo ci aiuta a fornire dati di Visibilità IA più accurati.",
         "region": "Regione",
         "state": "Stato (facoltativo)",
         "stateHint": "Localizza le risposte IA per questo stato. Lascia vuoto per risultati a livello nazionale.",

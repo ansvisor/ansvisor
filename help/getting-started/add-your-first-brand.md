@@ -64,7 +64,7 @@ There's no separate industry field: put your industry in the description.
 
 Under the website, pick the region and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
 
-With **Add Brand**, the market has a step of its own after the brand. It starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish; .com starts on the United States and English.
+With **Add Brand**, the market follows your website's ending as you type it, in its main language: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Once you pick one yourself, it stays.
 
 Your choice decides:
 
@@ -165,7 +165,7 @@ If your workspace set up its brand before choosing a plan, the plan step comes a
 
 ## Add another brand later
 
-To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same steps, with the market on a step of its own. Your plan sets how many brands you can have.
+To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same four steps. Your plan sets how many brands you can have.
 
 When your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.
 

@@ -24973,8 +24973,6 @@
       },
       "step2": {
         "nationwide": "Krajowy (bez podziału na stany)",
-        "title": "Wybierz rynek docelowy",
-        "subtitle": "Wskaż region i język, którymi posługują się Twoi odbiorcy. Pomoże nam to dostarczać dokładniejsze dane o widoczności w AI.",
         "region": "Region",
         "state": "Stan / region (opcjonalnie)",
         "stateHint": "Lokalizuje odpowiedzi AI do tego stanu. Pozostaw puste, aby uzyskać wyniki dla całego kraju.",

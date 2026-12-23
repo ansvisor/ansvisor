@@ -24984,8 +24984,6 @@
       },
       "step2": {
         "nationwide": "Nacional (sem estado)",
-        "title": "Selecione seu mercado-alvo",
-        "subtitle": "Escolha a região e o idioma que seu público usa. Isso nos ajuda a fornecer dados de Visibilidade em IA mais precisos.",
         "region": "Região",
         "state": "Estado (opcional)",
         "stateHint": "Localiza as respostas de IA para este estado. Deixe em branco para resultados nacionais.",

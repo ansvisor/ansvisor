@@ -24992,8 +24992,6 @@
       },
       "step2": {
         "nationwide": "À l'échelle nationale (aucun État)",
-        "title": "Sélectionnez votre marché cible",
-        "subtitle": "Choisissez la région et la langue utilisées par votre audience. Cela nous permet de vous fournir des données de visibilité IA plus précises.",
         "region": "Région",
         "state": "État (facultatif)",
         "stateHint": "Localise les réponses de l'IA pour cet État. Laissez vide pour des résultats à l'échelle nationale.",
