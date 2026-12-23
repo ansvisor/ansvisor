@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_AGENT_SETTINGS,
   agentActDenial,
+  runWithChatDenial,
   agentPlanLimits,
   agentTriggersSchema,
   canCallDenial,
@@ -701,5 +702,32 @@ describe('the AEO Operator', () => {
     }
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
     expect(operatorDenial('operator', plan('starter'))).toBeNull();
+  });
+});
+
+describe('a custom role (00670)', () => {
+  const editor: AgentViewer = { ...viewer('manager'), permissions: ['view', 'drafts'] };
+  const maker: AgentViewer = { ...viewer('manager'), permissions: ['view', 'agents'] };
+
+  it('needs agents to make, change or run an agent, or to run Chat on an action', () => {
+    for (const act of ['create', 'edit', 'run'] as const) {
+      expect(agentActDenial(act, editor, agent(), DEFAULT_AGENT_SETTINGS)).toEqual({
+        denial: { code: 'forbidden_permission', permission: 'agents' },
+        asked: act,
+      });
+      expect(agentActDenial(act, maker, agent(), DEFAULT_AGENT_SETTINGS)).toBeNull();
+    }
+    expect(runWithChatDenial(editor)).toEqual({
+      denial: { code: 'forbidden_permission', permission: 'agents' },
+      asked: 'runWithChat',
+    });
+    expect(runWithChatDenial(maker)).toBeNull();
+  });
+
+  it('never widens the role: an Analyst is refused for the role first', () => {
+    const analyst: AgentViewer = { ...viewer('analyst'), permissions: ['view', 'daily'] };
+    expect(agentActDenial('create', analyst, null, DEFAULT_AGENT_SETTINGS)?.denial.code).toBe(
+      'forbidden_role',
+    );
   });
 });

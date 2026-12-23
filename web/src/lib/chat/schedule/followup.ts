@@ -128,7 +128,12 @@ export async function checkNewFollowUp(
     mode: 'auto',
     surface: 'chat',
   });
-  if (!ctx || (ctx.role !== 'admin' && ctx.role !== 'manager')) {
+  if (
+    !ctx ||
+    (ctx.role !== 'admin' && ctx.role !== 'manager') ||
+    // A custom role (00670) without `drafts`: schedules are its.
+    (ctx.permissions && !ctx.permissions.includes('drafts'))
+  ) {
     return refuse('forbidden_role', t('tool.role'));
   }
   if (ctx.brandAccess !== 'all' && !ctx.brandAccess.includes(input.brandId)) {

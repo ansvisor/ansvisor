@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 
-const { buildBrandDay, connectionOf, orgAllowed, writeBrandDay } =
+const { buildBrandDay, connectionOf, orgAllowed, ownedPut, verifyOwnership, writeBrandDay } =
   await import('./warehouse-export-worker.js');
 const { PAGE_ROWS } = await import('./warehouse-export.js');
 
@@ -57,6 +57,69 @@ describe('connectionOf', () => {
       roleArn: EXP.role_arn,
       externalId: 'ansvisor-org-1',
     });
+  });
+});
+
+const GCS = { ...EXP, provider: 'gcs', region: null, role_arn: null };
+
+describe('connectionOf on GCS', () => {
+  it('writes in the workspace’s own folder, under the folder typed', () => {
+    expect(connectionOf(GCS)).toEqual({
+      provider: 'gcs',
+      bucket: 'acme-analytics',
+      prefix: 'ansvisor/ansvisor-org-1',
+      basePrefix: 'ansvisor',
+    });
+    expect(connectionOf({ ...GCS, prefix: '' }).prefix).toBe('ansvisor-org-1');
+  });
+
+  it('puts the day’s files in the workspace’s folder', async () => {
+    const put = vi.fn().mockResolvedValue(undefined);
+    await writeBrandDay(
+      GCS,
+      BRAND,
+      '2026-12-17',
+      { written_keys: [], byte_size: 0 },
+      {
+        prompts,
+        put,
+        readPageImpl: pages(1),
+      },
+    );
+    expect(put.mock.calls[0][1]).toBe(
+      'ansvisor/ansvisor-org-1/summary/date=2026-12-17/brand=acme.ndjson.gz',
+    );
+  });
+});
+
+describe('ownedPut', () => {
+  it('checks ownership once, before the first file', async () => {
+    const order = [];
+    const verify = vi.fn(async () => order.push('verify'));
+    const put = vi.fn(async (_c, key) => order.push(key));
+    const owned = ownedPut(put, verify);
+    await owned({}, 'a');
+    await owned({}, 'b');
+    expect(order).toEqual(['verify', 'a', 'b']);
+  });
+
+  it('writes nothing when the check fails', async () => {
+    const put = vi.fn();
+    const owned = ownedPut(
+      put,
+      vi.fn().mockRejectedValue(Object.assign(new Error('x'), { code: 'bucket_not_verified' })),
+    );
+    await expect(owned({}, 'a')).rejects.toMatchObject({ code: 'bucket_not_verified' });
+    await expect(owned({}, 'b')).rejects.toMatchObject({ code: 'bucket_not_verified' });
+    expect(put).not.toHaveBeenCalled();
+  });
+});
+
+describe('verifyOwnership', () => {
+  it('asks nothing of an S3 bucket', async () => {
+    const fetchImpl = vi.fn();
+    await verifyOwnership(connectionOf(EXP), { fetchImpl });
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
 

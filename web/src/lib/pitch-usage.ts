@@ -4,7 +4,7 @@ import { getOrgLocationUsage, type OrgLocationUsage } from '@/lib/prompt-locatio
 import { pitchPromptPlan, type PitchUsage } from '@/lib/pitch-projects';
 
 /**
- * Pitch projects (00669): the reads the brand and prompt actions share.
+ * Pitch projects (00677): the reads the brand and prompt actions share.
  * Plain module, read with the caller's client; starting a pitch, which needs
  * the service role, is in pitch-start.ts.
  */
@@ -43,7 +43,7 @@ export async function brandPitchExpiresAt(
 
 /**
  * Active prompts a pitch brand tracks: each in one location once a day
- * (the 00669 guard), so its count is its prompt locations.
+ * (the 00677 guard), so its count is its prompt locations.
  */
 export async function pitchActivePrompts(
   supabase: Pick<ServerSupabase, 'from'>,

@@ -46,7 +46,7 @@ async function answer(brandId: string, result: PlaybookWriteResult) {
 
 async function allowed(auth: McpAuthContext, brandId: string): Promise<boolean> {
   if (!auth.organizationId) return false;
-  requireManager(auth);
+  requireManager(auth, 'daily');
   return brandAllowed(auth, brandId);
 }
 

@@ -55,9 +55,9 @@ import {
   failedDays,
   groupFilesByDay,
   lastWrittenDay,
-  warehouseBucketUrl,
   warehouseDayBefore,
   warehouseFileKey,
+  warehouseWriteUrl,
   type WarehouseExportView,
   type WarehouseFile,
 } from '@/lib/warehouse-export';
@@ -271,10 +271,10 @@ export function WarehouseExportCard() {
                       state: 'connected',
                       meta: last
                         ? t('card.connected', {
-                            url: warehouseBucketUrl(connection),
+                            url: warehouseWriteUrl(connection, view?.organizationId ?? ''),
                             when: whenLabel(last.writtenAt),
                           })
-                        : warehouseBucketUrl(connection),
+                        : warehouseWriteUrl(connection, view?.organizationId ?? ''),
                     },
   );
 
@@ -388,7 +388,7 @@ export function WarehouseExportCard() {
   }
 
   const s3 = connection.provider === 's3';
-  const bucketUrl = warehouseBucketUrl(connection);
+  const bucketUrl = warehouseWriteUrl(connection, v.organizationId);
   const account = s3 ? (v.awsAccountId ?? '—') : (v.gcsServiceAccount ?? '—');
   const missedDays = failedDays(files, today);
   const sentBrands = connection.brandIds
@@ -461,6 +461,7 @@ export function WarehouseExportCard() {
             ) : (
               <>
                 <li>{t('failed.gcsCheck1', { account })}</li>
+                <li>{t('failed.gcsCheckCondition')}</li>
                 <li>{t('failed.gcsCheck2')}</li>
               </>
             )}

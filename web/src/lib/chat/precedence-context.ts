@@ -1,3 +1,4 @@
+import { customRolePermissionsOf } from '@/lib/custom-role-permissions';
 import { brandAccessOf, readAccessProfile } from '@/lib/brand-access';
 import { ORG_PLAN_COLUMNS } from '@/lib/guards/plan-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -230,6 +231,8 @@ export async function readPrecedenceContext(
   if (!role || profile?.organization_id !== req.organizationId || !org.data) return null;
   // The brands they may use (BRAND-ACCESS, 00388), read now: a brand taken away counts at once.
   const brandAccess = (await brandAccessOf(profile, req.userId, req.organizationId)) ?? [];
+  // A custom role's permissions (00670), read now as the role is.
+  const permissions = await customRolePermissionsOf(req.userId, req.organizationId, role);
 
   const parsed = parseChatSettings(
     settings.data && agentWork.data
@@ -241,6 +244,7 @@ export async function readPrecedenceContext(
   return {
     organizationId: req.organizationId,
     role,
+    permissions,
     plan: planFactsFromOrgRow(org.data),
     settings: goLive ? { ...parsed, autoGoLiveGroups: goLive.groups } : parsed,
     ...(goLive ? { autoGoLiveOn: true, agent: goLive.agent } : {}),

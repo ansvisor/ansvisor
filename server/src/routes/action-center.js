@@ -129,7 +129,12 @@ export async function regenerateTasks(actionId, userId) {
   if (!action) throw new TaskWriterError('not_found', 'Action not found', 404);
   await assertBrandAccess(action.brand_id, userId);
   // A model writes them, on the AI budget Improve shares: admins and managers (2026-11-03).
-  await assertRole(userId, MANAGER_ROLES, 'Only admins and managers can write the tasks again.');
+  await assertRole(
+    userId,
+    MANAGER_ROLES,
+    'Only admins and managers can write the tasks again.',
+    'ai',
+  );
 
   let result;
   try {
@@ -296,7 +301,12 @@ router.post('/actions', async (req, res) => {
   try {
     const { brandId, ...opts } = parsed.data;
     await assertBrandAccess(brandId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, 'Only admins and managers can add actions.');
+    await assertRole(
+      req.user.id,
+      MANAGER_ROLES,
+      'Only admins and managers can add actions.',
+      'daily',
+    );
     const result = await createManualAction(brandId, { ...opts, userId: req.user.id });
     return res.status(result.created ? 201 : 200).json(result);
   } catch (error) {
@@ -324,6 +334,7 @@ export async function sendTask(taskId, { to, title }, userId) {
       userId,
       MANAGER_ROLES,
       'Only admins and managers can send tasks to the webhook.',
+      'publish',
     );
   }
   return to === 'content'
@@ -592,7 +603,7 @@ router.post('/chat-actions/check', async (req, res) => {
     }
     const { brandId, entities, category } = parsed.data;
     await assertBrandAccess(brandId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, CHAT_ACTION_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, CHAT_ACTION_REFUSAL, 'daily');
     const { covering } = await findCoveringActions(brandId, entities, { category });
     return res.json({ covering });
   } catch (error) {
@@ -637,7 +648,7 @@ router.post('/chat-actions', async (req, res) => {
     }
     const { brandId, ...opts } = parsed.data;
     await assertBrandAccess(brandId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, CHAT_ACTION_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, CHAT_ACTION_REFUSAL, 'daily');
     const result = await sendChatAction(brandId, { ...opts, userId: req.user.id });
     return res.status(result.created ? 201 : 200).json(result);
   } catch (error) {

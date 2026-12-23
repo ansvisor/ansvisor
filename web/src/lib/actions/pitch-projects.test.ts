@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLANS, type Plan } from '@/config/plans';
 
 /**
- * Pitch projects (00669): Convert to brand keeps the same row, clears its end
+ * Pitch projects (00677): Convert to brand keeps the same row, clears its end
  * only within the person's own workspace, needs a free brand and room for
  * its prompts, and resumes an ended pitch unless staff stopped it. The room
  * the switcher shows reads the plan's pitch limits. Supabase is a stand-in.

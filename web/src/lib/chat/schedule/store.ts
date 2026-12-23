@@ -192,7 +192,12 @@ export async function checkNewSchedule(
     mode: 'auto',
     surface: 'chat',
   });
-  if (!ctx || (ctx.role !== 'admin' && ctx.role !== 'manager')) {
+  if (
+    !ctx ||
+    (ctx.role !== 'admin' && ctx.role !== 'manager') ||
+    // A custom role (00670) without `drafts`: schedules are its.
+    (ctx.permissions && !ctx.permissions.includes('drafts'))
+  ) {
     return refuse('forbidden_role', t('tool.role'));
   }
   if (input.brandId && ctx.brandAccess !== 'all' && !ctx.brandAccess.includes(input.brandId)) {

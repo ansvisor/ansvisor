@@ -64,10 +64,12 @@ router.get('/ai-usage', async (req, res) => {
     }
     // With what Write this, a draft's AI checks and a keyword import's round
     // (#3645, on the plan's cap) typically take, for the pages that say so
-    // (customer priorities item 9).
+    // (customer priorities item 9), and the caller's team's share (00673).
     // A plan that can't be read leaves the keyword import's estimate out, not the meter.
     const plan = await getOrgPlan(orgId).catch(() => null);
-    return res.json(await getAiUsage(orgId, { estimates: aiEstimateCosts({ plan }) }));
+    return res.json(
+      await getAiUsage(orgId, { estimates: aiEstimateCosts({ plan }), userId: req.user.id }),
+    );
   } catch (error) {
     // No active plan (a new workspace, past due, canceled): no allowance to meter.
     if (error instanceof PlanLimitError) {

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { assertBrandAccess } from '../lib/access.js';
+import { assertBrandAccess, hasPermission } from '../lib/access.js';
 import { DEMO_BRAND, isDemoBrand } from '../middleware/demo-brand.js';
 import { fixDraftRules, fixRulesInput } from '../lib/content-agent.js';
 import { handOffDraft, handOffInput } from '../lib/content-handoff.js';
@@ -57,10 +57,14 @@ const SEND_ROLES = ['admin', 'manager'];
 async function assertSender(userId) {
   const { data: profile } = await supabaseAdmin
     .from('profiles')
-    .select('role')
+    .select('role, custom_role_id')
     .eq('id', userId)
     .single();
-  if (!SEND_ROLES.includes(profile?.role)) {
+  if (
+    !SEND_ROLES.includes(profile?.role) ||
+    // A custom role without publishing (00670).
+    (profile.custom_role_id && !(await hasPermission(userId, 'publish')))
+  ) {
     const err = new Error('Only admins and managers can send pages to the CMS.');
     err.status = 403;
     throw err;
@@ -130,9 +134,15 @@ const publishCmsInput = z.object({
 async function assertPublisher(userId, orgId) {
   const { data: profile } = await supabaseAdmin
     .from('profiles')
-    .select('role')
+    .select('role, custom_role_id')
     .eq('id', userId)
     .single();
+  // A custom role without publishing (00670).
+  if (profile?.custom_role_id && !(await hasPermission(userId, 'publish'))) {
+    const err = new Error('Your role does not allow publishing.');
+    err.status = 403;
+    throw err;
+  }
   if (profile?.role !== 'manager') return;
   const { data: settings, error } = await supabaseAdmin
     .from('chat_settings')

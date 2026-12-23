@@ -21,6 +21,9 @@ const reads = vi.hoisted(() => ({
   getCitationOutreach: vi.fn(),
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
+  getCitationSocial: vi.fn(),
+  getCitationSocialPrompts: vi.fn(),
+  getCitationRedditCommunities: vi.fn(),
   getTopics: vi.fn(),
 }));
 vi.mock('@/lib/actions/tracking', () => ({
@@ -46,6 +49,9 @@ vi.mock('@/lib/actions/citations', () => ({
   getCitationOutreach: reads.getCitationOutreach,
   getCitationYoutube: reads.getCitationYoutube,
   getCitationYoutubePrompts: reads.getCitationYoutubePrompts,
+  getCitationSocial: reads.getCitationSocial,
+  getCitationSocialPrompts: reads.getCitationSocialPrompts,
+  getCitationRedditCommunities: reads.getCitationRedditCommunities,
   getCitationsOverview: reads.getCitationsOverview,
 }));
 vi.mock('@/lib/actions/topic', () => ({ getTopics: reads.getTopics }));
@@ -176,6 +182,28 @@ describe('POST /api/visibility/read', () => {
     });
     expect(res.status).toBe(200);
     expect(reads.getCitationYoutubePrompts).toHaveBeenCalledWith(BRAND, 'dQw4w9WgXcQ', filters);
+  });
+
+  it("runs Citations' Social reads: the channels, a post's prompts, Reddit's communities", async () => {
+    const filters = { datePreset: '30d' };
+    const channels = { reddit: ['reddit.com'] };
+    const urls = ['https://www.reddit.com/r/hiking/comments/abc/'];
+    reads.getCitationSocial.mockResolvedValue({ posts: [], pages: [] });
+    reads.getCitationSocialPrompts.mockResolvedValue([]);
+    reads.getCitationRedditCommunities.mockResolvedValue([]);
+    expect((await post({ read: 'citationSocial', args: [BRAND, filters, channels] })).status).toBe(
+      200,
+    );
+    expect(reads.getCitationSocial).toHaveBeenCalledWith(BRAND, filters, channels);
+    expect(
+      (await post({ read: 'citationSocialPrompts', args: [BRAND, urls, filters] })).status,
+    ).toBe(200);
+    expect(reads.getCitationSocialPrompts).toHaveBeenCalledWith(BRAND, urls, filters);
+    expect(
+      (await post({ read: 'citationRedditCommunities', args: [BRAND, filters, ['reddit.com']] }))
+        .status,
+    ).toBe(200);
+    expect(reads.getCitationRedditCommunities).toHaveBeenCalledWith(BRAND, filters, ['reddit.com']);
   });
 
   it("runs Product Visibility's reads, with their filters", async () => {

@@ -61,6 +61,8 @@ export const PLANS = {
         'warehouse_export',
         // Weekly tracking (00659): a prompt can run once a week.
         'weekly_tracking',
+        // Custom roles and teams (00670): the operator's own workspace.
+        'custom_roles',
       ],
     },
   },
@@ -254,6 +256,8 @@ export const PLANS = {
         'warehouse_export',
         // Weekly tracking (00659): Growth and above (owner, 2026-12-23).
         'weekly_tracking',
+        // Custom roles and teams (00670): Enterprise and the agency plans (owner, 2026-12-23).
+        'custom_roles',
       ],
     },
   },

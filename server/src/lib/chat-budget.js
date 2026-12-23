@@ -57,7 +57,9 @@ import {
   aiBudgetOf,
   aiBudgetUsedUp,
   quotaPeriodStart,
+  teamShareUsedUp,
 } from './plan-guard.js';
+import { actorTeam, teamOf, teamShareFits } from './team-ai-share.js';
 import { logger } from './logger.js';
 import { shiftMonthClamped } from './quota-period.js';
 
@@ -257,9 +259,16 @@ export async function reserveChatStep(
     throw new Error(error.message);
   }
   if (!data) {
-    // Refused: the run's own cap when its spend can't take the step, else the month's budget.
+    // Refused: the run's own cap when its spend can't take the step, then the
+    // chat author's team's share (00673), else the month's budget.
     if (runCap !== null && (await agentRunSpentUsd(agentRunId)) + Math.max(cost, 0) > runCap) {
       throw new ChatBudgetError('run_cap', 429, 'This run reached its limit.');
+    }
+    if (!ownKey && budgetUsd !== null) {
+      const team = await chatAuthorTeam(orgId, runId);
+      if (!(await teamShareFits(orgId, team, { since, budgetUsd, costUsd: cost }))) {
+        throw teamShareUsedUp(team);
+      }
     }
     throw aiBudgetUsedUp(plan);
   }
@@ -273,6 +282,29 @@ export async function reserveChatStep(
     if (unitsError) throw new Error(unitsError.message);
   }
   return data;
+}
+
+/**
+ * The team of the chat's author, as reserve_chat_ai_usage finds it (00673):
+ * none for a scheduled chat, or a run that isn't the workspace's.
+ */
+async function chatAuthorTeam(orgId, runId) {
+  const { data: run, error } = await supabaseAdmin
+    .from('chat_runs')
+    .select('conversation_id')
+    .eq('id', runId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!run) return null;
+  const { data: chat, error: chatError } = await supabaseAdmin
+    .from('chat_conversations')
+    .select('user_id, schedule_id')
+    .eq('id', run.conversation_id)
+    .eq('organization_id', orgId)
+    .maybeSingle();
+  if (chatError) throw new Error(chatError.message);
+  if (!chat || chat.schedule_id) return null;
+  return teamOf(orgId, chat.user_id);
 }
 
 /** Whether a draft is one of the workspace's: its brand's. */
@@ -312,7 +344,15 @@ export async function reserveDraftImages(orgId, { modelId, images, draftId, ownK
     throw new ChatBudgetError('not_found', 404, 'Draft not found.');
   }
 
-  const row = { feature: 'image', model: modelId, content_draft_id: draftId, units: count };
+  // The editor's person's team (00673): its rows keep it, and its share holds.
+  const team = await actorTeam(orgId);
+  const row = {
+    feature: 'image',
+    model: modelId,
+    content_draft_id: draftId,
+    units: count,
+    ...(team ? { team_id: team.id } : {}),
+  };
   const cost = imageUnitUsd(modelId) * count;
   const { plan, budgetUsd, since } = ownKey
     ? { plan: null, budgetUsd: null, since: null }
@@ -335,9 +375,15 @@ export async function reserveDraftImages(orgId, { modelId, images, draftId, ownK
     p_feature: 'image',
     p_model: modelId,
     p_content_draft_id: draftId,
+    ...(team ? { p_team_id: team.id } : {}),
   });
   if (error) throw new Error(error.message);
-  if (!data) throw aiBudgetUsedUp(plan);
+  if (!data) {
+    if (!(await teamShareFits(orgId, team, { since, budgetUsd, costUsd: cost }))) {
+      throw teamShareUsedUp(team);
+    }
+    throw aiBudgetUsedUp(plan);
+  }
   const { error: unitsError } = await supabaseAdmin
     .from('prompt_improve_usage')
     .update({ units: count })

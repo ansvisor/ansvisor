@@ -41,7 +41,7 @@ router.post('/bootstrap', requireFeature('prompt_volumes'), async (req, res) => 
     }
 
     await assertBrandAccess(brandId, req.user.id);
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, VOLUMES_REFUSAL))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, VOLUMES_REFUSAL, 'prompts'))) return;
 
     // Claim before reading the counts, not after: the read is awaited, and a
     // check that finishes before the claim leaves a gap two calls can both

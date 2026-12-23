@@ -114,6 +114,17 @@ export function createFakeDb() {
         filters.push((row) => row[column] === value);
         return query;
       },
+      in(column: string, values: unknown[]) {
+        filters.push((row) => values.includes(row[column]));
+        return query;
+      },
+      // Paged reads (team_members, team_brands): one page here.
+      order() {
+        return query;
+      },
+      range() {
+        return query;
+      },
       is(column: string, value: null) {
         filters.push((row) => (row[column] ?? null) === value);
         return query;
