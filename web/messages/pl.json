@@ -154,7 +154,8 @@
     "limit_check_failed": "Nie udało się sprawdzić lokalizacji Promptów w Twoim planie. Spróbuj ponownie.",
     "too_many_prompts": "Importuj najwyżej {max, number} Promptów naraz.",
     "platforms_not_in_plan": "{platforms} nie {count, plural, one {jest} few {są} many {są} other {są}} w Twoim planie. Dodaj slot platformy w Ustawienia › Rozliczenia.",
-    "daily_runs_not_allowed": "{max, plural, one {Prompty Twojego obszaru roboczego są uruchamiane raz dziennie. Skontaktuj się z nami, aby uruchamiać je częściej.} few {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} many {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} other {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Prompty Twojego obszaru roboczego są uruchamiane raz dziennie. Skontaktuj się z nami, aby uruchamiać je częściej.} few {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} many {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} other {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.}}",
+    "weekly_not_allowed": "Twój plan nie obejmuje śledzenia cotygodniowego. Przejdź na Growth, aby uruchamiać Prompty co tydzień."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "Zmiana tagów wymaga planu",
       "removeTags": "Usuwanie tagów wymaga planu",
       "addActions": "Dodawanie działań wymaga planu",
-      "setDailyRuns": "Zmiana liczby uruchomień dziennie wymaga planu"
+      "setFrequency": "Zmiana częstotliwości wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -19427,7 +19428,7 @@
         "runs": "Uruchomienia",
         "added": "Dodano",
         "lastRun": "Ostatnie uruchomienie",
-        "perDay": "Dziennie"
+        "perDay": "Częstotliwość"
       },
       "picker": {
         "button": "Kolumny · {count}",
@@ -19470,7 +19471,7 @@
         "lastRun": "Kiedy ten prompt był ostatnio sprawdzany.",
         "prompt": "O co ludzie pytają AI.",
         "topic": "Temat, o który ludzie pytają AI.",
-        "perDay": "Ile razy dziennie ten Prompt jest zadawany na każdej platformie. Każde uruchomienie liczy jego lokalizacje raz w Twoim planie."
+        "perDay": "Jak często ten Prompt jest zadawany na każdej platformie: codziennie, kilka razy dziennie lub raz w tygodniu w wybrany dzień. Cotygodniowy Prompt liczy się w planie jako 1/5 swoich lokalizacji."
       },
       "improving": {
         "label": "{code} · Ulepszanie",
@@ -20007,7 +20008,9 @@
         "viewAll": "Zobacz wszystkie ({total})"
       },
       "dailyRuns": "{count}× dziennie",
-      "dailyRunsTitle": "Zadawany {count} razy dziennie na każdej platformie. Widoczność pokazuje średnią dnia."
+      "dailyRunsTitle": "Zadawany {count} razy dziennie na każdej platformie. Widoczność pokazuje średnią dnia.",
+      "weekly": "Co tydzień · {day}",
+      "weeklyTitle": "Zadawany raz w tygodniu na każdej platformie. Wykresy zachowują ostatnią odpowiedź do następnego uruchomienia."
     },
     "outcomes": {
       "volumes": {
@@ -20118,6 +20121,7 @@
       "label": "Akcje dla: {prompt}",
       "pause": "Wstrzymaj śledzenie",
       "resume": "Wznów śledzenie",
+      "frequency": "Częstotliwość…",
       "improve": "Popraw pozycję…",
       "openSuggestion": "Otwórz sugestię treści",
       "suggesting": "Pisanie sugestii…",
@@ -20220,23 +20224,37 @@
       "share": "Udział:"
     },
     "dailyRuns": {
-      "title": "Uruchomienia dziennie",
-      "lead": "Ile razy dziennie wybrane Prompty są zadawane na każdej platformie. Widoczność pokazuje średnią dnia ze wszystkich uruchomień.",
       "selected": "{count, plural, one {Wybrano # Prompt} few {Wybrano # Prompty} many {Wybrano # Promptów} other {Wybrano # Promptu}}",
       "times": "{count, plural, one {Raz dziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}",
       "default": "Domyślnie",
       "zone": "Przybliżone godziny rozpoczęcia w strefie {zone}.",
       "utc": "Przybliżone godziny rozpoczęcia w UTC.",
       "usage": "Lokalizacje Prompts",
-      "usageTip": "Każde uruchomienie liczy lokalizacje Promptu raz w Twoim planie. Wstrzymane Prompty nie są liczone, dopóki nie zostaną wznowione.",
       "usageLine": "{before} → {after} z {max}",
       "over": "To więcej niż limit lokalizacji Prompts w Twoim planie. Wybierz mniej uruchomień lub wstrzymaj niektóre Prompty.",
-      "saved": "Zapisano: {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} — {runs, plural, one {raz dziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}.",
-      "saveFailed": "Nie udało się zmienić liczby uruchomień dziennie. Spróbuj ponownie.",
       "cancel": "Anuluj",
-      "save": "Zapisz",
-      "cell": "{count}×",
-      "bulkButton": "Uruchomienia dziennie"
+      "save": "Zapisz"
+    },
+    "frequency": {
+      "title": "Częstotliwość śledzenia",
+      "lead": "Jak często wybrane Prompty są zadawane na każdej platformie. Dzięki cotygodniowym Promptom plan obejmuje znacznie więcej Promptów.",
+      "leadDaily": "Ile razy dziennie wybrane Prompty są zadawane na każdej platformie. Widoczność pokazuje średnią z dnia ze wszystkich uruchomień.",
+      "daily": "Codziennie",
+      "dailyHint": "każdego dnia · około {time}",
+      "weekly": "Co tydzień",
+      "weeklyHint": "raz w tygodniu · około {time}, dzień:",
+      "weight": "liczy się jako 1/{divisor}",
+      "day": "Dzień tygodnia",
+      "carry": "Wykresy zachowują ostatnią odpowiedź cotygodniowego Promptu do jego następnego uruchomienia.",
+      "usageTip": "Codzienny Prompt liczy swoje lokalizacje w planie raz za każde uruchomienie; cotygodniowy Prompt liczy 1/{divisor} z nich. Wstrzymane Prompty nie liczą się, dopóki nie zostaną wznowione.",
+      "frees": "Zwalnia {freed} · miejsce na {daily} codziennych lub {weekly} cotygodniowych Promptów więcej.",
+      "savedDaily": "Zapisano: {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} — {runs, plural, one {codziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}.",
+      "savedWeekly": "Zapisano: {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} — co tydzień, dzień: {day}.",
+      "saveFailed": "Nie udało się zmienić częstotliwości tych Promptów. Spróbuj ponownie.",
+      "bulkButton": "Częstotliwość",
+      "cellDaily": "{count, plural, one {Codziennie} few {#× dziennie} many {#× dziennie} other {#× dziennie}}",
+      "cellWeekly": "Co tydzień · {day}",
+      "next": "Następny: {day}"
     }
   },
   "promptDemand": {

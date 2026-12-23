@@ -6118,7 +6118,7 @@
         "run frequency"
       ],
       "plan": "growth",
-      "updated": "2026-12-16",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -6126,7 +6126,7 @@
         },
         {
           "heading": "Choose the runs a day",
-          "text": "In **Tracked Prompts**, select prompts and click **Runs a day** in the bar above the table. Pick once, 2, 3 or 4 times a day; each choice shows its approximate start times in the brand's tracking time zone. The **Per day** column shows each prompt's runs, and you can show or hide it in **Columns**."
+          "text": "In **Tracked Prompts**, select prompts and click **Frequency** in the bar above the table, or pick **Frequency…** in a prompt's **⋯** menu. Pick daily, 2, 3 or 4 times a day; each choice shows its approximate start times in the brand's tracking time zone. The **Frequency** column shows each prompt's runs, and you can show or hide it in **Columns**."
         },
         {
           "heading": "How it counts on your plan",

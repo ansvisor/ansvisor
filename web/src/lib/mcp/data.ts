@@ -1,4 +1,5 @@
 import { createTranslator } from 'next-intl';
+import { DEFAULT_WEEKLY_DAY } from '@/lib/weekly-tracking';
 import messages from '../../../messages/en.json';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { readCitationList } from '@/lib/citations/aggregate-reads';
@@ -1086,6 +1087,10 @@ export interface PromptRow {
   models: string[];
   regions: string[];
   is_active: boolean;
+  /** How often it is asked (00659): 'daily', or 'weekly' on weekly_day. */
+  frequency: 'daily' | 'weekly';
+  /** A weekly prompt's ISO weekday (1 is Monday); null on a daily one. */
+  weekly_day: number | null;
   created_at: string;
 }
 
@@ -1156,8 +1161,8 @@ export async function promptsPageFor(
       .from('prompts')
       .select(
         lookup
-          ? 'id, text, topic_id, platforms, models, regions, is_active, created_at, prompt_sets!inner(brand_id, brands!inner(organization_id)), topics(name)'
-          : 'id, text, topic_id, platforms, models, regions, is_active, created_at, prompt_sets!inner(brand_id), topics(name)',
+          ? 'id, text, topic_id, platforms, models, regions, is_active, tracking_frequency, weekly_day, created_at, prompt_sets!inner(brand_id, brands!inner(organization_id)), topics(name)'
+          : 'id, text, topic_id, platforms, models, regions, is_active, tracking_frequency, weekly_day, created_at, prompt_sets!inner(brand_id), topics(name)',
         { count: 'exact', head },
       )
       .eq('prompt_sets.brand_id', params.brandId);
@@ -1197,6 +1202,8 @@ export async function promptsPageFor(
       models: string[] | null;
       regions: string[] | null;
       is_active: boolean;
+      tracking_frequency?: string | null;
+      weekly_day?: number | null;
       created_at: string;
       topics: Array<{ name: string }> | { name: string } | null;
     }> | null) ?? [];
@@ -1212,6 +1219,8 @@ export async function promptsPageFor(
       models: r.models ?? [],
       regions: r.regions ?? [],
       is_active: r.is_active,
+      frequency: r.tracking_frequency === 'weekly' ? ('weekly' as const) : ('daily' as const),
+      weekly_day: r.tracking_frequency === 'weekly' ? (r.weekly_day ?? DEFAULT_WEEKLY_DAY) : null,
       created_at: r.created_at,
     };
   });

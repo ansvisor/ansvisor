@@ -154,7 +154,8 @@
     "limit_check_failed": "Não foi possível verificar os locais de Prompt do seu plano. Tente de novo.",
     "too_many_prompts": "Importe no máximo {max, number} Prompts de cada vez.",
     "platforms_not_in_plan": "{platforms} não {count, plural, one {está} other {estão}} no seu plano. Adicione slots de plataforma em Configurações › Faturamento.",
-    "daily_runs_not_allowed": "{max, plural, one {Os Prompts do seu espaço de trabalho são executados uma vez por dia. Fale conosco para executá-los com mais frequência.} other {Os Prompts do seu espaço de trabalho podem ser executados no máximo # vezes por dia.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Os Prompts do seu espaço de trabalho são executados uma vez por dia. Fale conosco para executá-los com mais frequência.} other {Os Prompts do seu espaço de trabalho podem ser executados no máximo # vezes por dia.}}",
+    "weekly_not_allowed": "Seu plano não inclui monitoramento semanal. Mude para o Growth para rodar prompts semanalmente."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "Alterar tags exige um plano",
       "removeTags": "Remover tags exige um plano",
       "addActions": "Adicionar ações requer um plano",
-      "setDailyRuns": "Alterar as execuções por dia requer um plano"
+      "setFrequency": "Mudar a frequência exige um plano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} por mês, faturado anualmente",
@@ -19438,7 +19439,7 @@
         "runs": "Execuções",
         "added": "Adicionado",
         "lastRun": "Última execução",
-        "perDay": "Por dia"
+        "perDay": "Frequência"
       },
       "picker": {
         "button": "Colunas · {count}",
@@ -19481,7 +19482,7 @@
         "lastRun": "Quando este prompt foi verificado pela última vez.",
         "prompt": "O que as pessoas perguntam à IA.",
         "topic": "O assunto sobre o qual as pessoas perguntam à IA.",
-        "perDay": "Quantas vezes por dia este Prompt é perguntado em cada plataforma. Cada execução conta seus locais uma vez no seu plano."
+        "perDay": "Com que frequência este prompt é perguntado em cada plataforma: diariamente, mais de uma vez por dia ou semanalmente em um dia. Um prompt semanal conta 1/5 dos seus locais no seu plano."
       },
       "improving": {
         "label": "{code} · Otimizando",
@@ -20018,7 +20019,9 @@
         "viewAll": "Ver todas ({total})"
       },
       "dailyRuns": "{count}× por dia",
-      "dailyRunsTitle": "Perguntado {count} vezes por dia em cada plataforma. A visibilidade mostra a média do dia."
+      "dailyRunsTitle": "Perguntado {count} vezes por dia em cada plataforma. A visibilidade mostra a média do dia.",
+      "weekly": "Semanal · {day}",
+      "weeklyTitle": "Perguntado uma vez por semana em cada plataforma. Os gráficos mantêm a última resposta até a próxima execução."
     },
     "outcomes": {
       "volumes": {
@@ -20129,6 +20132,7 @@
       "label": "Ações para {prompt}",
       "pause": "Pausar rastreamento",
       "resume": "Retomar rastreamento",
+      "frequency": "Frequência…",
       "improve": "Melhorar posição…",
       "openSuggestion": "Abrir sugestão de conteúdo",
       "suggesting": "Escrevendo uma sugestão…",
@@ -20231,23 +20235,37 @@
       "share": "Participação:"
     },
     "dailyRuns": {
-      "title": "Execuções por dia",
-      "lead": "Quantas vezes por dia os Prompts selecionados são perguntados em cada plataforma. A visibilidade mostra a média do dia entre as execuções.",
       "selected": "{count, plural, one {# Prompt selecionado} other {# Prompts selecionados}}",
       "times": "{count, plural, one {Uma vez por dia} other {# vezes por dia}}",
       "default": "Padrão",
       "zone": "Horários de início aproximados em {zone}.",
       "utc": "Horários de início aproximados em UTC.",
       "usage": "Locais de Prompts",
-      "usageTip": "Cada execução conta os locais de um Prompt uma vez no seu plano. Prompts pausados não contam até serem retomados.",
       "usageLine": "{before} → {after} de {max}",
       "over": "Isso ultrapassa os locais de Prompts do seu plano. Escolha menos execuções ou pause alguns Prompts.",
-      "saved": "{count, plural, one {# Prompt agora é executado} other {# Prompts agora são executados}} {runs, plural, one {uma vez por dia} other {# vezes por dia}}.",
-      "saveFailed": "Não foi possível alterar as execuções por dia. Tente novamente.",
       "cancel": "Cancelar",
-      "save": "Salvar",
-      "cell": "{count}×",
-      "bulkButton": "Execuções por dia"
+      "save": "Salvar"
+    },
+    "frequency": {
+      "title": "Frequência de monitoramento",
+      "lead": "Com que frequência os prompts selecionados são perguntados em cada plataforma. Prompts semanais permitem que seu plano cubra muito mais prompts.",
+      "leadDaily": "Quantas vezes por dia os prompts selecionados são perguntados em cada plataforma. A visibilidade mostra a média do dia entre as execuções.",
+      "daily": "Diária",
+      "dailyHint": "todo dia · por volta das {time}",
+      "weekly": "Semanal",
+      "weeklyHint": "uma vez por semana · por volta das {time} em",
+      "weight": "conta 1/{divisor}",
+      "day": "Dia da semana",
+      "carry": "Os gráficos mantêm a última resposta de um prompt semanal até a próxima execução.",
+      "usageTip": "Um prompt diário conta seus locais uma vez por execução no seu plano; um prompt semanal conta 1/{divisor} deles. Prompts pausados não contam até serem retomados.",
+      "frees": "Libera {freed} · espaço para mais {daily} prompts diários ou {weekly} semanais.",
+      "savedDaily": "{count, plural, one {# prompt agora roda} other {# prompts agora rodam}} {runs, plural, one {diariamente} other {# vezes por dia}}.",
+      "savedWeekly": "{count, plural, one {# prompt agora roda} other {# prompts agora rodam}} semanalmente, às {day}.",
+      "saveFailed": "Não foi possível mudar a frequência desses prompts. Tente novamente.",
+      "bulkButton": "Frequência",
+      "cellDaily": "{count, plural, one {Diária} other {#× por dia}}",
+      "cellWeekly": "Semanal · {day}",
+      "next": "Próx.: {day}"
     }
   },
   "promptDemand": {

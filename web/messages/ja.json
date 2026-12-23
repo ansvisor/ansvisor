@@ -154,7 +154,8 @@
     "limit_check_failed": "プランの Prompt 地域数を確認できませんでした。もう一度お試しください。",
     "too_many_prompts": "一度にインポートできる Prompt は最大 {max, number} 件です。",
     "platforms_not_in_plan": "{platforms} はご利用のプランに含まれていません。設定 › 請求 でプラットフォームの slot を追加してください。",
-    "daily_runs_not_allowed": "{max, plural, one {ワークスペースのPromptは1日1回実行されます。より頻繁に実行するにはお問い合わせください。} other {ワークスペースのPromptは1日最大#回まで実行できます。}}"
+    "daily_runs_not_allowed": "{max, plural, one {ワークスペースのPromptは1日1回実行されます。より頻繁に実行するにはお問い合わせください。} other {ワークスペースのPromptは1日最大#回まで実行できます。}}",
+    "weekly_not_allowed": "ご利用のプランには週次トラッキングが含まれていません。Promptを毎週実行するにはGrowthにアップグレードしてください。"
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "タグの変更にはプランが必要です",
       "removeTags": "タグの削除にはプランが必要です",
       "addActions": "アクションの追加にはプランが必要です",
-      "setDailyRuns": "1日の実行回数の変更にはプランが必要です"
+      "setFrequency": "頻度を変更するにはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -19432,7 +19433,7 @@
         "runs": "実行回数",
         "added": "追加日時",
         "lastRun": "最終実行日時",
-        "perDay": "1日"
+        "perDay": "頻度"
       },
       "picker": {
         "button": "列 · {count}",
@@ -19475,7 +19476,7 @@
         "lastRun": "このPromptが最後に確認された日時です。",
         "prompt": "人々がAIに尋ねること。",
         "topic": "人々がAIに尋ねるテーマ。",
-        "perDay": "このPromptを各プラットフォームで1日に何回質問するか。各実行は、そのロケーションをプランで1回ずつカウントします。"
+        "perDay": "このPromptを各プラットフォームで質問する頻度：毎日、1日に複数回、または週1回の指定曜日。週次のPromptは、ロケーションの1/5としてプランにカウントされます。"
       },
       "improving": {
         "label": "{code} · 改善中",
@@ -20012,7 +20013,9 @@
         "viewAll": "すべて表示 ({total})"
       },
       "dailyRuns": "1日{count}回",
-      "dailyRunsTitle": "各プラットフォームで1日{count}回質問します。可視性にはその日の平均が表示されます。"
+      "dailyRunsTitle": "各プラットフォームで1日{count}回質問します。可視性にはその日の平均が表示されます。",
+      "weekly": "毎週 · {day}",
+      "weeklyTitle": "各プラットフォームで週1回質問されます。グラフでは次の実行まで最新の回答を保持します。"
     },
     "outcomes": {
       "volumes": {
@@ -20123,6 +20126,7 @@
       "label": "{prompt}の操作",
       "pause": "追跡を一時停止",
       "resume": "追跡を再開",
+      "frequency": "頻度…",
       "improve": "順位を改善…",
       "openSuggestion": "コンテンツ提案を開く",
       "suggesting": "提案を作成中…",
@@ -20225,23 +20229,37 @@
       "share": "シェア:"
     },
     "dailyRuns": {
-      "title": "1日の実行回数",
-      "lead": "選択したPromptを各プラットフォームで1日に何回質問するかを設定します。可視性には、その日の実行の平均が表示されます。",
       "selected": "{count, plural, other {#件のPromptを選択中}}",
       "times": "{count, plural, one {1日1回} other {1日#回}}",
       "default": "デフォルト",
       "zone": "おおよその開始時刻（{zone}）。",
       "utc": "おおよその開始時刻（UTC）。",
       "usage": "Promptロケーション",
-      "usageTip": "各実行は、Promptのロケーションをプランで1回ずつカウントします。一時停止中のPromptは再開するまでカウントされません。",
       "usageLine": "{before} → {after} / {max}",
       "over": "プランのPromptロケーション枠を超えています。実行回数を減らすか、一部のPromptを一時停止してください。",
-      "saved": "{count, plural, other {#件のPrompt}}を{runs, plural, one {1日1回} other {1日#回}}実行するよう変更しました。",
-      "saveFailed": "1日の実行回数を変更できませんでした。もう一度お試しください。",
       "cancel": "キャンセル",
-      "save": "保存",
-      "cell": "{count}×",
-      "bulkButton": "1日の実行回数"
+      "save": "保存"
+    },
+    "frequency": {
+      "title": "トラッキング頻度",
+      "lead": "選択したPromptを各プラットフォームでどのくらいの頻度で質問するか。週次のPromptなら、プランでずっと多くのPromptをカバーできます。",
+      "leadDaily": "選択したPromptを各プラットフォームで1日に何回質問するか。可視性は実行全体の1日の平均を表示します。",
+      "daily": "毎日",
+      "dailyHint": "毎日 · {time}頃",
+      "weekly": "毎週",
+      "weeklyHint": "週1回 · {time}頃、曜日：",
+      "weight": "1/{divisor}としてカウント",
+      "day": "曜日",
+      "carry": "グラフでは、週次Promptの最新の回答を次の実行まで保持します。",
+      "usageTip": "毎日のPromptは実行ごとにロケーションを1回ずつプランにカウントします。週次のPromptはその1/{divisor}をカウントします。一時停止中のPromptは再開するまでカウントされません。",
+      "frees": "{freed}を解放 · 毎日のPromptをあと{daily}件、または週次のPromptをあと{weekly}件追加できます。",
+      "savedDaily": "{count, plural, other {#件のPrompt}}を{runs, plural, one {毎日} other {1日#回}}実行するよう変更しました。",
+      "savedWeekly": "{count, plural, other {#件のPrompt}}を毎週{day}に実行するよう変更しました。",
+      "saveFailed": "これらのPromptの頻度を変更できませんでした。もう一度お試しください。",
+      "bulkButton": "頻度",
+      "cellDaily": "{count, plural, one {毎日} other {1日#回}}",
+      "cellWeekly": "毎週 · {day}",
+      "next": "次回：{day}"
     }
   },
   "promptDemand": {

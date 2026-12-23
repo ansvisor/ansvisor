@@ -154,7 +154,8 @@
     "limit_check_failed": "요금제의 Prompt 위치를 확인하지 못했습니다. 다시 시도하세요.",
     "too_many_prompts": "한 번에 최대 {max, number}개의 Prompt를 가져오세요.",
     "platforms_not_in_plan": "{platforms}은(는) 요금제에 포함되어 있지 않습니다. 설정 › 결제에서 플랫폼 slot을 추가하세요.",
-    "daily_runs_not_allowed": "{max, plural, one {워크스페이스의 Prompt는 하루 1회 실행됩니다. 더 자주 실행하려면 문의해 주세요.} other {워크스페이스의 Prompt는 하루 최대 #회까지 실행할 수 있습니다.}}"
+    "daily_runs_not_allowed": "{max, plural, one {워크스페이스의 Prompt는 하루 1회 실행됩니다. 더 자주 실행하려면 문의해 주세요.} other {워크스페이스의 Prompt는 하루 최대 #회까지 실행할 수 있습니다.}}",
+    "weekly_not_allowed": "현재 플랜에는 주간 추적이 포함되어 있지 않습니다. Prompt를 매주 실행하려면 Growth로 업그레이드하세요."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "태그를 변경하려면 플랜이 필요합니다",
       "removeTags": "태그를 삭제하려면 플랜이 필요합니다",
       "addActions": "액션을 추가하려면 요금제가 필요합니다",
-      "setDailyRuns": "하루 실행 횟수를 변경하려면 요금제가 필요합니다"
+      "setFrequency": "빈도를 변경하려면 플랜이 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -19408,7 +19409,7 @@
         "runs": "실행 수",
         "added": "추가됨",
         "lastRun": "최근 실행",
-        "perDay": "하루"
+        "perDay": "빈도"
       },
       "picker": {
         "button": "열 · {count}",
@@ -19451,7 +19452,7 @@
         "lastRun": "이 프롬프트가 마지막으로 확인된 시점입니다.",
         "prompt": "사람들이 AI에게 묻는 것.",
         "topic": "사람들이 AI에게 묻는 주제.",
-        "perDay": "이 Prompt를 각 플랫폼에서 하루에 몇 번 질문하는지입니다. 각 실행은 위치를 요금제에서 한 번씩 계산합니다."
+        "perDay": "이 Prompt를 각 플랫폼에서 질문하는 빈도: 매일, 하루 여러 번, 또는 주 1회 지정한 요일. 주간 Prompt는 플랜에서 위치의 1/5로 계산됩니다."
       },
       "improving": {
         "label": "{code} · 개선 중",
@@ -19988,7 +19989,9 @@
         "viewAll": "모두 보기 ({total})"
       },
       "dailyRuns": "하루 {count}회",
-      "dailyRunsTitle": "각 플랫폼에서 하루 {count}회 질문합니다. 가시성에는 그날의 평균이 표시됩니다."
+      "dailyRunsTitle": "각 플랫폼에서 하루 {count}회 질문합니다. 가시성에는 그날의 평균이 표시됩니다.",
+      "weekly": "매주 · {day}",
+      "weeklyTitle": "각 플랫폼에서 주 1회 질문합니다. 차트는 다음 실행 때까지 최신 답변을 유지합니다."
     },
     "outcomes": {
       "volumes": {
@@ -20099,6 +20102,7 @@
       "label": "{prompt} 작업",
       "pause": "추적 일시 중지",
       "resume": "추적 재개",
+      "frequency": "빈도…",
       "improve": "순위 개선…",
       "openSuggestion": "콘텐츠 추천 열기",
       "suggesting": "추천 작성 중…",
@@ -20201,23 +20205,37 @@
       "share": "점유율:"
     },
     "dailyRuns": {
-      "title": "하루 실행 횟수",
-      "lead": "선택한 Prompt를 각 플랫폼에서 하루에 몇 번 질문할지 설정합니다. 가시성에는 그날 실행의 평균이 표시됩니다.",
       "selected": "{count, plural, other {Prompt #개 선택됨}}",
       "times": "{count, plural, one {하루 1회} other {하루 #회}}",
       "default": "기본값",
       "zone": "대략적인 시작 시간({zone}).",
       "utc": "대략적인 시작 시간(UTC).",
       "usage": "Prompt 위치",
-      "usageTip": "각 실행은 Prompt의 위치를 요금제에서 한 번씩 계산합니다. 일시중지된 Prompt는 재개될 때까지 계산되지 않습니다.",
       "usageLine": "{before} → {after} / {max}",
       "over": "요금제의 Prompt 위치 한도를 초과합니다. 실행 횟수를 줄이거나 일부 Prompt를 일시중지하세요.",
-      "saved": "Prompt {count, plural, other {#개}}가 이제 {runs, plural, one {하루 1회} other {하루 #회}} 실행됩니다.",
-      "saveFailed": "하루 실행 횟수를 변경하지 못했습니다. 다시 시도해 주세요.",
       "cancel": "취소",
-      "save": "저장",
-      "cell": "{count}×",
-      "bulkButton": "하루 실행 횟수"
+      "save": "저장"
+    },
+    "frequency": {
+      "title": "추적 빈도",
+      "lead": "선택한 Prompt를 각 플랫폼에서 얼마나 자주 질문할지 정합니다. 주간 Prompt를 쓰면 플랜으로 훨씬 더 많은 Prompt를 다룰 수 있습니다.",
+      "leadDaily": "선택한 Prompt를 각 플랫폼에서 하루에 몇 번 질문할지 정합니다. 가시성은 실행 전체의 하루 평균을 보여 줍니다.",
+      "daily": "매일",
+      "dailyHint": "매일 · {time}경",
+      "weekly": "매주",
+      "weeklyHint": "주 1회 · {time}경, 요일:",
+      "weight": "1/{divisor}로 계산",
+      "day": "요일",
+      "carry": "차트는 주간 Prompt의 최신 답변을 다음 실행 때까지 유지합니다.",
+      "usageTip": "일간 Prompt는 실행마다 위치를 플랜에서 한 번씩 계산하고, 주간 Prompt는 그중 1/{divisor}를 계산합니다. 일시 중지된 Prompt는 다시 시작할 때까지 계산되지 않습니다.",
+      "frees": "{freed}개 확보 · 일간 Prompt {daily}개 또는 주간 Prompt {weekly}개를 더 추가할 수 있습니다.",
+      "savedDaily": "Prompt {count, plural, other {#개}}가 이제 {runs, plural, one {매일} other {하루 #회}} 실행됩니다.",
+      "savedWeekly": "Prompt {count, plural, other {#개}}가 이제 매주 {day}에 실행됩니다.",
+      "saveFailed": "이 Prompt의 빈도를 변경하지 못했습니다. 다시 시도해 주세요.",
+      "bulkButton": "빈도",
+      "cellDaily": "{count, plural, one {매일} other {하루 #회}}",
+      "cellWeekly": "매주 · {day}",
+      "next": "다음: {day}"
     }
   },
   "promptDemand": {

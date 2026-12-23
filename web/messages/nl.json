@@ -154,7 +154,8 @@
     "limit_check_failed": "De Prompt-locaties van uw abonnement konden niet worden gecontroleerd. Probeer het opnieuw.",
     "too_many_prompts": "Importeer maximaal {max, number} Prompts tegelijk.",
     "platforms_not_in_plan": "{platforms} {count, plural, one {zit} other {zitten}} niet in uw abonnement. Voeg platform-slots toe via Instellingen › Facturatie.",
-    "daily_runs_not_allowed": "{max, plural, one {De Prompts van uw werkruimte lopen één keer per dag. Neem contact met ons op om ze vaker te laten lopen.} other {De Prompts van uw werkruimte kunnen maximaal # keer per dag lopen.}}"
+    "daily_runs_not_allowed": "{max, plural, one {De Prompts van uw werkruimte lopen één keer per dag. Neem contact met ons op om ze vaker te laten lopen.} other {De Prompts van uw werkruimte kunnen maximaal # keer per dag lopen.}}",
+    "weekly_not_allowed": "Je abonnement bevat geen wekelijkse tracking. Stap over op Growth om prompts wekelijks te laten draaien."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "Voor het wijzigen van tags is een abonnement vereist",
       "removeTags": "Voor het verwijderen van tags is een abonnement vereist",
       "addActions": "Acties toevoegen vereist een abonnement",
-      "setDailyRuns": "Runs per dag wijzigen vereist een abonnement"
+      "setFrequency": "Voor het wijzigen van de frequentie is een abonnement nodig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -19433,7 +19434,7 @@
         "runs": "Runs",
         "added": "Toegevoegd",
         "lastRun": "Laatste run",
-        "perDay": "Per dag"
+        "perDay": "Frequentie"
       },
       "picker": {
         "button": "Kolommen · {count}",
@@ -19476,7 +19477,7 @@
         "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd.",
         "prompt": "Wat mensen aan AI vragen.",
         "topic": "Het onderwerp waarover mensen AI vragen stellen.",
-        "perDay": "Hoe vaak per dag deze Prompt op elk platform wordt gesteld. Elke run telt zijn locaties één keer mee in uw abonnement."
+        "perDay": "Hoe vaak deze prompt op elk platform wordt gesteld: dagelijks, meerdere keren per dag of wekelijks op één dag. Een wekelijkse prompt telt 1/5 van zijn locaties in je abonnement."
       },
       "improving": {
         "label": "{code} · Verbeteren",
@@ -20013,7 +20014,9 @@
         "viewAll": "Alle {total} bekijken"
       },
       "dailyRuns": "{count}× per dag",
-      "dailyRunsTitle": "Wordt {count} keer per dag op elk platform gesteld. Zichtbaarheid toont het daggemiddelde."
+      "dailyRunsTitle": "Wordt {count} keer per dag op elk platform gesteld. Zichtbaarheid toont het daggemiddelde.",
+      "weekly": "Wekelijks · {day}",
+      "weeklyTitle": "Wordt eens per week op elk platform gesteld. Grafieken bewaren het laatste antwoord tot de volgende run."
     },
     "outcomes": {
       "volumes": {
@@ -20124,6 +20127,7 @@
       "label": "Acties voor {prompt}",
       "pause": "Tracking pauzeren",
       "resume": "Tracking hervatten",
+      "frequency": "Frequentie…",
       "improve": "Positie verbeteren…",
       "openSuggestion": "Contentsuggestie openen",
       "suggesting": "Suggestie schrijven…",
@@ -20226,23 +20230,37 @@
       "share": "Aandeel:"
     },
     "dailyRuns": {
-      "title": "Runs per dag",
-      "lead": "Hoe vaak per dag de geselecteerde Prompts op elk platform worden gesteld. Zichtbaarheid toont het daggemiddelde over de runs.",
       "selected": "{count, plural, one {# Prompt geselecteerd} other {# Prompts geselecteerd}}",
       "times": "{count, plural, one {Eén keer per dag} other {# keer per dag}}",
       "default": "Standaard",
       "zone": "Geschatte starttijden in {zone}.",
       "utc": "Geschatte starttijden in UTC.",
       "usage": "Prompt-locaties",
-      "usageTip": "Elke run telt de locaties van een Prompt één keer mee in uw abonnement. Gepauzeerde Prompts tellen pas mee als ze worden hervat.",
       "usageLine": "{before} → {after} van {max}",
       "over": "Dat is meer dan de Prompt-locaties van uw abonnement. Kies minder runs of pauzeer enkele Prompts.",
-      "saved": "{count, plural, one {# Prompt loopt nu} other {# Prompts lopen nu}} {runs, plural, one {één keer per dag} other {# keer per dag}}.",
-      "saveFailed": "De runs per dag konden niet worden gewijzigd. Probeer het opnieuw.",
       "cancel": "Annuleren",
-      "save": "Opslaan",
-      "cell": "{count}×",
-      "bulkButton": "Runs per dag"
+      "save": "Opslaan"
+    },
+    "frequency": {
+      "title": "Trackingfrequentie",
+      "lead": "Hoe vaak de geselecteerde prompts op elk platform worden gesteld. Met wekelijkse prompts dekt je abonnement veel meer prompts.",
+      "leadDaily": "Hoe vaak per dag de geselecteerde prompts op elk platform worden gesteld. Zichtbaarheid toont het daggemiddelde over de runs.",
+      "daily": "Dagelijks",
+      "dailyHint": "elke dag · rond {time}",
+      "weekly": "Wekelijks",
+      "weeklyHint": "eens per week · rond {time} op",
+      "weight": "telt 1/{divisor}",
+      "day": "Dag van de week",
+      "carry": "Grafieken bewaren het laatste antwoord van een wekelijkse prompt tot de volgende run.",
+      "usageTip": "Een dagelijkse prompt telt zijn locaties één keer per run in je abonnement; een wekelijkse prompt telt er 1/{divisor} van. Gepauzeerde prompts tellen pas weer mee als ze worden hervat.",
+      "frees": "Maakt {freed} vrij · ruimte voor nog {daily} dagelijkse of {weekly} wekelijkse prompts.",
+      "savedDaily": "{count, plural, one {# prompt draait} other {# prompts draaien}} nu {runs, plural, one {dagelijks} other {# keer per dag}}.",
+      "savedWeekly": "{count, plural, one {# prompt draait} other {# prompts draaien}} nu wekelijks, op {day}.",
+      "saveFailed": "De frequentie van deze prompts kon niet worden gewijzigd. Probeer het opnieuw.",
+      "bulkButton": "Frequentie",
+      "cellDaily": "{count, plural, one {Dagelijks} other {#× per dag}}",
+      "cellWeekly": "Wekelijks · {day}",
+      "next": "Volgende: {day}"
     }
   },
   "promptDemand": {

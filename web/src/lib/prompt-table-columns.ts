@@ -21,7 +21,7 @@ export const PROMPT_COLUMNS = [
   'volume',
   'competition',
   'runs',
-  // Runs a day (00638): shown only where the workspace may have more than one.
+  // Frequency (00638, 00659): shown only where the workspace may run prompts more than once a day or weekly.
   'perDay',
   'added',
   'lastRun',

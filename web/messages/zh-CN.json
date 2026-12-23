@@ -154,7 +154,8 @@
     "limit_check_failed": "无法检查你套餐的 Prompt 地区数。请重试。",
     "too_many_prompts": "每次最多导入 {max, number} 个 Prompt。",
     "platforms_not_in_plan": "{platforms} 不在你的套餐中。请在 设置 › 账单 中添加平台 slot。",
-    "daily_runs_not_allowed": "{max, plural, one {您工作区的 Prompt 每天运行 1 次。如需更频繁运行,请联系我们。} other {您工作区的 Prompt 每天最多可运行 # 次。}}"
+    "daily_runs_not_allowed": "{max, plural, one {您工作区的 Prompt 每天运行 1 次。如需更频繁运行,请联系我们。} other {您工作区的 Prompt 每天最多可运行 # 次。}}",
+    "weekly_not_allowed": "您的套餐不包含每周追踪。升级到 Growth 即可每周运行 Prompt。"
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "更改标签需要订阅方案",
       "removeTags": "移除标签需要订阅方案",
       "addActions": "添加操作需要订阅方案",
-      "setDailyRuns": "更改每日运行次数需要有效方案"
+      "setFrequency": "更改频率需要套餐"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -19381,7 +19382,7 @@
         "runs": "运行次数",
         "added": "添加时间",
         "lastRun": "上次运行",
-        "perDay": "每天"
+        "perDay": "频率"
       },
       "picker": {
         "button": "列 · {count}",
@@ -19424,7 +19425,7 @@
         "lastRun": "此 Prompt 上次检查的时间。",
         "prompt": "人们向 AI 提出的问题。",
         "topic": "人们向 AI 询问的主题。",
-        "perDay": "此 Prompt 每天在每个平台上被提问的次数。每次运行都会在您的套餐中将其位置计算一次。"
+        "perDay": "此 Prompt 在每个平台上被提问的频率：每天、每天多次，或每周固定一天。每周 Prompt 在套餐中按其位置的 1/5 计算。"
       },
       "improving": {
         "label": "{code} · 优化中",
@@ -19961,7 +19962,9 @@
         "viewAll": "查看全部 {total} 个"
       },
       "dailyRuns": "每天 {count}×",
-      "dailyRunsTitle": "每天在每个平台上提问 {count} 次。可见度显示当天的平均值。"
+      "dailyRunsTitle": "每天在每个平台上提问 {count} 次。可见度显示当天的平均值。",
+      "weekly": "每周 · {day}",
+      "weeklyTitle": "在每个平台上每周提问一次。图表会保留最新回答，直到下次运行。"
     },
     "outcomes": {
       "volumes": {
@@ -20072,6 +20075,7 @@
       "label": "{prompt}的操作",
       "pause": "暂停追踪",
       "resume": "恢复追踪",
+      "frequency": "频率…",
       "improve": "提升排名…",
       "openSuggestion": "打开内容建议",
       "suggesting": "正在撰写建议…",
@@ -20174,23 +20178,37 @@
       "share": "占比："
     },
     "dailyRuns": {
-      "title": "每日运行次数",
-      "lead": "所选 Prompt 每天在每个平台上被提问的次数。可见度显示当天各次运行的平均值。",
       "selected": "{count, plural, other {已选择 # 个 Prompt}}",
       "times": "{count, plural, one {每天 1 次} other {每天 # 次}}",
       "default": "默认",
       "zone": "大致开始时间（{zone}）。",
       "utc": "大致开始时间（UTC）。",
       "usage": "Prompt 位置",
-      "usageTip": "每次运行都会在您的套餐中将 Prompt 的位置计算一次。已暂停的 Prompt 在恢复前不计入。",
       "usageLine": "{before} → {after} / {max}",
       "over": "这超出了您套餐的 Prompt 位置额度。请选择更少的运行次数或暂停部分 Prompt。",
-      "saved": "{count, plural, other {# 个 Prompt}}现在{runs, plural, one {每天运行 1 次} other {每天运行 # 次}}。",
-      "saveFailed": "无法更改每日运行次数。请重试。",
       "cancel": "取消",
-      "save": "保存",
-      "cell": "{count}×",
-      "bulkButton": "每日运行次数"
+      "save": "保存"
+    },
+    "frequency": {
+      "title": "追踪频率",
+      "lead": "所选 Prompt 在每个平台上被提问的频率。每周 Prompt 能让您的套餐覆盖更多 Prompt。",
+      "leadDaily": "所选 Prompt 每天在每个平台上被提问的次数。可见度显示当天各次运行的平均值。",
+      "daily": "每天",
+      "dailyHint": "每天 · 约 {time}",
+      "weekly": "每周",
+      "weeklyHint": "每周一次 · 约 {time}，日期：",
+      "weight": "按 1/{divisor} 计算",
+      "day": "星期",
+      "carry": "图表会保留每周 Prompt 的最新回答，直到下次运行。",
+      "usageTip": "每日 Prompt 的每次运行都会在套餐中按其位置计算一次；每周 Prompt 只计算其中的 1/{divisor}。已暂停的 Prompt 在恢复前不计算。",
+      "frees": "释放 {freed} 个 · 还可再添加 {daily} 个每日 Prompt 或 {weekly} 个每周 Prompt。",
+      "savedDaily": "{count, plural, other {# 个 Prompt}}现在{runs, plural, one {每天运行} other {每天运行 # 次}}。",
+      "savedWeekly": "{count, plural, other {# 个 Prompt}}现在每周{day}运行。",
+      "saveFailed": "无法更改这些 Prompt 的频率。请重试。",
+      "bulkButton": "频率",
+      "cellDaily": "{count, plural, one {每天} other {每天 # 次}}",
+      "cellWeekly": "每周 · {day}",
+      "next": "下次：{day}"
     }
   },
   "promptDemand": {

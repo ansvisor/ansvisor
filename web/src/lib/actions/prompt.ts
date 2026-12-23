@@ -28,6 +28,13 @@ import { DEFAULT_PROMPT_RANGE_DAYS, PROMPT_SCRAPERS } from '@/config/prompt-opti
 import { PROMPT_DELETE_BATCH } from '@/lib/prompt-bulk-actions';
 import { isValidLocation } from '@/lib/region';
 import { effectiveMaxDailyRuns, isDailyRuns } from '@/lib/daily-runs';
+import {
+  DEFAULT_WEEKLY_DAY,
+  isWeeklyDay,
+  toWeeklyTrackingOverride,
+  weeklyTrackingAllowed,
+  type WeeklyTrackingOverride,
+} from '@/lib/weekly-tracking';
 import { createLimiter } from '@/lib/limiter';
 import {
   MATRIX_READS_AT_ONCE,
@@ -118,6 +125,13 @@ function mapPromptRow(row: Record<string, unknown>): Prompt {
     ...(typeof row.daily_runs === 'number' && row.daily_runs > 1
       ? { dailyRuns: row.daily_runs }
       : {}),
+    // Only a weekly one (00659) carries its frequency and day.
+    ...(row.tracking_frequency === 'weekly'
+      ? {
+          trackingFrequency: 'weekly' as const,
+          weeklyDay: isWeeklyDay(row.weekly_day) ? row.weekly_day : DEFAULT_WEEKLY_DAY,
+        }
+      : {}),
   };
 }
 
@@ -176,7 +190,9 @@ export type PromptErrorCode =
   | 'limit_check_failed'
   | 'too_many_prompts'
   // More runs a day than the workspace may have (00638).
-  | 'daily_runs_not_allowed';
+  | 'daily_runs_not_allowed'
+  // Weekly tracking on a workspace without it (00659).
+  | 'weekly_not_allowed';
 
 /** The figures and names a refusal's words carry. */
 export type PromptErrorValues = Record<string, string | number>;
@@ -983,15 +999,21 @@ export interface LocationQuota {
    * getLocationQuota.
    */
   maxDailyRuns?: number;
+  /**
+   * Whether the workspace's prompts may run weekly (00659): its plan, or
+   * Ansvisor staff's override. Set by getLocationQuota.
+   */
+  weeklyTracking?: boolean;
 }
 
 export async function getLocationQuota(brandId: string): Promise<LocationQuota> {
   const supabase = await createClient();
   const { organizationId: orgId, region } = await getBrandContext(supabase, brandId);
-  const [plan, usage, maxDailyRuns] = await Promise.all([
+  const [plan, usage, maxDailyRuns, weeklyOverride] = await Promise.all([
     getOrgPlan(orgId),
     getOrgLocationUsage(supabase, orgId),
     orgDailyRunsAllowance(supabase, orgId),
+    orgWeeklyOverride(supabase, orgId),
   ]);
   return {
     maxPrompts: plan.limits.maxPrompts,
@@ -1000,6 +1022,7 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
     planName: plan.name,
     region,
     maxDailyRuns: effectiveMaxDailyRuns(plan.id, maxDailyRuns),
+    weeklyTracking: weeklyTrackingAllowed(plan, weeklyOverride),
   };
 }
 
@@ -1634,6 +1657,19 @@ async function orgDailyRunsAllowance(
   return isDailyRuns(value) ? value : 1;
 }
 
+/** Staff's weekly tracking override (organizations.weekly_tracking, 00659); null when unreadable. */
+async function orgWeeklyOverride(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  organizationId: string,
+): Promise<WeeklyTrackingOverride> {
+  const { data } = await supabase
+    .from('organizations')
+    .select('weekly_tracking')
+    .eq('id', organizationId)
+    .maybeSingle();
+  return toWeeklyTrackingOverride((data as { weekly_tracking?: unknown } | null)?.weekly_tracking);
+}
+
 export type SetPromptsDailyRunsResult =
   | { updated: number }
   | {
@@ -1745,6 +1781,152 @@ export async function setPromptsDailyRuns(
     const { data, error } = await supabase
       .from('prompts')
       .update({ daily_runs: runs })
+      .in(
+        'id',
+        changing.slice(i, i + BULK_LOCATION_READ_CHUNK).map((row) => row.id),
+      )
+      .select('id');
+    if (error) return { error: error.message };
+    updated += data?.length ?? 0;
+  }
+  return { updated };
+}
+
+/** How often prompts are asked (00638, 00659): daily (1 to 4 runs) or weekly on a day. */
+export type PromptFrequencyChoice =
+  | { frequency: 'daily'; runs?: number }
+  | { frequency: 'weekly'; weeklyDay: number };
+
+export type SetPromptsFrequencyResult = SetPromptsDailyRunsResult;
+
+/**
+ * How often these prompts are asked, from the Tracked Prompts Frequency
+ * dialog: daily, 1 to what staff allowed the workspace runs a day (00638),
+ * or weekly on one ISO weekday (00659), which only a workspace with weekly
+ * tracking may choose (its plan or staff's override). A weekly prompt runs
+ * once on its day and counts a fifth of its locations, so moving prompts to
+ * weekly frees room on the plan and moving them back takes it: that is
+ * metered like adding locations, and nothing is written when the plan has
+ * no room. Paused prompts take no room until resumed. One write per chunk
+ * sets frequency, runs and day together (prompts_weekly_one_run). RLS
+ * decides which prompts the caller may change. Errors come back as values.
+ */
+export async function setPromptsFrequency(
+  promptIds: string[],
+  choice: PromptFrequencyChoice,
+): Promise<SetPromptsFrequencyResult> {
+  await assertWritable();
+  const ids = [...new Set(promptIds)].filter(Boolean);
+  const weekly = choice?.frequency === 'weekly';
+  if (weekly ? !isWeeklyDay(choice.weeklyDay) : choice?.frequency !== 'daily') {
+    return { error: 'Choose daily or a day of the week.', code: 'weekly_not_allowed' };
+  }
+  const runs = weekly ? 1 : (choice.runs ?? 1);
+  if (!isDailyRuns(runs)) {
+    return {
+      error: 'Runs a day must be 1 to 4.',
+      code: 'daily_runs_not_allowed',
+      values: { max: 4 },
+    };
+  }
+  const day = weekly ? choice.weeklyDay : null;
+  if (ids.length === 0) return { error: 'Select at least one prompt.', code: 'no_prompt' };
+  const supabase = await createClient();
+
+  const rows: {
+    id: string;
+    regions: string[];
+    dailyRuns: number;
+    weekly: boolean;
+    weeklyDay: number;
+    isActive: boolean;
+    orgId: string;
+  }[] = [];
+  for (let i = 0; i < ids.length; i += BULK_LOCATION_READ_CHUNK) {
+    const { data, error } = await supabase
+      .from('prompts')
+      .select(
+        'id, regions, daily_runs, tracking_frequency, weekly_day, is_active, prompt_sets!inner(brands!inner(organization_id))',
+      )
+      .in('id', ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
+    if (error) return { error: error.message };
+    for (const row of data ?? []) {
+      const orgId = (row.prompt_sets as unknown as { brands: { organization_id: string } } | null)
+        ?.brands?.organization_id;
+      if (!orgId) continue;
+      rows.push({
+        id: row.id as string,
+        regions: (row.regions as string[] | null) ?? [],
+        dailyRuns: (row.daily_runs as number | null) ?? 1,
+        weekly: row.tracking_frequency === 'weekly',
+        weeklyDay: isWeeklyDay(row.weekly_day) ? row.weekly_day : DEFAULT_WEEKLY_DAY,
+        isActive: row.is_active !== false,
+        orgId,
+      });
+    }
+  }
+  const orgIds = new Set(rows.map((row) => row.orgId));
+  if (rows.length === 0 || orgIds.size !== 1) {
+    return { error: 'None of the selected prompts are available.', code: 'prompts_unavailable' };
+  }
+  const [orgId] = orgIds;
+  const changing = rows.filter((row) =>
+    weekly ? !row.weekly || row.weeklyDay !== day : row.weekly || row.dailyRuns !== runs,
+  );
+  if (changing.length === 0) return { updated: 0 };
+
+  const [plan, allowance, override] = await Promise.all([
+    getOrgPlan(orgId),
+    orgDailyRunsAllowance(supabase, orgId),
+    orgWeeklyOverride(supabase, orgId),
+  ]);
+  const allowed = weeklyTrackingAllowed(plan, override);
+  if (weekly && !allowed) {
+    return {
+      error: "Your workspace's plan doesn't include weekly tracking.",
+      code: 'weekly_not_allowed',
+    };
+  }
+  const most = effectiveMaxDailyRuns(plan.id, allowance);
+  if (runs > most) {
+    return {
+      error: `Your workspace's prompts can run at most ${most} ${most === 1 ? 'time' : 'times'} a day.`,
+      code: 'daily_runs_not_allowed',
+      values: { max: most },
+    };
+  }
+
+  // A weekly prompt counts a fifth only where the workspace has weekly
+  // tracking; elsewhere it already counts as daily.
+  const nextFrequency = weekly ? 'weekly' : 'daily';
+  const adding = changing
+    .filter((row) => row.isActive)
+    .reduce(
+      (sum, row) =>
+        sum +
+        promptLocationCount(row.regions, runs, nextFrequency) -
+        promptLocationCount(row.regions, row.dailyRuns, row.weekly && allowed ? 'weekly' : 'daily'),
+      0,
+    );
+  if (adding > 0) {
+    let limitError: string | null;
+    try {
+      const usage = await getOrgLocationUsage(supabase, orgId);
+      limitError = locationLimitMessage(plan, usage.total, adding);
+    } catch {
+      return { error: 'Could not check your plan. Try again.', code: 'limit_check_failed' };
+    }
+    if (limitError) return { error: limitError, code: 'plan_limit', limit: 'locations' };
+  }
+
+  const columns = weekly
+    ? { tracking_frequency: 'weekly', daily_runs: 1, weekly_day: day as number }
+    : { tracking_frequency: 'daily', daily_runs: runs };
+  let updated = 0;
+  for (let i = 0; i < changing.length; i += BULK_LOCATION_READ_CHUNK) {
+    const { data, error } = await supabase
+      .from('prompts')
+      .update(columns)
       .in(
         'id',
         changing.slice(i, i + BULK_LOCATION_READ_CHUNK).map((row) => row.id),

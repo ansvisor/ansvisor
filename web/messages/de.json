@@ -154,7 +154,8 @@
     "limit_check_failed": "Die Prompt-Standorte Ihres Plans konnten nicht geprüft werden. Versuchen Sie es erneut.",
     "too_many_prompts": "Importieren Sie höchstens {max, number} Prompts auf einmal.",
     "platforms_not_in_plan": "{platforms} {count, plural, one {ist} other {sind}} nicht in Ihrem Plan. Fügen Sie Plattform-Slots unter Einstellungen › Abrechnung hinzu.",
-    "daily_runs_not_allowed": "{max, plural, one {Die Prompts Ihres Workspaces laufen einmal am Tag. Kontaktieren Sie uns für häufigere Abfragen.} other {Die Prompts Ihres Workspaces können höchstens # Mal am Tag laufen.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Die Prompts Ihres Workspaces laufen einmal am Tag. Kontaktieren Sie uns für häufigere Abfragen.} other {Die Prompts Ihres Workspaces können höchstens # Mal am Tag laufen.}}",
+    "weekly_not_allowed": "Ihr Plan enthält kein wöchentliches Tracking. Wechseln Sie zu Growth, um Prompts wöchentlich auszuführen."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "Das Ändern von Tags erfordert ein Abo",
       "removeTags": "Das Entfernen von Tags erfordert ein Abo",
       "addActions": "Aktionen hinzufügen erfordert einen Plan",
-      "setDailyRuns": "Das Ändern der Abfragen pro Tag erfordert einen Plan"
+      "setFrequency": "Zum Ändern der Häufigkeit ist ein Plan nötig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -19443,7 +19444,7 @@
         "runs": "Durchläufe",
         "added": "Hinzugefügt",
         "lastRun": "Letzter Durchlauf",
-        "perDay": "Pro Tag"
+        "perDay": "Häufigkeit"
       },
       "picker": {
         "button": "Spalten · {count}",
@@ -19486,7 +19487,7 @@
         "lastRun": "Wann dieser Prompt zuletzt überprüft wurde.",
         "prompt": "Was Menschen KI fragen.",
         "topic": "Worüber Menschen KI fragen.",
-        "perDay": "Wie oft am Tag dieser Prompt auf jeder Plattform gestellt wird. Jede Abfrage zählt seine Standorte einmal in Ihrem Tarif."
+        "perDay": "Wie oft dieser Prompt auf jeder Plattform gestellt wird: täglich, mehrmals am Tag oder wöchentlich an einem Tag. Ein wöchentlicher Prompt zählt 1/5 seiner Standorte in Ihrem Plan."
       },
       "improving": {
         "label": "{code} · Verbessern",
@@ -20023,7 +20024,9 @@
         "viewAll": "Alle {total} anzeigen"
       },
       "dailyRuns": "{count}× am Tag",
-      "dailyRunsTitle": "Wird auf jeder Plattform {count} Mal am Tag gestellt. Die Sichtbarkeit zeigt den Tagesdurchschnitt."
+      "dailyRunsTitle": "Wird auf jeder Plattform {count} Mal am Tag gestellt. Die Sichtbarkeit zeigt den Tagesdurchschnitt.",
+      "weekly": "Wöchentlich · {day}",
+      "weeklyTitle": "Wird auf jeder Plattform einmal pro Woche gestellt. Diagramme behalten die letzte Antwort bis zum nächsten Lauf."
     },
     "outcomes": {
       "volumes": {
@@ -20134,6 +20137,7 @@
       "label": "Aktionen für {prompt}",
       "pause": "Tracking pausieren",
       "resume": "Tracking fortsetzen",
+      "frequency": "Häufigkeit…",
       "improve": "Position verbessern…",
       "openSuggestion": "Inhaltsvorschlag öffnen",
       "suggesting": "Vorschlag wird geschrieben…",
@@ -20236,23 +20240,37 @@
       "share": "Anteil:"
     },
     "dailyRuns": {
-      "title": "Abfragen pro Tag",
-      "lead": "Wie oft am Tag die ausgewählten Prompts auf jeder Plattform gestellt werden. Die Sichtbarkeit zeigt den Tagesdurchschnitt aller Abfragen.",
       "selected": "{count, plural, one {# Prompt ausgewählt} other {# Prompts ausgewählt}}",
       "times": "{count, plural, one {Einmal am Tag} other {# Mal am Tag}}",
       "default": "Standard",
       "zone": "Ungefähre Startzeiten in {zone}.",
       "utc": "Ungefähre Startzeiten in UTC.",
       "usage": "Prompt-Standorte",
-      "usageTip": "Jede Abfrage zählt die Standorte eines Prompts einmal in Ihrem Tarif. Pausierte Prompts zählen erst, wenn sie fortgesetzt werden.",
       "usageLine": "{before} → {after} von {max}",
       "over": "Das übersteigt die Prompt-Standorte Ihres Tarifs. Wählen Sie weniger Abfragen oder pausieren Sie einige Prompts.",
-      "saved": "{count, plural, one {# Prompt läuft jetzt} other {# Prompts laufen jetzt}} {runs, plural, one {einmal am Tag} other {# Mal am Tag}}.",
-      "saveFailed": "Die Abfragen pro Tag konnten nicht geändert werden. Bitte versuchen Sie es erneut.",
       "cancel": "Abbrechen",
-      "save": "Speichern",
-      "cell": "{count}×",
-      "bulkButton": "Abfragen pro Tag"
+      "save": "Speichern"
+    },
+    "frequency": {
+      "title": "Tracking-Häufigkeit",
+      "lead": "Wie oft die ausgewählten Prompts auf jeder Plattform gestellt werden. Mit wöchentlichen Prompts deckt Ihr Plan viel mehr Prompts ab.",
+      "leadDaily": "Wie oft am Tag die ausgewählten Prompts auf jeder Plattform gestellt werden. Die Sichtbarkeit zeigt den Tagesdurchschnitt über alle Läufe.",
+      "daily": "Täglich",
+      "dailyHint": "jeden Tag · gegen {time}",
+      "weekly": "Wöchentlich",
+      "weeklyHint": "einmal pro Woche · gegen {time} am",
+      "weight": "zählt 1/{divisor}",
+      "day": "Wochentag",
+      "carry": "Diagramme behalten die letzte Antwort eines wöchentlichen Prompts bis zum nächsten Lauf.",
+      "usageTip": "Ein täglicher Prompt zählt seine Standorte für jeden Lauf einmal in Ihrem Plan; ein wöchentlicher Prompt zählt 1/{divisor} davon. Pausierte Prompts zählen erst, wenn sie fortgesetzt werden.",
+      "frees": "Gibt {freed} frei · Platz für {daily} weitere tägliche oder {weekly} weitere wöchentliche Prompts.",
+      "savedDaily": "{count, plural, one {# Prompt läuft} other {# Prompts laufen}} jetzt {runs, plural, one {täglich} other {# Mal am Tag}}.",
+      "savedWeekly": "{count, plural, one {# Prompt läuft} other {# Prompts laufen}} jetzt wöchentlich, am {day}.",
+      "saveFailed": "Die Häufigkeit dieser Prompts konnte nicht geändert werden. Versuchen Sie es erneut.",
+      "bulkButton": "Häufigkeit",
+      "cellDaily": "{count, plural, one {Täglich} other {#× am Tag}}",
+      "cellWeekly": "Wöchentlich · {day}",
+      "next": "Nächster: {day}"
     }
   },
   "promptDemand": {

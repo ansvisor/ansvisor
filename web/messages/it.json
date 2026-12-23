@@ -154,7 +154,8 @@
     "limit_check_failed": "Impossibile verificare le località dei Prompt del tuo piano. Riprova.",
     "too_many_prompts": "Importa al massimo {max, number} Prompt alla volta.",
     "platforms_not_in_plan": "{platforms} non {count, plural, one {è} other {sono}} nel tuo piano. Aggiungi slot di piattaforma in Impostazioni › Fatturazione.",
-    "daily_runs_not_allowed": "{max, plural, one {I Prompt del Suo spazio di lavoro vengono eseguiti una volta al giorno. Ci contatti per eseguirli più spesso.} other {I Prompt del Suo spazio di lavoro possono essere eseguiti al massimo # volte al giorno.}}"
+    "daily_runs_not_allowed": "{max, plural, one {I Prompt del Suo spazio di lavoro vengono eseguiti una volta al giorno. Ci contatti per eseguirli più spesso.} other {I Prompt del Suo spazio di lavoro possono essere eseguiti al massimo # volte al giorno.}}",
+    "weekly_not_allowed": "Il tuo piano non include il monitoraggio settimanale. Passa a Growth per eseguire i prompt ogni settimana."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "La modifica dei tag richiede un piano",
       "removeTags": "La rimozione dei tag richiede un piano",
       "addActions": "Aggiungere azioni richiede un piano",
-      "setDailyRuns": "Per modificare le esecuzioni al giorno è necessario un piano"
+      "setFrequency": "Per cambiare la frequenza serve un piano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mese, con fatturazione annuale",
@@ -19442,7 +19443,7 @@
         "runs": "Esecuzioni",
         "added": "Aggiunto",
         "lastRun": "Ultima esecuzione",
-        "perDay": "Al giorno"
+        "perDay": "Frequenza"
       },
       "picker": {
         "button": "Colonne · {count}",
@@ -19485,7 +19486,7 @@
         "lastRun": "Data dell'ultima verifica di questo prompt.",
         "prompt": "Ciò che le persone chiedono all'IA.",
         "topic": "L'argomento su cui le persone interrogano l'IA.",
-        "perDay": "Quante volte al giorno questo Prompt viene posto su ogni piattaforma. Ogni esecuzione conta le sue posizioni una volta nel Suo piano."
+        "perDay": "Quanto spesso questo prompt viene posto su ogni piattaforma: ogni giorno, più volte al giorno o una volta a settimana in un giorno. Un prompt settimanale conta 1/5 delle sue località nel tuo piano."
       },
       "improving": {
         "label": "{code} · In miglioramento",
@@ -20022,7 +20023,9 @@
         "viewAll": "Vedi tutte ({total})"
       },
       "dailyRuns": "{count}× al giorno",
-      "dailyRunsTitle": "Posto {count} volte al giorno su ogni piattaforma. La visibilità mostra la media del giorno."
+      "dailyRunsTitle": "Posto {count} volte al giorno su ogni piattaforma. La visibilità mostra la media del giorno.",
+      "weekly": "Settimanale · {day}",
+      "weeklyTitle": "Posto una volta a settimana su ogni piattaforma. I grafici mantengono l'ultima risposta fino all'esecuzione successiva."
     },
     "outcomes": {
       "volumes": {
@@ -20133,6 +20136,7 @@
       "label": "Azioni per {prompt}",
       "pause": "Metti in pausa il monitoraggio",
       "resume": "Riprendi il monitoraggio",
+      "frequency": "Frequenza…",
       "improve": "Migliora la posizione…",
       "openSuggestion": "Apri il suggerimento di contenuto",
       "suggesting": "Scrittura di un suggerimento…",
@@ -20235,23 +20239,37 @@
       "share": "Quota:"
     },
     "dailyRuns": {
-      "title": "Esecuzioni al giorno",
-      "lead": "Quante volte al giorno i Prompt selezionati vengono posti su ogni piattaforma. La visibilità mostra la media del giorno tra le esecuzioni.",
       "selected": "{count, plural, one {# Prompt selezionato} other {# Prompt selezionati}}",
       "times": "{count, plural, one {Una volta al giorno} other {# volte al giorno}}",
       "default": "Predefinito",
       "zone": "Orari di inizio approssimativi in {zone}.",
       "utc": "Orari di inizio approssimativi in UTC.",
       "usage": "Posizioni dei Prompt",
-      "usageTip": "Ogni esecuzione conta una volta le posizioni di un Prompt nel Suo piano. I Prompt in pausa non contano finché non vengono ripresi.",
       "usageLine": "{before} → {after} su {max}",
       "over": "Supera le posizioni dei Prompt del Suo piano. Scelga meno esecuzioni o metta in pausa alcuni Prompt.",
-      "saved": "{count, plural, one {# Prompt ora viene eseguito} other {# Prompt ora vengono eseguiti}} {runs, plural, one {una volta al giorno} other {# volte al giorno}}.",
-      "saveFailed": "Impossibile modificare le esecuzioni al giorno. Riprova.",
       "cancel": "Annulla",
-      "save": "Salva",
-      "cell": "{count}×",
-      "bulkButton": "Esecuzioni al giorno"
+      "save": "Salva"
+    },
+    "frequency": {
+      "title": "Frequenza di monitoraggio",
+      "lead": "Quanto spesso i prompt selezionati vengono posti su ogni piattaforma. I prompt settimanali permettono al tuo piano di coprire molti più prompt.",
+      "leadDaily": "Quante volte al giorno i prompt selezionati vengono posti su ogni piattaforma. La visibilità mostra la media del giorno tra le esecuzioni.",
+      "daily": "Giornaliera",
+      "dailyHint": "ogni giorno · verso le {time}",
+      "weekly": "Settimanale",
+      "weeklyHint": "una volta a settimana · verso le {time} di",
+      "weight": "conta 1/{divisor}",
+      "day": "Giorno della settimana",
+      "carry": "I grafici mantengono l'ultima risposta di un prompt settimanale fino all'esecuzione successiva.",
+      "usageTip": "Un prompt giornaliero conta le sue località una volta per ogni esecuzione nel tuo piano; un prompt settimanale ne conta 1/{divisor}. I prompt in pausa non contano finché non vengono ripresi.",
+      "frees": "Libera {freed} · spazio per altri {daily} prompt giornalieri o {weekly} settimanali.",
+      "savedDaily": "{count, plural, one {# prompt ora viene eseguito} other {# prompt ora vengono eseguiti}} {runs, plural, one {ogni giorno} other {# volte al giorno}}.",
+      "savedWeekly": "{count, plural, one {# prompt ora viene eseguito} other {# prompt ora vengono eseguiti}} ogni settimana, di {day}.",
+      "saveFailed": "Impossibile cambiare la frequenza di questi prompt. Riprova.",
+      "bulkButton": "Frequenza",
+      "cellDaily": "{count, plural, one {Giornaliera} other {#× al giorno}}",
+      "cellWeekly": "Settimanale · {day}",
+      "next": "Pross.: {day}"
     }
   },
   "promptDemand": {

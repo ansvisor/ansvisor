@@ -159,7 +159,8 @@
     "limit_check_failed": "Planınızdaki Prompt konumları kontrol edilemedi. Tekrar deneyin.",
     "too_many_prompts": "Tek seferde en fazla {max, number} Prompt içe aktarın.",
     "platforms_not_in_plan": "{platforms} planınızda yok. Ayarlar › Faturalandırma'dan platform slot'u ekleyin.",
-    "daily_runs_not_allowed": "{max, plural, one {Çalışma alanınızın Prompt'ları günde bir kez takip edilir. Daha sık takip için bizimle iletişime geçin.} other {Çalışma alanınızın Prompt'ları günde en fazla # kez takip edilebilir.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Çalışma alanınızın Prompt'ları günde bir kez takip edilir. Daha sık takip için bizimle iletişime geçin.} other {Çalışma alanınızın Prompt'ları günde en fazla # kez takip edilebilir.}}",
+    "weekly_not_allowed": "Planınızda haftalık takip yok. Prompt'ları haftalık çalıştırmak için Growth'a geçin."
   },
   "aiUsage": {
     "meter": {
@@ -604,7 +605,7 @@
       "changeTags": "Etiketleri değiştirmek bir plan gerektirir",
       "removeTags": "Etiketleri kaldırmak bir plan gerektirir",
       "addActions": "Aksiyon eklemek için bir plan gerekir",
-      "setDailyRuns": "Günlük takip sayısını değiştirmek bir plan gerektirir"
+      "setFrequency": "Sıklığı değiştirmek için bir plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -19550,7 +19551,7 @@
         "runs": "Çalıştırmalar",
         "added": "Eklendi",
         "lastRun": "Son çalıştırma",
-        "perDay": "Günde"
+        "perDay": "Sıklık"
       },
       "picker": {
         "button": "Sütunlar · {count}",
@@ -19593,7 +19594,7 @@
         "lastRun": "Bu promptun en son kontrol edildiği tarih.",
         "prompt": "İnsanların AI'a sorduğu soru.",
         "topic": "İnsanların AI'a hangi konuda sorduğu.",
-        "perDay": "Bu Prompt'un her platformda günde kaç kez sorulduğu. Her takip, konumlarını planınızda bir kez sayar."
+        "perDay": "Bu Prompt'un her platformda ne sıklıkla sorulduğu: günlük, günde birden çok kez ya da haftada bir gün. Haftalık bir Prompt, planınızda konumlarının 1/5'ini sayar."
       },
       "improving": {
         "label": "{code} · İyileştiriliyor",
@@ -20140,7 +20141,9 @@
         "viewAll": "Tümünü gör ({total})"
       },
       "dailyRuns": "Günde {count}×",
-      "dailyRunsTitle": "Her platformda günde {count} kez soruluyor. Görünürlük, günün ortalamasını gösterir."
+      "dailyRunsTitle": "Her platformda günde {count} kez soruluyor. Görünürlük, günün ortalamasını gösterir.",
+      "weekly": "Haftalık · {day}",
+      "weeklyTitle": "Her platformda haftada bir sorulur. Grafikler son cevabı bir sonraki çalıştırmaya kadar korur."
     },
     "outcomes": {
       "volumes": {
@@ -20251,6 +20254,7 @@
       "label": "{prompt} için işlemler",
       "pause": "Takibi duraklat",
       "resume": "Takibi sürdür",
+      "frequency": "Sıklık…",
       "improve": "Pozisyonu iyileştir…",
       "openSuggestion": "İçerik önerisini aç",
       "suggesting": "Öneri yazılıyor…",
@@ -20353,23 +20357,37 @@
       "share": "Pay:"
     },
     "dailyRuns": {
-      "title": "Günlük takip sayısı",
-      "lead": "Seçili Prompt'ların her platformda günde kaç kez sorulacağı. Görünürlük, günün takiplerinin ortalamasını gösterir.",
       "selected": "{count, plural, one {# Prompt seçili} other {# Prompt seçili}}",
       "times": "{count, plural, one {Günde bir kez} other {Günde # kez}}",
       "default": "Varsayılan",
       "zone": "Yaklaşık başlangıç saatleri, {zone} saatiyle.",
       "utc": "Yaklaşık başlangıç saatleri, UTC.",
       "usage": "Prompt konumları",
-      "usageTip": "Her takip, bir Prompt'un konumlarını planınızda bir kez sayar. Duraklatılan Prompt'lar devam ettirilene kadar sayılmaz.",
       "usageLine": "{before} → {after} / {max}",
       "over": "Bu, planınızdaki Prompt konum hakkını aşıyor. Daha az takip seçin veya bazı Prompt'ları duraklatın.",
-      "saved": "{count, plural, one {# Prompt artık} other {# Prompt artık}} {runs, plural, one {günde bir kez} other {günde # kez}} takip ediliyor.",
-      "saveFailed": "Günlük takip sayısı değiştirilemedi. Lütfen tekrar deneyin.",
       "cancel": "İptal",
-      "save": "Kaydet",
-      "cell": "{count}×",
-      "bulkButton": "Günlük takip"
+      "save": "Kaydet"
+    },
+    "frequency": {
+      "title": "Takip sıklığı",
+      "lead": "Seçili Prompt'ların her platformda ne sıklıkla sorulacağı. Haftalık Prompt'lar sayesinde planınız çok daha fazla Prompt'u kapsar.",
+      "leadDaily": "Seçili Prompt'ların her platformda günde kaç kez sorulacağı. Görünürlük, günün çalıştırmalarının ortalamasını gösterir.",
+      "daily": "Günlük",
+      "dailyHint": "her gün · yaklaşık {time}",
+      "weekly": "Haftalık",
+      "weeklyHint": "haftada bir · yaklaşık {time}, gün:",
+      "weight": "1/{divisor} sayılır",
+      "day": "Haftanın günü",
+      "carry": "Grafikler, haftalık bir Prompt'un son cevabını bir sonraki çalıştırmaya kadar korur.",
+      "usageTip": "Günlük bir Prompt, planınızda konumlarını her çalıştırma için bir kez sayar; haftalık bir Prompt bunların 1/{divisor}'ini sayar. Duraklatılan Prompt'lar devam ettirilene kadar sayılmaz.",
+      "frees": "{freed} yer açılır · {daily} günlük ya da {weekly} haftalık Prompt daha eklenebilir.",
+      "savedDaily": "{count, plural, one {# Prompt artık} other {# Prompt artık}} {runs, plural, one {her gün} other {günde # kez}} takip ediliyor.",
+      "savedWeekly": "{count, plural, one {# Prompt artık} other {# Prompt artık}} haftalık, {day} günü takip ediliyor.",
+      "saveFailed": "Bu Prompt'ların sıklığı değiştirilemedi. Tekrar deneyin.",
+      "bulkButton": "Sıklık",
+      "cellDaily": "{count, plural, one {Günlük} other {Günde #×}}",
+      "cellWeekly": "Haftalık · {day}",
+      "next": "Sonraki: {day}"
     }
   },
   "promptDemand": {
