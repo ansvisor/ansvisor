@@ -1213,7 +1213,7 @@ export async function getCitationDecay(
     }),
   ]);
   if (decayRes.error) throw new Error(decayRes.error.message);
-  const data = (decayRes.data ?? { days: [], urls: [] }) as {
+  const data = (decayRes.data ?? { days: [], urls: [] }) as unknown as {
     days: DecayDay[];
     urls: {
       url: string;
@@ -1320,7 +1320,7 @@ export async function getCitationDecayDetail(
     }),
   ]);
   if (res.error) throw new Error(res.error.message);
-  const data = (res.data ?? { pairs: [], replacements: [] }) as {
+  const data = (res.data ?? { pairs: [], replacements: [] }) as unknown as {
     pairs: {
       prompt_id: string;
       prompt_text: string | null;

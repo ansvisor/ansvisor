@@ -18,7 +18,10 @@ const dayAt = (i: number) => new Date(START + i * 86_400_000).toISOString().slic
  * with `answers` answers, `null` a day without a tracking run.
  */
 function period(series: (number | null)[], answers = 10) {
-  const days: DecayDay[] = series.map((c, i) => ({ day: dayAt(i), answers: c === null ? 0 : answers }));
+  const days: DecayDay[] = series.map((c, i) => ({
+    day: dayAt(i),
+    answers: c === null ? 0 : answers,
+  }));
   const cited = new Map<string, number>();
   series.forEach((c, i) => {
     if (c) cited.set(dayAt(i), c);
@@ -29,10 +32,34 @@ function period(series: (number | null)[], answers = 10) {
 describe('pageDecay', () => {
   it('finds a page that stopped being cited, with its peak and last day', () => {
     const { days, cited } = period([
-      1, 1, 1, 1, 1, 1, 1, // week 1: 7
-      2, 3, 2, 4, 3, 2, 3, // week 2: 19, the peak
-      1, 1, 0, 0, 0, 0, 0, // week 3
-      0, 0, 0, 0, 0, 0, 0, // week 4: none
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1, // week 1: 7
+      2,
+      3,
+      2,
+      4,
+      3,
+      2,
+      3, // week 2: 19, the peak
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0, // week 3
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0, // week 4: none
     ]);
     const r = pageDecay(days, cited)!;
     expect(r.status).toBe('stopped');
@@ -45,9 +72,27 @@ describe('pageDecay', () => {
 
   it('calls a page still cited at less than half its peak rate fading', () => {
     const { days, cited } = period([
-      2, 2, 2, 2, 2, 2, 2, // peak: 14
-      1, 1, 1, 1, 1, 1, 1,
-      1, 0, 1, 0, 1, 0, 1, // now: 4
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2, // peak: 14
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1, // now: 4
     ]);
     const r = pageDecay(days, cited)!;
     expect(r.status).toBe('fading');
@@ -63,7 +108,13 @@ describe('pageDecay', () => {
     const { days: d2, cited: c2 } = period([
       ...Array(7).fill(2),
       ...Array(7).fill(2),
-      2, 1, 2, 1, 2, 1, 2,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
     ]);
     expect(pageDecay(d2, c2)).toBeNull();
   });
@@ -71,10 +122,32 @@ describe('pageDecay', () => {
   it('skips days without a tracking run instead of counting them as zero', () => {
     // The last week has no runs at all but two days: those still cite at the peak rate.
     const { days, cited } = period([
-      2, 2, 2, 2, 2, 2, 2,
-      2, 2, 2, 2, 2, 2, 2,
-      2, null, null, null, null, null, 2,
-      2, 2, 2, 2, 2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
     ]);
     expect(pageDecay(days, cited)).toBeNull();
   });

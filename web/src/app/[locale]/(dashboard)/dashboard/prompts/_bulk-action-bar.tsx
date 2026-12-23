@@ -51,7 +51,7 @@ export function BulkActionBar({
   resumeQuota = null,
   resumeUpgrade,
   onSuggestContent,
-  onDailyRuns,
+  onFrequency,
   onAddLocations,
   onRemoveLocations,
   onAddTags,
@@ -85,8 +85,8 @@ export function BulkActionBar({
   resumeUpgrade?: ReactNode;
   onSuggestContent: () => void;
   /** Open the locations dialog on the selection, to add or to stop some. */
-  /** Runs a day (00638); absent where the workspace may have only one. */
-  onDailyRuns?: () => void;
+  /** Frequency (00638, 00659); absent where the workspace may only run prompts daily, once. */
+  onFrequency?: () => void;
   onAddLocations: () => void;
   onRemoveLocations: () => void;
   /** Open the tags dialog on the selection, to add or to remove some. */
@@ -185,17 +185,17 @@ export function BulkActionBar({
             {activeCount > 0 ? tBar('resumeCount', { count: pausedCount }) : tBar('resume')}
           </Button>
         )}
-        {/* Runs a day (00638): only where the workspace may have more than one. */}
-        {onDailyRuns && (
+        {/* Frequency (00638, 00659): only where the workspace may run prompts more than once a day or weekly. */}
+        {onFrequency && (
           <Button
             variant="outline"
             size="sm"
             className="h-7 gap-1.5 text-xs"
-            onClick={onDailyRuns}
+            onClick={onFrequency}
             disabled={busy}
           >
             <Repeat className="h-3 w-3" />
-            {tPrompts('dailyRuns.bulkButton')}
+            {tPrompts('frequency.bulkButton')}
           </Button>
         )}
         <DropdownMenu>

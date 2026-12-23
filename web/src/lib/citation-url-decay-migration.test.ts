@@ -44,7 +44,9 @@ describe('00667 applies in seconds: functions only', () => {
     expect(BODY).toMatch(
       /if auth\.role\(\) is distinct from 'service_role' and not public\.can_access_brand\(p_brand_id\) then return null;/,
     );
-    expect(oneLine(RAW)).toMatch(/revoke execute on function public\.citation_url_decay\([^)]*\) from public, anon/);
+    expect(oneLine(RAW)).toMatch(
+      /revoke execute on function public\.citation_url_decay\([^)]*\) from public, anon/,
+    );
   });
 
   it('reads only the daily rollups, for the one brand and the period', () => {

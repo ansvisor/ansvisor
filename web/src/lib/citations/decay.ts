@@ -212,6 +212,10 @@ export function decayDayWindow(
 }
 
 /** The page's daily citations over the last `count` days of `days`: null where no run. */
-export function dailySeries(days: DecayDay[], cited: Map<string, number>, count = 30): (number | null)[] {
+export function dailySeries(
+  days: DecayDay[],
+  cited: Map<string, number>,
+  count = 30,
+): (number | null)[] {
   return days.slice(-count).map((d) => (d.answers > 0 ? (cited.get(d.day) ?? 0) : null));
 }

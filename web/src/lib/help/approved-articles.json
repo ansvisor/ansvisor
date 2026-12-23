@@ -3476,7 +3476,12 @@
         "youtube videos",
         "cited videos",
         "youtube shorts",
-        "video citations"
+        "video citations",
+        "citation decay",
+        "stopped being cited",
+        "lost citations",
+        "fading pages",
+        "pages AI stopped citing"
       ],
       "synonyms": [
         "owned earned social sources",
@@ -3487,7 +3492,10 @@
         "cited pages",
         "citations page",
         "which videos AI cites",
-        "videos in AI answers"
+        "videos in AI answers",
+        "citations dropping",
+        "page no longer cited",
+        "decay tab"
       ],
       "plan": "all",
       "updated": "2026-12-23",
@@ -3543,6 +3551,10 @@
         {
           "heading": "The YouTube tab",
           "text": "The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. A video reached by several addresses, such as a watch link, a youtu.be link, a Short or an embed, counts once. Each row shows:\n\n- **Video**: its title as the answers gave it, its video id, **Short** when it was cited as a Short, and a link that opens it on YouTube.\n- **Platforms**: the AI platforms whose answers cited it.\n- **Citations** and **Answers**: how often it was cited, and in how many answers.\n- **Prompts**: **Show** lists the prompts citing it most.\n\n**Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.\n\nIt follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube."
+        },
+        {
+          "heading": "The Decay tab",
+          "text": "The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:\n\n- **Peak**: the day the page was cited most, and its citations that week.\n- **Last cited**: the last day an answer cited it.\n- **Last 30 days**: its daily citations; a dashed day had no tracking run.\n- **Decline**: how far it fell from its best week, and in how many days.\n- **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.\n\nA page counts after 5 citations on 3 days in a week. Citations are compared per answer, so fewer prompts don't count as a fall. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days."
         },
         {
           "heading": "Search domains and URLs",
@@ -6120,7 +6132,7 @@
         "run frequency"
       ],
       "plan": "growth",
-      "updated": "2026-12-16",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -6128,7 +6140,7 @@
         },
         {
           "heading": "Choose the runs a day",
-          "text": "In **Tracked Prompts**, select prompts and click **Runs a day** in the bar above the table. Pick once, 2, 3 or 4 times a day; each choice shows its approximate start times in the brand's tracking time zone. The **Per day** column shows each prompt's runs, and you can show or hide it in **Columns**."
+          "text": "In **Tracked Prompts**, select prompts and click **Frequency** in the bar above the table, or pick **Frequency…** in a prompt's **⋯** menu. Pick daily, 2, 3 or 4 times a day; each choice shows its approximate start times in the brand's tracking time zone. The **Frequency** column shows each prompt's runs, and you can show or hide it in **Columns**."
         },
         {
           "heading": "How it counts on your plan",

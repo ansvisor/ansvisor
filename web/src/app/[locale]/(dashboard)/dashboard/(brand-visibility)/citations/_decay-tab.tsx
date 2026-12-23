@@ -70,14 +70,13 @@ export function DecayBars({
 }) {
   const max = Math.max(1, ...daily.map((v) => v ?? 0));
   return (
-    <span
-      className={cn('inline-flex items-end gap-px', className)}
-      style={{ height }}
-      aria-hidden
-    >
+    <span className={cn('inline-flex items-end gap-px', className)} style={{ height }} aria-hidden>
       {daily.map((value, i) =>
         value === null ? (
-          <i key={i} className="block h-px w-0.5 border-t border-dashed border-muted-foreground/60" />
+          <i
+            key={i}
+            className="block h-px w-0.5 border-t border-dashed border-muted-foreground/60"
+          />
         ) : (
           <i
             key={i}
@@ -93,7 +92,13 @@ export function DecayBars({
   );
 }
 
-export function OwnerBadge({ owner, competitor }: { owner: CitationDecayOwner; competitor: string | null }) {
+export function OwnerBadge({
+  owner,
+  competitor,
+}: {
+  owner: CitationDecayOwner;
+  competitor: string | null;
+}) {
   const t = useTranslations('citations.decay');
   if (owner === 'you') {
     return (
