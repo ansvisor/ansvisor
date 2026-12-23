@@ -5,6 +5,8 @@ import { Loader2 } from 'lucide-react';
 import type { FirstRun } from '@/hooks/use-first-run';
 import type { PlatformFill } from '@/lib/first-run-fill';
 import { cn } from '@/lib/utils';
+import { InfoTip } from '@/components/settings/info-tip';
+import { SegmentedProgress } from './segmented-progress';
 
 /**
  * A run bringing answers in, as much of it as is known: queued, or how many
@@ -23,9 +25,10 @@ export type ArrivingRun = Pick<FirstRun, 'queued' | 'progress' | 'left'> & { fir
  * Visibility's run (`first` false: "New answers are arriving (3 of 40)").
  * `live`: the page shows the answers as they land (Tracked Prompts), so it
  * says so in place of "This fills in when tracking finishes."
- * `platforms`: each platform's answers in so far (platformFill), shown under
- * a progress bar; both keep their room from the start, so the page below
- * doesn't move as they fill.
+ * `platforms`: each platform's answers in so far (platformFill), shown as a
+ * bar of one segment per platform (SegmentedProgress), its explanation
+ * behind an (i); it keeps its room from the start, so the page below doesn't
+ * move as it fills.
  */
 export function FirstRunEmptyState({
   run,
@@ -44,7 +47,6 @@ export function FirstRunEmptyState({
     progress && progress.total > 0
       ? ` ${t('count', { current: progress.current, total: progress.total })}`
       : '';
-  const share = progress && progress.total > 0 ? Math.min(1, progress.current / progress.total) : 0;
   const time = left ? ` · ${'hours' in left ? t('hoursLeft', left) : t('minutesLeft', left)}` : '';
 
   return (
@@ -67,38 +69,11 @@ export function FirstRunEmptyState({
           <span className="text-muted-foreground">
             {t(first ? (live ? 'fillsLive' : 'fillsIn') : 'updates')}
           </span>
+          {platforms && (
+            <InfoTip label={t('segmentsLabel')} text={t('segmentsHint')} className="ml-1.5" />
+          )}
         </p>
-        {platforms && (
-          <>
-            <div
-              className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-muted"
-              aria-hidden
-              data-testid="first-run-progress"
-            >
-              <div
-                className="h-full rounded-full bg-gold transition-[width] duration-500"
-                style={{ width: `${Math.round(share * 100)}%` }}
-              />
-            </div>
-            <ul className="mt-2 flex min-h-6 flex-wrap gap-1.5 text-xs">
-              {platforms.map((p) => (
-                <li
-                  key={p.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5"
-                >
-                  <span
-                    className={cn(
-                      'h-1.5 w-1.5 rounded-full',
-                      p.done >= p.total ? 'bg-emerald-500' : 'animate-pulse bg-gold',
-                    )}
-                    aria-hidden
-                  />
-                  {t('platformCount', { platform: p.label, done: p.done, total: p.total })}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        {platforms && <SegmentedProgress platforms={platforms} className="mt-2.5" />}
       </div>
     </div>
   );
