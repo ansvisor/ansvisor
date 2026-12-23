@@ -1161,22 +1161,24 @@ export async function getCitationDecay(
   if (filters.promptIds && filters.promptIds.length > 0) return empty('promptFilter');
 
   const supabase = await dbClient();
-  const [{ data: brandDomainRows }, { data: competitorRows }, merged, decayRes] = await Promise.all([
-    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
-    supabase.from('competitors').select('name, domain').eq('brand_id', brandId),
-    mergedCompetitorDomains(supabase, brandId),
-    supabase.rpc('citation_url_decay', {
-      p_brand_id: brandId,
-      p_day_from: window.dayFrom,
-      p_day_to: window.dayTo,
-      p_models: modelFilterList(filters.platforms) ?? undefined,
-      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
-      p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
-      p_limit: DECAY_URL_LIMIT,
-    }),
-  ]);
+  const [{ data: brandDomainRows }, { data: competitorRows }, merged, decayRes] = await Promise.all(
+    [
+      supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+      supabase.from('competitors').select('name, domain').eq('brand_id', brandId),
+      mergedCompetitorDomains(supabase, brandId),
+      supabase.rpc('citation_url_decay', {
+        p_brand_id: brandId,
+        p_day_from: window.dayFrom,
+        p_day_to: window.dayTo,
+        p_models: modelFilterList(filters.platforms) ?? undefined,
+        p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+        p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+        p_limit: DECAY_URL_LIMIT,
+      }),
+    ],
+  );
   if (decayRes.error) throw new Error(decayRes.error.message);
-  const data = (decayRes.data ?? { days: [], urls: [] }) as {
+  const data = (decayRes.data ?? { days: [], urls: [] }) as unknown as {
     days: DecayDay[];
     urls: {
       url: string;
