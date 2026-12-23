@@ -81,7 +81,7 @@ describe('a waiting prompt is not tracked and not counted', () => {
 
   it('takes no room on the plan: the quota counts active prompts only', () => {
     expect(lastDefinition('org_prompt_location_usage')).toMatch(
-      /where b\.organization_id = p_organization_id and not b\.is_demo and p\.is_active and/,
+      /where b\.organization_id = p_organization_id and not b\.is_demo and b\.pitch_expires_at is null and p\.is_active and/,
     );
     // Each location times the prompt's runs a day (00638); a weekly prompt's
     // locations at a fifth (00659). Both sums count active prompts only.
@@ -122,9 +122,9 @@ describe('import_prompts (00535, 00610, 00634)', () => {
   });
 
   it('skips the rows past the limit, or saves them waiting, in the order given', () => {
-    expect(fn).toContain(
-      'v_over := v_over or (p_max_locations <> -1 and v_used + v_cost > p_max_locations);',
-    );
+    expect(fn).toContain('v_over := v_over or (v_max <> -1 and v_used + v_cost > v_max);');
+    // The plan's allowance, or a pitch project's own (00669).
+    expect(fn).toContain('v_max integer := p_max_locations;');
     expect(fn).toContain("exit when v_over and p_over_limit = 'skip';");
     expect(fn).toContain('v_regions, not v_over, case when v_over then now() end,');
     expect(fn).toContain('if not v_over then v_used := v_used + v_cost; end if;');

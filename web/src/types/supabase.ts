@@ -1192,6 +1192,69 @@ export type Database = {
           },
         ]
       }
+      brand_pitches: {
+        Row: {
+          brand_id: string | null
+          brand_name: string
+          converted_at: string | null
+          created_by: string | null
+          deleted_at: string | null
+          domain: string
+          ended_at: string | null
+          ended_by: string | null
+          expires_at: string
+          extended_at: string | null
+          id: string
+          organization_id: string
+          started_at: string
+        }
+        Insert: {
+          brand_id?: string | null
+          brand_name: string
+          converted_at?: string | null
+          created_by?: string | null
+          deleted_at?: string | null
+          domain: string
+          ended_at?: string | null
+          ended_by?: string | null
+          expires_at: string
+          extended_at?: string | null
+          id?: string
+          organization_id: string
+          started_at?: string
+        }
+        Update: {
+          brand_id?: string | null
+          brand_name?: string
+          converted_at?: string | null
+          created_by?: string | null
+          deleted_at?: string | null
+          domain?: string
+          ended_at?: string | null
+          ended_by?: string | null
+          expires_at?: string
+          extended_at?: string | null
+          id?: string
+          organization_id?: string
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_pitches_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_pitches_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_platforms: {
         Row: {
           api_model: string | null
@@ -1496,6 +1559,7 @@ export type Database = {
           name: string
           openai_product_feed: boolean
           organization_id: string
+          pitch_expires_at: string | null
           owner_id: string | null
           region: string | null
           sentiment_enabled: boolean
@@ -1554,6 +1618,7 @@ export type Database = {
           name: string
           openai_product_feed?: boolean
           organization_id: string
+          pitch_expires_at?: string | null
           owner_id?: string | null
           region?: string | null
           sentiment_enabled?: boolean
@@ -1612,6 +1677,7 @@ export type Database = {
           name?: string
           openai_product_feed?: boolean
           organization_id?: string
+          pitch_expires_at?: string | null
           owner_id?: string | null
           region?: string | null
           sentiment_enabled?: boolean
@@ -11382,6 +11448,13 @@ export type Database = {
         Returns: {
           platform: string
           slots: number
+        }[]
+      }
+      org_pitch_usage: {
+        Args: { p_organization_id: string }
+        Returns: {
+          running: number
+          started_this_month: number
         }[]
       }
       org_prompt_location_usage: {

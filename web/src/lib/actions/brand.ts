@@ -14,6 +14,12 @@ import { isConversionsConsent, type ConversionsConsent } from '@/lib/conversion-
 import { BrandStoppedError, assertWritable } from '@/lib/subscription-guard';
 import { recordActivity, sessionActorId } from '@/lib/activity-log/record';
 import { countPlanBrands } from '@/lib/plan-brand-count';
+import {
+  PITCH_REFUSAL_TEXT,
+  pitchStartRefusal,
+  startPitch,
+  type PitchStartReason,
+} from '@/lib/pitch-start';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
 import { cleanBrandAliases } from '@/lib/brand-aliases';
 import { scheduleShoppingCardRematch } from '@/lib/shopping-card-rematch';
@@ -56,6 +62,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
     trackingTimeZone: (brand.tracking_time_zone as string | null | undefined) ?? null,
     isActive: brand.is_active === undefined ? true : !!brand.is_active,
     staffStoppedAt: (brand.staff_stopped_at as string | null | undefined) ?? null,
+    pitchExpiresAt: (brand.pitch_expires_at as string | null | undefined) ?? null,
     isDemo: brand.is_demo === true,
     demoHiddenAt: (brand.demo_hidden_at as string | null | undefined) ?? null,
     domains: domains.map(mapDomainRow),
@@ -112,11 +119,17 @@ interface CreateBrandInput {
    * Settings › Account first, it sets the brand's daily tracking time zone.
    */
   browserTimeZone?: string | null;
+  /**
+   * A pitch project (00669): a prospect's brand for PITCH_DAYS, outside the
+   * plan's brands and prompts, within the plan's pitch limits.
+   */
+  pitch?: boolean;
 }
 
 export type CreateBrandResult =
   | { brand: Brand }
-  | { error: string; code: 'plan_limit'; limit: 'brands' };
+  | { error: string; code: 'plan_limit'; limit: 'brands' }
+  | { error: string; code: 'pitch_refused'; reason: PitchStartReason };
 
 /**
  * Fires the agents' When a brand is added triggers for a new brand once the
@@ -195,12 +208,27 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
   await assertWritable({ onboarding: true });
   const supabase = await createClient();
 
-  // Every brand of the organization, whatever this person sees (00390); the
-  // demo brand (00380) never counts against the plan.
-  const count = await countPlanBrands(supabase, input.organizationId);
-
   const plan = await getOrgPlan(input.organizationId);
-  if (!isWithinLimit(plan, 'maxBrands', count)) {
+
+  // A pitch project (00669) is measured against the plan's pitch limits, not
+  // its brands; and one website at most once in PITCH_DOMAIN_COOLDOWN_DAYS.
+  let pitchDomainName: string | null = null;
+  if (input.pitch) {
+    const refused = await pitchStartRefusal(supabase, plan, input);
+    if (refused.reason) {
+      return {
+        code: 'pitch_refused',
+        reason: refused.reason,
+        error: PITCH_REFUSAL_TEXT[refused.reason],
+      };
+    }
+    pitchDomainName = refused.domain;
+  }
+
+  // Every brand of the organization, whatever this person sees (00390); the
+  // demo brand (00380) and pitch projects (00669) never count against the plan.
+  const count = input.pitch ? 0 : await countPlanBrands(supabase, input.organizationId);
+  if (!input.pitch && !isWithinLimit(plan, 'maxBrands', count)) {
     const max = plan.limits.maxBrands;
     return {
       code: 'plan_limit',
@@ -237,6 +265,17 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
 
   if (insertError) throw new Error(insertError.message);
 
+  // Marked a pitch by the server (only it sets the column), in the
+  // organization the person just inserted into.
+  if (input.pitch && pitchDomainName) {
+    await startPitch(supabase, {
+      brandId,
+      organizationId: input.organizationId,
+      name: input.name.trim(),
+      domain: pitchDomainName,
+    });
+  }
+
   const { data: brand, error } = await supabase
     .from('brands')
     .select('*')
@@ -271,7 +310,7 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
     actorId: await sessionActorId(supabase),
     action: 'brand.created',
     target: { type: 'brand', id: brandId },
-    details: { name: brand.name as string },
+    details: { name: brand.name as string, ...(input.pitch && { pitch: true }) },
   });
 
   fireBrandAddedLater(brandId);

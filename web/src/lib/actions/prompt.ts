@@ -24,6 +24,7 @@ import {
   promptsThatFit,
   waitingPromptColumns,
 } from '@/lib/prompt-locations';
+import { brandPromptRoom } from '@/lib/pitch-usage';
 import { DEFAULT_PROMPT_RANGE_DAYS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import { PROMPT_DELETE_BATCH } from '@/lib/prompt-bulk-actions';
 import { isValidLocation } from '@/lib/region';
@@ -258,8 +259,8 @@ export async function getPromptCapacity(
 ): Promise<{ maxPrompts: number; used: number }> {
   const supabase = await createClient();
   const { organizationId: orgId } = await getBrandContext(supabase, brandId);
-  const plan = await getOrgPlan(orgId);
-  const usage = await getOrgLocationUsage(supabase, orgId);
+  // A pitch project (00669) counts its own allowance, not the plan's.
+  const { plan, usage } = await brandPromptRoom(supabase, await getOrgPlan(orgId), orgId, brandId);
   return {
     maxPrompts: plan.limits.maxPrompts,
     used: usage.total - (usage.byBrand.get(brandId) ?? 0),
@@ -280,7 +281,13 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
     supabase,
     input.brandId,
   );
-  const plan = await getOrgPlan(orgId);
+  // A pitch project (00669) is measured against its own allowance instead.
+  const { plan, usage } = await brandPromptRoom(
+    supabase,
+    await getOrgPlan(orgId),
+    orgId,
+    input.brandId,
+  );
 
   // Count existing active locations for this org, excluding this brand's own
   // (its whole set is replaced below, so a re-save doesn't compete with
@@ -289,7 +296,6 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
   // paused ones take no room (00128). The cap is inclusive: landing exactly
   // on maxPrompts is allowed (onboarding generates 5 per topic, so hitting
   // the cap there is a normal, recoverable state).
-  const usage = await getOrgLocationUsage(supabase, orgId);
   const otherLocations = usage.total - (usage.byBrand.get(input.brandId) ?? 0);
   const adding = input.prompts.filter((p) => p.isActive ?? true).length;
   const limitError = locationLimitMessage(plan, otherLocations, adding);
@@ -1011,20 +1017,22 @@ export interface LocationQuota {
 export async function getLocationQuota(brandId: string): Promise<LocationQuota> {
   const supabase = await createClient();
   const { organizationId: orgId, region } = await getBrandContext(supabase, brandId);
-  const [plan, usage, maxDailyRuns, weeklyOverride] = await Promise.all([
+  const [orgPlan, maxDailyRuns, weeklyOverride] = await Promise.all([
     getOrgPlan(orgId),
-    getOrgLocationUsage(supabase, orgId),
     orgDailyRunsAllowance(supabase, orgId),
     orgWeeklyOverride(supabase, orgId),
   ]);
+  // A pitch project (00669): its own allowance.
+  const { plan, usage, pitch } = await brandPromptRoom(supabase, orgPlan, orgId, brandId);
   return {
     maxPrompts: plan.limits.maxPrompts,
     used: usage.total,
     planId: plan.id,
     planName: plan.name,
     region,
-    maxDailyRuns: effectiveMaxDailyRuns(plan.id, maxDailyRuns),
-    weeklyTracking: weeklyTrackingAllowed(plan, weeklyOverride),
+    // A pitch tracks once a day, never weekly (the 00669 guard).
+    maxDailyRuns: pitch ? 1 : effectiveMaxDailyRuns(plan.id, maxDailyRuns),
+    weeklyTracking: pitch ? false : weeklyTrackingAllowed(plan, weeklyOverride),
   };
 }
 
@@ -1097,13 +1105,15 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     supabase,
     ps.brand_id as string,
   );
-  const plan = await getOrgPlan(orgId);
+  const orgPlan = await getOrgPlan(orgId);
 
   // A new prompt starts at exactly one location (the brand's region), so the
   // change adds one to the org's tracked-location total (#691), counted
-  // across every brand of the organization.
-  const usage = await getOrgLocationUsage(supabase, orgId);
-  const waiting = placeNewPrompt(plan, usage.total, 1) === 'wait';
+  // across every brand of the organization; in a pitch project (00669), one
+  // to its own allowance.
+  const room = await brandPromptRoom(supabase, orgPlan, orgId, ps.brand_id as string);
+  const waiting = placeNewPrompt(room.plan, room.usage.total, 1) === 'wait';
+  const plan = orgPlan;
   const filtered = filterByPlan(plan, input.platforms, input.models ?? []);
   if (filtered.platforms.length === 0 && filtered.models.length === 0) {
     return { error: 'At least one platform or model must be selected.', code: 'no_platform' };
@@ -1299,12 +1309,18 @@ async function resumeLimitError(
   // One brand's prompts, so one organization's plan.
   const [orgId] = orgIds;
   if (orgIds.size !== 1 || !orgId) return { error: 'Prompt not found', code: 'not_found' };
+  const brandIds = new Set(
+    rows.map((row) => (row.prompt_sets as { brands: { id?: string } } | null)?.brands?.id),
+  );
+  const [brandId] = brandIds;
   let limitError: string | null;
   try {
-    const [plan, usage] = await Promise.all([
-      getOrgPlan(orgId),
-      getOrgLocationUsage(supabase, orgId),
-    ]);
+    const orgPlan = await getOrgPlan(orgId);
+    // One brand's: a pitch project (00669) resumes against its own allowance.
+    const { plan, usage } =
+      brandIds.size === 1 && brandId
+        ? await brandPromptRoom(supabase, orgPlan, orgId, brandId)
+        : { plan: orgPlan, usage: await getOrgLocationUsage(supabase, orgId) };
     limitError = locationLimitMessage(plan, usage.total, adding);
   } catch {
     return {
@@ -1344,7 +1360,7 @@ export async function setPromptActive(
     const { data: row, error } = await supabase
       .from('prompts')
       .select(
-        'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
+        'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(id, organization_id))',
       )
       .eq('id', id)
       .single();
@@ -1628,7 +1644,7 @@ export async function setPromptsActive(
     const { data: rows, error } = await supabase
       .from('prompts')
       .select(
-        'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
+        'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(id, organization_id))',
       )
       .in('id', ids);
     if (error) return { error: error.message };

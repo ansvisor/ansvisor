@@ -35,6 +35,20 @@ vi.mock('@/lib/guards/plan-guard', () => ({
   getOrgPlan: vi.fn(async () => plan),
 }));
 
+// Pitch projects (00669): the limits and the marking, decided by the test.
+const pitch = vi.hoisted(() => ({
+  refusal: { reason: null as string | null, domain: 'northwind.bike' as string | null },
+  started: [] as unknown[],
+}));
+vi.mock('@/lib/pitch-start', () => ({
+  PITCH_REFUSAL_TEXT: { running_full: 'All of your pitch projects are running.' },
+  pitchStartRefusal: vi.fn(async () => pitch.refusal),
+  startPitch: vi.fn(async (_supabase: unknown, args: unknown) => {
+    pitch.started.push(args);
+    return '2026-12-30T12:00:00.000Z';
+  }),
+}));
+
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     auth: { getUser: async () => ({ data: { user: authUser } }) },
@@ -320,5 +334,68 @@ describe('updateBrand shopping cards (00577)', () => {
   it('leaves them for a save without names', async () => {
     await updateBrand('b1', { siteType: 'ecommerce' });
     expect(rematch).not.toHaveBeenCalled();
+  });
+});
+
+describe('createBrand pitch project (00669)', () => {
+  const pitchInput = {
+    ...input,
+    name: 'Northwind Bikes',
+    domains: [{ domain: 'northwind.bike', isPrimary: true }],
+    pitch: true,
+  };
+
+  beforeEach(() => {
+    inserted = [];
+    countCalls = [];
+    pitch.started = [];
+    pitch.refusal = { reason: null, domain: 'northwind.bike' };
+  });
+
+  it('starts outside the plan’s brands: no brand count, even with the plan full', async () => {
+    brandCount = 5;
+    plan = capped(5);
+
+    const result = await createBrand(pitchInput);
+
+    expect(countCalls).toEqual([]);
+    expect('brand' in result).toBe(true);
+    const brandRow = inserted.find((i) => (i as { table: string }).table === 'brands') as {
+      row: Record<string, unknown>;
+    };
+    // The client never writes the pitch column: the server marks it.
+    expect(brandRow.row).not.toHaveProperty('pitch_expires_at');
+    expect(pitch.started).toEqual([
+      {
+        brandId: brandRow.row.id,
+        organizationId: 'org-1',
+        name: 'Northwind Bikes',
+        domain: 'northwind.bike',
+      },
+    ]);
+  });
+
+  it('returns the refusal as a value and inserts nothing', async () => {
+    plan = capped(5);
+    pitch.refusal = { reason: 'running_full', domain: 'northwind.bike' };
+
+    const result = await createBrand(pitchInput);
+
+    expect(result).toEqual({
+      code: 'pitch_refused',
+      reason: 'running_full',
+      error: 'All of your pitch projects are running.',
+    });
+    expect(inserted).toEqual([]);
+    expect(pitch.started).toEqual([]);
+  });
+
+  it('leaves an ordinary brand unmarked', async () => {
+    brandCount = 0;
+    plan = capped(5);
+
+    await createBrand(input);
+
+    expect(pitch.started).toEqual([]);
   });
 });
