@@ -8,12 +8,14 @@
  * structural signals need.
  */
 
-import * as cheerio from 'cheerio';
+import { auditContextOf } from './html-context.js';
 import { fetchViaScrapeDo } from './fetcher.js';
 import { probeBotAccess } from './bot-access.js';
 import { createSiteFiles } from './site-files.js';
 import { canonicalHref, probeAuditCanonical } from './canonical.js';
 import { canonicalAuditUrl } from './audit-address.js';
+
+export { auditContextOf };
 
 /**
  * Normalize user-supplied input into an absolute http(s) URL.
@@ -132,50 +134,5 @@ export async function buildAuditContext(
     canonicalTarget,
     googlebot,
     sitemapEntry,
-  };
-}
-
-/**
- * The context of a page already read: its HTML parsed once, its text
- * extracted. Pure, so a page that isn't fetched (the demo brand's, lib/demo)
- * is read exactly as a fetched one.
- *
- * @param {{ url: string, statusCode: number, html: string, robotsTxt: string|null,
- *   llmsTxt: string|null, query?: string|null, now?: number }} page
- * @returns {AuditContext}
- */
-export function auditContextOf({
-  url,
-  statusCode,
-  html,
-  robotsTxt,
-  llmsTxt,
-  query = null,
-  now = Date.now(),
-}) {
-  const u = new URL(url);
-  const $ = cheerio.load(html);
-
-  // Plain-text extraction on a throwaway parse so the shared `$` keeps its
-  // <script type="application/ld+json"> blocks intact for structural signals.
-  const $text = cheerio.load(html);
-  $text('script, style, noscript, template, svg').remove();
-  const text = $text('body').text().replace(/\s+/g, ' ').trim();
-  const wordCount = text ? text.split(/\s+/).length : 0;
-
-  return {
-    url,
-    origin: `${u.protocol}//${u.host}`,
-    protocol: u.protocol.replace(':', ''),
-    statusCode,
-    html,
-    htmlBytes: Buffer.byteLength(html, 'utf8'),
-    $,
-    text,
-    wordCount,
-    robotsTxt,
-    llmsTxt,
-    query,
-    now,
   };
 }
