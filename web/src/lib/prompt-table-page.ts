@@ -196,6 +196,8 @@ export interface PromptRosterSummary {
   texts: string[];
   /** Whether a prompt is asked more than once a day: the Runs column. */
   multipleRuns: boolean;
+  /** Whether a prompt is asked weekly (00659): the Frequency column too. */
+  weeklyPrompts: boolean;
 }
 
 /** At most this many New and Waiting prompts: the banners name a few. */
@@ -223,5 +225,6 @@ export function buildPromptRosterSummary(data: PromptsPageData, now: number): Pr
     locations: matrixLocations(prompts),
     texts: prompts.map((p) => p.text),
     multipleRuns: prompts.some((p) => (p.dailyRuns ?? 1) > 1),
+    weeklyPrompts: prompts.some((p) => p.trackingFrequency === 'weekly'),
   };
 }
