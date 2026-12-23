@@ -18689,6 +18689,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {Über # zitierende Antwort} other {Über # zitierende Antworten}}",
+      "previous": "Vorheriger Zeitraum: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, one {# Antwort} other {# Antworten}})",
+      "noneTitle": "Keine Antwort hat Ihre Website in diesem Zeitraum zitiert"
+    },
     "title": "Prompt-Volumen",
     "showFullText": "Vollständigen Text anzeigen",
     "description": "Entdecken Sie Suchvolumen und Trends auf verschiedenen KI-Plattformen.",
@@ -19438,6 +19444,7 @@
         "mentions": "Erwähnungen",
         "citations": "Zitierungen",
         "positions": "Positionen",
+        "citationPosition": "Zitierposition",
         "volume": "Nachfrage",
         "competition": "Wettbewerb",
         "runs": "Durchläufe",
@@ -19479,6 +19486,7 @@
         "mentions": "Wie oft KI-Antworten Ihre Marke über den {range} genannt haben.",
         "citations": "Wie oft KI-Antworten Ihre Seiten über den {range} zitiert haben.",
         "positions": "Wo KI-Antworten Ihre Marke über den {range} durchschnittlich nennen. Niedriger ist besser.",
+        "citationPosition": "An welcher Stelle Ihre Website unter den Quellen der KI-Antworten steht, die sie zitieren, durchschnittlich über den {range}. 1 ist die erste Quelle. Niedriger ist besser.",
         "volume": "Nachfrage zeigt, wie oft das Thema dieses Prompts bei Google gesucht wird, verglichen mit Ihren anderen Prompts: mehr Balken, mehr Suchen. Fahren Sie über die Balken, um die Google-Keywords und ihre monatlichen Suchen zu sehen. Es ist keine Zahl von KI-Suchen.",
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
         "runs": "Gesammelte Antworten ({range}): eine pro KI-Plattform bei jeder Abfrage des Prompts. 5 Plattformen einmal täglich = 5 pro Tag.",
@@ -20922,6 +20930,11 @@
     "kpiUniqueDomainsSub": "{urls} eindeutige URLs",
     "kpiAvgPerResult": "Durchschn. Zitierungen pro Ergebnis",
     "kpiAvgPerResultSub": "Anzahl der Links pro KI-Antwort",
+    "kpiCitationPosition": "Zitierposition",
+    "kpiCitationPositionSub": "Durchschnittlicher Rang Ihrer Website unter den Quellen, über {count, plural, one {# zitierende Antwort} other {# zitierende Antworten}}",
+    "kpiCitationPositionNone": "Keine Antwort hat Ihre Website in diesem Zeitraum zitiert",
+    "kpiCitationPositionPrevious": "Vorheriger Zeitraum: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, one {# Antwort} other {# Antworten}})",
     "summary": {
       "label": "Zusammenfassung",
       "citations": "{count, plural, one {<b>#</b> Zitierung} other {<b>#</b> Zitierungen}} in {results, plural, one {# getracktem Ergebnis} other {# getrackten Ergebnissen}}",

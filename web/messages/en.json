@@ -18484,6 +18484,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {Over # cited answer} other {Over # cited answers}}",
+      "previous": "Previous period: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, one {# answer} other {# answers}})",
+      "noneTitle": "No answer cited your site in this period"
+    },
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
     "description": "Discover query volumes and trends across AI platforms.",
@@ -19279,6 +19285,7 @@
         "mentions": "Mentions",
         "citations": "Citations",
         "positions": "Positions",
+        "citationPosition": "Citation position",
         "volume": "Demand",
         "competition": "Competition",
         "runs": "Runs",
@@ -19320,6 +19327,7 @@
         "mentions": "How often AI answers named your brand over the {range}.",
         "citations": "How often AI answers cited your pages over the {range}.",
         "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
+        "citationPosition": "Where your site ranks among the sources of the AI answers that cite it, on average, over the {range}. 1 is the first source. Lower is better.",
         "volume": "Demand shows how much this prompt's topic is searched on Google, compared with your other prompts: more bars, more searches. Hover the bars to see its Google keywords and their monthly searches. It isn't a count of AI searches.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
         "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
@@ -20803,6 +20811,11 @@
     "kpiUniqueDomainsSub": "{urls} unique URLs",
     "kpiAvgPerResult": "Avg citations per result",
     "kpiAvgPerResultSub": "Number of links per AI answer",
+    "kpiCitationPosition": "Citation position",
+    "kpiCitationPositionSub": "Your site's average rank among sources, over {count, plural, one {# cited answer} other {# cited answers}}",
+    "kpiCitationPositionNone": "No answer cited your site in this period",
+    "kpiCitationPositionPrevious": "Previous period: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, one {# answer} other {# answers}})",
     "summary": {
       "label": "Summary",
       "citations": "{count, plural, one {<b>#</b> citation} other {<b>#</b> citations}} across {results, plural, one {# tracked result} other {# tracked results}}",
@@ -26026,6 +26039,19 @@
       "saved": "Prompts can now run up to {runs} times a day.",
       "turnedOff": "Runs per day is off: every prompt runs once a day."
     },
+    "weeklyTracking": {
+      "title": "Weekly tracking",
+      "description": "Lets this account run prompts once a week. A weekly prompt counts a fifth of a prompt location.",
+      "allowed": "Allowed",
+      "planDefault": "{on, select, on {Plan default · on} other {Plan default · off}}",
+      "on": "On",
+      "off": "Off",
+      "inUse": "In use now",
+      "inUseLine": "{prompts} weekly prompts · use {locations} prompt locations",
+      "note": "Growth and Enterprise have it by default. “On” gives it to another plan; “Off” moves every weekly prompt back to daily. Nothing is deleted.",
+      "savedOn": "This account can run prompts weekly.",
+      "savedOff": "Weekly tracking is off: every weekly prompt now runs daily."
+    },
     "planLimits": {
       "title": "Custom limits",
       "description": "This Enterprise contract’s own limits. A limit not set here is the Enterprise plan’s default.",
@@ -26120,6 +26146,7 @@
       "accountStarted": "Started the account again ({status})",
       "automationChanged": "Changed the automatic jobs",
       "dailyRunsChanged": "Changed runs per day from {from} to {to}",
+      "weeklyTrackingChanged": "Changed weekly tracking from {from, select, on {on} off {off} other {the plan’s}} to {to, select, on {on} off {off} other {the plan’s}}",
       "limitChanged": "Changed {limit} from {from} to {to}",
       "ssoConnected": "Connected company sign-in ({domains})",
       "ssoChanged": "Changed company sign-in ({domains})",

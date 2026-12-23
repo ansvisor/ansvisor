@@ -18692,6 +18692,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {Sur # réponse qui le cite} other {Sur # réponses qui le citent}}",
+      "previous": "Période précédente : #{position}",
+      "platform": "{platform} : #{position} ({count, plural, one {# réponse} other {# réponses}})",
+      "noneTitle": "Aucune réponse n'a cité votre site sur cette période"
+    },
     "title": "Volumes des Prompts",
     "showFullText": "Afficher le texte complet",
     "description": "Découvrez les volumes et tendances de requêtes sur les plateformes d'IA.",
@@ -19441,6 +19447,7 @@
         "mentions": "Mentions",
         "citations": "Citations",
         "positions": "Positions",
+        "citationPosition": "Position de citation",
         "volume": "Demande",
         "competition": "Concurrence",
         "runs": "Exécutions",
@@ -19482,6 +19489,7 @@
         "mentions": "Fréquence à laquelle les réponses de l'IA ont nommé votre marque sur la période suivante : {range}.",
         "citations": "Fréquence à laquelle les réponses de l'IA ont cité vos pages sur la période suivante : {range}.",
         "positions": "Position moyenne à laquelle les réponses de l'IA nomment votre marque sur la période suivante : {range}. Plus elle est basse, mieux c'est.",
+        "citationPosition": "Rang moyen de votre site parmi les sources des réponses de l'IA qui le citent, sur la période suivante : {range}. 1 correspond à la première source. Plus il est bas, mieux c'est.",
         "volume": "La demande indique à quel point le sujet de ce Prompt est recherché sur Google, par rapport à vos autres Prompts : plus de barres, plus de recherches. Survolez les barres pour voir ses mots-clés Google et leurs recherches mensuelles. Ce n'est pas un nombre de recherches IA.",
         "competition": "Concurrence Google Ads pour ses mots-clés : Faible, Moyenne ou Élevée.",
         "runs": "Réponses collectées ({range}) : une par plateforme d’IA à chaque fois que le prompt est posé. 5 plateformes suivies une fois par jour = 5 par jour.",
@@ -20925,6 +20933,11 @@
     "kpiUniqueDomainsSub": "{urls} URL uniques",
     "kpiAvgPerResult": "Moy. de citations par résultat",
     "kpiAvgPerResultSub": "Nombre de liens par réponse de l'IA",
+    "kpiCitationPosition": "Position de citation",
+    "kpiCitationPositionSub": "Rang moyen de votre site parmi les sources, sur {count, plural, one {# réponse qui le cite} other {# réponses qui le citent}}",
+    "kpiCitationPositionNone": "Aucune réponse n'a cité votre site sur cette période",
+    "kpiCitationPositionPrevious": "Période précédente : #{position}",
+    "kpiCitationPositionPlatform": "{platform} : #{position} ({count, plural, one {# réponse} other {# réponses}})",
     "summary": {
       "label": "Résumé",
       "citations": "{count, plural, one {<b>#</b> citation} other {<b>#</b> citations}} sur {results, plural, one {# résultat suivi} other {# résultats suivis}}",

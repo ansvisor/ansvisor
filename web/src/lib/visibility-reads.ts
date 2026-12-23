@@ -44,6 +44,8 @@ export const VISIBILITY_READS = [
   'citationGaps',
   // Citations › Source classes over time (00651).
   'citationClassTrend',
+  // Citations › Citation position (#3646).
+  'citationPosition',
   // Citations › Outreach list.
   'citationOutreach',
   // Citations › YouTube (#3535): the videos, and one video's prompts.
@@ -108,6 +110,8 @@ export const getCitationsOverview = via<typeof citations.getCitationsOverview>('
 export const getCitationGaps = via<typeof citations.getCitationGaps>('citationGaps');
 export const getCitationClassTrend =
   via<typeof citations.getCitationClassTrend>('citationClassTrend');
+export const getCitationPositionSummary =
+  via<typeof citations.getCitationPositionSummary>('citationPosition');
 export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
 export const getCitationYoutubePrompts =

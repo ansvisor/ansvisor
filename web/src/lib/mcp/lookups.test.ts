@@ -708,6 +708,8 @@ describe('cited domains and pages by their address', () => {
     expect(db.log.filter(([, kind]) => kind === 'rpc').map(([fn]) => fn)).toEqual([
       'citations_domains_daily_json',
       'citations_window_stats_daily',
+      // The page's Citation position (#3646); the lookup doesn't read it.
+      'citation_position_summary',
       'citations_domains_daily_json',
       'citations_window_stats_daily',
     ]);
