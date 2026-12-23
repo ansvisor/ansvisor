@@ -4550,22 +4550,35 @@ function AllPromptsTab({
   }, [onChatView, chatView]);
   useEffect(() => () => onChatView?.(null), [onChatView]);
 
-  // Rows ticked for the bulk action bar. Only rows on screen can be ticked,
-  // so the selection starts over whenever the rows on screen change.
+  // Rows ticked for the bulk action bar: the rows on screen, so the
+  // selection starts over whenever they change; or every row matching the
+  // filters ("Select all N matching", owner 12-23), kept across pages and
+  // reloads until a filter changes.
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const selectionKey = [
+  const filterKey = [
     activeBrandId,
     promptsResetKey,
-    promptsPager.page,
     regionFilter,
     positionsWindow.from,
     positionsWindow.to ?? '',
   ].join('::');
+  const [matchingKey, setMatchingKey] = useState<string | null>(null);
+  const allMatching = matchingKey === filterKey;
+  const selectionKey = `${filterKey}::${allMatching ? 'all' : promptsPager.page}`;
   const [prevSelectionKey, setPrevSelectionKey] = useState(selectionKey);
   if (prevSelectionKey !== selectionKey) {
     setPrevSelectionKey(selectionKey);
     setSelectedIds(new Set());
   }
+  const selectAllMatching = (ids: string[]) => {
+    setMatchingKey(filterKey);
+    setPrevSelectionKey(`${filterKey}::all`);
+    setSelectedIds(new Set(ids));
+  };
+  const clearSelection = () => {
+    setMatchingKey(null);
+    setSelectedIds(new Set());
+  };
   const toggleRow = useCallback((id: string, on: boolean) => {
     setSelectedIds((set) => {
       const next = new Set(set);
@@ -4646,7 +4659,15 @@ function AllPromptsTab({
 
   const pageRows = shownRows;
   const pageIds = pageRows.map((p) => p.id);
-  const selectedPrompts = pageRows.filter((p) => selectedIds.has(p.id));
+  // From every matching row: a selection may reach past this page.
+  const selectedPrompts = filtered.filter((p) => selectedIds.has(p.id));
+  // The page is ticked and more rows match: offer them all (not while the server pages).
+  const offerAllMatching =
+    !server &&
+    layout === 'table' &&
+    pageIds.length > 0 &&
+    filtered.length > pageIds.length &&
+    allSelected(pageIds, selectedIds);
   const bulkResumeQuota = resumeQuota(selectedPrompts, locationQuota);
   // The selected prompts Track now can start: active, with no answers yet.
   const trackable = trackNow ? selectedPrompts.filter((p) => trackNow.noAnswers.has(p.id)) : [];
@@ -5287,8 +5308,38 @@ function AllPromptsTab({
             onDelete={guard(() => setConfirmDelete(selectedPrompts), {
               action: tActions('deletePrompts'),
             })}
-            onClear={() => setSelectedIds(new Set())}
+            onClear={clearSelection}
           />
+        )}
+        {onEditPrompt && offerAllMatching && (
+          <div
+            data-slot="select-all-matching"
+            className="flex flex-wrap items-center justify-center gap-x-2 border-b bg-muted/40 px-6 py-2 text-xs text-muted-foreground"
+          >
+            {selectedPrompts.length < filtered.length ? (
+              <>
+                <span>{tPrompts('table.pageSelected', { count: pageIds.length })}</span>
+                <button
+                  type="button"
+                  className="font-medium text-foreground underline-offset-2 hover:underline"
+                  onClick={() => selectAllMatching(filtered.map((p) => p.id))}
+                >
+                  {tPrompts('table.selectAllMatching', { count: filtered.length })}
+                </button>
+              </>
+            ) : (
+              <>
+                <span>{tPrompts('table.allMatchingSelected', { count: filtered.length })}</span>
+                <button
+                  type="button"
+                  className="font-medium text-foreground underline-offset-2 hover:underline"
+                  onClick={clearSelection}
+                >
+                  {tPrompts('table.clearSelection')}
+                </button>
+              </>
+            )}
+          </div>
         )}
         {layout === 'locations' ? (
           <LocationMatrix
@@ -5369,7 +5420,11 @@ function AllPromptsTab({
                     <div className="flex items-center gap-3">
                       <Checkbox
                         checked={allSelected(pageIds, selectedIds)}
-                        onCheckedChange={() => setSelectedIds(toggleAll(pageIds, selectedIds))}
+                        onCheckedChange={() =>
+                          allMatching
+                            ? clearSelection()
+                            : setSelectedIds(toggleAll(pageIds, selectedIds))
+                        }
                         aria-label={tPrompts('table.selectPage')}
                       />
                       <span className="inline-flex items-center gap-1">

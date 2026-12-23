@@ -1639,7 +1639,8 @@ export type SetPromptsActiveResult =
 
 /**
  * Pause or resume several prompts in one write, from the prompts table's
- * bulk action bar (PROMPT-006). At most a page of rows; RLS keeps it to the
+ * bulk action bar (PROMPT-006), a page of rows or every one matching the
+ * filters, written 100 at a time; RLS keeps it to the
  * caller's prompts, so `updated` can be fewer than asked. Resuming is metered
  * as setPromptActive meters one: when the plan has no room for every paused
  * prompt's locations, nothing is written. Errors come back as values.
@@ -1652,25 +1653,38 @@ export async function setPromptsActive(
   if (ids.length === 0) return { updated: 0 };
   const supabase = await createClient();
 
+  // In chunks: "Select all matching" sends thousands, more than one URL holds.
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += BULK_LOCATION_READ_CHUNK) {
+    chunks.push(ids.slice(i, i + BULK_LOCATION_READ_CHUNK));
+  }
   if (isActive) {
-    const { data: rows, error } = await supabase
-      .from('prompts')
-      .select(
-        'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
-      )
-      .in('id', ids);
-    if (error) return { error: error.message };
-    const refused = await resumeLimitError(supabase, (rows ?? []) as ResumeRow[]);
+    const rows: ResumeRow[] = [];
+    for (const chunk of chunks) {
+      const { data, error } = await supabase
+        .from('prompts')
+        .select(
+          'regions, daily_runs, tracking_frequency, is_active, prompt_sets!inner(brands!inner(organization_id))',
+        )
+        .in('id', chunk);
+      if (error) return { error: error.message };
+      rows.push(...((data ?? []) as ResumeRow[]));
+    }
+    const refused = await resumeLimitError(supabase, rows);
     if (refused) return refused;
   }
 
-  const { data, error } = await supabase
-    .from('prompts')
-    .update(activeColumns(isActive))
-    .in('id', ids)
-    .select('id');
-  if (error) return { error: error.message };
-  return { updated: data?.length ?? 0 };
+  let updated = 0;
+  for (const chunk of chunks) {
+    const { data, error } = await supabase
+      .from('prompts')
+      .update(activeColumns(isActive))
+      .in('id', chunk)
+      .select('id');
+    if (error) return updated > 0 ? { updated } : { error: error.message };
+    updated += data?.length ?? 0;
+  }
+  return { updated };
 }
 
 /** What staff allowed the workspace (organizations.max_daily_runs, 00638); 1 when unreadable. */
