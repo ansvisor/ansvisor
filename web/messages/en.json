@@ -19834,7 +19834,13 @@
       "moreDays": "Show {count} more days",
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} answered"
     },
+    "platformChips": {
+      "remove": "Remove {name}",
+      "add": "Add {name}",
+      "none": "Pick at least one platform to track on."
+    },
     "bulkImport": {
+      "platforms": "Track on",
       "intro": "Paste prompts one per line, or use a file with a <b>Prompt</b> column, one prompt per row, up to 10,000. Optional <b>Topic</b> and <b>Tags</b> columns go with each prompt (separate tags with commas); a file without a header is read as one column of prompts. Prompts without a topic of their own get the topic you pick here. Imported prompts use the platforms selected under Single and the brand's location; change them later with Edit in All Prompts.",
       "drop": "Drop an .xlsx or .csv file, or click to browse",
       "perRow": "One prompt per row · up to {max} rows",

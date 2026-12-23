@@ -19978,7 +19978,13 @@
       "moreDays": "Mostrar mais {count} dias",
       "platformsAnswered": "{count, plural, one {# plataforma respondeu} other {# plataformas responderam}}"
     },
+    "platformChips": {
+      "remove": "Remover {name}",
+      "add": "Adicionar {name}",
+      "none": "Escolha pelo menos uma plataforma para acompanhar."
+    },
     "bulkImport": {
+      "platforms": "Acompanhar em",
       "intro": "Cole os Prompts, um por linha, ou use um arquivo com uma coluna <b>Prompt</b>, um por linha, até 10.000. As colunas opcionais <b>Topic</b> e <b>Tags</b> acompanham cada Prompt (separe as tags com vírgulas); um arquivo sem cabeçalho é lido como uma única coluna de Prompts. Prompts sem tópico próprio recebem o tópico escolhido aqui. Os Prompts importados usam as plataformas selecionadas em Individual e a localização da marca; altere-os depois com Editar em Todos os Prompts.",
       "drop": "Solte um arquivo .xlsx ou .csv ou clique para procurar",
       "perRow": "Um Prompt por linha · até {max} linhas",

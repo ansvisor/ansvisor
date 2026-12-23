@@ -240,29 +240,27 @@ describe('SuggestionsCard — Add All', () => {
     expect(toast.success).toHaveBeenCalledWith('30 prompts added to your tracked list', undefined);
   });
 
-  it('tracks on the platforms picked in the dialog, and needs one', async () => {
+  it('shows every platform as a chip to drop before tracking, and needs one', async () => {
     await render(2);
     actions.trackAllSuggestions.mockResolvedValue({ trackedIds: ids(1, 2), skippedIds: [] });
     await clickAddAll({ confirm: false });
-    const chips = () => [
-      ...document.body.querySelectorAll<HTMLButtonElement>('[data-slot="track-platforms"] button'),
+    const removes = () => [
+      ...document.body.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="platform-chips"] button[aria-label^="Remove "]',
+      ),
     ];
-    expect(chips().length).toBeGreaterThan(1);
-    expect(chips().every((c) => c.getAttribute('aria-pressed') === 'true')).toBe(true);
-    // Untick all but ChatGPT.
-    for (const c of chips()) {
-      if (c.textContent !== 'ChatGPT') await act(async () => c.click());
+    expect(removes().length).toBeGreaterThan(1);
+    expect(actions.trackAllSuggestions).not.toHaveBeenCalled();
+    // Drop all but ChatGPT, then ChatGPT too: nothing can start.
+    for (const r of removes()) {
+      if (r.getAttribute('aria-label') !== 'Remove ChatGPT') await act(async () => r.click());
     }
-    await act(async () =>
-      chips()
-        .find((c) => c.textContent === 'ChatGPT')!
-        .click(),
-    );
+    const chatgpt = () =>
+      document.body.querySelector<HTMLButtonElement>('[aria-label="Remove ChatGPT"]')!;
+    await act(async () => chatgpt().click());
     expect(confirmAddButton()!.disabled).toBe(true);
     await act(async () =>
-      chips()
-        .find((c) => c.textContent === 'ChatGPT')!
-        .click(),
+      document.body.querySelector<HTMLButtonElement>('[aria-label="Add ChatGPT"]')!.click(),
     );
     await act(async () => confirmAddButton()!.click());
     expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 2), {

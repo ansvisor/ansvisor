@@ -19973,7 +19973,13 @@
       "moreDays": "{count} extra dagen tonen",
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} heeft geantwoord"
     },
+    "platformChips": {
+      "remove": "{name} verwijderen",
+      "add": "{name} toevoegen",
+      "none": "Kies minstens één platform om op te volgen."
+    },
     "bulkImport": {
+      "platforms": "Volgen op",
       "intro": "Plak Prompts, één per regel, of gebruik een bestand met een kolom <b>Prompt</b>, één per rij, tot 10.000. De optionele kolommen <b>Topic</b> en <b>Tags</b> horen bij elke Prompt (scheid tags met komma's); een bestand zonder koptekst wordt gelezen als één kolom met Prompts. Prompts zonder eigen onderwerp krijgen het onderwerp dat u hier kiest. Geïmporteerde Prompts gebruiken de platforms die onder Enkel zijn geselecteerd en de locatie van het merk; wijzig ze later met Bewerken in Alle Prompts.",
       "drop": "Sleep een .xlsx- of .csv-bestand hierheen, of klik om te bladeren",
       "perRow": "Eén Prompt per rij · maximaal {max} rijen",

@@ -20100,7 +20100,13 @@
       "moreDays": "{count} gün daha göster",
       "platformsAnswered": "{count, plural, one {# platform} other {# platform}} yanıtladı"
     },
+    "platformChips": {
+      "remove": "{name} platformunu çıkar",
+      "add": "{name} platformunu ekle",
+      "none": "Takip için en az bir platform seçin."
+    },
     "bulkImport": {
+      "platforms": "Takip edilecek platformlar",
       "intro": "Prompt'ları her satıra bir tane gelecek şekilde yapıştırın ya da her satırda bir Prompt olan, <b>Prompt</b> sütunlu bir dosya kullanın (en fazla 10.000). İsteğe bağlı <b>Topic</b> ve <b>Tags</b> sütunları her Prompt'la birlikte gelir (etiketleri virgülle ayırın); üst bilgisi olmayan bir dosya tek sütunluk Prompt listesi olarak okunur. Kendi konusu olmayan Prompt'lar burada seçtiğiniz konuyu alır. İçe aktarılan Prompt'lar Tek sekmesinde seçilen platformları ve markanın konumunu kullanır; bunları daha sonra Tüm Prompt'lar içinde Düzenle ile değiştirebilirsiniz.",
       "drop": ".xlsx veya .csv dosyasını bırakın ya da göz atmak için tıklayın",
       "perRow": "Satır başına bir Prompt · en fazla {max} satır",

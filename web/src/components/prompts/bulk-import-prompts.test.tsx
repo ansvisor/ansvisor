@@ -32,6 +32,7 @@ const topic = (id: string, name: string): Topic => ({
   createdAt: '2026-09-01T00:00:00.000Z',
 });
 const TOPICS = [topic('t1', 'Coffee'), topic('t2', 'Tea')];
+let PLATFORMS = [{ id: 'chatgpt-web', label: 'ChatGPT' }];
 
 let container: HTMLDivElement;
 let root: Root;
@@ -46,7 +47,8 @@ async function render() {
           brandId="b1"
           existingTexts={['Already tracked?']}
           topics={TOPICS}
-          defaults={{ platforms: ['chatgpt-web'], models: [] }}
+          platformChoices={PLATFORMS}
+          modelChoices={[]}
           defaultRegion="US"
           quota={null}
           limitActions={null}
@@ -86,6 +88,7 @@ async function pickTopic(name: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  PLATFORMS = [{ id: 'chatgpt-web', label: 'ChatGPT' }];
   importPrompts.mockResolvedValue({ importedIdx: [0, 1], promptIds: ['p1', 'p2'] });
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -271,7 +274,8 @@ describe('BulkImportPrompts', () => {
             brandId="b1"
             existingTexts={['best running shoes for women']}
             topics={TOPICS}
-            defaults={{ platforms: ['chatgpt-web'], models: [] }}
+            platformChoices={PLATFORMS}
+            modelChoices={[]}
             defaultRegion="US"
             quota={null}
             limitActions={null}
@@ -310,7 +314,8 @@ describe('BulkImportPrompts', () => {
             brandId="b1"
             existingTexts={['best running shoes for women']}
             topics={TOPICS}
-            defaults={{ platforms: ['chatgpt-web'], models: [] }}
+            platformChoices={PLATFORMS}
+            modelChoices={[]}
             defaultRegion="US"
             quota={null}
             limitActions={null}
@@ -330,5 +335,35 @@ describe('BulkImportPrompts', () => {
     expect(button('Import 500 prompts')).toBeDefined();
     await act(async () => button('Add all similar')!.click());
     expect(button('Import 501 prompts')).toBeDefined();
+  });
+});
+
+describe('BulkImportPrompts: the platforms, shown before importing (owner, 23 Dec 2026)', () => {
+  it('starts with every platform picked, imports on the ones left, and needs one', async () => {
+    PLATFORMS = [
+      { id: 'chatgpt-web', label: 'ChatGPT' },
+      { id: 'google-aimode', label: 'Google AI Mode' },
+    ];
+    await render();
+    await paste('Best espresso beans?\nBest green tea?');
+    const remove = (name: string) =>
+      container.querySelector<HTMLButtonElement>(`[aria-label="Remove ${name}"]`);
+    expect(remove('ChatGPT')).not.toBeNull();
+    expect(remove('Google AI Mode')).not.toBeNull();
+
+    await act(async () => remove('Google AI Mode')!.click());
+    expect(container.querySelector('[aria-label="Add Google AI Mode"]')).not.toBeNull();
+    await act(async () => remove('ChatGPT')!.click());
+    expect(button('Import 2 prompts')!.disabled).toBe(true);
+    expect(container.textContent).toContain('Pick at least one platform to track on.');
+
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[aria-label="Add ChatGPT"]')!.click(),
+    );
+    await act(async () => button('Import 2 prompts')!.click());
+    expect(importPrompts.mock.calls[0][1][0]).toMatchObject({
+      platforms: ['chatgpt-web'],
+      models: [],
+    });
   });
 });

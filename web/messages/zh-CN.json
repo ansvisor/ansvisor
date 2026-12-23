@@ -19921,7 +19921,13 @@
       "moreDays": "再显示 {count} 天",
       "platformsAnswered": "{count, plural, other {# 个平台}}已回答"
     },
+    "platformChips": {
+      "remove": "移除 {name}",
+      "add": "添加 {name}",
+      "none": "请至少选择一个要跟踪的平台。"
+    },
     "bulkImport": {
+      "platforms": "跟踪平台",
       "intro": "每行粘贴一个 Prompt,或使用带有 <b>Prompt</b> 列、每行一个 Prompt 的文件(最多 10,000 个)。可选的 <b>Topic</b> 和 <b>Tags</b> 列随每个 Prompt 一起导入(标签用逗号分隔);没有表头的文件将作为一列 Prompt 读取。没有自带主题的 Prompt 将使用此处选择的主题。导入的 Prompt 将使用“单个”中所选的平台以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”更改。",
       "drop": "拖放 .xlsx 或 .csv 文件,或点击浏览",
       "perRow": "每行一个 Prompt · 最多 {max} 行",

@@ -1129,7 +1129,8 @@ function AddPromptDialog({
                 brandId={brandId}
                 existingTexts={existingTexts}
                 topics={topics}
-                defaults={{ platforms: scrapers, models }}
+                platformChoices={visibleScrapers.filter((e) => e.id !== 'chatgpt-shopping')}
+                modelChoices={visibleModels}
                 defaultRegion={defaultRegion}
                 quota={locationQuota}
                 limitActions={

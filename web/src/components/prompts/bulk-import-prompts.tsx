@@ -55,6 +55,7 @@ import {
   type ImportRow,
 } from '@/lib/prompt-import';
 import type { Topic } from '@/types';
+import { PlatformChips, type PlatformChoice } from '@/components/prompts/platform-chips';
 
 interface Props {
   brandId: string;
@@ -62,8 +63,12 @@ interface Props {
   existingTexts: string[];
   /** The brand's topics, one of which the batch may take. */
   topics: Topic[];
-  /** The dialog's platform and model selection, given to every imported prompt. */
-  defaults: { platforms: string[]; models: string[] };
+  /**
+   * The plan's platforms and models: all picked to start, shown as chips to
+   * drop before importing (owner, 2026-12-23), given to every imported prompt.
+   */
+  platformChoices: readonly PlatformChoice[];
+  modelChoices: readonly PlatformChoice[];
   /** The brand's location, given to every imported prompt. */
   defaultRegion: string;
   /** The plan's tracked-location cap and usage; null when unknown. */
@@ -140,7 +145,8 @@ export function BulkImportPrompts({
   brandId,
   existingTexts,
   topics,
-  defaults,
+  platformChoices,
+  modelChoices,
   defaultRegion,
   quota,
   limitActions,
@@ -152,6 +158,11 @@ export function BulkImportPrompts({
   const [source, setSource] = useState<'file' | 'paste' | null>(null);
   const [pasted, setPasted] = useState('');
   const [topicId, setTopicId] = useState(NO_TOPIC);
+  const engineChoices = useMemo(
+    () => [...platformChoices, ...modelChoices],
+    [platformChoices, modelChoices],
+  );
+  const [engines, setEngines] = useState<string[]>(() => engineChoices.map((c) => c.id));
   const pasteId = useId();
   const [fileName, setFileName] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
@@ -259,7 +270,7 @@ export function BulkImportPrompts({
   const totalCandidates = (preview?.counts.valid ?? 0) + overRows.length;
 
   const handleImport = async () => {
-    if (!preview || activeImportable.length === 0 || importing) return;
+    if (!preview || activeImportable.length === 0 || importing || engines.length === 0) return;
     setImporting(true);
     const rows = activeImportable.map((r, idx) => ({
       idx,
@@ -268,8 +279,8 @@ export function BulkImportPrompts({
       topic: r.topic ?? topic?.name ?? null,
       ...(!r.topic && topic ? { topicId: topic.id } : {}),
       ...(r.tags.length > 0 ? { tags: r.tags } : {}),
-      platforms: defaults.platforms,
-      models: defaults.models,
+      platforms: platformChoices.filter((c) => engines.includes(c.id)).map((c) => c.id),
+      models: modelChoices.filter((c) => engines.includes(c.id)).map((c) => c.id),
       regions: [defaultRegion],
     }));
     const done: ImportSummary = {
@@ -649,6 +660,14 @@ export function BulkImportPrompts({
             </p>
           )}
 
+          <PlatformChips
+            label={t('platforms')}
+            choices={engineChoices}
+            picked={engines}
+            onChange={setEngines}
+            disabled={importing}
+          />
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-3">
               {overRows.length > 0 && (
@@ -685,7 +704,7 @@ export function BulkImportPrompts({
             <Button
               type="button"
               onClick={handleImport}
-              disabled={importing || activeImportable.length === 0}
+              disabled={importing || activeImportable.length === 0 || engines.length === 0}
             >
               {importing ? (
                 <Loader2 className="me-2 h-4 w-4 animate-spin" />

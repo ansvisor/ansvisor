@@ -157,7 +157,7 @@ The question says how many it adds and what they use: each prompt is tracked at 
 
 ## Pick the platforms, then let it run
 
-**Track on** in the question lists your plan's platforms, all picked. Untick the ones you don't want: the new prompts run only on the ones left. Change them later in **Tracked Prompts**: tick the rows, then **Platforms** in the bar.
+**Track on** in the question shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it; it stays below with a **+** to bring it back. Nothing starts until you confirm, and the new prompts run only on the platforms left. Change them later in **Tracked Prompts**: tick the rows, then **Platforms** in the bar.
 
 The whole list is added in one go, up to 500 suggestions. A note says it's running, and it keeps going if you leave the page. When it's done, a note says how many were added. A suggestion your brand already tracks isn't added twice: it stays in the list, and the note says how many.
 

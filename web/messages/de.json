@@ -19983,7 +19983,13 @@
       "moreDays": "{count} weitere Tage anzeigen",
       "platformsAnswered": "{count, plural, one {# Plattform} other {# Plattformen}} haben geantwortet"
     },
+    "platformChips": {
+      "remove": "{name} entfernen",
+      "add": "{name} hinzufügen",
+      "none": "Wählen Sie mindestens eine Plattform zum Verfolgen."
+    },
     "bulkImport": {
+      "platforms": "Verfolgen auf",
       "intro": "Fügen Sie Prompts ein, einen pro Zeile, oder nutzen Sie eine Datei mit einer Spalte <b>Prompt</b>, einem Prompt pro Zeile, bis zu 10.000. Optionale Spalten <b>Topic</b> und <b>Tags</b> gehören zu jedem Prompt (Tags durch Kommas trennen); eine Datei ohne Kopfzeile wird als eine Spalte mit Prompts gelesen. Prompts ohne eigenes Thema erhalten das hier gewählte Thema. Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen und den Standort der Marke; ändern Sie sie später über „Bearbeiten“ in „Alle Prompts“.",
       "drop": "Eine .xlsx- oder .csv-Datei hierher ziehen oder klicken, um sie auszuwählen",
       "perRow": "Ein Prompt pro Zeile · bis zu {max} Zeilen",

@@ -135,6 +135,7 @@ import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionText } from './_suggestion-text';
 import { useAllowedEngines } from './_prompt-defaults';
+import { PlatformChips } from '@/components/prompts/platform-chips';
 import { ALL_MODELS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import {
   trackSavedWaiting,
@@ -634,8 +635,8 @@ export function SuggestionsCard({
   const { visibleScrapers, visibleModels } = useAllowedEngines(false);
   const engineChoices = useMemo(
     () => [
-      ...visibleScrapers.map((e) => ({ id: e.id, label: e.label, kind: 'platform' as const })),
-      ...visibleModels.map((e) => ({ id: e.id, label: e.label, kind: 'model' as const })),
+      ...visibleScrapers.map((e) => ({ id: e.id, label: e.label })),
+      ...visibleModels.map((e) => ({ id: e.id, label: e.label })),
     ],
     [visibleScrapers, visibleModels],
   );
@@ -1494,38 +1495,12 @@ export function SuggestionsCard({
             <DialogTitle>{t('addAllConfirm.title', { count: toTrack.length })}</DialogTitle>
             <DialogDescription>{t('addAllConfirm.body')}</DialogDescription>
           </DialogHeader>
-          {engineChoices.length > 1 && (
-            <div data-slot="track-platforms">
-              <p className="mb-1.5 text-xs font-medium text-muted-foreground">
-                {t('addAllConfirm.platforms')}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {engineChoices.map((e) => {
-                  const on = engines.includes(e.id);
-                  return (
-                    <button
-                      key={e.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() =>
-                        setEngines((prev) =>
-                          on ? prev.filter((id) => id !== e.id) : [...prev, e.id],
-                        )
-                      }
-                      className={cn(
-                        'rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        on
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'bg-background text-muted-foreground hover:text-foreground',
-                      )}
-                    >
-                      {e.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <PlatformChips
+            label={t('addAllConfirm.platforms')}
+            choices={engineChoices}
+            picked={engines}
+            onChange={setEngines}
+          />
           <PromptRoomLine count={toTrack.length} left={room.left} className="text-sm" />
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmAdd(false)}>
