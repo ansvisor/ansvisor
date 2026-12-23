@@ -1,7 +1,7 @@
 ---
 title: Import keywords into Prompt Suggestions
 route: /dashboard/prompts/suggestions
-keywords: [import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import]
+keywords: [import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
 synonyms: [turn keywords into prompts, seo keywords to ai prompts, upload a csv of keywords, bring my keyword research, convert search terms to questions]
 plan: all
 updated: 2026-12-23
@@ -23,7 +23,11 @@ Ansvisor groups your keywords without AI: keywords matching one of your topics g
 
 ## While it runs
 
-A card above the list shows the import as it groups and writes. You can leave the page; the card and a message tell you when the prompts are ready. **Stop** ends the round; prompts written so far stay. **Show** filters the list to the import's prompts, which carry a **Keyword import** badge; the **Keyword import** filter does the same later.
+A card above the list shows the import as it groups and writes. You can leave the page; the card and a message tell you when the prompts are ready. **Stop** ends the round; prompts written so far stay. The import's prompts also carry a **Keyword import** badge, and the **Keyword import** filter lists them.
+
+## Review by group
+
+**Review** on the card shows the import's prompts under their keyword groups, in place of the list. Each group shows its keywords, monthly searches and topic: your topic when the keywords matched one, or a new topic. Under it, each prompt shows its funnel stage and the keywords it covers. Every prompt starts ticked: untick the ones you don't want, or a whole group at once, then click **Track**. The bar shows how many you picked and whether your plan has room; any past your limit wait for a spot. Prompts you don't track stay in **Suggestions**. **Back** returns to the list.
 
 ## Limits and AI usage
 

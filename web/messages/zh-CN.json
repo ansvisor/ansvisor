@@ -18809,7 +18809,6 @@
         "sending": "正在发送 {sent}/{total}…",
         "roundsUsed": "此品牌今天的 {count} 轮关键词额度已用完。请明天再试。",
         "doneToast": "已根据你的关键词撰写 {count, plural, other {# 条 提示词}}",
-        "show": "查看",
         "runningTitle": "正在导入 {file}",
         "pastedList": "你的列表",
         "stepGrouping": "正在不使用 AI 对 {count, plural, other {# 个关键词}}分组…",
@@ -18824,7 +18823,25 @@
         "failed": "撰写时出了问题。已撰写的 提示词 会保留；请尝试“继续撰写”。",
         "groupsLeft": "还剩 {count, plural, other {# 个分组}}。每个品牌每天最多撰写 {rounds} 轮。",
         "usage": "大约消耗 <b>{estimate}</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
-        "usageSmall": "消耗不足 <b>1%</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}"
+        "usageSmall": "消耗不足 <b>1%</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
+        "reviewButton": "查看",
+        "review": {
+          "back": "返回",
+          "summary": "{groups, plural, other {# 个分组}} · 待查看 {prompts, plural, other {# 条 提示词}}",
+          "empty": "此次导入已没有待查看的 提示词。已跟踪和已忽略的会从此视图中移除。",
+          "pickGroup": "选择 {group} 中的全部 提示词",
+          "pickPrompt": "选择“{prompt}”",
+          "topicMatched": "你的主题",
+          "topicNew": "新主题",
+          "groupVolume": "{count, plural, other {# 个关键词}} · 每月 {volume} 次搜索",
+          "groupSize": "{count, plural, other {# 个关键词}}",
+          "moreKeywords": "另有 {count} 个",
+          "covers": "涵盖：{keywords}",
+          "picked": "{count, plural, other {已选择 # 条 提示词}}",
+          "pickAll": "全选",
+          "pickNone": "清除",
+          "track": "跟踪"
+        }
       },
       "edit": {
         "label": "Prompt 文本",

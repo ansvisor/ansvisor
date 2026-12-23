@@ -18836,7 +18836,6 @@
         "sending": "{total}개 중 {sent}개 전송 중…",
         "roundsUsed": "이 브랜드는 오늘 키워드 작성 {count}회를 모두 사용했습니다. 내일 다시 시도하세요.",
         "doneToast": "키워드로 {count, plural, other {# 개 프롬프트}}를 작성했습니다",
-        "show": "보기",
         "runningTitle": "{file} 가져오는 중",
         "pastedList": "붙여넣은 목록",
         "stepGrouping": "{count, plural, other {# 개 키워드}}를 AI 없이 그룹으로 묶는 중…",
@@ -18851,7 +18850,25 @@
         "failed": "작성 중 문제가 생겼습니다. 지금까지 작성한 프롬프트는 유지됩니다. 다음 작성을 눌러 보세요.",
         "groupsLeft": "{count, plural, other {# 개 그룹}} 남음. 각 브랜드는 하루 최대 {rounds}회 작성할 수 있습니다.",
         "usage": "{trial, select, yes {체험판 AI 크레딧} other {월간 AI 사용량}}의 약 <b>{estimate}</b> 소진 · 현재까지 {used} 사용됨",
-        "usageSmall": "{trial, select, yes {체험판 AI 크레딧} other {월간 AI 사용량}}의 <b>1% 미만</b> 소진 · 현재까지 {used} 사용됨"
+        "usageSmall": "{trial, select, yes {체험판 AI 크레딧} other {월간 AI 사용량}}의 <b>1% 미만</b> 소진 · 현재까지 {used} 사용됨",
+        "reviewButton": "검토",
+        "review": {
+          "back": "뒤로",
+          "summary": "{groups, plural, other {그룹 #개}} · 검토할 {prompts, plural, other {프롬프트 #개}}",
+          "empty": "이 가져오기에서 검토할 프롬프트가 남아 있지 않습니다. 추적했거나 닫은 항목은 이 화면에서 사라집니다.",
+          "pickGroup": "{group}의 프롬프트 모두 선택",
+          "pickPrompt": "“{prompt}” 선택",
+          "topicMatched": "내 토픽",
+          "topicNew": "새 토픽",
+          "groupVolume": "{count, plural, other {키워드 #개}} · 월 검색량 {volume}회",
+          "groupSize": "{count, plural, other {키워드 #개}}",
+          "moreKeywords": "외 {count}개",
+          "covers": "포함: {keywords}",
+          "picked": "{count, plural, other {프롬프트 #개 선택됨}}",
+          "pickAll": "전체 선택",
+          "pickNone": "지우기",
+          "track": "추적"
+        }
       },
       "edit": {
         "label": "Prompt 텍스트",

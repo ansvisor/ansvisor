@@ -18871,7 +18871,6 @@
         "sending": "Sende {sent} von {total} …",
         "roundsUsed": "Diese Marke hat heute ihre {count} Keyword-Runden verbraucht. Versuchen Sie es morgen erneut.",
         "doneToast": "{count, plural, one {# Prompt} other {# Prompts}} aus Ihren Keywords geschrieben",
-        "show": "Anzeigen",
         "runningTitle": "{file} wird importiert",
         "pastedList": "Ihre Liste",
         "stepGrouping": "{count, plural, one {# Keyword} other {# Keywords}} werden ohne AI gruppiert …",
@@ -18886,7 +18885,25 @@
         "failed": "Beim Schreiben ist etwas schiefgelaufen. Bereits geschriebene Prompts bleiben erhalten; versuchen Sie „Nächste schreiben“.",
         "groupsLeft": "{count, plural, one {# Gruppe} other {# Gruppen}} übrig. Jede Marke schreibt bis zu {rounds} Runden pro Tag.",
         "usage": "Verbraucht etwa <b>{estimate}</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",
-        "usageSmall": "Verbraucht weniger als <b>1%</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht"
+        "usageSmall": "Verbraucht weniger als <b>1%</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",
+        "reviewButton": "Prüfen",
+        "review": {
+          "back": "Zurück",
+          "summary": "{groups, plural, one {# Gruppe} other {# Gruppen}} · {prompts, plural, one {# Prompt} other {# Prompts}} zur Prüfung",
+          "empty": "Aus diesem Import sind keine Prompts mehr zu prüfen. Getrackte und verworfene verschwinden aus dieser Ansicht.",
+          "pickGroup": "Alle Prompts in {group} auswählen",
+          "pickPrompt": "„{prompt}“ auswählen",
+          "topicMatched": "Ihr Thema",
+          "topicNew": "neues Thema",
+          "groupVolume": "{count, plural, one {# Keyword} other {# Keywords}} · {volume} Suchanfragen pro Monat",
+          "groupSize": "{count, plural, one {# Keyword} other {# Keywords}}",
+          "moreKeywords": "+{count} weitere",
+          "covers": "Deckt ab: {keywords}",
+          "picked": "{count, plural, one {# Prompt ausgewählt} other {# Prompts ausgewählt}}",
+          "pickAll": "Alle auswählen",
+          "pickNone": "Leeren",
+          "track": "Tracken"
+        }
       },
       "edit": {
         "label": "Prompt-Text",

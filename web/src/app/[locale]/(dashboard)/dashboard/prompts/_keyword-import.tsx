@@ -395,8 +395,8 @@ const dismissedKey = (brandId: string) => `ansvisor.keywordImport.dismissed.${br
 
 /**
  * The brand's latest import, above the Suggestions list: grouping and writing
- * as they run, with Stop; once done, what was written, Show to filter the list
- * to it, and Write next for the next groups. `reloadKey` changes when an
+ * as they run, with Stop; once done, what was written, Review to see its prompts
+ * under their groups, and Write next for the next groups. `reloadKey` changes when an
  * import starts here. `onWritten` reloads the list as a round ends.
  */
 export function KeywordImportCard({
@@ -404,13 +404,13 @@ export function KeywordImportCard({
   reloadKey,
   canManage,
   onWritten,
-  onShow,
+  onReview,
 }: {
   brandId: string;
   reloadKey: number;
   canManage: boolean;
   onWritten: () => void;
-  onShow: () => void;
+  onReview: (importId: string) => void;
 }) {
   const t = useTranslations('prompts.suggestions.keywordImport');
   const failed = useImportFailure();
@@ -457,7 +457,7 @@ export function KeywordImportCard({
     onWritten();
     if (current.promptsWritten > 0) {
       toast.success(t('doneToast', { count: current.promptsWritten }), {
-        action: { label: t('show'), onClick: onShow },
+        action: { label: t('reviewButton'), onClick: () => onReview(current.id) },
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -525,8 +525,8 @@ export function KeywordImportCard({
             </Button>
           )}
           {!current.running && current.promptsWritten > 0 && (
-            <Button size="sm" variant="outline" onClick={onShow}>
-              {t('show')}
+            <Button size="sm" variant="outline" onClick={() => onReview(current.id)}>
+              {t('reviewButton')}
             </Button>
           )}
           {!current.running && canManage && current.status === 'ready' && left > 0 && (

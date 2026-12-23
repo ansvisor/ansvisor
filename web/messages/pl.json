@@ -18855,7 +18855,6 @@
         "sending": "Wysyłanie {sent} z {total}…",
         "roundsUsed": "Ta marka wykorzystała dziś swoje rundy słów kluczowych ({count}). Spróbuj jutro.",
         "doneToast": "{count, plural, one {# prompt napisany} few {# prompty napisane} many {# promptów napisanych} other {# prompty napisane}} na podstawie Twoich słów kluczowych",
-        "show": "Pokaż",
         "runningTitle": "Importowanie: {file}",
         "pastedList": "Twoja lista",
         "stepGrouping": "Grupowanie: {count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}}, bez AI…",
@@ -18870,7 +18869,25 @@
         "failed": "Podczas pisania coś poszło nie tak. Dotychczas napisane prompty zostają; spróbuj „Napisz kolejne”.",
         "groupsLeft": "Pozostało: {count, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}. Każda marka pisze do {rounds} rund dziennie.",
         "usage": "Zużywa około <b>{estimate}</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
-        "usageSmall": "Zużywa poniżej <b>1%</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}"
+        "usageSmall": "Zużywa poniżej <b>1%</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
+        "reviewButton": "Przejrzyj",
+        "review": {
+          "back": "Wstecz",
+          "summary": "{groups, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}} · {prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}} do przejrzenia",
+          "empty": "Z tego importu nie zostały żadne prompty do przejrzenia. Śledzone i odrzucone znikają z tego widoku.",
+          "pickGroup": "Zaznacz wszystkie prompty w {group}",
+          "pickPrompt": "Zaznacz „{prompt}”",
+          "topicMatched": "Twój temat",
+          "topicNew": "nowy temat",
+          "groupVolume": "{count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}} · {volume} wyszukań miesięcznie",
+          "groupSize": "{count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}}",
+          "moreKeywords": "+{count} więcej",
+          "covers": "Obejmuje: {keywords}",
+          "picked": "{count, plural, one {Wybrano # prompt} few {Wybrano # prompty} many {Wybrano # promptów} other {Wybrano # prompta}}",
+          "pickAll": "Zaznacz wszystko",
+          "pickNone": "Wyczyść",
+          "track": "Śledź"
+        }
       },
       "edit": {
         "label": "Treść prompta",

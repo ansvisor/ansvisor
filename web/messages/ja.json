@@ -18860,7 +18860,6 @@
         "sending": "{total} 件中 {sent} 件を送信中…",
         "roundsUsed": "このブランドは本日のキーワード作成 {count} 回を使い切りました。明日もう一度お試しください。",
         "doneToast": "キーワードから {count, plural, other {# 件の プロンプト}}を作成しました",
-        "show": "表示",
         "runningTitle": "{file} をインポート中",
         "pastedList": "貼り付けたリスト",
         "stepGrouping": "{count, plural, other {# 件のキーワード}}を AI なしでグループ分けしています…",
@@ -18875,7 +18874,25 @@
         "failed": "作成中に問題が発生しました。これまでに作成した プロンプト は残ります。「次を作成」をお試しください。",
         "groupsLeft": "残り {count, plural, other {# グループ}}。各ブランドは 1 日に最大 {rounds} 回作成できます。",
         "usage": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の約<b>{estimate}</b>を消費 · 現在まで{used}使用済み",
-        "usageSmall": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の<b>1%未満</b>を消費 · 現在まで{used}使用済み"
+        "usageSmall": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の<b>1%未満</b>を消費 · 現在まで{used}使用済み",
+        "reviewButton": "確認",
+        "review": {
+          "back": "戻る",
+          "summary": "{groups, plural, other {# 件のグループ}} · {prompts, plural, other {# 件のプロンプト}}を確認",
+          "empty": "このインポートで確認するプロンプトはもうありません。追跡済みや閉じたものはこの画面から消えます。",
+          "pickGroup": "{group} のプロンプトをすべて選択",
+          "pickPrompt": "「{prompt}」を選択",
+          "topicMatched": "お客様のトピック",
+          "topicNew": "新しいトピック",
+          "groupVolume": "{count, plural, other {# 件のキーワード}} · 月間検索 {volume} 回",
+          "groupSize": "{count, plural, other {# 件のキーワード}}",
+          "moreKeywords": "他 {count} 件",
+          "covers": "対象: {keywords}",
+          "picked": "{count, plural, other {# 件のプロンプトを選択中}}",
+          "pickAll": "すべて選択",
+          "pickNone": "クリア",
+          "track": "追跡"
+        }
       },
       "edit": {
         "label": "Promptのテキスト",

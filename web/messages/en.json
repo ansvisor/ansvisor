@@ -18666,7 +18666,6 @@
         "sending": "Sending {sent} of {total}…",
         "roundsUsed": "This brand has used its {count} keyword rounds for today. Try again tomorrow.",
         "doneToast": "{count, plural, one {# prompt} other {# prompts}} written from your keywords",
-        "show": "Show",
         "runningTitle": "Importing {file}",
         "pastedList": "your list",
         "stepGrouping": "Grouping {count, plural, one {# keyword} other {# keywords}}, without AI…",
@@ -18681,7 +18680,25 @@
         "failed": "Something went wrong while writing. Prompts written so far stay; try Write next.",
         "groupsLeft": "{count, plural, one {# group} other {# groups}} left. Each brand writes up to {rounds} rounds a day.",
         "usage": "Uses about <b>{estimate}</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
-        "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far"
+        "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
+        "reviewButton": "Review",
+        "review": {
+          "back": "Back",
+          "summary": "{groups, plural, one {# group} other {# groups}} · {prompts, plural, one {# prompt} other {# prompts}} to review",
+          "empty": "No prompts left to review from this import. Tracked and dismissed ones leave this view.",
+          "pickGroup": "Pick every prompt in {group}",
+          "pickPrompt": "Pick “{prompt}”",
+          "topicMatched": "your topic",
+          "topicNew": "new topic",
+          "groupVolume": "{count, plural, one {# keyword} other {# keywords}} · {volume} searches a month",
+          "groupSize": "{count, plural, one {# keyword} other {# keywords}}",
+          "moreKeywords": "+{count} more",
+          "covers": "Covers: {keywords}",
+          "picked": "{count, plural, one {# prompt picked} other {# prompts picked}}",
+          "pickAll": "Pick all",
+          "pickNone": "Clear",
+          "track": "Track"
+        }
       },
       "edit": {
         "label": "Prompt text",

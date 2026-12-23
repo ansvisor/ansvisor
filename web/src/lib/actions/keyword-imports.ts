@@ -3,12 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import { assertWritable } from '@/lib/subscription-guard';
-import {
-  NO_ANSWER,
-  apiFailure,
-  responseFailure,
-  type ReadFailure,
-} from '@/lib/api-failure';
+import { NO_ANSWER, apiFailure, responseFailure, type ReadFailure } from '@/lib/api-failure';
 import type { SuggestionStage } from '@/lib/funnel-stages';
 import type { KeywordRow } from '@/lib/keyword-import';
 import { ROUNDS_PER_DAY_USED } from '@/lib/prompts/keyword-import-rounds';
@@ -42,13 +37,21 @@ export interface KeywordImport {
 
 export interface KeywordImportGroup {
   id: string;
+  /** What the import's suggestions name their group by (source_data.group). */
+  key: string;
   label: string;
+  /** The brand's topic the group matched; null for one grouped by its terms. */
+  topicId: string | null;
   size: number;
   volume: number | null;
   other: boolean;
   status: 'waiting' | 'written' | 'failed';
   prompts: number;
   sample: KeywordRow[];
+}
+
+interface GroupRow extends Omit<KeywordImportGroup, 'topicId'> {
+  topic_id: string | null;
 }
 
 export type KeywordImportResult<T> =
@@ -197,12 +200,16 @@ export async function stopKeywordImport(importId: string): Promise<KeywordImport
 export async function getKeywordImport(
   importId: string,
 ): Promise<KeywordImportResult<{ import: KeywordImport; groups: KeywordImportGroup[] }>> {
-  const result = await call<{ import: ImportRow; groups: KeywordImportGroup[] }>(
+  const result = await call<{ import: ImportRow; groups: GroupRow[] }>(
     `/${encodeURIComponent(importId)}`,
     { method: 'GET' },
   );
   return result.ok
-    ? { ok: true, import: mapImport(result.data.import), groups: result.data.groups }
+    ? {
+        ok: true,
+        import: mapImport(result.data.import),
+        groups: result.data.groups.map(({ topic_id, ...g }) => ({ ...g, topicId: topic_id })),
+      }
     : result;
 }
 

@@ -132,6 +132,7 @@ import { SuggestionsLoadError } from './_suggestions-load-error';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
+import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionText } from './_suggestion-text';
 import {
   trackSavedWaiting,
@@ -586,6 +587,8 @@ export function SuggestionsCard({
   // Import (#3645): the keyword file dialog, and a count that has the card read the new import.
   const [importOpen, setImportOpen] = useState(false);
   const [importStarted, setImportStarted] = useState(0);
+  // The import whose prompts are reviewed by group, in place of the list.
+  const [reviewing, setReviewing] = useState<string | null>(null);
   // Suggestions edited before they are added, by id: + and Add All save these texts.
   const [editedTexts, setEditedTexts] = useState<Record<string, string>>({});
   const textOf = (s: PromptSuggestion) => editedTexts[s.id] ?? s.suggestedText;
@@ -988,7 +991,14 @@ export function SuggestionsCard({
    */
   const handleAddAll = async () => {
     setConfirmAdd(false);
-    const ids = visible.map((s) => s.id);
+    await trackIds(visible.map((s) => s.id));
+  };
+
+  /**
+   * Tracks the suggestions given, as Add All does: a keyword import's review
+   * (#3645) tracks the ones ticked the same way.
+   */
+  const trackIds = async (ids: string[]) => {
     if (ids.length === 0) return;
     // The texts edited before adding; the rest keep the suggestion's own.
     const edited = new Map(
@@ -1512,7 +1522,7 @@ export function SuggestionsCard({
           reloadKey={importStarted}
           canManage={canManage}
           onWritten={() => void load({ quiet: true })}
-          onShow={() => setSourceFilter('keyword_import')}
+          onReview={setReviewing}
         />
         {/* A store's focus categories and the next in turn (scale PR 24). */}
         <CatalogFocus brandId={brandId} canManage={canManage} />
@@ -1623,7 +1633,17 @@ export function SuggestionsCard({
             )}
           </div>
         )}
-        {loading ? (
+        {reviewing ? (
+          <KeywordImportReview
+            importId={reviewing}
+            suggestions={suggestions}
+            roomLeft={room.left}
+            tracking={adding}
+            canManage={canManage}
+            onTrack={(ids) => void trackIds(ids)}
+            onClose={() => setReviewing(null)}
+          />
+        ) : loading ? (
           <div className="flex items-center justify-center py-10">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>

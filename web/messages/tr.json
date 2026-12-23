@@ -18932,7 +18932,6 @@
         "sending": "{total} içinden {sent} gönderiliyor…",
         "roundsUsed": "Bu marka bugünkü {count} anahtar kelime turunu kullandı. Yarın tekrar deneyin.",
         "doneToast": "Anahtar kelimelerinizden {count, plural, one {# prompt} other {# prompt}} yazıldı",
-        "show": "Göster",
         "runningTitle": "{file} içe aktarılıyor",
         "pastedList": "listeniz",
         "stepGrouping": "{count, plural, one {# anahtar kelime} other {# anahtar kelime}} AI kullanılmadan gruplanıyor…",
@@ -18947,7 +18946,25 @@
         "failed": "Yazarken bir sorun oluştu. Şimdiye kadar yazılan prompt’lar kalır; Sonrakini yaz’ı deneyin.",
         "groupsLeft": "{count, plural, one {# grup} other {# grup}} kaldı. Her marka günde en fazla {rounds} tur yazar.",
         "usage": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} yaklaşık <b>{estimate}</b> kadarını harcar · Şimdiye kadar {used} kullanıldı",
-        "usageSmall": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} <b>%1</b>'inden azını harcar · Şimdiye kadar {used} kullanıldı"
+        "usageSmall": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} <b>%1</b>'inden azını harcar · Şimdiye kadar {used} kullanıldı",
+        "reviewButton": "İncele",
+        "review": {
+          "back": "Geri",
+          "summary": "{groups, plural, one {# grup} other {# grup}} · {prompts, plural, one {# prompt} other {# prompt}} incelenecek",
+          "empty": "Bu içe aktarmadan incelenecek prompt kalmadı. Takip edilenler ve kapatılanlar bu görünümden çıkar.",
+          "pickGroup": "{group} içindeki tüm prompt’ları seç",
+          "pickPrompt": "“{prompt}” prompt’unu seç",
+          "topicMatched": "konunuz",
+          "topicNew": "yeni konu",
+          "groupVolume": "{count, plural, one {# anahtar kelime} other {# anahtar kelime}} · ayda {volume} arama",
+          "groupSize": "{count, plural, one {# anahtar kelime} other {# anahtar kelime}}",
+          "moreKeywords": "+{count} tane daha",
+          "covers": "Kapsadığı: {keywords}",
+          "picked": "{count, plural, one {# prompt seçildi} other {# prompt seçildi}}",
+          "pickAll": "Tümünü seç",
+          "pickNone": "Temizle",
+          "track": "Takip et"
+        }
       },
       "edit": {
         "label": "Prompt metni",

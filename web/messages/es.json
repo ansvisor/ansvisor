@@ -18865,7 +18865,6 @@
         "sending": "Enviando {sent} de {total}…",
         "roundsUsed": "Esta marca ha usado sus {count} rondas de palabras clave de hoy. Inténtalo de nuevo mañana.",
         "doneToast": "{count, plural, one {# prompt escrito} other {# prompts escritos}} a partir de tus palabras clave",
-        "show": "Ver",
         "runningTitle": "Importando {file}",
         "pastedList": "tu lista",
         "stepGrouping": "Agrupando {count, plural, one {# palabra clave} other {# palabras clave}}, sin AI…",
@@ -18880,7 +18879,25 @@
         "failed": "Algo salió mal al escribir. Los prompts escritos hasta ahora se conservan; prueba Escribir siguientes.",
         "groupsLeft": "Quedan {count, plural, one {# grupo} other {# grupos}}. Cada marca escribe hasta {rounds} rondas al día.",
         "usage": "Usa alrededor de <b>{estimate}</b> de su {trial, select, yes {crédito de IA de prueba} other {uso mensual de IA}} · {used} usado hasta ahora",
-        "usageSmall": "Usa menos del <b>1%</b> de su {trial, select, yes {crédito de IA de prueba} other {uso mensual de IA}} · {used} usado hasta ahora"
+        "usageSmall": "Usa menos del <b>1%</b> de su {trial, select, yes {crédito de IA de prueba} other {uso mensual de IA}} · {used} usado hasta ahora",
+        "reviewButton": "Revisar",
+        "review": {
+          "back": "Atrás",
+          "summary": "{groups, plural, one {# grupo} other {# grupos}} · {prompts, plural, one {# prompt} other {# prompts}} por revisar",
+          "empty": "No quedan prompts por revisar de esta importación. Los que ya monitorizas o descartaste salen de esta vista.",
+          "pickGroup": "Elegir todos los prompts de {group}",
+          "pickPrompt": "Elegir «{prompt}»",
+          "topicMatched": "tu tema",
+          "topicNew": "tema nuevo",
+          "groupVolume": "{count, plural, one {# palabra clave} other {# palabras clave}} · {volume} búsquedas al mes",
+          "groupSize": "{count, plural, one {# palabra clave} other {# palabras clave}}",
+          "moreKeywords": "+{count} más",
+          "covers": "Cubre: {keywords}",
+          "picked": "{count, plural, one {# prompt elegido} other {# prompts elegidos}}",
+          "pickAll": "Elegir todos",
+          "pickNone": "Borrar",
+          "track": "Monitorizar"
+        }
       },
       "edit": {
         "label": "Texto del prompt",

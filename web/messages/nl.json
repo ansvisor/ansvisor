@@ -18861,7 +18861,6 @@
         "sending": "{sent} van {total} verzenden…",
         "roundsUsed": "Dit merk heeft vandaag zijn {count} zoekwoordrondes gebruikt. Probeer het morgen opnieuw.",
         "doneToast": "{count, plural, one {# prompt} other {# prompts}} geschreven op basis van je zoekwoorden",
-        "show": "Tonen",
         "runningTitle": "{file} importeren",
         "pastedList": "je lijst",
         "stepGrouping": "{count, plural, one {# zoekwoord} other {# zoekwoorden}} groeperen, zonder AI…",
@@ -18876,7 +18875,25 @@
         "failed": "Er ging iets mis tijdens het schrijven. Tot nu toe geschreven prompts blijven staan; probeer Volgende schrijven.",
         "groupsLeft": "{count, plural, one {# groep} other {# groepen}} over. Elk merk schrijft tot {rounds} rondes per dag.",
         "usage": "Verbruikt ongeveer <b>{estimate}</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
-        "usageSmall": "Verbruikt minder dan <b>1%</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt"
+        "usageSmall": "Verbruikt minder dan <b>1%</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
+        "reviewButton": "Bekijken",
+        "review": {
+          "back": "Terug",
+          "summary": "{groups, plural, one {# groep} other {# groepen}} · {prompts, plural, one {# prompt} other {# prompts}} om te bekijken",
+          "empty": "Er zijn geen prompts meer te bekijken uit deze import. Gevolgde en genegeerde prompts verdwijnen uit deze weergave.",
+          "pickGroup": "Kies alle prompts in {group}",
+          "pickPrompt": "Kies „{prompt}”",
+          "topicMatched": "jouw onderwerp",
+          "topicNew": "nieuw onderwerp",
+          "groupVolume": "{count, plural, one {# zoekwoord} other {# zoekwoorden}} · {volume} zoekopdrachten per maand",
+          "groupSize": "{count, plural, one {# zoekwoord} other {# zoekwoorden}}",
+          "moreKeywords": "+{count} meer",
+          "covers": "Omvat: {keywords}",
+          "picked": "{count, plural, one {# prompt gekozen} other {# prompts gekozen}}",
+          "pickAll": "Alles kiezen",
+          "pickNone": "Wissen",
+          "track": "Volgen"
+        }
       },
       "edit": {
         "label": "Prompt-tekst",
