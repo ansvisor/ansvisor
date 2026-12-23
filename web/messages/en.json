@@ -26044,6 +26044,19 @@
       "saved": "Prompts can now run up to {runs} times a day.",
       "turnedOff": "Runs per day is off: every prompt runs once a day."
     },
+    "weeklyTracking": {
+      "title": "Weekly tracking",
+      "description": "Lets this account run prompts once a week. A weekly prompt counts a fifth of a prompt location.",
+      "allowed": "Allowed",
+      "planDefault": "{on, select, on {Plan default · on} other {Plan default · off}}",
+      "on": "On",
+      "off": "Off",
+      "inUse": "In use now",
+      "inUseLine": "{prompts} weekly prompts · use {locations} prompt locations",
+      "note": "Growth and Enterprise have it by default. “On” gives it to another plan; “Off” moves every weekly prompt back to daily. Nothing is deleted.",
+      "savedOn": "This account can run prompts weekly.",
+      "savedOff": "Weekly tracking is off: every weekly prompt now runs daily."
+    },
     "planLimits": {
       "title": "Custom limits",
       "description": "This Enterprise contract’s own limits. A limit not set here is the Enterprise plan’s default.",
@@ -26138,6 +26151,7 @@
       "accountStarted": "Started the account again ({status})",
       "automationChanged": "Changed the automatic jobs",
       "dailyRunsChanged": "Changed runs per day from {from} to {to}",
+      "weeklyTrackingChanged": "Changed weekly tracking from {from, select, on {on} off {off} other {the plan’s}} to {to, select, on {on} off {off} other {the plan’s}}",
       "limitChanged": "Changed {limit} from {from} to {to}",
       "ssoConnected": "Connected company sign-in ({domains})",
       "ssoChanged": "Changed company sign-in ({domains})",
