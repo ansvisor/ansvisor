@@ -240,6 +240,10 @@ On Growth and Enterprise, **Show usage** also lists **Tracking slots**: each pla
 
 To track prompts on another platform, tick their rows and open **Platforms** in the bar: **Add platforms** offers the platforms you have slots on, each with its free slots, and says if one has too few for the selection. **Remove platforms** takes a platform off, freeing its slots; a prompt it would leave with nothing to run is left alone. When a platform runs out of slots, the newest prompts wait on it; adding it again here runs it again.
 
+## Find and replace text in several prompts
+
+Select prompts and choose **Find and replace**. For example, find **Paris** and replace it with **Lyon**. Turn on **Match case** or **Whole word** to narrow the matches. Review the before and after text, uncheck any edits you want to leave out, and choose **Apply**. Duplicate and invalid prompts are skipped.
+
 ## Pause or resume several prompts
 
 Tick prompts in the table to open the bar of bulk actions. **Pause** stops tracking the selected prompts; paused prompts don't count against your plan. **Resume** starts them again, and each one counts once for every location it tracks.

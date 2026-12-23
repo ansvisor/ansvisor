@@ -15,7 +15,7 @@ describe('SetupSteps', () => {
     act(() =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages}>
-          <SetupSteps current={3} steps={['brand', 'market', 'topics', 'prompts', 'competitors']} />
+          <SetupSteps current={3} steps={['brand', 'topics', 'prompts', 'competitors', 'plan']} />
         </NextIntlClientProvider>,
       ),
     );
@@ -24,10 +24,10 @@ describe('SetupSteps', () => {
     const steps = [...list.querySelectorAll('li')];
     expect(steps.map((li) => li.textContent)).toEqual([
       'Brand',
-      'Market',
-      '3Topics',
-      '4Prompts',
-      '5Competitors',
+      'Topics',
+      '3Prompts',
+      '4Competitors',
+      '5Plan',
     ]);
     expect(steps.map((li) => li.getAttribute('aria-current'))).toEqual([
       null,
@@ -38,6 +38,17 @@ describe('SetupSteps', () => {
     ]);
     // Done steps show a tick instead of their number.
     expect(steps[0].querySelector('svg')).not.toBeNull();
+    // One boxed control; long names (zh, de…) truncate on one line, never wrap.
+    expect(list.className).toContain('border');
+    expect(list.className).toContain('bg-card');
+    for (const li of steps) {
+      expect(li.className).toContain('whitespace-nowrap');
+      expect(li.lastElementChild!.className).toContain('truncate');
+    }
+    // The current segment is filled amber, with a dark-theme variant.
+    expect(steps[2].className).toContain('bg-amber-50');
+    expect(steps[2].className).toContain('dark:bg-amber-950/30');
+    expect(steps[3].className).toContain('text-muted-foreground');
     act(() => root.unmount());
   });
 });

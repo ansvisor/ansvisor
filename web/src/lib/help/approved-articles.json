@@ -4951,19 +4951,19 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
-          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, named across the top of the card: **Brand**, **Market**, **Topics**, **Prompts** and **Competitors**. Done steps are ticked, and the one you're on is in gold. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
+          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has four steps, shown as tabs across the top of the card: **Brand**, **Topics**, **Prompts** and **Competitors**. The step you're on is highlighted in amber, and done steps get a green tick. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
         },
         {
           "heading": "On the cloud: the trial starts by itself",
-          "text": "When the free trial starts without a card, you don't choose anything first. After you sign up, **Starting your free trial…** shows for a few seconds, then the five setup steps open. The trial is Growth's: it also tracks Google AI Overviews. You pick a plan later, with **Start your plan** in the band at the top, or when the trial ends.\n\nIf the trial needs a card that day, or your workspace already had one, the choice below opens instead."
+          "text": "When the free trial starts without a card, you don't choose anything first. After you sign up, **Starting your free trial…** shows for a few seconds, then the four setup steps open. The trial is Growth's: it also tracks Google AI Overviews. You pick a plan later, with **Start your plan** in the band at the top, or when the trial ends.\n\nIf the trial needs a card that day, or your workspace already had one, the choice below opens instead."
         },
         {
           "heading": "On the cloud: choose how to start",
-          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly** or **Yearly** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the five setup steps open; your brand's first run starts when you finish.\n\nA self-hosted install has no such screen."
+          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly** or **Yearly** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the four setup steps open; your brand's first run starts when you finish.\n\nA self-hosted install has no such screen."
         },
         {
           "heading": "The first-month offer, with the trial too",
@@ -4979,22 +4979,22 @@
         },
         {
           "heading": "Step 1: Brand basics",
-          "text": "**Set up your brand** asks for three numbered fields. The first one still empty says **Start here**, and a filled one is ticked:\n\n- **Brand name**: exactly how the brand is named in the wild, not an abbreviation. Mention detection ignores upper and lower case.\n- **Website**: your main domain, such as example.com; the https part is already filled in. It's used to recognize citations of your site and to suggest competitors.\n- **Describe your brand** (optional, but recommended): one to three sentences on your industry and your audience. It helps Ansvisor suggest better topics, prompts and competitors.\n\nThere's no separate industry field: put your industry in the description."
+          "text": "**Set up your brand** asks for five numbered fields. The first one still empty says **Start here**, and a filled one is ticked:\n\n- **Brand name**: exactly how the brand is named in the wild, not an abbreviation. Mention detection ignores upper and lower case.\n- **Website**: your main domain, such as example.com; the https part is already filled in. It's used to recognize citations of your site and to suggest competitors.\n- **Region** and **Language**: your target market, side by side; see below.\n- **Describe your brand** (optional, but recommended): one to three sentences on your industry and your audience. It helps Ansvisor suggest better topics, prompts and competitors.\n\nThere's no separate industry field: put your industry in the description."
         },
         {
-          "heading": "Step 2: Region and language",
-          "text": "On **Select your target market**, pick the region and language your audience uses. Type in either list's search box to find any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWith **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.\n\nYour choice decides:\n\n- the language your topics and prompts are written and asked in: pick the one your customers use with AI;\n- the location your prompts are asked from;\n- the competitors suggested in step 5.\n\nChanged after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later."
+          "heading": "Your market: region and language",
+          "text": "Under the website, pick the region and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWith **Add Brand**, the market follows your website's ending as you type it, in its main language: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Once you pick one yourself, it stays.\n\nYour choice decides:\n\n- the language your topics and prompts are written and asked in: pick the one your customers use with AI;\n- the location your prompts are asked from;\n- the competitors suggested on the last step.\n\nChanged after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later."
         },
         {
           "heading": "The bar under each step",
-          "text": "The middle of the bar sums up the step you're on:\n\n- On **Brand**, why **Continue** waits, such as **Add your brand name and website to continue**, then **Ready: next, pick your market**.\n- On **Topics**, how many you picked, such as **5 of 10 topics selected**.\n- On **Prompts**, your ticked prompts against your plan's room, such as **15 of 25 prompts ticked**, and how many AI platforms ask them. The **(i)** beside it names the platforms and the answers a day they make, such as **15 prompts × 3 platforms: 45 answers a day**.\n- On **Competitors**, how many you picked; the **(i)** says when tracking starts.\n\nWhat topics and prompts are sits behind the **(i)** beside the Topics title."
+          "text": "The middle of the bar sums up the step you're on:\n\n- On **Brand**, why **Continue** waits, such as **Add your brand name and website to continue**, then **Ready: next, pick your topics**.\n- On **Topics**, how many you picked, such as **5 of 10 topics selected**.\n- On **Prompts**, your ticked prompts against your plan's room, such as **15 of 25 prompts ticked**, and how many AI platforms ask them. The **(i)** beside it names the platforms and the answers a day they make, such as **15 prompts × 3 platforms: 45 answers a day**.\n- On **Competitors**, how many you picked; the **(i)** says when tracking starts.\n\nWhat topics and prompts are sits behind the **(i)** beside the Topics title."
         },
         {
-          "heading": "Step 3: Topics",
+          "heading": "Step 2: Topics",
           "text": "On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.\n\nUncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 6 topics** moves on.\n\nTopics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.\n\nWith six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy."
         },
         {
-          "heading": "Step 4: Prompts",
+          "heading": "Step 3: Prompts",
           "text": "On **What do your customers ask AI?**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 18 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
         },
         {
@@ -5014,8 +5014,8 @@
           "text": "When you add a brand with **Add Brand**, **Select all** and **Clear** above the prompt list tick or untick every prompt. Each topic has its own **Select all** and **Clear** beside its count, so you don't have to open it first.\n\n**Select all** ticks only as many prompts as your plan has room for, a topic at a time, and says how many that is. Tick more by hand, and the rest are saved as waiting."
         },
         {
-          "heading": "Step 5: Competitors",
-          "text": "On **Who do you want to beat in AI answers?**, Ansvisor suggests competitors for your brand: the best-known brands of your category and your local rivals. It starts looking when you leave **Market**, beside your topics, so they're usually ready here, with a green line saying how many it found. Otherwise grey rows hold the list's place. Uncheck or remove any that aren't comparable. Add your own with a name, as AI answers write it, and a domain.\n\nSelect at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. The **(i)** in the bar says your plan, or free trial, is active: the first answers arrive within minutes.\n\nIf your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings."
+          "heading": "Step 4: Competitors",
+          "text": "On **Who do you want to beat in AI answers?**, Ansvisor suggests competitors for your brand: the best-known brands of your category and your local rivals. It starts looking when you leave **Brand**, beside your topics, so they're usually ready here, with a green line saying how many it found. Otherwise grey rows hold the list's place. Uncheck or remove any that aren't comparable. Add your own with a name, as AI answers write it, and a domain.\n\nSelect at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. The **(i)** in the bar says your plan, or free trial, is active: the first answers arrive within minutes.\n\nIf your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings."
         },
         {
           "heading": "Online stores: your product feed",
@@ -5039,7 +5039,7 @@
         },
         {
           "heading": "Add another brand later",
-          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps. Your plan sets how many brands you can have.\n\nWhen your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.\n\nAdmins and managers can open the demo brand any time from the brand menu: **Show the demo brand**, also in a workspace that never had one. It doesn't count as one of your brands."
+          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same four steps, named in the same tabs; for an online store, **Product feed** is a fifth. Your plan sets how many brands you can have.\n\nWhen your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.\n\nAdmins and managers can open the demo brand any time from the brand menu: **Show the demo brand**, also in a workspace that never had one. It doesn't count as one of your brands."
         }
       ]
     },
@@ -5562,7 +5562,7 @@
         "track a search"
       ],
       "plan": "all",
-      "updated": "2026-12-16",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -5574,11 +5574,11 @@
         },
         {
           "heading": "Add one prompt",
-          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**."
+          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. If it looks similar to a tracked or queued prompt, Ansvisor warns you with **Skip** or **Add anyway**. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**."
         },
         {
           "heading": "Add many at once",
-          "text": "In the same dialog, open the **Bulk import** tab. Upload an Excel or CSV file with a **Prompt** column, or paste prompts in the **Paste prompts** box, one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each prompt (separate tags with commas), and **Download template** has all three. A preview marks each row **Valid**, **Duplicate** or **Error**; a prompt the brand tracks or the file repeats, case and spacing aside, is skipped. Valid rows go in 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, the prompts before it stay saved: import the same file again to add the rest. Past your plan's limit, prompts are saved as **Waiting · plan full**. Each gets the dialog's platforms and models and the brand's location; a row without a topic gets the batch's **Topic**."
+          "text": "In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **Valid**, **Duplicate** or **Error**, skipping exact repeats. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. Valid rows import 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use the dialog's platforms, models and brand location; rows without a topic take the batch's **Topic**."
         },
         {
           "heading": "Add from suggestions",
@@ -6515,6 +6515,10 @@
         {
           "heading": "Tracking slots per platform",
           "text": "On Growth and Enterprise, **Show usage** also lists **Tracking slots**: each platform's slots in use against the slots you have, amber near full and red when full. A slot is one prompt in one location on one platform. **Add slots** opens **Settings › Billing**.\n\nTo track prompts on another platform, tick their rows and open **Platforms** in the bar: **Add platforms** offers the platforms you have slots on, each with its free slots, and says if one has too few for the selection. **Remove platforms** takes a platform off, freeing its slots; a prompt it would leave with nothing to run is left alone. When a platform runs out of slots, the newest prompts wait on it; adding it again here runs it again."
+        },
+        {
+          "heading": "Find and replace text in several prompts",
+          "text": "Select prompts and choose **Find and replace**. For example, find **Paris** and replace it with **Lyon**. Turn on **Match case** or **Whole word** to narrow the matches. Review the before and after text, uncheck any edits you want to leave out, and choose **Apply**. Duplicate and invalid prompts are skipped."
         },
         {
           "heading": "Pause or resume several prompts",
@@ -8235,6 +8239,10 @@
         {
           "heading": "Total score",
           "text": "The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as \"+8 since\" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the rubric's signals were evaluated."
+        },
+        {
+          "heading": "Compare with previous",
+          "text": "Open **Compare with previous** to see which checks improved or got worse since the last comparable audit of this page. Each row shows the earlier result, then the current one. A new check says **Not checked before**. Checks that became applicable or stopped applying appear separately. Expand **Unchanged** to see checks with the same status, even if their scores moved.\n\nThe comparison uses saved results. It does not visit the page or use another audit credit. Only checks in the current report appear."
         },
         {
           "heading": "Citations dropped after the text changed",
