@@ -600,7 +600,8 @@
       "changeTags": "タグの変更にはプランが必要です",
       "removeTags": "タグの削除にはプランが必要です",
       "addActions": "アクションの追加にはプランが必要です",
-      "setFrequency": "頻度を変更するにはプランが必要です"
+      "setFrequency": "頻度を変更するにはプランが必要です",
+      "changeTeams": "チームを変更するにはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -22875,7 +22876,8 @@
       "label": "チームビュー",
       "members": "メンバー",
       "roles": "ロールと権限",
-      "requests": "リクエスト"
+      "requests": "リクエスト",
+      "teams": "チーム"
     },
     "chatSettings": "チャット",
     "brandsSection": {
@@ -23133,7 +23135,13 @@
           "brand_access_changed": "{member}のブランドアクセスを変更しました",
           "custom_role_created": "カスタムロールを作成しました",
           "custom_role_updated": "カスタムロールを変更しました",
-          "custom_role_deleted": "カスタムロールを削除しました"
+          "custom_role_deleted": "カスタムロールを削除しました",
+          "team_created": "チームを作成しました",
+          "team_updated": "チームを変更しました",
+          "team_deleted": "チームを削除しました",
+          "member_team_joined": "{member}をチームに追加しました",
+          "member_team_left": "{member}をチームから外しました",
+          "member_team_changed": "メンバーのチームを変更しました"
         },
         "brand": {
           "created": "ブランドを作成しました",
@@ -25144,6 +25152,63 @@
         "limit": "ワークスペースのカスタムロールは最大 20 個です。",
         "not_found": "このロールはもうありません。ページを再読み込みしてください。",
         "plan": "カスタムロールは Enterprise プランと代理店プランで利用できます。"
+      }
+    },
+    "teams": {
+      "title": "チーム",
+      "lead": "チームは、メンバー自身のブランドに加えて、チームのブランドをメンバーに付与します。",
+      "leadOne": "1人が所属できるチームは一度に1つです。チームの作成とメンバーの追加は Admin のみが行えます。",
+      "newTeam": "新しいチーム",
+      "edit": "編集",
+      "empty": "チームはまだありません。複数の人に同じブランドを付与するにはチームを作成してください。",
+      "emptyNotAdmin": "チームはまだありません。Admin が作成できます。",
+      "columns": {
+        "team": "チーム",
+        "members": "メンバー",
+        "brands": "ブランド"
+      },
+      "noTeamRow": "チームに所属していない人",
+      "ownBrands": "各自のブランド",
+      "footnote": "メンバーのブランドは、本人のブランドとチームのブランドを合わせたものです。",
+      "noTeam": "チームなし",
+      "memberTeamLabel": "{name}のチーム",
+      "memberTeamChanged": "チームを更新しました",
+      "locked": {
+        "title": "チームは Enterprise プランと代理店プランで利用できます。",
+        "text": "人をグループにまとめ、チームごとにブランドを付与します。",
+        "cta": "プランを比較"
+      },
+      "editor": {
+        "newTitle": "新しいチーム",
+        "editTitle": "チームを編集",
+        "description": "チーム名を付け、ブランドとメンバーを選びます。",
+        "name": "名前",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "メンバーは自分のブランドに加えてこれらのブランドを見られます。",
+        "members": "メンバー",
+        "noMembers": "まだ誰もいません。",
+        "addPeople": "メンバーを追加",
+        "removeMember": "{name}をチームから外す",
+        "inTeam": "現在 {team}",
+        "oneTeam": "1人が所属できるチームは一度に1つです。追加すると現在のチームから外れます。",
+        "deleteConfirm": "{name}を削除しますか？ {count}人のメンバーは自分のブランドを保持しますが、チームのブランドは失います。",
+        "delete": "チームを削除",
+        "cancel": "キャンセル",
+        "save": "保存",
+        "create": "チームを作成",
+        "created": "チームを作成しました",
+        "saved": "チームを保存しました",
+        "deleted": "チームを削除しました",
+        "failed": "チームを保存できませんでした。もう一度お試しください。"
+      },
+      "errors": {
+        "invalid": "チーム名とブランドを確認してください。",
+        "name_taken": "同じ名前のチームがすでにあります。",
+        "limit": "ワークスペースに作成できるチームは最大50個です。",
+        "not_found": "このチームはもうありません。ページを再読み込みしてください。",
+        "plan": "チームは Enterprise プランと代理店プランで利用できます。",
+        "no_brands": "ブランドを1つ以上選んでください。",
+        "member_not_found": "この人はもうワークスペースにいません。"
       }
     },
     "teamErrors": {

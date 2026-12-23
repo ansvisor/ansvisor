@@ -600,7 +600,8 @@
       "changeTags": "Zmiana tagów wymaga planu",
       "removeTags": "Usuwanie tagów wymaga planu",
       "addActions": "Dodawanie działań wymaga planu",
-      "setFrequency": "Zmiana częstotliwości wymaga planu"
+      "setFrequency": "Zmiana częstotliwości wymaga planu",
+      "changeTeams": "Zmiana zespołów wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -22870,7 +22871,8 @@
       "label": "Widoki zespołu",
       "members": "Członkowie",
       "roles": "Role i uprawnienia",
-      "requests": "Prośby"
+      "requests": "Prośby",
+      "teams": "Zespoły"
     },
     "chatSettings": "Czat",
     "brandsSection": {
@@ -23128,7 +23130,13 @@
           "brand_access_changed": "Zmieniono dostęp {member} do marek",
           "custom_role_created": "Utworzył(a) rolę niestandardową",
           "custom_role_updated": "Zmienił(a) rolę niestandardową",
-          "custom_role_deleted": "Usunął(-ęła) rolę niestandardową"
+          "custom_role_deleted": "Usunął(-ęła) rolę niestandardową",
+          "team_created": "Utworzono zespół",
+          "team_updated": "Zmieniono zespół",
+          "team_deleted": "Usunięto zespół",
+          "member_team_joined": "Dodano {member} do zespołu",
+          "member_team_left": "Usunięto {member} z zespołu",
+          "member_team_changed": "Zmienił(a) zespół osoby"
         },
         "brand": {
           "created": "Utworzono markę",
@@ -25139,6 +25147,63 @@
         "limit": "Przestrzeń robocza może mieć najwyżej 20 ról niestandardowych.",
         "not_found": "Ta rola już nie istnieje. Odśwież stronę.",
         "plan": "Role niestandardowe są dostępne w planach Enterprise i dla agencji."
+      }
+    },
+    "teams": {
+      "title": "Zespoły",
+      "lead": "Zespół daje swoim osobom swoje marki, oprócz ich własnych.",
+      "leadOne": "Osoba jest naraz w jednym zespole. Tylko Admini tworzą zespoły i dodają do nich osoby.",
+      "newTeam": "Nowy zespół",
+      "edit": "Edytuj",
+      "empty": "Nie ma jeszcze zespołów. Utwórz zespół, aby dać grupie osób te same marki.",
+      "emptyNotAdmin": "Nie ma jeszcze zespołów. Admin może je utworzyć.",
+      "columns": {
+        "team": "Zespół",
+        "members": "Członkowie",
+        "brands": "Marki"
+      },
+      "noTeamRow": "Osoby bez zespołu",
+      "ownBrands": "Ich własne marki",
+      "footnote": "Marki członka to jego własne marki i marki jego zespołu.",
+      "noTeam": "Bez zespołu",
+      "memberTeamLabel": "Zespół: {name}",
+      "memberTeamChanged": "Zespół zaktualizowany",
+      "locked": {
+        "title": "Zespoły są dostępne w planach Enterprise i dla agencji.",
+        "text": "Grupuj osoby i daj każdemu zespołowi jego marki.",
+        "cta": "Porównaj plany"
+      },
+      "editor": {
+        "newTitle": "Nowy zespół",
+        "editTitle": "Edytuj zespół",
+        "description": "Nazwij zespół, wybierz jego marki i osoby.",
+        "name": "Nazwa",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "Osoby w zespole widzą te marki oprócz własnych.",
+        "members": "Członkowie",
+        "noMembers": "Jeszcze nikogo.",
+        "addPeople": "Dodaj osoby",
+        "removeMember": "Usuń {name} z zespołu",
+        "inTeam": "teraz w: {team}",
+        "oneTeam": "Osoba jest naraz w jednym zespole: dodanie jej przenosi ją z obecnego zespołu.",
+        "deleteConfirm": "Usunąć {name}? Członkowie zespołu ({count}) zachowają własne marki, ale stracą marki zespołu.",
+        "delete": "Usuń zespół",
+        "cancel": "Anuluj",
+        "save": "Zapisz",
+        "create": "Utwórz zespół",
+        "created": "Zespół utworzony",
+        "saved": "Zespół zapisany",
+        "deleted": "Zespół usunięty",
+        "failed": "Nie udało się zapisać zespołu. Spróbuj ponownie."
+      },
+      "errors": {
+        "invalid": "Sprawdź nazwę i marki zespołu.",
+        "name_taken": "Zespół o tej nazwie już istnieje.",
+        "limit": "Obszar roboczy może mieć do 50 zespołów.",
+        "not_found": "Tego zespołu już nie ma. Odśwież stronę.",
+        "plan": "Zespoły są dostępne w planach Enterprise i dla agencji.",
+        "no_brands": "Wybierz co najmniej jedną markę.",
+        "member_not_found": "Tej osoby nie ma już w obszarze roboczym."
       }
     },
     "teamErrors": {

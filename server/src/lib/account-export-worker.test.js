@@ -261,6 +261,22 @@ beforeEach(() => {
 });
 
 describe('processExport', () => {
+  it("lists the brands a person's team gives them (00672) with their own", async () => {
+    const job = newJob();
+    state.db = fakeDb({
+      tables: baseTables(job, {
+        member_brands: [],
+        teams: [{ id: 't1', organization_id: ORG, name: 'EMEA', brand_scope: 'selected' }],
+        team_members: [{ user_id: 'u2', organization_id: ORG, team_id: 't1' }],
+        team_brands: [{ team_id: 't1', organization_id: ORG, brand_id: BRAND }],
+      }),
+      emails: { [ADMIN]: 'ayse@brewline.com', u2: 'mehmet@brewline.com' },
+    });
+    await processExport(job, { now: () => new Date('2026-12-17T11:00:00Z') });
+    const files = await packageFiles(state.db, job);
+    expect(files['workspace/members.csv']).toMatch(/Mehmet.*Brewline Coffee/);
+  });
+
   it("writes the workspace's files and its brand's, its own rows only", async () => {
     const job = newJob();
     const results = [result(1, '2026-11-20'), result(2, '2026-12-01')];

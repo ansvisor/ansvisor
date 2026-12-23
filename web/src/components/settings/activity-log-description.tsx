@@ -81,6 +81,16 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           return { text: t('actions.team.custom_role_updated'), detail: str(d.name) };
         case 'team.custom_role_deleted':
           return { text: t('actions.team.custom_role_deleted'), detail: str(d.name) };
+        case 'team.team_created':
+          return { text: t('actions.team.team_created'), detail: str(d.name) };
+        case 'team.team_updated':
+          return { text: t('actions.team.team_updated'), detail: str(d.name) };
+        case 'team.team_deleted':
+          return { text: t('actions.team.team_deleted'), detail: str(d.name) };
+        case 'team.member_team_changed':
+          return str(d.team)
+            ? { text: t('actions.team.member_team_joined', { member }), detail: str(d.team) }
+            : { text: t('actions.team.member_team_left', { member }), detail: null };
         case 'brand.created':
           return { text: t('actions.brand.created'), detail: str(d.name) };
         case 'brand.deleted':

@@ -600,7 +600,8 @@
       "changeTags": "更改标签需要订阅方案",
       "removeTags": "移除标签需要订阅方案",
       "addActions": "添加操作需要订阅方案",
-      "setFrequency": "更改频率需要套餐"
+      "setFrequency": "更改频率需要套餐",
+      "changeTeams": "更改团队需要订阅套餐"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -22824,7 +22825,8 @@
       "label": "团队视图",
       "members": "成员",
       "roles": "角色与权限",
-      "requests": "申请"
+      "requests": "申请",
+      "teams": "团队"
     },
     "chatSettings": "聊天",
     "brandsSection": {
@@ -23082,7 +23084,13 @@
           "brand_access_changed": "更改了{member}的品牌访问权限",
           "custom_role_created": "创建了自定义角色",
           "custom_role_updated": "更改了自定义角色",
-          "custom_role_deleted": "删除了自定义角色"
+          "custom_role_deleted": "删除了自定义角色",
+          "team_created": "创建了一个团队",
+          "team_updated": "更改了一个团队",
+          "team_deleted": "删除了一个团队",
+          "member_team_joined": "将 {member} 加入了团队",
+          "member_team_left": "将 {member} 移出了团队",
+          "member_team_changed": "更改了成员的团队"
         },
         "brand": {
           "created": "创建了一个品牌",
@@ -25093,6 +25101,63 @@
         "limit": "一个工作区最多有 20 个自定义角色。",
         "not_found": "此角色已不存在,请刷新页面。",
         "plan": "自定义角色包含在 Enterprise 和代理商套餐中。"
+      }
+    },
+    "teams": {
+      "title": "团队",
+      "lead": "团队会在成员自己的品牌之外，再给他们团队的品牌。",
+      "leadOne": "每人同一时间只属于一个团队。只有 Admin 可以创建团队并添加成员。",
+      "newTeam": "新建团队",
+      "edit": "编辑",
+      "empty": "还没有团队。创建一个团队，给一组人相同的品牌。",
+      "emptyNotAdmin": "还没有团队。Admin 可以创建。",
+      "columns": {
+        "team": "团队",
+        "members": "成员",
+        "brands": "品牌"
+      },
+      "noTeamRow": "没有团队的人",
+      "ownBrands": "各自的品牌",
+      "footnote": "成员的品牌是其自己的品牌加上所在团队的品牌。",
+      "noTeam": "无团队",
+      "memberTeamLabel": "{name} 的团队",
+      "memberTeamChanged": "团队已更新",
+      "locked": {
+        "title": "团队功能包含在 Enterprise 和代理商套餐中。",
+        "text": "将人员分组，并为每个团队分配品牌。",
+        "cta": "比较套餐"
+      },
+      "editor": {
+        "newTitle": "新建团队",
+        "editTitle": "编辑团队",
+        "description": "为团队命名，选择它的品牌和成员。",
+        "name": "名称",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "团队成员在自己的品牌之外还能看到这些品牌。",
+        "members": "成员",
+        "noMembers": "还没有成员。",
+        "addPeople": "添加成员",
+        "removeMember": "将 {name} 移出团队",
+        "inTeam": "当前在 {team}",
+        "oneTeam": "每人同一时间只属于一个团队：添加某人会将其移出当前团队。",
+        "deleteConfirm": "删除 {name}？其 {count} 名成员会保留自己的品牌，但失去团队的品牌。",
+        "delete": "删除团队",
+        "cancel": "取消",
+        "save": "保存",
+        "create": "创建团队",
+        "created": "团队已创建",
+        "saved": "团队已保存",
+        "deleted": "团队已删除",
+        "failed": "无法保存团队，请重试。"
+      },
+      "errors": {
+        "invalid": "请检查团队名称和品牌。",
+        "name_taken": "已有同名团队。",
+        "limit": "一个工作区最多可有 50 个团队。",
+        "not_found": "该团队已不存在，请刷新页面。",
+        "plan": "团队功能包含在 Enterprise 和代理商套餐中。",
+        "no_brands": "请至少选择一个品牌。",
+        "member_not_found": "此人已不在工作区中。"
       }
     },
     "teamErrors": {

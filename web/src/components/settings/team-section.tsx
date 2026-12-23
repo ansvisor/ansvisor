@@ -61,6 +61,8 @@ import {
   useGivableCustomRoles,
 } from '@/components/settings/custom-roles-section';
 import { listCustomRoles, type CustomRolesView } from '@/lib/actions/custom-roles';
+import { MemberTeamCell, TeamsSection, teamByMember } from '@/components/settings/teams-section';
+import { listTeams, type Team, type TeamsView } from '@/lib/actions/teams';
 import {
   listMembers,
   listInvitations,
@@ -131,7 +133,7 @@ function initials(name: string | null, email: string): string {
 }
 
 /** Team & access's views (the redesign), each a tab; the address keeps the one shown. */
-const TEAM_VIEWS = ['members', 'roles', 'requests', 'sso'] as const;
+const TEAM_VIEWS = ['members', 'roles', 'teams', 'requests', 'sso'] as const;
 type TeamView = (typeof TEAM_VIEWS)[number];
 const VIEW_PARAM = 'view';
 
@@ -189,6 +191,19 @@ export function TeamSection({
   useEffect(() => {
     loadCustomRoles();
   }, [loadCustomRoles]);
+  // The workspace's teams (00670, 00672): the Teams tab and Members' Team
+  // column. One that fails to read leaves both out.
+  const [teamsView, setTeamsView] = useState<TeamsView | null>(null);
+  const loadTeams = useCallback(() => {
+    listTeams()
+      .then(setTeamsView)
+      .catch(() => setTeamsView(null));
+  }, []);
+  useEffect(() => {
+    if (withChatAccess) loadTeams();
+  }, [withChatAccess, loadTeams]);
+  const showTeamColumn = Boolean(withChatAccess && teamsView?.available);
+  const memberTeams = teamByMember(teamsView);
 
   const loadData = useCallback(async () => {
     try {
@@ -355,6 +370,7 @@ export function TeamSection({
                 <TableRow>
                   <TableHead className="ps-4">{tAccess('roles.columns.member')}</TableHead>
                   <TableHead>{tAccess('roles.columns.role')}</TableHead>
+                  {showTeamColumn && <TableHead>{t('teams.columns.team')}</TableHead>}
                   {showBrandsColumn && <TableHead>{tAccess('roles.columns.brands')}</TableHead>}
                   {withChatAccess && (
                     <>
@@ -378,7 +394,19 @@ export function TeamSection({
                     brands={brands}
                     withChatAccess={withChatAccess}
                     chat={chatRows?.get(member.userId) ?? null}
-                    onChanged={loadData}
+                    teamColumn={
+                      showTeamColumn
+                        ? {
+                            team: memberTeams.get(member.userId) ?? null,
+                            teams: teamsView?.teams ?? [],
+                            onChanged: loadTeams,
+                          }
+                        : null
+                    }
+                    onChanged={() => {
+                      loadData();
+                      if (showTeamColumn) loadTeams();
+                    }}
                   />
                 ))}
               </TableBody>
@@ -467,7 +495,9 @@ export function TeamSection({
 
         {withChatAccess ? (
           <Tabs
-            value={view === 'sso' && !showSso ? 'members' : view}
+            value={
+              (view === 'sso' && !showSso) || (view === 'teams' && !teamsView) ? 'members' : view
+            }
             onValueChange={(next) => showView(next as TeamView)}
             className="gap-4"
           >
@@ -481,6 +511,16 @@ export function TeamSection({
                 )}
               </TabsTrigger>
               <TabsTrigger value="roles">{t('teamViews.roles')}</TabsTrigger>
+              {teamsView && (
+                <TabsTrigger value="teams">
+                  {t('teamViews.teams')}
+                  {teamsView.available && (
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {teamsView.teams.length}
+                    </span>
+                  )}
+                </TabsTrigger>
+              )}
               <TabsTrigger value="requests">
                 {t('teamViews.requests')}
                 {pendingRequests > 0 && (
@@ -519,6 +559,16 @@ export function TeamSection({
                 />
               )}
             </TabsContent>
+            {teamsView && (
+              <TabsContent value="teams">
+                <TeamsSection
+                  view={teamsView}
+                  brands={brands}
+                  members={members}
+                  onChanged={loadTeams}
+                />
+              </TabsContent>
+            )}
             <TabsContent value="requests">
               <RequestsSection version={requestsVersion} onChanged={onRequestsChanged} />
             </TabsContent>
@@ -787,10 +837,13 @@ function MemberTableRow({
   brands,
   withChatAccess,
   chat,
+  teamColumn,
   onChanged,
 }: {
   member: TeamMember;
   isAdmin: boolean;
+  /** The Team column's facts (00670), or null without the column. */
+  teamColumn: { team: Team | null; teams: Team[]; onChanged: () => void } | null;
   /** The table has a Brands column. */
   showBrandsColumn: boolean;
   /** The member's brands: an admin sees everyone's, anyone else their own. */
@@ -813,6 +866,17 @@ function MemberTableRow({
       <TableCell>
         <MemberRole member={member} canEdit={canEdit} actions={actions} />
       </TableCell>
+      {teamColumn && (
+        <TableCell>
+          <MemberTeamCell
+            member={member}
+            team={teamColumn.team}
+            teams={teamColumn.teams}
+            canEdit={isAdmin}
+            onChanged={teamColumn.onChanged}
+          />
+        </TableCell>
+      )}
       {showBrandsColumn && (
         <TableCell>
           {showBrands ? (

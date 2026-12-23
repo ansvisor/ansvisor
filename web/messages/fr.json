@@ -600,7 +600,8 @@
       "changeTags": "La modification des tags nécessite un forfait",
       "removeTags": "La suppression des tags nécessite un forfait",
       "addActions": "Ajouter des actions nécessite un forfait",
-      "setFrequency": "Modifier la fréquence nécessite un plan"
+      "setFrequency": "Modifier la fréquence nécessite un plan",
+      "changeTeams": "Modifier les équipes nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -22889,7 +22890,8 @@
       "label": "Vues de l'équipe",
       "members": "Membres",
       "roles": "Rôles et autorisations",
-      "requests": "Demandes"
+      "requests": "Demandes",
+      "teams": "Équipes"
     },
     "chatSettings": "Chat",
     "brandsSection": {
@@ -23147,7 +23149,13 @@
           "brand_access_changed": "A modifié l’accès aux marques de {member}",
           "custom_role_created": "A créé un rôle personnalisé",
           "custom_role_updated": "A modifié un rôle personnalisé",
-          "custom_role_deleted": "A supprimé un rôle personnalisé"
+          "custom_role_deleted": "A supprimé un rôle personnalisé",
+          "team_created": "A créé une équipe",
+          "team_updated": "A modifié une équipe",
+          "team_deleted": "A supprimé une équipe",
+          "member_team_joined": "A ajouté {member} à une équipe",
+          "member_team_left": "A retiré {member} de son équipe",
+          "member_team_changed": "A changé l’équipe d’une personne"
         },
         "brand": {
           "created": "A créé une marque",
@@ -25158,6 +25166,63 @@
         "limit": "Un espace de travail compte au plus 20 rôles personnalisés.",
         "not_found": "Ce rôle n'existe plus. Rechargez la page.",
         "plan": "Les rôles personnalisés sont inclus dans les offres Enterprise et agence."
+      }
+    },
+    "teams": {
+      "title": "Équipes",
+      "lead": "Une équipe donne à ses membres ses marques, en plus des leurs.",
+      "leadOne": "Une personne fait partie d’une seule équipe à la fois. Seuls les Admins créent les équipes et y ajoutent des personnes.",
+      "newTeam": "Nouvelle équipe",
+      "edit": "Modifier",
+      "empty": "Aucune équipe pour l’instant. Créez-en une pour donner les mêmes marques à un groupe de personnes.",
+      "emptyNotAdmin": "Aucune équipe pour l’instant. Un Admin peut en créer.",
+      "columns": {
+        "team": "Équipe",
+        "members": "Membres",
+        "brands": "Marques"
+      },
+      "noTeamRow": "Personnes sans équipe",
+      "ownBrands": "Leurs propres marques",
+      "footnote": "Les marques d’un membre sont les siennes plus celles de son équipe.",
+      "noTeam": "Aucune équipe",
+      "memberTeamLabel": "Équipe de {name}",
+      "memberTeamChanged": "Équipe mise à jour",
+      "locked": {
+        "title": "Les équipes sont incluses dans les forfaits Enterprise et agence.",
+        "text": "Regroupez des personnes et donnez à chaque équipe ses marques.",
+        "cta": "Comparer les forfaits"
+      },
+      "editor": {
+        "newTitle": "Nouvelle équipe",
+        "editTitle": "Modifier l’équipe",
+        "description": "Nommez l’équipe, choisissez ses marques et ses membres.",
+        "name": "Nom",
+        "namePlaceholder": "EMEA",
+        "brandsHint": "Ses membres voient ces marques en plus des leurs.",
+        "members": "Membres",
+        "noMembers": "Personne pour l’instant.",
+        "addPeople": "Ajouter des personnes",
+        "removeMember": "Retirer {name} de l’équipe",
+        "inTeam": "actuellement dans {team}",
+        "oneTeam": "Une personne fait partie d’une seule équipe à la fois : l’ajouter la retire de son équipe actuelle.",
+        "deleteConfirm": "Supprimer {name} ? {count, plural, one {Son # membre garde ses propres marques, mais perd celles de l’équipe.} other {Ses # membres gardent leurs propres marques, mais perdent celles de l’équipe.}}",
+        "delete": "Supprimer l’équipe",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "create": "Créer l’équipe",
+        "created": "Équipe créée",
+        "saved": "Équipe enregistrée",
+        "deleted": "Équipe supprimée",
+        "failed": "Impossible d’enregistrer l’équipe. Réessayez."
+      },
+      "errors": {
+        "invalid": "Vérifiez le nom et les marques de l’équipe.",
+        "name_taken": "Une équipe porte déjà ce nom.",
+        "limit": "Un espace de travail peut avoir jusqu’à 50 équipes.",
+        "not_found": "Cette équipe n’existe plus. Rechargez la page.",
+        "plan": "Les équipes sont incluses dans les forfaits Enterprise et agence.",
+        "no_brands": "Choisissez au moins une marque.",
+        "member_not_found": "Cette personne ne fait plus partie de l’espace de travail."
       }
     },
     "teamErrors": {
