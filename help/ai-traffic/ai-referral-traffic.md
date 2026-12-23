@@ -1,10 +1,10 @@
 ---
 title: AI Traffic & Revenue page
 route: /dashboard/traffic
-keywords: [hubspot deals won, deals on the revenue card, ai traffic and revenue, traffic metric row arrows, card stripe colour, ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
+keywords: [provisional google clicks, search console 24 hours, hubspot deals won, deals on the revenue card, ai traffic and revenue, traffic metric row arrows, card stripe colour, ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-23
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -47,7 +47,7 @@ One or two sentences above the cards sum up the range. Each fact appears only wh
 - **AI-referred visits**, with the change on the previous period;
 - **Top platform** and **Platforms**;
 - **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;
-- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.
+- **Google clicks**, from Search Console: 24h shows Google's latest 24 hours, 7d its latest days. Ones Google is still counting say **provisional** and refresh every three hours.
 
 The cards sit on one row, as on **Visibility**. As many as fit show at once; the round black arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line.
 

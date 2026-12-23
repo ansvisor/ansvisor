@@ -292,14 +292,17 @@ export function TrafficKpis({
       delta: delta(change),
       tint: changeTint(change),
       sub:
-        // Short ranges read Google's latest reported days (§3.01).
-        latestDays === 1
-          ? t('latestDay', { days })
-          : latestDays
-            ? t('latestDays', { days })
-            : gsc.prevClicks === null
-              ? t('allTime')
-              : t('clicksPrevious', { previous: gsc.prevClicks }),
+        // Short ranges read Google's latest reported hours or days (§3.01),
+        // the ones it is still counting marked provisional (00685).
+        gsc.hourly
+          ? t('latestHours')
+          : latestDays === 1
+            ? t(gsc.provisionalFrom ? 'latestDayProvisional' : 'latestDay', { days })
+            : latestDays
+              ? t(gsc.provisionalFrom ? 'latestDaysProvisional' : 'latestDays', { days })
+              : gsc.prevClicks === null
+                ? t('allTime')
+                : t('clicksPrevious', { previous: gsc.prevClicks }),
     };
   };
 
