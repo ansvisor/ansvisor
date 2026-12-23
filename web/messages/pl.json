@@ -971,6 +971,7 @@
     "insights": "Widoczność",
     "traffic": "Ruch i przychody z AI",
     "ads": "Reklamy",
+    "dashboards": "Pulpity",
     "adsEarlyAccess": "Wczesny dostęp",
     "prompts": "Prompts",
     "content": "Treści",
@@ -26429,5 +26430,77 @@
     "openCatalog": "Otwórz katalog",
     "failedTitle": "Import katalogu produktów nie powiódł się",
     "failedBody": "Nie udało się wczytać katalogu. Otwórz katalog, aby zobaczyć dlaczego."
+  },
+  "dashboards": {
+    "title": "Pulpity",
+    "description": "Zbierz w jednym miejscu liczby, o których raportujesz, z kart, których już używasz.",
+    "dashboard": "Pulpit",
+    "new": "Nowy pulpit",
+    "range": "Zakres dat",
+    "ranges": {
+      "7d": "7 dni",
+      "30d": "30 dni",
+      "90d": "90 dni",
+      "12m": "12 mies."
+    },
+    "rangePhrase": {
+      "7d": "ostatnie 7 dni",
+      "30d": "ostatnie 30 dni",
+      "90d": "ostatnie 90 dni",
+      "12m": "ostatnie 12 miesięcy"
+    },
+    "filters": {
+      "topic": "Temat",
+      "allTopics": "Wszystkie tematy",
+      "region": "Lokalizacja",
+      "allRegions": "Wszystkie lokalizacje",
+      "platform": "Platforma AI",
+      "allPlatforms": "Wszystkie platformy"
+    },
+    "visibility": {
+      "private": "Tylko Ty",
+      "team": "Udostępniony zespołowi"
+    },
+    "empty": {
+      "title": "Zbierz w jednym miejscu liczby, o których raportujesz",
+      "body": "Każdy widżet to karta z Widoczności, Cytowań, Wzmianek lub Ruchu z AI, z tymi samymi liczbami. Zacznij od szablonu.",
+      "templates": "Zacznij od szablonu"
+    },
+    "noWidgets": "Ten pulpit nie ma jeszcze widżetów.",
+    "templates": {
+      "board": {
+        "name": "Tygodniowy raport dla zarządu",
+        "description": "KPI, trend widoczności, udział w rozmowie, główne domeny, ruch z AI"
+      },
+      "competitors": {
+        "name": "Obserwacja konkurencji",
+        "description": "Trend widoczności, udział w rozmowie, podział na platformy"
+      },
+      "sources": {
+        "name": "Źródła i wzmianki",
+        "description": "Najczęściej cytowane domeny, trend wzmianek, ruch z AI"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Trend widoczności",
+      "share-of-voice": "Udział w rozmowie",
+      "platform-breakdown": "Podział na platformy",
+      "cited-domains": "Najczęściej cytowane domeny",
+      "mentions-trend": "Trend wzmianek",
+      "ai-traffic": "Ruch z AI",
+      "note": "Notatka"
+    },
+    "widget": {
+      "loadFailed": "Nie udało się wczytać tego widżetu.",
+      "retry": "Spróbuj ponownie",
+      "noCompetitors": "Dodaj konkurentów, aby porównać udział w rozmowie.",
+      "noData": "Brak jeszcze danych za ten okres.",
+      "noTraffic": "Brak jeszcze wizyt z AI w tym okresie."
+    },
+    "errors": {
+      "limit": "Marka może mieć maksymalnie 10 pulpitów.",
+      "createFailed": "Nie udało się utworzyć pulpitu. Spróbuj ponownie."
+    }
   }
 }

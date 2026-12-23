@@ -971,6 +971,7 @@
     "insights": "Zichtbaarheid",
     "traffic": "AI-verkeer & omzet",
     "ads": "Advertenties",
+    "dashboards": "Dashboards",
     "adsEarlyAccess": "Vroege toegang",
     "prompts": "Prompts",
     "content": "Content",
@@ -26435,5 +26436,77 @@
     "openCatalog": "Catalogus openen",
     "failedTitle": "Import van productcatalogus mislukt",
     "failedBody": "De catalogus kon niet worden gelezen. Open de catalogus om te zien waarom."
+  },
+  "dashboards": {
+    "title": "Dashboards",
+    "description": "Breng de cijfers waarover u rapporteert samen op één plek, met de kaarten die u al gebruikt.",
+    "dashboard": "Dashboard",
+    "new": "Nieuw dashboard",
+    "range": "Periode",
+    "ranges": {
+      "7d": "7 d",
+      "30d": "30 d",
+      "90d": "90 d",
+      "12m": "12 maanden"
+    },
+    "rangePhrase": {
+      "7d": "afgelopen 7 dagen",
+      "30d": "afgelopen 30 dagen",
+      "90d": "afgelopen 90 dagen",
+      "12m": "afgelopen 12 maanden"
+    },
+    "filters": {
+      "topic": "Onderwerp",
+      "allTopics": "Alle onderwerpen",
+      "region": "Locatie",
+      "allRegions": "Alle locaties",
+      "platform": "AI-platform",
+      "allPlatforms": "Alle platforms"
+    },
+    "visibility": {
+      "private": "Alleen u",
+      "team": "Gedeeld met het team"
+    },
+    "empty": {
+      "title": "Breng de cijfers waarover u rapporteert samen op één plek",
+      "body": "Elke widget is een kaart uit Zichtbaarheid, Citaties, Vermeldingen of AI-verkeer, met dezelfde cijfers. Begin met een sjabloon.",
+      "templates": "Beginnen met een sjabloon"
+    },
+    "noWidgets": "Dit dashboard heeft nog geen widgets.",
+    "templates": {
+      "board": {
+        "name": "Wekelijks directierapport",
+        "description": "KPI's, zichtbaarheidstrend, share of voice, topdomeinen, AI-verkeer"
+      },
+      "competitors": {
+        "name": "Concurrenten volgen",
+        "description": "Zichtbaarheidstrend, share of voice, verdeling per platform"
+      },
+      "sources": {
+        "name": "Bronnen en vermeldingen",
+        "description": "Meest geciteerde domeinen, vermeldingstrend, AI-verkeer"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Zichtbaarheidstrend",
+      "share-of-voice": "Share of voice",
+      "platform-breakdown": "Verdeling per platform",
+      "cited-domains": "Meest geciteerde domeinen",
+      "mentions-trend": "Vermeldingstrend",
+      "ai-traffic": "AI-verkeer",
+      "note": "Notitie"
+    },
+    "widget": {
+      "loadFailed": "Deze widget kon niet laden.",
+      "retry": "Opnieuw proberen",
+      "noCompetitors": "Voeg concurrenten toe om de share of voice te vergelijken.",
+      "noData": "Nog geen gegevens voor deze periode.",
+      "noTraffic": "Nog geen AI-bezoeken in deze periode."
+    },
+    "errors": {
+      "limit": "Een merk kan maximaal 10 dashboards hebben.",
+      "createFailed": "Het dashboard kon niet worden gemaakt. Probeer het opnieuw."
+    }
   }
 }

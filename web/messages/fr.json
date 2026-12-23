@@ -971,6 +971,7 @@
     "insights": "Visibilité",
     "traffic": "Trafic et revenus IA",
     "ads": "Annonces",
+    "dashboards": "Tableaux de bord",
     "adsEarlyAccess": "Accès anticipé",
     "prompts": "Prompts",
     "content": "Contenu",
@@ -26448,5 +26449,77 @@
     "openCatalog": "Ouvrir le catalogue",
     "failedTitle": "Échec de l'import du catalogue produits",
     "failedBody": "Le catalogue n'a pas pu être lu. Ouvrez le catalogue pour voir pourquoi."
+  },
+  "dashboards": {
+    "title": "Tableaux de bord",
+    "description": "Réunissez au même endroit les chiffres que vous suivez, avec les cartes que vous utilisez déjà.",
+    "dashboard": "Tableau de bord",
+    "new": "Nouveau tableau de bord",
+    "range": "Période",
+    "ranges": {
+      "7d": "7 j",
+      "30d": "30 j",
+      "90d": "90 j",
+      "12m": "12 mois"
+    },
+    "rangePhrase": {
+      "7d": "7 derniers jours",
+      "30d": "30 derniers jours",
+      "90d": "90 derniers jours",
+      "12m": "12 derniers mois"
+    },
+    "filters": {
+      "topic": "Sujet",
+      "allTopics": "Tous les sujets",
+      "region": "Lieu",
+      "allRegions": "Tous les lieux",
+      "platform": "Plateforme IA",
+      "allPlatforms": "Toutes les plateformes"
+    },
+    "visibility": {
+      "private": "Vous seul",
+      "team": "Partagé avec l'équipe"
+    },
+    "empty": {
+      "title": "Réunissez vos chiffres clés au même endroit",
+      "body": "Chaque widget est une carte de Visibilité, Citations, Mentions ou Trafic IA, avec les mêmes chiffres. Commencez avec un modèle.",
+      "templates": "Commencer avec un modèle"
+    },
+    "noWidgets": "Ce tableau de bord n'a pas encore de widgets.",
+    "templates": {
+      "board": {
+        "name": "Rapport hebdomadaire de direction",
+        "description": "KPI, tendance de visibilité, part de voix, domaines principaux, trafic IA"
+      },
+      "competitors": {
+        "name": "Veille concurrentielle",
+        "description": "Tendance de visibilité, part de voix, répartition par plateforme"
+      },
+      "sources": {
+        "name": "Sources et mentions",
+        "description": "Domaines les plus cités, tendance des mentions, trafic IA"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Tendance de visibilité",
+      "share-of-voice": "Part de voix",
+      "platform-breakdown": "Répartition par plateforme",
+      "cited-domains": "Domaines les plus cités",
+      "mentions-trend": "Tendance des mentions",
+      "ai-traffic": "Trafic IA",
+      "note": "Note"
+    },
+    "widget": {
+      "loadFailed": "Ce widget n'a pas pu se charger.",
+      "retry": "Réessayer",
+      "noCompetitors": "Ajoutez des concurrents pour comparer la part de voix.",
+      "noData": "Pas encore de données pour cette période.",
+      "noTraffic": "Pas encore de visites IA sur cette période."
+    },
+    "errors": {
+      "limit": "Une marque peut avoir jusqu'à 10 tableaux de bord.",
+      "createFailed": "Impossible de créer le tableau de bord. Réessayez."
+    }
   }
 }

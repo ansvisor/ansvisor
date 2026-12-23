@@ -5,6 +5,7 @@ import {
   FileText,
   Gauge,
   Globe,
+  LayoutDashboard,
   LineChart,
   Megaphone,
   Plug,
@@ -44,6 +45,7 @@ export const NAV_ICON_MOTIONS: ReadonlyMap<Icon, NavIconMotion> = new Map<Icon, 
   [Megaphone, 'call'], // Ads: the megaphone tips up.
   [FileText, 'write'], // Content: the lines write in, one after another.
   [FileBarChart, 'lift'], // Reports: the page lifts a little.
+  [LayoutDashboard, 'lift'], // Dashboards: the tiles lift a little, as Reports' page does.
   [Gauge, 'swing'], // Site Audit: the needle swings back and settles.
   [Users, 'nudge'], // Competitors: the two people shift a little.
   [Plug, 'plug'], // Connect AI apps: the plug lifts into its socket, its cable stretching after it.

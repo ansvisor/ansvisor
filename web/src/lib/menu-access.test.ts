@@ -67,13 +67,14 @@ describe('menuSectionOf', () => {
 });
 
 describe('MENU_SECTIONS', () => {
-  // Chat first, then Analytics with Visibility first (owner, 2026-12-06); Ads (ADS-01) closes
-  // Analytics, after AI Referral Traffic. Then Execution: the Action Center
+  // Chat first, then Analytics with Visibility first (owner, 2026-12-06); Ads (ADS-01) follows
+  // AI Referral Traffic and Dashboards (#3643) close Analytics. Then Execution: the Action Center
   // and its Agents first (the owner's mockup, 2026-11-17).
   it('lists the left menu, Chat, Analytics, then Execution with the Action Center and Agents first', () => {
     expect(MENU_SECTIONS.slice(0, 2)).toEqual(['agent', 'insights']);
     expect(MENU_SECTIONS.indexOf('ads')).toBe(MENU_SECTIONS.indexOf('traffic') + 1);
     expect(MENU_SECTIONS.slice(MENU_SECTIONS.indexOf('ads') + 1)).toEqual([
+      'dashboards',
       ALWAYS_ON_SECTION,
       'agents',
       'content',

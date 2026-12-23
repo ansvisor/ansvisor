@@ -971,6 +971,7 @@
     "insights": "가시성",
     "traffic": "AI 트래픽 및 매출",
     "ads": "광고",
+    "dashboards": "대시보드",
     "adsEarlyAccess": "얼리 액세스",
     "prompts": "Prompts",
     "content": "콘텐츠",
@@ -26410,5 +26411,77 @@
     "openCatalog": "카탈로그 열기",
     "failedTitle": "상품 카탈로그 가져오기 실패",
     "failedBody": "카탈로그를 읽을 수 없습니다. 카탈로그를 열어 이유를 확인하세요."
+  },
+  "dashboards": {
+    "title": "대시보드",
+    "description": "보고하는 숫자를 이미 쓰는 카드로 한곳에 모으세요.",
+    "dashboard": "대시보드",
+    "new": "새 대시보드",
+    "range": "기간",
+    "ranges": {
+      "7d": "7일",
+      "30d": "30일",
+      "90d": "90일",
+      "12m": "12개월"
+    },
+    "rangePhrase": {
+      "7d": "최근 7일",
+      "30d": "최근 30일",
+      "90d": "최근 90일",
+      "12m": "최근 12개월"
+    },
+    "filters": {
+      "topic": "주제",
+      "allTopics": "모든 주제",
+      "region": "위치",
+      "allRegions": "모든 위치",
+      "platform": "AI 플랫폼",
+      "allPlatforms": "모든 플랫폼"
+    },
+    "visibility": {
+      "private": "나만 보기",
+      "team": "팀과 공유됨"
+    },
+    "empty": {
+      "title": "보고하는 숫자를 한곳에 모으세요",
+      "body": "각 위젯은 가시성, 인용, 언급, AI 트래픽 페이지의 카드이며 같은 숫자를 보여줍니다. 템플릿으로 시작하세요.",
+      "templates": "템플릿으로 시작"
+    },
+    "noWidgets": "이 대시보드에는 아직 위젯이 없습니다.",
+    "templates": {
+      "board": {
+        "name": "주간 경영 보고서",
+        "description": "KPI, 가시성 추이, 점유율, 주요 도메인, AI 트래픽"
+      },
+      "competitors": {
+        "name": "경쟁사 모니터링",
+        "description": "가시성 추이, 점유율, 플랫폼별 분포"
+      },
+      "sources": {
+        "name": "출처와 언급",
+        "description": "가장 많이 인용된 도메인, 언급 추이, AI 트래픽"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "가시성 추이",
+      "share-of-voice": "점유율",
+      "platform-breakdown": "플랫폼별 분포",
+      "cited-domains": "가장 많이 인용된 도메인",
+      "mentions-trend": "언급 추이",
+      "ai-traffic": "AI 트래픽",
+      "note": "텍스트 메모"
+    },
+    "widget": {
+      "loadFailed": "이 위젯을 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "noCompetitors": "점유율을 비교하려면 경쟁사를 추가하세요.",
+      "noData": "이 기간의 데이터가 아직 없습니다.",
+      "noTraffic": "이 기간에 AI 방문이 아직 없습니다."
+    },
+    "errors": {
+      "limit": "브랜드당 대시보드는 최대 10개입니다.",
+      "createFailed": "대시보드를 만들지 못했습니다. 다시 시도하세요."
+    }
   }
 }
