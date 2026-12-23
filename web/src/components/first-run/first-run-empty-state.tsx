@@ -70,7 +70,7 @@ export function FirstRunEmptyState({
             {t(first ? (live ? 'fillsLive' : 'fillsIn') : 'updates')}
           </span>
           {platforms && (
-            <InfoTip label={t('segmentsLabel')} text={t('segmentsHint')} className="ml-1.5" />
+            <InfoTip label={t('segmentsLabel')} text={t('segmentsHint')} className="ms-1.5" />
           )}
         </p>
         {platforms && <SegmentedProgress platforms={platforms} className="mt-2.5" />}
