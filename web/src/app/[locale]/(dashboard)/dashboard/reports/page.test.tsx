@@ -700,7 +700,7 @@ describe('Scheduled (the owner’s mockup, 2026-11-30)', () => {
   });
 });
 
-describe('Share with prospect (00669, mockup D)', () => {
+describe('Share with prospect (00677, mockup D)', () => {
   const BRAND = '11111111-1111-4111-8111-111111111111';
   beforeEach(() => {
     brand.id = BRAND;

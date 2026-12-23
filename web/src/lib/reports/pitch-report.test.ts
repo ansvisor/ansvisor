@@ -3,7 +3,7 @@ import { pitchReportBrandId, pitchReportHref, pitchReportRange } from './pitch-r
 
 const BRAND = '11111111-1111-4111-8111-111111111111';
 
-describe('the pitch report request (00669, mockup D)', () => {
+describe('the pitch report request (00677, mockup D)', () => {
   it('reads the brand from the band’s link, and nothing else', () => {
     const read = (href: string) => pitchReportBrandId(new URL(href, 'https://x').searchParams);
     expect(read(pitchReportHref(BRAND))).toBe(BRAND);

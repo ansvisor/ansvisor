@@ -404,7 +404,7 @@ export default function ReportsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [monthKey, brands]);
 
-  // Share with prospect, from a pitch project's band (00669, mockup D): the
+  // Share with prospect, from a pitch project's band (00677, mockup D): the
   // pitch's Executive Summary over its days, opened if it was made before,
   // else made, then opened with its share dialog. Once per address.
   const pitchBrandId = pitchReportBrandId(searchParams);

@@ -1,7 +1,7 @@
 import { PITCH_DAYS } from '@/lib/pitch-projects';
 
 /**
- * Share with prospect (00669, the owner's mockup D): the pitch band's button
+ * Share with prospect (00677, the owner's mockup D): the pitch band's button
  * opens /dashboard/reports?make=pitch&brand=<id>, where the pitch's ready
  * report (the Executive Summary over its days) is opened, made first if it
  * isn't there yet, with the share dialog open.

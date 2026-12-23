@@ -39,10 +39,10 @@ export default function ReportDetailPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [downloading, setDownloading] = useState(false);
-  // Share with prospect (00669) opens the report with its share dialog: ?share=1.
+  // Share with prospect (00677) opens the report with its share dialog: ?share=1.
   const askedToShare = useSearchParams()?.get('share') === '1';
   const [sharing, setSharing] = useState(askedToShare);
-  // A pitch project's report: its links end when the pitch is deleted (00669).
+  // A pitch project's report: its links end when the pitch is deleted (00677).
   const pitchExpiresAt = useBrandStore(
     (st) => st.brands.find((b) => b.id === report?.brandId)?.pitchExpiresAt ?? null,
   );

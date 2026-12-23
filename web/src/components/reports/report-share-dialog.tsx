@@ -33,7 +33,7 @@ import { cn } from '@/lib/utils';
  * Share a saved report (00599): a read-only link anyone can open without
  * signing in, for 7, 30 or 90 days, until an Admin or a Manager turns it
  * off. A new link's address shows once: only its hash is kept. A pitch
- * project's report (00669, mockup D) offers Until <its deletion day> instead
+ * project's report (00677, mockup D) offers Until <its deletion day> instead
  * of the choices that would outlast it, picked first: the server ends every
  * link to a pitch by then.
  */
