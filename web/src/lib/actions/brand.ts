@@ -14,12 +14,9 @@ import { isConversionsConsent, type ConversionsConsent } from '@/lib/conversion-
 import { BrandStoppedError, assertWritable } from '@/lib/subscription-guard';
 import { recordActivity, sessionActorId } from '@/lib/activity-log/record';
 import { countPlanBrands } from '@/lib/plan-brand-count';
-import {
-  PITCH_REFUSAL_TEXT,
-  pitchStartRefusal,
-  startPitch,
-  type PitchStartReason,
-} from '@/lib/pitch-start';
+// pitch-start uses the admin client: loaded only when a pitch is started, so
+// this module (and every test that imports it) doesn't load supabaseAdmin.
+import type { PitchStartReason } from '@/lib/pitch-start';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
 import { cleanBrandAliases } from '@/lib/brand-aliases';
 import { scheduleShoppingCardRematch } from '@/lib/shopping-card-rematch';
@@ -214,6 +211,7 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
   // its brands; and one website at most once in PITCH_DOMAIN_COOLDOWN_DAYS.
   let pitchDomainName: string | null = null;
   if (input.pitch) {
+    const { PITCH_REFUSAL_TEXT, pitchStartRefusal } = await import('@/lib/pitch-start');
     const refused = await pitchStartRefusal(supabase, plan, input);
     if (refused.reason) {
       return {
@@ -268,6 +266,7 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
   // Marked a pitch by the server (only it sets the column), in the
   // organization the person just inserted into.
   if (input.pitch && pitchDomainName) {
+    const { startPitch } = await import('@/lib/pitch-start');
     await startPitch(supabase, {
       brandId,
       organizationId: input.organizationId,
