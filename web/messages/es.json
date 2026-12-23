@@ -11935,6 +11935,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Autenticación en dos pasos",
+      "subtitle": "Introduce el código de 6 dígitos de tu app de autenticación.",
+      "codeLabel": "Código de verificación",
+      "recoveryLabel": "Código de recuperación",
+      "recoveryHint": "Cada código funciona una vez. Después vuelves a configurar la autenticación en dos pasos en tu nuevo teléfono.",
+      "verify": "Verificar",
+      "verifying": "Comprobando…",
+      "useRecovery": "¿No tienes el teléfono? Usa un código de recuperación",
+      "useApp": "Usar la app de autenticación",
+      "otherAccount": "Iniciar sesión con otra cuenta",
+      "errors": {
+        "code": "El código no es correcto o ha caducado. Introduce el código actual de tu app.",
+        "recovery": "Ese código de recuperación no es correcto o ya se usó.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
+      }
+    },
     "sso": {
       "link": "Continuar con la cuenta de empresa (SSO)",
       "found": "{domain} inicia sesión con una cuenta de empresa. No necesitas contraseña: irás a la página de inicio de sesión de tu empresa y volverás a Ansvisor.",
@@ -22546,6 +22563,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Autenticación en dos pasos (2FA)",
+      "description": "Después de tu contraseña, al iniciar sesión se pide un código de 6 dígitos de una app de autenticación en tu teléfono.",
+      "on": "Activada",
+      "off": "Desactivada",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "app": "App de autenticación",
+      "appAdded": "Añadida el {date}",
+      "recoveryCodes": "Códigos de recuperación",
+      "codesLeft": "Quedan {left} de {total} códigos. Usa uno para iniciar sesión cuando no tengas el teléfono.",
+      "regenerate": "Regenerar",
+      "requiredNote": "Tu espacio de trabajo exige la autenticación en dos pasos, así que no se puede desactivar. Si cambiaste de teléfono, pide a un Admin que la restablezca.",
+      "setupTitle": "Activa la autenticación en dos pasos",
+      "setupDescription": "Se configura una vez. Después, cada inicio de sesión pide el código actual de la app.",
+      "qrAlt": "Código QR para tu app de autenticación",
+      "scan": "Escanea este código con una app de autenticación como Google Authenticator, Microsoft Authenticator o 1Password.",
+      "cantScan": "¿No puedes escanearlo? Escribe esta clave en la app:",
+      "codeLabel": "El código de 6 dígitos que muestra la app",
+      "cancel": "Cancelar",
+      "verify": "Verificar",
+      "codesTitle": "Guarda tus códigos de recuperación",
+      "codesDescription": "Si no tienes el teléfono, inicia sesión con uno de estos códigos. Cada uno funciona una vez.",
+      "copy": "Copiar",
+      "download": "Descargar (.txt)",
+      "copied": "Códigos de recuperación copiados",
+      "savedCheck": "Guardé estos códigos en un lugar seguro. No se volverán a mostrar.",
+      "done": "Listo",
+      "fileHeading": "Códigos de recuperación de Ansvisor. Cada código funciona una vez.",
+      "offTitle": "¿Desactivar la autenticación en dos pasos?",
+      "offDescription": "Al iniciar sesión solo se pedirá tu contraseña. También se eliminan tus códigos de recuperación.",
+      "offCodeLabel": "Introduce el código de tu app para confirmar",
+      "keep": "Mantenerla activada",
+      "turnedOff": "La autenticación en dos pasos está desactivada",
+      "errors": {
+        "start": "No se pudo iniciar la configuración. Inténtalo de nuevo.",
+        "code": "El código no es correcto o ha caducado. Introduce el código actual de tu app.",
+        "codeNeeded": "Primero vuelve a iniciar sesión con tu código y luego inténtalo de nuevo.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
+      }
+    },
     "warehouseExport": {
       "name": "Exportación al almacén de datos",
       "description": "Tus datos de visibilidad en IA en tu propio bucket de S3 o GCS cada mañana.",

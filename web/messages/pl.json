@@ -11925,6 +11925,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Weryfikacja dwuetapowa",
+      "subtitle": "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej.",
+      "codeLabel": "Kod weryfikacyjny",
+      "recoveryLabel": "Kod odzyskiwania",
+      "recoveryHint": "Każdy kod działa raz. Potem ponownie skonfigurujesz weryfikację dwuetapową na nowym telefonie.",
+      "verify": "Zweryfikuj",
+      "verifying": "Sprawdzanie…",
+      "useRecovery": "Nie masz telefonu? Użyj kodu odzyskiwania",
+      "useApp": "Użyj aplikacji uwierzytelniającej",
+      "otherAccount": "Zaloguj się na inne konto",
+      "errors": {
+        "code": "Kod jest nieprawidłowy lub wygasł. Wpisz aktualny kod z aplikacji.",
+        "recovery": "Ten kod odzyskiwania jest nieprawidłowy lub został już użyty.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
+    },
     "sso": {
       "link": "Kontynuuj z kontem firmowym (SSO)",
       "found": "{domain} loguje się kontem firmowym. Hasło nie jest potrzebne: przejdziesz na stronę logowania swojej firmy i wrócisz do Ansvisor.",
@@ -22536,6 +22553,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Weryfikacja dwuetapowa (2FA)",
+      "description": "Po haśle logowanie prosi o 6-cyfrowy kod z aplikacji uwierzytelniającej na telefonie.",
+      "on": "Włączona",
+      "off": "Wyłączona",
+      "turnOn": "Włącz",
+      "turnOff": "Wyłącz",
+      "app": "Aplikacja uwierzytelniająca",
+      "appAdded": "Dodano {date}",
+      "recoveryCodes": "Kody odzyskiwania",
+      "codesLeft": "Zostało {left} z {total} kodów. Użyj jednego, aby się zalogować, gdy nie masz telefonu.",
+      "regenerate": "Wygeneruj nowe",
+      "requiredNote": "Twój workspace wymaga weryfikacji dwuetapowej, więc nie można jej wyłączyć. Jeśli zmieniłeś telefon, poproś Admina o jej zresetowanie.",
+      "setupTitle": "Włącz weryfikację dwuetapową",
+      "setupDescription": "Konfigurujesz ją raz. Potem każde logowanie prosi o aktualny kod z aplikacji.",
+      "qrAlt": "Kod QR dla aplikacji uwierzytelniającej",
+      "scan": "Zeskanuj ten kod aplikacją uwierzytelniającą, np. Google Authenticator, Microsoft Authenticator lub 1Password.",
+      "cantScan": "Nie możesz zeskanować? Wpisz ten klucz w aplikacji:",
+      "codeLabel": "6-cyfrowy kod pokazany w aplikacji",
+      "cancel": "Anuluj",
+      "verify": "Zweryfikuj",
+      "codesTitle": "Zapisz kody odzyskiwania",
+      "codesDescription": "Jeśli nie masz telefonu, zaloguj się jednym z tych kodów. Każdy działa raz.",
+      "copy": "Kopiuj",
+      "download": "Pobierz (.txt)",
+      "copied": "Skopiowano kody odzyskiwania",
+      "savedCheck": "Zapisałem te kody w bezpiecznym miejscu. Nie zostaną pokazane ponownie.",
+      "done": "Gotowe",
+      "fileHeading": "Kody odzyskiwania Ansvisor. Każdy kod działa raz.",
+      "offTitle": "Wyłączyć weryfikację dwuetapową?",
+      "offDescription": "Logowanie będzie wymagać tylko hasła. Kody odzyskiwania też zostaną usunięte.",
+      "offCodeLabel": "Wpisz kod z aplikacji, aby potwierdzić",
+      "keep": "Zostaw włączoną",
+      "turnedOff": "Weryfikacja dwuetapowa jest wyłączona",
+      "errors": {
+        "start": "Nie udało się rozpocząć konfiguracji. Spróbuj ponownie.",
+        "code": "Kod jest nieprawidłowy lub wygasł. Wpisz aktualny kod z aplikacji.",
+        "codeNeeded": "Najpierw zaloguj się ponownie z kodem, potem spróbuj jeszcze raz.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
+    },
     "warehouseExport": {
       "name": "Eksport do hurtowni danych",
       "description": "Twoje dane o widoczności w AI co rano we własnym buckecie S3 lub GCS.",

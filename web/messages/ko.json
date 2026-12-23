@@ -11906,6 +11906,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "2단계 인증",
+      "subtitle": "인증 앱에 표시된 6자리 코드를 입력하세요.",
+      "codeLabel": "인증 코드",
+      "recoveryLabel": "복구 코드",
+      "recoveryHint": "각 코드는 한 번만 사용할 수 있습니다. 사용 후에는 새 휴대폰에서 2단계 인증을 다시 설정합니다.",
+      "verify": "확인",
+      "verifying": "확인 중…",
+      "useRecovery": "휴대폰이 없나요? 복구 코드 사용",
+      "useApp": "인증 앱 사용",
+      "otherAccount": "다른 계정으로 로그인",
+      "errors": {
+        "code": "코드가 올바르지 않거나 만료되었습니다. 앱의 현재 코드를 입력하세요.",
+        "recovery": "복구 코드가 올바르지 않거나 이미 사용되었습니다.",
+        "generic": "문제가 발생했습니다. 다시 시도하세요."
+      }
+    },
     "sso": {
       "link": "회사 계정으로 계속 (SSO)",
       "found": "{domain}은(는) 회사 계정으로 로그인합니다. 비밀번호는 필요 없습니다. 회사 로그인 페이지로 이동한 뒤 Ansvisor로 돌아옵니다.",
@@ -22517,6 +22534,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "2단계 인증(2FA)",
+      "description": "비밀번호 다음에 휴대폰의 인증 앱에서 받은 6자리 코드를 입력해야 로그인됩니다.",
+      "on": "켜짐",
+      "off": "꺼짐",
+      "turnOn": "켜기",
+      "turnOff": "끄기",
+      "app": "인증 앱",
+      "appAdded": "{date}에 추가됨",
+      "recoveryCodes": "복구 코드",
+      "codesLeft": "{total}개 중 {left}개 남음. 휴대폰이 없을 때 로그인하는 데 사용하세요.",
+      "regenerate": "다시 생성",
+      "requiredNote": "워크스페이스에서 2단계 인증을 필수로 설정해 끌 수 없습니다. 휴대폰을 바꿨다면 Admin에게 재설정을 요청하세요.",
+      "setupTitle": "2단계 인증 켜기",
+      "setupDescription": "한 번만 설정하면 이후 로그인할 때마다 앱의 현재 코드를 입력합니다.",
+      "qrAlt": "인증 앱용 QR 코드",
+      "scan": "Google Authenticator, Microsoft Authenticator, 1Password 같은 인증 앱으로 이 코드를 스캔하세요.",
+      "cantScan": "스캔할 수 없나요? 앱에 이 키를 입력하세요:",
+      "codeLabel": "앱에 표시된 6자리 코드",
+      "cancel": "취소",
+      "verify": "확인",
+      "codesTitle": "복구 코드를 저장하세요",
+      "codesDescription": "휴대폰이 없을 때 이 코드 중 하나로 로그인할 수 있습니다. 각 코드는 한 번만 사용할 수 있습니다.",
+      "copy": "복사",
+      "download": "다운로드(.txt)",
+      "copied": "복구 코드를 복사했습니다",
+      "savedCheck": "이 코드를 안전한 곳에 저장했습니다. 다시 표시되지 않습니다.",
+      "done": "완료",
+      "fileHeading": "Ansvisor 복구 코드. 각 코드는 한 번만 사용할 수 있습니다.",
+      "offTitle": "2단계 인증을 끌까요?",
+      "offDescription": "로그인할 때 비밀번호만 묻습니다. 복구 코드도 삭제됩니다.",
+      "offCodeLabel": "확인하려면 앱의 코드를 입력하세요",
+      "keep": "켜 두기",
+      "turnedOff": "2단계 인증이 꺼졌습니다",
+      "errors": {
+        "start": "설정을 시작할 수 없습니다. 다시 시도하세요.",
+        "code": "코드가 올바르지 않거나 만료되었습니다. 앱의 현재 코드를 입력하세요.",
+        "codeNeeded": "먼저 코드로 다시 로그인한 다음 다시 시도하세요.",
+        "generic": "문제가 발생했습니다. 다시 시도하세요."
+      }
+    },
     "warehouseExport": {
       "name": "데이터 웨어하우스 내보내기",
       "description": "AI 가시성 데이터를 매일 아침 내 S3 또는 GCS 버킷으로.",

@@ -11940,6 +11940,23 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Autenticazione a due fattori",
+      "subtitle": "Inserisci il codice a 6 cifre della tua app di autenticazione.",
+      "codeLabel": "Codice di verifica",
+      "recoveryLabel": "Codice di recupero",
+      "recoveryHint": "Ogni codice funziona una volta. Dopo, configuri di nuovo l'autenticazione a due fattori sul nuovo telefono.",
+      "verify": "Verifica",
+      "verifying": "Verifica in corso…",
+      "useRecovery": "Non hai il telefono? Usa un codice di recupero",
+      "useApp": "Usa l'app di autenticazione",
+      "otherAccount": "Accedi con un altro account",
+      "errors": {
+        "code": "Il codice non è corretto o è scaduto. Inserisci il codice attuale dell'app.",
+        "recovery": "Il codice di recupero non è corretto o è già stato usato.",
+        "generic": "Qualcosa è andato storto. Riprova."
+      }
+    },
     "sso": {
       "link": "Continua con l'account aziendale (SSO)",
       "found": "{domain} accede con un account aziendale. Nessuna password: andrai alla pagina di accesso della tua azienda e tornerai su Ansvisor.",
@@ -22551,6 +22568,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Autenticazione a due fattori (2FA)",
+      "description": "Dopo la password, l'accesso chiede un codice a 6 cifre da un'app di autenticazione sul tuo telefono.",
+      "on": "Attiva",
+      "off": "Disattiva",
+      "turnOn": "Attiva",
+      "turnOff": "Disattiva",
+      "app": "App di autenticazione",
+      "appAdded": "Aggiunta il {date}",
+      "recoveryCodes": "Codici di recupero",
+      "codesLeft": "Restano {left} codici su {total}. Usane uno per accedere quando non hai il telefono.",
+      "regenerate": "Rigenera",
+      "requiredNote": "Il tuo workspace richiede l'autenticazione a due fattori, quindi non si può disattivare. Se hai cambiato telefono, chiedi a un Admin di reimpostarla.",
+      "setupTitle": "Attiva l'autenticazione a due fattori",
+      "setupDescription": "La configuri una volta. Poi ogni accesso chiede il codice attuale dell'app.",
+      "qrAlt": "Codice QR per la tua app di autenticazione",
+      "scan": "Scansiona questo codice con un'app di autenticazione come Google Authenticator, Microsoft Authenticator o 1Password.",
+      "cantScan": "Non riesci a scansionarlo? Inserisci questa chiave nell'app:",
+      "codeLabel": "Il codice a 6 cifre mostrato dall'app",
+      "cancel": "Annulla",
+      "verify": "Verifica",
+      "codesTitle": "Salva i codici di recupero",
+      "codesDescription": "Se non hai il telefono, accedi con uno di questi codici. Ognuno funziona una volta.",
+      "copy": "Copia",
+      "download": "Scarica (.txt)",
+      "copied": "Codici di recupero copiati",
+      "savedCheck": "Ho salvato questi codici in un posto sicuro. Non verranno mostrati di nuovo.",
+      "done": "Fatto",
+      "fileHeading": "Codici di recupero Ansvisor. Ogni codice funziona una volta.",
+      "offTitle": "Disattivare l'autenticazione a due fattori?",
+      "offDescription": "L'accesso chiederà solo la password. Anche i codici di recupero vengono eliminati.",
+      "offCodeLabel": "Inserisci il codice dell'app per confermare",
+      "keep": "Lasciala attiva",
+      "turnedOff": "L'autenticazione a due fattori è disattivata",
+      "errors": {
+        "start": "Impossibile avviare la configurazione. Riprova.",
+        "code": "Il codice non è corretto o è scaduto. Inserisci il codice attuale dell'app.",
+        "codeNeeded": "Accedi di nuovo con il codice, poi riprova.",
+        "generic": "Qualcosa è andato storto. Riprova."
+      }
+    },
     "warehouseExport": {
       "name": "Esportazione nel data warehouse",
       "description": "I tuoi dati di visibilità nell'IA nel tuo bucket S3 o GCS, ogni mattina.",
