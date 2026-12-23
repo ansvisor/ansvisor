@@ -39,6 +39,9 @@ function from(table: string) {
       return query;
     },
     order: () => query,
+    // Paged reads (team_members, team_brands): one page here.
+    in: () => query,
+    range: () => query,
     maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
     then: (resolve: (value: unknown) => unknown) =>
       Promise.resolve({ data: run(), error: null }).then(resolve),
