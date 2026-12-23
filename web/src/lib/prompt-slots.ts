@@ -16,13 +16,19 @@ export interface SlottedPrompt {
   regions: readonly unknown[] | null;
   /** Its runs a day (00638): each run uses its locations' slots once more. */
   daily_runs?: number | null;
+  /** 'weekly' (00659): a fifth of its locations' slots. */
+  tracking_frequency?: string | null;
 }
 
 /** Slots used per platform by these (tracked) prompts. Only platforms slots are sold for. */
 export function slotUsage(prompts: readonly SlottedPrompt[]): Map<string, number> {
   const used = new Map<string, number>();
   for (const prompt of prompts) {
-    const locations = promptLocationCount(prompt.regions, prompt.daily_runs);
+    const locations = promptLocationCount(
+      prompt.regions,
+      prompt.daily_runs,
+      prompt.tracking_frequency,
+    );
     for (const platform of new Set(prompt.platforms)) {
       if (!slotPlatform(platform)) continue;
       used.set(platform, (used.get(platform) ?? 0) + locations);
@@ -65,7 +71,7 @@ export function platformsToWait(
       if (over <= 0) break;
       if (!prompt.platforms.includes(platform)) continue;
       moves.set(prompt.id, [...(moves.get(prompt.id) ?? []), platform]);
-      over -= promptLocationCount(prompt.regions, prompt.daily_runs);
+      over -= promptLocationCount(prompt.regions, prompt.daily_runs, prompt.tracking_frequency);
     }
   }
   return moves;

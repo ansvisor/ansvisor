@@ -20,6 +20,8 @@ export interface PlatformChangeRow {
   regions: readonly unknown[] | null;
   /** Its runs a day (00638): each uses its locations' slots once more. */
   daily_runs?: number | null;
+  /** 'weekly' (00659): a fifth of its locations' slots. */
+  tracking_frequency?: string | null;
   /** Paused prompts use no slots. */
   is_active: boolean;
 }
@@ -50,7 +52,7 @@ export function planBulkPlatformChange(
         continue;
       }
       if (row.is_active) {
-        const locations = promptLocationCount(row.regions, row.daily_runs);
+        const locations = promptLocationCount(row.regions, row.daily_runs, row.tracking_frequency);
         for (const p of adding) {
           if (slotPlatform(p)) result.needed.set(p, (result.needed.get(p) ?? 0) + locations);
         }

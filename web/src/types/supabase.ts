@@ -7831,6 +7831,7 @@ export type Database = {
           subscription_status: string
           trial_without_card: boolean
           updated_at: string
+          weekly_tracking: string | null
         }
         Insert: {
           add_on_brands?: number
@@ -7862,6 +7863,7 @@ export type Database = {
           subscription_status?: string
           trial_without_card?: boolean
           updated_at?: string
+          weekly_tracking?: string | null
         }
         Update: {
           add_on_brands?: number
@@ -7893,6 +7895,7 @@ export type Database = {
           subscription_status?: string
           trial_without_card?: boolean
           updated_at?: string
+          weekly_tracking?: string | null
         }
         Relationships: [
           {
@@ -8625,8 +8628,10 @@ export type Database = {
           text: string
           tags: string[]
           topic_id: string | null
+          tracking_frequency: string
           waiting_platforms: string[]
           waiting_since: string | null
+          weekly_day: number
           work_status: string | null
         }
         Insert: {
@@ -8644,8 +8649,10 @@ export type Database = {
           text: string
           tags?: string[]
           topic_id?: string | null
+          tracking_frequency?: string
           waiting_platforms?: string[]
           waiting_since?: string | null
+          weekly_day?: number
           work_status?: string | null
         }
         Update: {
@@ -8663,8 +8670,10 @@ export type Database = {
           text?: string
           tags?: string[]
           topic_id?: string | null
+          tracking_frequency?: string
           waiting_platforms?: string[]
           waiting_since?: string | null
+          weekly_day?: number
           work_status?: string | null
         }
         Relationships: [
@@ -11771,6 +11780,11 @@ export type Database = {
           p_topic_id?: string
         }
         Returns: Json
+      }
+      weekly_prompt_divisor: { Args: never; Returns: number }
+      weekly_tracking_allowed: {
+        Args: { p_override: string; p_plan: string }
+        Returns: boolean
       }
     }
     Enums: {
