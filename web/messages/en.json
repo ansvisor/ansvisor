@@ -27049,7 +27049,76 @@
     },
     "errors": {
       "limit": "A brand can have up to 10 dashboards.",
-      "createFailed": "Couldn't create the dashboard. Try again."
-    }
+      "createFailed": "Couldn't create the dashboard. Try again.",
+      "nameRequired": "Give the dashboard a name.",
+      "conflict": "Someone saved this dashboard while you were editing. Reload to see their version.",
+      "forbidden": "You can't change this dashboard.",
+      "saveFailed": "Couldn't save the dashboard. Try again.",
+      "deleteFailed": "Couldn't delete the dashboard. Try again."
+    },
+    "blank": {
+      "name": "Blank dashboard",
+      "description": "Start empty and add the widgets you want"
+    },
+    "edit": {
+      "start": "Edit",
+      "name": "Dashboard name",
+      "add": "Add widget",
+      "hint": "Drag a widget onto another to move it. The filters set now are saved as this dashboard’s defaults.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "empty": "Add a widget to start.",
+      "moveEarlier": "Move {widget} earlier",
+      "moveLater": "Move {widget} later",
+      "size": "Size of {widget}",
+      "settings": "Settings for {widget}",
+      "remove": "Remove {widget}"
+    },
+    "sizes": {
+      "third": "One third",
+      "half": "Half",
+      "twoThirds": "Two thirds",
+      "full": "Full width"
+    },
+    "settings": {
+      "title": "{widget} settings",
+      "description": "Changes apply when you save the dashboard.",
+      "widgetTitle": "Title",
+      "text": "Text",
+      "range": "Date range",
+      "followDashboard": "Follow the dashboard",
+      "metric": "Metric",
+      "scope": "Sources",
+      "rows": "Rows",
+      "apply": "Apply"
+    },
+    "scopes": {
+      "all": "All sources",
+      "own": "Your site",
+      "competitors": "Competitors",
+      "third_party": "Third-party sites"
+    },
+    "widgetHelp": {
+      "kpi": "One figure from the Visibility Overview",
+      "visibility-trend": "Your score over time, with competitors",
+      "share-of-voice": "You against your competitors",
+      "platform-breakdown": "Your numbers on each AI platform",
+      "cited-domains": "The sites AI answers cite most",
+      "mentions-trend": "Answers naming your brand, over time",
+      "ai-traffic": "Visits to your site from AI platforms",
+      "note": "A short note of your own"
+    },
+    "csv": {
+      "download": "Download {widget} as CSV"
+    },
+    "menu": "More for {name}",
+    "delete": {
+      "action": "Delete dashboard",
+      "title": "Delete “{name}”?",
+      "body": "The dashboard and its layout are deleted for everyone who sees it. Your data stays as it is."
+    },
+    "saved": "Dashboard saved",
+    "deleted": "Dashboard deleted",
+    "reload": "Reload"
   }
 }

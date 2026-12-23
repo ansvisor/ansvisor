@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getCitationsOverview, getInsightsData, getMentionsOverview } from '@/lib/visibility-reads';
 import { getTrafficTrend } from '@/lib/traffic-reads';
 import { widgetRead, type DashboardRead } from '@/lib/dashboards/reads';
@@ -62,10 +62,18 @@ export function useDashboardReads(
     byKey: {},
   });
   const scope = `${brandId}#${attempt}`;
+  // What has been read for this scope: a widget added while editing reads
+  // only what no other widget already read.
+  const done = useRef(results);
+  useEffect(() => {
+    done.current = results;
+  }, [results]);
 
   useEffect(() => {
     let live = true;
     for (const [key, read] of unique) {
+      const had = done.current.scope === scope ? done.current.byKey[key] : undefined;
+      if (had && had.status !== 'loading') continue;
       run(brandId, read).then(
         (data) => {
           if (live)

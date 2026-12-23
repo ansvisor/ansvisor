@@ -26505,7 +26505,76 @@
     },
     "errors": {
       "limit": "1つのブランドにつきダッシュボードは最大10個です。",
-      "createFailed": "ダッシュボードを作成できませんでした。もう一度お試しください。"
-    }
+      "createFailed": "ダッシュボードを作成できませんでした。もう一度お試しください。",
+      "nameRequired": "ダッシュボードに名前を付けてください。",
+      "conflict": "編集中に別の人がこのダッシュボードを保存しました。再読み込みしてその内容を確認してください。",
+      "forbidden": "このダッシュボードは変更できません。",
+      "saveFailed": "ダッシュボードを保存できませんでした。もう一度お試しください。",
+      "deleteFailed": "ダッシュボードを削除できませんでした。もう一度お試しください。"
+    },
+    "blank": {
+      "name": "空のダッシュボード",
+      "description": "空の状態から始めて、必要なウィジェットを追加します"
+    },
+    "edit": {
+      "start": "編集",
+      "name": "ダッシュボード名",
+      "add": "ウィジェットを追加",
+      "hint": "ウィジェットを別のウィジェットの上にドラッグすると移動できます。今設定しているフィルターは、このダッシュボードの既定として保存されます。",
+      "cancel": "キャンセル",
+      "save": "保存",
+      "empty": "ウィジェットを追加して始めましょう。",
+      "moveEarlier": "{widget}を前に移動",
+      "moveLater": "{widget}を後ろに移動",
+      "size": "{widget}のサイズ",
+      "settings": "{widget}の設定",
+      "remove": "{widget}を削除"
+    },
+    "sizes": {
+      "third": "3分の1",
+      "half": "半分",
+      "twoThirds": "3分の2",
+      "full": "全幅"
+    },
+    "settings": {
+      "title": "{widget}の設定",
+      "description": "変更はダッシュボードを保存したときに反映されます。",
+      "widgetTitle": "タイトル",
+      "text": "テキスト",
+      "range": "期間",
+      "followDashboard": "ダッシュボードに合わせる",
+      "metric": "指標",
+      "scope": "参照元",
+      "rows": "行数",
+      "apply": "適用"
+    },
+    "scopes": {
+      "all": "すべての参照元",
+      "own": "自社サイト",
+      "competitors": "競合",
+      "third_party": "第三者サイト"
+    },
+    "widgetHelp": {
+      "kpi": "可視性の概要の数値1つ",
+      "visibility-trend": "競合と並べたスコアの推移",
+      "share-of-voice": "競合と比べた自社",
+      "platform-breakdown": "各AIプラットフォームでの数値",
+      "cited-domains": "AIの回答で最も引用されるサイト",
+      "mentions-trend": "ブランドに言及した回答の推移",
+      "ai-traffic": "AIプラットフォームからの自社サイトへの訪問",
+      "note": "短いメモ"
+    },
+    "csv": {
+      "download": "{widget}をCSVでダウンロード"
+    },
+    "menu": "{name}のその他の操作",
+    "delete": {
+      "action": "ダッシュボードを削除",
+      "title": "「{name}」を削除しますか？",
+      "body": "ダッシュボードとそのレイアウトは、閲覧できるすべての人から削除されます。データはそのまま残ります。"
+    },
+    "saved": "ダッシュボードを保存しました",
+    "deleted": "ダッシュボードを削除しました",
+    "reload": "再読み込み"
   }
 }

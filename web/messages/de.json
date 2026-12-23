@@ -26516,7 +26516,76 @@
     },
     "errors": {
       "limit": "Eine Marke kann bis zu 10 Dashboards haben.",
-      "createFailed": "Das Dashboard konnte nicht erstellt werden. Versuchen Sie es erneut."
-    }
+      "createFailed": "Das Dashboard konnte nicht erstellt werden. Versuchen Sie es erneut.",
+      "nameRequired": "Geben Sie dem Dashboard einen Namen.",
+      "conflict": "Jemand hat dieses Dashboard gespeichert, während Sie es bearbeitet haben. Laden Sie neu, um diese Version zu sehen.",
+      "forbidden": "Sie können dieses Dashboard nicht ändern.",
+      "saveFailed": "Das Dashboard konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "deleteFailed": "Das Dashboard konnte nicht gelöscht werden. Versuchen Sie es erneut."
+    },
+    "blank": {
+      "name": "Leeres Dashboard",
+      "description": "Leer starten und die gewünschten Widgets hinzufügen"
+    },
+    "edit": {
+      "start": "Bearbeiten",
+      "name": "Name des Dashboards",
+      "add": "Widget hinzufügen",
+      "hint": "Ziehen Sie ein Widget auf ein anderes, um es zu verschieben. Die jetzt gesetzten Filter werden als Standard dieses Dashboards gespeichert.",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "empty": "Fügen Sie ein Widget hinzu, um zu beginnen.",
+      "moveEarlier": "{widget} nach vorne",
+      "moveLater": "{widget} nach hinten",
+      "size": "Größe von {widget}",
+      "settings": "Einstellungen für {widget}",
+      "remove": "{widget} entfernen"
+    },
+    "sizes": {
+      "third": "Ein Drittel",
+      "half": "Halb",
+      "twoThirds": "Zwei Drittel",
+      "full": "Volle Breite"
+    },
+    "settings": {
+      "title": "Einstellungen: {widget}",
+      "description": "Änderungen gelten, wenn Sie das Dashboard speichern.",
+      "widgetTitle": "Titel",
+      "text": "Text",
+      "range": "Zeitraum",
+      "followDashboard": "Dem Dashboard folgen",
+      "metric": "Kennzahl",
+      "scope": "Quellen",
+      "rows": "Zeilen",
+      "apply": "Übernehmen"
+    },
+    "scopes": {
+      "all": "Alle Quellen",
+      "own": "Ihre Website",
+      "competitors": "Wettbewerber",
+      "third_party": "Websites Dritter"
+    },
+    "widgetHelp": {
+      "kpi": "Eine Kennzahl aus der Sichtbarkeitsübersicht",
+      "visibility-trend": "Ihr Score im Zeitverlauf, mit Wettbewerbern",
+      "share-of-voice": "Sie im Vergleich zu Ihren Wettbewerbern",
+      "platform-breakdown": "Ihre Zahlen auf jeder KI-Plattform",
+      "cited-domains": "Die Websites, die KI-Antworten am häufigsten zitieren",
+      "mentions-trend": "Antworten, die Ihre Marke nennen, im Zeitverlauf",
+      "ai-traffic": "Besuche Ihrer Website von KI-Plattformen",
+      "note": "Eine kurze eigene Notiz"
+    },
+    "csv": {
+      "download": "{widget} als CSV herunterladen"
+    },
+    "menu": "Mehr für {name}",
+    "delete": {
+      "action": "Dashboard löschen",
+      "title": "„{name}“ löschen?",
+      "body": "Das Dashboard und sein Layout werden für alle gelöscht, die es sehen. Ihre Daten bleiben unverändert."
+    },
+    "saved": "Dashboard gespeichert",
+    "deleted": "Dashboard gelöscht",
+    "reload": "Neu laden"
   }
 }

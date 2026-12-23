@@ -26454,7 +26454,76 @@
     },
     "errors": {
       "limit": "每个品牌最多可有 10 个仪表板。",
-      "createFailed": "无法创建仪表板，请重试。"
-    }
+      "createFailed": "无法创建仪表板，请重试。",
+      "nameRequired": "请为仪表板命名。",
+      "conflict": "你编辑期间有人保存了此仪表板。请重新加载查看对方的版本。",
+      "forbidden": "你无法更改此仪表板。",
+      "saveFailed": "无法保存仪表板，请重试。",
+      "deleteFailed": "无法删除仪表板，请重试。"
+    },
+    "blank": {
+      "name": "空白仪表板",
+      "description": "从空白开始，添加你需要的小组件"
+    },
+    "edit": {
+      "start": "编辑",
+      "name": "仪表板名称",
+      "add": "添加小组件",
+      "hint": "将小组件拖到另一个小组件上即可移动。当前设置的筛选条件会保存为此仪表板的默认值。",
+      "cancel": "取消",
+      "save": "保存",
+      "empty": "添加一个小组件开始吧。",
+      "moveEarlier": "将{widget}前移",
+      "moveLater": "将{widget}后移",
+      "size": "{widget}的大小",
+      "settings": "{widget}的设置",
+      "remove": "移除{widget}"
+    },
+    "sizes": {
+      "third": "三分之一",
+      "half": "一半",
+      "twoThirds": "三分之二",
+      "full": "全宽"
+    },
+    "settings": {
+      "title": "{widget}设置",
+      "description": "保存仪表板后更改生效。",
+      "widgetTitle": "标题",
+      "text": "文本",
+      "range": "日期范围",
+      "followDashboard": "跟随仪表板",
+      "metric": "指标",
+      "scope": "来源",
+      "rows": "行数",
+      "apply": "应用"
+    },
+    "scopes": {
+      "all": "所有来源",
+      "own": "你的网站",
+      "competitors": "竞品",
+      "third_party": "第三方网站"
+    },
+    "widgetHelp": {
+      "kpi": "可见度概览中的一个数字",
+      "visibility-trend": "你的得分随时间变化，并与竞品对比",
+      "share-of-voice": "你与竞品的对比",
+      "platform-breakdown": "你在各 AI 平台上的数字",
+      "cited-domains": "AI 回答引用最多的网站",
+      "mentions-trend": "提及你品牌的回答随时间变化",
+      "ai-traffic": "来自 AI 平台的网站访问",
+      "note": "你自己的简短备注"
+    },
+    "csv": {
+      "download": "将{widget}下载为 CSV"
+    },
+    "menu": "{name}的更多操作",
+    "delete": {
+      "action": "删除仪表板",
+      "title": "删除“{name}”？",
+      "body": "仪表板及其布局将对所有能看到它的人删除。你的数据保持不变。"
+    },
+    "saved": "仪表板已保存",
+    "deleted": "仪表板已删除",
+    "reload": "重新加载"
   }
 }
