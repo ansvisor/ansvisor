@@ -3,13 +3,13 @@ import type { Database } from '@/types/supabase';
 import { readCitationPositionRows, type CitationPositionRow } from '@/lib/citation-position';
 
 /**
- * Reads citation_position_summary (00660): each platform's (and, `byPrompt`,
+ * Reads citation_position_summary (00662): each platform's (and, `byPrompt`,
  * each prompt and platform's) cited answers and rank sums over the window,
  * and over the period before it from `prevFrom`. Through the client given:
  * the member's session, where the function checks brand access, or the
  * service role after the caller's own brand check.
  *
- * A database before 00660 has no function: no rows, so every figure reads —.
+ * A database before 00662 has no function: no rows, so every figure reads —.
  */
 export async function readCitationPositions(
   supabase: SupabaseClient<Database>,

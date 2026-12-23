@@ -1,5 +1,5 @@
 /**
- * Fill prompt_results.citation_position (00660, #3646) on the answers tracked
+ * Fill prompt_results.citation_position (00662, #3646) on the answers tracked
  * before it: where the brand's site first appears among each answer's
  * sources, from the stored citations and the brand's domains as they are now
  * (ownCitationPosition, the rule new answers are written with).

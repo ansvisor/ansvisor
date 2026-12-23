@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00660: citation position, where the brand's site ranks among an answer's
+-- 00662: citation position, where the brand's site ranks among an answer's
 -- sources (#3646)
 -- ============================================================================
 -- Being cited is good; being one of the first sources shown is better. The
