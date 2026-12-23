@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
   brandHasCitations,
   getCitationClassTrend,
+  getCitationPositionSummary,
   getCitationGaps,
   getCitationOutreach,
   getCitationRedditCommunities,
@@ -11,6 +12,8 @@ import {
   getCitationSocialPrompts,
   getCitationYoutube,
   getCitationYoutubePrompts,
+  getCitationDecay,
+  getCitationDecayDetail,
 } from '@/lib/actions/citations';
 import { getCompetitors } from '@/lib/actions/competitor';
 import { getDataHealth } from '@/lib/actions/data-health';
@@ -80,12 +83,15 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   citationsOverview: getCitationsOverview,
   citationGaps: getCitationGaps,
   citationClassTrend: getCitationClassTrend,
+  citationPosition: getCitationPositionSummary,
   citationOutreach: getCitationOutreach,
   citationYoutube: getCitationYoutube,
   citationYoutubePrompts: getCitationYoutubePrompts,
   citationSocial: getCitationSocial,
   citationSocialPrompts: getCitationSocialPrompts,
   citationRedditCommunities: getCitationRedditCommunities,
+  citationDecay: getCitationDecay,
+  citationDecayDetail: getCitationDecayDetail,
   hasCitations: brandHasCitations,
   shoppingMarket: getBrandMarketCountries,
   shoppingFilterOptions: getShoppingFilterOptions,

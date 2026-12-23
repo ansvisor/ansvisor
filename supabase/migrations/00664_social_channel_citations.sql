@@ -159,7 +159,7 @@ grant execute on function public.citation_social_channels_daily(
 
 comment on function public.citation_social_channels_daily(
   uuid, date, date, date, date, jsonb, text[], text[], uuid[], text[]) is
-  'Citations › Social (00664, #3647): per channel (the caller sends each channel''s domains), citations per day over the trend window, and over the range the answers citing it, those where the brand is present and those naming each competitor, from the daily rollups; with Reddit''s domains, each community''s citations per day (/r/<name>/ in the stored address). Security definer, for a person who can access the brand (can_access_brand), and for the service role, whose callers check the brand first; anyone else reads null.';
+  'Citations › Social (00664, #3647): per channel (the caller sends each channel''s domains), citations per day over the trend window, and over the range the answers citing it, those where the brand is present and those naming each competitor, from the daily rollups. With Reddit''s domains, each community''s citations per day (/r/<name>/ in the stored address). Security definer, for a person who can access the brand (can_access_brand), and for the service role, whose callers check the brand first. Anyone else reads null.';
 
 create or replace function public.citation_reddit_communities(
   p_brand_id uuid,
@@ -261,6 +261,6 @@ grant execute on function public.citation_reddit_communities(
 
 comment on function public.citation_reddit_communities(
   uuid, text[], timestamptz, timestamptz, text[], text[], uuid[]) is
-  'Citations › Social › Reddit communities (00664, #3647): per community (/r/<name>/ in the stored address, on the given Reddit domains), the answers of the range citing it, those naming the brand and those naming each competitor (by competitor id). Security definer, for a person who can access the brand (can_access_brand), and for the service role, whose callers check the brand first; anyone else reads null.';
+  'Citations › Social › Reddit communities (00664, #3647): per community (/r/<name>/ in the stored address, on the given Reddit domains), the answers of the range citing it, those naming the brand and those naming each competitor (by competitor id). Security definer, for a person who can access the brand (can_access_brand), and for the service role, whose callers check the brand first. Anyone else reads null.';
 
 notify pgrst, 'reload schema';

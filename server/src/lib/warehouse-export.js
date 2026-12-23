@@ -49,7 +49,7 @@ export const externalIdOf = (organizationId) => `ansvisor-${organizationId}`;
 
 /** The answer columns read from prompt_results. */
 export const RESULT_COLUMNS =
-  'id, created_at, prompt_id, platform, model_used, region, response, citations, mention_count, mention_position, mentioned_entity_count, citation_count, competitor_mentions, visibility_score, sentiment';
+  'id, created_at, prompt_id, platform, model_used, region, response, citations, mention_count, mention_position, mentioned_entity_count, citation_count, citation_position, competitor_mentions, visibility_score, sentiment';
 
 /** YYYY-MM-DD of an instant (UTC). */
 export const dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -198,6 +198,8 @@ export function answerRecord(row, brand, prompt, run, sentimentOn = true) {
     position: positionOf(row.mention_position),
     brands_named: row.mentioned_entity_count == null ? null : count(row.mentioned_entity_count),
     citation_count: count(row.citation_count),
+    // Where the brand's site ranks among the answer's sources (#3646); null when not cited.
+    citation_position: positionOf(row.citation_position),
     visibility_score: count(row.visibility_score),
     sentiment: sentimentOn ? (row.sentiment ?? null) : null,
     competitors: competitors
@@ -245,6 +247,7 @@ export const ANSWER_CSV_HEADERS = [
   'competitor_positions',
   'citation_urls',
   'response',
+  'citation_position',
 ];
 
 /** The CSV's list separator (owner, 2026-12-17). */
@@ -274,6 +277,7 @@ export const SUMMARY_CSV_HEADERS = [
   'positive',
   'neutral',
   'negative',
+  'avg_citation_position',
 ];
 
 /** A file's header line (CSV), or nothing (NDJSON). */
@@ -312,6 +316,8 @@ export function summaryCounter(brand, day) {
         allMentions: 0,
         positions: 0,
         positionSum: 0,
+        citedPositions: 0,
+        citedPositionSum: 0,
         scoreSum: 0,
         positive: 0,
         neutral: 0,
@@ -333,6 +339,10 @@ export function summaryCounter(brand, day) {
         if (record.position != null) {
           g.positions += 1;
           g.positionSum += record.position;
+        }
+        if (record.citation_position != null) {
+          g.citedPositions += 1;
+          g.citedPositionSum += record.citation_position;
         }
         g.scoreSum += record.visibility_score;
         if (record.sentiment === 'positive') g.positive += 1;
@@ -358,6 +368,8 @@ export function summaryCounter(brand, day) {
           positive: g.positive,
           neutral: g.neutral,
           negative: g.negative,
+          avg_citation_position:
+            g.citedPositions > 0 ? round1(g.citedPositionSum / g.citedPositions) : null,
         }));
     },
   };

@@ -6225,6 +6225,114 @@ export type Database = {
           },
         ]
       }
+      dashboard_share_links: {
+        Row: {
+          allow_csv: boolean
+          created_at: string
+          created_by: string | null
+          dashboard_id: string
+          date_policy: Json
+          expires_at: string
+          id: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          allow_csv?: boolean
+          created_at?: string
+          created_by?: string | null
+          dashboard_id: string
+          date_policy?: Json
+          expires_at: string
+          id?: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          allow_csv?: boolean
+          created_at?: string
+          created_by?: string | null
+          dashboard_id?: string
+          date_policy?: Json
+          expires_at?: string
+          id?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboard_share_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dashboard_share_links_dashboard_id_fkey"
+            columns: ["dashboard_id"]
+            isOneToOne: false
+            referencedRelation: "dashboards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dashboards: {
+        Row: {
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          filters: Json
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          visibility: string
+          widgets: Json
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          filters?: Json
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility?: string
+          widgets?: Json
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          filters?: Json
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility?: string
+          widgets?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboards_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dashboards_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dataforseo_competition_cache: {
         Row: {
           competition: string | null
@@ -8276,6 +8384,7 @@ export type Database = {
         Row: {
           brand_id: string
           citation_count: number
+          citation_position: number | null
           citations: Json
           competitor_mentions: Json
           created_at: string
@@ -8297,6 +8406,7 @@ export type Database = {
         Insert: {
           brand_id: string
           citation_count?: number
+          citation_position?: number | null
           citations?: Json
           competitor_mentions?: Json
           created_at?: string
@@ -8318,6 +8428,7 @@ export type Database = {
         Update: {
           brand_id?: string
           citation_count?: number
+          citation_position?: number | null
           citations?: Json
           competitor_mentions?: Json
           created_at?: string
@@ -10424,6 +10535,33 @@ export type Database = {
           total_domains: number
         }[]
       }
+      citation_reddit_communities: {
+        Args: {
+          p_brand_id: string
+          p_date_from?: string
+          p_date_to?: string
+          p_domains: string[]
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+        }
+        Returns: Json
+      }
+      citation_social_channels_daily: {
+        Args: {
+          p_brand_id: string
+          p_channels: Json
+          p_day_from: string
+          p_day_to: string
+          p_models?: string[]
+          p_reddit_domains?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+          p_trend_from: string
+          p_trend_to: string
+        }
+        Returns: Json
+      }
       citation_url_candidates: {
         Args: { p_brand_id: string; p_domain: string }
         Returns: {
@@ -10431,6 +10569,45 @@ export type Database = {
           title: string
           url: string
         }[]
+      }
+      citation_position_summary: {
+        Args: {
+          p_brand_id: string
+          p_by_prompt?: boolean
+          p_from: string
+          p_models?: string[]
+          p_prev_from?: string
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_to: string
+        }
+        Returns: Json
+      }
+      citation_url_decay: {
+        Args: {
+          p_brand_id: string
+          p_day_from: string
+          p_day_to: string
+          p_limit?: number
+          p_min_citations?: number
+          p_models?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
+      citation_url_decay_detail: {
+        Args: {
+          p_brand_id: string
+          p_day_from: string
+          p_day_to: string
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_recent_days?: number
+          p_regions?: string[]
+          p_url: string
+        }
+        Returns: Json
       }
       citation_url_ids: {
         Args: { p_urls: Json }

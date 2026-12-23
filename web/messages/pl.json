@@ -154,7 +154,8 @@
     "limit_check_failed": "Nie udało się sprawdzić lokalizacji Promptów w Twoim planie. Spróbuj ponownie.",
     "too_many_prompts": "Importuj najwyżej {max, number} Promptów naraz.",
     "platforms_not_in_plan": "{platforms} nie {count, plural, one {jest} few {są} many {są} other {są}} w Twoim planie. Dodaj slot platformy w Ustawienia › Rozliczenia.",
-    "daily_runs_not_allowed": "{max, plural, one {Prompty Twojego obszaru roboczego są uruchamiane raz dziennie. Skontaktuj się z nami, aby uruchamiać je częściej.} few {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} many {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} other {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Prompty Twojego obszaru roboczego są uruchamiane raz dziennie. Skontaktuj się z nami, aby uruchamiać je częściej.} few {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} many {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} other {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.}}",
+    "weekly_not_allowed": "Twój plan nie obejmuje śledzenia cotygodniowego. Przejdź na Growth, aby uruchamiać Prompty co tydzień."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "Zmiana tagów wymaga planu",
       "removeTags": "Usuwanie tagów wymaga planu",
       "addActions": "Dodawanie działań wymaga planu",
-      "setDailyRuns": "Zmiana liczby uruchomień dziennie wymaga planu"
+      "setFrequency": "Zmiana częstotliwości wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -639,8 +640,6 @@
       "brandIntro": "Zobacz, jak platformy AI mówią o Tobie. Zacznij od wpisania nazwy marki poniżej.",
       "descriptionPlaceholder": "Krótki opis pomoże nam wygenerować lepsze sugestie.",
       "customTopicPlaceholder": "Dodaj własny temat...",
-      "marketTitle": "Wybierz rynek docelowy",
-      "marketIntro": "Wybierz region i język, którymi posługują się Twoi odbiorcy. Pomoże nam to dostarczać dokładniejsze dane o widoczności w AI.",
       "stateHelp": "Lokalizuje odpowiedzi AI dla tego stanu. Pozostaw puste, aby uzyskać wyniki dla całego kraju.",
       "languageHelp": "Język, w którym zadawane są Twoje prompty. Wybierz ten, którego Twoi klienci używają z AI.",
       "settingUp": "Konfigurowanie...",
@@ -718,10 +717,10 @@
     "steps": {
       "label": "Krok {current} z {total}",
       "brand": "Marka",
-      "market": "Rynek",
       "topics": "Tematy",
       "prompts": "Prompty",
       "competitors": "Konkurenci",
+      "feed": "Plik produktowy",
       "plan": "Plan"
     },
     "setupBar": {
@@ -729,7 +728,7 @@
       "describeBrand": "Opisz swoją markę",
       "optional": "(opcjonalnie)",
       "brandNeeded": "Podaj nazwę marki i stronę internetową, aby kontynuować",
-      "brandReady": "Gotowe: teraz wybierz swój rynek",
+      "brandReady": "Gotowe: teraz wybierz swoje tematy",
       "topicsSelected": "Wybrano <b>{count}</b> z {max} tematów",
       "topicsSaveFailed": "Nie udało się zapisać tematów. Spróbuj ponownie.",
       "promptsTicked": "Zaznaczono <b>{count}</b> z {cap} promptów",
@@ -971,6 +970,7 @@
     "insights": "Widoczność",
     "traffic": "Ruch i przychody z AI",
     "ads": "Reklamy",
+    "dashboards": "Pulpity",
     "adsEarlyAccess": "Wczesny dostęp",
     "prompts": "Prompts",
     "content": "Treści",
@@ -1039,6 +1039,25 @@
     "keysMove": "↑↓ poruszanie",
     "keysOpen": "Enter otwórz",
     "keysClose": "Esc zamknij"
+  },
+  "keyboardShortcuts": {
+    "title": "Skróty klawiszowe",
+    "description": "Działają, gdy nie piszesz w polu. Skróty Chatu działają także podczas pisania.",
+    "then": "potem",
+    "general": {
+      "title": "Wszędzie",
+      "help": "Pokaż skróty klawiszowe",
+      "search": "Przejdź do pola wyszukiwania strony",
+      "prompts": "Otwórz Prompts",
+      "citations": "Otwórz Cytowania"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Ukryj lub pokaż menu Chatu",
+      "new": "Nowy czat",
+      "search": "Szukaj",
+      "panel": "Otwórz lub zamknij Chat obok strony"
+    }
   },
   "connectAiApps": {
     "menuLabel": "MCP",
@@ -2606,8 +2625,8 @@
         "description": "Twoje strony tutaj są cytowane rzadziej niż w poprzednim tygodniu."
       },
       "owned_page_citation_lost": {
-        "title": "Utrata cytowań na {targets}",
-        "description": "Twoje strony tutaj były cytowane, a teraz nie są cytowane nigdzie."
+        "title": "Przestała być cytowana: {targets}",
+        "description": "Twoje strony tutaj były cytowane co najmniej 5 razy w tygodniu, a w ostatnich 7 dniach śledzenia ani razu."
       },
       "fanout_gap": {
         "title": "Brak obecności w {targets}",
@@ -11311,6 +11330,22 @@
       "notScoredTitle": "Nieuwzględnione w ocenie",
       "notScored": "{signals}: wyświetlane wyłącznie w celach informacyjnych."
     },
+    "comparison": {
+      "title": "Porównaj z poprzednim",
+      "improved": "Poprawione",
+      "worse": "Pogorszone",
+      "added": "Nowe sygnały",
+      "applicability": "Zmieniona stosowalność",
+      "unchanged": "Bez zmian",
+      "missing": "Wcześniej nie sprawdzano",
+      "none": "Żaden status sygnału się nie zmienił.",
+      "before": "Poprzedni wynik",
+      "after": "Obecny wynik",
+      "fail": "Niezaliczone",
+      "warn": "Ostrzeżenie",
+      "na": "Nie dotyczy",
+      "pass": "Zaliczone"
+    },
     "signalsEvaluated": "ocenionych sygnałów",
     "recent": {
       "question": "Audytowano {minutes} min temu. Otworzyć czy audytować ponownie?",
@@ -18674,6 +18709,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {Na podstawie # odpowiedzi z cytowaniem} few {Na podstawie # odpowiedzi z cytowaniem} many {Na podstawie # odpowiedzi z cytowaniem} other {Na podstawie # odpowiedzi z cytowaniem}}",
+      "previous": "Poprzedni okres: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}})",
+      "noneTitle": "Żadna odpowiedź nie zacytowała Twojej witryny w tym okresie"
+    },
     "title": "Wolumeny Promptów",
     "showFullText": "Pokaż pełny tekst",
     "description": "Odkrywaj wolumeny zapytań i trendy na platformach AI.",
@@ -18824,6 +18865,71 @@
         "badge": "Pytanie uzupełniające ChatGPT",
         "filter": "Pytania uzupełniające ChatGPT",
         "tooltip": "ChatGPT zaproponował „{question}” po {count} z Twoich śledzonych odpowiedzi w ciągu ostatnich 30 dni. Ansvisor zapisał to jako prompt, który możesz śledzić."
+      },
+      "keywordImport": {
+        "button": "Importuj",
+        "filter": "Import słów kluczowych",
+        "badge": "Import słów kluczowych",
+        "tooltip": "Napisane dla Twojej grupy słów kluczowych „{group}”: {keywords}. Obejmuje {count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}} z Twojego pliku.",
+        "title": "Importuj słowa kluczowe",
+        "infoLabel": "O imporcie słów kluczowych",
+        "info": "Ansvisor grupuje Twoje słowa kluczowe bez AI, a potem pisze kilka promptów dla każdej z najczęściej wyszukiwanych grup. Nic nie jest śledzone, dopóki tego nie dodasz.",
+        "infoLimit": "Każdy import pisze prompty dla najlepszych grup do limitu Twojego planu. Kolejne grupy napiszesz później, do trzech rund dziennie.",
+        "description": "Prześlij plik ze słowami kluczowymi z narzędzia do śledzenia pozycji, Search Console lub Google Ads albo wklej listę. Zamienimy go w prompty do przejrzenia w Sugestiach.",
+        "modeFile": "Prześlij plik",
+        "modePaste": "Wklej listę",
+        "dropTitle": "Wybierz lub upuść plik",
+        "dropHint": "CSV, TSV, TXT lub XLSX, do 50 000 słów kluczowych. Kolumny Keyword i Volume są wykrywane automatycznie.",
+        "pastePlaceholder": "Jedno słowo kluczowe w wierszu, z miesięczną liczbą wyszukiwań po tabulatorze, jeśli ją masz",
+        "unreadable": "Nie udało się odczytać tego pliku. Zapisz go jako CSV lub XLSX i spróbuj ponownie.",
+        "noKeywords": "Nie znaleziono słów kluczowych. Sprawdź, czy plik ma kolumnę Keyword lub Query.",
+        "summary": "{count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}} gotowych do grupowania",
+        "summaryRows": "Odczytano {rows} wierszy · {repeated, plural, =0 {brak powtórzeń} one {# powtórzenie scalone} few {# powtórzenia scalone} many {# powtórzeń scalonych} other {# powtórzenia scalone}} · {skipped, plural, =0 {nic nie pominięto} other {# pominięto}}",
+        "volumeColumn": "Uszeregowano według kolumny „{column}”",
+        "noVolumeColumn": "Brak kolumny z wolumenem: grupy są uszeregowane według liczby słów kluczowych",
+        "truncated": "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersze}} powyżej 50 000 pominięto",
+        "perGroup": "Prompty na grupę",
+        "stage": "Etap lejka",
+        "stageMixed": "Mieszany",
+        "usageNote": "Pisanie promptów wlicza się do tegomiesięcznego zużycia AI. Grupowanie i wykrywanie powtórzeń go nie zużywają.",
+        "cancel": "Anuluj",
+        "import": "Importuj",
+        "sending": "Wysyłanie {sent} z {total}…",
+        "roundsUsed": "Ta marka wykorzystała dziś swoje rundy słów kluczowych ({count}). Spróbuj jutro.",
+        "doneToast": "{count, plural, one {# prompt napisany} few {# prompty napisane} many {# promptów napisanych} other {# prompty napisane}} na podstawie Twoich słów kluczowych",
+        "runningTitle": "Importowanie: {file}",
+        "pastedList": "Twoja lista",
+        "stepGrouping": "Grupowanie: {count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}}, bez AI…",
+        "stepWriting": "Pisanie promptów: gotowe {written} z {groups} grup. Możesz opuścić tę stronę.",
+        "doneTitle": "{count, plural, one {# prompt napisany} few {# prompty napisane} many {# promptów napisanych} other {# prompty napisane}} dla {groups, plural, one {# grupy słów kluczowych} few {# grup słów kluczowych} many {# grup słów kluczowych} other {# grup słów kluczowych}}",
+        "doneDetail": "{keywords, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}} w {groups, plural, one {# grupie} few {# grupach} many {# grupach} other {# grupach}} · {covered, plural, =0 {żadne nie jest jeszcze śledzone} one {# już objęte śledzonymi promptami} few {# już objęte śledzonymi promptami} many {# już objętych śledzonymi promptami} other {# już objęte śledzonymi promptami}}",
+        "stop": "Zatrzymaj",
+        "writeNext": "Napisz kolejne",
+        "close": "Zamknij",
+        "aiLimit": "Zużycie AI w tym miesiącu się skończyło. Dotychczas napisane prompty zostają; resztę napiszesz po odnowieniu lub z większym limitem AI.",
+        "stopped": "Zatrzymano. Dotychczas napisane prompty zostają w Sugestiach.",
+        "failed": "Podczas pisania coś poszło nie tak. Dotychczas napisane prompty zostają; spróbuj „Napisz kolejne”.",
+        "groupsLeft": "Pozostało: {count, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}. Każda marka pisze do {rounds} rund dziennie.",
+        "usage": "Zużywa około <b>{estimate}</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
+        "usageSmall": "Zużywa poniżej <b>1%</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
+        "reviewButton": "Przejrzyj",
+        "review": {
+          "back": "Wstecz",
+          "summary": "{groups, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}} · {prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}} do przejrzenia",
+          "empty": "Z tego importu nie zostały żadne prompty do przejrzenia. Śledzone i odrzucone znikają z tego widoku.",
+          "pickGroup": "Zaznacz wszystkie prompty w {group}",
+          "pickPrompt": "Zaznacz „{prompt}”",
+          "topicMatched": "Twój temat",
+          "topicNew": "nowy temat",
+          "groupVolume": "{count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}} · {volume} wyszukań miesięcznie",
+          "groupSize": "{count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}}",
+          "moreKeywords": "+{count} więcej",
+          "covers": "Obejmuje: {keywords}",
+          "picked": "{count, plural, one {Wybrano # prompt} few {Wybrano # prompty} many {Wybrano # promptów} other {Wybrano # prompta}}",
+          "pickAll": "Zaznacz wszystko",
+          "pickNone": "Wyczyść",
+          "track": "Śledź"
+        }
       },
       "edit": {
         "label": "Treść prompta",
@@ -19383,6 +19489,22 @@
       "hideFanout": "Ukryj fan-out dla „{prompt}”",
       "toggleColumn": "Pokaż fan-out"
     },
+    "findReplace": {
+      "title": "Znajdź i zamień",
+      "description": "Podgląd zmian w wybranych Promptach. Zostaw pole Zamień puste, aby usunąć pasujący tekst.",
+      "find": "Znajdź",
+      "replace": "Zamień",
+      "matchCase": "Uwzględniaj wielkość liter",
+      "wholeWord": "Całe słowo",
+      "none": "Brak zmian do podglądu.",
+      "invalid": "Pominięto. Użyj od 1 do {max} znaków.",
+      "duplicate": "Pominięto. Ten Prompt już istnieje lub pokrywa się z inną zmianą.",
+      "cancel": "Anuluj",
+      "apply": "Zastosuj ({count})",
+      "saving": "Zapisywanie…",
+      "failed": "Zapisano {saved}. Nie udało się zaktualizować {failed}.",
+      "saved": "Zaktualizowano {saved, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}."
+    },
     "bulkTags": {
       "bulkButton": "Tagi",
       "bulkAdd": "Dodaj tagi",
@@ -19423,12 +19545,13 @@
         "mentions": "Wzmianki",
         "citations": "Cytowania",
         "positions": "Pozycje",
+        "citationPosition": "Pozycja cytowania",
         "volume": "Popyt",
         "competition": "Konkurencja",
         "runs": "Uruchomienia",
         "added": "Dodano",
         "lastRun": "Ostatnie uruchomienie",
-        "perDay": "Dziennie"
+        "perDay": "Częstotliwość"
       },
       "picker": {
         "button": "Kolumny · {count}",
@@ -19464,6 +19587,7 @@
         "mentions": "Jak często odpowiedzi AI wymieniały Twoją markę w okresie: {range}.",
         "citations": "Jak często odpowiedzi AI cytowały Twoje strony w okresie: {range}.",
         "positions": "Gdzie odpowiedzi AI średnio wymieniają Twoją markę w okresie: {range}. Im niższa wartość, tym lepiej.",
+        "citationPosition": "Średnie miejsce Twojej witryny wśród źródeł odpowiedzi AI, które ją cytują, w okresie: {range}. 1 to pierwsze źródło. Im niższa wartość, tym lepiej.",
         "volume": "Popyt pokazuje, jak często temat tego Promptu jest wyszukiwany w Google w porównaniu z Twoimi innymi Promptami: więcej słupków, więcej wyszukiwań. Najedź na słupki, aby zobaczyć słowa kluczowe Google i ich miesięczne wyszukiwania. To nie jest liczba wyszukiwań w AI.",
         "competition": "Konkurencja w Google Ads dla powiązanych słów kluczowych: Niska, Średnia lub Wysoka.",
         "runs": "Zebrane odpowiedzi ({range}): jedna z każdej platformy AI za każdym razem, gdy prompt jest zadawany. 5 platform raz dziennie = 5 dziennie.",
@@ -19471,7 +19595,7 @@
         "lastRun": "Kiedy ten prompt był ostatnio sprawdzany.",
         "prompt": "O co ludzie pytają AI.",
         "topic": "Temat, o który ludzie pytają AI.",
-        "perDay": "Ile razy dziennie ten Prompt jest zadawany na każdej platformie. Każde uruchomienie liczy jego lokalizacje raz w Twoim planie."
+        "perDay": "Jak często ten Prompt jest zadawany na każdej platformie: codziennie, kilka razy dziennie lub raz w tygodniu w wybrany dzień. Cotygodniowy Prompt liczy się w planie jako 1/5 swoich lokalizacji."
       },
       "improving": {
         "label": "{code} · Ulepszanie",
@@ -19864,6 +19988,15 @@
         "tooLong": "Dłuższy niż {max} znaków",
         "duplicate": "Już śledzony lub powtórzony w pliku"
       },
+      "similar": {
+        "notice": "{count, plural, one {# prawidłowy Prompt przypomina} few {# prawidłowe Prompty przypominają} many {# prawidłowych Promptów przypomina} other {# prawidłowego Promptu przypomina}} Prompty, które już śledzisz lub wpisałeś wyżej. Zostaną zaimportowane, chyba że je pominiesz.",
+        "label": "Przypomina: „{match}”",
+        "skip": "Pomiń",
+        "addAnyway": "Dodaj mimo to",
+        "skipped": "Pominięto",
+        "skipAll": "Pomiń wszystkie podobne",
+        "addAll": "Dodaj wszystkie podobne"
+      },
       "downloadNotImported": "Pobierz niezaimportowane Prompty (.csv)",
       "downloadErrors": "Pobierz błędy (.csv)",
       "importButton": "Importuj {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}",
@@ -20008,7 +20141,9 @@
         "viewAll": "Zobacz wszystkie ({total})"
       },
       "dailyRuns": "{count}× dziennie",
-      "dailyRunsTitle": "Zadawany {count} razy dziennie na każdej platformie. Widoczność pokazuje średnią dnia."
+      "dailyRunsTitle": "Zadawany {count} razy dziennie na każdej platformie. Widoczność pokazuje średnią dnia.",
+      "weekly": "Co tydzień · {day}",
+      "weeklyTitle": "Zadawany raz w tygodniu na każdej platformie. Wykresy zachowują ostatnią odpowiedź do następnego uruchomienia."
     },
     "outcomes": {
       "volumes": {
@@ -20069,6 +20204,11 @@
       "saveAndClose": "Zapisz i zamknij",
       "saveCountAndClose": "Zapisz {count} i zamknij",
       "duplicate": "Ten Prompt jest już śledzony lub znajduje się na liście.",
+      "similar": {
+        "label": "Przypomina: „{match}”",
+        "skip": "Pomiń",
+        "addAnyway": "Dodaj mimo to"
+      },
       "noneAdded": "Nic nie dodano: osiągnięto limit planu lub te Prompty są już śledzone.",
       "addFailed": "Nie udało się dodać Promptów. Spróbuj ponownie.",
       "added": "Dodano: {count, plural, one {{count} Prompt} few {{count} Prompty} many {{count} Promptów} other {{count} Promptu}}",
@@ -20119,6 +20259,7 @@
       "label": "Akcje dla: {prompt}",
       "pause": "Wstrzymaj śledzenie",
       "resume": "Wznów śledzenie",
+      "frequency": "Częstotliwość…",
       "improve": "Popraw pozycję…",
       "openSuggestion": "Otwórz sugestię treści",
       "suggesting": "Pisanie sugestii…",
@@ -20221,23 +20362,37 @@
       "share": "Udział:"
     },
     "dailyRuns": {
-      "title": "Uruchomienia dziennie",
-      "lead": "Ile razy dziennie wybrane Prompty są zadawane na każdej platformie. Widoczność pokazuje średnią dnia ze wszystkich uruchomień.",
       "selected": "{count, plural, one {Wybrano # Prompt} few {Wybrano # Prompty} many {Wybrano # Promptów} other {Wybrano # Promptu}}",
       "times": "{count, plural, one {Raz dziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}",
       "default": "Domyślnie",
       "zone": "Przybliżone godziny rozpoczęcia w strefie {zone}.",
       "utc": "Przybliżone godziny rozpoczęcia w UTC.",
       "usage": "Lokalizacje Prompts",
-      "usageTip": "Każde uruchomienie liczy lokalizacje Promptu raz w Twoim planie. Wstrzymane Prompty nie są liczone, dopóki nie zostaną wznowione.",
       "usageLine": "{before} → {after} z {max}",
       "over": "To więcej niż limit lokalizacji Prompts w Twoim planie. Wybierz mniej uruchomień lub wstrzymaj niektóre Prompty.",
-      "saved": "Zapisano: {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} — {runs, plural, one {raz dziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}.",
-      "saveFailed": "Nie udało się zmienić liczby uruchomień dziennie. Spróbuj ponownie.",
       "cancel": "Anuluj",
-      "save": "Zapisz",
-      "cell": "{count}×",
-      "bulkButton": "Uruchomienia dziennie"
+      "save": "Zapisz"
+    },
+    "frequency": {
+      "title": "Częstotliwość śledzenia",
+      "lead": "Jak często wybrane Prompty są zadawane na każdej platformie. Dzięki cotygodniowym Promptom plan obejmuje znacznie więcej Promptów.",
+      "leadDaily": "Ile razy dziennie wybrane Prompty są zadawane na każdej platformie. Widoczność pokazuje średnią z dnia ze wszystkich uruchomień.",
+      "daily": "Codziennie",
+      "dailyHint": "każdego dnia · około {time}",
+      "weekly": "Co tydzień",
+      "weeklyHint": "raz w tygodniu · około {time}, dzień:",
+      "weight": "liczy się jako 1/{divisor}",
+      "day": "Dzień tygodnia",
+      "carry": "Wykresy zachowują ostatnią odpowiedź cotygodniowego Promptu do jego następnego uruchomienia.",
+      "usageTip": "Codzienny Prompt liczy swoje lokalizacje w planie raz za każde uruchomienie; cotygodniowy Prompt liczy 1/{divisor} z nich. Wstrzymane Prompty nie liczą się, dopóki nie zostaną wznowione.",
+      "frees": "Zwalnia {freed} · miejsce na {daily} codziennych lub {weekly} cotygodniowych Promptów więcej.",
+      "savedDaily": "Zapisano: {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} — {runs, plural, one {codziennie} few {# razy dziennie} many {# razy dziennie} other {# razy dziennie}}.",
+      "savedWeekly": "Zapisano: {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} — co tydzień, dzień: {day}.",
+      "saveFailed": "Nie udało się zmienić częstotliwości tych Promptów. Spróbuj ponownie.",
+      "bulkButton": "Częstotliwość",
+      "cellDaily": "{count, plural, one {Codziennie} few {#× dziennie} many {#× dziennie} other {#× dziennie}}",
+      "cellWeekly": "Co tydzień · {day}",
+      "next": "Następny: {day}"
     }
   },
   "promptDemand": {
@@ -20907,6 +21062,11 @@
     "kpiUniqueDomainsSub": "{urls} unikalnych adresów URL",
     "kpiAvgPerResult": "Śr. liczba cytowań na wynik",
     "kpiAvgPerResultSub": "Liczba linków na odpowiedź AI",
+    "kpiCitationPosition": "Pozycja cytowania",
+    "kpiCitationPositionSub": "Średnie miejsce Twojej witryny wśród źródeł, na podstawie {count, plural, one {# odpowiedzi z cytowaniem} few {# odpowiedzi z cytowaniem} many {# odpowiedzi z cytowaniem} other {# odpowiedzi z cytowaniem}}",
+    "kpiCitationPositionNone": "Żadna odpowiedź nie zacytowała Twojej witryny w tym okresie",
+    "kpiCitationPositionPrevious": "Poprzedni okres: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}})",
     "summary": {
       "label": "Podsumowanie",
       "citations": "{count, plural, one {<b>#</b> cytowanie} few {<b>#</b> cytowania} many {<b>#</b> cytowań} other {<b>#</b> cytowania}} w {results, plural, one {# śledzonym wyniku} other {# śledzonych wynikach}}",
@@ -21208,6 +21368,72 @@
         "channelEmpty": "Brak cytowanych postów z {channel} przy tych filtrach",
         "pagesEmpty": "Brak cytowanych profili lub stron z {channel} przy tych filtrach",
         "communitiesEmpty": "Brak cytowanych społeczności Reddita przy tych filtrach"
+      }
+    },
+    "decay": {
+      "tab": "Spadek",
+      "readError": "Nie udało się wczytać spadku cytowań",
+      "filter": {
+        "all": "Wszystkie strony",
+        "you": "Twoje",
+        "competitor": "Konkurenci"
+      },
+      "owner": {
+        "you": "Twoja",
+        "competitor": "Konkurent",
+        "other": "Strona trzecia"
+      },
+      "status": {
+        "stopped": "Zatrzymana",
+        "fading": "Słabnie"
+      },
+      "summary": "Stron, które straciły cytowania: {pages} · Twoich: {yours} · cytowań mniej tygodniowo: {lost}",
+      "summaryNone": "Żadna strona nie straciła cytowań",
+      "method": "Strona pojawia się, gdy jej cytowania spadły o połowę lub więcej względem jej najlepszego tygodnia w okresie. Ten tydzień musi mieć co najmniej 5 cytowań w 3 dni. Cytowania porównuje się na odpowiedź, więc mniej promptów lub pominięte śledzenie nie liczą się jako spadek, a dni bez śledzenia są pomijane. Strony cytowane po raz pierwszy w ostatnich 14 dniach śledzenia są nowe i nie są oceniane. Zatrzymana: brak cytowań w ostatnich 7 dniach śledzenia. Odczytywane z cytowań, które Ansvisor już przechowuje.",
+      "window": {
+        "widened": "Pokazujemy ostatnie 28 dni: krótszy okres nie wystarczy, by zobaczyć spadek.",
+        "capped": "Pokazujemy ostatnie 90 dni."
+      },
+      "promptFilter": "Spadek dotyczy wszystkich promptów",
+      "promptFilterBody": "Usuń filtr promptu, aby zobaczyć, które strony straciły cytowania.",
+      "notEnoughDays": "Za mało dni śledzenia",
+      "notEnoughDaysBody": "Spadek porównuje dwa tygodnie śledzenia. Wróć po 14 dniach śledzenia lub wybierz dłuższy okres.",
+      "empty": "Żadna strona nie straciła cytowań w tym okresie",
+      "emptyBody": "Każda strona, którą AI cytowała co najmniej 5 razy w tygodniu, nadal jest cytowana w co najmniej połowie tego tempa. Wybierz 90 dni, aby spojrzeć dalej wstecz.",
+      "columns": {
+        "page": "Strona",
+        "peak": "Szczyt",
+        "lastCited": "Ostatnie cytowanie",
+        "daily": "Ostatnie 30 dni",
+        "decline": "Spadek",
+        "status": "Status"
+      },
+      "peakWeek": "{count} w tym tygodniu",
+      "daysAgo": "{count, plural, =0 {dziś} one {# dzień temu} other {# dni temu}}",
+      "inDays": "{count, plural, =0 {tego samego dnia} one {w # dzień} other {w # dni}}",
+      "overDays": "{count, plural, one {w ciągu # dnia} other {w ciągu # dni}}",
+      "openPage": "Otwórz stronę",
+      "drawer": {
+        "label": "Szczegóły strony",
+        "peak": "Szczyt · {count} w tym tygodniu",
+        "lastCited": "Ostatni cytat · {count, plural, =0 {dziś} one {# dzień temu} other {# dni temu}}",
+        "declineIn": "Spadek · {count, plural, =0 {tego samego dnia} one {w # dzień} other {w # dni}}",
+        "declineOver": "Spadek · {count, plural, one {przez # dzień} other {przez # dni}}",
+        "chart": "Cytaty dziennie, ostatnie {days} dni. Szczyt jest ciemny; dzień bez przebiegu jest przerywany.",
+        "whereTitle": "Gdzie przestała być cytowana",
+        "whereSummary": "{prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}} · {platforms, plural, one {# platforma} few {# platformy} many {# platform} other {# platformy}} · nadal cytowana w {still}",
+        "readError": "Nie udało się wczytać, gdzie strona przestała być cytowana",
+        "whereEmpty": "Żadna odpowiedź w tym okresie nie cytowała tej strony.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Platforma",
+          "lastCited": "Ostatni cytat",
+          "beforeNow": "Wcześniej → ostatnie 7 dni",
+          "instead": "Cytowane tam teraz"
+        },
+        "stillCited": "Nadal cytowana",
+        "noneCited": "Brak cytowanego źródła",
+        "close": "Zamknij"
       }
     }
   },
@@ -24895,8 +25121,6 @@
       },
       "step2": {
         "nationwide": "Krajowy (bez podziału na stany)",
-        "title": "Wybierz rynek docelowy",
-        "subtitle": "Wskaż region i język, którymi posługują się Twoi odbiorcy. Pomoże nam to dostarczać dokładniejsze dane o widoczności w AI.",
         "region": "Region",
         "state": "Stan / region (opcjonalnie)",
         "stateHint": "Lokalizuje odpowiedzi AI do tego stanu. Pozostaw puste, aby uzyskać wyniki dla całego kraju.",
@@ -26510,5 +26734,172 @@
     "openCatalog": "Otwórz katalog",
     "failedTitle": "Import katalogu produktów nie powiódł się",
     "failedBody": "Nie udało się wczytać katalogu. Otwórz katalog, aby zobaczyć dlaczego."
+  },
+  "dashboards": {
+    "title": "Pulpity",
+    "description": "Zbierz w jednym miejscu liczby, o których raportujesz, z kart, których już używasz.",
+    "dashboard": "Pulpit",
+    "new": "Nowy pulpit",
+    "range": "Zakres dat",
+    "ranges": {
+      "7d": "7 dni",
+      "30d": "30 dni",
+      "90d": "90 dni",
+      "12m": "12 mies."
+    },
+    "rangePhrase": {
+      "7d": "ostatnie 7 dni",
+      "30d": "ostatnie 30 dni",
+      "90d": "ostatnie 90 dni",
+      "12m": "ostatnie 12 miesięcy"
+    },
+    "filters": {
+      "topic": "Temat",
+      "allTopics": "Wszystkie tematy",
+      "region": "Lokalizacja",
+      "allRegions": "Wszystkie lokalizacje",
+      "platform": "Platforma AI",
+      "allPlatforms": "Wszystkie platformy"
+    },
+    "visibility": {
+      "private": "Tylko Ty",
+      "team": "Udostępniony zespołowi"
+    },
+    "empty": {
+      "title": "Zbierz w jednym miejscu liczby, o których raportujesz",
+      "body": "Każdy widżet to karta z Widoczności, Cytowań, Wzmianek lub Ruchu z AI, z tymi samymi liczbami. Zacznij od szablonu.",
+      "templates": "Zacznij od szablonu"
+    },
+    "noWidgets": "Ten pulpit nie ma jeszcze widżetów.",
+    "templates": {
+      "board": {
+        "name": "Tygodniowy raport dla zarządu",
+        "description": "KPI, trend widoczności, udział w rozmowie, główne domeny, ruch z AI"
+      },
+      "competitors": {
+        "name": "Obserwacja konkurencji",
+        "description": "Trend widoczności, udział w rozmowie, podział na platformy"
+      },
+      "sources": {
+        "name": "Źródła i wzmianki",
+        "description": "Najczęściej cytowane domeny, trend wzmianek, ruch z AI"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Trend widoczności",
+      "share-of-voice": "Udział w rozmowie",
+      "platform-breakdown": "Podział na platformy",
+      "cited-domains": "Najczęściej cytowane domeny",
+      "mentions-trend": "Trend wzmianek",
+      "ai-traffic": "Ruch z AI",
+      "note": "Notatka"
+    },
+    "widget": {
+      "loadFailed": "Nie udało się wczytać tego widżetu.",
+      "retry": "Spróbuj ponownie",
+      "noCompetitors": "Dodaj konkurentów, aby porównać udział w rozmowie.",
+      "noData": "Brak jeszcze danych za ten okres.",
+      "noTraffic": "Brak jeszcze wizyt z AI w tym okresie."
+    },
+    "errors": {
+      "limit": "Marka może mieć maksymalnie 10 pulpitów.",
+      "createFailed": "Nie udało się utworzyć pulpitu. Spróbuj ponownie.",
+      "nameRequired": "Nadaj pulpitowi nazwę.",
+      "conflict": "Ktoś zapisał ten pulpit, gdy go edytowałeś. Odśwież, aby zobaczyć jego wersję.",
+      "forbidden": "Nie możesz zmienić tego pulpitu.",
+      "saveFailed": "Nie udało się zapisać pulpitu. Spróbuj ponownie.",
+      "deleteFailed": "Nie udało się usunąć pulpitu. Spróbuj ponownie."
+    },
+    "blank": {
+      "name": "Pusty pulpit",
+      "description": "Zacznij od zera i dodaj potrzebne widżety"
+    },
+    "edit": {
+      "start": "Edytuj",
+      "name": "Nazwa pulpitu",
+      "add": "Dodaj widżet",
+      "hint": "Przeciągnij widżet na inny, aby go przenieść. Ustawione teraz filtry zostaną zapisane jako domyślne dla tego pulpitu.",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "empty": "Dodaj widżet, aby zacząć.",
+      "moveEarlier": "Przesuń {widget} wcześniej",
+      "moveLater": "Przesuń {widget} dalej",
+      "size": "Rozmiar: {widget}",
+      "settings": "Ustawienia: {widget}",
+      "remove": "Usuń {widget}"
+    },
+    "sizes": {
+      "third": "Jedna trzecia",
+      "half": "Połowa",
+      "twoThirds": "Dwie trzecie",
+      "full": "Pełna szerokość"
+    },
+    "settings": {
+      "title": "Ustawienia: {widget}",
+      "description": "Zmiany zostaną zastosowane po zapisaniu pulpitu.",
+      "widgetTitle": "Tytuł",
+      "text": "Tekst",
+      "range": "Zakres dat",
+      "followDashboard": "Jak na pulpicie",
+      "metric": "Wskaźnik",
+      "scope": "Źródła",
+      "rows": "Wiersze",
+      "apply": "Zastosuj"
+    },
+    "scopes": {
+      "all": "Wszystkie źródła",
+      "own": "Twoja witryna",
+      "competitors": "Konkurenci",
+      "third_party": "Witryny zewnętrzne"
+    },
+    "widgetHelp": {
+      "kpi": "Jedna liczba z przeglądu Widoczności",
+      "visibility-trend": "Twój wynik w czasie, z konkurentami",
+      "share-of-voice": "Ty na tle konkurentów",
+      "platform-breakdown": "Twoje liczby na każdej platformie AI",
+      "cited-domains": "Witryny najczęściej cytowane w odpowiedziach AI",
+      "mentions-trend": "Odpowiedzi wymieniające Twoją markę, w czasie",
+      "ai-traffic": "Wizyty w Twojej witrynie z platform AI",
+      "note": "Krótka notatka od Ciebie"
+    },
+    "csv": {
+      "download": "Pobierz {widget} jako CSV"
+    },
+    "menu": "Więcej dla: {name}",
+    "delete": {
+      "action": "Usuń pulpit",
+      "title": "Usunąć „{name}”?",
+      "body": "Pulpit i jego układ zostaną usunięte dla wszystkich, którzy go widzą. Twoje dane pozostaną bez zmian."
+    },
+    "saved": "Pulpit zapisany",
+    "deleted": "Pulpit usunięty",
+    "reload": "Odśwież",
+    "public": {
+      "metaTitle": "Udostępniony pulpit",
+      "unavailableTitle": "Ten link do pulpitu nie działa",
+      "unavailableBody": "Mógł wygasnąć albo zostać wyłączony. Poproś osobę, która go wysłała, o nowy link.",
+      "failedTitle": "Nie udało się otworzyć tego pulpitu",
+      "failedBody": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za kilka minut.",
+      "byAnsvisor": "Pulpit przygotowany w Ansvisor"
+    },
+    "share": {
+      "open": "Link publiczny",
+      "title": "Udostępnij link publiczny",
+      "description": "Każdy, kto ma link, widzi ten pulpit z aktualnymi danymi bez logowania, dopóki link nie wygaśnie lub go nie wyłączysz. Nie widzi niczego więcej z Twojego obszaru roboczego.",
+      "ranges": "Zakresy dat do wyboru dla odbiorcy",
+      "opensOn": "Otwiera się na",
+      "allowCsv": "Zezwalaj na pobieranie CSV",
+      "links": "Linki do tego pulpitu",
+      "notAllowed": "Tylko administratorzy i menedżerowie z dostępem do tej marki mogą udostępniać jej pulpity.",
+      "summary": "Zakresy: {ranges}",
+      "csvOn": "CSV dozwolone"
+    },
+    "team": {
+      "share": "Udostępnij zespołowi",
+      "makePrivate": "Ustaw jako prywatny",
+      "shared": "Udostępniono zespołowi",
+      "private": "Teraz tylko Ty widzisz ten pulpit"
+    }
   }
 }

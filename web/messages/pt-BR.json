@@ -154,7 +154,8 @@
     "limit_check_failed": "Não foi possível verificar os locais de Prompt do seu plano. Tente de novo.",
     "too_many_prompts": "Importe no máximo {max, number} Prompts de cada vez.",
     "platforms_not_in_plan": "{platforms} não {count, plural, one {está} other {estão}} no seu plano. Adicione slots de plataforma em Configurações › Faturamento.",
-    "daily_runs_not_allowed": "{max, plural, one {Os Prompts do seu espaço de trabalho são executados uma vez por dia. Fale conosco para executá-los com mais frequência.} other {Os Prompts do seu espaço de trabalho podem ser executados no máximo # vezes por dia.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Os Prompts do seu espaço de trabalho são executados uma vez por dia. Fale conosco para executá-los com mais frequência.} other {Os Prompts do seu espaço de trabalho podem ser executados no máximo # vezes por dia.}}",
+    "weekly_not_allowed": "Seu plano não inclui monitoramento semanal. Mude para o Growth para rodar prompts semanalmente."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "Alterar tags exige um plano",
       "removeTags": "Remover tags exige um plano",
       "addActions": "Adicionar ações requer um plano",
-      "setDailyRuns": "Alterar as execuções por dia requer um plano"
+      "setFrequency": "Mudar a frequência exige um plano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} por mês, faturado anualmente",
@@ -639,8 +640,6 @@
       "brandIntro": "Veja como as plataformas de IA falam sobre você. Comece digitando sua marca abaixo.",
       "descriptionPlaceholder": "Uma breve descrição nos ajuda a gerar sugestões melhores.",
       "customTopicPlaceholder": "Adicionar tópico personalizado...",
-      "marketTitle": "Selecione seu mercado-alvo",
-      "marketIntro": "Escolha a região e o idioma que seu público usa. Isso nos ajuda a fornecer dados de Visibilidade em IA mais precisos.",
       "stateHelp": "Localiza as respostas de IA para este estado. Deixe em branco para resultados em âmbito nacional.",
       "languageHelp": "O idioma em que seus prompts são feitos. Escolha o que seus clientes usam com a IA.",
       "settingUp": "Configurando...",
@@ -718,10 +717,10 @@
     "steps": {
       "label": "Etapa {current} de {total}",
       "brand": "Marca",
-      "market": "Mercado",
       "topics": "Tópicos",
       "prompts": "Prompts",
       "competitors": "Concorrentes",
+      "feed": "Feed de produtos",
       "plan": "Plano"
     },
     "setupBar": {
@@ -729,7 +728,7 @@
       "describeBrand": "Descreva sua marca",
       "optional": "(opcional)",
       "brandNeeded": "Adicione o nome da sua marca e o site para continuar",
-      "brandReady": "Pronto: agora escolha seu mercado",
+      "brandReady": "Pronto: agora escolha seus tópicos",
       "topicsSelected": "<b>{count}</b> de {max} tópicos selecionados",
       "topicsSaveFailed": "Não foi possível salvar seus tópicos. Tente novamente.",
       "promptsTicked": "<b>{count}</b> de {cap} prompts marcados",
@@ -971,6 +970,7 @@
     "insights": "Visibilidade",
     "traffic": "Tráfego e receita de IA",
     "ads": "Anúncios",
+    "dashboards": "Painéis",
     "adsEarlyAccess": "Acesso antecipado",
     "prompts": "Prompts",
     "content": "Conteúdo",
@@ -1039,6 +1039,25 @@
     "keysMove": "↑↓ mover",
     "keysOpen": "Enter abrir",
     "keysClose": "Esc fechar"
+  },
+  "keyboardShortcuts": {
+    "title": "Atalhos de teclado",
+    "description": "Funcionam quando você não está digitando em um campo. Os atalhos do Chat também funcionam enquanto você digita.",
+    "then": "depois",
+    "general": {
+      "title": "Em qualquer lugar",
+      "help": "Mostrar os atalhos de teclado",
+      "search": "Ir para a caixa de busca da página",
+      "prompts": "Abrir Prompts",
+      "citations": "Abrir Citações"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Ocultar ou mostrar o menu do Chat",
+      "new": "Novo chat",
+      "search": "Buscar",
+      "panel": "Abrir ou fechar o Chat ao lado da página"
+    }
   },
   "connectAiApps": {
     "menuLabel": "MCP",
@@ -2606,8 +2625,8 @@
         "description": "Suas páginas aqui estão sendo citadas menos do que na semana anterior."
       },
       "owned_page_citation_lost": {
-        "title": "Citações perdidas em {targets}",
-        "description": "Suas páginas aqui eram citadas e agora não são citadas em nenhum lugar."
+        "title": "Deixou de ser citada: {targets}",
+        "description": "Suas páginas aqui foram citadas pelo menos 5 vezes em uma semana e nenhuma vez nos últimos 7 dias de monitoramento."
       },
       "fanout_gap": {
         "title": "Ausente de {targets}",
@@ -11322,6 +11341,22 @@
       "notScoredTitle": "Não incluído na pontuação",
       "notScored": "{signals}: exibidos apenas para informação."
     },
+    "comparison": {
+      "title": "Comparar com o anterior",
+      "improved": "Melhorou",
+      "worse": "Piorou",
+      "added": "Novos sinais",
+      "applicability": "Aplicabilidade alterada",
+      "unchanged": "Sem alteração",
+      "missing": "Não verificado antes",
+      "none": "Nenhum status de sinal mudou.",
+      "before": "Resultado anterior",
+      "after": "Resultado atual",
+      "fail": "Falha",
+      "warn": "Aviso",
+      "na": "Não se aplica",
+      "pass": "Aprovado"
+    },
     "signalsEvaluated": "sinais avaliados",
     "recent": {
       "question": "Auditoria realizada há {minutes} min. Deseja abri-la ou realizar a auditoria novamente?",
@@ -18685,6 +18720,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {Em # resposta com citação} other {Em # respostas com citação}}",
+      "previous": "Período anterior: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, one {# resposta} other {# respostas}})",
+      "noneTitle": "Nenhuma resposta citou seu site neste período"
+    },
     "title": "Volumes de Prompts",
     "showFullText": "Mostrar texto completo",
     "description": "Descubra volumes de consultas e tendências em plataformas de IA.",
@@ -18835,6 +18876,71 @@
         "badge": "Pergunta de acompanhamento do ChatGPT",
         "filter": "Perguntas de acompanhamento do ChatGPT",
         "tooltip": "O ChatGPT sugeriu “{question}” depois de {count, plural, one {# das suas respostas monitoradas} other {# das suas respostas monitoradas}} nos últimos 30 dias. O Ansvisor a escreveu como um prompt que você pode monitorar."
+      },
+      "keywordImport": {
+        "button": "Importar",
+        "filter": "Importação de palavras-chave",
+        "badge": "Importação de palavras-chave",
+        "tooltip": "Escrito para o seu grupo de palavras-chave “{group}”: {keywords}. Abrange {count, plural, one {# palavra-chave} other {# palavras-chave}} do seu arquivo.",
+        "title": "Importar palavras-chave",
+        "infoLabel": "Sobre a importação de palavras-chave",
+        "info": "O Ansvisor agrupa suas palavras-chave sem AI e depois escreve alguns prompts para cada um dos grupos mais pesquisados. Nada é monitorado até você adicionar.",
+        "infoLimit": "Cada importação escreve prompts para os principais grupos até o limite do seu plano. Escreva os próximos grupos depois, em até três rodadas por dia.",
+        "description": "Envie um arquivo de palavras-chave do seu rastreador de posições, do Search Console ou do Google Ads, ou cole uma lista. Nós a transformamos em prompts para você revisar em Sugestões.",
+        "modeFile": "Enviar um arquivo",
+        "modePaste": "Colar uma lista",
+        "dropTitle": "Escolha ou solte um arquivo",
+        "dropHint": "CSV, TSV, TXT ou XLSX, até 50.000 palavras-chave. As colunas Keyword e Volume são encontradas automaticamente.",
+        "pastePlaceholder": "Uma palavra-chave por linha, com o volume mensal depois de uma tabulação, se você tiver",
+        "unreadable": "Não foi possível ler este arquivo. Salve-o como CSV ou XLSX e tente de novo.",
+        "noKeywords": "Nenhuma palavra-chave encontrada. Verifique se o arquivo tem uma coluna Keyword ou Query.",
+        "summary": "{count, plural, one {# palavra-chave pronta para agrupar} other {# palavras-chave prontas para agrupar}}",
+        "summaryRows": "{rows} linhas lidas · {repeated, plural, =0 {sem repetidas} one {# repetida mesclada} other {# repetidas mescladas}} · {skipped, plural, =0 {nenhuma ignorada} one {# ignorada} other {# ignoradas}}",
+        "volumeColumn": "Classificado pela coluna “{column}”",
+        "noVolumeColumn": "Sem coluna de volume: os grupos são classificados pelo número de palavras-chave",
+        "truncated": "{count, plural, one {# linha acima de 50.000 deixada de fora} other {# linhas acima de 50.000 deixadas de fora}}",
+        "perGroup": "Prompts por grupo",
+        "stage": "Etapa do funil",
+        "stageMixed": "Mista",
+        "usageNote": "Escrever prompts conta no uso de AI deste mês. Agrupar e verificar repetidas não consome nada.",
+        "cancel": "Cancelar",
+        "import": "Importar",
+        "sending": "Enviando {sent} de {total}…",
+        "roundsUsed": "Esta marca usou suas {count} rodadas de palavras-chave de hoje. Tente de novo amanhã.",
+        "doneToast": "{count, plural, one {# prompt escrito} other {# prompts escritos}} a partir das suas palavras-chave",
+        "runningTitle": "Importando {file}",
+        "pastedList": "sua lista",
+        "stepGrouping": "Agrupando {count, plural, one {# palavra-chave} other {# palavras-chave}}, sem AI…",
+        "stepWriting": "Escrevendo prompts: {written} de {groups} grupos concluídos. Você pode sair desta página.",
+        "doneTitle": "{count, plural, one {# prompt escrito} other {# prompts escritos}} para {groups, plural, one {# grupo de palavras-chave} other {# grupos de palavras-chave}}",
+        "doneDetail": "{keywords, plural, one {# palavra-chave} other {# palavras-chave}} em {groups, plural, one {# grupo} other {# grupos}} · {covered, plural, =0 {nenhuma já monitorada} one {# já coberta por prompts monitorados} other {# já cobertas por prompts monitorados}}",
+        "stop": "Parar",
+        "writeNext": "Escrever próximos",
+        "close": "Fechar",
+        "aiLimit": "O uso de AI deste mês acabou. Os prompts escritos até agora ficam; escreva o resto quando renovar ou com mais uso de AI.",
+        "stopped": "Parado. Os prompts escritos até agora ficam em Sugestões.",
+        "failed": "Algo deu errado ao escrever. Os prompts escritos até agora ficam; tente Escrever próximos.",
+        "groupsLeft": "{count, plural, one {# grupo restante} other {# grupos restantes}}. Cada marca escreve até {rounds} rodadas por dia.",
+        "usage": "Usa cerca de <b>{estimate}</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
+        "usageSmall": "Usa menos de <b>1%</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
+        "reviewButton": "Revisar",
+        "review": {
+          "back": "Voltar",
+          "summary": "{groups, plural, one {# grupo} other {# grupos}} · {prompts, plural, one {# prompt} other {# prompts}} para revisar",
+          "empty": "Não há mais prompts para revisar nesta importação. Os monitorados e os descartados saem desta tela.",
+          "pickGroup": "Escolher todos os prompts de {group}",
+          "pickPrompt": "Escolher “{prompt}”",
+          "topicMatched": "seu tópico",
+          "topicNew": "novo tópico",
+          "groupVolume": "{count, plural, one {# palavra-chave} other {# palavras-chave}} · {volume} buscas por mês",
+          "groupSize": "{count, plural, one {# palavra-chave} other {# palavras-chave}}",
+          "moreKeywords": "+{count} mais",
+          "covers": "Abrange: {keywords}",
+          "picked": "{count, plural, one {# prompt escolhido} other {# prompts escolhidos}}",
+          "pickAll": "Escolher todos",
+          "pickNone": "Limpar",
+          "track": "Monitorar"
+        }
       },
       "edit": {
         "label": "Texto do prompt",
@@ -19394,6 +19500,22 @@
       "hideFanout": "Ocultar o fan-out de «{prompt}»",
       "toggleColumn": "Mostrar fan-out"
     },
+    "findReplace": {
+      "title": "Localizar e substituir",
+      "description": "Visualize as alterações nos Prompts selecionados. Deixe Substituir vazio para remover o texto correspondente.",
+      "find": "Localizar",
+      "replace": "Substituir",
+      "matchCase": "Diferenciar maiúsculas e minúsculas",
+      "wholeWord": "Palavra inteira",
+      "none": "Nenhuma alteração para visualizar.",
+      "invalid": "Ignorado. Use de 1 a {max} caracteres.",
+      "duplicate": "Ignorado. Este Prompt já existe ou coincide com outra alteração.",
+      "cancel": "Cancelar",
+      "apply": "Aplicar ({count})",
+      "saving": "Salvando…",
+      "failed": "{saved} salvos. Não foi possível atualizar {failed}.",
+      "saved": "{saved, plural, one {# Prompt atualizado} other {# Prompts atualizados}}."
+    },
     "bulkTags": {
       "bulkButton": "Tags",
       "bulkAdd": "Adicionar tags",
@@ -19434,12 +19556,13 @@
         "mentions": "Menções",
         "citations": "Citações",
         "positions": "Posições",
+        "citationPosition": "Posição de citação",
         "volume": "Demanda",
         "competition": "Concorrência",
         "runs": "Execuções",
         "added": "Adicionado",
         "lastRun": "Última execução",
-        "perDay": "Por dia"
+        "perDay": "Frequência"
       },
       "picker": {
         "button": "Colunas · {count}",
@@ -19475,6 +19598,7 @@
         "mentions": "Com que frequência as respostas de IA mencionaram sua marca durante o {range}.",
         "citations": "Com que frequência as respostas de IA citaram suas páginas durante o {range}.",
         "positions": "Onde as respostas de IA mencionam sua marca, em média, durante o {range}. Menor é melhor.",
+        "citationPosition": "Onde seu site aparece entre as fontes das respostas de IA que o citam, em média, durante o {range}. 1 é a primeira fonte. Menor é melhor.",
         "volume": "A demanda mostra o quanto o tema deste Prompt é buscado no Google, em comparação com seus outros Prompts: mais barras, mais buscas. Passe o mouse sobre as barras para ver as palavras-chave do Google e suas buscas mensais. Não é uma contagem de buscas com IA.",
         "competition": "Concorrência do Google Ads para suas palavras-chave: Baixa, Média ou Alta.",
         "runs": "Respostas coletadas ({range}): uma por plataforma de IA a cada vez que o prompt é feito. 5 plataformas uma vez por dia = 5 por dia.",
@@ -19482,7 +19606,7 @@
         "lastRun": "Quando este prompt foi verificado pela última vez.",
         "prompt": "O que as pessoas perguntam à IA.",
         "topic": "O assunto sobre o qual as pessoas perguntam à IA.",
-        "perDay": "Quantas vezes por dia este Prompt é perguntado em cada plataforma. Cada execução conta seus locais uma vez no seu plano."
+        "perDay": "Com que frequência este prompt é perguntado em cada plataforma: diariamente, mais de uma vez por dia ou semanalmente em um dia. Um prompt semanal conta 1/5 dos seus locais no seu plano."
       },
       "improving": {
         "label": "{code} · Otimizando",
@@ -19875,6 +19999,15 @@
         "tooLong": "Mais de {max} caracteres",
         "duplicate": "Já monitorado ou repetido no arquivo"
       },
+      "similar": {
+        "notice": "{count, plural, one {# Prompt válido parece} other {# Prompts válidos parecem}} com Prompts que você já acompanha ou listou acima. Eles serão importados mesmo assim, a menos que você os ignore.",
+        "label": "Parece com: \"{match}\"",
+        "skip": "Ignorar",
+        "addAnyway": "Adicionar mesmo assim",
+        "skipped": "Ignorado",
+        "skipAll": "Ignorar todos os semelhantes",
+        "addAll": "Adicionar todos os semelhantes"
+      },
       "downloadNotImported": "Baixar Prompts não importados (.csv)",
       "downloadErrors": "Baixar erros (.csv)",
       "importButton": "Importar {count, plural, one {# Prompt} other {# Prompts}}",
@@ -20019,7 +20152,9 @@
         "viewAll": "Ver todas ({total})"
       },
       "dailyRuns": "{count}× por dia",
-      "dailyRunsTitle": "Perguntado {count} vezes por dia em cada plataforma. A visibilidade mostra a média do dia."
+      "dailyRunsTitle": "Perguntado {count} vezes por dia em cada plataforma. A visibilidade mostra a média do dia.",
+      "weekly": "Semanal · {day}",
+      "weeklyTitle": "Perguntado uma vez por semana em cada plataforma. Os gráficos mantêm a última resposta até a próxima execução."
     },
     "outcomes": {
       "volumes": {
@@ -20080,6 +20215,11 @@
       "saveAndClose": "Salvar e fechar",
       "saveCountAndClose": "Salvar {count} e fechar",
       "duplicate": "Este Prompt já está rastreado ou na lista.",
+      "similar": {
+        "label": "Parece com: \"{match}\"",
+        "skip": "Ignorar",
+        "addAnyway": "Adicionar mesmo assim"
+      },
       "noneAdded": "Nada foi adicionado: o limite do seu plano foi atingido, ou estes Prompts já estão rastreados.",
       "addFailed": "Não foi possível adicionar os Prompts. Tente de novo.",
       "added": "{count, plural, one {{count} Prompt adicionado} other {{count} Prompts adicionados}}",
@@ -20130,6 +20270,7 @@
       "label": "Ações para {prompt}",
       "pause": "Pausar rastreamento",
       "resume": "Retomar rastreamento",
+      "frequency": "Frequência…",
       "improve": "Melhorar posição…",
       "openSuggestion": "Abrir sugestão de conteúdo",
       "suggesting": "Escrevendo uma sugestão…",
@@ -20232,23 +20373,37 @@
       "share": "Participação:"
     },
     "dailyRuns": {
-      "title": "Execuções por dia",
-      "lead": "Quantas vezes por dia os Prompts selecionados são perguntados em cada plataforma. A visibilidade mostra a média do dia entre as execuções.",
       "selected": "{count, plural, one {# Prompt selecionado} other {# Prompts selecionados}}",
       "times": "{count, plural, one {Uma vez por dia} other {# vezes por dia}}",
       "default": "Padrão",
       "zone": "Horários de início aproximados em {zone}.",
       "utc": "Horários de início aproximados em UTC.",
       "usage": "Locais de Prompts",
-      "usageTip": "Cada execução conta os locais de um Prompt uma vez no seu plano. Prompts pausados não contam até serem retomados.",
       "usageLine": "{before} → {after} de {max}",
       "over": "Isso ultrapassa os locais de Prompts do seu plano. Escolha menos execuções ou pause alguns Prompts.",
-      "saved": "{count, plural, one {# Prompt agora é executado} other {# Prompts agora são executados}} {runs, plural, one {uma vez por dia} other {# vezes por dia}}.",
-      "saveFailed": "Não foi possível alterar as execuções por dia. Tente novamente.",
       "cancel": "Cancelar",
-      "save": "Salvar",
-      "cell": "{count}×",
-      "bulkButton": "Execuções por dia"
+      "save": "Salvar"
+    },
+    "frequency": {
+      "title": "Frequência de monitoramento",
+      "lead": "Com que frequência os prompts selecionados são perguntados em cada plataforma. Prompts semanais permitem que seu plano cubra muito mais prompts.",
+      "leadDaily": "Quantas vezes por dia os prompts selecionados são perguntados em cada plataforma. A visibilidade mostra a média do dia entre as execuções.",
+      "daily": "Diária",
+      "dailyHint": "todo dia · por volta das {time}",
+      "weekly": "Semanal",
+      "weeklyHint": "uma vez por semana · por volta das {time} em",
+      "weight": "conta 1/{divisor}",
+      "day": "Dia da semana",
+      "carry": "Os gráficos mantêm a última resposta de um prompt semanal até a próxima execução.",
+      "usageTip": "Um prompt diário conta seus locais uma vez por execução no seu plano; um prompt semanal conta 1/{divisor} deles. Prompts pausados não contam até serem retomados.",
+      "frees": "Libera {freed} · espaço para mais {daily} prompts diários ou {weekly} semanais.",
+      "savedDaily": "{count, plural, one {# prompt agora roda} other {# prompts agora rodam}} {runs, plural, one {diariamente} other {# vezes por dia}}.",
+      "savedWeekly": "{count, plural, one {# prompt agora roda} other {# prompts agora rodam}} semanalmente, às {day}.",
+      "saveFailed": "Não foi possível mudar a frequência desses prompts. Tente novamente.",
+      "bulkButton": "Frequência",
+      "cellDaily": "{count, plural, one {Diária} other {#× por dia}}",
+      "cellWeekly": "Semanal · {day}",
+      "next": "Próx.: {day}"
     }
   },
   "promptDemand": {
@@ -20918,6 +21073,11 @@
     "kpiUniqueDomainsSub": "{urls} URLs únicas",
     "kpiAvgPerResult": "Média de citações por resultado",
     "kpiAvgPerResultSub": "Número de links por resposta de IA",
+    "kpiCitationPosition": "Posição de citação",
+    "kpiCitationPositionSub": "Posição média do seu site entre as fontes, em {count, plural, one {# resposta com citação} other {# respostas com citação}}",
+    "kpiCitationPositionNone": "Nenhuma resposta citou seu site neste período",
+    "kpiCitationPositionPrevious": "Período anterior: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, one {# resposta} other {# respostas}})",
     "summary": {
       "label": "Resumo",
       "citations": "{count, plural, one {<b>#</b> citação} other {<b>#</b> citações}} em {results, plural, one {# resultado monitorado} other {# resultados monitorados}}",
@@ -21219,6 +21379,72 @@
         "channelEmpty": "Nenhum post do {channel} citado com esses filtros",
         "pagesEmpty": "Nenhum perfil ou página do {channel} citado com esses filtros",
         "communitiesEmpty": "Nenhuma comunidade do Reddit citada com esses filtros"
+      }
+    },
+    "decay": {
+      "tab": "Queda",
+      "readError": "Não foi possível carregar a queda de citações",
+      "filter": {
+        "all": "Todas as páginas",
+        "you": "Suas",
+        "competitor": "Concorrentes"
+      },
+      "owner": {
+        "you": "Sua",
+        "competitor": "Concorrente",
+        "other": "Terceiros"
+      },
+      "status": {
+        "stopped": "Parou",
+        "fading": "Em queda"
+      },
+      "summary": "{pages, plural, one {# página perdeu} other {# páginas perderam}} citações · {yours} suas · {lost, plural, one {# citação} other {# citações}} a menos por semana",
+      "summaryNone": "Nenhuma página perdeu citações",
+      "method": "Uma página aparece quando suas citações caíram pela metade ou mais em relação à melhor semana dela no período. Essa semana precisa de pelo menos 5 citações em 3 dias. As citações são comparadas por resposta, então menos prompts ou uma execução perdida não contam como queda, e dias sem monitoramento são ignorados. Páginas citadas pela primeira vez nos últimos 14 dias de monitoramento são novas e não são avaliadas. Parou: sem citações nos últimos 7 dias de monitoramento. Lido das citações que o Ansvisor já armazena.",
+      "window": {
+        "widened": "Mostrando os últimos 28 dias: um período mais curto não basta para ver uma queda.",
+        "capped": "Mostrando os últimos 90 dias."
+      },
+      "promptFilter": "A queda considera todos os prompts",
+      "promptFilterBody": "Remova o filtro de prompt para ver quais páginas perderam citações.",
+      "notEnoughDays": "Ainda não há dias de monitoramento suficientes",
+      "notEnoughDaysBody": "A queda compara duas semanas de monitoramento. Volte após 14 dias de monitoramento ou escolha um período maior.",
+      "empty": "Nenhuma página perdeu citações neste período",
+      "emptyBody": "Toda página que a IA citou pelo menos 5 vezes em uma semana ainda é citada a pelo menos metade desse ritmo. Tente 90 dias para olhar mais para trás.",
+      "columns": {
+        "page": "Página",
+        "peak": "Pico",
+        "lastCited": "Última citação",
+        "daily": "Últimos 30 dias",
+        "decline": "Queda",
+        "status": "Status"
+      },
+      "peakWeek": "{count} naquela semana",
+      "daysAgo": "{count, plural, =0 {hoje} one {há # dia} other {há # dias}}",
+      "inDays": "{count, plural, =0 {no mesmo dia} one {em # dia} other {em # dias}}",
+      "overDays": "{count, plural, one {em # dia} other {em # dias}}",
+      "openPage": "Abrir a página",
+      "drawer": {
+        "label": "Detalhes da página",
+        "peak": "Pico · {count} naquela semana",
+        "lastCited": "Última citação · {count, plural, =0 {hoje} one {há # dia} other {há # dias}}",
+        "declineIn": "Queda · {count, plural, =0 {no mesmo dia} one {em # dia} other {em # dias}}",
+        "declineOver": "Queda · {count, plural, one {ao longo de # dia} other {ao longo de # dias}}",
+        "chart": "Citações por dia, últimos {days} dias. O pico em escuro; um dia sem execução, tracejado.",
+        "whereTitle": "Onde parou",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# plataforma} other {# plataformas}} · ainda citada em {still}",
+        "readError": "Não foi possível carregar onde a página parou",
+        "whereEmpty": "Nenhuma resposta do período citou esta página.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Plataforma",
+          "lastCited": "Última citação",
+          "beforeNow": "Antes → últimos 7 dias",
+          "instead": "Citada lá agora"
+        },
+        "stillCited": "Ainda citada",
+        "noneCited": "Nenhuma fonte citada",
+        "close": "Fechar"
       }
     }
   },
@@ -24906,8 +25132,6 @@
       },
       "step2": {
         "nationwide": "Nacional (sem estado)",
-        "title": "Selecione seu mercado-alvo",
-        "subtitle": "Escolha a região e o idioma que seu público usa. Isso nos ajuda a fornecer dados de Visibilidade em IA mais precisos.",
         "region": "Região",
         "state": "Estado (opcional)",
         "stateHint": "Localiza as respostas de IA para este estado. Deixe em branco para resultados nacionais.",
@@ -26521,5 +26745,172 @@
     "openCatalog": "Abrir catálogo",
     "failedTitle": "Falha na importação do catálogo de produtos",
     "failedBody": "Não foi possível ler o catálogo. Abra o catálogo para ver o motivo."
+  },
+  "dashboards": {
+    "title": "Painéis",
+    "description": "Reúna em um só lugar os números que você reporta, com os cards que você já usa.",
+    "dashboard": "Painel",
+    "new": "Novo painel",
+    "range": "Período",
+    "ranges": {
+      "7d": "7 d",
+      "30d": "30 d",
+      "90d": "90 d",
+      "12m": "12 meses"
+    },
+    "rangePhrase": {
+      "7d": "últimos 7 dias",
+      "30d": "últimos 30 dias",
+      "90d": "últimos 90 dias",
+      "12m": "últimos 12 meses"
+    },
+    "filters": {
+      "topic": "Tópico",
+      "allTopics": "Todos os tópicos",
+      "region": "Localização",
+      "allRegions": "Todas as localizações",
+      "platform": "Plataforma de IA",
+      "allPlatforms": "Todas as plataformas"
+    },
+    "visibility": {
+      "private": "Só você",
+      "team": "Compartilhado com a equipe"
+    },
+    "empty": {
+      "title": "Reúna em um só lugar os números que você reporta",
+      "body": "Cada widget é um card de Visibilidade, Citações, Menções ou Tráfego de IA, com os mesmos números. Comece com um modelo.",
+      "templates": "Começar com um modelo"
+    },
+    "noWidgets": "Este painel ainda não tem widgets.",
+    "templates": {
+      "board": {
+        "name": "Relatório semanal da diretoria",
+        "description": "KPIs, tendência de visibilidade, share of voice, principais domínios, tráfego de IA"
+      },
+      "competitors": {
+        "name": "Monitoramento de concorrentes",
+        "description": "Tendência de visibilidade, share of voice, divisão por plataforma"
+      },
+      "sources": {
+        "name": "Fontes e menções",
+        "description": "Domínios mais citados, tendência de menções, tráfego de IA"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Tendência de visibilidade",
+      "share-of-voice": "Share of voice",
+      "platform-breakdown": "Divisão por plataforma",
+      "cited-domains": "Domínios mais citados",
+      "mentions-trend": "Tendência de menções",
+      "ai-traffic": "Tráfego de IA",
+      "note": "Nota"
+    },
+    "widget": {
+      "loadFailed": "Não foi possível carregar este widget.",
+      "retry": "Tentar novamente",
+      "noCompetitors": "Adicione concorrentes para comparar o share of voice.",
+      "noData": "Ainda não há dados para este período.",
+      "noTraffic": "Ainda não há visitas de IA neste período."
+    },
+    "errors": {
+      "limit": "Uma marca pode ter até 10 painéis.",
+      "createFailed": "Não foi possível criar o painel. Tente novamente.",
+      "nameRequired": "Dê um nome ao painel.",
+      "conflict": "Alguém salvou este painel enquanto você editava. Recarregue para ver a versão dessa pessoa.",
+      "forbidden": "Você não pode alterar este painel.",
+      "saveFailed": "Não foi possível salvar o painel. Tente novamente.",
+      "deleteFailed": "Não foi possível excluir o painel. Tente novamente."
+    },
+    "blank": {
+      "name": "Painel em branco",
+      "description": "Comece vazio e adicione os widgets que quiser"
+    },
+    "edit": {
+      "start": "Editar",
+      "name": "Nome do painel",
+      "add": "Adicionar widget",
+      "hint": "Arraste um widget sobre outro para movê-lo. Os filtros definidos agora são salvos como padrão deste painel.",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "empty": "Adicione um widget para começar.",
+      "moveEarlier": "Mover {widget} para antes",
+      "moveLater": "Mover {widget} para depois",
+      "size": "Tamanho de {widget}",
+      "settings": "Configurações de {widget}",
+      "remove": "Remover {widget}"
+    },
+    "sizes": {
+      "third": "Um terço",
+      "half": "Metade",
+      "twoThirds": "Dois terços",
+      "full": "Largura total"
+    },
+    "settings": {
+      "title": "Configurações de {widget}",
+      "description": "As alterações valem quando você salva o painel.",
+      "widgetTitle": "Título",
+      "text": "Texto",
+      "range": "Período",
+      "followDashboard": "Seguir o painel",
+      "metric": "Métrica",
+      "scope": "Fontes",
+      "rows": "Linhas",
+      "apply": "Aplicar"
+    },
+    "scopes": {
+      "all": "Todas as fontes",
+      "own": "Seu site",
+      "competitors": "Concorrentes",
+      "third_party": "Sites de terceiros"
+    },
+    "widgetHelp": {
+      "kpi": "Um número da visão geral de Visibilidade",
+      "visibility-trend": "Sua pontuação ao longo do tempo, com concorrentes",
+      "share-of-voice": "Você contra seus concorrentes",
+      "platform-breakdown": "Seus números em cada plataforma de IA",
+      "cited-domains": "Os sites mais citados nas respostas de IA",
+      "mentions-trend": "Respostas que citam sua marca, ao longo do tempo",
+      "ai-traffic": "Visitas ao seu site vindas de plataformas de IA",
+      "note": "Uma nota curta sua"
+    },
+    "csv": {
+      "download": "Baixar {widget} em CSV"
+    },
+    "menu": "Mais opções para {name}",
+    "delete": {
+      "action": "Excluir painel",
+      "title": "Excluir “{name}”?",
+      "body": "O painel e seu layout são excluídos para todos que o veem. Seus dados continuam como estão."
+    },
+    "saved": "Painel salvo",
+    "deleted": "Painel excluído",
+    "reload": "Recarregar",
+    "public": {
+      "metaTitle": "Painel compartilhado",
+      "unavailableTitle": "Este link de painel não funciona",
+      "unavailableBody": "Ele pode ter expirado ou sido desativado. Peça um novo link a quem o enviou.",
+      "failedTitle": "Não foi possível abrir este painel",
+      "failedBody": "Algo deu errado do nosso lado. Tente novamente em alguns minutos.",
+      "byAnsvisor": "Painel feito com Ansvisor"
+    },
+    "share": {
+      "open": "Link público",
+      "title": "Compartilhar um link público",
+      "description": "Qualquer pessoa com o link vê este painel com dados atualizados, sem entrar, até ele expirar ou você desativá-lo. Ela não vê mais nada do seu workspace.",
+      "ranges": "Períodos que quem vê pode escolher",
+      "opensOn": "Abre em",
+      "allowCsv": "Permitir downloads em CSV",
+      "links": "Links para este painel",
+      "notAllowed": "Somente administradores e gerentes com acesso a esta marca podem compartilhar os painéis dela.",
+      "summary": "Períodos: {ranges}",
+      "csvOn": "CSV permitido"
+    },
+    "team": {
+      "share": "Compartilhar com a equipe",
+      "makePrivate": "Tornar privado",
+      "shared": "Compartilhado com sua equipe",
+      "private": "Agora só você vê este painel"
+    }
   }
 }

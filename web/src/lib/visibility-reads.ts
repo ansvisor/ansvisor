@@ -44,6 +44,8 @@ export const VISIBILITY_READS = [
   'citationGaps',
   // Citations › Source classes over time (00651).
   'citationClassTrend',
+  // Citations › Citation position (#3646).
+  'citationPosition',
   // Citations › Outreach list.
   'citationOutreach',
   // Citations › YouTube (#3535): the videos, and one video's prompts.
@@ -53,6 +55,9 @@ export const VISIBILITY_READS = [
   'citationSocial',
   'citationSocialPrompts',
   'citationRedditCommunities',
+  // Citations › Decay (#3648): the pages AI stopped citing.
+  'citationDecay',
+  'citationDecayDetail',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -112,6 +117,8 @@ export const getCitationsOverview = via<typeof citations.getCitationsOverview>('
 export const getCitationGaps = via<typeof citations.getCitationGaps>('citationGaps');
 export const getCitationClassTrend =
   via<typeof citations.getCitationClassTrend>('citationClassTrend');
+export const getCitationPositionSummary =
+  via<typeof citations.getCitationPositionSummary>('citationPosition');
 export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
 export const getCitationYoutubePrompts =
@@ -122,6 +129,9 @@ export const getCitationSocialPrompts =
 export const getCitationRedditCommunities = via<typeof citations.getCitationRedditCommunities>(
   'citationRedditCommunities',
 );
+export const getCitationDecay = via<typeof citations.getCitationDecay>('citationDecay');
+export const getCitationDecayDetail =
+  via<typeof citations.getCitationDecayDetail>('citationDecayDetail');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, type ComponentType, useCallback } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { Link, useRouter } from '@/i18n/navigation';
 import { buildCitationDetailHref } from '@/components/citations/filter-bar';
 import {
@@ -709,6 +710,7 @@ export default function PromptDetailPage() {
   const { canManage } = useUserRole();
   const t = useTranslations('prompts.detail');
   const tCommon = useTranslations('common');
+  const format = useFormatter();
   const locale = intlLocaleOf(useLocale());
   const [data, setData] = useState<PromptDetailData | null>(null);
   const promptBrandId = data?.prompt.brandId;
@@ -1076,6 +1078,21 @@ export default function PromptDetailPage() {
                   data-slot="prompt-daily-runs"
                 >
                   {t('dailyRuns', { count: data.prompt.dailyRuns })}
+                </Badge>
+              )}
+              {data.prompt.weeklyDay !== null && (
+                <Badge
+                  variant="outline"
+                  className="text-xs"
+                  title={t('weeklyTitle')}
+                  data-slot="prompt-weekly"
+                >
+                  {t('weekly', {
+                    day: format.dateTime(weeklyDayDate(data.prompt.weeklyDay), {
+                      weekday: 'long',
+                      timeZone: 'UTC',
+                    }),
+                  })}
                 </Badge>
               )}
               {data.summary.lastCheckedAt && (

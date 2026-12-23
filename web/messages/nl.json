@@ -154,7 +154,8 @@
     "limit_check_failed": "De Prompt-locaties van uw abonnement konden niet worden gecontroleerd. Probeer het opnieuw.",
     "too_many_prompts": "Importeer maximaal {max, number} Prompts tegelijk.",
     "platforms_not_in_plan": "{platforms} {count, plural, one {zit} other {zitten}} niet in uw abonnement. Voeg platform-slots toe via Instellingen › Facturatie.",
-    "daily_runs_not_allowed": "{max, plural, one {De Prompts van uw werkruimte lopen één keer per dag. Neem contact met ons op om ze vaker te laten lopen.} other {De Prompts van uw werkruimte kunnen maximaal # keer per dag lopen.}}"
+    "daily_runs_not_allowed": "{max, plural, one {De Prompts van uw werkruimte lopen één keer per dag. Neem contact met ons op om ze vaker te laten lopen.} other {De Prompts van uw werkruimte kunnen maximaal # keer per dag lopen.}}",
+    "weekly_not_allowed": "Je abonnement bevat geen wekelijkse tracking. Stap over op Growth om prompts wekelijks te laten draaien."
   },
   "aiUsage": {
     "meter": {
@@ -599,7 +600,7 @@
       "changeTags": "Voor het wijzigen van tags is een abonnement vereist",
       "removeTags": "Voor het verwijderen van tags is een abonnement vereist",
       "addActions": "Acties toevoegen vereist een abonnement",
-      "setDailyRuns": "Runs per dag wijzigen vereist een abonnement"
+      "setFrequency": "Voor het wijzigen van de frequentie is een abonnement nodig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -639,8 +640,6 @@
       "brandIntro": "Ontdek hoe AI-platforms over u praten. Begin hieronder met uw merknaam.",
       "descriptionPlaceholder": "Een korte beschrijving helpt ons betere suggesties te genereren.",
       "customTopicPlaceholder": "Aangepast onderwerp toevoegen...",
-      "marketTitle": "Selecteer uw doelmarkt",
-      "marketIntro": "Kies de regio en taal die uw doelgroep gebruikt. Dit helpt ons om nauwkeurigere gegevens over AI-zichtbaarheid te leveren.",
       "stateHelp": "Lokaliseert AI-antwoorden naar deze staat. Laat leeg voor landelijke resultaten.",
       "languageHelp": "De taal waarin je prompts worden gesteld. Kies de taal die je klanten met AI gebruiken.",
       "settingUp": "Instellen...",
@@ -718,10 +717,10 @@
     "steps": {
       "label": "Stap {current} van {total}",
       "brand": "Merk",
-      "market": "Markt",
       "topics": "Onderwerpen",
       "prompts": "Prompts",
       "competitors": "Concurrenten",
+      "feed": "Productfeed",
       "plan": "Abonnement"
     },
     "setupBar": {
@@ -729,7 +728,7 @@
       "describeBrand": "Beschrijf uw merk",
       "optional": "(optioneel)",
       "brandNeeded": "Vul uw merknaam en website in om door te gaan",
-      "brandReady": "Klaar: kies hierna uw markt",
+      "brandReady": "Klaar: kies hierna uw onderwerpen",
       "topicsSelected": "<b>{count}</b> van {max} onderwerpen geselecteerd",
       "topicsSaveFailed": "Uw onderwerpen konden niet worden opgeslagen. Probeer het opnieuw.",
       "promptsTicked": "<b>{count}</b> van {cap} prompts aangevinkt",
@@ -971,6 +970,7 @@
     "insights": "Zichtbaarheid",
     "traffic": "AI-verkeer & omzet",
     "ads": "Advertenties",
+    "dashboards": "Dashboards",
     "adsEarlyAccess": "Vroege toegang",
     "prompts": "Prompts",
     "content": "Content",
@@ -1039,6 +1039,25 @@
     "keysMove": "↑↓ bewegen",
     "keysOpen": "Enter openen",
     "keysClose": "Esc sluiten"
+  },
+  "keyboardShortcuts": {
+    "title": "Sneltoetsen",
+    "description": "Ze werken als je niet in een veld typt. De sneltoetsen van Chat werken ook tijdens het typen.",
+    "then": "dan",
+    "general": {
+      "title": "Overal",
+      "help": "Sneltoetsen tonen",
+      "search": "Naar het zoekvak van de pagina",
+      "prompts": "Prompts openen",
+      "citations": "Citaten openen"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "Chatmenu verbergen of tonen",
+      "new": "Nieuwe chat",
+      "search": "Zoeken",
+      "panel": "Chat naast de pagina openen of sluiten"
+    }
   },
   "connectAiApps": {
     "menuLabel": "MCP",
@@ -2606,8 +2625,8 @@
         "description": "Uw pagina's hier worden minder geciteerd dan de week ervoor."
       },
       "owned_page_citation_lost": {
-        "title": "Citaten verloren op {targets}",
-        "description": "Uw pagina's hier werden geciteerd en worden nu nergens meer geciteerd."
+        "title": "Niet meer geciteerd: {targets}",
+        "description": "Uw pagina's hier werden in een week minstens 5 keer geciteerd en in de laatste 7 trackingdagen geen enkele keer."
       },
       "fanout_gap": {
         "title": "Afwezig bij {targets}",
@@ -11317,6 +11336,22 @@
       "notScoredTitle": "Niet meegerekend in de score",
       "notScored": "{signals}: alleen ter informatie weergegeven."
     },
+    "comparison": {
+      "title": "Vergelijken met vorige",
+      "improved": "Verbeterd",
+      "worse": "Verslechterd",
+      "added": "Nieuwe signalen",
+      "applicability": "Toepasbaarheid gewijzigd",
+      "unchanged": "Ongewijzigd",
+      "missing": "Niet eerder gecontroleerd",
+      "none": "Geen signaalstatus is gewijzigd.",
+      "before": "Vorig resultaat",
+      "after": "Huidig resultaat",
+      "fail": "Niet geslaagd",
+      "warn": "Waarschuwing",
+      "na": "Niet van toepassing",
+      "pass": "Geslaagd"
+    },
     "signalsEvaluated": "signalen beoordeeld",
     "recent": {
       "question": "{minutes} min geleden gecontroleerd. Openen of opnieuw controleren?",
@@ -18680,6 +18715,12 @@
         "withAverage": "{label} (#{avg})"
       }
     },
+    "citationPosition": {
+      "answers": "{count, plural, one {Over # citerend antwoord} other {Over # citerende antwoorden}}",
+      "previous": "Vorige periode: #{position}",
+      "platform": "{platform}: #{position} ({count, plural, one {# antwoord} other {# antwoorden}})",
+      "noneTitle": "Geen enkel antwoord citeerde uw site in deze periode"
+    },
     "title": "Prompt-volumes",
     "showFullText": "Volledige tekst tonen",
     "description": "Ontdek zoekvolumes en trends op AI-platforms.",
@@ -18830,6 +18871,71 @@
         "badge": "ChatGPT-vervolgvraag",
         "filter": "ChatGPT-vervolgvragen",
         "tooltip": "ChatGPT stelde „{question}” voor na {count, plural, one {# van je gevolgde antwoorden} other {# van je gevolgde antwoorden}} in de afgelopen 30 dagen. Ansvisor schreef het als een prompt die je kunt volgen."
+      },
+      "keywordImport": {
+        "button": "Importeren",
+        "filter": "Zoekwoordenimport",
+        "badge": "Zoekwoordenimport",
+        "tooltip": "Geschreven voor je zoekwoordgroep „{group}”: {keywords}. Dekt {count, plural, one {# zoekwoord} other {# zoekwoorden}} uit je bestand.",
+        "title": "Zoekwoorden importeren",
+        "infoLabel": "Over zoekwoordenimports",
+        "info": "Ansvisor groepeert je zoekwoorden zonder AI en schrijft daarna een paar prompts voor elk van de meestgezochte groepen. Er wordt niets gevolgd totdat je het toevoegt.",
+        "infoLimit": "Elke import schrijft prompts voor de topgroepen tot de limiet van je abonnement. Schrijf de volgende groepen later, tot drie rondes per dag.",
+        "description": "Upload een zoekwoordenbestand uit je rank tracker, Search Console of Google Ads, of plak een lijst. We maken er prompts van die je in Suggesties bekijkt.",
+        "modeFile": "Bestand uploaden",
+        "modePaste": "Lijst plakken",
+        "dropTitle": "Kies of sleep een bestand",
+        "dropHint": "CSV, TSV, TXT of XLSX, tot 50.000 zoekwoorden. Een kolom Keyword en een kolom Volume worden automatisch gevonden.",
+        "pastePlaceholder": "Eén zoekwoord per regel, met het maandelijkse volume erachter na een tab als je dat hebt",
+        "unreadable": "Dit bestand kon niet worden gelezen. Sla het op als CSV of XLSX en probeer het opnieuw.",
+        "noKeywords": "Geen zoekwoorden gevonden. Controleer of het bestand een kolom Keyword of Query heeft.",
+        "summary": "{count, plural, one {# zoekwoord} other {# zoekwoorden}} klaar om te groeperen",
+        "summaryRows": "{rows} rijen gelezen · {repeated, plural, =0 {geen dubbele} one {# dubbele samengevoegd} other {# dubbele samengevoegd}} · {skipped, plural, =0 {niets overgeslagen} other {# overgeslagen}}",
+        "volumeColumn": "Gerangschikt op de kolom „{column}”",
+        "noVolumeColumn": "Geen volumekolom: groepen worden gerangschikt op aantal zoekwoorden",
+        "truncated": "{count, plural, one {# rij} other {# rijen}} na 50.000 weggelaten",
+        "perGroup": "Prompts per groep",
+        "stage": "Funnelfase",
+        "stageMixed": "Gemengd",
+        "usageNote": "Het schrijven van prompts telt mee voor het AI-gebruik van deze maand. Groeperen en controleren op dubbele kost niets.",
+        "cancel": "Annuleren",
+        "import": "Importeren",
+        "sending": "{sent} van {total} verzenden…",
+        "roundsUsed": "Dit merk heeft vandaag zijn {count} zoekwoordrondes gebruikt. Probeer het morgen opnieuw.",
+        "doneToast": "{count, plural, one {# prompt} other {# prompts}} geschreven op basis van je zoekwoorden",
+        "runningTitle": "{file} importeren",
+        "pastedList": "je lijst",
+        "stepGrouping": "{count, plural, one {# zoekwoord} other {# zoekwoorden}} groeperen, zonder AI…",
+        "stepWriting": "Prompts schrijven: {written} van {groups} groepen klaar. Je kunt deze pagina verlaten.",
+        "doneTitle": "{count, plural, one {# prompt} other {# prompts}} geschreven voor {groups, plural, one {# zoekwoordgroep} other {# zoekwoordgroepen}}",
+        "doneDetail": "{keywords, plural, one {# zoekwoord} other {# zoekwoorden}} in {groups, plural, one {# groep} other {# groepen}} · {covered, plural, =0 {geen al gevolgd} other {# al gedekt door gevolgde prompts}}",
+        "stop": "Stoppen",
+        "writeNext": "Volgende schrijven",
+        "close": "Sluiten",
+        "aiLimit": "Het AI-gebruik van deze maand is op. Tot nu toe geschreven prompts blijven staan; schrijf de rest na de verlenging of met meer AI-gebruik.",
+        "stopped": "Gestopt. Tot nu toe geschreven prompts blijven in Suggesties.",
+        "failed": "Er ging iets mis tijdens het schrijven. Tot nu toe geschreven prompts blijven staan; probeer Volgende schrijven.",
+        "groupsLeft": "{count, plural, one {# groep} other {# groepen}} over. Elk merk schrijft tot {rounds} rondes per dag.",
+        "usage": "Verbruikt ongeveer <b>{estimate}</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
+        "usageSmall": "Verbruikt minder dan <b>1%</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
+        "reviewButton": "Bekijken",
+        "review": {
+          "back": "Terug",
+          "summary": "{groups, plural, one {# groep} other {# groepen}} · {prompts, plural, one {# prompt} other {# prompts}} om te bekijken",
+          "empty": "Er zijn geen prompts meer te bekijken uit deze import. Gevolgde en genegeerde prompts verdwijnen uit deze weergave.",
+          "pickGroup": "Kies alle prompts in {group}",
+          "pickPrompt": "Kies „{prompt}”",
+          "topicMatched": "jouw onderwerp",
+          "topicNew": "nieuw onderwerp",
+          "groupVolume": "{count, plural, one {# zoekwoord} other {# zoekwoorden}} · {volume} zoekopdrachten per maand",
+          "groupSize": "{count, plural, one {# zoekwoord} other {# zoekwoorden}}",
+          "moreKeywords": "+{count} meer",
+          "covers": "Omvat: {keywords}",
+          "picked": "{count, plural, one {# prompt gekozen} other {# prompts gekozen}}",
+          "pickAll": "Alles kiezen",
+          "pickNone": "Wissen",
+          "track": "Volgen"
+        }
       },
       "edit": {
         "label": "Prompt-tekst",
@@ -19389,6 +19495,22 @@
       "hideFanout": "Fan-out verbergen voor \"{prompt}\"",
       "toggleColumn": "Fan-out tonen"
     },
+    "findReplace": {
+      "title": "Zoeken en vervangen",
+      "description": "Bekijk de wijzigingen in de geselecteerde Prompts vooraf. Laat Vervangen leeg om overeenkomende tekst te verwijderen.",
+      "find": "Zoeken",
+      "replace": "Vervangen",
+      "matchCase": "Hoofdlettergevoelig",
+      "wholeWord": "Heel woord",
+      "none": "Geen wijzigingen om te tonen.",
+      "invalid": "Overgeslagen. Gebruik 1 tot {max} tekens.",
+      "duplicate": "Overgeslagen. Deze Prompt bestaat al of komt overeen met een andere wijziging.",
+      "cancel": "Annuleren",
+      "apply": "Toepassen ({count})",
+      "saving": "Opslaan…",
+      "failed": "{saved} opgeslagen. {failed} konden niet worden bijgewerkt.",
+      "saved": "{saved, plural, one {# Prompt bijgewerkt} other {# Prompts bijgewerkt}}."
+    },
     "bulkTags": {
       "bulkButton": "Tags",
       "bulkAdd": "Tags toevoegen",
@@ -19429,12 +19551,13 @@
         "mentions": "Vermeldingen",
         "citations": "Citaties",
         "positions": "Posities",
+        "citationPosition": "Citatiepositie",
         "volume": "Vraag",
         "competition": "Concurrentie",
         "runs": "Runs",
         "added": "Toegevoegd",
         "lastRun": "Laatste run",
-        "perDay": "Per dag"
+        "perDay": "Frequentie"
       },
       "picker": {
         "button": "Kolommen · {count}",
@@ -19470,6 +19593,7 @@
         "mentions": "Hoe vaak AI-antwoorden uw merk noemden over het {range}.",
         "citations": "Hoe vaak AI-antwoorden uw pagina's citeerden over het {range}.",
         "positions": "Waar AI-antwoorden uw merk gemiddeld noemen over het {range}. Lager is beter.",
+        "citationPosition": "Waar uw site gemiddeld staat tussen de bronnen van de AI-antwoorden die hem citeren, over het {range}. 1 is de eerste bron. Lager is beter.",
         "volume": "Vraag laat zien hoeveel het onderwerp van deze Prompt op Google wordt gezocht, vergeleken met je andere Prompts: meer balken, meer zoekopdrachten. Ga met de muis over de balken om de Google-zoekwoorden en hun maandelijkse zoekopdrachten te zien. Het is geen aantal AI-zoekopdrachten.",
         "competition": "Google Ads-concurrentie voor de bijbehorende zoekwoorden: Laag, Gemiddeld of Hoog.",
         "runs": "Verzamelde antwoorden ({range}): één per AI-platform telkens wanneer de prompt wordt gesteld. 5 platforms één keer per dag = 5 per dag.",
@@ -19477,7 +19601,7 @@
         "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd.",
         "prompt": "Wat mensen aan AI vragen.",
         "topic": "Het onderwerp waarover mensen AI vragen stellen.",
-        "perDay": "Hoe vaak per dag deze Prompt op elk platform wordt gesteld. Elke run telt zijn locaties één keer mee in uw abonnement."
+        "perDay": "Hoe vaak deze prompt op elk platform wordt gesteld: dagelijks, meerdere keren per dag of wekelijks op één dag. Een wekelijkse prompt telt 1/5 van zijn locaties in je abonnement."
       },
       "improving": {
         "label": "{code} · Verbeteren",
@@ -19870,6 +19994,15 @@
         "tooLong": "Langer dan {max} tekens",
         "duplicate": "Al gevolgd of herhaald in het bestand"
       },
+      "similar": {
+        "notice": "{count, plural, one {# geldige Prompt lijkt} other {# geldige Prompts lijken}} op Prompts die je al volgt of hierboven hebt vermeld. Ze worden toch geïmporteerd, tenzij je ze overslaat.",
+        "label": "Lijkt op: \"{match}\"",
+        "skip": "Overslaan",
+        "addAnyway": "Toch toevoegen",
+        "skipped": "Overgeslagen",
+        "skipAll": "Alle vergelijkbare overslaan",
+        "addAll": "Alle vergelijkbare toevoegen"
+      },
       "downloadNotImported": "Niet-geïmporteerde Prompts downloaden (.csv)",
       "downloadErrors": "Fouten downloaden (.csv)",
       "importButton": "{count, plural, one {# Prompt} other {# Prompts}} importeren",
@@ -20014,7 +20147,9 @@
         "viewAll": "Alle {total} bekijken"
       },
       "dailyRuns": "{count}× per dag",
-      "dailyRunsTitle": "Wordt {count} keer per dag op elk platform gesteld. Zichtbaarheid toont het daggemiddelde."
+      "dailyRunsTitle": "Wordt {count} keer per dag op elk platform gesteld. Zichtbaarheid toont het daggemiddelde.",
+      "weekly": "Wekelijks · {day}",
+      "weeklyTitle": "Wordt eens per week op elk platform gesteld. Grafieken bewaren het laatste antwoord tot de volgende run."
     },
     "outcomes": {
       "volumes": {
@@ -20075,6 +20210,11 @@
       "saveAndClose": "Opslaan en sluiten",
       "saveCountAndClose": "{count} opslaan en sluiten",
       "duplicate": "Deze Prompt wordt al gevolgd of staat al in de lijst.",
+      "similar": {
+        "label": "Lijkt op: \"{match}\"",
+        "skip": "Overslaan",
+        "addAnyway": "Toch toevoegen"
+      },
       "noneAdded": "Er is niets toegevoegd: uw abonnementslimiet is bereikt, of deze Prompts worden al gevolgd.",
       "addFailed": "Prompts toevoegen mislukt. Probeer het opnieuw.",
       "added": "{count, plural, one {{count} Prompt} other {{count} Prompts}} toegevoegd",
@@ -20125,6 +20265,7 @@
       "label": "Acties voor {prompt}",
       "pause": "Tracking pauzeren",
       "resume": "Tracking hervatten",
+      "frequency": "Frequentie…",
       "improve": "Positie verbeteren…",
       "openSuggestion": "Contentsuggestie openen",
       "suggesting": "Suggestie schrijven…",
@@ -20227,23 +20368,37 @@
       "share": "Aandeel:"
     },
     "dailyRuns": {
-      "title": "Runs per dag",
-      "lead": "Hoe vaak per dag de geselecteerde Prompts op elk platform worden gesteld. Zichtbaarheid toont het daggemiddelde over de runs.",
       "selected": "{count, plural, one {# Prompt geselecteerd} other {# Prompts geselecteerd}}",
       "times": "{count, plural, one {Eén keer per dag} other {# keer per dag}}",
       "default": "Standaard",
       "zone": "Geschatte starttijden in {zone}.",
       "utc": "Geschatte starttijden in UTC.",
       "usage": "Prompt-locaties",
-      "usageTip": "Elke run telt de locaties van een Prompt één keer mee in uw abonnement. Gepauzeerde Prompts tellen pas mee als ze worden hervat.",
       "usageLine": "{before} → {after} van {max}",
       "over": "Dat is meer dan de Prompt-locaties van uw abonnement. Kies minder runs of pauzeer enkele Prompts.",
-      "saved": "{count, plural, one {# Prompt loopt nu} other {# Prompts lopen nu}} {runs, plural, one {één keer per dag} other {# keer per dag}}.",
-      "saveFailed": "De runs per dag konden niet worden gewijzigd. Probeer het opnieuw.",
       "cancel": "Annuleren",
-      "save": "Opslaan",
-      "cell": "{count}×",
-      "bulkButton": "Runs per dag"
+      "save": "Opslaan"
+    },
+    "frequency": {
+      "title": "Trackingfrequentie",
+      "lead": "Hoe vaak de geselecteerde prompts op elk platform worden gesteld. Met wekelijkse prompts dekt je abonnement veel meer prompts.",
+      "leadDaily": "Hoe vaak per dag de geselecteerde prompts op elk platform worden gesteld. Zichtbaarheid toont het daggemiddelde over de runs.",
+      "daily": "Dagelijks",
+      "dailyHint": "elke dag · rond {time}",
+      "weekly": "Wekelijks",
+      "weeklyHint": "eens per week · rond {time} op",
+      "weight": "telt 1/{divisor}",
+      "day": "Dag van de week",
+      "carry": "Grafieken bewaren het laatste antwoord van een wekelijkse prompt tot de volgende run.",
+      "usageTip": "Een dagelijkse prompt telt zijn locaties één keer per run in je abonnement; een wekelijkse prompt telt er 1/{divisor} van. Gepauzeerde prompts tellen pas weer mee als ze worden hervat.",
+      "frees": "Maakt {freed} vrij · ruimte voor nog {daily} dagelijkse of {weekly} wekelijkse prompts.",
+      "savedDaily": "{count, plural, one {# prompt draait} other {# prompts draaien}} nu {runs, plural, one {dagelijks} other {# keer per dag}}.",
+      "savedWeekly": "{count, plural, one {# prompt draait} other {# prompts draaien}} nu wekelijks, op {day}.",
+      "saveFailed": "De frequentie van deze prompts kon niet worden gewijzigd. Probeer het opnieuw.",
+      "bulkButton": "Frequentie",
+      "cellDaily": "{count, plural, one {Dagelijks} other {#× per dag}}",
+      "cellWeekly": "Wekelijks · {day}",
+      "next": "Volgende: {day}"
     }
   },
   "promptDemand": {
@@ -20913,6 +21068,11 @@
     "kpiUniqueDomainsSub": "{urls} unieke URL's",
     "kpiAvgPerResult": "Gem. citaten per resultaat",
     "kpiAvgPerResultSub": "Aantal links per AI-antwoord",
+    "kpiCitationPosition": "Citatiepositie",
+    "kpiCitationPositionSub": "Gemiddelde plaats van uw site tussen de bronnen, over {count, plural, one {# citerend antwoord} other {# citerende antwoorden}}",
+    "kpiCitationPositionNone": "Geen enkel antwoord citeerde uw site in deze periode",
+    "kpiCitationPositionPrevious": "Vorige periode: #{position}",
+    "kpiCitationPositionPlatform": "{platform}: #{position} ({count, plural, one {# antwoord} other {# antwoorden}})",
     "summary": {
       "label": "Samenvatting",
       "citations": "{count, plural, one {<b>#</b> citaat} other {<b>#</b> citaten}} over {results, plural, one {# gevolgd resultaat} other {# gevolgde resultaten}}",
@@ -21214,6 +21374,72 @@
         "channelEmpty": "Geen {channel}-berichten geciteerd met deze filters",
         "pagesEmpty": "Geen {channel}-profielen of -pagina's geciteerd met deze filters",
         "communitiesEmpty": "Geen Reddit-community geciteerd met deze filters"
+      }
+    },
+    "decay": {
+      "tab": "Daling",
+      "readError": "De citatiedaling kon niet worden geladen",
+      "filter": {
+        "all": "Alle pagina's",
+        "you": "Eigen",
+        "competitor": "Concurrenten"
+      },
+      "owner": {
+        "you": "Eigen",
+        "competitor": "Concurrent",
+        "other": "Derde partij"
+      },
+      "status": {
+        "stopped": "Gestopt",
+        "fading": "Dalend"
+      },
+      "summary": "{pages, plural, one {# pagina verloor} other {# pagina's verloren}} citaties · {yours} eigen · {lost, plural, one {# citatie} other {# citaties}} minder per week",
+      "summaryNone": "Geen pagina verloor citaties",
+      "method": "Een pagina verschijnt als haar citaties met de helft of meer zijn gedaald ten opzichte van haar beste week in de periode. Die week heeft minstens 5 citaties op 3 dagen nodig. Citaties worden per antwoord vergeleken, dus minder prompts of een gemiste run tellen niet als daling, en dagen zonder trackingrun worden overgeslagen. Pagina's die pas in de laatste 14 trackingdagen voor het eerst werden geciteerd, zijn nieuw en worden niet beoordeeld. Gestopt: niet geciteerd in de laatste 7 trackingdagen. Gelezen uit de citaties die Ansvisor al opslaat.",
+      "window": {
+        "widened": "De laatste 28 dagen: een kortere periode is te kort om een daling te zien.",
+        "capped": "De laatste 90 dagen."
+      },
+      "promptFilter": "Daling kijkt naar alle prompts",
+      "promptFilterBody": "Haal het promptfilter weg om te zien welke pagina's citaties verloren.",
+      "notEnoughDays": "Nog niet genoeg trackingdagen",
+      "notEnoughDaysBody": "Daling vergelijkt twee weken tracking. Kijk opnieuw na 14 dagen tracking of kies een langere periode.",
+      "empty": "Geen pagina verloor citaties in deze periode",
+      "emptyBody": "Elke pagina die AI in een week minstens 5 keer citeerde, wordt nog op minstens de helft van dat tempo geciteerd. Probeer 90 dagen om verder terug te kijken.",
+      "columns": {
+        "page": "Pagina",
+        "peak": "Piek",
+        "lastCited": "Laatst geciteerd",
+        "daily": "Laatste 30 dagen",
+        "decline": "Daling",
+        "status": "Status"
+      },
+      "peakWeek": "{count} die week",
+      "daysAgo": "{count, plural, =0 {vandaag} one {# dag geleden} other {# dagen geleden}}",
+      "inDays": "{count, plural, =0 {dezelfde dag} one {in # dag} other {in # dagen}}",
+      "overDays": "{count, plural, one {over # dag} other {over # dagen}}",
+      "openPage": "Pagina openen",
+      "drawer": {
+        "label": "Paginadetails",
+        "peak": "Piek · {count} die week",
+        "lastCited": "Laatst geciteerd · {count, plural, =0 {vandaag} one {# dag geleden} other {# dagen geleden}}",
+        "declineIn": "Daling · {count, plural, =0 {dezelfde dag} one {in # dag} other {in # dagen}}",
+        "declineOver": "Daling · {count, plural, one {over # dag} other {over # dagen}}",
+        "chart": "Citaties per dag, laatste {days} dagen. De piek is donker; een dag zonder run is gestreept.",
+        "whereTitle": "Waar het stopte",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# platform} other {# platforms}} · nog geciteerd op {still}",
+        "readError": "Kon niet laden waar de pagina stopte",
+        "whereEmpty": "Geen antwoord in deze periode citeerde deze pagina.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Platform",
+          "lastCited": "Laatst geciteerd",
+          "beforeNow": "Eerder → laatste 7 dagen",
+          "instead": "Nu daar geciteerd"
+        },
+        "stillCited": "Nog geciteerd",
+        "noneCited": "Geen bron geciteerd",
+        "close": "Sluiten"
       }
     }
   },
@@ -24901,8 +25127,6 @@
       },
       "step2": {
         "nationwide": "Landelijk (geen staat)",
-        "title": "Selecteer uw doelmarkt",
-        "subtitle": "Kies de regio en taal die uw doelgroep gebruikt. Dit helpt ons nauwkeurigere gegevens over AI-zichtbaarheid te leveren.",
         "region": "Regio",
         "state": "Staat/provincie (optioneel)",
         "stateHint": "Stem AI-antwoorden af op deze regio. Laat leeg voor landelijke resultaten.",
@@ -26516,5 +26740,172 @@
     "openCatalog": "Catalogus openen",
     "failedTitle": "Import van productcatalogus mislukt",
     "failedBody": "De catalogus kon niet worden gelezen. Open de catalogus om te zien waarom."
+  },
+  "dashboards": {
+    "title": "Dashboards",
+    "description": "Breng de cijfers waarover u rapporteert samen op één plek, met de kaarten die u al gebruikt.",
+    "dashboard": "Dashboard",
+    "new": "Nieuw dashboard",
+    "range": "Periode",
+    "ranges": {
+      "7d": "7 d",
+      "30d": "30 d",
+      "90d": "90 d",
+      "12m": "12 maanden"
+    },
+    "rangePhrase": {
+      "7d": "afgelopen 7 dagen",
+      "30d": "afgelopen 30 dagen",
+      "90d": "afgelopen 90 dagen",
+      "12m": "afgelopen 12 maanden"
+    },
+    "filters": {
+      "topic": "Onderwerp",
+      "allTopics": "Alle onderwerpen",
+      "region": "Locatie",
+      "allRegions": "Alle locaties",
+      "platform": "AI-platform",
+      "allPlatforms": "Alle platforms"
+    },
+    "visibility": {
+      "private": "Alleen u",
+      "team": "Gedeeld met het team"
+    },
+    "empty": {
+      "title": "Breng de cijfers waarover u rapporteert samen op één plek",
+      "body": "Elke widget is een kaart uit Zichtbaarheid, Citaties, Vermeldingen of AI-verkeer, met dezelfde cijfers. Begin met een sjabloon.",
+      "templates": "Beginnen met een sjabloon"
+    },
+    "noWidgets": "Dit dashboard heeft nog geen widgets.",
+    "templates": {
+      "board": {
+        "name": "Wekelijks directierapport",
+        "description": "KPI's, zichtbaarheidstrend, share of voice, topdomeinen, AI-verkeer"
+      },
+      "competitors": {
+        "name": "Concurrenten volgen",
+        "description": "Zichtbaarheidstrend, share of voice, verdeling per platform"
+      },
+      "sources": {
+        "name": "Bronnen en vermeldingen",
+        "description": "Meest geciteerde domeinen, vermeldingstrend, AI-verkeer"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "Zichtbaarheidstrend",
+      "share-of-voice": "Share of voice",
+      "platform-breakdown": "Verdeling per platform",
+      "cited-domains": "Meest geciteerde domeinen",
+      "mentions-trend": "Vermeldingstrend",
+      "ai-traffic": "AI-verkeer",
+      "note": "Notitie"
+    },
+    "widget": {
+      "loadFailed": "Deze widget kon niet laden.",
+      "retry": "Opnieuw proberen",
+      "noCompetitors": "Voeg concurrenten toe om de share of voice te vergelijken.",
+      "noData": "Nog geen gegevens voor deze periode.",
+      "noTraffic": "Nog geen AI-bezoeken in deze periode."
+    },
+    "errors": {
+      "limit": "Een merk kan maximaal 10 dashboards hebben.",
+      "createFailed": "Het dashboard kon niet worden gemaakt. Probeer het opnieuw.",
+      "nameRequired": "Geef het dashboard een naam.",
+      "conflict": "Iemand heeft dit dashboard opgeslagen terwijl u het bewerkte. Laad opnieuw om die versie te zien.",
+      "forbidden": "U kunt dit dashboard niet wijzigen.",
+      "saveFailed": "Het dashboard kon niet worden opgeslagen. Probeer het opnieuw.",
+      "deleteFailed": "Het dashboard kon niet worden verwijderd. Probeer het opnieuw."
+    },
+    "blank": {
+      "name": "Leeg dashboard",
+      "description": "Begin leeg en voeg de widgets toe die u wilt"
+    },
+    "edit": {
+      "start": "Bewerken",
+      "name": "Naam van het dashboard",
+      "add": "Widget toevoegen",
+      "hint": "Sleep een widget op een andere om hem te verplaatsen. De filters die nu zijn ingesteld, worden als standaard van dit dashboard opgeslagen.",
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "empty": "Voeg een widget toe om te beginnen.",
+      "moveEarlier": "{widget} naar voren",
+      "moveLater": "{widget} naar achteren",
+      "size": "Grootte van {widget}",
+      "settings": "Instellingen van {widget}",
+      "remove": "{widget} verwijderen"
+    },
+    "sizes": {
+      "third": "Een derde",
+      "half": "Half",
+      "twoThirds": "Twee derde",
+      "full": "Volledige breedte"
+    },
+    "settings": {
+      "title": "Instellingen: {widget}",
+      "description": "Wijzigingen gelden zodra u het dashboard opslaat.",
+      "widgetTitle": "Titel",
+      "text": "Tekst",
+      "range": "Periode",
+      "followDashboard": "Het dashboard volgen",
+      "metric": "Statistiek",
+      "scope": "Bronnen",
+      "rows": "Rijen",
+      "apply": "Toepassen"
+    },
+    "scopes": {
+      "all": "Alle bronnen",
+      "own": "Uw site",
+      "competitors": "Concurrenten",
+      "third_party": "Sites van derden"
+    },
+    "widgetHelp": {
+      "kpi": "Eén cijfer uit het Zichtbaarheidsoverzicht",
+      "visibility-trend": "Uw score in de tijd, met concurrenten",
+      "share-of-voice": "U tegenover uw concurrenten",
+      "platform-breakdown": "Uw cijfers per AI-platform",
+      "cited-domains": "De sites die AI-antwoorden het vaakst citeren",
+      "mentions-trend": "Antwoorden die uw merk noemen, in de tijd",
+      "ai-traffic": "Bezoeken aan uw site vanaf AI-platforms",
+      "note": "Een korte eigen notitie"
+    },
+    "csv": {
+      "download": "{widget} downloaden als CSV"
+    },
+    "menu": "Meer voor {name}",
+    "delete": {
+      "action": "Dashboard verwijderen",
+      "title": "“{name}” verwijderen?",
+      "body": "Het dashboard en de indeling worden verwijderd voor iedereen die het ziet. Uw gegevens blijven zoals ze zijn."
+    },
+    "saved": "Dashboard opgeslagen",
+    "deleted": "Dashboard verwijderd",
+    "reload": "Opnieuw laden",
+    "public": {
+      "metaTitle": "Gedeeld dashboard",
+      "unavailableTitle": "Deze dashboardlink werkt niet",
+      "unavailableBody": "Hij is misschien verlopen of uitgeschakeld. Vraag degene die hem stuurde om een nieuwe link.",
+      "failedTitle": "Dit dashboard kon niet worden geopend",
+      "failedBody": "Er ging iets mis aan onze kant. Probeer het over een paar minuten opnieuw.",
+      "byAnsvisor": "Dashboard gemaakt met Ansvisor"
+    },
+    "share": {
+      "open": "Openbare link",
+      "title": "Een openbare link delen",
+      "description": "Iedereen met de link ziet dit dashboard met actuele gegevens, zonder in te loggen, tot de link verloopt of u hem uitschakelt. Verder ziet diegene niets van uw werkruimte.",
+      "ranges": "Periodes die de kijker kan kiezen",
+      "opensOn": "Opent op",
+      "allowCsv": "CSV-downloads toestaan",
+      "links": "Links naar dit dashboard",
+      "notAllowed": "Alleen beheerders en managers met toegang tot dit merk kunnen de dashboards ervan delen.",
+      "summary": "Periodes: {ranges}",
+      "csvOn": "CSV toegestaan"
+    },
+    "team": {
+      "share": "Delen met team",
+      "makePrivate": "Privé maken",
+      "shared": "Gedeeld met uw team",
+      "private": "Alleen u ziet dit dashboard nu"
+    }
   }
 }

@@ -101,13 +101,25 @@ export interface ChatGptFollowUpSuggestionSourceData {
   answers: number;
 }
 
+/**
+ * A prompt written for a group of a keyword import's keywords (#3645): the
+ * group, by its key and its name, and the keywords the prompt covers.
+ */
+export interface KeywordImportSuggestionSourceData {
+  group: string;
+  groupLabel: string;
+  keywords: string[];
+  coversMore: number;
+}
+
 export type SuggestionSourceData =
   | GscSuggestionSourceData
   | GaSuggestionSourceData
   | CatalogSuggestionSourceData
   | CatalogProductSuggestionSourceData
   | BusinessHubSuggestionSourceData
-  | ChatGptFollowUpSuggestionSourceData;
+  | ChatGptFollowUpSuggestionSourceData
+  | KeywordImportSuggestionSourceData;
 
 export type PromptSuggestionSource =
   | 'llm'
@@ -116,7 +128,8 @@ export type PromptSuggestionSource =
   | 'ga'
   | 'catalog'
   | 'business_hub'
-  | 'chatgpt';
+  | 'chatgpt'
+  | 'keyword_import';
 
 interface SourceCarrier {
   source: PromptSuggestionSource;
@@ -179,6 +192,27 @@ export function businessHubSourceData(s: SourceCarrier): BusinessHubSuggestionSo
  */
 export function fromBusinessHub(s: SourceCarrier): boolean {
   return s.source === 'business_hub';
+}
+
+/** A prompt written for a keyword import's group (#3645). */
+export function keywordImportSourceData(
+  s: SourceCarrier,
+): KeywordImportSuggestionSourceData | null {
+  return s.source === 'keyword_import' &&
+    s.sourceData &&
+    'groupLabel' in s.sourceData &&
+    typeof s.sourceData.groupLabel === 'string' &&
+    Array.isArray((s.sourceData as KeywordImportSuggestionSourceData).keywords)
+    ? (s.sourceData as KeywordImportSuggestionSourceData)
+    : null;
+}
+
+/**
+ * From a keyword import: Prompt Suggestions' "Keyword import" filter. By its
+ * source alone, like Business Hub's.
+ */
+export function fromKeywordImport(s: SourceCarrier): boolean {
+  return s.source === 'keyword_import';
 }
 
 /** A prompt written from a follow-up question ChatGPT suggested (#3530). */

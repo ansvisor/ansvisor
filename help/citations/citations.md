@@ -1,8 +1,8 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
-synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
+keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
 updated: 2026-12-23
 last_checked: 2026-12-23
@@ -30,11 +30,12 @@ Under the filters, one line on a dark card, as on Mentions, sums up the tab: the
 
 ## Summary cards
 
-Three cards sit at the top of the tab:
+Four cards sit at the top of the tab:
 
 - **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.
 - **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.
 - **Avg citations per result**: the number of links per AI answer.
+- **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice.
 
 ## Source classes
 
@@ -58,7 +59,7 @@ This card lists the main forums and review sites of each market your answers wer
 
 ## Top Sources and the source choice
 
-The **Top Sources** card has six tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube** and **Social**. It opens on **URLs**.
+The **Top Sources** card has seven tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social** and **Decay**. It opens on **URLs**.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 
@@ -117,6 +118,26 @@ The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. 
 
 It follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube.
 
+## The Decay tab
+
+The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:
+
+- **Peak**: the day the page was cited most, and its citations that week.
+- **Last cited**: the last day an answer cited it.
+- **Last 30 days**: its daily citations; a dashed day had no tracking run.
+- **Decline**: how far it fell from its best week, and in how many days.
+- **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.
+
+A page counts after 5 citations on 3 days in a week. Citations are compared per answer, so fewer prompts don't count as a fall. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days.
+
+## A decaying page's details
+
+Click a row on the **Decay** tab to open the page's details: its peak, last citation and decline, and its daily citations over the last 30 days.
+
+**Where it stopped** lists each prompt and platform whose answers cited the page, with the last day they did and its citations before and in the last 7 days. Where answers stopped citing it, **Cited there now** shows the page those answers cite most since, marked as yours, a competitor's or a third party's. **Still cited** means it was cited there in the last 7 days.
+
+It reads the citations Ansvisor already stores.
+
 ## The Social tab
 
 The **Social** tab puts the social and community channels AI answers cite side by side: Reddit, LinkedIn, TikTok, Instagram, Quora, Medium, X, Facebook, YouTube, and the other forums and social sites as **Other communities**. **Channels** shows each one's citations, the answers citing it, a 30-day trend, and its share: of the answers citing it, how many name you and your top competitors. The share needs whole days, so it's hidden for a single prompt.
@@ -138,7 +159,7 @@ Beside the source buttons, the search box narrows the Domains and URLs tables to
 - **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.
 - **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.
 - **YouTube**: each video with its id, address, title, citations, answers, platforms and every cited address of it; or, on **Channels & pages**, each page with its channel.
-- **Social**: the view on screen: the channels with their trend and share, a channel's posts with every cited address, Reddit's communities, or a channel's pages.
+- **Social**: the view on screen: the channels, a channel's posts, Reddit's communities or its pages.
 
 ## Source types
 

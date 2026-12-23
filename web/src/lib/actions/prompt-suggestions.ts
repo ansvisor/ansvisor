@@ -53,6 +53,8 @@ export interface PromptSuggestion {
    * (00608); null or absent for one written without.
    */
   funnelStage?: FunnelStage | null;
+  /** The keyword import that wrote it (#3645); null or absent for any other. */
+  keywordImportId?: string | null;
   status: 'new' | 'added' | 'dismissed';
   generatedAt: string;
   expiresAt: string;
@@ -70,6 +72,7 @@ interface SuggestionRow {
   source: PromptSuggestionSource;
   source_data: SuggestionSourceData | null;
   funnel_stage?: string | null;
+  keyword_import_id?: string | null;
   status: 'new' | 'added' | 'dismissed';
   generated_at: string;
   expires_at: string;
@@ -88,6 +91,7 @@ function mapRow(row: SuggestionRow): PromptSuggestion {
     source: row.source,
     sourceData: row.source_data ?? null,
     funnelStage: parseFunnelStage(row.funnel_stage) ?? null,
+    keywordImportId: row.keyword_import_id ?? null,
     status: row.status,
     generatedAt: row.generated_at,
     expiresAt: row.expires_at,
