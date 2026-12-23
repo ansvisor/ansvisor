@@ -6240,7 +6240,8 @@
       "execute_off": "管理员已针对经理关闭了{group, select, publishing {发布} email_outreach {邮件与外联} code_prs {拉取请求} other {信息流推送}}功能。",
       "plan_locked": "这需要 {needs} 方案。您当前使用的是 {current}。",
       "plan_locked_trial": "试用期不包含此功能。需要升级至 {needs} 方案。",
-      "forbidden_role": "您的角色是 {roleName}，{rolePlural}无法执行此操作。"
+      "forbidden_role": "您的角色是 {roleName}，{rolePlural}无法执行此操作。",
+      "forbidden_permission": "你在此工作区的自定义角色不包含此操作。"
     },
     "rolesPlural": {
       "admin": "管理员",
@@ -8478,6 +8479,7 @@
         "policy_never": "已由管理员关闭",
         "plan_locked": "需要其他方案",
         "forbidden_role": "角色无权限",
+        "forbidden_permission": "自定义角色不允许",
         "execute_off": "对经理已关闭",
         "no_access": "无访问权限"
       },

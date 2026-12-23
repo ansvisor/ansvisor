@@ -6277,7 +6277,8 @@
       "execute_off": "قام مسؤول بتعطيل {group, select, publishing {النشر} email_outreach {البريد الإلكتروني والتواصل} code_prs {طلبات السحب} other {تحديثات الخلاصات}} للمديرين.",
       "plan_locked": "يتطلب هذا خطة {needs}. أنت حالياً على خطة {current}.",
       "plan_locked_trial": "هذه الميزة غير متوفرة في الفترة التجريبية. وتتطلب خطة {needs}.",
-      "forbidden_role": "دورك هو {roleName}، ولا يمكن لـ {rolePlural} القيام بذلك."
+      "forbidden_role": "دورك هو {roleName}، ولا يمكن لـ {rolePlural} القيام بذلك.",
+      "forbidden_permission": "دورك المخصص في مساحة العمل هذه لا يشمل هذا الإجراء."
     },
     "rolesPlural": {
       "admin": "المسؤولون",
@@ -8515,6 +8516,7 @@
         "policy_never": "تم إيقافه بواسطة مسؤول",
         "plan_locked": "يتطلب خطة أخرى",
         "forbidden_role": "الدور لا يسمح بذلك",
+        "forbidden_permission": "الدور المخصص لا يسمح بذلك",
         "execute_off": "معطّل للمديرين",
         "no_access": "لا يوجد وصول"
       },

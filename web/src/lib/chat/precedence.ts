@@ -1,3 +1,5 @@
+import type { Permission } from '@/lib/permissions';
+import { toolPermission } from './registry/tool-permission';
 import type { TeamRole } from '@/components/providers/role-provider';
 import type { PlanId } from '@/config/plans';
 import type { BrandAccess } from '@/lib/brand-access';
@@ -163,6 +165,11 @@ export interface PrecedenceContext {
   organizationId: string;
   /** Read for this call: never a role kept from earlier in the run (§4 "Role change mid-run"). */
   role: TeamRole;
+  /**
+   * The person's custom role's permissions (00670), read live; null or absent
+   * without one, when the role is the whole answer.
+   */
+  permissions?: readonly Permission[] | null;
   plan: PlanFacts;
   settings: ChatSettings;
   /** The mode the run is in, as the person picked it. */
@@ -287,6 +294,8 @@ export type ToolDenial =
   | { code: 'plan_locked'; needs: PlanId }
   /** roles: the ones that may call it. */
   | { code: 'forbidden_role'; role: TeamRole; roles: TeamRole[] }
+  /** The person's custom role (00670) lacks the permission the tool needs (toolPermission). */
+  | { code: 'forbidden_permission'; permission: Permission }
   | { code: 'execute_off'; group: ExecuteGroup };
 
 /** Why a WRITE stops at a card: the first step that kept it from running by itself. */
@@ -443,9 +452,13 @@ function decide(
     );
   }
 
-  // 3. The live role.
+  // 3. The live role, and a custom role's permission (00670): it only narrows the role.
   if (!roleAllowed(tool, ctx.role)) {
     return deny({ code: 'forbidden_role', role: ctx.role, roles: allowedRoles(tool) });
+  }
+  const permission = toolPermission(tool);
+  if (permission && ctx.permissions && !ctx.permissions.includes(permission)) {
+    return deny({ code: 'forbidden_permission', permission });
   }
 
   if (tool.class === 'read') return { kind: 'run', via: 'read' };

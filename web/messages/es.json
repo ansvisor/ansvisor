@@ -6296,7 +6296,8 @@
       "execute_off": "Un Administrador ha desactivado {group, select, publishing {la publicación} email_outreach {el correo electrónico y el alcance} code_prs {las solicitudes de extracción} other {el envío de feeds}} para los Gestores.",
       "plan_locked": "Esto requiere el plan {needs}. Actualmente está en {current}.",
       "plan_locked_trial": "Esto no está incluido en la prueba. Requiere el plan {needs}.",
-      "forbidden_role": "Su rol es {roleName}, y los {rolePlural} no pueden hacer esto."
+      "forbidden_role": "Su rol es {roleName}, y los {rolePlural} no pueden hacer esto.",
+      "forbidden_permission": "Tu rol personalizado en este espacio de trabajo no incluye esto."
     },
     "rolesPlural": {
       "admin": "Administradores",
@@ -8534,6 +8535,7 @@
         "policy_never": "Desactivado por un Administrador",
         "plan_locked": "Requiere otro plan",
         "forbidden_role": "El rol no lo permite",
+        "forbidden_permission": "El rol personalizado no lo permite",
         "execute_off": "Desactivado para Gestores",
         "no_access": "Sin acceso"
       },

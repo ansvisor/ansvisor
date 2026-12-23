@@ -6291,7 +6291,8 @@
       "execute_off": "管理者がマネージャーに対して{group, select, publishing {公開} email_outreach {メールとアウトリーチ} code_prs {プルリクエスト} other {フィードのプッシュ}}を無効にしました。",
       "plan_locked": "これには{needs}プランが必要です。現在は{current}プランです。",
       "plan_locked_trial": "これはトライアルには含まれていません。{needs}プランが必要です。",
-      "forbidden_role": "あなたのロールは{roleName}であり、{rolePlural}はこの操作を実行できません。"
+      "forbidden_role": "あなたのロールは{roleName}であり、{rolePlural}はこの操作を実行できません。",
+      "forbidden_permission": "このワークスペースでのあなたのカスタムロールには、この操作が含まれていません。"
     },
     "rolesPlural": {
       "admin": "管理者",
@@ -8529,6 +8530,7 @@
         "policy_never": "管理者により無効化されています",
         "plan_locked": "別プランが必要です",
         "forbidden_role": "ロールにより許可されていません",
+        "forbidden_permission": "カスタムロールでは許可されていません",
         "execute_off": "マネージャーは無効",
         "no_access": "アクセス権がありません"
       },

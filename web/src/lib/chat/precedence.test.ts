@@ -1647,3 +1647,39 @@ describe('Agent work (AC-011): the workspace caps what an agent run does without
     });
   });
 });
+
+// ─── Custom roles (00670) ───────────────────────────────────────────────────
+
+describe('a custom role, after the live role', () => {
+  const addPrompts = { ...ROWS.addPrompts, area: 'prompts' as const };
+  const editorRun = { ...ROWS.draft, area: 'content' as const };
+
+  it('refuses a call its permission is missing from, whatever the mode', () => {
+    for (const mode of ['ask_first', 'auto', 'full_auto'] as const) {
+      expect(
+        decideToolCall(addPrompts, ctx({ mode, permissions: ['view', 'drafts'] }), call()),
+      ).toEqual(deny({ code: 'forbidden_permission', permission: 'prompts' }));
+    }
+  });
+
+  it('decides a call it holds the permission for as the role would', () => {
+    expect(decideToolCall(addPrompts, ctx({ permissions: ['view', 'prompts'] }), call())).toEqual(
+      decideToolCall(addPrompts, ctx(), call()),
+    );
+    expect(decideToolCall(editorRun, ctx({ permissions: ['view', 'daily'] }), call())).toEqual(
+      decideToolCall(editorRun, ctx(), call()),
+    );
+  });
+
+  it('never widens the role: the role is refused first', () => {
+    expect(
+      decideToolCall(addPrompts, ctx({ role: 'analyst', permissions: ['view', 'daily'] }), call()),
+    ).toEqual(deny({ code: 'forbidden_role', role: 'analyst', roles: ['admin', 'manager'] }));
+  });
+
+  it('asks nothing of a read', () => {
+    expect(decideToolCall(ROWS.read, ctx({ permissions: ['view'] }), call())).toEqual(
+      decideToolCall(ROWS.read, ctx(), call()),
+    );
+  });
+});
