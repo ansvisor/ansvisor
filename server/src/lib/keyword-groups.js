@@ -92,6 +92,16 @@ export function keywordTokens(text) {
     .map(stem);
 }
 
+/** The model a keyword import's prompts are written with: the suggestions' own. */
+export const keywordImportModelId = () =>
+  process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
+
+/**
+ * A typical call: five groups' keywords, topics and tracked prompts read,
+ * and 25 prompts written with the keywords each covers (thinking included).
+ */
+export const KEYWORD_IMPORT_CALL = { inputTokens: 5_000, outputTokens: 3_000 };
+
 /**
  * How many prompts an import writes on the plan, in groups: the plan's
  * tracked prompts at most (Starter 50, Growth 250), 500 on a larger or

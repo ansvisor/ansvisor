@@ -32,6 +32,7 @@ import {
   callBatches,
   groupKeywords,
   importCaps,
+  keywordImportModelId,
   nextGroups,
 } from './keyword-groups.js';
 
@@ -48,7 +49,7 @@ const INSERT_PAGE = 500;
 /** A round's hold that older is no round (a server that stopped mid-round). */
 export const STALE_WORK_MS = 15 * 60 * 1000;
 
-const modelId = () => process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
+const modelId = keywordImportModelId;
 
 /** The model's answer for one call: each group's topic and prompts. */
 export function batchSchema(promptsPerGroup) {
