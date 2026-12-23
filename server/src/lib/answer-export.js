@@ -38,11 +38,12 @@ export const CSV_HEADERS = [
   'citation_urls',
   'competitor_mentions',
   'response',
+  'citation_position',
 ];
 
 /** The answer's columns read from prompt_results, page by page. */
 export const RESULT_COLUMNS =
-  'id, created_at, prompt_id, platform, model_used, region, mention_count, citation_count, visibility_score, sentiment, response, citations, competitor_mentions';
+  'id, created_at, prompt_id, platform, model_used, region, mention_count, citation_count, citation_position, visibility_score, sentiment, response, citations, competitor_mentions';
 
 /** Each UTC day from `from` to `to`, both included, as YYYY-MM-DD. */
 export function exportDays(from, to) {
@@ -117,6 +118,8 @@ export function exportRecord(row, prompt, run = 1) {
     run,
     mention_count: row.mention_count ?? 0,
     citation_count: row.citation_count ?? 0,
+    // Where the brand's site ranks among the answer's sources (#3646); empty when not cited.
+    citation_position: row.citation_position ?? null,
     visibility_score: row.visibility_score ?? 0,
     sentiment: row.sentiment ?? '',
     response: row.response ?? '',

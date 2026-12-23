@@ -195,6 +195,56 @@ export function countOwnDomainCitations(citations, brandDomains) {
 }
 
 /**
+ * A source's identity within one answer: the same page cited twice (a
+ * provider repeats a URL for each passage it supports) is one source. Host
+ * without "www.", lowercased; path, query kept; the fragment and a trailing
+ * slash dropped.
+ */
+function sourceKey(rawUrl) {
+  const url = String(rawUrl).trim();
+  try {
+    const parsed = new URL(url);
+    let host = parsed.hostname.toLowerCase();
+    if (host.startsWith('www.')) host = host.slice(4);
+    const path = parsed.pathname.replace(/\/+$/, '');
+    return `${host}${path}${parsed.search}`;
+  } catch {
+    return url
+      .toLowerCase()
+      .replace(/^(?:https?:\/\/)?(?:www\.)?/, '')
+      .replace(/#.*$/, '')
+      .replace(/\/+$/, '');
+  }
+}
+
+/**
+ * Citation position (#3646): where the brand's own site first appears among
+ * an answer's sources, 1 being the first source shown. Sources are counted in
+ * the provider's order (the stored array), each distinct page once: a page
+ * repeated further down keeps its first place and doesn't push the ones after
+ * it back. Entries with no URL are not sources. Of several pages on the
+ * brand's domains, the first one counts. Null when the answer cites none of
+ * them, so it is set exactly when citation_count is above 0 (the same
+ * ownDomainMatcher decides both).
+ */
+export function ownCitationPosition(citations, brandDomains) {
+  if (!Array.isArray(citations) || citations.length === 0) return null;
+  const isOwn = ownDomainMatcher(brandDomains);
+  const seen = new Set();
+  let rank = 0;
+  for (const cite of citations) {
+    const url = typeof cite?.url === 'string' ? cite.url.trim() : '';
+    if (!url) continue;
+    const key = sourceKey(url);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rank += 1;
+    if (isOwn(url)) return rank;
+  }
+  return null;
+}
+
+/**
  * Count how many times the brand (any of its names or domains) is mentioned
  * in an AI response. URL-stripped to avoid double-counting citations.
  * Used to short-circuit sentiment analysis when the brand isn't mentioned.
@@ -340,7 +390,7 @@ export function computeMentionPosition(text, brand, competitors = []) {
  * @param {{ brandName: string, domains: string[], aliases?: string[] }} brand - aliases: its other names (00575), matched as its name, as is the name without a bracketed note
  * @param {'positive'|'neutral'|'negative'} sentiment - AI-analyzed sentiment
  * @param {Array<{ id: string, name: string, domain: string, aliases?: string[], aliasDomains?: string[] }>} [competitors] - Optional competitor list; aliases and aliasDomains are the names and domains merged into it (00543), matched as its own
- * @returns {{ mentionCount: number, citationCount: number, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number }}
+ * @returns {{ mentionCount: number, citationCount: number, citationPosition: number | null, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number }}
  */
 export function parseResponse(response, brand, sentiment = 'neutral', competitors = []) {
   const { text, citations } = response;
@@ -351,6 +401,8 @@ export function parseResponse(response, brand, sentiment = 'neutral', competitor
 
   // --- Brand citation count (hostname-based, see countOwnDomainCitations) ---
   const citationCount = countOwnDomainCitations(citations, brand.domains);
+  // --- Where the brand's first source sits among the answer's (#3646) ---
+  const citationPosition = ownCitationPosition(citations, brand.domains);
 
   // --- Visibility Score (0-100) ---
   const visibilityScore = computeVisibilityScore({
@@ -407,6 +459,7 @@ export function parseResponse(response, brand, sentiment = 'neutral', competitor
   return {
     mentionCount,
     citationCount,
+    citationPosition,
     sentiment,
     visibilityScore,
     competitorMentions,
