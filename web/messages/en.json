@@ -159,7 +159,8 @@
     "limit_check_failed": "Couldn't check your plan's prompt locations. Try again.",
     "too_many_prompts": "Import at most {max, number} prompts at a time.",
     "platforms_not_in_plan": "{platforms} {count, plural, one {isn't} other {aren't}} in your plan. Add platform slots in Settings › Billing.",
-    "daily_runs_not_allowed": "{max, plural, one {Your workspace's prompts run once a day. Contact us to run them more often.} other {Your workspace's prompts can run at most # times a day.}}"
+    "daily_runs_not_allowed": "{max, plural, one {Your workspace's prompts run once a day. Contact us to run them more often.} other {Your workspace's prompts can run at most # times a day.}}",
+    "weekly_not_allowed": "Your plan doesn't include weekly tracking. Upgrade to Growth to run prompts weekly."
   },
   "aiUsage": {
     "meter": {
@@ -605,7 +606,7 @@
       "changeTags": "Changing tags needs a plan",
       "removeTags": "Removing tags needs a plan",
       "addActions": "Adding actions needs a plan",
-      "setDailyRuns": "Changing runs a day needs a plan"
+      "setFrequency": "Changing the frequency needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -19293,7 +19294,7 @@
         "runs": "Runs",
         "added": "Added",
         "lastRun": "Last run",
-        "perDay": "Per day"
+        "perDay": "Frequency"
       },
       "picker": {
         "button": "Columns · {count}",
@@ -19337,7 +19338,7 @@
         "lastRun": "When this prompt was last checked.",
         "prompt": "What people ask AI.",
         "topic": "The subject people ask AI about.",
-        "perDay": "How many times a day this prompt is asked on each platform. Each run counts its locations once on your plan."
+        "perDay": "How often this prompt is asked on each platform: daily, more than once a day, or weekly on one day. A weekly prompt counts 1/5 of its locations on your plan."
       },
       "runsCell": {
         "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
@@ -19884,7 +19885,9 @@
         "viewAll": "View all {total}"
       },
       "dailyRuns": "{count}× a day",
-      "dailyRunsTitle": "Asked {count} times a day on each platform. Visibility shows the day's average."
+      "dailyRunsTitle": "Asked {count} times a day on each platform. Visibility shows the day's average.",
+      "weekly": "Weekly · {day}",
+      "weeklyTitle": "Asked once a week on each platform. Charts keep its latest answer until the next run."
     },
     "outcomes": {
       "volumes": {
@@ -19995,6 +19998,7 @@
       "label": "Actions for {prompt}",
       "pause": "Pause tracking",
       "resume": "Resume tracking",
+      "frequency": "Frequency…",
       "improve": "Improve position…",
       "openSuggestion": "Open content suggestion",
       "suggesting": "Writing a suggestion…",
@@ -20097,23 +20101,37 @@
       "share": "Share:"
     },
     "dailyRuns": {
-      "title": "Runs a day",
-      "lead": "How many times a day the selected prompts are asked on each platform. Visibility shows the day's average across runs.",
       "selected": "{count, plural, one {# prompt selected} other {# prompts selected}}",
       "times": "{count, plural, one {Once a day} other {# times a day}}",
       "default": "Default",
       "zone": "Approximate start times in {zone}.",
       "utc": "Approximate start times in UTC.",
       "usage": "Prompt locations",
-      "usageTip": "Each run counts a prompt's locations once on your plan. Paused prompts don't count until they are resumed.",
       "usageLine": "{before} → {after} of {max}",
       "over": "That's more than your plan's prompt locations. Pick fewer runs or pause some prompts.",
-      "saved": "{count, plural, one {# prompt now runs} other {# prompts now run}} {runs, plural, one {once a day} other {# times a day}}.",
-      "saveFailed": "Couldn't change the runs a day. Try again.",
       "cancel": "Cancel",
-      "save": "Save",
-      "cell": "{count}×",
-      "bulkButton": "Runs a day"
+      "save": "Save"
+    },
+    "frequency": {
+      "title": "Tracking frequency",
+      "lead": "How often the selected prompts are asked on each platform. Weekly prompts let your plan cover many more prompts.",
+      "leadDaily": "How many times a day the selected prompts are asked on each platform. Visibility shows the day's average across runs.",
+      "daily": "Daily",
+      "dailyHint": "every day · about {time}",
+      "weekly": "Weekly",
+      "weeklyHint": "once a week · about {time} on",
+      "weight": "counts 1/{divisor}",
+      "day": "Day of the week",
+      "carry": "Charts keep a weekly prompt's latest answer until its next run.",
+      "usageTip": "A daily prompt counts its locations once for each run on your plan; a weekly prompt counts 1/{divisor} of them. Paused prompts don't count until they are resumed.",
+      "frees": "Frees {freed} · room for {daily} more daily or {weekly} more weekly prompts.",
+      "savedDaily": "{count, plural, one {# prompt now runs} other {# prompts now run}} {runs, plural, one {daily} other {# times a day}}.",
+      "savedWeekly": "{count, plural, one {# prompt now runs} other {# prompts now run}} weekly, on {day}.",
+      "saveFailed": "Couldn't change how often these prompts run. Try again.",
+      "bulkButton": "Frequency",
+      "cellDaily": "{count, plural, one {Daily} other {#× a day}}",
+      "cellWeekly": "Weekly · {day}",
+      "next": "Next {day}"
     }
   },
   "promptDemand": {
