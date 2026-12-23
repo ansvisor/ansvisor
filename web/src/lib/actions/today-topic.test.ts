@@ -341,10 +341,12 @@ describe('trackTopicPrompts', () => {
       { ideaId: null, text: 'is decaf coffee safe' },
     ]);
     expect(result).toEqual({ ok: true, added: 1, waiting: 1 });
-    expect(fns.addTopicPrompts).toHaveBeenCalledWith('b1', 'topic-1', [
-      'decaf idea p1',
-      'is decaf coffee safe',
-    ]);
+    expect(fns.addTopicPrompts).toHaveBeenCalledWith(
+      'b1',
+      'topic-1',
+      ['decaf idea p1', 'is decaf coffee safe'],
+      undefined,
+    );
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/api\/prompts\/suggestions\/p1\/accept$/);

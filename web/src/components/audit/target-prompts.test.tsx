@@ -211,7 +211,12 @@ describe('TargetPromptsSection', () => {
     trackSuggestionForPage.mockResolvedValue({ promptId: 'p7' });
     await render();
     await click(container.querySelectorAll('tbody')[1].querySelector('button')!);
-    expect(trackSuggestionForPage).toHaveBeenCalledExactlyOnceWith(BRAND, AUDIT, 's1');
+    expect(trackSuggestionForPage).toHaveBeenCalledExactlyOnceWith(
+      BRAND,
+      AUDIT,
+      's1',
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(toast.success).toHaveBeenCalledWith('Tracked and linked to this page.');
     expect(getAuditTargetPrompts).toHaveBeenCalledTimes(2);
   });

@@ -178,7 +178,12 @@ describe('addIdeaWithPrompts', () => {
     });
     expect(fns.assertWritable).toHaveBeenCalledWith({ brandId: 'b1' });
     expect(fns.createTopic).toHaveBeenCalledWith('b1', 'School uniforms');
-    expect(fns.addTopicPrompts).toHaveBeenCalledWith('b1', 'topic-new', fivePrompts.slice(0, 2));
+    expect(fns.addTopicPrompts).toHaveBeenCalledWith(
+      'b1',
+      'topic-new',
+      fivePrompts.slice(0, 2),
+      undefined,
+    );
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/api\/topics\/suggestions\/s1\/accept$/);
     expect(JSON.parse(init.body)).toEqual({ topicId: 'topic-new' });
@@ -193,7 +198,12 @@ describe('addIdeaWithPrompts', () => {
 
     expect(result).toMatchObject({ ok: true, topic: { id: 'topic-old' } });
     expect(fns.createTopic).not.toHaveBeenCalled();
-    expect(fns.addTopicPrompts).toHaveBeenCalledWith('b1', 'topic-old', [fivePrompts[0]]);
+    expect(fns.addTopicPrompts).toHaveBeenCalledWith(
+      'b1',
+      'topic-old',
+      [fivePrompts[0]],
+      undefined,
+    );
   });
 
   it('takes the topic back when the prompts are not added: both or neither', async () => {

@@ -558,8 +558,16 @@ describe('PlaybookPage', () => {
       '30 prompt suggestions ready',
     );
     await click(add);
-    expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(1, ids.slice(0, 25));
-    expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(2, ids.slice(25));
+    expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(
+      1,
+      ids.slice(0, 25),
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
+    expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(
+      2,
+      ids.slice(25),
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(toast.success).toHaveBeenCalledWith('30 prompts added');
     expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
     // None left: back to the link.

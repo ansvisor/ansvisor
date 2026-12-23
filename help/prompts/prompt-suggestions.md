@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [pick pages, site pages, catalog only, picked items, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions]
+keywords: [track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions]
 plan: all
 updated: 2026-12-23
@@ -154,6 +154,12 @@ Each new suggestion wears its stage; **All stages**, beside the sources filter, 
 **Track All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.
 
 The question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, "Uses 5 of your 3 prompt locations left · 3 go now · 2 wait because the plan is full". On a plan with no limit, that line is left out.
+
+## Pick the platforms, then let it run
+
+**Track on** in the question shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it; it stays below with a **+** to bring it back. Nothing starts until you confirm, and the new prompts run only on the platforms left. Change them later in **Tracked Prompts**: tick the rows, then **Platforms** in the bar.
+
+The whole list is added in one go, up to 500 suggestions. A note says it's running, and it keeps going if you leave the page. When it's done, a note says how many were added. A suggestion your brand already tracks isn't added twice: it stays in the list, and the note says how many.
 
 ## When your plan's prompts are full
 

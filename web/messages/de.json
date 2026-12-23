@@ -18774,7 +18774,8 @@
         "title": "{count, plural, one {# Vorschlag} other {# Vorschläge}} zu Ihren getrackten Prompts hinzufügen?",
         "body": "Jeder wird am Standort Ihrer Marke getrackt und verbraucht so einen der Prompt-Standorte Ihres Tarifs.",
         "confirm": "{count, number} hinzufügen",
-        "cancel": "Abbrechen"
+        "cancel": "Abbrechen",
+        "platforms": "Verfolgen auf"
       },
       "clearAllPartial": "{count, plural, one {# Vorschlag konnte} other {# Vorschläge konnten}} nicht verworfen werden. Versuchen Sie es erneut.",
       "clearAllFailed": "Vorschläge konnten nicht verworfen werden. Versuchen Sie es erneut.",
@@ -18851,6 +18852,9 @@
       "addingAll": "Wird gestartet…",
       "addAllTitle": "Alle unten aufgeführten Vorschläge tracken",
       "addAllDone": "{count, plural, one {# Prompt zu Ihrer getrackten Liste hinzugefügt} other {# Prompts zu Ihrer getrackten Liste hinzugefügt}}",
+      "addAllDuplicates": "{count, plural, one {# wird bereits verfolgt und bleibt in der Liste} other {# werden bereits verfolgt und bleiben in der Liste}}",
+      "addAllProgress": "{count, plural, one {# Prompt wird hinzugefügt…} other {# Prompts werden hinzugefügt…}}",
+      "addAllProgressHint": "Das läuft weiter, auch wenn Sie die Seite verlassen.",
       "addAllHandled": "Diese Vorschläge wurden bereits hinzugefügt oder verworfen",
       "addAllFailed": "Vorschläge konnten nicht hinzugefügt werden",
       "addOne": "Zu getrackten Prompts hinzufügen",
@@ -19979,7 +19983,20 @@
       "moreDays": "{count} weitere Tage anzeigen",
       "platformsAnswered": "{count, plural, one {# Plattform} other {# Plattformen}} haben geantwortet"
     },
+    "platformConfirm": {
+      "title": "{count, plural, one {# Prompt} other {# Prompts}} auf diesen Plattformen verfolgen?",
+      "body": "Alle Plattformen Ihres Plans sind ausgewählt. Entfernen Sie die unerwünschten mit ×.",
+      "cancel": "Abbrechen",
+      "confirm": "{count, plural, one {# Prompt verfolgen} other {# Prompts verfolgen}}"
+    },
+    "platformChips": {
+      "label": "Verfolgen auf",
+      "remove": "{name} entfernen",
+      "add": "{name} hinzufügen",
+      "none": "Wählen Sie mindestens eine Plattform zum Verfolgen."
+    },
     "bulkImport": {
+      "platforms": "Verfolgen auf",
       "intro": "Fügen Sie Prompts ein, einen pro Zeile, oder nutzen Sie eine Datei mit einer Spalte <b>Prompt</b>, einem Prompt pro Zeile, bis zu 10.000. Optionale Spalten <b>Topic</b> und <b>Tags</b> gehören zu jedem Prompt (Tags durch Kommas trennen); eine Datei ohne Kopfzeile wird als eine Spalte mit Prompts gelesen. Prompts ohne eigenes Thema erhalten das hier gewählte Thema. Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen und den Standort der Marke; ändern Sie sie später über „Bearbeiten“ in „Alle Prompts“.",
       "drop": "Eine .xlsx- oder .csv-Datei hierher ziehen oder klicken, um sie auszuwählen",
       "perRow": "Ein Prompt pro Zeile · bis zu {max} Zeilen",

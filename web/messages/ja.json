@@ -18763,7 +18763,8 @@
         "title": "{count, plural, other {#件の提案}}を追跡中のPromptに追加しますか？",
         "body": "それぞれブランドの所在地で追跡されるため、プランのPromptロケーションを1か所ずつ使用します。",
         "confirm": "{count, number}件を追加",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "platforms": "追跡するプラットフォーム"
       },
       "clearAllPartial": "{count, plural, other {# 件の提案}} を非表示にできませんでした。もう一度お試しください。",
       "clearAllFailed": "提案を消去できませんでした。もう一度お試しください。",
@@ -18840,6 +18841,9 @@
       "addingAll": "開始中…",
       "addAllTitle": "下に表示されているすべての提案の追跡を開始します",
       "addAllDone": "{count, plural, other {# 件の Prompt を追跡リストに追加しました}}",
+      "addAllDuplicates": "{count, plural, other {#件はすでに追跡中のため、リストに残ります}}",
+      "addAllProgress": "{count, plural, other {#件のプロンプトを追加中…}}",
+      "addAllProgressHint": "ページを離れても続行されます。",
       "addAllHandled": "これらの提案は既に追加されているか、非表示になっています",
       "addAllFailed": "提案を追加できませんでした",
       "addOne": "追跡中のPromptに追加",
@@ -19968,7 +19972,20 @@
       "moreDays": "さらに{count}日分を表示",
       "platformsAnswered": "{count, plural, other {#個のプラットフォーム}}が回答しました"
     },
+    "platformConfirm": {
+      "title": "{count, plural, other {#件のプロンプトをこれらのプラットフォームで追跡しますか？}}",
+      "body": "プランに含まれるすべてのプラットフォームが選択されています。不要なものは×で外してください。",
+      "cancel": "キャンセル",
+      "confirm": "{count, plural, other {#件を追跡}}"
+    },
+    "platformChips": {
+      "label": "追跡するプラットフォーム",
+      "remove": "{name}を外す",
+      "add": "{name}を追加",
+      "none": "追跡するプラットフォームを1つ以上選んでください。"
+    },
     "bulkImport": {
+      "platforms": "追跡するプラットフォーム",
       "intro": "Prompt を1行に1つずつ貼り付けるか、<b>Prompt</b> 列に1行1つずつ(最大10,000件)入力したファイルを使ってください。任意の <b>Topic</b> 列と <b>Tags</b> 列は各 Prompt に適用されます(タグはカンマ区切り)。ヘッダーのないファイルは Prompt の1列として読み込まれます。トピックが指定されていない Prompt には、ここで選んだトピックが適用されます。インポートされた Prompt には、「単体」で選択したプラットフォームとブランドの地域が適用されます。あとから「すべての Prompts」の編集で変更できます。",
       "drop": ".xlsx または .csv ファイルをドロップするか、クリックして選択してください",
       "perRow": "1行に1つの Prompt · 最大{max}行",

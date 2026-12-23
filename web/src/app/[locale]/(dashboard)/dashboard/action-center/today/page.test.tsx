@@ -1687,7 +1687,10 @@ describe('Action Center › Today', () => {
     it('tracks a stored suggestion, and reads the day again', async () => {
       await draw();
       await act(async () => button('Track')?.click());
-      expect(reads.acceptSuggestion).toHaveBeenCalledWith('s1');
+      expect(reads.acceptSuggestion).toHaveBeenCalledWith(
+        's1',
+        expect.objectContaining({ platforms: expect.any(Array) }),
+      );
       expect(reads.getTodayFirstDay).toHaveBeenCalledTimes(2);
     });
 
@@ -2031,6 +2034,7 @@ describe('Action Center › Today', () => {
         'b1',
         'topic-9',
         ideas.map((idea) => ({ ideaId: idea.id, text: idea.text })),
+        expect.objectContaining({ platforms: expect.any(Array) }),
       );
       expect(card()!.textContent).toContain(
         '3 added to Cold brew, 1 waiting because your plan is full.',
@@ -2062,10 +2066,15 @@ describe('Action Center › Today', () => {
       expect(reads.writeTopicPrompts).toHaveBeenCalledWith('b1', 'topic-9');
       expect(card()!.textContent).toContain('Written just now for this topic.');
       await act(async () => button('Track 2 prompts')?.click());
-      expect(reads.trackTopicPrompts).toHaveBeenCalledWith('b1', 'topic-9', [
-        { ideaId: null, text: 'best cold brew maker' },
-        { ideaId: null, text: 'is cold brew less acidic' },
-      ]);
+      expect(reads.trackTopicPrompts).toHaveBeenCalledWith(
+        'b1',
+        'topic-9',
+        [
+          { ideaId: null, text: 'best cold brew maker' },
+          { ideaId: null, text: 'is cold brew less acidic' },
+        ],
+        expect.objectContaining({ platforms: expect.any(Array) }),
+      );
       expect(card()!.textContent).toContain('2 prompts added to Cold brew.');
       expect(toast.warning).not.toHaveBeenCalled();
     });

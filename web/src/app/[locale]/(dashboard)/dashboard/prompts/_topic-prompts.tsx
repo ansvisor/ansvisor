@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useEffect, useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -36,7 +37,7 @@ import { isNoTopics } from '@/lib/topics-required';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand, Topic } from '@/types';
-import { brandLocation, useAllowedEngines } from './_prompt-defaults';
+import { brandLocation } from './_prompt-defaults';
 import { SuggestionText } from './_suggestion-text';
 import {
   PROMPTS_PER_TOPIC,
@@ -130,7 +131,8 @@ export function GenerateByTopic({
   const { guard } = useUpgradeGate();
   const { canManage } = useUserRole();
   const brand = useBrandStore((s) => s.brands.find((b) => b.id === brandId) ?? null);
-  const { allowedScraperIds, allowedModelIds } = useAllowedEngines(!!brand?.shoppingModeEnabled);
+  // The platforms are asked before anything is tracked (owner, 2026-12-23).
+  const { askPlatforms } = usePlatformConfirm();
   const showWaiting = useWaitingForSpotToast();
   const headingId = useId();
   const countLabelId = useId();
@@ -269,12 +271,14 @@ export function GenerateByTopic({
   /**
    * Save the ticked prompts in one call, the way Add prompt's list does: each
    * under the topic it was written for, by its id (a topic renamed since
-   * keeps them; its name only without one), with every engine the plan
-   * allows and the brand's location. Past the plan's limit the rest wait for
+   * keeps them; its name only without one), on the platforms picked in the
+   * dialog (every one the plan includes to start) and the brand's location. Past the plan's limit the rest wait for
    * a spot; a prompt the brand already tracks is left out.
    */
   const addSelected = async () => {
     if (!brand || selected.length === 0 || adding) return;
+    const engines = await askPlatforms(selected.length);
+    if (!engines) return;
     setAdding(true);
     try {
       const region = brandLocation(brand.region, brand.state);
@@ -285,8 +289,8 @@ export function GenerateByTopic({
           text: item.text,
           topic: item.topic,
           ...(item.topicId ? { topicId: item.topicId } : {}),
-          platforms: allowedScraperIds,
-          models: allowedModelIds,
+          platforms: engines.platforms,
+          models: engines.models,
           regions: [region],
           // The stage it was written for, kept on the prompt (00610).
           ...(item.stage ? { funnelStage: item.stage } : {}),

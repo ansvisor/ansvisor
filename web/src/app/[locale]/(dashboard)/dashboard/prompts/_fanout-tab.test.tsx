@@ -126,7 +126,11 @@ describe('Track on the Query Fan-out tab', () => {
   it('tracks the sub-query on an active plan', async () => {
     await render(false);
     await act(async () => track().click());
-    expect(actions.trackFanoutQuery).toHaveBeenCalledWith('b1', 'best coffee beans');
+    expect(actions.trackFanoutQuery).toHaveBeenCalledWith(
+      'b1',
+      'best coffee beans',
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(openUpgrade).not.toHaveBeenCalled();
     expect(actions.classifyFanoutIntents).toHaveBeenCalledWith(['best coffee beans']);
   });
@@ -172,7 +176,11 @@ describe('What a Track uses on the Query Fan-out tab (UX-01)', () => {
       "Your plan's prompt locations are all in use, so this is saved as waiting.",
     );
     await act(async () => track().click());
-    expect(actions.trackFanoutQuery).toHaveBeenCalledWith('b1', 'best coffee beans');
+    expect(actions.trackFanoutQuery).toHaveBeenCalledWith(
+      'b1',
+      'best coffee beans',
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
   });
 
   it('leaves the line out on an unlimited plan or an unread quota', async () => {

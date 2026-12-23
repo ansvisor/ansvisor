@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
@@ -88,6 +89,7 @@ function PromptsCheck({
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const { askPlatforms } = usePlatformConfirm();
   const [done, setDone] = useState(false);
 
   const hiddenForMe = visit.state ? isCardHidden(visit.state.hidden, PROMPTS_CHECK_STEP) : false;
@@ -108,11 +110,14 @@ function PromptsCheck({
   const add = async (event: FormEvent) => {
     event.preventDefault();
     if (!data || !text.trim()) return;
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const picked = await askPlatforms(1);
+    if (!picked) return;
     setBusy(true);
     const result = await addPromptToBrand(brandId, {
       text,
-      platforms: data.platforms,
-      models: data.models,
+      platforms: picked.platforms,
+      models: picked.models,
     }).catch((err: unknown) => ({ error: serverError(err, t('addFailed')) }));
     setBusy(false);
     if ('error' in result) {
@@ -231,9 +236,12 @@ function WorthTracking({ data, reload }: { data: TodayFirstDay; reload: () => vo
   const serverError = useServerErrorText();
   const { canManage } = useUserRole();
   const [busy, setBusy] = useState<string | null>(null);
+  const { askPlatforms } = usePlatformConfirm();
   const track_ = async (id: string) => {
+    const picked = await askPlatforms(1);
+    if (!picked) return;
     setBusy(id);
-    const result = await acceptSuggestion(id).catch((err: unknown) => ({
+    const result = await acceptSuggestion(id, picked).catch((err: unknown) => ({
       error: serverError(err, t('failed')),
     }));
     setBusy(null);

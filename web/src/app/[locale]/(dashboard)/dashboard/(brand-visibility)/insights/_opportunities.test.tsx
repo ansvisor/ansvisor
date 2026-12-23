@@ -209,7 +209,10 @@ describe('Opportunities on a read-only workspace (plan not active)', () => {
     await render(false);
     await act(async () => button('Review & track').click());
     await act(async () => button('Track 2 prompts').click());
-    expect(trackSuggestions).toHaveBeenCalledWith(['s1', 's2']);
+    expect(trackSuggestions).toHaveBeenCalledWith(
+      ['s1', 's2'],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(openUpgrade).not.toHaveBeenCalled();
     // No blank tab: the page stays, and the toast opens Tracked Prompts when asked.
     expect(window.open).not.toHaveBeenCalled();
@@ -365,7 +368,10 @@ describe('Opportunities — review a topic before tracking it', () => {
     await act(async () => boxes()[1].click());
     expect(button('Track 2 prompts')).toBeDefined();
     await act(async () => button('Track 2 prompts')!.click());
-    expect(trackSuggestions).toHaveBeenCalledWith(['s1', 's3']);
+    expect(trackSuggestions).toHaveBeenCalledWith(
+      ['s1', 's3'],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
   });
 
   it('turns Track off when nothing is ticked', async () => {
@@ -413,7 +419,10 @@ describe('Opportunities — review a topic before tracking it', () => {
     // The rest can still be ticked: they wait, the plan full.
     await act(async () => boxes()[2].click());
     await act(async () => button('Track 3 prompts')!.click());
-    expect(trackSuggestions).toHaveBeenCalledWith(['s1', 's2', 's3']);
+    expect(trackSuggestions).toHaveBeenCalledWith(
+      ['s1', 's2', 's3'],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
   });
 
   it('keeps a lone prompt’s direct Track, with what it uses', async () => {
@@ -422,7 +431,10 @@ describe('Opportunities — review a topic before tracking it', () => {
     expect(button('Review & track')).toBeUndefined();
     expect(container.textContent).toContain('uses 1 prompt location');
     await act(async () => button('Track')!.click());
-    expect(trackSuggestions).toHaveBeenCalledWith(['s9']);
+    expect(trackSuggestions).toHaveBeenCalledWith(
+      ['s9'],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(boxes()).toHaveLength(0);
   });
 });
@@ -520,8 +532,16 @@ describe('Opportunities — a topic of more than 25 prompts', () => {
     await render(onTracked);
     await act(async () => button('Review & track').click());
     await act(async () => button('Track 30 prompts').click());
-    expect(trackSuggestions).toHaveBeenNthCalledWith(1, ids.slice(0, 25));
-    expect(trackSuggestions).toHaveBeenNthCalledWith(2, ids.slice(25));
+    expect(trackSuggestions).toHaveBeenNthCalledWith(
+      1,
+      ids.slice(0, 25),
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
+    expect(trackSuggestions).toHaveBeenNthCalledWith(
+      2,
+      ids.slice(25),
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     // 29 added, 2 of them waiting: 27 are tracked and take room on the plan.
     expect(onTracked).toHaveBeenCalledWith(27);
     expect(warning).toHaveBeenCalledWith('27 added, 2 waiting · plan full', expect.anything());

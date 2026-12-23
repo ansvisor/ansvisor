@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import { trackPagePrompts, type TrackPagePromptsResult } from '@/lib/actions/prompt-suggestions';
+import type { PickedPromptEngines } from '@/lib/prompt-engines';
 import { questionKey, type PromptDemand } from '@/lib/prompt-demand';
 
 /**
@@ -53,6 +54,7 @@ export async function trackDemandQuestion(
   brandId: string,
   question: string,
   topic: string,
+  engines?: PickedPromptEngines,
 ): Promise<TrackPagePromptsResult & { alreadyTracked?: boolean }> {
   const text = typeof question === 'string' ? question.trim() : '';
   if (!text) return { promptIds: [], error: 'Pick a question.' };
@@ -73,5 +75,5 @@ export async function trackDemandQuestion(
     }
     if (rows.length < PAGE) break;
   }
-  return trackPagePrompts(brandId, null, [{ text, topic }]);
+  return trackPagePrompts(brandId, null, [{ text, topic }], engines);
 }

@@ -18569,7 +18569,8 @@
         "title": "Add {count, plural, one {# suggestion} other {# suggestions}} to your tracked prompts?",
         "body": "Each one is tracked at your brand's location, so it uses one of your plan's prompt locations.",
         "confirm": "Add {count, number}",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "platforms": "Track on"
       },
       "clearAllPartial": "{count, plural, one {# suggestion} other {# suggestions}} couldn't be dismissed. Try again.",
       "clearAllFailed": "Couldn't clear the suggestions. Try again.",
@@ -18646,6 +18647,9 @@
       "addingAll": "Starting…",
       "addAllTitle": "Start tracking every suggestion listed below",
       "addAllDone": "{count, plural, one {# prompt added to your tracked list} other {# prompts added to your tracked list}}",
+      "addAllDuplicates": "{count, plural, one {# was already tracked and stays in the list} other {# were already tracked and stay in the list}}",
+      "addAllProgress": "Adding {count, plural, one {# prompt} other {# prompts}}…",
+      "addAllProgressHint": "This keeps going if you leave the page.",
       "addAllHandled": "These suggestions were already added or dismissed",
       "addAllFailed": "Couldn't add the suggestions",
       "addOne": "Add to tracked prompts",
@@ -19830,7 +19834,20 @@
       "moreDays": "Show {count} more days",
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} answered"
     },
+    "platformConfirm": {
+      "title": "Track {count, plural, one {# prompt} other {# prompts}} on these platforms?",
+      "body": "Every platform your plan includes is picked. Drop the ones you don't want with ×.",
+      "cancel": "Cancel",
+      "confirm": "Track {count, plural, one {# prompt} other {# prompts}}"
+    },
+    "platformChips": {
+      "label": "Track on",
+      "remove": "Remove {name}",
+      "add": "Add {name}",
+      "none": "Pick at least one platform to track on."
+    },
     "bulkImport": {
+      "platforms": "Track on",
       "intro": "Paste prompts one per line, or use a file with a <b>Prompt</b> column, one prompt per row, up to 10,000. Optional <b>Topic</b> and <b>Tags</b> columns go with each prompt (separate tags with commas); a file without a header is read as one column of prompts. Prompts without a topic of their own get the topic you pick here. Imported prompts use the platforms selected under Single and the brand's location; change them later with Edit in All Prompts.",
       "drop": "Drop an .xlsx or .csv file, or click to browse",
       "perRow": "One prompt per row · up to {max} rows",

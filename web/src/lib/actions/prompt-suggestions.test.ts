@@ -38,6 +38,15 @@ let links: { topicId: string; ids: string[] }[] = [];
 const GENERATED_AT = '2026-11-09T08:00:00+00:00';
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+// Without a pick, a prompt is tracked on every platform the plan includes.
+vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan: vi.fn(async () => PLANS_GROWTH) }));
+vi.mock('@/lib/prompt-writes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/prompt-writes')>()),
+  getBrandContext: vi.fn(async () => ({ organizationId: 'o1', region: 'US' })),
+}));
+const PLANS_GROWTH = vi.hoisted(() => ({
+  limits: { allowedScrapers: ['chatgpt-web'], allowedModels: [] },
+}));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://server' }));
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -206,8 +215,22 @@ describe('trackSuggestions', () => {
     });
     expect(added).toEqual(['prompt s1', 'prompt s2', 'prompt s3']);
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    // The suggestions, the prompt set, its defaults and the topics are read once, not per prompt.
-    expect(reads).toEqual(['prompt_suggestions', 'prompt_sets', 'prompts', 'topics']);
+    // The suggestions, the prompt set and the topics are read once, not per prompt; the
+    // platforms are the plan's, never another prompt's (no read of prompts).
+    expect(reads).toEqual(['prompt_suggestions', 'prompt_sets', 'topics']);
+  });
+
+  it("tracks on the platforms picked, else the plan's (owner, 23 Dec 2026)", async () => {
+    const { addPromptToSet } = await import('@/lib/actions/prompt');
+    await trackSuggestions(['s1'], { platforms: ['gemini-web'], models: [] });
+    expect(vi.mocked(addPromptToSet).mock.calls.at(-1)![0]).toMatchObject({
+      platforms: ['gemini-web'],
+    });
+    await trackSuggestions(['s2']);
+    expect(vi.mocked(addPromptToSet).mock.calls.at(-1)![0]).toMatchObject({
+      platforms: ['chatgpt-web'],
+      models: [],
+    });
   });
 
   it('stops where the plan’s prompt locations run out', async () => {

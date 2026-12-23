@@ -143,10 +143,15 @@ describe('PagePromptsDialog', () => {
     await act(async () => boxes()[2].click());
     await act(async () => trackButton().click());
 
-    expect(trackPagePrompts).toHaveBeenCalledWith(BRAND, 'https://acme-coffee.example.com/gifts', [
-      { text: SUGGESTIONS[0].text, topic: 'Gift Ideas' },
-      { text: SUGGESTIONS[1].text, topic: 'Gift Ideas' },
-    ]);
+    expect(trackPagePrompts).toHaveBeenCalledWith(
+      BRAND,
+      'https://acme-coffee.example.com/gifts',
+      [
+        { text: SUGGESTIONS[0].text, topic: 'Gift Ideas' },
+        { text: SUGGESTIONS[1].text, topic: 'Gift Ideas' },
+      ],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(toast.success).toHaveBeenCalledWith(
       'Now tracking 2 prompts',
       expect.objectContaining({

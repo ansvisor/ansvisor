@@ -18768,7 +18768,8 @@
         "title": "¿Añadir {count, plural, one {# sugerencia} other {# sugerencias}} a sus prompts monitorizados?",
         "body": "Cada una se monitoriza en la ubicación de su marca, así que usa una de las ubicaciones de prompts de su plan.",
         "confirm": "Añadir {count, number}",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "platforms": "Seguir en"
       },
       "clearAllPartial": "No se {count, plural, one {pudo descartar # sugerencia} other {pudieron descartar # sugerencias}}. Inténtelo de nuevo.",
       "clearAllFailed": "No se pudieron borrar las sugerencias. Inténtelo de nuevo.",
@@ -18845,6 +18846,9 @@
       "addingAll": "Iniciando…",
       "addAllTitle": "Empiece a monitorizar todas las sugerencias listadas a continuación",
       "addAllDone": "{count, plural, one {# Prompt añadido a su lista de seguimiento} other {# Prompts añadidos a su lista de seguimiento}}",
+      "addAllDuplicates": "{count, plural, one {# ya se seguía y sigue en la lista} other {# ya se seguían y siguen en la lista}}",
+      "addAllProgress": "{count, plural, one {Añadiendo # prompt…} other {Añadiendo # prompts…}}",
+      "addAllProgressHint": "Continúa aunque salgas de la página.",
       "addAllHandled": "Estas sugerencias ya se habían añadido o descartado",
       "addAllFailed": "No se pudieron añadir las sugerencias",
       "addOne": "Añadir a los prompts monitorizados",
@@ -19973,7 +19977,20 @@
       "moreDays": "Mostrar {count} días más",
       "platformsAnswered": "{count, plural, one {# plataforma respondió} other {# plataformas respondieron}}"
     },
+    "platformConfirm": {
+      "title": "¿Seguir {count, plural, one {# prompt} other {# prompts}} en estas plataformas?",
+      "body": "Todas las plataformas de tu plan están elegidas. Quita las que no quieras con ×.",
+      "cancel": "Cancelar",
+      "confirm": "{count, plural, one {Seguir # prompt} other {Seguir # prompts}}"
+    },
+    "platformChips": {
+      "label": "Seguir en",
+      "remove": "Quitar {name}",
+      "add": "Añadir {name}",
+      "none": "Elige al menos una plataforma para el seguimiento."
+    },
     "bulkImport": {
+      "platforms": "Seguir en",
       "intro": "Pegue los Prompts, uno por línea, o use un archivo con una columna <b>Prompt</b>, uno por fila, hasta 10.000. Las columnas opcionales <b>Topic</b> y <b>Tags</b> acompañan a cada Prompt (separe las etiquetas con comas); un archivo sin encabezado se lee como una sola columna de Prompts. Los Prompts sin tema propio reciben el tema que elija aquí. Los Prompts importados usan las plataformas seleccionadas en Individual y la ubicación de la marca; cámbielos después con Editar en Todos los Prompts.",
       "drop": "Suelte un archivo .xlsx o .csv, o haga clic para explorar",
       "perRow": "Un Prompt por fila · hasta {max} filas",

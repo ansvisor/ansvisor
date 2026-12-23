@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
@@ -121,13 +122,18 @@ export function UntrackedQueriesCard({
   // No free prompt location doesn't stop Track; the prompts wait for a spot.
   const showWaiting = useWaitingForSpotToast();
 
+  const { askPlatforms } = usePlatformConfirm();
   const track = guard(
     async (queries: string[]) => {
+      // The platforms first (owner, 2026-12-23): nothing starts until picked.
+      const engines = await askPlatforms(queries.length);
+      if (!engines) return;
       setTracking(new Set(queries));
       const outcome = await trackPagePrompts(
         brandId,
         null,
         queries.map((text) => ({ text, topic: '' })),
+        engines,
       ).catch((err: unknown) => ({
         promptIds: [] as string[],
         error: caughtError(err, t('trackFailed')),

@@ -300,12 +300,12 @@ describe('DiscoverTopicsCard', () => {
     });
     await click(button('Add topic and 4 prompts'));
 
-    expect(actions.addIdeaWithPrompts).toHaveBeenCalledWith('b1', 'i3', [
-      'best school uniform brands in 2027',
-      FIVE[1].text,
-      FIVE[3].text,
-      FIVE[4].text,
-    ]);
+    expect(actions.addIdeaWithPrompts).toHaveBeenCalledWith(
+      'b1',
+      'i3',
+      ['best school uniform brands in 2027', FIVE[1].text, FIVE[3].text, FIVE[4].text],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(container.querySelector('[data-discover-added]')?.textContent).toContain(
       '“School uniforms” and 4 prompts added. First answers come within 24 hours.',
     );

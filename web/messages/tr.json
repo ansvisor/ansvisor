@@ -18835,7 +18835,8 @@
         "title": "{count, plural, one {# öneri} other {# öneri}} takip edilen Prompt'larınıza eklensin mi?",
         "body": "Her biri markanızın konumunda takip edilir, bu yüzden planınızın prompt konumlarından birini kullanır.",
         "confirm": "{count, number} tanesini ekle",
-        "cancel": "İptal"
+        "cancel": "İptal",
+        "platforms": "Takip edilecek platformlar"
       },
       "clearAllPartial": "{count, plural, one {# öneri} other {# öneri}} kapatılamadı. Tekrar deneyin.",
       "clearAllFailed": "Öneriler temizlenemedi. Tekrar deneyin.",
@@ -18912,6 +18913,9 @@
       "addingAll": "Başlatılıyor…",
       "addAllTitle": "Aşağıda listelenen tüm önerilerin takibini başlatın",
       "addAllDone": "{count, plural, one {Takip listenize # prompt eklendi} other {Takip listenize # prompt eklendi}}",
+      "addAllDuplicates": "{count, plural, one {# tanesi zaten takip ediliyor ve listede kalıyor} other {# tanesi zaten takip ediliyor ve listede kalıyor}}",
+      "addAllProgress": "{count, plural, one {# prompt ekleniyor…} other {# prompt ekleniyor…}}",
+      "addAllProgressHint": "Sayfadan ayrılsanız da devam eder.",
       "addAllHandled": "Bu öneriler zaten eklendi veya kapatıldı",
       "addAllFailed": "Öneriler eklenemedi",
       "addOne": "Takip edilen Prompt'lara ekle",
@@ -20096,7 +20100,20 @@
       "moreDays": "{count} gün daha göster",
       "platformsAnswered": "{count, plural, one {# platform} other {# platform}} yanıtladı"
     },
+    "platformConfirm": {
+      "title": "{count, plural, one {# prompt} other {# prompt}} bu platformlarda takip edilsin mi?",
+      "body": "Planınızdaki tüm platformlar seçili. İstemediklerinizi × ile çıkarın.",
+      "cancel": "İptal",
+      "confirm": "{count, plural, one {# prompt'u takip et} other {# prompt'u takip et}}"
+    },
+    "platformChips": {
+      "label": "Takip edilecek platformlar",
+      "remove": "{name} platformunu çıkar",
+      "add": "{name} platformunu ekle",
+      "none": "Takip için en az bir platform seçin."
+    },
     "bulkImport": {
+      "platforms": "Takip edilecek platformlar",
       "intro": "Prompt'ları her satıra bir tane gelecek şekilde yapıştırın ya da her satırda bir Prompt olan, <b>Prompt</b> sütunlu bir dosya kullanın (en fazla 10.000). İsteğe bağlı <b>Topic</b> ve <b>Tags</b> sütunları her Prompt'la birlikte gelir (etiketleri virgülle ayırın); üst bilgisi olmayan bir dosya tek sütunluk Prompt listesi olarak okunur. Kendi konusu olmayan Prompt'lar burada seçtiğiniz konuyu alır. İçe aktarılan Prompt'lar Tek sekmesinde seçilen platformları ve markanın konumunu kullanır; bunları daha sonra Tüm Prompt'lar içinde Düzenle ile değiştirebilirsiniz.",
       "drop": ".xlsx veya .csv dosyasını bırakın ya da göz atmak için tıklayın",
       "perRow": "Satır başına bir Prompt · en fazla {max} satır",

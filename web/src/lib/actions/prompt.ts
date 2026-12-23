@@ -77,6 +77,7 @@ import {
 } from '@/lib/prompt-summaries';
 import { assertWritable } from '@/lib/subscription-guard';
 import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
+import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
 import { isManager } from '@/lib/session-role';
 import { pausePromptsWith, type PauseBrandPromptsResult } from '@/lib/prompt-pause';
 import { NO_TOPICS, NO_TOPICS_MESSAGE, brandHasTopics } from '@/lib/topics-required';
@@ -1483,8 +1484,8 @@ export type { AddTopicPromptsResult } from '@/lib/prompt-writes';
  * Add prompts to one of a brand's topics: Chat's add_prompts (CHAT-20 §9
  * row 20). Admins and Managers, checked here (isManager). The topic comes
  * first: one of the brand's active topics, by its id (a new one is
- * add_topic's). Each prompt is tracked as the brand's newest active prompt
- * is (its platforms and models, else ChatGPT) at the brand's location,
+ * add_topic's). Each prompt is tracked on the platforms picked (`engines`),
+ * else every platform the plan includes, at the brand's location,
  * through addTopicPromptsWith (lib/prompt-writes): the same checks and the
  * same locked write that stops at the plan's locations as importPrompts; the
  * first run is started here, with the person's session. A text the brand already
@@ -1494,10 +1495,11 @@ export async function addTopicPrompts(
   brandId: string,
   topicId: string,
   texts: string[],
+  engines?: PickedPromptEngines,
 ): Promise<AddTopicPromptsResult> {
   try {
     await assertWritable({ brandId });
-    return await addPromptsToTopic(brandId, topicId, texts);
+    return await addPromptsToTopic(brandId, topicId, texts, cleanPickedEngines(engines));
   } catch (err) {
     console.error('Failed to add prompts from Chat:', err);
     return { ok: false, reason: 'failed', message: 'The prompts couldn’t be added. Try again.' };
@@ -1508,6 +1510,7 @@ async function addPromptsToTopic(
   brandId: string,
   topicId: string,
   texts: string[],
+  engines?: PickedPromptEngines,
 ): Promise<AddTopicPromptsResult> {
   const supabase = await createClient();
   if (!(await isManager(supabase))) {
@@ -1517,10 +1520,17 @@ async function addPromptsToTopic(
       message: 'Only an admin or a manager can add prompts.',
     };
   }
-  const result = await addTopicPromptsWith(supabase, brandId, topicId, texts, async (ids) => {
-    const { started } = await analyzeNewPrompts(brandId, ids);
-    return started;
-  });
+  const result = await addTopicPromptsWith(
+    supabase,
+    brandId,
+    topicId,
+    texts,
+    async (ids) => {
+      const { started } = await analyzeNewPrompts(brandId, ids);
+      return started;
+    },
+    engines,
+  );
   if (result.ok) {
     await logPromptChange(supabase, 'added', brandId, () => [
       ...result.added,

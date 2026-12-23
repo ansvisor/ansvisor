@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -144,10 +145,14 @@ function TopicCardBody({ brandId, data }: { brandId: string; data: TodayTopic })
     }
   };
 
+  const { askPlatforms } = usePlatformConfirm();
   const trackPicked = async (topic: Topic, prompts: Prompt[]) => {
     const picks = prompts.filter((_, i) => ticked.has(i));
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(picks.length);
+    if (!engines) return;
     setBusy(true);
-    const result = await trackTopicPrompts(brandId, topic.id, picks).catch(() => null);
+    const result = await trackTopicPrompts(brandId, topic.id, picks, engines).catch(() => null);
     setBusy(false);
     if (!result?.ok) {
       toast.error(

@@ -1,10 +1,10 @@
 ---
 title: Add prompts to track
 route: /dashboard/prompts/tracked
-keywords: [add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
+keywords: [pick platforms, which platforms, every add asks, platform window, track on, bulk import platforms, drop a platform, add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-23
 last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.4.0
@@ -23,13 +23,23 @@ On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab,
 
 ## Add many at once
 
-In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **Valid**, **Duplicate** or **Error**, skipping exact repeats. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. Valid rows import 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use the dialog's platforms, models and brand location; rows without a topic take the batch's **Topic**.
+In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **Valid**, **Duplicate** or **Error**, skipping exact repeats. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. Valid rows import 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use your brand location; rows without a topic take the batch's **Topic**.
+
+## Pick the platforms before importing
+
+Above **Import**, **Track on** shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it, or its **+** to bring it back. The prompts are tracked only on the platforms left, and nothing is imported until you click **Import**.
 
 ## Add from suggestions
 
 Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.
 
 To get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**.
+
+## You pick the platforms every time
+
+Before any new prompt is tracked, Ansvisor asks which platforms. This covers a suggestion's **+**, **Track All**, **Track** on Opportunities, a Playbook step, Today's cards, a topic's prompt ideas, People Also Ask, a fan-out query, a site audit and a page's prompts on Traffic. A window lists every platform your plan includes, all picked, each a chip. Click a chip's **×** to drop it, or its **+** to bring it back. Nothing is tracked until you click **Track**; **Cancel** adds nothing.
+
+In Chat, the assistant says which platforms it will use, every one your plan includes unless you drop some, before you approve the add.
 
 ## When the first results come
 

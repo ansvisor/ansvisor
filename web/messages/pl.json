@@ -18758,7 +18758,8 @@
         "title": "Dodać {count, plural, one {# sugestię} few {# sugestie} many {# sugestii} other {# sugestii}} do monitorowanych Promptów?",
         "body": "Każda jest śledzona w lokalizacji Twojej marki, więc zajmuje jedną z lokalizacji promptów w Twoim planie.",
         "confirm": "Dodaj {count, number}",
-        "cancel": "Anuluj"
+        "cancel": "Anuluj",
+        "platforms": "Śledź na"
       },
       "clearAllPartial": "{count, plural, one {# sugestia nie mogła zostać odrzucona} few {# sugestie nie mogły zostać odrzucone} many {# sugestii nie mogło zostać odrzuconych} other {# sugestii nie mogło zostać odrzuconych}}. Spróbuj ponownie.",
       "clearAllFailed": "Nie udało się wyczyścić sugestii. Spróbuj ponownie.",
@@ -18835,6 +18836,9 @@
       "addingAll": "Uruchamianie…",
       "addAllTitle": "Zacznij śledzić wszystkie poniższe sugestie",
       "addAllDone": "{count, plural, one {Dodano # prompt do listy śledzonych} few {Dodano # prompty do listy śledzonych} many {Dodano # promptów do listy śledzonych} other {Dodano # promptu do listy śledzonych}}",
+      "addAllDuplicates": "{count, plural, one {# był już śledzony i zostaje na liście} few {# były już śledzone i zostają na liście} many {# było już śledzonych i zostaje na liście} other {# było już śledzonych i zostaje na liście}}",
+      "addAllProgress": "{count, plural, one {Dodawanie # promptu…} other {Dodawanie # promptów…}}",
+      "addAllProgressHint": "Trwa dalej, nawet jeśli opuścisz stronę.",
       "addAllHandled": "Te sugestie zostały już dodane lub odrzucone",
       "addAllFailed": "Nie udało się dodać sugestii",
       "addOne": "Dodaj do monitorowanych Promptów",
@@ -19963,7 +19967,20 @@
       "moreDays": "Pokaż {count} więcej dni",
       "platformsAnswered": "{count, plural, one {Odpowiedziała # platforma} few {Odpowiedziały # platformy} many {Odpowiedziało # platform} other {Odpowiedziało # platformy}}"
     },
+    "platformConfirm": {
+      "title": "Śledzić {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptów}} na tych platformach?",
+      "body": "Wybrano wszystkie platformy z Twojego planu. Usuń niechciane przyciskiem ×.",
+      "cancel": "Anuluj",
+      "confirm": "{count, plural, one {Śledź # prompt} few {Śledź # prompty} many {Śledź # promptów} other {Śledź # promptów}}"
+    },
+    "platformChips": {
+      "label": "Śledź na",
+      "remove": "Usuń {name}",
+      "add": "Dodaj {name}",
+      "none": "Wybierz co najmniej jedną platformę do śledzenia."
+    },
     "bulkImport": {
+      "platforms": "Śledź na",
       "intro": "Wklej Prompty, po jednym w wierszu, albo użyj pliku z kolumną <b>Prompt</b>, po jednym w wierszu, do 10 000. Opcjonalne kolumny <b>Topic</b> i <b>Tags</b> należą do każdego Promptu (tagi oddziel przecinkami); plik bez nagłówka jest odczytywany jako jedna kolumna Promptów. Prompty bez własnego tematu dostają temat wybrany tutaj. Importowane Prompty używają platform wybranych w zakładce Pojedynczy oraz lokalizacji marki; zmienisz je później przez Edytuj w Wszystkie Prompty.",
       "drop": "Upuść plik .xlsx lub .csv albo kliknij, aby wybrać",
       "perRow": "Jeden Prompt na wiersz · do {max} wierszy",

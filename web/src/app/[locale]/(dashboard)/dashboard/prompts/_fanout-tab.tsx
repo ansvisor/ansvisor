@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -332,10 +333,14 @@ export function QueryFanoutTab({
     FANOUT_PAGE_SIZE,
   );
 
+  const { askPlatforms } = usePlatformConfirm();
   async function handleTrack(query: string) {
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(1);
+    if (!engines) return;
     setAddingKey(query.toLowerCase());
     try {
-      const result = await trackFanoutQuery(brandId, query);
+      const result = await trackFanoutQuery(brandId, query, engines);
       if ('error' in result) {
         if (isNoTopics(result)) topicFirst.show();
         else toast.error(result.error);

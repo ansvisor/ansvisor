@@ -18749,7 +18749,8 @@
         "title": "إضافة {count, plural, zero {# اقتراح} one {اقتراح واحد} two {اقتراحين} few {# اقتراحات} many {# اقتراحاً} other {# اقتراح}} إلى الـ Prompts المتتبَّعة؟",
         "body": "يُتتبَّع كل منها في موقع علامتك التجارية، لذا يستخدم موقع Prompt واحداً من خطتك.",
         "confirm": "إضافة {count, number}",
-        "cancel": "إلغاء"
+        "cancel": "إلغاء",
+        "platforms": "التتبع على"
       },
       "clearAllPartial": "تعذر تجاهل {count, plural, zero {# اقتراح} one {اقتراح واحد} two {اقتراحين} few {# اقتراحات} many {# اقتراحًا} other {# اقتراح}}. يُرجى المحاولة مرة أخرى.",
       "clearAllFailed": "تعذر مسح الاقتراحات. يُرجى المحاولة مرة أخرى.",
@@ -18826,6 +18827,9 @@
       "addingAll": "جارٍ البدء…",
       "addAllTitle": "ابدأ تتبّع كل اقتراح مدرج أدناه",
       "addAllDone": "تمت إضافة {count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# من Prompts} other {# Prompt}} إلى قائمة التتبع الخاصة بك",
+      "addAllDuplicates": "{count, plural, one {# متتبَّع بالفعل ويبقى في القائمة} other {# متتبَّعة بالفعل وتبقى في القائمة}}",
+      "addAllProgress": "{count, plural, one {جارٍ إضافة # موجّه…} other {جارٍ إضافة # موجّهات…}}",
+      "addAllProgressHint": "يستمر ذلك حتى إذا غادرت الصفحة.",
       "addAllHandled": "تمت إضافة هذه الاقتراحات بالفعل أو تم تجاهلها",
       "addAllFailed": "تعذر إضافة الاقتراحات",
       "addOne": "إضافة إلى الـ Prompts المتتبَّعة",
@@ -19954,7 +19958,20 @@
       "moreDays": "عرض {count} أيام إضافية",
       "platformsAnswered": "{count, plural, zero {لم تُجب أي منصة} one {أجابت منصة واحدة} two {أجابت منصتان} few {أجابت # منصات} many {أجابت # منصة} other {أجابت # منصة}}"
     },
+    "platformConfirm": {
+      "title": "{count, plural, one {تتبّع # موجّه على هذه المنصات؟} other {تتبّع # موجّهات على هذه المنصات؟}}",
+      "body": "تم اختيار كل المنصات المضمّنة في خطتك. أزل ما لا تريده بالزر ×.",
+      "cancel": "إلغاء",
+      "confirm": "{count, plural, one {تتبّع # موجّه} other {تتبّع # موجّهات}}"
+    },
+    "platformChips": {
+      "label": "التتبع على",
+      "remove": "إزالة {name}",
+      "add": "إضافة {name}",
+      "none": "اختر منصة واحدة على الأقل للتتبع."
+    },
     "bulkImport": {
+      "platforms": "التتبع على",
       "intro": "الصق الـ Prompts بواقع Prompt واحد في كل سطر، أو استخدم ملفًا فيه عمود <b>Prompt</b>، بواقع Prompt واحد في كل صف، حتى 10,000. يرافق العمودان الاختياريان <b>Topic</b> و<b>Tags</b> كل Prompt (افصل الوسوم بفواصل)؛ ويُقرأ الملف الذي لا يحتوي على صف عناوين كعمود واحد من الـ Prompts. تحصل الـ Prompts التي ليس لها موضوع خاص على الموضوع الذي تختاره هنا. تستخدم الـ Prompts المستوردة المنصات المحددة ضمن «فردي» وموقع العلامة التجارية؛ يمكنك تغييرها لاحقًا عبر «تعديل» في «كل الـ Prompts».",
       "drop": "أفلت ملف .xlsx أو .csv، أو انقر للاستعراض",
       "perRow": "Prompt واحد في كل صف · حتى {max} صف",

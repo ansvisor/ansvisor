@@ -18764,7 +18764,8 @@
         "title": "{count, plural, one {# suggestie} other {# suggesties}} toevoegen aan uw gevolgde prompts?",
         "body": "Elke suggestie wordt gevolgd op de locatie van uw merk en gebruikt dus een van de promptlocaties van uw abonnement.",
         "confirm": "{count, number} toevoegen",
-        "cancel": "Annuleren"
+        "cancel": "Annuleren",
+        "platforms": "Volgen op"
       },
       "clearAllPartial": "{count, plural, one {# suggestie} other {# suggesties}} kon niet worden verwijderd. Probeer het opnieuw.",
       "clearAllFailed": "Kon de suggesties niet wissen. Probeer het opnieuw.",
@@ -18841,6 +18842,9 @@
       "addingAll": "Starten…",
       "addAllTitle": "Begin met het volgen van elke hieronder getoonde suggestie",
       "addAllDone": "{count, plural, one {# prompt toegevoegd aan uw gevolgde lijst} other {# prompts toegevoegd aan uw gevolgde lijst}}",
+      "addAllDuplicates": "{count, plural, one {# werd al gevolgd en blijft in de lijst} other {# werden al gevolgd en blijven in de lijst}}",
+      "addAllProgress": "{count, plural, one {# prompt toevoegen…} other {# prompts toevoegen…}}",
+      "addAllProgressHint": "Dit gaat door, ook als je de pagina verlaat.",
       "addAllHandled": "Deze suggesties waren al toegevoegd of verwijderd",
       "addAllFailed": "Kon de suggesties niet toevoegen",
       "addOne": "Toevoegen aan gevolgde prompts",
@@ -19969,7 +19973,20 @@
       "moreDays": "{count} extra dagen tonen",
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} heeft geantwoord"
     },
+    "platformConfirm": {
+      "title": "{count, plural, one {# prompt} other {# prompts}} op deze platforms volgen?",
+      "body": "Alle platforms van je abonnement zijn gekozen. Verwijder wat je niet wilt met ×.",
+      "cancel": "Annuleren",
+      "confirm": "{count, plural, one {# prompt volgen} other {# prompts volgen}}"
+    },
+    "platformChips": {
+      "label": "Volgen op",
+      "remove": "{name} verwijderen",
+      "add": "{name} toevoegen",
+      "none": "Kies minstens één platform om op te volgen."
+    },
     "bulkImport": {
+      "platforms": "Volgen op",
       "intro": "Plak Prompts, één per regel, of gebruik een bestand met een kolom <b>Prompt</b>, één per rij, tot 10.000. De optionele kolommen <b>Topic</b> en <b>Tags</b> horen bij elke Prompt (scheid tags met komma's); een bestand zonder koptekst wordt gelezen als één kolom met Prompts. Prompts zonder eigen onderwerp krijgen het onderwerp dat u hier kiest. Geïmporteerde Prompts gebruiken de platforms die onder Enkel zijn geselecteerd en de locatie van het merk; wijzig ze later met Bewerken in Alle Prompts.",
       "drop": "Sleep een .xlsx- of .csv-bestand hierheen, of klik om te bladeren",
       "perRow": "Eén Prompt per rij · maximaal {max} rijen",
