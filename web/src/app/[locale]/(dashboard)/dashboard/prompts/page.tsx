@@ -2457,7 +2457,7 @@ export default function PromptsPage() {
                 />
               </div>
             )}
-            {showsRange && (tab === 'all' || tab === 'topics') && (
+            {showsRange && (tab === 'all' || tab === 'topics' || tab === 'fanout') && (
               <span aria-hidden className="mx-2 mb-1.5 h-5 w-px bg-border" />
             )}
             {/* A tab's own buttons, portalled in (Topics). `contents` keeps
@@ -2465,7 +2465,7 @@ export default function PromptsPage() {
             <div ref={setHeaderActions} className="contents" />
             {/* Tracked's and Suggestions': Export CSV, "…" (Plan & usage and
                 the usage cards), then Add prompt. Topics has its own buttons
-                in their place; Query Fan-out and Volumes have none here. */}
+                in their place, and Query Fan-out its Export CSV; Volumes has none here. */}
             {tab === 'all' && view === 'tracked' && activeBrandId && (
               <GoogleSheetsExport
                 key={activeBrandId}
@@ -2704,6 +2704,8 @@ export default function PromptsPage() {
               rangeLabel={rangeLabel}
               onTracked={reloadAfterChange}
               onAddTopic={addTopicInPlace}
+              actionsSlot={headerActions}
+              rangePreset={rangePreset}
             />
           )}
         </TabPanel>

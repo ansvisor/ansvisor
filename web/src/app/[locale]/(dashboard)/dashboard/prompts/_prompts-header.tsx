@@ -95,15 +95,21 @@ export function PromptsSummaryLine({
 export function PromptsExportButton({
   onExport,
   disabled = false,
+  reason,
 }: {
   onExport: () => void;
   /** No prompts to export yet: the button says so and does nothing. */
   disabled?: boolean;
+  /** What a disabled button says, when not "No prompts yet" (Query Fan-out's). */
+  reason?: string;
 }) {
   const t = useTranslations('prompts.header');
   const tCommon = useTranslations('common');
   return (
-    <HeaderIconAction label={tCommon('exportCsv')} reason={disabled ? t('exportHint') : undefined}>
+    <HeaderIconAction
+      label={tCommon('exportCsv')}
+      reason={disabled ? (reason ?? t('exportHint')) : undefined}
+    >
       <Button
         type="button"
         variant="ghost"

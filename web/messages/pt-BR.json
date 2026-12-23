@@ -19543,6 +19543,7 @@
       "newHint": "Adicionado nas últimas 24 horas"
     },
     "fanout": {
+      "exportHint": "Ainda não há buscas para exportar: mude o período ou o mecanismo, ou execute o rastreamento primeiro.",
       "engines": "Mecanismos",
       "allEngines": "Todos os mecanismos",
       "share": "{percent} das respostas",

@@ -19513,6 +19513,7 @@
       "newHint": "지난 24시간 동안 추가됨"
     },
     "fanout": {
+      "exportHint": "아직 내보낼 검색이 없습니다. 기간이나 엔진을 바꾸거나 먼저 추적을 실행하세요.",
       "engines": "엔진",
       "allEngines": "모든 엔진",
       "share": "답변의 {percent}",

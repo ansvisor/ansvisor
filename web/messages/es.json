@@ -19542,6 +19542,7 @@
       "newHint": "Añadidos en las últimas 24 horas"
     },
     "fanout": {
+      "exportHint": "Aún no hay búsquedas para exportar: cambia el rango de fechas o el motor, o ejecuta primero el seguimiento.",
       "engines": "Motores",
       "allEngines": "Todos los motores",
       "share": "{percent} de las respuestas",

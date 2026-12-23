@@ -19551,6 +19551,7 @@
       "newHint": "Ajouté au cours des dernières 24 heures"
     },
     "fanout": {
+      "exportHint": "Aucune recherche à exporter pour le moment : changez la période ou le moteur, ou lancez d’abord le suivi.",
       "engines": "Moteurs",
       "allEngines": "Tous les moteurs",
       "share": "{percent} des réponses",

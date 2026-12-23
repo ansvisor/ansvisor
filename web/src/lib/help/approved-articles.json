@@ -6121,7 +6121,9 @@
         "by prompt",
         "high frequency",
         "times searched",
-        "track a sub-query"
+        "track a sub-query",
+        "export csv",
+        "download fan-outs"
       ],
       "synonyms": [
         "sub-queries",
@@ -6132,7 +6134,7 @@
         "about query fan-out"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
@@ -6161,6 +6163,10 @@
         {
           "heading": "High frequency",
           "text": "**High frequency** lists every search behind your prompts' answers, the most searched first:\n\n- **Sub-query**: the search the engine ran;\n- **Engine**: the engines that ran it;\n- **Times searched**: how often it ran in the range;\n- **Sourced prompts**: the tracked prompts whose answers ran it;\n- **Intent**: the kind of search, such as How-to, Comparison or Best / Top.\n\nBoth views have a search box to narrow the list."
+        },
+        {
+          "heading": "Download the searches",
+          "text": "The download icon (**Export CSV**) at the top of the page saves the tab's searches as a CSV file. It holds every search the tab finds for the date range, the engine you picked and the search box's words, not just the page on screen. Each row gives:\n\n- **sub_query** and the **platforms** that ran it;\n- **times_searched**: how often it ran in the range;\n- **sourced_prompt_count** and **sourced_prompts**: the tracked prompts whose answers ran it;\n- **intent**, once it is known, and whether it is **tracked** as a prompt.\n\nWhen the tab has no searches, the icon is faded and says why."
         },
         {
           "heading": "Track a search as a prompt",

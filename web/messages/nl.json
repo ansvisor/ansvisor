@@ -19538,6 +19538,7 @@
       "newHint": "Toegevoegd in de afgelopen 24 uur"
     },
     "fanout": {
+      "exportHint": "Nog geen zoekopdrachten om te exporteren: wijzig het datumbereik of de engine, of start eerst de tracking.",
       "engines": "Zoekmachines",
       "allEngines": "Alle zoekmachines",
       "share": "{percent} van de antwoorden",
