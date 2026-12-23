@@ -2606,8 +2606,8 @@
         "description": "Uw pagina's hier worden minder geciteerd dan de week ervoor."
       },
       "owned_page_citation_lost": {
-        "title": "Citaten verloren op {targets}",
-        "description": "Uw pagina's hier werden geciteerd en worden nu nergens meer geciteerd."
+        "title": "Niet meer geciteerd: {targets}",
+        "description": "Uw pagina's hier werden in een week minstens 5 keer geciteerd en in de laatste 7 trackingdagen geen enkele keer."
       },
       "fanout_gap": {
         "title": "Afwezig bij {targets}",

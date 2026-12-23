@@ -2606,8 +2606,8 @@
         "description": "Ihre Seiten hier werden seltener zitiert als in der Vorwoche."
       },
       "owned_page_citation_lost": {
-        "title": "Zitierungen auf {targets} verloren",
-        "description": "Ihre Seiten hier wurden zitiert und werden jetzt nirgends mehr zitiert."
+        "title": "Nicht mehr zitiert: {targets}",
+        "description": "Ihre Seiten hier wurden in einer Woche mindestens 5-mal zitiert, in den letzten 7 Tracking-Tagen kein einziges Mal."
       },
       "fanout_gap": {
         "title": "Nicht vorhanden bei {targets}",

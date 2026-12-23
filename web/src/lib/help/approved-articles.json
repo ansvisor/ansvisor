@@ -392,6 +392,9 @@
       "route": "/dashboard/action-center/signals",
       "keywords": [
         "signals",
+        "stopped being cited",
+        "pages stopped being cited",
+        "citations slipping",
         "filters stay in view",
         "scroll the list",
         "what changed",
@@ -408,7 +411,7 @@
         "findings"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -429,6 +432,10 @@
         {
           "heading": "AI traffic signals",
           "text": "The nightly pass also watches AI Traffic & Revenue and raises these signals:\n\n- **AI visits fell from … to … week over week**: AI visits over the last 7 whole days fell 40% or more from the 7 before, which had at least 30. It feeds **Recover AI traffic**.\n- **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. Also, without the snippet: a cited page that was gone (404 or 410) at our last read. It feeds **Fix broken citation targets**.\n- **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.\n- **… started sending visitors**: an AI platform sent visits for the first time."
+        },
+        {
+          "heading": "Your pages' citations",
+          "text": "- **Stopped being cited: …**: your page was cited at least 5 times on 3 days in a week over the last 30 days, then not once in the last 7 tracking days. It's the **Stopped** status of Citations › Decay. The signal names the pages AI answers to the same prompts cite now. It feeds **Recover previously cited pages**.\n- **Citations slipping on …**: your page is cited less than the week before, by 30% or more."
         },
         {
           "heading": "Source signals",

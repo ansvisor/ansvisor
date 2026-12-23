@@ -2611,8 +2611,8 @@
         "description": "Buradaki sayfalarınıza bir önceki haftaya göre daha az atıfta bulunuldu."
       },
       "owned_page_citation_lost": {
-        "title": "{targets} üzerinde Atıflar kaybedildi",
-        "description": "Buradaki sayfalarınıza daha önce atıfta bulunuluyordu, ancak artık hiçbir yerde atıfta bulunulmuyor."
+        "title": "Atıf almayı bıraktı: {targets}",
+        "description": "Buradaki sayfalarınız bir haftada en az 5 atıf aldı, son 7 tur gününde ise hiç atıf almadı."
       },
       "fanout_gap": {
         "title": "{targets} içinde yok",

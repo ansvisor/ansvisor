@@ -2606,8 +2606,8 @@
         "description": "您在此处的页面引用量低于上周。"
       },
       "owned_page_citation_lost": {
-        "title": "{targets} 上的引用量已丢失",
-        "description": "您在此处的页面此前曾被引用，目前已无任何引用。"
+        "title": "已不再被引用：{targets}",
+        "description": "您在此处的页面曾在一周内被引用至少 5 次，但在最近 7 个追踪日内一次也未被引用。"
       },
       "fanout_gap": {
         "title": "在 {targets} 中缺失",

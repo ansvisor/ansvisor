@@ -2606,8 +2606,8 @@
         "description": "Le tue pagine qui sono citate meno rispetto alla settimana precedente."
       },
       "owned_page_citation_lost": {
-        "title": "Citazioni perse su {targets}",
-        "description": "Le tue pagine qui erano citate e ora non sono più citate da nessuna parte."
+        "title": "Non più citata: {targets}",
+        "description": "Le tue pagine qui sono state citate almeno 5 volte in una settimana, poi mai negli ultimi 7 giorni di monitoraggio."
       },
       "fanout_gap": {
         "title": "Assente da {targets}",
