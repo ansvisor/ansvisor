@@ -202,7 +202,9 @@ curl "https://app.ansvisor.com/api/v1/visibility-trend?brand_id=<uuid>&format=cs
   -H "Authorization: Bearer ans_..." -o visibility-trend.csv
 ```
 
-The file is UTF-8 with a BOM, so Excel reads every language, and its header row is the same whatever the data. A nested field has a dot name (`prompt.text`), and a list such as `citations` in `answers` is one JSON cell. A text that starts like a formula (`=`, `+`, `-`, `@`) gets a leading `'`. Two or more lists come as one table with a first column that tells them apart: `entity` in `competitor-comparison` (`brand`, `competitor`), `list` in `citations` (`domain`, `url`) and in `ai-traffic` (`platform`, `page`, `country`). Totals and shares of voice are in the JSON only.
+The file is UTF-8 with a BOM, so Excel reads every language, and its header row is the same whatever the data. A nested field has a dot name (`prompt.text`), and a list such as `citations` in `answers` is one JSON cell. A text that starts like a formula (`=`, `+`, `-`, `@`) gets a leading `'`. Two or more lists come as one table with a first column that tells them apart: `entity` in `competitor-comparison` (`brand`, `competitor`), `list` in `citations` (`domain`, `url`) and in `ai-traffic` (`platform`, `page`, `country`). Totals and shares of voice are in the JSON only, and so is `answers_cut`: when a window held more answers than one read takes, only the JSON says the figures start at `counted_from`. Ask for JSON too if you need to know that.
+
+A cell holds up to 32,767 characters in Excel. Long text columns, such as `response` in `answers` and `raw` in `shopping-cards`, can pass that, and Excel then cuts or splits the cell; read those with a CSV parser or as JSON.
 
 `answers` and `shopping-cards` give the next page in the `Link` header (`rel="next"`), as a path on the same host; there is none on the last page.
 

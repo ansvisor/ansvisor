@@ -583,7 +583,11 @@ components:
       name: format
       in: query
       required: false
-      description: "`json`, or `csv` for a table with a header row."
+      description: >-
+        `json`, or `csv` for a table with a header row. The CSV leaves out totals, shares of
+        voice and the `answers_cut` note, so it does not say when the figures start at
+        `counted_from`. Long text columns, such as `response` in `answers` and `raw` in
+        `shopping-cards`, can pass Excel's 32,767-character cell limit.
       schema:
         type: string
         enum: [json, csv]
