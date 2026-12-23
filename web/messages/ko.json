@@ -26801,5 +26801,59 @@
       "shared": "팀과 공유했습니다",
       "private": "이제 나만 이 대시보드를 볼 수 있습니다"
     }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "피치",
+      "ended": "피치 · 종료",
+      "runningSub": "{count}일 남음 · {domain}",
+      "endedSub": "종료 · {date}에 삭제",
+      "activeRunning": "피치 · {count}일 남음",
+      "new": "새 피치 프로젝트",
+      "room": "실행 중 {running}/{atOnce} · 이번 달 {started}/{perMonth}",
+      "runningFull": "실행 중 {running}/{atOnce} · 하나를 전환하거나 종료를 기다리세요",
+      "monthFull": "이번 달 {started}/{perMonth} · 다음 달에 더 만들 수 있습니다"
+    },
+    "create": {
+      "title": "새 피치 프로젝트",
+      "subtitle": "계약 전에 AI 플랫폼이 잠재 고객을 어떻게 이야기하는지 보여 주세요. 시작하려면 기본 정보를 입력하세요.",
+      "infoTitle": "{days}일 동안 실행되며 플랜의 브랜드나 프롬프트를 사용하지 않습니다.",
+      "infoBody": "한 위치에서 최대 {prompts}개 프롬프트를 플랜의 플랫폼에 매일 질문합니다. 보고서 링크로 잠재 고객과 공유하고, 모든 것을 유지하려면 브랜드로 전환하세요. 전환하지 않으면 {days}일 후 중지되고 {grace}일 뒤 삭제됩니다.",
+      "brandName": "잠재 고객의 브랜드 이름",
+      "room": "실행 중인 피치 프로젝트 {running}/{atOnce} · 이번 달 시작 {started}/{perMonth}",
+      "promptsNote": "피치 프로젝트는 자체 프롬프트를 최대 {count}개까지 추적합니다. 플랜의 프롬프트는 사용하지 않습니다."
+    },
+    "refused": {
+      "not_offered": "현재 플랜에는 피치 프로젝트가 포함되어 있지 않습니다.",
+      "running_full": "모든 피치 프로젝트가 실행 중입니다. 먼저 하나를 전환하거나 종료를 기다리세요.",
+      "month_full": "이번 달 피치 프로젝트를 모두 시작했습니다.",
+      "pitched_recently": "{domain}에는 최근 90일 이내에 피치 프로젝트가 있었습니다. 그 프로젝트를 전환하거나 브랜드로 추가하세요.",
+      "no_website": "피치 프로젝트를 시작하려면 잠재 고객의 웹사이트를 입력하세요."
+    },
+    "band": {
+      "running": "{brand} 피치 프로젝트 · {count}일 남음. 플랜의 브랜드나 프롬프트를 사용하지 않으며, 추적은 {date}에 중지됩니다.",
+      "ended": "{brand} 피치가 {ended}에 종료되었습니다. 추적이 중지되었고 수치는 마지막 실행 기준입니다. 전환하지 않으면 {deletes}에 삭제됩니다.",
+      "convert": "브랜드로 전환",
+      "askManager": "Admin 또는 Manager가 브랜드로 전환할 수 있습니다."
+    },
+    "convert": {
+      "title": "{brand}을(를) 브랜드로 전환할까요?",
+      "body": "플랜의 브랜드 중 하나가 되며 프롬프트, 경쟁사, 기록, 보고서, 공유 링크를 모두 유지합니다. 추적은 종료일 없이 매일 계속됩니다.",
+      "yourPlan": "현재 플랜",
+      "now": "지금",
+      "after": "전환 후",
+      "brands": "브랜드",
+      "locations": "프롬프트 위치",
+      "count": "{used} / {max}",
+      "unlimited": "{used}",
+      "note": "브랜드가 되면 다른 브랜드처럼 프롬프트, 위치, 하루 실행 횟수를 추가할 수 있습니다.",
+      "brandsFull": "플랜의 브랜드 {max}개가 모두 사용 중입니다. Settings › Brands에서 하나를 삭제한 뒤 이 피치를 전환하세요.",
+      "promptsFull": "플랜에 이 피치의 프롬프트 위치 {count}개를 위한 공간이 없습니다. 일부 프롬프트를 일시 중지하거나 삭제한 뒤 전환하세요.",
+      "openSettings": "Settings › Brands 열기",
+      "cancel": "취소",
+      "confirm": "브랜드로 전환",
+      "done": "{brand}이(가) 이제 브랜드입니다.",
+      "failed": "피치 프로젝트를 전환하지 못했습니다. 다시 시도하세요."
+    }
   }
 }

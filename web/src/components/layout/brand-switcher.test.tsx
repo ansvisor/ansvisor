@@ -51,6 +51,9 @@ vi.mock('@/components/demo/demo-setup-dialog', () => ({ DemoSetupDialog: () => n
 const getBrandById = vi.hoisted(() => vi.fn());
 const getBrandRoom = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/brand', () => ({ getBrandById, getBrandRoom }));
+// Pitch projects (00669): none offered unless a test says so.
+const pitchRoom = vi.hoisted(() => ({ get: vi.fn(async () => null as unknown) }));
+vi.mock('@/lib/actions/pitch-projects', () => ({ getPitchRoom: pitchRoom.get }));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 
@@ -422,5 +425,73 @@ describe('BrandSwitcher in a workspace without a demo brand', () => {
     const items = await openMenu();
     expect(items.some((i) => i.textContent?.trim() === 'Show the demo brand')).toBe(false);
     role.canManage = true;
+  });
+});
+
+describe('BrandSwitcher and pitch projects (00669)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-23T10:00:00Z'));
+    pitchRoom.get.mockReset().mockResolvedValue(null);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('marks a pitch with its days left, and an ended one with its deletion day', async () => {
+    store.brands = [
+      Object.assign(brand('b1', 'Acme'), { pitchExpiresAt: '2026-12-28T10:00:00Z' }),
+      Object.assign(brand('b2', 'Globex'), {
+        isActive: false,
+        pitchExpiresAt: '2026-12-20T10:00:00Z',
+      }),
+    ];
+    await render();
+    // Under the open brand's name, never cutting it short.
+    expect(container.querySelector('[data-slot="pitch-active-badge"]')?.textContent).toBe(
+      'Pitch · 5 days left',
+    );
+    const items = await openMenu();
+    const text = items.map((item) => item.textContent);
+    // (Each starts with its avatar's letter.)
+    expect(text).toContain('AAcmePitch5 days left · acme.example');
+    // Ended: its own badge, not Paused.
+    expect(text).toContain('GGlobexPitch · endedEnded · deleted Jan 3');
+  });
+
+  it('offers a new pitch with what is left, on a plan that has them', async () => {
+    pitchRoom.get.mockResolvedValue({
+      limits: { atOnce: 3, perMonth: 10 },
+      usage: { running: 2, startedThisMonth: 7 },
+      refusal: null,
+    });
+    await render();
+    await openMenu();
+    const item = document.querySelector<HTMLElement>('[data-action="pitch.new"]');
+    expect(item?.textContent).toBe('New pitch project2 of 3 running · 7 of 10 this month');
+    await act(async () => item?.click());
+    expect(push).toHaveBeenCalledWith('/dashboard/brands/new?pitch=1');
+  });
+
+  it('greys it out when all are running', async () => {
+    pitchRoom.get.mockResolvedValue({
+      limits: { atOnce: 3, perMonth: 10 },
+      usage: { running: 3, startedThisMonth: 7 },
+      refusal: 'running_full',
+    });
+    await render();
+    await openMenu();
+    const item = document.querySelector<HTMLElement>('[data-action="pitch.new"]');
+    expect(item?.hasAttribute('data-disabled')).toBe(true);
+    expect(item?.textContent).toContain('3 of 3 running · convert or let one end');
+  });
+
+  it('offers none on a plan without pitches', async () => {
+    pitchRoom.get.mockResolvedValue({
+      limits: { atOnce: 0, perMonth: 0 },
+      usage: { running: 0, startedThisMonth: 0 },
+      refusal: 'not_offered',
+    });
+    await render();
+    await openMenu();
+    expect(document.querySelector('[data-action="pitch.new"]')).toBeNull();
   });
 });

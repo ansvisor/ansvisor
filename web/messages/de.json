@@ -26836,5 +26836,59 @@
       "shared": "Mit Ihrem Team geteilt",
       "private": "Nur Sie sehen dieses Dashboard jetzt"
     }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · beendet",
+      "runningSub": "{count, plural, one {# Tag übrig} other {# Tage übrig}} · {domain}",
+      "endedSub": "Beendet · wird am {date} gelöscht",
+      "activeRunning": "Pitch · {count, plural, one {# Tag übrig} other {# Tage übrig}}",
+      "new": "Neues Pitch-Projekt",
+      "room": "{running} von {atOnce} aktiv · {started} von {perMonth} diesen Monat",
+      "runningFull": "{running} von {atOnce} aktiv · eines umwandeln oder enden lassen",
+      "monthFull": "{started} von {perMonth} diesen Monat · nächsten Monat wieder"
+    },
+    "create": {
+      "title": "Neues Pitch-Projekt",
+      "subtitle": "Zeigen Sie einem potenziellen Kunden vor dem Abschluss, wie KI-Plattformen über ihn sprechen. Geben Sie zum Start die Basisdaten ein.",
+      "infoTitle": "Läuft {days} Tage und nutzt keine Marken oder Prompts Ihres Plans.",
+      "infoBody": "Bis zu {prompts} Prompts an einem Standort, täglich auf den Plattformen Ihres Plans gestellt. Teilen Sie es per Berichtslink mit dem Interessenten; wandeln Sie es in eine Marke um, um alles zu behalten. Ohne Umwandlung stoppt es nach {days} Tagen und wird {grace} Tage später gelöscht.",
+      "brandName": "Markenname des Interessenten",
+      "room": "{running} von {atOnce} Pitch-Projekten aktiv · {started} von {perMonth} diesen Monat gestartet",
+      "promptsNote": "Ein Pitch-Projekt trackt bis zu {count} eigene Prompts: Die Prompts Ihres Plans werden nicht genutzt."
+    },
+    "refused": {
+      "not_offered": "Ihr Plan enthält keine Pitch-Projekte.",
+      "running_full": "Alle Ihre Pitch-Projekte laufen. Wandeln Sie zuerst eines um oder lassen Sie es enden.",
+      "month_full": "Sie haben alle Pitch-Projekte dieses Monats gestartet.",
+      "pitched_recently": "Für {domain} gab es in den letzten 90 Tagen ein Pitch-Projekt. Wandeln Sie dieses um oder fügen Sie es als Marke hinzu.",
+      "no_website": "Geben Sie die Website des Interessenten ein, um ein Pitch-Projekt zu starten."
+    },
+    "band": {
+      "running": "Pitch-Projekt für {brand} · {count, plural, one {# Tag übrig} other {# Tage übrig}}. Es nutzt keine Marken oder Prompts Ihres Plans; das Tracking stoppt am {date}.",
+      "ended": "Der Pitch für {brand} endete am {ended}. Das Tracking wurde gestoppt; die Zahlen stammen aus dem letzten Lauf. Ohne Umwandlung wird er am {deletes} gelöscht.",
+      "convert": "In Marke umwandeln",
+      "askManager": "Ein Admin oder Manager kann es in eine Marke umwandeln."
+    },
+    "convert": {
+      "title": "{brand} in eine Marke umwandeln?",
+      "body": "Es wird eine der Marken Ihres Plans und behält alles: Prompts, Wettbewerber, Verlauf, Berichte und Freigabelinks. Das Tracking läuft täglich weiter, ohne Enddatum.",
+      "yourPlan": "Ihr Plan",
+      "now": "Jetzt",
+      "after": "Danach",
+      "brands": "Marken",
+      "locations": "Prompt-Standorte",
+      "count": "{used} von {max}",
+      "unlimited": "{used}",
+      "note": "Als Marke können Sie wie bei jeder anderen Marke Prompts, Standorte und Läufe pro Tag hinzufügen.",
+      "brandsFull": "Die {max} Marken Ihres Plans sind belegt. Entfernen Sie eine unter Settings › Brands und wandeln Sie dann diesen Pitch um.",
+      "promptsFull": "Ihr Plan hat keinen Platz für die {count} Prompt-Standorte dieses Pitches. Pausieren oder entfernen Sie einige Prompts und wandeln Sie ihn dann um.",
+      "openSettings": "Settings › Brands öffnen",
+      "cancel": "Abbrechen",
+      "confirm": "In Marke umwandeln",
+      "done": "{brand} ist jetzt eine Ihrer Marken.",
+      "failed": "Das Pitch-Projekt konnte nicht umgewandelt werden. Versuchen Sie es erneut."
+    }
   }
 }

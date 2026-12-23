@@ -26835,5 +26835,59 @@
       "shared": "Condivisa con il tuo team",
       "private": "Ora solo tu vedi questa dashboard"
     }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · terminato",
+      "runningSub": "{count, plural, one {# giorno rimasto} other {# giorni rimasti}} · {domain}",
+      "endedSub": "Terminato · eliminato il {date}",
+      "activeRunning": "Pitch · {count, plural, one {# giorno rimasto} other {# giorni rimasti}}",
+      "new": "Nuovo progetto pitch",
+      "room": "{running} di {atOnce} attivi · {started} di {perMonth} questo mese",
+      "runningFull": "{running} di {atOnce} attivi · convertine uno o lascialo terminare",
+      "monthFull": "{started} di {perMonth} questo mese · altri il mese prossimo"
+    },
+    "create": {
+      "title": "Nuovo progetto pitch",
+      "subtitle": "Mostra a un potenziale cliente come le piattaforme di IA parlano di lui prima dell'accordo. Inserisci i dati di base per iniziare.",
+      "infoTitle": "Dura {days} giorni e non usa i brand né i prompt del tuo piano.",
+      "infoBody": "Fino a {prompts} prompt in una località, posti ogni giorno sulle piattaforme del tuo piano. Condividilo con il potenziale cliente tramite un link al report; convertilo in brand per conservare tutto. Se non lo converti, si ferma dopo {days} giorni e viene eliminato {grace} giorni dopo.",
+      "brandName": "Nome del brand del potenziale cliente",
+      "room": "{running} di {atOnce} progetti pitch attivi · {started} di {perMonth} avviati questo mese",
+      "promptsNote": "Un progetto pitch monitora fino a {count} prompt propri: i prompt del tuo piano non vengono usati."
+    },
+    "refused": {
+      "not_offered": "Il tuo piano non include progetti pitch.",
+      "running_full": "Tutti i tuoi progetti pitch sono attivi. Convertine uno o lascialo terminare.",
+      "month_full": "Hai avviato tutti i progetti pitch di questo mese.",
+      "pitched_recently": "{domain} ha avuto un progetto pitch negli ultimi 90 giorni. Converti quello oppure aggiungilo come brand.",
+      "no_website": "Aggiungi il sito web del potenziale cliente per avviare un progetto pitch."
+    },
+    "band": {
+      "running": "Progetto pitch per {brand} · {count, plural, one {# giorno rimasto} other {# giorni rimasti}}. Non usa i brand né i prompt del tuo piano; il monitoraggio si ferma il {date}.",
+      "ended": "Il pitch per {brand} è terminato il {ended}. Il monitoraggio si è fermato; i numeri sono dell'ultima esecuzione. Viene eliminato il {deletes} se non lo converti.",
+      "convert": "Converti in brand",
+      "askManager": "Un Admin o un Manager può convertirlo in brand."
+    },
+    "convert": {
+      "title": "Convertire {brand} in brand?",
+      "body": "Diventa uno dei brand del tuo piano e conserva tutto: prompt, concorrenti, storico, report e link di condivisione. Il monitoraggio continua ogni giorno, senza data di fine.",
+      "yourPlan": "Il tuo piano",
+      "now": "Ora",
+      "after": "Dopo",
+      "brands": "Brand",
+      "locations": "Località dei prompt",
+      "count": "{used} di {max}",
+      "unlimited": "{used}",
+      "note": "Una volta brand, puoi aggiungere prompt, località ed esecuzioni giornaliere come per qualsiasi altro brand.",
+      "brandsFull": "I {max} brand del tuo piano sono in uso. Rimuovine uno in Settings › Brands, poi converti questo pitch.",
+      "promptsFull": "Il tuo piano non ha spazio per le {count} località dei prompt di questo pitch. Metti in pausa o rimuovi alcuni prompt, poi convertilo.",
+      "openSettings": "Apri Settings › Brands",
+      "cancel": "Annulla",
+      "confirm": "Converti in brand",
+      "done": "{brand} ora è uno dei tuoi brand.",
+      "failed": "Impossibile convertire il progetto pitch. Riprova."
+    }
   }
 }

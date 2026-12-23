@@ -26839,5 +26839,59 @@
       "shared": "Partagé avec votre équipe",
       "private": "Vous seul voyez désormais ce tableau de bord"
     }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · terminé",
+      "runningSub": "{count, plural, one {# jour restant} other {# jours restants}} · {domain}",
+      "endedSub": "Terminé · supprimé le {date}",
+      "activeRunning": "Pitch · {count, plural, one {# jour restant} other {# jours restants}}",
+      "new": "Nouveau projet de pitch",
+      "room": "{running} sur {atOnce} en cours · {started} sur {perMonth} ce mois-ci",
+      "runningFull": "{running} sur {atOnce} en cours · convertissez-en un ou laissez-le se terminer",
+      "monthFull": "{started} sur {perMonth} ce mois-ci · d'autres le mois prochain"
+    },
+    "create": {
+      "title": "Nouveau projet de pitch",
+      "subtitle": "Montrez à un prospect comment les plateformes d'IA parlent de lui avant la signature. Renseignez ses informations de base pour commencer.",
+      "infoTitle": "Dure {days} jours et n'utilise ni les marques ni les prompts de votre forfait.",
+      "infoBody": "Jusqu'à {prompts} prompts dans un seul emplacement, posés chaque jour sur les plateformes de votre forfait. Partagez-le avec le prospect via un lien de rapport ; convertissez-le en marque pour tout garder. Sans conversion, il s'arrête après {days} jours et est supprimé {grace} jours plus tard.",
+      "brandName": "Nom de la marque du prospect",
+      "room": "{running} sur {atOnce} projets de pitch en cours · {started} sur {perMonth} lancés ce mois-ci",
+      "promptsNote": "Un projet de pitch suit jusqu'à {count} prompts qui lui sont propres : les prompts de votre forfait ne sont pas utilisés."
+    },
+    "refused": {
+      "not_offered": "Votre forfait n'inclut pas de projets de pitch.",
+      "running_full": "Tous vos projets de pitch sont en cours. Convertissez-en un ou laissez-le se terminer.",
+      "month_full": "Vous avez lancé tous les projets de pitch de ce mois-ci.",
+      "pitched_recently": "{domain} a eu un projet de pitch au cours des 90 derniers jours. Convertissez celui-ci ou ajoutez-le comme marque.",
+      "no_website": "Ajoutez le site web du prospect pour lancer un projet de pitch."
+    },
+    "band": {
+      "running": "Projet de pitch pour {brand} · {count, plural, one {# jour restant} other {# jours restants}}. Il n'utilise ni les marques ni les prompts de votre forfait ; le suivi s'arrête le {date}.",
+      "ended": "Le pitch pour {brand} s'est terminé le {ended}. Le suivi est arrêté ; ses chiffres viennent de la dernière exécution. Il sera supprimé le {deletes} si vous ne le convertissez pas.",
+      "convert": "Convertir en marque",
+      "askManager": "Un Admin ou un Manager peut le convertir en marque."
+    },
+    "convert": {
+      "title": "Convertir {brand} en marque ?",
+      "body": "Il devient l'une des marques de votre forfait et garde tout : prompts, concurrents, historique, rapports et liens de partage. Le suivi continue chaque jour, sans date de fin.",
+      "yourPlan": "Votre forfait",
+      "now": "Maintenant",
+      "after": "Après",
+      "brands": "Marques",
+      "locations": "Emplacements de prompts",
+      "count": "{used} sur {max}",
+      "unlimited": "{used}",
+      "note": "Une fois en marque, vous pouvez ajouter des prompts, des emplacements et des exécutions par jour comme pour toute autre marque.",
+      "brandsFull": "Les {max} marques de votre forfait sont utilisées. Supprimez-en une dans Settings › Brands, puis convertissez ce pitch.",
+      "promptsFull": "Votre forfait n'a pas de place pour les {count} emplacements de prompts de ce pitch. Mettez en pause ou supprimez des prompts, puis convertissez-le.",
+      "openSettings": "Ouvrir Settings › Brands",
+      "cancel": "Annuler",
+      "confirm": "Convertir en marque",
+      "done": "{brand} fait désormais partie de vos marques.",
+      "failed": "Impossible de convertir le projet de pitch. Réessayez."
+    }
   }
 }

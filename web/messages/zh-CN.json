@@ -26774,5 +26774,59 @@
       "shared": "已与团队共享",
       "private": "现在只有你能看到此仪表板"
     }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "提案",
+      "ended": "提案 · 已结束",
+      "runningSub": "剩余 {count} 天 · {domain}",
+      "endedSub": "已结束 · {date} 删除",
+      "activeRunning": "提案 · 剩余 {count} 天",
+      "new": "新建提案项目",
+      "room": "进行中 {running}/{atOnce} · 本月 {started}/{perMonth}",
+      "runningFull": "进行中 {running}/{atOnce} · 请转换一个或等待其结束",
+      "monthFull": "本月 {started}/{perMonth} · 下月可再创建"
+    },
+    "create": {
+      "title": "新建提案项目",
+      "subtitle": "在签约前向潜在客户展示 AI 平台如何谈论他们。填写基本信息即可开始。",
+      "infoTitle": "运行 {days} 天，不占用您套餐的品牌和提示词。",
+      "infoBody": "在一个地区最多 {prompts} 个提示词，每天在您套餐的平台上提问。通过报告链接与潜在客户分享；转换为品牌即可保留全部内容。若不转换，{days} 天后停止，并在 {grace} 天后删除。",
+      "brandName": "潜在客户的品牌名称",
+      "room": "进行中的提案项目 {running}/{atOnce} · 本月已创建 {started}/{perMonth}",
+      "promptsNote": "提案项目最多追踪 {count} 个自己的提示词：不占用您套餐的提示词。"
+    },
+    "refused": {
+      "not_offered": "您的套餐不包含提案项目。",
+      "running_full": "您的提案项目都在进行中。请先转换一个或等待其结束。",
+      "month_full": "本月的提案项目已全部创建。",
+      "pitched_recently": "{domain} 在过去 90 天内已有提案项目。请转换那个项目，或将其添加为品牌。",
+      "no_website": "请填写潜在客户的网站以创建提案项目。"
+    },
+    "band": {
+      "running": "{brand} 的提案项目 · 剩余 {count} 天。不占用您套餐的品牌和提示词；追踪将于 {date} 停止。",
+      "ended": "{brand} 的提案已于 {ended} 结束。追踪已停止，数据来自最后一次运行。若不转换，将于 {deletes} 删除。",
+      "convert": "转换为品牌",
+      "askManager": "Admin 或 Manager 可以将其转换为品牌。"
+    },
+    "convert": {
+      "title": "将 {brand} 转换为品牌？",
+      "body": "它会成为您套餐中的一个品牌，并保留全部内容：提示词、竞争对手、历史、报告和分享链接。追踪每天继续，没有结束日期。",
+      "yourPlan": "您的套餐",
+      "now": "当前",
+      "after": "转换后",
+      "brands": "品牌",
+      "locations": "提示词地区",
+      "count": "{used} / {max}",
+      "unlimited": "{used}",
+      "note": "成为品牌后，您可以像其他品牌一样添加提示词、地区和每日运行次数。",
+      "brandsFull": "您套餐的 {max} 个品牌已用完。请在 Settings › Brands 中移除一个，然后再转换此提案。",
+      "promptsFull": "您的套餐没有足够空间容纳此提案的 {count} 个提示词地区。请暂停或删除部分提示词后再转换。",
+      "openSettings": "打开 Settings › Brands",
+      "cancel": "取消",
+      "confirm": "转换为品牌",
+      "done": "{brand} 现已成为您的品牌。",
+      "failed": "无法转换提案项目，请重试。"
+    }
   }
 }

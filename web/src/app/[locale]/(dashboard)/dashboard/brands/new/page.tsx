@@ -2,9 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { createBrand, markBrandAsEcommerce, updateBrand } from '@/lib/actions/brand';
+import { getPitchRoom, type PitchRoom } from '@/lib/actions/pitch-projects';
+import { PITCH_DAYS, PITCH_GRACE_DAYS, PITCH_PROMPT_CAP } from '@/lib/pitch-projects';
 import { viewerTimeZone } from '@/lib/time-zone';
 import { TopicAccordion } from '@/components/onboarding/topic-accordion';
 import { EcommerceNote } from '@/components/onboarding/ecommerce-note';
@@ -58,7 +61,7 @@ import {
 } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
-import { ArrowLeft, Check, Globe, Loader2, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, Globe, Loader2, Plus, Presentation, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SetupSteps, type SetupStepName } from '@/components/onboarding/setup-steps';
 import {
@@ -153,6 +156,20 @@ export default function NewBrandPage() {
 
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  // A pitch project (00669), from the brand switcher's New pitch project: the
+  // same steps, for a prospect, outside the plan's brands and prompts.
+  // (No search params outside the app router, as in the page's tests.)
+  const isPitch = useSearchParams()?.get('pitch') === '1';
+  const tPitch = useTranslations('pitchProjects');
+  const [pitchRoom, setPitchRoom] = useState<PitchRoom | null>(null);
+  // Why the server refused the pitch for this website, under the field.
+  const [pitchRefused, setPitchRefused] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isPitch) return;
+    getPitchRoom()
+      .then(setPitchRoom)
+      .catch(() => setPitchRoom(null));
+  }, [isPitch]);
   useEffect(() => BRAND_ADD.started(), []);
 
   // Step 1: the brand and its market
@@ -385,7 +402,15 @@ export default function NewBrandPage() {
           language,
           domains: domain ? [{ domain, isPrimary: true }] : [],
           browserTimeZone: viewerTimeZone(),
+          ...(isPitch && { pitch: true }),
         });
+        if ('error' in result && result.code === 'pitch_refused') {
+          BRAND_ADD.failed(result.code);
+          const text = tPitch(`refused.${result.reason}`, { domain });
+          if (result.reason === 'pitched_recently') setPitchRefused(text);
+          else toast.error(text);
+          return;
+        }
         if ('error' in result) {
           BRAND_ADD.failed(result.code);
           toast.error(serverError(result, result.error));
@@ -821,15 +846,39 @@ export default function NewBrandPage() {
         <div className="flex w-full max-w-md flex-col gap-6">
           <div className="flex flex-col items-center gap-2 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Globe className="h-6 w-6" />
+              {isPitch ? <Presentation className="h-6 w-6" /> : <Globe className="h-6 w-6" />}
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">{t('step1.title')}</h1>
-            <p className="text-sm text-muted-foreground">{t('step1.subtitle')}</p>
+            <h1 className="text-2xl font-bold tracking-tight">
+              {isPitch ? tPitch('create.title') : t('step1.title')}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {isPitch ? tPitch('create.subtitle') : t('step1.subtitle')}
+            </p>
           </div>
+
+          {isPitch && (
+            <div
+              data-slot="pitch-info"
+              className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm dark:border-sky-900/50 dark:bg-sky-950/30"
+            >
+              <p className="font-medium text-sky-900 dark:text-sky-100">
+                {tPitch('create.infoTitle', { days: PITCH_DAYS })}
+              </p>
+              <p className="mt-1 text-sky-900/80 dark:text-sky-200/80">
+                {tPitch('create.infoBody', {
+                  prompts: PITCH_PROMPT_CAP,
+                  days: PITCH_DAYS,
+                  grace: PITCH_GRACE_DAYS,
+                })}
+              </p>
+            </div>
+          )}
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="brandName">{t('step1.brandName')}</Label>
+              <Label htmlFor="brandName">
+                {isPitch ? tPitch('create.brandName') : t('step1.brandName')}
+              </Label>
               <Input
                 id="brandName"
                 placeholder={t('step1.brandNamePlaceholder')}
@@ -849,10 +898,19 @@ export default function NewBrandPage() {
                   id="website"
                   placeholder={t('step1.websitePlaceholder')}
                   value={website}
-                  onChange={(e) => changeWebsite(e.target.value)}
+                  onChange={(e) => {
+                    setPitchRefused(null);
+                    changeWebsite(e.target.value);
+                  }}
                   className="rounded-s-none"
+                  aria-invalid={pitchRefused ? true : undefined}
                 />
               </div>
+              {pitchRefused && (
+                <p className="text-xs text-red-600 dark:text-red-400" role="alert">
+                  {pitchRefused}
+                </p>
+              )}
             </div>
 
             {/* The market, between the website and the description: one step
@@ -936,10 +994,27 @@ export default function NewBrandPage() {
               </ul>
             </div>
 
+            {isPitch && pitchRoom && (
+              <p className="text-center text-xs text-muted-foreground" data-slot="pitch-room">
+                {tPitch('create.room', {
+                  running: pitchRoom.usage.running,
+                  atOnce: pitchRoom.limits.atOnce,
+                  started: pitchRoom.usage.startedThisMonth,
+                  perMonth: pitchRoom.limits.perMonth,
+                })}
+              </p>
+            )}
+
             <Button
               className="w-full"
               onClick={guard(handleCreateBrand, { action: tActions('addBrands') })}
-              disabled={!brandName.trim() || !website.trim() || isLoading}
+              disabled={
+                !brandName.trim() ||
+                !website.trim() ||
+                isLoading ||
+                Boolean(pitchRefused) ||
+                (isPitch && pitchRoom !== null && pitchRoom.refusal !== null)
+              }
             >
               {isLoading ? (
                 <>
@@ -1127,6 +1202,11 @@ export default function NewBrandPage() {
           <div className="mb-6">
             <h1 className="text-2xl font-bold tracking-tight">{tPrompts('title')}</h1>
             <p className="text-sm text-muted-foreground mt-1">{tPrompts('intro')}</p>
+            {isPitch && (
+              <p className="text-sm text-sky-700 dark:text-sky-400 mt-1" data-slot="pitch-prompts">
+                {tPitch('create.promptsNote', { count: PITCH_PROMPT_CAP })}
+              </p>
+            )}
           </div>
 
           {overPrompts > 0 && (
