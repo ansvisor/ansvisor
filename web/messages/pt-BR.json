@@ -1178,7 +1178,7 @@
     "whatsNew": "Novidades",
     "whatsNewUnread": "Novas atualizações",
     "language": "Idioma",
-    "help": "Ajuda",
+    "askAnsvisor": "Pergunte ao Ansvisor",
     "signOut": "Sair"
   },
   "settingsDots": {
@@ -7226,6 +7226,17 @@
     "historyFailed": "Não foi possível carregar suas conversas. Tente novamente em instantes.",
     "allChats": "Todas as conversas",
     "loading": "Abrindo a conversa",
+    "help": {
+      "title": "Pergunte o que quiser ou escolha uma opção abaixo",
+      "subtitle": "As respostas vêm dos artigos de ajuda do Ansvisor.",
+      "allArticles": "Todos os artigos de ajuda",
+      "questions": {
+        "addPrompts": "Como adiciono Prompts para acompanhar?",
+        "visibilityScore": "O que significa o AI Visibility Score?",
+        "inviteTeam": "Como convido minha equipe?",
+        "connectSite": "Como conecto meu site para publicar páginas?"
+      }
+    },
     "suggest": {
       "actions": "Transformar esta página em ações",
       "visibilityDrop": "Por que nossa Visibilidade caiu no {platform}?",

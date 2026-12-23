@@ -1178,7 +1178,7 @@
     "whatsNew": "ما الجديد",
     "whatsNewUnread": "تحديثات جديدة",
     "language": "اللغة",
-    "help": "المساعدة",
+    "askAnsvisor": "اسأل Ansvisor",
     "signOut": "تسجيل الخروج"
   },
   "settingsDots": {
@@ -7206,6 +7206,17 @@
     "historyFailed": "تعذر تحميل محادثاتك. يُرجى إعادة المحاولة بعد لحظات.",
     "allChats": "جميع المحادثات",
     "loading": "جارٍ فتح المحادثة",
+    "help": {
+      "title": "اسأل عن أي شيء، أو اختر سؤالًا أدناه",
+      "subtitle": "تأتي الإجابات من مقالات المساعدة في Ansvisor.",
+      "allArticles": "جميع مقالات المساعدة",
+      "questions": {
+        "addPrompts": "كيف أضيف Prompts للتتبع؟",
+        "visibilityScore": "ماذا يعني AI Visibility Score؟",
+        "inviteTeam": "كيف أدعو فريقي؟",
+        "connectSite": "كيف أربط موقعي لنشر الصفحات؟"
+      }
+    },
     "suggest": {
       "actions": "تحويل هذه الصفحة إلى إجراءات",
       "visibilityDrop": "لماذا انخفض معدل ظهورنا على {platform}؟",

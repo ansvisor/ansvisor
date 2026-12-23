@@ -1178,7 +1178,7 @@
     "whatsNew": "最新动态",
     "whatsNewUnread": "新更新",
     "language": "语言",
-    "help": "帮助",
+    "askAnsvisor": "询问 Ansvisor",
     "signOut": "退出登录"
   },
   "settingsDots": {
@@ -7169,6 +7169,17 @@
     "historyFailed": "无法加载您的聊天记录。请稍后重试。",
     "allChats": "所有聊天",
     "loading": "正在打开聊天",
+    "help": {
+      "title": "随便问，或从下面选一个",
+      "subtitle": "回答来自 Ansvisor 的帮助文章。",
+      "allArticles": "所有帮助文章",
+      "questions": {
+        "addPrompts": "如何添加要追踪的 Prompts？",
+        "visibilityScore": "AI Visibility Score 是什么意思？",
+        "inviteTeam": "如何邀请我的团队？",
+        "connectSite": "如何连接我的网站以发布页面？"
+      }
+    },
     "suggest": {
       "actions": "将本页内容转化为行动建议",
       "visibilityDrop": "为什么我们在 {platform} 上的可见度下降了？",

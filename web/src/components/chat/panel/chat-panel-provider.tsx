@@ -81,6 +81,12 @@ export function ChatPanelProvider({
 
   const show = useCallback(() => setOpen(true), []);
 
+  const openHelp = useCallback(() => {
+    handoffs.current += 1;
+    setDraft({ nonce: handoffs.current, help: true });
+    setOpen(true);
+  }, []);
+
   const close = useCallback(() => {
     setOpen(false);
     setCloses((n) => n + 1);
@@ -133,6 +139,7 @@ export function ChatPanelProvider({
       fill,
       openChat,
       show,
+      openHelp,
     }),
     [
       setup,
@@ -149,6 +156,7 @@ export function ChatPanelProvider({
       fill,
       openChat,
       show,
+      openHelp,
     ],
   );
   return (

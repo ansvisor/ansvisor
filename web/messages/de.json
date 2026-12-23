@@ -1178,7 +1178,7 @@
     "whatsNew": "Was gibt’s Neues",
     "whatsNewUnread": "Neue Updates",
     "language": "Sprache",
-    "help": "Hilfe",
+    "askAnsvisor": "Ansvisor fragen",
     "signOut": "Abmelden"
   },
   "settingsDots": {
@@ -7231,6 +7231,17 @@
     "historyFailed": "Ihre Chats konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
     "allChats": "Alle Chats",
     "loading": "Chat wird geöffnet",
+    "help": {
+      "title": "Fragen Sie alles oder wählen Sie unten eine Frage",
+      "subtitle": "Die Antworten stammen aus den Hilfeartikeln von Ansvisor.",
+      "allArticles": "Alle Hilfeartikel",
+      "questions": {
+        "addPrompts": "Wie füge ich Prompts zum Tracking hinzu?",
+        "visibilityScore": "Was bedeutet der AI Visibility Score?",
+        "inviteTeam": "Wie lade ich mein Team ein?",
+        "connectSite": "Wie verbinde ich meine Website, um Seiten zu veröffentlichen?"
+      }
+    },
     "suggest": {
       "actions": "Diese Seite in Aktionen umwandeln",
       "visibilityDrop": "Warum ist unsere Sichtbarkeit auf {platform} gesunken?",

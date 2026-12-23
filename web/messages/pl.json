@@ -1178,7 +1178,7 @@
     "whatsNew": "Co nowego",
     "whatsNewUnread": "Nowe aktualizacje",
     "language": "Język",
-    "help": "Pomoc",
+    "askAnsvisor": "Zapytaj Ansvisor",
     "signOut": "Wyloguj się"
   },
   "settingsDots": {
@@ -7215,6 +7215,17 @@
     "historyFailed": "Nie udało się załadować Twoich czatów. Spróbuj ponownie za chwilę.",
     "allChats": "Wszystkie czaty",
     "loading": "Otwieranie czatu",
+    "help": {
+      "title": "Zapytaj o cokolwiek lub wybierz pytanie poniżej",
+      "subtitle": "Odpowiedzi pochodzą z artykułów pomocy Ansvisor.",
+      "allArticles": "Wszystkie artykuły pomocy",
+      "questions": {
+        "addPrompts": "Jak dodać Prompts do śledzenia?",
+        "visibilityScore": "Co oznacza AI Visibility Score?",
+        "inviteTeam": "Jak zaprosić mój zespół?",
+        "connectSite": "Jak połączyć stronę, aby publikować podstrony?"
+      }
+    },
     "suggest": {
       "actions": "Przekształć tę stronę w działania",
       "visibilityDrop": "Dlaczego nasza widoczność spadła na platformie {platform}?",

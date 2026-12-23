@@ -1178,7 +1178,7 @@
     "whatsNew": "새로운 소식",
     "whatsNewUnread": "새 업데이트",
     "language": "언어",
-    "help": "도움말",
+    "askAnsvisor": "Ansvisor에 질문",
     "signOut": "로그아웃"
   },
   "settingsDots": {
@@ -7196,6 +7196,17 @@
     "historyFailed": "채팅을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "allChats": "모든 채팅",
     "loading": "채팅을 여는 중",
+    "help": {
+      "title": "무엇이든 물어보거나 아래에서 선택하세요",
+      "subtitle": "답변은 Ansvisor 도움말 문서에서 가져옵니다.",
+      "allArticles": "모든 도움말 문서",
+      "questions": {
+        "addPrompts": "추적할 Prompts는 어떻게 추가하나요?",
+        "visibilityScore": "AI Visibility Score는 무엇을 의미하나요?",
+        "inviteTeam": "팀원을 어떻게 초대하나요?",
+        "connectSite": "페이지를 게시하려면 사이트를 어떻게 연결하나요?"
+      }
+    },
     "suggest": {
       "actions": "이 페이지를 실행 가능한 작업으로 전환하기",
       "visibilityDrop": "{platform}에서 가시성이 떨어진 이유는 무엇인가요?",

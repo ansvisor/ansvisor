@@ -1178,7 +1178,7 @@
     "whatsNew": "新機能・更新情報",
     "whatsNewUnread": "新しいアップデート",
     "language": "言語",
-    "help": "ヘルプ",
+    "askAnsvisor": "Ansvisorに質問",
     "signOut": "サインアウト"
   },
   "settingsDots": {
@@ -7220,6 +7220,17 @@
     "historyFailed": "チャットを読み込めませんでした。しばらくしてからもう一度お試しください。",
     "allChats": "すべてのチャット",
     "loading": "チャットを開いています",
+    "help": {
+      "title": "何でも質問するか、下から選んでください",
+      "subtitle": "回答はAnsvisorのヘルプ記事に基づきます。",
+      "allArticles": "すべてのヘルプ記事",
+      "questions": {
+        "addPrompts": "追跡するPromptsを追加するには？",
+        "visibilityScore": "AI Visibility Scoreとは何ですか？",
+        "inviteTeam": "チームを招待するには？",
+        "connectSite": "ページを公開するためにサイトを接続するには？"
+      }
+    },
     "suggest": {
       "actions": "このページからアクションを抽出",
       "visibilityDrop": "{platform} での可視性が低下した理由は？",
