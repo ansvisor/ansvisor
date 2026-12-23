@@ -1,11 +1,11 @@
 ---
 title: Signals in the Action Center
 route: /dashboard/action-center/signals
-keywords: [signals, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number]
+keywords: [signals, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-12-22
-last_checked: 2026-12-22
+updated: 2026-12-23
+last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -45,6 +45,11 @@ The nightly pass also watches AI Traffic & Revenue and raises these signals:
 - **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. Also, without the snippet: a cited page that was gone (404 or 410) at our last read. It feeds **Fix broken citation targets**.
 - **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.
 - **… started sending visitors**: an AI platform sent visits for the first time.
+
+## Your pages' citations
+
+- **Stopped being cited: …**: your page was cited at least 5 times on 3 days in a week over the last 30 days, then not once in the last 7 tracking days. It's the **Stopped** status of Citations › Decay. The signal names the pages AI answers to the same prompts cite now. It feeds **Recover previously cited pages**.
+- **Citations slipping on …**: your page is cited less than the week before, by 30% or more.
 
 ## Source signals
 

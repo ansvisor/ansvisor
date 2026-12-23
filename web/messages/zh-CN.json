@@ -649,8 +649,6 @@
       "brandIntro": "了解各大 AI 平台如何评价您。请先在下方输入您的品牌。",
       "descriptionPlaceholder": "简短的描述有助于我们生成更好的建议。",
       "customTopicPlaceholder": "添加自定义主题...",
-      "marketTitle": "选择您的目标市场",
-      "marketIntro": "选择受众使用的地区和语言。这有助于我们提供更准确的 AI 可见度数据。",
       "stateHelp": "将 AI 回答本地化至该州/省。留空则显示全国范围的结果。",
       "languageHelp": "提问提示词所用的语言。请选择您的客户使用 AI 时的语言。",
       "settingUp": "正在设置...",
@@ -728,10 +726,10 @@
     "steps": {
       "label": "第 {current} 步，共 {total} 步",
       "brand": "品牌",
-      "market": "市场",
       "topics": "主题",
       "prompts": "Prompt",
       "competitors": "竞争对手",
+      "feed": "产品 Feed",
       "plan": "方案"
     },
     "setupBar": {
@@ -739,7 +737,7 @@
       "describeBrand": "描述您的品牌",
       "optional": "（可选）",
       "brandNeeded": "请输入品牌名称和网站以继续",
-      "brandReady": "已就绪：下一步选择您的市场",
+      "brandReady": "已就绪：下一步选择您的主题",
       "topicsSelected": "已选择 <b>{count}</b>/{max} 个主题",
       "topicsSaveFailed": "无法保存您的主题，请重试。",
       "promptsTicked": "已勾选 <b>{count}</b>/{cap} 个 Prompt",
@@ -981,6 +979,7 @@
     "insights": "可见度",
     "traffic": "AI 流量与收入",
     "ads": "广告",
+    "dashboards": "仪表板",
     "adsEarlyAccess": "抢先体验",
     "prompts": "Prompts",
     "content": "内容",
@@ -1049,6 +1048,25 @@
     "keysMove": "↑↓ 移动",
     "keysOpen": "Enter 打开",
     "keysClose": "Esc 关闭"
+  },
+  "keyboardShortcuts": {
+    "title": "键盘快捷键",
+    "description": "在未于输入框中输入时可用。Chat 的快捷键在输入时也可用。",
+    "then": "然后",
+    "general": {
+      "title": "任意位置",
+      "help": "显示键盘快捷键",
+      "search": "转到页面的搜索框",
+      "prompts": "打开 Prompts",
+      "citations": "打开引用"
+    },
+    "chat": {
+      "title": "Chat",
+      "menu": "隐藏或显示 Chat 菜单",
+      "new": "新建聊天",
+      "search": "搜索",
+      "panel": "在页面旁打开或关闭 Chat"
+    }
   },
   "connectAiApps": {
     "menuLabel": "MCP",
@@ -2615,8 +2633,8 @@
         "description": "您在此处的页面引用量低于上周。"
       },
       "owned_page_citation_lost": {
-        "title": "{targets} 上的引用量已丢失",
-        "description": "您在此处的页面此前曾被引用，目前已无任何引用。"
+        "title": "已不再被引用：{targets}",
+        "description": "您在此处的页面曾在一周内被引用至少 5 次，但在最近 7 个追踪日内一次也未被引用。"
       },
       "fanout_gap": {
         "title": "在 {targets} 中缺失",
@@ -11276,6 +11294,22 @@
       "notScoredTitle": "未计入得分",
       "notScored": "{signals}：仅供参考。"
     },
+    "comparison": {
+      "title": "与上次比较",
+      "improved": "已改善",
+      "worse": "变差",
+      "added": "新信号",
+      "applicability": "适用性已变化",
+      "unchanged": "未变化",
+      "missing": "之前未检查",
+      "none": "没有信号状态发生变化。",
+      "before": "上次结果",
+      "after": "当前结果",
+      "fail": "未通过",
+      "warn": "警告",
+      "na": "不适用",
+      "pass": "通过"
+    },
     "signalsEvaluated": "项评估信号",
     "recent": {
       "question": "已于 {minutes} 分钟前审计。是否直接打开或重新审计？",
@@ -18796,6 +18830,71 @@
         "filter": "ChatGPT 追问",
         "tooltip": "过去 30 天内，ChatGPT 在你追踪的 {count} 条回答之后建议了“{question}”。Ansvisor 已将其写成可追踪的提示词。"
       },
+      "keywordImport": {
+        "button": "导入",
+        "filter": "关键词导入",
+        "badge": "关键词导入",
+        "tooltip": "为你的关键词组“{group}”撰写：{keywords}。涵盖文件中的 {count, plural, other {# 个关键词}}。",
+        "title": "导入关键词",
+        "infoLabel": "关于关键词导入",
+        "info": "Ansvisor 不使用 AI 对关键词分组，然后为搜索量最高的各组撰写几条 提示词。在你添加之前，不会追踪任何内容。",
+        "infoLimit": "每次导入会为排名靠前的分组撰写 提示词，数量以你的套餐上限为准。其余分组可稍后再写，每天最多三轮。",
+        "description": "上传来自排名追踪工具、Search Console 或 Google Ads 的关键词文件，或粘贴一份列表。我们会把它转成 提示词，供你在建议中查看。",
+        "modeFile": "上传文件",
+        "modePaste": "粘贴列表",
+        "dropTitle": "选择或拖放文件",
+        "dropHint": "支持 CSV、TSV、TXT 或 XLSX，最多 50,000 个关键词。会自动识别关键词列和搜索量列。",
+        "pastePlaceholder": "每行一个关键词，如有月搜索量，请放在制表符之后",
+        "unreadable": "无法读取此文件。请另存为 CSV 或 XLSX 后重试。",
+        "noKeywords": "未找到关键词。请检查文件中是否有 Keyword 或 Query 列。",
+        "summary": "已准备好对 {count, plural, other {# 个关键词}}分组",
+        "summaryRows": "已读取 {rows} 行 · {repeated, plural, =0 {无重复} other {已合并 # 个重复}} · {skipped, plural, =0 {无跳过} other {跳过 # 个}}",
+        "volumeColumn": "按“{column}”列排序",
+        "noVolumeColumn": "没有搜索量列：分组按关键词数量排序",
+        "truncated": "超出 50,000 的 {count, plural, other {# 行}}已省略",
+        "perGroup": "每组 提示词 数",
+        "stage": "漏斗阶段",
+        "stageMixed": "混合",
+        "usageNote": "撰写 提示词 会计入本月的 AI 用量。分组和重复检查不会消耗用量。",
+        "cancel": "取消",
+        "import": "导入",
+        "sending": "正在发送 {sent}/{total}…",
+        "roundsUsed": "此品牌今天的 {count} 轮关键词额度已用完。请明天再试。",
+        "doneToast": "已根据你的关键词撰写 {count, plural, other {# 条 提示词}}",
+        "runningTitle": "正在导入 {file}",
+        "pastedList": "你的列表",
+        "stepGrouping": "正在不使用 AI 对 {count, plural, other {# 个关键词}}分组…",
+        "stepWriting": "正在撰写 提示词：{groups} 组中已完成 {written} 组。你可以离开此页面。",
+        "doneTitle": "已为 {groups, plural, other {# 个关键词组}}撰写 {count, plural, other {# 条 提示词}}",
+        "doneDetail": "{keywords, plural, other {# 个关键词}}，分为 {groups, plural, other {# 组}} · {covered, plural, =0 {暂无已追踪的} other {# 个已被追踪的 提示词 覆盖}}",
+        "stop": "停止",
+        "writeNext": "继续撰写",
+        "close": "关闭",
+        "aiLimit": "本月 AI 用量已用完。已撰写的 提示词 会保留；续期后或增加 AI 用量后再写剩余部分。",
+        "stopped": "已停止。已撰写的 提示词 会保留在建议中。",
+        "failed": "撰写时出了问题。已撰写的 提示词 会保留；请尝试“继续撰写”。",
+        "groupsLeft": "还剩 {count, plural, other {# 个分组}}。每个品牌每天最多撰写 {rounds} 轮。",
+        "usage": "大约消耗 <b>{estimate}</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
+        "usageSmall": "消耗不足 <b>1%</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
+        "reviewButton": "查看",
+        "review": {
+          "back": "返回",
+          "summary": "{groups, plural, other {# 个分组}} · 待查看 {prompts, plural, other {# 条 提示词}}",
+          "empty": "此次导入已没有待查看的 提示词。已跟踪和已忽略的会从此视图中移除。",
+          "pickGroup": "选择 {group} 中的全部 提示词",
+          "pickPrompt": "选择“{prompt}”",
+          "topicMatched": "你的主题",
+          "topicNew": "新主题",
+          "groupVolume": "{count, plural, other {# 个关键词}} · 每月 {volume} 次搜索",
+          "groupSize": "{count, plural, other {# 个关键词}}",
+          "moreKeywords": "另有 {count} 个",
+          "covers": "涵盖：{keywords}",
+          "picked": "{count, plural, other {已选择 # 条 提示词}}",
+          "pickAll": "全选",
+          "pickNone": "清除",
+          "track": "跟踪"
+        }
+      },
       "edit": {
         "label": "Prompt 文本",
         "save": "保留此文本",
@@ -19354,6 +19453,22 @@
       "hideFanout": "隐藏“{prompt}”的 fan-out",
       "toggleColumn": "显示扩展查询"
     },
+    "findReplace": {
+      "title": "查找和替换",
+      "description": "预览对所选 Prompt 的修改。将“替换”留空即可删除匹配的文本。",
+      "find": "查找",
+      "replace": "替换",
+      "matchCase": "区分大小写",
+      "wholeWord": "全字匹配",
+      "none": "没有可预览的更改。",
+      "invalid": "已跳过。请使用 1 到 {max} 个字符。",
+      "duplicate": "已跳过。此 Prompt 已存在或与另一处修改重复。",
+      "cancel": "取消",
+      "apply": "应用（{count}）",
+      "saving": "正在保存…",
+      "failed": "已保存 {saved} 个。无法更新 {failed} 个。",
+      "saved": "已更新 {saved} 个 Prompt。"
+    },
     "bulkTags": {
       "bulkButton": "标签",
       "bulkAdd": "添加标签",
@@ -19837,6 +19952,15 @@
         "tooLong": "超过 {max} 个字符",
         "duplicate": "已在追踪或在文件中重复"
       },
+      "similar": {
+        "notice": "有 {count} 个有效 Prompt 与你已追踪或在上方列出的 Prompt 相似。除非你跳过，否则它们仍会被导入。",
+        "label": "类似于：“{match}”",
+        "skip": "跳过",
+        "addAnyway": "仍然添加",
+        "skipped": "已跳过",
+        "skipAll": "跳过所有相似项",
+        "addAll": "添加所有相似项"
+      },
       "downloadNotImported": "下载未导入的 Prompt(.csv)",
       "downloadErrors": "下载错误(.csv)",
       "importButton": "导入 {count, plural, other {# 个 Prompt}}",
@@ -20044,6 +20168,11 @@
       "saveAndClose": "保存并关闭",
       "saveCountAndClose": "保存 {count} 项并关闭",
       "duplicate": "此 Prompt 已在追踪中或已在列表中。",
+      "similar": {
+        "label": "类似于：“{match}”",
+        "skip": "跳过",
+        "addAnyway": "仍然添加"
+      },
       "noneAdded": "未添加任何内容：已达方案上限，或这些 Prompt 已在追踪中。",
       "addFailed": "添加 Prompt 失败，请重试。",
       "added": "已添加 {count, plural, other {{count} 个 Prompt}}",
@@ -21123,6 +21252,72 @@
         "empty": "在这些筛选条件下没有被引用的 YouTube 视频",
         "emptyBody": "在此期间，AI 回答没有引用任何 YouTube 视频。请尝试更长的时间段或其他平台。",
         "pagesEmpty": "在这些筛选条件下没有被引用的 YouTube 频道或页面"
+      }
+    },
+    "decay": {
+      "tab": "衰减",
+      "readError": "无法加载引用衰减",
+      "filter": {
+        "all": "全部页面",
+        "you": "我的",
+        "competitor": "竞争对手"
+      },
+      "owner": {
+        "you": "我的",
+        "competitor": "竞争对手",
+        "other": "第三方"
+      },
+      "status": {
+        "stopped": "已停止",
+        "fading": "减弱中"
+      },
+      "summary": "{pages} 个页面引用减少 · 其中我的 {yours} 个 · 每周少 {lost} 次引用",
+      "summaryNone": "没有页面失去引用",
+      "method": "当页面的引用比其在该期间最好的一周下降一半或更多时，会列在这里。那一周需要在 3 天内至少有 5 次引用。引用按每个回答比较，因此提示词减少或漏跑一次不算下降，没有追踪的日子会被跳过。在最近 14 个追踪日内首次被引用的页面是新页面，不做判断。已停止表示最近 7 个追踪日没有引用。数据来自 Ansvisor 已保存的引用。",
+      "window": {
+        "widened": "显示最近 28 天：更短的期间不足以看出下降。",
+        "capped": "显示最近 90 天。"
+      },
+      "promptFilter": "衰减查看全部提示词",
+      "promptFilterBody": "清除提示词筛选，查看哪些页面失去了引用。",
+      "notEnoughDays": "追踪天数还不够",
+      "notEnoughDaysBody": "衰减比较两周的追踪数据。追踪 14 天后再来查看，或选择更长的期间。",
+      "empty": "此期间没有页面失去引用",
+      "emptyBody": "每个在一周内被 AI 引用至少 5 次的页面，仍以至少一半的频率被引用。选择 90 天可查看更早的数据。",
+      "columns": {
+        "page": "页面",
+        "peak": "峰值",
+        "lastCited": "最后引用",
+        "daily": "最近 30 天",
+        "decline": "下降",
+        "status": "状态"
+      },
+      "peakWeek": "当周 {count} 次",
+      "daysAgo": "{count, plural, =0 {今天} other {# 天前}}",
+      "inDays": "{count, plural, =0 {同一天} other {# 天内}}",
+      "overDays": "{count, plural, other {# 天内}}",
+      "openPage": "打开页面",
+      "drawer": {
+        "label": "页面详情",
+        "peak": "峰值 · 当周 {count}",
+        "lastCited": "最后引用 · {count, plural, =0 {今天} other {# 天前}}",
+        "declineIn": "下降 · {count, plural, =0 {同一天} other {# 天内}}",
+        "declineOver": "下降 · {count, plural, other {# 天内}}",
+        "chart": "每日引用，最近 {days} 天。峰值为深色；无运行的日期为虚线。",
+        "whereTitle": "在哪里停止被引用",
+        "whereSummary": "{prompts, plural, other {# 个提示词}} · {platforms, plural, other {# 个平台}} · 仍在 {still} 处被引用",
+        "readError": "无法加载页面停止被引用的位置",
+        "whereEmpty": "此期间没有回答引用此页面。",
+        "columns": {
+          "prompt": "提示词",
+          "platform": "平台",
+          "lastCited": "最后引用",
+          "beforeNow": "之前 → 最近 7 天",
+          "instead": "现在在那里被引用"
+        },
+        "stillCited": "仍被引用",
+        "noneCited": "未引用来源",
+        "close": "关闭"
       }
     }
   },
@@ -25008,8 +25203,6 @@
       },
       "step2": {
         "nationwide": "全国范围（无特定州/省）",
-        "title": "选择您的目标市场",
-        "subtitle": "选择您的受众所在的地区和使用的语言。这有助于我们提供更准确的 AI 可见度数据。",
         "region": "地区",
         "state": "州/省（可选）",
         "stateHint": "将 AI 回答本地化至该州/省。留空则显示全国范围的结果。",
@@ -26623,5 +26816,172 @@
     "openCatalog": "打开目录",
     "failedTitle": "商品目录导入失败",
     "failedBody": "无法读取目录。打开目录查看原因。"
+  },
+  "dashboards": {
+    "title": "仪表板",
+    "description": "用你已经在用的卡片，把需要汇报的数字集中到一处。",
+    "dashboard": "仪表板",
+    "new": "新建仪表板",
+    "range": "日期范围",
+    "ranges": {
+      "7d": "7天",
+      "30d": "30天",
+      "90d": "90天",
+      "12m": "12个月"
+    },
+    "rangePhrase": {
+      "7d": "过去 7 天",
+      "30d": "过去 30 天",
+      "90d": "过去 90 天",
+      "12m": "过去 12 个月"
+    },
+    "filters": {
+      "topic": "主题",
+      "allTopics": "所有主题",
+      "region": "地区",
+      "allRegions": "所有地区",
+      "platform": "AI 平台",
+      "allPlatforms": "所有平台"
+    },
+    "visibility": {
+      "private": "仅自己",
+      "team": "已与团队共享"
+    },
+    "empty": {
+      "title": "把需要汇报的数字集中到一处",
+      "body": "每个小组件都是可见度、引用、提及或 AI 流量页面中的卡片，数字完全一致。从模板开始吧。",
+      "templates": "从模板开始"
+    },
+    "noWidgets": "此仪表板还没有小组件。",
+    "templates": {
+      "board": {
+        "name": "每周管理层报告",
+        "description": "KPI、可见度趋势、声量份额、热门域名、AI 流量"
+      },
+      "competitors": {
+        "name": "竞品观察",
+        "description": "可见度趋势、声量份额、平台分布"
+      },
+      "sources": {
+        "name": "来源与提及",
+        "description": "被引用最多的域名、提及趋势、AI 流量"
+      }
+    },
+    "widgets": {
+      "kpi": "KPI",
+      "visibility-trend": "可见度趋势",
+      "share-of-voice": "声量份额",
+      "platform-breakdown": "平台分布",
+      "cited-domains": "被引用最多的域名",
+      "mentions-trend": "提及趋势",
+      "ai-traffic": "AI 流量",
+      "note": "文本备注"
+    },
+    "widget": {
+      "loadFailed": "此小组件无法加载。",
+      "retry": "重试",
+      "noCompetitors": "添加竞品以比较声量份额。",
+      "noData": "此期间暂无数据。",
+      "noTraffic": "此期间暂无 AI 访问。"
+    },
+    "errors": {
+      "limit": "每个品牌最多可有 10 个仪表板。",
+      "createFailed": "无法创建仪表板，请重试。",
+      "nameRequired": "请为仪表板命名。",
+      "conflict": "你编辑期间有人保存了此仪表板。请重新加载查看对方的版本。",
+      "forbidden": "你无法更改此仪表板。",
+      "saveFailed": "无法保存仪表板，请重试。",
+      "deleteFailed": "无法删除仪表板，请重试。"
+    },
+    "blank": {
+      "name": "空白仪表板",
+      "description": "从空白开始，添加你需要的小组件"
+    },
+    "edit": {
+      "start": "编辑",
+      "name": "仪表板名称",
+      "add": "添加小组件",
+      "hint": "将小组件拖到另一个小组件上即可移动。当前设置的筛选条件会保存为此仪表板的默认值。",
+      "cancel": "取消",
+      "save": "保存",
+      "empty": "添加一个小组件开始吧。",
+      "moveEarlier": "将{widget}前移",
+      "moveLater": "将{widget}后移",
+      "size": "{widget}的大小",
+      "settings": "{widget}的设置",
+      "remove": "移除{widget}"
+    },
+    "sizes": {
+      "third": "三分之一",
+      "half": "一半",
+      "twoThirds": "三分之二",
+      "full": "全宽"
+    },
+    "settings": {
+      "title": "{widget}设置",
+      "description": "保存仪表板后更改生效。",
+      "widgetTitle": "标题",
+      "text": "文本",
+      "range": "日期范围",
+      "followDashboard": "跟随仪表板",
+      "metric": "指标",
+      "scope": "来源",
+      "rows": "行数",
+      "apply": "应用"
+    },
+    "scopes": {
+      "all": "所有来源",
+      "own": "你的网站",
+      "competitors": "竞品",
+      "third_party": "第三方网站"
+    },
+    "widgetHelp": {
+      "kpi": "可见度概览中的一个数字",
+      "visibility-trend": "你的得分随时间变化，并与竞品对比",
+      "share-of-voice": "你与竞品的对比",
+      "platform-breakdown": "你在各 AI 平台上的数字",
+      "cited-domains": "AI 回答引用最多的网站",
+      "mentions-trend": "提及你品牌的回答随时间变化",
+      "ai-traffic": "来自 AI 平台的网站访问",
+      "note": "你自己的简短备注"
+    },
+    "csv": {
+      "download": "将{widget}下载为 CSV"
+    },
+    "menu": "{name}的更多操作",
+    "delete": {
+      "action": "删除仪表板",
+      "title": "删除“{name}”？",
+      "body": "仪表板及其布局将对所有能看到它的人删除。你的数据保持不变。"
+    },
+    "saved": "仪表板已保存",
+    "deleted": "仪表板已删除",
+    "reload": "重新加载",
+    "public": {
+      "metaTitle": "共享的仪表板",
+      "unavailableTitle": "此仪表板链接无法使用",
+      "unavailableBody": "它可能已过期或已关闭。请向发送者索取新链接。",
+      "failedTitle": "无法打开此仪表板",
+      "failedBody": "我们这边出了问题，请几分钟后重试。",
+      "byAnsvisor": "使用 Ansvisor 制作的仪表板"
+    },
+    "share": {
+      "open": "公开链接",
+      "title": "分享公开链接",
+      "description": "拥有链接的任何人无需登录即可查看此仪表板的实时数据，直到链接过期或被你关闭。他们看不到你工作区中的其他内容。",
+      "ranges": "查看者可选择的日期范围",
+      "opensOn": "默认打开",
+      "allowCsv": "允许下载 CSV",
+      "links": "此仪表板的链接",
+      "notAllowed": "只有可访问此品牌的管理员和经理才能分享其仪表板。",
+      "summary": "范围：{ranges}",
+      "csvOn": "允许 CSV"
+    },
+    "team": {
+      "share": "与团队共享",
+      "makePrivate": "设为私有",
+      "shared": "已与团队共享",
+      "private": "现在只有你能看到此仪表板"
+    }
   }
 }

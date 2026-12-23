@@ -4,18 +4,18 @@ route: /dashboard/brands/new
 keywords: [back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-21
-last_checked: 2026-12-21
+updated: 2026-12-23
+last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx]
 ---
-When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, named across the top of the card: **Brand**, **Market**, **Topics**, **Prompts** and **Competitors**. Done steps are ticked, and the one you're on is in gold. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
+When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has four steps, shown as tabs across the top of the card: **Brand**, **Topics**, **Prompts** and **Competitors**. The step you're on is highlighted in amber, and done steps get a green tick. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
 
 ## On the cloud: the trial starts by itself
 
-When the free trial starts without a card, you don't choose anything first. After you sign up, **Starting your free trial…** shows for a few seconds, then the five setup steps open. The trial is Growth's: it also tracks Google AI Overviews. You pick a plan later, with **Start your plan** in the band at the top, or when the trial ends.
+When the free trial starts without a card, you don't choose anything first. After you sign up, **Starting your free trial…** shows for a few seconds, then the four setup steps open. The trial is Growth's: it also tracks Google AI Overviews. You pick a plan later, with **Start your plan** in the band at the top, or when the trial ends.
 
 If the trial needs a card that day, or your workspace already had one, the choice below opens instead.
 
@@ -26,7 +26,7 @@ The first screen, **How do you want to start?**, opens on the free trial. You ca
 - **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.
 - **Buy now**, or a plan without a trial, starts the plan the same day.
 
-After checkout, the five setup steps open; your brand's first run starts when you finish.
+After checkout, the four setup steps open; your brand's first run starts when you finish.
 
 A self-hosted install has no such screen.
 
@@ -51,25 +51,26 @@ Behind the setup card, a blurred preview of your dashboard fills in as you go: y
 
 ## Step 1: Brand basics
 
-**Set up your brand** asks for three numbered fields. The first one still empty says **Start here**, and a filled one is ticked:
+**Set up your brand** asks for five numbered fields. The first one still empty says **Start here**, and a filled one is ticked:
 
 - **Brand name**: exactly how the brand is named in the wild, not an abbreviation. Mention detection ignores upper and lower case.
 - **Website**: your main domain, such as example.com; the https part is already filled in. It's used to recognize citations of your site and to suggest competitors.
+- **Region** and **Language**: your target market, side by side; see below.
 - **Describe your brand** (optional, but recommended): one to three sentences on your industry and your audience. It helps Ansvisor suggest better topics, prompts and competitors.
 
 There's no separate industry field: put your industry in the description.
 
-## Step 2: Region and language
+## Your market: region and language
 
-On **Select your target market**, pick the region and language your audience uses. Type in either list's search box to find any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
+Under the website, pick the region and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
 
-With **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.
+With **Add Brand**, the market follows your website's ending as you type it, in its main language: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Once you pick one yourself, it stays.
 
 Your choice decides:
 
 - the language your topics and prompts are written and asked in: pick the one your customers use with AI;
 - the location your prompts are asked from;
-- the competitors suggested in step 5.
+- the competitors suggested on the last step.
 
 Changed after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later.
 
@@ -77,14 +78,14 @@ Changed after going **Back**, the brand is updated too, and topics are suggested
 
 The middle of the bar sums up the step you're on:
 
-- On **Brand**, why **Continue** waits, such as **Add your brand name and website to continue**, then **Ready: next, pick your market**.
+- On **Brand**, why **Continue** waits, such as **Add your brand name and website to continue**, then **Ready: next, pick your topics**.
 - On **Topics**, how many you picked, such as **5 of 10 topics selected**.
 - On **Prompts**, your ticked prompts against your plan's room, such as **15 of 25 prompts ticked**, and how many AI platforms ask them. The **(i)** beside it names the platforms and the answers a day they make, such as **15 prompts × 3 platforms: 45 answers a day**.
 - On **Competitors**, how many you picked; the **(i)** says when tracking starts.
 
 What topics and prompts are sits behind the **(i)** beside the Topics title.
 
-## Step 3: Topics
+## Step 2: Topics
 
 On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.
 
@@ -94,7 +95,7 @@ Topics are short categories of one to three words, such as **Running shoes**. Fo
 
 With six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
 
-## Step 4: Prompts
+## Step 3: Prompts
 
 On **What do your customers ask AI?**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 18 ticked, within your plan's room:
 
@@ -130,9 +131,9 @@ When you add a brand with **Add Brand**, **Select all** and **Clear** above the 
 
 **Select all** ticks only as many prompts as your plan has room for, a topic at a time, and says how many that is. Tick more by hand, and the rest are saved as waiting.
 
-## Step 5: Competitors
+## Step 4: Competitors
 
-On **Who do you want to beat in AI answers?**, Ansvisor suggests competitors for your brand: the best-known brands of your category and your local rivals. It starts looking when you leave **Market**, beside your topics, so they're usually ready here, with a green line saying how many it found. Otherwise grey rows hold the list's place. Uncheck or remove any that aren't comparable. Add your own with a name, as AI answers write it, and a domain.
+On **Who do you want to beat in AI answers?**, Ansvisor suggests competitors for your brand: the best-known brands of your category and your local rivals. It starts looking when you leave **Brand**, beside your topics, so they're usually ready here, with a green line saying how many it found. Otherwise grey rows hold the list's place. Uncheck or remove any that aren't comparable. Add your own with a name, as AI answers write it, and a domain.
 
 Select at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. The **(i)** in the bar says your plan, or free trial, is active: the first answers arrive within minutes.
 
@@ -164,7 +165,7 @@ If your workspace set up its brand before choosing a plan, the plan step comes a
 
 ## Add another brand later
 
-To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps. Your plan sets how many brands you can have.
+To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same four steps, named in the same tabs; for an online store, **Product feed** is a fifth. Your plan sets how many brands you can have.
 
 When your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.
 
