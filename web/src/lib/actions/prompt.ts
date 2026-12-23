@@ -12,6 +12,7 @@ import { planBulkPlatformChange } from '@/lib/prompt-platform-change';
 import { slotPlatform } from '@/config/tracking-slots';
 import { platformLabel } from '@/config/platform-labels';
 import { dbClient } from '@/lib/supabase/scoped';
+import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 import { effectivePlanForBrand } from '@/lib/demo/demo-brand';
 import {
   activationDelta,
@@ -199,20 +200,47 @@ export type PromptErrorCode =
 /** The figures and names a refusal's words carry. */
 export type PromptErrorValues = Record<string, string | number>;
 
+/**
+ * A brand's prompt sets with every prompt in them. The prompts are read on
+ * their own, a page at a time: embedded in the sets' read, PostgREST cut a
+ * set at 1000 prompts without an error, and accepted suggestions all go to
+ * the brand's first set, so a large brand's newer prompts never reached the
+ * table (they couldn't be found, edited, paused or deleted there).
+ */
 export async function getPromptSets(brandId: string): Promise<PromptSet[]> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('prompt_sets')
-    .select('*, prompts(*, prompt_target_urls(cited_count))')
+    .select('*')
     .eq('brand_id', brandId)
     .order('created_at', { ascending: false });
 
   if (error) throw new Error(error.message);
+  const sets = (data ?? []) as Record<string, unknown>[];
+  if (sets.length === 0) return [];
 
-  return (data ?? []).map((ps) =>
-    mapPromptSetRow(ps as Record<string, unknown>, (ps.prompts as Record<string, unknown>[]) ?? []),
+  const prompts = await readAllRpcRows<Record<string, unknown>>((from, to) =>
+    supabase
+      .from('prompts')
+      .select('*, prompt_target_urls(cited_count)')
+      .in(
+        'prompt_set_id',
+        sets.map((ps) => ps.id as string),
+      )
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to),
   );
+  const bySet = new Map<string, Record<string, unknown>[]>();
+  for (const row of prompts) {
+    const setId = row.prompt_set_id as string;
+    const list = bySet.get(setId);
+    if (list) list.push(row);
+    else bySet.set(setId, [row]);
+  }
+
+  return sets.map((ps) => mapPromptSetRow(ps, bySet.get(ps.id as string) ?? []));
 }
 
 /** A prompt's funnel_stage column, when it was written for a known stage (00610). */
