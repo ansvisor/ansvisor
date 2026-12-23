@@ -245,6 +245,26 @@ describe("the tab's header: one short line, the full text in an ⓘ", () => {
   });
 });
 
+describe('a narrow card (sidebar and Chat open)', () => {
+  it('wraps the sub-query and prompt text by words, so the table fits the card (owner, 24 Dec 2026)', async () => {
+    await render(false);
+    // The text cells themselves, not the Sourced prompts chip that repeats a prompt.
+    const cells = [...container.querySelectorAll('td')].filter(
+      (td) =>
+        td.firstChild?.nodeType === Node.TEXT_NODE &&
+        ['best coffee beans', 'Best coffee subscription?'].includes(td.textContent ?? ''),
+    );
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells) {
+      expect(cell.className).toContain('whitespace-normal');
+      expect(cell.className).not.toContain('whitespace-nowrap');
+      // A floor, so ordinary words never break letter by letter.
+      expect(cell.className).toContain('min-w-36');
+      expect(cell.className).not.toContain('break-all');
+    }
+  });
+});
+
 describe('intentKey', () => {
   it('keys a sub-query as the server caches its intent', async () => {
     const { intentKey } = await import('./_fanout-tab');
