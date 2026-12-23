@@ -20122,6 +20122,15 @@
         "tooLong": "{max} karakterden uzun",
         "duplicate": "Zaten takip ediliyor veya dosyada tekrarlanıyor"
       },
+      "similar": {
+        "notice": "{count, plural, one {# geçerli prompt} other {# geçerli prompt}} takip ettiğiniz ya da yukarıda listelediğiniz prompt'lara benziyor. Atlamadığınız sürece yine de içe aktarılırlar.",
+        "label": "Şuna benziyor: \"{match}\"",
+        "skip": "Atla",
+        "addAnyway": "Yine de ekle",
+        "skipped": "Atlandı",
+        "skipAll": "Benzerlerin hepsini atla",
+        "addAll": "Benzerlerin hepsini ekle"
+      },
       "downloadNotImported": "İçe aktarılmayan Prompt'ları indir (.csv)",
       "downloadErrors": "Hataları indir (.csv)",
       "importButton": "{count, plural, one {# Prompt} other {# Prompt}} içe aktar",
@@ -20329,6 +20338,11 @@
       "saveAndClose": "Kaydet ve kapat",
       "saveCountAndClose": "{count} kaydet ve kapat",
       "duplicate": "Bu Prompt zaten takipte veya listede.",
+      "similar": {
+        "label": "Şuna benziyor: \"{match}\"",
+        "skip": "Atla",
+        "addAnyway": "Yine de ekle"
+      },
       "noneAdded": "Hiçbir şey eklenmedi: plan limitine ulaşıldı ya da bu Prompt'lar zaten takipte.",
       "addFailed": "Prompt'lar eklenemedi. Lütfen tekrar deneyin.",
       "added": "{count, plural, one {{count} Prompt} other {{count} Prompt}} eklendi",

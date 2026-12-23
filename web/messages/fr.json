@@ -20008,6 +20008,15 @@
         "tooLong": "Dépasse {max} caractères",
         "duplicate": "Déjà suivi ou répété dans le fichier"
       },
+      "similar": {
+        "notice": "{count, plural, one {# Prompt valide ressemble} other {# Prompts valides ressemblent}} à des Prompts que vous suivez déjà ou listés plus haut. Ils seront quand même importés, sauf si vous les ignorez.",
+        "label": "Ressemble à : « {match} »",
+        "skip": "Ignorer",
+        "addAnyway": "Ajouter quand même",
+        "skipped": "Ignoré",
+        "skipAll": "Ignorer tous les similaires",
+        "addAll": "Ajouter tous les similaires"
+      },
       "downloadNotImported": "Télécharger les Prompts non importés (.csv)",
       "downloadErrors": "Télécharger les erreurs (.csv)",
       "importButton": "Importer {count, plural, one {# Prompt} other {# Prompts}}",
@@ -20215,6 +20224,11 @@
       "saveAndClose": "Enregistrer et fermer",
       "saveCountAndClose": "Enregistrer {count} et fermer",
       "duplicate": "Ce Prompt est déjà suivi ou dans la liste.",
+      "similar": {
+        "label": "Ressemble à : « {match} »",
+        "skip": "Ignorer",
+        "addAnyway": "Ajouter quand même"
+      },
       "noneAdded": "Rien n'a été ajouté : la limite de votre forfait est atteinte, ou ces Prompts sont déjà suivis.",
       "addFailed": "Échec de l'ajout des Prompts. Veuillez réessayer.",
       "added": "{count, plural, one {{count} Prompt ajouté} other {{count} Prompts ajoutés}}",

@@ -19943,6 +19943,15 @@
         "tooLong": "超过 {max} 个字符",
         "duplicate": "已在追踪或在文件中重复"
       },
+      "similar": {
+        "notice": "有 {count} 个有效 Prompt 与你已追踪或在上方列出的 Prompt 相似。除非你跳过，否则它们仍会被导入。",
+        "label": "类似于：“{match}”",
+        "skip": "跳过",
+        "addAnyway": "仍然添加",
+        "skipped": "已跳过",
+        "skipAll": "跳过所有相似项",
+        "addAll": "添加所有相似项"
+      },
       "downloadNotImported": "下载未导入的 Prompt(.csv)",
       "downloadErrors": "下载错误(.csv)",
       "importButton": "导入 {count, plural, other {# 个 Prompt}}",
@@ -20150,6 +20159,11 @@
       "saveAndClose": "保存并关闭",
       "saveCountAndClose": "保存 {count} 项并关闭",
       "duplicate": "此 Prompt 已在追踪中或已在列表中。",
+      "similar": {
+        "label": "类似于：“{match}”",
+        "skip": "跳过",
+        "addAnyway": "仍然添加"
+      },
       "noneAdded": "未添加任何内容：已达方案上限，或这些 Prompt 已在追踪中。",
       "addFailed": "添加 Prompt 失败，请重试。",
       "added": "已添加 {count, plural, other {{count} 个 Prompt}}",

@@ -19989,6 +19989,15 @@
         "tooLong": "Dłuższy niż {max} znaków",
         "duplicate": "Już śledzony lub powtórzony w pliku"
       },
+      "similar": {
+        "notice": "{count, plural, one {# prawidłowy Prompt przypomina} few {# prawidłowe Prompty przypominają} many {# prawidłowych Promptów przypomina} other {# prawidłowego Promptu przypomina}} Prompty, które już śledzisz lub wpisałeś wyżej. Zostaną zaimportowane, chyba że je pominiesz.",
+        "label": "Przypomina: „{match}”",
+        "skip": "Pomiń",
+        "addAnyway": "Dodaj mimo to",
+        "skipped": "Pominięto",
+        "skipAll": "Pomiń wszystkie podobne",
+        "addAll": "Dodaj wszystkie podobne"
+      },
       "downloadNotImported": "Pobierz niezaimportowane Prompty (.csv)",
       "downloadErrors": "Pobierz błędy (.csv)",
       "importButton": "Importuj {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}",
@@ -20196,6 +20205,11 @@
       "saveAndClose": "Zapisz i zamknij",
       "saveCountAndClose": "Zapisz {count} i zamknij",
       "duplicate": "Ten Prompt jest już śledzony lub znajduje się na liście.",
+      "similar": {
+        "label": "Przypomina: „{match}”",
+        "skip": "Pomiń",
+        "addAnyway": "Dodaj mimo to"
+      },
       "noneAdded": "Nic nie dodano: osiągnięto limit planu lub te Prompty są już śledzone.",
       "addFailed": "Nie udało się dodać Promptów. Spróbuj ponownie.",
       "added": "Dodano: {count, plural, one {{count} Prompt} few {{count} Prompty} many {{count} Promptów} other {{count} Promptu}}",

@@ -19980,6 +19980,15 @@
         "tooLong": "أطول من {max} حرف",
         "duplicate": "متتبَّع بالفعل أو مكرر في الملف"
       },
+      "similar": {
+        "notice": "{count, plural, zero {لا توجد Prompts صالحة تشبه} one {Prompt صالح واحد يشبه} two {اثنان من الـ Prompts الصالحة يشبهان} few {# Prompts صالحة تشبه} many {# Prompt صالحًا يشبه} other {# Prompt صالح يشبه}} Prompts تتابعها بالفعل أو أدرجتها أعلاه. سيتم استيرادها رغم ذلك ما لم تتخطَّها.",
+        "label": "يشبه: \"{match}\"",
+        "skip": "تخطٍّ",
+        "addAnyway": "أضف على أي حال",
+        "skipped": "تم التخطي",
+        "skipAll": "تخطَّ كل المتشابهة",
+        "addAll": "أضف كل المتشابهة"
+      },
       "downloadNotImported": "تنزيل الـ Prompts غير المستوردة (.csv)",
       "downloadErrors": "تنزيل الأخطاء (.csv)",
       "importButton": "استيراد {count, plural, zero {# Prompt} one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompt} other {# Prompt}}",
@@ -20187,6 +20196,11 @@
       "saveAndClose": "حفظ وإغلاق",
       "saveCountAndClose": "حفظ {count} وإغلاق",
       "duplicate": "هذا الـ Prompt متتبَّع بالفعل أو موجود في القائمة.",
+      "similar": {
+        "label": "يشبه: \"{match}\"",
+        "skip": "تخطٍّ",
+        "addAnyway": "أضف على أي حال"
+      },
       "noneAdded": "لم يُضف شيء: بلغت حد خطتك أو أن هذه الـ Prompts متتبَّعة بالفعل.",
       "addFailed": "تعذّرت إضافة الـ Prompts. حاول مجددًا.",
       "added": "تمت إضافة {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}",
