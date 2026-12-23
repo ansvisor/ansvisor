@@ -20,6 +20,10 @@ import {
 /** What counts as activity: a pointer, a key, a wheel or a touch, in any tab. */
 const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
 
+// Centred on screen, as the app's Dialog is: the same in either direction.
+const POPUP =
+  'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 grid-cols-[minmax(0,1fr)] gap-4 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 sm:max-w-md'; // rtl-ok
+
 const read = (key: string): string | null => {
   try {
     return window.localStorage.getItem(key);
@@ -170,7 +174,7 @@ export function IdleSignOut({
         <AlertDialog.Popup
           data-slot="idle-sign-out-warning"
           initialFocus={stayButton}
-          className="fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 grid-cols-[minmax(0,1fr)] gap-4 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 sm:max-w-md"
+          className={POPUP}
         >
           <div className="flex flex-col gap-2">
             <span
