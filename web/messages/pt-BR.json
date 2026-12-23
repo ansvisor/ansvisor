@@ -25090,7 +25090,8 @@
       "no_brands": "Escolha pelo menos uma marca.",
       "already_member": "Esta pessoa já é membro da sua equipe.",
       "already_invited": "Já existe um convite pendente para este e-mail.",
-      "admin_all_brands": "Administradores sempre têm acesso a todas as marcas."
+      "admin_all_brands": "Administradores sempre têm acesso a todas as marcas.",
+      "beyond_own_access": "Você só pode dar o acesso que você mesmo tem."
     },
     "changePlanFailed": "Não foi possível alterar o plano. Tente novamente.",
     "cancelFailed": "Não foi possível cancelar a assinatura. Tente novamente.",

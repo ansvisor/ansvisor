@@ -25094,7 +25094,8 @@
       "no_brands": "Scegli almeno un brand.",
       "already_member": "Questa persona è già membro del tuo team.",
       "already_invited": "Esiste già un invito in sospeso per questa email.",
-      "admin_all_brands": "Gli amministratori hanno sempre accesso a Tutti i brand."
+      "admin_all_brands": "Gli amministratori hanno sempre accesso a Tutti i brand.",
+      "beyond_own_access": "Puoi concedere solo l'accesso che hai tu stesso."
     },
     "changePlanFailed": "Impossibile modificare il piano. Riprova.",
     "cancelFailed": "Impossibile annullare l'abbonamento. Riprova.",

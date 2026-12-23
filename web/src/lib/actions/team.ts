@@ -6,7 +6,14 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { readMemberEmails } from '@/lib/member-emails';
-import { brandReaders, readMemberBrandAccess } from '@/lib/brand-access';
+import {
+  brandAccessOf,
+  brandReaders,
+  readMemberBrandAccess,
+  type BrandAccess,
+} from '@/lib/brand-access';
+import { customRolePermissionsOf, mayDoAdminWork } from '@/lib/custom-role-permissions';
+import { ROLE_DEFAULT_PERMISSIONS, type Permission } from '@/lib/permissions';
 import { enforceLimit, getOrgPlan } from '@/lib/guards/plan-guard';
 import { assertWritable } from '@/lib/subscription-guard';
 import { recordActivity } from '@/lib/activity-log/record';
@@ -108,17 +115,75 @@ async function getCurrentUserAndOrg() {
   };
 }
 
-async function requireAdmin() {
+// A stable code as the digest too: production keeps only that, and the
+// browser says it in the person's language (serverErrors.admin_required, LOC-008).
+const adminRequired = () =>
+  Object.assign(new Error('Only admins can manage team members'), {
+    code: 'admin_required',
+    digest: 'admin_required',
+  });
+
+/**
+ * What a member who manages the team without being an Admin may give: their
+ * own permissions and brands. Null for an Admin, who may give anything.
+ */
+type TeamManagerLimits = { permissions: readonly Permission[]; brands: BrandAccess } | null;
+
+/**
+ * Someone who may manage the team (#3649): an Admin, or a Manager whose
+ * custom role (00670) holds `members`. Such a Manager acts within their own
+ * access: never on an Admin or an Admin's invitation, never giving a role
+ * with a permission they lack (Admin never), and never sharing a brand they
+ * can't open themselves (mayGiveRole, withinOwnBrands).
+ */
+async function requireTeamManager() {
   const { user, profile } = await getCurrentUserAndOrg();
-  if (profile.role !== 'admin') {
-    // A stable code as the digest too: production keeps only that, and the
-    // browser says it in the person's language (serverErrors.admin_required, LOC-008).
-    throw Object.assign(new Error('Only admins can manage team members'), {
-      code: 'admin_required',
-      digest: 'admin_required',
-    });
-  }
-  return { user, profile };
+  if (profile.role === 'admin') return { user, profile, limits: null as TeamManagerLimits };
+  if (profile.role !== 'manager') throw adminRequired();
+  const permissions = await customRolePermissionsOf(user.id, profile.organization_id, 'manager');
+  if (!permissions?.includes('members')) throw adminRequired();
+  const { data: own, error } = await supabaseAdmin
+    .from('profiles')
+    .select('role, organization_id, brand_scope')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const brands = await brandAccessOf(own, user.id, profile.organization_id);
+  if (!brands) throw adminRequired();
+  return { user, profile, limits: { permissions, brands } as TeamManagerLimits };
+}
+
+/** Whether the role is one the team manager may give: every permission of it theirs. */
+function mayGiveRole(limits: TeamManagerLimits, role: TeamRole): boolean {
+  if (!limits) return true;
+  if (role === 'admin') return false;
+  const needs = ROLE_DEFAULT_PERMISSIONS[role] as readonly Permission[] | undefined;
+  return !!needs && needs.every((permission) => limits.permissions.includes(permission));
+}
+
+/** Whether the brands are all ones the team manager may open themselves. */
+function withinOwnBrands(limits: TeamManagerLimits, access: BrandAccessChoice): boolean {
+  if (!limits || limits.brands === 'all') return true;
+  const own = limits.brands;
+  return access.scope === 'selected' && access.brandIds.every((id) => own.includes(id));
+}
+
+/** A member the team manager may act on: in the workspace, and no Admin unless they are one. */
+async function memberRoleFor(
+  organizationId: string,
+  userId: string,
+  limits: TeamManagerLimits,
+): Promise<TeamRole | null> {
+  const { data, error } = await supabaseAdmin
+    .from('profiles')
+    .select('role')
+    .eq('id', userId)
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const role = (data?.role as TeamRole | undefined) ?? null;
+  if (limits && role === 'admin') throw adminRequired();
+  return role;
 }
 
 export async function getTeamInfo(): Promise<TeamInfo> {
@@ -159,8 +224,11 @@ export async function getTeamInfo(): Promise<TeamInfo> {
  * not the demo brand, which everyone sees. Admins only.
  */
 export async function listShareableBrands(): Promise<ShareableBrand[]> {
-  const { profile } = await requireAdmin();
-  return readShareableBrands(profile.organization_id);
+  const { profile, limits } = await requireTeamManager();
+  const brands = await readShareableBrands(profile.organization_id);
+  // A Manager who manages the team shares only their own brands.
+  const own = limits?.brands;
+  return !own || own === 'all' ? brands : brands.filter((b) => own.includes(b.id));
 }
 
 async function readShareableBrands(organizationId: string): Promise<ShareableBrand[]> {
@@ -194,6 +262,13 @@ async function checkedChoice(
 
 export async function listMembers(): Promise<TeamMember[]> {
   const { user, profile } = await getCurrentUserAndOrg();
+  // Who sees everyone's brands: an Admin, or a custom role with `members` (00670).
+  const managesTeam = await mayDoAdminWork(
+    user.id,
+    profile.organization_id,
+    profile.role,
+    'members',
+  );
   const [members, access] = await Promise.all([
     readMembers(user.id, profile.organization_id),
     readMemberBrandAccess(profile.organization_id),
@@ -201,9 +276,7 @@ export async function listMembers(): Promise<TeamMember[]> {
   return members.map((member) => ({
     ...member,
     brandAccess:
-      profile.role === 'admin' || member.isCurrentUser
-        ? (access.get(member.userId) ?? ALL_BRANDS)
-        : ALL_BRANDS,
+      managesTeam || member.isCurrentUser ? (access.get(member.userId) ?? ALL_BRANDS) : ALL_BRANDS,
   }));
 }
 
@@ -329,8 +402,9 @@ async function readMembers(
  * token or the brands.
  */
 export async function listInvitations(): Promise<TeamInvitation[]> {
-  const { profile } = await getCurrentUserAndOrg();
-  const isAdmin = profile.role === 'admin';
+  const { user, profile } = await getCurrentUserAndOrg();
+  // An Admin, or a custom role with `members` (00670): who sees what an invitation shares.
+  const isAdmin = await mayDoAdminWork(user.id, profile.organization_id, profile.role, 'members');
 
   const { data, error } = await supabaseAdmin
     .from('invitations')
@@ -366,6 +440,7 @@ export type TeamErrorCode =
   | 'already_member'
   | 'already_invited'
   | 'admin_all_brands'
+  | 'beyond_own_access'
   | 'not_found';
 
 export type InviteMemberResult =
@@ -435,7 +510,7 @@ export async function inviteMember(
   brands: BrandAccessChoice = ALL_BRANDS,
 ): Promise<InviteMemberResult> {
   await assertWritable();
-  const { user, profile } = await requireAdmin();
+  const { user, profile, limits } = await requireTeamManager();
   const normalizedEmail = email.trim().toLowerCase();
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
@@ -445,6 +520,9 @@ export async function inviteMember(
   // The brands it shares, kept by the invitation until it is accepted.
   const access = await checkedChoice(profile.organization_id, role, brands);
   if (!access) return { error: 'Choose at least one brand', code: 'no_brands' };
+  if (!mayGiveRole(limits, role) || !withinOwnBrands(limits, access)) {
+    return { error: 'You can only give access you have yourself', code: 'beyond_own_access' };
+  }
 
   const [{ count: memberCount }, { count: inviteCount }] = await Promise.all([
     supabaseAdmin
@@ -546,14 +624,21 @@ export async function inviteMember(
 
 /** Open while the workspace is read-only: it takes back access, never gives it. */
 export async function revokeInvitation(invitationId: string) {
-  const { user, profile } = await requireAdmin();
-  const supabase = await createClient();
+  const { user, profile, limits } = await requireTeamManager();
 
-  const { error } = await supabase
-    .from('invitations')
-    .update({ status: 'revoked' })
-    .eq('id', invitationId)
-    .eq('organization_id', profile.organization_id);
+  // An Admin by their own access; a Manager who manages the team never an Admin's invitation.
+  const { error } = limits
+    ? await supabaseAdmin
+        .from('invitations')
+        .update({ status: 'revoked' })
+        .eq('id', invitationId)
+        .eq('organization_id', profile.organization_id)
+        .neq('role', 'admin')
+    : await (await createClient())
+        .from('invitations')
+        .update({ status: 'revoked' })
+        .eq('id', invitationId)
+        .eq('organization_id', profile.organization_id);
 
   if (error) throw new Error(error.message);
   await recordActivity({
@@ -567,7 +652,7 @@ export async function revokeInvitation(invitationId: string) {
 
 export async function resendInvitation(invitationId: string) {
   await assertWritable();
-  const { profile } = await requireAdmin();
+  const { profile, limits } = await requireTeamManager();
 
   const { data: invitation, error } = await supabaseAdmin
     .from('invitations')
@@ -579,6 +664,14 @@ export async function resendInvitation(invitationId: string) {
   if (error || !invitation) throw new Error('Invitation not found');
   if (invitation.status !== 'pending') {
     throw new Error('Only pending invitations can be resent');
+  }
+  // Sending it again gives its access again: only access the sender may give.
+  const invited: BrandAccessChoice =
+    invitation.brand_scope === 'selected'
+      ? { scope: 'selected', brandIds: (invitation.brand_ids as string[] | null) ?? [] }
+      : ALL_BRANDS;
+  if (!mayGiveRole(limits, invitation.role as TeamRole) || !withinOwnBrands(limits, invited)) {
+    throw adminRequired();
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
@@ -605,19 +698,17 @@ export async function resendInvitation(invitationId: string) {
 
 export async function updateMemberRole(userId: string, role: TeamRole) {
   await assertWritable();
-  const { user, profile } = await requireAdmin();
+  const { user, profile, limits } = await requireTeamManager();
 
   if (userId === user.id) {
     throw new Error('You cannot change your own role');
   }
+  if (!mayGiveRole(limits, role)) throw adminRequired();
 
-  // The role before, for the activity log: only a member of this workspace.
-  const { data: before } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', userId)
-    .eq('organization_id', profile.organization_id)
-    .maybeSingle();
+  // The role before, for the activity log: only a member of this workspace
+  // (never an Admin for a Manager who manages the team).
+  const previousRole = await memberRoleFor(profile.organization_id, userId, limits);
+  const before = previousRole ? { role: previousRole } : null;
 
   const { error } = await supabaseAdmin
     .from('profiles')
@@ -654,7 +745,7 @@ export async function setMemberBrands(
   brands: BrandAccessChoice,
 ): Promise<SetMemberBrandsResult> {
   await assertWritable();
-  const { user, profile } = await requireAdmin();
+  const { user, profile, limits } = await requireTeamManager();
   if (userId === user.id)
     return { error: 'Admins always have All brands', code: 'admin_all_brands' };
 
@@ -672,6 +763,9 @@ export async function setMemberBrands(
 
   const access = await checkedChoice(profile.organization_id, member.role as TeamRole, brands);
   if (!access) return { error: 'Choose at least one brand', code: 'no_brands' };
+  if (!withinOwnBrands(limits, access)) {
+    return { error: 'You can only give access you have yourself', code: 'beyond_own_access' };
+  }
 
   const { data, error } = await supabaseAdmin.rpc('set_member_brand_access', {
     p_organization_id: profile.organization_id,
@@ -701,11 +795,13 @@ export async function setMemberBrands(
 
 /** Open while the workspace is read-only: it takes back access, never gives it. */
 export async function removeMember(userId: string) {
-  const { user, profile } = await requireAdmin();
+  const { user, profile, limits } = await requireTeamManager();
 
   if (userId === user.id) {
     throw new Error('You cannot remove yourself from the team');
   }
+  // A Manager who manages the team never removes an Admin.
+  if (limits) await memberRoleFor(profile.organization_id, userId, limits);
 
   const { error } = await supabaseAdmin
     .from('profiles')

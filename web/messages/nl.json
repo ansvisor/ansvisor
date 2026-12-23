@@ -25085,7 +25085,8 @@
       "no_brands": "Kies ten minste één merk.",
       "already_member": "Deze persoon is al lid van uw team.",
       "already_invited": "Er staat al een openstaande uitnodiging voor dit e-mailadres.",
-      "admin_all_brands": "Beheerders hebben altijd toegang tot Alle merken."
+      "admin_all_brands": "Beheerders hebben altijd toegang tot Alle merken.",
+      "beyond_own_access": "Je kunt alleen toegang geven die je zelf hebt."
     },
     "changePlanFailed": "Het abonnement kon niet worden gewijzigd. Probeer het opnieuw.",
     "cancelFailed": "Het abonnement kon niet worden opgezegd. Probeer het opnieuw.",

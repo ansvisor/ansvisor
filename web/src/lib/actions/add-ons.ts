@@ -1,5 +1,6 @@
 'use server';
 
+import { mayDoAdminWork } from '@/lib/custom-role-permissions';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -114,7 +115,9 @@ async function start(productId: unknown): Promise<AddOnPurchaseStart> {
     .maybeSingle();
   const organizationId = profile?.organization_id as string | undefined;
   if (!organizationId || !chatAgenticEnabled(organizationId)) return refuse('chat_off');
-  if (profile?.role !== 'admin') return refuse('admin_only');
+  if (!(await mayDoAdminWork(user.id, organizationId, profile?.role, 'billing'))) {
+    return refuse('admin_only');
+  }
   if (!isCloud()) return refuse('unavailable');
 
   const { data: org } = await supabaseAdmin
@@ -390,7 +393,8 @@ async function readBillingAddOns(now: Date): Promise<BillingAddOns | null> {
     .maybeSingle();
   const organizationId = profile?.organization_id as string | undefined;
   if (!organizationId || !chatAgenticEnabled(organizationId) || !isCloud()) return null;
-  const isAdmin = profile?.role === 'admin';
+  // An Admin, or a custom role with billing (00670): who buys and sees invoices.
+  const isAdmin = await mayDoAdminWork(user.id, organizationId, profile?.role, 'billing');
 
   const [org, products, grants, purchases, storage] = await Promise.all([
     supabaseAdmin
