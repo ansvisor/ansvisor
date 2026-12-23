@@ -87301,7 +87301,7 @@ grant all on table public.dashboards to service_role;
 -- Read: the brand's team dashboards and your own, on a brand you can access.
 drop policy if exists "dashboards: select" on public.dashboards;
 create policy "dashboards: select" on public.dashboards
-  for select using (
+  for select to authenticated using (
     brand_id in (select public.user_brand_ids())
     and (visibility = 'team' or created_by = auth.uid())
   );
@@ -87309,7 +87309,7 @@ create policy "dashboards: select" on public.dashboards
 -- Create: your own, on a brand you can access, in the brand's organization.
 drop policy if exists "dashboards: insert" on public.dashboards;
 create policy "dashboards: insert" on public.dashboards
-  for insert with check (
+  for insert to authenticated with check (
     created_by = auth.uid()
     and brand_id in (select public.user_brand_ids())
     and exists (
@@ -87321,7 +87321,7 @@ create policy "dashboards: insert" on public.dashboards
 -- Change or delete: your own, or a team dashboard when you are an admin or a manager.
 drop policy if exists "dashboards: update" on public.dashboards;
 create policy "dashboards: update" on public.dashboards
-  for update using (
+  for update to authenticated using (
     brand_id in (select public.user_brand_ids())
     and (
       created_by = auth.uid()
@@ -87340,7 +87340,7 @@ create policy "dashboards: update" on public.dashboards
 
 drop policy if exists "dashboards: delete" on public.dashboards;
 create policy "dashboards: delete" on public.dashboards
-  for delete using (
+  for delete to authenticated using (
     brand_id in (select public.user_brand_ids())
     and (
       created_by = auth.uid()
@@ -87382,6 +87382,11 @@ end;
 $$;
 
 drop trigger if exists dashboards_keep_owner on public.dashboards;
+-- A demo brand's dashboards are refused, as every brand table people write (00381).
+create or replace trigger dashboards_refuse_demo_brand_writes
+  before insert or update or delete on public.dashboards
+  for each row execute function public.refuse_demo_brand_writes();
+
 create trigger dashboards_keep_owner
   before update on public.dashboards
   for each row execute function public.dashboards_keep_owner();
