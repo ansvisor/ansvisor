@@ -88,19 +88,22 @@ import { setPersonProperties, track } from '@/lib/analytics';
  * step, right after the competitors, for a brand set up under the old order.
  */
 const PLAN_STEP = 6;
-/** Setup's steps by name, in order; the plan step only on the 6-step path. */
-const SETUP_STEPS: SetupStepName[] = [
-  'brand',
-  'market',
-  'topics',
-  'prompts',
-  'competitors',
-  'plan',
+/**
+ * Setup's steps by name, keyed by the step number the page keeps; the plan
+ * step only when the plan comes last. The market is asked on the brand step
+ * (owner, 23 Dec 2026): there is no step 2, and the others keep their
+ * numbers, so saved progress and analytics read as before.
+ */
+const SETUP_STEPS: { step: number; name: SetupStepName }[] = [
+  { step: 1, name: 'brand' },
+  { step: 3, name: 'topics' },
+  { step: 4, name: 'prompts' },
+  { step: 5, name: 'competitors' },
+  { step: PLAN_STEP, name: 'plan' },
 ];
 
 const ONBOARDING_STEP_NAMES: Record<number, string> = {
   1: 'brand_setup',
-  2: 'brand_details',
   3: 'topics',
   4: 'prompts',
   5: 'competitors',
@@ -177,7 +180,6 @@ type TopicPromptsData = TopicPromptPicks;
 // step, so it doesn't jump between them (owner, 12 Dec 2026).
 const STEP_FRAME_WIDTH: Record<number, 'medium' | 'wide'> = {
   1: 'wide',
-  2: 'wide',
   3: 'wide',
   4: 'wide',
   5: 'wide',
@@ -553,6 +555,7 @@ export default function OnboardingPage() {
   // Self-host has no plan step, nor setup after purchase. The AI Traffic
   // snippet is no setup step: it is added later, from AI Traffic or Settings.
   const totalSteps = isCloud() && !afterPurchase ? PLAN_STEP : 5;
+  const setupSteps = SETUP_STEPS.filter((st) => st.step <= totalSteps);
 
   // Determine which scrapers/models are available based on the plan
   const currentPlan = getPlan(currentPlanId);
@@ -600,7 +603,7 @@ export default function OnboardingPage() {
   }, [step, initialLoading]);
 
   // Competitor suggestions for a setup resumed on Topics, Prompts or
-  // Competitors with none loaded: Market's Continue starts its own search,
+  // Competitors with none loaded: Brand's Continue starts its own search,
   // which this sees asked for already.
   useEffect(() => {
     stepNow.current = step;
@@ -898,7 +901,7 @@ export default function OnboardingPage() {
     .replace(/\/.*$/, '')
     .trim();
 
-  // ── Step 2 → Step 3 transition: create org + brand ──
+  // ── Step 1 → Step 3 transition: create org + brand (the market is on step 1) ──
 
   const handleCreateOrgAndBrand = async () => {
     setIsLoading(true);
@@ -958,13 +961,6 @@ export default function OnboardingPage() {
         void detectBrandType(brand.id);
         track('onboarding_brand_created', {
           region: brand.region,
-          ...setupFlowProps(afterPurchase),
-        });
-        track('onboarding_step_completed', {
-          step: 2,
-          step_name: 'brand_details',
-          region: brand.region,
-          language: brand.language,
           ...setupFlowProps(afterPurchase),
         });
         setPersonProperties({
@@ -1686,7 +1682,7 @@ export default function OnboardingPage() {
       );
     }
 
-    // ── Step 1: Brand Info ──
+    // ── Step 1: Brand and market ──
 
     if (step === 1) {
       const brandFilled = brandName.trim() !== '';
@@ -1710,7 +1706,7 @@ export default function OnboardingPage() {
           action={
             <Button
               className={SETUP_ACTION_CLASS}
-              disabled={!brandReady}
+              disabled={!brandReady || isLoading}
               onClick={() => {
                 track('onboarding_step_completed', {
                   step: 1,
@@ -1718,16 +1714,27 @@ export default function OnboardingPage() {
                   brand_name: brandName.trim(),
                   brand_domain: domain,
                   has_description: description.trim().length > 0,
+                  region,
+                  language,
                   ...setupFlowProps(afterPurchase),
                 });
                 setPersonProperties({
                   company_url: domain,
                 });
-                setStep(2);
+                void handleCreateOrgAndBrand();
               }}
             >
-              {tSetup('setup.continue')}
-              <ArrowRight data-icon="inline-end" />
+              {isLoading ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {tSetup('setup.settingUp')}
+                </>
+              ) : (
+                <>
+                  {tSetup('setup.continue')}
+                  <ArrowRight data-icon="inline-end" />
+                </>
+              )}
             </Button>
           }
         >
@@ -1738,7 +1745,9 @@ export default function OnboardingPage() {
             </div>
 
             {/* White, numbered fields, the first empty one saying "Start here":
-                people missed the faint fields on the card (owner, 14 Dec 2026). */}
+                people missed the faint fields on the card (owner, 14 Dec 2026).
+                The market sits between the website and the description, one
+                step fewer (owner, 23 Dec 2026). */}
             <div className="space-y-5">
               <SetupField
                 number={1}
@@ -1776,8 +1785,78 @@ export default function OnboardingPage() {
                 </div>
               </SetupField>
 
+              <div className="grid gap-5 sm:grid-cols-2">
+                {/* Always set (a default market), so ticked from the start. */}
+                <SetupField
+                  number={3}
+                  htmlFor="region"
+                  label={tNewBrand('step2.region')}
+                  state="done"
+                >
+                  <SearchSelect
+                    id="region"
+                    options={countryOptions(locale, region)}
+                    value={region}
+                    onChange={(v) => {
+                      setRegion(v);
+                      if (v !== 'US') setUsState('');
+                    }}
+                    searchPlaceholder={tMarket('searchCountries')}
+                    emptyText={tMarket('empty')}
+                    className={cn(SETUP_FIELD_CLASS, 'w-full')}
+                    aria-label={tNewBrand('step2.region')}
+                  />
+                </SetupField>
+
+                <SetupField
+                  number={4}
+                  htmlFor="language"
+                  label={tNewBrand('step2.language')}
+                  state="done"
+                >
+                  <SearchSelect
+                    id="language"
+                    options={languageOptions(locale, language)}
+                    value={language}
+                    onChange={setLanguage}
+                    searchPlaceholder={tMarket('searchLanguages')}
+                    emptyText={tMarket('empty')}
+                    className={cn(SETUP_FIELD_CLASS, 'w-full')}
+                    aria-label={tNewBrand('step2.language')}
+                  />
+                </SetupField>
+                {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
+                <p className="-mt-3 text-xs text-muted-foreground sm:col-span-2">
+                  {tSetup('setup.languageHelp')}
+                </p>
+              </div>
+
+              {region === 'US' && (
+                <div className="space-y-2">
+                  <Label>{tNewBrand('step2.state')}</Label>
+                  <Select
+                    items={stateItems}
+                    value={usState || 'nationwide'}
+                    onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
+                  >
+                    <SelectTrigger className={cn(SETUP_FIELD_CLASS, 'w-full')}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="nationwide">{tSetup('setup.nationwide')}</SelectItem>
+                      {US_STATES.map((s) => (
+                        <SelectItem key={s.code} value={s.code}>
+                          {s.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">{tSetup('setup.stateHelp')}</p>
+                </div>
+              )}
+
               <SetupField
-                number={3}
+                number={5}
                 htmlFor="description"
                 label={
                   <span>
@@ -1802,106 +1881,12 @@ export default function OnboardingPage() {
       );
     }
 
-    // ── Step 2: Region & Language ──
-
-    if (step === 2) {
-      return (
-        <SetupStep
-          onBack={() => setStep(1)}
-          action={
-            <Button
-              className={SETUP_ACTION_CLASS}
-              onClick={handleCreateOrgAndBrand}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {tSetup('setup.settingUp')}
-                </>
-              ) : (
-                <>
-                  {tSetup('setup.continue')}
-                  <ArrowRight data-icon="inline-end" />
-                </>
-              )}
-            </Button>
-          }
-        >
-          <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-            <div>
-              <BrandHeader name={brandName} domain={domain} />
-              <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.marketTitle')}</h1>
-              <p className="text-sm text-muted-foreground mt-1">{tSetup('setup.marketIntro')}</p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>{tNewBrand('step2.region')}</Label>
-                <SearchSelect
-                  options={countryOptions(locale, region)}
-                  value={region}
-                  onChange={(v) => {
-                    setRegion(v);
-                    if (v !== 'US') setUsState('');
-                  }}
-                  searchPlaceholder={tMarket('searchCountries')}
-                  emptyText={tMarket('empty')}
-                  className={SETUP_FIELD_CLASS}
-                  aria-label={tNewBrand('step2.region')}
-                />
-              </div>
-
-              {region === 'US' && (
-                <div className="space-y-2">
-                  <Label>{tNewBrand('step2.state')}</Label>
-                  <Select
-                    items={stateItems}
-                    value={usState || 'nationwide'}
-                    onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
-                  >
-                    <SelectTrigger className={SETUP_FIELD_CLASS}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="nationwide">{tSetup('setup.nationwide')}</SelectItem>
-                      {US_STATES.map((s) => (
-                        <SelectItem key={s.code} value={s.code}>
-                          {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">{tSetup('setup.stateHelp')}</p>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <Label>{tNewBrand('step2.language')}</Label>
-                <SearchSelect
-                  options={languageOptions(locale, language)}
-                  value={language}
-                  onChange={setLanguage}
-                  searchPlaceholder={tMarket('searchLanguages')}
-                  emptyText={tMarket('empty')}
-                  className={SETUP_FIELD_CLASS}
-                  aria-label={tNewBrand('step2.language')}
-                />
-                {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
-                <p className="text-xs text-muted-foreground">{tSetup('setup.languageHelp')}</p>
-              </div>
-            </div>
-          </div>
-        </SetupStep>
-      );
-    }
-
     // ── Step 3: Topic Selection ──
 
     if (step === 3) {
       return (
         <SetupStep
-          onBack={() => setStep(2)}
+          onBack={() => setStep(1)}
           summary={
             <span data-slot="setup-topic-count">
               {tBar.rich('topicsSelected', { count: selectedTopics.size, max: 10, b: bold })}
@@ -2567,7 +2552,10 @@ export default function OnboardingPage() {
         step >= 1 &&
         step <= totalSteps &&
         !(step === PLAN_STEP && startFirst) ? (
-          <SetupSteps current={step} steps={SETUP_STEPS.slice(0, totalSteps)} />
+          <SetupSteps
+            current={setupSteps.findIndex((st) => st.step === step) + 1}
+            steps={setupSteps.map((st) => st.name)}
+          />
         ) : null
       }
       preview={

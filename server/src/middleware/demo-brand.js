@@ -281,6 +281,12 @@ export const DEMO_GUARDED = [
   guard('POST /integrations/:provider/brands/:brandId/connect', brandIn('path')),
   guard('POST /integrations/:provider/brands/:brandId/activate', brandIn('path')),
   guard('DELETE /integrations/:provider/brands/:brandId', brandIn('path')),
+  // Keyword imports (keyword-imports.js, #3645): a demo brand imports nothing.
+  guard('POST /keyword-imports', brandIn('body')),
+  guard('PUT /keyword-imports/:id/chunks/:seq', rowIn('keyword_imports', 'path')),
+  guard('POST /keyword-imports/:id/start', rowIn('keyword_imports', 'path')),
+  guard('POST /keyword-imports/:id/next', rowIn('keyword_imports', 'path')),
+  guard('POST /keyword-imports/:id/stop', rowIn('keyword_imports', 'path')),
   // A brand's Slack (slack.js, #2139): the demo brand connects nothing (the route refuses it too).
   guard('POST /slack/brands/:brandId/connect', brandIn('path')),
   guard('POST /slack/brands/:brandId/activate', brandIn('path')),

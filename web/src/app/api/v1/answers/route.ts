@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { authenticateMcpRequest } from '@/lib/mcp-auth';
+import { csvResponse, parseCsvFormat } from '@/lib/api/csv-response';
 import {
   ANSWERS_MAX_LIMIT,
   decodeAnswersCursor,
@@ -9,6 +10,25 @@ import {
   listAnswersFor,
   type AnswersCursor,
 } from '@/lib/mcp/answers-export';
+
+const CSV_COLUMNS = [
+  'id',
+  'prompt.id',
+  'prompt.text',
+  'platform',
+  'model',
+  'region',
+  'created_at',
+  'run',
+  'brand.mention_count',
+  'brand.position',
+  'brand.brands_named',
+  'visibility_score',
+  'sentiment',
+  'response',
+  'citations',
+  'competitors',
+];
 
 /**
  * GET /api/v1/answers
@@ -26,6 +46,9 @@ export async function GET(req: Request) {
 
   const url = new URL(req.url);
   const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
+
+  const format = parseCsvFormat(url);
+  if (format instanceof NextResponse) return format;
 
   const brandId = url.searchParams.get('brand_id');
   if (!brandId) return bad('brand_id is required');
@@ -74,6 +97,9 @@ export async function GET(req: Request) {
     });
     if (!result) {
       return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
+    }
+    if (format === 'csv') {
+      return csvResponse(url, 'answers', CSV_COLUMNS, result.answers, result.next_cursor);
     }
     return NextResponse.json(result);
   } catch (err) {

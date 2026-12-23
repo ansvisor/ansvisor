@@ -9,8 +9,10 @@ import {
   fromChatGptFollowUps,
   columnRefused,
   fromCatalog,
+  fromKeywordImport,
   fromYourData,
   gaSourceData,
+  keywordImportSourceData,
   gscSourceData,
   promptSourceData,
   sourceDataRefused,
@@ -158,6 +160,38 @@ describe('businessHubSourceData and fromBusinessHub (Business Hub plan, PR 6)', 
 
   it('keeps nothing on the prompt it becomes, and is neither Shopping nor your data', () => {
     const s = { source: 'business_hub' as const, sourceData: hubData };
+    expect(promptSourceData({ ...s, generatedAt: SUGGESTED_AT })).toBeNull();
+    expect(fromCatalog(s)).toBe(false);
+    expect(fromYourData(s)).toBe(false);
+  });
+});
+
+describe('keywordImportSourceData and fromKeywordImport (#3645)', () => {
+  const groupData = {
+    group: 'term:tent',
+    groupLabel: 'Tent',
+    keywords: ['2 person tent', 'tent for camping'],
+    coversMore: 3,
+  };
+
+  it('reads the keyword group when the source and shape agree', () => {
+    expect(keywordImportSourceData({ source: 'keyword_import', sourceData: groupData })).toBe(
+      groupData,
+    );
+    expect(keywordImportSourceData({ source: 'llm', sourceData: groupData })).toBeNull();
+    expect(
+      keywordImportSourceData({ source: 'keyword_import', sourceData: categoryData }),
+    ).toBeNull();
+    expect(keywordImportSourceData({ source: 'keyword_import', sourceData: null })).toBeNull();
+  });
+
+  it('takes every keyword import row for its filter, and none other', () => {
+    expect(fromKeywordImport({ source: 'keyword_import', sourceData: null })).toBe(true);
+    expect(fromKeywordImport({ source: 'business_hub', sourceData: null })).toBe(false);
+  });
+
+  it('keeps nothing on the prompt it becomes, and is neither Shopping nor Google data', () => {
+    const s = { source: 'keyword_import' as const, sourceData: groupData };
     expect(promptSourceData({ ...s, generatedAt: SUGGESTED_AT })).toBeNull();
     expect(fromCatalog(s)).toBe(false);
     expect(fromYourData(s)).toBe(false);
