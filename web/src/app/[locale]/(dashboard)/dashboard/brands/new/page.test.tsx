@@ -18,6 +18,12 @@ const brandActions = vi.hoisted(() => ({
   updateBrand: vi.fn(),
 }));
 vi.mock('@/lib/actions/brand', () => brandActions);
+// Pitch projects (00677): none offered unless a test says so.
+const pitchRoom = vi.hoisted(() => ({ get: vi.fn(async () => null as unknown) }));
+vi.mock('@/lib/actions/pitch-projects', () => ({ getPitchRoom: pitchRoom.get }));
+// The page's address: ?pitch=1 is New pitch project.
+const search = vi.hoisted(() => ({ params: new URLSearchParams() }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => search.params }));
 vi.mock('@/lib/actions/brand-domain', () => ({ syncDomains: vi.fn() }));
 vi.mock('@/lib/actions/topic', () => ({ createTopics: vi.fn() }));
 const promptActions = vi.hoisted(() => ({ getPromptCapacity: vi.fn(), savePromptSet: vi.fn() }));
@@ -512,5 +518,67 @@ describe("the new brand page's landing", () => {
     triggerTrackingCheck.mockRejectedValue(new Error('queue down'));
     await finish();
     expect(push).toHaveBeenCalledWith('/dashboard');
+  });
+});
+
+describe('the new brand page as a pitch project (00677)', () => {
+  beforeEach(() => {
+    search.params = new URLSearchParams('pitch=1');
+    pitchRoom.get.mockReset().mockResolvedValue({
+      limits: { atOnce: 3, perMonth: 10 },
+      usage: { running: 2, startedThisMonth: 7 },
+      refusal: null,
+    });
+  });
+  afterEach(() => {
+    search.params = new URLSearchParams();
+  });
+
+  it('says what a pitch is and what is left, and creates it as one', async () => {
+    await render(false);
+    expect(container.querySelector('h1')?.textContent).toBe('New pitch project');
+    expect(container.querySelector('[data-slot="pitch-info"]')?.textContent).toContain(
+      "Runs for 7 days and doesn't use your plan's brands or prompts.",
+    );
+    expect(container.querySelector('[data-slot="pitch-room"]')?.textContent).toBe(
+      '2 of 3 pitch projects running · 7 of 10 started this month',
+    );
+    await reachCreate();
+    await clickContinue();
+    expect(brandActions.createBrand).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Acme', pitch: true }),
+    );
+  });
+
+  it('says a website pitched in the last 90 days under the field, and keeps Continue off', async () => {
+    brandActions.createBrand.mockResolvedValueOnce({
+      error: 'refused',
+      code: 'pitch_refused',
+      reason: 'pitched_recently',
+    });
+    await render(false);
+    await reachCreate();
+    await clickContinue();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'acme.com had a pitch project in the last 90 days. Convert that one, or add it as a brand.',
+    );
+    const next = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Continue',
+    );
+    expect(next?.disabled).toBe(true);
+  });
+
+  it('keeps Continue off when all pitches are running', async () => {
+    pitchRoom.get.mockResolvedValue({
+      limits: { atOnce: 3, perMonth: 10 },
+      usage: { running: 3, startedThisMonth: 7 },
+      refusal: 'running_full',
+    });
+    await render(false);
+    await reachCreate();
+    const next = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Continue',
+    );
+    expect(next?.disabled).toBe(true);
   });
 });

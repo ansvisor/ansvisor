@@ -8,7 +8,10 @@ import {
   warehouseErrorOf,
   warehouseExternalId,
   warehouseFileKey,
+  warehouseGcsCondition,
   warehouseS3Policy,
+  warehouseWritePrefix,
+  warehouseWriteUrl,
   type WarehouseFile,
 } from './warehouse-export';
 
@@ -61,6 +64,21 @@ describe('connection', () => {
       Action: 's3:PutObject',
       Resource: 'arn:aws:s3:::acme/ansvisor/*',
     });
+  });
+
+  it('keeps GCS files in the workspace’s own folder', () => {
+    expect(warehouseWritePrefix({ provider: 'gcs', prefix: '/x/' }, 'org1')).toBe(
+      'x/ansvisor-org1',
+    );
+    expect(warehouseWritePrefix({ provider: 'gcs', prefix: '' }, 'org1')).toBe('ansvisor-org1');
+    expect(warehouseWritePrefix({ provider: 's3', prefix: 'x' }, 'org1')).toBe('x');
+    expect(warehouseWriteUrl({ provider: 'gcs', bucket: 'acme', prefix: 'x' }, 'org1')).toBe(
+      'gs://acme/x/ansvisor-org1/',
+    );
+    expect(warehouseGcsCondition('acme', 'x', 'org1')).toBe(
+      'resource.name.startsWith("projects/_/buckets/acme/objects/x/ansvisor-org1/")',
+    );
+    expect(warehouseErrorOf('bucket_not_verified')).toBe('bucket_not_verified');
   });
 
   it('reads an unknown code as a failed write', () => {

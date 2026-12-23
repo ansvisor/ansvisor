@@ -2,7 +2,7 @@ import { createGzip } from 'node:zlib';
 import supabaseAdmin from '../config/supabase.js';
 import { getPlan, hasFeature, isSubscriptionActive } from '../config/plans.js';
 import { readPromptMap } from './answer-export-worker.js';
-import { putGcsObject } from './bucket-gcs.js';
+import { checkGcsOwnership, putGcsObject } from './bucket-gcs.js';
 import { putS3Object } from './bucket-s3.js';
 import { orgMaxRuns } from './extra-runs.js';
 import { logger } from './logger.js';
@@ -20,13 +20,14 @@ import {
   dayOf,
   dayRunCounter,
   errorCodeOf,
-  externalIdOf,
   formatLines,
   headerText,
   isConnectionError,
   objectKey,
+  ownershipProbeKey,
   summaryCounter,
   sweepDays,
+  writeConnection,
 } from './warehouse-export.js';
 
 /**
@@ -48,6 +49,9 @@ import {
  *   - A failure of the connection itself (access, the bucket, our setup)
  *     stops its pass and marks it failed; it is tried again an hour later,
  *     or at once from the panel. A day's own failure stays on that day.
+ *   - On GCS, before a pass's first file, the bucket must refuse a file in
+ *     another workspace's folder (verifyOwnership): its owner limited our
+ *     service account to this workspace's. Otherwise nothing is written.
  *   - The workspace and its brands are the connection row's own; no id
  *     from a caller reaches a read here but the connection's workspace.
  *
@@ -64,15 +68,43 @@ export function putObject(conn, key, body, contentType, deps) {
     : putS3Object(conn, key, body, contentType, deps);
 }
 
-/** What the writers need from a connection row, the External ID being the workspace's own. */
-export const connectionOf = (exp) => ({
-  provider: exp.provider,
-  bucket: exp.bucket,
-  prefix: exp.prefix ?? '',
-  region: exp.region,
-  roleArn: exp.role_arn,
-  externalId: externalIdOf(exp.organization_id),
-});
+/**
+ * Check the bucket is the workspace's before writing to it. S3 needs no
+ * check here: our account only gets in with the workspace's External ID.
+ * On GCS the bucket must refuse a file outside the workspace's folder
+ * (bucket-gcs.js checkGcsOwnership).
+ */
+export async function verifyOwnership(conn, deps) {
+  if (conn.provider !== 'gcs') return;
+  await checkGcsOwnership(conn, ownershipProbeKey(conn.basePrefix), deps);
+}
+
+/** A put that checks the bucket's ownership once, before its first file. */
+export function ownedPut(put = putObject, verify = verifyOwnership) {
+  let checked = null;
+  return async (conn, key, body, contentType, deps) => {
+    checked ??= verify(conn, deps);
+    await checked;
+    return put(conn, key, body, contentType, deps);
+  };
+}
+
+/**
+ * What the writers need from a connection row: the External ID the
+ * workspace's own, and on GCS its own folder (warehouse-export.js
+ * writeConnection).
+ */
+export const connectionOf = (exp) =>
+  writeConnection(
+    {
+      provider: exp.provider,
+      bucket: exp.bucket,
+      prefix: exp.prefix ?? '',
+      region: exp.region,
+      roleArn: exp.role_arn,
+    },
+    exp.organization_id,
+  );
 
 /** A gzip stream that keeps what it makes. */
 function gzipCollector() {
@@ -336,6 +368,7 @@ export async function processConnection(exp, { now = new Date(), ...deps } = {})
   const rows = await loadRows(exp.id, fromDay);
   const connectDay = dayOf(exp.created_at);
   const orgMax = orgMaxRuns(org);
+  const put = ownedPut(deps.put, deps.verify);
   let budget = FILES_PER_PASS;
 
   outer: for (const brand of brands) {
@@ -375,6 +408,7 @@ export async function processConnection(exp, { now = new Date(), ...deps } = {})
         if (!context.prompts) context.prompts = await readPromptMap(brand.id);
         const result = await writeBrandDay(exp, brand, day, claimed, {
           ...deps,
+          put,
           prompts: context.prompts,
         });
         await updateRow(claimed.id, {

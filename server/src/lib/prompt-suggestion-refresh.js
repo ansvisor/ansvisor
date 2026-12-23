@@ -212,7 +212,15 @@ export async function waitingSuggestionTexts(brandId) {
  * list can't reach is capped to it (suggestionTarget), so a count never asks
  * the model for more than a list without one did.
  */
-export const SUGGESTION_COUNTS = [25, 50, 100];
+export const SUGGESTION_COUNTS = [25, 50, 100, 250];
+
+/**
+ * The largest list (owner, 2026-12-23): 250, picked by hand, on a plan that
+ * tracks LARGE_LIST_MIN_PROMPTS or more (Enterprise) or has no limit. Never
+ * the default: a list without a count stays the plan's list.
+ */
+export const LARGE_SUGGESTION_LIST = 250;
+export const LARGE_LIST_MIN_PROMPTS = 1000;
 
 /** Where Find New Prompts writes a list from (owner, 2026-12-22, option A). */
 export const SUGGESTION_SOURCES = ['all', 'catalog', 'picked'];
@@ -225,6 +233,20 @@ export function suggestionTarget(plan) {
   return typeof max === 'number' && max > 0 && max <= SUGGESTIONS_ON_SMALL_PLANS
     ? SUGGESTIONS_ON_SMALL_PLANS
     : SUGGESTIONS_PER_REFRESH;
+}
+
+/**
+ * The most one list may hold when the person picks a count: 250 on a plan
+ * that tracks LARGE_LIST_MIN_PROMPTS or more or has no limit, outside a
+ * trial; else the plan's list (suggestionTarget).
+ */
+export function suggestionCountMax(plan) {
+  if (plan?.trial === true || plan?.noCardTrial === true) return suggestionTarget(plan);
+  const max = plan?.limits?.maxPrompts;
+  if (typeof max === 'number' && (max < 0 || max >= LARGE_LIST_MIN_PROMPTS)) {
+    return LARGE_SUGGESTION_LIST;
+  }
+  return suggestionTarget(plan);
 }
 
 /**
@@ -1025,8 +1047,8 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
  *   all stay, below it, and the batch is the plan's list, up to the room
  *   MAX_WAITING_SUGGESTIONS leaves. With no room, it throws 409 `list_full`
  *   before anything is generated.
- *   `count`: how many the person asked for (SUGGESTION_COUNTS), up to the
- *   plan's list; else the plan's list.
+ *   `count`: how many the person asked for (SUGGESTION_COUNTS), up to
+ *   suggestionCountMax (250 on Enterprise); else the plan's list.
  *   `source`: where the list comes from (SUGGESTION_SOURCES): every source
  *   ('all', the default), the catalog alone ('catalog'), or the categories
  *   and products in `picks` ('picked': { categoryIds, productIds }). From
@@ -1041,7 +1063,10 @@ export async function refreshBrandSuggestions(
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
   const planList = suggestionTarget(orgPlan);
-  const fullList = typeof count === 'number' && count > 0 ? Math.min(count, planList) : planList;
+  const fullList =
+    typeof count === 'number' && count > 0
+      ? Math.min(count, suggestionCountMax(orgPlan))
+      : planList;
   const waitingTexts = append ? await waitingSuggestionTexts(brandId) : [];
   const room = MAX_WAITING_SUGGESTIONS - waitingTexts.length;
   if (append && room <= 0) {

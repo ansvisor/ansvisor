@@ -22437,6 +22437,7 @@
     "description": "Iedereen met de link kan dit rapport lezen zonder in te loggen, tot de link verloopt of je hem uitzet. Verder zien ze niets van je workspace.",
     "lasts": "Link geldig",
     "days": "{days} dagen",
+    "untilDeleted": "Tot {date}",
     "create": "Link maken",
     "newLink": "Nieuwe deellink",
     "copy": "Kopiëren",
@@ -22600,6 +22601,7 @@
         "s3Check1": "Controleer of de vertrouwensrelatie van de rol nog account {account} en de External ID noemt",
         "s3Check2": "Controleer of het machtigingsbeleid nog s3:PutObject op de bucket en map toestaat",
         "gcsCheck1": "Controleer of {account} nog Storage Object Creator op de bucket heeft",
+        "gcsCheckCondition": "Controleer of de IAM-voorwaarde nog de map van je workspace noemt",
         "gcsCheck2": "Controleer of de bucket niet is hernoemd of verwijderd"
       },
       "errors": {
@@ -22613,6 +22615,7 @@
         "unreachable": "De bucket was niet bereikbaar. Probeer het zo opnieuw.",
         "write_failed": "Het bestand kon niet worden geschreven. Probeer het zo opnieuw.",
         "read_failed": "De antwoorden van de dag konden niet worden gelezen. Bij de volgende run wordt het opnieuw geprobeerd.",
+        "bucket_not_verified": "Deze bucket laat ons account ook bestanden toevoegen buiten de map van je workspace. Voeg de IAM-voorwaarde uit de stappen toe en probeer het opnieuw.",
         "provider": "Kies Amazon S3 of Google Cloud Storage.",
         "bucket": "Vul de naam van de bucket in: kleine letters, cijfers, punten en streepjes.",
         "prefix": "De map mag alleen letters, cijfers en - _ . = / bevatten.",
@@ -22689,12 +22692,14 @@
         "s3Tip2": "Je maakt in je AWS-account een rol die alleen ons account kan gebruiken, en alleen met de External ID die hier staat.",
         "s3Tip3": "Verwijder de rol en we verliezen meteen de toegang.",
         "gcsTip1": "We vragen nooit om een sleutelbestand.",
-        "gcsTip2": "Je geeft ons serviceaccount toestemming om bestanden toe te voegen aan alleen deze bucket.",
+        "gcsTip2": "Je geeft ons serviceaccount toestemming om bestanden toe te voegen aan alleen de map van je workspace in deze bucket.",
         "gcsTip3": "Haal die weg en we verliezen meteen de toegang.",
+        "gcsTip4": "Voor elke schrijfactie controleren we dat de bucket bestanden buiten die map weigert, zodat alleen jouw workspace hier kan schrijven.",
         "bucketName": "Naam van de bucket",
         "region": "Regio",
         "folder": "Map (optioneel)",
         "folderHint": "De bestanden komen in deze map van de bucket.",
+        "gcsFolderHint": "Bestanden gaan naar <mono>{url}</mono>: de eigen map van je workspace.",
         "awsConsole": "In je AWS-console",
         "awsStep1": "Open <b>IAM › Roles › Create role</b> en kies <b>AWS account › Another AWS account</b>.",
         "awsStep2": "Plak ons account-ID:",
@@ -22703,10 +22708,11 @@
         "awsStep5": "Maak de rol aan en plak de ARN hieronder.",
         "roleArn": "ARN van de rol",
         "gcsConsole": "In je Google Cloud-console",
-        "gcsStep1": "Open <b>Cloud Storage › Buckets</b>, kies <b>{bucket}</b> en dan <b>Permissions › Grant access</b>.",
+        "gcsStep1": "Open <b>Cloud Storage › Buckets</b> en kies <b>{bucket}</b>. Onder <b>Configuration</b> moet toegangsbeheer <b>Uniform</b> zijn.",
         "gcsStep1Bucket": "je bucket",
-        "gcsStep2": "Plak bij <b>New principals</b> ons serviceaccount:",
-        "gcsStep3": "Kies de rol <b>Storage Object Creator</b>: die laat ons bestanden toevoegen, nooit lezen of verwijderen. Opslaan.",
+        "gcsStep2": "Open <b>Permissions › Grant access</b>. Plak onder <b>New principals</b> ons serviceaccount:",
+        "gcsStep3": "Kies de rol <b>Storage Object Creator</b>: daarmee kunnen we bestanden toevoegen, nooit lezen of verwijderen.",
+        "gcsStep4": "Klik op <b>Add IAM condition</b>, noem die <b>ansvisor-workspace</b> en plak dit in de <b>Condition editor</b>. Zo blijft ons account beperkt tot de map van je workspace en kan geen andere Ansvisor-workspace naar je bucket schrijven. Sla op.",
         "notOnServer": "Nog niet ingesteld op deze server",
         "copy": "Kopiëren",
         "copied": "Gekopieerd",
@@ -27230,6 +27236,61 @@
       "makePrivate": "Privé maken",
       "shared": "Gedeeld met uw team",
       "private": "Alleen u ziet dit dashboard nu"
+    }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · afgelopen",
+      "runningSub": "{count, plural, one {nog # dag} other {nog # dagen}} · {domain}",
+      "endedSub": "Afgelopen · verwijderd op {date}",
+      "activeRunning": "Pitch · {count, plural, one {nog # dag} other {nog # dagen}}",
+      "new": "Nieuw pitchproject",
+      "room": "{running} van {atOnce} actief · {started} van {perMonth} deze maand",
+      "runningFull": "{running} van {atOnce} actief · zet er een om of laat het aflopen",
+      "monthFull": "{started} van {perMonth} deze maand · meer volgende maand"
+    },
+    "create": {
+      "title": "Nieuw pitchproject",
+      "subtitle": "Laat een prospect vóór de deal zien hoe AI-platforms over hem praten. Vul de basisgegevens in om te beginnen.",
+      "infoTitle": "Loopt {days} dagen en gebruikt geen merken of prompts van je abonnement.",
+      "infoBody": "Tot {prompts} prompts op één locatie, dagelijks gesteld op de platforms van je abonnement. Deel het met de prospect via een rapportlink; zet het om in een merk om alles te houden. Zonder omzetting stopt het na {days} dagen en wordt het {grace} dagen later verwijderd.",
+      "brandName": "Merknaam van de prospect",
+      "room": "{running} van {atOnce} pitchprojecten actief · {started} van {perMonth} gestart deze maand",
+      "promptsNote": "Een pitchproject volgt tot {count} eigen prompts: de prompts van je abonnement worden niet gebruikt."
+    },
+    "refused": {
+      "not_offered": "Je abonnement bevat geen pitchprojecten.",
+      "running_full": "Al je pitchprojecten zijn actief. Zet er eerst een om of laat het aflopen.",
+      "month_full": "Je hebt alle pitchprojecten van deze maand gestart.",
+      "pitched_recently": "{domain} had in de afgelopen 90 dagen een pitchproject. Zet dat om, of voeg het toe als merk.",
+      "no_website": "Vul de website van de prospect in om een pitchproject te starten."
+    },
+    "band": {
+      "running": "Pitchproject voor {brand} · {count, plural, one {nog # dag} other {nog # dagen}}. Het gebruikt geen merken of prompts van je abonnement; het volgen stopt op {date}.",
+      "ended": "De pitch voor {brand} is op {ended} afgelopen. Het volgen is gestopt; de cijfers komen van de laatste run. Het wordt op {deletes} verwijderd tenzij je het omzet.",
+      "convert": "Omzetten in merk",
+      "askManager": "Een Admin of Manager kan het omzetten in een merk.",
+      "share": "Delen met prospect"
+    },
+    "convert": {
+      "title": "{brand} omzetten in een merk?",
+      "body": "Het wordt een van de merken van je abonnement en houdt alles: prompts, concurrenten, geschiedenis, rapporten en deellinks. Het volgen gaat elke dag door, zonder einddatum.",
+      "yourPlan": "Je abonnement",
+      "now": "Nu",
+      "after": "Daarna",
+      "brands": "Merken",
+      "locations": "Promptlocaties",
+      "count": "{used} van {max}",
+      "unlimited": "{used}",
+      "note": "Als merk kun je prompts, locaties en runs per dag toevoegen zoals bij elk ander merk.",
+      "brandsFull": "De {max} merken van je abonnement zijn in gebruik. Verwijder er een in Settings › Brands en zet deze pitch daarna om.",
+      "promptsFull": "Je abonnement heeft geen ruimte voor de {count} promptlocaties van deze pitch. Pauzeer of verwijder enkele prompts en zet het daarna om.",
+      "openSettings": "Settings › Brands openen",
+      "cancel": "Annuleren",
+      "confirm": "Omzetten in merk",
+      "done": "{brand} is nu een van je merken.",
+      "failed": "Het pitchproject kon niet worden omgezet. Probeer het opnieuw."
     }
   }
 }

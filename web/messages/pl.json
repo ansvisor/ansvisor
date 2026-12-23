@@ -22431,6 +22431,7 @@
     "description": "Każdy, kto ma link, może przeczytać ten raport bez logowania, dopóki link nie wygaśnie lub go nie wyłączysz. Nie widzi niczego innego z Twojego obszaru roboczego.",
     "lasts": "Ważność linku",
     "days": "{days} dni",
+    "untilDeleted": "Do {date}",
     "create": "Utwórz link",
     "newLink": "Nowy link do udostępniania",
     "copy": "Kopiuj",
@@ -22594,6 +22595,7 @@
         "s3Check1": "Sprawdź, czy zasada zaufania roli nadal wskazuje konto {account} i External ID",
         "s3Check2": "Sprawdź, czy jej zasada uprawnień nadal zezwala na s3:PutObject w buckecie i folderze",
         "gcsCheck1": "Sprawdź, czy {account} nadal ma rolę Storage Object Creator w buckecie",
+        "gcsCheckCondition": "Sprawdź, czy warunek IAM nadal wskazuje folder Twojego workspace'u",
         "gcsCheck2": "Sprawdź, czy bucket nie został przemianowany ani usunięty"
       },
       "errors": {
@@ -22607,6 +22609,7 @@
         "unreachable": "Nie udało się połączyć z bucketem. Spróbuj ponownie za chwilę.",
         "write_failed": "Nie udało się zapisać pliku. Spróbuj ponownie za chwilę.",
         "read_failed": "Nie udało się odczytać odpowiedzi z tego dnia. Ponowna próba nastąpi przy następnym uruchomieniu.",
+        "bucket_not_verified": "Ten bucket pozwala naszemu kontu dodawać pliki także poza folderem Twojego workspace'u. Dodaj warunek IAM z kroków konfiguracji i spróbuj ponownie.",
         "provider": "Wybierz Amazon S3 lub Google Cloud Storage.",
         "bucket": "Wpisz nazwę bucketu: małe litery, cyfry, kropki i myślniki.",
         "prefix": "Folder może zawierać tylko litery, cyfry i - _ . = /.",
@@ -22683,12 +22686,14 @@
         "s3Tip2": "Tworzysz w swoim koncie AWS rolę, której może używać tylko nasze konto i tylko z pokazanym tu External ID.",
         "s3Tip3": "Usuń rolę, a natychmiast stracimy dostęp.",
         "gcsTip1": "Nigdy nie prosimy o plik klucza.",
-        "gcsTip2": "Dajesz naszemu kontu usługi uprawnienie do dodawania plików tylko do tego bucketu.",
+        "gcsTip2": "Dajesz naszemu kontu usługi uprawnienie do dodawania plików tylko do folderu Twojego workspace'u w tym buckecie.",
         "gcsTip3": "Odbierz je, a natychmiast stracimy dostęp.",
+        "gcsTip4": "Przed każdym zapisem sprawdzamy, czy bucket odrzuca pliki spoza tego folderu, więc pisać tu może tylko Twój workspace.",
         "bucketName": "Nazwa bucketu",
         "region": "Region",
         "folder": "Folder (opcjonalnie)",
         "folderHint": "Pliki trafiają do tego folderu w buckecie.",
+        "gcsFolderHint": "Pliki trafiają do <mono>{url}</mono>: własnego folderu Twojego workspace'u.",
         "awsConsole": "W konsoli AWS",
         "awsStep1": "Otwórz <b>IAM › Roles › Create role</b> i wybierz <b>AWS account › Another AWS account</b>.",
         "awsStep2": "Wklej ID naszego konta:",
@@ -22697,10 +22702,11 @@
         "awsStep5": "Utwórz rolę i wklej poniżej jej ARN.",
         "roleArn": "ARN roli",
         "gcsConsole": "W konsoli Google Cloud",
-        "gcsStep1": "Otwórz <b>Cloud Storage › Buckets</b>, wybierz <b>{bucket}</b>, a potem <b>Permissions › Grant access</b>.",
+        "gcsStep1": "Otwórz <b>Cloud Storage › Buckets</b> i wybierz <b>{bucket}</b>. W <b>Configuration</b> kontrola dostępu musi być ustawiona na <b>Uniform</b>.",
         "gcsStep1Bucket": "swój bucket",
-        "gcsStep2": "W polu <b>New principals</b> wklej nasze konto usługi:",
-        "gcsStep3": "Wybierz rolę <b>Storage Object Creator</b>: pozwala nam dodawać pliki, nigdy ich czytać ani usuwać. Zapisz.",
+        "gcsStep2": "Otwórz <b>Permissions › Grant access</b>. W <b>New principals</b> wklej nasze konto usługi:",
+        "gcsStep3": "Wybierz rolę <b>Storage Object Creator</b>: pozwala nam dodawać pliki, nigdy ich czytać ani usuwać.",
+        "gcsStep4": "Kliknij <b>Add IAM condition</b>, nazwij ją <b>ansvisor-workspace</b> i wklej to w <b>Condition editor</b>. Ogranicza nasze konto do folderu Twojego workspace'u, więc żaden inny workspace Ansvisor nie zapisze nic w Twoim buckecie. Zapisz.",
         "notOnServer": "Jeszcze nieskonfigurowane na tym serwerze",
         "copy": "Kopiuj",
         "copied": "Skopiowano",
@@ -27224,6 +27230,61 @@
       "makePrivate": "Ustaw jako prywatny",
       "shared": "Udostępniono zespołowi",
       "private": "Teraz tylko Ty widzisz ten pulpit"
+    }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · zakończony",
+      "runningSub": "{count, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}} · {domain}",
+      "endedSub": "Zakończony · usunięcie {date}",
+      "activeRunning": "Pitch · {count, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}}",
+      "new": "Nowy projekt pitch",
+      "room": "{running} z {atOnce} aktywnych · {started} z {perMonth} w tym miesiącu",
+      "runningFull": "{running} z {atOnce} aktywnych · zamień jeden lub poczekaj na koniec",
+      "monthFull": "{started} z {perMonth} w tym miesiącu · kolejne w przyszłym miesiącu"
+    },
+    "create": {
+      "title": "Nowy projekt pitch",
+      "subtitle": "Pokaż potencjalnemu klientowi, jak platformy AI o nim mówią, zanim podpiszecie umowę. Wpisz podstawowe dane, aby zacząć.",
+      "infoTitle": "Trwa {days} dni i nie zużywa marek ani promptów Twojego planu.",
+      "infoBody": "Do {prompts} promptów w jednej lokalizacji, zadawanych codziennie na platformach Twojego planu. Udostępnij go potencjalnemu klientowi linkiem do raportu; zamień go w markę, aby zachować wszystko. Bez zamiany zatrzymuje się po {days} dniach i jest usuwany {grace} dni później.",
+      "brandName": "Nazwa marki potencjalnego klienta",
+      "room": "{running} z {atOnce} projektów pitch aktywnych · {started} z {perMonth} rozpoczętych w tym miesiącu",
+      "promptsNote": "Projekt pitch śledzi do {count} własnych promptów: prompty Twojego planu nie są zużywane."
+    },
+    "refused": {
+      "not_offered": "Twój plan nie obejmuje projektów pitch.",
+      "running_full": "Wszystkie Twoje projekty pitch są aktywne. Najpierw zamień jeden lub poczekaj na jego koniec.",
+      "month_full": "Rozpocząłeś już wszystkie projekty pitch w tym miesiącu.",
+      "pitched_recently": "{domain} miał projekt pitch w ciągu ostatnich 90 dni. Zamień tamten lub dodaj go jako markę.",
+      "no_website": "Dodaj stronę potencjalnego klienta, aby rozpocząć projekt pitch."
+    },
+    "band": {
+      "running": "Projekt pitch dla {brand} · {count, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}}. Nie zużywa marek ani promptów Twojego planu; śledzenie kończy się {date}.",
+      "ended": "Pitch dla {brand} zakończył się {ended}. Śledzenie zatrzymano; liczby pochodzą z ostatniego uruchomienia. Zostanie usunięty {deletes}, jeśli go nie zamienisz.",
+      "convert": "Zamień w markę",
+      "askManager": "Admin lub Manager może zamienić go w markę.",
+      "share": "Udostępnij potencjalnemu klientowi"
+    },
+    "convert": {
+      "title": "Zamienić {brand} w markę?",
+      "body": "Staje się jedną z marek Twojego planu i zachowuje wszystko: prompty, konkurentów, historię, raporty i linki do udostępniania. Śledzenie trwa codziennie, bez daty końca.",
+      "yourPlan": "Twój plan",
+      "now": "Teraz",
+      "after": "Potem",
+      "brands": "Marki",
+      "locations": "Lokalizacje promptów",
+      "count": "{used} z {max}",
+      "unlimited": "{used}",
+      "note": "Jako marka możesz dodawać prompty, lokalizacje i uruchomienia dziennie jak w każdej innej marce.",
+      "brandsFull": "{max} marek Twojego planu jest zajętych. Usuń jedną w Settings › Brands, a potem zamień ten pitch.",
+      "promptsFull": "Twój plan nie ma miejsca na {count} lokalizacji promptów tego pitchu. Wstrzymaj lub usuń część promptów, a potem go zamień.",
+      "openSettings": "Otwórz Settings › Brands",
+      "cancel": "Anuluj",
+      "confirm": "Zamień w markę",
+      "done": "{brand} jest teraz jedną z Twoich marek.",
+      "failed": "Nie udało się zamienić projektu pitch. Spróbuj ponownie."
     }
   }
 }

@@ -5922,6 +5922,8 @@
         "how many suggestions",
         "suggestion count",
         "25 50 100",
+        "250 suggestions",
+        "bigger list",
         "keep suggestions",
         "earlier suggestions",
         "200 suggestions",
@@ -6037,7 +6039,7 @@
         },
         {
           "heading": "How many to find",
-          "text": "**How many**, at the top of the **Find New Prompts** menu, picks 25, 50 or 100 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). Hover the **i** beside it for your plan's most."
+          "text": "**How many**, at the top of the **Find New Prompts** menu, picks 25, 50, 100 or 250 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). **250** is for plans that track 1,000 prompts or more, such as Enterprise, and is never picked for you. Hover the **i** beside it for your plan's most."
         },
         {
           "heading": "Pick where a list comes from",

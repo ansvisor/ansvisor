@@ -22442,6 +22442,7 @@
     "description": "Qualquer pessoa com o link pode ler este relatório sem entrar, até ele expirar ou você desativá-lo. Ela não vê mais nada do seu workspace.",
     "lasts": "Validade do link",
     "days": "{days} dias",
+    "untilDeleted": "Até {date}",
     "create": "Criar link",
     "newLink": "Novo link de compartilhamento",
     "copy": "Copiar",
@@ -22605,6 +22606,7 @@
         "s3Check1": "Verifique se a política de confiança da função ainda cita a conta {account} e o External ID",
         "s3Check2": "Verifique se a política de permissões ainda permite s3:PutObject no bucket e na pasta",
         "gcsCheck1": "Verifique se {account} ainda tem Storage Object Creator no bucket",
+        "gcsCheckCondition": "Verifique se a condição do IAM ainda aponta para a pasta do seu workspace",
         "gcsCheck2": "Verifique se o bucket não foi renomeado nem excluído"
       },
       "errors": {
@@ -22618,6 +22620,7 @@
         "unreachable": "Não foi possível acessar o bucket. Tente de novo em instantes.",
         "write_failed": "Não foi possível gravar o arquivo. Tente de novo em instantes.",
         "read_failed": "Não foi possível ler as respostas do dia. Uma nova tentativa é feita na próxima execução.",
+        "bucket_not_verified": "Este bucket também deixa nossa conta adicionar arquivos fora da pasta do seu workspace. Adicione a condição do IAM dos passos de configuração e tente de novo.",
         "provider": "Escolha Amazon S3 ou Google Cloud Storage.",
         "bucket": "Digite o nome do bucket: letras minúsculas, dígitos, pontos e hifens.",
         "prefix": "A pasta só pode ter letras, dígitos e - _ . = /.",
@@ -22694,12 +22697,14 @@
         "s3Tip2": "Você cria na sua conta da AWS uma função que só a nossa conta pode usar, e só com o External ID mostrado aqui.",
         "s3Tip3": "Exclua a função e perdemos o acesso na hora.",
         "gcsTip1": "Nunca pedimos um arquivo de chave.",
-        "gcsTip2": "Você dá à nossa conta de serviço permissão para adicionar arquivos só a este bucket.",
+        "gcsTip2": "Você dá à nossa conta de serviço permissão para adicionar arquivos só à pasta do seu workspace neste bucket.",
         "gcsTip3": "Remova-a e perdemos o acesso na hora.",
+        "gcsTip4": "Antes de cada gravação verificamos que o bucket recusa arquivos fora dessa pasta, então só o seu workspace pode gravar aqui.",
         "bucketName": "Nome do bucket",
         "region": "Região",
         "folder": "Pasta (opcional)",
         "folderHint": "Os arquivos vão para esta pasta do bucket.",
+        "gcsFolderHint": "Os arquivos vão para <mono>{url}</mono>: a pasta própria do seu workspace.",
         "awsConsole": "No seu console da AWS",
         "awsStep1": "Abra <b>IAM › Roles › Create role</b> e escolha <b>AWS account › Another AWS account</b>.",
         "awsStep2": "Cole o ID da nossa conta:",
@@ -22708,10 +22713,11 @@
         "awsStep5": "Crie a função e cole o ARN dela abaixo.",
         "roleArn": "ARN da função",
         "gcsConsole": "No seu console do Google Cloud",
-        "gcsStep1": "Abra <b>Cloud Storage › Buckets</b>, escolha <b>{bucket}</b> e depois <b>Permissions › Grant access</b>.",
+        "gcsStep1": "Abra <b>Cloud Storage › Buckets</b> e escolha <b>{bucket}</b>. Em <b>Configuration</b>, o controle de acesso precisa ser <b>Uniform</b>.",
         "gcsStep1Bucket": "seu bucket",
-        "gcsStep2": "Em <b>New principals</b>, cole a nossa conta de serviço:",
-        "gcsStep3": "Escolha a função <b>Storage Object Creator</b>: ela nos deixa adicionar arquivos, nunca lê-los ou excluí-los. Salve.",
+        "gcsStep2": "Abra <b>Permissions › Grant access</b>. Em <b>New principals</b>, cole nossa conta de serviço:",
+        "gcsStep3": "Escolha o papel <b>Storage Object Creator</b>: ele nos deixa adicionar arquivos, nunca ler nem excluir.",
+        "gcsStep4": "Clique em <b>Add IAM condition</b>, dê o nome <b>ansvisor-workspace</b> e cole isto no <b>Condition editor</b>. Ela limita nossa conta à pasta do seu workspace, então nenhum outro workspace do Ansvisor pode gravar no seu bucket. Salve.",
         "notOnServer": "Ainda não configurado neste servidor",
         "copy": "Copiar",
         "copied": "Copiado",
@@ -27235,6 +27241,61 @@
       "makePrivate": "Tornar privado",
       "shared": "Compartilhado com sua equipe",
       "private": "Agora só você vê este painel"
+    }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · encerrado",
+      "runningSub": "{count, plural, one {# dia restante} other {# dias restantes}} · {domain}",
+      "endedSub": "Encerrado · excluído em {date}",
+      "activeRunning": "Pitch · {count, plural, one {# dia restante} other {# dias restantes}}",
+      "new": "Novo projeto de pitch",
+      "room": "{running} de {atOnce} ativos · {started} de {perMonth} neste mês",
+      "runningFull": "{running} de {atOnce} ativos · converta um ou deixe terminar",
+      "monthFull": "{started} de {perMonth} neste mês · mais no próximo mês"
+    },
+    "create": {
+      "title": "Novo projeto de pitch",
+      "subtitle": "Mostre a um cliente em potencial como as plataformas de IA falam dele antes do fechamento. Preencha os dados básicos para começar.",
+      "infoTitle": "Dura {days} dias e não usa as marcas nem os prompts do seu plano.",
+      "infoBody": "Até {prompts} prompts em uma localização, perguntados todos os dias nas plataformas do seu plano. Compartilhe com o cliente em potencial por um link de relatório; converta em marca para manter tudo. Sem conversão, ele para após {days} dias e é excluído {grace} dias depois.",
+      "brandName": "Nome da marca do cliente em potencial",
+      "room": "{running} de {atOnce} projetos de pitch ativos · {started} de {perMonth} iniciados neste mês",
+      "promptsNote": "Um projeto de pitch acompanha até {count} prompts próprios: os prompts do seu plano não são usados."
+    },
+    "refused": {
+      "not_offered": "Seu plano não inclui projetos de pitch.",
+      "running_full": "Todos os seus projetos de pitch estão ativos. Converta um ou deixe-o terminar antes.",
+      "month_full": "Você já iniciou todos os projetos de pitch deste mês.",
+      "pitched_recently": "{domain} teve um projeto de pitch nos últimos 90 dias. Converta aquele ou adicione-o como marca.",
+      "no_website": "Adicione o site do cliente em potencial para iniciar um projeto de pitch."
+    },
+    "band": {
+      "running": "Projeto de pitch para {brand} · {count, plural, one {# dia restante} other {# dias restantes}}. Não usa as marcas nem os prompts do seu plano; o monitoramento para em {date}.",
+      "ended": "O pitch para {brand} terminou em {ended}. O monitoramento parou; os números são da última execução. Ele será excluído em {deletes} se você não convertê-lo.",
+      "convert": "Converter em marca",
+      "askManager": "Um Admin ou Manager pode convertê-lo em marca.",
+      "share": "Compartilhar com o cliente em potencial"
+    },
+    "convert": {
+      "title": "Converter {brand} em marca?",
+      "body": "Ele passa a ser uma das marcas do seu plano e mantém tudo: prompts, concorrentes, histórico, relatórios e links de compartilhamento. O monitoramento continua todos os dias, sem data de término.",
+      "yourPlan": "Seu plano",
+      "now": "Agora",
+      "after": "Depois",
+      "brands": "Marcas",
+      "locations": "Localizações de prompts",
+      "count": "{used} de {max}",
+      "unlimited": "{used}",
+      "note": "Como marca, você pode adicionar prompts, localizações e execuções por dia como em qualquer outra marca.",
+      "brandsFull": "As {max} marcas do seu plano estão em uso. Remova uma em Settings › Brands e depois converta este pitch.",
+      "promptsFull": "Seu plano não tem espaço para as {count} localizações de prompts deste pitch. Pause ou remova alguns prompts e depois converta-o.",
+      "openSettings": "Abrir Settings › Brands",
+      "cancel": "Cancelar",
+      "confirm": "Converter em marca",
+      "done": "{brand} agora é uma das suas marcas.",
+      "failed": "Não foi possível converter o projeto de pitch. Tente novamente."
     }
   }
 }

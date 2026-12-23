@@ -22385,6 +22385,7 @@
     "description": "持有链接的任何人无需登录即可查看此报告，直到链接过期或你将其关闭。他们看不到你工作区中的其他内容。",
     "lasts": "链接有效期",
     "days": "{days} 天",
+    "untilDeleted": "至 {date}",
     "create": "创建链接",
     "newLink": "新的分享链接",
     "copy": "复制",
@@ -22548,6 +22549,7 @@
         "s3Check1": "检查角色的信任策略是否仍指定账号 {account} 和 External ID",
         "s3Check2": "检查其权限策略是否仍允许对存储桶和文件夹执行 s3:PutObject",
         "gcsCheck1": "检查 {account} 是否仍拥有该存储桶的 Storage Object Creator 角色",
+        "gcsCheckCondition": "检查 IAM 条件是否仍指向你的工作区文件夹",
         "gcsCheck2": "检查存储桶是否被重命名或删除"
       },
       "errors": {
@@ -22561,6 +22563,7 @@
         "unreachable": "无法连接到存储桶，请稍后重试。",
         "write_failed": "无法写入文件，请稍后重试。",
         "read_failed": "无法读取当天的回答。将在下次运行时重试。",
+        "bucket_not_verified": "此存储桶还允许我们的账号在你的工作区文件夹之外添加文件。请添加设置步骤中的 IAM 条件，然后重试。",
         "provider": "请选择 Amazon S3 或 Google Cloud Storage。",
         "bucket": "请输入存储桶名称：小写字母、数字、点和短横线。",
         "prefix": "文件夹只能包含字母、数字和 - _ . = /。",
@@ -22637,12 +22640,14 @@
         "s3Tip2": "你在自己的 AWS 账号中创建一个角色，只有我们的账号可以使用，且只能配合这里显示的 External ID 使用。",
         "s3Tip3": "删除该角色，我们会立即失去访问权限。",
         "gcsTip1": "我们从不索要密钥文件。",
-        "gcsTip2": "你授予我们的服务账号仅向这一个存储桶添加文件的权限。",
+        "gcsTip2": "你授予我们的服务账号仅向这个存储桶中你的工作区文件夹添加文件的权限。",
         "gcsTip3": "移除该权限，我们会立即失去访问权限。",
+        "gcsTip4": "每次写入前，我们都会检查存储桶是否拒绝该文件夹以外的文件，因此只有你的工作区能写入这里。",
         "bucketName": "存储桶名称",
         "region": "区域",
         "folder": "文件夹（可选）",
         "folderHint": "文件会写入存储桶中的这个文件夹。",
+        "gcsFolderHint": "文件写入 <mono>{url}</mono>：你的工作区专属文件夹。",
         "awsConsole": "在你的 AWS 控制台中",
         "awsStep1": "打开 <b>IAM › Roles › Create role</b>，选择 <b>AWS account › Another AWS account</b>。",
         "awsStep2": "粘贴我们的账号 ID：",
@@ -22651,10 +22656,11 @@
         "awsStep5": "创建角色，并在下方粘贴它的 ARN。",
         "roleArn": "角色 ARN",
         "gcsConsole": "在你的 Google Cloud 控制台中",
-        "gcsStep1": "打开 <b>Cloud Storage › Buckets</b>，选择 <b>{bucket}</b>，然后打开 <b>Permissions › Grant access</b>。",
+        "gcsStep1": "打开 <b>Cloud Storage › Buckets</b>，选择 <b>{bucket}</b>。在 <b>Configuration</b> 中，访问控制必须为 <b>Uniform</b>。",
         "gcsStep1Bucket": "你的存储桶",
-        "gcsStep2": "在 <b>New principals</b> 下粘贴我们的服务账号：",
-        "gcsStep3": "选择角色 <b>Storage Object Creator</b>：它允许我们添加文件，绝不读取或删除。保存。",
+        "gcsStep2": "打开 <b>Permissions › Grant access</b>。在 <b>New principals</b> 中粘贴我们的服务账号：",
+        "gcsStep3": "选择角色 <b>Storage Object Creator</b>：只允许我们添加文件，绝不读取或删除。",
+        "gcsStep4": "点击 <b>Add IAM condition</b>，命名为 <b>ansvisor-workspace</b>，并将以下内容粘贴到 <b>Condition editor</b> 中。它将我们的账号限制在你的工作区文件夹内，因此其他 Ansvisor 工作区都无法写入你的存储桶。保存。",
         "notOnServer": "此服务器尚未设置",
         "copy": "复制",
         "copied": "已复制",
@@ -27178,6 +27184,61 @@
       "makePrivate": "设为私有",
       "shared": "已与团队共享",
       "private": "现在只有你能看到此仪表板"
+    }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "提案",
+      "ended": "提案 · 已结束",
+      "runningSub": "剩余 {count} 天 · {domain}",
+      "endedSub": "已结束 · {date} 删除",
+      "activeRunning": "提案 · 剩余 {count} 天",
+      "new": "新建提案项目",
+      "room": "进行中 {running}/{atOnce} · 本月 {started}/{perMonth}",
+      "runningFull": "进行中 {running}/{atOnce} · 请转换一个或等待其结束",
+      "monthFull": "本月 {started}/{perMonth} · 下月可再创建"
+    },
+    "create": {
+      "title": "新建提案项目",
+      "subtitle": "在签约前向潜在客户展示 AI 平台如何谈论他们。填写基本信息即可开始。",
+      "infoTitle": "运行 {days} 天，不占用您套餐的品牌和提示词。",
+      "infoBody": "在一个地区最多 {prompts} 个提示词，每天在您套餐的平台上提问。通过报告链接与潜在客户分享；转换为品牌即可保留全部内容。若不转换，{days} 天后停止，并在 {grace} 天后删除。",
+      "brandName": "潜在客户的品牌名称",
+      "room": "进行中的提案项目 {running}/{atOnce} · 本月已创建 {started}/{perMonth}",
+      "promptsNote": "提案项目最多追踪 {count} 个自己的提示词：不占用您套餐的提示词。"
+    },
+    "refused": {
+      "not_offered": "您的套餐不包含提案项目。",
+      "running_full": "您的提案项目都在进行中。请先转换一个或等待其结束。",
+      "month_full": "本月的提案项目已全部创建。",
+      "pitched_recently": "{domain} 在过去 90 天内已有提案项目。请转换那个项目，或将其添加为品牌。",
+      "no_website": "请填写潜在客户的网站以创建提案项目。"
+    },
+    "band": {
+      "running": "{brand} 的提案项目 · 剩余 {count} 天。不占用您套餐的品牌和提示词；追踪将于 {date} 停止。",
+      "ended": "{brand} 的提案已于 {ended} 结束。追踪已停止，数据来自最后一次运行。若不转换，将于 {deletes} 删除。",
+      "convert": "转换为品牌",
+      "askManager": "Admin 或 Manager 可以将其转换为品牌。",
+      "share": "与潜在客户共享"
+    },
+    "convert": {
+      "title": "将 {brand} 转换为品牌？",
+      "body": "它会成为您套餐中的一个品牌，并保留全部内容：提示词、竞争对手、历史、报告和分享链接。追踪每天继续，没有结束日期。",
+      "yourPlan": "您的套餐",
+      "now": "当前",
+      "after": "转换后",
+      "brands": "品牌",
+      "locations": "提示词地区",
+      "count": "{used} / {max}",
+      "unlimited": "{used}",
+      "note": "成为品牌后，您可以像其他品牌一样添加提示词、地区和每日运行次数。",
+      "brandsFull": "您套餐的 {max} 个品牌已用完。请在 Settings › Brands 中移除一个，然后再转换此提案。",
+      "promptsFull": "您的套餐没有足够空间容纳此提案的 {count} 个提示词地区。请暂停或删除部分提示词后再转换。",
+      "openSettings": "打开 Settings › Brands",
+      "cancel": "取消",
+      "confirm": "转换为品牌",
+      "done": "{brand} 现已成为您的品牌。",
+      "failed": "无法转换提案项目，请重试。"
     }
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { ArrowUpRight, Check, Info, Loader2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
@@ -212,6 +212,7 @@ function MembersTable({
 }) {
   const t = useTranslations('chatAccess');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   return (
     <section className="space-y-2">
       <div className="flex items-center gap-2">
@@ -260,7 +261,7 @@ function MembersTable({
                 </TableCell>
                 <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
                   {member.lastActiveAt
-                    ? format.relativeTime(new Date(member.lastActiveAt))
+                    ? format.relativeTime(new Date(member.lastActiveAt), now)
                     : t('roles.neverSignedIn')}
                 </TableCell>
               </TableRow>
