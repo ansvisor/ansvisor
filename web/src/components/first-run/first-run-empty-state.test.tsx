@@ -18,12 +18,13 @@ import { FirstRunEmptyState } from './first-run-empty-state';
 let container: HTMLDivElement;
 let root: Root;
 
-async function text(run: Partial<FirstRun> & { first?: boolean }) {
+async function text(run: Partial<FirstRun> & { first?: boolean }, live = false) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <FirstRunEmptyState
           run={{ brandId: 'b1', queued: false, progress: null, left: null, ...run }}
+          live={live}
         />
       </NextIntlClientProvider>,
     );
@@ -75,6 +76,12 @@ describe('FirstRunEmptyState', () => {
     );
     expect(await text({ first: false, queued: true })).toBe(
       'Your tracking starts as soon as its turn comes. The numbers here update when tracking finishes.',
+    );
+  });
+
+  it('says rows fill in live for new prompts on Tracked Prompts (Track now)', async () => {
+    expect(await text({ first: false, progress: { current: 6, total: 12 } }, true)).toBe(
+      'New answers are arriving (6 of 12). Rows fill in as answers come in.',
     );
   });
 
