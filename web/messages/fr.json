@@ -19473,6 +19473,22 @@
       "hideFanout": "Masquer le fan-out de « {prompt} »",
       "toggleColumn": "Afficher le fan-out"
     },
+    "findReplace": {
+      "title": "Rechercher et remplacer",
+      "description": "Prévisualisez les modifications des Prompts sélectionnés. Laissez Remplacer vide pour supprimer le texte correspondant.",
+      "find": "Rechercher",
+      "replace": "Remplacer",
+      "matchCase": "Respecter la casse",
+      "wholeWord": "Mot entier",
+      "none": "Aucune modification à prévisualiser.",
+      "invalid": "Ignoré. Utilisez entre 1 et {max} caractères.",
+      "duplicate": "Ignoré. Ce Prompt existe déjà ou correspond à une autre modification.",
+      "cancel": "Annuler",
+      "apply": "Appliquer ({count})",
+      "saving": "Enregistrement…",
+      "failed": "{saved} enregistré(s). Impossible de mettre à jour {failed}.",
+      "saved": "{saved, plural, one {# Prompt mis à jour} other {# Prompts mis à jour}}."
+    },
     "bulkTags": {
       "bulkButton": "Tags",
       "bulkAdd": "Ajouter des tags",

@@ -19470,6 +19470,22 @@
       "hideFanout": "Fan-out für „{prompt}“ ausblenden",
       "toggleColumn": "Fan-out anzeigen"
     },
+    "findReplace": {
+      "title": "Suchen und ersetzen",
+      "description": "Vorschau der Änderungen an den ausgewählten Prompts. Lassen Sie „Ersetzen“ leer, um passenden Text zu entfernen.",
+      "find": "Suchen",
+      "replace": "Ersetzen",
+      "matchCase": "Groß-/Kleinschreibung beachten",
+      "wholeWord": "Ganzes Wort",
+      "none": "Keine Änderungen zur Vorschau.",
+      "invalid": "Übersprungen. Verwenden Sie 1 bis {max} Zeichen.",
+      "duplicate": "Übersprungen. Dieser Prompt existiert bereits oder entspricht einer anderen Änderung.",
+      "cancel": "Abbrechen",
+      "apply": "Anwenden ({count})",
+      "saving": "Wird gespeichert…",
+      "failed": "{saved} gespeichert. {failed} konnten nicht aktualisiert werden.",
+      "saved": "{saved, plural, one {# Prompt} other {# Prompts}} aktualisiert."
+    },
     "bulkTags": {
       "bulkButton": "Tags",
       "bulkAdd": "Tags hinzufügen",

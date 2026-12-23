@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -118,7 +119,12 @@ export function FindReplaceDialog({
                   }}
                 />
                 <span className="min-w-0 break-words whitespace-pre-wrap">
-                  <span className="text-muted-foreground">{before}</span> → {after}
+                  <span className="text-muted-foreground">{before}</span>{' '}
+                  <ArrowRight
+                    aria-hidden
+                    className="inline h-3.5 w-3.5 align-middle rtl:rotate-180"
+                  />{' '}
+                  {after}
                   {reason && (
                     <span className="text-destructive block">
                       {reason === 'invalid'

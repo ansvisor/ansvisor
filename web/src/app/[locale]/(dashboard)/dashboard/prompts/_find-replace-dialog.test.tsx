@@ -45,7 +45,7 @@ beforeEach(async () => {
 });
 afterEach(() => act(() => root.unmount()));
 it('only saves checked, non-duplicate previews when Apply is clicked', async () => {
-  expect(document.body.textContent).toContain('Paris cafes → Lyon cafes');
+  expect(document.body.textContent).toContain('Paris cafes  Lyon cafes');
   expect(document.body.textContent).toContain('Skipped.');
   const boxes = document.querySelectorAll<HTMLInputElement>('input[type=checkbox]');
   expect(boxes[4].disabled).toBe(true);

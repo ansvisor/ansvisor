@@ -19408,6 +19408,22 @@
       "hideFanout": "隐藏“{prompt}”的 fan-out",
       "toggleColumn": "显示扩展查询"
     },
+    "findReplace": {
+      "title": "查找和替换",
+      "description": "预览对所选 Prompt 的修改。将“替换”留空即可删除匹配的文本。",
+      "find": "查找",
+      "replace": "替换",
+      "matchCase": "区分大小写",
+      "wholeWord": "全字匹配",
+      "none": "没有可预览的更改。",
+      "invalid": "已跳过。请使用 1 到 {max} 个字符。",
+      "duplicate": "已跳过。此 Prompt 已存在或与另一处修改重复。",
+      "cancel": "取消",
+      "apply": "应用（{count}）",
+      "saving": "正在保存…",
+      "failed": "已保存 {saved} 个。无法更新 {failed} 个。",
+      "saved": "已更新 {saved} 个 Prompt。"
+    },
     "bulkTags": {
       "bulkButton": "标签",
       "bulkAdd": "添加标签",
