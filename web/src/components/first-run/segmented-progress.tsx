@@ -9,6 +9,22 @@ import { cn } from '@/lib/utils';
 export const SEGMENT_LABELS_MAX = 6;
 
 /**
+ * Each name under its own segment only while the bar is wide enough for the
+ * longest ("Google AI Overviews 10/10", about 11rem a segment); narrower (the
+ * sidebar open and the Chat panel beside the page) the names sit in the
+ * legend instead, so none is cut short. Read from the bar's own width (a
+ * container query), not the window's. Whole class names, for Tailwind.
+ */
+const UNDER_SEGMENTS: Readonly<Record<number, { under: string; legend: string }>> = {
+  1: { under: 'block', legend: 'hidden' },
+  2: { under: 'hidden @min-[22rem]:block', legend: '@min-[22rem]:hidden' },
+  3: { under: 'hidden @min-[33rem]:block', legend: '@min-[33rem]:hidden' },
+  4: { under: 'hidden @min-[44rem]:block', legend: '@min-[44rem]:hidden' },
+  5: { under: 'hidden @min-[55rem]:block', legend: '@min-[55rem]:hidden' },
+  6: { under: 'hidden @min-[66rem]:block', legend: '@min-[66rem]:hidden' },
+};
+
+/**
  * The platforms in the order the app lists them: ChatGPT, Gemini and Google
  * AI Overviews first, then the rest; one it doesn't know keeps its place
  * after them.
@@ -64,8 +80,9 @@ function Label({ platform, state }: { platform: PlatformFill; state: SegmentStat
  * A run's answers per platform as one thin bar of segments, one per platform,
  * each filling as its answers arrive: gold while they come, green once they
  * are all in, grey before the first. Up to SEGMENT_LABELS_MAX platforms each
- * name and count sits under its segment; with more (an Enterprise brand on
- * all of them) the names move to a legend below, in the same order. Every
+ * name and count sits under its segment while there is room (UNDER_SEGMENTS);
+ * with more (an Enterprise brand on all of them), or a narrow bar, the names
+ * move to a legend below, in the same order, wrapping a whole name at a time. Every
  * segment and label is drawn from the start, so the page doesn't move as
  * they fill.
  */
@@ -78,7 +95,8 @@ export function SegmentedProgress({
 }) {
   const ordered = orderedPlatforms(platforms);
   if (ordered.length === 0) return null;
-  const legend = ordered.length > SEGMENT_LABELS_MAX;
+  // Past SEGMENT_LABELS_MAX the legend only; up to it, whichever fits.
+  const fit = UNDER_SEGMENTS[ordered.length];
 
   const bar = (p: PlatformFill) => {
     const state = stateOf(p);
@@ -97,7 +115,7 @@ export function SegmentedProgress({
   };
 
   return (
-    <div className={cn('text-xs', className)} data-testid="first-run-progress">
+    <div className={cn('@container text-xs', className)} data-testid="first-run-progress">
       <ul
         className="grid gap-1"
         style={{ gridTemplateColumns: `repeat(${ordered.length}, minmax(0, 1fr))` }}
@@ -105,16 +123,19 @@ export function SegmentedProgress({
         {ordered.map((p) => (
           <li key={p.id} className="min-w-0" data-state={stateOf(p)}>
             {bar(p)}
-            {!legend && (
-              <div className="mt-1.5 min-h-5">
+            {fit && (
+              <div className={cn('mt-1.5 min-h-5', fit.under)} data-slot="segment-label">
                 <Label platform={p} state={stateOf(p)} />
               </div>
             )}
           </li>
         ))}
       </ul>
-      {legend && (
-        <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5">
+      {fit?.legend !== 'hidden' && (
+        <ul
+          className={cn('mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5', fit?.legend)}
+          data-slot="segment-legend"
+        >
           {ordered.map((p) => (
             <li key={p.id} className="min-w-0">
               <Label platform={p} state={stateOf(p)} />

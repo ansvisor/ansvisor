@@ -6500,7 +6500,7 @@
         },
         {
           "heading": "Your first answers as they arrive",
-          "text": "While a new brand's first tracking runs, the line above the table counts the answers in, with about how long is left. The bar under it has one segment per platform, ChatGPT, Gemini and Google AI Overviews first, and each segment fills as that platform answers. It's gold while answers come in, green once they're all in, and grey before the first one. Under each segment, such as **ChatGPT 10/10**, you see that platform's answers so far. With more than six platforms, the names sit in a row of their own under the bar. The **(i)** beside the line explains the bar. Each row fills in as its answers land, and a row that just got its first ones is lit for a few seconds with **Just in**, so you can spot it."
+          "text": "While a new brand's first tracking runs, the line above the table counts the answers in, with about how long is left. The bar under it has one segment per platform, ChatGPT, Gemini and Google AI Overviews first, and each segment fills as that platform answers. It's gold while answers come in, green once they're all in, and grey before the first one. Under each segment, such as **ChatGPT 10/10**, you see that platform's answers so far. With more than six platforms, or when the page is narrow, such as with Chat open beside it, the names sit in a row of their own under the bar. The **(i)** beside the line explains the bar. Each row fills in as its answers land, and a row that just got its first ones is lit for a few seconds with **Just in**, so you can spot it."
         },
         {
           "heading": "Your first results",
