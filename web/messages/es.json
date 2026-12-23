@@ -11947,7 +11947,8 @@
         "failed": "El inicio de sesión de empresa no funcionó. Inténtalo de nuevo o pregunta al administrador de Ansvisor de tu empresa.",
         "seats": "El espacio de trabajo de Ansvisor de tu empresa no tiene plazas libres. Pide a su administrador que añada plazas.",
         "required": "Tu empresa te pide iniciar sesión con la cuenta de empresa. Escribe tu correo de trabajo y elige Continuar con la cuenta de empresa.",
-        "start": "No se pudo abrir el inicio de sesión de tu empresa. Inténtalo de nuevo."
+        "start": "No se pudo abrir el inicio de sesión de tu empresa. Inténtalo de nuevo.",
+        "removed": "Tu empresa desactivó tu acceso a Ansvisor. Pide al administrador de tu empresa si lo necesitas de nuevo."
       }
     },
     "signIn": "Iniciar sesión",

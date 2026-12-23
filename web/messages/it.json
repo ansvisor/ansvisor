@@ -11952,7 +11952,8 @@
         "failed": "L'accesso aziendale non è riuscito. Riprova o chiedi all'admin Ansvisor della tua azienda.",
         "seats": "Lo spazio di lavoro Ansvisor della tua azienda non ha più posti liberi. Chiedi al suo admin di aggiungerne.",
         "required": "La tua azienda chiede di accedere con l'account aziendale. Inserisci la tua e-mail di lavoro e scegli Continua con l'account aziendale.",
-        "start": "Impossibile aprire l'accesso della tua azienda. Riprova."
+        "start": "Impossibile aprire l'accesso della tua azienda. Riprova.",
+        "removed": "La tua azienda ha disattivato il tuo accesso ad Ansvisor. Chiedi all’amministratore della tua azienda se ti serve di nuovo."
       }
     },
     "signIn": "Accedi",

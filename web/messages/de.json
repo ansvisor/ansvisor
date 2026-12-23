@@ -11953,7 +11953,8 @@
         "failed": "Die Firmenanmeldung hat nicht geklappt. Versuchen Sie es erneut oder fragen Sie den Ansvisor-Admin Ihres Unternehmens.",
         "seats": "Der Ansvisor-Arbeitsbereich Ihres Unternehmens hat keine freien Plätze mehr. Bitten Sie den Admin, Plätze hinzuzufügen.",
         "required": "Ihr Unternehmen verlangt die Anmeldung mit dem Firmenkonto. Geben Sie Ihre geschäftliche E-Mail ein und wählen Sie Mit Firmenkonto fortfahren.",
-        "start": "Die Anmeldeseite Ihres Unternehmens konnte nicht geöffnet werden. Versuchen Sie es erneut."
+        "start": "Die Anmeldeseite Ihres Unternehmens konnte nicht geöffnet werden. Versuchen Sie es erneut.",
+        "removed": "Ihr Unternehmen hat Ihren Ansvisor-Zugang deaktiviert. Fragen Sie den Admin Ihres Unternehmens, falls Sie ihn wieder brauchen."
       }
     },
     "signIn": "Anmelden",

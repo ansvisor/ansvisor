@@ -11937,7 +11937,8 @@
         "failed": "Logowanie kontem firmowym nie powiodło się. Spróbuj ponownie lub zapytaj administratora Ansvisor w swojej firmie.",
         "seats": "W obszarze roboczym Ansvisor Twojej firmy nie ma wolnych miejsc. Poproś administratora o dodanie miejsc.",
         "required": "Twoja firma wymaga logowania kontem firmowym. Wpisz służbowy e-mail i wybierz Kontynuuj z kontem firmowym.",
-        "start": "Nie udało się otworzyć logowania Twojej firmy. Spróbuj ponownie."
+        "start": "Nie udało się otworzyć logowania Twojej firmy. Spróbuj ponownie.",
+        "removed": "Twoja firma wyłączyła Twój dostęp do Ansvisor. Poproś administratora firmy, jeśli znów go potrzebujesz."
       }
     },
     "signIn": "Zaloguj się",

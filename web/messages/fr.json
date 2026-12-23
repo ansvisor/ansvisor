@@ -11956,7 +11956,8 @@
         "failed": "La connexion d'entreprise n'a pas fonctionné. Réessayez ou demandez à l'admin Ansvisor de votre entreprise.",
         "seats": "L'espace de travail Ansvisor de votre entreprise n'a plus de places. Demandez à son admin d'en ajouter.",
         "required": "Votre entreprise vous demande de vous connecter avec votre compte d'entreprise. Saisissez votre e-mail professionnel et choisissez Continuer avec le compte d'entreprise.",
-        "start": "Impossible d'ouvrir la connexion de votre entreprise. Réessayez."
+        "start": "Impossible d'ouvrir la connexion de votre entreprise. Réessayez.",
+        "removed": "Votre entreprise a désactivé votre accès à Ansvisor. Demandez à l’administrateur de votre entreprise si vous en avez de nouveau besoin."
       }
     },
     "signIn": "Se connecter",

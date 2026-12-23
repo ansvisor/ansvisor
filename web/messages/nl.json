@@ -11943,7 +11943,8 @@
         "failed": "Inloggen met je bedrijfsaccount lukte niet. Probeer het opnieuw of vraag de Ansvisor-beheerder van je bedrijf.",
         "seats": "De Ansvisor-werkruimte van je bedrijf heeft geen plaatsen meer. Vraag de beheerder plaatsen toe te voegen.",
         "required": "Je bedrijf vraagt je in te loggen met je bedrijfsaccount. Typ je werk-e-mail en kies Doorgaan met bedrijfsaccount.",
-        "start": "De inlogpagina van je bedrijf kon niet worden geopend. Probeer het opnieuw."
+        "start": "De inlogpagina van je bedrijf kon niet worden geopend. Probeer het opnieuw.",
+        "removed": "Je bedrijf heeft je toegang tot Ansvisor uitgezet. Vraag de beheerder van je bedrijf als je die weer nodig hebt."
       }
     },
     "signIn": "Inloggen",
